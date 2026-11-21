@@ -11,7 +11,7 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { AfterAct } from "@/components/tsi/human-act";
 import { ApproveDispatch, RecordAnswer } from "@/components/write/sme-questions";
 import { submitBidDecision } from "@/app/rfps/[rfp_id]/decision/actions";
-import { submitTierAndPlan } from "@/app/rfps/[rfp_id]/plan/actions";
+import { submitTierAndPlan, undoTierAndPlan } from "@/app/rfps/[rfp_id]/plan/actions";
 import { approveQuestionDispatch, recordQuestionAnswer } from "@/app/rfps/[rfp_id]/review/actions";
 import { submitAuthorization, submitReceipt, submitSignOffFinalQa, submitStartFinalQa } from "@/app/rfps/[rfp_id]/submission/actions";
 import { NEXT_ACTION } from "@/lib/decide/decision";
@@ -153,6 +153,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
               assignedTier={tier}
               held={!!kickoffAnswers(db, rfpId)}
               submit={submitTierAndPlan}
+              undo={undoTierAndPlan}
               firstDrafts={<FirstDraftsNote db={db} rfpId={rfpId} />}
             />
           </div>

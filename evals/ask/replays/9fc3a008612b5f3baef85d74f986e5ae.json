@@ -1,0 +1,77 @@
+{
+ "key": "9fc3a008612b5f3baef85d74f986e5ae",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0180835f4cd727c5006b00daccbb9487d1b55e75cc9576f77f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0180835f4cd727c5006b00daccbb9487d1b55e75cc9576f77f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0180835f4cd727c5006b00daccbb9487d1b55e75cc9576f77f",
+   "delta": "Press the card to record your trust decision on **Penetration testing** under your name. The entry is currently marked **Review needed**. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0180835f4cd727c5006b00daccbb9487d1b55e75cc9576f77f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0180835f4cd727c5006b00daccbb9487d1b55e75cc9576f77f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9943,
+     "noCache": 3,
+     "cacheRead": 9753,
+     "cacheWrite": 187
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 57,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9943,
+     "input_tokens_details": {
+      "cache_write_tokens": 187,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 187
+      },
+      "cached_tokens": 9753
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10000
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0180835f4cd727c5006b00dacbeec087d18f2b18154ca41e14",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

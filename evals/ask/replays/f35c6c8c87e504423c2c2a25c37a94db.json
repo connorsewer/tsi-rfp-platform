@@ -1,0 +1,77 @@
+{
+ "key": "f35c6c8c87e504423c2c2a25c37a94db",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_k5AZbrndpvKNMNxo7SfiLXCY",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_k5AZbrndpvKNMNxo7SfiLXCY",
+   "delta": "{\"query\":\"patient payment plan financial assistance hardship\",\"limit\":20}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_k5AZbrndpvKNMNxo7SfiLXCY"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_k5AZbrndpvKNMNxo7SfiLXCY",
+   "toolName": "library_search",
+   "input": "{\"query\":\"patient payment plan financial assistance hardship\",\"limit\":20}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_04cea1cd91cddcbd006b00d3081c8887d186fc9f62e8fd0d1d"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9861,
+     "noCache": 3,
+     "cacheRead": 9701,
+     "cacheWrite": 157
+    },
+    "outputTokens": {
+     "total": 27,
+     "text": 27,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9861,
+     "input_tokens_details": {
+      "cache_write_tokens": 157,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 157
+      },
+      "cached_tokens": 9701
+     },
+     "output_tokens": 27,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9888
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04cea1cd91cddcbd006b00d3073a4487d1b52e39fb32731983",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

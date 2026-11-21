@@ -1,0 +1,77 @@
+{
+ "key": "61264b3797340d90d2e5ec947c571d06",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_017101334c072eca006b00db6735d487d18c194a81aa47540f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_017101334c072eca006b00db6735d487d18c194a81aa47540f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_017101334c072eca006b00db6735d487d18c194a81aa47540f",
+   "delta": "This RFP is not ready to submit to Cedar Plains. Sixteen questions are unfinished, Final QA has not started, and required forms or exhibits have not been confirmed. No files have been exported or authorized for submission. [[/rfps/⟨id:1⟩/submission]]\n\nYou handle submission yourself. Once the blocking checks are clear, you can authorize it and record the receipt on **Checklist**. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_017101334c072eca006b00db6735d487d18c194a81aa47540f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_017101334c072eca006b00db6735d487d18c194a81aa47540f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20415,
+     "noCache": 3,
+     "cacheRead": 20193,
+     "cacheWrite": 219
+    },
+    "outputTokens": {
+     "total": 141,
+     "text": 141,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20415,
+     "input_tokens_details": {
+      "cache_write_tokens": 219,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 219
+      },
+      "cached_tokens": 20193
+     },
+     "output_tokens": 141,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20556
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_017101334c072eca006b00db66307487d1ac87faf50c121fa1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

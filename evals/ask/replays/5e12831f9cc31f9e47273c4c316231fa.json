@@ -1,0 +1,77 @@
+{
+ "key": "5e12831f9cc31f9e47273c4c316231fa",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ddd07ce925f4861006b00db3f1fe087d1a97c5ebffd290fd6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ddd07ce925f4861006b00db3f1fe087d1a97c5ebffd290fd6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ddd07ce925f4861006b00db3f1fe087d1a97c5ebffd290fd6",
+   "delta": "The decision is not recorded yet. Choose the pursue decision and enter your rationale on the card. When you press it, the app will record the decision under your name, using the October 5 decision package. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ddd07ce925f4861006b00db3f1fe087d1a97c5ebffd290fd6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ddd07ce925f4861006b00db3f1fe087d1a97c5ebffd290fd6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10137,
+     "noCache": 3,
+     "cacheRead": 9905,
+     "cacheWrite": 229
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10137,
+     "input_tokens_details": {
+      "cache_write_tokens": 229,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 229
+      },
+      "cached_tokens": 9905
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10214
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ddd07ce925f4861006b00db3e54f487d19f70dc59cf105bbe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

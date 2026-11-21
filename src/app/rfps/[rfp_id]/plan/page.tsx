@@ -64,6 +64,7 @@ import {
   submitTaskRemoval,
   submitTaskStatus,
   submitTierAndPlan,
+  undoTierAndPlan,
   submitTier,
 } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -309,6 +310,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                   assignedTier={rfp.lifecycle_state === "tier_assigned" ? tier : null}
                   held={!!kickoff}
                   submit={submitTierAndPlan}
+                  undo={undoTierAndPlan}
                   firstDrafts={<FirstDraftsNote db={db} rfpId={rfp_id} />}
                 />
               ) : (

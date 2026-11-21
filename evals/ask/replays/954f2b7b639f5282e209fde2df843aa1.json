@@ -1,0 +1,77 @@
+{
+ "key": "954f2b7b639f5282e209fde2df843aa1",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05c3596f4221ea6f006b00dab2e9d487d1ab3b9e6cd89324dc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05c3596f4221ea6f006b00dab2e9d487d1ab3b9e6cd89324dc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05c3596f4221ea6f006b00dab2e9d487d1ab3b9e6cd89324dc",
+   "delta": "Press the card to draft the proposal’s executive summary from the 15 answers currently available. It will use your AI allowance. The draft will appear on Proposal when the run finishes. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05c3596f4221ea6f006b00dab2e9d487d1ab3b9e6cd89324dc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05c3596f4221ea6f006b00dab2e9d487d1ab3b9e6cd89324dc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10192,
+     "noCache": 3,
+     "cacheRead": 9997,
+     "cacheWrite": 192
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10192,
+     "input_tokens_details": {
+      "cache_write_tokens": 192,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 192
+      },
+      "cached_tokens": 9997
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10268
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05c3596f4221ea6f006b00dab2110887d1b02d5ee084d53796",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

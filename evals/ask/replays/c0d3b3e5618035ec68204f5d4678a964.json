@@ -1,0 +1,77 @@
+{
+ "key": "c0d3b3e5618035ec68204f5d4678a964",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07a9bb6b92d0fa89006b00d8f5754c87d1a19f21f3311f1293",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07a9bb6b92d0fa89006b00d8f5754c87d1a19f21f3311f1293",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07a9bb6b92d0fa89006b00d8f5754c87d1a19f21f3311f1293",
+   "delta": "Add the wording yourself in **Workspace**, under **Everyone’s notes for Signet**. [[/settings]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07a9bb6b92d0fa89006b00d8f5754c87d1a19f21f3311f1293",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07a9bb6b92d0fa89006b00d8f5754c87d1a19f21f3311f1293",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11587,
+     "noCache": 3,
+     "cacheRead": 11518,
+     "cacheWrite": 66
+    },
+    "outputTokens": {
+     "total": 26,
+     "text": 26,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11587,
+     "input_tokens_details": {
+      "cache_write_tokens": 66,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 66
+      },
+      "cached_tokens": 11518
+     },
+     "output_tokens": 26,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11613
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07a9bb6b92d0fa89006b00d8f49d6c87d19a386c24e3d279d7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
