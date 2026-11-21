@@ -93,5 +93,8 @@ describe("S-34: the Send list says each fact once, and the Checklist keeps each 
     expect(stop?.problem).toContain("went past final QA without a sign-off");
     // D-545: a sign-off can still go on the record, so the stop links to it.
     expect(stop?.place).toEqual({ href: `/rfps/${rfp_id}/review/final-qa`, words: expect.any(String) });
+    // A done RFP takes no sign-off, so its line does not offer one.
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
+    expect(sendPage(db, rfp_id, NOW).stops.find((s) => s.key === "final_qa")?.problem ?? "").not.toContain("went past");
   });
 });
