@@ -469,7 +469,7 @@ function PhoneKeeping({ steward }: { steward: Stewardship }) {
   const next = nextWords(steward, zone);
   return (
     <span className="mt-0.5 hidden text-meta text-muted-foreground max-sm:block">
-      {steward.owner?.name ?? "Not set"}
+      {steward.owner ? `Expert: ${steward.owner.name}` : "Expert not set"}
       {next !== "—" && <> · <span className={cn(steward.state === "due" && "font-semibold text-foreground")}>{next === "Due now" ? "Check due now" : next.startsWith("Due") ? `Check ${next.toLowerCase()}` : `Next check ${next}`}</span></>}
     </span>
   );
