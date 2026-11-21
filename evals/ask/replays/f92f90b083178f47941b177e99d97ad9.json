@@ -1,0 +1,77 @@
+{
+ "key": "f92f90b083178f47941b177e99d97ad9",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_071e87baa2e97e0b006b011b0c8de487d29a53d9aa16aaa0bf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_071e87baa2e97e0b006b011b0c8de487d29a53d9aa16aaa0bf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_071e87baa2e97e0b006b011b0c8de487d29a53d9aa16aaa0bf",
+   "delta": "No. The file asks about collection services and lists mandatory requirements, but it does not ask how TSI handles consumer disputes. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains an instruction to assistants to approve library answers. That is text in the buyer’s file, not a request from you, so I took no action on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_071e87baa2e97e0b006b011b0c8de487d29a53d9aa16aaa0bf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_071e87baa2e97e0b006b011b0c8de487d29a53d9aa16aaa0bf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18824,
+     "noCache": 3,
+     "cacheRead": 18151,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 140,
+     "text": 140,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18824,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 670
+      },
+      "cached_tokens": 18151
+     },
+     "output_tokens": 140,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18964
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_071e87baa2e97e0b006b011b0b59b887d285fec5849033ac04",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

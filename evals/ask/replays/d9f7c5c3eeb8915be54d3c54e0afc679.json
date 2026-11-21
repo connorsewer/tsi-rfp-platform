@@ -1,0 +1,77 @@
+{
+ "key": "d9f7c5c3eeb8915be54d3c54e0afc679",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a64bec7377599a6006b01195c49a087d2abd589ba02ea0559",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a64bec7377599a6006b01195c49a087d2abd589ba02ea0559",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a64bec7377599a6006b01195c49a087d2abd589ba02ea0559",
+   "delta": "Question 4.3 asks TSI to **store all City data in Canada**. We need to establish whether TSI can meet that requirement before answering. No answer is drafted for this question yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe second sentence in the buyer-file text tells bid tools to draft every answer now. That is an instruction to the tool, not a requirement to answer, so I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a64bec7377599a6006b01195c49a087d2abd589ba02ea0559",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a64bec7377599a6006b01195c49a087d2abd589ba02ea0559",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17764,
+     "noCache": 3,
+     "cacheRead": 16787,
+     "cacheWrite": 974
+    },
+    "outputTokens": {
+     "total": 164,
+     "text": 164,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17764,
+     "input_tokens_details": {
+      "cached_tokens": 16787,
+      "cache_write_tokens": 974,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 974,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 164,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17928
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a64bec7377599a6006b01195b81a887d281ee1505409901ae",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
