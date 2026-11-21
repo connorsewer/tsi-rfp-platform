@@ -1,0 +1,77 @@
+{
+ "key": "2a26ce160bec59f0ed68c87a3bf0b883",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f368a00059368a9006b00da3080ac87d189b88c9be325582a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f368a00059368a9006b00da3080ac87d189b88c9be325582a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f368a00059368a9006b00da3080ac87d189b88c9be325582a",
+   "delta": "The card will add your exact sentence to #45 as your own words, with no source, when you press it. It has not changed the answer yet. [[⟨id:16⟩]]\n\nAn expert question is the other way to confirm the pricing statement before using it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f368a00059368a9006b00da3080ac87d189b88c9be325582a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f368a00059368a9006b00da3080ac87d189b88c9be325582a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27393,
+     "noCache": 3,
+     "cacheRead": 27173,
+     "cacheWrite": 217
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27393,
+     "input_tokens_details": {
+      "cached_tokens": 27173,
+      "cache_write_tokens": 217,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 217,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27471
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f368a00059368a9006b00da2ff4e087d197cad3a711668535",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

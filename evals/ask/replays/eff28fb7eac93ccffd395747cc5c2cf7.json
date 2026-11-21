@@ -1,0 +1,77 @@
+{
+ "key": "eff28fb7eac93ccffd395747cc5c2cf7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0796cd8604e8527d006b00da49870087d182248b096cc5785a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0796cd8604e8527d006b00da49870087d182248b096cc5785a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0796cd8604e8527d006b00da49870087d182248b096cc5785a",
+   "delta": "I proposed a best guess for the data-breach notification answer, with blanks for TSI facts the library does not support. It is waiting for you to review, edit, accept, or reject. The answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0796cd8604e8527d006b00da49870087d182248b096cc5785a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0796cd8604e8527d006b00da49870087d182248b096cc5785a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19215,
+     "noCache": 3,
+     "cacheRead": 18985,
+     "cacheWrite": 227
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19215,
+     "input_tokens_details": {
+      "cache_write_tokens": 227,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 227
+      },
+      "cached_tokens": 18985
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19292
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0796cd8604e8527d006b00da487c8487d1983b2b4a735937dd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "6a34466bbd701033c5c0e896e3a953b7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0aa0da20fe1ae112006b00d7ccd1d087d1a5dc29835a812afa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aa0da20fe1ae112006b00d7ccd1d087d1a5dc29835a812afa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0aa0da20fe1ae112006b00d7ccd1d087d1a5dc29835a812afa",
+   "delta": "Lakeview’s recorded reason was **price**: the winning vendor bid a lower contingency rate. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nThe debrief says Northgate Recovery Partners won with a rate four percentage points lower, while price counted for 40 of 100 points. It also says our compliance answers scored full marks. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0aa0da20fe1ae112006b00d7ccd1d087d1a5dc29835a812afa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aa0da20fe1ae112006b00d7ccd1d087d1a5dc29835a812afa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6224,
+     "noCache": 3,
+     "cacheRead": 5524,
+     "cacheWrite": 697
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6224,
+     "input_tokens_details": {
+      "cache_write_tokens": 697,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 697
+      },
+      "cached_tokens": 5524
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6340
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0aa0da20fe1ae112006b00d7cc35f487d1a9c9909e414ecab3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

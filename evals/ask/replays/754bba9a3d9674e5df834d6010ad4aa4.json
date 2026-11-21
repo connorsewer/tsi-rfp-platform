@@ -1,0 +1,77 @@
+{
+ "key": "754bba9a3d9674e5df834d6010ad4aa4",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f738bfaaa5451f1006b00d7c9c52c87d19f68fabe9c9c9dc6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f738bfaaa5451f1006b00d7c9c52c87d19f68fabe9c9c9dc6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f738bfaaa5451f1006b00d7c9c52c87d19f68fabe9c9c9dc6",
+   "delta": "I found one question about data retention in this RFP:\n\n**#42:** “Describe your data retention and destruction practices for Cedar Plains records. Retention periods are scored against Exhibit Q.” It is assigned to you and has no draft answer yet. [[⟨id:3⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nUse the **Answers** button below to go to the question."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f738bfaaa5451f1006b00d7c9c52c87d19f68fabe9c9c9dc6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f738bfaaa5451f1006b00d7c9c52c87d19f68fabe9c9c9dc6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9146,
+     "noCache": 3,
+     "cacheRead": 8917,
+     "cacheWrite": 226
+    },
+    "outputTokens": {
+     "total": 119,
+     "text": 119,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9146,
+     "input_tokens_details": {
+      "cache_write_tokens": 226,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 226
+      },
+      "cached_tokens": 8917
+     },
+     "output_tokens": 119,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9265
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f738bfaaa5451f1006b00d7c9102c87d1bdaa24487a3976f7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
