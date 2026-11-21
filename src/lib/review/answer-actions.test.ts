@@ -234,10 +234,12 @@ describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", (
     });
     expect(await runAction(approve, atButton, { ...at(s), override_reason: null }, { db: s.db })).toEqual({
       ok: true,
-      message: "Approved version 2. The checks have not read this version, and the approval records that.",
+      message: "Approved version 2. The checks had not read this version.",
     });
     const event = s.db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "response_item.approved")).get()!;
     expect(event.metadata).toMatchObject({ checks_read: false });
+    // The Activity entry says it too.
+    expect(event.reason).toBe("The checks had not read this version.");
     // The way back stays: Send back takes the approval back.
     expect(await runAction(act("answer_send_back"), atButton, { rfp_id: s.rfp_id, requirement_id: s.requirement_id, version: 2, reason: "Read it again." }, { db: s.db })).toMatchObject({ ok: true });
   });
@@ -247,7 +249,7 @@ describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", (
     s.db.insert(S.jobs).values({ kind: CHECKS_KIND, rfp_id: s.rfp_id, correlation_id: "c", payload: { response_item_id: item(s, 2).response_item_id } }).run();
     expect(await runAction(act("answer_approve"), atButton, { ...at(s), override_reason: null }, { db: s.db })).toEqual({
       ok: true,
-      message: "Approved version 2. The checks are still reading this version, and the approval records that.",
+      message: "Approved version 2. The checks had not read this version.",
     });
   });
 

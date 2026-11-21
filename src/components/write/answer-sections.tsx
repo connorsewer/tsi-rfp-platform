@@ -92,7 +92,7 @@ export function Checks({ flags, riskScore, checking, checked = true, approved = 
             <p className="text-table text-muted-foreground">
               {approved
                 ? "This version was approved before the checks read it. Run checks from More to read it now; the approval stands."
-                : "The checks have not read this version yet. They start by themselves after every draft and edit. You can approve it now, and the approval records that the checks had not read it."}
+                : "The checks have not read this version yet. They start by themselves after every draft and edit."}
             </p>
           )}
           {reduced.length > 0 && (

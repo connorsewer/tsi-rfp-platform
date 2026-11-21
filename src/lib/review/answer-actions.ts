@@ -11,6 +11,7 @@ import { savedFirstView, type SavedFirstView } from "./saved-first";
 import { checkInBackground, isChecking } from "@/lib/draft/check-answer";
 import { answerVersion, named, NO_QUESTION, versionOf } from "@/lib/draft/drafting-previews";
 import { checkedVersions } from "@/lib/governance/run";
+import { CHECKS_NOT_READ } from "./approved";
 import { actorName } from "@/lib/shell/people";
 import { people, accounts } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
@@ -202,7 +203,7 @@ export const REVIEW_ANSWER_ACTIONS = {
       const id = found.a.response_item_id;
       const notRead = notReadOf(db, id);
       const r = approveResponse(db, { response_item_id: id, actor_id: principal.actor_id, override_reason: i.override_reason || undefined, over_doubts: true });
-      return r.ok ? { ok: true, message: `Approved version ${r.response_item.version}.${notRead ? ` ${notRead}, and the approval records that.` : ""}` } : { ok: false, message: r.error };
+      return r.ok ? { ok: true, message: `Approved version ${r.response_item.version}.${notRead ? ` ${CHECKS_NOT_READ}` : ""}` } : { ok: false, message: r.error };
     },
   }),
 

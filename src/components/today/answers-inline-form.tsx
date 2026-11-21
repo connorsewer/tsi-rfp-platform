@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { readableCitations } from "@/components/write/citations";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import type { AnswerInReview } from "@/lib/today/detail";
+import { CHECKS_NOT_READ } from "@/lib/review/approved";
 import { ActBar, DetailScroll } from "./act-parts";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { FormError } from "@/components/tsi/form-error";
@@ -101,7 +102,8 @@ export function AnswersInlineForm({
     if (kind === "send_back") fd.set("reason", reason.trim());
     setError(null);
     const commit = () => (kind === "approve" ? approve(rfpId, fd) : sendBack(rfpId, fd));
-    const what = kind === "approve" ? `Approved ${item.label}` : `Sent ${item.label} back`;
+    // D-560: the toast says what the approval records when the checks had not read these words.
+    const what = kind === "approve" ? `Approved ${item.label}${item.checked ? "" : `. ${CHECKS_NOT_READ}`}` : `Sent ${item.label} back`;
     const data = { id: item.id, reason: kind === "send_back" ? reason : "" };
     const rest = answers.filter((a) => a.id !== item.id);
     if (rest.length === 0) {
@@ -162,7 +164,7 @@ export function AnswersInlineForm({
             </p>
           ) : unchecked ? (
             <p className={HELP}>
-              Checks have not run on this version yet. They read every number, certification, promise and citation against the library. You can approve it now, and the approval records that.
+              Checks have not run on this version yet. They read every number, certification, promise and citation against the library.
             </p>
           ) : (
             <p className={HELP}>
@@ -212,8 +214,9 @@ export function AnswersInlineForm({
               Send back
             </Button>
             {unchecked && (
-              <Button type="button" variant="ghost" onClick={check} pending={pending || item.checking}>
-                Run checks
+              // Design on #1129: never looks disabled; a press while they run says they already are.
+              <Button type="button" variant="ghost" onClick={check} pending={pending}>
+                {item.checking ? "Checks are running" : "Run checks"}
               </Button>
             )}
           </>

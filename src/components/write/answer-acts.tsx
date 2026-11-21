@@ -55,7 +55,7 @@ import { NextUndrafted } from "./write-split";
 import { SavedFirstNotice, type SavedFirstShown } from "./saved-first-notice";
 import { sameWords } from "@/lib/write/saved-first-parts";
 import { sendingNow } from "@/components/shell/update-notice";
-import { isApprovedStatus } from "@/lib/review/approved";
+import { CHECKS_NOT_READ, isApprovedStatus } from "@/lib/review/approved";
 import { Optional } from "@/components/tsi/form-field";
 
 /** "1,240 characters of 1,000": over the limit it is an error, so it carries the icon (DESIGN.md Color). */
@@ -468,7 +468,8 @@ export function ActionBar(props: ActionBarProps) {
       const approveNow = props.approve;
       hold({
         key: `approve:${props.requirementId}`,
-        message: `Approved ${props.label ?? "the answer"}`,
+        // D-560: the toast says what the approval records when the checks had not read these words.
+        message: `Approved ${props.label ?? "the answer"}${props.checked ? "" : `. ${CHECKS_NOT_READ}`}`,
         back: `${window.location.pathname}${window.location.search}`,
         commit: () => approveNow(fd),
         onCommitted: clearEvidenceCache,
@@ -482,7 +483,7 @@ export function ActionBar(props: ActionBarProps) {
     }
     // The last answer to read: approving stays here, so it is written now and the bar shows the result.
     act.run(props.approve, { response_item_id: responseItemId, override_reason: reason.trim() }, (m) => /blocked/i.test(m) && setMode("idle"));
-  }, [canApprove, blocked.length, blockedLine, contradicted.length, mode, reason, act, props.approve, props.label, props.requirementId, responseItemId, setMode, nextHref, router, hold, idle]);
+  }, [canApprove, blocked.length, blockedLine, contradicted.length, mode, reason, act, props.approve, props.label, props.checked, props.requirementId, responseItemId, setMode, nextHref, router, hold, idle]);
 
   // Signet Lite B5: approve, and close the questions sent for it, with the person's reason. Held 6 s with Undo (D-522),
   // as Approve is: nothing reaches the expert's link until it is written. Send back is the way back after that.
@@ -691,8 +692,9 @@ export function ActionBar(props: ActionBarProps) {
                     <DropdownMenuItem onClick={() => (act.setError(null), setMode("sendback"))}>Send back</DropdownMenuItem>
                   )}
                   {!props.checked && (
-                    <DropdownMenuItem disabled={checking} onClick={runChecks}>
-                      {checking ? "Checking now" : "Run checks"}
+                    // Design on #1129: never looks disabled; a press while they run says they already are.
+                    <DropdownMenuItem onClick={runChecks}>
+                      {checking ? "Checks are running" : "Run checks"}
                     </DropdownMenuItem>
                   )}
                   <AddToAskItem pin={{ kind: "question", id: props.requirementId, label: props.label ?? "This question" }} />

@@ -16,7 +16,7 @@ import { carryQuietly, carryWhen } from "@/lib/library/carry";
 import { figuresRefusal } from "@/lib/exhibits/figure-rules";
 import { log } from "@/lib/log/logger";
 import { asksAboutGate } from "./gate-verdicts";
-import { isApprovedStatus } from "@/lib/review/approved";
+import { CHECKS_NOT_READ, isApprovedStatus } from "@/lib/review/approved";
 import type { AddedWords } from "@/lib/write/added-words";
 import { reopenWhenUndone, startWhenDone } from "@/lib/export/final-qa-start";
 import { reasonOrNone } from "@/lib/domain/reasons";
@@ -349,7 +349,9 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
       .returning()
       .get();
 
-    writeEvent(tx, row, "response_item.approved", input.actor_id, item.status, "approved", override ?? input.note ?? null, {
+    // D-560: the Activity entry says so when the checks had not read these words.
+    const said = [override ?? input.note, checks_read ? null : CHECKS_NOT_READ].filter(Boolean).join(" ") || null;
+    writeEvent(tx, row, "response_item.approved", input.actor_id, item.status, "approved", said, {
       requirement_id: row.requirement_id,
       version: row.version,
       override_reason: override ?? null,
