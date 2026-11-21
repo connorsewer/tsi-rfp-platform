@@ -11,6 +11,8 @@ const ReloadCtx = createContext<() => void>(() => {});
 const JOB_POLL_MS = 4000;
 /** A shell read that takes longer than this is dropped; the next one starts after the usual wait. */
 const SHELL_READ_LIMIT_MS = 30_000;
+/** How long after a page drawn with the rail's held acts (`railHeld`) the shell reads its state again: by then the server has worked them out. */
+export const RAIL_HELD_READ_MS = 1000;
 
 /**
  * The root layout renders the shell state once and again on router.refresh();
@@ -53,6 +55,15 @@ export function ShellStateProvider({ initial, children }: { initial: ShellState;
   // Reads this page's state again now, as a client navigation would: after Ask closes, so its button's dot is current.
   const [asked, setAsked] = useState(0);
   const reload = useCallback(() => setAsked((n) => n + 1), []);
+
+  // After an act the layout draws the rail from the acts held from before it (railActs), and works them out
+  // again after the response. Read once more then, so the Today count and "Your RFPs" catch up without a move.
+  const held = state.railHeld;
+  useEffect(() => {
+    if (!held) return;
+    const t = window.setTimeout(reload, RAIL_HELD_READ_MS);
+    return () => window.clearTimeout(t);
+  }, [held, state, reload]);
 
   // D-467: the next read starts only after the last one has landed, as `useRefreshWhile` does for
   // pages. On a clock, a slow answer let reads overlap and pile up on the server (live, 10 Nov 2026).

@@ -49,7 +49,7 @@ describe("the facts list (D-534)", () => {
     expect(ownerOptions(rows)).toEqual([
       { id: "p-joana", name: "Joana" },
       { id: "p-neil", name: "Neil" },
-      { id: NO_OWNER, name: "No owner" },
+      { id: NO_OWNER, name: "Not set" },
     ]);
     expect(cycleOptions(rows)).toEqual(["30", "365"]);
   });

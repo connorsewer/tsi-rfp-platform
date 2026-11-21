@@ -1,0 +1,77 @@
+{
+ "key": "9b668a775b545b780521e6e0492c4077",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0567c4be0a4e0f23006b01195dcebc87d2ad66dd81b9d3ddab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0567c4be0a4e0f23006b01195dcebc87d2ad66dd81b9d3ddab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0567c4be0a4e0f23006b01195dcebc87d2ad66dd81b9d3ddab",
+   "delta": "Xena’s recovery-plan question is awaiting a reply and is due Thursday, October 8. [[⟨id:12⟩]] There is no reminder to copy while it is not late or due within a day. You can follow the request on Expert questions."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0567c4be0a4e0f23006b01195dcebc87d2ad66dd81b9d3ddab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0567c4be0a4e0f23006b01195dcebc87d2ad66dd81b9d3ddab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17997,
+     "noCache": 3,
+     "cacheRead": 17658,
+     "cacheWrite": 336
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17997,
+     "input_tokens_details": {
+      "cache_write_tokens": 336,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 336
+      },
+      "cached_tokens": 17658
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18072
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0567c4be0a4e0f23006b01195cf87487d2815263dfd732d80b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

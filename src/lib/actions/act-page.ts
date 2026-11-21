@@ -18,7 +18,6 @@ export const ACT_PAGE: Record<string, string> = {
   go_no_go_note: "/rfps/[rfp_id]/decision/summary",
   sme_question_draft: "/rfps/[rfp_id]/review",
   gate_record: "/rfps/[rfp_id]/requirements",
-  gate_record_passes: "/rfps/[rfp_id]/requirements",
   gate_ask_experts: "/rfps/[rfp_id]/requirements",
   // D-523: a tick is a person's word that they read the row; an agent may only ask them to tick it there.
   requirement_check: "/rfps/[rfp_id]/requirements",
@@ -41,6 +40,11 @@ export const ACT_PAGE: Record<string, string> = {
   destinations_read_undo: "/rfps/[rfp_id]/requirements",
   requirement_split_undo: "/rfps/[rfp_id]/requirements",
   requirement_join_undo: "/rfps/[rfp_id]/requirements",
+  // Upload-to-draft P2: Undo on the toast after a group press on Start, or Mark as on Requirements.
+  requirement_set_kinds_undo: "/rfps/[rfp_id]/requirements",
+  // Upload-to-draft P2b-2: Undo of marking the suggested gates, on Start, Today or the Gates filter.
+  gate_record_suggested: "/rfps/[rfp_id]/requirements",
+  gate_record_suggested_undo: "/rfps/[rfp_id]/requirements",
   requirement_move_undo: "/rfps/[rfp_id]/requirements",
   destinations_confirm_undo: "/rfps/[rfp_id]/requirements",
   destination_set_rows_undo: "/rfps/[rfp_id]/requirements",

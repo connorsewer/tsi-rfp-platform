@@ -15,7 +15,8 @@ export function Optional({ className }: { className?: string }) {
 /**
  * A label, one control, an optional hint and an error, wired together: the label points
  * at the control and the hint and error are its description. Pass the control as the
- * child; it receives `id`, `aria-describedby` and `aria-invalid`.
+ * child; it receives `id`, `aria-describedby` and `aria-invalid`. A field never widens the form it sits in:
+ * a long chosen value ends in an ellipsis inside its control instead.
  */
 export function FormField({
   label,
@@ -44,7 +45,7 @@ export function FormField({
     "aria-invalid": error ? true : undefined,
   });
   return (
-    <Field orientation={orientation} data-invalid={error ? true : undefined} className={cn("gap-1.5", className)}>
+    <Field orientation={orientation} data-invalid={error ? true : undefined} className={cn("min-w-0 gap-1.5", className)}>
       <FieldLabel htmlFor={children.props.id ?? id} className="text-table">
         {label}
         {optional && <Optional />}

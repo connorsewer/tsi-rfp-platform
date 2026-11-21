@@ -117,5 +117,6 @@ const isName = (name: string): name is ActionName => Object.hasOwn(REGISTRY, nam
  */
 export function definitionGates(name: string): GateSet | undefined {
   if (!isName(name)) return undefined;
-  return [REGISTRY[name].who === "super_admin" ? "superAdmin" : "writer"];
+  const who = REGISTRY[name].who;
+  return [who === "super_admin" ? "superAdmin" : who === "keeper" ? "keeper" : "writer"];
 }

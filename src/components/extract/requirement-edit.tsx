@@ -72,7 +72,7 @@ type Undoable = (rfp_id: string, batch: string) => Promise<Said>;
 
 /**
  * Runs one act: a toast on success, with Undo when the act left a batch to take back; the refusal inline, or as a toast
- * where there is no place for it (a menu on the selection bar); a refresh so the table reads the record.
+ * where there is no place for it (a menu on the selection bar). A refused act is read again; one that ran sends the page itself.
  */
 function useAct(rfpId: string) {
   const [pending, start] = useTransition();
@@ -94,10 +94,11 @@ function useAct(rfpId: string) {
       }
       const batch = r.batch;
       const undo = how.undo;
-      if (undo && batch) offer({ message: tell(r.message), undo: async () => { const u = await undo(rfpId, batch); router.refresh(); return u; } });
+      // No router.refresh() after an act that ran: the act sends the page again itself (serverAction), and a second
+      // refresh drew the whole page, the RFP's layout and the side menu twice for every press (Joana, PECO, 11-20).
+      if (undo && batch) offer({ message: tell(r.message), undo: () => undo(rfpId, batch) });
       else toast(tell(r.message));
       done();
-      router.refresh();
     });
   };
   return { pending, error, setError, run };
@@ -352,7 +353,12 @@ export function RemoveRequirement({ rfpId, requirementId, name, words, remove, r
  * confirmation shows the words that move; the server refuses, in a sentence, when something
  * hangs off the row below.
  */
-export function JoinWithNext({ rfpId, requirementId, name, next, join, startOpen = false }: { rfpId: string; requirementId: string; name: string; next: { id: string; name: string; text: string }; join: Act; startOpen?: boolean }) {
+/**
+ * `heading`: D-427, the row is a heading cut from the question below it (one passage), so Join puts the heading's
+ * words back in front of the question, and the heading leaves the list. `from`: the open row, so the button names
+ * the other row in both cases; the dialog's title names the pair.
+ */
+export function JoinWithNext({ label, rfpId, requirementId, name, next, join, startOpen = false, heading, from, unjoin, onDone }: { label?: string; rfpId: string; requirementId: string; name: string; next: { id: string; name: string; text: string }; join: Act; startOpen?: boolean; heading?: string; from?: string; unjoin?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>; onDone?: () => void }) {
   const [open, setOpen] = useState(startOpen);
   const { pending, error, setError, run } = useAct(rfpId);
   return (
@@ -366,27 +372,27 @@ export function JoinWithNext({ rfpId, requirementId, name, next, join, startOpen
           setOpen(true);
         }}
       >
-        Join {next.name}
+        {label ?? `Join ${from === next.id ? name : next.name}`}
       </Button>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Join {next.name} into {name}?
+              {heading === undefined ? `Join ${next.name} into ${name}?` : `Join ${name} into ${next.name}?`}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              These words go on the end of {name}, and {next.name} leaves the list.
+              {heading === undefined ? `These words go on the end of ${name}, and ${next.name} leaves the list.` : `These words go in front of ${next.name}, and ${name} leaves the list.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <blockquote className="max-w-measure border-l-2 border-border pl-3 text-table text-pretty text-muted-foreground">{next.text}</blockquote>
+          <blockquote className="max-w-measure border-l-2 border-border pl-3 text-table text-pretty text-muted-foreground">{heading ?? next.text}</blockquote>
           {error && (
             <FormError>
               {error}
             </FormError>
           )}
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep them apart</AlertDialogCancel>
-            <Button pending={pending} onClick={() => run(join, { requirement_id: requirementId, next_id: next.id }, () => setOpen(false))}>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <Button pending={pending} onClick={() => run(join, { requirement_id: requirementId, next_id: next.id }, () => { setOpen(false); onDone?.(); }, undefined, { undo: heading === undefined ? undefined : unjoin })}>
               Join
             </Button>
           </AlertDialogFooter>

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { span } from "@/lib/rfp/lifecycle";
 import type { Db } from "@/lib/domain/db";
 import { project_milestones, tasks, workflow_events } from "@/lib/domain/schema";
@@ -6,7 +6,9 @@ import type * as E from "@/lib/domain/enums";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { kickoffAndProjectPlanGeneratorTask, type KickoffAndProjectPlanInput } from "@/lib/ai-gateway/tasks/kickoff-and-project-plan-generator";
 import { decisionInputs, emit, latestPackage, loadRfp, requireState, timeToDeadline, transition, type DecisionInputs } from "./context";
-import { assignTier, latestTierRecommendation, recommendTier, TIER_DELIVERABLES, tierHistory, type AssignTierResult, type SupportTier } from "./tier";
+import { recordEvent } from "@/lib/domain/events";
+import { assignTier, currentTierAssignment, latestTierRecommendation, recommendTier, TIER_DELIVERABLES, tierHistory, type AssignTierResult, type SupportTier } from "./tier";
+import { CONFIRMED_EVENT, type ConfirmedRecord } from "./unconfirm";
 import { keepWinThemes, pastBidNotes, scoringText, winThemeInputs, type WinTheme } from "./win-themes";
 import { buyerContext, keepKickoffDrafts } from "./kickoff-drafts";
 
@@ -127,9 +129,18 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
     return new Date(t).toISOString();
   };
 
-  // A re-plan replaces the generated plan rather than stacking a second copy.
-  db.delete(tasks).where(eq(tasks.rfp_id, rfp_id)).run();
-  db.delete(project_milestones).where(eq(project_milestones.rfp_id, rfp_id)).run();
+  // D-545: the plan can be approved before a plan is drafted, so a plan that lands after approval adds to an
+  // empty plan and never replaces one: people work from it by then. Read now, after the model's run.
+  const now = loadRfp(db, rfp_id).lifecycle_state;
+  const approvedNow = now !== "pursue_approved" && now !== "tier_assigned";
+  if (approvedNow && db.select({ id: project_milestones.milestone_id }).from(project_milestones).where(eq(project_milestones.rfp_id, rfp_id)).get())
+    return skipped("The plan is approved and has milestones, so this plan was not used. Change the milestones on Plan & assign.", cost);
+  // A re-plan replaces the generated plan rather than stacking a second copy. Tasks a person added stay,
+  // and so does their link to a milestone, which the new plan's milestones replace.
+  db.delete(tasks).where(and(eq(tasks.rfp_id, rfp_id), isNotNull(tasks.ai_run_id))).run();
+  const generated = db.select({ id: project_milestones.milestone_id }).from(project_milestones).where(and(eq(project_milestones.rfp_id, rfp_id), isNotNull(project_milestones.ai_run_id))).all().map((m) => m.id);
+  if (generated.length) db.update(tasks).set({ milestone_id: null }).where(and(eq(tasks.rfp_id, rfp_id), isNull(tasks.ai_run_id), inArray(tasks.milestone_id, generated))).run();
+  db.delete(project_milestones).where(and(eq(project_milestones.rfp_id, rfp_id), isNotNull(project_milestones.ai_run_id))).run();
 
   const milestoneRows: MilestoneRow[] = [];
   const idByType = new Map<string, string>();
@@ -265,8 +276,8 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
   const rfp = loadRfp(db, input.rfp_id);
   requireState(rfp, ["tier_assigned"], "Plan approval");
 
+  // D-545: a plan with no milestones yet is approved as it stands; the events say so.
   const milestones = db.select().from(project_milestones).where(eq(project_milestones.rfp_id, input.rfp_id)).all();
-  if (milestones.length === 0) throw new Error("Generate the project plan before approving it.");
 
   const correlation_id = input.correlation_id ?? `decide-${input.rfp_id}`;
   const actor = { actor_id: approved_by, actor_type: "user" as const };
@@ -283,8 +294,8 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
     to: "kickoff_pending",
     correlation_id,
     ...actor,
-    reason: `${approved_by} approved the project plan.`,
-    metadata: { milestones: milestones.length },
+    reason: milestones.length ? `${approved_by} approved the project plan.` : `${approved_by} approved the plan with no milestones drafted yet.`,
+    metadata: { milestones: milestones.length, ...(milestones.length ? {} : { no_plan: true }) },
   });
   if (waiver) {
     emit(db, {
@@ -334,9 +345,9 @@ export interface ConfirmTierAndPlanInput {
 
 export type ConfirmTierAndPlanResult =
   /** The tier is on the record and the plan approved: the RFP is drafting. */
-  | { status: "approved"; tier: AssignTierResult | null; plan: ApprovePlanResult }
+  | { status: "approved"; tier: AssignTierResult | null; plan: ApprovePlanResult; confirmed_event_id: string }
   /** The tier differs from the one the plan was drafted for: it is recorded, and the plan needs redrawing for it. */
-  | { status: "replan"; tier: AssignTierResult };
+  | { status: "replan"; tier: AssignTierResult; confirmed_event_id: string };
 
 /**
  * "Confirm tier and plan", one act. From pursue approved it records the tier
@@ -350,20 +361,39 @@ export function confirmTierAndPlan(db: Db, input: ConfirmTierAndPlanInput): Conf
   if (!confirmed_by) throw new Error("Confirming the tier and plan needs the person confirming them.");
   const rfp = loadRfp(db, input.rfp_id);
   requireState(rfp, span("pursue_approved", "tier_assigned"), "Confirming the tier and plan");
-  if (!db.select({ id: project_milestones.milestone_id }).from(project_milestones).where(eq(project_milestones.rfp_id, input.rfp_id)).get()) {
-    throw new Error("The plan is not drafted yet. Draft it from this page, then confirm.");
-  }
+  // D-545: with no plan drafted yet, the tier and an empty plan are confirmed together; nothing waits for a redraw.
+  const hasPlan = !!db.select({ id: project_milestones.milestone_id }).from(project_milestones).where(eq(project_milestones.rfp_id, input.rfp_id)).get();
   // A plan drafted before the tier was recorded on its event was drafted for the tier assigned then.
   const drafted = planTier(db, input.rfp_id) ?? rfp.support_tier;
   const correlation_id = input.correlation_id ?? `decide-${input.rfp_id}`;
   const changesTier = rfp.lifecycle_state === "pursue_approved" || rfp.support_tier !== input.tier;
+  // D-558: what the confirm found, so Undo (plan_unconfirm) puts back exactly that and nothing a later act wrote.
+  const before: ConfirmedRecord["before"] = {
+    lifecycle_state: rfp.lifecycle_state,
+    support_tier: rfp.support_tier,
+    assignment_id: currentTierAssignment(db, input.rfp_id)?.support_tier_assignment_id ?? null,
+    next_action: rfp.next_action,
+    next_action_due_at: rfp.next_action_due_at,
+  };
+  const confirmed = (outcome: ConfirmedRecord["outcome"], tier: AssignTierResult | null) =>
+    recordEvent(db, {
+      correlation_id,
+      rfp_id: input.rfp_id,
+      event_type: CONFIRMED_EVENT,
+      actor_type: "user",
+      actor_id: confirmed_by,
+      reason: outcome === "replan" ? "Tier recorded; the plan is redrawn for it." : "Tier and plan confirmed.",
+      related_object_type: "rfp_opportunity",
+      related_object_id: input.rfp_id,
+      metadata: { outcome, before, assignment_id: tier?.assignment.support_tier_assignment_id ?? null } satisfies ConfirmedRecord,
+    }).event_id;
   return db.transaction(() => {
     const tier = changesTier
       ? assignTier(db, { rfp_id: input.rfp_id, assigned_tier: input.tier, assigned_by: confirmed_by, override_reason: input.override_reason, correlation_id })
       : null;
-    if (tier && drafted !== input.tier) return { status: "replan" as const, tier };
+    if (tier && hasPlan && drafted !== input.tier) return { status: "replan" as const, tier, confirmed_event_id: confirmed("replan", tier) };
     const plan = approvePlan(db, { rfp_id: input.rfp_id, approved_by: confirmed_by, kickoff_waiver_reason: input.kickoff_waiver_reason, correlation_id });
-    return { status: "approved" as const, tier, plan };
+    return { status: "approved" as const, tier, plan, confirmed_event_id: confirmed("approved", tier) };
   });
 }
 

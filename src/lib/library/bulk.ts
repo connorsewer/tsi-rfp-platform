@@ -71,8 +71,8 @@ export function bulkAssignOwner(db: Db, input: { ids: string[]; owner_id: string
     for (const id of new Set(input.ids)) if (assignContentOwner(db, { content_item_id: id, owner_id: owner, actor_id: input.actor_id, reason: input.reason, batch_id }).ok) changed += 1;
   });
   const skipped = new Set(input.ids).size - changed;
-  if (!changed) return { ok: false, message: owner ? `${person!.name} already owns ${skipped === 1 ? "it" : "all of them"}.` : "None of them has an owner to clear." };
-  return { ok: true, batch_id, changed, skipped, message: `${owner ? `${person!.name} owns` : "Owner cleared on"} ${entries(changed)}.${skippedText(skipped, "already had that owner")}` };
+  if (!changed) return { ok: false, message: owner ? `${person!.name} is already the expert on ${skipped === 1 ? "it" : "all of them"}.` : "None of them has an expert to clear." };
+  return { ok: true, batch_id, changed, skipped, message: `${owner ? `${person!.name} is the expert on` : "Expert cleared on"} ${entries(changed)}.${skippedText(skipped, "already had that expert")}` };
 }
 
 export function bulkRetag(db: Db, input: { ids: string[]; field: TagField; add?: string[]; remove?: string[]; actor_id: string; reason?: string }): BulkResult {
@@ -238,13 +238,28 @@ export function bulkTrustDecision(
 const UNDOABLE = ["content.owner_assigned", "content.retagged", "content.review_date_set", "content.trust_status_changed"] as const;
 export const undoId = (batch_id: string) => `${batch_id}:undo`;
 
+/** The kinds anyone signed in may change in bulk (D-554): who is the expert, and when it is next checked. */
+const KEEPER_KINDS: ReadonlySet<string> = new Set(["content.owner_assigned", "content.review_date_set"]);
+
+/** True when every undoable event in the batch is one anyone signed in could have made. */
+export function keeperBatch(db: Db, batch_id: string): boolean {
+  const kinds = db
+    .selectDistinct({ t: workflow_events.event_type })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.correlation_id, batch_id), inArray(workflow_events.event_type, [...UNDOABLE])))
+    .all();
+  return kinds.length > 0 && kinds.every((k) => KEEPER_KINDS.has(k.t));
+}
+
 /**
  * Puts back what one bulk change moved, entry by entry, as new events (the log stays
  * append-only). An entry someone changed again since keeps the later change.
  */
-export function undoBulkChange(db: Db, input: { batch_id: string; actor_id: string }): BulkResult {
+export function undoBulkChange(db: Db, input: { batch_id: string; actor_id: string; may_edit: boolean }): BulkResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   if (!input.batch_id.startsWith("bulk-")) return { ok: false, message: "That is not a bulk change." };
+  // D-554: anyone signed in sets experts and review dates, so anyone undoes a batch of only those. A batch with topics or trust decisions in it stays an editor's.
+  if (!input.may_edit && !keeperBatch(db, input.batch_id)) return { ok: false, message: "Only an editor can undo a change to topics or trust decisions." };
   if (db.select({ s: workflow_events.sequence }).from(workflow_events).where(eq(workflow_events.correlation_id, undoId(input.batch_id))).get()) return { ok: false, message: "That change was already undone." };
   const events = db
     .select()
