@@ -12,7 +12,7 @@ const TABS = [
   { href: "/content/review", label: "To review", count: "review" },
   { href: "/content/inbox", label: "From RFPs", count: "inbox" },
   { href: "/content/facts", label: "Facts", count: null },
-  { href: "/content/owners", label: "Owners", count: null },
+  { href: "/content/owners", label: "Experts", count: null },
 ] as const;
 
 /** The Library views that are not an entry's id, so `/content/<id>` is an entry. */
