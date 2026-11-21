@@ -83,7 +83,6 @@ export const EXPERT_ACTIONS = {
         versions: { [`experts:${i.rfp_id}`]: digest(changing.map((r) => [r.requirement_id, expertState(r)])) },
       };
     },
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: (i, { db, principal }) => {
       const to = targetWords(db, i);

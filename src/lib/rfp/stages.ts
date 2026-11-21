@@ -19,6 +19,8 @@ export interface SubView {
   only?: "matrix";
   /** D-531: lights its Lite tab but sits in no Lite views row, reached another way (Overview through Full, Activity from Start's foot). */
   offRow?: true;
+  /** Its name in Lite's More views, where the plain label would repeat its tab's name ("Plan" under Plan). */
+  liteLabel?: string;
 }
 
 export interface Stage {
@@ -36,17 +38,17 @@ export const STAGES: Stage[] = [
     about: "Read the files, check the requirements and gates, and decide whether to pursue",
     // Triage's own work, in the order Nikki does it. The routes are unchanged.
     sub: [
-      { path: "package", label: "Files and checks", lite: "plan" },
-      { path: "requirements", label: "Requirements", lite: "plan" },
-      { path: "extraction", label: "Fields", lite: "plan" },
+      { path: "package", label: "Files and checks", lite: "start" },
+      { path: "requirements", label: "Requirements", lite: "start" },
+      { path: "extraction", label: "Fields", lite: "start" },
       { path: "decision", label: "Decision", lite: "decide" },
     ],
   },
   { key: "plan", label: "Plan & assign", about: "Kick-off, the plan, who owns what, and the questions to ask the buyer",
     sub: [
-      { path: "plan", label: "Plan", lite: "plan" },
+      { path: "plan", label: "Plan", lite: "start", liteLabel: "Kick-off and owners" },
       // D-251: what TSI asked the buyer and what came back, beside the questions deadline the plan shows.
-      { path: "qa", label: "Buyer Q&A", lite: "plan" },
+      { path: "qa", label: "Buyer Q&A", lite: "start" },
     ],
   },
   {
@@ -134,7 +136,7 @@ function bestView(joined: string, search: string): SubView | null {
   return best?.sub ?? null;
 }
 
-export type LiteTabKey = "start" | "plan" | "draft" | "signoff" | "send" | "decide";
+export type LiteTabKey = "start" | "draft" | "signoff" | "send" | "decide";
 
 export interface LiteTab {
   key: LiteTabKey;
@@ -147,12 +149,12 @@ export interface LiteTab {
 
 /**
  * D-516: Signet Lite's tabs, in order. Lite is a lens: the same pages, records and acts as Full, with
- * five tabs on the RFP bar instead of six stages. Which view lights which tab is on the view itself
+ * four tabs on the RFP bar instead of six stages (upload-to-draft P2: Plan folds into Start, which lists what needs a
+ * person; the Plan views stay under Start in More views). Which view lights which tab is on the view itself
  * (`SubView.lite`); the tab on screen still lists its views until its own page holds that work.
  */
 export const LITE_TABS: LiteTab[] = [
   { key: "start", label: "Start", path: START_PATH },
-  { key: "plan", label: "Plan", path: "requirements" },
   { key: "draft", label: "Draft", path: "drafting/document" },
   { key: "signoff", label: "Sign-off", path: "review" },
   { key: "send", label: "Send", path: "export" },
@@ -172,9 +174,24 @@ export function locateLiteTab(rest: string[], search = ""): { tab: LiteTab | nul
   return { tab: LITE_TABS.find((p) => p.key === sub?.lite) ?? null, sub };
 }
 
-/** The views a Lite tab holds, in Full's order: the row under the tab until its own page holds the work. */
+/** The views a Lite tab holds, in Full's order. The breadcrumb reads it; the bar lists them in "More views". */
 export function liteTabViews(key: LiteTabKey): SubView[] {
   return [...APART_VIEWS, ...STAGES.flatMap((s) => s.sub)].filter((v) => v.lite === key && !v.offRow);
+}
+
+/**
+ * Gap review item 1: Lite shows no second row of views. Every other view sits in one "More views" menu, grouped by the
+ * Lite tab it lights, so any view is two presses away (open the menu, choose the view). A tab's own page is the tab
+ * itself, so it is not listed again; a view that shows only while the RFP has it (the matrix) follows `has`.
+ */
+export function liteMoreViews(has: { matrix?: boolean } = {}, current?: LiteTabKey): { tab: LiteTab; views: SubView[] }[] {
+  const all = [...APART_VIEWS, ...STAGES.flatMap((s) => s.sub)];
+  const groups = LITE_TABS.map((tab) => ({
+    tab,
+    views: all.filter((v) => v.lite === tab.key && v.path !== tab.path && (!v.only || has[v.only])),
+  })).filter((g) => g.views.length > 0);
+  // The tab on screen comes first, so the menu opens on where the person is.
+  return current ? [...groups.filter((g) => g.tab.key === current), ...groups.filter((g) => g.tab.key !== current)] : groups;
 }
 
 /** Where /rfps/[id] lands in Lite: Start. */

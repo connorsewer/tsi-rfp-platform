@@ -237,6 +237,10 @@ const CASES: Record<
   },
   requirement_edit: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, text: "Name three client references.", label: "4.2", mandatory_level: "scored", kind: "question", heading_level: null }) },
   requirement_set_kinds: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.pricing.requirement_id], kind: "heading", heading_level: 2 }) },
+  requirement_set_kinds_each: {
+    input: (s) => ({ rfp_id: s.rfp_id, marks: [{ kind: "boilerplate", requirement_ids: [s.pricing.requirement_id] }, { kind: "instruction", requirement_ids: [s.phones.requirement_id] }] }),
+    changes: 2,
+  },
   requirement_set_levels: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], mandatory_level: "requested" }), changes: 2 },
   requirement_remove: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.phones.requirement_id }) },
   // D-352: Neil removed it by hand, earlier: undoing Ask's put back removes it again, under Neil's removal.
@@ -300,6 +304,11 @@ const CASES: Record<
   proposal_save_choices: { input: (s) => ({ rfp_id: s.rfp_id, answers: "approved", fields: { buyer_name: "Dana Ruiz", salutation: "Ms. Ruiz" } }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/proposal`] },
   fact_set_owner: {
     input: () => ({ fact_id: "app-uptime", owner_id: "p-walt", backup_id: "p-neil", review_every_days: 90 }),
+    pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
+  },
+  // D-554: the writer who keeps the fact up to date comes off again.
+  fact_set_writer: {
+    input: () => ({ fact_id: "app-uptime", writer_id: "p-neil" }),
     pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
   },
   // D-211: comments, as the person. A new one comes off; Neil's thread gets Ask's reply, resolve or reopen; Joana's own words change or go, and come back.
@@ -449,6 +458,7 @@ const CASES: Record<
   area_rename: { input: () => ({ domain: "claims", subject: "Medical billing", line_of_business: null, to: "Billing and claims" }), role: "super_admin", pages: () => ["/people"] },
   // The Library: an entry's own acts, the bulk ones over two entries, and the expert map's owners.
   library_entry_set_owner: library({ content_item_id: "ci-policy", owner_id: "p-neil", reason: null }),
+  library_entry_set_writer: library({ content_item_id: "ci-policy", writer_id: "p-neil" }),
   library_entry_set_tags: library({ content_item_id: "ci-policy", field: "topic", values: ["information_security", "finance"] }),
   library_entry_set_type: library({ content_item_id: "ci-policy", content_type: "policy_or_control" }),
   // Both suggestions, and a date with a cadence, are two changes each: Undo names the topic and the line of business, the date and the cadence.
@@ -1203,7 +1213,7 @@ describe("Undo this turn on Draft › Proposal and the registry", () => {
     const admin: Principal = { ...asAsk, role: "super_admin" };
     await run(s.db, "fact_set_owner", admin, { fact_id: "app-uptime", owner_id: "p-walt", backup_id: null, review_every_days: null });
     expect(steward(s.db)).toMatchObject({ owner_id: "p-walt", backup_id: null, review_every_days: 365 });
-    expect(undoTurn(s.db, atButton("super_admin"), turn_id)).toMatchObject({ ok: true, reversed: ["Set the owner of “Uptime”"] });
+    expect(undoTurn(s.db, atButton("super_admin"), turn_id)).toMatchObject({ ok: true, reversed: ["Set the expert on “Uptime”"] });
     expect(steward(s.db)).toBeUndefined();
 
     const again = turnOf(s.db, s.rfp_id);
@@ -1212,7 +1222,7 @@ describe("Undo this turn on Draft › Proposal and the registry", () => {
     expect(undoTurn(s.db, atButton("super_admin"), again.turn_id)).toMatchObject({
       ok: false,
       code: "moved_on",
-      kept: [{ what: "Set the owner of “Uptime”", why: "Who keeps “Uptime” has changed since, so it stays as it is now." }],
+      kept: [{ what: "Set the expert on “Uptime”", why: "Who keeps “Uptime” has changed since, so it stays as it is now." }],
     });
     expect(steward(s.db)).toMatchObject({ owner_id: "p-walt", backup_id: null, review_every_days: 90 });
   });

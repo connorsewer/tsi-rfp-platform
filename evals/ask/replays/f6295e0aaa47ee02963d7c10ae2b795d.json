@@ -1,0 +1,77 @@
+{
+ "key": "f6295e0aaa47ee02963d7c10ae2b795d",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d668e1ab84c98bc006b011b697c4487d2ab9adca84ec0474b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d668e1ab84c98bc006b011b697c4487d2ab9adca84ec0474b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d668e1ab84c98bc006b011b697c4487d2ab9adca84ec0474b",
+   "delta": "Fill in the card with your own words about how the response meets portal instruction #41, then press it. That will record the confirmation under your name. #41 is still open until you do. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d668e1ab84c98bc006b011b697c4487d2ab9adca84ec0474b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d668e1ab84c98bc006b011b697c4487d2ab9adca84ec0474b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11065,
+     "noCache": 3,
+     "cacheRead": 10815,
+     "cacheWrite": 247
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11065,
+     "input_tokens_details": {
+      "cache_write_tokens": 247,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 247
+      },
+      "cached_tokens": 10815
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11132
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d668e1ab84c98bc006b011b68cd0c87d2a8853189f69fb432",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

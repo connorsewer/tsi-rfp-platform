@@ -104,14 +104,14 @@ export function toConfirm(r: OpenWorkReads): { answers: number; blanks: string[]
 }
 
 /** Gates a person has not decided, and how many wait on each expert (a person, or a department as `dept:<id>`). */
-export function gatesNotDecided(r: OpenWorkReads): { refs: string[]; open: boolean; byExpert: ByPerson } {
-  const rows = r.db
+export function gatesNotDecided(r: OpenWorkReads): { ids: string[]; refs: string[]; open: boolean; byExpert: ByPerson } {
+  const ids = r.db
     .select({ requirement_id: requirement_gates.requirement_id })
     .from(requirement_gates)
     .where(and(eq(requirement_gates.rfp_id, r.rfp_id), eq(requirement_gates.final_disposition, "unresolved")))
-    .all();
-  const refs = rows.map((g) => r.ref(g.requirement_id, "a requirement"));
-  return { refs, open: refs.length > 0, byExpert: tally(rows.map((g) => r.expertOf(g.requirement_id))) };
+    .all()
+    .map((g) => g.requirement_id);
+  return { ids, refs: ids.map((id) => r.ref(id, "a requirement")), open: ids.length > 0, byExpert: tally(ids.map((id) => r.expertOf(id))) };
 }
 
 /** The buyer's forms and exhibits (D-150, D-021, D-024), and the package items marked pricing or submission form. */

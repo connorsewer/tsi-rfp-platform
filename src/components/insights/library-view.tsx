@@ -2,7 +2,7 @@ import { libraryProgress, reviewCount, type LibraryReviewProgress } from "@/lib/
 import { monthDay } from "@/lib/format/date";
 import { countGrouped } from "@/lib/format/count";
 import { ClockAlert } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { fmt, topicLabel } from "@/components/library/labels";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";

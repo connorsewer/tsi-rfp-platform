@@ -5,6 +5,7 @@ import * as S from "@/lib/domain/schema";
 import { openWork, stopping } from "@/lib/rfp/open-work";
 import { finalQaCards } from "./final-qa-start";
 import { sendPage } from "./send-page";
+import { submissionChecklist } from "./submission";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -61,5 +62,34 @@ describe("S5a: the Send page's stops", () => {
     vi.stubEnv("FINAL_QA_START", "press");
     expect(finalQaCards(db, rfp_id, "in_qa")).toMatchObject({ draft: null });
     expect(finalQaCards(db, rfp_id, "in_qa").review?.note).toMatch(/^Usually checked before signing off final QA\./);
+  });
+});
+
+describe("S-34: the Send list says each fact once, and the Checklist keeps each row whole", () => {
+  /** The seed, with a second question that is drafted and not approved. */
+  function withOpenQuestion() {
+    const { db, rfp_id } = seed();
+    const req = db.insert(S.requirements).values({ rfp_id, requirement_text: "Question 1.02", normalized_requirement: "1.02", category: "general", source_label: "1.02", ordinal: 2, mandatory_level: "requested" }).returning().get();
+    db.insert(S.response_items).values({ rfp_id, requirement_id: req.requirement_id, response_text: "Draft.", status: "drafted" }).run();
+    return { db, rfp_id };
+  }
+
+  it("leaves the not-done count off the Final QA stop, which the questions stop already says", () => {
+    vi.stubEnv("FINAL_QA_START", "press");
+    const { db, rfp_id } = withOpenQuestion();
+    const stops = sendPage(db, rfp_id, NOW).stops;
+    // D-481 step 3: the questions are said on their own line (one per writer), never again on Final QA's.
+    expect(stops.some((s) => s.key.startsWith("questions_approved"))).toBe(true);
+    expect(stops.find((s) => s.key === "final_qa")?.problem).toBe("Final QA is not signed off.");
+    // The Checklist row stays whole, so Ask can quote it on its own.
+    expect(submissionChecklist(db, rfp_id, NOW).find((i) => i.key === "final_qa")?.detail).toBe("Final QA is not started. 1 of 2 questions is not done yet.");
+  });
+
+  it("keeps a lifecycle reason: an RFP past final QA without a sign-off says so, with a question not done", () => {
+    vi.stubEnv("FINAL_QA_START", "press");
+    const { db, rfp_id } = withOpenQuestion();
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "submission_ready" }).run();
+    const stop = sendPage(db, rfp_id, NOW).stops.find((s) => s.key === "final_qa");
+    expect(stop?.problem).toContain("went past final QA without a sign-off");
   });
 });

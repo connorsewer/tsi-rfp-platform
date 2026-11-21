@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { span } from "@/lib/rfp/lifecycle";
 import type { Db } from "@/lib/domain/db";
 import { ai_runs, rfp_opportunities, support_tier_assignments } from "@/lib/domain/schema";
@@ -8,6 +8,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { supportTierRecommenderTask, type SupportTierRecommenderInput } from "@/lib/ai-gateway/tasks/support-tier-recommender";
 import { SupportTierRecommendationSchema } from "@/lib/ai-gateway/task-schemas";
 import { decisionInputs, emit, latestPackage, loadRfp, requireState, transition } from "./context";
+import { reasonOrNone } from "@/lib/domain/reasons";
 
 /**
  * WO-decide item 5. The support tier is a separate question from the pursue
@@ -179,10 +180,8 @@ export function assignTier(db: Db, input: AssignTierInput): AssignTierResult {
   const recommended_tier = suggested ?? input.assigned_tier;
 
   const override_flag = input.assigned_tier !== recommended_tier;
-  const override_reason = input.override_reason?.trim() ?? "";
-  if (override_flag && !override_reason) {
-    throw new Error(`This is an override of the recommended ${recommended_tier.replace(/_/g, " ")} tier. Say why.`);
-  }
+  // D-545 (NB-4): a tier that differs from the suggestion is recorded as an override, with "No reason given." when none is written.
+  const override_reason = reasonOrNone(input.override_reason);
 
   const correlation_id = input.correlation_id ?? `decide-${input.rfp_id}`;
   const row = db
@@ -253,14 +252,35 @@ export function assignTier(db: Db, input: AssignTierInput): AssignTierResult {
   };
 }
 
-/** Assignments for the RFP, newest first. A re-assignment never rewrites the first one. */
+/**
+ * Assignments in force for the RFP, newest first. A re-assignment never rewrites the first one, and one an Undo of
+ * Confirm tier and plan took back (`withdrawn_at`, D-558) is left out: its event stays in Activity. Every read of
+ * the table goes through here or `currentTierAssignment` (tier-reads.test.ts).
+ */
 export function tierHistory(db: Db, rfp_id: string): TierAssignmentRow[] {
   return db
     .select()
     .from(support_tier_assignments)
-    .where(eq(support_tier_assignments.rfp_id, rfp_id))
-    .orderBy(desc(support_tier_assignments.assigned_at))
+    .where(and(eq(support_tier_assignments.rfp_id, rfp_id), isNull(support_tier_assignments.withdrawn_at)))
+    .orderBy(desc(support_tier_assignments.assigned_at), sql`rowid desc`)
     .all();
+}
+
+/** D-558. The tier assignment in force: the newest one not taken back, or null. */
+export function currentTierAssignment(db: Db, rfp_id: string): TierAssignmentRow | null {
+  return (
+    db
+      .select()
+      .from(support_tier_assignments)
+      .where(and(eq(support_tier_assignments.rfp_id, rfp_id), isNull(support_tier_assignments.withdrawn_at)))
+      .orderBy(desc(support_tier_assignments.assigned_at), sql`rowid desc`)
+      .get() ?? null
+  );
+}
+
+/** D-558. Undo of Confirm tier and plan takes its assignment back; the row stays as history. */
+export function withdrawTierAssignment(db: Db, support_tier_assignment_id: string): void {
+  db.update(support_tier_assignments).set({ withdrawn_at: new Date().toISOString() }).where(eq(support_tier_assignments.support_tier_assignment_id, support_tier_assignment_id)).run();
 }
 
 /** Thresholds as configuration, marked unapproved, exactly as the prompt must see them. */

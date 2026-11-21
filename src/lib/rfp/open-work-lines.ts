@@ -2,6 +2,7 @@ import type { Db } from "@/lib/domain/db";
 import { departments } from "@/lib/domain/schema";
 import { qaStartsItself } from "@/lib/export/final-qa-start";
 import { sendChecksAtApproval } from "@/lib/export/send-rules";
+import { refList } from "@/lib/export/submission";
 import { plural } from "@/lib/format/count";
 import { peopleNames } from "@/lib/people/roster";
 import type { ByPerson } from "./open-work-kinds";
@@ -104,7 +105,7 @@ function checkWords(item: OpenItem, facts: OpenWork["facts"], qaStartsItself: bo
     case "signed_forms":
       return "No signed form is marked.";
     case "compliance_matrix":
-      return `${n(k, "mandatory requirement")} ${is(k)} not met yet.`;
+      return mandatoryWords(facts.mandatory.matrix.blocking, new Set(facts.gates.ids));
     case "printed_matrix":
       return "The buyer's compliance matrix has rows to finish.";
     case "draft_checks":
@@ -116,10 +117,24 @@ function checkWords(item: OpenItem, facts: OpenWork["facts"], qaStartsItself: bo
     case "submit_checks":
       return sendChecksAtApproval() ? "The submission instructions are not read yet." : checksToConfirm("Submit", facts.submit);
     case "final_qa":
+      // S-34: a lifecycle reason stays; the questions not done are said on their own line.
+      if (facts.qa.state === "not_ready" && facts.qa.past) return facts.qa.reason;
       return qaStartsItself ? "Final QA is not marked done." : "Final QA is not signed off.";
     default:
       return "Something is open.";
   }
+}
+
+/**
+ * S-34: one line per fact. An undecided gate is said once, on the gates line, so the mandatory line names
+ * only the other open requirements.
+ */
+export function mandatoryWords(blocking: { id: string; ref: string }[], undecidedGates: Set<string>): string {
+  const others = blocking.filter((r) => !undecidedGates.has(r.id));
+  const requirements = (k: number) => (k === 1 ? "1 mandatory requirement" : `${k} mandatory requirements`);
+  if (others.length === blocking.length) return `${requirements(others.length)} still open: ${refList(others.map((r) => r.ref))}.`;
+  if (others.length === 0) return "Each mandatory requirement still open is an undecided gate, listed on the gates row.";
+  return `${requirements(others.length)} still open besides the undecided gates: ${refList(others.map((r) => r.ref))}.`;
 }
 
 /** The kinds that wait on a draft answer before a person can do them. */

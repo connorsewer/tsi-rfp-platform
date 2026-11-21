@@ -19,7 +19,6 @@ type Said = { ok: boolean; message: string };
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 const input = z.object({ rfp_id, job_id: z.string().nullish().describe("The stopped job's id from the status line's button, or null for the step stopped on the RFP's status line.") });
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 
 const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
 
@@ -56,7 +55,6 @@ export const STEP_ACTIONS = {
     input,
     preview: (i, { db }) => preview(db, i, true),
     lasting: "The step runs its model again, charged to you, and its result replaces what it last left.",
-    rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const job = target(db, i);
       if (!job) return refusal("step_not_stopped");
@@ -76,7 +74,6 @@ export const STEP_ACTIONS = {
     input,
     preview: (i, { db }) => preview(db, i, false),
     lasting: "The stopped step leaves the status line, and only running it again from its page brings its result back.",
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const job = target(db, i);
       if (!job) return refusal("step_not_stopped");
