@@ -133,8 +133,15 @@ export function mandatoryWords(blocking: { id: string; ref: string }[], undecide
   const others = blocking.filter((r) => !undecidedGates.has(r.id));
   const requirements = (k: number) => (k === 1 ? "1 mandatory requirement" : `${k} mandatory requirements`);
   if (others.length === blocking.length) return `${requirements(others.length)} still open: ${refList(others.map((r) => r.ref))}.`;
-  if (others.length === 0) return "Each mandatory requirement still open is an undecided gate, listed on the gates row.";
+  if (others.length === 0) return "Each mandatory requirement still open is an undecided gate, listed with the gates.";
   return `${requirements(others.length)} still open besides the undecided gates: ${refList(others.map((r) => r.ref))}.`;
+}
+
+/** A line's count: what its words name. The mandatory line names the requirements that are not undecided gates (S-34). */
+function countOf(item: OpenItem, facts: OpenWork["facts"]): number {
+  if (item.check !== "compliance_matrix") return Math.max(1, item.refs.length);
+  const gates = new Set(facts.gates.ids);
+  return Math.max(1, facts.mandatory.matrix.blocking.filter((r) => !gates.has(r.id)).length);
 }
 
 /** The kinds that wait on a draft answer before a person can do them. */
@@ -167,8 +174,10 @@ export function openLines(work: OpenWork, ctx: LineContext): OpenLine[] {
     if (item.check === "questions_approved") [can, when] = [false, "Starts when the RFP has questions."];
     else if (NEEDS_A_DRAFT.has(item.check) && !drafted) [can, when] = [false, "Starts when a draft answer exists."];
     // Final QA's own state says whether it can start (it counts the questions not done).
-    else if (item.check === "final_qa" && facts.qa.state === "not_ready") [can, when] = [false, "Starts when every question is approved."];
-    lines.push({ ...base, key: item.check, person: undefined, count: Math.max(1, item.refs.length), words: checkWords(item, facts, ctx.qaStartsItself), can, when, place: can ? place : null });
+    // A sign-off can go on the record at any time (D-545), so an RFP that went past final QA can start it now.
+    else if (item.check === "final_qa" && facts.qa.state === "not_ready" && !facts.qa.past) [can, when] = [false, "Starts when every question is approved."];
+    // Every line keeps its place: a line that usually waits is still a record a person can make now (D-545).
+    lines.push({ ...base, key: item.check, person: undefined, count: countOf(item, facts), words: checkWords(item, facts, ctx.qaStartsItself), can, when, place });
   }
   // Grouped as Design drew it, keeping the order the work happens inside each group.
   const rank = new Map(OPEN_WORK_GROUPS.map((g, i) => [g.key, i]));

@@ -90,7 +90,7 @@ describe("D-481 step 3: open work's lines", () => {
     const { db, rfp_id } = seed({ drafted: false });
     const { lines } = rfpOpenWork(db, rfp_id, { now: NOW });
     const qa = lines.find((l) => l.check === "final_qa")!;
-    expect(qa).toMatchObject({ can: false, when: "Starts when every question is approved.", place: null });
+    expect(qa).toMatchObject({ can: false, when: "Starts when every question is approved.", place: { href: `/rfps/${rfp_id}/review/final-qa`, words: expect.any(String) } });
     const waiting = lines.filter((l) => ["compliance_matrix", "addenda_read", "submit_checks"].includes(l.check));
     expect(waiting.map((l) => l.check)).toEqual(["addenda_read", "submit_checks"]);
     for (const l of waiting) expect(l).toMatchObject({ can: false, when: "Starts when a draft answer exists." });
