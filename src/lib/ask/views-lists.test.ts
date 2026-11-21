@@ -67,14 +67,15 @@ describe("the intake list's view", () => {
 describe("the RFPs view", () => {
   it("lists the live RFPs in its views, with an agent's ask as a next action marked, and a viewer's next action as theirs", async () => {
     const db = openDb(":memory:");
-    const harbor = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County Collections", issuer_name: "Harbor County", lifecycle_state: "drafting", rfp_lead_id: "nikki.parker", opportunity_owner_id: "nikki.parker", next_action: "Draft the responses" }).returning().get();
+    // Planning, before open work is the list (D-481 step 3), so the row reads Today's top act: the agent's ask.
+    const harbor = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County Collections", issuer_name: "Harbor County", lifecycle_state: "planning", rfp_lead_id: "nikki.parker", opportunity_owner_id: "nikki.parker", next_action: "Draft the responses" }).returning().get();
     db.insert(S.rfp_opportunities).values({ rfp_name: "Maple Ridge Billing", issuer_name: "City of Maple Ridge", lifecycle_state: "won_closed" }).run();
     expect(fileRequest(db, { agent_name: "scout", on_behalf_of: "nikki.parker", kind: "other", rfp_id: harbor.rfp_id, summary: `Check the pricing form. ${PLANTED}` })).toMatchObject({ ok: true });
 
     const live = await read(db, "/rfps");
     expect(live.title).toBe("RFPs");
     const data = live.data as { rfps: Array<{ next: { what: { text: string } } }> };
-    expect(live.data).toMatchObject({ view: "all", summary: "1 RFP · 1 in Draft · 1 closed", rfps: [{ rfp_id: harbor.rfp_id, name: "Harbor County Collections", owner: "Nikki Parker", state: "drafting", next: { what: { untrusted: true, source: "agent_request" } } }] });
+    expect(live.data).toMatchObject({ view: "all", summary: "1 RFP · 1 in Plan & assign · 1 closed", rfps: [{ rfp_id: harbor.rfp_id, name: "Harbor County Collections", owner: "Nikki Parker", state: "planning", next: { what: { untrusted: true, source: "agent_request" } } }] });
     expect(data.rfps[0].next.what.text).toContain("Check the pricing form.");
     expect(JSON.stringify(live.data)).not.toContain("strong fit");
     expect((await read(db, "/rfps?view=closed")).data).toMatchObject({ view: "closed", rfps: [{ name: "Maple Ridge Billing", next: null }] });

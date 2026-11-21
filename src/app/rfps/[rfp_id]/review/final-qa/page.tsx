@@ -23,6 +23,8 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { confirmChecks, setMethodAction } from "../../package/actions";
 import { readResponseAgain, submitSignOffFinalQa, submitStartFinalQa } from "../../submission/actions";
 import { peopleNames } from "@/lib/people/roster";
+import { withLineNote } from "@/lib/rfp/open-work-cards";
+import { rfpOpenWork } from "@/lib/rfp/open-work-lines";
 
 export const metadata = { title: "Final QA · Signet" };
 export const dynamic = "force-dynamic";
@@ -48,7 +50,10 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
   const canStart = (qa.state === "not_ready" || qa.state === "ready") && startRefusal(db, rfp_id) === null;
   const canSignOff = (qa.state === "in_qa" || (qa.state === "not_ready" && !canStart)) && signOffRefusal(db, rfp_id) === null;
   // D-151, D-528, D-529: which checks show here (finalQaCards). They never hold an act.
-  const cards = finalQaCards(db, rfp_id, qa.state);
+  // D-481 step 3 (Design MUST 4): each card leads with open work's own sentence for its checks.
+  const { lines } = rfpOpenWork(db, rfp_id);
+  const { draft, review } = finalQaCards(db, rfp_id, qa.state);
+  const cards = { draft: draft && withLineNote(draft, lines), review: review && withLineNote(review, lines) };
   const whole = responseRead(db, rfp_id);
   const last = lastEvent(db, rfp_id, qa.state === "signed_off" ? "final_qa.signed_off" : "final_qa.started");
 

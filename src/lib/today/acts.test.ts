@@ -3,7 +3,9 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { railCounts } from "@/lib/shell/counts";
+import { questionStates } from "@/lib/review/question-done";
 import { ACT_KINDS, compareActs, doneToday, openActs, REMIND_ROWS, rfpActs, type Act, type Viewer } from "./acts";
+import { rfpOpenWork } from "@/lib/rfp/open-work-lines";
 import { TEAM_QUEUE } from "@/lib/shell/actor";
 import { confirmFieldsDetail, intakeQueue } from "./detail";
 import { reviewIntake } from "@/lib/intake/intake";
@@ -455,27 +457,35 @@ describe("owners and final QA", () => {
     expect(openActs(db, "writer.two", NOW).some((a) => a.kind === "draft_assigned")).toBe(false);
   });
 
-  it("asks for a writer while drafting questions have none, and nothing fills them by itself (D-302)", () => {
+  it("asks for a writer while drafting questions have none, in the RFP's one row for work nobody holds (D-302, D-481 step 3)", () => {
     const { db, sgi } = seed();
     db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
     db.update(S.requirements).set({ proposed_domain_owner_id: null }).where(eq(S.requirements.rfp_id, sgi.rfp_id)).run();
     const n = db.select().from(S.requirements).all().filter((r) => r.rfp_id === sgi.rfp_id && r.kind === "question").length;
-    const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)!;
-    expect(act.title).toBe(`Assign a writer to ${n === 1 ? "1 question" : `${n} questions`}`);
-    expect(act.href).toBe(`/rfps/${sgi.rfp_id}/plan#who-h`);
+    const noWriter = (a: Act) => a.kind === "open_line" && a.rfpId === sgi.rfp_id && !!a.lines?.includes("questions_approved:nobody");
+    const act = openActs(db, NIKKI, NOW).find(noWriter)!;
+    expect(act.id).toBe(`open_line:${sgi.rfp_id}:team`);
+    const notDone = questionStates(db, sgi.rfp_id).filter((q) => !q.done).length;
+    expect(n).toBeGreaterThan(notDone - 1);
+    expect(act.evidenceSummary).toContain(`Assign someone: ${notDone === 1 ? "1 question has" : `${notDone} questions have`} no writer.`);
+    expect(act.title).toMatch(/^\d+ things? to do before the send$/);
+    expect(act.href).toBe(`/rfps/${sgi.rfp_id}/overview#ov-open`);
     // A writer not on the RFP doesn't see it; one named on it does.
     const two = { ids: ["writer.two"], keeper: false, role: "writer" as const };
-    expect(openActs(db, two, NOW).some((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)).toBe(false);
+    expect(openActs(db, two, NOW).some(noWriter)).toBe(false);
     db.update(S.rfp_opportunities).set({ rfp_lead_id: "writer.two" }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
-    expect(openActs(db, two, NOW).some((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)).toBe(true);
+    expect(openActs(db, two, NOW).some(noWriter)).toBe(true);
     db.update(S.requirements).set({ proposed_domain_owner_id: NIKKI }).where(eq(S.requirements.rfp_id, sgi.rfp_id)).run();
-    expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)).toBe(false);
+    expect(openActs(db, NIKKI, NOW).some(noWriter)).toBe(false);
   });
 
   it("offers Start when every question is approved and Sign off while in QA", () => {
-    const { db, qaReady, inQa } = seed();
+    const { db, qaReady, checksDue, inQa } = seed();
     const acts = openActs(db, NIKKI, NOW);
-    expect(acts.filter((a) => a.kind === "start_final_qa").map((a) => a.rfpId)).toEqual([qaReady.rfp_id]);
+    // Checks are records, not gates (Connor, 18 Nov): open Draft checks are a warning on Start, never a reason to hide it.
+    const start = acts.filter((a) => a.kind === "start_final_qa");
+    expect(start.map((a) => a.rfpId).sort()).toEqual([qaReady.rfp_id, checksDue.rfp_id].sort());
+    expect(start.find((a) => a.rfpId === checksDue.rfp_id)!.evidenceSummary).toMatch(/Still open on .*: \d+ things?\. The record keeps (it|them), and the list on the Overview has (it|them)\./);
     const signOff = acts.find((a) => a.kind === "sign_off_final_qa")!;
     expect(signOff).toMatchObject({ rfpId: inQa.rfp_id, title: "Sign off final QA", objectLabel: "In QA · started by you" });
     expect(signOff.href).toMatch(/\/review\/final-qa$/);
@@ -488,22 +498,23 @@ describe("owners and final QA", () => {
     expect(doneToday(db, NIKKI, NOW).map((d) => d.title)).toEqual(["Assigned a question's writer", "Assigned writers to 3 questions"]);
   });
 
-  it("makes a stage's checks the act when they are what stands next, one per RFP (D-151)", () => {
+  it("puts the portal-check lines in the RFP's one row for work nobody holds, never a row each (D-151, D-481 step 3, Design 18 Nov)", () => {
+    // Every portal check on, as before D-529, so the Draft checks are a line here.
+    vi.stubEnv("SEND_CHECKS", "all");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
     const { db, checksDue } = seed();
     const mine = () => openActs(db, NIKKI, NOW).filter((a) => a.rfpId === checksDue.rfp_id);
-    const act = mine().find((a) => a.kind === "stage_checks")!;
-    expect(act).toMatchObject({ title: "Confirm the Draft checks", objectLabel: "Checks due · 2 checks before starting final QA", formKind: "stage_checks" });
-    expect(act.href).toMatch(/\/review\/final-qa$/);
-    expect(mine().some((a) => a.kind === "start_final_qa")).toBe(false);
+    const portal = () => rfpOpenWork(db, checksDue.rfp_id, { now: NOW }).lines.filter((l) => ["draft_checks", "review_checks", "addenda_read", "submit_checks"].includes(l.check));
+    const team = () => mine().find((a) => a.id === `open_line:${checksDue.rfp_id}:team`);
+    expect(portal().some((l) => l.check === "draft_checks")).toBe(true);
+    for (const l of portal()) expect(team()!.lines).toContain(l.key);
+    expect(mine().filter((a) => portal().some((l) => a.title === l.words))).toEqual([]);
+    expect(portal().find((l) => l.check === "draft_checks")!.words).toBe("2 Draft checks to confirm.");
 
     confirmStageChecks(db, { rfp_id: checksDue.rfp_id, stage: "draft", keys: ["questionnaire_sections_checked", "upload_sections_checked"], actor_id: NIKKI });
-    expect(mine().some((a) => a.kind === "stage_checks")).toBe(false);
-    expect(mine().some((a) => a.kind === "start_final_qa")).toBe(true);
-
-    db.update(S.rfp_opportunities).set({ lifecycle_state: "final_qa" }).where(eq(S.rfp_opportunities.rfp_id, checksDue.rfp_id)).run();
-    db.insert(S.workflow_events).values({ correlation_id: "c", rfp_id: checksDue.rfp_id, event_type: "final_qa.started", actor_type: "user", actor_id: NIKKI, event_at: at(0, 1) }).run();
-    expect(mine().filter((a) => a.kind === "stage_checks").map((a) => a.title)).toEqual(["Confirm the Review checks"]);
-    expect(mine().some((a) => a.kind === "sign_off_final_qa")).toBe(false);
+    expect(team()?.lines ?? []).not.toContain("draft_checks");
   });
 
   it("asks for the Triage checks before the decision only, and says when there is no portal (D-151)", () => {
@@ -538,13 +549,13 @@ describe("owners and final QA", () => {
     expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "sign_off_final_qa")).toBe(false);
   });
 
-  it("shows Authorize beside open Submit checks, naming them, never in their place (D-545)", () => {
+  it("shows Authorize beside open Submit checks, never in their place, with what is open as a warning (D-545, D-481 step 3)", () => {
     const { db } = seed();
     const ready = db.insert(S.rfp_opportunities).values({ rfp_name: "Ready", issuer_name: "Issuer", lifecycle_state: "submission_ready", opportunity_owner_id: NIKKI, submission_method: ["portal"] }).returning().get();
     const acts = openActs(db, NIKKI, NOW).filter((a) => a.rfpId === ready.rfp_id);
-    expect(acts.some((a) => a.kind === "stage_checks")).toBe(true);
+    expect(acts.find((a) => a.id === `open_line:${ready.rfp_id}:team`)!.lines).toContain("submit_checks");
     const authorize = acts.find((a) => a.kind === "authorize_submission")!;
-    expect(authorize.evidenceSummary).toMatch(/Still open: .+\. The record keeps (it|them)\./);
+    expect(authorize.evidenceSummary).toMatch(/Still open on .+: \d+ things?\. The record keeps (it|them)/);
   });
 });
 

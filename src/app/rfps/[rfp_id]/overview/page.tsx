@@ -4,6 +4,8 @@ import { onRecord } from "@/components/rfp/on-record";
 import { Measures } from "@/components/rfp/overview/measures";
 import { Lead, leadSub, RecentActivity, yourMove } from "@/components/rfp/overview/next-done";
 import { Noticed } from "@/components/rfp/overview/noticed";
+import { OpenWorkCard } from "@/components/rfp/overview/open-work";
+import { lineNames, lineSub, listsOpenWork, rfpOpenWork } from "@/lib/rfp/open-work-lines";
 import { RunChartView, RunSentence, runHeld } from "@/components/rfp/overview/run-chart";
 import { PageFrame } from "@/components/tsi/page-header";
 import { latestPackage } from "@/lib/decide/context";
@@ -11,7 +13,7 @@ import { getDb } from "@/lib/domain/db";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { rfpOverview } from "@/lib/rfp/overview";
 import { labelInSentence } from "@/lib/rfp/state-words";
-import { myRfpActs } from "@/lib/shell/me";
+import { myRfpActs, myViewer } from "@/lib/shell/me";
 import { isMyMove } from "@/lib/today/acts";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { cn } from "@/lib/utils";
@@ -43,7 +45,13 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
   const acts = await myRfpActs(rfp_id);
   const ov = rfpOverview(db, rfp_id, { frame, yours: acts });
   if (!ov) notFound();
-  const move = ov.closed ? null : yourMove(ov.next);
+  // D-481 step 3: from drafting to the send, the lead is open work's next line and the list is its lines,
+  // the same words the header's chip, the RFP list and Today read.
+  const viewer = await myViewer();
+  const open = !ov.closed && listsOpenWork(frame.rfp.lifecycle_state) ? rfpOpenWork(db, rfp_id, { viewer: new Set(typeof viewer === "string" ? [] : viewer.ids) }) : null;
+  const line = open?.next ?? null;
+  const lineYours = !!line && typeof line.person === "string" && typeof viewer !== "string" && viewer.ids.includes(line.person);
+  const move = ov.closed || open ? null : yourMove(ov.next);
   // The rest of the person's queue on this RFP is Today's: the lead counts it and links there.
   const more = move ? acts.filter((a) => a.rfpId === rfp_id && isMyMove(a) && a.id !== move.id).length : 0;
   // With no move of theirs, the RFP's next open act leads, quiet, as a link; waiting on others, that line does.
@@ -61,7 +69,15 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
     <PageFrame width="full" className="@container/ov gap-card-gap @4xl:grid @4xl:grid-cols-[minmax(0,1fr)_theme(--spacing-side-column)] @4xl:items-start">
       <div className="@container flex min-w-0 flex-col gap-card-gap">
         <div {...settle(i++)} className={cn(SETTLE, "empty:hidden")}>
-          {move ? (
+          {open ? (
+            line ? (
+              <Lead yours={lineYours} label={lineYours ? "Your next step" : "Next up"} title={line.words} sub={lineSub(line)} act={line.place ? { label: line.place.words, href: line.place.href, primary: lineYours } : undefined} />
+            ) : open.lines.length === 0 ? (
+              <Lead yours={false} label="Next up" title="Nothing is open before the send." act={{ label: "Go to Export", href: `/rfps/${rfp_id}/export`, primary: false }} />
+            ) : (
+              <Lead yours={false} label="Next up" title={open.lines[0].words} sub={open.lines[0].when} />
+            )
+          ) : move ? (
             <Lead yours label="Your next step" title={move.title} sub={leadSub(move)} act={{ label: `Open ${move.where}`, href: move.href, primary: true }} more={more} />
           ) : ov.closed ? (
             <Lead yours={false} label="Outcome" title={ov.verdict.word} sub={ov.verdict.by} />
@@ -79,6 +95,11 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
         {ov.run && !runFooter && runSaid && (
           <div {...settle(i++)}>
             <RunChartView run={ov.run} closed={ov.closed} planHref={`/rfps/${rfp_id}/plan`} />
+          </div>
+        )}
+        {open && open.lines.length > 0 && (
+          <div {...settle(i++)}>
+            <OpenWorkCard lines={open.lines} names={lineNames(db)} lead={line?.key ?? null} />
           </div>
         )}
         {ov.noticed.length > 0 && (
