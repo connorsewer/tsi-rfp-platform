@@ -48,7 +48,6 @@ type Said = { ok: boolean; message: string };
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 const requirement_id = z.string().min(1).describe("The question's id, from the RFP's Draft page (sections[].questions[].requirement_id).");
 const version = z.number().int().positive().nullish().describe("The answer's version, from the open answer on the Draft page, or null for its newest.");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 /** The RFP's pages and Today, which lists the answers waiting on someone. */
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 
@@ -73,7 +72,6 @@ export const DRAFTING_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, requirement_id }),
     preview: (i, { db, principal }) => P.draftPreview(db, i, principal),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const q = P.questionOf(db, i.rfp_id, i.requirement_id);
@@ -104,7 +102,6 @@ export const DRAFTING_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => P.stopPreview(db, i),
     lasting: "The questions the run had not reached stay without a draft until someone drafts them.",
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const stopped = stopDraftingAs(db, i.rfp_id, { actor_type: principal.via === "mcp" ? "integration" : "user", actor_id: principal.actor_id, via: principal.via });
       return stopped ? { ok: true, message: stoppedLine(stopped) } : { ok: false, message: "No drafting run is going." };
@@ -133,7 +130,6 @@ export const DRAFTING_ACTIONS = {
       return { says: `Take back ${n} ${n === 1 ? "change" : "changes"} from the first drafts`, shows: { changes: run.changes.size, best_guesses: run.guesses }, versions: { [`first-drafts:${i.rfp_id}`]: run.correlation_id } };
     },
     lasting: "Each question goes back to empty or to its version before the draft, and a draft or guess someone changed stays.",
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const r = takeBackRun(db, principal, i);
@@ -161,7 +157,6 @@ export const DRAFTING_ACTIONS = {
       return { says: `Put back ${n} ${n === 1 ? "change" : "changes"} from the first drafts`, shows: { drafts: run.drafts, best_guesses: run.guesses }, versions: { [`first-drafts:${i.rfp_id}`]: run.correlation_id } };
     },
     lasting: "Each draft and best guess is back as it was before the take back, and first drafts may start again.",
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const r = putBackRun(db, principal, i);
@@ -179,7 +174,6 @@ export const DRAFTING_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id }),
     preview: (i, { db }) => P.reusePreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const before = new Set(db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.rfp_id, i.rfp_id)).all().map((r) => r.id));
@@ -212,7 +206,6 @@ export const DRAFTING_ACTIONS = {
     }),
     person: [{ name: "leave_out", label: "Answers to leave out", kind: "leave_out" }],
     preview: (i, { db }) => P.approveCleanPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const clean = i.section_id ? cleanInSection(db, i.rfp_id, i.section_id) : cleanAnswerIds(db, i.rfp_id);
@@ -238,7 +231,6 @@ export const DRAFTING_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, requirement_id, note: z.string() }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said & { response_item_id?: string }> => {
       if (!P.questionOf(db, i.rfp_id, i.requirement_id)) return { ok: false, message: P.NO_QUESTION };
@@ -267,7 +259,6 @@ export const DRAFTING_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, requirement_id, version: version.describe("The revised version to take back, from the open answer on the Draft page (its version, when it shows revised_from), or null for the newest.") }),
     preview: (i, { db }) => P.restorePreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const found = P.versionOf(db, i.rfp_id, i.requirement_id, i.version);
@@ -297,7 +288,6 @@ export const DRAFTING_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, requirement_id, open: z.number().int().nullish().describe("The version the person has open, so a newer one refuses, or null when none is open.") }),
     preview: (i, { db }) => P.copyPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const r = copySameAnswer(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, actor_id: principal.actor_id, ...(i.open != null ? { open: i.open } : {}) });
@@ -317,7 +307,6 @@ export const DRAFTING_ACTIONS = {
     input: z.object({ rfp_id, requirement_id }),
     preview: (i, { db }) => P.unlinkPreview(db, i),
     lasting: "The question stays unlinked for good, so the same answer is not offered for it again.",
-    rfp: onRfp,
     run: (i, { db, principal }): Said => unlinkSameQuestion(db, { ...i, actor_id: principal.actor_id }),
   }),
 
@@ -331,7 +320,6 @@ export const DRAFTING_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, notes: z.string().describe("The whole notes as they should read, or an empty string to clear them.") }),
     preview: (i, { db }) => P.notesPreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => setDraftingNotes(db, { ...i, actor_id: principal.actor_id }),
   }),
 
@@ -345,7 +333,6 @@ export const DRAFTING_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, speed: z.enum(DRAFTING_SPEED).describe("standard for short, direct answers; full for every part answered in depth.") }),
     preview: (i, { db }) => P.speedPreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => setDraftingSpeed(db, { ...i, actor_id: principal.actor_id }),
   }),
 
@@ -359,7 +346,6 @@ export const DRAFTING_ACTIONS = {
     undo: "none",
     input: z.object({ rfp_id }),
     preview: (i, { db }) => P.consistencyPreview(db, i),
-    rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       return startConsistency(db, await gatewayOf(gateway), { rfp_id: i.rfp_id, actor_id: principal.actor_id });
@@ -376,7 +362,6 @@ export const DRAFTING_ACTIONS = {
     undo: "none",
     input: z.object({ rfp_id }),
     preview: (i, { db }) => P.applyNotesPreview(db, i),
-    rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       return applyDraftingNotes(db, await gatewayOf(gateway), { rfp_id: i.rfp_id, actor_id: principal.actor_id });
@@ -396,7 +381,6 @@ export const DRAFTING_ACTIONS = {
     undo: "none",
     // The page's fields are picked one by one (`pageDecision`), so nothing else a request carries reaches the record.
     input: z.object({ rfp_id, change_id: z.string(), decision: z.string(), edited_text: z.unknown().optional().describe("The words as the person edited them, or null for the proposal as written."), seen_version: z.unknown().optional().describe("The version the person saw the proposal against, or null when not known."), resolve: z.unknown().optional().describe("True to also resolve the open comment threads on the words the change rewrites, or null to leave them.") }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }) => {
       const input = pageDecision(i);
@@ -434,7 +418,6 @@ export const DRAFTING_ACTIONS = {
     // The press is the person's approval; the card asks nothing more, as a contradicted claim sends it to Review for the reason.
     person: [],
     preview: (i, { db }) => P.acceptApprovePreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }) => {
       // A page's press reads the same refusals as the card: only a pending change to an approved answer.
@@ -475,7 +458,6 @@ export const DRAFTING_ACTIONS = {
     input: z.object({ rfp_id, requirement_id, version }),
     preview: (i, { db }) => P.checksPreview(db, i),
     lasting: "The checks' reads are charged to you, and their flags replace the version's earlier ones.",
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const found = P.versionOf(db, i.rfp_id, i.requirement_id, i.version);

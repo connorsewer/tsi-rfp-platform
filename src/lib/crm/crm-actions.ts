@@ -77,7 +77,6 @@ export const CRM_ACTIONS = {
     who: "writer",
     undo: "none",
     input: CreateInput,
-    rfp: (i) => i.rfp_id,
     refresh: () => ["/"],
     preview: (i, { db }): Preview => {
       // While writing to the CRM is off, no card is made at all.

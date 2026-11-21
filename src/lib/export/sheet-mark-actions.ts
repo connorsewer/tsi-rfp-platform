@@ -51,7 +51,6 @@ export const SHEET_MARK_ACTIONS = {
     // The press alone is the person's word on what the buyer reads.
     person: [],
     preview: (i, { db }) => markPreview(db, i),
-    rfp: (i) => i.rfp_id,
     refresh,
     run: (i, { db, principal }): Said => setSheetMark(db, principal, i),
   }),
@@ -64,7 +63,6 @@ export const SHEET_MARK_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, requirement_id }),
-    rfp: (i) => i.rfp_id,
     refresh,
     run: (i, { db, principal }): Said => setSheetMark(db, principal, { ...i, mark: null }),
   }),
@@ -77,7 +75,6 @@ export const SHEET_MARK_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, requirement_id, cost: z.boolean().nullable() }),
-    rfp: (i) => i.rfp_id,
     refresh,
     run: (i, { db, principal }): Said => setSheetCost(db, principal, i),
   }),
