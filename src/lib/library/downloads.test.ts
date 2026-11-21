@@ -23,7 +23,7 @@ describe("libraryTable: each file holds what its tab shows", () => {
     const { filters, sort } = parseLibraryParams(q);
     const shown = sortRows(filterRows(loadLibraryRows(db), filters, now), sort ?? "used");
     expect(t.rows.map((r) => r.id)).toEqual(shown.map((r) => r.id));
-    expect(tableCsv(t).split("\r\n")[0]).toBe("﻿Title,Answer,Trust,Topic,Line of business,Used,Last used,Last reviewed,Owner,Origin,Origin reference,Type,Length,Id");
+    expect(tableCsv(t).split("\r\n")[0]).toBe("﻿Title,Answer,Trust,Topic,Line of business,Used,Last used,Last reviewed,Expert,Origin,Origin reference,Type,Length,Id");
   });
 
   it("To review lists the queue for the same view, in its order", () => {
@@ -48,7 +48,7 @@ describe("libraryTable: each file holds what its tab shows", () => {
     const page = sortFacts(filterFacts(libraryFactRows(fdb), { owner: neil.person_id }), "next");
     expect(t.rows.map((r) => r.id)).toEqual(page.map((r) => r.fact_id));
     const lines = tableCsv(t).replace(/^\uFEFF/, "").trim().split("\r\n");
-    expect(lines[0]).toBe("Fact,Value,Unit,Source,Note,Proof,Owner,Backup,Last checked,Checked by,Cycle,Next check,State,Id");
+    expect(lines[0]).toBe("Fact,Value,Unit,Source,Note,Proof,Expert,Backup,Last checked,Checked by,Cycle,Next check,State,Id");
     expect(lines[1]).toBe("Sites,20+,,registry,,Verified,Neil Brooks,,2026-01-01,,Every month,2026-01-31,Due for a check,sites");
     expect(lines[2]).toMatch(/^Employees,"10,000\+",.*,Neil Brooks,,2026-02-01,Nikki Parker,Every year,2027-02-01,Checked,staff$/);
     // A label that would run as a formula in Excel is kept as text.

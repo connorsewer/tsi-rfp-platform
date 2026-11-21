@@ -1,0 +1,77 @@
+{
+ "key": "4298836a2f6fda6ae608c5b26d5d5db8",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a472f323956039e006b011b1a699c87d29a6db15c86fe32cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a472f323956039e006b011b1a699c87d29a6db15c86fe32cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a472f323956039e006b011b1a699c87d29a6db15c86fe32cd",
+   "delta": "I added your note to Decision for the next decision package. [[/rfps/⟨id:1⟩/decision]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a472f323956039e006b011b1a699c87d29a6db15c86fe32cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a472f323956039e006b011b1a699c87d29a6db15c86fe32cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10139,
+     "noCache": 3,
+     "cacheRead": 9897,
+     "cacheWrite": 239
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 57,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10139,
+     "input_tokens_details": {
+      "cache_write_tokens": 239,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 239
+      },
+      "cached_tokens": 9897
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10196
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a472f323956039e006b011b19afa487d2ba11640f4397708e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

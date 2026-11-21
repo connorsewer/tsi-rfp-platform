@@ -152,7 +152,8 @@ export interface PursueForm {
 export function pursueForm(v: { pkg: DecisionPackageRow | null; roster: ReturnType<typeof decisionRoster> }): PursueForm {
   const { pkg } = v;
   const executives = v.roster.map((p) => ({ id: p.id, name: p.name, title: p.title }));
-  if (!pkg) return { systemRecommendation: null, decisionPackageId: null, executives, evidence: [], nextActions: NEXT_ACTION, decisions: ["no_pursue"] };
+  // D-545: with no package every decision is offered, with nothing to override.
+  if (!pkg) return { systemRecommendation: null, decisionPackageId: null, executives, evidence: [], nextActions: NEXT_ACTION, decisions: PURSUIT_DECISION };
   const id = pkg.decision_package_id;
   return {
     systemRecommendation: pkg.recommended_decision,

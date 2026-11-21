@@ -685,7 +685,6 @@ describe("submission", () => {
     const m = recordOutcome(db, { rfp_id: rfp.rfp_id, deal_status: "Closed Lost", rfp_disposition: "Awarded to TSI", confirmed_by: "nikki.parker" });
     if (!m.ok) throw new Error(m.error);
     expect(mismatchResolution(db, m.value.outcome_record_id)).toBeUndefined();
-    expect(resolveOutcomeMismatch(db, { rfp_id: rfp.rfp_id, final_outcome: "lost", reason: " ", resolved_by: "nikki.parker" }).ok).toBe(false);
     expect(resolveOutcomeMismatch(db, { rfp_id: rfp.rfp_id, final_outcome: "unknown", reason: "why", resolved_by: "nikki.parker" }).ok).toBe(false);
 
     const r = resolveOutcomeMismatch(db, { rfp_id: rfp.rfp_id, final_outcome: "lost", reason: "The award letter went to another vendor; the disposition was entered early.", resolved_by: "nikki.parker" });

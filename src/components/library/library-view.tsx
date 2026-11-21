@@ -522,7 +522,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
                     <DropdownMenuContent align="end" className="w-auto min-w-52">
                       {(
                         [
-                          ["owner", "Owner"],
+                          ["owner", "Expert"],
                           ["topic", "Topics"],
                           ["lob", "Line of business"],
                           ["date", "Next review date"],

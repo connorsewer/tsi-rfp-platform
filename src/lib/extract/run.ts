@@ -42,6 +42,8 @@ export interface RunExtractionOptions {
   maxChars?: number;
   /** A job row the caller already opened (the detached start). Otherwise one is opened here. */
   job_id?: string;
+  /** D-545: read now, without waiting for scanned pages still being read; their rows are read when they finish. */
+  anyway?: boolean;
 }
 
 /** Whether any package file has text stored: what extraction reads. */
@@ -50,11 +52,12 @@ export function hasReadFiles(db: Db, rfp_id: string): boolean {
 }
 
 /** Why extraction cannot run for this RFP, or null when it can. The page asks before it starts a job. */
-export function extractionRefusal(db: Db, rfp_id: string): string | null {
+export function extractionRefusal(db: Db, rfp_id: string, opts: { anyway?: boolean } = {}): string | null {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return "No such RFP.";
   // Scanned pages not read yet: the words would be read from the passages as they stand (parsing step 4).
-  const scanning = scanReadWaiting(db, rfp_id);
+  // D-545: a person can read now anyway; the scanned pages' rows are read when they finish (readScansThatWaited).
+  const scanning = opts.anyway ? null : scanReadWaiting(db, rfp_id);
   if (scanning) return scanning;
   if (RUNNABLE_STATES.includes(rfp.lifecycle_state)) return null;
   // D-151: the package is read as soon as its files are in; no attestation first.
@@ -166,7 +169,7 @@ export async function runExtraction(
   try {
     // A row opened here runs inline, so this call vouches for it; a handed-in row has its worker.
     if (!opts.job_id) stopVouching = vouch(db, job_id);
-    const refusal = extractionRefusal(db, rfp_id);
+    const refusal = extractionRefusal(db, rfp_id, { anyway: opts.anyway });
     if (!refusal) markPackageReady(db, rfp_id, correlation_id, "extract.runExtraction");
     if (refusal) {
       finish({ status: "failed", progress: 0, progress_message: refusal, error: refusal });

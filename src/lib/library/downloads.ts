@@ -64,7 +64,7 @@ const ENTRY_COLUMNS: TableColumn[] = [
   { key: "used", label: "Used" },
   { key: "last_used", label: "Last used" },
   { key: "last_reviewed", label: "Last reviewed" },
-  { key: "owner", label: "Owner" },
+  { key: "owner", label: "Expert" },
   { key: "origin", label: "Origin" },
   { key: "ref", label: "Origin reference" },
   { key: "type", label: "Type" },
@@ -125,7 +125,7 @@ function review(db: Db, query: DownloadQuery, now: Date): ExportTable {
     };
   });
   const columns: TableColumn[] = [ENTRY_COLUMNS[0], { key: "why", label: "In the queue because" }, ...ENTRY_COLUMNS.slice(1, 9), { key: "bids", label: "Sent in bids" }, ENTRY_COLUMNS[13]];
-  const scope = `To review, ${REVIEW_VIEW_LABELS[view].toLowerCase()}${owner ? `, owner ${actorName(owner, roster)}` : ""}.`;
+  const scope = `To review, ${REVIEW_VIEW_LABELS[view].toLowerCase()}${owner ? `, expert ${actorName(owner, roster)}` : ""}.`;
   return table("to-review", "Library to review", scope, columns, rows, now);
 }
 
@@ -155,7 +155,7 @@ function inbox(db: Db, _query: DownloadQuery, now: Date): ExportTable {
 }
 
 const PROOF_WORDS: Record<string, string> = { verified: "Verified", external_safe: "External-safe", needs_verification: "Needs verification", pending: "Pending sign-off", other: "Other" };
-const CHECK_WORDS: Record<string, string> = { current: "Checked", due: "Due for a check", unowned: "No owner" };
+const CHECK_WORDS: Record<string, string> = { current: "Checked", due: "Due for a check", unowned: "No expert" };
 
 /**
  * Facts (D-534's CSV, now under More): the rows the page shows for the same address (proof, check, owner, cycle,
@@ -193,7 +193,7 @@ function facts(db: Db, query: DownloadQuery, now: Date): ExportTable {
     { key: "source", label: "Source" },
     { key: "note", label: "Note" },
     { key: "proof", label: "Proof" },
-    { key: "owner", label: "Owner" },
+    { key: "owner", label: "Expert" },
     { key: "backup", label: "Backup" },
     { key: "checked_at", label: "Last checked" },
     { key: "checked_by", label: "Checked by" },
@@ -216,14 +216,14 @@ function owners(db: Db, _query: DownloadQuery, now: Date): ExportTable {
   ];
   const columns: TableColumn[] = [
     { key: "title", label: "Entry" },
-    { key: "expert", label: "Suggested owner" },
+    { key: "expert", label: "Suggested expert" },
     { key: "department", label: "Department" },
     { key: "subject", label: "Subject" },
     { key: "how", label: "Matched by" },
     { key: "entries", label: "Entries" },
     { key: "id", label: "Id" },
   ];
-  return table("owners", "Library suggested owners", "Entries with no owner, with the expert the map suggests.", columns, rows, now);
+  return table("owners", "Library suggested experts", "Entries with no expert, with the expert the map suggests.", columns, rows, now);
 }
 
 const BUILDERS: Record<LibraryTab, (db: Db, query: DownloadQuery, now: Date) => ExportTable> = { entries, review, inbox, facts, owners };

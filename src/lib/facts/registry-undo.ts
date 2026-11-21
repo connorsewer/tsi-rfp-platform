@@ -61,6 +61,28 @@ const reverseFactOwner: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
+/** D-554. The writer goes back, while the fact's row still has the writer the act left. */
+const reverseFactWriter: Reverser = (db, e, by) => {
+  const m = meta(e);
+  const row = e.related_object_id ? db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, e.related_object_id)).get() : undefined;
+  if (!row) return { ok: false, why: `${label(e)} is no longer in the registry, so there is nothing to put back.` };
+  if ((row.writer_id ?? null) !== str(m.writer_id)) return { ok: false, why: `Who writes ${label(e)} has changed since, so it stays as it is now.` };
+  const back = str(m.previous_writer_id);
+  const untouched = row.updated_at === m.updated_at;
+  db.update(fact_stewardship)
+    .set({ writer_id: back, updated_at: untouched && typeof m.updated_at_before === "string" ? m.updated_at_before : new Date().toISOString() })
+    .where(eq(fact_stewardship.fact_id, row.fact_id))
+    .run();
+  appendEvent(db, by.principal, {
+    event_type: "fact.writer_set",
+    reason: by.reason ?? UNDID,
+    related_object_type: "fact",
+    related_object_id: row.fact_id,
+    metadata: { label: m.label ?? null, writer_id: back, previous_writer_id: row.writer_id ?? null, ...reverses(e, by) },
+  });
+  return { ok: true };
+};
+
 /** A name or unit set in the app goes back, marks included, while the row still reads as the act left it. */
 const reverseFactDetails: Reverser = (db, e, by) => {
   const m = meta(e) as { before?: FactSide; after?: FactSide; changed?: unknown };
@@ -170,6 +192,7 @@ const reverseFactsRead: Reverser = (db, e) => {
 
 export const REGISTRY_REVERSERS = {
   "fact.owner_set": reverseFactOwner,
+  "fact.writer_set": reverseFactWriter,
   "fact.details_set": reverseFactDetails,
   "fact.value_changed": reverseFactValue,
   "fact.confirmed": reverseFactConfirmed,

@@ -1,0 +1,77 @@
+{
+ "key": "e74b4ac5dc83ef67108f838814db5867",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0954606f7e76b045006b011b5f459887d28110356dac58970e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0954606f7e76b045006b011b5f459887d28110356dac58970e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0954606f7e76b045006b011b5f459887d28110356dac58970e",
+   "delta": "Press the card to record this RFP’s outcome again under your name. The existing outcome is **lost**; the card has not been pressed, so nothing has changed. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0954606f7e76b045006b011b5f459887d28110356dac58970e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0954606f7e76b045006b011b5f459887d28110356dac58970e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10603,
+     "noCache": 3,
+     "cacheRead": 10379,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10603,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 221
+      },
+      "cached_tokens": 10379
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10674
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0954606f7e76b045006b011b5e475087d28de775498c1867f0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
