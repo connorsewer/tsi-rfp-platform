@@ -1,0 +1,77 @@
+{
+ "key": "a1c2e586a0feeb8298ee84ba23bcc526",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a401420e4f78493006b00d520457887d18aa006abfa11eeaa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a401420e4f78493006b00d520457887d18aa006abfa11eeaa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a401420e4f78493006b00d520457887d18aa006abfa11eeaa",
+   "delta": "The file names three submission forms: **Appendix A – Questionnaire**, **Appendix B – Form of Proposal**, and **Appendix C – Pricing Schedule**. It says to return the questionnaire in its original format and to submit the signed Form of Proposal and completed Pricing Schedule. [[⟨id:9⟩]]\n\nIt also says the successful proponent will need to sign the City’s non-disclosure agreement. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a401420e4f78493006b00d520457887d18aa006abfa11eeaa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a401420e4f78493006b00d520457887d18aa006abfa11eeaa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18680,
+     "noCache": 3,
+     "cacheRead": 18015,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 133,
+     "text": 133,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18680,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 662
+      },
+      "cached_tokens": 18015
+     },
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18813
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a401420e4f78493006b00d51eec4887d186cfe96e905da158",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

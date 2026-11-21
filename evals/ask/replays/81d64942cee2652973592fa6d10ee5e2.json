@@ -1,0 +1,77 @@
+{
+ "key": "81d64942cee2652973592fa6d10ee5e2",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07594168d0474f1a006b00d6e9c08c87d1907093467ec1ac63",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07594168d0474f1a006b00d6e9c08c87d1907093467ec1ac63",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07594168d0474f1a006b00d6e9c08c87d1907093467ec1ac63",
+   "delta": "The **Information security** section is on Cedar Plains’ Document page. Three of its four answers are drafted; question #34 has no answer, and the section is not marked ready for review. [[/rfps/⟨id:11⟩/drafting/document]]\n\nA writer or super admin can mark the section ready for review on Document. I do not know where that control is on the page."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07594168d0474f1a006b00d6e9c08c87d1907093467ec1ac63",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07594168d0474f1a006b00d6e9c08c87d1907093467ec1ac63",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13822,
+     "noCache": 3,
+     "cacheRead": 13684,
+     "cacheWrite": 135
+    },
+    "outputTokens": {
+     "total": 105,
+     "text": 105,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13822,
+     "input_tokens_details": {
+      "cache_write_tokens": 135,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 135
+      },
+      "cached_tokens": 13684
+     },
+     "output_tokens": 105,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13927
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07594168d0474f1a006b00d6e8e6f487d1b736bfa2a98468b3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "10262e8637ceaf912423ed03c20aab4a",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_X459W9lxvwKAB5Uvgfv5XZnE",
+   "toolName": "addendum_answer_record"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_X459W9lxvwKAB5Uvgfv5XZnE",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"key\":\"⟨id:4⟩\",\"answer\":\"Recovery rates for 2023 to 2025 will be shared with shortlisted proponents only.\",\"send_back\":false}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_X459W9lxvwKAB5Uvgfv5XZnE"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_X459W9lxvwKAB5Uvgfv5XZnE",
+   "toolName": "addendum_answer_record",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"key\":\"⟨id:4⟩\",\"answer\":\"Recovery rates for 2023 to 2025 will be shared with shortlisted proponents only.\",\"send_back\":false}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0bfd968bca89bff2006b00d89fbf3887d1a05ee24c75de260f"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11984,
+     "noCache": 3,
+     "cacheRead": 11535,
+     "cacheWrite": 446
+    },
+    "outputTokens": {
+     "total": 92,
+     "text": 92,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11984,
+     "input_tokens_details": {
+      "cache_write_tokens": 446,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 446
+      },
+      "cached_tokens": 11535
+     },
+     "output_tokens": 92,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12076
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bfd968bca89bff2006b00d89ed46c87d1b2ee1f99a96ba102",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "4fb798c02f051ded3c5937195988d6bb",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e1e11304086672e006b00da2193ac87d19ba61d0038f47b2c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e1e11304086672e006b00da2193ac87d19ba61d0038f47b2c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e1e11304086672e006b00da2193ac87d19ba61d0038f47b2c",
+   "delta": "The card will add your exact sentence to #12 as a new paragraph. You can place it at the end before pressing it. The words will be marked as yours, without a source. [[⟨id:5⟩]]\n\nBecause this is a commitment, you can also ask an expert to confirm it before approval."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e1e11304086672e006b00da2193ac87d19ba61d0038f47b2c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e1e11304086672e006b00da2193ac87d19ba61d0038f47b2c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22101,
+     "noCache": 3,
+     "cacheRead": 21865,
+     "cacheWrite": 233
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22101,
+     "input_tokens_details": {
+      "cache_write_tokens": 233,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 233
+      },
+      "cached_tokens": 21865
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22190
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e1e11304086672e006b00da20938087d1a9426422dbaf56a9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -11,6 +11,7 @@ import { savedFirstView, type SavedFirstView } from "./saved-first";
 import { checkInBackground, isChecking } from "@/lib/draft/check-answer";
 import { answerVersion, named, NO_QUESTION, versionOf } from "@/lib/draft/drafting-previews";
 import { checkedVersions } from "@/lib/governance/run";
+import { CHECKS_NOT_READ } from "./approved";
 import { actorName } from "@/lib/shell/people";
 import { people, accounts } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
@@ -81,31 +82,33 @@ function sendBackPreview(db: Db, i: { rfp_id: string; requirement_id: string; ve
   };
 }
 
-/** Approve requires the checks to have run on these exact words. Why it can't yet, or null once they have. */
-function uncheckedOf(db: Db, response_item_id: string): string | null {
+/**
+ * D-560. Approve never waits on the checks (D-545): a person may approve words the checks have not read yet, and the
+ * approval records that (`checks_read: false` on its event). This says so on the card and in the result, or null once they have.
+ */
+function notReadOf(db: Db, response_item_id: string): string | null {
   if (checkedVersions(db, [response_item_id]).has(response_item_id)) return null;
-  return isChecking(db, response_item_id)
-    ? "The checks are still reading this version. Approve it once they finish."
-    : "The checks have not run on this version, so it cannot be approved yet. Run checks, then approve.";
+  return isChecking(db, response_item_id) ? "The checks are still reading this version" : "The checks have not read this version";
 }
 
 /**
  * Approving one version on Ask's always-human card. It refuses what Approve refuses, in its words: a
- * version that isn't this question's, checks still reading or not run on those words, then what `approveRefusal` says (already
- * approved, a newer version saved since, a blocked claim). The reason why it can ship is asked, as the page asks it, only while a
+ * version that isn't this question's, then what `approveRefusal` says (already approved, a newer version saved since, a
+ * blocked claim). Words the checks have not read are approved anyway (D-560), and the card says so. The reason why it can ship is asked, as the page asks it, only while a
  * contradicted claim stands on those words. The card reads the version's status and what the checks found on it.
  */
 function approvePreview(db: Db, i: { rfp_id: string; requirement_id: string; version: number }): ActionPreview | ActionRefusal {
   const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
   if (typeof found === "string") return refuse("invalid_input", found);
   const { q, a } = found;
-  const held = uncheckedOf(db, a.response_item_id) ?? approveRefusal(db, a);
+  const held = approveRefusal(db, a);
   if (held) return refuse("invalid_input", held);
   const contradicted = a.governance_flags.filter((f) => f.verdict === "red");
   const over = contradicted.length ? ` over ${contradicted.length} ${contradicted.length === 1 ? "flag" : "flags"},` : "";
+  const notRead = notReadOf(db, a.response_item_id);
   return {
-    says: `Approve version ${a.version} of ${named(q)}${over} under your name`,
-    shows: { question: named(q), version: a.version, contradicted: contradicted.map((f) => f.claim_text) },
+    says: `Approve version ${a.version} of ${named(q)}${over} under your name${notRead ? `. ${notRead}, and the approval records that` : ""}`,
+    shows: { question: named(q), version: a.version, contradicted: contradicted.map((f) => f.claim_text), checks_read: !notRead },
     versions: { ...answerVersion(q, a), [`response_items:${a.response_item_id}`]: digest(a.status, a.governance_flags.map((f) => [f.kind, f.verdict, f.claim_text])) },
     offers: { override_reason: { asked: contradicted.length > 0 } },
   };
@@ -173,11 +176,11 @@ export const REVIEW_ANSWER_ACTIONS = {
     },
   }),
 
-  /** Refused while a blocked claim stands, and until the checks have read these exact words; a written reason rides along over contradicted claims. */
+  /** Refused while a blocked claim stands; words the checks have not read are approved and recorded so (D-560); a written reason rides along over contradicted claims. */
   answer_approve: defineAction({
     name: "answer_approve",
     title: "Approve an answer",
-    describe: "Approves one version of an answer under the person's name, once the checks have read those exact words.",
+    describe: "Approves one version of an answer under the person's name, also before the checks have read it; the approval records whether they had.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -197,11 +200,10 @@ export const REVIEW_ANSWER_ACTIONS = {
     run: (i, { db, principal }): Said => {
       const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
       if (typeof found === "string") return { ok: false, message: found };
-      const unchecked = uncheckedOf(db, found.a.response_item_id);
-      if (unchecked) return { ok: false, message: unchecked };
       const id = found.a.response_item_id;
+      const notRead = notReadOf(db, id);
       const r = approveResponse(db, { response_item_id: id, actor_id: principal.actor_id, override_reason: i.override_reason || undefined, over_doubts: true });
-      return r.ok ? { ok: true, message: `Approved version ${r.response_item.version}.` } : { ok: false, message: r.error };
+      return r.ok ? { ok: true, message: `Approved version ${r.response_item.version}.${notRead ? ` ${CHECKS_NOT_READ}` : ""}` } : { ok: false, message: r.error };
     },
   }),
 
@@ -247,8 +249,6 @@ export const REVIEW_ANSWER_ACTIONS = {
     run: (i, { db, principal }): Said => {
       const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
       if (typeof found === "string") return { ok: false, message: found };
-      const unchecked = uncheckedOf(db, found.a.response_item_id);
-      if (unchecked) return { ok: false, message: unchecked };
       const r = approveWithoutExpert(db, { response_item_id: found.a.response_item_id, actor_id: principal.actor_id, reason: i.reason, seen: i.sme_question_ids, override_reason: i.override_reason || undefined });
       if (!r.ok) return { ok: false, message: r.error };
       const names = [...new Set(r.closed.map((c) => c.name ?? "the expert"))];

@@ -192,7 +192,8 @@ describe("response states", () => {
     const r = approveResponse(db, { response_item_id: bare, actor_id: "nikki.parker", over_doubts: true });
     expect(r.ok && r.response_item.change_history.at(-1)?.action).toBe("approved_with_override");
     const ev = db.select().from(workflow_events).all().filter((e) => e.event_type === "response_item.approved" && e.related_object_id === bare);
-    expect(ev.at(-1)).toMatchObject({ reason: "No reason given.", metadata: expect.objectContaining({ override_reason: "No reason given." }) });
+    // The seed records no checks on these words, so the entry also says the checks had not read them (D-560).
+    expect(ev.at(-1)).toMatchObject({ reason: "No reason given. The checks had not read this version.", metadata: expect.objectContaining({ override_reason: "No reason given.", checks_read: false }) });
     expect(approveResponse(db, { response_item_id: given, actor_id: "nikki.parker", override_reason: "HR confirmed the count this week.", over_doubts: true }).ok).toBe(true);
   });
 
