@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_97kygrXXVMkJx2LX6S0omrsQ",
+   "id": "call_3d37f3ab19e24e2bb012d591126629c0",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_97kygrXXVMkJx2LX6S0omrsQ",
-   "delta": "{\"words\":\"what is new expert due dates\"}"
+   "id": "call_3d37f3ab19e24e2bb012d591126629c0",
+   "delta": "{\"words\":\"what is new Signet expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_97kygrXXVMkJx2LX6S0omrsQ"
+   "id": "call_3d37f3ab19e24e2bb012d591126629c0"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_97kygrXXVMkJx2LX6S0omrsQ",
+   "toolCallId": "call_3d37f3ab19e24e2bb012d591126629c0",
    "toolName": "app_help",
-   "input": "{\"words\":\"what is new expert due dates\"}",
+   "input": "{\"words\":\"what is new Signet expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_03dab3aa3113e156006b0087a8167087d184b04af4fd155c58"
+     "itemId": "fc_01a6fe565105ccb4006b00d9993db087d1b73ccc444c29d1f8"
     }
    }
   },
@@ -38,36 +38,36 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 8283,
+     "total": 8276,
      "noCache": 3,
      "cacheRead": 4703,
-     "cacheWrite": 3577
+     "cacheWrite": 3570
     },
     "outputTokens": {
-     "total": 23,
-     "text": 23,
+     "total": 25,
+     "text": 25,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 8283,
+     "input_tokens": 8276,
      "input_tokens_details": {
-      "cache_write_tokens": 3577,
+      "cached_tokens": 4703,
+      "cache_write_tokens": 3570,
       "cache_write_tokens_details": {
-       "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 3577
-      },
-      "cached_tokens": 4703
+       "ttl_30m_tokens": 3570,
+       "ttl_12h_tokens": 0
+      }
      },
-     "output_tokens": 23,
+     "output_tokens": 25,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 8306
+     "total_tokens": 8301
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_03dab3aa3113e156006b0087a741c487d1b8a37d17fedf1c40",
+     "responseId": "resp_01a6fe565105ccb4006b00d998a43c87d188b451b5e8822adf",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

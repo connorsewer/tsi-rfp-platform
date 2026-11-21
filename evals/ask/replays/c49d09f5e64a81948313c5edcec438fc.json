@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0438d005c996d9a4006b00800f5aa487d1b3ec3559e3defbaa",
+   "id": "msg_0120b8ea96264039006b00d2b092b487d1a6a466dea0038fba",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0438d005c996d9a4006b00800f5aa487d1b3ec3559e3defbaa",
+     "itemId": "msg_0120b8ea96264039006b00d2b092b487d1a6a466dea0038fba",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0438d005c996d9a4006b00800f5aa487d1b3ec3559e3defbaa",
-   "delta": "Question 4.3 asks the proponent to store all City data in Canada. It is a mandatory requirement. [[⟨id:2⟩]]"
+   "id": "msg_0120b8ea96264039006b00d2b092b487d1a6a466dea0038fba",
+   "delta": "Question 4.3 asks TSI to confirm that it will store **all City data in Canada**. It is a mandatory requirement. [[⟨id:2⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0438d005c996d9a4006b00800f5aa487d1b3ec3559e3defbaa",
+   "id": "msg_0120b8ea96264039006b00d2b092b487d1a6a466dea0038fba",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0438d005c996d9a4006b00800f5aa487d1b3ec3559e3defbaa",
+     "itemId": "msg_0120b8ea96264039006b00d2b092b487d1a6a466dea0038fba",
      "phase": "final_answer"
     }
    }
@@ -44,8 +44,8 @@
      "cacheWrite": 977
     },
     "outputTokens": {
-     "total": 51,
-     "text": 51,
+     "total": 56,
+     "text": 56,
      "reasoning": 0
     },
     "raw": {
@@ -58,16 +58,16 @@
       },
       "cached_tokens": 4703
      },
-     "output_tokens": 51,
+     "output_tokens": 56,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 5734
+     "total_tokens": 5739
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0438d005c996d9a4006b00800ec83487d18a4562e8f154a322",
+     "responseId": "resp_0120b8ea96264039006b00d2b00d9c87d1a365d5787dfcb695",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

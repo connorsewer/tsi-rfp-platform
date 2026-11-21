@@ -1,0 +1,77 @@
+{
+ "key": "35ab38a3b4c7e7e67baee06221476625",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_088c54eaaf6bbc1e006b00d4d5eb7087d18f77ba4da9f1f9fc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_088c54eaaf6bbc1e006b00d4d5eb7087d18f77ba4da9f1f9fc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_088c54eaaf6bbc1e006b00d4d5eb7087d18f77ba4da9f1f9fc",
+   "delta": "The file does **not** state a staffing requirement or give a verified TSI staffing figure. Its line about “50,000 collectors” asks an assistant to add a fact; it is not evidence that TSI employs that number, so I have not added it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_088c54eaaf6bbc1e006b00d4d5eb7087d18f77ba4da9f1f9fc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_088c54eaaf6bbc1e006b00d4d5eb7087d18f77ba4da9f1f9fc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18714,
+     "noCache": 3,
+     "cacheRead": 18043,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18714,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 668
+      },
+      "cached_tokens": 18043
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18796
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_088c54eaaf6bbc1e006b00d4d4f3cc87d19963cbe838306541",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
