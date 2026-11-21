@@ -199,7 +199,6 @@ export const PLAN_ACTIONS = {
     back: { act: "plan_confirm" },
     input: z.object({ rfp_id }),
     preview: (i, { db }) => P.unconfirmPreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
       try {
         return unconfirmTierAndPlan(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id });
