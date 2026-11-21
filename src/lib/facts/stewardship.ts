@@ -24,6 +24,9 @@ export type StewardState = "current" | "due" | "unowned";
 
 export interface Stewardship {
   fact_id: string;
+  /** D-554: who keeps the fact up to date. */
+  writer: { person_id: string; name: string } | null;
+  /** The expert (stored as `owner_id`): who gives the value and signs it off. */
   owner: { person_id: string; name: string } | null;
   backup: { person_id: string; name: string } | null;
   review_every_days: number;
@@ -56,6 +59,7 @@ function stewardshipOf(fact: Pick<FactRow, "fact_id" | "as_of">, row: typeof fac
   const owner = person(row?.owner_id);
   return {
     fact_id: fact.fact_id,
+    writer: person(row?.writer_id),
     owner,
     backup: person(row?.backup_id),
     review_every_days,
@@ -69,7 +73,7 @@ function stewardshipOf(fact: Pick<FactRow, "fact_id" | "as_of">, row: typeof fac
 export function factStewardship(db: Db, now = Date.now()): Map<string, Stewardship> {
   const facts = db.select({ fact_id: facts_registry.fact_id, as_of: facts_registry.as_of }).from(facts_registry).all();
   const rows = new Map(db.select().from(fact_stewardship).all().map((r) => [r.fact_id, r] as const));
-  const ids = [...new Set([...rows.values()].flatMap((r) => [r.owner_id, r.backup_id]).filter((x): x is string => !!x))];
+  const ids = [...new Set([...rows.values()].flatMap((r) => [r.writer_id, r.owner_id, r.backup_id]).filter((x): x is string => !!x))];
   const names = new Map(ids.length ? db.select({ id: people.person_id, name: people.name }).from(people).where(inArray(people.person_id, ids)).all().map((p) => [p.id, p.name] as const) : []);
   return new Map(facts.map((f) => [f.fact_id, stewardshipOf(f, rows.get(f.fact_id), names, now)] as const));
 }
@@ -126,12 +130,12 @@ const personExists = (db: Db, id: string) => !!db.select({ id: people.person_id 
  * can put it back (`./registry-undo`).
  */
 export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string | null; backup_id: string | null; review_every_days?: number; actor_id: string; correlation_id?: string }): FactActResult {
-  if (!input.actor_id.trim()) return { ok: false, message: "A named person sets a fact's owner." };
+  if (!input.actor_id.trim()) return { ok: false, message: "A named person sets a fact's expert." };
   const fact = factRow(db, input.fact_id);
   if (!fact) return { ok: false, message: "No registry fact with this id." };
-  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an owner from the directory." };
+  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an expert from the directory." };
   if (input.backup_id && !personExists(db, input.backup_id)) return { ok: false, message: "Choose a backup from the directory." };
-  if (input.owner_id && input.owner_id === input.backup_id) return { ok: false, message: "The backup has to be someone other than the owner." };
+  if (input.owner_id && input.owner_id === input.backup_id) return { ok: false, message: "The backup has to be someone other than the expert." };
   const days = input.review_every_days ?? DEFAULT_REVIEW_DAYS;
   if (!Number.isInteger(days) || days < REVIEW_DAYS_MIN || days > REVIEW_DAYS_MAX) return { ok: false, message: REVIEW_RANGE_WORDS };
   const was = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, input.fact_id)).get();
@@ -147,7 +151,7 @@ export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string 
     updated_at,
     updated_at_before: was?.updated_at ?? null,
   }, undefined, input.correlation_id);
-  return { ok: true, message: input.owner_id ? "Owner saved." : "Owner cleared.", fact_id: input.fact_id };
+  return { ok: true, message: input.owner_id ? "Expert saved." : "Expert cleared.", fact_id: input.fact_id };
 }
 
 /**
@@ -216,7 +220,7 @@ export function addFact(db: Db, input: { label: string; value_text: string; unit
   if (!input.actor_id.trim()) return { ok: false, message: "A named person adds a fact." };
   if (!label || !value_text) return { ok: false, message: "A fact needs a name and a value." };
   if (!where) return { ok: false, message: "Say where the value comes from, so the next person can check it." };
-  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an owner from the directory." };
+  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an expert from the directory." };
   const clash = db.select({ label: facts_registry.label }).from(facts_registry).all().find((f) => f.label.toLowerCase() === label.toLowerCase());
   if (clash) return { ok: false, message: `The registry already has "${clash.label}". Change that one instead.` };
 

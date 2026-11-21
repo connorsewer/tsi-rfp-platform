@@ -32,7 +32,7 @@ import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 
 export type { RegistryRow };
 
-const CHECK_WORD: Record<StewardState, string> = { due: "Due for a check", unowned: "No owner", current: "Checked" };
+const CHECK_WORD: Record<StewardState, string> = { due: "Due for a check", unowned: "No expert", current: "Checked" };
 
 /** D-101: when the owner last said it holds, or since when a check is due. */
 function checkLine(s: Stewardship): { text: string; due: boolean } {
@@ -168,8 +168,8 @@ export function FactsRegistryView({
   const otherProofs = new Intl.ListFormat("en", { type: "disjunction" }).format(proofs.filter((k) => k !== norm).map((k) => PROOF_WORD[k]));
   // Connor 14 Oct: an Owner column with nobody in it is not drawn; the count line already says how many have no owner.
   // On Library › Facts a super admin names owners in that column, so it is drawn for them (D-534).
-  const ownerColumn = rows.some((r) => r.steward.owner) || !!keeping?.canEdit;
-  const ownerName = (id: string) => owners.find((o) => o.id === id)?.name ?? (id === NO_OWNER ? "No owner" : (people.find((x) => x.person_id === id)?.name ?? id));
+  const ownerColumn = rows.some((r) => r.steward.owner) || !!keeping;
+  const ownerName = (id: string) => owners.find((o) => o.id === id)?.name ?? (id === NO_OWNER ? "Not set" : (people.find((x) => x.person_id === id)?.name ?? id));
 
   const openFact = (id: string) => {
     setCursor(id);
@@ -216,7 +216,7 @@ export function FactsRegistryView({
           {/* Rule 7: a facet with one value is not drawn, unless it is the one filtering. */}
           {!onQuestions && (proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
           {!onQuestions && (checks.length > 1 || p.check) && <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />}
-          {!onQuestions && keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Owner" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} />}
+          {!onQuestions && keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Expert" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} anyLabel="All experts" count={(v) => filterFacts(rows, { ...list, owner: v }).length} />}
           {!onQuestions && keeping && (cycles.length > 1 || p.cycle) && <FacetMenu name="Cycle" value={p.cycle} options={cycles} onChange={(v) => void setP({ cycle: v, view: null })} labelFor={(d) => everyWords(Number(d))} />}
           {/* Rule 16: the used-here and proposed toggles are items of one facet menu, not bordered buttons. */}
           {(rfpId || proposals.length > 0 || proposed || questions.length > 0 || closed.length > 0) && (
@@ -274,21 +274,21 @@ export function FactsRegistryView({
               {keeping ? (
                 <>
                   {ownerColumn && (
-                    <Tip describes text={"Who keeps the fact true"}><TableHead data-picker={keeping.canEdit || undefined} hide="3xl" className="w-[9.5rem]">
-                      Owner
+                    <Tip describes text={"Who gives the value and signs it off"}><TableHead data-picker hide="3xl" className="w-[9.5rem]">
+                      Expert
                     </TableHead></Tip>
                   )}
                   <Tip describes text={"The day someone last said the value is still correct"}><TableHead data-picker={keeping.canEdit || undefined} hide="4xl" className="w-[10rem]">
                     Last checked
                   </TableHead></Tip>
-                  <Tip describes text={"When the next check falls due, and how often the fact is checked"}><TableHead data-picker={keeping.canEdit || undefined} hide="2xl" className="w-[10rem]">
+                  <Tip describes text={"When the next check falls due, and how often the fact is checked"}><TableHead data-picker hide="2xl" className="w-[10rem]">
                     Next check
                   </TableHead></Tip>
                 </>
               ) : (
                 ownerColumn && (
                   <Tip describes text={"Who keeps the fact true, and when they last said it holds"}><TableHead hide="3xl" className="w-[200px]">
-                    Owner
+                    Expert
                   </TableHead></Tip>
                 )
               )}
@@ -383,12 +383,12 @@ export function FactsRegistryView({
                   </TableCell>
                   {keeping ? (
                     <>
-                      {ownerColumn && <TableCell top hide="3xl" className="max-w-0 py-1.5"><keeping.pickers.OwnerPick factId={r.fact_id} label={r.label} steward={r.steward} people={people} canEdit={keeping.canEdit} /></TableCell>}
+                      {ownerColumn && <TableCell top hide="3xl" className="max-w-0 py-1.5"><keeping.pickers.OwnerPick factId={r.fact_id} label={r.label} steward={r.steward} people={people} /></TableCell>}
                       <TableCell top hide="4xl" className="max-w-0 py-1.5"><keeping.pickers.CheckedPick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} /></TableCell>
                       <TableCell top hide="2xl" className="max-w-0 py-1.5">
                         <span className="flex h-7 items-center"><NextCheck steward={r.steward} /></span>
                         <span className="-mt-0.5 block text-meta text-muted-foreground">
-                          <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} />
+                          <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} />
                         </span>
                       </TableCell>
                     </>
@@ -434,7 +434,7 @@ function OwnerCell({ steward }: { steward: Stewardship }) {
   const line = checkLine(steward);
   return (
     <>
-      <span className={cn("block truncate", !steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "No owner yet"}</span>
+      <span className={cn("block truncate", !steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "Not set"}</span>
       {/* An unowned fact has nobody to ask yet, so its check date says nothing new. */}
       {steward.owner && <span className={cn("block truncate text-meta", line.due ? "text-foreground" : "text-muted-foreground")}>{line.text}</span>}
     </>
@@ -488,7 +488,7 @@ function PhoneKeeping({ steward }: { steward: Stewardship }) {
   const next = nextWords(steward, zone);
   return (
     <span className="mt-0.5 hidden text-meta text-muted-foreground max-sm:block">
-      {steward.owner?.name ?? "No owner"}
+      {steward.owner ? `Expert: ${steward.owner.name}` : "Expert not set"}
       {next !== "—" && <> · <span className={cn(steward.state === "due" && "font-semibold text-foreground")}>{next === "Due now" ? "Check due now" : next.startsWith("Due") ? `Check ${next.toLowerCase()}` : `Next check ${next}`}</span></>}
     </span>
   );

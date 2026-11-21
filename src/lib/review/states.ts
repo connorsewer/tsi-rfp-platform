@@ -16,7 +16,7 @@ import { carryQuietly, carryWhen } from "@/lib/library/carry";
 import { figuresRefusal } from "@/lib/exhibits/figure-rules";
 import { log } from "@/lib/log/logger";
 import { asksAboutGate } from "./gate-verdicts";
-import { isApprovedStatus } from "@/lib/review/approved";
+import { CHECKS_NOT_READ, isApprovedStatus } from "@/lib/review/approved";
 import type { AddedWords } from "@/lib/write/added-words";
 import { reopenWhenUndone, startWhenDone } from "@/lib/export/final-qa-start";
 import { reasonOrNone } from "@/lib/domain/reasons";
@@ -332,6 +332,8 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
   const red = item.governance_flags.some((f) => f.verdict === "red");
   if (red && !input.over_doubts) return { ok: false, error: RED_ON_REVIEW };
   const override = red ? reasonOrNone(input.override_reason) : input.override_reason?.trim() || undefined;
+  // D-560: approval never waits on the checks (D-545). The event records whether they had read these words.
+  const checks_read = checkedVersions(db, [item.response_item_id]).has(item.response_item_id);
 
   const at = new Date().toISOString();
   const row = db.transaction((tx) => {
@@ -347,13 +349,16 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
       .returning()
       .get();
 
-    writeEvent(tx, row, "response_item.approved", input.actor_id, item.status, "approved", override ?? input.note ?? null, {
+    // D-560: the Activity entry says so when the checks had not read these words.
+    const said = [override ?? input.note, checks_read ? null : CHECKS_NOT_READ].filter(Boolean).join(" ") || null;
+    writeEvent(tx, row, "response_item.approved", input.actor_id, item.status, "approved", said, {
       requirement_id: row.requirement_id,
       version: row.version,
       override_reason: override ?? null,
       // A blocked claim refuses above, so none is ever approved over; the field stays as older approvals wrote it.
       overridden_flags: [] as string[],
       note: input.note ?? null,
+      checks_read,
     });
     tx.update(requirements).set({ status: "reviewed" }).where(eq(requirements.requirement_id, row.requirement_id)).run();
     withdrawUnsentSignetQuestions(tx, row, input.actor_id);

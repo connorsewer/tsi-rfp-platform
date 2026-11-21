@@ -18,7 +18,7 @@ export const NO_OWNER = "none";
 
 export const FACT_SORTS = ["fact", "next", "checked", "owner"] as const;
 export type FactSort = (typeof FACT_SORTS)[number];
-export const FACT_SORT_LABELS: Record<FactSort, string> = { fact: "Fact", next: "Next check", checked: "Last checked", owner: "Owner" };
+export const FACT_SORT_LABELS: Record<FactSort, string> = { fact: "Fact", next: "Next check", checked: "Last checked", owner: "Expert" };
 
 export interface FactListParams {
   proof?: string | null;
@@ -76,7 +76,7 @@ export function ownerOptions(rows: RegistryRow[]): Array<{ id: string; name: str
   const live = rows.filter((r) => !r.superseded_by);
   const named = new Map(live.flatMap((r) => (r.steward.owner ? [[r.steward.owner.person_id, r.steward.owner.name] as const] : [])));
   const list = [...named].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
-  return live.some((r) => !r.steward.owner) ? [...list, { id: NO_OWNER, name: "No owner" }] : list;
+  return live.some((r) => !r.steward.owner) ? [...list, { id: NO_OWNER, name: "Not set" }] : list;
 }
 
 /** The cycles in use, shortest first, as the cycle filter's values. */

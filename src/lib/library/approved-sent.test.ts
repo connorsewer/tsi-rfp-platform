@@ -117,7 +117,7 @@ describe("a proposal TSI approved before it was sent (D-380)", () => {
     if (!r.ok) throw new Error(r.message);
     expect(r.approved).toMatchObject({ existing_already: 1, existing_approved: 0 });
     expect(row(db, lic.content_item_id).trust_status).toBe("approved_trusted");
-    for (const batch_id of r.approved!.batch_ids) expect(undoBulkChange(db, { batch_id, actor_id: "connor.laughlin" }).ok).toBe(true);
+    for (const batch_id of r.approved!.batch_ids) expect(undoBulkChange(db, { batch_id, actor_id: "connor.laughlin", may_edit: true }).ok).toBe(true);
     const made = db.select().from(S.content_items).all().find((e) => e.content_text_or_reference === NEW_ANSWER)!;
     expect(made.trust_status).not.toMatch(/^approved/);
     expect(row(db, lic.content_item_id).trust_status).toBe("approved_trusted");
