@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RegistryRow } from "@/lib/facts/registry-list";
 import type { Stewardship } from "@/lib/facts/stewardship";
-import { keepingLine, keepingNorms, usualOwner } from "./facts-registry";
+import { keepingLine, keepingNorms } from "./facts-registry";
 
 const steward = (s: Partial<Stewardship> = {}): Stewardship => ({
   fact_id: "f",
@@ -19,18 +19,18 @@ const row = (s: Partial<Stewardship> = {}) => ({ steward: steward(s) }) as unkno
 const ZONE = "America/Chicago";
 
 describe("L-34: a keeping column whose rows all hold one value is said once over the rows", () => {
-  it("drops all three columns when no fact has an owner or a check, and says so once", () => {
+  it("drops all three columns when no fact has an expert or a check, and says so once", () => {
     const rows = [row(), row(), row()];
     const same = keepingNorms(rows);
     expect(same).toEqual({ owner: true, checked: true, next: true });
-    expect(keepingLine(rows, same, ZONE)).toBe("No fact has an expert yet, no fact is checked yet, every fact is checked every year. Open a fact to change this.");
+    expect(keepingLine(rows, same, ZONE)).toBe("No fact has an expert yet. No fact is checked yet. Each fact is checked every year.");
   });
 
   it("draws a column again once one row differs", () => {
     const rows = [row(), row({ owner: { person_id: "p1", name: "Joana" } }), row()];
     const same = keepingNorms(rows);
     expect(same.owner).toBe(false);
-    expect(keepingLine(rows, same, ZONE)).toBe("No fact is checked yet, every fact is checked every year. Open a fact to change this.");
+    expect(keepingLine(rows, same, ZONE)).toBe("No fact is checked yet. Each fact is checked every year.");
   });
 
   it("says nothing when every column differs", () => {
@@ -40,15 +40,27 @@ describe("L-34: a keeping column whose rows all hold one value is said once over
   });
 });
 
-describe("L-34 on a phone row: the usual owner is said once, and a row names its owner only where it differs", () => {
+describe("L-34 and D-554: the Expert column comes back the moment experts differ", () => {
   const joana = { person_id: "p1", name: "Joana" };
-  it("is no owner when most facts have none", () => {
-    expect(usualOwner([row(), row({ owner: joana }), row()])).toBeNull();
+  it("draws it once one fact gets an expert, and hides it again when that is undone", () => {
+    const none = [row(), row(), row()];
+    expect(keepingNorms(none).owner).toBe(true);
+    // One fact gets an expert: the facts differ, so the column (and each phone row's own Expert line) comes back.
+    const one = [row(), row({ owner: joana }), row()];
+    expect(keepingNorms(one).owner).toBe(false);
+    expect(keepingLine(one, keepingNorms(one), ZONE)).not.toMatch(/expert/i);
+    // Undo puts the facts back as they were: one value again, said once over the rows.
+    expect(keepingNorms(none).owner).toBe(true);
+    expect(keepingLine(none, keepingNorms(none), ZONE)).toMatch(/^No fact has an expert yet\./);
   });
-  it("is the person most facts are kept by", () => {
-    expect(usualOwner([row({ owner: joana }), row({ owner: joana }), row()])).toEqual(joana);
+
+  it("never hides it for the same expert on every fact but the empty ones", () => {
+    const rows = [row({ owner: joana }), row({ owner: joana }), row({ owner: joana }), row()];
+    expect(keepingNorms(rows).owner).toBe(false);
   });
-  it("is undefined when no owner holds a majority, so every row names its own", () => {
-    expect(usualOwner([row({ owner: joana }), row()])).toBeUndefined();
+
+  it("names the shared expert plainly when every fact has the same one", () => {
+    const rows = [row({ owner: joana }), row({ owner: joana })];
+    expect(keepingLine(rows, keepingNorms(rows), ZONE)).toMatch(/^Every fact has Joana as expert\./);
   });
 });

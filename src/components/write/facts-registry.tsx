@@ -162,14 +162,11 @@ export function FactsRegistryView({
   const checkedColumn = !!keeping && !same.checked;
   const nextColumn = !!keeping && !same.next;
   const keepingSay = keeping ? keepingLine(rows, same, zone) : null;
-  // L-34 on a phone row: the expert shows under a fact's name only where it differs from the usual one, which a phone-only
-  // part of the line says once. (The wide row draws the Expert column while experts differ, so it needs no such part.)
-  const phoneOwner = keeping && !same.owner ? usualOwner(rows) : undefined;
-  const phoneOwnerSay = phoneOwner === undefined ? null : phoneOwner ? `The expert is ${phoneOwner.name} unless the row names someone else` : "No expert is set unless the row names one";
+  const proofSay = norm ? (otherProofs ? `Proof is ${PROOF_WORD[norm]} unless the row says ${otherProofs}` : `Proof is ${PROOF_WORD[norm]}`) : null;
+  // L-34: the keeping sentences end in full stops, so they follow the Proof norm as sentences, not after a separator.
   const norms = [
-    ...(norm ? [{ column: "Proof", usual: PROOF_WORD[norm], say: otherProofs ? `Proof is ${PROOF_WORD[norm]} unless the row says ${otherProofs}` : undefined }] : []),
-    ...(keepingSay ? [{ column: "Keeping", usual: keepingSay, say: keepingSay }] : []),
-    ...(phoneOwnerSay ? [{ column: "Expert", usual: phoneOwnerSay, say: phoneOwnerSay, narrow: true }] : []),
+    ...(norm ? [{ column: "Proof", usual: PROOF_WORD[norm], say: keepingSay ? `${proofSay}. ${keepingSay}` : proofSay && otherProofs ? proofSay : undefined }] : []),
+    ...(keepingSay && !norm ? [{ column: "Keeping", usual: keepingSay, say: keepingSay }] : []),
   ];
   const ownerName = (id: string) => owners.find((o) => o.id === id)?.name ?? (id === NO_OWNER ? "Not set" : (people.find((x) => x.person_id === id)?.name ?? id));
 
@@ -333,7 +330,7 @@ export function FactsRegistryView({
                     {keeping && (
                       <PhoneKeeping
                         steward={r.steward}
-                        owner={!same.owner && (phoneOwner === undefined || (r.steward.owner?.person_id ?? null) !== (phoneOwner?.person_id ?? null))}
+                        owner={!same.owner}
                         next={!same.next}
                       />
                     )}
@@ -456,20 +453,23 @@ export function keepingNorms(rows: RegistryRow[]) {
   };
 }
 
-/** The line over the rows for the keeping columns that are not drawn: each value said once, in plain words. */
+/**
+ * The line over the rows for the keeping columns that are not drawn: each value said once, in plain words. A column is
+ * dropped only when every row holds the same value (never "the same except the empty ones"), so each sentence is true
+ * of every fact. The check and cycle sentences stay in their shortest form: with their columns not drawn, this line is
+ * the only place on the page that says them.
+ */
 export function keepingLine(rows: RegistryRow[], same: ReturnType<typeof keepingNorms>, zone: string): string | null {
   const first = rows[0]?.steward;
   if (!first) return null;
   const parts: string[] = [];
-  if (same.owner) parts.push(first.owner ? `The expert for every fact is ${first.owner.name}` : "No fact has an expert yet");
-  if (same.checked) parts.push(first.checked_at ? `every fact was last checked on ${monthDayYear(first.checked_at, zone)}` : "no fact is checked yet");
+  if (same.owner) parts.push(first.owner ? `Every fact has ${first.owner.name} as expert.` : "No fact has an expert yet.");
+  if (same.checked) parts.push(first.checked_at ? `Every fact was last checked on ${monthDayYear(first.checked_at, zone)}.` : "No fact is checked yet.");
   if (same.next) {
     const every = everyWords(first.review_every_days).toLowerCase();
-    parts.push(first.due_at ? `every fact is checked ${every}, next on ${monthDayYear(first.due_at, zone)}` : `every fact is checked ${every}`);
+    parts.push(first.due_at ? `Each fact is checked ${every}, next on ${monthDayYear(first.due_at, zone)}.` : `Each fact is checked ${every}.`);
   }
-  if (!parts.length) return null;
-  const line = parts.join(", ");
-  return `${line.charAt(0).toUpperCase()}${line.slice(1)}. Open a fact to change this.`;
+  return parts.length ? parts.join(" ") : null;
 }
 
 function OwnerCell({ steward }: { steward: Stewardship }) {
@@ -526,8 +526,8 @@ function nextWords(s: Stewardship, zone: string): string {
 
 /**
  * On a phone the keeping columns drop: who keeps the fact and its next check ride in one line under its name; the fact's
- * panel has the rest. L-34: a part the line over the rows already says (the same on every row, or the usual owner) is
- * left out, so the line shows only where this fact differs.
+ * panel has the rest. L-34: a part the line over the rows already says (the same on every row) is left out; once the
+ * facts differ, every row says its own expert and next check.
  */
 function PhoneKeeping({ steward, owner, next: showNext }: { steward: Stewardship; owner: boolean; next: boolean }) {
   const zone = useZone();
@@ -544,9 +544,3 @@ function PhoneKeeping({ steward, owner, next: showNext }: { steward: Stewardship
   return <span className="mt-0.5 hidden text-meta text-muted-foreground max-sm:block">{parts.flatMap((p, i) => (i ? [" · ", p] : [p]))}</span>;
 }
 
-/** The owner more than half the facts share (`null` for no owner), or undefined when none does (rule 7's usual value). */
-export function usualOwner(rows: RegistryRow[]): { person_id: string; name: string } | null | undefined {
-  const usual = columnNorm(rows.map((r) => r.steward.owner?.person_id ?? null), { quietWhenUsual: false }).usual;
-  if (usual === undefined) return undefined;
-  return usual === null ? null : (rows.find((r) => r.steward.owner?.person_id === usual)?.steward.owner ?? undefined);
-}
