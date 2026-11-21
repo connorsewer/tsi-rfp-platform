@@ -65,7 +65,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     bulkTags: ["writer"],
     replaceApply: ["writer"],
     replacePreview: ["reader"],
-    undoBulk: ["writer"],
+    undoBulk: ["keeper"],
   },
   "app/content/facts/wording-actions.ts": {
     applyFactWordingAct: ["writer"],

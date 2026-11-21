@@ -86,6 +86,7 @@ describe("server action gates", () => {
       "app/content/actions.ts acceptSuggestedOwners",
       "app/content/bulk-actions.ts bulkOwner",
       "app/content/bulk-actions.ts bulkReviewDate",
+      "app/content/bulk-actions.ts undoBulk",
       "app/rfps/[rfp_id]/drafting/registry/actions.ts setFactKeepingAct",
       "app/rfps/[rfp_id]/drafting/registry/actions.ts setFactOwnerAct",
       "app/rfps/[rfp_id]/drafting/registry/actions.ts setFactWriterAct",

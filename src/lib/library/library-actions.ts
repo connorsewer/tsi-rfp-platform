@@ -17,6 +17,7 @@ import { domainTagsFor } from "@/lib/retrieve/domains";
 import { keepSeparate } from "@/lib/retrieve/refine";
 import { createReviewRequest } from "@/lib/review/review-links";
 import { endOfDayOrNull } from "@/lib/time/zone";
+import { mayEdit } from "@/lib/auth/may";
 import { bulkAssignOwner, bulkRetag, bulkSetReviewDate, bulkTrustDecision, undoBulkChange, BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, type TagField } from "./bulk";
 import { TAG_VALUES } from "./bulk-choices";
 import { cleanupStatus, latestCleanupJob, startCleanup } from "./cleanup-run";
@@ -1389,10 +1390,11 @@ export const LIBRARY_ACTIONS = {
     name: "library_bulk_undo",
     title: "Undo a bulk change to the library",
     class: "line",
-    who: "writer",
+    // D-554: anyone signed in undoes a batch of experts or review dates; a batch with topics or trust decisions stays an editor's (undoBulkChange).
+    who: "keeper",
     undo: "none",
     input: z.object({ batch_id: z.string().min(1) }),
     refresh: library,
-    run: (i, { db, principal }) => undoBulkChange(db, { batch_id: i.batch_id, actor_id: principal.actor_id }),
+    run: (i, { db, principal }) => undoBulkChange(db, { batch_id: i.batch_id, actor_id: principal.actor_id, may_edit: mayEdit(principal.role) }),
   }),
 };
