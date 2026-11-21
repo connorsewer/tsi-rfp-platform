@@ -2,7 +2,7 @@ import type { Db } from "@/lib/domain/db";
 import { finalQaStatus, type FinalQaStatus } from "@/lib/export/final-qa";
 import { qaStartsItself } from "@/lib/export/final-qa-start";
 import { ADDENDA_CHECK, SUBMIT_CHECK, sendChecksAtApproval } from "@/lib/export/send-rules";
-import { answersNotChecked, buyerForms, gatesNotDecided, mandatoryOpen, openWorkReads, portalChecks, questionsNotDone, toConfirm } from "./open-work-kinds";
+import { answersNotChecked, buyerForms, type ByPerson, gatesNotDecided, mandatoryOpen, openWorkReads, portalChecks, questionsNotDone, toConfirm } from "./open-work-kinds";
 
 /**
  * D-481: open work, the one list of what is left on an RFP. Each item is one thing a person still has
@@ -35,6 +35,11 @@ export interface OpenItem {
   stops: readonly OpenWorkStop[];
   /** The rows or names it is about, as people see them. */
   refs: string[];
+  /**
+   * D-481 step 3: for the kinds a person holds (questions by writer, To confirm by writer, gates by
+   * expert), how many wait on each; null counts the ones nobody is set for. Absent for the other kinds.
+   */
+  people?: ByPerson;
 }
 
 export function openWork(db: Db, rfp_id: string, now: Date = new Date()) {
@@ -57,12 +62,13 @@ export function openWork(db: Db, rfp_id: string, now: Date = new Date()) {
   // D-529 (B11): one Submit check and an unread addendum stop the send; the other portal checks stay on Files and checks.
   const unread = (status: typeof submit, key: string) => status.open.some((c) => c.key === key);
   // An item that stops no step is not open work: it stays a fact on its own page.
-  const item = (on: boolean, kind: OpenWorkKind, check: string, stops: readonly OpenWorkStop[], refs: string[] = []): OpenItem[] => (on && stops.length > 0 ? [{ kind, check, stops, refs }] : []);
+  const item = (on: boolean, kind: OpenWorkKind, check: string, stops: readonly OpenWorkStop[], refs: string[] = [], people?: ByPerson): OpenItem[] =>
+    on && stops.length > 0 ? [people ? { kind, check, stops, refs, people } : { kind, check, stops, refs }] : [];
   const items: OpenItem[] = [
-    ...item(questions.open, "questions_not_done", "questions_approved", ["final_qa_start", "sign_off", "send"]),
+    ...item(questions.open, "questions_not_done", "questions_approved", ["final_qa_start", "sign_off", "send"], [], questions.byWriter),
     ...item(checked.open, "answers_not_checked", "answers_checked", ["send"], [...checked.unchecked, ...checked.changed]),
-    ...item(confirm.open, "to_confirm", "no_guess_blanks", ["send"], confirm.blanks),
-    ...item(gates.open, "gates_not_decided", "open_gates", ["send"], gates.refs),
+    ...item(confirm.open, "to_confirm", "no_guess_blanks", ["send"], confirm.blanks, confirm.byWriter),
+    ...item(gates.open, "gates_not_decided", "open_gates", ["send"], gates.refs, gates.byExpert),
     ...item(forms.artifactsOpen, "buyer_forms", "required_artifacts", ["send"], forms.missing.map((a) => a.name)),
     // D-529 (B13): with the send reading the checks made at approval, the pricing and signed-form rows go: a form the buyer sent is a required file, and its own artifact row stops the send.
     ...item(!atApproval && forms.pricing.length === 0, "buyer_forms", "pricing_form", ["send"]),

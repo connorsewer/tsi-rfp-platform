@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mandatoryWords } from "./send-page";
+import { mandatoryWords } from "@/lib/rfp/open-work-lines";
 
 const row = (id: string) => ({ id, ref: `#${id}` });
 
@@ -14,6 +14,6 @@ describe("S-34: the mandatory row says each fact once", () => {
   });
 
   it("says so when every open one is an undecided gate", () => {
-    expect(mandatoryWords([row("1")], new Set(["1", "9"]))).toBe("Each mandatory requirement still open is an undecided gate, listed on the gates row.");
+    expect(mandatoryWords([row("1")], new Set(["1", "9"]))).toBe("Each mandatory requirement still open is an undecided gate, listed with the gates.");
   });
 });

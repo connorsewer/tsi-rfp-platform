@@ -25,13 +25,15 @@ function seed(text = "Yes, TSI does this.", checks: Partial<typeof S.portal_chec
 }
 
 describe("S5a: the Send page's stops", () => {
-  it("lists exactly what stops the send, in the Checklist's words, each with its own place", () => {
+  it("lists exactly what stops the send, in open work's words, each with its own place", () => {
     vi.stubEnv("SEND_CHECKS", "at_approval");
     vi.stubEnv("FINAL_QA_START", "press");
     const { db, rfp_id } = seed("TSI keeps records for [To confirm: how many years] years.");
     const page = sendPage(db, rfp_id, NOW);
-    expect(page.stops.map((s) => s.key)).toEqual(stopping(openWork(db, rfp_id, NOW), "send").map((i) => i.check));
-    expect(page.stops.find((s) => s.key === "no_guess_blanks")?.place).toEqual({ href: `/rfps/${rfp_id}/drafting?filter=all&q=To+confirm`, words: "Fill it" });
+    // One stop per line: per person for the kinds a person holds, so every check that stops the send is there.
+    expect([...new Set(page.stops.map((s) => s.key.split(":")[0]))]).toEqual(stopping(openWork(db, rfp_id, NOW), "send").map((i) => i.check));
+    expect(page.stops.find((s) => s.key === "no_guess_blanks:nobody")).toMatchObject({ problem: "1 answer has a blank marked To confirm." });
+    expect(page.stops.find((s) => s.key === "no_guess_blanks:nobody")?.place).toEqual({ href: `/rfps/${rfp_id}/drafting?filter=all&q=To+confirm`, words: "Fill it" });
     expect(page.stops.every((s) => s.place !== null)).toBe(true);
     expect(page).toMatchObject({ authorized: false, received: false });
   });
@@ -76,8 +78,9 @@ describe("S-34: the Send list says each fact once, and the Checklist keeps each 
     vi.stubEnv("FINAL_QA_START", "press");
     const { db, rfp_id } = withOpenQuestion();
     const stops = sendPage(db, rfp_id, NOW).stops;
-    expect(stops.find((s) => s.key === "questions_approved")?.problem).toContain("1 question is not done yet.");
-    expect(stops.find((s) => s.key === "final_qa")?.problem).toBe("Final QA is not started.");
+    // D-481 step 3: the questions are said on their own line (one per writer), never again on Final QA's.
+    expect(stops.some((s) => s.key.startsWith("questions_approved"))).toBe(true);
+    expect(stops.find((s) => s.key === "final_qa")?.problem).toBe("Final QA is not signed off.");
     // The Checklist row stays whole, so Ask can quote it on its own.
     expect(submissionChecklist(db, rfp_id, NOW).find((i) => i.key === "final_qa")?.detail).toBe("Final QA is not started. 1 of 2 questions is not done yet.");
   });
@@ -88,5 +91,10 @@ describe("S-34: the Send list says each fact once, and the Checklist keeps each 
     db.update(S.rfp_opportunities).set({ lifecycle_state: "submission_ready" }).run();
     const stop = sendPage(db, rfp_id, NOW).stops.find((s) => s.key === "final_qa");
     expect(stop?.problem).toContain("went past final QA without a sign-off");
+    // D-545: a sign-off can still go on the record, so the stop links to it.
+    expect(stop?.place).toEqual({ href: `/rfps/${rfp_id}/review/final-qa`, words: expect.any(String) });
+    // A done RFP takes no sign-off, so its line does not offer one.
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
+    expect(sendPage(db, rfp_id, NOW).stops.find((s) => s.key === "final_qa")?.problem ?? "").not.toContain("went past");
   });
 });
