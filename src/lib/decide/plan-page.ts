@@ -119,7 +119,8 @@ export function tierAndPlan(db: Db, rfp: typeof rfp_opportunities.$inferSelect) 
   const pursued = rfp.lifecycle_state === "pursue_approved" || rfp.lifecycle_state === "tier_assigned";
   const approved = APPROVED_STATES.includes(rfp.lifecycle_state);
   const planRunning = isJobLive(latestStepJob(db, rfp.rfp_id, "plan"));
-  const canConfirm = pursued && milestones.length > 0 && !!suggested;
+  // D-545: no plan drafted yet and no tier suggestion yet stop nothing; the person confirms what is there.
+  const canConfirm = pursued;
   // D-220. Past confirming, the tier stays the person's to set until the package goes out.
   const canSetTier = (TIER_CHANGE_STATES as readonly string[]).includes(rfp.lifecycle_state);
   // D-113: the questions every plan asks; a super admin changes them on the page.

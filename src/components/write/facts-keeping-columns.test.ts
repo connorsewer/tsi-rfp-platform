@@ -5,6 +5,7 @@ import { keepingLine, keepingNorms, usualOwner } from "./facts-registry";
 
 const steward = (s: Partial<Stewardship> = {}): Stewardship => ({
   fact_id: "f",
+  writer: null,
   owner: null,
   backup: null,
   review_every_days: 365,
@@ -22,7 +23,7 @@ describe("L-34: a keeping column whose rows all hold one value is said once over
     const rows = [row(), row(), row()];
     const same = keepingNorms(rows);
     expect(same).toEqual({ owner: true, checked: true, next: true });
-    expect(keepingLine(rows, same, ZONE)).toBe("No fact has an owner yet, no fact is checked yet, every fact is checked every year. Open a fact to change this.");
+    expect(keepingLine(rows, same, ZONE)).toBe("No fact has an expert yet, no fact is checked yet, every fact is checked every year. Open a fact to change this.");
   });
 
   it("draws a column again once one row differs", () => {

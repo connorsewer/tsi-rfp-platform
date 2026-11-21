@@ -21,7 +21,7 @@ export function registryFacts(rows: RegistryRowLike[], scope?: string): string {
     count("pending") && `${count("pending")} pending sign-off`,
     count("external_safe") && `${count("external_safe")} external-safe`,
     checkCount("due") && `${checkCount("due")} due for a check`,
-    unowned > 0 && unowned < live.length && `${unowned} with no owner`,
+    unowned > 0 && unowned < live.length && `${unowned} with no expert`,
   ]
     .filter(Boolean)
     .join(" · ");

@@ -1,0 +1,77 @@
+{
+ "key": "3d92f9553adb46f2f4458547c1cbbc23",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bff6faa7540093c006b01197ee6b087d286ca71e430fb34ed",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bff6faa7540093c006b01197ee6b087d286ca71e430fb34ed",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bff6faa7540093c006b01197ee6b087d286ca71e430fb34ed",
+   "delta": "#42 is **to draft** and has no answer yet. **Wyn Okafor** owns it. The RFP is in Draft. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nYou can open #42 on Answers with the button below."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bff6faa7540093c006b01197ee6b087d286ca71e430fb34ed",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bff6faa7540093c006b01197ee6b087d286ca71e430fb34ed",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18398,
+     "noCache": 3,
+     "cacheRead": 18186,
+     "cacheWrite": 209
+    },
+    "outputTokens": {
+     "total": 98,
+     "text": 98,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18398,
+     "input_tokens_details": {
+      "cache_write_tokens": 209,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 209
+      },
+      "cached_tokens": 18186
+     },
+     "output_tokens": 98,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18496
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bff6faa7540093c006b01197dd41c87d282919b2196cae6c4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

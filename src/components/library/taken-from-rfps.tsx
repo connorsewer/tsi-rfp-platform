@@ -22,7 +22,7 @@ function NoOwner({ t, canWrite }: { t: TakenVersion; canWrite: boolean }) {
   if (!t.unowned) return null;
   return (
     <p className="text-meta text-pretty text-muted-foreground">
-      No owner yet.
+      No expert yet.
       {s ? ` Suggested: ${s.name}${rfpLead(s) ? `, ${rfpLead(s)}` : s.backup ? `, backup ${s.backup}` : ""}.` : canWrite && (
         <>
           {" "}
@@ -89,7 +89,7 @@ function Taken({ t, undo, setOwner, canWrite }: { t: TakenVersion; undo: Undo; s
         </Button>
         {canWrite && suggested && (
           <Button size="sm" variant="link" className="h-auto px-0" disabled={owning} pending={owning} onClick={makeOwner}>
-            Make {suggested.name} owner
+            Make {suggested.name} the expert
           </Button>
         )}
         {canWrite && t.current && (

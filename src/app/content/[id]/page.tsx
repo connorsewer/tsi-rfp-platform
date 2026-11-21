@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { sentBefore } from "@/lib/library/sent-before";
 import { countGrouped, groupedNumber } from "@/lib/format/count";
 import { ListBar } from "@/components/library/detail/list-bar";
 import { listPlace } from "@/lib/library/list-place";
@@ -27,6 +28,7 @@ import { askOwner, suggestOwner } from "@/lib/library/owner-suggest";
 import {
   acceptSuggestionsAction,
   assignOwner,
+  setEntryWriterAction,
   createItemReviewLink,
   findEntries,
   keepSeparateEntry,
@@ -177,7 +179,7 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
         }
         meta={
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <TrustChip status={item.trust_status} by={decided ? actorName(item.approver_id, roster) : null} />
+            <TrustChip status={item.trust_status} by={decided ? actorName(item.approver_id, roster) : null} sent={sentBefore(db, { ids: [item.content_item_id] }).get(item.content_item_id)} />
             <span>{facts.join(" · ")}</span>
           </span>
         }
@@ -269,7 +271,8 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
               ) : undefined
             }
             recheck={
-              signed.role !== "viewer" && item.content_type !== "attachment" && !retired ? (
+              // D-554: how often it is checked is anyone's to change who is signed in.
+              item.content_type !== "attachment" && !retired ? (
                 <RecheckEditor
                   due={cadence.due?.slice(0, 10) ?? ""}
                   cadence={isEntryCadence(item.review_cadence) ? item.review_cadence : ""}
@@ -297,7 +300,8 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
               />
             }
             unfold={canWrite && <NotDuplicate keep={keepSeparateEntry.bind(null, item.content_item_id)} />}
-            owner={<OwnerPicker ownerName={item.owner_id ? actorName(item.owner_id, roster) : null} ownerId={item.owner_id} people={detail.people} assign={assignOwner.bind(null, item.content_item_id)} suggestion={suggestOwner(db, item)} />}
+            writer={<OwnerPicker noun="writer" everyone ownerName={item.writer_id ? actorName(item.writer_id, roster) : null} ownerId={item.writer_id} people={detail.people} assign={setEntryWriterAction.bind(null, item.content_item_id)} />}
+            owner={<OwnerPicker noun="expert" everyone ownerName={item.owner_id ? actorName(item.owner_id, roster) : null} ownerId={item.owner_id} people={detail.people} assign={assignOwner.bind(null, item.content_item_id)} suggestion={suggestOwner(db, item)} />}
           />
           {deletable && (
             <DeleteRecord

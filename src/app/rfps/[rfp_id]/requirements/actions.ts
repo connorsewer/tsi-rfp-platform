@@ -45,8 +45,10 @@ const detailFields = (formData: FormData) => ({
 /** The only UI path to a final disposition. A person and a rationale, every time. */
 export const recordGateDisposition = serverAction("gate_record", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_id: field(formData, "gate_id"), final_disposition: field(formData, "final_disposition"), notes: field(formData, "notes") }));
 
-/** The system's pass suggestion for several gates at once, with one rationale the person wrote for all of them. */
-export const recordSuggestedPasses = serverAction("gate_record_passes", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_ids: formData.getAll("gate_id").map(String), notes: field(formData, "notes") }));
+/** Upload-to-draft P2b-2: the gates Signet suggested as met, in one press; the checked ones, or every one when none is named. */
+export const recordSuggestedGatesAction = serverAction("gate_record_suggested", (rfp_id: string, gate_ids?: string[], notes?: string) => ({ rfp_id, ...(gate_ids ? { gate_ids } : {}), ...(notes?.trim() ? { notes } : {}) }));
+/** That press's Undo, gate by gate. */
+export const unrecordSuggestedGatesAction = serverAction("gate_record_suggested_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 
 /** D-021: attach the library's current file for a required artifact. Refuses expired or replaced files. */
 export const attachArtifactFile = serverAction("artifact_attach_file", (rfp_id: string, formData: FormData) => ({ rfp_id, required_artifact_id: field(formData, "required_artifact_id"), content_item_id: field(formData, "content_item_id") }));
@@ -99,7 +101,8 @@ export const changeKindsAction = serverAction("requirement_set_kinds", (rfp_id: 
 
 export const setLevelsAction = serverAction("requirement_set_levels", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), mandatory_level: field(formData, "mandatory_level") }));
 
-export const rereadAction = serverAction("rfp_read_again", (rfp_id: string) => ({ rfp_id }));
+/** D-545: `anyway` reads now, past scanned pages still being read. */
+export const rereadAction = serverAction("rfp_read_again", (rfp_id: string, anyway?: boolean) => ({ rfp_id, ...(anyway ? { anyway: true } : {}) }));
 
 /** D-205: one owner for the rows picked, or the open row; an empty `owner_id` clears it. The ids come comma-separated in `requirement_ids`. */
 export const assignRowOwnersAction = serverAction("owner_assign_rows", (rfp_id: string, formData: FormData) => ({
@@ -156,6 +159,8 @@ export const joinRowsAction = serverAction("requirement_join", (rfp_id: string, 
 
 /** D-282: the join taken back from its toast. */
 export const unjoinRowsAction = serverAction("requirement_join_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+export const unmarkKindsAction = serverAction("requirement_set_kinds_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+export const changeKindsEachAction = serverAction("requirement_set_kinds_each", (rfp_id: string, marks: Array<{ kind: string; requirement_ids: string[] }>) => ({ rfp_id, marks }));
 
 /** D-262: the split taken back from its toast. */
 export const unsplitRowAction = serverAction("requirement_split_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));

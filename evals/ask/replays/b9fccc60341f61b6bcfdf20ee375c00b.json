@@ -1,0 +1,77 @@
+{
+ "key": "b9fccc60341f61b6bcfdf20ee375c00b",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07937ef09cc154dc006b011a07201c87d2b78fb677287948fb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07937ef09cc154dc006b011a07201c87d2b78fb677287948fb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07937ef09cc154dc006b011a07201c87d2b78fb677287948fb",
+   "delta": "**From RFPs shows 2 items already in the library and 8 answer candidates waiting.** The waiting items have not been added as library entries. [[/content/inbox]]\n\nThe newest candidates are expert replies about hosted-system availability from Cedar Plains and a signed proposal form from Maple Ridge, both dated October 5. [[sme_question:⟨id:3⟩]][[sme_question:⟨id:5⟩]] Cedar Plains also has two approved-answer candidates from October 2: patient disputes, suggested as an update to **Handling disputes**, and service locations, suggested as a new entry. [[response_item:⟨id:7⟩]][[response_item:⟨id:9⟩]]\n\nThe list does not identify which two items are already in the library, so I would not name them as recent additions. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07937ef09cc154dc006b011a07201c87d2b78fb677287948fb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07937ef09cc154dc006b011a07201c87d2b78fb677287948fb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18870,
+     "noCache": 3,
+     "cacheRead": 18658,
+     "cacheWrite": 209
+    },
+    "outputTokens": {
+     "total": 245,
+     "text": 245,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18870,
+     "input_tokens_details": {
+      "cache_write_tokens": 209,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 209
+      },
+      "cached_tokens": 18658
+     },
+     "output_tokens": 245,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19115
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07937ef09cc154dc006b011a066a7887d2807e3d13ab84a698",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

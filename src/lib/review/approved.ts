@@ -13,3 +13,6 @@ export const isApprovedStatus = (status: string | null | undefined): status is A
 
 /** The same statuses for a raw SQL `in (...)`. */
 export const APPROVED_SQL_LIST = `(${APPROVED_STATUSES.map((s) => `'${s}'`).join(", ")})`;
+
+/** D-560: what an approval of words the checks had not read says, on its toast, its result and its Activity entry. */
+export const CHECKS_NOT_READ = "The checks had not read this version.";

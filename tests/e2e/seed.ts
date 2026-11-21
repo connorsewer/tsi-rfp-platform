@@ -5,6 +5,8 @@
 import "./seed-worst-case";
 import "./seed-passages";
 import "./seed-scans";
+import "./seed-unsure";
+import "./seed-gates";
 import "./seed-marks";
 import "./seed-second-person";
 import "./seed-forms";
