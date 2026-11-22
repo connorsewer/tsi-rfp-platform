@@ -250,7 +250,10 @@ function restrictedPreview(db: Db, i: { content_item_id: string; restricted: boo
   };
 }
 
-function editPreview(db: Db, i: { content_item_id: string; title?: string | null; body: string; base_version?: number | null }, approving = false): Preview {
+/** Which of the two ways to save an entry's new words: saved alone, or saved and approved in one act. */
+type EditAct = "save" | "save_and_approve";
+
+function editPreview(db: Db, i: { content_item_id: string; title?: string | null; body: string; base_version?: number | null }, act: EditAct): Preview {
   const item = entryOf(db, i.content_item_id);
   if (!item) return nope(MISSING);
   if (i.base_version != null && i.base_version !== item.version) return nope(`Someone saved version ${item.version} while you were editing. Reload to see it, then edit again.`);
@@ -258,6 +261,7 @@ function editPreview(db: Db, i: { content_item_id: string; title?: string | null
   if (!body) return nope("An entry needs text.");
   const title = i.title?.trim() || item.title;
   if (title === item.title && body === item.content_text_or_reference) return nope("Nothing changed, so no version was written.");
+  const approving = act === "save_and_approve";
   if (approving && !isApproved(item.trust_status)) return nope("Only an approved entry can be saved and approved in one step.");
   const back = !approving && isApproved(item.trust_status) ? ", and send it back to review until someone approves the new words" : "";
   return {
@@ -820,7 +824,7 @@ export const LIBRARY_ACTIONS = {
     undo: "reversed",
     input: z.object({ content_item_id, ...words }),
     refresh: (i) => entryPages(i.content_item_id),
-    preview: (i, { db }) => editPreview(db, i),
+    preview: (i, { db }) => editPreview(db, i, "save"),
     run: (i, { db, principal }) => {
       const r = editContentItem(db, { content_item_id: i.content_item_id, title: i.title ?? undefined, body: i.body, note: i.note ?? undefined, base_version: i.base_version ?? undefined, actor_id: principal.actor_id, entry_save: true });
       if (!r.ok) return nope(r.message);
@@ -1196,7 +1200,7 @@ export const LIBRARY_ACTIONS = {
       { name: "body", label: "The entry's words" },
     ],
     refresh: (i) => [...entryPages(i.content_item_id), "/content/review"],
-    preview: (i, { db }) => editPreview(db, i, true),
+    preview: (i, { db }) => editPreview(db, i, "save_and_approve"),
     run: (i, { db, principal }) => {
       const r = editAndApprove(db, {
         content_item_id: i.content_item_id,
