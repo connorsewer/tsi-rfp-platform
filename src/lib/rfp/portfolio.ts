@@ -23,8 +23,8 @@ const NO_SIGNALS = { open_gate_count: 0, at_risk_milestone_count: 0, awaiting_sm
 /**
  * rfps-portfolio.md. Every RFP in priority order with what the row needs, in a handful of reads.
  * The next action is the RFP's top open act on Today when `acts` are passed, linked to
- * where it's done. The stored `next_action` is a note from the last stage step and can go stale, so
- * it only shows when Today has nothing open for the RFP; a next step a person set shows over both.
+ * where it's done. A next step a person set shows over it while it holds (D-213, D-481 step 5: nothing else
+ * writes the stored line, and a person's line clears by itself when the work it was written over is done).
  * D-481 step 3: from drafting to the send, the next step is the RFP's next open-work line (unless the viewer
  * has a move of their own there, which leads as it leads the header) and the row counts its open lines, the
  * same words and count as the RFP's own Overview, chip and drawer.
@@ -63,8 +63,9 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
   );
 
   const rows = all.map((r) => {
-    // D-213: a person's next step holds over Today's act until they take it off or a stage step writes its own.
-    const mine = isDone(r.lifecycle_state) ? null : personNextStep(r);
+    // D-213: a person's next step holds over Today's act until they take it off or the work it was written over is done.
+    const checks = open.get(r.rfp_id);
+    const mine = personNextStep(r, checks ? new Set(checks.lines.map((l) => l.check)) : null);
     // From drafting, the RFP's next open-work line, unless the viewer has a move of their own on it.
     const own = topMine.get(r.rfp_id);
     const work = own ? undefined : open.get(r.rfp_id);
@@ -87,11 +88,11 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
       submission_deadline: r.submission_deadline,
       submission_timezone: r.submission_timezone,
       deadline_source: deadlineSource.get(r.rfp_id) ?? null,
-      // A CRM-only bid is worked outside the app until its package comes in.
-      // A sent or closed RFP's stored next step and blocker were about getting it out: never shown.
-      next_action: line ? line.words : work && !mine ? null : act ? act.title : isDone(r.lifecycle_state) ? null : (r.next_action ?? (tracked.has(r.rfp_id) ? "Tracked in the CRM" : null)),
-      // The CRM line has no due date of its own: an old stored one would read as overdue.
-      next_action_due_at: line || (work && !mine) ? null : act ? act.dueAt : r.next_action ? r.next_action_due_at : null,
+      // A CRM-only bid is worked outside the app until its package comes in. A stage's old stored line is
+      // never shown (D-481 step 5): only a person's, open work's or Today's.
+      next_action: mine ? mine.text : line ? line.words : work ? null : act ? act.title : isDone(r.lifecycle_state) ? null : tracked.has(r.rfp_id) ? "Tracked in the CRM" : null,
+      // Only a person's line keeps a stored due date; the CRM line has none of its own.
+      next_action_due_at: mine ? r.next_action_due_at : line || work ? null : act ? act.dueAt : null,
       next_action_href: line ? (line.can ? (line.place?.href ?? null) : null) : (act?.href ?? null),
       // D-481 step 3: how many open-work lines the RFP has; null before drafting, where open work is not the list.
       open_count: open.get(r.rfp_id)?.lines.length ?? null,

@@ -174,13 +174,13 @@ function settlePreview(db: Db, i: { rfp_id: string }): Preview {
 function nextStepPreview(db: Db, i: { rfp_id: string; text: string | null; due?: string | null }): Preview {
   const plan = planNextStep(db, { rfp_id: i.rfp_id, text: i.text, due: dueOf(i.due) });
   if (!plan.ok) return plan.message === "That RFP does not exist." ? refusal("act_rfp_missing") : nope(plan.message);
-  const { rfp, before, after } = plan;
+  const { rfp, before, after, shown } = plan;
   return {
     says:
       i.text === null
         ? `Take your next step off ${rfp.rfp_name}, so the RFP list shows the app's again`
         : `Set ${rfp.rfp_name}'s next step to ${quoted(after.next_action ?? "")}${after.next_action_due_at ? `, due ${after.next_action_due_at.slice(0, 10)}` : ""}`,
-    shows: { rfp: rfp.rfp_name, before: before.next_action, after: after.next_action },
+    shows: { rfp: rfp.rfp_name, before: shown, after: after.next_action },
     versions: { [`rfp_next_step:${rfp.rfp_id}`]: digest(before.next_action, before.next_action_due_at) },
   };
 }

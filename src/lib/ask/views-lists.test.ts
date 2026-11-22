@@ -80,10 +80,11 @@ describe("the RFPs view", () => {
     expect(JSON.stringify(live.data)).not.toContain("strong fit");
     expect((await read(db, "/rfps?view=closed")).data).toMatchObject({ view: "closed", rfps: [{ name: "Maple Ridge Billing", next: null }] });
 
-    // Signed in, an agent's ask isn't on a viewer's Today, so their row reads the RFP's own next step.
+    // Signed in, an agent's ask isn't on a viewer's Today, and a stage's stored line is never the next step
+    // (D-481 step 5): only a person's line, open work's or Today's, so the viewer's row has none.
     vi.stubEnv("SIGN_IN", "on");
     const viewer = await read(db, "/rfps", { ...nikki, role: "viewer" });
-    expect(viewer.data).toMatchObject({ rfps: [{ next: { what: "Draft the responses" } }] });
+    expect(viewer.data).toMatchObject({ rfps: [{ next: null }] });
     expect(sourcesIn(viewer.data)).toEqual([]);
   });
 });

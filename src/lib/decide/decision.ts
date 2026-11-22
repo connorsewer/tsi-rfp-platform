@@ -206,18 +206,15 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
       metadata: { bid_decision_id: row.bid_decision_id, override_flag },
       patch: {
         decision_state,
-        next_action,
-        next_action_due_at: null,
         blocker: input.decision === "conditional_pursue" && row.conditions.length > 0 ? `${CONDITIONS} ${row.conditions.join("; ")}` : null,
       },
     });
   } else {
     // needs_diligence and park_pending_information leave the RFP where it is, and so does a
-    // revision between pursue and conditional pursue: only the decision state and the next action move.
+    // revision between pursue and conditional pursue: only the decision state moves (its next action stays on the decision record, D-481 step 5).
     db.update(rfp_opportunities)
       .set({
         decision_state,
-        next_action,
         updated_at: new Date().toISOString(),
         // A revision swaps the conditions line and leaves any other blocker alone.
         ...(revised && (input.decision === "conditional_pursue" || rfp.blocker?.startsWith(CONDITIONS)) ? { blocker: input.decision === "conditional_pursue" && row.conditions.length > 0 ? `${CONDITIONS} ${row.conditions.join("; ")}` : null } : {}),
