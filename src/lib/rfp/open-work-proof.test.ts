@@ -217,7 +217,9 @@ describe("D-481 step 4: Ask says what the page says", () => {
     // Final QA: the page's offers, never a wait on a check (D-545).
     const qa = await read(`/rfps/${rfp_id}/review/final-qa`);
     const offers = finalQaOffers(db, rfp_id, finalQaStatus(db, rfp_id).state);
-    expect({ start: !!qa.offers.start, sign_off: !!qa.offers.sign_off }).toEqual(offers);
+    expect({ start: !!qa.offers.start, sign_off: !!qa.offers.sign_off }).toEqual({ start: offers.start, sign_off: offers.record_sign_off });
+    // The page's one press is a sign-off Ask also offers: `sign_off` never offers what the server refuses.
+    if (offers.sign_off) expect(offers.record_sign_off).toBe(true);
     expect(qa.next).toBe("sign_off_final_qa");
     expect(qa.offers.sign_off.still_open).toContain(lines.find((l) => l.check === "compliance_matrix")!.words);
 

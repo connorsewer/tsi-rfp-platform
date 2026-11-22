@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
-import { finalQaOffers, finalQaStatus, signOffRefusal } from "@/lib/export/final-qa";
+import { finalQaOffers, finalQaStatus } from "@/lib/export/final-qa";
 import { finalQaCards } from "@/lib/export/final-qa-start";
 import { responseRead } from "@/lib/export/response-read";
 import { withLineNote } from "@/lib/rfp/open-work-cards";
@@ -41,7 +41,7 @@ export const finalQaView = defineView({
       offers: {
         start: offers.start ? { still_open: stillOpen("final_qa_start") } : null,
         // The sign-off whenever the server takes it: before final QA it starts it first under the same name (D-545).
-        sign_off: signOffRefusal(db, rfp_id) === null ? { still_open: stillOpen("sign_off") } : null,
+        sign_off: offers.record_sign_off ? { still_open: stillOpen("sign_off") } : null,
       },
       portal_checks: [card(cards.draft && withLineNote(cards.draft, lines)), card(cards.review && withLineNote(cards.review, lines))].filter((c) => !!c),
       started: started ? { by: who(qa.started_by), at: qa.started_at } : null,
