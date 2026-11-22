@@ -471,6 +471,36 @@ describe("submission", () => {
     vi.stubEnv("SEND_CHECKS", "all");
   });
   afterEach(() => vi.unstubAllEnvs());
+  // ChecklistItem carries five flags; only some mixes mean anything. The count, the rail and the row marks read them, so a
+  // mix none of them can draw (an advisory row that blocks, a row "not checked" that is met) fails here first.
+  it("never mixes the checklist flags in a way the page cannot draw", () => {
+    const states = [
+      seed([]),
+      seed([{ text: "Approved." }, { text: "Open.", status: "needs_domain_review" }], { pricing: true, artifacts: [{ name: "Certificate of insurance", provided: false }] }),
+      seed([{ text: "Approved." }], { checks: false }),
+    ];
+    const last = states[states.length - 1];
+    recordEvent(last.db, { correlation_id: "test", rfp_id: last.rfp.rfp_id, event_type: "proposal.downloaded", actor_type: "user", actor_id: "nikki.parker", related_object_type: "proposal", metadata: { file_name: "p.docx", unfilled: ["[Response Title]"], cover: "editorial" } });
+    // A reminder a person marked done is met, still advisory and never blocking.
+    markReminder(last.db, { rfp_id: last.rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joana.neal" });
+    const seen = new Set<string>();
+    for (const { db, rfp } of states)
+      for (const i of submissionChecklist(db, rfp.rfp_id)) {
+        const flags = [i.ok && "ok", i.blocking && "blocking", i.unchecked && "unchecked", i.vacuous && "vacuous", i.advisory && "advisory"].filter(Boolean).join("+");
+        seen.add(flags);
+        expect.soft(i.advisory && i.blocking, `${i.key}: advisory and blocking`).toBeFalsy();
+        expect.soft(i.unchecked && i.ok, `${i.key}: not checked yet, and met`).toBeFalsy();
+        expect.soft(i.vacuous && !i.ok, `${i.key}: nothing to check, and not met`).toBeFalsy();
+        expect.soft(i.vacuous && i.unchecked, `${i.key}: nothing to check, and not checked`).toBeFalsy();
+      }
+    // The states above reach each kind of row: blocking, advisory (open and marked done), not checked yet, nothing to check yet.
+    expect([...seen].some((f) => f.includes("blocking"))).toBe(true);
+    expect([...seen].some((f) => f.includes("advisory"))).toBe(true);
+    expect([...seen].some((f) => f.includes("unchecked"))).toBe(true);
+    expect([...seen].some((f) => f.includes("vacuous"))).toBe(true);
+    expect(seen.has("ok+advisory")).toBe(true);
+  });
+
   it("names an approved answer the checks never read, and blocks on it", () => {
     const { db, rfp } = seed([{ text: "Approved." }, { text: "Also approved." }]);
     const latest = [...latestResponses(db, rfp.rfp_id).values()][1];
