@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-21", place: "Today", text: "A question for the buyer that was not sent before the questions deadline now waits under Anytime, below work with a date. It no longer shows as late or as the next step.", topic: "buyer-qa", ...writers },
   { date: "2026-11-20", place: "Draft", text: "Draft opens on Needs you: the answers a person still has to read, one open at a time with its next step. J and K move between them, A approves and E edits. All shows the whole document, as before.", ...writers },
   { date: "2026-11-20", place: "Library", text: "Each entry and fact now has a writer, who keeps it up to date, and an expert, who gives its content and signs it off. Anyone signed in can set either, and how often it is checked. Undo takes each change back.", topic: "library-owners", ...anyone },
   { date: "2026-11-20", place: "Answers", text: "Approve no longer waits for the checks: you can approve an answer they have not read yet, and the approval records that. A claim TSI cannot make, such as ISO certified, still stops it.", topic: "revise", ...writers },
@@ -48,6 +49,7 @@ export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-18", place: "Library", text: "The cleanup list in the View menu now spells Joana's name correctly.", topic: "assign-view", ...admins },
   { date: "2026-11-18", place: "Final QA", text: "Final QA starts by itself when the last question is approved or its file is tied. You can still start it, sign it off, authorize and record the receipt at any time, with no note needed.", topic: "final-qa", ...writers },
   { date: "2026-11-18", place: "Answers", text: "Words you add to an answer through Ask no longer go to an expert by themselves. They stay marked as your words with no source, and Approve clean leaves the answer for you to read and approve.", topic: "add-words", ...writers },
+  { date: "2026-11-18", place: "Send", text: "In Lite, each thing still open before the send now says who it waits on, such as \"Waiting on Neil: 3 questions.\" Questions with no writer say \"Assign someone\" and take you to Plan.", href: "/rfps", ...writers },
   { date: "2026-11-17", place: "Export", text: "Send lists fewer things: answers whose checks never read them or whose Library source changed after approval, Submission instructions read, an unread addendum and missing required files.", topic: "final-qa", ...writers },
   { date: "2026-11-17", place: "Library", text: "Facts shows each fact once, with the figure TSI uses now. An older figure it replaced no longer shows in the list.", topic: "facts", ...anyone },
   { date: "2026-11-17", place: "Facts", text: "Every writer can now add, change and confirm facts, edit RFP details, update a Library entry from an answer, and assign or archive any saved view. Undo takes each change back.", topic: "facts", ...writers },

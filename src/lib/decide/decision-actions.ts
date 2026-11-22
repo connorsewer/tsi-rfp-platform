@@ -15,7 +15,7 @@ import { label } from "@/lib/rfp/labels";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { latestPackage } from "./context";
 import { recordBidDecision } from "./decision";
-import { decisionPreview, preDecisionPreview } from "./decision-previews";
+import { decisionPreview, preDecisionPreview, type DecisionAct } from "./decision-previews";
 import { LANES } from "./form-words";
 import { authorizePreDecisionWork } from "./predecision";
 import { addTeamNote, TEAM_NOTE_MAX } from "./team-notes";
@@ -31,7 +31,6 @@ import { addTeamNote, TEAM_NOTE_MAX } from "./team-notes";
 type Said = { ok: boolean; message: string };
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 // The header, stage bar and every Decide page read these rows, and Today lists the decision waiting.
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 
@@ -103,7 +102,7 @@ const decisionPerson: PersonField<keyof z.output<typeof decisionInput> & string>
   { name: "evidence_reference_ids", label: "Evidence considered", kind: "picks" },
 ];
 
-function decide(revises: boolean) {
+function decide(act: DecisionAct) {
   return async (i: z.output<typeof decisionInput>, { db, principal, gateway }: { db: Db; principal: { actor_id: string; correlation_id: string }; gateway?: AiGateway }): Promise<Said> => {
     let result: ReturnType<typeof recordBidDecision>;
     try {
@@ -119,7 +118,7 @@ function decide(revises: boolean) {
         evidence_reference_ids: i.evidence_reference_ids.filter(Boolean),
         next_action: i.next_action,
         correlation_id: principal.correlation_id,
-        revises,
+        revises: act === "revise",
       });
     } catch (err) {
       return { ok: false, message: plainError(err) };
@@ -131,7 +130,7 @@ function decide(revises: boolean) {
     const next = gw && startStep(db, gw, i.rfp_id, "plan", { after: "pursued" }).ok ? " A tier suggestion and a plan for it are on their way to Plan & assign." : "";
     // D-506 step 2: pursuing allows drafting, so first drafts start now, with the plan or without it.
     if (gw) await startFirstDraftsAfter(db, gw, i.rfp_id, "pursue");
-    return { ok: true, message: `Decision ${revises ? "revised" : "recorded"}${result.override_flag ? " as an override" : ""}. ${moved}${next}` };
+    return { ok: true, message: `Decision ${act === "revise" ? "revised" : "recorded"}${result.override_flag ? " as an override" : ""}. ${moved}${next}` };
   };
 }
 
@@ -157,7 +156,6 @@ export const DECISION_ACTIONS = {
       shows: { note: i.note },
       versions: { [`decision:${i.rfp_id}`]: digest(latestPackage(db, i.rfp_id)?.decision_package_id ?? null) },
     }),
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/decision`],
     run: (i, { db, principal }): Said =>
       attempt(() => {
@@ -178,7 +176,6 @@ export const DECISION_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => stepPreview(db, i.rfp_id, "decision_package"),
     lasting: "Writing the package runs a model, charged to you, and the bid decision reads the new package from then on.",
-    rfp: onRfp,
     run: runStep("decision_package"),
   }),
 
@@ -192,7 +189,6 @@ export const DECISION_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => stepPreview(db, i.rfp_id, "tier_recommendation"),
     lasting: "The suggestion runs a model, charged to you, and replaces the tier suggestion the Decision page shows.",
-    rfp: onRfp,
     run: runStep("tier_recommendation"),
   }),
 
@@ -207,10 +203,9 @@ export const DECISION_ACTIONS = {
     input: decisionInput,
     person: decisionPerson,
     form: "pursue",
-    preview: (i, { db }) => decisionPreview(db, i, false),
-    rfp: onRfp,
+    preview: (i, { db }) => decisionPreview(db, i, "record"),
     refresh: rfpAndToday,
-    run: decide(false),
+    run: decide("record"),
   }),
 
   /** D-091. A super admin revises the decision in force: a new row, the old one kept. */
@@ -225,10 +220,9 @@ export const DECISION_ACTIONS = {
     input: decisionInput,
     person: decisionPerson,
     form: "pursue",
-    preview: (i, { db }) => decisionPreview(db, i, true),
-    rfp: onRfp,
+    preview: (i, { db }) => decisionPreview(db, i, "revise"),
     refresh: rfpAndToday,
-    run: decide(true),
+    run: decide("revise"),
   }),
 
   /** Rule 12 "pre-decision work authorization": work starts before the decision, under a cap in hours. */
@@ -253,7 +247,6 @@ export const DECISION_ACTIONS = {
       { name: "rationale", label: "Rationale" },
     ],
     preview: (i, { db }) => preDecisionPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said =>
       attempt(() => {

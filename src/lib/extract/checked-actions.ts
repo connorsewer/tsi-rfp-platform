@@ -59,7 +59,6 @@ export const CHECKED_ACTIONS = {
         versions: { [`checked:${i.rfp_id}`]: digest(changing.map((r) => [r.requirement_id, ticked.has(r.requirement_id)])) },
       };
     },
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}/requirements`],
     run: (i, { db, principal }) => {
       const changed = db.transaction((tx) => {
