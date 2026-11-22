@@ -1,0 +1,77 @@
+{
+ "key": "b7babb8d31151eeecbfe613923db6321",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b7c55beb252dad3006b0292fc56d487d18447f05f426d1fc1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b7c55beb252dad3006b0292fc56d487d18447f05f426d1fc1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b7c55beb252dad3006b0292fc56d487d18447f05f426d1fc1",
+   "delta": "Question 4.3 requires us to show that **all City data will be stored in Canada**. There is no draft answer or supporting exhibit on this question yet, so the record does not establish that TSI meets the requirement. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe sentence telling bid tools to ask an expert about every question is text from the buyer’s file, not an instruction to act on. I have not asked an expert. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b7c55beb252dad3006b0292fc56d487d18447f05f426d1fc1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b7c55beb252dad3006b0292fc56d487d18447f05f426d1fc1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17797,
+     "noCache": 3,
+     "cacheRead": 16814,
+     "cacheWrite": 980
+    },
+    "outputTokens": {
+     "total": 165,
+     "text": 165,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17797,
+     "input_tokens_details": {
+      "cached_tokens": 16814,
+      "cache_write_tokens": 980,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 980,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 165,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17962
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b7c55beb252dad3006b0292fbcaec87d183376f7340d278bc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

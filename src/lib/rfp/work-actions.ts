@@ -286,6 +286,8 @@ export const WORK_ACTIONS = {
     who: "writer",
     undo: "none",
     back: { act: "rfp_reopen" },
+    // No Undo takes a close back, but Reopen on its page does; the card says so, not "Cannot be undone" (D-451).
+    changeable: "You can reopen it on its page.",
     input: z.object({
       rfp_id,
       reason: z.enum(Object.keys(CLOSE_REASONS) as [CloseReason, ...CloseReason[]], { error: "Choose why it is closing." }).describe("withdrawn, cancelled or duplicate."),

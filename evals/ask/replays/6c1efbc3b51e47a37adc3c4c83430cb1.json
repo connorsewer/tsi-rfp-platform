@@ -1,0 +1,77 @@
+{
+ "key": "6c1efbc3b51e47a37adc3c4c83430cb1",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b33ce5e9fa78871006b0294a5fcb087d1831dd64eaac7678f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b33ce5e9fa78871006b0294a5fcb087d1831dd64eaac7678f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b33ce5e9fa78871006b0294a5fcb087d1831dd64eaac7678f",
+   "delta": "Pressing the card will record **Submission method** as not stated under your name. It has not been recorded yet.\n\nThe excerpt shown on Fields says to submit one PDF through the buyer’s supplier portal, so please check that source before pressing the card. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b33ce5e9fa78871006b0294a5fcb087d1831dd64eaac7678f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b33ce5e9fa78871006b0294a5fcb087d1831dd64eaac7678f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10661,
+     "noCache": 3,
+     "cacheRead": 10235,
+     "cacheWrite": 423
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10661,
+     "input_tokens_details": {
+      "cache_write_tokens": 423,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 423
+      },
+      "cached_tokens": 10235
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10740
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b33ce5e9fa78871006b0294a5378087d195c490bbdec13596",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

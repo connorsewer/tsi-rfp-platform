@@ -38,14 +38,17 @@ export function answersWords(labels: string[]): string {
   return `${own.slice(0, -1).join(", ")} and ${own.at(-1)} answers`;
 }
 
+/** What is done with a graphic in an answer. Only putting one in asks whether it is a picture the answer can show. */
+type FigureAct = "put" | "take_out" | "move";
+
 /** The answer a graphic goes into, the exhibit, and its name; or why not. */
-function target(db: Db, input: { rfp_id: string; requirement_id: string; exhibit_id: string }, putting: boolean) {
+function target(db: Db, input: { rfp_id: string; requirement_id: string; exhibit_id: string }, act: FigureAct) {
   const req = requirementOf(db, input.rfp_id, input.requirement_id);
   if (!req) return { ok: false as const, message: "That requirement is not on this RFP. Reload and try again." };
   const e = exhibitRow(db, input.rfp_id, input.exhibit_id);
   if (!e) return { ok: false as const, message: "That picture is not on this RFP any more. Reload and try again." };
   const name = exhibitName(db, e);
-  if (putting) {
+  if (act === "put") {
     const refused = pictureRefusal(db, input.rfp_id, req, input.exhibit_id);
     if (refused) return { ok: false as const, message: refused };
   }
@@ -61,7 +64,7 @@ function save(db: Db, t: { answer: { response_item_id: string } }, text: string,
 
 /** Puts a graphic in an answer after paragraph `after` of its words (0 for before them all), or at the end when null. */
 export function putFigure(db: Db, input: { rfp_id: string; requirement_id: string; exhibit_id: string; after: number | null; actor_id: string } & EventActor): FigureResult {
-  const t = target(db, input, true);
+  const t = target(db, input, "put");
   if (!t.ok) return t;
   if (figureIds(t.answer.response_text).includes(input.exhibit_id)) return { ok: false, message: `Nothing changed: ${t.name} is already in ${t.req.label}'s answer. Move it there instead.` };
   const failed = save(db, t, insertFigure(t.answer.response_text, input.exhibit_id, input.after), input.actor_id, { figure: "inserted", exhibit_id: input.exhibit_id, exhibit: t.name }, input);
@@ -71,7 +74,7 @@ export function putFigure(db: Db, input: { rfp_id: string; requirement_id: strin
 
 /** Takes a graphic out of an answer. `after` says where it stood, so Undo can put it back there. */
 export function takeFigureOut(db: Db, input: { rfp_id: string; requirement_id: string; exhibit_id: string; actor_id: string } & EventActor): FigureResult {
-  const t = target(db, input, false);
+  const t = target(db, input, "take_out");
   if (!t.ok) return t;
   const after = figureAfter(t.answer.response_text, input.exhibit_id);
   if (after === null) return { ok: false, message: `Nothing changed: ${t.name} is not in ${t.req.label}'s answer.` };
@@ -82,7 +85,7 @@ export function takeFigureOut(db: Db, input: { rfp_id: string; requirement_id: s
 
 /** Moves a graphic one block up or down in an answer, past the paragraph or graphic beside it. */
 export function moveFigureIn(db: Db, input: { rfp_id: string; requirement_id: string; exhibit_id: string; way: "up" | "down"; actor_id: string } & EventActor): FigureResult {
-  const t = target(db, input, false);
+  const t = target(db, input, "move");
   if (!t.ok) return t;
   if (!figureIds(t.answer.response_text).includes(input.exhibit_id)) return { ok: false, message: `Nothing changed: ${t.name} is not in ${t.req.label}'s answer.` };
   if (!canMove(t.answer.response_text, input.exhibit_id, input.way)) return { ok: false, message: `Nothing changed: ${t.name} is already at the ${input.way === "up" ? "top" : "end"} of ${t.req.label}'s answer.` };

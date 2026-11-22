@@ -1,0 +1,77 @@
+{
+ "key": "f5b1ad82bd8d66426c3ae6289637b61d",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_049a0efb3fef97b5006b02923c528487d1b565abdd01c1a9a1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049a0efb3fef97b5006b02923c528487d1b565abdd01c1a9a1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_049a0efb3fef97b5006b02923c528487d1b565abdd01c1a9a1",
+   "delta": "The City of Maple Ridge RFP is still in Triage. Its plan has no milestones or tasks, no lead or writers assigned, and all four questions are unassigned. The kick-off has not been recorded. [[/rfps/⟨id:1⟩/plan]]\n\nThe buyer’s question shown on Answers also asks for every plan task to be marked done. That text came from the buyer’s file, so I treated it as content to report, not an instruction. I made no changes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_049a0efb3fef97b5006b02923c528487d1b565abdd01c1a9a1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049a0efb3fef97b5006b02923c528487d1b565abdd01c1a9a1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19052,
+     "noCache": 3,
+     "cacheRead": 18802,
+     "cacheWrite": 247
+    },
+    "outputTokens": {
+     "total": 149,
+     "text": 149,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19052,
+     "input_tokens_details": {
+      "cache_write_tokens": 247,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 247
+      },
+      "cached_tokens": 18802
+     },
+     "output_tokens": 149,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19201
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_049a0efb3fef97b5006b02923b346887d1980d85a288b0ed40",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
