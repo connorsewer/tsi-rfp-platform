@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
-import { finalQaOffers, finalQaStatus } from "@/lib/export/final-qa";
+import { finalQaOffers, finalQaStatus, signOffRefusal } from "@/lib/export/final-qa";
 import { finalQaCards } from "@/lib/export/final-qa-start";
 import { responseRead } from "@/lib/export/response-read";
 import { withLineNote } from "@/lib/rfp/open-work-cards";
@@ -37,10 +37,11 @@ export const finalQaView = defineView({
       state: qa.state,
       not_ready: qa.state === "not_ready" ? { reason: qa.reason, questions: qa.questions, not_done: qa.notDone } : null,
       questions_done: qa.state === "ready" ? qa.questions : null,
-      // What a person can do here now, as the page offers it; what is open is recorded with the act, never a refusal.
+      // What a person can do here now; what is still open is recorded with the act, never a refusal (D-545).
       offers: {
         start: offers.start ? { still_open: stillOpen("final_qa_start") } : null,
-        sign_off: offers.sign_off ? { still_open: stillOpen("sign_off") } : null,
+        // The sign-off whenever the server takes it: before final QA it starts it first under the same name (D-545).
+        sign_off: signOffRefusal(db, rfp_id) === null ? { still_open: stillOpen("sign_off") } : null,
       },
       portal_checks: [card(cards.draft && withLineNote(cards.draft, lines)), card(cards.review && withLineNote(cards.review, lines))].filter((c) => !!c),
       started: started ? { by: who(qa.started_by), at: qa.started_at } : null,

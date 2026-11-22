@@ -102,9 +102,10 @@ describe("the Final QA view", () => {
     expect(read.title).toBe("Final QA");
     expect(read.data).toMatchObject({ state: "not_ready", not_ready: { questions: 1, not_done: 1 }, started: null, across_the_response: null, next: "start_final_qa" });
     // D-481 step 4: the open question is recorded with the start, never a reason Ask gives that it waits.
-    const offers = (read.data as { offers: { start: { still_open: string[] } | null; sign_off: unknown } }).offers;
+    const offers = (read.data as { offers: { start: { still_open: string[] } | null; sign_off: { still_open: string[] } | null } }).offers;
     expect(offers.start?.still_open.join(" ")).toMatch(/question/);
-    expect(offers.sign_off).toBeNull();
+    // The server takes a sign-off before final QA too (it starts it first), so Ask can record one made outside Signet.
+    expect(offers.sign_off).not.toBeNull();
 
     db.update(S.rfp_opportunities).set({ lifecycle_state: "final_qa" }).run();
     recordEvent(db, { correlation_id: `final-qa-${rfp.rfp_id}`, rfp_id: rfp.rfp_id, event_type: "final_qa.started", actor_type: "user", actor_id: "nikki.parker", new_state: "final_qa" });
