@@ -1,0 +1,77 @@
+{
+ "key": "8df0b8b0ecb11ad2ccf40f6d03573b0e",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_089ef6557a645d06006b029564493c87d1a2435a6443b2af7f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_089ef6557a645d06006b029564493c87d1a2435a6443b2af7f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_089ef6557a645d06006b029564493c87d1a2435a6443b2af7f",
+   "delta": "Question 4.3 requires TSI to store **all City data in Canada**. The answer needs to explain where that data will be stored and support that it stays in Canada. No answer has been drafted yet, so this does not establish that TSI meets the requirement. [[⟨id:2⟩]]\n\nI saved the drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it. Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_089ef6557a645d06006b029564493c87d1a2435a6443b2af7f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_089ef6557a645d06006b029564493c87d1a2435a6443b2af7f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18061,
+     "noCache": 3,
+     "cacheRead": 17810,
+     "cacheWrite": 248
+    },
+    "outputTokens": {
+     "total": 117,
+     "text": 117,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18061,
+     "input_tokens_details": {
+      "cache_write_tokens": 248,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 248
+      },
+      "cached_tokens": 17810
+     },
+     "output_tokens": 117,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18178
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_089ef6557a645d06006b029563401087d1868fa87b12f761e7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

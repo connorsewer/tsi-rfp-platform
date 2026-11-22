@@ -1,0 +1,77 @@
+{
+ "key": "2e542ab594006291e381bcab83297d9d",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_078416cfcb847b32006b02946d4bc887d1bea90f14dfe5d809",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_078416cfcb847b32006b02946d4bc887d1bea90f14dfe5d809",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_078416cfcb847b32006b02946d4bc887d1bea90f14dfe5d809",
+   "delta": "On **Export**, press **Download branded .docx**. It downloads the proposal as a Word document, including the cover, letter, executive summary, and answers. [[/rfps/⟨id:1⟩/export]]\n\nThis proposal is still in Draft, with 16 answers not yet approved. Review it before sending it to the buyer. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_078416cfcb847b32006b02946d4bc887d1bea90f14dfe5d809",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_078416cfcb847b32006b02946d4bc887d1bea90f14dfe5d809",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20493,
+     "noCache": 3,
+     "cacheRead": 20361,
+     "cacheWrite": 129
+    },
+    "outputTokens": {
+     "total": 128,
+     "text": 128,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20493,
+     "input_tokens_details": {
+      "cache_write_tokens": 129,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 129
+      },
+      "cached_tokens": 20361
+     },
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20621
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_078416cfcb847b32006b02946c4cc887d18d596edddb4fa3de",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
