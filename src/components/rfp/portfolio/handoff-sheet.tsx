@@ -145,7 +145,7 @@ function RemovedNextStep({ next, removed }: { next: NextStepEdit; removed: NonNu
   return (
     <span className="mt-2 flex flex-col items-start gap-1.5">
       <span className="text-pretty">
-        Next step removed: &ldquo;{removed.text}&rdquo;. The work it was set over is done.{" "}
+        Next step removed: &ldquo;{removed.text}&rdquo;. The work it was about is done.{" "}
         <span className="text-muted-foreground">Set by {removed.by}.</span>
       </span>
       <Button

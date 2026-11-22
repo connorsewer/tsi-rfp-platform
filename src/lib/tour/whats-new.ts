@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-11-22", place: "RFPs", text: "A next step you set on an RFP is now removed when the work it was set over is done. The RFP list no longer shows an old line from an earlier stage.", ...writers },
+  { date: "2026-11-22", place: "RFPs", text: "A next step you set on an RFP is now removed when the work it was about is done, and its handoff card lets you put it back. The RFP list no longer shows an old line from an earlier stage.", ...writers },
   { date: "2026-11-22", place: "Ask", text: "Ask now gives the same list of what is open before the send as the Overview, with who each thing waits on. Ask no longer says final QA waits on a check: the record keeps what was still open.", ...writers },
   { date: "2026-11-21", place: "Overview", text: "The Overview, Today, the RFP header and the RFP list now show one list of what is open before the send, with who each thing waits on. Checklist and Final QA use the same words, and nothing on the list stops you.", topic: "overview", ...writers },
   { date: "2026-11-21", place: "Today", text: "A question for the buyer that was not sent before the questions deadline now waits under Anytime, below work with a date. It no longer shows as late or as the next step.", topic: "buyer-qa", ...writers },
