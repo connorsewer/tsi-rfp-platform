@@ -989,12 +989,18 @@ describe("undoTurn", () => {
 
     const fixed = s.db.insert(S.proposed_changes).values({ source: "chat", target_type: "action", target_id: "plan_draw", action: "plan_draw", action_input: {}, preview: { says: "Draw the plan again", shows: null }, versions_read: {}, created_by: JOANA.actor_id, batch_id: turn_id, rfp_id: s.rfp_id, base_version: 0, base_text: "", current_version: 0, proposed_text: "Draw the plan again", decision: "accepted", decided_by: JOANA.actor_id, seal: "x" }).returning().get();
 
+    // D-451: a pressed close stays too, and says it can be reopened rather than that it cannot be undone.
+    s.db.insert(S.proposed_changes).values({ source: "chat", target_type: "action", target_id: "rfp_close", action: "rfp_close", action_input: {}, preview: { says: "Close the RFP", shows: null }, versions_read: {}, created_by: JOANA.actor_id, batch_id: turn_id, rfp_id: s.rfp_id, base_version: 0, base_text: "", current_version: 0, proposed_text: "Close the RFP", decision: "accepted", decided_by: JOANA.actor_id, seal: "x" }).run();
+
     const undone = undoTurn(s.db, atButton(), turn_id);
     expect(undone).toMatchObject({
       ok: true,
       reversed: ["Renamed the milestone “Red team review” to “Pink team review”", "Assigned “Draft security answers”"],
-      kept: [{ what: "Draw the plan again", why: "You pressed its card, and it cannot be undone." }],
-      message: "Undid 2 changes. 1 change stays.",
+      kept: [
+        { what: "Draw the plan again", why: "You pressed its card, and it cannot be undone." },
+        { what: "Close the RFP", why: "You pressed its card. You can reopen it on its page." },
+      ],
+      message: "Undid 2 changes. 2 changes stay.",
     });
     expect(fixed.decision).toBe("accepted");
     expect(s.db.select().from(S.project_milestones).get()!.title).toBe("Red team review");

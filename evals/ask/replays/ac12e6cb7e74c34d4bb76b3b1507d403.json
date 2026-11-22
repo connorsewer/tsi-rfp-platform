@@ -1,0 +1,97 @@
+{
+ "key": "ac12e6cb7e74c34d4bb76b3b1507d403",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0657ee5751c7dfca006b02941ecaf087d1a685bf46e357a6d1:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0657ee5751c7dfca006b02941ecaf087d1a685bf46e357a6d1",
+     "reasoningEncryptedContent": "gAAAAABrApQemJ_4OIeCDr1fVG7RwF3u8rqc-OMXdXjoox0tatGSSwdkIBxMA_KTz2kfvwE9UgVWeZwEGA6q8jcrqBpXf4deKDEy_UbNh6y2KupMYdd3P-b_xh6l1sBiODilOOsuAlW2BpU-K1T-YGbjlVMNO3aR5zScIH-e8AKGO0ZMM2EfYIQx5M1ZzZ-blojk9xwXKQIog_eo86tM6u3OiznKA1d2znVOhOszoPluE-kV8PO8xuEr_kVCNc13PA0Qwcfn4nddTUawLYW_e7BrsCcEbQa14zy4vdH1T8-DtNl35v6_uxiGfWBFFvN1YW2V_fJHLUyZKAmnsXGU_cCFfmuBHttiVBP5oKQiLLddwHpskmiv5b5UPJ0tTxflq6sCd50vJNODV-YUm0luNOXgOhYGHwnvtELbTpd80Amijl0w_FpifIqG3tQabXxAMngYsMZAamt-QDoDlZT8X-qA-5Qf2TEcKnHmunC77MWf9YLDP9ecVCK2Boyss6ktOyLardrTCA8YFVg4YDsH-ozLGS8M8CnLs78MjS7rcPNb5tGSHhwu9pKFLvHoE0nvJF2em7kRkIogGVyUAs_sDLA5LW4gRPF8Umqq0Rdd_8yS_nDoe82iObHuQpIjnrNvF1N1RYnK-DX5AXdazXKSl4GlbB0H9K-iZndBOSGZTWTQHEPZbWT466RuWnP0zT6O71SZEGq4V1JHn5qJYggBTJFPojEjzYJdkTVuuxc81kusC46cpN7uGhrenIv6e8MeLM0ztbIRhkJRs3RNwn-SCc3a2UL5ppKIpuXDeJg2-STNm1JBH5x1kGvu9OI-tOhTb6lfdozCEKF_vGimpxk3K8xBAPnMZBpzhxl_0Dev77e83G4BqP0P4O1LPBV934h_4I4OQgB6Z6czT4hyh1AFvLRzvKYNkiHjbj22Nfa-fUadfrGUKSE1EoH1V9-xK61KRTqk929UM_pOHWV4eEGZ79SHavJpCmz1EjBUznr62hF3tuqckT9J-fS-p1BKQc4zU-YcZg9wBGxMVao3TiMS1JwGlQO6_2Oxlreq1higFLcvvk8ygzj7-GM-Sxz8vik95-4EjBXjoVDiJF8nmJnBKP6JTOTOACAsUDjxDjxwaRy4YlY3r9fvyBQWOMJnBz_zfXBCs4FsOr5tQqyMw1RZ-o4u1ess_yM8gfnbb6ho5yC917BdBuCieaEzBnr8dTwF2obkhi3kKDDZSQCwOKBnEq5RpJF7my8BIQWfmjy6HGlapqYaOQftvIvR67zp9bNnHl9BV5na4rCZvy0Ifr6kGCESt5pGdZHLvypkAPzrmzN6mPQXW1QO22EHYBV4nTfFKsV-XI5Wox99AmvfpteWKhOH-a6oRel-W3T0eZ98cWvqW4VzFVAHT0g="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0657ee5751c7dfca006b02941ecaf087d1a685bf46e357a6d1:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0657ee5751c7dfca006b02941ecaf087d1a685bf46e357a6d1",
+     "reasoningEncryptedContent": "gAAAAABrApQeGzk6A3oy_b4TLEcZH5rro2qoByWJinWanrxbgrTwcJLXMkFKaG8K087U_K6b_M6YRcxHB5rO0RIK1lih7RrmN5FX0VnDTRags7siOlv766icrW67wkSujz8FMfKF7zs6SKJIHUIfFmDbP-rTj5GAX7AkKI94egRbB48RYuJSJ1TpNLwnbgwtWP7X2Jo4B48vSbv3eJQa9lFMwduw5SAId6KK0oOC7jgerUoeFn8bAI_fWC5oDCSGu5dMVobgAQFFGcgurlpGghOY5Lgl-3NoXK_ir_AsWhWDIhl8WHEnX8xBs3CxhSd686cYdOb7SsUIc8zs7W_9_oW_lpcju4m6HeHnSsGkycCjL3OwGL0OFNdZfOCw1IkDFuE1oB6tQnpPb46FMaj5WqfOD6mMzDiov0FHt3y3RdF5sFIzfCmLI6RSsSLpLnVy0iYPZwGjkxqfhpFLp3wjdjtF2BJiCZg4SZVbvHdKk9oELkv5RN9SjjCcCvBDAZd1GnugKvDJRTOUMhyVCNi2MKzSA8JryeRozOBNbsLT79CSj3-j9a_VF-U-VjXg5PLJkFMaMGPs-ai5k_WpoDYFOlfz-KjqOBCNdMr5D9worC_rylrwxwvuKgrtQdaCTnwqi_TuD9n0AA0UcnEdsECSUueIdOVF5fSx34lgV5uojQR25sKW2ANR3zvsLUuT5eHABIrBrlv0BiFDsVOIXX9_VtJCK9JU2gqqu7Cqhwwf7D2x-B21tGFuA5C9yDhiKJjqBXYkQ7skYQJYmrukgpNy0uksfpq8_k1Wbjo8syuNq4L2w7Zk4pgX5KG7doU2gjmzez30lIUney8fOZqF4S5g3X5Ju08z17ucwLPsDd7uBo4VLKgoZO-LvhIfzU8f8L-MRZiuDp99zeGExDZ4cl5haNehBVnIefFq9dJwXXGo3rrl02YsdS5brHkIqYXix6JlGSJTeBzhkuLBjV_PSQMBL8u3Cpw3Tnmly-5q0qdWgZCV5v_O0K4caXCVjuw9K63IqcDcGDl1TVLpvqyyNvmb04j4XjBdFbmzA2sD9EPLTPvUQdTJYNuIded3s8uFKcmLSyZ20fb3a8LLadWhpxJ1LoEryXSp2sy9cmV3wx6HyuFX2_3Fkbasv32zXhwRS6qn7h-c22A7IKgggjdjljqH4xIz3iaEtUHO_QxdJ36qEOgKgQMEYS1Fq0UTDZnG33g7iY5nbuM9IpSWzFGHgvqhK6WVRvu6KbY5wAbx9uRqWCIMidER1Pa_lHRHyfjpY_XEwcCfHdliSdpIgAQCP1ab9WUTp2L5QkZIm65gY0Srnh9uz2Ynw3dV_xRKvFifkW6PLWiSlsTCYL_a7TNOO01OilAz2klkp3l84nhrxUO5P_0W4xu3gWVA7lFrnxwH0v1F24ht6qM-6moLvd7lsv2fV3SNFAehHQ5_ycxUiX1Xeo484XG2d0bcgpCWJ5wxx0demPSMYu_F_b8dKAbYdwqXoz7jUr0V8ea-xj4ks12GBFmccIDCwe2rJJPuIjQ8bnV9ltY4bWJi-WX_AVuHY9zu0P0NTA3G0ulmiuII7mwi8hWKcGENtwyqMhOlHr-LChGssZT6n6PHrSnNfUYREH0tHGj-gvBFyXni8TREdHjeJmEFDmkrMaAEsOVfefjZIt7gK8lT5-I919_cJvNJuwbkZ1hd7Mk8zsiyj-__tU0lJ76TS5H0EfBU_uKchOGOiB_yRlmj_F8z1FnjDacmaFW_MjGjgKjUq2jST5uiP48IPCk5s8U49XwqevrSZmEZSRHWFwfs9Nl7EkR5YCAn2zMnmv_g2kH812EVG2Uvk20P9OERSDM7ln1ptUcLwiFkxPwOmta6X9rHhG54gEz7zb9t5OFIhf9NoCWAZOFtM1gJuKEwf-5_BjoCptUnyedl_lzEGMFPWrk6prapuq4w5gLFxiOMBF6segrFfR-h0Ni8Mtvkjrc5EUnXLEP9SFs-sHEk7G57AUZRQt20Lt9kQusEDZaxuH0OW2MZQHEkPk8WDLKaXlW5cj-eNzdSudsoHdopGLWGZTQEJZAoXYKbF7wetR-K_VGJlt825WZ809n-VLukyt7J4aMgd84QeWwK0foigimk68P7vnLZdTgCXM-ZV9P42TUBreiyPjOgadCo0RsaJyWd00Q2LNZXkVAJoUgqNvUUp_b7mrw5Ii3A5Ilr_FAqTVeAOGHyOwSz32pRp_x221L92qmimzcgDSMrYMs8qwdAbqT03CTcNtBZu2a4YWFY8svLvOcX8czoush3v1D4z_wGI4zOQmRYReeXFMQYYG4HViW4DcopZBRy10_4Wk9eeKS6ymzzQyNZ1LfdGAfYw_B5zo7hsl1yk7csZ-MMHv4bBGeYGF2Iij8pZMa5fj88meT66LStNXVIDh5WeaYSBiTXgmqw_KeMXh4e8tWWq74hV0EbORJ9w74kEpgWYFF-WElSbsD24Hzy3prefAUtTTS4uLLG4nrToTi4RqbI67IbWDKdH1rD-39VDv_IrrEBFzh9cHoMhHU6Q3-Us3UxSoa0MB8yB3zM0_IjjzJMFpqv2zjLprq8OVU6w6Y0qGhacrUo5Th05aGTVeRW4xVxUlIUqCi8TY_t32sSYBpUgT7NqUWRzBEyUm6N7PrRktUpqQ3zIL-EjyUlg7E9RqNCJZ1yLtkbJr5v6aFQoyg09ovWxf7hJvkCJZXoAN6ni85pMFuY_W_vD4RCJ9i63yyhkWsDR3TrwOFeszrnKtZ-Y7M7YUwee9jY5w67hywuiRjdz0LACdLbdF_ehRmJXjPbgXLWhwI3nYrnhXBVkWdmp9I9XTHYcrs_rPvO_pz7bzSTF4EOezyP6DvI3--Nw2zp13O6cX6l4ZPkW52ozSBI7cAvcUQ8Gaf-gcB-USj4EavUhPl1DyF-6VgUxbHOkoq7OeZeg6nVpbx5H7XVHkd00jnWlLrB-TkeHg4NsR6IoWICGvv6HQ_KEkUVLc9ofY9TJnFG4_25Rw_1d9nOn_SHEip5f3jQdCIShlcSRmi6tQlN6oftV3_5CmCymMuNRAT5zCgt-EtPXzpctOA8RW6QyjISsxjqrR6bDROyMsfM8MQ9R-Te4yN2RlpvFaHAgOyDPGqS4XCDuqfz-Ri__ppDaRIi06FsvUw6lvSGPwRb3yt_ro8nwJHizw4vXr35lemIFBrGrYCIbJ5Sp0sf3-BX-UEWHSNiBrcWPNZmJFNHpq-wPPQmS69pWw=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_DCDG7iTmLA8AWCr3zEonRYj9",
+   "toolName": "addendum_answer_record"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_DCDG7iTmLA8AWCr3zEonRYj9",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"key\":\"⟨id:3⟩\",\"answer\":\"Yes. The proponent must hold the Saskatchewan collection agency licence; a subcontractor's licence does not meet Requirement 1.02.\",\"send_back\":false}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_DCDG7iTmLA8AWCr3zEonRYj9"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_DCDG7iTmLA8AWCr3zEonRYj9",
+   "toolName": "addendum_answer_record",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"key\":\"⟨id:3⟩\",\"answer\":\"Yes. The proponent must hold the Saskatchewan collection agency licence; a subcontractor's licence does not meet Requirement 1.02.\",\"send_back\":false}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0657ee5751c7dfca006b02941efc0487d1a72e88c42e84703d"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12010,
+     "noCache": 3,
+     "cacheRead": 11561,
+     "cacheWrite": 446
+    },
+    "outputTokens": {
+     "total": 118,
+     "text": 100,
+     "reasoning": 18
+    },
+    "raw": {
+     "input_tokens": 12010,
+     "input_tokens_details": {
+      "cache_write_tokens": 446,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 446
+      },
+      "cached_tokens": 11561
+     },
+     "output_tokens": 118,
+     "output_tokens_details": {
+      "reasoning_tokens": 18
+     },
+     "total_tokens": 12128
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0657ee5751c7dfca006b02941dfd2487d18cb43053abff37c3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
