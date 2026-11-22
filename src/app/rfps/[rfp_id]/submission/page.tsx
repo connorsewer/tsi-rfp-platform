@@ -1,3 +1,4 @@
+import { readinessDetail, stillOpen } from "@/lib/rfp/open-work-cards";
 import { mayEdit } from "@/lib/auth/may";
 import { Check, Circle, Minus } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -107,7 +108,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const canWrite = await seesRfpEdits(db, rfp_id);
   const page = submissionPage(db, rfp_id);
   if (!page) notFound();
-  const { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, contents, counted, met, added } = page;
+  const { rfp, roster, checklist, lineWords, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, contents, counted, met, added } = page;
   const closed = isClosed(rfp.lifecycle_state);
   // Submitted or closed (often by the CRM, for a bid sent outside Signet): authorizing is refused from here on, so no form offers it.
   const pastSubmission = isDone(rfp.lifecycle_state);
@@ -158,6 +159,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const otherRows = record ? shownRows : shownRows.filter((i) => !blocksSubmission(i));
   const showSubmitChecks = canWrite && !!submitCard && !authorization && !pastSubmission;
   const authorizeN = (showSubmitChecks ? 3 : 2) + shift;
+  // D-481 step 3 (Design MUST 4): an open row leads with open work's own sentence for it, then its specifics.
+  const lead = (item: (typeof checklist)[number], text: string) => readinessDetail(item.key, text, !record && open(item) ? lineWords[item.key] : undefined);
   const row = (item: (typeof checklist)[number]) => {
     if (notApplicable(item))
       return (
@@ -193,12 +196,14 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           {/* The mandatory-requirements list below holds the rows; this row says how many and points down to it. */}
           {item.key === "compliance_matrix" && !item.ok ? (
             <span className="block text-pretty text-muted-foreground">
-              {matrix.rows.length - matrix.met === 1 ? "1 mandatory requirement still open." : `${matrix.rows.length - matrix.met} mandatory requirements still open.`}{" "}
+              {lineWords.compliance_matrix ?? (matrix.rows.length - matrix.met === 1 ? "1 mandatory requirement is still open." : `${matrix.rows.length - matrix.met} mandatory requirements are still open.`)}{" "}
               {!record && <TextLink inline href="#s-matrix">Open the list</TextLink>}
             </span>
           ) : (
             <span className="block text-pretty text-muted-foreground">
-              {item.key === "authorization" && authorization
+              {lead(
+                item,
+                item.key === "authorization" && authorization
                 ? `Authorized by ${who(authorization.authorized_by)}, ${formatDateTime(authorization.authorized_at)}.`
                 : item.key === "final_qa" && qa.state === "signed_off"
                   ? `Signed off by ${who(qa.signed_off_by)}, ${formatDateTime(qa.signed_off_at)}.`
@@ -210,7 +215,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                         ? `${who(item.confirmed.by)} checked the solicitation on ${formatDateTime(item.confirmed.at)}: none are required.${item.confirmed.note ? ` “${item.confirmed.note}”` : ""}`
                         : REMINDER_KEYS.has(item.key) && item.confirmed
                           ? `Marked done by ${who(item.confirmed.by)}, ${formatDateTime(item.confirmed.at)}.`
-                          : item.detail}
+                          : item.detail,
+              )}
             </span>
           )}
           {!record && item.key === "final_qa" && !item.ok && (
@@ -279,7 +285,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           ) : (
             <p className="text-title-sm font-semibold">
               {/* The count is the way to the rows it counts. */}
-              <TextLink inline href={otherRows.length > 0 ? "#ready-blocking" : "#s-ready"}>{`${unmet.length} ${unmet.length === 1 ? "thing is" : "things are"} still open`}</TextLink>
+              <TextLink inline href={otherRows.length > 0 ? "#ready-blocking" : "#s-ready"}>{stillOpen(unmet.length)}</TextLink>
             </p>
           )}
           <Meter value={met} max={counted.length} label="Checks done" valueText={`${met} of ${counted.length} done`} barClassName="w-20" />
@@ -330,15 +336,15 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           title="Readiness"
           aside={
             <span className="text-meta text-muted-foreground tabular-nums">
-              {record ? shownCounted : checklist.length} checks{!record && blockingCount > 0 ? ` · ${blockingCount} blocking` : ""}
+              {record ? shownCounted : checklist.length} checks{!record && blockingCount > 0 ? ` · ${blockingCount} open before the send` : ""}
             </span>
           }
         >
           {blockingRows.length > 0 && otherRows.length > 0 ? (
             <>
-              <h3 id="ready-blocking" className="scroll-mt-4 text-meta font-semibold text-muted-foreground">Blocking ({blockingRows.length})</h3>
+              <h3 id="ready-blocking" className="scroll-mt-4 text-meta font-semibold text-muted-foreground">Before the send ({blockingRows.length})</h3>
               <ul className="flex flex-col">{blockingRows.map(row)}</ul>
-              <h3 className="border-t border-border pt-2 text-meta font-semibold text-muted-foreground">Not blocking ({otherRows.length})</h3>
+              <h3 className="border-t border-border pt-2 text-meta font-semibold text-muted-foreground">Other checks ({otherRows.length})</h3>
               <ul className="flex flex-col">{otherRows.map(row)}</ul>
             </>
           ) : (

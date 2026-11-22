@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { groupedLines, rfpOpenWork } from "./open-work-lines";
+import { groupedLines, linesByView, openWorkMany, rfpOpenWork } from "./open-work-lines";
 import { ASSIGN_WRITERS_PLACE, OPEN_WORK_PLACES, placeWords, viewOf } from "./open-work-places";
 import { LITE_TABS, locateLiteTab } from "./stages";
 
@@ -82,18 +82,46 @@ describe("D-481 step 3: open work's lines", () => {
   it("groups the lines as the drawer and the Overview show them", () => {
     const { db, rfp_id } = seed();
     const groups = groupedLines(rfpOpenWork(db, rfp_id, { now: NOW }).lines);
-    expect(groups.map((g) => g.words)).toEqual(["Before final QA can start", "Before the send"]);
+    expect(groups.map((g) => g.words)).toEqual(["Usually before final QA", "Before the send"]);
     expect(groups[0].lines.every((l) => l.check === "questions_approved")).toBe(true);
   });
 
-  it("can-start is a fact: Final QA waits while questions are open, and draft-bound checks wait for a draft", () => {
+  it("can-start is a fact that orders and words a line, and never takes its press away (checks are records, not gates)", () => {
     const { db, rfp_id } = seed({ drafted: false });
     const { lines } = rfpOpenWork(db, rfp_id, { now: NOW });
     const qa = lines.find((l) => l.check === "final_qa")!;
-    expect(qa).toMatchObject({ can: false, when: "Starts when every question is approved.", place: { href: `/rfps/${rfp_id}/review/final-qa`, words: expect.any(String) } });
+    expect(qa).toMatchObject({ can: false, when: "Usually done after every question is approved.", place: { href: `/rfps/${rfp_id}/review/final-qa`, words: expect.any(String) } });
     const waiting = lines.filter((l) => ["compliance_matrix", "addenda_read", "submit_checks"].includes(l.check));
     expect(waiting.map((l) => l.check)).toEqual(["addenda_read", "submit_checks"]);
-    for (const l of waiting) expect(l).toMatchObject({ can: false, when: "Starts when a draft answer exists." });
+    for (const l of waiting) expect(l).toMatchObject({ can: false, when: "Usually done once a draft answer exists." });
+    // No line, whatever it waits on, is without its press.
+    for (const l of lines) expect(l.place, l.key).not.toBeNull();
+  });
+});
+
+describe("D-481 step 3: the pages that read many RFPs or count by view", () => {
+  it("the many-RFP read gives each RFP the lines its own read gives", () => {
+    const a = seed();
+    const other = a.db.insert(S.rfp_opportunities).values({ rfp_name: "NJNG", issuer_name: "NJNG", lifecycle_state: "drafting" }).returning().get().rfp_id;
+    const many = openWorkMany(a.db, [a.rfp_id, other, a.rfp_id], { now: NOW, viewer: new Set([a.neil]) });
+    expect([...many.keys()]).toEqual([a.rfp_id, other]);
+    for (const id of [a.rfp_id, other]) {
+      const one = rfpOpenWork(a.db, id, { now: NOW, viewer: new Set([a.neil]) });
+      expect(many.get(id)!.lines).toEqual(one.lines);
+      expect(many.get(id)!.next).toEqual(one.next);
+    }
+  });
+
+  it("every line counts on one stage, where its work is done, even before it can start", () => {
+    const { db, rfp_id } = seed({ drafted: false });
+    const { lines } = rfpOpenWork(db, rfp_id, { now: NOW });
+    const { stages } = linesByView(lines);
+    const sum = (r: Record<string, number | undefined>) => Object.values(r).reduce((a: number, b) => a + (b ?? 0), 0);
+    expect(sum(stages)).toBe(lines.length);
+    // The no-writer line is on Plan; Final QA, though it usually waits, counts on Review.
+    expect(stages.plan).toBe(1);
+    expect(lines.find((l) => l.check === "final_qa")!.can).toBe(false);
+    expect(stages.review).toBeGreaterThanOrEqual(1);
   });
 });
 

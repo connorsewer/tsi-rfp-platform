@@ -1,0 +1,77 @@
+{
+ "key": "fb78ecfc35427d621652c91d28428f1a",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cac88c4921d1f1c006b0223c7d51487d2bcbc3c072f1b1330",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cac88c4921d1f1c006b0223c7d51487d2bcbc3c072f1b1330",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cac88c4921d1f1c006b0223c7d51487d2bcbc3c072f1b1330",
+   "delta": "I found one question about data retention in this RFP:\n\n- **Question #42:** “Describe your data retention and destruction practices for Cedar Plains records. Retention periods are scored against Exhibit Q.” It is assigned to you and has no draft answer yet. [[⟨id:3⟩]][[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cac88c4921d1f1c006b0223c7d51487d2bcbc3c072f1b1330",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cac88c4921d1f1c006b0223c7d51487d2bcbc3c072f1b1330",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9132,
+     "noCache": 3,
+     "cacheRead": 8920,
+     "cacheWrite": 209
+    },
+    "outputTokens": {
+     "total": 108,
+     "text": 108,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9132,
+     "input_tokens_details": {
+      "cache_write_tokens": 209,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 209
+      },
+      "cached_tokens": 8920
+     },
+     "output_tokens": 108,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9240
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cac88c4921d1f1c006b0223c7591887d2ab57ee8fb2175788",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

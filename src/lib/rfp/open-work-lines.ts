@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Db } from "@/lib/domain/db";
 import { departments } from "@/lib/domain/schema";
 import { qaStartsItself } from "@/lib/export/final-qa-start";
@@ -7,7 +8,9 @@ import { plural } from "@/lib/format/count";
 import { peopleNames } from "@/lib/people/roster";
 import type { ByPerson } from "./open-work-kinds";
 import { openWork, type OpenItem, type OpenWork, type OpenWorkKind, type OpenWorkStop } from "./open-work";
-import { assignWritersPlace, finalQaWords, placeOf } from "./open-work-places";
+import { assignWritersPlace, finalQaWords, placeOf, whereDone } from "./open-work-places";
+import { span } from "./lifecycle";
+import type { StageKey } from "./stages";
 
 /**
  * D-481 step 3: open work as people read it. Each open item becomes one line, or one line per person
@@ -24,7 +27,7 @@ export type OpenWorkGroup = "before_final_qa" | "before_send";
 
 /** Design (18 Nov): the drawer and the Overview group the lines the same way, in this order. */
 export const OPEN_WORK_GROUPS: { key: OpenWorkGroup; words: string }[] = [
-  { key: "before_final_qa", words: "Before final QA can start" },
+  { key: "before_final_qa", words: "Usually before final QA" },
   { key: "before_send", words: "Before the send" },
 ];
 
@@ -41,9 +44,12 @@ export interface OpenLine {
   count: number;
   /** One plain sentence, the same on every page. */
   words: string;
-  /** It can start now: a fact on record, never a stage (D-496). */
+  /**
+   * It can start now: a fact on record, never a stage (D-496). It orders the list and sets the words only: it never
+   * takes a press away (Connor, 18 Nov: checks are records, not gates).
+   */
   can: boolean;
-  /** When it cannot start yet, what it waits for. */
+  /** When it usually waits on something first, what that is, in words that never say it is refused. */
   when: string | null;
   /** Where a person does it, and the press's words (Design's link rule, `open-work-places.ts`). */
   place: { href: string; words: string } | null;
@@ -75,8 +81,8 @@ const has = (k: number) => (k === 1 ? "has" : "have");
 const is = (k: number) => (k === 1 ? "is" : "are");
 const was = (k: number) => (k === 1 ? "was" : "were");
 
-/** D-151 portal checks in the words Lite's Send page settled with Design (S5a). */
-const checksToConfirm = (stage: string, status: OpenWork["facts"]["draftChecks"]) => `${stage} checks to confirm: ${status.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.`;
+/** D-151 portal checks as a count (Design, 18 Nov): each check's own words are on the page the press opens. */
+const checksToConfirm = (stage: string, status: OpenWork["facts"]["draftChecks"]) => `${n(status.open.length, `${stage} check`)} to confirm.`;
 
 /** The words of a line for one person, or for nobody (null), on the kinds a person holds. */
 function personWords(check: string, person: string | null, k: number, who: string): string {
@@ -171,17 +177,22 @@ export function openLines(work: OpenWork, ctx: LineContext): OpenLine[] {
     }
     let can = true;
     let when: string | null = null;
-    if (item.check === "questions_approved") [can, when] = [false, "Starts when the RFP has questions."];
-    else if (NEEDS_A_DRAFT.has(item.check) && !drafted) [can, when] = [false, "Starts when a draft answer exists."];
+    if (item.check === "questions_approved") [can, when] = [false, "Usually done once the RFP has questions."];
+    else if (NEEDS_A_DRAFT.has(item.check) && !drafted) [can, when] = [false, "Usually done once a draft answer exists."];
     // Final QA's own state says whether it can start (it counts the questions not done).
     // A sign-off can go on the record at any time (D-545), so an RFP that went past final QA can start it now.
-    else if (item.check === "final_qa" && facts.qa.state === "not_ready" && !facts.qa.past) [can, when] = [false, "Starts when every question is approved."];
+    else if (item.check === "final_qa" && facts.qa.state === "not_ready" && !facts.qa.past) [can, when] = [false, "Usually done after every question is approved."];
     // Every line keeps its place: a line that usually waits is still a record a person can make now (D-545).
     lines.push({ ...base, key: item.check, person: undefined, count: countOf(item, facts), words: checkWords(item, facts, ctx.qaStartsItself), can, when, place });
   }
   // Grouped as Design drew it, keeping the order the work happens inside each group.
   const rank = new Map(OPEN_WORK_GROUPS.map((g, i) => [g.key, i]));
   return lines.map((l, i) => [l, i] as const).sort(([a, i], [b, j]) => rank.get(a.group)! - rank.get(b.group)! || i - j).map(([l]) => l);
+}
+
+/** A line's second sentence on the Overview's lead and on Today: when it is usually done, never that a step refuses (Connor, 18 Nov). */
+export function lineSub(line: Pick<OpenLine, "group">): string {
+  return line.group === "before_final_qa" ? "Usually done before final QA starts." : "Usually done before the send.";
 }
 
 /** The lines that stop a step. */
@@ -196,23 +207,56 @@ export function nextLine(lines: readonly OpenLine[], viewer?: ReadonlySet<string
   return (viewer ? ready.find((l) => typeof l.person === "string" && viewer.has(l.person)) : undefined) ?? ready[0] ?? null;
 }
 
+/** How many lines are done on each stage, for the stage bar. */
+export function linesByView(lines: readonly OpenLine[]) {
+  const stages: Partial<Record<StageKey, number>> = {};
+  for (const l of lines) {
+    const stage = whereDone(l.check, l.person);
+    if (stage) stages[stage] = (stages[stage] ?? 0) + 1;
+  }
+  return { stages };
+}
+
+/**
+ * Where open work is the list a page shows: from drafting to the send. Before drafting, the work is
+ * triage, the decision and the plan (Today's acts); after the send, nothing is open. A page choice, never
+ * whether a line can start (that is a fact, D-496).
+ */
+const OPEN_WORK_STATES: ReadonlySet<string> = new Set(span("drafting", "submission_ready"));
+export const listsOpenWork = (lifecycle_state: string | null | undefined) => !!lifecycle_state && OPEN_WORK_STATES.has(lifecycle_state);
+
 /** The lines grouped for a list, empty groups left out. */
 export function groupedLines(lines: readonly OpenLine[]) {
   return OPEN_WORK_GROUPS.map((g) => ({ ...g, lines: lines.filter((l) => l.group === g.key) })).filter((g) => g.lines.length > 0);
 }
 
 /** People by person id and departments by `dept:<id>`, the names a line uses. */
-export function lineNames(db: Db): Map<string, string> {
+export const lineNames = cache((db: Db): Map<string, string> => {
   const names = peopleNames(db);
   for (const d of db.select({ id: departments.department_id, name: departments.name }).from(departments).all()) names.set(`dept:${d.id}`, d.name);
   return names;
+});
+
+/**
+ * Open work for many RFPs at once, as every list page reads it (the RFP list, Today). The names and the
+ * Final QA switch are read once for all of them, and each RFP's lines come from the same `openLines`
+ * the one-RFP read uses, so a list and an RFP's own pages cannot disagree.
+ */
+export function openWorkMany(db: Db, rfp_ids: readonly string[], opts: { viewer?: ReadonlySet<string>; now?: Date } = {}) {
+  const now = opts.now ?? new Date();
+  const names = lineNames(db);
+  const startsItself = qaStartsItself();
+  const out = new Map<string, { work: OpenWork; lines: OpenLine[]; next: OpenLine | null }>();
+  for (const rfp_id of new Set(rfp_ids)) {
+    const work = openWork(db, rfp_id, now);
+    const lines = openLines(work, { rfp_id, names, qaWords: finalQaWords(work.facts.qa.state, startsItself), qaStartsItself: startsItself, viewer: opts.viewer });
+    out.set(rfp_id, { work, lines, next: nextLine(lines, opts.viewer) });
+  }
+  return out;
 }
 
 /** One RFP's open work as people read it: the items, the lines and the next step. */
 export function rfpOpenWork(db: Db, rfp_id: string, opts: { viewer?: ReadonlySet<string>; now?: Date } = {}) {
-  const work = openWork(db, rfp_id, opts.now ?? new Date());
-  const startsItself = qaStartsItself();
-  const lines = openLines(work, { rfp_id, names: lineNames(db), qaWords: finalQaWords(work.facts.qa.state, startsItself), qaStartsItself: startsItself, viewer: opts.viewer });
-  return { work, lines, next: nextLine(lines, opts.viewer) };
+  return openWorkMany(db, [rfp_id], opts).get(rfp_id)!;
 }
 export type RfpOpenWork = ReturnType<typeof rfpOpenWork>;

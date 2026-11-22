@@ -30,8 +30,10 @@ export interface PortfolioRow {
   next_action_due_at: string | null;
   /** D-355: the viewer's own RFP (`isPersonsOwn`), so its late marks are blue, as in the header, the rail and Today. */
   mine?: boolean;
-  /** Where the next action is done, when it came from Today's acts. */
+  /** Where the next action is done, when it came from Today's acts or open work. */
   next_action_href: string | null;
+  /** D-481 step 3: the RFP's open-work lines, from drafting to the send; null before drafting and on older rows. */
+  open_count?: number | null;
   /** D-213: who set the next step, when it is a person's own line; null when the app wrote it. */
   next_step_by?: string | null;
   /** When they set it. */
@@ -143,6 +145,7 @@ const CSV_COLUMNS: Array<[string, (r: PortfolioRow) => unknown]> = [
   ["Tier", (r) => (r.support_tier ? label(r.support_tier) : "None")],
   ["Deadline", (r) => r.submission_deadline],
   ["Timezone", (r) => r.submission_timezone],
+  ["Open", (r) => r.open_count ?? null],
   ["Next action", (r) => r.next_action],
   ["Next action due", (r) => r.next_action_due_at],
   ["Blocker", (r) => r.blocker],

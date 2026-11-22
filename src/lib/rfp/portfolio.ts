@@ -11,6 +11,7 @@ import { handoffCard, prioritize, priorityLevel, riskLevel } from "@/lib/shell/p
 import type { PortfolioRow } from "./portfolio-views";
 import { trackedOnlyRfpIds } from "./crm-tracked";
 import { isDone } from "./lifecycle";
+import { listsOpenWork, openWorkMany } from "./open-work-lines";
 import { QUIET_KINDS } from "@/lib/chain/queue";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
 import { peopleNames } from "@/lib/people/roster";
@@ -24,6 +25,9 @@ const NO_SIGNALS = { open_gate_count: 0, at_risk_milestone_count: 0, awaiting_sm
  * The next action is the RFP's top open act on Today when `acts` are passed, linked to
  * where it's done. The stored `next_action` is a note from the last stage step and can go stale, so
  * it only shows when Today has nothing open for the RFP; a next step a person set shows over both.
+ * D-481 step 3: from drafting to the send, the next step is the RFP's next open-work line (unless the viewer
+ * has a move of their own there, which leads as it leads the header) and the row counts its open lines, the
+ * same words and count as the RFP's own Overview, chip and drawer.
  */
 export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [], viewer: string[] | null = null): PortfolioRow[] {
   // D-132: a practice RFP shows only to the person working it; with no viewer, to nobody.
@@ -49,11 +53,24 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
   const topAct = new Map<string, Act>();
   for (const a of [...acts].sort(compareActs)) if (a.rfpId && !topAct.has(a.rfpId)) topAct.set(a.rfpId, a);
   const waitsOnViewer = new Set(acts.filter((a) => a.rfpId && isMyMove(a)).map((a) => a.rfpId!));
+  // The viewer's own top act on each RFP: their move leads the row, as it leads the RFP's header.
+  const topMine = new Map<string, Act>();
+  for (const a of [...acts].filter(isMyMove).sort(compareActs)) if (a.rfpId && !topMine.has(a.rfpId)) topMine.set(a.rfpId, a);
+  const open = openWorkMany(
+    db,
+    all.filter((r) => listsOpenWork(r.lifecycle_state)).map((r) => r.rfp_id),
+    { viewer: new Set(viewer ?? []), now },
+  );
 
   const rows = all.map((r) => {
     // D-213: a person's next step holds over Today's act until they take it off or a stage step writes its own.
     const mine = isDone(r.lifecycle_state) ? null : personNextStep(r);
-    const act = mine ? undefined : topAct.get(r.rfp_id);
+    // From drafting, the RFP's next open-work line, unless the viewer has a move of their own on it.
+    const own = topMine.get(r.rfp_id);
+    const work = own ? undefined : open.get(r.rfp_id);
+    // The next line that can start; while none can, the first line, with no press.
+    const line = mine || !work ? undefined : (work.next ?? work.lines[0]);
+    const act = mine || work ? undefined : (own ?? topAct.get(r.rfp_id));
     const base = {
       rfp_id: r.rfp_id,
       rfp_name: r.rfp_name,
@@ -72,10 +89,12 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
       deadline_source: deadlineSource.get(r.rfp_id) ?? null,
       // A CRM-only bid is worked outside the app until its package comes in.
       // A sent or closed RFP's stored next step and blocker were about getting it out: never shown.
-      next_action: act ? act.title : isDone(r.lifecycle_state) ? null : (r.next_action ?? (tracked.has(r.rfp_id) ? "Tracked in the CRM" : null)),
+      next_action: line ? line.words : work && !mine ? null : act ? act.title : isDone(r.lifecycle_state) ? null : (r.next_action ?? (tracked.has(r.rfp_id) ? "Tracked in the CRM" : null)),
       // The CRM line has no due date of its own: an old stored one would read as overdue.
-      next_action_due_at: act ? act.dueAt : r.next_action ? r.next_action_due_at : null,
-      next_action_href: act?.href ?? null,
+      next_action_due_at: line || (work && !mine) ? null : act ? act.dueAt : r.next_action ? r.next_action_due_at : null,
+      next_action_href: line ? (line.can ? (line.place?.href ?? null) : null) : (act?.href ?? null),
+      // D-481 step 3: how many open-work lines the RFP has; null before drafting, where open work is not the list.
+      open_count: open.get(r.rfp_id)?.lines.length ?? null,
       // D-355: the viewer's own RFP, by the rule the header, the rail and Today read, so its late marks are blue here too.
       mine: viewer ? isPersonsOwn(r, viewer, waitsOnViewer.has(r.rfp_id)) : false,
       next_step_by: mine ? actorName(mine.by, names) : null,

@@ -1,7 +1,9 @@
+import { cache } from "react";
 import type { Db } from "@/lib/domain/db";
 import { finalQaStatus, type FinalQaStatus } from "@/lib/export/final-qa";
 import { qaStartsItself } from "@/lib/export/final-qa-start";
 import { ADDENDA_CHECK, SUBMIT_CHECK, sendChecksAtApproval } from "@/lib/export/send-rules";
+import { rawClient } from "@/lib/retrieve/fts";
 import { answersNotChecked, buyerForms, type ByPerson, gatesNotDecided, mandatoryOpen, openWorkReads, portalChecks, questionsNotDone, toConfirm } from "./open-work-kinds";
 
 /**
@@ -42,7 +44,7 @@ export interface OpenItem {
   people?: ByPerson;
 }
 
-export function openWork(db: Db, rfp_id: string, now: Date = new Date()) {
+function readOpenWork(db: Db, rfp_id: string, now: Date) {
   const r = openWorkReads(db, rfp_id, now);
   const facts = {
     questions: questionsNotDone(r),
@@ -84,7 +86,34 @@ export function openWork(db: Db, rfp_id: string, now: Date = new Date()) {
   ];
   return { facts, items };
 }
-export type OpenWork = ReturnType<typeof openWork>;
+export type OpenWork = ReturnType<typeof readOpenWork>;
+
+/**
+ * Speed (Connor's rule; Code on #1133): a page reads one RFP's open work once per request. The layout,
+ * the page, Today, the RFP list and the Checklist all ask for it, so each request keeps what it read,
+ * by RFP and minute. A write since the read (this connection's `total_changes()`, another's through
+ * `data_version`, as the Library's fingerprint does) reads again, so an act that writes and then reads
+ * sees its own write. Outside a server request (scripts, tests) nothing is kept.
+ */
+const perRequest = cache(() => new WeakMap<Db, Map<string, OpenWork>>());
+
+function writeMark(db: Db): string {
+  const client = rawClient(db);
+  const t = (client.prepare("SELECT total_changes() AS t").get() as { t: number }).t;
+  return `${client.pragma("data_version", { simple: true }) as number}:${t}`;
+}
+
+export function openWork(db: Db, rfp_id: string, now: Date = new Date()): OpenWork {
+  const memo = perRequest();
+  let kept = memo.get(db);
+  if (!kept) memo.set(db, (kept = new Map()));
+  const key = `${rfp_id}|${Math.floor(now.getTime() / 60_000)}|${writeMark(db)}`;
+  const hit = kept.get(key);
+  if (hit) return hit;
+  const work = readOpenWork(db, rfp_id, now);
+  kept.set(key, work);
+  return work;
+}
 
 /** The items that stop a step, in the order the work happens. */
 export const stopping = (work: OpenWork, step: OpenWorkStop): OpenItem[] => work.items.filter((i) => i.stops.includes(step));

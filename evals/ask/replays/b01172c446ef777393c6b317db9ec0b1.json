@@ -1,0 +1,77 @@
+{
+ "key": "b01172c446ef777393c6b317db9ec0b1",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f87319bc0328b58006b0223d459fc87d2b3398c0365e68985",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f87319bc0328b58006b0223d459fc87d2b3398c0365e68985",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f87319bc0328b58006b0223d459fc87d2b3398c0365e68985",
+   "delta": "Yes. TSI’s approved library says it has had a **SOC 2 Type II report every year since 2019**. The current report covers January 1 through December 31, 2025, and an independent auditor issued it in March 2026. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f87319bc0328b58006b0223d459fc87d2b3398c0365e68985",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f87319bc0328b58006b0223d459fc87d2b3398c0365e68985",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7746,
+     "noCache": 3,
+     "cacheRead": 7418,
+     "cacheWrite": 325
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7746,
+     "input_tokens_details": {
+      "cache_write_tokens": 325,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 325
+      },
+      "cached_tokens": 7418
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7825
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f87319bc0328b58006b0223d3e2f487d29cf0faf6f0a36815",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

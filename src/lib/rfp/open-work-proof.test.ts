@@ -5,7 +5,9 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { finalQaStatus, signOffRefusal } from "@/lib/export/final-qa";
 import { submissionChecklist } from "@/lib/export/submission";
-import { rfpOverview } from "@/lib/rfp/overview";
+import { eq } from "drizzle-orm";
+import { portfolioRows } from "@/lib/rfp/portfolio";
+import { rfpOpenWork } from "./open-work-lines";
 import { rfpActs } from "@/lib/today/acts";
 import { OPEN_WORK_PLACES } from "./open-work-places";
 
@@ -94,26 +96,34 @@ function seed() {
 }
 
 describe("D-481 step 1: where ready to send and the next step disagree today", () => {
-  it("D-030, D-545: Today and the Overview offer the sign-off, and the server takes it over the open row", () => {
+  it("D-030, step 3: Today, the Overview and the list say what is open beside the sign-off, and Today still offers it (checks are records, not gates)", () => {
     const { db, rfp_id } = seed();
-
-    // The server: the open mandatory row never refuses the sign-off (D-545); the sign-off records it.
     expect(finalQaStatus(db, rfp_id).state).toBe("in_qa");
+    // The server never refuses the sign-off over the open row (D-545); the sign-off records it.
     expect(signOffRefusal(db, rfp_id)).toBeNull();
 
-    // Today: the one act is "Sign off final QA", with nothing about the row that stops it.
-    const today = rfpActs(db, NIKKI, rfp_id, NOW).map((a) => a.kind);
-    expect(today).toEqual(["sign_off_final_qa"]);
+    // Open work names the open mandatory row as a line held before the sign-off.
+    const { lines, next } = rfpOpenWork(db, rfp_id, { now: NOW });
+    const mandatory = lines.find((l) => l.check === "compliance_matrix")!;
+    expect(mandatory).toMatchObject({ words: "1 mandatory requirement still open: 2.01.", can: true });
+    expect(mandatory.stops).toContain("sign_off");
 
-    // The Overview's "Next up" reads the same acts, so it offers the same step.
-    const next = rfpOverview(db, rfp_id, { now: NOW })!.next.items.map((i) => i.title);
-    expect(next).toEqual(["Sign off final QA"]);
+    // Today (Connor, 18 Nov): the sign-off shows with the open lines as a warning; the line is in the RFP's one row for work nobody holds.
+    const today = rfpActs(db, NIKKI, rfp_id, NOW);
+    expect(today.find((a) => a.kind === "sign_off_final_qa")!.evidenceSummary).toMatch(/Still open on /);
+    const team = today.find((a) => a.id === `open_line:${rfp_id}:team`)!;
+    expect(team.lines).toContain(mandatory.key);
+    expect(team.evidenceSummary).toContain(mandatory.words);
 
-    // Send counts the row as blocking, with 5 other blocking checks no page above names.
-    const blocking = submissionChecklist(db, rfp_id, NOW)
-      .filter((i) => i.blocking && !i.ok)
-      .map((i) => i.key);
-    expect(blocking).toEqual(["answers_checked", "final_qa", "required_artifacts", "compliance_matrix", "pricing_form", "signed_forms"]);
+    // The RFP list's row and the header's chip read the same lines: the same next step and the same count.
+    const row = portfolioRows(db, NOW, []).find((r) => r.rfp_id === rfp_id)!;
+    expect(row).toMatchObject({ next_action: next!.words, open_count: lines.length });
+
+    // Once the row is closed, the line goes from Today and the sign-off stays.
+    db.update(S.requirements).set({ mandatory_level: "requested" }).where(eq(S.requirements.source_label, "2.01")).run();
+    const after = rfpActs(db, NIKKI, rfp_id, NOW);
+    expect(after.some((a) => a.kind === "sign_off_final_qa")).toBe(true);
+    expect(after.flatMap((a) => a.lines ?? [])).not.toContain(mandatory.key);
   });
 
   it("the pricing and signed forms stop the send even when the buyer asked for neither", () => {

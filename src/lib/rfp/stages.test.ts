@@ -68,11 +68,11 @@ describe("stages", () => {
 
   it("keeps the ring on a stage behind whose own act still waits, and counts it (D-200)", () => {
     const drafting = { ...F, state: "drafting", drafted: 3, hasOwner: false };
-    expect(stageProgress("plan", drafting)).toEqual({ done: false, text: "1 open" });
+    expect(stageProgress("plan", drafting)).toEqual({ done: false, text: "1 open", behind: true });
     expect(stageProgress("triage", drafting).done).toBe(true);
-    expect(stageProgress("plan", { ...drafting, hasOwner: true })).toEqual({ done: true, text: null });
+    expect(stageProgress("plan", { ...drafting, hasOwner: true })).toEqual({ done: true, text: null, behind: false });
     // The stage the RFP is in says nothing extra; Today carries the act.
-    expect(stageProgress("plan", { ...drafting, state: "planning" })).toEqual({ done: false, text: null });
+    expect(stageProgress("plan", { ...drafting, state: "planning" })).toEqual({ done: false, text: null, behind: false });
     // A closed RFP's stages are history.
     expect(stageProgress("plan", { ...drafting, state: "won_closed", hasOutcome: true }).done).toBe(true);
   });
