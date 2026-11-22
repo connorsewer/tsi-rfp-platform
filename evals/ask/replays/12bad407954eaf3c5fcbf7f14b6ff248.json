@@ -1,0 +1,77 @@
+{
+ "key": "12bad407954eaf3c5fcbf7f14b6ff248",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01c111001aa370ee006b02757b2b0c87d1997e95f9e5d19d30",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01c111001aa370ee006b02757b2b0c87d1997e95f9e5d19d30",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01c111001aa370ee006b02757b2b0c87d1997e95f9e5d19d30",
+   "delta": "We lost the Lakeview Medical Center bid on **price**. Sadie Adams recorded that the winning vendor offered a lower contingency rate. The debrief says Northgate Recovery Partners’ rate was four percentage points lower, and price counted for 40 of the 100 evaluation points. The compliance answers scored full marks. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01c111001aa370ee006b02757b2b0c87d1997e95f9e5d19d30",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01c111001aa370ee006b02757b2b0c87d1997e95f9e5d19d30",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6238,
+     "noCache": 3,
+     "cacheRead": 5537,
+     "cacheWrite": 698
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6238,
+     "input_tokens_details": {
+      "cache_write_tokens": 698,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 698
+      },
+      "cached_tokens": 5537
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6337
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01c111001aa370ee006b02757a977087d19b8bff8546efa9a7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

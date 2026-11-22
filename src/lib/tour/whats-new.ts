@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-11-21", place: "Ask", text: "Ask now gives the same list of what is open before the send as the Overview, with who each thing waits on. Ask no longer says final QA waits on a check: the record keeps what was still open.", ...writers },
+  { date: "2026-11-22", place: "Ask", text: "Ask now gives the same list of what is open before the send as the Overview, with who each thing waits on. Ask no longer says final QA waits on a check: the record keeps what was still open.", ...writers },
   { date: "2026-11-21", place: "Overview", text: "The Overview, Today, the RFP header and the RFP list now show one list of what is open before the send, with who each thing waits on. Checklist and Final QA use the same words, and nothing on the list stops you.", topic: "overview", ...writers },
   { date: "2026-11-21", place: "Today", text: "A question for the buyer that was not sent before the questions deadline now waits under Anytime, below work with a date. It no longer shows as late or as the next step.", topic: "buyer-qa", ...writers },
   { date: "2026-11-20", place: "Library", text: "Each entry and fact now has a writer, who keeps it up to date, and an expert, who gives its content and signs it off. Anyone signed in can set either, and how often it is checked. Undo takes each change back.", topic: "library-owners", ...anyone },
