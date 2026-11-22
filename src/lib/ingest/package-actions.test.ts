@@ -66,6 +66,9 @@ describe("Files and checks", () => {
     expect(await preview(two.db, "package_missing_handle", { rfp_id: two.rfp_id, item: "No pricing form came with the RFP." })).toMatchObject({ says: "Mark No pricing form came with the RFP. handled" });
     expect(await run(two.db, "package_missing_handle", { rfp_id: two.rfp_id, item: "Price sheet", note: "Asked the buyer." })).toMatchObject({ ok: true });
     expect(await preview(two.db, "package_missing_handle", { rfp_id: two.rfp_id, item: "Pricing form" })).toMatchObject({ ok: false, message: "That item is already handled." });
+    // Its pair puts a handled item back, and refuses one still on the list.
+    expect(await preview(two.db, "package_missing_reopen", { rfp_id: two.rfp_id, item: "Pricing form" })).toMatchObject({ says: "Put No pricing form came with the RFP. back on the Suspected missing list" });
+    expect(await preview(db, "package_missing_reopen", { rfp_id, item: "Signed bond" })).toMatchObject({ ok: false, message: "That item is still on the Suspected missing list." });
   });
 
   it("corrects only what the input names, and says each change", async () => {
