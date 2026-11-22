@@ -37,6 +37,19 @@ export function personNextStep(rfp: Pick<Rfp, "next_action" | "next_action_set" 
   return "check" in m.over ? (open?.has(m.over.check) ? m : null) : m.over.stage === rfp.lifecycle_state ? m : null;
 }
 
+/**
+ * A person's line that the RFP no longer shows because the work it was set over is done (Design, D-481 step 5):
+ * Activity names it with a press that puts it back, so it never goes without a trace. Null while it holds, once a
+ * person removed it, and on a sent or closed RFP.
+ */
+export function clearedNextStep(db: Db, rfp_id: string): (NextStepMark & { due: string | null }) | null {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  const m = rfp?.next_action_set;
+  if (!rfp || !m || m.text !== rfp.next_action || isDone(rfp.lifecycle_state)) return null;
+  if (personNextStep(rfp, overNow(db, rfp).open)) return null;
+  return { ...m, due: rfp.next_action_due_at };
+}
+
 /** The open checks and the item a line set now is written over, from one open-work read. */
 function overNow(db: Db, rfp: Rfp): { open: OpenChecks; over: NextStepOver } {
   if (!listsOpenWork(rfp.lifecycle_state)) return { open: null, over: { stage: rfp.lifecycle_state } };
@@ -108,7 +121,7 @@ export function setNextStep(db: Db, input: { rfp_id: string; text: string | null
       metadata: { before, after, updated_at_before: rfp.updated_at, updated_at: at },
     });
   });
-  return { ok: true, message: input.text === null ? "Took your next step off. The RFP list shows the app's again." : "Next step saved. It shows on the RFP list until you take it off or the work it was written over is done." };
+  return { ok: true, message: input.text === null ? "Took your next step off. The RFP list shows the app's again." : "Next step saved. It shows on the RFP list until you remove it or the work it is about is done." };
 }
 
 /**

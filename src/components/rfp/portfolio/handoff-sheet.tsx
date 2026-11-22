@@ -180,7 +180,7 @@ function NextStepForm({ next, onDone }: { next: NextStepEdit; onDone: () => void
           Cancel
         </Button>
       </div>
-      <p className="text-meta text-tertiary">Shows on the RFP list until you take it off or the next stage step sets its own.</p>
+      <p className="text-meta text-tertiary">Shows on the RFP list until you remove it or the work it is about is done.</p>
     </form>
   );
 }

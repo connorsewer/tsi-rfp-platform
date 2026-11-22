@@ -24,7 +24,7 @@ export const activityPageView = defineView({
     const { rfp_id } = params;
     if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return null;
     // One read of the log: each row carries how its act came in.
-    const { rows, runs, spend, work } = activityView(db, rfp_id);
+    const { rows, cleared, runs, spend, work } = activityView(db, rfp_id);
     const whose = (r: ActivityRow): UntrustedSource => {
       if (r.via === "review_link") return "expert_reply";
       if (r.via === "mcp") return "agent_request";
@@ -64,6 +64,8 @@ export const activityPageView = defineView({
         ...(ai ? { correlation_id: r.correlation_id, run: r.run && { provider: r.run.provider, model: r.run.model_id, tokens: r.run.tokens, cost_usd: r.run.cost_usd } } : {}),
       })),
       more: Math.max(0, shown.length - SHOWN),
+      // D-481 step 5, as the page says it: a person's next step the RFP no longer shows; rfp_set_next_step puts it back.
+      ...(cleared ? { next_step_removed: { line: cleared.text, why: "The work it was set over is done.", set_by: cleared.by, set_at: cleared.at, due: cleared.due || null } } : {}),
     };
   },
 });

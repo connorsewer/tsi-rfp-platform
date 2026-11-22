@@ -110,3 +110,25 @@ describe("an RFP's next step in a person's words (D-213)", () => {
     expect(portfolioRows(db, NOW, acts).find((r) => r.rfp_id === rfp.rfp_id)).toMatchObject({ next_action: "Waiting on the buyer's addendum", next_action_href: null, next_step_by: "Nikki Parker" });
   });
 });
+
+describe("a next step that cleared by itself is named on Activity (Design, D-481 step 5)", () => {
+  it("names the line, who set it and when, until a person puts it back or it is removed", async () => {
+    const { activityView } = await import("@/lib/activity/activity-view");
+    const { db, rfp, row } = seed();
+    setNextStep(db, { rfp_id: rfp.rfp_id, text: "Waiting on the buyer's forms", due: "2026-10-30", actor_id: "nikki.parker" });
+    expect(activityView(db, rfp.rfp_id).cleared).toBeNull();
+    confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: "nikki.parker", note: "The RFP asks for no forms." });
+    const { cleared } = activityView(db, rfp.rfp_id);
+    expect(cleared).toMatchObject({ text: "Waiting on the buyer's forms", by: "Nikki Parker", due: "2026-10-30" });
+
+    // Put it back: the same words and due day, under the presser's name, over what leads now.
+    expect(setNextStep(db, { rfp_id: rfp.rfp_id, text: cleared!.text, due: cleared!.due, actor_id: "neil.brooks" }).ok).toBe(true);
+    expect(row()).toMatchObject({ next_action: "Waiting on the buyer's forms", next_action_set: { by: "neil.brooks" } });
+    expect(row().next_action_due_at).toMatch(/^2026-10-3[01]T/);
+    expect(activityView(db, rfp.rfp_id).cleared).toBeNull();
+
+    // A line a person removed is not "removed by itself"; neither is anything on a sent RFP.
+    setNextStep(db, { rfp_id: rfp.rfp_id, text: null, actor_id: "neil.brooks" });
+    expect(activityView(db, rfp.rfp_id).cleared).toBeNull();
+  });
+});

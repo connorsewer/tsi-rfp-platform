@@ -6,6 +6,8 @@ import { aiRunRows, type AiRunRow } from "./ai-run";
 import { aiWorkKey, aiWorkName, familyOf, objectHome } from "./events";
 import { shownLabel } from "./undid";
 import { peopleNames } from "@/lib/people/roster";
+import { clearedNextStep } from "@/lib/rfp/next-step";
+import { dayInZone, TSI_ZONE } from "@/lib/time/zone";
 import { actorKinds, KIND_TYPE, pressedProposals, whoActed } from "./actor-kind";
 
 export interface ActivityRun {
@@ -56,8 +58,18 @@ export interface AiWorkRow {
   runs: AiRunRow[];
 }
 
+/** A person's next step the RFP no longer shows because its work is done, with what puts it back (D-481 step 5). */
+export interface ClearedNextStep {
+  text: string;
+  by: string;
+  at: string;
+  /** The day it was due, as the handoff card takes it (`YYYY-MM-DD`), or "" for none. */
+  due: string;
+}
+
 export interface ActivityView {
   rows: ActivityRow[];
+  cleared: ClearedNextStep | null;
   runs: number;
   spend: number;
   work: AiWorkRow[];
@@ -115,5 +127,7 @@ export function activityView(db: Db, rfp_id: string): ActivityView {
       run: r ? { ai_run_id: r.ai_run_id, provider: r.provider, model_id: r.model_id, tokens: r.input_tokens + r.output_tokens, cost_usd: r.cost_usd } : null,
     };
   });
-  return { rows, runs: runList.length, spend: runList.reduce((s, r) => s + (r.cost_usd ?? 0), 0), work: aiWork(runList, aiRunRows(db, runList)) };
+  const c = clearedNextStep(db, rfp_id);
+  const cleared = c ? { text: c.text, by: actorName(c.by, roster), at: c.at, due: c.due ? dayInZone(new Date(c.due), TSI_ZONE) : "" } : null;
+  return { rows, cleared, runs: runList.length, spend: runList.reduce((s, r) => s + (r.cost_usd ?? 0), 0), work: aiWork(runList, aiRunRows(db, runList)) };
 }

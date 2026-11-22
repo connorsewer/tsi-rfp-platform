@@ -5,7 +5,7 @@ import { usd } from "@/lib/format/money";
 import { ArrowDown, ArrowUp, ChevronRight, Cpu, History, X } from "lucide-react";
 import Link from "@/components/ui/link";
 import { parseAsString, useQueryStates } from "nuqs";
-import { Fragment, useRef, useState } from "react";
+import { type ComponentProps, Fragment, useRef, useState } from "react";
 import { typingIn } from "@/components/library/keys";
 import { useKeys } from "@/components/shell/keymap";
 import { label } from "@/components/rfp/labels";
@@ -15,7 +15,8 @@ import { FacetMenu } from "@/components/tsi/facet-menu";
 import { LINK_ALONE, LINK_INLINE, TextLink } from "@/components/tsi/text-link";
 import { Table, TableBody, TableCell, TableEmpty, TableGroupRow, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TimelineExport, type ExportRow } from "@/app/rfps/[rfp_id]/timeline/export-button";
-import type { ActivityRow, AiWorkRow } from "@/lib/activity/activity-view";
+import type { ActivityRow, AiWorkRow, ClearedNextStep } from "@/lib/activity/activity-view";
+import { ClearedNextStepNote } from "./cleared-next-step";
 import { ACTOR_KIND_LABEL, familyLabel } from "@/lib/activity/events";
 import { FindField, ListToolbar } from "@/components/tsi/list-toolbar";
 import { cn } from "@/lib/utils";
@@ -55,7 +56,24 @@ function toExport(r: ActivityRow): ExportRow {
  * docs/ui/pages/activity.md (WO-UI-27). The append-only trail for one RFP: filter by actor,
  * event family and run; each row opens its event in the evidence panel. Read-only (rule 7).
  */
-export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: string; rows: ActivityRow[]; runs: number; spend: number; work?: AiWorkRow[] }) {
+export function ActivityView({
+  rfpId,
+  rows,
+  runs,
+  spend,
+  work = [],
+  cleared = null,
+  putBack = null,
+}: {
+  rfpId: string;
+  rows: ActivityRow[];
+  runs: number;
+  spend: number;
+  work?: AiWorkRow[];
+  /** D-481 step 5: a person's next step the RFP no longer shows, and the press that puts it back (null for a viewer who cannot). */
+  cleared?: ClearedNextStep | null;
+  putBack?: ComponentProps<typeof ClearedNextStepNote>["save"];
+}) {
   const zone = useZone();
   const [p, setP] = useQueryStates(
     { actor_type: parseAsString, family: parseAsString, correlation_id: parseAsString, ai: parseAsString, q: parseAsString, order: parseAsString, ev: parseAsString },
@@ -181,6 +199,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
           </span>
           <InfoTip label="About this record" text={trust} side="bottom" className="hidden @max-2xl:grid" contentClassName="max-w-[min(24rem,calc(100vw-2rem))] text-meta" />
         </p>
+        {cleared && <ClearedNextStepNote cleared={cleared} save={putBack} />}
         {aiOpen && work.length > 0 && <AiWork work={work} openRun={(id) => void setP({ ev: `run:${id}` })} openId={p.ev?.startsWith("run:") ? p.ev.slice(4) : null} />}
         {/* Rule 16: the one list toolbar. A view switch is a facet-menu item, never a bordered toggle. */}
         <ListToolbar
