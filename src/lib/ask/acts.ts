@@ -83,12 +83,14 @@ const FIX: Partial<Record<ActionRefusal["code"], string>> = {
 const RUNS = "It runs as soon as you call it, as the person, and Undo this turn reverses it. Say what you did.";
 const PROPOSES =
   "It changes nothing: the new words wait as a proposed change the person reads in this conversation, can edit, and accepts or rejects. Say what you proposed and that it waits for them; never say the answer changed.";
+/** D-451: an act a person can change again says how, in place of "cannot be undone", which would be untrue. */
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const CARD = (def: ActionDef) =>
   `It does not run: it puts a card in the conversation saying what it will do, and runs only if the person presses it${def.undo === "none" ? ". The card says it cannot be undone" : ""}. Say what it will do, never that it is done.`;
 const CONFIRM = (def: ActionDef) =>
   `It is always the person's own act, so it does not run: it puts the always-human card in the conversation, where the person ${
     def.person?.some((f) => f.kind !== "leave_out") ? "writes their own words and " : ""
-  }presses it, recorded as theirs via Ask. It cannot be undone. Never pick or write what the card leaves to them, and never say it is done.`;
+  }presses it, recorded as theirs via Ask. ${def.changeable ? `Undo this turn does not take it back, but ${lower(def.changeable)}` : "It cannot be undone."} Never pick or write what the card leaves to them, and never say it is done.`;
 
 /** What an always-human card's wording asks of Ask, and where it names the words it came from. */
 const WORDING = (def: ActionDef) =>
