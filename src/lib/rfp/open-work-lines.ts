@@ -207,6 +207,19 @@ export function nextLine(lines: readonly OpenLine[], viewer?: ReadonlySet<string
   return (viewer ? ready.find((l) => typeof l.person === "string" && viewer.has(l.person)) : undefined) ?? ready[0] ?? null;
 }
 
+/**
+ * What leads where open work is the list (the Overview's lead, and Ask's next step): the next line that can start, the
+ * viewer's own first; while none can start, the first line, with no press; or nothing open before the send.
+ */
+/** The lead's words when nothing is open before the send. */
+export const NOTHING_OPEN = "Nothing is open before the send.";
+
+export type OpenLead = { line: OpenLine; yours: boolean; press: boolean } | { line: null };
+export function openLead(lines: readonly OpenLine[], next: OpenLine | null, viewer?: ReadonlySet<string>): OpenLead {
+  if (next) return { line: next, yours: !!viewer && typeof next.person === "string" && viewer.has(next.person), press: true };
+  return lines[0] ? { line: lines[0], yours: false, press: false } : { line: null };
+}
+
 /** How many lines are done on each stage, for the stage bar. */
 export function linesByView(lines: readonly OpenLine[]) {
   const stages: Partial<Record<StageKey, number>> = {};

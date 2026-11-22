@@ -1,4 +1,5 @@
 import { countLocale } from "@/lib/format/count";
+import { NOTHING_OPEN } from "@/lib/rfp/open-work-lines";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
@@ -181,7 +182,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
       <StageColumns rail={rail} railLabel="Checks before export, and the export">
         <div className="flex flex-col gap-card-gap">
           {send && (
-            <Section id="s-stops" title={send.stops.length === 0 ? "Nothing is open before the send." : `${countLocale(send.stops.length, "thing")} still open before the send.`}>
+            <Section id="s-stops" title={send.stops.length === 0 ? NOTHING_OPEN : `${countLocale(send.stops.length, "thing")} still open before the send.`}>
               {/* Clear and with no notes, the title is the whole card (Design). */}
               {(send.stops.length > 0 || hasNotes) && (
                 <>
