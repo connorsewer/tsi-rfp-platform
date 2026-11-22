@@ -86,7 +86,7 @@ const PROPOSES =
 /** D-451: an act a person can change again says how, in place of "cannot be undone", which would be untrue. */
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const CARD = (def: ActionDef) =>
-  `It does not run: it puts a card in the conversation saying what it will do, and runs only if the person presses it${def.undo === "none" ? ". The card says it cannot be undone" : ""}. Say what it will do, never that it is done.`;
+  `It does not run: it puts a card in the conversation saying what it will do, and runs only if the person presses it${def.undo === "none" ? (def.changeable ? `. The card says Undo does not take it back, but ${lower(def.changeable)}` : ". The card says it cannot be undone") : ""}. Say what it will do, never that it is done.`;
 const CONFIRM = (def: ActionDef) =>
   `It is always the person's own act, so it does not run: it puts the always-human card in the conversation, where the person ${
     def.person?.some((f) => f.kind !== "leave_out") ? "writes their own words and " : ""
