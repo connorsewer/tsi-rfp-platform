@@ -30,6 +30,11 @@ export interface NextStepEdit {
   due: string;
   /** Who set it and the day, when it is a person's: "Nikki Parker, Oct 15". */
   by: string | null;
+  /**
+   * D-481 step 5 (Design): the person's line the RFP no longer shows because the work it was set over is done, where
+   * it was, with a press that puts it back: its words, its due day (`YYYY-MM-DD` or empty) and "Nikki Parker on Nov 22".
+   */
+  removed?: { text: string; due: string; by: string } | null;
   save: (input: { text: string | null; due?: string }) => Promise<Result>;
 }
 
@@ -80,6 +85,7 @@ export function HandoffSheet({ rfpName, card, open, onOpenChange, next }: { rfpN
                   <dd className="mt-0.5 text-body text-pretty">
                     {card[key]}
                     {key === "next" && next?.by && <span className="text-muted-foreground"> Set by {next.by}.</span>}
+                    {key === "next" && next?.removed && <RemovedNextStep next={next} removed={next.removed} />}
                     {key === "next" && next && <NextStepLinks next={next} onEdit={() => setEditing(true)} />}
                   </dd>
                 )}
@@ -127,6 +133,39 @@ function NextStepLinks({ next, onEdit }: { next: NextStepEdit; onEdit: () => voi
         </button>
       )}
       {error && <FormError className="basis-full text-meta">{error}</FormError>}
+    </span>
+  );
+}
+
+/** The person's line that was removed because its work is done, and one press that sets it again under the presser's name. */
+function RemovedNextStep({ next, removed }: { next: NextStepEdit; removed: NonNullable<NextStepEdit["removed"]> }) {
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  return (
+    <span className="mt-2 flex flex-col items-start gap-1.5">
+      <span className="text-pretty">
+        Next step removed: &ldquo;{removed.text}&rdquo;. The work it was set over is done.{" "}
+        <span className="text-muted-foreground">Set by {removed.by}.</span>
+      </span>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            const r = await next.save({ text: removed.text, due: removed.due });
+            if (!r.ok) return setError(r.message);
+            toast(r.message);
+            setError(null);
+            router.refresh();
+          })
+        }
+      >
+        Put it back
+      </Button>
+      {error && <FormError className="text-meta">{error}</FormError>}
     </span>
   );
 }

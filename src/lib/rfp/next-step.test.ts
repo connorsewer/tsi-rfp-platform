@@ -111,24 +111,23 @@ describe("an RFP's next step in a person's words (D-213)", () => {
   });
 });
 
-describe("a next step that cleared by itself is named on Activity (Design, D-481 step 5)", () => {
-  it("names the line, who set it and when, until a person puts it back or it is removed", async () => {
-    const { activityView } = await import("@/lib/activity/activity-view");
+describe("a next step that was removed because its work is done is named on the handoff card (Design, D-481 step 5)", () => {
+  it("names the line and who set it, until a person puts it back, sets another, or removes it", () => {
     const { db, rfp, row } = seed();
+    const removed = () => portfolioRows(db, NOW).find((r) => r.rfp_id === rfp.rfp_id)!.next_step_removed;
     setNextStep(db, { rfp_id: rfp.rfp_id, text: "Waiting on the buyer's forms", due: "2026-10-30", actor_id: "nikki.parker" });
-    expect(activityView(db, rfp.rfp_id).cleared).toBeNull();
+    expect(removed()).toBeNull();
     confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: "nikki.parker", note: "The RFP asks for no forms." });
-    const { cleared } = activityView(db, rfp.rfp_id);
-    expect(cleared).toMatchObject({ text: "Waiting on the buyer's forms", by: "Nikki Parker", due: "2026-10-30" });
+    expect(removed()).toMatchObject({ text: "Waiting on the buyer's forms", by: "Nikki Parker" });
+    expect(removed()!.due).toMatch(/^2026-10-3[01]T/);
 
     // Put it back: the same words and due day, under the presser's name, over what leads now.
-    expect(setNextStep(db, { rfp_id: rfp.rfp_id, text: cleared!.text, due: cleared!.due, actor_id: "neil.brooks" }).ok).toBe(true);
+    expect(setNextStep(db, { rfp_id: rfp.rfp_id, text: "Waiting on the buyer's forms", due: "2026-10-30", actor_id: "neil.brooks" }).ok).toBe(true);
     expect(row()).toMatchObject({ next_action: "Waiting on the buyer's forms", next_action_set: { by: "neil.brooks" } });
-    expect(row().next_action_due_at).toMatch(/^2026-10-3[01]T/);
-    expect(activityView(db, rfp.rfp_id).cleared).toBeNull();
+    expect(removed()).toBeNull();
 
-    // A line a person removed is not "removed by itself"; neither is anything on a sent RFP.
+    // A line a person removed is not named; nothing is on a sent RFP.
     setNextStep(db, { rfp_id: rfp.rfp_id, text: null, actor_id: "neil.brooks" });
-    expect(activityView(db, rfp.rfp_id).cleared).toBeNull();
+    expect(removed()).toBeNull();
   });
 });

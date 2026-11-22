@@ -38,16 +38,14 @@ export function personNextStep(rfp: Pick<Rfp, "next_action" | "next_action_set" 
 }
 
 /**
- * A person's line that the RFP no longer shows because the work it was set over is done (Design, D-481 step 5):
- * Activity names it with a press that puts it back, so it never goes without a trace. Null while it holds, once a
- * person removed it, and on a sent or closed RFP.
+ * A person's line the RFP no longer shows because the work it was set over is done (Design, D-481 step 5): the
+ * handoff card names it where it was, with a press that puts it back, so it never goes without a trace. Null while
+ * it holds, once a person removed it or set another, and on a sent or closed RFP.
  */
-export function clearedNextStep(db: Db, rfp_id: string): (NextStepMark & { due: string | null }) | null {
-  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  const m = rfp?.next_action_set;
-  if (!rfp || !m || m.text !== rfp.next_action || isDone(rfp.lifecycle_state)) return null;
-  if (personNextStep(rfp, overNow(db, rfp).open)) return null;
-  return { ...m, due: rfp.next_action_due_at };
+export function removedNextStep(rfp: Pick<Rfp, "next_action" | "next_action_set" | "lifecycle_state">, open: OpenChecks): NextStepMark | null {
+  const m = rfp.next_action_set;
+  if (!m || m.text !== rfp.next_action || isDone(rfp.lifecycle_state)) return null;
+  return personNextStep(rfp, open) ? null : m;
 }
 
 /** The open checks and the item a line set now is written over, from one open-work read. */

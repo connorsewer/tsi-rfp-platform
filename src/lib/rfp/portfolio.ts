@@ -15,7 +15,7 @@ import { listsOpenWork, openWorkMany } from "./open-work-lines";
 import { QUIET_KINDS } from "@/lib/chain/queue";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
 import { peopleNames } from "@/lib/people/roster";
-import { personNextStep } from "./next-step";
+import { personNextStep, removedNextStep } from "./next-step";
 import { actorName } from "@/lib/shell/people";
 
 const NO_SIGNALS = { open_gate_count: 0, at_risk_milestone_count: 0, awaiting_sme_count: 0 };
@@ -65,7 +65,9 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
   const rows = all.map((r) => {
     // D-213: a person's next step holds over Today's act until they take it off or the work it was written over is done.
     const checks = open.get(r.rfp_id);
-    const mine = personNextStep(r, checks ? new Set(checks.lines.map((l) => l.check)) : null);
+    const openChecks = checks ? new Set(checks.lines.map((l) => l.check)) : null;
+    const mine = personNextStep(r, openChecks);
+    const removed = mine ? null : removedNextStep(r, openChecks);
     // From drafting, the RFP's next open-work line, unless the viewer has a move of their own on it.
     const own = topMine.get(r.rfp_id);
     const work = own ? undefined : open.get(r.rfp_id);
@@ -100,6 +102,7 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
       mine: viewer ? isPersonsOwn(r, viewer, waitsOnViewer.has(r.rfp_id)) : false,
       next_step_by: mine ? actorName(mine.by, names) : null,
       next_step_at: mine ? mine.at : null,
+      next_step_removed: removed ? { text: removed.text, by: actorName(removed.by, names), at: removed.at, due: r.next_action_due_at } : null,
       blocker: isDone(r.lifecycle_state) ? null : r.blocker,
       work_started_before_decision: r.work_started_before_decision,
       ...(signals.get(r.rfp_id) ?? NO_SIGNALS),

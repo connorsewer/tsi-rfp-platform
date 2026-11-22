@@ -257,6 +257,13 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
                 text: handoff.next_step_by ? (handoff.next_action ?? "") : "",
                 due: handoff.next_step_by && handoff.next_action_due_at ? dayInZone(new Date(handoff.next_action_due_at), TSI_ZONE) : "",
                 by: handoff.next_step_by ? `${handoff.next_step_by}${handoff.next_step_at ? `, ${new Date(handoff.next_step_at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE })}` : ""}` : null,
+                removed: handoff.next_step_removed
+                  ? {
+                      text: handoff.next_step_removed.text,
+                      due: handoff.next_step_removed.due ? dayInZone(new Date(handoff.next_step_removed.due), TSI_ZONE) : "",
+                      by: `${handoff.next_step_removed.by} on ${new Date(handoff.next_step_removed.at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE })}`,
+                    }
+                  : null,
                 save: setNextStepAction.bind(null, handoff.rfp_id),
               }
             : null
