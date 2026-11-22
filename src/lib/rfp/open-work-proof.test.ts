@@ -168,3 +168,83 @@ describe("D-481 step 1: where ready to send and the next step disagree today", (
     expect(Object.keys(OPEN_WORK_PLACES).filter((k) => !stopKeys.includes(k))).toEqual([]);
   });
 });
+
+describe("D-481 step 4: Ask says what the page says", () => {
+  it("the RFP, Overview, Checklist, Final QA and RFPs views read open work's lines, the lead and the offers the pages read", async () => {
+    const { readView } = await import("@/lib/ask/views");
+    const { VIEWS } = await import("@/lib/ask/views/index");
+    const { finalQaOffers } = await import("@/lib/export/final-qa");
+    const { submissionPage } = await import("@/lib/export/submission-page");
+    const { readinessLead } = await import("./open-work-cards");
+    const { linesByView, openLead } = await import("./open-work-lines");
+    const { db, rfp_id } = seed();
+    const nikki = { person_id: "p-nikki", actor_id: NIKKI, role: "writer", via: "ask", correlation_id: "ask.nikki.t1" } as const;
+    const ids = new Set(["p-nikki", NIKKI]);
+    const { lines, next } = rfpOpenWork(db, rfp_id, { viewer: ids });
+    const lead = openLead(lines, next, ids);
+    const read = async (path: string) => {
+      const r = await readView(db, nikki, path, VIEWS);
+      if (!r.ok) throw new Error(r.message);
+      // A view's data is plain JSON; the test reads the fields it checks by name.
+      return JSON.parse(JSON.stringify(r.data));
+    };
+
+    // The header's chip, its drawer and the stage bar.
+    const rfp = await read(`/rfps/${rfp_id}`);
+    expect(rfp.open_work.open).toBe(lines.length);
+    expect(rfp.open_work.groups.flatMap((g: { lines: { line: string }[] }) => g.lines.map((l) => l.line))).toEqual(lines.map((l) => l.words));
+    expect(rfp.open_work.by_stage).toEqual(linesByView(lines).stages);
+
+    // The Overview's lead and card.
+    const ov = await read(`/rfps/${rfp_id}/overview`);
+    expect(ov.next_up.line).toBe(lead.line?.words);
+    expect(ov.open_work.open).toBe(lines.length);
+
+    // Checklist: each open row's detail as the page shows it.
+    const page = submissionPage(db, rfp_id)!;
+    const checklist = await read(`/rfps/${rfp_id}/submission`);
+    for (const c of checklist.readiness.checks as { key: string; detail: unknown }[]) {
+      const item = page.checklist.find((i) => i.key === c.key)!;
+      const shown = readinessLead(item, item.detail, page.lineWords, false);
+      expect(typeof c.detail === "string" ? c.detail : (c.detail as { text: string }).text).toBe(shown);
+    }
+    expect(JSON.stringify(checklist.readiness)).toContain(lines.find((l) => l.check === "compliance_matrix")!.words);
+
+    // Every line keeps its press, and nothing in the block says a step cannot start (Code, D-545).
+    for (const l of rfp.open_work.groups.flatMap((g: { lines: unknown[] }) => g.lines)) expect(l).toHaveProperty("opens");
+    expect(JSON.stringify(rfp.open_work)).not.toMatch(/can_start|waits_on|cannot/);
+
+    // Final QA: the page's offers, never a wait on a check (D-545).
+    const qa = await read(`/rfps/${rfp_id}/review/final-qa`);
+    const offers = finalQaOffers(db, rfp_id, finalQaStatus(db, rfp_id).state);
+    expect({ start: !!qa.offers.start, sign_off: !!qa.offers.sign_off }).toEqual({ start: offers.start, sign_off: offers.record_sign_off });
+    // The page's one press is a sign-off Ask also offers: `sign_off` never offers what the server refuses.
+    if (offers.sign_off) expect(offers.record_sign_off).toBe(true);
+    expect(qa.next).toBe("sign_off_final_qa");
+    expect(qa.offers.sign_off.still_open).toContain(lines.find((l) => l.check === "compliance_matrix")!.words);
+
+    // RFPs: the row's next step and its count.
+    const list = await read("/rfps");
+    expect(list.rfps.find((r: { rfp_id: string }) => r.rfp_id === rfp_id)).toMatchObject({ open: lines.length });
+  });
+
+  it("Ask's viewer is the page's: person id and actor id, so \"yours\" is the same in both (Code)", async () => {
+    const { viewerIds } = await import("@/lib/ask/views/open-work");
+    vi.stubEnv("SIGN_IN", "on");
+    expect([...viewerIds({ person_id: "p-nikki", actor_id: NIKKI, role: "writer", via: "ask", correlation_id: "c" })].sort()).toEqual([NIKKI, "p-nikki"].sort());
+  });
+
+  it("on an RFP with a question not done, Ask offers the sign-off and lists what is still open (D-545)", async () => {
+    const { readView } = await import("@/lib/ask/views");
+    const { VIEWS } = await import("@/lib/ask/views/index");
+    const { db, rfp_id } = seed();
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" }).run();
+    const q = db.insert(S.requirements).values({ rfp_id, requirement_text: "r", normalized_requirement: "1.02", source_label: "1.02", ordinal: 3, category: "general", mandatory_level: "mandatory" }).returning().get();
+    expect(q).toBeTruthy();
+    const r = await readView(db, { person_id: "p-nikki", actor_id: NIKKI, role: "writer", via: "ask", correlation_id: "c" }, `/rfps/${rfp_id}/review/final-qa`, VIEWS);
+    if (!r.ok) throw new Error(r.message);
+    const data = JSON.parse(JSON.stringify(r.data));
+    expect(data.offers.sign_off).not.toBeNull();
+    expect(data.offers.sign_off.still_open.join(" ")).toMatch(/question/);
+  });
+});

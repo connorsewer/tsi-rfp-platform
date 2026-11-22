@@ -1,4 +1,4 @@
-import { readinessDetail, stillOpen } from "@/lib/rfp/open-work-cards";
+import { readinessLead, stillOpen } from "@/lib/rfp/open-work-cards";
 import { mayEdit } from "@/lib/auth/may";
 import { Check, Circle, Minus } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -160,7 +160,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const showSubmitChecks = canWrite && !!submitCard && !authorization && !pastSubmission;
   const authorizeN = (showSubmitChecks ? 3 : 2) + shift;
   // D-481 step 3 (Design MUST 4): an open row leads with open work's own sentence for it, then its specifics.
-  const lead = (item: (typeof checklist)[number], text: string) => readinessDetail(item.key, text, !record && open(item) ? lineWords[item.key] : undefined);
+  const lead = (item: (typeof checklist)[number], text: string) => readinessLead(item, text, lineWords, record);
   const row = (item: (typeof checklist)[number]) => {
     if (notApplicable(item))
       return (
@@ -196,7 +196,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           {/* The mandatory-requirements list below holds the rows; this row says how many and points down to it. */}
           {item.key === "compliance_matrix" && !item.ok ? (
             <span className="block text-pretty text-muted-foreground">
-              {lineWords.compliance_matrix ?? (matrix.rows.length - matrix.met === 1 ? "1 mandatory requirement is still open." : `${matrix.rows.length - matrix.met} mandatory requirements are still open.`)}{" "}
+              {lead(item, matrix.rows.length - matrix.met === 1 ? "1 mandatory requirement is still open." : `${matrix.rows.length - matrix.met} mandatory requirements are still open.`)}{" "}
               {!record && <TextLink inline href="#s-matrix">Open the list</TextLink>}
             </span>
           ) : (
