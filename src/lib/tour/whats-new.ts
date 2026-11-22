@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-21", place: "Today", text: "A question for the buyer that was not sent before the questions deadline now waits under Anytime, below work with a date. It no longer shows as late or as the next step.", topic: "buyer-qa", ...writers },
   { date: "2026-11-20", place: "Library", text: "Each entry and fact now has a writer, who keeps it up to date, and an expert, who gives its content and signs it off. Anyone signed in can set either, and how often it is checked. Undo takes each change back.", topic: "library-owners", ...anyone },
   { date: "2026-11-20", place: "Answers", text: "Approve no longer waits for the checks: you can approve an answer they have not read yet, and the approval records that. A claim TSI cannot make, such as ISO certified, still stops it.", topic: "revise", ...writers },
   { date: "2026-11-20", place: "Plan & assign", text: "Confirm tier and plan has Undo. The RFP goes back to Plan & assign with the tier it had, and every answer drafted since stays.", topic: "pursue", ...writers },
@@ -54,7 +55,6 @@ export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-17", place: "Answers", text: "The expert you choose for a question on Requirements is now the expert on Answers. Ask an expert drafts the question to that person, not to the person Signet suggested.", topic: "row-expert", ...writers },
   { date: "2026-11-17", place: "Facts", text: "Facts now shows each fact's owner, the day it was last checked, how often it is checked and when the next check is due. Filter by owner or cycle, sort by owner or by either day, and download the rows you see for Excel.", topic: "facts", ...anyone },
   { date: "2026-11-17", place: "Library", text: "Add a submitted proposal now takes the Excel or PDF file TSI sent, as well as Word. It says how many answers it found and what it left out.", topic: "library-add-proposal", ...writers },
-  { date: "2026-11-17", place: "Today", text: "A question for the buyer that was not sent before the questions deadline now waits under Anytime, below work with a date. It no longer shows as late or as the next step.", topic: "buyer-qa", ...writers },
   { date: "2026-11-16", place: "Requirements", text: "On the bar for the rows you select, Move under…, Make one gate and Join rows are now under More, and Requirement level is under Mark as. No act is hidden off the edge of the bar.", topic: "move-rows", ...writers },
   { date: "2026-11-16", place: "Start", text: "In Signet Lite, an RFP now opens on Start. It says whether the first draft is ready, shows one button for the next step, and lists the files.", topic: "package", ...writers },
   { date: "2026-11-16", place: "Requirements", text: "Select rows and press Goes in for the number selected to set where all their answers go at once, such as Word, then the buyer's spreadsheet. Undo puts each row back.", topic: "answer-place", ...writers },
