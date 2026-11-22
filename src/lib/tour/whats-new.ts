@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-21", place: "Overview", text: "The Overview, Today, the RFP header and the RFP list now show one list of what is open before the send, with who each thing waits on. Checklist and Final QA use the same words, and nothing on the list stops you.", topic: "overview", ...writers },
+  { date: "2026-11-21", place: "Today", text: "A question for the buyer that was not sent before the questions deadline now waits under Anytime, below work with a date. It no longer shows as late or as the next step.", topic: "buyer-qa", ...writers },
   { date: "2026-11-20", place: "Library", text: "Each entry and fact now has a writer, who keeps it up to date, and an expert, who gives its content and signs it off. Anyone signed in can set either, and how often it is checked. Undo takes each change back.", topic: "library-owners", ...anyone },
   { date: "2026-11-20", place: "Answers", text: "Approve no longer waits for the checks: you can approve an answer they have not read yet, and the approval records that. A claim TSI cannot make, such as ISO certified, still stops it.", topic: "revise", ...writers },
   { date: "2026-11-20", place: "Plan & assign", text: "Confirm tier and plan has Undo. The RFP goes back to Plan & assign with the tier it had, and every answer drafted since stays.", topic: "pursue", ...writers },
