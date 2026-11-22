@@ -47,3 +47,13 @@ export function readinessDetail(key: string, detail: string, said: string | unde
   if (!said || OWN_WORDS.has(key) || detail.startsWith(said)) return detail;
   return detail.trim().split(/\s+/).length <= 3 ? said : `${said} ${detail}`;
 }
+
+/**
+ * A Readiness row's detail as Checklist shows it, and Ask reads it: an open row on an RFP still before the send leads with
+ * open work's sentence (`readinessDetail`); an open mandatory row says open work's count alone, since its list follows it.
+ */
+export function readinessLead(item: { key: string; ok: boolean; vacuous?: boolean }, detail: string, lineWords: Record<string, string>, record: boolean): string {
+  if (item.key === "compliance_matrix" && !item.ok) return lineWords.compliance_matrix ?? detail;
+  if (record || (item.ok && !item.vacuous)) return detail;
+  return readinessDetail(item.key, detail, lineWords[item.key]);
+}
