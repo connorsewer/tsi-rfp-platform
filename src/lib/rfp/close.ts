@@ -159,8 +159,10 @@ export function closeRfp(
   } catch (e) {
     return { ok: false, message: (e as Error).message };
   }
-  if (kind === "duplicate") return { ok: true, message: `Closed as a duplicate. It will not count as a bid.${moveCrm ? ` Its CRM record now follows ${keep!.rfp_name}.${keepDead ? " The old CRM record was deleted in the CRM, so it was replaced." : ""} Undo reopens this RFP; the CRM record stays with ${keep!.rfp_name}.` : ""}` };
-  return { ok: true, message: "Closed. Reopen it from the same place if that was a mistake." };
+  // D-568: the RFP is named, so a close Ask made from one misread sentence is plain to see; the close the two acts made comes back with Undo.
+  const back = input.act && !keepDead ? ` Undo puts it back${moveCrm ? ", with its CRM record" : ""}.` : " Reopen it from its page if that was a mistake.";
+  if (kind === "duplicate") return { ok: true, message: `Closed ${rfp.rfp_name} as a duplicate of ${keep?.rfp_name ?? "another RFP"}. It will not count as a bid.${moveCrm ? ` Its CRM record now follows ${keep!.rfp_name}.${keepDead ? " The old CRM record was deleted in the CRM, so it was replaced." : ""}` : ""}${back}` };
+  return { ok: true, message: `Closed ${rfp.rfp_name}.${back}` };
 }
 
 /** The hand close that put the RFP where it is now, when that's how it got there. */

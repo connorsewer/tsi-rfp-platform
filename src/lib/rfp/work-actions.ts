@@ -309,7 +309,9 @@ export const WORK_ACTIONS = {
       const check = keptCrmLinkToCheck(db, input);
       const keep_crm_gone = check && (await crmRecordGone(crm(), check)) ? check : undefined;
       // That path removes the dead record's stored copy, which no Undo brings back, so only a person at the button takes it (D-181: no AI deletes).
-      if (keep_crm_gone && principal.via !== "button") return { ok: false, message: `The CRM record of the RFP to keep was deleted in the CRM, so this close replaces it and removes Signet's copy of it. Close it from the RFP's header: More for this RFP, Close this RFP.` };
+      // Only a person at the header: a key, an Ask turn or call, or anything not marked as a press is refused (D-181).
+      const atButton = principal.via === "button" && !principal.on_behalf_of && !principal.turn_id && !principal.call;
+      if (keep_crm_gone && !atButton) return { ok: false, message: `The CRM record of the RFP to keep was deleted in the CRM, so this close replaces it and removes Signet's copy of it. Close it from the RFP's header: More for this RFP, Close this RFP.` };
       return closeRfp(db, { ...input, keep_crm_gone, act: "rfp_close" });
     },
   }),

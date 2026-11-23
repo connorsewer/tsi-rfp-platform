@@ -62,7 +62,9 @@ function crmBack(db: Db, copy_id: string, m: Meta, actor_id: string): string | n
   const keep = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, m.duplicate_of)).get();
   const copy = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, copy_id)).get();
   const record = keep?.zoho_rfp_record_id;
-  if (!keep || !copy || !record || record !== before.record || copy.zoho_rfp_record_id) return "The CRM link has moved since, so it stays where it is now. Reopen this RFP from its page if it closed by mistake.";
+  // The deal ids too: the close set the kept RFP's deal, and a deal someone set since is not written over.
+  const keptDeal = before.keep_deal ?? before.copy_deal;
+  if (!keep || !copy || !record || record !== before.record || copy.zoho_rfp_record_id || copy.zoho_deal_id || (keep.zoho_deal_id ?? null) !== (keptDeal ?? null)) return "The CRM link has moved since, so it stays where it is now. Reopen this RFP from its page if it closed by mistake.";
   // Each filled field goes back to blank only while it still holds what the CRM filled it with.
   const blanks = Object.fromEntries(Object.entries(before.filled).filter(([k, v]) => same(keep[k as keyof typeof keep], v.after)).map(([k, v]) => [k, v.before]));
   db.update(rfp_opportunities).set({ ...blanks, zoho_rfp_record_id: before.keep_record, zoho_deal_id: before.keep_deal }).where(eq(rfp_opportunities.rfp_id, keep.rfp_id)).run();

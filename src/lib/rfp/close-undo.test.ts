@@ -159,6 +159,40 @@ describe("closing and reopening an RFP by hand, with Undo (D-568)", () => {
     expect(byId(copy.rfp_id)).toMatchObject({ lifecycle_state: "cancelled_closed", zoho_rfp_record_id: null });
   });
 
+  it("leaves the CRM link with the kept RFP when someone set its deal since", async () => {
+    const { db, worked, copy, byId } = duplicatePair();
+    const turn = turnOf(db, copy.rfp_id);
+    await runAction(close, turn, { rfp_id: copy.rfp_id, reason: "duplicate", note: "", keep_rfp_id: worked.rfp_id }, { db });
+    db.update(S.rfp_opportunities).set({ zoho_deal_id: "d-new" }).where(eq(S.rfp_opportunities.rfp_id, worked.rfp_id)).run();
+    expect(undoTurn(db, button("b-1"), turn.turn_id)).toMatchObject({ ok: false, kept: [expect.objectContaining({ why: expect.stringMatching(/CRM link has moved since/) })] });
+    expect(byId(worked.rfp_id)).toMatchObject({ zoho_rfp_record_id: "z-ohsu", zoho_deal_id: "d-new" });
+  });
+
+  it("names the RFP it closed and says Undo puts it back", async () => {
+    const { db, worked, copy } = duplicatePair();
+    expect(await runAction(close, turnOf(db, copy.rfp_id), { rfp_id: copy.rfp_id, reason: "duplicate", note: "", keep_rfp_id: worked.rfp_id }, { db })).toMatchObject({
+      ok: true,
+      message: `Closed ${copy.rfp_name} as a duplicate of ${worked.rfp_name}. It will not count as a bid. Its CRM record now follows ${worked.rfp_name}. Undo puts it back, with its CRM record.`,
+    });
+    expect(await runAction(close, button("b-1"), { rfp_id: worked.rfp_id, reason: "withdrawn", note: "" }, { db })).toMatchObject({ ok: true, message: `Closed ${worked.rfp_name}. Undo puts it back.` });
+  });
+
+  it("refuses the D-348 replace to anything but a person's own press, even one marked as a button", async () => {
+    const { db, worked, copy } = duplicatePair();
+    db.update(S.rfp_opportunities).set({ zoho_rfp_record_id: "z-dead" }).where(eq(S.rfp_opportunities.rfp_id, worked.rfp_id)).run();
+    db.insert(S.zoho_rfp_records).values({ zoho_record_id: "z-dead", rfp_id: worked.rfp_id }).run();
+    const input = { rfp_id: copy.rfp_id, reason: "duplicate", note: "", keep_rfp_id: worked.rfp_id };
+    for (const p of [{ ...button("b-1"), on_behalf_of: "nikki.parker" }, { ...button("b-2"), turn_id: "t-1" }, { ...button("b-3"), call: { id: "t-1:c-1", act: "rfp_close" } }]) {
+      expect(await runAction(close, p, input, { db })).toMatchObject({ ok: false, message: expect.stringMatching(/Close it from the RFP's header/) });
+    }
+  });
+
+  it("is run by no chain step, which could reach it without saying who pressed", () => {
+    const files = import.meta.glob(["/src/lib/chain/**/*.ts", "!**/*.test.ts"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+    expect(Object.keys(files).length).toBeGreaterThan(0);
+    for (const [file, text] of Object.entries(files)) expect(/\brfp_(close|reopen)\b/.test(text), file).toBe(false);
+  });
+
   it("takes back a turn that reopened an RFP and closed it again", async () => {
     const { db, worked, byId } = duplicatePair();
     await runAction(close, button("b-1"), { rfp_id: worked.rfp_id, reason: "cancelled", note: "" }, { db });
