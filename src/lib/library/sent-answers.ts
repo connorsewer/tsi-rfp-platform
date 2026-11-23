@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { submission_receipts } from "@/lib/domain/schema";
 
 /**
- * D-566 (Connor, 23 Nov): only what TSI sent feeds the library. An answer approved while a bid is drafted is not final,
+ * D-566: only what TSI sent feeds the library. An answer approved while a bid is drafted is not final,
  * since the last edits often happen in Word, so an RFP's answers reach From RFPs and the carry (D-226) only once its
  * submission receipt names them. The other feed, a proposal sent outside Signet, comes in through "Add a submitted
  * proposal" (`shipped_answers`). This is the one place that says which RFP answers were sent.

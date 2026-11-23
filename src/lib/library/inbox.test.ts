@@ -122,6 +122,15 @@ describe("libraryInbox", () => {
     expect(libraryInbox(db).open.some((c) => c.id === `sme_question:${s.smeQ.sme_question_id}`)).toBe(true);
   });
 
+  it("D-566: a version made after the receipt does not hide the version that was sent", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const id = `response_item:${s.dr.response_item_id}`;
+    expect(libraryInbox(db).open.some((c) => c.id === id)).toBe(true);
+    db.insert(response_items).values({ rfp_id: s.rfp.rfp_id, requirement_id: s.dr.requirement_id, response_text: "A newer draft for the debrief.", status: "drafted", version: 2 }).run();
+    expect(libraryInbox(db).open.some((c) => c.id === id)).toBe(true);
+  });
+
   it("D-233: offers an answer's words without the graphics placed in it", () => {
     const db = openDb(":memory:");
     const s = seed(db);

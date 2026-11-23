@@ -179,7 +179,8 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
     // D-132: practice RFPs stay out. Their answers are never offered to the library. D-145: nor are a duplicate's.
-    .where(and(notPractice(response_items.rfp_id), notDuplicate(response_items.rfp_id)))
+    // D-566: the sent list ranks among the sent versions, so a version made after the receipt does not hide the one sent.
+    .where(and(only ? undefined : inArray(response_items.response_item_id, ids), notPractice(response_items.rfp_id), notDuplicate(response_items.rfp_id)))
     .as("ranked");
   const rows = db
     .select({ r: response_items, q: requirements, rfp: rfp_opportunities })
