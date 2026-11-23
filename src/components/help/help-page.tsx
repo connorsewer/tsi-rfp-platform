@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronRight, Search } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { TextLink } from "@/components/tsi/text-link";
 import { buttonVariants } from "@/components/ui/button";

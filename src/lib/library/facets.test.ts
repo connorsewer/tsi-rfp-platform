@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { NONE, facetCounts, filterRows, hasFilters, parseLibraryParams, sortRows } from "./facets";
+import { NONE, SENT_BEFORE, facetCounts, filterRows, hasFilters, parseLibraryParams, sortRows } from "./facets";
 import { libraryHealth, loadLibraryRows } from "./load";
 
 const NOW = new Date("2026-09-23T12:00:00Z");
@@ -99,6 +99,16 @@ describe("filterRows and facetCounts", () => {
       { value: "ARM", count: 1 },
       { value: "HCRCM", count: 1 },
     ]);
+  });
+});
+
+describe("the Sent before filter (D-378 PR 2)", () => {
+  it("is its own filter, so the Trust filter still lists a Sent before entry as Unreviewed", () => {
+    const rows = loadLibraryRows(seed()).map((r, i) => (i === 0 ? { ...r, trust: "imported_unreviewed", sent: { bids: 2, last: "2026-10-01", went: [] } } : r));
+    const unreviewed = rows.filter((r) => r.trust === "imported_unreviewed").length;
+    expect(filterRows(rows, { trust: ["imported_unreviewed"] }, NOW)).toHaveLength(unreviewed);
+    expect(filterRows(rows, { sent: [SENT_BEFORE] }, NOW).map((r) => r.id)).toEqual([rows[0].id]);
+    expect(facetCounts(rows, {}, NOW).sent).toEqual([{ value: SENT_BEFORE, count: 1 }]);
   });
 });
 

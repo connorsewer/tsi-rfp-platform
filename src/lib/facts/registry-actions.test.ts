@@ -48,32 +48,35 @@ describe("who keeps a fact", () => {
   it("is set on a card that says who, the backup and how often, keeping what the input leaves out", async () => {
     const { db } = setup();
     expect(await preview("fact_set_owner", db, { fact_id: "headcount", owner_id: "p-walt", backup_id: "p-xena", review_every_days: 90 })).toMatchObject({
-      says: "Make Walt Okafor the owner of Employees, with Xena Park as backup, checked every 90 days",
+      says: "Make Walt Okafor the expert on Employees, with Xena Park as backup, checked every 90 days",
     });
     expect(await runAction(act("fact_set_owner"), SA, { fact_id: "headcount", owner_id: "p-walt", backup_id: "p-xena", review_every_days: 90 }, { db })).toMatchObject({ ok: true });
     // Only the interval named: the owner and backup stay.
     expect(await runAction(act("fact_set_owner"), SA, { fact_id: "headcount", owner_id: null, backup_id: null, review_every_days: 180 }, { db })).toMatchObject({ ok: true });
     expect(db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, "headcount")).get()).toMatchObject({ owner_id: "p-walt", backup_id: "p-xena", review_every_days: 180 });
     // "none" clears.
-    expect(await preview("fact_set_owner", db, { fact_id: "headcount", backup_id: NOBODY })).toMatchObject({ says: "Make Walt Okafor the owner of Employees, with no backup, checked every 180 days" });
+    expect(await preview("fact_set_owner", db, { fact_id: "headcount", backup_id: NOBODY })).toMatchObject({ says: "Make Walt Okafor the expert on Employees, with no backup, checked every 180 days" });
   });
 
   it("refuses what the page refuses, and a change that changes nothing", async () => {
     const { db } = setup();
     const refused = async (input: Record<string, unknown>) => ((await preview("fact_set_owner", db, { fact_id: "headcount", ...input })) as { message: string }).message;
-    expect(await refused({ owner_id: "p-nobody" })).toBe("Choose an owner from the directory.");
-    expect(await refused({ owner_id: "p-walt", backup_id: "p-walt" })).toBe("The backup has to be someone other than the owner.");
+    expect(await refused({ owner_id: "p-nobody" })).toBe("Choose an expert from the directory.");
+    expect(await refused({ owner_id: "p-walt", backup_id: "p-walt" })).toBe("The backup has to be someone other than the expert.");
     expect(await refused({ review_every_days: 3 })).toBe("Check it every 7 to 730 days.");
     expect(await refused({})).toBe("That is who keeps Employees now.");
     expect(await refused({ fact_id: "gone" })).toBe("No registry fact with this id.");
   });
 
-  it("is any writer's to set (D-536), and never a viewer's", async () => {
+  it("is anyone's to set who is signed in, a viewer too (D-554), and so is the writer", async () => {
     const { db } = setup();
     const writer: Principal = { ...SA, role: "writer" };
     const viewer: Principal = { ...SA, role: "viewer" };
     expect(await mintCard(db, act("fact_set_owner"), writer, { fact_id: "headcount", owner_id: "p-walt" })).not.toMatchObject({ code: "not_allowed" });
-    expect(await mintCard(db, act("fact_set_owner"), viewer, { fact_id: "headcount", owner_id: "p-walt" })).toMatchObject({ ok: false });
+    expect(await mintCard(db, act("fact_set_owner"), viewer, { fact_id: "headcount", owner_id: "p-walt" })).not.toMatchObject({ ok: false });
+    expect(await mintCard(db, act("fact_set_writer"), viewer, { fact_id: "headcount", writer_id: "p-walt" })).not.toMatchObject({ ok: false });
+    // Doing the check itself stays with people who edit.
+    expect(await mintCard(db, act("fact_confirm"), viewer, { fact_id: "headcount" })).toMatchObject({ ok: false });
   });
 });
 

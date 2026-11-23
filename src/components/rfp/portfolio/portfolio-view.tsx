@@ -1,7 +1,7 @@
 "use client";
 
 import { Columns3, Layers, Plus, Search, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -22,6 +22,7 @@ import { OwnerForm } from "@/components/work/owner-form";
 import { addPersonFromPicker } from "@/app/settings/people/actions";
 import { setNextStepAction } from "@/app/work/actions";
 import { dayInZone, TSI_ZONE } from "@/lib/time/zone";
+import { monthDay } from "@/lib/format/date";
 import { PORTFOLIO_VIEWS, PORTFOLIO_VIEW_KEYS, inView, isLive, lifecycleFacts, matchesFilter, orderForView, portfolioCsv, type PortfolioRow } from "@/lib/rfp/portfolio-views";
 import { STAGES, stageOfState } from "@/components/rfp/stages";
 import { AddRfpDialog } from "./add-rfp-dialog";
@@ -256,7 +257,15 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
             ? {
                 text: handoff.next_step_by ? (handoff.next_action ?? "") : "",
                 due: handoff.next_step_by && handoff.next_action_due_at ? dayInZone(new Date(handoff.next_action_due_at), TSI_ZONE) : "",
-                by: handoff.next_step_by ? `${handoff.next_step_by}${handoff.next_step_at ? `, ${new Date(handoff.next_step_at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE })}` : ""}` : null,
+                by: handoff.next_step_by ? `${handoff.next_step_by}${handoff.next_step_at ? `, ${monthDay(handoff.next_step_at, TSI_ZONE)}` : ""}` : null,
+                removed: handoff.next_step_removed
+                  ? {
+                      text: handoff.next_step_removed.text,
+                      // A due day that has passed is dropped, so the line does not come back already late.
+                      due: removedDue(handoff.next_step_removed.due),
+                      by: `${handoff.next_step_removed.by} on ${monthDay(handoff.next_step_removed.at, TSI_ZONE)}`,
+                    }
+                  : null,
                 save: setNextStepAction.bind(null, handoff.rfp_id),
               }
             : null
@@ -300,4 +309,11 @@ function ColumnsMenu({ shown, onToggle }: { shown: OptionalColumn[]; onToggle: (
       </DropdownMenuContent>
     </DropdownMenu>
   );
+}
+
+/** The removed line's due day for Put it back, or "" when it has none or it has passed. */
+function removedDue(due: string | null): string {
+  if (!due) return "";
+  const day = dayInZone(new Date(due), TSI_ZONE);
+  return day < dayInZone(new Date(), TSI_ZONE) ? "" : day;
 }

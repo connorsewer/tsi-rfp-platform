@@ -3,7 +3,7 @@
 import { Card } from "@/components/tsi/card";
 import { Check, CheckCheck, ChevronRight, Pencil, X } from "lucide-react";
 import { FormError } from "@/components/tsi/form-error";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";

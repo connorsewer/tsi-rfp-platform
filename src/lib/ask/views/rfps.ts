@@ -62,6 +62,8 @@ export const rfpsView = defineView({
           submission_time_zone: r.submission_timezone,
           // The top act's line, marked as actWords marks it; a next action from anywhere else is the app's.
           next: r.next_action ? { what: act && act.title === r.next_action ? actWords(act).title : r.next_action, due: r.next_action_due_at } : null,
+          // D-481 step 4: how many open-work lines the RFP has, from drafting to the send, as the list's row counts them.
+          ...(r.open_count !== null ? { open: r.open_count } : {}),
           blocker: r.blocker,
           work_started_before_decision: r.work_started_before_decision,
           open_gates: r.open_gate_count,

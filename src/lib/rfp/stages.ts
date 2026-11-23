@@ -38,17 +38,17 @@ export const STAGES: Stage[] = [
     about: "Read the files, check the requirements and gates, and decide whether to pursue",
     // Triage's own work, in the order Nikki does it. The routes are unchanged.
     sub: [
-      { path: "package", label: "Files and checks", lite: "plan" },
-      { path: "requirements", label: "Requirements", lite: "plan" },
-      { path: "extraction", label: "Fields", lite: "plan" },
+      { path: "package", label: "Files and checks", lite: "start" },
+      { path: "requirements", label: "Requirements", lite: "start" },
+      { path: "extraction", label: "Fields", lite: "start" },
       { path: "decision", label: "Decision", lite: "decide" },
     ],
   },
   { key: "plan", label: "Plan & assign", about: "Kick-off, the plan, who owns what, and the questions to ask the buyer",
     sub: [
-      { path: "plan", label: "Plan", lite: "plan", liteLabel: "Kick-off and owners" },
+      { path: "plan", label: "Plan", lite: "start", liteLabel: "Kick-off and owners" },
       // D-251: what TSI asked the buyer and what came back, beside the questions deadline the plan shows.
-      { path: "qa", label: "Buyer Q&A", lite: "plan" },
+      { path: "qa", label: "Buyer Q&A", lite: "start" },
     ],
   },
   {
@@ -136,7 +136,7 @@ function bestView(joined: string, search: string): SubView | null {
   return best?.sub ?? null;
 }
 
-export type LiteTabKey = "start" | "plan" | "draft" | "signoff" | "send" | "decide";
+export type LiteTabKey = "start" | "draft" | "signoff" | "send" | "decide";
 
 export interface LiteTab {
   key: LiteTabKey;
@@ -149,12 +149,12 @@ export interface LiteTab {
 
 /**
  * D-516: Signet Lite's tabs, in order. Lite is a lens: the same pages, records and acts as Full, with
- * five tabs on the RFP bar instead of six stages. Which view lights which tab is on the view itself
+ * four tabs on the RFP bar instead of six stages (upload-to-draft P2: Plan folds into Start, which lists what needs a
+ * person; the Plan views stay under Start in More views). Which view lights which tab is on the view itself
  * (`SubView.lite`); the tab on screen still lists its views until its own page holds that work.
  */
 export const LITE_TABS: LiteTab[] = [
   { key: "start", label: "Start", path: START_PATH },
-  { key: "plan", label: "Plan", path: "requirements" },
   { key: "draft", label: "Draft", path: "drafting/document" },
   { key: "signoff", label: "Sign-off", path: "review" },
   { key: "send", label: "Send", path: "export" },
@@ -277,20 +277,20 @@ function openBehind(key: StageKey, f: StageFacts): number {
 /**
  * Done mark and progress text on each stage label (shell.md StageBar). Stages never lock. A stage before the one
  * the RFP is in is done unless its own act still waits (D-200): then it keeps the ring and says how many are
- * open. Debrief is done once an outcome is on the record. The text counts what is left.
+ * open (`behind`). Debrief is done once an outcome is on the record. The text counts what is left.
  */
-export function stageProgress(key: StageKey, f: StageFacts): { done: boolean; text: string | null } {
+export function stageProgress(key: StageKey, f: StageFacts): { done: boolean; text: string | null; behind: boolean } {
   const open = indexOf(key) < indexOf(currentStage(f)) ? openBehind(key, f) : 0;
   const done = (indexOf(key) < indexOf(currentStage(f)) && open === 0) || (key === "debrief" && f.hasOutcome);
-  if (open > 0) return { done, text: `${open} open` };
+  if (open > 0) return { done, text: `${open} open`, behind: true };
   switch (key) {
     case "draft":
-      return { done, text: f.questions > 0 && f.drafted < f.questions ? `${f.drafted} of ${f.questions}` : null };
+      return { done, text: f.questions > 0 && f.drafted < f.questions ? `${f.drafted} of ${f.questions}` : null, behind: false };
     case "review":
       // The count is what To approve shows: drafts still waiting on approval.
-      return { done, text: f.toApprove > 0 ? `${f.toApprove} to approve` : null };
+      return { done, text: f.toApprove > 0 ? `${f.toApprove} to approve` : null, behind: false };
     default:
-      return { done, text: null };
+      return { done, text: null, behind: false };
   }
 }
 

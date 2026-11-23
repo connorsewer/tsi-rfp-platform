@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { count } from "@/lib/format/count";
 import type { Measure } from "@/lib/rfp/overview";
 import { cn } from "@/lib/utils";

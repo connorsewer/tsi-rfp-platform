@@ -5,7 +5,7 @@ import { rfpShortName } from "@/lib/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
 import { content_items, jobs, rfp_opportunities } from "@/lib/domain/schema";
 import { asViewer, type Act, type Viewer } from "@/lib/today/acts";
-import { railActs, railCounts, type RailCounts } from "./counts";
+import { railActs, railCounts, type Defer, type RailCounts } from "./counts";
 import { railRfps, type RailRfp } from "./rail-rfps";
 import { isDemoMode } from "./demo";
 import { QUIET_KINDS } from "@/lib/chain/queue";
@@ -57,6 +57,8 @@ export interface ShellState {
   railConversations: RailConversation[];
   /** D-516: Lite or Full, this person's own choice, so the breadcrumb names an RFP's place as its bar does. */
   rfpViewChoice: RfpView;
+  /** The Today count and "Your RFPs" are the ones held from before the last act (`railActs` with `defer`): the shell reads its state once more. */
+  railHeld: boolean;
 }
 
 /** A conversation row in the rail: its name, and whether something in it waits on the person (`askWaiting`'s rule). */
@@ -78,7 +80,8 @@ function railConversations(db: Db, actor_id: string, waitingIds: string[]): Rail
   }));
 }
 
-export function shellState(db: Db, path: string, actorId: string | Viewer, acts?: Act[], me?: Pick<Me, "actorId" | "role">, watch?: string | null, rfpViewChoice: RfpView = "full"): ShellState {
+/** `defer` is for the root layout only (`railActs`); Today's own page reads its acts fresh, so its rail does too. */
+export function shellState(db: Db, path: string, actorId: string | Viewer, acts?: Act[], me?: Pick<Me, "actorId" | "role">, watch?: string | null, rfpViewChoice: RfpView = "full", defer?: Defer): ShellState {
   const asking = !!me && askOn();
   const started = me ? onboardingFor(db, me.actorId) : FRESH;
   const rfpId = /^\/rfps\/([^/?#]+)/.exec(path)?.[1] ?? null;
@@ -95,11 +98,13 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     .filter((j) => !rfpId || j.rfp_id !== rfpId);
   const now = new Date();
   // One Today computation serves the count and the RFP rows: the request's own, or the rail's memo.
-  const mine = acts ?? railActs(db, actorId, now);
+  const onToday = /^\/today(?:[?#]|$)/.test(path);
+  const rail = acts ? { acts, held: false } : railActs(db, actorId, now, onToday ? undefined : defer);
+  const mine = rail.acts;
   const waiting = asking ? waitingConversations(db, me.actorId) : [];
   const askMoves = !asking
     ? null
-    : /^\/today(?:[?#]|$)/.test(path)
+    : onToday
       ? // Today's suggestions come from the acts the rail already read, so Today's list isn't worked out twice.
         todayMoves(mine, rfpNames(db, mine, me.actorId), appMoves(me.role === "viewer"))
       : rfpId && /^\/rfps\/[^/?#]+\/overview(?:[?#]|$)/.test(path) && !hiddenRfp(db, rfpId, me.actorId)
@@ -124,5 +129,6 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     railRfpsAll: asViewer(actorId).keeper,
     railConversations: asking ? railConversations(db, me.actorId, waiting) : [],
     rfpViewChoice,
+    railHeld: rail.held,
   };
 }

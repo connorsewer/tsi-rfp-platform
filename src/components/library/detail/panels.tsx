@@ -2,7 +2,7 @@ import { ArrowRight, Download, ExternalLink } from "lucide-react";
 import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
 import { Fragment } from "react";
 import { buttonVariants } from "@/components/ui/button";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
@@ -644,6 +644,7 @@ export function EntryNotices({
 export function SideFacts({
   item,
   roster,
+  writer,
   owner,
   tags,
   cadence,
@@ -659,6 +660,9 @@ export function SideFacts({
 }: {
   item: Item;
   roster: Map<string, string>;
+  /** D-554: who keeps the entry up to date. */
+  writer?: React.ReactNode;
+  /** The expert (stored as `owner_id`): who gives the content and signs it off. */
   owner?: React.ReactNode;
   tags?: React.ReactNode;
   /** The policy's recheck cadence for the entry's topics, and its next date. */
@@ -697,7 +701,8 @@ export function SideFacts({
           Details
         </h2>
         <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
-          <Fact k="Owner">{owner ?? (item.owner_id ? actorName(item.owner_id, roster) : missing("No owner yet"))}</Fact>
+          <Fact k="Writer">{writer ?? (item.writer_id ? actorName(item.writer_id, roster) : missing("Not set"))}</Fact>
+          <Fact k="Expert">{owner ?? (item.owner_id ? actorName(item.owner_id, roster) : missing("Not set"))}</Fact>
         </dl>
         {tags && <div className="mt-1.5">{tags}</div>}
         {responsiveTags.length > 0 && (

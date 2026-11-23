@@ -22,6 +22,9 @@ type Waiting = { item: () => ReactNode; flag?: ToolbarFlag; always?: boolean };
 type Register = (key: number, item: () => ReactNode, flag?: ToolbarFlag, always?: boolean) => () => void;
 const Slot = createContext<{ key: number; register: Register; squeezed: boolean; first: boolean } | null>(null);
 
+/** How an act waits in More: `shown` false leaves it out (default true); `always` puts it there at every width (D-376). */
+export type ToolbarActOptions = { shown?: boolean; flag?: ToolbarFlag; always?: boolean };
+
 /**
  * For an act drawn in a `ListToolbar`'s `acts`: past the first, below a tablet's width it waits in the toolbar's
  * More menu (rule 10). `item` draws it there (a `DropdownMenuItem` that opens what its button opens, so the dialog
@@ -30,7 +33,7 @@ const Slot = createContext<{ key: number; register: Register; squeezed: boolean;
  * button shows that someone has to act on ("62 to confirm"): while the act waits in More, More's own button shows
  * the number (its full words in its name), so the count is never out of sight (D-305).
  */
-export function useToolbarAct(item: () => ReactNode, on = true, flag?: ToolbarFlag, always = false): string {
+export function useToolbarAct(item: () => ReactNode, { shown = true, flag, always = false }: ToolbarActOptions = {}): string {
   const slot = useContext(Slot);
   const ref = useRef(item);
   useLayoutEffect(() => {
@@ -38,7 +41,7 @@ export function useToolbarAct(item: () => ReactNode, on = true, flag?: ToolbarFl
   });
   const key = slot?.key;
   // The first act keeps its button at every width; only an act that always waits in More goes there from first place.
-  const waits = on && (always || !slot?.first);
+  const waits = shown && (always || !slot?.first);
   const register = slot?.register;
   const n = flag?.n;
   const words = flag?.words;
@@ -55,7 +58,7 @@ export function useToolbarAct(item: () => ReactNode, on = true, flag?: ToolbarFl
  * `flag` puts a count that waits on someone on More's own button, as `useToolbarAct`'s does.
  */
 export function InMore({ item, flag }: { item: () => ReactNode; flag?: ToolbarFlag }) {
-  useToolbarAct(item, true, flag, true);
+  useToolbarAct(item, { flag, always: true });
   return null;
 }
 

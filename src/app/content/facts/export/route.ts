@@ -31,7 +31,7 @@ export function GET(request: NextRequest) {
 
   // D-547: each company's own value beside TSI's; empty where the company reads TSI's.
   const own = new Map(db.select().from(fact_values).where(eq(fact_values.scope, "entity")).all().map((v) => [`${v.fact_id}:${v.scope_id}`, v.value_text] as const));
-  const header = ["Fact", "Value", "Unit", ...FACT_COMPANIES.map(companyName), "Source", "Note", "Proof", "Owner", "Backup", "Last checked", "Checked by", "Cycle", "Next check", "State", "Id"];
+  const header = ["Fact", "Value", "Unit", ...FACT_COMPANIES.map(companyName), "Source", "Note", "Proof", "Expert", "Backup", "Last checked", "Checked by", "Cycle", "Next check", "State", "Id"];
   const lines = [header.map(csvCell).join(",")];
   for (const r of rows) {
     // A replaced registry row is kept by the row that replaced it, so its keeping cells stay empty.

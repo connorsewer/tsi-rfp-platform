@@ -63,6 +63,13 @@ describe("hold-back: figures only (Connor, Nov 4; D-552)", () => {
 });
 
 describe("masked: what the model sees", () => {
+  it("hides a number written in words, and the guard refuses digits in any script", () => {
+    expect(masked("TSI charges twelve per loan placed.")).toBe("TSI charges [figure] per loan placed.");
+    expect(priceLeft(masked("TSI charges twelve per loan placed."))).toBe(false);
+    expect(priceLeft("Fees are ０．５％")).toBe(true);
+    expect(masked("TSI charges a dozen dollars a file.")).toBe("TSI charges a [figure] a file.");
+  });
+
   it("replaces every amount of money and every figure beside a charge word, and keeps table cells apart", () => {
     const out = masked("Value of the contract | Value Apprx. $9,300,000 | Annually $1.4M, with $190k more");
     expect(out).toBe("Value of the contract | Value Apprx. [figure] | Annually [figure], with [figure] more");

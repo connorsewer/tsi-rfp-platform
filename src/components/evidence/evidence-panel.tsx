@@ -3,7 +3,7 @@
 import { monthDayTime, monthDayYear } from "@/lib/format/date";
 import { clipAtWord } from "@/lib/text/clip";
 import { Check, ExternalLink, PanelRight, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useMemo, useState, useSyncExternalStore, type RefObject } from "react";
 import { TrustChip } from "@/components/library/trust-chip";

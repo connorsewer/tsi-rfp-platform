@@ -13,6 +13,7 @@ import { actorName } from "@/lib/shell/people";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
 import { actsViewer, turnActs } from "./acts";
+import { openWorkBlock } from "./open-work";
 
 /** The drawer lists the first files and counts the rest. */
 const FILES_SHOWN = 8;
@@ -77,6 +78,8 @@ export const rfpView = defineView({
         return { stage: s.key, label: s.label, done: p.done, progress: p.text };
       }),
       counts: frame.counts,
+      // D-481 step 4: the header's "N open" chip and its drawer, and the stage bar's counts (by_stage), from drafting to the send.
+      open_work: openWorkBlock(ctx, rfp_id, rfp.lifecycle_state),
       lands_on: await rfpLanding(rfp_id, facts, principal.role, () => acts, "", rfpViewOfPerson(db, principal.person_id)),
       // A closed RFP lands on its Overview (D-193), but its outcome and debrief are still recorded on Debrief.
       still_open_when_closed: closed ? { what: "Record the outcome and the debrief", opens: `/rfps/${rfp_id}/submission/debrief` } : null,

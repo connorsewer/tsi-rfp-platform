@@ -78,6 +78,15 @@ describe("suggested questions for the buyer (D-120)", () => {
     expect(suggestionsState(db, rfp.rfp_id, late)).toMatchObject({ open: [], can_suggest: false });
   });
 
+  it("keeps a written question on Today after the deadline, without a date, so it no longer ranks first as late", () => {
+    const { db, rfp } = seed();
+    db.insert(S.buyer_questions).values({ rfp_id: rfp.rfp_id, question_text: "Is a bid bond required?", asked_by: "nikki.parker" }).run();
+    const before = openActs(db, "nikki.parker", NOW).find((x) => x.kind === "send_buyer_questions");
+    expect(before).toMatchObject({ title: "Send 1 question to the buyer", dueAt: "2026-10-06T21:00:00Z" });
+    const late = openActs(db, "nikki.parker", new Date("2026-10-17T12:00:00Z")).find((x) => x.kind === "send_buyer_questions");
+    expect(late).toMatchObject({ title: "Send or drop 1 question for the buyer", dueAt: null, group: "anytime", objectLabel: "SGI 26-26 · questions deadline passed Oct 6" });
+  });
+
   it("drops a lead-in naming the question, since the label already leads", () => {
     expect(withoutLead("Regarding requirement 1.03, could SGI provide Schedule A?")).toBe("Could SGI provide Schedule A?");
     expect(withoutLead("Regarding requirements 1.08 and 3.19.6, does the Canada-only rule apply to backups?")).toBe("Regarding requirements 1.08 and 3.19.6, does the Canada-only rule apply to backups?");
