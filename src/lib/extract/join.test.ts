@@ -129,11 +129,11 @@ describe("joinRows", () => {
   });
 });
 
-/** D-564: two heading rows the read cut apart (Nikki, Maryland MDTA) are made one heading, the section whole under it. */
+/** D-564: two heading rows the read cut apart are made one heading, the section whole under it. */
 describe("joining heading rows", () => {
   function headings() {
     const db = openDb(":memory:");
-    const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "MDTA", issuer_name: "Maryland Transportation Authority", lifecycle_state: "drafting" }).returning().get().rfp_id;
+    const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "Toll Services RFP", issuer_name: "A state toll agency", lifecycle_state: "drafting" }).returning().get().rfp_id;
     const row = (ordinal: number, text: string, kind: string, extra: { label?: string; level?: number; parent?: string } = {}) =>
       db
         .insert(requirements)
@@ -142,7 +142,7 @@ describe("joining heading rows", () => {
         .get();
     const top = row(0, "2.2.1", "heading", { level: 2 });
     const title = row(1, "Scope of Work", "heading", { level: 3 });
-    const q = row(2, "Describe your approach to toll collection.", "question", { label: "a", parent: title.requirement_id });
+    const q = row(2, "Describe your approach to collections.", "question", { label: "a", parent: title.requirement_id });
     return { db, rfp_id, top, title, q };
   }
   const get = (db: Db, id: string) => db.select().from(requirements).where(eq(requirements.requirement_id, id)).get()!;
@@ -151,14 +151,14 @@ describe("joining heading rows", () => {
     const { db, rfp_id, top, title, q } = headings();
     const r = joinRows(db, { rfp_id, requirement_ids: [title.requirement_id, top.requirement_id], actor_id: "nikki.parker" });
     expect(r).toMatchObject({ ok: true, message: "2 headings joined into one: 2.2.1 Scope of Work.", requirement_id: top.requirement_id });
-    expect(texts(db, rfp_id)).toEqual(["2.2.1 Scope of Work", "Describe your approach to toll collection."]);
+    expect(texts(db, rfp_id)).toEqual(["2.2.1 Scope of Work", "Describe your approach to collections."]);
     expect(get(db, top.requirement_id)).toMatchObject({ kind: "heading", heading_level: 2 });
     expect(get(db, q.requirement_id).parent_requirement_id).toBe(top.requirement_id);
     const rows = inDocumentOrder(db, rfp_id);
     expect(headingPaths(rows).get(q.requirement_id)?.map((h) => h.requirement_id)).toEqual([top.requirement_id]);
 
     expect(unjoinRows(db, nikki, { rfp_id, batch: r.batch! }).ok).toBe(true);
-    expect(texts(db, rfp_id)).toEqual(["2.2.1", "Scope of Work", "Describe your approach to toll collection."]);
+    expect(texts(db, rfp_id)).toEqual(["2.2.1", "Scope of Work", "Describe your approach to collections."]);
     expect(get(db, title.requirement_id)).toMatchObject({ kind: "heading", heading_level: 3 });
     expect(get(db, q.requirement_id).parent_requirement_id).toBe(title.requirement_id);
   });

@@ -620,7 +620,7 @@ const sectionSent = (db: Db, heading: Row) =>
   !!db.select({ id: expert_documents.expert_document_id }).from(expert_documents).where(eq(expert_documents.heading_requirement_id, heading.requirement_id)).get();
 
 /**
- * D-564. Heading rows the read cut apart ("2.2.1" over "Scope of Work"; Nikki, Maryland MDTA) made one heading: the top
+ * D-564. Heading rows the read cut apart ("2.2.1" over "Scope of Work") made one heading: the top
  * keeps its id, level and print setting and takes the others' words on one line. A lower heading's own number goes in
  * front of its words when the top keeps another, so no number is lost. The rows under a lower heading already fall under
  * the top by position; rows the read or a person tied to it (`parent_requirement_id`) are tied to the top, so a draft
