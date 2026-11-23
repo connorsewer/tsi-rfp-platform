@@ -187,7 +187,7 @@ export function handoffCard(row: HandoffSubject, now: Date = new Date()): Handof
     ? `Next: ${row.next_action} (${row.next_action_due_at ? `due ${dayAndTime(row.next_action_due_at, null, now)}` : "no due date set"}).`
     : "No next action is recorded. Set one on the handoff card so the queue can order this row.";
   const waiting = row.blocker
-    ? `Waiting: ${row.blocker}.`
+    ? /^waiting\b/i.test(row.blocker) ? `${row.blocker.replace(/\.$/, "")}.` : `Waiting: ${row.blocker}.`
     : (row.open_gate_count ?? 0) > 0
       ? `Nothing is waiting. ${row.open_gate_count} requirement ${row.open_gate_count === 1 ? "gate is" : "gates are"} still open.`
       : "Nothing is waiting.";
