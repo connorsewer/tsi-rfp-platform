@@ -67,6 +67,13 @@ describe("joinRows", () => {
     expect(texts(db, rfp_id)).toHaveLength(4);
   });
 
+  it("does not put the kept row's own number in its words when it is not the first row (D-569)", () => {
+    const { db, rfp_id, a, d } = setup();
+    db.insert(response_items).values({ rfp_id, requirement_id: d.requirement_id, response_text: "None in five years.", edited_by: "joana" }).run();
+    joinRows(db, { rfp_id, requirement_ids: [a.requirement_id, d.requirement_id], actor_id: "nikki.parker" });
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, d.requirement_id)).get()?.requirement_text).toBe("7.1 Supplier shall maintain Describe your claims history.");
+  });
+
   it("joins a heading and a row of another kind into the heading, on one line, from Join with next too (D-569)", () => {
     const { db, rfp_id, heading, a } = setup();
     expect(JSON.stringify(joinPreview(db, { rfp_id, requirement_id: heading.requirement_id, next_id: a.requirement_id }))).toContain("Insurance 7.1 Supplier shall maintain");
@@ -217,6 +224,44 @@ describe("joining heading rows", () => {
     expect(headingOf()).toBe(top.requirement_id);
     expect(unjoinRows(db, nikki, { rfp_id, batch: r.batch! }).ok).toBe(true);
     expect(headingOf()).toBe(title.requirement_id);
+  });
+
+  it("moves a sent section by position when the headings are far apart, and refuses only when no heading would hold it (D-569)", () => {
+    const db = openDb(":memory:");
+    const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "Toll Services RFP", issuer_name: "A state toll agency", lifecycle_state: "drafting" }).returning().get().rfp_id;
+    const row = (ordinal: number, text: string, kind: string, level: number | null = null) =>
+      db.insert(requirements).values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "general", kind: kind as "question", heading_level: level, mandatory_level: "mandatory", source_reference_ids: [] }).returning().get();
+    const intro = row(0, "Intro", "heading", 1);
+    row(1, "Describe your firm.", "question");
+    const other = row(2, "Other", "heading", 1);
+    row(3, "Describe your staff.", "question");
+    const scope = row(4, "Scope", "heading", 1);
+    row(5, "Describe your scope.", "question");
+    const person = db.insert(people).values({ name: "Lisa Reese" }).returning().get();
+    const sent = db.insert(expert_documents).values({ rfp_id, person_id: person.person_id, heading_requirement_id: scope.requirement_id, title: "Scope", mode: "items", created_by: "nikki.parker" }).returning().get();
+    const headingOf = () => db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, sent.expert_document_id)).get()!.heading_requirement_id;
+    const r = joinRows(db, { rfp_id, requirement_ids: [intro.requirement_id, scope.requirement_id], actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, message: "2 headings joined into one: Intro Scope. The section sent to an expert is now the section of the heading above it." });
+    expect(headingOf()).toBe(other.requirement_id);
+    expect(unjoinRows(db, nikki, { rfp_id, batch: r.batch! }).ok).toBe(true);
+    expect(headingOf()).toBe(scope.requirement_id);
+
+  });
+
+  it("refuses only a sent first heading whose kept row is not a heading while other rows stay under it (D-569)", () => {
+    const db = openDb(":memory:");
+    const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "Toll Services RFP", issuer_name: "A state toll agency", lifecycle_state: "drafting" }).returning().get().rfp_id;
+    const row = (ordinal: number, text: string, kind: string, level: number | null = null) =>
+      db.insert(requirements).values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "general", kind: kind as "question", heading_level: level, mandatory_level: "mandatory", source_reference_ids: [] }).returning().get();
+    const scope = row(0, "Scope", "heading", 1);
+    const q1 = row(1, "Describe your scope.", "question");
+    row(2, "Include a plan.", "question");
+    const person = db.insert(people).values({ name: "Lisa Reese" }).returning().get();
+    db.insert(expert_documents).values({ rfp_id, person_id: person.person_id, heading_requirement_id: scope.requirement_id, title: "Scope", mode: "items", created_by: "nikki.parker" }).run();
+    db.insert(response_items).values({ rfp_id, requirement_id: q1.requirement_id, response_text: "Draft.", edited_by: "joana" }).run();
+    expect(joinRows(db, { rfp_id, requirement_ids: [scope.requirement_id, q1.requirement_id], actor_id: "nikki.parker" }).message).toBe(
+      "The section under #1 was sent to an expert, and no heading would hold it after the join. Join it into a heading instead.",
+    );
   });
 
   it("joins a heading whose section went to an expert into a question with a draft: the request names the heading above, and Undo names it again (D-569)", () => {

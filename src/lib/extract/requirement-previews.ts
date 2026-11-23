@@ -259,9 +259,10 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
 export function joinRowsPreview(db: Db, i: { rfp_id: string; requirement_ids: readonly string[] }): Preview {
   const plan = planJoin(db, i);
   if (typeof plan === "string") return nope(plan);
-  const { into, joined, text } = plan;
+  const { into, joined, text, sections } = plan;
+  const sent = !sections?.size ? "" : [...sections.values()].every((x) => x.to === into.requirement_id) ? `. The section sent to an expert goes with ${named(into)}` : ". The section sent to an expert goes to the heading above it";
   return {
-    says: `Join ${joined.map(named).join(", ")} into ${named(into)}, so it reads: ${quoted(clipAtWord(text.replace(/\n/g, " "), 160))}`,
+    says: `Join ${joined.map(named).join(", ")} into ${named(into)}, so it reads: ${quoted(clipAtWord(text.replace(/\n/g, " "), 160))}${sent}`,
     shows: { into: named(into), joined: joined.map(named), text },
     versions: Object.assign({}, rowVersion(into), ...joined.map(rowVersion)),
     from: "buyer_file",

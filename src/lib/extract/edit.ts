@@ -537,7 +537,7 @@ function joinedText(db: Db, rows: readonly Row[], kept: Row = rows[0]): string {
     const last = rows[i - 1].passage_ids.at(-1);
     // A row cut from inside the passage the row above ends in goes on with a space: the passage's marker is already above.
     if (last && r.passage_ids[0] === last) return `${text} ${r.requirement_text.trim()}`;
-    const m = marker(r, false);
+    const m = marker(r, r === kept);
     const own = !!m || (!!last && !!r.passage_ids[0]);
     return `${text}${own ? "\n" : " "}${m}${r.requirement_text.trim()}`;
   }, "");
@@ -556,7 +556,7 @@ export interface JoinPlan {
   source_label?: string | null;
   parent_requirement_id?: string | null;
   /** D-564, D-569: rows tied to a row that goes (`parent_requirement_id`), and the row each is tied to instead. */
-  children?: Map<string, string>;
+  children?: Map<string, string | null>;
   /** D-564: per heading that goes, the expert requests that name its section and the row they name after. */
   sections?: Map<string, { docs: string[]; to: string }>;
 }
@@ -617,10 +617,10 @@ function sentSections(db: Db, headings: readonly Row[]): Map<string, string[]> {
 /**
  * D-564, D-569. The general join. Into a heading, the words go on one line (a joined row's own number in front of its
  * words when the kept heading has another, so no number is lost); into any other row, as the file lays them out
- * (`joinedText`). Rows tied to a row that goes, and an expert request on a heading that goes, move to the kept row
- * when it is a heading, else to the nearest heading above the one that goes (or the kept row when there is none), so
- * a draft reads the right parent and the expert keeps the rows they were sent (D-545). The kept row, if tied to a row
- * that goes, takes that row's parent. `prefer` is the row kept, and its words, when no row has work.
+ * (`joinedText`). Rows tied to a heading that goes, and an expert request on it, move to the heading that holds its
+ * rows by position after the join, so a draft reads the right parent and the expert keeps the rows they were sent
+ * (D-545); rows tied to another row that goes are tied to the kept row. The kept row, if tied to a row that goes, takes
+ * that row's parent. `prefer` is the row kept, and its words, when no row has work.
  */
 function planAnyJoin(db: Db, order: Row[], rows: Row[], name: (x: Row) => string, prefer?: { keep: Row; text: string }): string | JoinPlan {
   const worked = rows.filter((r) => hangsOff(requirementDependents(db, r.requirement_id)));
@@ -640,8 +640,16 @@ function planAnyJoin(db: Db, order: Row[], rows: Row[], name: (x: Row) => string
   const byId = new Map(rows.map((r) => [r.requirement_id, r]));
   let parent = into.parent_requirement_id;
   while (parent && gone.has(parent)) parent = byId.get(parent)?.parent_requirement_id ?? null;
+  // Headings hold rows by position, so a row's heading after the join is read off the list without the rows that go.
   const paths = headingPaths(order);
-  const home = (id: string) => (heading ? undefined : (paths.get(id) ?? []).filter((x) => x.requirement_id !== id && !gone.has(x.requirement_id)).at(-1)?.requirement_id) ?? into.requirement_id;
+  const after = headingPaths(order.filter((r) => !gone.has(r.requirement_id)));
+  const headingOf = (id: string) => (after.get(id) ?? []).filter((x) => x.requirement_id !== id).at(-1)?.requirement_id ?? null;
+  // The heading that holds a removed heading's rows after the join: read off its first row that stays, else its nearest heading above that stays.
+  const holder = (h: string) => {
+    const row = order.find((r) => r.requirement_id !== h && !gone.has(r.requirement_id) && (paths.get(r.requirement_id) ?? []).some((x) => x.requirement_id === h));
+    return row ? headingOf(row.requirement_id) : ((paths.get(h) ?? []).filter((x) => x.requirement_id !== h && !gone.has(x.requirement_id)).at(-1)?.requirement_id ?? (heading ? into.requirement_id : null));
+  };
+  const kinds = new Map(rows.map((r) => [r.requirement_id, r.kind]));
   const children = new Map(
     db
       .select({ id: requirements.requirement_id, status: requirements.status, parent: requirements.parent_requirement_id })
@@ -649,10 +657,16 @@ function planAnyJoin(db: Db, order: Row[], rows: Row[], name: (x: Row) => string
       .where(inArray(requirements.parent_requirement_id, [...gone]))
       .all()
       .filter((c) => c.status !== REMOVED_STATUS && !gone.has(c.id) && c.id !== into.requirement_id)
-      .map((c) => [c.id, home(c.parent!)] as const),
+      .map((c) => [c.id, kinds.get(c.parent!) === "heading" ? headingOf(c.id) : into.requirement_id] as const),
   );
   const sections = new Map<string, { docs: string[]; to: string }>();
-  for (const [h, docs] of sentSections(db, joined)) sections.set(h, { docs, to: home(h) });
+  for (const [h, docs] of sentSections(db, joined)) {
+    // With no heading left to hold the section, the expert keeps the kept row when it is all the section holds; else they would lose rows.
+    const only = order.every((r) => r === into || r.requirement_id === h || gone.has(r.requirement_id) || !(paths.get(r.requirement_id) ?? []).some((x) => x.requirement_id === h));
+    const to = holder(h) ?? (only ? into.requirement_id : null);
+    if (!to) return `The section under ${name(byId.get(h)!)} was sent to an expert, and no heading would hold it after the join. Join it into a heading instead.`;
+    sections.set(h, { docs, to });
+  }
   return { into, joined, text, source_label, children, sections, ...(parent !== into.parent_requirement_id ? { parent_requirement_id: parent } : {}) };
 }
 
@@ -746,7 +760,7 @@ export function joinRows(db: Db, input: Via & { rfp_id: string; requirement_ids:
   const clip = text.length > 80 ? `${text.slice(0, 79).trimEnd()}…` : text;
   const said =
     r.kind !== "heading" ? `${joined.length + 1} rows joined into ${name(r)}.` : joined.every((j) => j.kind === "heading") ? `${joined.length + 1} headings joined into one: ${clip}.` : `${joined.length + 1} rows joined into one heading: ${clip}.`;
-  const sent = plan.sections?.size ? (r.kind === "heading" ? " The section sent to an expert is now this heading's section." : " The section sent to an expert is now the section of the heading above it.") : "";
+  const sent = plan.sections?.size ? (![...plan.sections.values()].every((x) => x.to === r.requirement_id) ? " The section sent to an expert is now the section of the heading above it." : r.kind === "heading" ? " The section sent to an expert is now this heading's section." : " The expert it was sent to keeps this row.") : "";
   return { ok: true, message: `${said}${sent}${gated ? GATES_WENT : ""}`, requirement_id: r.requirement_id, batch: correlation_id };
 }
 

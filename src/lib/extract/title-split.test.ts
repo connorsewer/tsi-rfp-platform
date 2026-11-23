@@ -301,14 +301,15 @@ describe("review fixes (D-427)", () => {
     expect(live(db, rfp_id).map((r) => r.kind)).toEqual(["lead_in", "heading", "question"]);
   });
 
-  it("joins a heading back in while a person moved other rows under it: they go under the heading above, or the question (D-569)", async () => {
+  it("joins a heading back in while a person moved other rows under it: they go under the heading that holds them after (D-569)", async () => {
     const { db, rfp_id } = await setup([SERVICE, "Describe your staffing."]);
     await decomposeRequirements(db, reads({ P1: "question", P2: "question" }), rfp_id, "c1");
     const [h, q, other] = live(db, rfp_id);
     db.update(requirements).set({ parent_requirement_id: h.requirement_id }).where(eq(requirements.requirement_id, other.requirement_id)).run();
     const plan = planJoin(db, { rfp_id, requirement_ids: [h.requirement_id, q.requirement_id] });
     expect(plan).toMatchObject({ into: { requirement_id: q.requirement_id }, text: expect.stringContaining("Service Availability: Is there") });
-    expect(typeof plan !== "string" && plan.children?.get(other.requirement_id)).toBe(q.requirement_id);
+    // No heading is left above them, so they stand at the top level.
+    expect(typeof plan !== "string" && plan.children?.get(other.requirement_id)).toBeNull();
   });
 });
 
