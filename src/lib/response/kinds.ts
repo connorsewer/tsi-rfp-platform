@@ -32,9 +32,9 @@ export const FIXED_PART_TYPES = [
   "executive_summary",
   "form",
   "exhibit",
-  "page_break",
   "matrix",
   "attachment",
+  "page_break",
   "other",
 ] as const;
 export type FixedPartType = (typeof FIXED_PART_TYPES)[number];
