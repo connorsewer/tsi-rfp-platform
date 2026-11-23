@@ -30,6 +30,16 @@ export type OpenWorkKind = (typeof OPEN_WORK_KINDS)[number];
 /** The steps an item holds back. */
 export type OpenWorkStop = "final_qa_start" | "sign_off" | "send";
 
+/**
+ * D-481 step 5: ready to send is worked out here and nowhere else. The checks of the items (or lines) that stop
+ * the send; none means ready to send. A guard (`open-work-proof.test.ts`) fails on a verdict made elsewhere.
+ */
+export const sendStopChecks = (items: readonly { check: string; stops: readonly OpenWorkStop[] }[]): ReadonlySet<string> =>
+  new Set(items.filter((i) => i.stops.includes("send")).map((i) => i.check));
+
+/** It stops the send and not final QA's start: Today ranks it as a package blocker. */
+export const stopsOnlyTheSend = (i: { stops: readonly OpenWorkStop[] }) => i.stops.includes("send") && !i.stops.includes("final_qa_start");
+
 export interface OpenItem {
   kind: OpenWorkKind;
   /** The Send checklist row that carries it (its key, which authorizations store); draft_checks and review_checks are no Send row. */

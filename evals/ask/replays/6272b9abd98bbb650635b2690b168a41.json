@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_63a53e04cb1c47d1a85d9142b3e8e357",
+   "id": "call_e7d66d2479374f5889fe0fe9f069f88b",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_63a53e04cb1c47d1a85d9142b3e8e357",
+   "id": "call_e7d66d2479374f5889fe0fe9f069f88b",
    "delta": "{\"words\":\"assign a writer to an RFP\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_63a53e04cb1c47d1a85d9142b3e8e357"
+   "id": "call_e7d66d2479374f5889fe0fe9f069f88b"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_63a53e04cb1c47d1a85d9142b3e8e357",
+   "toolCallId": "call_e7d66d2479374f5889fe0fe9f069f88b",
    "toolName": "app_help",
    "input": "{\"words\":\"assign a writer to an RFP\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_010ef80c8fa8ca34006b0275aa3c1087d18d977615c55d790f"
+     "itemId": "fc_03b79a7115278909006b02f88e6d6487d1a776019b371829eb"
     }
    }
   },
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 15549,
+     "total": 15547,
      "noCache": 3,
      "cacheRead": 0,
-     "cacheWrite": 15546
+     "cacheWrite": 15544
     },
     "outputTokens": {
      "total": 24,
@@ -49,12 +49,12 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 15549,
+     "input_tokens": 15547,
      "input_tokens_details": {
       "cached_tokens": 0,
-      "cache_write_tokens": 15546,
+      "cache_write_tokens": 15544,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 15546,
+       "ttl_30m_tokens": 15544,
        "ttl_12h_tokens": 0
       }
      },
@@ -62,12 +62,12 @@
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 15573
+     "total_tokens": 15571
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_010ef80c8fa8ca34006b0275a9ce2487d1b4a5cde127c5599a",
+     "responseId": "resp_03b79a7115278909006b02f88d842887d19b3281811adc1dd6",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

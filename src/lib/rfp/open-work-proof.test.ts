@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
@@ -246,5 +246,29 @@ describe("D-481 step 4: Ask says what the page says", () => {
     const data = JSON.parse(JSON.stringify(r.data));
     expect(data.offers.sign_off).not.toBeNull();
     expect(data.offers.sign_off.still_open.join(" ")).toMatch(/question/);
+  });
+});
+
+describe("D-481 step 5: one place works out ready to send, and only a person writes the next step", () => {
+  const ROOT = join(__dirname, "..", "..");
+  const files = (dir: string): string[] =>
+    readdirSync(dir).flatMap((f) => {
+      const p = join(dir, f);
+      return statSync(p).isDirectory() ? files(p) : /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) ? [p] : [];
+    });
+  const source = files(ROOT).map((p) => ({ file: p.slice(ROOT.length + 1), text: readFileSync(p, "utf8") }));
+
+  it("no file outside open work and the Send page works out ready to send from Send's rows or open work's stops", () => {
+    const MODULE = new Set(["lib/rfp/open-work.ts", "lib/export/send-page.ts"]);
+    const VERDICT = [/\.stops\.includes\("send"\)/, /\bstops\.length\s*(===|>|<|!==)\s*0/, /\bblocking\s*&&\s*!\s*\w+\.ok\b/, /\bblocksSubmission\b/];
+    const found = source.filter((s) => !MODULE.has(s.file)).flatMap((s) => VERDICT.filter((re) => re.test(s.text)).map((re) => `${s.file}: ${re.source}`));
+    expect(found).toEqual([]);
+  });
+
+  it("no file but next-step.ts writes an RFP's next step: stage steps leave it to a person (D-213)", () => {
+    // A transition's patch cannot carry it (TransitionInput omits it, so tsc refuses); this catches a direct write.
+    const WRITE = /(?:update|insert)\(\s*rfp_opportunities\s*\)[\s\S]{0,400}?\.(?:set|values)\(\s*\{[^;]*?\bnext_action(?:_due_at|_set)?\s*:/;
+    const found = source.filter((s) => s.file !== "lib/rfp/next-step.ts" && WRITE.test(s.text)).map((s) => s.file);
+    expect(found).toEqual([]);
   });
 });

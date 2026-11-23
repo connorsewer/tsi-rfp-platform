@@ -103,7 +103,7 @@ function extractionRan(db: Db, rfp_id: string): boolean {
 export function markPackageReady(db: Db, rfp_id: string, correlation_id: string, actor_id: string): boolean {
   const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (rfp?.s !== "package_acquisition" || !hasReadFiles(db, rfp_id)) return false;
-  db.update(rfp_opportunities).set({ lifecycle_state: "package_ready", next_action: "Read the package", updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+  db.update(rfp_opportunities).set({ lifecycle_state: "package_ready", updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
   recordEvent(db, {
     correlation_id,
     rfp_id,

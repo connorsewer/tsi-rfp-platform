@@ -17,7 +17,6 @@ import * as E from "@/lib/domain/enums";
 import { ComplianceMatrix } from "@/components/submission/compliance-matrix";
 import { lastEvent } from "@/lib/export/paths";
 import { submissionPage } from "@/lib/export/submission-page";
-import { blocksSubmission } from "@/lib/export/submission";
 import { REMINDERS } from "@/lib/export/reminders";
 import { cn } from "@/lib/utils";
 import { actorName } from "@/lib/shell/people";
@@ -155,8 +154,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const foldedRows = record ? [] : checklist.filter((i) => !open(i));
   const shownRows = record ? checklist : checklist.filter(open);
   // Open rows in two runs, the blocking ones first, so the "N blocking" count names rows a person can find.
-  const blockingRows = record ? [] : shownRows.filter(blocksSubmission);
-  const otherRows = record ? shownRows : shownRows.filter((i) => !blocksSubmission(i));
+  const openKeys = new Set(unmet.map((i) => i.key));
+  const blockingRows = record ? [] : shownRows.filter((i) => openKeys.has(i.key));
+  const otherRows = record ? shownRows : shownRows.filter((i) => !openKeys.has(i.key));
   const showSubmitChecks = canWrite && !!submitCard && !authorization && !pastSubmission;
   const authorizeN = (showSubmitChecks ? 3 : 2) + shift;
   // D-481 step 3 (Design MUST 4): an open row leads with open work's own sentence for it, then its specifics.
@@ -179,7 +179,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         </li>
       );
     const isOpen = open(item);
-    const blocking = blocksSubmission(item);
+    const blocking = openKeys.has(item.key);
     return (
       <li key={item.key} className="grid grid-cols-[1.25rem_minmax(0,1fr)] items-baseline gap-x-2 border-t border-border py-2 text-table first:border-t-0">
         <span aria-hidden className={cn("self-start pt-0.5", !isOpen ? "text-tertiary" : "text-foreground")}>

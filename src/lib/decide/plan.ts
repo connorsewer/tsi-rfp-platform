@@ -326,7 +326,6 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
     ...actor,
     reason: "Plan approved; drafting can start.",
     metadata: {},
-    patch: { next_action: "Draft the responses", next_action_due_at: earliestMilestone(milestones) },
   });
 
   return { states: [...span("kickoff_pending", "drafting")], kickoff_waived: !!waiver };
@@ -372,8 +371,6 @@ export function confirmTierAndPlan(db: Db, input: ConfirmTierAndPlanInput): Conf
     lifecycle_state: rfp.lifecycle_state,
     support_tier: rfp.support_tier,
     assignment_id: currentTierAssignment(db, input.rfp_id)?.support_tier_assignment_id ?? null,
-    next_action: rfp.next_action,
-    next_action_due_at: rfp.next_action_due_at,
   };
   const confirmed = (outcome: ConfirmedRecord["outcome"], tier: AssignTierResult | null) =>
     recordEvent(db, {
@@ -443,7 +440,6 @@ export function setTier(db: Db, input: SetTierInput): SetTierResult {
         actor_type: "user",
         reason: "Tier recorded; the plan was already approved, so drafting can start.",
         metadata: { support_tier_assignment_id: tier.assignment.support_tier_assignment_id },
-        patch: { next_action: "Draft the responses" },
       });
     }
     return { tier, to_drafting };
@@ -455,10 +451,6 @@ export function planFor(db: Db, rfp_id: string): { milestones: MilestoneRow[]; t
     milestones: db.select().from(project_milestones).where(eq(project_milestones.rfp_id, rfp_id)).orderBy(asc(project_milestones.planned_at)).all(),
     tasks: db.select().from(tasks).where(eq(tasks.rfp_id, rfp_id)).orderBy(asc(tasks.due_at)).all(),
   };
-}
-
-function earliestMilestone(milestones: MilestoneRow[]): string | null {
-  return milestones.map((m) => m.planned_at).sort()[0] ?? null;
 }
 
 /** Requirement counts plus the mandatory ones the plan has to leave room for. */

@@ -75,6 +75,7 @@ import { retentionNotice } from "@/lib/retention/notice";
 import { whoCan } from "@/lib/shell/who-can-words";
 import { pursued } from "@/lib/rfp/pursued";
 import { firstName as lineFirstName, lineNames, lineSub, listsOpenWork, openWorkMany, type OpenLine } from "@/lib/rfp/open-work-lines";
+import { stopsOnlyTheSend } from "@/lib/rfp/open-work";
 import { questionStates } from "@/lib/review/question-done";
 import { ROUTE_ANSWER_LABEL, ROUTE_ANSWER_SAYS, routeStatus } from "@/lib/intake/route-link";
 import { firstName } from "@/lib/text/first-name";
@@ -1078,7 +1079,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
       href: l.place?.href ?? root,
       stage: l.place?.words.replace(/^Go to /, "") ?? "Overview",
       formKind: "link",
-      priority: l.stops.includes("send") && !l.stops.includes("final_qa_start") ? "package_blocker" : "milestone_delay",
+      priority: stopsOnlyTheSend(l) ? "package_blocker" : "milestone_delay",
       lines: [l.key],
       ...extra,
     });
@@ -1118,7 +1119,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         href: `${root}/overview#ov-open`,
         stage: "Overview",
         formKind: "link",
-        priority: team.some((l) => l.stops.includes("send") && !l.stops.includes("final_qa_start")) ? "package_blocker" : "milestone_delay",
+        priority: team.some(stopsOnlyTheSend) ? "package_blocker" : "milestone_delay",
         lines: team.map((l) => l.key),
       });
     }

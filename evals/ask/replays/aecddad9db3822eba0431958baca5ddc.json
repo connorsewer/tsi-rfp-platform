@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_b8ddf04623764666bf6c21b9955097aa",
+   "id": "call_16cf7d4522a2417085f83ece2a50a32a",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_b8ddf04623764666bf6c21b9955097aa",
-   "delta": "{\"words\":\"start new RFP received by email intake email upload files create RFP\"}"
+   "id": "call_16cf7d4522a2417085f83ece2a50a32a",
+   "delta": "{\"words\":\"start new RFP received by email intake email upload create RFP\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_b8ddf04623764666bf6c21b9955097aa"
+   "id": "call_16cf7d4522a2417085f83ece2a50a32a"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_b8ddf04623764666bf6c21b9955097aa",
+   "toolCallId": "call_16cf7d4522a2417085f83ece2a50a32a",
    "toolName": "app_help",
-   "input": "{\"words\":\"start new RFP received by email intake email upload files create RFP\"}",
+   "input": "{\"words\":\"start new RFP received by email intake email upload create RFP\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0f323c597548e63e006b0275b436b887d1812d4628feedbe85"
+     "itemId": "fc_0cb9ae8d39929ac0006b02fa02f57087d1a4965228abca69bc"
     }
    }
   },
@@ -38,36 +38,36 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 15558,
+     "total": 15550,
      "noCache": 3,
      "cacheRead": 11891,
-     "cacheWrite": 3664
+     "cacheWrite": 3656
     },
     "outputTokens": {
-     "total": 31,
-     "text": 31,
+     "total": 30,
+     "text": 30,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 15558,
+     "input_tokens": 15550,
      "input_tokens_details": {
       "cached_tokens": 11891,
-      "cache_write_tokens": 3664,
+      "cache_write_tokens": 3656,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 3664,
+       "ttl_30m_tokens": 3656,
        "ttl_12h_tokens": 0
       }
      },
-     "output_tokens": 31,
+     "output_tokens": 30,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 15589
+     "total_tokens": 15580
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0f323c597548e63e006b0275b3c9d487d1b4574daec46c25a6",
+     "responseId": "resp_0cb9ae8d39929ac0006b02fa025fd087d1876416bd28fdcfe3",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

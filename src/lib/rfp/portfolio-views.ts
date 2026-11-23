@@ -38,6 +38,8 @@ export interface PortfolioRow {
   next_step_by?: string | null;
   /** When they set it. */
   next_step_at?: string | null;
+  /** D-481 step 5: a person's line the RFP no longer shows because its work is done, for the handoff card. */
+  next_step_removed?: { text: string; by: string; at: string; due: string | null } | null;
   blocker: string | null;
   work_started_before_decision: boolean;
   open_gate_count: number;

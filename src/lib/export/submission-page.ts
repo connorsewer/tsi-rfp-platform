@@ -4,7 +4,7 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import { complianceMatrix } from "@/lib/export/compliance-matrix";
 import { placementState } from "@/lib/export/compliance-suggest";
 import { finalQaStatus } from "@/lib/export/final-qa";
-import { blocksSubmission, latestAuthorization, latestOutcome, latestReceipt, packageChecksum, submissionChecklist } from "@/lib/export/submission";
+import { latestAuthorization, latestOutcome, latestReceipt, packageChecksum, sendRowsOpen, submissionChecklist } from "@/lib/export/submission";
 import { stageCard } from "@/lib/ingest/stage-checks";
 import { peopleNames } from "@/lib/people/roster";
 import { addedProposalsFor } from "@/lib/library/proposal-upload";
@@ -32,7 +32,7 @@ export function submissionPage(db: Db, rfp_id: string) {
   const lineWords = lineSentences(lines);
   const card = stageCard(db, rfp_id, "submit");
   const submitCard = card && withLineNote(card, lines);
-  const unmet = checklist.filter(blocksSubmission);
+  const unmet = sendRowsOpen(db, rfp_id, checklist);
   const authorization = latestAuthorization(db, rfp_id);
   const receipt = latestReceipt(db, rfp_id);
   const outcome = latestOutcome(db, rfp_id);
