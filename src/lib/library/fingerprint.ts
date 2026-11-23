@@ -1,30 +1,27 @@
+import { createHash } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
-import { TRUST_STATUS } from "@/lib/domain/enums";
 import { rawClient } from "@/lib/retrieve/fts";
 
-/** Each trust status's place in this list weighs its entries in the stamp, so a change of status moves it. */
-const TRUST_PLACES = `|${TRUST_STATUS.join("|")}|`;
-
 /**
- * What the Inbox's matches read from the library, cheaply: its entries, their versions (every change of words is a
- * new version), each entry's trust status and whether it is a file, and the last edit or import event (a fold or a
- * refine pass marks entries without a new version). The Inbox keys its held matches on this (inbox.ts).
- *
- * Speed (APPROVE-STALL, 23 Nov): a recheck (an approval that sends an entry unchanged, or Rechecked on the Library)
- * writes a ledger row and an event but changes nothing a match reads, so it does not move the stamp. Before, it did,
- * and every approval that reached the library worked every Inbox match out again.
+ * What the Inbox's matches read from the library: each entry's version (every change of words is a new one), trust
+ * status, whether it is a file, and the marks that keep it out of a search (a fold, a quality mark, an expert's
+ * hold), plus the last edit or import event. The Inbox keys its held matches on this (inbox.ts). A recheck writes a
+ * ledger row and an event but changes nothing a match reads, so it does not move the stamp.
  */
 export function libraryStamp(db: Db): string {
   const r = rawClient(db)
     .prepare(
-      `SELECT count(*) AS n, total(version) AS v,
-        total(rowid * instr(?, '|' || trust_status || '|')) AS t,
-        total(CASE WHEN content_type = 'attachment' THEN rowid ELSE 0 END) AS a,
+      `SELECT group_concat(
+          rowid || ':' || version || ':' || trust_status || ':' || content_type || ':' ||
+          coalesce(json_extract(metadata, '$.refine.duplicate_of'), '') || ':' ||
+          coalesce(json_extract(metadata, '$.refine.quality'), '') || ':' ||
+          (json_extract(metadata, '$.expert_hold') IS NOT NULL),
+          '|' ORDER BY rowid) AS rows,
         (SELECT coalesce(max(sequence), 0) FROM workflow_events WHERE event_type IN ('content.edited', 'content.import_completed')) AS e
       FROM content_items`,
     )
-    .get(TRUST_PLACES) as Record<string, number>;
-  return `${r.n}:${r.v}:${r.t}:${r.a}:${r.e}`;
+    .get() as { rows: string | null; e: number };
+  return `${createHash("sha1").update(r.rows ?? "").digest("hex")}:${r.e}`;
 }
 
 /**

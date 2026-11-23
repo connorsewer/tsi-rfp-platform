@@ -7,7 +7,7 @@ import { contentHash } from "@/lib/retrieve/import";
 import { railCounts } from "@/lib/shell/counts";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";
-import { decideCandidate, issuerNamedIn, libraryInbox, openClaimFlags, readInboxMatches, type InboxJudge } from "./inbox";
+import { approvedCandidate, decideCandidate, issuerNamedIn, libraryInbox, openClaimFlags, readInboxMatches, type InboxJudge } from "./inbox";
 import { libraryStamp } from "./fingerprint";
 import { setRefreshScheduler, type Step } from "./held-matches";
 import { promoteContentItem } from "@/lib/domain/trust";
@@ -200,7 +200,7 @@ describe("libraryInbox", () => {
     expect(decideCandidate(db, { candidate_id: c.id, decision: { as: "new" }, actor_id: "nikki.parker", text: fixed }).ok).toBe(true);
   });
 
-  it("APPROVE-STALL: a library change leaves a page the matches it holds and the pass catches them up; a recheck is no change", () => {
+  it("a library change leaves a page the matches it holds and the pass catches them up; a recheck is no change", () => {
     const db = openDb(":memory:");
     const s = seed(db);
     const steps: Step[] = [];
@@ -220,9 +220,19 @@ describe("libraryInbox", () => {
       expect(libraryInbox(db).open.find((c) => c.id === newerId)?.match?.version).toBe(1);
       expect(railCounts(db, "nikki.parker").inbox).toBe(3);
       expect(steps).toHaveLength(1);
+      // The carry into the library acts with no person looking, so it reads the entry as it is now.
+      expect(approvedCandidate(db, s.newer.response_item_id)?.match?.version).toBe(2);
       while (steps.length) steps.shift()!();
-      // Word for word now: the answer is in the library and the Inbox no longer offers it.
-      expect(libraryInbox(db).open.find((c) => c.id === newerId)).toBeUndefined();
+      // Word for word now: the answer is in the library and the Inbox no longer offers it, and the rail counts the
+      // same as the page without waiting for another event.
+      const page = libraryInbox(db);
+      expect(page.open.find((c) => c.id === newerId)).toBeUndefined();
+      expect(railCounts(db, "nikki.parker").inbox).toBe(page.open.length);
+
+      // An expert's hold keeps the entry out of a search, so it moves the stamp.
+      const before = libraryStamp(db);
+      db.update(content_items).set({ metadata: { expert_hold: { by: "expert" } } }).where(eq(content_items.content_item_id, s.entry.content_item_id)).run();
+      expect(libraryStamp(db)).not.toBe(before);
     } finally {
       setRefreshScheduler(restore);
     }

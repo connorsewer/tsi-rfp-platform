@@ -1,3 +1,4 @@
+import { log } from "@/lib/log/logger";
 import { policy } from "@/config/policy";
 import { createHash } from "node:crypto";
 import { diffWords } from "diff";
@@ -367,7 +368,8 @@ const matches = heldMatches<Raw, InboxMatch | null>({
   },
 });
 
-const closestFor = (db: Db): ((raw: Raw) => InboxMatch | null) => matches.reader(db, libraryStamp(db));
+/** `fresh` for a caller that acts on the match with no person looking: the carry into the library, a paid read. */
+const closestFor = (db: Db, fresh = false): ((raw: Raw) => InboxMatch | null) => matches.reader(db, libraryStamp(db), { fresh });
 
 function diffParts(from: string, to: string): DiffPart[] {
   return diffWords(from, to).map((p) => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value }));
@@ -398,7 +400,7 @@ function asCandidate(raw: Raw, match: InboxMatch | null, certifications: string 
 export function approvedCandidate(db: Db, response_item_id: string): (InboxCandidate & { cited: string[] }) | null {
   const raw = approvedAnswers(db, [response_item_id])[0];
   if (!raw || qualityFlags(raw.text).length) return null;
-  return { ...asCandidate(raw, closestFor(db)(raw), certificationsRow(db)), cited: raw.cited };
+  return { ...asCandidate(raw, closestFor(db, true)(raw), certificationsRow(db)), cited: raw.cited };
 }
 
 /** The candidates the Inbox offers, with each one's closest entry, and its counts: everything but the words it shows. */
@@ -463,11 +465,11 @@ export type InboxJudge = (state: Record<string, unknown>, questions: ReturnType<
  * paid for twice): the same answer stays an update, a different one becomes a new entry. The
  * Inbox reads the stored verdicts from then on.
  */
-function inboxReadTodo(db: Db) {
+function inboxReadTodo(db: Db, fresh = false) {
   const decided = decidedIds(db);
   const answers = approvedAnswers(db);
   const raws = [...answers, ...smeAnswers(db, new Set(answers.map((a) => a.requirement_id!))), ...addedNewAnswers(db, decided)].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
-  const closest = closestFor(db);
+  const closest = closestFor(db, fresh);
   return raws.map((raw) => ({ raw, match: closest(raw) })).filter((x) => x.match?.same === null);
 }
 
@@ -486,7 +488,8 @@ export function inboxReadEstimate(db: Db): { calls: number; usd: number } {
 }
 
 export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id: string): Promise<{ read: number; failed: number; left: number }> {
-  const todo = inboxReadTodo(db);
+  // The reads are paid for and stored against the entry's words, so they pair each answer with its entry as it is now.
+  const todo = inboxReadTodo(db, true);
   let read = 0;
   let failed = 0;
   let next = 0;
@@ -505,11 +508,16 @@ export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id
   };
   await Promise.all(Array.from({ length: Math.min(8, slice.length) }, worker));
   // The stored reads change what these matches say, so they are worked out again before the page reads them.
-  matches.refreshNow(db, slice.map((x) => x.raw));
+  try {
+    matches.refreshNow(db, slice.map((x) => x.raw));
+  } catch (err) {
+    // The reads are stored; the background pass works these matches out at the next library change.
+    log.error("library", "inbox matches not worked out after the reads", { err });
+  }
   return { read, failed, left: Math.max(0, todo.length - slice.length) + failed };
 }
 
-const counted = new WeakMap<Db, { key: string; n: number }>();
+const counted = new WeakMap<Db, { key: string; n: number; generation: number }>();
 
 /**
  * The rail's Inbox count. Every write that can change the inbox (an approval, an expert answer,
@@ -519,13 +527,14 @@ const counted = new WeakMap<Db, { key: string; n: number }>();
  */
 export function inboxCount(db: Db, now: Date = new Date()): number {
   const sequence = db.select({ s: sql<number>`coalesce(max(${workflow_events.sequence}), 0)` }).from(workflow_events).get()?.s ?? 0;
+  // The held matches move without an event when the background pass works them out, so their generation is in the key.
   const key = `${sequence}:${lastEditSweep(db)?.job_id ?? ""}:${tsiDay(now)}`;
   const hit = counted.get(db);
-  if (hit && hit.key === key) return hit.n;
+  if (hit && hit.key === key && hit.generation === matches.generation(db)) return hit.n;
   // Only how many: the words each candidate shows (its diff, flags and subject areas) are the Inbox page's.
   const o = offered(db);
   const n = o.offered.length + o.rewordings.length + editProposals(db, now).proposals.length + factEditCount(db);
-  counted.set(db, { key, n });
+  counted.set(db, { key, n, generation: matches.generation(db) });
   return n;
 }
 

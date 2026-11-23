@@ -2,10 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { heldMatches, setRefreshScheduler, type Step } from "./held-matches";
 
-/**
- * APPROVE-STALL (23 Nov): one library change made the next page work out every Inbox match again, 7 to 10 s on live
- * with every request waiting. A request now reads the matches it holds; the held ones are worked out again in slices.
- */
+/** A library change never makes a request work every held match out again: it reads them, and a pass catches up in slices. */
 describe("heldMatches", () => {
   let restore: ((step: Step) => void) | null = null;
   afterEach(() => {
@@ -18,13 +15,19 @@ describe("heldMatches", () => {
     const db = openDb(":memory:");
     const library = { version: 1, fail: false };
     const calls: string[] = [];
+    let matchers = 0;
     const held = heldMatches<string, string>({
       name: "test",
       key: (raw) => raw,
-      matcher: () => (raw) => {
-        if (library.fail) throw new Error("search failed");
-        calls.push(raw);
-        return `${raw}@${library.version}`;
+      matcher: () => {
+        // The matcher reads its signals once, when it is built.
+        const signals = library.version;
+        matchers++;
+        return (raw) => {
+          if (library.fail) throw new Error("search failed");
+          calls.push(raw);
+          return `${raw}@${signals}`;
+        };
       },
     });
     const steps: Step[] = [];
@@ -32,7 +35,7 @@ describe("heldMatches", () => {
     const drain = () => {
       while (steps.length) steps.shift()!();
     };
-    return { db, library, calls, held, steps, drain };
+    return { db, library, calls, held, steps, drain, matchers: () => matchers };
   }
 
   it("a library change never works the held matches out inside the request; the pass does, and a new item is matched at once", () => {
@@ -85,5 +88,54 @@ describe("heldMatches", () => {
     library.version = 2;
     held.refreshNow(db, ["a"]);
     expect(held.reader(db, "v1")("a")).toBe("a@2");
+  });
+
+  it("a fresh read works a match from an older stamp out at once, also after the pass failed on it", () => {
+    const { db, library, held, drain } = setup();
+    held.reader(db, "v1")("a");
+    library.version = 2;
+    library.fail = true;
+    held.reader(db, "v2");
+    drain();
+    library.fail = false;
+    // The pass failed, so the page keeps the older match, and the carry asks for it fresh.
+    expect(held.reader(db, "v2")("a")).toBe("a@1");
+    expect(held.reader(db, "v2", { fresh: true })("a")).toBe("a@2");
+  });
+
+  it("a stamp that moves in the middle of a pass builds a new matcher for the items left", () => {
+    const { db, library, held, steps, matchers } = setup();
+    const read = held.reader(db, "v1");
+    read("a");
+    read("b");
+    library.version = 2;
+    held.reader(db, "v2");
+    // The first slice runs only part of the list: hold the clock so it stops after one item.
+    const real = performance.now.bind(performance);
+    let calls = 0;
+    performance.now = () => (calls++ < 2 ? real() : Number.POSITIVE_INFINITY);
+    try {
+      steps.shift()!();
+    } finally {
+      performance.now = real;
+    }
+    library.version = 3;
+    held.reader(db, "v3");
+    const before = matchers();
+    while (steps.length) steps.shift()!();
+    expect(matchers()).toBeGreaterThan(before);
+    expect(held.reader(db, "v3")("a")).toBe("a@3");
+    expect(held.reader(db, "v3")("b")).toBe("b@3");
+  });
+
+  it("its generation moves when the pass works a match out, so a count kept from the matches reads them again", () => {
+    const { db, library, held, drain } = setup();
+    held.reader(db, "v1")("a");
+    const g = held.generation(db);
+    library.version = 2;
+    held.reader(db, "v2");
+    expect(held.generation(db)).toBe(g);
+    drain();
+    expect(held.generation(db)).toBeGreaterThan(g);
   });
 });
