@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "4a18dcc1-dd10-4ef3-aa6e-4ddba43cc9f0",
+  "id": "241291b3-f72f-4757-b920-a221bdf9a0de",
   "prevId": "6d0e5b96-dd30-4347-ab11-6ae80439cb41",
   "tables": {
     "accounts": {
@@ -5572,13 +5572,6 @@
         },
         "stamp": {
           "name": "stamp",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "raw": {
-          "name": "raw",
           "type": "text",
           "primaryKey": false,
           "notNull": true,

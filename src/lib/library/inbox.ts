@@ -361,6 +361,8 @@ function pairState(entry: Pick<InboxMatch, "title" | "body">, raw: Pick<Raw, "qu
  */
 const matches = heldMatches<Raw, InboxMatch | null>({
   name: "inbox",
+  // Move this whenever closestNow, its thresholds or InboxMatch change, so a deploy never reads the older code's rows.
+  version: 1,
   key: (raw) => createHash("sha1").update(JSON.stringify([raw.id, raw.question, raw.text, raw.cited])).digest("hex"),
   matcher: (db) => {
     let signals: Map<string, OutcomeSignal> | null = null;
@@ -419,7 +421,7 @@ function inboxRaws(db: Db, decided: Set<string>): Raw[] {
  * pages after a deploy read them instead of working them all out inside a request.
  */
 export function warmInboxMatches(db: Db): Promise<number> {
-  return matches.warm(db, libraryStamp(db), inboxRaws(db, decidedIds(db)));
+  return matches.warm(db, () => libraryStamp(db), inboxRaws(db, decidedIds(db)));
 }
 
 /** The candidates the Inbox offers, with each one's closest entry, and its counts: everything but the words it shows. */

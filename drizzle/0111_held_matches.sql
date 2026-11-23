@@ -2,7 +2,6 @@ CREATE TABLE `held_matches` (
 	`name` text NOT NULL,
 	`key` text NOT NULL,
 	`stamp` text NOT NULL,
-	`raw` text NOT NULL,
 	`match` text NOT NULL,
 	`put_at` integer NOT NULL,
 	PRIMARY KEY(`name`, `key`)

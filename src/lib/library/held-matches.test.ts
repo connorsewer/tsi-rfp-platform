@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { heldMatches, setRefreshScheduler, type Step } from "./held-matches";
+import { clearHeldMatches, heldMatches, setRefreshScheduler, type Step } from "./held-matches";
 
 /** A library change never makes a request work every held match out again: it reads them, and a pass catches up in slices. */
 describe("heldMatches", () => {
@@ -18,6 +18,7 @@ describe("heldMatches", () => {
     let matchers = 0;
     const held = heldMatches<string, string>({
       name: "test",
+      version: 1,
       key: (raw) => raw,
       matcher: () => {
         // The matcher reads its signals once, when it is built.
@@ -142,7 +143,7 @@ describe("heldMatches", () => {
   it("outside the server a pass runs to its end at once, in a loop, so scripts and evals read the same every run", () => {
     const db = openDb(":memory:");
     let version = 1;
-    const held = heldMatches<string, string>({ name: "test", key: (raw) => raw, matcher: () => (raw) => `${raw}@${version}` });
+    const held = heldMatches<string, string>({ name: "test", version: 1, key: (raw) => raw, matcher: () => (raw) => `${raw}@${version}` });
     const items = Array.from({ length: 5000 }, (_, i) => `answer ${i}`);
     items.forEach(held.reader(db, "v1"));
     version = 2;
@@ -160,18 +161,18 @@ describe("heldMatches", () => {
     items.forEach(held.reader(db, "v1"));
     expect(calls).toHaveLength(50);
     let other = 0;
-    const copy = heldMatches<string, string>({ name: "test", key: (raw) => raw, matcher: () => (raw) => `${raw}@other${++other}` });
+    const copy = heldMatches<string, string>({ name: "test", version: 1, key: (raw) => raw, matcher: () => (raw) => `${raw}@other${++other}` });
     expect(items.map(copy.reader(db, "v1"))[7]).toBe("answer 7@1");
     expect(other).toBe(0);
     // A different name keeps its own rows.
-    const elsewhere = heldMatches<string, string>({ name: "test-other", key: (raw) => raw, matcher: () => (raw) => `${raw}@x` });
+    const elsewhere = heldMatches<string, string>({ name: "test-other", version: 1, key: (raw) => raw, matcher: () => (raw) => `${raw}@x` });
     expect(elsewhere.reader(db, "v1")("answer 7")).toBe("answer 7@x");
   });
 
   it("a pass takes the match another copy already worked out at the new stamp", () => {
     const { db, library, calls, held, drain } = setup();
     held.reader(db, "v1")("a");
-    const copy = heldMatches<string, string>({ name: "test", key: (raw) => raw, matcher: () => (raw) => `${raw}@copy` });
+    const copy = heldMatches<string, string>({ name: "test", version: 1, key: (raw) => raw, matcher: () => (raw) => `${raw}@copy` });
     copy.reader(db, "v2", { fresh: true })("a");
     library.version = 2;
     calls.length = 0;
@@ -185,14 +186,41 @@ describe("heldMatches", () => {
     const { db, calls, held, steps } = setup();
     held.reader(db, "v1")("a");
     calls.length = 0;
-    const warmed = held.warm(db, "v1", ["a", "b", "c"]);
+    const warmed = held.warm(db, () => "v1", ["a", "b", "c"]);
     expect(calls).toEqual([]);
     while (steps.length) steps.shift()!();
     expect(await warmed).toBe(2);
     expect(calls).toEqual(["b", "c"]);
     let other = 0;
-    const copy = heldMatches<string, string>({ name: "test", key: (raw) => raw, matcher: () => (raw) => `${raw}@other${++other}` });
+    const copy = heldMatches<string, string>({ name: "test", version: 1, key: (raw) => raw, matcher: () => (raw) => `${raw}@other${++other}` });
     expect(["a", "b", "c"].map(copy.reader(db, "v1"))).toEqual(["a@1", "b@1", "c@1"]);
     expect(other).toBe(0);
+  });
+
+  it("a copy that holds nothing reads an older stored match as it is, and the pass works it out again", () => {
+    const { db, library, calls, held, steps, drain } = setup();
+    held.reader(db, "v1")("a");
+    library.version = 2;
+    calls.length = 0;
+    const copy = heldMatches<string, string>({ name: "test", version: 1, key: (raw) => raw, matcher: () => (raw) => `${raw}@copy${library.version}` });
+    // Idle for an hour, then the library changes: the page still gets an answer without working it out.
+    expect(copy.reader(db, "v2")("a")).toBe("a@1");
+    expect(steps.length).toBeGreaterThan(0);
+    drain();
+    expect(copy.reader(db, "v2")("a")).toBe("a@copy2");
+    // A fresh read never takes the older one.
+    expect(heldMatches<string, string>({ name: "test", version: 1, key: (raw) => raw, matcher: () => (raw) => `${raw}@fresh` }).reader(db, "v3", { fresh: true })("a")).toBe("a@fresh");
+    expect(calls).toEqual([]);
+  });
+
+  it("a new version never reads an older version's rows, and erasing clears every row", () => {
+    const { db, held } = setup();
+    held.reader(db, "v1")("a");
+    const next = heldMatches<string, string>({ name: "test", version: 2, key: (raw) => raw, matcher: () => (raw) => `${raw}@new code` });
+    expect(next.reader(db, "v1")("a")).toBe("a@new code");
+    const count = () => (db.$client.prepare("SELECT count(*) AS n FROM held_matches").get() as { n: number }).n;
+    expect(count()).toBe(2);
+    clearHeldMatches(db);
+    expect(count()).toBe(0);
   });
 });
