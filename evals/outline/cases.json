@@ -1,0 +1,387 @@
+{
+  "note": "Fix 1 PR A. Small invented RFP packages (no client text), each with its passages in order and what the RFP asks TSI to send: the deliverables and, in each, the response outline in output order with the passages each answer must answer. Scored by src/lib/evals/outline-eval.ts against the outline read (AI-TASK-048).",
+  "cases": [
+    {
+      "slug": "tabs-format-section",
+      "note": "Shaped like a toll authority RFP: the format section comes last and lists Tabs A to F, Minimum Qualifications from Section 1 prints as Tab E, one answer per 2.3 subsection with the requirement words not repeated, an addendum that drops Tab C and adds Tab G, a buyer price form and a buyer security workbook.",
+      "files": [
+        {
+          "name": "RFP 41-2207 Account Collection Services.pdf",
+          "type": "solicitation"
+        },
+        {
+          "name": "Addendum 1.pdf",
+          "type": "addendum"
+        },
+        {
+          "name": "Attachment F Financial Proposal Form.xlsx",
+          "type": "pricing_form"
+        },
+        {
+          "name": "Attachment H Information Security Questionnaire.xlsx",
+          "type": "questionnaire"
+        }
+      ],
+      "passages": [
+        {
+          "id": "p1",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 4,
+          "text": "1 Minimum Qualifications"
+        },
+        {
+          "id": "p2",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 4,
+          "text": "1.1 The Offeror shall have at least five years of experience collecting unpaid toll accounts for a public agency."
+        },
+        {
+          "id": "p3",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 4,
+          "text": "1.2 The Offeror shall hold a collection agency license in the State at the time of proposal submission."
+        },
+        {
+          "id": "p4",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 4,
+          "text": "1.3 The Offeror shall have handled a portfolio of at least 100,000 accounts in one contract year."
+        },
+        {
+          "id": "p5",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 4,
+          "text": "1.4 The Offeror shall carry the insurance listed in Section 6.2 from the contract start date."
+        },
+        {
+          "id": "p6",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 9,
+          "text": "2 Scope of Work"
+        },
+        {
+          "id": "p7",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 9,
+          "text": "2.3 Contractor Requirements"
+        },
+        {
+          "id": "p8",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 12,
+          "text": "2.3.12 Account Placement and Recall"
+        },
+        {
+          "id": "p9",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 12,
+          "text": "The Contractor shall accept new account placements from the Authority every business day by secure file transfer."
+        },
+        {
+          "id": "p10",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 12,
+          "text": "The Contractor shall confirm receipt of each placement file within one business day."
+        },
+        {
+          "id": "p11",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 12,
+          "text": "The Contractor shall stop all collection activity on a recalled account within 24 hours of the recall."
+        },
+        {
+          "id": "p12",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 12,
+          "text": "Describe how the Offeror will check each placement file for errors before work starts."
+        },
+        {
+          "id": "p13",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 12,
+          "text": "Explain the Offeror's process for returning accounts that cannot be worked."
+        },
+        {
+          "id": "p14",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 13,
+          "text": "2.3.13 Reporting"
+        },
+        {
+          "id": "p15",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 13,
+          "text": "The Contractor shall send a monthly report of amounts collected, accounts closed and complaints received."
+        },
+        {
+          "id": "p16",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 13,
+          "text": "Provide a sample of the monthly report."
+        },
+        {
+          "id": "p17",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 30,
+          "text": "5 Proposal Format"
+        },
+        {
+          "id": "p18",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 30,
+          "text": "The Technical Proposal shall be organized in the following tabs: Tab A Title Page and Transmittal Letter; Tab B Claim of Confidentiality; Tab C Table of Contents; Tab D Executive Summary; Tab E Minimum Qualifications; Tab F Offeror Technical Response to RFP Requirements."
+        },
+        {
+          "id": "p19",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 30,
+          "text": "In Tab F, the Offeror shall respond to each subsection of Section 2.3 in order, under that subsection's number and title. Do not repeat the text of the requirements in the response."
+        },
+        {
+          "id": "p20",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 31,
+          "text": "The Financial Proposal shall be submitted on Attachment F, Financial Proposal Form, as a separate file. No prices may appear in the Technical Proposal."
+        },
+        {
+          "id": "p21",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 31,
+          "text": "Offerors shall complete Attachment H, Information Security Questionnaire, and submit it with the Technical Proposal as a separate Excel file."
+        },
+        {
+          "id": "p22",
+          "file": "Addendum 1.pdf",
+          "page": 1,
+          "text": "Section 5 is amended as follows: Tab C Table of Contents is deleted. Offerors shall add Tab G Subcontractor Participation after Tab F, listing each subcontractor and its share of the work."
+        },
+        {
+          "id": "p23",
+          "file": "Attachment F Financial Proposal Form.xlsx",
+          "text": "Contingency fee, as a percentage of amounts collected, for each contract year."
+        },
+        {
+          "id": "p24",
+          "file": "Attachment H Information Security Questionnaire.xlsx",
+          "text": "Q1. Does the Offeror encrypt Authority data at rest? Answer Yes or No and describe."
+        },
+        {
+          "id": "p25",
+          "file": "Attachment H Information Security Questionnaire.xlsx",
+          "text": "Q2. Has the Offeror had a data breach in the last three years? If yes, describe."
+        }
+      ],
+      "expect": {
+        "deliverables": [
+          {
+            "key": "tech",
+            "match": ["Technical Proposal"],
+            "kind": ["narrative_word"],
+            "file": null,
+            "items": [
+              {
+                "key": "tabA",
+                "match": ["Tab A", "Title Page"],
+                "kind": ["fixed_part"],
+                "parent": null,
+                "fixed_type": ["title_page", "cover_letter"]
+              },
+              {
+                "key": "tabB",
+                "match": ["Tab B", "Confidentiality"],
+                "kind": ["fixed_part", "answer"],
+                "parent": null,
+                "fixed_type": ["form", "other"]
+              },
+              {
+                "key": "tabD",
+                "match": ["Tab D", "Executive Summary"],
+                "kind": ["answer"],
+                "parent": null
+              },
+              {
+                "key": "tabE",
+                "match": ["Tab E", "Minimum Qualifications"],
+                "kind": ["section", "answer"],
+                "parent": null,
+                "covers": ["p2", "p3", "p4", "p5"]
+              },
+              {
+                "key": "tabF",
+                "match": ["Tab F"],
+                "kind": ["section"],
+                "parent": null
+              },
+              {
+                "key": "s2312",
+                "match": ["2.3.12", "Account Placement"],
+                "kind": ["section", "answer"],
+                "parent": "tabF",
+                "covers": ["p9", "p10", "p11", "p12", "p13"],
+                "print_words": false
+              },
+              {
+                "key": "s2313",
+                "match": ["2.3.13", "Reporting"],
+                "kind": ["section", "answer"],
+                "parent": "tabF",
+                "covers": ["p15", "p16"],
+                "print_words": false
+              },
+              {
+                "key": "tabG",
+                "match": ["Tab G", "Subcontractor"],
+                "kind": ["answer", "section"],
+                "parent": null,
+                "covers": ["p22"]
+              }
+            ]
+          },
+          {
+            "key": "fin",
+            "match": ["Financial Proposal"],
+            "kind": ["buyer_spreadsheet", "buyer_form"],
+            "file": "Attachment F Financial Proposal Form.xlsx",
+            "covers": ["p23"],
+            "items": [
+              {
+                "key": "fee",
+                "match": ["fee"],
+                "kind": ["grid", "answer"],
+                "parent": null,
+                "covers": ["p23"]
+              }
+            ]
+          },
+          {
+            "key": "sec",
+            "match": ["Security Questionnaire"],
+            "kind": ["buyer_spreadsheet"],
+            "file": "Attachment H Information Security Questionnaire.xlsx",
+            "covers": ["p24", "p25"],
+            "items": [
+              {
+                "key": "h1",
+                "match": ["Q1"],
+                "kind": ["answer", "grid"],
+                "parent": null,
+                "covers": ["p24"]
+              },
+              {
+                "key": "h2",
+                "match": ["Q2"],
+                "kind": ["answer", "grid"],
+                "parent": null,
+                "covers": ["p25"]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "form-not-in-files",
+      "note": "Shaped like a utility RFP: answers go in Appendix 1, a response form the RFP names but the package does not include, and a short narrative is asked for besides.",
+      "files": [
+        {
+          "name": "RFP 2026-118 Customer Payment Recovery.pdf",
+          "type": "solicitation"
+        }
+      ],
+      "passages": [
+        {
+          "id": "q0",
+          "file": "RFP 2026-118 Customer Payment Recovery.pdf",
+          "page": 2,
+          "text": "3 Information Requested"
+        },
+        {
+          "id": "q1",
+          "file": "RFP 2026-118 Customer Payment Recovery.pdf",
+          "page": 2,
+          "text": "3.1 State the number of utility clients the Respondent serves today."
+        },
+        {
+          "id": "q2",
+          "file": "RFP 2026-118 Customer Payment Recovery.pdf",
+          "page": 2,
+          "text": "3.2 Describe the Respondent's approach to customers who are on a medical certificate."
+        },
+        {
+          "id": "q3",
+          "file": "RFP 2026-118 Customer Payment Recovery.pdf",
+          "page": 2,
+          "text": "3.3 Give the Respondent's average recovery rate on residential accounts for the last two years."
+        },
+        {
+          "id": "q4",
+          "file": "RFP 2026-118 Customer Payment Recovery.pdf",
+          "page": 5,
+          "text": "4 Submission"
+        },
+        {
+          "id": "q5",
+          "file": "RFP 2026-118 Customer Payment Recovery.pdf",
+          "page": 5,
+          "text": "Respondents shall answer the questions in Section 3 on Appendix 1, Response Form, and return it with the proposal."
+        },
+        {
+          "id": "q6",
+          "file": "RFP 2026-118 Customer Payment Recovery.pdf",
+          "page": 5,
+          "text": "Respondents shall also provide a company overview of no more than two pages."
+        }
+      ],
+      "expect": {
+        "deliverables": [
+          {
+            "key": "form",
+            "match": ["Appendix 1"],
+            "kind": ["buyer_form"],
+            "file": null,
+            "covers": ["q1", "q2", "q3"],
+            "items": [
+              {
+                "key": "a31",
+                "match": ["3.1"],
+                "kind": ["answer"],
+                "parent": null,
+                "covers": ["q1"]
+              },
+              {
+                "key": "a32",
+                "match": ["3.2"],
+                "kind": ["answer"],
+                "parent": null,
+                "covers": ["q2"]
+              },
+              {
+                "key": "a33",
+                "match": ["3.3"],
+                "kind": ["answer"],
+                "parent": null,
+                "covers": ["q3"]
+              }
+            ]
+          },
+          {
+            "key": "overview",
+            "match": ["overview"],
+            "kind": ["narrative_word", "supporting_document"],
+            "file": null,
+            "covers": ["q6"],
+            "items": [
+              {
+                "key": "ov",
+                "match": ["overview"],
+                "kind": ["answer"],
+                "parent": null,
+                "covers": ["q6"]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
