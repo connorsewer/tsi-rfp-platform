@@ -743,7 +743,7 @@ export const REQUIREMENT_ACTIONS = {
   requirement_join: defineAction({
     name: "requirement_join",
     title: "Join rows into one",
-    describe: "Makes any rows, of any kind and anywhere in the RFP, one row: the row with a draft or expert question keeps its place, else the first, and takes all the words.",
+    describe: "Makes any rows, of any kind and anywhere in the RFP, one row: the row with a draft or expert question, else a question, keeps its place and takes all the words.",
     class: "do",
     who: "writer",
     undo: "reversed",
