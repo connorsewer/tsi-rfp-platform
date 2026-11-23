@@ -50,6 +50,6 @@ export function wordCopy(db: Db, rfp_id: string, kind: WordCopyKind): { ok: true
   const approved = written.filter((q) => isApprovedStatus(latest.get(q.requirement_id)?.status)).length;
   return {
     ok: true,
-    copy: { href: `${base}/export/word?copy=approved`, label: "Answers in Word, with approval marked", holds: `${plural(written.length, "answer")} of ${questions.length.toLocaleString("en-US")}, ${approved.toLocaleString("en-US")} of them approved, in requirement order with sources and checks. Each answer says if it is approved; questions with no answer yet are listed at the end.` },
+    copy: { href: `${base}/export/word?copy=approved`, label: "Review copy in Word, with approval marked", holds: `${plural(written.length, "answer")} of ${questions.length.toLocaleString("en-US")}, ${approved.toLocaleString("en-US")} of them approved, in requirement order with sources and checks. Each answer says if it is approved; questions with no answer yet are listed at the end.` },
   };
 }

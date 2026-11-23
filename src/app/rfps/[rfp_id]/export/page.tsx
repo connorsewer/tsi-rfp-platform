@@ -175,7 +175,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
         acts={
           word
             ? [
-                { key: "x", label: "Download the Word document", target: "#export-docx" },
+                { key: "x", label: "Download the review copy", target: "#export-docx" },
                 { key: "w", label: "Download a working copy to edit in Word", target: "#export-working" },
               ]
             : []
@@ -206,10 +206,10 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
           <Section id="s-docx" title="For the buyer" ev={docx ? `event:${docx.sequence}` : undefined}>
             <ul className="flex flex-col">
               <FileRow
-                name="Word document"
+                name="Review copy in Word"
                 what={
                   <>
-                    Every answer, approved or not, with sources and checks.
+                    For the team, not the buyer. Every answer, approved or not, with sources and checks.
                     {undrafted > 0 && <> {countLocale(undrafted, "question")} with no answer yet {undrafted === 1 ? "is" : "are"} listed at the end.</>}
                     {places.leftOut > 0 && <> {countLocale(places.leftOut, "answer")} that {places.leftOut === 1 ? "goes" : "go"} somewhere else {places.leftOut === 1 ? "is" : "are"} left out.</>}
                   </>
@@ -219,7 +219,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
               >
                 {word && (
                   <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: readyToSend ? "outline" : "default", size: "sm" })}>
-                    Download the Word document
+                    Download the review copy
                   </a>
                 )}
               </FileRow>

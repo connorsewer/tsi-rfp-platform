@@ -19,7 +19,7 @@ export function ExportItems({ rfpId, drafted, word, separate = true }: ExportOff
   return (
     <>
       {word && <DropdownMenuItem render={<a href={`${base}/export/word`} download />}>Entire draft in Word, as it stands</DropdownMenuItem>}
-      {word && drafted > 0 && <DropdownMenuItem render={<a href={`${base}/export/word?copy=approved`} download />}>Answers in Word, with approval marked</DropdownMenuItem>}
+      {word && drafted > 0 && <DropdownMenuItem render={<a href={`${base}/export/word?copy=approved`} download />}>Review copy in Word, with approval marked</DropdownMenuItem>}
       <DropdownMenuItem render={<Link href={`${base}/drafting/proposal`} />}>Branded proposal</DropdownMenuItem>
       {separate && <DropdownMenuSeparator />}
       <DropdownMenuItem render={<Link href={`${base}/export`} />}>Everything else</DropdownMenuItem>
