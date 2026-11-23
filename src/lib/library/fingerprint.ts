@@ -1,21 +1,30 @@
 import type { Db } from "@/lib/domain/db";
+import { TRUST_STATUS } from "@/lib/domain/enums";
 import { rawClient } from "@/lib/retrieve/fts";
 
+/** Each trust status's place in this list weighs its entries in the stamp, so a change of status moves it. */
+const TRUST_PLACES = `|${TRUST_STATUS.join("|")}|`;
+
 /**
- * What the library looks like, cheaply: its entries, their versions and the trust
- * ledger, and the last library event (tags, folds, imports). Drafting and RFP events don't move it.
- * The Inbox keys its closest-entry memo on this (inbox.ts).
+ * What the Inbox's matches read from the library, cheaply: its entries, their versions (every change of words is a
+ * new version), each entry's trust status and whether it is a file, and the last edit or import event (a fold or a
+ * refine pass marks entries without a new version). The Inbox keys its held matches on this (inbox.ts).
+ *
+ * Speed (APPROVE-STALL, 23 Nov): a recheck (an approval that sends an entry unchanged, or Rechecked on the Library)
+ * writes a ledger row and an event but changes nothing a match reads, so it does not move the stamp. Before, it did,
+ * and every approval that reached the library worked every Inbox match out again.
  */
 export function libraryStamp(db: Db): string {
   const r = rawClient(db)
     .prepare(
       `SELECT count(*) AS n, total(version) AS v,
-        (SELECT count(*) FROM verification_ledger) AS l,
-        (SELECT coalesce(max(sequence), 0) FROM workflow_events WHERE related_object_type = 'content_item' OR event_type LIKE 'content.%') AS e
+        total(rowid * instr(?, '|' || trust_status || '|')) AS t,
+        total(CASE WHEN content_type = 'attachment' THEN rowid ELSE 0 END) AS a,
+        (SELECT coalesce(max(sequence), 0) FROM workflow_events WHERE event_type IN ('content.edited', 'content.import_completed')) AS e
       FROM content_items`,
     )
-    .get() as Record<string, number>;
-  return `${r.n}:${r.v}:${r.l}:${r.e}`;
+    .get(TRUST_PLACES) as Record<string, number>;
+  return `${r.n}:${r.v}:${r.t}:${r.a}:${r.e}`;
 }
 
 /**
