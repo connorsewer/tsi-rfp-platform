@@ -375,7 +375,7 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
           <h3 className={LABEL}>
             Notes <span className="font-normal text-muted-foreground">· {r.note ? (r.note.status === "approved" ? `approved by ${r.note.approved_by}` : "waiting for approval") : "none yet"}</span>
           </h3>
-          <p className="text-meta text-muted-foreground">Notes are used only when no question is linked to the row. The latest notes print, approved or not.</p>
+          <p className="text-meta text-muted-foreground">Notes appear only when no question is linked to the row. The latest notes appear, approved or not.</p>
           {editing ? (
             <>
               <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} aria-label="Notes" />

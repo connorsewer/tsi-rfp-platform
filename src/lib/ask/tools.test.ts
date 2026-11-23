@@ -57,7 +57,7 @@ describe("Ask's tools", () => {
       ok: true,
       word_copy: { href: `/rfps/${harbor.rfp_id}/export/word`, label: "Word copy of the draft", holds: "All 3 questions, 2 with an answer, each as it stands now, in boxes to edit and upload back." },
     });
-    expect(await run(tools.word_copy, { rfp_id: harbor.rfp_id, kind: "approved" })).toMatchObject({ ok: true, word_copy: { href: `/rfps/${harbor.rfp_id}/export/word?copy=approved`, label: "Answers for the buyer in Word", holds: expect.stringMatching(/^2 answers of 3, 1 of them approved,/) } });
+    expect(await run(tools.word_copy, { rfp_id: harbor.rfp_id, kind: "approved" })).toMatchObject({ ok: true, word_copy: { href: `/rfps/${harbor.rfp_id}/export/word?copy=approved`, label: "Answers in Word, with approval marked", holds: expect.stringMatching(/^2 answers of 3, 1 of them approved,/) } });
     expect(await run(tools.word_copy, { rfp_id: harbor.rfp_id, kind: "proposal" })).toMatchObject({ ok: true, word_copy: { href: `/rfps/${harbor.rfp_id}/drafting/proposal/file`, label: "Branded proposal in Word" } });
     // The count is read at the call: a later draft is in the next one.
     db.insert(S.response_items).values({ rfp_id: harbor.rfp_id, requirement_id: qs[2].requirement_id, version: 1, response_text: "Fees vary.", status: "drafted" }).run();

@@ -3501,6 +3501,6 @@ From Nikki's call with Connor on 2026-11-23: to get the OHSU Excel file she appr
 - **Branded proposal.** The default is each question's newest answer at every stage (it was approved answers only from Submit on). "Approved only" stays as a person's own choice. An RFP at Submit where nobody changed the setting now prints the newest answers: that was the old default, so it was never saved as a choice.
 - **The final QA read** covers the same set, so a read made before this change shows as out of date where an unapproved answer exists; Read the whole response again brings it up to date.
 - **Compliance matrix (amends D-298).** A row's latest notes print, approved or not. Notes still waiting for approval stay on open work as a record.
-- **Kept as it was.** The Export menu's link keeps `?copy=approved` and Ask's `word_copy` keeps the `approved` kind, so saved links and stored Ask chats still work; the label reads "Answers for the buyer in Word".
+- **Kept as it was.** The Export menu's link keeps `?copy=approved` and Ask's `word_copy` keeps the `approved` kind, so saved links and stored Ask chats still work; the label reads "Answers in Word, with approval marked".
 - No migration, schema, enum or prompt change.
 
