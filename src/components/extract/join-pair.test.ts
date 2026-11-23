@@ -19,9 +19,15 @@ describe("joinPair (D-427)", () => {
   it("offers a plain question the row below it", () => {
     expect(joinPair(n, q, row("m", "question", ["c"]))).toMatchObject({ first: n, heading: false });
   });
-  it("offers nothing for a heading whose section went to an expert, or another heading", () => {
+  it("offers nothing for a heading whose section went to an expert, or a heading over a question from another passage", () => {
     expect(joinPair(row("h", "heading", ["a"], true), null, q)).toBeNull();
     expect(joinPair(row("x", "heading", ["z"]), null, q)).toBeNull();
+  });
+  it("offers a heading the heading below it, unless that one's section went to an expert (D-564)", () => {
+    const x = row("x", "heading", ["z"]);
+    const y = row("y", "heading", ["w"]);
+    expect(joinPair(x, null, y)).toEqual({ first: x, next: y, heading: false });
+    expect(joinPair(x, null, row("y", "heading", ["w"], true))).toBeNull();
   });
 });
 

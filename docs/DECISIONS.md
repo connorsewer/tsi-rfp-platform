@@ -431,6 +431,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-560 | 2026-11-20 | Approve never waits on the checks: a version the checks have not read is approved, and its event records `checks_read: false`; only a missing version or a blocked claim refuses | here | D-545 gap found in P3 review; amends D-169 (C) |
 | D-561 | 2026-11-23 | Buyer spreadsheets: the question under a section name or a blank header, and a repeated header row (UCLA bid fix) | here | UCLA bid fix; builds on D-451, D-461 |
 | D-562 | 2026-11-23 | Buyer spreadsheets with two X columns (Meets / Does Not Meet): the reader finds them, Draft offers them in the buyer's words and order, the fill writes the X | here | UCLA bid; amends D-451 |
+| D-564 | 2026-11-23 | Heading rows join: a run of adjacent headings becomes the top heading, words on one line, rows tied to a lower heading tied to the top; one Undo | here | Nikki, Maryland MDTA (bid fix); amends D-427, D-282 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3498,3 +3499,9 @@ Joana, UCLA Health RFI "RFI Requirements Tabs" workbook. Amends D-451 (X marks),
 - **Rows already read.** They gain the marks on Read this file again (D-561 gives a kept row a slot it lacks; a slot whose marks change is updated, unless a person set or took off the cell).
 - No migration or enum change; `answer_slot` is JSON and older slots read as before.
 
+## D-564 · 2026-11-23 · Heading rows join into one heading
+- **Why.** Nikki, Maryland MDTA (11-23, live bid): the read cut one heading into two heading rows (a number and its title), and Join, both on the page and in Ask, refused any heading that was not cut from the question below it. Connor's rules: never block a bid, max agency, Undo anywhere.
+- **What.** `planJoin` (`src/lib/extract/edit.ts`) takes a run of adjacent rows that are all headings: the top heading keeps its id, level, print setting and section, and takes the others' words after its own, on one line with a space. When a lower heading carries its own number and the top keeps a different one, that number goes in front of its words. Rows tied to a lower heading by `parent_requirement_id` (by the read or Move under) are tied to the top heading, each as its own `requirement.edited` event under the join's correlation id; rows under it by position already fall under the top heading. Join with next on a heading over a heading, Ask's `requirement_join` and `requirement_join_next`, and their previews all use this one plan.
+- **Still refused.** A lower heading whose section was sent to an expert (the send names that heading), or one with a draft or an expert question on it. A heading picked with rows that are not headings, apart from the D-427 pair, is refused with a sentence saying how.
+- **Undo.** The toast's Undo and Undo this turn put the lower headings back, the top heading's words back, and each tied row back under its own heading (`unjoinRows` reverses the re-tie events too).
+- No migration, schema, enum, contract or prompt change. Act descriptions are unchanged, so the Ask recordings do not move.

@@ -342,6 +342,8 @@ export function unjoinRows(db: Db, principal: Principal, input: { rfp_id: string
     .all();
   const edited = events.find((e) => e.event_type === "requirement.edited" && Array.isArray(meta(e).joined));
   const removed = events.filter((e) => e.event_type === "requirement.removed" && typeof meta(e).joined_into === "string");
+  // D-564: rows a heading join tied to the kept heading are tied back.
+  const retied = events.filter((e) => e.event_type === "requirement.edited" && typeof meta(e).joined_with === "string");
   if (!edited || !removed.length) return { ok: false, message: "There is no join to undo." };
   if (alreadyReversed(db, input.rfp_id, edited.event_id)) return { ok: false, message: "That join is already undone." };
   const by = { principal, undoes_turn: input.batch, reason: UNJOINED };
@@ -349,7 +351,7 @@ export function unjoinRows(db: Db, principal: Principal, input: { rfp_id: string
   class Stays extends Error {}
   try {
     db.transaction((tx) => {
-      for (const e of [edited, ...removed]) {
+      for (const e of [edited, ...removed, ...retied]) {
         const done = REQUIREMENT_REVERSERS[e.event_type as "requirement.edited" | "requirement.removed"](txDb(tx), e, by);
         if (!done.ok) throw new Stays(done.why);
       }
