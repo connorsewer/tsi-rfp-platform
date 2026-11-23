@@ -30,9 +30,10 @@ export const teamViewer = (): Viewer => ({ ids: [actorId(TEAM_QUEUE)], keeper: t
 /**
  * Named people's acts and nothing kept: an RFP's people on its overview, a person's RFPs on Lite Today.
  * Keeper is false on purpose, so Lite shows a super admin only the acts that are theirs. No ids reads
- * no one's acts.
+ * no one's acts. The ids may be People rows or sign-in actor ids (an RFP's people are stored as either),
+ * so this boundary brands them as either kind, never as only one.
  */
-export const peopleViewer = (ids: readonly string[]): Viewer => ({ ids: ids.map(personId), keeper: false });
+export const peopleViewer = (ids: readonly string[]): Viewer => ({ ids: ids as readonly (PersonId | ActorId)[], keeper: false });
 
 /** Whether this stored id (an owner, an assignee, a writer) is one of the viewer's own. */
 export const isViewerId = (viewer: Viewer, id: string | null | undefined): boolean => !!id && (viewer.ids as readonly string[]).includes(id);

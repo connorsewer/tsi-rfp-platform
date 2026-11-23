@@ -10,7 +10,7 @@ import { liteToday } from "./lite-today";
 import { isViewerId, peopleViewer, teamViewer, viewerOf, type Viewer } from "./viewer";
 
 /**
- * Primitive obsession PR 4: whose queue a page reads is a Viewer, built in one place. A bare actor id
+ * Whose queue a page reads is a Viewer, built in one place. A bare actor id
  * used to stand for a person and dropped their People row, so acts stored against the row were not theirs.
  */
 const NOW = new Date("2026-11-16T15:00:00.000Z");
