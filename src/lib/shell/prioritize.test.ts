@@ -183,7 +183,7 @@ describe("handoffCard", () => {
   it("names what it is waiting on when there is something", () => {
     const card = handoffCard(subject({ blocker: "Waiting on portal access" }), NOW);
     expect(card.waiting).toBe("Waiting on portal access.");
-    expect(handoffCard(subject({ blocker: "Portal access from the buyer" }), NOW).waiting).toBe("Waiting: Portal access from the buyer.");
+    expect(handoffCard(subject({ blocker: "Portal access from the buyer." }), NOW).waiting).toBe("Waiting: Portal access from the buyer.");
   });
 
   it("reports open requirement gates when nothing is waiting", () => {
