@@ -9,6 +9,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { linkMatrixRow } from "@/lib/export/matrix";
+import { coverRows } from "@/lib/response/cover";
 import { assignTaskOwner } from "@/lib/decide/kickoff";
 import { editTask } from "@/lib/decide/plan-edits";
 import { HAND_TASK_TYPE } from "@/lib/decide/plan-edits";
@@ -388,6 +389,15 @@ const CASES: Record<
     },
     input: (s) => ({ rfp_id: s.rfp_id, link_id: s.db.select().from(S.requirement_links).get()!.link_id }),
     pages: (s) => [`/rfps/${s.rfp_id}/drafting/matrix`],
+  },
+  // D-567: rows taken off an answer are covered by it again.
+  answer_uncover: {
+    before: async (s) => {
+      expect(coverRows(s.db, atButton(), { rfp_id: s.rfp_id, answer_id: s.collections.requirement_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id] }).ok).toBe(true);
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, answer_id: s.collections.requirement_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id] }),
+    changes: 2,
+    pages: (s) => [`/rfps/${s.rfp_id}`, `/rfps/${s.rfp_id}/requirements`, `/rfps/${s.rfp_id}/drafting/matrix`],
   },
   // D-248: a read of the instructions takes its suggestions back with it.
   destinations_read: {

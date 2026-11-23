@@ -4,6 +4,7 @@ import { PLAN_ACTIONS } from "@/lib/decide/plan-actions";
 import { REQUIREMENT_ACTIONS } from "@/lib/extract/requirement-actions";
 import { SUBMISSION_ACTIONS } from "@/lib/export/submission-actions";
 import { MATRIX_ACTIONS } from "@/lib/export/matrix-actions";
+import { RESPONSE_ACTIONS } from "@/lib/response/actions";
 import { SHEET_MARK_ACTIONS } from "@/lib/export/sheet-mark-actions";
 import { SECTION_ACTIONS } from "@/lib/write/section-actions";
 import { ANSWER_ACTIONS } from "@/lib/write/answer-actions";
@@ -59,6 +60,7 @@ export const REGISTRY = {
   ...REQUIREMENT_ACTIONS,
   ...SUBMISSION_ACTIONS,
   ...MATRIX_ACTIONS,
+  ...RESPONSE_ACTIONS,
   ...SHEET_MARK_ACTIONS,
   ...SECTION_ACTIONS,
   ...CHANGE_HOME_ACTIONS,
