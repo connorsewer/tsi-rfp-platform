@@ -383,8 +383,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
 
 /**
  * D-469: one RFP's acts, exactly as `openActs` has them, without working out every other open RFP's.
- * The team-wide acts are still read whole, because some belong to an RFP and the Remind rows take the
- * place of acts across RFPs; only the per-RFP work is scoped.
+ * Of the team-wide acts it reads only the parts that can name an RFP (teamDrafts with whole false), because
+ * some belong to an RFP and the Remind rows take the place of acts across RFPs.
  */
 export function rfpActs(db: Db, who: string | Viewer, rfp_id: string, now: Date = new Date()): Act[] {
   const viewer = asViewer(who);
