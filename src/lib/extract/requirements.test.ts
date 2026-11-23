@@ -470,7 +470,7 @@ describe("decomposeRequirements", () => {
     expect(after[1].answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2", checksum: "c".repeat(64) });
   });
 
-  it("gives a kept row with no cell the one a read of the file again finds (UCLA 11-23)", async () => {
+  it("gives a kept row with no cell the one a read of the file again finds (D-561)", async () => {
     const { db, rfp_id } = setup();
     const fixture = path.join(tmpDir, "questionnaire-gain.xlsx");
     await makeXlsxFixture(fixture);
@@ -486,7 +486,7 @@ describe("decomposeRequirements", () => {
     expect(rowsOf(db, rfp_id).find((x) => x.requirement_id === row.requirement_id)!.answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2", checksum: "d".repeat(64) });
   });
 
-  it("never gives back a cell a person took off, on a read of the file again (UCLA 11-23)", async () => {
+  it("never gives back a cell a person took off, nor moves one a person chose, on a read of the file again (D-561)", async () => {
     const { db, rfp_id } = setup();
     const fixture = path.join(tmpDir, "questionnaire-off.xlsx");
     await makeXlsxFixture(fixture);
@@ -500,6 +500,11 @@ describe("decomposeRequirements", () => {
     expect(off.ok).toBe(true);
     await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c2");
     expect(rowsOf(db, rfp_id).find((x) => x.requirement_id === row.requirement_id)!.answer_slot).toBeNull();
+    // A cell a person chose stays too, though the read finds another.
+    const other = rowsOf(db, rfp_id)[2];
+    expect(editRequirement(db, { rfp_id, requirement_id: other.requirement_id, actor_id: "joana", text: other.requirement_text, label: other.source_label, mandatory_level: other.mandatory_level, kind: other.kind, answer_sheet: "Questionnaire", answer_cell: "D9" }).ok).toBe(true);
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c3");
+    expect(rowsOf(db, rfp_id).find((x) => x.requirement_id === other.requirement_id)!.answer_slot).toEqual({ sheet: "Questionnaire", cell: "D9" });
   });
 
   it("cuts a file no layout reader takes from its stored page text, and says so", async () => {

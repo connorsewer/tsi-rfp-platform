@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import os from "node:os";
 import { EXELON_SHEET, exelonLikeWorkbook } from "../__fixtures__/exelon-like";
 import { makeXlsxFixture } from "../__fixtures__/make";
-import { UCLA_TABS, uclaLikeWorkbook } from "../__fixtures__/ucla-like";
+import { REQUIREMENT_TABS, requirementTabsWorkbook } from "../__fixtures__/requirement-tabs";
 import { extractXlsxText, questionnaireLayoutForFile } from "./xlsx";
 
 const fixturePath = path.join(__dirname, "..", "__fixtures__", "sample-xlsx.xlsx");
@@ -116,24 +116,24 @@ describe("a sheet with a mark beside the answer (UCLA Tab 2 shape)", () => {
   });
 });
 
-describe("UCLA RFI Requirements Tabs (11-23): a section name or no words over the question, and a second header row inside the sheet", () => {
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "xlsx-ucla-")), "tabs.xlsx");
-  beforeAll(async () => fs.writeFileSync(file, await uclaLikeWorkbook()));
+describe("requirements tabs: a section name or no words over the question, and a second header row inside the sheet (D-561)", () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "xlsx-tabs-")), "tabs.xlsx");
+  beforeAll(async () => fs.writeFileSync(file, await requirementTabsWorkbook()));
   afterAll(() => fs.rmSync(path.dirname(file), { recursive: true, force: true }));
   const tab = async (name: string) => (await questionnaireLayoutForFile(file)).find((l) => l.sheet === name)!;
 
   it("reads the question under a section name, never in a Meets column, and answers in Comment", async () => {
-    const l = await tab(UCLA_TABS.implementation);
+    const l = await tab(REQUIREMENT_TABS.implementation);
     expect([l.question_column_letter, l.answer_column_letter]).toEqual(["C", "F"]);
   });
 
-  it("never gives the repeated header row (B - Analytics) an answer cell, and keeps every item under it", async () => {
-    const l = await tab(UCLA_TABS.implementation);
+  it("never gives the repeated header row (B - Reports) an answer cell, and keeps every item under it", async () => {
+    const l = await tab(REQUIREMENT_TABS.implementation);
     expect(l.question_rows).toEqual([4, 5, 6, 8, 9]);
   });
 
   it("reads the question in a column whose header has no words", async () => {
-    const l = await tab(UCLA_TABS.technology);
+    const l = await tab(REQUIREMENT_TABS.technology);
     expect([l.question_column_letter, l.answer_column_letter, l.question_rows]).toEqual(["B", "E", [4, 5, 6]]);
   });
 
@@ -152,7 +152,7 @@ describe("UCLA RFI Requirements Tabs (11-23): a section name or no words over th
   });
 
   it("keeps the criteria tab as it was read before", async () => {
-    const l = await tab(UCLA_TABS.criteria);
+    const l = await tab(REQUIREMENT_TABS.criteria);
     expect([l.question_column_letter, l.answer_column_letter, l.question_rows]).toEqual(["B", "E", [4, 5, 6]]);
   });
 });

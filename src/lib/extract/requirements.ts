@@ -305,9 +305,10 @@ export async function decomposeRequirements(
           const slot = answerSlotFor([...ids.map((id) => byShort.get(id)!.locator), byShort.get(ids[0])!.label ?? ""], layouts, item.checksum);
           const kept = db.select({ answer_slot: requirements.answer_slot }).from(requirements).where(eq(requirements.requirement_id, existing)).get();
           // A kept row this read finds no cell for loses its old one, so its fill never writes a stale cell. A kept row
-          // with no cell gains the one this read finds, unless a person took its cell off (their word stays).
-          const gains = !kept?.answer_slot && !!slot && !cellsByPerson.has(existing);
-          if ((kept?.answer_slot || gains) && JSON.stringify(kept?.answer_slot ?? null) !== JSON.stringify(slot)) db.update(requirements).set({ answer_slot: slot }).where(eq(requirements.requirement_id, existing)).run();
+          // with no cell gains the one this read finds.
+          // D-561: a cell a person set or took off stays as they left it, whatever this read finds.
+          const gains = !kept?.answer_slot && !!slot;
+          if (!cellsByPerson.has(existing) && (kept?.answer_slot || gains) && JSON.stringify(kept?.answer_slot ?? null) !== JSON.stringify(slot)) db.update(requirements).set({ answer_slot: slot }).where(eq(requirements.requirement_id, existing)).run();
         }
         for (const p of passage_ids) owner.set(p, existing);
         for (const id of ids) rowOf.set(id, existing);
