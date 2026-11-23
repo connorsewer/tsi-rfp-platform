@@ -1670,8 +1670,8 @@ function Artifacts({ artifacts, rfpId, actorId, addArtifact, people, reminders =
  */
 /** On 83 rows a standing "…" is loud: it shows on the row under the pointer or the cursor, while its menu is open, and always on touch. */
 /**
- * The pair Join with next acts on for a row: the row and the row below, neither a heading; or (D-427) a heading and
- * the question cut from the same passage, from either row of the pair.
+ * The pair Join with next acts on for a row: the row and the row below, neither a heading or (D-564) both headings; or
+ * (D-427) a heading and the question cut from the same passage, from either row of the pair.
  */
 export function joinPair(row: RequirementView, above: RequirementView | null, below: RequirementView | null): { first: RequirementView; next: RequirementView; heading: boolean } | null {
   const pair = (h: RequirementView, q: RequirementView) => !h.sent_section && isTitlePair({ kind: h.kind, passage_ids: h.passages }, { kind: q.kind, passage_ids: q.passages });
@@ -1679,6 +1679,8 @@ export function joinPair(row: RequirementView, above: RequirementView | null, be
   // A question cut from the heading above joins back into it first; Join rows still joins it with the row below.
   if (above && pair(above, row)) return { first: above, next: row, heading: true };
   if (row.kind !== "heading" && below && below.kind !== "heading") return { first: row, next: below, heading: false };
+  // D-564: a heading takes the heading below it, unless that one's section went to an expert.
+  if (row.kind === "heading" && below?.kind === "heading" && !below.sent_section) return { first: row, next: below, heading: false };
   return null;
 }
 

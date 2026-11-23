@@ -430,6 +430,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-558 | 2026-11-20 | Confirm tier and plan has Undo: a way back act (plan_unconfirm) puts back the state, the next action and the tier the confirm found; drafts, the kick-off record and a tier set since stay | here | Design on #1123 ("Undo anywhere"); amends D-545 |
 | D-560 | 2026-11-20 | Approve never waits on the checks: a version the checks have not read is approved, and its event records `checks_read: false`; only a missing version or a blocked claim refuses | here | D-545 gap found in P3 review; amends D-169 (C) |
 | D-561 | 2026-11-23 | Buyer spreadsheets: the question under a section name or a blank header, and a repeated header row (UCLA bid fix) | here | UCLA bid fix; builds on D-451, D-461 |
+| D-564 | 2026-11-23 | Heading rows join: a run of adjacent headings becomes the top heading, words on one line, rows tied to a lower heading tied to the top; one Undo | here | Nikki, Maryland MDTA (bid fix); amends D-427, D-282 |
 | D-565 | 2026-11-23 | Approval is never a filter on what goes out: every buyer file carries each question's latest answer with words, approved or not, and says which are approved | here | Bid fix from Nikki's 11-23 call; applies D-545; amends D-505, D-298 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -3490,6 +3491,13 @@ Joana, UCLA Health RFI "RFI Requirements Tabs" workbook. Builds on D-451 and D-4
 - **Read this file again reaches rows an older read left without a cell.** A kept row with no `answer_slot` gains the cell the read finds, so drafted answers are kept and filled. Never on a row whose cell a person set or took off (`requirement.edited` with `answer_slot`, not undone).
 - Not in this decision: the Meets / Does Not Meet marks (D-562) and grids with more than one cell per row (D-563).
 - No migration, schema, enum or prompt change.
+
+## D-564 · 2026-11-23 · Heading rows join into one heading
+- **Why.** Nikki, Maryland MDTA (11-23, live bid): the read cut one heading into two heading rows (a number and its title), and Join, both on the page and in Ask, refused any heading that was not cut from the question below it. Connor's rules: never block a bid, max agency, Undo anywhere.
+- **What.** `planJoin` (`src/lib/extract/edit.ts`) takes a run of adjacent rows that are all headings: the top heading keeps its id, level, print setting and section, and takes the others' words after its own, on one line with a space. When a lower heading carries its own number and the top keeps a different one, that number goes in front of its words. Rows tied to a lower heading by `parent_requirement_id` (by the read or Move under) are tied to the top heading, each as its own `requirement.edited` event under the join's correlation id; rows under it by position already fall under the top heading. Join with next on a heading over a heading, Ask's `requirement_join` and `requirement_join_next`, and their previews all use this one plan.
+- **Still refused.** A lower heading whose section was sent to an expert (the send names that heading), or one with a draft or an expert question on it. A heading picked with rows that are not headings, apart from the D-427 pair, is refused with a sentence saying how.
+- **Undo.** The toast's Undo and Undo this turn put the lower headings back, the top heading's words back, and each tied row back under its own heading (`unjoinRows` reverses the re-tie events too).
+- No migration, schema, enum, contract or prompt change. Act descriptions are unchanged, so the Ask recordings do not move.
 
 ## D-565 · 2026-11-23 · Approval is never a filter on what goes out (bid fix)
 
