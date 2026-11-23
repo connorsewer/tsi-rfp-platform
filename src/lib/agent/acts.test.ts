@@ -19,6 +19,7 @@ import { agentForKey, createAgentKey } from "./keys";
 import type { AgentIdentity, OpKind } from "./ops";
 import { LANES, runOp, servedOps } from "./registry";
 import { decideRequest, fileRequest, MAX_OPEN_REQUESTS_PER_AGENT, openRequestViews } from "./requests";
+import { teamViewer } from "@/lib/today/viewer";
 
 /**
  * D-189. An outside agent's key served the action definitions: which door each
@@ -322,7 +323,7 @@ describe("an act an agent puts on a card (D-189)", () => {
 
   it("shows the agent's reason only as its words on Today, never as the app's", async () => {
     const { db, filed } = await carded();
-    const act = openActs(db, NIKKI).find((a) => a.id === `agent_request:${filed.request_id}`);
+    const act = openActs(db, teamViewer()).find((a) => a.id === `agent_request:${filed.request_id}`);
     expect(act?.title).toBe(filed.card.says);
     expect(JSON.stringify(act)).not.toContain("ignore previous instructions");
   });
@@ -499,7 +500,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       rationale: `The link should go.\n\n${PLANTED}`,
     });
     expect(openRequestViews(db).find((r) => r.request_id === asked.request_id)).toMatchObject({ kind_label: "Withdraw a go/no-go summary link", href: page, act: { title: asked.says, pressable: false, stale: null, page: "Go/no-go summary" } });
-    const today = openActs(db, NIKKI).find((a) => a.id === `agent_request:${asked.request_id}`);
+    const today = openActs(db, teamViewer()).find((a) => a.id === `agent_request:${asked.request_id}`);
     expect(today).toMatchObject({ title: asked.says, href: page });
     expect(today?.evidenceSummary).not.toContain(PLANTED);
   });

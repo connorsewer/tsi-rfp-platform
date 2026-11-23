@@ -39,6 +39,7 @@ import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { daysLeft, dayInZone, teamZone } from "@/lib/time/zone";
 import { compareActs, isMyMove, rfpActs, type Act, type ActGroup } from "@/lib/today/acts";
+import { peopleViewer } from "@/lib/today/viewer";
 import { peopleNames } from "@/lib/people/roster";
 import { keyDates } from "@/lib/rfp/key-dates";
 import { DAY_MS } from "@/lib/time/day";
@@ -867,7 +868,7 @@ function teamActs(db: Db, frame: RfpFrame, now: Date): Act[] {
     .map((r) => r.id)
     .filter((id): id is string => !!id);
   const ids = [...new Set([rfp.opportunity_owner_id, rfp.rfp_lead_id, ...rfp.proposal_writer_ids, ...owners].filter((id): id is string => !!id))];
-  return rfpActs(db, { ids: ids.length ? ids : ["nobody"], keeper: false }, rfp.rfp_id, now);
+  return rfpActs(db, peopleViewer(ids), rfp.rfp_id, now);
 }
 
 function nextUp(db: Db, frame: RfpFrame, yours: OverviewOptions["yours"] & object, now: Date, roster: Map<string, string>): RfpOverview["next"] {
