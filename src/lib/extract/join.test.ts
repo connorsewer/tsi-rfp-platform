@@ -41,7 +41,7 @@ describe("joinRows", () => {
     const { db, rfp_id, a, b, d } = setup();
     for (const r of [a, d]) db.insert(response_items).values({ rfp_id, requirement_id: r.requirement_id, response_text: "None in five years.", edited_by: "joana" }).run();
     const join = (ids: string[]) => joinRows(db, { rfp_id, requirement_ids: ids, actor_id: "nikki.parker" }).message;
-    expect(join([a.requirement_id, b.requirement_id, d.requirement_id])).toBe("7.1 and 7.2 each have a draft answer or an expert question, and only one row can keep its work. Join the others into one of them.");
+    expect(join([a.requirement_id, b.requirement_id, d.requirement_id])).toBe("7.1 and 7.2 each have a draft answer or an expert question, and only one can keep it. Join the other rows into one of them.");
     expect(join([b.requirement_id])).toBe("Pick two or more rows to join.");
     expect(db.select().from(workflow_events).all()).toHaveLength(0);
   });
@@ -67,9 +67,9 @@ describe("joinRows", () => {
     expect(texts(db, rfp_id)).toHaveLength(4);
   });
 
-  it("ends the message with one full stop when the words end with one (D-569)", () => {
+  it("names a heading that takes another kind of row by its own words (D-569)", () => {
     const { db, rfp_id, heading, d } = setup();
-    expect(joinRows(db, { rfp_id, requirement_ids: [heading.requirement_id, d.requirement_id], actor_id: "nikki.parker" }).message).toBe("2 rows joined into one heading: Insurance 7.2 Describe your claims history.");
+    expect(joinRows(db, { rfp_id, requirement_ids: [heading.requirement_id, d.requirement_id], actor_id: "nikki.parker" }).message).toBe("2 rows joined into the heading Insurance.");
   });
 
   it("does not put the kept row's own number in its words when it is not the first row (D-569)", () => {
@@ -83,7 +83,7 @@ describe("joinRows", () => {
     const { db, rfp_id, heading, a } = setup();
     expect(JSON.stringify(joinPreview(db, { rfp_id, requirement_id: heading.requirement_id, next_id: a.requirement_id }))).toContain("Insurance 7.1 Supplier shall maintain");
     const r = joinWithNext(db, { rfp_id, requirement_id: heading.requirement_id, next_id: a.requirement_id, actor_id: "nikki.parker" });
-    expect(r).toMatchObject({ ok: true, message: "2 rows joined into one heading: Insurance 7.1 Supplier shall maintain.", requirement_id: heading.requirement_id });
+    expect(r).toMatchObject({ ok: true, message: "2 rows joined into the heading Insurance.", requirement_id: heading.requirement_id });
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, heading.requirement_id)).get()).toMatchObject({ kind: "heading", source_label: "7" });
   });
 

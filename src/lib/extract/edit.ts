@@ -624,7 +624,7 @@ function sentSections(db: Db, headings: readonly Row[]): Map<string, string[]> {
  */
 function planAnyJoin(db: Db, order: Row[], rows: Row[], name: (x: Row) => string, prefer?: { keep: Row; text: string }): string | JoinPlan {
   const worked = rows.filter((r) => hangsOff(requirementDependents(db, r.requirement_id)));
-  if (worked.length > 1) return `${worked.map(name).join(" and ")} each have a draft answer or an expert question, and only one row can keep its work. Join the others into one of them.`;
+  if (worked.length > 1) return `${worked.map(name).join(" and ")} each have a draft answer or an expert question, and only one can keep it. Join the other rows into one of them.`;
   const into = worked[0] ?? prefer?.keep ?? rows[0];
   const joined = rows.filter((r) => r !== into);
   const gone = new Set(joined.map((r) => r.requirement_id));
@@ -759,8 +759,11 @@ export function joinRows(db: Db, input: Via & { rfp_id: string; requirement_ids:
   // D-564: a heading's number is often not its own label, so the heading is named by its words.
   // The sentence ends with its own full stop, so the words' last full stop is dropped.
   const clip = text.length > 80 ? `${text.slice(0, 79).trimEnd()}…` : text.replace(/\.$/, "");
+  // D-569: a heading that takes other kinds of rows is named by its own words, not every word joined in.
+  const own = r.requirement_text.trim().replace(/\.$/, "");
+  const ownClip = own.length > 60 ? `${own.slice(0, 59).trimEnd()}…` : own;
   const said =
-    r.kind !== "heading" ? `${joined.length + 1} rows joined into ${name(r)}.` : joined.every((j) => j.kind === "heading") ? `${joined.length + 1} headings joined into one: ${clip}.` : `${joined.length + 1} rows joined into one heading: ${clip}.`;
+    r.kind !== "heading" ? `${joined.length + 1} rows joined into ${name(r)}.` : joined.every((j) => j.kind === "heading") ? `${joined.length + 1} headings joined into one: ${clip}.` : `${joined.length + 1} rows joined into the heading ${ownClip}.`;
   const sent = plan.sections?.size ? (![...plan.sections.values()].every((x) => x.to === r.requirement_id) ? " The section sent to an expert is now the section of the heading above it." : r.kind === "heading" ? " The section sent to an expert is now this heading's section." : " The expert it was sent to keeps this row.") : "";
   return { ok: true, message: `${said}${sent}${gated ? GATES_WENT : ""}`, requirement_id: r.requirement_id, batch: correlation_id };
 }
