@@ -430,6 +430,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-558 | 2026-11-20 | Confirm tier and plan has Undo: a way back act (plan_unconfirm) puts back the state, the next action and the tier the confirm found; drafts, the kick-off record and a tier set since stay | here | Design on #1123 ("Undo anywhere"); amends D-545 |
 | D-560 | 2026-11-20 | Approve never waits on the checks: a version the checks have not read is approved, and its event records `checks_read: false`; only a missing version or a blocked claim refuses | here | D-545 gap found in P3 review; amends D-169 (C) |
 | D-561 | 2026-11-23 | Buyer spreadsheets: the question under a section name or a blank header, and a repeated header row (UCLA bid fix) | here | UCLA bid fix; builds on D-451, D-461 |
+| D-565 | 2026-11-23 | Approval is never a filter on what goes out: every buyer file carries each question's latest answer with words, approved or not, and says which are approved | here | Bid fix from Nikki's 11-23 call; applies D-545; amends D-505 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3131,6 +3132,8 @@ Connor approved Phase 0 of the ambition roadmap (measure before building) on 202
 - **Not changed.** When first drafts start, what they draft, the $1 cap and the expert asks are as before; those change in step 2, behind the switch. No migration, schema, enum, policy or contract change. Ask reads nothing new and gains no act in this step.
 
 ## D-505 · 2026-11-11 · An answer can be edited in the buyer's spreadsheet in Excel and brought back: each changed answer is a proposed change, and the final file is always made again from the original
+
+- **Amended by D-565:** the final file carries every answer with words, approved or not; approval is a record, not a filter.
 - **Why.** Connor: "Bring back from Excel would be very helpful - I just want to make sure we get it RIGHT." He approved the plan on 11 Nov ("Let's go with your recommendations"). Writers answer some buyers' questions in the buyer's own workbook, and they edit faster there.
 - **The working copy.** `fillQuestionnaire(..., { mode: "working" })` (`lib/export/xlsx-fill.ts`) writes every latest answer, approved or not, as plain words, with no X marks. Its event is `export.xlsx_working_copy`, never `export.xlsx_filled`, so it never counts as the last fill or the file that went to the buyer. Its name starts "WORKING COPY - not for the buyer - ". It carries a custom property `SignetWorkingCopy` with a new id (`withCopyId`, `lib/export/xlsx-cells.ts`), and its event keeps the id, each cell it wrote with the answer's version, and the file's checksum. Send's Work in Excel › Download for Excel is `?copy=working` on the questionnaire route.
 - **Bringing it back.** `importExcelCopy` (`lib/export/excel-back.ts`) refuses, with what to do next: a file that is not .xlsx, an old or password-locked file, a file too large when unpacked, a part with a DOCTYPE, the buyer's blank original, the final file, a copy Signet did not make, and a copy whose answers mostly differ. It finds the copy by its id, or (a program that drops the property, such as Google Sheets) by the kept copy that shares at least half its words.
@@ -3485,3 +3488,16 @@ Joana, UCLA Health RFI "RFI Requirements Tabs" workbook. Builds on D-451 and D-4
 - **Read this file again reaches rows an older read left without a cell.** A kept row with no `answer_slot` gains the cell the read finds, so drafted answers are kept and filled. Never on a row whose cell a person set or took off (`requirement.edited` with `answer_slot`, not undone).
 - Not in this decision: the Meets / Does Not Meet marks (D-562) and grids with more than one cell per row (D-563).
 - No migration, schema, enum or prompt change.
+
+## D-565 · 2026-11-23 · Approval is never a filter on what goes out (bid fix)
+
+From Nikki's call with Connor on 2026-11-23: to get the OHSU Excel file she approved every answer first, only because the final spreadsheet kept approved answers only. Applies D-545 (checks and sign-offs are records, never gates). Amends D-505.
+
+- **One rule, one place.** `answersOut` (`src/lib/export/answers-out.ts`): each question's latest version, whenever it has words, approved or not. A question whose latest version has no words sends nothing, so a buyer's cell is never written blank. An older approved version under a newer draft never goes out: the newest words do.
+- **Who reads it.** The Word document for the buyer (`exportBuyerDocx`, was `exportApprovedDocx`), the final filled spreadsheet (D-505's `final` mode), the submission record's shipped answers, the final QA read of the whole response, Ask's Word link, and the Export page's count of cells that would go out empty. The Excel working copy keeps every latest version, blank ones too, so an answer typed into an empty cell comes back.
+- **Approval is shown, not filtered.** The Word document says "Approved" or "Not approved yet" beside each answer and "N of M answers are approved" on the cover; its last section is "No answer yet" (questions with no words). A change of approval makes a new file. The event records `answer_count`, `approved_count` and `unanswered_count`; an older event is read as before (its `approved_count` was every answer).
+- **Branded proposal.** The default is each question's newest answer at every stage (it was approved answers only from Submit on). "Approved only" stays as a person's own choice.
+- **Compliance matrix.** A row's latest notes print, approved or not. Notes still waiting for approval stay on open work as a record.
+- **Kept as it was.** The Export menu's link keeps `?copy=approved` and Ask's `word_copy` keeps the `approved` kind, so saved links and stored Ask chats still work; the label reads "Answers for the buyer in Word".
+- No migration, schema, enum or prompt change.
+

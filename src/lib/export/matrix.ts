@@ -469,7 +469,8 @@ export function printedMatrix(db: Db, rfp_id: string): { after_requirement_id: s
         comply: r.comply && !r.comply_stale ? complyWords(r.comply) : null,
         // D-416: a heading prints without the RFP's trailing colon, here as in the response.
         where: r.kind === "question" ? [{ ref: r.ref, target_id: r.id }] : r.links.map((l) => ({ ref: l.kind === "heading" ? withoutTrailingColon(l.ref) : l.ref, target_id: l.answered_by })),
-        notes: r.note?.status === "approved" && (r.place === "notes" || r.comply === "exception") ? r.note.text : null,
+        // D-565: the latest notes print, approved or not; approval stays a record on the matrix.
+        notes: r.note && (r.place === "notes" || r.comply === "exception") ? r.note.text : null,
       })),
   };
 }

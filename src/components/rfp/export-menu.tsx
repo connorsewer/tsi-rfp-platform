@@ -8,17 +8,18 @@ import { cn } from "@/lib/utils";
 
 /** What Export offers; the header's More menu lists the same items as a group where Export itself is folded away (D-332). */
 export interface ExportOffer {
-  approved: number;
+  /** Questions with an answer written, approved or not: what the buyer's Word copy holds (D-565). */
+  drafted: number;
   word: boolean;
 }
 
 /** Export's items, shared by its own menu and the More menu's group, so the two never drift. */
-export function ExportItems({ rfpId, approved, word, separate = true }: ExportOffer & { rfpId: string; separate?: boolean }) {
+export function ExportItems({ rfpId, drafted, word, separate = true }: ExportOffer & { rfpId: string; separate?: boolean }) {
   const base = `/rfps/${rfpId}`;
   return (
     <>
       {word && <DropdownMenuItem render={<a href={`${base}/export/word`} download />}>Entire draft in Word, as it stands</DropdownMenuItem>}
-      {word && approved > 0 && <DropdownMenuItem render={<a href={`${base}/export/word?copy=approved`} download />}>Approved answers in Word</DropdownMenuItem>}
+      {word && drafted > 0 && <DropdownMenuItem render={<a href={`${base}/export/word?copy=approved`} download />}>Answers for the buyer in Word</DropdownMenuItem>}
       <DropdownMenuItem render={<Link href={`${base}/drafting/proposal`} />}>Branded proposal</DropdownMenuItem>
       {separate && <DropdownMenuSeparator />}
       <DropdownMenuItem render={<Link href={`${base}/export`} />}>Everything else</DropdownMenuItem>
@@ -29,10 +30,10 @@ export function ExportItems({ rfpId, approved, word, separate = true }: ExportOf
 /**
  * D-178. One Export in the RFP header from Draft on,
  * whatever page is open: every question with its answer as it stands (blank ones included) or the
- * approved answers in Word, the branded proposal, and the Export page for everything else. The Word
+ * answers for the buyer in Word (approved or not, D-565), the branded proposal, and the Export page for everything else. The Word
  * copies show only to someone the Word routes serve (`word`, lib/export/takes-word.ts).
  */
-export function ExportMenu({ rfpId, approved, word = false, className }: { rfpId: string; approved: number; word?: boolean; className?: string }) {
+export function ExportMenu({ rfpId, drafted, word = false, className }: { rfpId: string; drafted: number; word?: boolean; className?: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger data-export render={<Button variant="outline" size="sm" className={cn("ml-auto shrink-0 data-popup-open:bg-surface-hover", className)} />}>
@@ -41,7 +42,7 @@ export function ExportMenu({ rfpId, approved, word = false, className }: { rfpId
         <ChevronDown aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-56">
-        <ExportItems rfpId={rfpId} approved={approved} word={word} />
+        <ExportItems rfpId={rfpId} drafted={drafted} word={word} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

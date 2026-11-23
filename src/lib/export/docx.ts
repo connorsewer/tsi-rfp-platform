@@ -5,7 +5,8 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { HeadingLevel, Paragraph } from "docx";
 import type { Db } from "@/lib/domain/db";
 import { bandFor, weakestCheck } from "@/lib/draft/confidence";
-import { latestResponses } from "@/lib/domain/latest-version";
+import { isApprovedStatus } from "@/lib/review/approved";
+import { answersOut } from "./answers-out";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
 import { DARK, type BodyPart, GREY, brandedDocx, figureParagraph, heading, para, sectionHeading, taggedBody, text } from "./word";
@@ -24,33 +25,33 @@ import { appendixLines, seeLabels, separateFiles } from "@/lib/exhibits/separate
 import { teamDay } from "@/lib/time/days";
 
 /**
- * WO-export item 1. A TSI-branded Word document of the approved answers, in
- * requirement order, with the sources and the governance checks kept next to
- * each one. Nothing here is a package item: an export is a new file. Each answer
+ * WO-export item 1. A TSI-branded Word document of each question's latest answer (D-565: approved or
+ * not), in requirement order, with the sources, the governance checks and whether it is approved kept next
+ * to each one. Nothing here is a package item: an export is a new file. Each answer
  * sits in a tagged content control without its citation markers, so an edited
  * copy can come back through Submit › Export (word-tags.ts).
  *
- * `reuse`: when the approved answers are the same as at the last export and that file is still
+ * `reuse`: when the answers and their approvals are the same as at the last export and that file is still
  * on disk, return it and record nothing (S-04). The download route passes it; scripts don't.
  */
-export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "export.exportApprovedDocx", opts: { reuse?: boolean } = {}): Promise<string> {
+export async function exportBuyerDocx(db: Db, rfp_id: string, actor_id = "export.exportBuyerDocx", opts: { reuse?: boolean } = {}): Promise<string> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  if (!rfp) throw new Error(`exportApprovedDocx: no RFP ${rfp_id}`);
+  if (!rfp) throw new Error(`exportBuyerDocx: no RFP ${rfp_id}`);
 
-  const approved = latestResponses(db, rfp_id, { approvedOnly: true });
+  const out = answersOut(db, rfp_id);
   // D-174: in the RFP's own order, so each answer can sit under the RFP's heading for it.
   const ordered = inDocumentOrder(db, rfp_id);
   // D-261: a heading that doesn't print is left out; with no table of contents here, inside-only ones print as headings.
   const prints = headingPrints(db, rfp_id, { rows: ordered });
   const { paths, levels } = printedOutline(ordered, printOf(prints));
-  // D-250: a question a person sent somewhere other than Word goes out there, so it isn't here, approved or open.
+  // D-250: a question a person sent somewhere other than Word goes out there, so it isn't here, answered or not.
   const places = destinations(db, rfp_id);
   const elsewhere = (id: string) => leavesWord(places.get(id));
   // D-426: one sent to the buyer's form keeps its place under its heading, with a pointer and no answer.
   const toForm = (id: string) => pointsToForm(places.get(id));
   const rows = ordered
-    .filter((requirement) => approved.has(requirement.requirement_id) && !elsewhere(requirement.requirement_id))
-    .map((requirement) => ({ requirement, answer: approved.get(requirement.requirement_id)! }));
+    .filter((requirement) => out.has(requirement.requirement_id) && !elsewhere(requirement.requirement_id))
+    .map((requirement) => ({ requirement, answer: out.get(requirement.requirement_id)! }));
   const forms = ordered.filter((r) => r.kind === "question" && toForm(r.requirement_id));
 
   const answeredIds = new Set(rows.map((r) => r.requirement.requirement_id));
@@ -69,12 +70,13 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
       .map((c) => [c.content_item_id, c] as const),
   );
 
-  // Approved answers whose words are still the drafter's. The cover counts exactly these.
+  // Answers whose words are still the drafter's. The cover counts exactly these.
   const untouched = untouchedAi(db, rfp_id);
   const aiLine = policy.export.ai_unedited_line.value;
   const aiUnedited = rows.filter((r) => untouched.has(r.answer.response_item_id)).length;
+  const approvedCount = rows.filter((r) => isApprovedStatus(r.answer.status)).length;
 
-  // D-233: the pictures the approved answers show; a new version of one is a new file.
+  // D-233: the pictures the answers show; a new version of one is a new file.
   const figures = figureFiles(db, rfp_id, [...new Set(rows.flatMap((r) => figureIds(r.answer.response_text)))]);
   // D-238: the exhibits that go out with it. Each tied answer says which; a picture goes in under Exhibits.
   const exhibits = packageExhibits(db, rfp_id);
@@ -87,7 +89,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   const exhibitPictures = figureFiles(db, rfp_id, exhibits.filter((e) => e.kind === "image").map((e) => e.exhibit_id));
   const headingKey = ordered.filter((r) => r.kind === "heading" || r.kind === LEAD_IN).map((h) => `${h.requirement_id}:${h.kind}:${h.heading_level}:${h.source_label ?? ""}:${h.requirement_text}:${prints.get(h.requirement_id)?.value ?? ""}`);
   // "headings:2": D-416 prints a heading without its trailing colon, so a file made before it is not reused.
-  const key = exportKey(["headings:2", rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "boxes", ...[...rows.map((r) => r.requirement), ...open].filter((r) => r.response_type === "checkbox").map((r) => `${r.requirement_id}:${questionWords(r)}`), "open", ...open.map((r) => r.requirement_id), "forms", ...forms.map((r) => `${r.requirement_id}:${questionWords(r)}`), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`), "exhibits", ...exhibits.map((e) => `${e.number}:${e.exhibit_id}:${e.sha256}:${e.name}:${e.requirement_ids.join(",")}`), "separate", ...separateFiles(lines).map((l) => `${l.file.exhibit_id ?? ""}:${l.title}:${l.file_name}`)]);
+  const key = exportKey(["headings:2", rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${approvalWords(r.answer.status)}`), "boxes", ...[...rows.map((r) => r.requirement), ...open].filter((r) => r.response_type === "checkbox").map((r) => `${r.requirement_id}:${questionWords(r)}`), "open", ...open.map((r) => r.requirement_id), "forms", ...forms.map((r) => `${r.requirement_id}:${questionWords(r)}`), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`), "exhibits", ...exhibits.map((e) => `${e.number}:${e.exhibit_id}:${e.sha256}:${e.name}:${e.requirement_ids.join(",")}`), "separate", ...separateFiles(lines).map((l) => `${l.file.exhibit_id ?? ""}:${l.title}:${l.file_name}`)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.docx_created", key);
     if (last) return last.file;
@@ -96,12 +98,12 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   const children: BodyPart[] = [];
   const fix = labelFixer(db, rfp_id);
   const printed = printedLabels(db, rfp_id);
-  // A heading is written once, above the first approved answer under it; one with nothing approved under it waits.
+  // A heading is written once, above the first answer under it; one with no answer under it waits.
   const written = new Set<string>();
-  // D-221: a row marked Lead-in goes in word for word, once, above the first approved answer it introduces.
+  // D-221: a row marked Lead-in goes in word for word, once, above the first answer it introduces.
   const leads = leadIns(ordered, fix);
   const leadsWritten = new Set<string>();
-  // D-426: the approved answers and the questions sent to the buyer's form, in the RFP's order.
+  // D-426: the answers and the questions sent to the buyer's form, in the RFP's order.
   const answerOf = new Map(rows.map((r) => [r.requirement.requirement_id, r.answer] as const));
   const formIds = new Set(forms.map((r) => r.requirement_id));
   for (const requirement of ordered.filter((r) => answerOf.has(r.requirement_id) || formIds.has(r.requirement_id))) {
@@ -136,7 +138,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
     const blocked = counts.blocked ? `, ${counts.blocked} blocked` : "";
     children.push(
       para(
-        `Weakest check: ${weakest === undefined ? "not checked" : bandFor(weakest)}; checks: ${counts.green} green, ${counts.amber} amber, ${counts.red} red${blocked}.`,
+        `${approvalWords(answer.status)}. Weakest check: ${weakest === undefined ? "not checked" : bandFor(weakest)}; checks: ${counts.green} green, ${counts.amber} amber, ${counts.red} red${blocked}.`,
         { size: 17, color: GREY, italics: true, after: 60 },
       ),
     );
@@ -162,12 +164,12 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
     new Paragraph({
       heading: HeadingLevel.HEADING_1,
       spacing: { before: 480, after: 120 },
-      children: [text("Not yet approved", { size: 30, bold: true, color: DARK })],
+      children: [text("No answer yet", { size: 30, bold: true, color: DARK })],
     }),
     para(
       open.length === 0
-        ? "Every question has an approved answer."
-        : `${open.length} ${open.length === 1 ? "question is" : "questions are"} still open. They are listed so a reader can see what this draft does not yet cover.`,
+        ? "Every question has an answer."
+        : `${open.length} ${open.length === 1 ? "question has" : "questions have"} no answer yet. They are listed so a reader can see what this draft does not yet cover.`,
       { size: 19, color: GREY, after: 180 },
     ),
     ...open.map((r) => para(`${[fix(r.source_label), questionWords(r)].filter(Boolean).join(" · ")}`, { size: 19, after: 60 })),
@@ -179,7 +181,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
       subtitle: rfp.issuer_name,
       lines: [
         `Generated ${teamDay()}`,
-        "Draft responses, approved items only.",
+        ...(rows.length ? [approvedCount === rows.length ? "Every answer is approved." : `${approvedCount} of ${rows.length} answers are approved. Each answer says whether it is.`] : []),
         ...(aiUnedited > 0 ? [`${aiUnedited} of ${rows.length} answers are AI-drafted and unchanged.`] : []),
       ],
     },
@@ -196,7 +198,20 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
     correlation_id: `export-${rfp_id}`,
     related_object_type: "export_file",
     // The answer versions this file carries, so "Start from last time" reuses what went out.
-    metadata: { path: path.relative(process.cwd(), file), approved_count: rows.length, not_yet_approved_count: open.length, ai_unedited_count: aiUnedited, exhibit_count: exhibits.length, key, response_item_ids: rows.map((r) => r.answer.response_item_id) },
+    metadata: { path: path.relative(process.cwd(), file), answer_count: rows.length, approved_count: approvedCount, unanswered_count: open.length, ai_unedited_count: aiUnedited, exhibit_count: exhibits.length, key, response_item_ids: rows.map((r) => r.answer.response_item_id) },
   });
   return file;
+}
+
+/** D-565: approval is said beside each answer, as a record; it never decides whether the answer is in the file. */
+const approvalWords = (status: string): string => (isApprovedStatus(status) ? "Approved" : "Not approved yet");
+
+/**
+ * What a Word document's event says it holds. A file made before D-565 held approved answers only: its
+ * `approved_count` was every answer and `not_yet_approved_count` the questions it left out.
+ */
+export function wordCounts(metadata: Record<string, unknown>): { answers: number; approved: number; unanswered: number } {
+  const n = (v: unknown) => Number(v ?? 0);
+  if (metadata.answer_count === undefined) return { answers: n(metadata.approved_count), approved: n(metadata.approved_count), unanswered: n(metadata.not_yet_approved_count) };
+  return { answers: n(metadata.answer_count), approved: n(metadata.approved_count), unanswered: n(metadata.unanswered_count) };
 }

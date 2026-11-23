@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { getDb } from "@/lib/domain/db";
 import { exportPage } from "@/lib/export/export-page";
+import { wordCounts } from "@/lib/export/docx";
 import { cookies } from "next/headers";
 import { EXPORT_NOTICES, exportNotice, REFUSAL_COOKIE, refusalWords, WORKBOOK_MISSING } from "@/lib/export/source-stored";
 import { ExportNotice } from "@/components/export/export-notice";
@@ -80,6 +81,7 @@ function FileRow({ name, what, tip, line, children }: { name: React.ReactNode; w
 }
 
 const n = (v: unknown) => Number(v ?? 0);
+const wordLine = (c: { answers: number; approved: number; unanswered: number }) => `${countLocale(c.answers, "answer")}, ${c.approved.toLocaleString()} approved, ${c.unanswered.toLocaleString()} with no answer`;
 
 /**
  * docs/ui/pages/submit.md (WO-UI-26). Submit › Export: a pre-flight line, the response files
@@ -100,7 +102,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
 
   const page = exportPage(db, rfp_id);
   if (!page) notFound();
-  const { questionnaires, questions, open, marks, docx, filled, copyOut, csv, preview, uploads, approvedCount, places, separate } = page;
+  const { questionnaires, questions, undrafted, marks, docx, filled, copyOut, csv, preview, uploads, approvedCount, places, separate } = page;
   // The Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
   // D-419: the files that go apart from the Word response, each under the name the proposal lists it by.
@@ -207,12 +209,13 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                 name="Word document"
                 what={
                   <>
-                    {open > 0 ? `${countLocale(open, "answer")} not yet approved are listed at the end.` : "Approved answers in requirement order, with sources and checks."}
+                    Every answer, approved or not, with sources and checks.
+                    {undrafted > 0 && <> {countLocale(undrafted, "question")} with no answer yet {undrafted === 1 ? "is" : "are"} listed at the end.</>}
                     {places.leftOut > 0 && <> {countLocale(places.leftOut, "answer")} that {places.leftOut === 1 ? "goes" : "go"} somewhere else {places.leftOut === 1 ? "is" : "are"} left out.</>}
                   </>
                 }
-                tip="Approved answers in requirement order, with sources and checks. Anything still open is listed at the end under “Not yet approved”."
-                line={docx && <FileLine event={docx} counts={`${n(docx.metadata.approved_count)} approved, ${n(docx.metadata.not_yet_approved_count)} not yet approved`} />}
+                tip="Each question’s latest answer in requirement order, with sources and checks. Each answer says if it is approved. Questions with no answer yet are listed at the end."
+                line={docx && <FileLine event={docx} counts={wordLine(wordCounts(docx.metadata))} />}
               >
                 {word && (
                   <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: readyToSend ? "outline" : "default", size: "sm" })}>
@@ -324,7 +327,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                           event={f}
                           counts={[
                             countLocale(n(f.metadata.cells_written), "cell") + " filled",
-                            Array.isArray(f.metadata.unslotted) && f.metadata.unslotted.length > 0 ? `${f.metadata.unslotted.length} approved ${f.metadata.unslotted.length === 1 ? "answer has" : "answers have"} no cell and ${f.metadata.unslotted.length === 1 ? "is" : "are"} in the Word document` : null,
+                            Array.isArray(f.metadata.unslotted) && f.metadata.unslotted.length > 0 ? `${f.metadata.unslotted.length} ${f.metadata.unslotted.length === 1 ? "answer has" : "answers have"} no cell and ${f.metadata.unslotted.length === 1 ? "is" : "are"} in the Word document` : null,
                           ]
                             .filter(Boolean)
                             .join(", ")}
