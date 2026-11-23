@@ -284,6 +284,7 @@ export async function decomposeRequirements(
       if (s && (!offList.has(s) || second.get(s) === "question")) groups.set(s, [...(groups.get(s) ?? []), id]);
     }
     const layouts = await layoutsFor(db, item.package_item_id, item.name);
+    const cellsByPerson = layouts.length ? cellsSetByPeople(db, rfp_id) : new Set<string>();
     const rowOf = new Map<string, string>();
     // Places in the reading order are given here, in the file's order, so a kept row met again stands among the new ones.
     const plan: Array<{ start: string; ids: string[]; requirement_id: string; fresh: boolean; at: number; title?: { requirement_id: string; at: number; words: string; rest: string } }> = [];
@@ -303,8 +304,11 @@ export async function decomposeRequirements(
         if (layouts.length) {
           const slot = answerSlotFor([...ids.map((id) => byShort.get(id)!.locator), byShort.get(ids[0])!.label ?? ""], layouts, item.checksum);
           const kept = db.select({ answer_slot: requirements.answer_slot }).from(requirements).where(eq(requirements.requirement_id, existing)).get();
-          // A kept row this read finds no cell for loses its old one, so its fill never writes a stale cell.
-          if (kept?.answer_slot && JSON.stringify(kept.answer_slot) !== JSON.stringify(slot)) db.update(requirements).set({ answer_slot: slot }).where(eq(requirements.requirement_id, existing)).run();
+          // A kept row this read finds no cell for loses its old one, so its fill never writes a stale cell. A kept row
+          // with no cell gains the one this read finds.
+          // D-561: a cell a person set or took off stays as they left it, whatever this read finds.
+          const gains = !kept?.answer_slot && !!slot;
+          if (!cellsByPerson.has(existing) && (kept?.answer_slot || gains) && JSON.stringify(kept?.answer_slot ?? null) !== JSON.stringify(slot)) db.update(requirements).set({ answer_slot: slot }).where(eq(requirements.requirement_id, existing)).run();
         }
         for (const p of passage_ids) owner.set(p, existing);
         for (const id of ids) rowOf.set(id, existing);
@@ -663,6 +667,16 @@ export function replacedWordings(db: Db, rfp_id: string): Array<{ requirement_id
     const before = (e.metadata.before ?? {}) as { requirement_text?: string; normalized_requirement?: string | null };
     return e.id && before.requirement_text ? [{ requirement_id: e.id, requirement_text: before.requirement_text, normalized_requirement: before.normalized_requirement ?? null }] : [];
   });
+}
+
+/** The rows whose answer cell a person set or took off (`requirement.edited`, not undone): a read of the file never gives one back. */
+function cellsSetByPeople(db: Db, rfp_id: string): Set<string> {
+  const edits = db
+    .select({ event_id: workflow_events.event_id, id: workflow_events.related_object_id, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "requirement.edited")))
+    .all();
+  return new Set(withoutReversed(edits).flatMap((e) => (e.id && Array.isArray(e.metadata.changed) && e.metadata.changed.includes("answer_slot") ? [e.id] : [])));
 }
 
 /** Required artifacts a person took off the list, by normalized name, so a re-run doesn't add them back. */
