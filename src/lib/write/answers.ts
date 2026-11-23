@@ -17,7 +17,7 @@ import { byLabel, labelFixer } from "@/lib/rfp/source-label";
 import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline";
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
 import { boxesOf } from "./checkbox-options";
-import { costLabel } from "@/lib/export/sheet-mark-words";
+import { costLabel, markChoices } from "@/lib/export/sheet-mark-words";
 import { peopleNames } from "@/lib/people/roster";
 
 /**
@@ -189,6 +189,7 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
             cost_by: q.sheet_cost_by,
             cost_at: q.sheet_cost_at,
             cost_label: q.answer_slot.marks.cost ? costLabel(q.answer_slot.marks) : null,
+            choices: markChoices(q.answer_slot.marks),
           }
         : null,
       character_limit: q.character_limit,
