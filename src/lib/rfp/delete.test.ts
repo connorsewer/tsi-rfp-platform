@@ -136,7 +136,10 @@ describe("deleting an RFP (D-145)", () => {
     expect(preview.crm_record_id).toBe("Z-1");
 
     expect(deleteRfp(db, { rfp_id: rfp.rfp_id, confirm: "yes", actor_id: NIKKI }, null).ok).toBe(false);
+    (db as unknown as { $client: import("better-sqlite3").Database }).$client.prepare(`insert into held_matches (name, key, stamp, match, put_at) values ('inbox@1', 'k', 's', 'null', 0)`).run();
     expect(deleteRfp(db, { rfp_id: rfp.rfp_id, confirm: " Delete ", actor_id: NIKKI }, null)).toMatchObject({ ok: true });
+    // The Inbox's stored matches were worked out for its answers too.
+    expect((db as unknown as { $client: import("better-sqlite3").Database }).$client.prepare(`select count(*) as n from held_matches`).get()).toEqual({ n: 0 });
 
     // No table but the spend ledger and the one audit event still names it.
     const client = (db as unknown as { $client: import("better-sqlite3").Database }).$client;

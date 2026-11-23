@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "ed99e154-00e3-487a-b959-526a5fb4762a",
+  "id": "241291b3-f72f-4757-b920-a221bdf9a0de",
   "prevId": "6d0e5b96-dd30-4347-ab11-6ae80439cb41",
   "tables": {
     "accounts": {
@@ -2556,6 +2556,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "writer_id": {
+          "name": "writer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "approver_id": {
           "name": "approver_id",
           "type": "text",
@@ -2612,13 +2619,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
-        },
-        "writer_id": {
-          "name": "writer_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
           "autoincrement": false
         }
       },
@@ -5053,27 +5053,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "origin": {
-          "name": "origin",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "label": {
-          "name": "label",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "department_id": {
-          "name": "department_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
         }
       },
       "indexes": {
@@ -5084,31 +5063,9 @@
             "fact_id"
           ],
           "isUnique": false
-        },
-        "fact_requests_origin_idx": {
-          "name": "fact_requests_origin_idx",
-          "columns": [
-            "origin",
-            "status"
-          ],
-          "isUnique": false
         }
       },
-      "foreignKeys": {
-        "fact_requests_department_id_departments_department_id_fk": {
-          "name": "fact_requests_department_id_departments_department_id_fk",
-          "tableFrom": "fact_requests",
-          "tableTo": "departments",
-          "columnsFrom": [
-            "department_id"
-          ],
-          "columnsTo": [
-            "department_id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
@@ -5132,6 +5089,13 @@
         },
         "backup_id": {
           "name": "backup_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "writer_id": {
+          "name": "writer_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -5164,13 +5128,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
-        },
-        "writer_id": {
-          "name": "writer_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
           "autoincrement": false
         }
       },
@@ -5593,6 +5550,68 @@
         }
       },
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "held_matches": {
+      "name": "held_matches",
+      "columns": {
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "stamp": {
+          "name": "stamp",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "match": {
+          "name": "match",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "put_at": {
+          "name": "put_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "held_matches_put_idx": {
+          "name": "held_matches_put_idx",
+          "columns": [
+            "name",
+            "put_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "held_matches_name_key_pk": {
+          "columns": [
+            "name",
+            "key"
+          ],
+          "name": "held_matches_name_key_pk"
+        }
+      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
