@@ -23,6 +23,8 @@ function commercial(): Passage[] {
   const body = read.passages.filter((p) => p.shape !== "furniture");
   const from = body.findIndex((p) => p.text.startsWith("(a) Commercial Transactions."));
   const to = body.findIndex((p, k) => k > from && p.label === "b");
+  expect(from).toBeGreaterThanOrEqual(0);
+  expect(to).toBeGreaterThan(from);
   return body.slice(from, to);
 }
 

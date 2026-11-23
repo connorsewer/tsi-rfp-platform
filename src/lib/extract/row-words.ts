@@ -64,7 +64,8 @@ export function rowWords(ps: RowPassage[]): string {
   const out: string[] = [];
   let words: string[] = [];
   const flush = () => {
-    const w = withoutStrayBullets(words.join(" "));
+    // Stray bullets come off the run as a whole, as `sameKey` takes them off, so a row read before still matches.
+    const w = withoutStrayBullets(words.join(" ").replace(/\n /g, "\n"));
     if (w) out.push(w);
     words = [];
   };
@@ -78,8 +79,9 @@ export function rowWords(ps: RowPassage[]): string {
       continue;
     }
     if (parts[i].text === "o") continue;
-    // D-571: a passage with its own number or bullet starts its own line.
-    if (i > 0 && parts[i].p.body_start > 0) flush();
+    // D-571: a passage with its own number or bullet starts its own line, in the same run of words, so a
+    // fill-in table's labels still follow their question.
+    if (words.length && parts[i].p.body_start > 0) words[words.length - 1] += "\n";
     words.push(parts[i].text);
   }
   flush();
