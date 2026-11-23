@@ -10,7 +10,7 @@ import { txDb } from "@/lib/domain/tx";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import type { Principal } from "@/lib/actions/principal";
-import { answer_comments, department_asks, answer_outcome_marks, matrix_notes, required_artifacts, requirement_gates, requirement_links, requirements, response_items, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
+import { answer_comments, department_asks, answer_outcome_marks, expert_documents, matrix_notes, required_artifacts, requirement_gates, requirement_links, requirements, response_items, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
 import { provisionOf, providedState, type ProvidedState } from "@/lib/library/artifacts";
 import { DETAIL_FIELDS } from "./details";
 import { reverseMoved } from "./move";
@@ -169,6 +169,10 @@ function bringBack(db: Db, e: WorkflowEventRow, by: Pick<Reversing, "principal" 
   putBackSetAside(db, id, { principal: by.principal, correlation_id: e.correlation_id });
   // D-545: and the gate decision and department items the removal settled.
   putBackGateWithRow(db, e, by.principal.actor_id);
+  // D-564: and an expert request a heading join moved to the kept heading names this heading again.
+  const sections = Array.isArray(m.sections_moved) ? m.sections_moved.filter((x): x is string => typeof x === "string") : [];
+  if (sections.length && typeof m.joined_into === "string")
+    db.update(expert_documents).set({ heading_requirement_id: id }).where(and(inArray(expert_documents.expert_document_id, sections), eq(expert_documents.heading_requirement_id, m.joined_into))).run();
   appendEvent(db, by.principal, {
     rfp_id: e.rfp_id,
     event_type: "requirement.added",

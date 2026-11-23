@@ -23,11 +23,12 @@ describe("joinPair (D-427)", () => {
     expect(joinPair(row("h", "heading", ["a"], true), null, q)).toBeNull();
     expect(joinPair(row("x", "heading", ["z"]), null, q)).toBeNull();
   });
-  it("offers a heading the heading below it, unless that one's section went to an expert (D-564)", () => {
+  it("offers a heading the heading below it, also when that one's section went to an expert (D-564)", () => {
     const x = row("x", "heading", ["z"]);
     const y = row("y", "heading", ["w"]);
     expect(joinPair(x, null, y)).toEqual({ first: x, next: y, heading: false });
-    expect(joinPair(x, null, row("y", "heading", ["w"], true))).toBeNull();
+    const sent = row("y", "heading", ["w"], true);
+    expect(joinPair(x, null, sent)).toEqual({ first: x, next: sent, heading: false });
   });
 });
 

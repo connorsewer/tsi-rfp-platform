@@ -179,12 +179,15 @@ describe("joining heading rows", () => {
     expect(get(db, top.requirement_id)).toMatchObject({ source_label: "2.2", requirement_text: "Toll services 2.2.1 Scope of Work" });
   });
 
-  it("refuses a lower heading whose section went to an expert, changing nothing", () => {
+  it("joins a lower heading whose section went to an expert: the request names the kept heading, and Undo names the lower one again", () => {
     const { db, rfp_id, top, title } = headings();
     const person = db.insert(people).values({ name: "Lisa Reese" }).returning().get();
-    db.insert(expert_documents).values({ rfp_id, person_id: person.person_id, heading_requirement_id: title.requirement_id, title: "Scope of Work", mode: "items", created_by: "nikki.parker" }).run();
+    const sent = db.insert(expert_documents).values({ rfp_id, person_id: person.person_id, heading_requirement_id: title.requirement_id, title: "Scope of Work", mode: "items", created_by: "nikki.parker" }).returning().get();
+    const headingOf = () => db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, sent.expert_document_id)).get()!.heading_requirement_id;
     const r = joinRows(db, { rfp_id, requirement_ids: [top.requirement_id, title.requirement_id], actor_id: "nikki.parker" });
-    expect(r).toEqual({ ok: false, message: "#2 cannot be joined in. Its section was sent to an expert." });
-    expect(db.select().from(workflow_events).all()).toHaveLength(0);
+    expect(r).toMatchObject({ ok: true, message: "2 headings joined into one: 2.2.1 Scope of Work. The section sent to an expert is now this heading's section." });
+    expect(headingOf()).toBe(top.requirement_id);
+    expect(unjoinRows(db, nikki, { rfp_id, batch: r.batch! }).ok).toBe(true);
+    expect(headingOf()).toBe(title.requirement_id);
   });
 });

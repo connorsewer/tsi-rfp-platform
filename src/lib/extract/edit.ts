@@ -568,7 +568,7 @@ type Row = typeof requirements.$inferSelect;
 export function planJoin(
   db: Db,
   input: { rfp_id: string; requirement_ids: readonly string[] },
-): string | { into: Row; joined: Row[]; text: string; source_label?: string | null; parent_requirement_id?: string | null; children?: string[] } {
+): string | { into: Row; joined: Row[]; text: string; source_label?: string | null; parent_requirement_id?: string | null; children?: string[]; sections?: Map<string, string[]> } {
   const ids = [...new Set(input.requirement_ids)];
   if (ids.length < 2) return "Pick two or more rows to join.";
   if (ids.length > JOIN_MOST) return `Join up to ${JOIN_MOST} rows at a time.`;
@@ -619,19 +619,28 @@ const HEADING_ONLY = "A heading joins only with headings, or with the question c
 const sectionSent = (db: Db, heading: Row) =>
   !!db.select({ id: expert_documents.expert_document_id }).from(expert_documents).where(eq(expert_documents.heading_requirement_id, heading.requirement_id)).get();
 
+/** D-564: the expert requests that name each heading, by heading. */
+function sentSections(db: Db, headings: readonly Row[]): Map<string, string[]> {
+  const ids = headings.map((h) => h.requirement_id);
+  const out = new Map<string, string[]>();
+  for (const d of db.select({ id: expert_documents.expert_document_id, heading: expert_documents.heading_requirement_id }).from(expert_documents).where(inArray(expert_documents.heading_requirement_id, ids)).all())
+    if (d.heading) out.set(d.heading, [...(out.get(d.heading) ?? []), d.id]);
+  return out;
+}
+
 /**
  * D-564. Heading rows the read cut apart ("2.2.1" over "Scope of Work") made one heading: the top
  * keeps its id, level and print setting and takes the others' words on one line. A lower heading's own number goes in
  * front of its words when the top keeps another, so no number is lost. The rows under a lower heading already fall under
  * the top by position; rows the read or a person tied to it (`parent_requirement_id`) are tied to the top, so a draft
- * reads the whole heading above it. A section sent to an expert names its heading, so that heading is not joined in.
+ * reads the whole heading above it. An expert request that names a lower heading's section names the kept heading
+ * instead, so the expert keeps the rows they were sent (D-545: a send never stops a join); Undo names the lower one again.
  */
-function planHeadingJoin(db: Db, rows: Row[], name: (x: Row) => string): string | { into: Row; joined: Row[]; text: string; source_label: string | null; children: string[] } {
+function planHeadingJoin(db: Db, rows: Row[], name: (x: Row) => string): string | { into: Row; joined: Row[]; text: string; source_label: string | null; children: string[]; sections: Map<string, string[]> } {
   const [into, ...joined] = rows;
   for (const h of joined) {
     const why = hangsOff(requirementDependents(db, h.requirement_id));
     if (why) return `${name(h)} cannot be joined in. ${why} that depend on it.`;
-    if (sectionSent(db, h)) return `${name(h)} cannot be joined in. Its section was sent to an expert.`;
   }
   const source_label = into.source_label ?? joined.find((h) => h.source_label)?.source_label ?? null;
   const words = (h: Row) => {
@@ -648,7 +657,7 @@ function planHeadingJoin(db: Db, rows: Row[], name: (x: Row) => string): string 
     .all()
     .filter((c) => c.status !== REMOVED_STATUS && !gone.includes(c.id))
     .map((c) => c.id);
-  return { into, joined, text, source_label, children };
+  return { into, joined, text, source_label, children, sections: sentSections(db, joined) };
 }
 
 /**
@@ -677,6 +686,9 @@ export function joinRows(db: Db, input: Via & { rfp_id: string; requirement_ids:
       if (requirementDependents(txDb(tx), j.requirement_id).signet) setAsideSignetWork(txDb(tx), j.requirement_id, asActor(input.actor_id, correlation_id, input.via));
       tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, j.requirement_id)).run();
     }
+    // D-564: an expert request on a heading joined in names the kept heading; the heading's removal records which, for Undo.
+    const moved = [...(plan.sections?.values() ?? [])].flat();
+    if (moved.length) tx.update(expert_documents).set({ heading_requirement_id: r.requirement_id }).where(inArray(expert_documents.expert_document_id, moved)).run();
     // D-564: rows tied to a heading joined in are tied to the kept one; each is its own edit, which Undo of the join takes back.
     for (const id of plan.children ?? []) {
       const child = tx.select({ parent: requirements.parent_requirement_id }).from(requirements).where(eq(requirements.requirement_id, id)).get();
@@ -721,14 +733,24 @@ export function joinRows(db: Db, input: Via & { rfp_id: string; requirement_ids:
         reason: `Joined into ${name(r)}`,
         related_object_type: "requirement",
         related_object_id: j.requirement_id,
-        metadata: { text: j.requirement_text, label: j.source_label, kind: j.kind, heading_level: j.heading_level, status: j.status, joined_into: r.requirement_id, ...(gates.get(j.requirement_id) ? { gate_with_row: gates.get(j.requirement_id) } : {}) },
+        metadata: {
+          text: j.requirement_text,
+          label: j.source_label,
+          kind: j.kind,
+          heading_level: j.heading_level,
+          status: j.status,
+          joined_into: r.requirement_id,
+          ...(gates.get(j.requirement_id) ? { gate_with_row: gates.get(j.requirement_id) } : {}),
+          ...(plan.sections?.get(j.requirement_id) ? { sections_moved: plan.sections.get(j.requirement_id) } : {}),
+        },
       });
     }
     return [...gates.values()].some(Boolean);
   });
   // D-564: a heading's number is often not its own label, so the heading is named by its words.
   const said = r.kind === "heading" ? `${joined.length + 1} headings joined into one: ${text.length > 80 ? `${text.slice(0, 79).trimEnd()}…` : text}.` : `${joined.length + 1} rows joined into ${name(r)}.`;
-  return { ok: true, message: `${said}${gated ? GATES_WENT : ""}`, requirement_id: r.requirement_id, batch: correlation_id };
+  const sent = plan.sections?.size ? " The section sent to an expert is now this heading's section." : "";
+  return { ok: true, message: `${said}${sent}${gated ? GATES_WENT : ""}`, requirement_id: r.requirement_id, batch: correlation_id };
 }
 
 /**
