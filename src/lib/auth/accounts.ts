@@ -273,7 +273,8 @@ export function signIn(db: Db, input: { email: string; password: string; address
     return { ok: false, message: LOCKED };
   }
   if (!right || !a) {
-    if (a) wrongPassword(db, a, now);
+    // Every account at the address counts the miss, so a twin can't be guessed at past the other's lock.
+    if (owned.length) for (const o of owned) wrongPassword(db, o, now);
     else if (email) unknownEmails.hit(unknownKey(email), now.getTime());
     signInRefused(db, a ?? null, address, now);
     return { ok: false, message: "That email and password do not match." };

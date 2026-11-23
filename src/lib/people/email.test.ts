@@ -58,6 +58,9 @@ describe("the database reads the same key", () => {
     expect(signIn(db, { email: "élodie@example.com", password: "the first long password 2026" }).ok).toBe(true);
     expect(signIn(db, { email: "élodie@example.com", password: "the second long password 2026" }).ok).toBe(true);
     expect(signIn(db, { email: "élodie@example.com", password: "neither of the two passwords" }).ok).toBe(false);
+    // A miss counts on both, so ten misses lock both and the lock holds for either password.
+    for (let i = 0; i < 10; i++) signIn(db, { email: "élodie@example.com", password: "neither of the two passwords" });
+    expect(signIn(db, { email: "élodie@example.com", password: "the second long password 2026" }).ok).toBe(false);
   });
 
   it("does not add the same person twice under one address in another case", () => {
