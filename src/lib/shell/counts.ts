@@ -87,7 +87,7 @@ export function railActs(db: Db, who: string | Viewer, now: Date = new Date(), d
   const hit = byViewer.get(whoKey);
   if (hit && hit.events === stamp.events && hit.rest === stamp.rest && hit.minute === minute) return { acts: hit.acts, held: false };
   const work = (at: Date, s: { events: string; rest: string }) => {
-    const acts = timed("shell", "rail acts worked out", () => openActs(db, viewer, at), () => ({ deferred: !!defer }), SLOW_READ_MS);
+    const acts = timed("shell", "rail acts worked out", () => openActs(db, viewer, at, { held: true }), () => ({ deferred: !!defer }), SLOW_READ_MS);
     byViewer.set(whoKey, { events: s.events, rest: s.rest, minute: at.toISOString().slice(0, 16), acts });
     return acts;
   };
