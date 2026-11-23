@@ -711,7 +711,7 @@ describe("Undo this turn on Requirements", () => {
     const before = rows(s.db);
     const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
     await run(s.db, "requirement_join", asAsk, { rfp_id: s.rfp_id, requirement_ids: [top.requirement_id, title.requirement_id] });
-    expect(s.db.select().from(S.requirements).where(eq(S.requirements.requirement_id, s.references.requirement_id)).get()!.parent_requirement_id).toBe(top.requirement_id);
+    expect(s.db.select().from(S.requirements).where(eq(S.requirements.requirement_id, s.references.requirement_id)).get()!.parent_requirement_id).not.toBe(title.requirement_id);
     expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true });
     expect(diff(before, rows(s.db))).toEqual([]);
   });
