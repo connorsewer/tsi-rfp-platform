@@ -5,9 +5,9 @@ import type { Db } from "@/lib/domain/db";
 import { requirements } from "@/lib/domain/schema";
 import { named } from "@/lib/extract/requirement-previews";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
-import { COST_WORDS, costLabel, costWords, MARK_WORDS, SHEET_MARKS, type SheetMark, type SlotMarks } from "./sheet-mark-words";
+import { COST_WORDS, costLabel, costWords, MARK_WORDS, markWord, SHEET_MARKS, type SheetMark, type SlotMarks } from "./sheet-mark-words";
 
-export { costLabel, MARK_WORDS, SHEET_MARKS, type SheetMark };
+export { costLabel, MARK_WORDS, markWord, SHEET_MARKS, type SheetMark };
 
 /**
  * D-451. The X marks a buyer's spreadsheet asks for beside each answer (NJNG Appendix 1: YES (PARTIAL),
@@ -38,11 +38,19 @@ export function markRow(db: Db, rfp_id: string, requirement_id: string): Require
   return r;
 }
 
+/** The words that say this row's sheet has no column for that mark (a two-mark sheet has no "Yes, partly"); null when it has one. */
+export function missingMark(r: Requirement, m: SlotMarks, mark: SheetMark): string | null {
+  return m[mark] ? null : `The buyer's spreadsheet has no ${MARK_WORDS[mark]} column for ${named(r)}.`;
+}
+
 /** A person chooses the row's X, or (`mark` null, a person only) takes it off. Exactly one of the three, by the input's type. */
 export function setSheetMark(db: Db, principal: Principal, input: { rfp_id: string; requirement_id: string; mark: SheetMark | null }): Said {
   const r = markRow(db, input.rfp_id, input.requirement_id);
   if ("refusal" in r) return { ok: false, message: r.refusal };
-  if (r.sheet_mark === input.mark) return { ok: true, message: input.mark ? `${named(r)} is already marked ${MARK_WORDS[input.mark]}.` : `${named(r)} has no mark.` };
+  const m = marksOf(r)!;
+  const gone = input.mark && missingMark(r, m, input.mark);
+  if (gone) return { ok: false, message: gone };
+  if (r.sheet_mark === input.mark) return { ok: true, message: input.mark ? `${named(r)} is already marked ${markWord(m, input.mark)}.` : `${named(r)} has no mark.` };
   const at = new Date().toISOString();
   db.transaction((tx) => {
     tx.update(requirements)
@@ -59,7 +67,7 @@ export function setSheetMark(db: Db, principal: Principal, input: { rfp_id: stri
       metadata: { label: r.source_label, before: r.sheet_mark, after: input.mark, was_by: r.sheet_mark_by, was_at: r.sheet_mark_at },
     });
   });
-  return { ok: true, message: input.mark ? `${named(r)} is marked ${MARK_WORDS[input.mark]} in the buyer's spreadsheet.` : `${named(r)} has no mark now.` };
+  return { ok: true, message: input.mark ? `${named(r)} is marked ${markWord(m, input.mark)} in the buyer's spreadsheet.` : `${named(r)} has no mark now.` };
 }
 
 /** A person answers the buyer's Additional cost column, or (`cost` null) takes the answer off so the cell stays empty. */
@@ -94,7 +102,7 @@ export function markWrites(r: Pick<Requirement, "answer_slot" | "sheet_mark" | "
   const m = marksOf(r);
   if (!m) return [];
   const out: Array<{ cell: string; text: string }> = [];
-  if (r.sheet_mark) for (const k of SHEET_MARKS) out.push({ cell: m[k], text: k === r.sheet_mark ? "X" : "" });
+  if (r.sheet_mark) for (const k of SHEET_MARKS) { const cell = m[k]; if (cell) out.push({ cell, text: k === r.sheet_mark ? "X" : "" }); }
   // An empty Additional cost writes nothing to the cell: the buyer's file keeps what it had there.
   if (m.cost && r.sheet_cost !== null) out.push({ cell: m.cost, text: r.sheet_cost ? "X" : "" });
   return out;

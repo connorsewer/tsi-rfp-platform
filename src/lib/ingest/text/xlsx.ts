@@ -61,14 +61,21 @@ export interface QuestionnaireLayout {
   row_count: number;
 }
 
-/** Column letters, plus the cost column's header in the buyer's own words, which Draft shows as its label. */
-export interface MarkColumns { partial: string; fully: string; no: string; cost?: string; cost_label?: string }
+/**
+ * Column letters, plus the cost column's header in the buyer's own words, which Draft shows as its label.
+ * A sheet with two marks (D-562: "Does Not Meet Qualification" / "Meets Qualification") has no partial column,
+ * and `words` keeps each mark's header in the buyer's words, which Draft shows on its choices.
+ */
+export interface MarkColumns { partial?: string; fully: string; no: string; cost?: string; cost_label?: string; words?: { fully: string; no: string } }
 
 const MARK_PARTIAL = /^yes\b.*\bpartial(ly)?\b/i;
 const MARK_FULLY = /^yes\b.*\bfully\b/i;
 // "NO" exactly: "No." heads an item number column (ID_HEADER), never a mark.
 const MARK_NO = /^no$/i;
 const MARK_COST = /^additional\s+costs?\b/i;
+// D-562: "Meets Requirement" / "Does Not Meet Requirement", "Meets Qualification" / "Does Not Meet Qualification".
+const MARK_MEETS = /^meets\b/i;
+const MARK_DOES_NOT_MEET = /^does\s+not\s+meet\b/i;
 
 /** D-451: the exactly-one set of X columns on a header row, and the optional additional cost column. Each must be one column only. */
 export function markColumns(header: string[]): MarkColumns | null {
@@ -81,12 +88,17 @@ export function markColumns(header: string[]): MarkColumns | null {
     const c = at(re);
     return c ? columnLetter(c) : null;
   };
+  const cost = at(MARK_COST);
+  const costPart = cost ? { cost: columnLetter(cost), cost_label: words(header[cost - 1]) } : {};
   const partial = one(MARK_PARTIAL);
   const fully = one(MARK_FULLY);
   const no = one(MARK_NO);
-  if (!partial || !fully || !no) return null;
-  const cost = at(MARK_COST);
-  return { partial, fully, no, ...(cost ? { cost: columnLetter(cost), cost_label: words(header[cost - 1]) } : {}) };
+  if (partial && fully && no) return { partial, fully, no, ...costPart };
+  // Two marks: Meets is "fully", Does Not Meet is "no", each shown in the buyer's words.
+  const meets = at(MARK_MEETS);
+  const doesNot = at(MARK_DOES_NOT_MEET);
+  if (!meets || !doesNot) return null;
+  return { fully: columnLetter(meets), no: columnLetter(doesNot), ...costPart, words: { fully: words(header[meets - 1]), no: words(header[doesNot - 1]) } };
 }
 
 const QUESTION_HEADER = /requirement|crit[ie]+r|question|capabilit|outcome|description|item/i;
