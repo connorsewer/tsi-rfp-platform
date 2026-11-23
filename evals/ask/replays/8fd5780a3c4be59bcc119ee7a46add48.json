@@ -1,0 +1,77 @@
+{
+ "key": "8fd5780a3c4be59bcc119ee7a46add48",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_008f89b697a91af4006b02755bb11887d1b8047e34680b36a8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_008f89b697a91af4006b02755bb11887d1b8047e34680b36a8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_008f89b697a91af4006b02755bb11887d1b8047e34680b36a8",
+   "delta": "I could not find a setting for your personal time zone. Workspace shows the team time zone as America/Chicago, but I do not know where a personal time zone is set. [[/settings]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_008f89b697a91af4006b02755bb11887d1b8047e34680b36a8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_008f89b697a91af4006b02755bb11887d1b8047e34680b36a8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6526,
+     "noCache": 3,
+     "cacheRead": 6418,
+     "cacheWrite": 105
+    },
+    "outputTokens": {
+     "total": 44,
+     "text": 44,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6526,
+     "input_tokens_details": {
+      "cache_write_tokens": 105,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 105
+      },
+      "cached_tokens": 6418
+     },
+     "output_tokens": 44,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6570
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_008f89b697a91af4006b02755b0a4087d1a93f3c301f2fcff0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

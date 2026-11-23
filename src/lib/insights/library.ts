@@ -7,7 +7,7 @@ import { libraryHealth, type LibraryHealth } from "@/lib/library/load";
 import { ownerSuggestions } from "@/lib/library/owner-suggest";
 import { recheckDue } from "@/lib/library/review-cadence";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/signals";
-import { dayInZone, startOfDayIn, teamZone } from "@/lib/time/zone";
+import { dayInZone, instantMs, startOfDayIn, teamZone } from "@/lib/time/zone";
 import { libraryGaps, type GapGroup } from "./gaps";
 import { sentSinceCached, usedOf } from "@/lib/library/used";
 
@@ -129,7 +129,7 @@ export function libraryInsights(db: Db, now = new Date()): LibraryInsights {
     months.push({ label: new Date(starts[i]).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }), count: 0, overdue: false });
   }
   for (const it of approved) {
-    const t = new Date(it.due!).getTime();
+    const t = instantMs(it.due);
     if (Number.isNaN(t)) continue;
     if (t < nowMs) months[0].count++;
     else {

@@ -4,11 +4,14 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { finalQaStatus, signOffFinalQa, signOffRefusal, startFinalQa } from "@/lib/export/final-qa";
-import { blocksSubmission, confirmNoArtifacts, submissionChecklist } from "@/lib/export/submission";
+import { confirmNoArtifacts, sendRowsOpen, submissionChecklist } from "@/lib/export/submission";
 import { switchMatrix } from "@/lib/export/matrix";
 import { attachLibraryDocument } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { openWork, stopping } from "./open-work";
+
+/** A row's own flags: it can stop the send and is not met. Open work must say the same (D-481 step 5: sendRowsOpen). */
+const flagged = (i: { blocking: boolean; ok: boolean }) => i.blocking && !i.ok;
 
 // D-481 recorded these as main had them, before D-528: the old way (FINAL_QA_START=press).
 // The old way pinned: final QA by the press, and Send listing every check (D-528, D-529 off).
@@ -154,7 +157,7 @@ function seed(open: Open, state: "drafting" | "final_qa" = "final_qa", signedOff
 
 const stops = (db: Db, rfp_id: string) =>
   submissionChecklist(db, rfp_id, NOW)
-    .filter(blocksSubmission)
+    .filter(flagged)
     .map((i) => `${i.key}: ${i.detail}`);
 
 describe("D-481 step 2: open work changes no stop and no word (recorded on main 9a8b495e)", () => {
@@ -215,8 +218,10 @@ describe("D-481 step 2: open work changes no stop and no word (recorded on main 
       expect(startFinalQa(start.db, { rfp_id: start.rfp_id, started_by: NIKKI }).ok).toBe(true);
       expect(recorded(start.db, "final_qa.started")).toEqual(before);
       const { db, rfp_id } = seed(open);
-      const rows = submissionChecklist(db, rfp_id, NOW).filter(blocksSubmission).map((i) => i.key);
+      const rows = submissionChecklist(db, rfp_id, NOW).filter(flagged).map((i) => i.key);
       expect(rows).toEqual(stopping(openWork(db, rfp_id, NOW), "send").map((i) => i.check));
+      // The pages, the Authorize form and the authorization read the same rows, in the same order.
+      expect(sendRowsOpen(db, rfp_id, submissionChecklist(db, rfp_id, NOW), NOW).map((i) => i.key)).toEqual(rows);
     },
   );
 

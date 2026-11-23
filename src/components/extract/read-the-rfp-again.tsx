@@ -55,7 +55,7 @@ export function ReadTheRfpAgain({
       router.refresh();
     });
   // In a list toolbar, below a tablet's width it waits in More.
-  const inMore = useToolbarAct(() => <DropdownMenuItem onClick={ask}>Read the RFP again…</DropdownMenuItem>, true, undefined, always);
+  const inMore = useToolbarAct(() => <DropdownMenuItem onClick={ask}>Read the RFP again…</DropdownMenuItem>, { always });
   return (
     <>
       <Button

@@ -13,6 +13,7 @@ import { APPROVE_OVER_FLAGS, CONDITIONS_PREFIX } from "./trust-decision";
 import { recordEvent } from "@/lib/domain/events";
 import { refreshAnswerLinks } from "@/lib/library/fact-links";
 import { txDb } from "@/lib/domain/tx";
+import { recheckDayIso } from "@/lib/library/recheck-day";
 
 export { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, isApproval, type BulkTrustChoice, type TagField };
 
@@ -127,7 +128,7 @@ function indexTags(db: Db, rows: Array<typeof content_items.$inferSelect>) {
 }
 
 /** `YYYY-MM-DD` at noon UTC, so the day reads the same in every US time zone. */
-export const reviewDateIso = (day: string) => `${day}T12:00:00.000Z`;
+export const reviewDateIso = recheckDayIso;
 
 export function bulkSetReviewDate(db: Db, input: { ids: string[]; date: string | null; actor_id: string; reason?: string }): BulkResult {
   const refused = check(input.ids, input.actor_id);

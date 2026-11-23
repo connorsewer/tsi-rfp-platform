@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { useZone } from "@/components/shell/zone";
 import { Tip } from "@/components/tsi/tip";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
+import { CheckedPick } from "@/components/write/fact-keeping";
 
 type Result = { ok: boolean; message: string; admin?: true };
 
@@ -75,7 +76,6 @@ export function FactSteward({ data }: { data: FactEvidence }) {
       router.refresh();
     });
 
-  const checked = steward.checked_at ? `${monthDayYear(steward.checked_at, zone)}${steward.checked_by ? ` by ${actorName(steward.checked_by)}` : ""}` : "Never";
   const due = steward.due_at ? monthDayYear(steward.due_at, zone) : "Now";
   const overdue = steward.state === "due";
 
@@ -99,7 +99,11 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           <dt className="text-muted-foreground">Backup</dt>
           <dd className={cn(!steward.backup && "text-tertiary")}>{steward.backup?.name ?? "None"}</dd>
           <dt className="text-muted-foreground">Checked</dt>
-          <dd>{checked}</dd>
+          {/* L-34: the row's Last checked picker, here too, so a past check can be recorded while the column is not drawn. */}
+          <dd className="flex min-w-0 flex-wrap items-baseline gap-x-1">
+            <CheckedPick factId={fact.fact_id} label={fact.label} steward={steward} canEdit={data.can_edit === true} />
+            {steward.checked_at && steward.checked_by && <span className="text-muted-foreground">by {actorName(steward.checked_by)}</span>}
+          </dd>
           <dt className="text-muted-foreground">Next check</dt>
           <dd className={cn(overdue && steward.owner && "font-semibold")}>
             {overdue ? (steward.due_at ? `Due since ${due}` : "Due now") : due}

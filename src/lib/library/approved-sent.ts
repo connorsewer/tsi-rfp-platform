@@ -81,7 +81,8 @@ export function approveSentProposal(
   // Read before the Inbox decisions below turn their pieces into "same".
   const sameIds = [...new Set(rows.filter((r) => r.match === "same" && r.content_item_id).map((r) => r.content_item_id!))];
   const pieceIds = new Set(rows.map((r) => `shipped_answer:${r.shipped_answer_id}`));
-  const offered = libraryInbox(db).open.filter((c) => pieceIds.has(c.id));
+  // A bulk act with nobody looking at each answer: every match is read against the library as it is now.
+  const offered = libraryInbox(db, { fresh: true }).open.filter((c) => pieceIds.has(c.id));
   // A new piece the Inbox does not offer is at the fold line with an entry: nearly its words already (D-254).
   const offeredIds = new Set(offered.map((c) => c.id));
   // Code SHOULD (D-380): the Inbox also leaves out pieces too short to be an answer; those are not "nearly the same".

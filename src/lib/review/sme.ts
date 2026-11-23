@@ -12,7 +12,7 @@ import { policy } from "@/config/policy";
 import { coverFor, rfpLob } from "@/lib/people/directory";
 import type { SmeReplyRead } from "./sme-check";
 import { plainText } from "@/lib/text/rich";
-import { teamZone, dayInZone, endOfDayOrNull } from "@/lib/time/zone";
+import { dayInZone, endOfDayOrNull, instantMs, teamZone } from "@/lib/time/zone";
 import { dueAtFor, dueRefusal, usualDueAt } from "./due-choice";
 import { recordEvent } from "@/lib/domain/events";
 import { label } from "@/lib/rfp/labels";
@@ -389,7 +389,7 @@ export function setQuestionDue(db: Db, input: { sme_question_id: string; due: st
   if (input.due.trim() < dayInZone(now, teamZone())) return { ok: false, error: "Pick today or a later day." };
   if (existing.due_at === due_at) return { ok: true, question: existing, changed: false, links: [] };
 
-  const waiting = existing.status === "overdue" && Date.parse(due_at) > now.getTime();
+  const waiting = existing.status === "overdue" && instantMs(due_at) > now.getTime();
   const question = db
     .update(sme_questions)
     .set({ due_at, ...(waiting ? { status: "awaiting_response" as const } : {}) })

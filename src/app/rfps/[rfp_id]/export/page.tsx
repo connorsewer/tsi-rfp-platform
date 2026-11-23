@@ -1,4 +1,5 @@
 import { countLocale } from "@/lib/format/count";
+import { NOTHING_OPEN } from "@/lib/rfp/open-work-lines";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
@@ -116,7 +117,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
   const checklistHref = `/rfps/${rfp_id}/submission`;
 
   // S5a: an open RFP's Export leads with what is still open, so it has no rail; the lines the open list does not say sit under it.
-  const readyToSend = !!send && send.stops.length === 0 && !send.authorized;
+  const readyToSend = !!send && send.ready && !send.authorized;
   const hasNotes = places.toConfirm > 0 || places.placedBySignet > 0 || marks.unmarked > 0 || marks.no_cost > 0;
   const sendNotes = (
     <>
@@ -181,11 +182,11 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
       <StageColumns rail={rail} railLabel="Checks before export, and the export">
         <div className="flex flex-col gap-card-gap">
           {send && (
-            <Section id="s-stops" title={send.stops.length === 0 ? "Nothing is open before the send." : `${countLocale(send.stops.length, "thing")} still open before the send.`}>
+            <Section id="s-stops" title={send.ready ? NOTHING_OPEN : `${countLocale(send.stops.length, "thing")} still open before the send.`}>
               {/* Clear and with no notes, the title is the whole card (Design). */}
-              {(send.stops.length > 0 || hasNotes) && (
+              {(!send.ready || hasNotes) && (
                 <>
-                  {send.stops.length > 0 && (
+                  {!send.ready && (
                     <ul className="flex flex-col">
                       {send.stops.map((stop) => (
                         <li key={stop.key} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-border py-2 text-table first:border-t-0 first:pt-0">
@@ -364,7 +365,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                 // D-545: authorizing in Signet is a record, never a step the send waits on; a receipt can be recorded without one.
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   {/* Rule 8: Signet never sends, so the press names the record it makes. */}
-                  {send.stops.length === 0 && <p className="w-full text-table text-pretty">Ready to send.</p>}
+                  {send.ready && <p className="w-full text-table text-pretty">Ready to send.</p>}
                   <Link href={`${checklistHref}#s-authorize`} className={cn(buttonVariants({ variant: "default", size: "sm" }), "w-fit")}>
                     Authorize the submission
                   </Link>

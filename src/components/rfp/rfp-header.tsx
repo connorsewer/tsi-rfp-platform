@@ -15,6 +15,7 @@ import type { RfpFrame } from "@/lib/rfp/frame";
 import { formatDeadlineTime, tsiDeadlineTime } from "./dates";
 import { DeadlineChip } from "@/components/tsi/deadline-chip";
 import { YourMoveChip } from "./your-move-chip";
+import { OpenWorkChip, type OpenWorkView } from "./open-work-chip";
 import { label } from "./labels";
 import { monthDayYear } from "@/lib/format/date";
 import { Tip } from "@/components/tsi/tip";
@@ -24,9 +25,9 @@ import { isPersonsOwn } from "@/lib/rfp/mine";
 
 /**
  * WO-UI-04 (shell.md RFP rows), D-198 (DESIGN.md rule 2), D-288 to D-290, D-294, D-332. Two rows at every width: the
- * name, then the deadline as relative time in the attention chip, the tier, the entity, the blue "your move" chip,
+ * name, then the deadline as relative time in the attention chip, the open-work chip (D-481 step 3), the tier, the entity, the blue "your move" chip,
  * The RFP, the More menu (How this stage works, who's on it, Edit RFP details, Close) and Export. No facts
- * line, no counts and no inline acts: the deal owner and the decision are on the record in The RFP, approvals
+ * line, no other count and no inline acts: the deal owner and the decision are on the record in The RFP, approvals
  * live on Overview and in Review, and the Assign dialog opens from `?assign=1`.
  */
 /** AI cost lives on Activity and Settings, and "Last time" on Decide's track record, not in every stage header. */
@@ -41,6 +42,7 @@ export function RfpHeader({
   move,
   ownAct = false,
   otherView,
+  openWork = null,
   canAdminister = false,
   canClose = false,
   canWrite = true,
@@ -71,6 +73,8 @@ export function RfpHeader({
   ownAct?: boolean;
   /** D-516: the view More offers, "Use Lite" in Full or "Use Full" in Lite. */
   otherView?: RfpView;
+  /** D-481 step 3: the RFP's open work for the chip and its drawer, from drafting to the send; null elsewhere. */
+  openWork?: OpenWorkView | null;
 }) {
   const { rfp, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
@@ -156,6 +160,7 @@ export function RfpHeader({
               No deadline yet
             </a>
           )}
+          {openWork && !closed && <OpenWorkChip rfpName={rfp.rfp_name} open={openWork} />}
           {rfp.support_tier ? (
             <Tip plain text={tier?.override_flag ? `Assigned by ${actorName(tier.assigned_by, names)}; suggested ${label(tier.recommended_tier).toLowerCase()}` : undefined}><span data-rfp-facts className="shrink-0 @max-xl:hidden">
               <Tag>{label(rfp.support_tier)}</Tag>

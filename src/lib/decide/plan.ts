@@ -11,6 +11,7 @@ import { assignTier, currentTierAssignment, latestTierRecommendation, recommendT
 import { CONFIRMED_EVENT, type ConfirmedRecord } from "./unconfirm";
 import { keepWinThemes, pastBidNotes, scoringText, winThemeInputs, type WinTheme } from "./win-themes";
 import { buyerContext, keepKickoffDrafts } from "./kickoff-drafts";
+import { instantMs, readInstant, storedInstant } from "@/lib/time/zone";
 
 /**
  * WO-decide items 6. AI-TASK-008 back-plans from the submission deadline; this
@@ -84,8 +85,10 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
   if (!planned) return skipped("There is no support tier to plan for yet. The tier suggestion did not come back; run it again from Decision.", cost);
   const tier = planned.tier;
 
-  const deadline = inputs.rfp.submission_deadline;
-  if (!deadline || Number.isNaN(new Date(deadline).getTime())) {
+  // The deadline as the one reader reads it, on the RFP's own clock (primitive obsession PR 3); every date the plan stores is an instant.
+  const zone = inputs.rfp.submission_timezone;
+  const deadline = storedInstant(inputs.rfp.submission_deadline, zone);
+  if (!deadline) {
     return skipped("There is no submission deadline to plan backward from. Confirm the deadline on the extraction page first.", cost);
   }
 
@@ -93,7 +96,8 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
   const buyer = buyerContext(db, rfp_id);
   const deadlineField = inputs.fields.find((f) => f.field_name === "submission_deadline");
   const taskInput: KickoffAndProjectPlanInput = {
-    submission_deadline: deadline,
+    // The stored text, as the model has always seen it.
+    submission_deadline: inputs.rfp.submission_deadline!,
     deadline_source: deadlineField
       ? `${deadlineField.status}${deadlineField.confirmed_by ? ` by ${deadlineField.confirmed_by}` : ""}; source_reference_ids: ${deadlineField.source_reference_ids.join(", ") || "none"}`
       : "from the application record (typed or confirmed on the RFP)",
@@ -117,11 +121,12 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
   const plan = out.result;
   const win_themes = keepWinThemes(plan.win_themes, themeInputs);
   const kickoff_drafts = keepKickoffDrafts(plan.kickoff_drafts, buyer);
-  const deadlineMs = new Date(deadline).getTime();
+  const deadlineMs = Date.parse(deadline);
   let clamped = 0;
   /** No date in the plan may sit past the deadline. An unparseable one becomes the deadline. */
   const backPlanned = (iso: string): string => {
-    const t = new Date(iso).getTime();
+    // A time the model writes with no zone is on the RFP's clock, as the deadline is.
+    const t = readInstant(iso, zone)?.getTime() ?? NaN;
     if (Number.isNaN(t) || t > deadlineMs) {
       clamped += 1;
       return deadline;
@@ -187,8 +192,8 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
   const taskRows: TaskRow[] = [];
   for (const t of plan.tasks) {
     const due_at = backPlanned(t.due_at);
-    const startMs = new Date(t.start_at).getTime();
-    const start_at = Number.isNaN(startMs) || startMs > new Date(due_at).getTime() ? due_at : new Date(startMs).toISOString();
+    const startMs = readInstant(t.start_at, zone)?.getTime() ?? NaN;
+    const start_at = Number.isNaN(startMs) || startMs > instantMs(due_at) ? due_at : new Date(startMs).toISOString();
     taskRows.push(
       db
         .insert(tasks)
@@ -326,7 +331,6 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
     ...actor,
     reason: "Plan approved; drafting can start.",
     metadata: {},
-    patch: { next_action: "Draft the responses", next_action_due_at: earliestMilestone(milestones) },
   });
 
   return { states: [...span("kickoff_pending", "drafting")], kickoff_waived: !!waiver };
@@ -372,8 +376,6 @@ export function confirmTierAndPlan(db: Db, input: ConfirmTierAndPlanInput): Conf
     lifecycle_state: rfp.lifecycle_state,
     support_tier: rfp.support_tier,
     assignment_id: currentTierAssignment(db, input.rfp_id)?.support_tier_assignment_id ?? null,
-    next_action: rfp.next_action,
-    next_action_due_at: rfp.next_action_due_at,
   };
   const confirmed = (outcome: ConfirmedRecord["outcome"], tier: AssignTierResult | null) =>
     recordEvent(db, {
@@ -443,7 +445,6 @@ export function setTier(db: Db, input: SetTierInput): SetTierResult {
         actor_type: "user",
         reason: "Tier recorded; the plan was already approved, so drafting can start.",
         metadata: { support_tier_assignment_id: tier.assignment.support_tier_assignment_id },
-        patch: { next_action: "Draft the responses" },
       });
     }
     return { tier, to_drafting };
@@ -455,10 +456,6 @@ export function planFor(db: Db, rfp_id: string): { milestones: MilestoneRow[]; t
     milestones: db.select().from(project_milestones).where(eq(project_milestones.rfp_id, rfp_id)).orderBy(asc(project_milestones.planned_at)).all(),
     tasks: db.select().from(tasks).where(eq(tasks.rfp_id, rfp_id)).orderBy(asc(tasks.due_at)).all(),
   };
-}
-
-function earliestMilestone(milestones: MilestoneRow[]): string | null {
-  return milestones.map((m) => m.planned_at).sort()[0] ?? null;
 }
 
 /** Requirement counts plus the mandatory ones the plan has to leave room for. */
