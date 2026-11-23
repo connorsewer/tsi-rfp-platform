@@ -1,8 +1,8 @@
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { rowWords } from "@/lib/extract/row-words";
-import { pdfReader } from "./pdf";
-import type { Passage, PassageRead } from "./types";
+import { rowWords } from "./row-words";
+import { pdfReader } from "@/lib/ingest/passages/pdf";
+import type { Passage, PassageRead } from "@/lib/ingest/passages/types";
 
 /**
  * UC's Terms and Conditions of Purchase (public on procurement.ucop.edu), the UCLA RFP's terms file. Article 8.1 (a)
