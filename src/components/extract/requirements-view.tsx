@@ -274,14 +274,14 @@ const everyoneSaid = (gate: NonNullable<RequirementView["gate"]>) => gate.decide
 /**
  * D-448: who decided a gate, beside its verdict: the person on the gate form, or every expert asked whose "meets"
  * passed it, by first name (a department by its name); three or more read "Danielle and 2 others". It wraps under
- * the verdict rather than cut a name; the hover says every name in full.
+ * the verdict rather than cut a name; the hover, opened below so it never covers the verdict, says every name in full.
  */
 export function DecidedBy({ gate, className }: { gate: NonNullable<RequirementView["gate"]>; className?: string }) {
   if (!gate.deciders.length) return null;
   const names = gate.deciders.map((d) => (d.department ? d.name : firstName(d.name)));
   const short = names.length > 2 ? `${names[0]} and ${names.length - 1} others` : joinNames(names);
   return (
-    <Tip plain text={gate.by_experts ? `${everyoneSaid(gate) ? "Every expert asked said" : "Said"} TSI meets it: ${gate.decided_by}` : `Decided by ${gate.decided_by}`}>
+    <Tip plain side="bottom" text={gate.by_experts ? `${everyoneSaid(gate) ? "Every expert asked said" : "Said"} TSI meets it: ${gate.decided_by}` : `Decided by ${gate.decided_by}`}>
       <span className={cn("min-w-0 whitespace-normal text-meta text-tertiary", className)}>decided by {short}</span>
     </Tip>
   );
