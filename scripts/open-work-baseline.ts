@@ -22,6 +22,7 @@ import { rfpFrame } from "@/lib/rfp/frame";
 import { rfpOpenWork } from "@/lib/rfp/open-work-lines";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { openActs } from "@/lib/today/acts";
+import { registerEmailKey } from "@/lib/people/email-sql";
 
 const file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite";
 if (rootOnLiveDb(file, process.getuid?.())) {
@@ -29,7 +30,7 @@ if (rootOnLiveDb(file, process.getuid?.())) {
   process.exit(1);
 }
 const sqlite = new Database(file, { readonly: true, fileMustExist: true });
-const db = drizzle(sqlite, { schema }) as unknown as Db;
+const db = drizzle(registerEmailKey(sqlite), { schema }) as unknown as Db;
 
 const rfps = db
   .select({ rfp_id: schema.rfp_opportunities.rfp_id, state: schema.rfp_opportunities.lifecycle_state, owner: schema.rfp_opportunities.opportunity_owner_id })

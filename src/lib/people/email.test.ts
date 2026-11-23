@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import Database from "better-sqlite3";
-import { acceptInvite, invite, signIn } from "@/lib/auth/accounts";
+import { acceptInvite, hashPassword, invite, signIn } from "@/lib/auth/accounts";
 import { openDb } from "@/lib/domain/db";
 import { accounts, people } from "@/lib/domain/schema";
 import { addPerson } from "./directory";
@@ -44,6 +44,20 @@ describe("the database reads the same key", () => {
     const { token } = invite(db, { person_id: p.person_id, role: "writer", actor_id: "nikki.parker" });
     expect(acceptInvite(db, { token: token!, password: "a long enough password 2026" }).ok).toBe(true);
     expect(signIn(db, { email: " ÉLODIE@Example.com", password: "a long enough password 2026" }).ok).toBe(true);
+  });
+
+  it("lets two sign-ins set up under one address before this each sign in with their own password", () => {
+    const db = openDb(":memory:");
+    const [a, b] = db.insert(people).values([{ name: "Élodie Martin", email: "élodie@example.com" }, { name: "Elodie M", email: "ÉLODIE@example.com" }]).returning().all();
+    // Set up directly: an invite now refuses the second, as someone else signs in with that address.
+    db.insert(accounts).values([
+      { person_id: a.person_id, actor_id: "elodie.martin", role: "writer", password_hash: hashPassword("the first long password 2026") },
+      { person_id: b.person_id, actor_id: "elodie.m", role: "writer", password_hash: hashPassword("the second long password 2026") },
+    ]).run();
+    expect(invite(db, { person_id: b.person_id, role: "writer", actor_id: "nikki.parker" }).message).toBe("Someone else signs in with ÉLODIE@example.com.");
+    expect(signIn(db, { email: "élodie@example.com", password: "the first long password 2026" }).ok).toBe(true);
+    expect(signIn(db, { email: "élodie@example.com", password: "the second long password 2026" }).ok).toBe(true);
+    expect(signIn(db, { email: "élodie@example.com", password: "neither of the two passwords" }).ok).toBe(false);
   });
 
   it("does not add the same person twice under one address in another case", () => {

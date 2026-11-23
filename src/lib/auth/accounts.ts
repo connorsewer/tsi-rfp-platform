@@ -195,13 +195,12 @@ export function invite(db: Db, input: { person_id: string; role: Role; actor_id:
   const given = input.email?.trim();
   if (!p.email && given) {
     if (!EMAIL.test(given)) return { ok: false, message: "That email does not look right." };
-    if (emailOwner(db, given)) return { ok: false, message: `Someone else signs in with ${given}.` };
+    if (emailOwners(db, given).length) return { ok: false, message: `Someone else signs in with ${given}.` };
     p = db.update(people).set({ email: given }).where(eq(people.person_id, p.person_id)).returning().get();
     recordEvent(db, { correlation_id: `account-${crypto.randomUUID()}`, rfp_id: null, actor_type: "user", actor_id: input.actor_id, event_type: "person.updated", previous_state: p.name, new_state: p.name, related_object_type: "person", related_object_id: p.person_id, metadata: { before: { email: null }, after: { email: given } } });
   }
   if (!p.email) return { ok: false, message: `Add ${p.name}'s email first. It is what they sign in with.` };
-  const clash = emailOwner(db, p.email);
-  if (clash && clash !== p.person_id) return { ok: false, message: `Someone else signs in with ${p.email}.` };
+  if (emailOwners(db, p.email).some((id) => id !== p.person_id)) return { ok: false, message: `Someone else signs in with ${p.email}.` };
   const t = token();
   const existing = db.select().from(accounts).where(eq(accounts.person_id, p.person_id)).get();
   const values = { role: input.role, invite_hash: digest(t), invite_expires_at: days(INVITE_DAYS, now), invited_by: input.actor_id, turned_off_at: null, password_hash: null, password_set_at: null, ...UNLOCKED };
@@ -238,14 +237,16 @@ export function acceptInvite(db: Db, input: { token: string; password: string },
   return { ok: true, message: `Welcome, ${who.name.split(" ")[0]}.`, session: startSession(db, who.personId, now) };
 }
 
-function emailOwner(db: Db, email: string): string | null {
-  const row = db
+/** The people who sign in with this address, case and spaces aside: one, or two only if both were set up before addresses were compared this way. */
+function emailOwners(db: Db, email: string): string[] {
+  return db
     .select({ id: accounts.person_id })
     .from(accounts)
     .innerJoin(people, eq(people.person_id, accounts.person_id))
     .where(emailIs(people.email, email))
-    .get();
-  return row?.id ?? null;
+    .orderBy(accounts.person_id)
+    .all()
+    .map((r) => r.id);
 }
 
 /**
@@ -255,11 +256,14 @@ function emailOwner(db: Db, email: string): string | null {
  */
 export function signIn(db: Db, input: { email: string; password: string; address?: string }, now: Date = new Date()): (AccountResult & { session?: string }) {
   const email = input.email.trim();
-  const id = email ? emailOwner(db, email) : null;
-  const a = id ? db.select().from(accounts).where(eq(accounts.person_id, id)).get() : undefined;
+  const owned = (email ? emailOwners(db, email) : []).map((id) => db.select().from(accounts).where(eq(accounts.person_id, id)).get()!);
   const address = input.address ?? null;
   // The password is always checked, so a locked, unknown or turned-off email takes as long as any other.
-  const right = passwordOk(input.password, a?.turned_off_at ? null : (a?.password_hash ?? null)) && Boolean(a);
+  // Two sign-ins under one address each keep their own password: the one it fits signs in, so neither is shut out.
+  const fits = owned.find((o) => passwordOk(input.password, o.turned_off_at ? null : o.password_hash));
+  if (!owned.length) passwordOk(input.password, null);
+  const a = fits ?? owned[0];
+  const right = Boolean(fits);
   // Ten wrong passwords for one email in 15 minutes lock it for 15 minutes, the right password
   // included, except from an address the person signed in from lately, so guessing from elsewhere
   // can't keep them out. An email nobody owns locks the same way, so the lock says nothing about who has an account.

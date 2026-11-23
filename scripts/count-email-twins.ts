@@ -18,4 +18,4 @@ const file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite";
 const db = new Database(file, { readonly: true, fileMustExist: true });
 const t = countEmailTwins(db);
 db.close();
-console.log(`${t.people} people have an address. ${t.shared} addresses are shared by two or more people (${t.newlyShared} of them newly, by this change). ${t.sharedBySignIns} shared addresses have two or more sign-ins.`);
+console.log(`${t.people} people have an address. ${t.shared} addresses are shared by two or more people (at most ${t.newlyShared} of them newly, by this change). ${t.sharedBySignIns} shared addresses have two or more sign-ins; each still signs in with their own password.`);

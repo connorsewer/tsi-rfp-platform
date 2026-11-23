@@ -6,7 +6,7 @@ export interface EmailTwins {
   people: number;
   /** Addresses that two or more People rows share once case and spaces are set aside. */
   shared: number;
-  /** Of those, how many SQLite's old lower(trim()) or lower() did not already treat as one. */
+  /** Of those, how many the old sign-in match, SQLite's lower() with no trim, did not treat as one: the most that changed. */
   newlyShared: number;
   /** Shared addresses where two or more of the rows can sign in. */
   sharedBySignIns: number;
@@ -22,8 +22,8 @@ export function countEmailTwins(db: Database.Database): EmailTwins {
     .all() as { email: string; signs_in: number }[];
   const groups = new Map<string, { email: string; signs_in: number }[]>();
   for (const r of rows) groups.set(emailKey(r.email), [...(groups.get(emailKey(r.email)) ?? []), r]);
-  // SQLite's lower() changes only A to Z.
-  const oldKey = (s: string) => s.trim().replace(/[A-Z]/g, (c) => c.toLowerCase());
+  // The old sign-in match: SQLite's lower(), which changes only A to Z, on the stored text as it was.
+  const oldKey = (s: string) => s.replace(/[A-Z]/g, (c) => c.toLowerCase());
   let shared = 0;
   let newlyShared = 0;
   let sharedBySignIns = 0;
