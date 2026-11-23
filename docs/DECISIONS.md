@@ -429,6 +429,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-557 | 2026-11-19 | While a step runs, the status line asks a small chain call every 4 s and reads the whole RFP page only when something the page draws moved | here | Connor 11-19 (speed thread) |
 | D-558 | 2026-11-20 | Confirm tier and plan has Undo: a way back act (plan_unconfirm) puts back the state, the next action and the tier the confirm found; drafts, the kick-off record and a tier set since stay | here | Design on #1123 ("Undo anywhere"); amends D-545 |
 | D-560 | 2026-11-20 | Approve never waits on the checks: a version the checks have not read is approved, and its event records `checks_read: false`; only a missing version or a blocked claim refuses | here | D-545 gap found in P3 review; amends D-169 (C) |
+| D-561 | 2026-11-23 | Buyer spreadsheets: the question under a section name or a blank header, and a repeated header row (UCLA bid fix) | here | UCLA bid fix; builds on D-451, D-461 |
 | D-564 | 2026-11-23 | Heading rows join: a run of adjacent headings becomes the top heading, words on one line, rows tied to a lower heading tied to the top; one Undo | here | Nikki, Maryland MDTA (bid fix); amends D-427, D-282 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -3475,6 +3476,16 @@ Found by Code and Design in the P3 review; the coordinator asked for it as its o
 - **Not changed.** Batch approvals (Approve clean, an agent's request) and Accept and approve still approve only answers the checks have read: those approve without a person reading the answer, so the person approves the rest on Review.
 - No migration, schema, enum or prompt change. The act's description changes, so the Ask recordings are re-recorded.
 
+## D-561 · 2026-11-23 · Buyer spreadsheets: the question under a section name or a blank header, and a repeated header row (UCLA bid fix)
+
+Joana, UCLA Health RFI "RFI Requirements Tabs" workbook. Builds on D-451 and D-461 (`sheetLayout`).
+
+- **The problem.** On Tabs 4 to 7 the header over the questions names a section ("A - Project Management") or is blank. The only question words left on the header were a mark column's ("Meets Requirement"), so the reader took that column as the question column, found no question rows, and no drafted answer reached the Comment column. On Tab 5 the second section repeats the header row ("Item No." | "B - Analytics" | "Does Not Meet Requirement" | "Meets Requirement"); it became the tab's only question row and its Comment cell (F10) got an answer.
+- **The question column is never a mark column.** When no question header is left once answer and mark headers are out, the question is the column with the most words that no header names as an id, answer, mark, yes/no or choice column.
+- **A repeated header row is a heading.** A row whose id cell equals the header's id words, or with two cells equal to the header's own words in the same columns (answer and yes/no cells left out of the count, where templates print placeholders), never gets an answer cell.
+- **Read this file again reaches rows an older read left without a cell.** A kept row with no `answer_slot` gains the cell the read finds, so drafted answers are kept and filled. Never on a row whose cell a person set or took off (`requirement.edited` with `answer_slot`, not undone).
+- Not in this decision: the Meets / Does Not Meet marks (D-562) and grids with more than one cell per row (D-563).
+- No migration, schema, enum or prompt change.
 ## D-564 · 2026-11-23 · Heading rows join into one heading
 - **Why.** Nikki, Maryland MDTA (11-23, live bid): the read cut one heading into two heading rows (a number and its title), and Join, both on the page and in Ask, refused any heading that was not cut from the question below it. Connor's rules: never block a bid, max agency, Undo anywhere.
 - **What.** `planJoin` (`src/lib/extract/edit.ts`) takes a run of adjacent rows that are all headings: the top heading keeps its id, level, print setting and section, and takes the others' words after its own, on one line with a space. When a lower heading carries its own number and the top keeps a different one, that number goes in front of its words. Rows tied to a lower heading by `parent_requirement_id` (by the read or Move under) are tied to the top heading, each as its own `requirement.edited` event under the join's correlation id; rows under it by position already fall under the top heading. Join with next on a heading over a heading, Ask's `requirement_join` and `requirement_join_next`, and their previews all use this one plan.
