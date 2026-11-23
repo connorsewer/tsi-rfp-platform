@@ -7,7 +7,7 @@ import { usdFine } from "@/lib/format/money";
 import { Building2 } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Diff } from "@/components/export/changes-review";
 import { encodeFlag } from "@/components/tsi/governance-map";
@@ -312,8 +312,14 @@ export function DismissWhy({
  * D-206: each RFP is a card; `lead` (the fact checker's offer, when there is one) opens the first.
  */
 /** `batched`: the candidate ids also in an "Approved by others" batch above (D-226 step 5), noted on their rows. */
+/**
+ * Only the first answers are drawn, and more as the list end comes into view: a long list drawn whole made every
+ * change on the page slow. Each card's count is still its whole count.
+ */
+const PAGE = 50;
 export function InboxReview({ candidates, decide, lead, batched }: { candidates: InboxCandidate[]; decide: Decide; lead?: React.ReactNode; batched?: ReadonlySet<string> }) {
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
+  const [shown, setShown] = useState(PAGE);
   const onDone = (id: string) => {
     // Focus rule 3: the card after it takes focus, else the one before, else the page heading.
     const rows = [...document.querySelectorAll<HTMLElement>("[data-candidate]")];
@@ -338,13 +344,21 @@ export function InboxReview({ candidates, decide, lead, batched }: { candidates:
     byRfp.set(key, g);
   }
   const groups = [...byRfp.values()];
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  let left = shown;
   return (
     <div className="flex flex-col gap-card-gap">
       {groups.map((g, gi) => {
-        const parts = [
+        if (left <= 0) return null;
+        const parts = [];
+        for (const p of [
           { key: "revise", title: "Updates to library entries", items: g.items.filter((c) => c.kind === "revise") },
           { key: "create", title: "New answers", items: g.items.filter((c) => c.kind === "create") },
-        ].filter((p) => p.items.length);
+        ]) {
+          const drawn = p.items.slice(0, Math.max(0, left));
+          left -= drawn.length;
+          if (drawn.length) parts.push({ key: p.key, title: p.title, count: p.items.length, drawn });
+        }
         return (
           <Card
             key={g.key}
@@ -367,11 +381,11 @@ export function InboxReview({ candidates, decide, lead, batched }: { candidates:
               <div key={p.key} className="border-b border-divider last:border-b-0">
                 {parts.length > 1 && (
                   <h3 className="border-b border-divider px-4 pt-3 pb-2 text-meta text-muted-foreground">
-                    {p.title} <span className="tabular-nums">{p.items.length}</span>
+                    {p.title} <span className="tabular-nums">{p.count}</span>
                   </h3>
                 )}
                 <ul className="divide-y divide-divider">
-                  {p.items.map((c) => (
+                  {p.drawn.map((c) => (
                     <Candidate key={c.id} c={c} decide={decide} onDone={onDone} batched={!!batched?.has(c.id)} />
                   ))}
                 </ul>
@@ -380,7 +394,25 @@ export function InboxReview({ candidates, decide, lead, batched }: { candidates:
           </Card>
         );
       })}
+      {total > shown && <MoreRows left={total - shown} more={() => setShown((n) => n + PAGE)} />}
     </div>
+  );
+}
+
+/** The list's end: draws the next answers when it comes near the screen, or when pressed. */
+function MoreRows({ left, more }: { left: number; more: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver !== "function") return;
+    const watch = new IntersectionObserver((entries) => entries[entries.length - 1]?.isIntersecting && more(), { rootMargin: "800px 0px" });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [left, more]);
+  return (
+    <Button ref={ref} variant="outline" className="self-center" onClick={more}>
+      Show more <span className="tabular-nums text-muted-foreground">{left}</span>
+    </Button>
   );
 }
 
