@@ -13,6 +13,7 @@ import { importSmeRoster, statements, writeRow } from "./index";
 import { refreshAnswerLinks } from "@/lib/library/fact-links";
 import { recordEvent } from "@/lib/domain/events";
 import { tsiDay } from "@/lib/time/days";
+import { recheckDueIso } from "@/lib/library/recheck-day";
 
 /**
  * The document shelf: every file in a synced SharePoint folder (Joana's cleanup of the N drive)
@@ -193,7 +194,7 @@ export function documentRow(
     usage_count: null,
     last_used_at: null,
     last_reviewed_at: null,
-    next_review_due_at: facts.valid_through ?? (facts.year ? `${facts.year}-12-31` : null),
+    next_review_due_at: recheckDueIso(facts.valid_through ?? (facts.year ? `${facts.year}-12-31` : null)),
     metadata: {
       shelf: facts.shelf,
       doc_type: facts.doc_type,
