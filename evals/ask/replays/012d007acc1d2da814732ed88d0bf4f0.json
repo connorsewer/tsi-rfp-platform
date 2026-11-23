@@ -1,0 +1,77 @@
+{
+ "key": "012d007acc1d2da814732ed88d0bf4f0",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d00c44d2a3df94d006b0476e803f087d19ec8a8455735d49a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d00c44d2a3df94d006b0476e803f087d19ec8a8455735d49a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d00c44d2a3df94d006b0476e803f087d19ec8a8455735d49a",
+   "delta": "Press the card to change the **one library answer** shown in the Facts wording preview to match the Facts list. It will save a new version; the change has not been made yet. [[/content/facts]]\n\nThe preview also shows **two answers left for an expert**, so this card does not address those. [[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d00c44d2a3df94d006b0476e803f087d19ec8a8455735d49a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d00c44d2a3df94d006b0476e803f087d19ec8a8455735d49a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13914,
+     "noCache": 3,
+     "cacheRead": 13625,
+     "cacheWrite": 286
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13914,
+     "input_tokens_details": {
+      "cache_write_tokens": 286,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 286
+      },
+      "cached_tokens": 13625
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13988
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d00c44d2a3df94d006b0476e71cbc87d18af02b8747a1e4a3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
