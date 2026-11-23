@@ -28,8 +28,10 @@ function seed() {
   return { db, rfp_id: rfp.rfp_id, other: other.rfp_id, item, gate };
 }
 
-const kinds = (db: Db, rfp_id: string, at = NOW) => openWorkHeld(db, rfp_id, at).items.map((i) => `${i.check}:${JSON.stringify(i)}`).sort();
-const fresh = (db: Db, rfp_id: string, at = NOW) => openWork(db, rfp_id, at).items.map((i) => `${i.check}:${JSON.stringify(i)}`).sort();
+/** People maps written out, so counts by person are compared too. */
+const shown = (_: string, v: unknown) => (v instanceof Map ? [...v.entries()] : v instanceof Set ? [...v] : v);
+const kinds = (db: Db, rfp_id: string, at = NOW) => openWorkHeld(db, rfp_id, at).items.map((i) => `${i.check}:${JSON.stringify(i, shown)}`).sort();
+const fresh = (db: Db, rfp_id: string, at = NOW) => openWork(db, rfp_id, at).items.map((i) => `${i.check}:${JSON.stringify(i, shown)}`).sort();
 
 describe("openWorkHeld: the side menu's open work", () => {
   it("is the same as openWork after each act, within the same minute", () => {
@@ -43,21 +45,17 @@ describe("openWorkHeld: the side menu's open work", () => {
     expect(kinds(db, rfp_id)).toEqual(fresh(db, rfp_id));
     expect(kinds(db, rfp_id)).not.toEqual(before);
 
-    // Edit an answer: the held value is worked out again (a new object), not served from before.
+    // Edit an answer.
     const approvedWork = kinds(db, rfp_id);
-    const held = openWorkHeld(db, rfp_id, NOW);
-    const edited = editResponse(db, { response_item_id: item.response_item_id, response_text: "TSI serves [ClientName] well.", actor_id: NIKKI, actor_type: "user" } as never);
+    const edited = editResponse(db, { response_item_id: item.response_item_id, response_text: "TSI serves [ClientName] well.", actor_id: NIKKI, actor_type: "user" });
     expect(edited.ok).toBe(true);
-    expect(openWorkHeld(db, rfp_id, NOW)).not.toBe(held);
     expect(kinds(db, rfp_id)).toEqual(fresh(db, rfp_id));
     expect(kinds(db, rfp_id)).not.toEqual(approvedWork);
 
     // Undo of the edit: the earlier words come back as the next version.
-    const editedHeld = openWorkHeld(db, rfp_id, NOW);
     const restored = restoreVersion(db, { response_item_id: item.response_item_id, actor_id: NIKKI });
     expect(restored.ok).toBe(true);
     expect(kinds(db, rfp_id)).toEqual(fresh(db, rfp_id));
-    expect(openWorkHeld(db, rfp_id, NOW)).not.toBe(editedHeld);
 
     // Decide a gate.
     const withGate = kinds(db, rfp_id);
@@ -83,5 +81,14 @@ describe("openWorkHeld: the side menu's open work", () => {
     const next = new Date(NOW.getTime() + 60_000);
     expect(kinds(db, rfp_id, next)).toEqual(fresh(db, rfp_id, next));
     expect(kinds(db, rfp_id, next)).not.toEqual(before);
+  });
+
+  it("a row added with no event (a job's) shows on the next read", () => {
+    const { db, rfp_id } = seed();
+    const before = kinds(db, rfp_id);
+    const req = db.insert(S.requirements).values({ rfp_id, requirement_text: "Question 1.03", normalized_requirement: "1.03", category: "general", source_label: "1.03", ordinal: 3, mandatory_level: "requested" }).returning().get();
+    db.insert(S.response_items).values({ rfp_id, requirement_id: req.requirement_id, response_text: "Job words.", status: "needs_domain_review" }).run();
+    expect(kinds(db, rfp_id)).toEqual(fresh(db, rfp_id));
+    expect(kinds(db, rfp_id)).not.toEqual(before);
   });
 });
