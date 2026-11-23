@@ -350,6 +350,8 @@ export function InboxReview({ candidates, decide, lead, batched }: { candidates:
     <div className="flex flex-col gap-card-gap">
       {groups.map((g, gi) => {
         if (left <= 0) return null;
+        // The part headings show when the card holds both kinds, drawn or not yet drawn.
+        const split = g.items.some((c) => c.kind === "revise") && g.items.some((c) => c.kind === "create");
         const parts = [];
         for (const p of [
           { key: "revise", title: "Updates to library entries", items: g.items.filter((c) => c.kind === "revise") },
@@ -379,7 +381,7 @@ export function InboxReview({ candidates, decide, lead, batched }: { candidates:
             {gi === 0 && lead && <div className="flex flex-col gap-1 border-b border-divider px-4 py-3">{lead}</div>}
             {parts.map((p) => (
               <div key={p.key} className="border-b border-divider last:border-b-0">
-                {parts.length > 1 && (
+                {split && (
                   <h3 className="border-b border-divider px-4 pt-3 pb-2 text-meta text-muted-foreground">
                     {p.title} <span className="tabular-nums">{p.count}</span>
                   </h3>
