@@ -13,6 +13,9 @@ import { tableMd } from "@/lib/text/rich";
  *   in "." before the labels ("Address the following. Technical Approach: Staffing:") are a list of
  *   topics to write about, not cells to fill, and stay words.
  *
+ * A passage the file starts with its own number or bullet ("(ii) FAR 52.203-17, ...") starts a new line with
+ * its number kept, as Join lays out rows (D-350), so a writer can point to the item by its number (D-571).
+ *
  * A workbook's rows stay words: a spreadsheet is a table already, and its answer goes in its cells.
  * Word's second-level bullet, a lone "o" in Courier New, comes through a PDF as a letter; one at either
  * end of the row (after a question or a label at the end) is the list's mark, not the buyer's words, and goes.
@@ -75,6 +78,8 @@ export function rowWords(ps: RowPassage[]): string {
       continue;
     }
     if (parts[i].text === "o") continue;
+    // D-571: a passage with its own number or bullet starts its own line.
+    if (i > 0 && parts[i].p.body_start > 0) flush();
     words.push(parts[i].text);
   }
   flush();

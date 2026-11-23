@@ -10,6 +10,20 @@ describe("a row's words (D-407)", () => {
     expect(rowWords([p("4.1 Describe your process.", "list_item", 4), p("Include timelines.")])).toBe("Describe your process. Include timelines.");
   });
 
+  it("starts each passage the file numbers or bullets on its own line, number kept (D-571)", () => {
+    const words = rowWords([
+      p("(a) Commercial Transactions. The following provisions apply:", "list_item", 4),
+      p("(i) FAR 52.203-13, Contractor Code of Business Ethics and Conduct;", "list_item", 4),
+      p("(ii) FAR 52.203-17, Contractor Employee Whistleblower Rights and Requirement to Inform", "list_item", 5),
+      p("Employees of Whistleblower Rights;"),
+    ]);
+    expect(words).toBe(
+      "Commercial Transactions. The following provisions apply:\n(i) FAR 52.203-13, Contractor Code of Business Ethics and Conduct;\n(ii) FAR 52.203-17, Contractor Employee Whistleblower Rights and Requirement to Inform Employees of Whistleblower Rights;",
+    );
+    // A row read before this, all on one line, is the same row to Read this file again.
+    expect(sameKey(words)).toBe(sameKey(words.replace(/\n/g, " ")));
+  });
+
   it("keeps a buyer's fill-in table, with its Word bullets dropped", () => {
     const words = rowWords([p("o What percent will the Contractor charge for the services? New Accounts: Existing Accounts (to be transferred): Garnishing: Other: o")]);
     expect(words).toBe(

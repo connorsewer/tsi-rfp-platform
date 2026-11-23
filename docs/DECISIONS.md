@@ -431,6 +431,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-560 | 2026-11-20 | Approve never waits on the checks: a version the checks have not read is approved, and its event records `checks_read: false`; only a missing version or a blocked claim refuses | here | D-545 gap found in P3 review; amends D-169 (C) |
 | D-561 | 2026-11-23 | Buyer spreadsheets: the question under a section name or a blank header, and a repeated header row (UCLA bid fix) | here | UCLA bid fix; builds on D-451, D-461 |
 | D-564 | 2026-11-23 | Heading rows join: a run of adjacent headings becomes the top heading, words on one line, rows tied to a lower heading tied to the top; one Undo | here | Nikki, Maryland MDTA (bid fix); amends D-427, D-282 |
+| D-571 | 2026-11-23 | A row read from several passages starts each numbered or bulleted passage on its own line, number kept | here | Joana, UCLA (feedback 11-18); follows D-350 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3493,3 +3494,9 @@ Joana, UCLA Health RFI "RFI Requirements Tabs" workbook. Builds on D-451 and D-4
 - **Still refused.** A lower heading whose section was sent to an expert (the send names that heading), or one with a draft or an expert question on it. A heading picked with rows that are not headings, apart from the D-427 pair, is refused with a sentence saying how.
 - **Undo.** The toast's Undo and Undo this turn put the lower headings back, the top heading's words back, and each tied row back under its own heading (`unjoinRows` reverses the re-tie events too).
 - No migration, schema, enum, contract or prompt change. Act descriptions are unchanged, so the Ask recordings do not move.
+
+## D-571 · 2026-11-23 · A row read from several passages starts each numbered item on its own line
+- **Why.** Joana, UCLA (in-app feedback, 18 Nov): row 8.1 of "UC Terms and Conditions - 2025.pdf" showed the FAR clauses of 8.1 (a) run together, with their numbers (i) to (v) gone. She needs the RFP's own numbers to point to a clause. The cause was a Join of 22 and 23 Oct, before D-350 made Join keep numbers and lines; the reader itself keeps every number (`uc-terms.test.ts` reads the public UC file). A row read from several passages still put them all on one line, so a list read as one row was hard to refer to.
+- **Now.** `rowWords` (`src/lib/extract/row-words.ts`) starts a new line before each passage after the first that the file starts with its own number or bullet (`body_start > 0`), and keeps the number in the words, as Join does (D-350). A passage that only carries on the words before it still joins with a space. The first passage's number stays in the Label column, as before.
+- **Unchanged.** `sameKey` reads a line break as a space, so Read this file again matches a row read before this to the same row, and a person's edits stay. The branded proposal prints a row nobody joined as before (D-452), and Word shows its line break as a space. No migration, schema, enum, contract or prompt change.
+- **Rows already made.** A row read before this keeps its words until its file is read again; a row someone joined before 30 Oct, or edited by hand, keeps the words it has, and a person corrects it (Correct, or Undo the join and join again).
