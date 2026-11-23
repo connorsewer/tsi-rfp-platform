@@ -107,7 +107,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const canWrite = await seesRfpEdits(db, rfp_id);
   const page = submissionPage(db, rfp_id);
   if (!page) notFound();
-  const { rfp, roster, checklist, lineWords, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, contents, counted, met, added } = page;
+  const { rfp, roster, checklist, lineWords, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, contents, counted, met, added, copyOut } = page;
   const closed = isClosed(rfp.lifecycle_state);
   // Submitted or closed (often by the CRM, for a bid sent outside Signet): authorizing is refused from here on, so no form offers it.
   const pastSubmission = isDone(rfp.lifecycle_state);
@@ -411,6 +411,16 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           {/* D-545: a receipt needs no authorization in Signet; one recorded without says "Authorized outside Signet". */}
           {canWrite ? (
             <Later open={!receipt} summary={receipt ? "Record another receipt" : "Record receipt"}>
+              {/* D-566: the library takes the words in Signet when the receipt is recorded. A note only: the receipt always records. */}
+              {copyOut && (
+                <Quiet className="mb-3">
+                  The Library gets the words in Signet. If you changed the Word copy,{" "}
+                  <TextLink inline href={`/rfps/${rfp_id}/export#s-word`}>
+                    bring it back
+                  </TextLink>{" "}
+                  first.
+                </Quiet>
+              )}
               <ReceiptForm rfpId={rfp_id} primary={!overdue && !receipt} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} />
             </Later>
           ) : (

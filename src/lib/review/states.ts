@@ -12,9 +12,7 @@ import { checkedVersions, countVerdicts } from "@/lib/governance/run";
 import { recordEvent } from "@/lib/domain/events";
 import { turnPerson } from "@/lib/domain/charge";
 import { sha256Hex } from "@/lib/text/hash";
-import { carryQuietly, carryWhen } from "@/lib/library/carry";
 import { figuresRefusal } from "@/lib/exhibits/figure-rules";
-import { log } from "@/lib/log/logger";
 import { asksAboutGate } from "./gate-verdicts";
 import { CHECKS_NOT_READ, isApprovedStatus } from "@/lib/review/approved";
 import type { AddedWords } from "@/lib/write/added-words";
@@ -366,8 +364,6 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
     startWhenDone(tx, { rfp_id: row.rfp_id, actor_id: input.actor_id, correlation_id: correlationFor(row.response_item_id), by: { response_item_id: row.response_item_id } });
     return row;
   });
-  // D-226: when the library takes approvals as they happen, this one reaches it now.
-  if (carryWhen() === "approved") carryQuietly(db, { response_item_ids: [row.response_item_id] }, (err) => log.error("library", "carrying an approval failed", { err }));
   return { ok: true, response_item: row };
 }
 

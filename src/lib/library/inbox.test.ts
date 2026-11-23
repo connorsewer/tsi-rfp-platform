@@ -1,13 +1,13 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { ai_runs, content_item_versions, content_items, people, practice_rfps, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { ai_runs, content_item_versions, content_items, people, practice_rfps, requirements, response_items, rfp_opportunities, sme_questions, submission_receipts, workflow_events } from "@/lib/domain/schema";
 import { ensureFts, reindexAll } from "@/lib/retrieve/fts";
 import { contentHash } from "@/lib/retrieve/import";
 import { railCounts } from "@/lib/shell/counts";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";
-import { approvedCandidate, decideCandidate, issuerNamedIn, libraryInbox, openClaimFlags, readInboxMatches, type InboxJudge } from "./inbox";
+import { approvalsAwaitReceipt, approvedCandidate, decideCandidate, issuerNamedIn, libraryInbox, openClaimFlags, readInboxMatches, type InboxJudge } from "./inbox";
 import { libraryStamp } from "./fingerprint";
 import { setRefreshScheduler, type Step } from "./held-matches";
 import { promoteContentItem } from "@/lib/domain/trust";
@@ -63,7 +63,13 @@ function seed(db: Db) {
     .get();
   // An expert answer whose question already has an approved answer is not offered twice.
   db.insert(sme_questions).values({ rfp_id: rfp.rfp_id, requirement_id: qDr.requirement_id, domain: "information_security", subject: "DR", body: "How often?", status: "answered", answer_text: "Twice a year." }).run();
+  // D-566: approved answers are offered once the package they went out in is recorded.
+  ship(db, rfp.rfp_id, [copy.response_item_id, newer.response_item_id, dr.response_item_id]);
   return { entry, rfp, copy, newer, dr, smeQ };
+}
+
+function ship(db: Db, rfp_id: string, ids: string[]) {
+  db.insert(submission_receipts).values({ rfp_id, submitted_at: "2026-09-22T12:00:00.000Z", submission_method: "portal", submitted_by: "nikki.parker", confirmation_type: "portal_screen", evidence_references: [], shipped_response_item_ids: ids, delivery_status: "submitted" }).run();
 }
 
 describe("issuerNamedIn", () => {
@@ -99,6 +105,23 @@ describe("libraryInbox", () => {
     expect(railCounts(db, "nikki.parker").inbox).toBe(3);
   });
 
+  it("D-566: an answer approved while the bid is drafted waits for the receipt, and the page says so", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    expect(approvalsAwaitReceipt(db)).toBe(false);
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Pima County collections", issuer_name: "Pima County", line_of_business: "ARM" }).returning().get();
+    const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: "Describe your call center hours.", normalized_requirement: "describe your call center hours.", category: "service" }).returning().get();
+    const hours = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Agents answer calls from eight in the morning to eight at night, Monday through Saturday, all year.", status: "approved", owner_approved_by: "nikki.parker", owner_approved_at: "2026-09-24T15:00:00Z" }).returning().get();
+    const id = `response_item:${hours.response_item_id}`;
+    expect(libraryInbox(db).open.some((c) => c.id === id)).toBe(false);
+    expect(approvalsAwaitReceipt(db)).toBe(true);
+    ship(db, rfp.rfp_id, [hours.response_item_id]);
+    expect(libraryInbox(db).open.some((c) => c.id === id)).toBe(true);
+    expect(approvalsAwaitReceipt(db)).toBe(false);
+    // An expert's answer is not a drafting approval: it is still offered without a receipt.
+    expect(libraryInbox(db).open.some((c) => c.id === `sme_question:${s.smeQ.sme_question_id}`)).toBe(true);
+  });
+
   it("D-233: offers an answer's words without the graphics placed in it", () => {
     const db = openDb(":memory:");
     const s = seed(db);
@@ -116,7 +139,8 @@ describe("libraryInbox", () => {
     db.insert(practice_rfps).values({ rfp_id: rfp.rfp_id, actor_id: "nikki.parker" }).run();
     const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: "Describe your call center hours.", normalized_requirement: "describe your call center hours.", category: "service" }).returning().get();
     const req2 = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 1, requirement_text: "Which languages do agents speak?", normalized_requirement: "which languages do agents speak?", category: "service" }).returning().get();
-    db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Agents answer calls from eight in the morning to eight at night, Monday through Saturday, all year.", status: "approved", owner_approved_by: "nikki.parker", owner_approved_at: "2026-09-24T15:00:00Z" }).run();
+    const practiced = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Agents answer calls from eight in the morning to eight at night, Monday through Saturday, all year.", status: "approved", owner_approved_by: "nikki.parker", owner_approved_at: "2026-09-24T15:00:00Z" }).returning().get();
+    ship(db, rfp.rfp_id, [practiced.response_item_id]);
     db.insert(sme_questions).values({ rfp_id: rfp.rfp_id, requirement_id: req2.requirement_id, domain: "operations", subject: "Languages", body: "Which?", status: "answered", answer_text: "Our agents speak English, Spanish and Vietnamese across every shift.", answered_at: "2026-09-24T10:00:00Z" }).run();
     const inbox = libraryInbox(db);
     expect(inbox.open).toHaveLength(3);

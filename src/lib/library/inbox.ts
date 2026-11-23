@@ -35,6 +35,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
 import { tsiDay } from "@/lib/time/days";
 import { APPROVED_STATUSES } from "@/lib/review/approved";
+import { sentAnswerIds } from "./sent-answers";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -159,8 +160,14 @@ function certificationsRow(db: Db): string | undefined {
   return (rows.find((r) => r.source === "demo_overlay") ?? rows[0])?.value_text;
 }
 
-/** The latest version of each requirement's answer, when that version is approved or final. */
+/**
+ * The latest version of each requirement's answer, when that version is approved or final. With `only`, those answers;
+ * else, for From RFPs, the sent ones: D-566, only an answer a submission receipt names was sent, and one approved while
+ * the bid is drafted waits for its receipt. The carry's preview under an answer (`carryLine`) reads one answer, sent or not.
+ */
 function approvedAnswers(db: Db, only?: string[]): Raw[] {
+  const ids = only ?? [...sentAnswerIds(db)];
+  if (!ids.length) return [];
   const proof = withCurrentProof(db);
   // Rank each requirement's versions in SQL so only the latest one is loaded and parsed, not every version.
   const ranked = db
@@ -180,7 +187,7 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
     .innerJoin(response_items, eq(response_items.response_item_id, ranked.id))
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
-    .where(and(eq(ranked.n, 1), inArray(response_items.status, [...APPROVED_STATUSES]), only ? inArray(response_items.response_item_id, only) : undefined))
+    .where(and(eq(ranked.n, 1), inArray(response_items.status, [...APPROVED_STATUSES]), inArray(response_items.response_item_id, ids)))
     .orderBy(desc(response_items.version), desc(response_items.created_at))
     .all();
   const roster = peopleNames(db);
@@ -453,6 +460,26 @@ function offered(db: Db, fresh: Fresh = false): Offered {
   }
   const rewordings = shippedRewordings(db, decided).filter(({ raw }) => qualityFlags(raw.text).length === 0);
   return { offered: out, rewordings, unread, in_library };
+}
+
+/**
+ * D-566: whether an RFP with no receipt has approved answers, which join From RFPs once its receipt is recorded. The page
+ * says so, so a list that shrank does not read as answers lost.
+ */
+export function approvalsAwaitReceipt(db: Db): boolean {
+  return !!db
+    .select({ id: response_items.response_item_id })
+    .from(response_items)
+    .where(
+      and(
+        inArray(response_items.status, [...APPROVED_STATUSES]),
+        sql`${response_items.rfp_id} not in (select rfp_id from submission_receipts)`,
+        notPractice(response_items.rfp_id),
+        notDuplicate(response_items.rfp_id),
+      ),
+    )
+    .limit(1)
+    .get();
 }
 
 export function libraryInbox(db: Db, opts: { fresh?: Fresh } = {}): Inbox {
