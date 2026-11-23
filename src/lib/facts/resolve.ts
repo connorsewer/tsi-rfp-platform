@@ -48,7 +48,7 @@ export const REGISTRY_SUBJECT: FactSubject = { rfp_id: null, company: null, line
 /**
  * The company whose values a bid by this entity on this line reads: the bidder (rfp/entity.ts), when it keeps its own.
  * A bid left on TSI whose line is one of those companies' (TSI Canada's) reads that company's values too: the CRM's
- * entity is often left at its default, and migration 0107 moved that line's values to the company.
+ * entity is often left at its default, and migration 0112 moved that line's values to the company.
  */
 export function factCompany(entity: string | null | undefined, lob: string | null | undefined): FactCompany | null {
   const bidder = biddingEntity(entity, lob);
