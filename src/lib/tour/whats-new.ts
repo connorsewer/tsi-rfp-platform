@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-23", place: "Requirements", text: "A decided gate now says who decided it, such as \"decided by Neil\". When every expert asked says We meet this, it names each expert. \"Made by\" shows only on an open gate.", topic: "gate-review", ...anyone },
   { date: "2026-11-23", place: "Requirements", text: "Two heading rows that were read apart, such as a number and its title, now join into one heading with More > Join with next. The rows under them stay in the section, and Undo puts both back.", topic: "headings", ...writers },
   { date: "2026-11-22", place: "RFPs", text: "The handoff card now asks \"What is waiting\" in place of \"What is blocked\", since nothing in Signet stops a bid.", ...writers },
   { date: "2026-11-22", place: "RFPs", text: "A next step you set on an RFP is now removed when the work it was about is done, and its handoff card lets you put it back. The RFP list no longer shows an old line from an earlier stage.", ...writers },
