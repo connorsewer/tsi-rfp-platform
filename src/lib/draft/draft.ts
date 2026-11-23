@@ -550,6 +550,8 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         ...(titled.made ? { bold_titles_made_headings: titled.made } : {}),
         ...(revising && input.revise ? { revised_from: revising.version, notes: input.revise.notes.map(noteRecord) } : {}),
         ...draftedCheck(db, input.requirement_id, response_text),
+        // D-567: how many covered rows the draft read, of how many the answer covers, so a cut shows.
+        ...(covered.of ? { covered_read: covered.read, covered_of: covered.of } : {}),
       },
     });
 

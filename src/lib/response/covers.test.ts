@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import type { AiGateway, AiRunResult, AiTask, GenerateOptions, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { openDb } from "@/lib/domain/db";
-import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { content_items, requirements, rfp_opportunities, workflow_events as events } from "@/lib/domain/schema";
 import { draftResponse } from "@/lib/draft/draft";
 import { buyerMatrix, linkMatrixRow } from "@/lib/export/matrix";
 import { inDocumentOrder } from "@/lib/extract/outline";
@@ -125,6 +125,24 @@ describe("what an answer covers (D-567)", () => {
     expect(ids(coveredRows(s.db, s.rfp_id, s.answer).rows)).toEqual(ids([s.reconcile]));
   });
 
+  it("a linked row re-marked as boilerplate since stops feeding the draft", () => {
+    const s = maryland();
+    coverRows(s.db, NIKKI, { rfp_id: s.rfp_id, answer_id: s.answer.requirement_id, requirement_ids: [s.reconcile.requirement_id, s.remit.requirement_id] });
+    s.db.update(requirements).set({ kind: "boilerplate" }).where(eqId(s.remit.requirement_id)).run();
+    expect(ids(coveredRows(s.db, s.rfp_id, s.answer).rows)).toEqual(ids([s.reconcile]));
+  });
+
+  it("reads the RFP's rows only for an answer that covers some, so a batch draft stays fast", () => {
+    const s = maryland();
+    let reads = 0;
+    const read = () => (reads++, inDocumentOrder(s.db, s.rfp_id));
+    coveredRows(s.db, s.rfp_id, s.billingQ, read);
+    coveredRows(s.db, s.rfp_id, s.mq1, read);
+    expect(reads).toBe(0);
+    coveredRows(s.db, s.rfp_id, s.answer, read);
+    expect(reads).toBe(1);
+  });
+
   it("the compliance matrix names the answer for every row it covers", () => {
     const s = maryland();
     coverRows(s.db, NIKKI, { rfp_id: s.rfp_id, answer_id: s.answer.requirement_id, requirement_ids: [s.reconcile.requirement_id, s.remit.requirement_id] });
@@ -167,6 +185,8 @@ describe("what an answer covers (D-567)", () => {
     const gateway = capturing();
     await draftResponse(s.db, gateway, { rfp_id: s.rfp_id, requirement_id: s.answer.requirement_id, correlation_id: "c-draft" });
     const sent = gateway.inputs.at(-1)!;
+    const drafted = s.db.select().from(events).where(eq(events.event_type, "response_item.drafted")).all().at(-1)!;
+    expect(drafted.metadata).toMatchObject({ covered_read: 2, covered_of: 2 });
     expect((sent.covered_requirements as Array<{ source_object_id: string; text: string }>).map((t) => [t.source_object_id, t.text])).toEqual([
       [s.reconcile.requirement_id, `a. ${s.reconcile.requirement_text}`],
       [s.remit.requirement_id, `b. ${s.remit.requirement_text}`],

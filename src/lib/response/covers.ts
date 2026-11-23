@@ -85,13 +85,21 @@ export function headingCovers(rows: Requirement[], answer: Requirement, placed: 
   });
 }
 
-/** What the answer covers, linked first, else the heading default for an answer-only question. */
-export function coveredRows(db: Db, rfp_id: string, answer: Requirement, rows: Requirement[] = inDocumentOrder(db, rfp_id)): Covers {
+/**
+ * What the answer covers, linked first, else the heading default for an answer-only question. A
+ * question whose words print and that nothing links to costs one indexed read: the RFP's rows are
+ * read only when an answer covers some, so a batch draft stays as fast as before. A linked row the
+ * matrix no longer takes (re-marked a heading or boilerplate since) is left out, as the default does.
+ */
+export function coveredRows(db: Db, rfp_id: string, answer: Requirement, read: () => Requirement[] = () => inDocumentOrder(db, rfp_id)): Covers {
   if (answer.kind !== "question") return { rows: [], from: "none" };
   const linked = linkedTo(db, rfp_id, answer.requirement_id);
-  if (linked.size) return { rows: rows.filter((r) => linked.has(r.requirement_id)), from: "linked" };
+  if (linked.size) {
+    const rows = read().filter((r) => linked.has(r.requirement_id) && onMatrix(r));
+    return rows.length ? { rows, from: "linked" } : { rows: [], from: "none" };
+  }
   if (printsQuestion(answer)) return { rows: [], from: "none" };
-  const found = headingCovers(rows, answer, linkedAnywhere(db, rfp_id));
+  const found = headingCovers(read(), answer, linkedAnywhere(db, rfp_id));
   return found.length ? { rows: found, from: "heading" } : { rows: [], from: "none" };
 }
 
