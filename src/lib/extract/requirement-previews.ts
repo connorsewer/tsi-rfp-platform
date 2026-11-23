@@ -241,12 +241,9 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
   const next = i.next_id !== i.requirement_id ? rowOf(db, i.rfp_id, i.next_id) : undefined;
   if (!r || !next) return nope(NO_ROW);
   // D-427: a heading cut from this question joins back into the question, as the page does.
-  // D-564: and two headings join as a picked pair does, into the top one.
-  if (isTitlePair(r, next) || (r.kind === "heading" && next.kind === "heading")) return joinRowsPreview(db, { rfp_id: i.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id] });
-  if (r.kind === "heading" || next.kind === "heading") return nope("A heading joins only with headings, or with the question cut from it. Correct the heading's words instead.");
+  // D-564, D-569: and a pair with a heading in it, or whose next row has the work, joins as a picked pair does.
   const d = requirementDependents(db, next.requirement_id);
-  const why = hangsOff(d);
-  if (why) return nope(`${named(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`);
+  if (isTitlePair(r, next) || r.kind === "heading" || next.kind === "heading" || hangsOff(d)) return joinRowsPreview(db, { rfp_id: i.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id] });
   // D-407: after a kept table the next row's words start a line of their own, so the table stays one.
   const text = `${r.requirement_text.trimEnd()}${/\|\s*$/.test(r.requirement_text) ? "\n" : " "}${next.requirement_text.trim()}`;
   if (tooLong(text)) return nope("Together they are too long for one question.");

@@ -1680,10 +1680,8 @@ export function joinPair(row: RequirementView, above: RequirementView | null, be
   if (below && pair(row, below)) return { first: row, next: below, heading: true };
   // A question cut from the heading above joins back into it first; Join rows still joins it with the row below.
   if (above && pair(above, row)) return { first: above, next: row, heading: true };
-  if (row.kind !== "heading" && below && below.kind !== "heading") return { first: row, next: below, heading: false };
-  // D-564: a heading takes the heading below it; a section sent to an expert goes with it to the kept heading.
-  if (row.kind === "heading" && below?.kind === "heading") return { first: row, next: below, heading: false };
-  return null;
+  // D-564, D-569: any other row takes the row below it, of any kind; a section sent to an expert goes with it.
+  return below ? { first: row, next: below, heading: false } : null;
 }
 
 /** A heading's words as a dialog names it: in quotes, cut at a word past 60 characters. */

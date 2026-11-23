@@ -171,8 +171,9 @@ function bringBack(db: Db, e: WorkflowEventRow, by: Pick<Reversing, "principal" 
   putBackGateWithRow(db, e, by.principal.actor_id);
   // D-564: and an expert request a heading join moved to the kept heading names this heading again.
   const sections = Array.isArray(m.sections_moved) ? m.sections_moved.filter((x): x is string => typeof x === "string") : [];
-  if (sections.length && typeof m.joined_into === "string")
-    db.update(expert_documents).set({ heading_requirement_id: id }).where(and(inArray(expert_documents.expert_document_id, sections), eq(expert_documents.heading_requirement_id, m.joined_into))).run();
+  const movedTo = typeof m.sections_to === "string" ? m.sections_to : m.joined_into;
+  if (sections.length && typeof movedTo === "string")
+    db.update(expert_documents).set({ heading_requirement_id: id }).where(and(inArray(expert_documents.expert_document_id, sections), eq(expert_documents.heading_requirement_id, movedTo))).run();
   appendEvent(db, by.principal, {
     rfp_id: e.rfp_id,
     event_type: "requirement.added",

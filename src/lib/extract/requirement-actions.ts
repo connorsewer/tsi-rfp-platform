@@ -729,7 +729,7 @@ export const REQUIREMENT_ACTIONS = {
   requirement_join_next: defineAction({
     name: "requirement_join_next",
     title: "Join with the next requirement",
-    describe: "Puts the next requirement's words on the end of this one and takes the next one off the list.",
+    describe: "Joins this row and the row just below it, of any kind, into one row; the other one comes off the list.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -739,17 +739,17 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => joinWithNext(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
   }),
 
-  /** D-282: a run of rows picked on the page, next to each other in one file, made one row. */
+  /** D-282, D-569: rows picked on the page, of any kind and anywhere in the RFP, made one row. */
   requirement_join: defineAction({
     name: "requirement_join",
     title: "Join rows into one",
-    describe: "Makes a run of rows next to each other in one file into the top row, which takes their words in order; the others come off the list.",
+    describe: "Makes any rows, of any kind and anywhere in the RFP, into one row. The row kept is the one with a draft answer or an expert question, else the first; it keeps its place and takes every row's words in list order. The rows between them stay where they are; the others come off the list.",
     class: "do",
     who: "writer",
     undo: "reversed",
     input: z.object({
       rfp_id,
-      requirement_ids: z.array(z.string().min(1)).min(2).max(JOIN_MOST).describe("Each row's id, from the RFP's Requirements page: two or more rows next to each other in the list, from one file."),
+      requirement_ids: z.array(z.string().min(1)).min(2).max(JOIN_MOST).describe("Each row's id, from the RFP's Requirements page: two or more rows, of any kind, anywhere in the list."),
     }),
     preview: (i, { db }) => P.joinRowsPreview(db, i),
     refresh: rfpAndToday,

@@ -37,15 +37,42 @@ describe("joinRows", () => {
     expect(new Set(events.map((e) => e.correlation_id))).toEqual(new Set([r.batch]));
   });
 
-  it("refuses a gap, a heading, a row with work on it, and a single row, changing nothing", () => {
-    const { db, rfp_id, heading, a, b, c, d } = setup();
-    db.insert(response_items).values({ rfp_id, requirement_id: d.requirement_id, response_text: "None in five years.", edited_by: "joana" }).run();
+  it("refuses two rows that each have work on them, and a single row, changing nothing", () => {
+    const { db, rfp_id, a, b, d } = setup();
+    for (const r of [a, d]) db.insert(response_items).values({ rfp_id, requirement_id: r.requirement_id, response_text: "None in five years.", edited_by: "joana" }).run();
     const join = (ids: string[]) => joinRows(db, { rfp_id, requirement_ids: ids, actor_id: "nikki.parker" }).message;
-    expect(join([a.requirement_id, c.requirement_id])).toBe("Only rows next to each other in the list join. Choose a run with no gaps.");
-    expect(join([heading.requirement_id, a.requirement_id])).toBe("A heading joins only with headings, or with the question cut from it. Unpick the other rows, or edit the heading's words instead.");
-    expect(join([c.requirement_id, d.requirement_id])).toBe("7.2 cannot be joined in. It has a draft answer that depends on it.");
+    expect(join([a.requirement_id, b.requirement_id, d.requirement_id])).toBe("7.1 and 7.2 each have a draft answer or an expert question, and only one row can keep its work. Join the others into one of them.");
     expect(join([b.requirement_id])).toBe("Pick two or more rows to join.");
     expect(db.select().from(workflow_events).all()).toHaveLength(0);
+  });
+
+  it("joins rows that are not next to each other: the rows between stay where they are, and one Undo puts it back (D-569)", () => {
+    const { db, rfp_id, a, b, c } = setup();
+    const before = texts(db, rfp_id);
+    const r = joinRows(db, { rfp_id, requirement_ids: [c.requirement_id, a.requirement_id], actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, message: "2 rows joined into 7.1.", requirement_id: a.requirement_id });
+    expect(texts(db, rfp_id)).toEqual(["Insurance", "Supplier shall maintain not less than $5,000,000 per occurrence.", b.requirement_text, "Describe your claims history."]);
+    expect(unjoinRows(db, nikki, { rfp_id, batch: r.batch! }).ok).toBe(true);
+    expect(texts(db, rfp_id)).toEqual(before);
+  });
+
+  it("keeps the row with work on it, at its own place, with every row's words in list order (D-569)", () => {
+    const { db, rfp_id, c, d } = setup();
+    db.insert(response_items).values({ rfp_id, requirement_id: d.requirement_id, response_text: "None in five years.", edited_by: "joana" }).run();
+    const r = joinRows(db, { rfp_id, requirement_ids: [c.requirement_id, d.requirement_id], actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, message: "2 rows joined into 7.2.", requirement_id: d.requirement_id });
+    const kept = db.select().from(requirements).where(eq(requirements.requirement_id, d.requirement_id)).get()!;
+    expect(kept).toMatchObject({ kind: "question", source_label: "7.2" });
+    expect(kept.requirement_text.indexOf("not less than")).toBeLessThan(kept.requirement_text.indexOf("Describe your claims history."));
+    expect(texts(db, rfp_id)).toHaveLength(4);
+  });
+
+  it("joins a heading and a row of another kind into the heading, on one line, from Join with next too (D-569)", () => {
+    const { db, rfp_id, heading, a } = setup();
+    expect(JSON.stringify(joinPreview(db, { rfp_id, requirement_id: heading.requirement_id, next_id: a.requirement_id }))).toContain("Insurance 7.1 Supplier shall maintain");
+    const r = joinWithNext(db, { rfp_id, requirement_id: heading.requirement_id, next_id: a.requirement_id, actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, message: "2 rows joined into one heading: Insurance 7.1 Supplier shall maintain.", requirement_id: heading.requirement_id });
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, heading.requirement_id)).get()).toMatchObject({ kind: "heading", source_label: "7" });
   });
 
   it("is taken back from the page's toast: the rows are separate again, once, until someone changes the kept row", () => {
@@ -104,7 +131,7 @@ describe("joinRows", () => {
     expect(texts(db, rfp_id)).toEqual(rows.map((x) => x.requirement_text));
   });
 
-  it("joins a row whose file is not known with the rows around it, and names the two files when they differ (D-391)", () => {
+  it("joins a row whose file is not known with the rows around it, and rows from two files (D-391, D-569)", () => {
     const db = openDb(":memory:");
     const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "State of Minnesota", issuer_name: "Direct Care and Treatment", lifecycle_state: "planning" }).returning().get().rfp_id;
     const file = (name: string) => db.insert(package_items).values({ rfp_id, source_type: "manual_upload", original_filename: name, normalized_display_name: name, captured_by: "joana", storage_reference: `unused/${name}` }).returning().get().package_item_id;
@@ -123,9 +150,10 @@ describe("joinRows", () => {
     const b = row(2, "Direct Care & Treatment", ["p1"]);
     const x = row(3, "Exhibit A", ["x0"]);
     const join = (ids: string[]) => joinRows(db, { rfp_id, requirement_ids: ids, actor_id: "joana" });
-    expect(join([b.requirement_id, x.requirement_id]).message).toBe("These rows come from RFP.pdf and Exhibit A.pdf. Choose rows from one file.");
     expect(join([a.requirement_id, lost.requirement_id, b.requirement_id]).ok).toBe(true);
     expect(texts(db, rfp_id)).toEqual(["State of Minnesota\nSWIFT Event # 2000018796\nDirect Care & Treatment", "Exhibit A"]);
+    expect(join([a.requirement_id, x.requirement_id]).ok).toBe(true);
+    expect(texts(db, rfp_id)).toEqual(["State of Minnesota\nSWIFT Event # 2000018796\nDirect Care & Treatment\nExhibit A"]);
   });
 });
 
@@ -189,5 +217,20 @@ describe("joining heading rows", () => {
     expect(headingOf()).toBe(top.requirement_id);
     expect(unjoinRows(db, nikki, { rfp_id, batch: r.batch! }).ok).toBe(true);
     expect(headingOf()).toBe(title.requirement_id);
+  });
+
+  it("joins a heading whose section went to an expert into a question with a draft: the request names the heading above, and Undo names it again (D-569)", () => {
+    const { db, rfp_id, top, title, q } = headings();
+    db.insert(response_items).values({ rfp_id, requirement_id: q.requirement_id, response_text: "We use a two-stage notice.", edited_by: "joana" }).run();
+    const person = db.insert(people).values({ name: "Lisa Reese" }).returning().get();
+    const sent = db.insert(expert_documents).values({ rfp_id, person_id: person.person_id, heading_requirement_id: title.requirement_id, title: "Scope of Work", mode: "items", created_by: "nikki.parker" }).returning().get();
+    const headingOf = () => db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, sent.expert_document_id)).get()!.heading_requirement_id;
+    const r = joinRows(db, { rfp_id, requirement_ids: [title.requirement_id, q.requirement_id], actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, message: "2 rows joined into a. The section sent to an expert is now the section of the heading above it.", requirement_id: q.requirement_id });
+    expect(headingOf()).toBe(top.requirement_id);
+    expect(get(db, q.requirement_id).parent_requirement_id).toBeNull();
+    expect(unjoinRows(db, nikki, { rfp_id, batch: r.batch! }).ok).toBe(true);
+    expect(headingOf()).toBe(title.requirement_id);
+    expect(get(db, q.requirement_id).parent_requirement_id).toBe(title.requirement_id);
   });
 });
