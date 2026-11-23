@@ -1,0 +1,77 @@
+{
+ "key": "5a2a72ab3155750adacf0efef1c88ad7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f260a6f465d7000006b0292f4265087d1b35ac4c28782b030",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f260a6f465d7000006b0292f4265087d1b35ac4c28782b030",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f260a6f465d7000006b0292f4265087d1b35ac4c28782b030",
+   "delta": "I drafted a question for Xena Patel asking what period we use to measure hosted-system availability and what counts as downtime. It is waiting on Review for a person to approve sending it. [[/rfps/⟨id:1⟩/review]]\n\nUndo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f260a6f465d7000006b0292f4265087d1b35ac4c28782b030",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f260a6f465d7000006b0292f4265087d1b35ac4c28782b030",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20326,
+     "noCache": 3,
+     "cacheRead": 19940,
+     "cacheWrite": 383
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20326,
+     "input_tokens_details": {
+      "cache_write_tokens": 383,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 383
+      },
+      "cached_tokens": 19940
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20409
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f260a6f465d7000006b0292f32b3887d18d4578c8c3080847",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

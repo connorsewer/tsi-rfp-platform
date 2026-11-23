@@ -1,0 +1,77 @@
+{
+ "key": "802920932371ae954125f4f1276e29a7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_050a3ad4afd511e8006b029453cf5c87d19305fec0079bfa69",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_050a3ad4afd511e8006b029453cf5c87d19305fec0079bfa69",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_050a3ad4afd511e8006b029453cf5c87d19305fec0079bfa69",
+   "delta": "You can add this for the whole team in **Workspace**, under **Everyone’s notes for Signet**: “Call the buyer’s documents exhibits, never attachments.” [[/settings]] The note has not been saved."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_050a3ad4afd511e8006b029453cf5c87d19305fec0079bfa69",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_050a3ad4afd511e8006b029453cf5c87d19305fec0079bfa69",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12131,
+     "noCache": 3,
+     "cacheRead": 11956,
+     "cacheWrite": 172
+    },
+    "outputTokens": {
+     "total": 48,
+     "text": 48,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12131,
+     "input_tokens_details": {
+      "cache_write_tokens": 172,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 172
+      },
+      "cached_tokens": 11956
+     },
+     "output_tokens": 48,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12179
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_050a3ad4afd511e8006b0294530f0887d1a7ad83760ed58c52",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

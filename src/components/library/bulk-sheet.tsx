@@ -28,7 +28,7 @@ import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
 export type BulkMode = "owner" | "topic" | "lob" | "date" | "review" | "decision";
 
 const TITLES: Record<BulkMode, string> = {
-  owner: "Change owner",
+  owner: "Change expert",
   topic: "Change topics",
   lob: "Change line of business",
   date: "Set next review date",
@@ -236,7 +236,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
   const submitLabel = (() => {
     switch (mode) {
       case "owner":
-        return owner === "none" ? `Clear owner on ${entries(n)}` : `Assign ${entries(n)}`;
+        return owner === "none" ? `Clear the expert on ${entries(n)}` : `Assign ${entries(n)}`;
       case "topic":
       case "lob":
         return `Change ${entries(n)}`;
@@ -385,7 +385,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
               value={owner}
               onValueChange={setOwner}
               placeholder="Choose a person"
-              options={[{ value: "none", label: "No owner (clear it)" }, ...people.map(([pid, name]) => ({ value: pid, label: name }))]}
+              options={[{ value: "none", label: "No expert (clear it)" }, ...people.map(([pid, name]) => ({ value: pid, label: name }))]}
             />
           </label>
         )}

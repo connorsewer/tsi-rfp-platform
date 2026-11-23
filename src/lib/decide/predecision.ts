@@ -97,8 +97,6 @@ export function authorizePreDecisionWork(db: Db, input: AuthorizePreDecisionWork
     patch: {
       work_started_before_decision: true,
       decision_state: "work_started_decision_pending",
-      next_action: "Record the pursue decision",
-      next_action_due_at: decision_due_at,
     },
   });
 

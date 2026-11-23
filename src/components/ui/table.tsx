@@ -130,7 +130,14 @@ function Table({
   /** Rows are being picked: a stacked row shows its box. */
   picking?: boolean
   /** The norms the header says (`TableHead norm`), said once in a line over the rows at every width. */
-  norms?: ReadonlyArray<{ column: string; usual: string; /** The line in a page's own words, in place of "<column> is <usual> unless the row shows a different value". */ say?: string }>
+  norms?: ReadonlyArray<{
+    column: string
+    usual: string
+    /** The line in a page's own words, in place of "<column> is <usual> unless the row shows a different value". */
+    say?: string
+    /** Said only on a phone row (`max-sm`), for a value the phone row leaves out where it is usual while the wide row draws its column (L-34). */
+    narrow?: boolean
+  }>
 }) {
   const tableRef = React.useRef<HTMLTableElement | null>(null)
   const frameRef = React.useRef<HTMLDivElement>(null)
@@ -190,8 +197,14 @@ function Table({
         {...props}
       >
         {norms && norms.length > 0 && (
-          <caption data-slot="table-norms" className={cn("pt-2 pb-1 text-left text-meta text-muted-foreground [caption-side:top]", CAPTION_INSET[inset], stack && "max-sm:block")}>
-            {norms.map((n) => n.say ?? `${n.column} is ${n.usual} unless the row shows a different value`).join(" · ")}
+          <caption data-slot="table-norms" className={cn("pt-2 pb-1 text-left text-meta text-muted-foreground [caption-side:top]", CAPTION_INSET[inset], stack && "max-sm:block", norms.every((n) => n.narrow) && "hidden max-sm:block")}>
+            {/* The phone-only norms come last, so a wide row's line never starts with a separator. */}
+            {[...norms.filter((n) => !n.narrow), ...norms.filter((n) => n.narrow)].map((n, i) => (
+              <span key={n.column} className={n.narrow ? "hidden max-sm:inline" : undefined}>
+                {i > 0 && " · "}
+                {n.say ?? `${n.column} is ${n.usual} unless the row shows a different value`}
+              </span>
+            ))}
           </caption>
         )}
         {children}
@@ -293,11 +306,17 @@ function TableHead({
   numeric,
   scope = "col",
   norm,
+  contentWidth,
   children,
   ...props
 }: React.ComponentProps<"th"> & CellProps & {
   /** The column's usual value, said once here; its rows draw only what differs (see the note at the top). */
   norm?: string
+  /**
+   * The width class names the room for the column's contents (its longest value), not counting padding. The padding is
+   * added on top, so a column that ends the row, and so takes the page inset, does not cut its longest value (L-34).
+   */
+  contentWidth?: boolean
 }) {
   // Connor 10-26: the usual value shows in the shared tooltip, so the header stays one line; a screen reader hears it as
   // the header's description, not on every cell. The header takes a Tab stop so the keyboard opens that tooltip too.
@@ -313,6 +332,7 @@ function TableHead({
           "h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left align-middle text-meta font-normal whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
           norm && "outline-none focus-visible:focus-ring focus-visible:-outline-offset-2",
           numeric && "text-right",
+          contentWidth && "box-content",
           hide && HIDE[hide],
           className
         )}

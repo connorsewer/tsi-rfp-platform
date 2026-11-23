@@ -12,7 +12,8 @@ test.use({ viewport: { width: 1280, height: 900 } });
 test("on a computer, Facts says its usual Proof over the rows and no chip is cut", async ({ page }) => {
   await page.goto("/content/facts", { waitUntil: "load" });
   const registry = page.getByRole("table", { name: "Facts registry" });
-  await expect(registry.locator('[data-slot="table-norms"]')).toHaveText("Proof is Verified unless the row says Needs verification");
+  // innerText: a phone-only part of the line (L-34) is in the page but not shown on a computer.
+  await expect(registry.locator('[data-slot="table-norms"]')).toHaveText("Proof is Verified unless the row says Needs verification", { useInnerText: true });
   await expect(registry.locator('[data-slot="table-norms"]')).toBeVisible();
   const chips = registry.locator("tbody tr").getByText("Needs verification", { exact: true });
   await expect(chips.first()).toBeVisible();

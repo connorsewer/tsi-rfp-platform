@@ -26,7 +26,7 @@ export function GET(request: NextRequest) {
   const roster = peopleNames(db);
   const day = (iso: string | null) => (iso ? tsiDayOf(iso) : "");
 
-  const header = ["Fact", "Value", "Unit", "Source", "Note", "Proof", "Owner", "Backup", "Last checked", "Checked by", "Cycle", "Next check", "State", "Id"];
+  const header = ["Fact", "Value", "Unit", "Source", "Note", "Proof", "Expert", "Backup", "Last checked", "Checked by", "Cycle", "Next check", "State", "Id"];
   const lines = [header.map(csvCell).join(",")];
   for (const r of rows) {
     // A replaced registry row is kept by the row that replaced it, so its keeping cells stay empty.

@@ -149,6 +149,8 @@ export interface FactEvidence {
   people: Array<{ person_id: string; name: string }>;
   /** Only a fact added in the app changes here; a KB row changes in the KB. */
   value_editable: boolean;
+  /** Whether the person reading edits, as Library › Facts decides it for its rows (`mayEdit` of the shown role); the evidence route sets it. */
+  can_edit?: boolean;
   /** D-539: why the fact cannot be deleted (Library answers state it, or it is Certifications), with the answers that state it; null when it can go. */
   delete_refused: { why: string; answers: Array<{ id: string; title: string }> } | null;
 }

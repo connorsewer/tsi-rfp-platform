@@ -1,0 +1,77 @@
+{
+ "key": "cd5982dae294c1e5e0a5dd379acb17ca",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_002321478aeda4dd006b029297faac87d18566e0a0e343d9b0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_002321478aeda4dd006b029297faac87d18566e0a0e343d9b0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_002321478aeda4dd006b029297faac87d18566e0a0e343d9b0",
+   "delta": "On **Requirements**, select the three rows under **4. Compliance**, then choose **More for # → Join rows**. Open the resulting row and choose **Make a gate → Category → Make it a gate**. [[/rfps/⟨id:1⟩/requirements]]\n\nBefore joining, check that you want one item rather than three separate answers. The middle Compliance question has a suggested answer place in the buyer’s spreadsheet; the other two are suggested for the Word response. [[⟨id:18⟩]][[⟨id:17⟩]][[⟨id:19⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_002321478aeda4dd006b029297faac87d18566e0a0e343d9b0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_002321478aeda4dd006b029297faac87d18566e0a0e343d9b0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21455,
+     "noCache": 3,
+     "cacheRead": 21207,
+     "cacheWrite": 245
+    },
+    "outputTokens": {
+     "total": 191,
+     "text": 191,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21455,
+     "input_tokens_details": {
+      "cache_write_tokens": 245,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 245
+      },
+      "cached_tokens": 21207
+     },
+     "output_tokens": 191,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21646
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_002321478aeda4dd006b029296490c87d1839520a5e51833ea",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

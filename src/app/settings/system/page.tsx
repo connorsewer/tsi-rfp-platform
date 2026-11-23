@@ -1,7 +1,7 @@
 import { monthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
 import { CircleCheck, Gauge } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { monthDayTime, monthDayYear } from "@/lib/format/date";
 import { label } from "@/components/rfp/labels";
@@ -568,7 +568,7 @@ export default async function SystemSettingsPage() {
             </SettingRow>
             <SettingRow label="Facts">
               <Link href="/content/facts" className="rounded-xs tabular-nums underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:focus-ring">
-                {[`${facts.facts} in the registry`, facts.due && `${facts.due} due for a check`, facts.unowned && `${facts.unowned} with no owner`].filter(Boolean).join(" · ")}
+                {[`${facts.facts} in the registry`, facts.due && `${facts.due} due for a check`, facts.unowned && `${facts.unowned} with no expert`].filter(Boolean).join(" · ")}
               </Link>
             </SettingRow>
           </ul>

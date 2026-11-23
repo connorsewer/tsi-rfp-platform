@@ -1,5 +1,6 @@
 "use client";
 
+import { scrollByCode } from "@/components/ui/scroll-by-code";
 import { ChevronDown } from "lucide-react";
 import { parseAsString, useQueryState } from "nuqs";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -220,7 +221,8 @@ export function SourcePane({
   useEffect(() => {
     if (!first) return;
     const el = scroller.current?.querySelector(`[data-passage="${CSS.escape(first)}"]`);
-    el?.scrollIntoView({ block: "center", behavior: "smooth" });
+    // By code, so the RFP header does not fold when the page turns itself (only a person's scroll folds it).
+    if (el) scrollByCode(scroller.current, () => el.scrollIntoView({ block: "center", behavior: "smooth" }));
   }, [first, page, drawn, src]);
 
   const hold = (next: { file?: string; page?: number }) => setHeld({ for: active?.id ?? null, only: only ?? null, file: next.file ?? fileId ?? "", page: next.page ?? (next.file ? 1 : page) });

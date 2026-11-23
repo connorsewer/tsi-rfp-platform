@@ -80,7 +80,7 @@ export function setEntryType(db: Db, input: { content_item_id: string; content_t
  * with both sides. `undefined` leaves a field as it is; `null` clears it (the cadence falls
  * back to the policy's for the entry's topics).
  */
-export function setEntryRecheck(db: Db, input: { content_item_id: string; date?: string | null; cadence?: string | null; actor_id: string }): ActResult {
+export function setEntryRecheck(db: Db, input: { content_item_id: string; date?: string | null; cadence?: string | null; actor_id: string; correlation_id?: string }): ActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
   if (!item) return { ok: false, message: "No such library item." };
@@ -104,7 +104,7 @@ export function setEntryRecheck(db: Db, input: { content_item_id: string; date?:
         .where(eq(content_items.content_item_id, item.content_item_id))
         .run();
       recordEvent(db, {
-        correlation_id: `content-recheck-${item.content_item_id}`,
+        correlation_id: input.correlation_id ?? `content-recheck-${item.content_item_id}`,
         event_type: "content.review_cadence_set",
         previous_state: item.review_cadence ?? null,
         new_state: cadence,

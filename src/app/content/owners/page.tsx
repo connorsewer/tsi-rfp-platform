@@ -5,17 +5,15 @@ import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { UserRound } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { buttonVariants } from "@/components/ui/button";
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { anyoneOnMap, ownerSuggestions } from "@/lib/library/owner-suggest";
 import { acceptEverySuggestedOwner, acceptSuggestedOwners, suggestedEntriesFor } from "../actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
-import { seesWriterEdits } from "@/lib/shell/who-can";
-import { WhoCan } from "@/components/shell/who-can";
 
-export const metadata = { title: "Suggested owners · Library · Signet" };
+export const metadata = { title: "Suggested experts · Library · Signet" };
 export const dynamic = "force-dynamic";
 
 /**
@@ -24,8 +22,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function SuggestedOwnersPage() {
   await showViewerTimes();
-  // A viewer sees the suggestions; assigning owners is a writer's.
-  const canWrite = await seesWriterEdits();
+  // D-554: anyone signed in assigns experts, with Undo and their name on the record.
   const db = getDb();
   const s = ownerSuggestions(db);
   // After every suggestion is assigned the map still has people on it; only an empty map sends you to the expert list.
@@ -34,7 +31,7 @@ export default async function SuggestedOwnersPage() {
   return (
     <PageFrame width="full">
       <PageHeader
-        title="Suggested owners"
+        title="Suggested experts"
         meta={
           [
             s.groups.length
@@ -49,17 +46,11 @@ export default async function SuggestedOwnersPage() {
         }
       />
       {s.groups.length ? (
-        <Card id="experts-h" title="By expert" meta={s.groups.length} actions={canWrite && s.groups.length > 1 ? <AssignEverySuggestion count={s.suggested} experts={s.groups.length} accept={acceptEverySuggestedOwner} /> : undefined}>
+        <Card id="experts-h" title="By expert" meta={s.groups.length} actions={s.groups.length > 1 ? <AssignEverySuggestion count={s.suggested} experts={s.groups.length} accept={acceptEverySuggestedOwner} /> : undefined}>
           <p className="border-b border-divider px-4 py-3 text-meta text-pretty text-muted-foreground">
             Each match comes from the entry&rsquo;s subject area or its first topic on the expert map, so check a group before you assign it. The owner rechecks each entry and gets its review links. Assigning goes on each entry&rsquo;s record under your name.
           </p>
-          {canWrite ? (
-            <OwnerSuggestionList groups={s.groups} accept={acceptSuggestedOwners} load={suggestedEntriesFor} />
-          ) : (
-            <div className="p-4">
-              <WhoCan action="app/content/actions.ts acceptSuggestedOwners" act="assign owners" />
-            </div>
-          )}
+          <OwnerSuggestionList groups={s.groups} accept={acceptSuggestedOwners} load={suggestedEntriesFor} />
         </Card>
       ) : !mapped && uncovered.length > 0 ? null : (
         // The topics card below says the same thing and carries the link. With an empty SME map "every entry has an owner" was true only because the map covered nothing.
@@ -67,7 +58,7 @@ export default async function SuggestedOwnersPage() {
           <EmptyState
             icon={UserRound}
             hue="orchid"
-            title={mapped ? "Every entry the expert map covers has an owner." : "No experts on the list for these topics yet."}
+            title={mapped ? "Every entry the expert map covers has an expert." : "No experts on the list for these topics yet."}
             action={mapped ? <TextLink href="/content">Open the Library</TextLink> : <TextLink href="/settings/people">Open the expert list</TextLink>}
           />
         </Card>

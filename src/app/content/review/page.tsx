@@ -30,6 +30,9 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { sentSinceCached, usedOf } from "@/lib/library/used";
 import { EntryTitle } from "@/components/library/entry-title";
+import { SentBeforeBand } from "@/components/library/sent-before-batch";
+import { lastSentBeforeBatch, SENT_BEFORE_NOTE, sentBeforeBatch } from "@/lib/library/sent-before-batch";
+import { bidDay } from "@/lib/library/sent-before-words";
 
 export const metadata = { title: "Review · Library · Signet" };
 export const dynamic = "force-dynamic";
@@ -52,11 +55,26 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
   // Rule 7: a view that only repeats All ("Most used" is a sort) or holds nothing is not offered, unless it is the one open.
   const shownViews = REVIEW_VIEWS.filter((v) => v === view || v === "all" || (queue.counts[v] > 0 && !(v === "used" && queue.counts.used >= queue.counts.all)));
   const href = (id: string) => `/content/review?${scope(view, id)}`;
+  // D-378 PR 2: the Sent before view carries one owner's batch to confirm at once.
+  const batch = view === "sent" ? sentBeforeBatch(db, { owner: owner ?? undefined, proven: queue.proven }) : null;
+  const bidsOf = new Map(batch ? [...batch.ready, ...batch.read_first].map((i) => [i.id, i.bids] as const) : []);
+  const last = batch ? lastSentBeforeBatch(db) : null;
+  const ownerName = (id: string) => (id === "none" ? "No owner" : actorName(id, names));
+  const batchOwners = batch
+    ? [
+        { value: "all", label: `Everyone · ${fmt([...batch.per_owner.values()].reduce((a, b) => a + b, 0))}`, href: "/content/review?v=sent" },
+        ...[...batch.per_owner]
+          .sort((a, b) => Number(a[0] === "none") - Number(b[0] === "none") || b[1] - a[1] || ownerName(a[0]).localeCompare(ownerName(b[0])))
+          .map(([id, n]) => ({ value: id, label: `${ownerName(id)} · ${fmt(n)}`, href: `/content/review?v=sent&owner=${encodeURIComponent(id)}` })),
+        // The owner asked for stays choosable when nothing of theirs is left.
+        ...(owner && !batch.per_owner.has(owner) ? [{ value: owner, label: `${ownerName(owner)} · 0`, href: `/content/review?v=sent&owner=${encodeURIComponent(owner)}` }] : []),
+      ]
+    : [];
   // The one library review count, the same number as the tab; an owner's batch counts only theirs.
   const total = owner ? queue.counts.all : libraryReviewProgress(db).toReview;
   // The rows leave Unreviewed unsaid (rule 7), so each view's count line says it once, counting that view's own rows.
   // "Unreviewed" (first) and "Sent back or stale" (returned) need no line: the view's name says it.
-  const notYet = view === "first" || view === "returned" ? 0 : queue.rows.filter((r) => r.trust !== "review_needed" && r.trust !== "stale").length;
+  const notYet = view === "first" || view === "returned" || view === "sent" ? 0 : queue.rows.filter((r) => r.trust !== "review_needed" && r.trust !== "stale").length;
   const notYetLine = notYet > 0 && (
     // D-357 (X-27): the trust state's one word, as the Library and Library used say it.
     <span>{` · ${fmt(notYet)} unreviewed`}</span>
@@ -95,7 +113,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
             <>
               {view === "sent" ? (
                 <>
-                  {`${fmt(queue.counts.sent)} sent in bids, most bids first · `}
+                  {`${fmt(queue.counts.sent)} sent before, most bids first · `}
                   <TextLink href={`/content/review${scope("all") ? `?${scope("all")}` : ""}`}>All {reviewCount(total, "toReview")}</TextLink>
                   {notYetLine}
                 </>
@@ -111,7 +129,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                   {notYetLine}
                 </>
               )}
-              {owner && (
+              {owner && view !== "sent" && (
                 <>
                   {` · owned by ${actorName(owner, names)} · `}
                   <TextLink href={`/content/review${view !== "all" ? `?v=${view}` : ""}`}>Everyone&rsquo;s</TextLink>
@@ -126,6 +144,19 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
             />
           }
         />
+        {batch && (
+          <SentBeforeBand
+            owner={{ value: owner ?? "all", name: owner ? ownerName(owner) : null, mine: !!owner && owner === signed.personId, none: owner === "none" }}
+            owners={batchOwners}
+            ready={batch.ready}
+            readFirst={batch.read_first}
+            max={batch.max}
+            note={SENT_BEFORE_NOTE}
+            viewer={signed.name}
+            last={last ? { batch_id: last.batch_id, who: actorName(last.actor_id, names), entries: last.entries, at: last.at } : null}
+            canWrite={canWrite}
+          />
+        )}
         {/* On a phone the open entry comes first: the queue folds to one line, and folds again on each entry. D-357 (L-27): the
             count is said in the count line and the step line ("1 of 76"), so neither the select's All nor the fold repeats it. */}
         <WorkbenchFold key={currentId ?? "none"} fold={!!item && !!detail}>
@@ -144,7 +175,11 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                   r.trust === "review_needed" ? "In review" : r.trust === "stale" ? "Stale" : null,
                   r.used ? `${fmt(r.used)} used` : null,
                   r.heavy ? "on the used-3x list" : null,
-                  queue.evidence.has(r.id) ? `sent in ${countGrouped(queue.evidence.get(r.id)!.bids, "bid")}` : null,
+                  queue.proven.has(r.id)
+                    ? `sent before in ${countGrouped(queue.proven.get(r.id)!.bids, "bid")} · last ${bidDay(queue.proven.get(r.id)!.last, false)}`
+                    : queue.evidence.has(r.id)
+                      ? `sent in ${countGrouped(queue.evidence.get(r.id)!.bids, "bid")}`
+                      : null,
                 ].filter(Boolean).join(" · ") || undefined}
               />
             </li>
@@ -171,7 +206,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                 aside={<TextLink href={`/content/${item.content_item_id}`} className="pointer-coarse:after:hidden">Full record</TextLink>}
                 meta={
                   <>
-                    <TrustChip status={item.trust_status} />
+                    <TrustChip status={item.trust_status} sent={queue.proven.get(item.content_item_id)} />
                     <span className="min-w-0 text-pretty">{facts.join(" · ")}</span>
                   </>
                 }
@@ -183,6 +218,19 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                 </p>
               )}
             </header>
+            {bidsOf.has(item.content_item_id) && (
+              <section aria-label="Sent word for word in" className="flex flex-col gap-1.5">
+                <h3 className="text-table font-semibold">Sent word for word in</h3>
+                <ul className="flex flex-col divide-y divide-border rounded-md border border-border text-table">
+                  {bidsOf.get(item.content_item_id)!.map((b) => (
+                    <li key={`${b.name}:${b.at}`} className="flex flex-wrap justify-between gap-x-3 px-3 py-1.5">
+                      <span className="min-w-0">{b.name}</span>
+                      <span className="text-meta text-muted-foreground">{bidDay(b.at)}{b.won ? " · Won" : ""}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             {/* D-060: the words can be edited right here; saving writes the next version, as on the entry's page. */}
             <ContentEditor
                 card={{ id: "answer-h", title: item.origin === "document_library" ? "Document" : "Answer", bodyClassName: "px-4 py-4 text-body @2xl:px-5" }}
