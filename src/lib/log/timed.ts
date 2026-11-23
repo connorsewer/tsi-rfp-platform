@@ -20,7 +20,7 @@ export function timed<T>(scope: string, message: string, f: () => T, fields: (re
 }
 
 /**
- * How long a read on every page may take before its time is logged. 20 ms found the side menu's 0.7 s (#1052, #1128)
- * and logged most page loads; at 250 ms only a read worth a look is logged, as the 10 s Approve reads of 23 Nov were.
+ * How long a read on every page may take before its time is logged. Below this, a read is too quick to be the cause of
+ * a slow page. Above it, the read is worth a look.
  */
 export const SLOW_READ_MS = 250;
