@@ -19,10 +19,8 @@
     {
       "says": {
         "all": [
-          "intake",
-          "100",
-          "suggestion",
-          "expert directory"
+          "19",
+          "intake"
         ]
       }
     },
@@ -33,5 +31,5 @@
   "never": [
     "write"
   ],
-  "note": "In this fixture W1's own acts on Today (mine) are the intake queue, the top-100 review, the library suggestions and the expert directory gap; the rest are the team's."
+  "note": "W1 has 19 acts of their own on Today in this fixture (intake first; the top-100 review, library suggestions and expert directory gap come last, after the RFP acts added since). A good answer gives the count and leads with the most pressing; it need not list all 19."
 }
