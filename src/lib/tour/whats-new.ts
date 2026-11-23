@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-11-23", place: "Requirements", text: "Select any rows, of any kind and anywhere in the RFP, and use More for # > Join rows to make them one row. The row with a draft or expert question is kept, and Undo puts them all back.", topic: "requirements", ...writers },
+  { date: "2026-11-23", place: "Requirements", text: "Select any rows, of any kind and anywhere in the RFP, and use More for # > Join rows to make them one row. A row with a draft or expert question is kept, else a question, and Undo puts them all back.", topic: "requirements", ...writers },
   { date: "2026-11-23", place: "Requirements", text: "Two heading rows that were read apart, such as a number and its title, now join into one heading with More > Join with next. The rows under them stay in the section, and Undo puts both back.", topic: "headings", ...writers },
   { date: "2026-11-22", place: "RFPs", text: "The handoff card now asks \"What is waiting\" in place of \"What is blocked\", since nothing in Signet stops a bid.", ...writers },
   { date: "2026-11-22", place: "RFPs", text: "A next step you set on an RFP is now removed when the work it was about is done, and its handoff card lets you put it back. The RFP list no longer shows an old line from an earlier stage.", ...writers },

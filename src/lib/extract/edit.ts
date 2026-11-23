@@ -559,6 +559,8 @@ export interface JoinPlan {
   children?: Map<string, string | null>;
   /** D-564: per heading that goes, the expert requests that name its section and the row they name after. */
   sections?: Map<string, { docs: string[]; to: string }>;
+  /** D-569: the rows picked are not all next to each other, so some words move to the kept row's place. */
+  apart?: boolean;
 }
 
 /**
@@ -615,7 +617,8 @@ function sentSections(db: Db, headings: readonly Row[]): Map<string, string[]> {
 }
 
 /**
- * D-564, D-569. The general join. Into a heading, the words go on one line (a joined row's own number in front of its
+ * D-564, D-569. The general join. The row kept is the one with work, else the row of the strongest kind (question,
+ * instruction, other, heading), first in list order among equals. Into a heading, the words go on one line (a joined row's own number in front of its
  * words when the kept heading has another, so no number is lost); into any other row, as the file lays them out
  * (`joinedText`). Rows tied to a heading that goes, and an expert request on it, move to the heading that holds its
  * rows by position after the join, so a draft reads the right parent and the expert keeps the rows they were sent
@@ -625,7 +628,10 @@ function sentSections(db: Db, headings: readonly Row[]): Map<string, string[]> {
 function planAnyJoin(db: Db, order: Row[], rows: Row[], name: (x: Row) => string, prefer?: { keep: Row; text: string }): string | JoinPlan {
   const worked = rows.filter((r) => hangsOff(requirementDependents(db, r.requirement_id)));
   if (worked.length > 1) return `${worked.map(name).join(" and ")} each have a draft answer or an expert question, and only one can keep it. Join the other rows into one of them.`;
-  const into = worked[0] ?? prefer?.keep ?? rows[0];
+  // With no work on any row, the row of the strongest kind is kept, so a question never quietly stops being one.
+  const strength = (r: Row) => (r.kind === "question" ? 0 : r.kind === "instruction" ? 1 : r.kind === "heading" ? 3 : 2);
+  const strongest = rows.reduce((best, r) => (strength(r) < strength(best) ? r : best), rows[0]);
+  const into = worked[0] ?? prefer?.keep ?? strongest;
   const joined = rows.filter((r) => r !== into);
   const gone = new Set(joined.map((r) => r.requirement_id));
   const heading = into.kind === "heading";
@@ -667,7 +673,9 @@ function planAnyJoin(db: Db, order: Row[], rows: Row[], name: (x: Row) => string
     if (!to) return `The section under ${name(byId.get(h)!)} was sent to an expert, and no heading would hold it after the join. Join it into a heading instead.`;
     sections.set(h, { docs, to });
   }
-  return { into, joined, text, source_label, children, sections, ...(parent !== into.parent_requirement_id ? { parent_requirement_id: parent } : {}) };
+  const at = rows.map((r) => order.indexOf(r));
+  const apart = at.some((i, k) => k > 0 && i !== at[k - 1] + 1);
+  return { into, joined, text, source_label, children, sections, apart, ...(parent !== into.parent_requirement_id ? { parent_requirement_id: parent } : {}) };
 }
 
 /**

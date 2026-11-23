@@ -259,10 +259,13 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
 export function joinRowsPreview(db: Db, i: { rfp_id: string; requirement_ids: readonly string[] }): Preview {
   const plan = planJoin(db, i);
   if (typeof plan === "string") return nope(plan);
-  const { into, joined, text, sections } = plan;
+  const { into, joined, text, sections, apart } = plan;
+  const word = itemWord(into.kind, into.heading_level ?? null).toLowerCase();
+  const mixed = joined.some((j) => j.kind !== into.kind);
+  const keeps = mixed || apart ? `. ${named(into)} stays ${/^[aeiou]/.test(word) ? "an" : "a"} ${word}${apart ? ", the words of the others move to it, and the rows between stay where they are" : ""}` : "";
   const sent = !sections?.size ? "" : [...sections.values()].every((x) => x.to === into.requirement_id) ? `. The section sent to an expert goes with ${named(into)}` : ". The section sent to an expert goes to the heading above it";
   return {
-    says: `Join ${joined.map(named).join(", ")} into ${named(into)}, so it reads: ${quoted(clipAtWord(text.replace(/\n/g, " "), 160))}${sent}`,
+    says: `Join ${joined.map(named).join(", ")} into ${named(into)}, so it reads: ${quoted(clipAtWord(text.replace(/\n/g, " "), 160))}${keeps}${sent}`,
     shows: { into: named(into), joined: joined.map(named), text },
     versions: Object.assign({}, rowVersion(into), ...joined.map(rowVersion)),
     from: "buyer_file",

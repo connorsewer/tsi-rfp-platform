@@ -257,11 +257,11 @@ describe("Join puts the heading back (D-427)", () => {
     expect(db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, doc.expert_document_id)).get()?.heading_requirement_id).toBe(q.requirement_id);
   });
 
-  it("joins any other heading as any rows do, into the heading (D-569)", async () => {
+  it("joins any other heading as any rows do, into the question, which stays a question (D-569)", async () => {
     const { db, rfp_id } = await setup(["SCOPE", "Describe your approach."]);
     await decomposeRequirements(db, reads({ P1: "heading", P2: "question" }), rfp_id, "c1");
     const [h, q] = live(db, rfp_id);
-    expect(planJoin(db, { rfp_id, requirement_ids: [h.requirement_id, q.requirement_id] })).toMatchObject({ into: { requirement_id: h.requirement_id }, text: "SCOPE Describe your approach." });
+    expect(planJoin(db, { rfp_id, requirement_ids: [h.requirement_id, q.requirement_id] })).toMatchObject({ into: { requirement_id: q.requirement_id, kind: "question" } });
   });
 });
 

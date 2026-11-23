@@ -67,9 +67,11 @@ describe("joinRows", () => {
     expect(texts(db, rfp_id)).toHaveLength(4);
   });
 
-  it("names a heading that takes another kind of row by its own words (D-569)", () => {
-    const { db, rfp_id, heading, d } = setup();
-    expect(joinRows(db, { rfp_id, requirement_ids: [heading.requirement_id, d.requirement_id], actor_id: "nikki.parker" }).message).toBe("2 rows joined into the heading Insurance.");
+  it("keeps the question when no row has work, so it stays a question (D-569)", () => {
+    const { db, rfp_id, heading, b, d } = setup();
+    const r = joinRows(db, { rfp_id, requirement_ids: [heading.requirement_id, b.requirement_id, d.requirement_id], actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, message: "3 rows joined into 7.2.", requirement_id: d.requirement_id });
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, d.requirement_id)).get()).toMatchObject({ kind: "question" });
   });
 
   it("does not put the kept row's own number in its words when it is not the first row (D-569)", () => {
@@ -79,12 +81,12 @@ describe("joinRows", () => {
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, d.requirement_id)).get()?.requirement_text).toBe("7.1 Supplier shall maintain Describe your claims history.");
   });
 
-  it("joins a heading and a row of another kind into the heading, on one line, from Join with next too (D-569)", () => {
+  it("joins a heading and a row of another kind into that row, from Join with next and Ask's preview too (D-569)", () => {
     const { db, rfp_id, heading, a } = setup();
-    expect(JSON.stringify(joinPreview(db, { rfp_id, requirement_id: heading.requirement_id, next_id: a.requirement_id }))).toContain("Insurance 7.1 Supplier shall maintain");
+    expect(joinPreview(db, { rfp_id, requirement_id: heading.requirement_id, next_id: a.requirement_id })).toMatchObject({ says: 'Join 7 into 7.1, so it reads: "7 Insurance Supplier shall maintain". 7.1 stays an instruction' });
     const r = joinWithNext(db, { rfp_id, requirement_id: heading.requirement_id, next_id: a.requirement_id, actor_id: "nikki.parker" });
-    expect(r).toMatchObject({ ok: true, message: "2 rows joined into the heading Insurance.", requirement_id: heading.requirement_id });
-    expect(db.select().from(requirements).where(eq(requirements.requirement_id, heading.requirement_id)).get()).toMatchObject({ kind: "heading", source_label: "7" });
+    expect(r).toMatchObject({ ok: true, message: "2 rows joined into 7.1.", requirement_id: a.requirement_id });
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, a.requirement_id)).get()).toMatchObject({ kind: "instruction", source_label: "7.1" });
   });
 
   it("is taken back from the page's toast: the rows are separate again, once, until someone changes the kept row", () => {
