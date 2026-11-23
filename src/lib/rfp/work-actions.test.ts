@@ -134,8 +134,8 @@ describe("a hand close Ask runs (D-568), and a passed deadline on Ask's always-h
     expect(await close.preview!({ rfp_id: s.rfp_id, reason: "withdrawn", note: "" }, ctx)).toMatchObject({ says: "Close WR Berkley RFP: we withdrew" });
     const kept = another(s, { zoho_rfp_record_id: "z-1" });
     expect(await close.preview!({ rfp_id: s.rfp_id, reason: "duplicate", note: "", keep_rfp_id: kept }, ctx)).toMatchObject({ says: "Close WR Berkley RFP as a duplicate of WR Berkley TPA RFP. It will not count as a bid" });
-    expect(await close.preview!({ rfp_id: s.rfp_id, reason: "duplicate", note: "", keep_rfp_id: s.rfp_id }, ctx)).toMatchObject({ ok: false, message: "Choose the RFP this one copies." });
-    expect(await close.preview!({ rfp_id: s.rfp_id, reason: "duplicate", note: "", keep_rfp_id: "gone" }, ctx)).toMatchObject({ ok: false, message: "Choose the RFP this one copies." });
+    expect(await close.preview!({ rfp_id: s.rfp_id, reason: "duplicate", note: "", keep_rfp_id: s.rfp_id }, ctx)).toMatchObject({ ok: false, message: expect.stringMatching(/^Choose the RFP this one copies/) });
+    expect(await close.preview!({ rfp_id: s.rfp_id, reason: "duplicate", note: "", keep_rfp_id: "gone" }, ctx)).toMatchObject({ ok: false, message: expect.stringMatching(/^Choose the RFP this one copies/) });
     expect(await close.preview!({ rfp_id: "gone", reason: "withdrawn", note: "" }, ctx)).toMatchObject({ ok: false, code: "invalid_input" });
     s.db.update(S.rfp_opportunities).set({ lifecycle_state: "withdrawn_closed" }).where(eq(S.rfp_opportunities.rfp_id, s.rfp_id)).run();
     expect(await close.preview!({ rfp_id: s.rfp_id, reason: "withdrawn", note: "" }, ctx)).toMatchObject({ ok: false, code: "invalid_input", message: "This RFP is already closed." });

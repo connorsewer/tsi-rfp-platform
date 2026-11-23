@@ -32,13 +32,17 @@ export const CLOSE_REASONS = {
 export type CloseReason = keyof typeof CLOSE_REASONS;
 
 /**
- * D-568: what a duplicate close that moved the CRM link found, on its event: the copy's deal, the kept RFP's
- * own record and deal, and each field of the kept RFP it filled from the CRM, before and after.
+ * D-568: what a duplicate close that moved the CRM link found, on its event: the copy's deal and stored records, the kept
+ * RFP's own record and deal, and each field of the kept RFP it filled from the CRM, before and after.
  */
 export interface CrmBefore {
+  /** The copy's CRM record, which moved to the kept RFP. */
+  record: string;
   copy_deal: string | null;
   keep_record: string | null;
   keep_deal: string | null;
+  /** The stored CRM records the copy held, which moved to the kept RFP. */
+  records: string[];
   filled: Record<string, { before: unknown; after: unknown }>;
 }
 
@@ -96,7 +100,7 @@ export function keptCrmLinkToCheck(db: Db, input: { rfp_id: string; reason: stri
 
 export function closeRfp(
   db: Db,
-  input: { rfp_id: string; reason: string; note: string; actor_id: string; keep_rfp_id?: string; /** D-348: the kept RFP's CRM record the CRM says is gone. */ keep_crm_gone?: string },
+  input: { rfp_id: string; reason: string; note: string; actor_id: string; keep_rfp_id?: string; /** D-348: the kept RFP's CRM record the CRM says is gone. */ keep_crm_gone?: string; /** D-568: the act that closes, so Undo takes back only its own closes. */ act?: "rfp_close" },
 ): CloseResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const kind = input.reason as CloseReason;
@@ -124,6 +128,7 @@ export function closeRfp(
         tx.update(rfp_opportunities).set({ zoho_rfp_record_id: rfp.zoho_rfp_record_id, zoho_deal_id: keepDead ? (rfp.zoho_deal_id ?? keep.zoho_deal_id) : (keep.zoho_deal_id ?? rfp.zoho_deal_id) }).where(eq(rfp_opportunities.rfp_id, keep.rfp_id)).run();
         // The dead record's stored copy goes, so the kept RFP holds one CRM record, as every reader expects.
         if (keepDead) tx.delete(zoho_rfp_records).where(eq(zoho_rfp_records.zoho_record_id, keep.zoho_rfp_record_id!)).run();
+        const records = tx.select({ id: zoho_rfp_records.zoho_record_id }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp.rfp_id)).all().map((r) => r.id);
         tx.update(zoho_rfp_records).set({ rfp_id: keep.rfp_id }).where(eq(zoho_rfp_records.rfp_id, rfp.rfp_id)).run();
         // D-148: the kept RFP takes what the CRM knows that it left blank (the writer, the owner), and
         // dates the two disagree on wait for a person rather than being written over in the CRM.
@@ -137,7 +142,7 @@ export function closeRfp(
           filled = Object.fromEntries(Object.entries(patch).map(([k, after]) => [k, { before: keep[k as keyof typeof keep] ?? null, after }]));
           recordCrmLink(tx, keep, rfp.zoho_rfp_record_id!, record.row, input.actor_id, "user");
         }
-        crmBefore = { copy_deal: rfp.zoho_deal_id, keep_record: keep.zoho_rfp_record_id, keep_deal: keep.zoho_deal_id, filled };
+        crmBefore = { record: rfp.zoho_rfp_record_id!, copy_deal: rfp.zoho_deal_id, keep_record: keep.zoho_rfp_record_id, keep_deal: keep.zoho_deal_id, records, filled };
       }
       transition(tx, {
         rfp_id: rfp.rfp_id,
@@ -147,7 +152,7 @@ export function closeRfp(
         actor_id: input.actor_id,
         actor_type: "user",
         reason: [label, note || keep?.rfp_name].filter(Boolean).join(": "),
-        metadata: { by_hand: true, close_reason: kind, note: note || null, ...(keep ? { duplicate_of: keep.rfp_id, crm_moved: moveCrm, ...(keepDead && moveCrm ? { crm_replaced: keep.zoho_rfp_record_id } : {}), ...(crmBefore ? { crm_before: crmBefore } : {}) } : {}) },
+        metadata: { by_hand: true, close_reason: kind, note: note || null, ...(input.act ? { act: input.act } : {}), blocker_before: rfp.blocker ?? null, ...(keep ? { duplicate_of: keep.rfp_id, crm_moved: moveCrm, ...(keepDead && moveCrm ? { crm_replaced: keep.zoho_rfp_record_id } : {}), ...(crmBefore ? { crm_before: crmBefore } : {}) } : {}) },
         patch: { blocker: null },
       });
     });
@@ -201,7 +206,7 @@ export function closedFrom(db: Db, rfp_id: string): { from: RfpLifecycleState; b
   return { from: last.previous_state as RfpLifecycleState, by_hand: !!(last.metadata as { by_hand?: boolean } | null)?.by_hand, recorded: true };
 }
 
-export function reopenRfp(db: Db, input: { rfp_id: string; actor_id: string }): CloseResult {
+export function reopenRfp(db: Db, input: { rfp_id: string; actor_id: string; act?: "rfp_reopen" }): CloseResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
   if (!rfp) return { ok: false, message: "That RFP does not exist." };
@@ -217,7 +222,7 @@ export function reopenRfp(db: Db, input: { rfp_id: string; actor_id: string }): 
       actor_id: input.actor_id,
       actor_type: "user",
       reason: "Reopened by hand.",
-      metadata: { by_hand: true, reopened: true, ...(closed.by_hand ? {} : { closed_by_outcome: true }), ...(closed.recorded ? {} : { default_stage: true }) },
+      metadata: { by_hand: true, reopened: true, ...(input.act ? { act: input.act } : {}), ...(closed.by_hand ? {} : { closed_by_outcome: true }), ...(closed.recorded ? {} : { default_stage: true }) },
     });
   } catch (e) {
     return { ok: false, message: (e as Error).message };

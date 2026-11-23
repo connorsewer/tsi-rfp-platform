@@ -74,7 +74,7 @@ export function reverseChanges(
     try {
       const state = rfp_id ? t.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s : null;
       // D-568: the one change on a closed RFP that comes back is the hand close that closed it.
-      if (isClosed(state) && !undoesItsOwnClose(events, state)) throw new Stays(CLOSED);
+      if (isClosed(state) && !undoesItsOwnClose(t, events, state)) throw new Stays(CLOSED);
       tx.transaction((sp) => {
         for (const e of events) {
           const done = reverserOf(e)!(txDb(sp), e, by);
