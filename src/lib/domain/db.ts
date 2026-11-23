@@ -11,6 +11,8 @@ import { log } from "../log/logger";
 import { loadTeamZone } from "../time/team-zone";
 import { keepCountersIn } from "../shell/request-guard";
 import { ensureDemoActor } from "./actor-kind";
+import { emailKey } from "@/lib/people/email";
+import { EMAIL_KEY_FN } from "@/lib/people/email-sql";
 
 /** The hosted app is the node user; a root process on its database can leave a -wal or -shm only root can write. */
 export const ROOT_ON_LIVE_DB =
@@ -28,6 +30,8 @@ export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") 
   if (rootOnLiveDb(file, process.getuid?.())) log.warn("db", ROOT_ON_LIVE_DB, { file });
   const snapshot = file === ":memory:" ? migratedMemory : undefined;
   const sqlite = snapshot ? new Database(snapshot) : new Database(file);
+  // SQL compares addresses with the same key as code does (src/lib/people/email.ts).
+  sqlite.function(EMAIL_KEY_FN, { deterministic: true }, (email: unknown) => (typeof email === "string" ? emailKey(email) : null));
   sqlite.pragma("journal_mode = WAL");
   sqlite.pragma("foreign_keys = ON");
   // A background job and a person writing at once wait for each other instead of failing with "database is locked".

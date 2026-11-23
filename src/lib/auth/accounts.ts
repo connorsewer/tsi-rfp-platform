@@ -11,6 +11,8 @@ import { revokeKeysFor } from "@/lib/agent/keys";
 import { WindowCounter } from "@/lib/shell/request-guard";
 import { INVITE_DAYS } from "./invite";
 import { DAY_MS } from "@/lib/time/day";
+import { emailKey } from "@/lib/people/email";
+import { emailIs } from "@/lib/people/email-sql";
 
 /**
  * D-089. Per-person sign-in. A super admin invites someone from People; the one-time link lets
@@ -56,7 +58,7 @@ const UNLOCKED = { failed_count: 0, failed_since: null, locked_until: null } as 
 
 /** Wrong passwords for emails nobody owns, counted by the email's digest so none is stored. */
 const unknownEmails = new WindowCounter(ACCOUNT_LOCK.tries, ACCOUNT_LOCK.window_ms, 10_000, "unknown_sign_ins");
-const emailKey = (email: string) => digest(email.toLowerCase());
+const unknownKey = (email: string) => digest(emailKey(email));
 
 /** Only a path on this site, so a crafted link can't send someone elsewhere after signing in. */
 export function safeNext(next: string | null | undefined): string {
@@ -241,7 +243,7 @@ function emailOwner(db: Db, email: string): string | null {
     .select({ id: accounts.person_id })
     .from(accounts)
     .innerJoin(people, eq(people.person_id, accounts.person_id))
-    .where(sql`lower(${people.email}) = ${email.trim().toLowerCase()}`)
+    .where(emailIs(people.email, email))
     .get();
   return row?.id ?? null;
 }
@@ -261,14 +263,14 @@ export function signIn(db: Db, input: { email: string; password: string; address
   // Ten wrong passwords for one email in 15 minutes lock it for 15 minutes, the right password
   // included, except from an address the person signed in from lately, so guessing from elsewhere
   // can't keep them out. An email nobody owns locks the same way, so the lock says nothing about who has an account.
-  if (a ? lockedUntil(a, now) && !(right && knownAddress(db, a.person_id, address, now)) : unknownEmails.blocked(emailKey(email), now.getTime())) {
+  if (a ? lockedUntil(a, now) && !(right && knownAddress(db, a.person_id, address, now)) : unknownEmails.blocked(unknownKey(email), now.getTime())) {
     if (a && !right) triedWhileLocked(db, a);
     signInRefused(db, a ?? null, address, now);
     return { ok: false, message: LOCKED };
   }
   if (!right || !a) {
     if (a) wrongPassword(db, a, now);
-    else if (email) unknownEmails.hit(emailKey(email), now.getTime());
+    else if (email) unknownEmails.hit(unknownKey(email), now.getTime());
     signInRefused(db, a ?? null, address, now);
     return { ok: false, message: "That email and password do not match." };
   }
@@ -532,7 +534,7 @@ export function firstSuperAdmin(db: Db, input: { name: string; email: string; pa
   if (!EMAIL.test(email)) return { ok: false, message: "That email does not look right." };
   const problem = passwordProblem(input.password, input);
   if (problem) return { ok: false, message: problem };
-  const known = db.select().from(people).where(sql`lower(${people.email}) = ${email.toLowerCase()}`).get() ?? db.select().from(people).where(eq(people.name, name)).get();
+  const known = db.select().from(people).where(emailIs(people.email, email)).get() ?? db.select().from(people).where(eq(people.name, name)).get();
   const person = known ?? db.insert(people).values({ name, email }).returning().get();
   if (!person.email) db.update(people).set({ email }).where(eq(people.person_id, person.person_id)).run();
   const existing = db.select().from(accounts).where(eq(accounts.person_id, person.person_id)).get();

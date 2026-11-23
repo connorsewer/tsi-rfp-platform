@@ -25,6 +25,7 @@ import { reapplyLibraryDeletes } from "@/lib/library/delete";
 import { libraryHealth, type LibraryHealth } from "../health";
 import { recordEvent } from "@/lib/domain/events";
 import { recheckDueIso } from "@/lib/library/recheck-day";
+import { sameEmail } from "@/lib/people/email";
 
 export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
 
@@ -719,7 +720,7 @@ export async function importSmeRoster(db: Db, file: string, now = new Date()): P
   let owners_ended = 0;
   for (const c of roster.contacts) {
     const existing =
-      everyone.find((p) => p.name === c.name && (p.email === c.email || !c.email || !p.email)) ?? everyone.find((p) => p.name === c.name);
+      everyone.find((p) => p.name === c.name && (sameEmail(p.email, c.email) || !c.email || !p.email)) ?? everyone.find((p) => p.name === c.name);
     if (existing) {
       const fill = {
         email: existing.email ?? c.email,
