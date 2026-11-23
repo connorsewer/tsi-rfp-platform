@@ -383,14 +383,14 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
 
 /**
  * D-469: one RFP's acts, exactly as `openActs` has them, without working out every other open RFP's.
- * The team-wide acts are still read whole, because some belong to an RFP and the Remind rows take the
- * place of acts across RFPs; only the per-RFP work is scoped.
+ * Of the team-wide acts it reads only the parts that can name an RFP (teamDrafts with whole false), because
+ * some belong to an RFP and the Remind rows take the place of acts across RFPs.
  */
 export function rfpActs(db: Db, who: string | Viewer, rfp_id: string, now: Date = new Date()): Act[] {
   const viewer = asViewer(who);
   const open = openRfps(db, viewer);
   const one = open.rfps.filter((r) => r.rfp_id === rfp_id);
-  const team = teamDrafts(db, viewer, open.rfps, now).filter((d) => d.rfpId === rfp_id);
+  const team = teamDrafts(db, viewer, open.rfps, now, false).filter((d) => d.rfpId === rfp_id);
   return finishActs(db, viewer, open, [...rfpDrafts(db, viewer, one, now), ...team], now).filter((a) => a.rfpId === rfp_id);
 }
 
@@ -1294,10 +1294,120 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
   return drafts;
 }
 
-/** The acts read once for the whole team: intake, the library, upkeep, the CRM and agent asks. Some name an RFP. */
-function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): Draft[] {
+/** A team act that never names an RFP, so one RFP's page never reads it (D-469). */
+type TeamDraft = Draft & { rfpId: null };
+
+/**
+ * The acts read once for the whole team: intake, the library, upkeep, the CRM and agent asks. Some name an RFP.
+ * For one RFP's page (`whole` false) only the parts that can name an RFP are read; the rest are TeamDrafts.
+ */
+function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, whole = true): Draft[] {
   const isMe = isMeFor(viewer);
-  const drafts: Draft[] = [];
+  const drafts: Draft[] = whole ? intakeAndLibraryDrafts(db, viewer, now) : [];
+
+  // source_changed (D-029): open answers whose cited library text changed, in one act.
+  const changed = sourceChangedAct(db, viewer);
+  if (changed) drafts.push(changed);
+
+  if (whole) drafts.push(...upkeepDrafts(db, viewer, now));
+
+  // check_freshness (D-088): what other records say is out of date here, for the app's keeper.
+  const fresh = viewer.keeper ? freshnessChecks(db) : [];
+  if (fresh.length) {
+    const rfpCount = new Set(fresh.map((f) => f.rfp_id)).size;
+    drafts.push({
+      id: "check_freshness:app",
+      kind: "check_freshness",
+      title: `Check ${count(fresh.length, "thing")} that may be out of date`,
+      objectLabel: `${rfpCount === 1 ? fresh[0].rfp_name : `${rfpCount} RFPs`} · ${[...new Set(fresh.map((f) => FRESHNESS_WORDS[f.kind]))].join(", ")}`,
+      rfpId: rfpCount === 1 ? fresh[0].rfp_id : null,
+      rfpName: null,
+      dueAt: null,
+      dueLabel: null,
+      group: "anytime",
+      evidenceSummary: "Another record disagrees with what the app shows, or a summary was written before newer files came in. Nothing is changed for you; open each one and fix it where it lives.",
+      href: fresh[0].href,
+      stage: "RFP",
+      formKind: "freshness",
+      priority: "informational",
+    });
+  }
+
+  // crm_match (D-148): a CRM record that looks like an RFP started here waits for a person to say.
+  for (const m of openMatchSuggestions(db)) {
+    const rfp = rfps.find((r) => r.rfp_id === m.rfp_id);
+    if (!rfp) continue;
+    drafts.push({
+      id: `crm_match:${m.zoho_record_id}`,
+      kind: "crm_match",
+      title: "Say whether a CRM record is this RFP",
+      objectLabel: `${rfpShortName(rfp)} · CRM: ${m.crm_name}`,
+      rfpId: rfp.rfp_id,
+      rfpName: rfp.rfp_name,
+      // Until it's answered the RFP shows twice and its CRM dates can't sync, so it's due the day
+      // after the sync asked, or the bid's own deadline if that comes first.
+      dueAt: matchDue(m.suggested_at, rfp.submission_deadline, m.crm_due),
+      dueLabel: null,
+      evidenceSummary: "Someone added this bid to the CRM under another name. Until a person says whether it is the same RFP, the CRM sync holds it back rather than adding a second copy.",
+      // The RFP page asks the same question, in a line under its header.
+      href: `/rfps/${rfp.rfp_id}#crm-match`,
+      stage: "RFP",
+      formKind: "crm_match",
+      priority: "package_blocker",
+    });
+  }
+
+  // crm_create (D-180): an RFP converted from Intake that isn't in the CRM yet, for whoever converted it and its lead.
+  if (crm().configured() && !crmCreateBlocked(db)) {
+    for (const { rfp, converted_by, converted_at } of rfpsToAddToCrm(db)) {
+      if (!isMe(converted_by) && !isMe(rfp.rfp_lead_id)) continue;
+      drafts.push({
+        id: `crm_create:${rfp.rfp_id}`,
+        kind: "crm_create",
+        title: "Add this RFP to the CRM",
+        objectLabel: rfpShortName(rfp),
+        rfpId: rfp.rfp_id,
+        rfpName: rfp.rfp_name,
+        dueAt: converted_at ? new Date(new Date(converted_at).getTime() + DAY_MS).toISOString() : null,
+        dueLabel: null,
+        evidenceSummary: "It came in through Intake, so the CRM has no record of it. You see the record before anything is sent, and the CRM sync keeps it current after.",
+        href: `/rfps/${rfp.rfp_id}#crm-add`,
+        stage: "RFP",
+        formKind: "link",
+        priority: "milestone_delay",
+        mine: true,
+      });
+    }
+  }
+
+  // agent_request (D-079): each ask an agent filed for this person, for an act only a person may do.
+  for (const r of openRequestViews(db).filter((x) => isMe(x.on_behalf_of))) {
+    drafts.push({
+      id: `agent_request:${r.request_id}`,
+      kind: "agent_request",
+      title: r.summary,
+      objectLabel: `agent.${r.agent_name} asks · ${r.kind_label}`,
+      rfpId: r.rfp_id,
+      rfpName: r.rfp_name,
+      dueAt: null,
+      dueLabel: null,
+      // The agent's own reason is its words, so Today quotes it under the act, never as "Why this is here".
+      evidenceSummary: `agent.${r.agent_name} asks you to do this. Only a person can.`,
+      href: r.href,
+      stage: REQUEST_STAGE[r.kind],
+      formKind: "agent_request",
+      priority: r.kind === "approve_answers" || r.kind === "authorize_submission" ? "authorization" : "content",
+    });
+  }
+
+  if (whole) drafts.push(...feedbackDrafts(db, viewer));
+  return drafts;
+}
+
+/** Intake, the library and saved views: the team acts read before source_changed. None names an RFP. */
+function intakeAndLibraryDrafts(db: Db, viewer: Viewer, now: Date): TeamDraft[] {
+  const isMe = isMeFor(viewer);
+  const drafts: TeamDraft[] = [];
 
   // classify_intake: one act for the whole intake queue, read or not (I-01), until a person decides.
   const received = db.select().from(intake_events).where(isNull(intake_events.review_outcome)).orderBy(asc(intake_events.received_datetime)).all();
@@ -1418,10 +1528,12 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): 
   // recheck_library (D-023): approved answers due for their periodic recheck, in one act.
   const recheck = recheckLibrary(db, viewer, now);
   if (recheck) drafts.push(recheck);
+  return drafts;
+}
 
-  // source_changed (D-029): open answers whose cited library text changed, in one act.
-  const changed = sourceChangedAct(db, viewer);
-  if (changed) drafts.push(changed);
+/** Expert verdicts, renewals, the directory and the app's upkeep, for the keeper. None names an RFP. */
+function upkeepDrafts(db: Db, viewer: Viewer, now: Date): TeamDraft[] {
+  const drafts: TeamDraft[] = [];
 
   // expert_verdicts (D-071): what experts said through review links, waiting for a trust decision.
   const verdicts = expertVerdictsAct(db, viewer);
@@ -1520,95 +1632,12 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): 
       priority: "informational",
     });
   }
+  return drafts;
+}
 
-  // check_freshness (D-088): what other records say is out of date here, for the app's keeper.
-  const fresh = viewer.keeper ? freshnessChecks(db) : [];
-  if (fresh.length) {
-    const rfpCount = new Set(fresh.map((f) => f.rfp_id)).size;
-    drafts.push({
-      id: "check_freshness:app",
-      kind: "check_freshness",
-      title: `Check ${count(fresh.length, "thing")} that may be out of date`,
-      objectLabel: `${rfpCount === 1 ? fresh[0].rfp_name : `${rfpCount} RFPs`} · ${[...new Set(fresh.map((f) => FRESHNESS_WORDS[f.kind]))].join(", ")}`,
-      rfpId: rfpCount === 1 ? fresh[0].rfp_id : null,
-      rfpName: null,
-      dueAt: null,
-      dueLabel: null,
-      group: "anytime",
-      evidenceSummary: "Another record disagrees with what the app shows, or a summary was written before newer files came in. Nothing is changed for you; open each one and fix it where it lives.",
-      href: fresh[0].href,
-      stage: "RFP",
-      formKind: "freshness",
-      priority: "informational",
-    });
-  }
-
-  // crm_match (D-148): a CRM record that looks like an RFP started here waits for a person to say.
-  for (const m of openMatchSuggestions(db)) {
-    const rfp = rfps.find((r) => r.rfp_id === m.rfp_id);
-    if (!rfp) continue;
-    drafts.push({
-      id: `crm_match:${m.zoho_record_id}`,
-      kind: "crm_match",
-      title: "Say whether a CRM record is this RFP",
-      objectLabel: `${rfpShortName(rfp)} · CRM: ${m.crm_name}`,
-      rfpId: rfp.rfp_id,
-      rfpName: rfp.rfp_name,
-      // Until it's answered the RFP shows twice and its CRM dates can't sync, so it's due the day
-      // after the sync asked, or the bid's own deadline if that comes first.
-      dueAt: matchDue(m.suggested_at, rfp.submission_deadline, m.crm_due),
-      dueLabel: null,
-      evidenceSummary: "Someone added this bid to the CRM under another name. Until a person says whether it is the same RFP, the CRM sync holds it back rather than adding a second copy.",
-      // The RFP page asks the same question, in a line under its header.
-      href: `/rfps/${rfp.rfp_id}#crm-match`,
-      stage: "RFP",
-      formKind: "crm_match",
-      priority: "package_blocker",
-    });
-  }
-
-  // crm_create (D-180): an RFP converted from Intake that isn't in the CRM yet, for whoever converted it and its lead.
-  if (crm().configured() && !crmCreateBlocked(db)) {
-    for (const { rfp, converted_by, converted_at } of rfpsToAddToCrm(db)) {
-      if (!isMe(converted_by) && !isMe(rfp.rfp_lead_id)) continue;
-      drafts.push({
-        id: `crm_create:${rfp.rfp_id}`,
-        kind: "crm_create",
-        title: "Add this RFP to the CRM",
-        objectLabel: rfpShortName(rfp),
-        rfpId: rfp.rfp_id,
-        rfpName: rfp.rfp_name,
-        dueAt: converted_at ? new Date(new Date(converted_at).getTime() + DAY_MS).toISOString() : null,
-        dueLabel: null,
-        evidenceSummary: "It came in through Intake, so the CRM has no record of it. You see the record before anything is sent, and the CRM sync keeps it current after.",
-        href: `/rfps/${rfp.rfp_id}#crm-add`,
-        stage: "RFP",
-        formKind: "link",
-        priority: "milestone_delay",
-        mine: true,
-      });
-    }
-  }
-
-  // agent_request (D-079): each ask an agent filed for this person, for an act only a person may do.
-  for (const r of openRequestViews(db).filter((x) => isMe(x.on_behalf_of))) {
-    drafts.push({
-      id: `agent_request:${r.request_id}`,
-      kind: "agent_request",
-      title: r.summary,
-      objectLabel: `agent.${r.agent_name} asks · ${r.kind_label}`,
-      rfpId: r.rfp_id,
-      rfpName: r.rfp_name,
-      dueAt: null,
-      dueLabel: null,
-      // The agent's own reason is its words, so Today quotes it under the act, never as "Why this is here".
-      evidenceSummary: `agent.${r.agent_name} asks you to do this. Only a person can.`,
-      href: r.href,
-      stage: REQUEST_STAGE[r.kind],
-      formKind: "agent_request",
-      priority: r.kind === "approve_answers" || r.kind === "authorize_submission" ? "authorization" : "content",
-    });
-  }
+/** The person's own feedback the team answered. It never names an RFP. */
+function feedbackDrafts(db: Db, viewer: Viewer): TeamDraft[] {
+  const drafts: TeamDraft[] = [];
 
   // feedback_answered (D-239): the team answered a note the person sent, or said where it stands, since they last looked.
   for (const f of unseenAnswers(db, viewer.ids)) {
@@ -1630,7 +1659,6 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): 
       mine: true,
     });
   }
-
   return drafts;
 }
 
@@ -1896,7 +1924,7 @@ const ASSIGNED_VIEW_DAYS = 14;
  * X-2. A Library view someone else assigned this person (D-264): one row per view, opening Entries with the
  * view's filters on. It shows for two weeks after the view was given or changed; the View menu keeps it after.
  */
-function assignedViews(db: Db, viewer: Viewer, now: Date): Draft[] {
+function assignedViews(db: Db, viewer: Viewer, now: Date): TeamDraft[] {
   if (!viewer.ids.length) return [];
   const since = new Date(now.getTime() - ASSIGNED_VIEW_DAYS * DAY_MS).toISOString();
   return db
@@ -1905,7 +1933,7 @@ function assignedViews(db: Db, viewer: Viewer, now: Date): Draft[] {
     .where(and(inArray(library_views.assignee_id, viewer.ids), isNull(library_views.archived_at), gte(library_views.updated_at, since)))
     .all()
     .filter((v) => !viewer.ids.includes(v.created_by))
-    .map((v): Draft => {
+    .map((v): TeamDraft => {
       const params = readParams(v.filters);
       const by = actorName(v.created_by);
       return {
@@ -1928,7 +1956,7 @@ function assignedViews(db: Db, viewer: Viewer, now: Date): Draft[] {
     });
 }
 
-function libraryReview(db: Db, viewer: Viewer, now: Date): Draft | null {
+function libraryReview(db: Db, viewer: Viewer, now: Date): TeamDraft | null {
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   // Library upkeep is a standing weekly batch; it never outranks an RFP blocker.
   const target = null;
@@ -2009,7 +2037,7 @@ function libraryReview(db: Db, viewer: Viewer, now: Date): Draft | null {
  * area's cadence. The library holder gets every one; anyone else gets the ones they own or
  * cover. It resolves in place with the library review form: approving again restamps the date.
  */
-function recheckLibrary(db: Db, viewer: Viewer, now: Date): Draft | null {
+function recheckLibrary(db: Db, viewer: Viewer, now: Date): TeamDraft | null {
   const all = rechecksDue(db, now);
   const items = viewer.keeper ? all : all.filter((i) => !!i.owner_id && viewer.ids.includes(i.owner_id));
   if (items.length === 0) return null;
@@ -2079,7 +2107,7 @@ function sourceChangedAct(db: Db, viewer: Viewer): Draft | null {
  * One act for every verdict still waiting on that decision; it opens the oldest one's trust
  * sheet with the verdict filled in, and recording any decision on the entry closes it.
  */
-function expertVerdictsAct(db: Db, viewer: Viewer): Draft | null {
+function expertVerdictsAct(db: Db, viewer: Viewer): TeamDraft | null {
   const all = verdictsToConfirm(db);
   const items = viewer.keeper ? all : all.filter((v) => !!v.owner_id && viewer.ids.includes(v.owner_id));
   if (items.length === 0) return null;
@@ -2108,7 +2136,7 @@ function expertVerdictsAct(db: Db, viewer: Viewer): Draft | null {
  * or within the Expiring window. The library holder gets all of them in one act; an owner
  * gets only theirs. Loading the renewed file supersedes the old one, which closes the act.
  */
-function renewDocuments(db: Db, viewer: Viewer, now: Date): Draft | null {
+function renewDocuments(db: Db, viewer: Viewer, now: Date): TeamDraft | null {
   const all = documentsToRenew(db, now);
   const docs = viewer.keeper ? all : all.filter((d) => !!d.owner_id && viewer.ids.includes(d.owner_id));
   if (docs.length === 0) return null;
@@ -2138,7 +2166,7 @@ function renewDocuments(db: Db, viewer: Viewer, now: Date): Draft | null {
  * and people who left with questions still in their name: one act, never one per area. A
  * leaver's open work is what can slip a deadline, so it ranks above the naming.
  */
-function directoryGapsAct(db: Db): Draft | null {
+function directoryGapsAct(db: Db): TeamDraft | null {
   const gaps = directoryGaps(db);
   const leavers = leaversWithWork(db);
   if (!gaps.length && !leavers.length) return null;
