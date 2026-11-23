@@ -392,7 +392,7 @@ export function JoinWithNext({ label, rfpId, requirementId, name, next, join, st
           )}
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <Button pending={pending} onClick={() => run(join, { requirement_id: requirementId, next_id: next.id }, () => { setOpen(false); onDone?.(); }, undefined, { undo: heading === undefined ? undefined : unjoin })}>
+            <Button pending={pending} onClick={() => run(join, { requirement_id: requirementId, next_id: next.id }, () => { setOpen(false); onDone?.(); }, undefined, { undo: unjoin })}>
               Join
             </Button>
           </AlertDialogFooter>
