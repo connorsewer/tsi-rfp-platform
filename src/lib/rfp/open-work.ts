@@ -125,5 +125,31 @@ export function openWork(db: Db, rfp_id: string, now: Date = new Date()): OpenWo
   return work;
 }
 
+/**
+ * One RFP's open work kept across requests, for the side menu only: an act on one RFP then works out that
+ * RFP again, not every open one. It is kept until an event is written for this RFP or for the whole team,
+ * or the minute turns. A write that appends no event shows within the minute, which the side menu already
+ * allows (railActs). Every other page reads `openWork`, which is exact.
+ */
+const held = new WeakMap<Db, Map<string, { stamp: string; work: OpenWork }>>();
+
+export function openWorkHeld(db: Db, rfp_id: string, now: Date = new Date()): OpenWork {
+  // The stamp is read before the work, so a write during the work moves it and the next read works it out again.
+  const row = rawClient(db)
+    .prepare(
+      `SELECT (SELECT max(sequence) FROM workflow_events WHERE rfp_id = ?) AS mine,
+              (SELECT max(sequence) FROM workflow_events WHERE rfp_id IS NULL) AS team`,
+    )
+    .get(rfp_id) as { mine: number | null; team: number | null };
+  const stamp = `${row.mine ?? 0}|${row.team ?? 0}|${Math.floor(now.getTime() / 60_000)}`;
+  let byRfp = held.get(db);
+  if (!byRfp) held.set(db, (byRfp = new Map()));
+  const hit = byRfp.get(rfp_id);
+  if (hit?.stamp === stamp) return hit.work;
+  const work = openWork(db, rfp_id, now);
+  byRfp.set(rfp_id, { stamp, work });
+  return work;
+}
+
 /** The items that stop a step, in the order the work happens. */
 export const stopping = (work: OpenWork, step: OpenWorkStop): OpenItem[] => work.items.filter((i) => i.stops.includes(step));
