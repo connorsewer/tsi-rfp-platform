@@ -67,7 +67,7 @@ describe("D-547 the fact resolver", () => {
     expect(factCompany("TSI", "DEBTNEXT")).toBe("DEBTNEXT");
     expect(factCompany(null, "VETVANTAGE")).toBe("VETVANTAGE");
     expect(factCompany("TSI", "ARM")).toBeNull();
-    // A bid left on TSI whose line is TSI Canada's reads TSI Canada's values, where 0107 moved them.
+    // A bid left on TSI whose line is TSI Canada's reads TSI Canada's values, where 0112 moved them.
     expect(factCompany("TSI", "TSI_CANADA")).toBe("TSI_CANADA");
     expect(factCompany(null, "TSI_CANADA")).toBe("TSI_CANADA");
     // An entity named outright is the bidder, whatever the line.
