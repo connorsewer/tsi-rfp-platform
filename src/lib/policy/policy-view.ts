@@ -225,8 +225,6 @@ const USED_ON_HREF: Record<string, string> = {
 };
 
 const PROVIDER: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", azure: "Azure", google: "Google" };
-/** Choice values read as what they do. */
-const CHOICE_WORDS: Record<string, string> = { package_out: "When the package goes out", approved: "As soon as it is approved" };
 
 const words = (s: string) => {
   const w = s.replace(/_/g, " ");
@@ -294,7 +292,7 @@ export function formatPolicyValue(path: string, value: unknown): { value: string
   }
   // The number check only flags: a "reject" saved before D-255 reads as what it does.
   if (key === "number_check_mode") return { value: "Flag", items: null };
-  if (typeof value === "string") return { value: CHOICE_WORDS[value] ?? words(value), items: null };
+  if (typeof value === "string") return { value: words(value), items: null };
   if (typeof value === "boolean") return { value: value ? "On" : "Off", items: null };
   return { value: String(value), items: null };
 }

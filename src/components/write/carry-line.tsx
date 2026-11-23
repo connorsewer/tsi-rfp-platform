@@ -41,7 +41,7 @@ export function CarryLine({ line, keep, canWrite }: { line: Line; keep: Keep; ca
   if (line.state === "will_add")
     return (
       <p className="mt-1 mb-1.5 text-table text-pretty text-muted-foreground">
-        {line.sent ? "The library adds these words as a new entry." : "When the package goes out, the library adds these words as a new entry."} It is approved on the condition: {line.condition}
+        {line.sent ? "The Library adds this answer as a new entry." : "When the receipt is recorded, the Library adds this answer as a new entry."} It is approved on the condition: {line.condition}
         {clientLine}{" "}
         {keepButton}
       </p>
@@ -61,7 +61,7 @@ export function CarryLine({ line, keep, canWrite }: { line: Line; keep: Keep; ca
     );
   return (
     <p className="mt-1 mb-1.5 text-table text-pretty text-muted-foreground">
-      {line.sent ? "The library takes these words as " : "When the package goes out, the library takes these words as "}version {line.version} of {entry}.{clientLine}{" "}
+      {line.sent ? "The Library takes this answer as " : "When the receipt is recorded, the Library takes this answer as "}version {line.version} of {entry}.{clientLine}{" "}
       {keepButton}
     </p>
   );

@@ -418,7 +418,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                   <TextLink inline href={`/rfps/${rfp_id}/export#s-word`}>
                     bring it back
                   </TextLink>{" "}
-                  first.
+                  to Signet first.
                 </Quiet>
               )}
               <ReceiptForm rfpId={rfp_id} primary={!overdue && !receipt} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} />
