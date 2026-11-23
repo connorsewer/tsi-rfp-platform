@@ -51,9 +51,9 @@ describe("suggestions (D-243)", () => {
     expect(all.get(f.requirement_id)).toMatchObject({ value: "upload", from: "file" });
     expect(all.get(g.requirement_id)).toMatchObject({ value: "portal" });
     // Headings and questions only; the file question never waits on anyone. The page asks only about
-    // suggestions other than Word: h2, c, d, e and g.
+    // suggestions other than Word, and only answers (item 4 S2): c, d, e and g, not the heading h2.
     expect(waitingCount(all)).toBe(8);
-    expect(toConfirm(all)).toBe(5);
+    expect(toConfirm(all)).toBe(4);
   });
 
   it("suggests the buyer's form for a question read from a submission form", () => {
@@ -136,7 +136,7 @@ describe("confirmDestinations (D-243)", () => {
   it("shows on the Requirements page with a count to confirm", () => {
     const { db, rfp_id, c } = setup();
     const v = requirementsView(db, rfp_id);
-    expect(v.facts.places_to_confirm).toBe(5);
+    expect(v.facts.places_to_confirm).toBe(4);
     expect(v.rows.find((r) => r.id === c.requirement_id)?.goes).toMatchObject({ value: "spreadsheet", from: "suggested" });
   });
 });

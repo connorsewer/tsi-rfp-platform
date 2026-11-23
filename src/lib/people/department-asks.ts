@@ -155,7 +155,7 @@ export function sendToDepartment(
   return { ok: true, message: [said, ...left].join(" "), send_id, sent: labels, due_at, department: plan.department.name };
 }
 
-function logAsk(db: Db | Tx, row: DepartmentAskRow, event_type: "department.asked" | "department.ask_moved" | "department.ask_due_changed" | "department.ask_taken_back", actor_id: string, previous_state: string | null, new_state: string, metadata: Record<string, unknown>) {
+function logAsk(db: Db | Tx, row: DepartmentAskRow, event_type: "department.asked" | "department.ask_moved" | "department.ask_due_changed" | "department.ask_taken_back" | "department.ask_reopened", actor_id: string, previous_state: string | null, new_state: string, metadata: Record<string, unknown>) {
   recordEvent(db, {
     correlation_id: `department-ask-${row.department_ask_id}`,
     rfp_id: row.rfp_id,
@@ -202,6 +202,30 @@ export function takeBackAsk(db: Db, input: { department_ask_id: string; actor_id
   });
   settle(db, row.rfp_id, input.actor_id);
   return { ok: true, message: `It is no longer with ${departmentRow(db, row.department_id)?.name ?? "the department"}.` };
+}
+
+/**
+ * D-545. A row that comes off the list (Remove, join) takes its open department items with it, in the caller's
+ * transaction: each ends as taken back, the event naming the row. Returns their ids, for Undo of the removal.
+ */
+export function takeBackWithRow(db: Db | Tx, requirement_id: string, actor_id: string): string[] {
+  const open = db.select().from(department_asks).where(and(eq(department_asks.requirement_id, requirement_id), eq(department_asks.state, "open"))).all();
+  const at = new Date().toISOString();
+  for (const row of open) {
+    db.update(department_asks).set({ state: "taken_back", closed_by: actor_id, closed_at: at }).where(eq(department_asks.department_ask_id, row.department_ask_id)).run();
+    logAsk(db, row, "department.ask_taken_back", actor_id, "open", "taken_back", { with_row: requirement_id });
+  }
+  return open.map((r) => r.department_ask_id);
+}
+
+/** Undo of that removal: each item it took back is open again with its department, while nothing has closed it another way since. */
+export function reopenWithRow(db: Db | Tx, department_ask_ids: readonly string[], actor_id: string): void {
+  for (const id of department_ask_ids) {
+    const row = askRow(db as Db, id);
+    if (!row || row.state !== "taken_back") continue;
+    db.update(department_asks).set({ state: "open", closed_by: null, closed_at: null }).where(eq(department_asks.department_ask_id, id)).run();
+    logAsk(db, row, "department.ask_reopened", actor_id, "taken_back", "open", { with_row: row.requirement_id });
+  }
 }
 
 export function moveProblem(db: Db, input: { department_ask_id: string; to_department_id: string; actor_id: string | null }): string | null {

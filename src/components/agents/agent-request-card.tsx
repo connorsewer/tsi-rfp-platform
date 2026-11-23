@@ -106,6 +106,6 @@ export function AgentRequestCard({ r, actionsOnly = false }: { r: AgentRequestVi
 /** "bid-assistant" reads "The bid assistant agent": a person never reads the key's id. */
 function agentWords(name: string): string {
   const words = name.replace(/[-_.]+/g, " ").trim();
-  // A name that already reads as one ("Joanna's Claude", "Intake agent") stands alone; a key's handle gets "The … agent".
+  // A name that already reads as one ("Joana's Claude", "Intake agent") stands alone; a key's handle gets "The … agent".
   return /['\u2019]/.test(words) || /\bagent$/i.test(words) ? words : `The ${words} agent`;
 }

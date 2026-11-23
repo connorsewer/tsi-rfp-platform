@@ -8,7 +8,7 @@ import { AfterAct } from "@/components/tsi/human-act";
 import { monthDayTime, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, ChevronLeft } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { TextLink } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { formatDeadlineTime, tsiDeadlineTime } from "@/components/rfp/dates";
@@ -50,7 +50,7 @@ import { TodayKeys } from "@/components/today/today-keys";
 import { AskFoot } from "@/components/today/ask-foot";
 import { askOn } from "@/lib/ask/flag";
 import { confirmExtractedField, markFieldNotStated } from "@/app/rfps/[rfp_id]/extraction/actions";
-import { attest, confirmChecks, setMethodAction } from "@/app/rfps/[rfp_id]/package/actions";
+import { attest } from "@/app/rfps/[rfp_id]/package/actions";
 import { recordTrustDecision } from "@/app/content/[id]/actions";
 import { addRoutePerson, addToRfp, convert, review, routeLinkAgain } from "@/app/intake/actions";
 import { seesSuperAdminEdits } from "@/lib/shell/me";
@@ -58,7 +58,7 @@ import { openRfps } from "@/lib/intake/addenda";
 import { routeChoices } from "@/lib/intake/intake-view";
 import { approveAnswer, sendAnswerBack } from "@/app/rfps/[rfp_id]/review/actions";
 import { runGovernanceChecks } from "@/app/rfps/[rfp_id]/drafting/governance-actions";
-import { recordGateDisposition, recordSuggestedPasses } from "@/app/rfps/[rfp_id]/requirements/actions";
+import { recordGateDisposition, recordSuggestedGatesAction, unrecordSuggestedGatesAction } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { assignOwner, decideCrmMatchAction, settlePastDeadlineAction } from "@/app/work/actions";
 import { CrmMatchForm } from "@/components/today/crm-match-form";
 import { openMatchSuggestions } from "@/lib/crm/match";
@@ -67,9 +67,7 @@ import { UnlockForm } from "@/components/today/unlock-form";
 import { unlockAccountAction } from "@/app/settings/people/account-actions";
 import { freshnessChecks } from "@/lib/freshness/checks";
 import { getDb } from "@/lib/domain/db";
-import { stageCard, triageDefaults } from "@/lib/ingest/stage-checks";
-import { finalQaStatus } from "@/lib/export/final-qa";
-import { StageChecks } from "@/components/package/stage-checks";
+import { triageDefaults } from "@/lib/ingest/stage-checks";
 import { emailOn } from "@/lib/email/setting";
 import { ACT_REQUEST_HINT, openRequestViews } from "@/lib/agent/requests";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
@@ -249,28 +247,6 @@ function ActDetail({ act, now, actor, actorId, personId, nextHref, canAddPeople 
   if (act.formKind === "attest_package" && act.rfpId) {
     return <AttestInlineForm rfpId={act.rfpId} actorId={actorId} actorName={actor} defaults={triageDefaults(db, act.rfpId)} nextHref={nextHref} head={head} submit={attest} />;
   }
-  if (act.formKind === "stage_checks" && act.rfpId) {
-    // D-151: each check is its own Done, right here; the act clears once the stage's checks are met.
-    const qa = finalQaStatus(db, act.rfpId);
-    const card = stageCard(db, act.rfpId, qa.state === "ready" ? "draft" : qa.state === "in_qa" ? "review" : "submit");
-    return (
-      <>
-        <DetailScroll>
-          {head}
-          {card && (
-            <div className="mt-4">
-              <StageChecks rfpId={act.rfpId} {...card} confirm={confirmChecks} setMethod={setMethodAction} />
-            </div>
-          )}
-        </DetailScroll>
-        <ActBar actor={actor} note={<>Each check records as <span className="text-foreground">{actor}</span>, with today&rsquo;s date</>}>
-          <Button variant="outline" render={<Link href={act.href} />} nativeButton={false}>
-            Open in {act.stage}
-          </Button>
-        </ActBar>
-      </>
-    );
-  }
   if (act.formKind === "decide_gates" && act.rfpId) {
     return (
       <GatesInlineForm
@@ -281,7 +257,7 @@ function ActDetail({ act, now, actor, actorId, personId, nextHref, canAddPeople 
         nextHref={nextHref}
         head={head}
         record={recordGateDisposition}
-        recordPasses={recordSuggestedPasses}
+        suggested={{ record: recordSuggestedGatesAction, unrecord: unrecordSuggestedGatesAction }}
       />
     );
   }

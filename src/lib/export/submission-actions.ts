@@ -24,7 +24,7 @@ import { monthDay } from "@/lib/format/date";
 import { clipAtWord } from "@/lib/text/clip";
 import { complianceMatrix, confirmInstruction } from "./compliance-matrix";
 import { placementState, startPlacements } from "./compliance-suggest";
-import { finalQaStatus, signOffFinalQa, signOffRefusal, startFinalQa } from "./final-qa";
+import { finalQaStatus, signOffFinalQa, signOffRefusal, startFinalQa, startRefusal } from "./final-qa";
 import { doneCounts } from "@/lib/review/question-done";
 import { howFrom } from "./placement-words";
 import { responseRead, startResponseRead } from "./response-read";
@@ -32,7 +32,6 @@ import {
   authorizeSubmission,
   confirmNoArtifacts,
   latestOutcome,
-  latestReceipt,
   mismatchResolution,
   noArtifactsConfirmation,
   recordOutcome,
@@ -58,7 +57,6 @@ type Said = { ok: boolean; message: string };
 type Preview = ActionPreview | ActionRefusal;
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 // "Mine" counts and the Today queue read the submission, so Today refreshes with the RFP.
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 
@@ -77,10 +75,13 @@ function startPreview(db: Db, id: string): ActionPreview | ActionRefusal {
   const qa = finalQaStatus(db, id);
   if (qa.state === "in_qa") return nope("Final QA has already started.");
   if (qa.state === "signed_off") return nope("Final QA is already signed off.");
-  if (qa.state === "not_ready") return nope(`${qa.reason} Final QA starts when every question is done.`);
+  const refused = startRefusal(db, id);
+  if (refused) return nope(refused);
+  // D-545: questions not done never stop the start; the card says how many, and the start records them.
+  const { questions, done } = doneCounts(db, id);
   return {
-    says: `Start final QA on ${count(qa.questions, "approved question")}: the RFP moves to Final QA, the whole response is read for conflicts, and each open instruction gets a suggested place`,
-    shows: { moves_to: label("final_qa"), questions: qa.questions, reads: ["The whole response, for conflicts", "Where each open instruction is met"] },
+    says: `Start final QA on ${count(questions, "question")}${done < questions ? `, ${done} done` : ""}: the RFP moves to Final QA, the whole response is read for conflicts, and each open instruction gets a suggested place`,
+    shows: { moves_to: label("final_qa"), questions, not_done: questions - done, reads: ["The whole response, for conflicts", "Where each open instruction is met"] },
     versions: rfpVersion(db, id),
   };
 }
@@ -172,14 +173,14 @@ const OUTCOME_OPTIONS: readonly PersonOption[] = FINAL_OUTCOME.filter((o) => o !
 const outcomeVersion = (o: ReturnType<typeof latestOutcome>) => digest(o?.outcome_record_id ?? null, o?.final_outcome ?? null, o?.rfp_disposition ?? null, o?.deal_status ?? null, o?.reconciliation_status ?? null, o?.confirmed_at ?? null);
 
 /**
- * BR-010: the outcome, offered as Debrief offers its form: once the receipt is in, and again once one is on the record. Before
- * one is, an award or regret notice read from pasted notes (D-118) suggests the outcome, as the form fills it in.
+ * BR-010: the outcome, offered as Debrief offers its form: on any RFP (D-545: a bid sent outside Signet has no receipt
+ * here), and again once one is on the record. Before one is, an award or regret notice read from pasted notes (D-118)
+ * suggests the outcome, as the form fills it in.
  */
 function outcomePreview(db: Db, id: string): Preview {
   const name = rfpName(db, id);
   if (!name) return refusal("act_rfp_missing");
   const o = latestOutcome(db, id);
-  if (!o && !latestReceipt(db, id)) return nope("No outcome yet: it is recorded on Debrief once the receipt is in. Record the receipt on Submit › Checklist first.");
   const crm = crmLine(db, id)?.disposition ?? null;
   const read = o ? null : pendingNotes(db, id);
   const suggested = read?.outcome && OUTCOME_OPTIONS.some((x) => x.value === read.proposal.final_outcome) ? read.proposal.final_outcome : null;
@@ -225,11 +226,10 @@ export const SUBMISSION_ACTIONS = {
     input: z.object({
       rfp_id,
       submission_method: z.enum(SUBMISSION_METHOD, { error: "Pick how this is being submitted." }),
-      rationale: z.string().trim().min(1, { error: "Say why this package is ready to go." }),
+      rationale: z.string().describe("Why it can go, in the person's words, or an empty string (D-545)."),
       conditions: z.array(z.string()),
       package_version: z.string(),
     }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const r = authorizeSubmission(db, { ...i, package_version: i.package_version || "v1", authorized_by: principal.actor_id });
@@ -252,7 +252,6 @@ export const SUBMISSION_ACTIONS = {
       confirmation_identifier: z.string(),
       evidence_references: z.array(z.string()),
     }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const r = recordReceipt(db, { ...i, submitted_by: principal.actor_id });
@@ -264,18 +263,17 @@ export const SUBMISSION_ACTIONS = {
     },
   }),
 
-  /** Final QA's start, allowed once every question is done. It moves the RFP and sets off two reads, so it goes on a card. */
+  /** Final QA's start, from any open state before it (D-545). It moves the RFP and sets off two reads, so it goes on a card. */
   final_qa_start: defineAction({
     name: "final_qa_start",
     title: "Start final QA",
-    describe: "Moves the RFP to Final QA once every question is done, and starts the read of the whole response and the suggested places for open instructions.",
+    describe: "Moves the RFP to Final QA, whatever is still open, and starts the read of the whole response and the suggested places for open instructions.",
     class: "do",
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, note: z.string().describe("A note for the record, or an empty string.") }),
     preview: (i, { db }) => startPreview(db, i.rfp_id),
     lasting: "The RFP moves to Final QA, and the two background reads it starts run on the app's own allowance, not yours.",
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const r = startFinalQa(db, { rfp_id: i.rfp_id, started_by: principal.actor_id, note: i.note });
@@ -299,7 +297,6 @@ export const SUBMISSION_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => readPreview(db, i.rfp_id),
     lasting: "The read runs a model, charged to you, and its findings replace the last read's on Final QA.",
-    rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       startResponseRead(db, await gatewayOf(gateway), i.rfp_id, principal.actor_id, chargedToStarter(principal.actor_id));
@@ -318,7 +315,6 @@ export const SUBMISSION_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => placementsPreview(db, i.rfp_id),
     lasting: "The search runs a model, charged to you, and its suggestions replace the last ones on the Checklist.",
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/submission`],
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
@@ -339,7 +335,6 @@ export const SUBMISSION_ACTIONS = {
     // The note is the record of what was checked, the sign-off form's one field.
     person: [{ name: "note", label: "What you checked" }],
     preview: (i, { db }) => signOffPreview(db, i.rfp_id),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const r = signOffFinalQa(db, { rfp_id: i.rfp_id, signed_off_by: principal.actor_id, note: i.note });
@@ -363,7 +358,6 @@ export const SUBMISSION_ACTIONS = {
     // Where the response meets it is the person's words, the matrix's Confirm field.
     person: [{ name: "how", label: "Where the response meets it", kind: "line", required: true }],
     preview: (i, { db }) => instructionPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => confirmInstruction(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, how: i.how, actor_id: principal.actor_id }),
   }),
@@ -380,7 +374,6 @@ export const SUBMISSION_ACTIONS = {
     // What they checked is the record; confirmNoArtifacts refuses it empty.
     person: [{ name: "note", label: "What you checked", required: true }],
     preview: (i, { db }) => noArtifactsPreview(db, i.rfp_id),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => said(confirmNoArtifacts(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id, note: i.note }), () => "Recorded: no forms or exhibits are required."),
   }),
@@ -403,7 +396,6 @@ export const SUBMISSION_ACTIONS = {
       { name: "client_feedback", label: "Client feedback", kind: "words" },
     ],
     preview: (i, { db }) => outcomePreview(db, i.rfp_id),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const r = recordOutcome(db, { rfp_id: i.rfp_id, deal_status: i.deal_status || null, final_outcome: i.final_outcome, outcome_reason: i.outcome_reason, confirmed_by: principal.actor_id, client_feedback: i.client_feedback });
@@ -432,13 +424,12 @@ export const SUBMISSION_ACTIONS = {
     undo: "none",
     closedOk: true,
     input: z.object({ rfp_id, final_outcome: outcome, rationale: z.string() }),
-    // The pick and why, as the resolve form asks them; resolveOutcomeMismatch refuses an empty why.
+    // The pick and why, as the resolve form asks them; why is optional (D-545).
     person: [
       { name: "final_outcome", label: "Final outcome", kind: "choice", required: true, options: OUTCOME_OPTIONS },
-      { name: "rationale", label: "Why", required: true },
+      { name: "rationale", label: "Why" },
     ],
     preview: (i, { db }) => mismatchPreview(db, i.rfp_id),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const r = resolveOutcomeMismatch(db, { rfp_id: i.rfp_id, final_outcome: i.final_outcome, reason: i.rationale, resolved_by: principal.actor_id });

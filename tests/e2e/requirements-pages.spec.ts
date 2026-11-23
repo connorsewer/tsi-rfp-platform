@@ -25,6 +25,15 @@ async function requirements(page: Page, query = "") {
   }
   await page.goto(url + query);
   await expect(page.getByRole("list", { name: "Requirements by file" })).toBeVisible();
+  // The server draws the list before React takes it over; a row pressed before then opens nothing. React takes a long
+  // list over in slices and draws the result in one go at the end, which can move the row under a press already begun,
+  // so wait for a row's own handlers and then for the browser to go idle, which it does only once React has finished.
+  await page.waitForFunction(() => {
+    // A view with no rows (a filter that matches none) has only the page around them to wait for.
+    const row = document.querySelector("#main tbody tr[data-row]") ?? document.querySelector("#main");
+    return !!row && Object.keys(row).some((k) => k.startsWith("__reactProps$") || k.startsWith("__reactFiber$"));
+  });
+  await page.evaluate(() => new Promise((done) => requestIdleCallback(() => done(null), { timeout: 5000 })));
 }
 
 test("a row turns the page to its words, and the words select their row", async ({ page }) => {
@@ -120,6 +129,42 @@ test("the RFP header opens again when the list is back at the top, while the pag
   await scrollList(400);
   await expect(page.locator("[data-condensed]")).toHaveCount(1);
   await scrollList(0);
+  await expect(page.locator("[data-condensed]")).toHaveCount(0);
+});
+
+test("the page beside turning itself late does not fold the RFP header", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // The file comes slowly, as on a busy server, so the page beside turns to the row's words after the list is back at the top.
+  await page.route(/\/requirements\/file\//, async (route) => {
+    await new Promise((done) => setTimeout(done, 2_500));
+    await route.continue();
+  });
+  await requirements(page);
+  await page.locator("tbody tr", { hasText: "AS SPECIFIED: All materials" }).click();
+  const list = page.getByRole("table", { name: "Requirements" });
+  const scrollList = (top: number) => list.evaluate((t, to) => {
+    let n: HTMLElement | null = t as HTMLElement;
+    while (n && n.scrollHeight <= n.clientHeight) n = n.parentElement;
+    n!.scrollTop = to;
+  }, top);
+  await scrollList(400);
+  await expect(page.locator("[data-condensed]")).toHaveCount(1);
+  await scrollList(0);
+  await expect(page.locator("[data-condensed]")).toHaveCount(0);
+  // The page turns to row 16's words by code; the header stays open.
+  const turned = () =>
+    page.locator('[aria-label="FAU 2027-ITN-0008-AK.pdf, page 4"]').evaluate((el) => {
+      let n: HTMLElement | null = el as HTMLElement;
+      while (n && n.scrollHeight <= n.clientHeight) n = n.parentElement;
+      return n?.scrollTop ?? 0;
+    });
+  let last = -1;
+  await expect.poll(async () => {
+    const now = await turned();
+    const still = now > 32 && now === last;
+    last = now;
+    return still;
+  }, { timeout: 15_000, intervals: [300] }).toBe(true);
   await expect(page.locator("[data-condensed]")).toHaveCount(0);
 });
 
@@ -455,7 +500,7 @@ test("on a phone the list is rows, and picking starts from More or a long press,
   const at = (await rows.nth(3).boundingBox())!;
   const cdp = await context.newCDPSession(page);
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: at.x + 120, y: at.y + 16 }] });
-  await page.waitForTimeout(700);
+  await expect(bar).toContainText("1 selected");
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await expect(bar).toContainText("1 selected");
   await expect(page.getByRole("menu")).toHaveCount(0);

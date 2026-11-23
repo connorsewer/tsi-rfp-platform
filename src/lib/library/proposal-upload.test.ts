@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { decideCandidate, libraryInbox } from "./inbox";
-import { addedBidKey, addedProposalsFor, addSubmittedProposal, isAddedBid } from "./proposal-upload";
+import { addedBidKey, addedProposalsFor, addSubmittedProposal, isAddedBid, withoutPricing, type ProposalAdded } from "./proposal-upload";
 import { importShipped, shippedEvidence } from "./shipped";
 
 const LICENSES =
@@ -62,7 +62,8 @@ const NOW = new Date("2026-10-19T17:00:00Z");
 const store = fs.mkdtempSync(path.join(os.tmpdir(), "proposals-"));
 afterAll(() => fs.rmSync(store, { recursive: true, force: true }));
 const add = async (db: Db, buffer: Buffer, extra: { buyer?: string; sent_on?: string | null; file_name?: string } = {}) =>
-  addSubmittedProposal(db, { file_name: "TSI Response to Denver Health.docx", buffer, buyer: "Denver Health", sent_on: "2026-10-01", actor_id: "nikki.parker", storeDir: store, ...extra }, NOW);
+  // The AI reader is off in these tests, so every add is read at once.
+  addSubmittedProposal(db, { file_name: "TSI Response to Denver Health.docx", buffer, buyer: "Denver Health", sent_on: "2026-10-01", actor_id: "nikki.parker", storeDir: store, ...extra }, NOW) as Promise<ProposalAdded | { ok: false; message: string }>;
 
 describe("adding a submitted proposal (D-254)", () => {
   it("matches each answer to the library, leaves pricing out, and records who added it", async () => {
@@ -128,7 +129,7 @@ describe("adding a submitted proposal (D-254)", () => {
     // 01:20 UTC on the 20th is 7:20 PM on the 19th in Central, the team's day when it is added ten minutes later.
     const evening = new Date("2026-10-20T01:30:00Z");
     const r = await addSubmittedProposal(db, { file_name: "TSI Response to Denver Health.docx", buffer: await proposal(RESPONSE, "2026-10-20T01:20:00Z"), buyer: "Denver Health", sent_on: null, actor_id: "nikki.parker", storeDir: store }, evening);
-    expect(r.ok && r.bid_key).toBe(addedBidKey("Denver Health", "2026-10-19"));
+    expect(r.ok && "bid_key" in r && r.bid_key).toBe(addedBidKey("Denver Health", "2026-10-19"));
   });
 
   it("says what is wrong instead of adding", async () => {
@@ -205,5 +206,32 @@ describe("adding a submitted proposal from Excel (D-533)", () => {
     const { db } = library();
     const r = await add(db, await workbook([["Topic", "Owner", "Date"], ["Kickoff", "Nikki", "May"], ["Reports", "Joana", "June"]]), { file_name: "TSI Response.xlsx" });
     expect(r).toMatchObject({ ok: false, message: expect.stringContaining("such as Question and Response") });
+  });
+});
+
+describe("pricing pieces (Connor, Nov 18: figures stay out)", () => {
+  const piece = (question: string, answer: string) => ({ kind: "question" as const, question, section: "", answer, ordinal: 1 });
+  it("keeps text that explains how TSI charges, and drops a pricing piece with any figure", () => {
+    const how = piece("4.2 Describe your pricing methodology.", "Pricing is structured using fully burdened hourly production rates aligned to call orders.");
+    const fee = piece("Describe your pricing.", PRICE);
+    const rate = piece("State your pricing.", "Tier 1 accounts are charged 12.5 of each collected amount.");
+    const words = piece("Describe your pricing.", "Our fee is twenty-two percent of recoveries.");
+    const other = piece("Describe your licensing.", "TSI holds 50 state licenses.");
+    expect(withoutPricing([how, fee, rate, words, other])).toEqual([how, other]);
+    // Forms the figure rules miss are dropped too (builder's review).
+    const missed = ["TSI charges twelve per loan placed.", "Our fee is eighteen points of each recovery.", "Fees range from eight to twelve basis points.", "A flat fee of forty-five a debtor.", "Fees are ０．５％", "TSI charges a dozen dollars a file."];
+    expect(withoutPricing(missed.map((a) => piece("Describe your pricing.", a)))).toEqual([]);
+    expect(withoutPricing([piece("", "45 per debtor, billed monthly.")].map((p) => ({ ...p, section: "Pricing" })))).toEqual([]);
+  });
+
+  it("keeps a Word answer on how TSI prices under a pricing section, and drops one with a price in words", async () => {
+    const { db } = library();
+    const METHOD = "Pricing is structured using fully burdened hourly production rates aligned to call orders.";
+    const body = [p("SECTION 3 – PRICING", "Heading1"), p("Describe your pricing approach.", "TSIQuestionNumber"), p(METHOD), p("State your fee.", "TSIQuestionNumber"), p("TSI charges twelve per loan placed.")];
+    const r = await add(db, await proposal(body));
+    if (!r.ok) throw new Error(r.message);
+    const kept = db.select().from(S.shipped_answers).all().map((x) => x.answer_text);
+    expect(kept).toContain(METHOD);
+    expect(kept.some((t) => t.includes("twelve"))).toBe(false);
   });
 });

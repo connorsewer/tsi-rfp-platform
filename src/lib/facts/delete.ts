@@ -151,7 +151,7 @@ const reverseFactDelete: Reverser = (db, e, by) => {
   const known = new Set(db.select({ id: people.person_id }).from(people).all().map((p) => p.id));
   const person = (id: string | null) => (id && known.has(id) ? id : null);
   db.insert(facts_registry).values(s.fact).run();
-  if (s.stewardship) db.insert(fact_stewardship).values({ ...s.stewardship, owner_id: person(s.stewardship.owner_id), backup_id: person(s.stewardship.backup_id) }).run();
+  if (s.stewardship) db.insert(fact_stewardship).values({ ...s.stewardship, owner_id: person(s.stewardship.owner_id), backup_id: person(s.stewardship.backup_id), writer_id: person(s.stewardship.writer_id ?? null) }).run();
   if (s.values.length) db.insert(fact_values).values(s.values).run();
   // Requests the deletion closed open again, while nobody has answered them since.
   for (const r of s.requests)

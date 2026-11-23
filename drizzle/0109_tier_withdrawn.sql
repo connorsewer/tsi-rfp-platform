@@ -1,0 +1,1 @@
+ALTER TABLE `support_tier_assignments` ADD `withdrawn_at` text;

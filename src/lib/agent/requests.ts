@@ -128,7 +128,7 @@ export function fileRequest(db: Db, input: FileRequestInput): FileRequestResult 
   if (input.kind === "act" && input.act) {
     // A writer's confirm act with a page, which the person does there; no card.
     const def = defOf(input.act);
-    if (object_ids.length || !def || def.class !== "confirm" || def.who !== "writer" || !ACT_PAGE[def.name]) return { ok: false, error: "An act request names a confirm act a person does on its page." };
+    if (object_ids.length || !def || def.class !== "confirm" || def.who === "super_admin" || !ACT_PAGE[def.name]) return { ok: false, error: "An act request names a confirm act a person does on its page." };
   } else if (input.kind === "act") {
     // Filed only by the act door (./acts.ts), for the card it just made: one pending card, made by this agent.
     const card = object_ids.length === 1 ? db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, object_ids[0])).get() : undefined;
