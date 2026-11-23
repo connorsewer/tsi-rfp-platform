@@ -19,5 +19,8 @@ export function timed<T>(scope: string, message: string, f: () => T, fields: (re
   return result;
 }
 
-/** How long a read on every page may take before its time is logged: under this, it is not where a slow press goes. */
-export const SLOW_READ_MS = 20;
+/**
+ * How long a read on every page may take before its time is logged. 20 ms found the side menu's 0.7 s (#1052, #1128)
+ * and logged most page loads; at 250 ms only a read worth a look is logged, as the 10 s Approve reads of 23 Nov were.
+ */
+export const SLOW_READ_MS = 250;
