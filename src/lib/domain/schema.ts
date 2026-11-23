@@ -606,6 +606,10 @@ export const requirements = sqliteTable(
       checksum?: string;
       /** D-451: the row's X cells, when the sheet has the buyer's mark columns; cost_label is that column's header, in the buyer's words. A two-mark sheet (Meets / Does Not Meet) has no partial cell, and `words` holds its headers. */
       marks?: { partial?: string; fully: string; no: string; cost?: string; cost_label?: string; words?: { fully: string; no: string } };
+      /** D-563: the answer cell's header, in the buyer's words ("REFERENCE #1"). */
+      label?: string;
+      /** D-563: the row's other cells to fill, each with its header in the buyer's words ("REFERENCE #2", "Fee Structure & Rate"). */
+      fields?: Array<{ cell: string; label: string }>;
     } | null>(),
     /**
      * D-243: where its answer goes, as a person set or confirmed it. Null: its heading's, or else the

@@ -431,6 +431,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-560 | 2026-11-20 | Approve never waits on the checks: a version the checks have not read is approved, and its event records `checks_read: false`; only a missing version or a blocked claim refuses | here | D-545 gap found in P3 review; amends D-169 (C) |
 | D-561 | 2026-11-23 | Buyer spreadsheets: the question under a section name or a blank header, and a repeated header row (UCLA bid fix) | here | UCLA bid fix; builds on D-451, D-461 |
 | D-562 | 2026-11-23 | Buyer spreadsheets with two X columns (Meets / Does Not Meet): the reader finds them, Draft offers them in the buyer's words and order, the fill writes the X | here | UCLA bid; amends D-451 |
+| D-563 | 2026-11-23 | Buyer spreadsheets with more than one cell to fill per row (a references grid, a field beside the answer): the reader names each cell under the buyer's header | here | UCLA bid; Connor 11-23; builds on D-451, D-561 |
 | D-564 | 2026-11-23 | Heading rows join: a run of adjacent headings becomes the top heading, words on one line, rows tied to a lower heading tied to the top; one Undo | here | Nikki, Maryland MDTA (bid fix); amends D-427, D-282 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -3498,6 +3499,15 @@ Joana, UCLA Health RFI "RFI Requirements Tabs" workbook. Amends D-451 (X marks),
 - **Saving and the fill.** Choosing a mark the sheet has no column for is refused with the reason, in the act and in its preview. The fill writes an X only into cells the row has.
 - **Rows already read.** They gain the marks on Read this file again (D-561 gives a kept row a slot it lacks; a slot whose marks change is updated, unless a person set or took off the cell).
 - No migration or enum change; `answer_slot` is JSON and older slots read as before.
+
+## D-563 · 2026-11-23 · Buyer spreadsheets with more than one cell to fill per row
+
+Joana, UCLA Health RFI "RFI Requirements Tabs" workbook; Connor approved the plan 11-23. Builds on D-451 (the answer cell) and D-561.
+
+- **The problem.** Tab 3 References is a grid: each row names a detail ("Client name", "Contact") and the buyer wants it for three references, in three columns. Tab 8 Pricing has a "Fee Structure & Rate" column beside the Comment column. The reader knew one answer cell per row, so Signet saw one reference and no fee cell.
+- **The reader (this PR).** A sheet's layout keeps the answer column's header (`answer_label`) and its other cells to fill (`field_columns`): a headed column that is not the question, id, answer, yes/no, choice or mark column, and is empty on most question rows. A column the buyer keeps for its own use (score, points, weight, evaluator, "for office use") is never one. "Requested" now names a question column ("INFORMATION REQUESTED"). The row's `answer_slot` gains `label` and `fields` [{cell, label}] only when the sheet has such cells; every other sheet reads as before.
+- **Next (PR B).** Each field gets its own text on the answer (`response_items.fields`, migration), its own box in Draft under the buyer's header, the fill writes each field's cell, and Ask sees and sets the fields.
+- No migration in this PR; `answer_slot` is JSON and older slots read as before.
 
 ## D-564 · 2026-11-23 · Heading rows join into one heading
 - **Why.** Nikki, Maryland MDTA (11-23, live bid): the read cut one heading into two heading rows (a number and its title), and Join, both on the page and in Ask, refused any heading that was not cut from the question below it. Connor's rules: never block a bid, max agency, Undo anywhere.
