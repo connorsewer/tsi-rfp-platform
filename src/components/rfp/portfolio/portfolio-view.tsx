@@ -27,7 +27,7 @@ import { STAGES, stageOfState } from "@/components/rfp/stages";
 import { AddRfpDialog } from "./add-rfp-dialog";
 import { HandoffSheet } from "./handoff-sheet";
 import { OPTIONAL_COLUMNS, OPTIONAL_LABELS, PortfolioList, PortfolioTable, type OptionalColumn, type RowActs } from "./portfolio-table";
-import { teamDay, tsiDayOf } from "@/lib/time/days";
+import { teamDay, tsiDay, tsiDayOf } from "@/lib/time/days";
 
 const PARAMS = {
   view: parseAsStringLiteral(PORTFOLIO_VIEW_KEYS).withDefault("all"),
@@ -313,6 +313,6 @@ function ColumnsMenu({ shown, onToggle }: { shown: OptionalColumn[]; onToggle: (
 /** The removed line's due day for Put it back, or "" when it has none or it has passed. */
 function removedDue(due: string | null): string {
   if (!due) return "";
-  const day = dayInZone(new Date(due), TSI_ZONE);
-  return day < dayInZone(new Date(), TSI_ZONE) ? "" : day;
+  const day = tsiDayOf(due);
+  return day < tsiDay() ? "" : day;
 }
