@@ -361,6 +361,8 @@ function pairState(entry: Pick<InboxMatch, "title" | "body">, raw: Pick<Raw, "qu
  */
 const matches = heldMatches<Raw, InboxMatch | null>({
   name: "inbox",
+  // Move this whenever closestNow, its thresholds or InboxMatch change, so a deploy never reads the older code's rows.
+  version: 1,
   key: (raw) => createHash("sha1").update(JSON.stringify([raw.id, raw.question, raw.text, raw.cited])).digest("hex"),
   matcher: (db) => {
     let signals: Map<string, OutcomeSignal> | null = null;
@@ -407,6 +409,21 @@ export function approvedCandidate(db: Db, response_item_id: string): (InboxCandi
   return { ...asCandidate(raw, closestFor(db, true)(raw), certificationsRow(db)), cited: raw.cited };
 }
 
+/** Every answer the Inbox could offer and nobody decided: approved, an expert's, and an added proposal's new ones. */
+function inboxRaws(db: Db, decided: Set<string>): Raw[] {
+  const answers = approvedAnswers(db);
+  const approvedReqs = new Set(answers.map((a) => a.requirement_id!));
+  return [...answers, ...smeAnswers(db, approvedReqs), ...addedNewAnswers(db, decided)].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
+}
+
+/**
+ * At the server's start: works out in the background the stored matches the Inbox's candidates lack, so the first
+ * pages after a deploy read them instead of working them all out inside a request.
+ */
+export function warmInboxMatches(db: Db): Promise<number> {
+  return matches.warm(db, () => libraryStamp(db), inboxRaws(db, decidedIds(db)));
+}
+
 /** The candidates the Inbox offers, with each one's closest entry, and its counts: everything but the words it shows. */
 interface Offered {
   offered: Array<{ raw: Raw; match: InboxMatch | null }>;
@@ -418,9 +435,7 @@ interface Offered {
 
 function offered(db: Db, fresh: Fresh = false): Offered {
   const decided = decidedIds(db);
-  const answers = approvedAnswers(db);
-  const approvedReqs = new Set(answers.map((a) => a.requirement_id!));
-  const raws = [...answers, ...smeAnswers(db, approvedReqs), ...addedNewAnswers(db, decided)].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
+  const raws = inboxRaws(db, decided);
   let in_library = 0;
   let unread = 0;
   const out: Offered["offered"] = [];
@@ -470,9 +485,7 @@ export type InboxJudge = (state: Record<string, unknown>, questions: ReturnType<
  * Inbox reads the stored verdicts from then on.
  */
 function inboxReadTodo(db: Db, fresh = false) {
-  const decided = decidedIds(db);
-  const answers = approvedAnswers(db);
-  const raws = [...answers, ...smeAnswers(db, new Set(answers.map((a) => a.requirement_id!))), ...addedNewAnswers(db, decided)].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
+  const raws = inboxRaws(db, decidedIds(db));
   const closest = closestFor(db, fresh);
   return raws.map((raw) => ({ raw, match: closest(raw) })).filter((x) => x.match?.same === null);
 }
