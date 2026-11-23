@@ -2,7 +2,7 @@
 
 import { monthDay } from "@/lib/format/date";
 import { TrustChip } from "./trust-chip";
-import { focusNeighbour } from "@/components/shell/focus";
+import { focusNeighbour, focusWhenReady } from "@/components/shell/focus";
 import { usdFine } from "@/lib/format/money";
 import { Building2 } from "lucide-react";
 import Link from "@/components/ui/link";
@@ -324,7 +324,12 @@ export function InboxReview({ candidates, decide, lead, batched }: { candidates:
     // Focus rule 3: the card after it takes focus, else the one before, else the page heading.
     const rows = [...document.querySelectorAll<HTMLElement>("[data-candidate]")];
     const leaving = rows.find((r) => r.dataset.candidate === id);
-    if (leaving?.contains(document.activeElement)) focusNeighbour(rows, leaving, document.querySelector<HTMLElement>("main h1"));
+    if (leaving?.contains(document.activeElement)) {
+      const at = rows.indexOf(leaving);
+      // The last drawn answer: the next one is drawn only after it leaves, so focus waits for it.
+      if (at === rows.length - 1 && total > shown) focusWhenReady(() => document.querySelectorAll<HTMLElement>("[data-candidate]")[at], { ready: () => !document.querySelector(`[data-candidate="${CSS.escape(id)}"]`) });
+      else focusNeighbour(rows, leaving, document.querySelector<HTMLElement>("main h1"));
+    }
     setGone((g) => new Set(g).add(id));
   };
   // D-156: rewordings from shipped proposals sit together, since each comes from a different bid.
@@ -412,8 +417,14 @@ function MoreRows({ left, more }: { left: number; more: () => void }) {
     return () => watch.disconnect();
   }, [left, more]);
   return (
-    <Button ref={ref} variant="outline" className="self-center" onClick={more}>
-      Show more <span className="tabular-nums text-muted-foreground">{left}</span>
+    <Button ref={ref} variant="outline" className="self-stretch sm:self-center" onClick={more}>
+      {left > PAGE ? (
+        <>
+          Show {PAGE} more <span className="tabular-nums text-muted-foreground">· {left.toLocaleString("en-US")} left</span>
+        </>
+      ) : (
+        `Show the last ${left}`
+      )}
     </Button>
   );
 }
