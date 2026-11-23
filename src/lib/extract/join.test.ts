@@ -1,10 +1,11 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_passages, package_items, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_passages, expert_documents, package_items, people, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { Principal } from "@/lib/actions/principal";
-import { joinRows } from "./edit";
-import { inDocumentOrder } from "./outline";
+import { joinRows, joinWithNext } from "./edit";
+import { headingPaths, inDocumentOrder } from "./outline";
+import { joinPreview } from "./requirement-previews";
 import { unjoinRows } from "./requirement-undo";
 
 /** D-282: a run picked on the page made one row, and taken back from its toast. Undo this turn is held in `ask/undo.test.ts`. */
@@ -41,7 +42,7 @@ describe("joinRows", () => {
     db.insert(response_items).values({ rfp_id, requirement_id: d.requirement_id, response_text: "None in five years.", edited_by: "joana" }).run();
     const join = (ids: string[]) => joinRows(db, { rfp_id, requirement_ids: ids, actor_id: "nikki.parker" }).message;
     expect(join([a.requirement_id, c.requirement_id])).toBe("Only rows next to each other in the list join. Choose a run with no gaps.");
-    expect(join([heading.requirement_id, a.requirement_id])).toBe("Headings are not joined. Unpick the heading, or edit its words instead.");
+    expect(join([heading.requirement_id, a.requirement_id])).toBe("A heading joins only with headings, or with the question cut from it. Unpick the other rows, or edit the heading's words instead.");
     expect(join([c.requirement_id, d.requirement_id])).toBe("7.2 cannot be joined in. It has a draft answer that depends on it.");
     expect(join([b.requirement_id])).toBe("Pick two or more rows to join.");
     expect(db.select().from(workflow_events).all()).toHaveLength(0);
@@ -125,5 +126,65 @@ describe("joinRows", () => {
     expect(join([b.requirement_id, x.requirement_id]).message).toBe("These rows come from RFP.pdf and Exhibit A.pdf. Choose rows from one file.");
     expect(join([a.requirement_id, lost.requirement_id, b.requirement_id]).ok).toBe(true);
     expect(texts(db, rfp_id)).toEqual(["State of Minnesota\nSWIFT Event # 2000018796\nDirect Care & Treatment", "Exhibit A"]);
+  });
+});
+
+/** D-564: two heading rows the read cut apart are made one heading, the section whole under it. */
+describe("joining heading rows", () => {
+  function headings() {
+    const db = openDb(":memory:");
+    const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "Toll Services RFP", issuer_name: "A state toll agency", lifecycle_state: "drafting" }).returning().get().rfp_id;
+    const row = (ordinal: number, text: string, kind: string, extra: { label?: string; level?: number; parent?: string } = {}) =>
+      db
+        .insert(requirements)
+        .values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "general", kind: kind as "question", mandatory_level: "mandatory", source_label: extra.label ?? null, heading_level: extra.level ?? null, parent_requirement_id: extra.parent ?? null, source_reference_ids: [`ref-${ordinal}`] })
+        .returning()
+        .get();
+    const top = row(0, "2.2.1", "heading", { level: 2 });
+    const title = row(1, "Scope of Work", "heading", { level: 3 });
+    const q = row(2, "Describe your approach to collections.", "question", { label: "a", parent: title.requirement_id });
+    return { db, rfp_id, top, title, q };
+  }
+  const get = (db: Db, id: string) => db.select().from(requirements).where(eq(requirements.requirement_id, id)).get()!;
+
+  it("makes two headings one: the top keeps its level and takes the words, the rows under the lower one stay in the section, and one Undo puts it all back", () => {
+    const { db, rfp_id, top, title, q } = headings();
+    const r = joinRows(db, { rfp_id, requirement_ids: [title.requirement_id, top.requirement_id], actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, message: "2 headings joined into one: 2.2.1 Scope of Work.", requirement_id: top.requirement_id });
+    expect(texts(db, rfp_id)).toEqual(["2.2.1 Scope of Work", "Describe your approach to collections."]);
+    expect(get(db, top.requirement_id)).toMatchObject({ kind: "heading", heading_level: 2 });
+    expect(get(db, q.requirement_id).parent_requirement_id).toBe(top.requirement_id);
+    const rows = inDocumentOrder(db, rfp_id);
+    expect(headingPaths(rows).get(q.requirement_id)?.map((h) => h.requirement_id)).toEqual([top.requirement_id]);
+
+    expect(unjoinRows(db, nikki, { rfp_id, batch: r.batch! }).ok).toBe(true);
+    expect(texts(db, rfp_id)).toEqual(["2.2.1", "Scope of Work", "Describe your approach to collections."]);
+    expect(get(db, title.requirement_id)).toMatchObject({ kind: "heading", heading_level: 3 });
+    expect(get(db, q.requirement_id).parent_requirement_id).toBe(title.requirement_id);
+  });
+
+  it("is the same act from a row's Join with next and from Ask's preview", () => {
+    const { db, rfp_id, top, title } = headings();
+    expect(JSON.stringify(joinPreview(db, { rfp_id, requirement_id: top.requirement_id, next_id: title.requirement_id }))).toContain("2.2.1 Scope of Work");
+    const r = joinWithNext(db, { rfp_id, requirement_id: top.requirement_id, next_id: title.requirement_id, actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, batch: expect.any(String) });
+    expect(texts(db, rfp_id)[0]).toBe("2.2.1 Scope of Work");
+  });
+
+  it("keeps a lower heading's own number in its words when the top keeps another", () => {
+    const { db, rfp_id, top, title } = headings();
+    db.update(requirements).set({ source_label: "2.2", requirement_text: "Toll services" }).where(eq(requirements.requirement_id, top.requirement_id)).run();
+    db.update(requirements).set({ source_label: "2.2.1" }).where(eq(requirements.requirement_id, title.requirement_id)).run();
+    joinRows(db, { rfp_id, requirement_ids: [top.requirement_id, title.requirement_id], actor_id: "nikki.parker" });
+    expect(get(db, top.requirement_id)).toMatchObject({ source_label: "2.2", requirement_text: "Toll services 2.2.1 Scope of Work" });
+  });
+
+  it("refuses a lower heading whose section went to an expert, changing nothing", () => {
+    const { db, rfp_id, top, title } = headings();
+    const person = db.insert(people).values({ name: "Lisa Reese" }).returning().get();
+    db.insert(expert_documents).values({ rfp_id, person_id: person.person_id, heading_requirement_id: title.requirement_id, title: "Scope of Work", mode: "items", created_by: "nikki.parker" }).run();
+    const r = joinRows(db, { rfp_id, requirement_ids: [top.requirement_id, title.requirement_id], actor_id: "nikki.parker" });
+    expect(r).toEqual({ ok: false, message: "#2 cannot be joined in. Its section was sent to an expert." });
+    expect(db.select().from(workflow_events).all()).toHaveLength(0);
   });
 });
