@@ -70,7 +70,8 @@ export default async function LibraryInboxPage() {
         }
         secondary={canWrite ? <CompareEdits again={!!swept_at} compare={compareEdits} /> : undefined}
       />
-      {approvalsAwaitReceipt(db) && <p className="text-table text-pretty text-muted-foreground">Answers from a bid join this list when its receipt is recorded.</p>}
+      {/* The empty state says the same, so the line shows only beside a list. */}
+      {(waiting || taken.length > 0 || batches.length > 0) && approvalsAwaitReceipt(db) && <p className="text-table text-pretty text-muted-foreground">Answers from a bid join this list when its receipt is recorded.</p>}
       <OthersApprovals batches={batches} summaries={batches.map((b) => batchSummary(b.items))} confirm={confirmCarried} />
       {waiting && !canWrite ? (
         <WhoCan action="app/content/actions.ts decideInboxCandidate" act="add these answers to the library, update entries with them or dismiss them" />
