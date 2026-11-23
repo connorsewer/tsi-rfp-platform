@@ -67,6 +67,11 @@ describe("joinRows", () => {
     expect(texts(db, rfp_id)).toHaveLength(4);
   });
 
+  it("ends the message with one full stop when the words end with one (D-569)", () => {
+    const { db, rfp_id, heading, d } = setup();
+    expect(joinRows(db, { rfp_id, requirement_ids: [heading.requirement_id, d.requirement_id], actor_id: "nikki.parker" }).message).toBe("2 rows joined into one heading: Insurance 7.2 Describe your claims history.");
+  });
+
   it("does not put the kept row's own number in its words when it is not the first row (D-569)", () => {
     const { db, rfp_id, a, d } = setup();
     db.insert(response_items).values({ rfp_id, requirement_id: d.requirement_id, response_text: "None in five years.", edited_by: "joana" }).run();

@@ -757,7 +757,8 @@ export function joinRows(db: Db, input: Via & { rfp_id: string; requirement_ids:
     return [...gates.values()].some(Boolean);
   });
   // D-564: a heading's number is often not its own label, so the heading is named by its words.
-  const clip = text.length > 80 ? `${text.slice(0, 79).trimEnd()}…` : text;
+  // The sentence ends with its own full stop, so the words' last full stop is dropped.
+  const clip = text.length > 80 ? `${text.slice(0, 79).trimEnd()}…` : text.replace(/\.$/, "");
   const said =
     r.kind !== "heading" ? `${joined.length + 1} rows joined into ${name(r)}.` : joined.every((j) => j.kind === "heading") ? `${joined.length + 1} headings joined into one: ${clip}.` : `${joined.length + 1} rows joined into one heading: ${clip}.`;
   const sent = plan.sections?.size ? (![...plan.sections.values()].every((x) => x.to === r.requirement_id) ? " The section sent to an expert is now the section of the heading above it." : r.kind === "heading" ? " The section sent to an expert is now this heading's section." : " The expert it was sent to keeps this row.") : "";
