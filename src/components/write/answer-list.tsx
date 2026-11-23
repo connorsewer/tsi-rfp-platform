@@ -156,7 +156,8 @@ export function AnswerList({
   // lands at once. Only the next: each load ahead renders the whole page on the server, and a big RFP
   // pays for every one. A refresh with the same next answer does not load it again.
   const ids = useMemo(() => entries.flatMap((x) => (x.kind === "row" ? [x.row.requirement_id] : [])), [entries]);
-  const nextId = shownId ? ids[ids.indexOf(shownId) + 1] : undefined;
+  const at = shownId ? ids.indexOf(shownId) : -1;
+  const nextId = at >= 0 ? ids[at + 1] : undefined;
   const prefetch = useEffectEvent((id: string) => router.prefetch(href(id), { kind: "full" as PrefetchKind }));
   useEffect(() => {
     if (moving || !nextId) return;
