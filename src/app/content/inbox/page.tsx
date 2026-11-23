@@ -93,7 +93,7 @@ export default async function LibraryInboxPage() {
         <EmptyState icon={Inbox} hue="orchid"
           variant="panel"
           title="Nothing waiting"
-          body="Answers show here after they are approved on an RFP or an expert replies. The next draft can then start from them."
+          body="Answers show here after a bid's receipt is recorded or an expert replies. The next draft can then start from them."
           action={<TextLink href="/content">Open the Library</TextLink>}
         />
       )}
