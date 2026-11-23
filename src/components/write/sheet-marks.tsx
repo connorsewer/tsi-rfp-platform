@@ -5,7 +5,7 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { costWords, MARK_WORDS, SHEET_MARKS, type SheetMark } from "@/lib/export/sheet-mark-words";
+import { costWords, type SheetMark } from "@/lib/export/sheet-mark-words";
 import { toast } from "sonner";
 
 type Said = { ok: boolean; message: string };
@@ -14,6 +14,8 @@ export type SheetMarkValue = SheetMark;
 /** What the Draft row knows about its X marks; built on the server from `answer_slot.marks`, so no file is opened. */
 export interface SheetMarksView {
   mark: SheetMarkValue | null;
+  /** The marks the buyer's sheet has, in its column order and words (three on a partly / fully / no sheet, two on a Meets / Does Not Meet sheet; D-562). */
+  choices: Array<{ value: SheetMarkValue; label: string }>;
   /** The cost column's header in the buyer's words; null when the sheet has no cost column. */
   cost_label: string | null;
   cost: boolean | null;
@@ -21,7 +23,6 @@ export interface SheetMarksView {
   chose: string | null;
 }
 
-const MARKS = SHEET_MARKS.map((value) => ({ value, label: MARK_WORDS[value] }));
 const COSTS: Array<{ value: "yes" | "no"; label: string }> = [
   { value: "yes", label: "Yes" },
   { value: "no", label: "No" },
@@ -30,7 +31,6 @@ const PART =
   "flex min-h-9 items-center justify-center gap-1.5 border-r border-border bg-surface px-3 text-table font-medium whitespace-nowrap outline-none transition-colors duration-(--dur-1) last:border-r-0 hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2 data-checked:bg-surface-selected data-checked:text-foreground data-checked:shadow-[inset_0_0_0_2px_var(--color-primary)] data-disabled:cursor-default pointer-coarse:min-h-11";
 const GROUP = "grid w-full overflow-hidden rounded-md border border-border @md:w-auto";
 
-const word = (m: SheetMarkValue | null) => (m ? MARK_WORDS[m] : "Not marked yet");
 
 /**
  * D-451. The X a person chooses for this question's row in the buyer's spreadsheet, and the buyer's
@@ -72,6 +72,7 @@ export function SheetMarks({
   }, [chosen, costNow]);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const markId = useId();
+  const word = (m: SheetMarkValue | null) => view.choices.find((c) => c.value === m)?.label ?? "Not marked yet";
   const costId = useId();
 
   if (!canWrite)
@@ -132,8 +133,8 @@ export function SheetMarks({
         <span id={markId} className="text-muted-foreground">
           Mark in the buyer&apos;s spreadsheet
         </span>
-        <RadioGroup aria-labelledby={markId} value={chosen} onValueChange={(v) => pickMark(v as SheetMarkValue)} className={`${GROUP} grid-cols-3`}>
-          {MARKS.map((o) => (
+        <RadioGroup aria-labelledby={markId} value={chosen} onValueChange={(v) => pickMark(v as SheetMarkValue)} className={`${GROUP} ${view.choices.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
+          {view.choices.map((o) => (
             <Radio.Root key={o.value} value={o.value} className={PART}>
               <Radio.Indicator keepMounted={false}>
                 <Check aria-hidden className="size-4" />

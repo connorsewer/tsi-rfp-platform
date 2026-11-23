@@ -604,8 +604,8 @@ export const requirements = sqliteTable(
       cell: string;
       /** D-451: the workbook's checksum when the reader set the slot. */
       checksum?: string;
-      /** D-451: the row's X cells, when the sheet has the buyer's mark columns; cost_label is that column's header, in the buyer's words. */
-      marks?: { partial: string; fully: string; no: string; cost?: string; cost_label?: string };
+      /** D-451: the row's X cells, when the sheet has the buyer's mark columns; cost_label is that column's header, in the buyer's words. A two-mark sheet (Meets / Does Not Meet) has no partial cell, and `words` holds its headers. */
+      marks?: { partial?: string; fully: string; no: string; cost?: string; cost_label?: string; words?: { fully: string; no: string } };
     } | null>(),
     /**
      * D-243: where its answer goes, as a person set or confirmed it. Null: its heading's, or else the
