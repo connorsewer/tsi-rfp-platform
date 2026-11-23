@@ -184,6 +184,24 @@ describe("requirements tabs: a section name or no words over the question, and a
     expect([l.answer_column_letter, l.field_columns]).toEqual(["C", []]);
   });
 
+  it("never offers the buyer's own columns, and keeps a field TSI fills (D-563)", async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const fields = async (header: string[]) => {
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet("Sheet");
+      ws.addRow(header);
+      ws.addRow(header.map((h) => (h === "Requirement" ? "Describe your onboarding process." : h === "#" ? "1" : "")));
+      ws.addRow(header.map((h) => (h === "Requirement" ? "Describe your training program." : h === "#" ? "2" : "")));
+      const f = path.join(path.dirname(file), "buyer-columns.xlsx");
+      await wb.xlsx.writeFile(f);
+      const [l] = await questionnaireLayoutForFile(f);
+      return l.field_columns.map((c) => c.label);
+    };
+    for (const own of ["Buyer Clarification", "Agency Notes", "Purchaser Comments", "Owner", "Clarification", "Date", "Date Requested", "Date Received"])
+      expect(await fields(["#", "Requirement", "Response", own])).toEqual([]);
+    expect(await fields(["#", "Requirement", "Response", "Page Reference"])).toEqual(["Page Reference"]);
+  });
+
   it("keeps the criteria tab as it was read before", async () => {
     const l = await tab(REQUIREMENT_TABS.criteria);
     expect([l.question_column_letter, l.answer_column_letter, l.question_rows]).toEqual(["B", "E", [4, 5, 6]]);

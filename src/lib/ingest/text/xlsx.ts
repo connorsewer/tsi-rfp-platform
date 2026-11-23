@@ -110,8 +110,12 @@ export function markColumns(header: string[]): MarkColumns | null {
 
 // D-563: "INFORMATION REQUESTED" heads the labels of a references grid.
 const QUESTION_HEADER = /requirement|crit[ie]+r|question|capabilit|outcome|description|item|requested/i;
-/** D-563: a column the buyer keeps for its own scoring or notes is never a cell TSI fills. */
-const BUYER_USE = /score|points|weight|evaluat|reviewer|for\s.*\buse\b|office use|internal use/i;
+/**
+ * D-563: a column the buyer keeps for itself is never a cell TSI fills: its scoring, its notes, its own
+ * clarifications, and a header that is only a date ("Date", "Date Requested").
+ */
+const BUYER_USE = /score|points|weight|evaluat|reviewer|for\s.*\buse\b|office use|internal use|buyer|purchaser|agency|owner|clarification/i;
+const DATE_ONLY = /^date(\s+(requested|received|issued|asked|answered|submitted))?$/i;
 // NJNG Appendix 1 heads its answer column "COMMENTS / EVIDENCE".
 const ANSWER_HEADER = /substantiation|answer|response|vendor comment|proponent comment|explanation|^comments?\b|evidence/i;
 const YES_NO_HEADER = /yes\s*\/\s*no|\(y\/n\)|fully meets|compliance|comply/i;
@@ -268,7 +272,7 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
     for (let c = 1; c <= maxCol; c++) {
       const h = header[c - 1];
       if (!h || c === question_column || c === answer_column || c === id_column || c === yes_no_column || optionColumns.includes(c)) continue;
-      if (MARK_HEADER.test(h) || markLetters.has(columnLetter(c)) || BUYER_USE.test(h)) continue;
+      if (MARK_HEADER.test(h) || markLetters.has(columnLetter(c)) || BUYER_USE.test(h) || DATE_ONLY.test(h.trim())) continue;
       const filled = question_rows.filter((r) => text(r, c).trim()).length;
       if (filled / question_rows.length < 0.5) field_columns.push({ column: c, letter: columnLetter(c), label: h });
     }
