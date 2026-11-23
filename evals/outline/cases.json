@@ -1,5 +1,5 @@
 {
-  "note": "Fix 1 PR A. Small invented RFP packages (no client text), each with its passages in order and what the RFP asks TSI to send: the deliverables and, in each, the response outline in output order with the passages each answer must answer. Scored by src/lib/evals/outline-eval.ts against the outline read (AI-TASK-048).",
+  "note": "Small invented RFP packages (no client text), each with its passages in order and what the RFP asks TSI to send: the deliverables and, in each, the response outline in output order with the passages each answer must answer. Scored by src/lib/evals/outline-eval.ts against the outline read (AI-TASK-048).",
   "cases": [
     {
       "slug": "tabs-format-section",

@@ -1,8 +1,13 @@
 import fs from "node:fs";
 import { z } from "zod";
+import {
+  DELIVERABLE_KINDS,
+  FIXED_PART_TYPES,
+  OUTLINE_ITEM_KINDS,
+} from "@/lib/response/kinds";
 
 /**
- * Fix 1 PR A: the eval for the outline read (AI-TASK-048, PR B), written before the read exists.
+ * The eval for the outline read (AI-TASK-048), written before the read exists.
  *
  * A case is a small RFP package (`evals/outline/cases.json`): its files and its passages in order, with ids,
  * and what the RFP asks TSI to send. That is a list of deliverables (the Word narrative, the buyer's
@@ -19,25 +24,6 @@ import { z } from "zod";
 
 export const OUTLINE_DIR = "evals/outline";
 
-export const DELIVERABLE_KINDS = [
-  "narrative_word",
-  "buyer_spreadsheet",
-  "supporting_document",
-  "buyer_form",
-  "portal",
-  "library_file",
-] as const;
-export const ITEM_KINDS = ["section", "answer", "fixed_part", "grid"] as const;
-export const FIXED_TYPES = [
-  "title_page",
-  "cover_letter",
-  "form",
-  "matrix",
-  "attachment",
-  "exhibit",
-  "other",
-] as const;
-
 /** What the read returns: per deliverable, a flat list of items that form a tree by `parent`. */
 export const OutlineReadSchema = z.strictObject({
   deliverables: z.array(
@@ -51,13 +37,13 @@ export const OutlineReadSchema = z.strictObject({
       items: z.array(
         z.strictObject({
           id: z.string(),
-          kind: z.enum(ITEM_KINDS),
+          kind: z.enum(OUTLINE_ITEM_KINDS),
           words: z.string(),
           print_words: z.boolean(),
           parent: z.string().nullable(),
           order: z.number(),
           covers: z.array(z.string()),
-          fixed_type: z.enum(FIXED_TYPES).nullable(),
+          fixed_type: z.enum(FIXED_PART_TYPES).nullable(),
         }),
       ),
     }),
@@ -70,13 +56,13 @@ const ExpectedItem = z.strictObject({
   /** Every one of these must appear in the read's words for the item to match. */
   match: z.array(z.string()).min(1),
   /** The kinds that count as right; more than one where the RFP leaves it open. */
-  kind: z.array(z.enum(ITEM_KINDS)).min(1),
+  kind: z.array(z.enum(OUTLINE_ITEM_KINDS)).min(1),
   parent: z.string().nullable(),
   /** The passages this item, or the answers under it, must answer. */
   covers: z.array(z.string()).optional(),
   /** Set only where the RFP's own words say whether the asked words are printed. */
   print_words: z.boolean().optional(),
-  fixed_type: z.array(z.enum(FIXED_TYPES)).optional(),
+  fixed_type: z.array(z.enum(FIXED_PART_TYPES)).optional(),
 });
 
 const ExpectedDeliverable = z.strictObject({
@@ -406,7 +392,7 @@ export function runOutlineEval(
   return s;
 }
 
-/** The labels as a read, so a perfect read scores 1 everywhere (the scorer's own check, and a template for PR B). */
+/** The labels as a read, so a perfect read scores 1 everywhere (the scorer's own check, and a template for the read). */
 export function labelsAsRead(c: OutlineCase): OutlineRead {
   return {
     deliverables: c.expect.deliverables.map((d) => ({

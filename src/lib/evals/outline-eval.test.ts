@@ -1,15 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { checkCase, labelsAsRead, loadOutlineCases, runOutlineEval, wordsMatch, type OutlineCase, type OutlineRead } from "./outline-eval";
+import {
+  checkCase,
+  labelsAsRead,
+  loadOutlineCases,
+  runOutlineEval,
+  wordsMatch,
+  type OutlineCase,
+  type OutlineRead,
+} from "./outline-eval";
 
 const cases = loadOutlineCases();
 const tabs = cases.find((c) => c.slug === "tabs-format-section")!;
-const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
-const scoreOf = (c: OutlineCase, read: OutlineRead) => runOutlineEval([c], () => read);
+const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+const scoreOf = (c: OutlineCase, read: OutlineRead) =>
+  runOutlineEval([c], () => read);
 const tech = (r: OutlineRead) => r.deliverables.find((d) => d.id === "tech")!;
 
 describe("outline eval cases", () => {
   it("load, with every id they name real", () => {
-    expect(cases.map((c) => c.slug)).toEqual(["tabs-format-section", "form-not-in-files"]);
+    expect(cases.map((c) => c.slug)).toEqual([
+      "tabs-format-section",
+      "form-not-in-files",
+    ]);
   });
 
   it("refuse a cover that is not a passage", () => {
@@ -27,9 +39,16 @@ describe("outline eval cases", () => {
 
 describe("wordsMatch", () => {
   it("needs every match word, as whole words, case and punctuation aside", () => {
-    expect(wordsMatch("TAB E — Minimum Qualifications", ["Tab E", "minimum qualifications"])).toBe(true);
+    expect(
+      wordsMatch("TAB E — Minimum Qualifications", [
+        "Tab E",
+        "minimum qualifications",
+      ]),
+    ).toBe(true);
     expect(wordsMatch("Tab EF Minimum Qualifications", ["Tab E"])).toBe(false);
-    expect(wordsMatch("2.3.12 Account Placement and Recall", ["2.3.12"])).toBe(true);
+    expect(wordsMatch("2.3.12 Account Placement and Recall", ["2.3.12"])).toBe(
+      true,
+    );
     expect(wordsMatch("2.3.121 Other", ["2.3.12"])).toBe(false);
   });
 });
@@ -38,7 +57,9 @@ describe("runOutlineEval", () => {
   it("scores the labels themselves as 1 on every ratio", () => {
     const s = runOutlineEval(cases, labelsAsRead);
     expect(s.misses).toEqual([]);
-    for (const [k, v] of Object.entries(s)) if (v && typeof v === "object" && "value" in v) expect([k, v.value]).toEqual([k, v.of ? 1 : null]);
+    for (const [k, v] of Object.entries(s))
+      if (v && typeof v === "object" && "value" in v)
+        expect([k, v.value]).toEqual([k, v.of ? 1 : null]);
     expect(s.item_recall.of).toBe(15);
   });
 
@@ -60,11 +81,22 @@ describe("runOutlineEval", () => {
     const r = labelsAsRead(tabs);
     const t = tech(r);
     t.items = t.items.filter((i) => i.id !== "tabG");
-    t.items.push({ id: "tabC", kind: "fixed_part", words: "Tab C Table of Contents", print_words: false, parent: null, order: 2.5, covers: [], fixed_type: "other" });
+    t.items.push({
+      id: "tabC",
+      kind: "fixed_part",
+      words: "Tab C Table of Contents",
+      print_words: false,
+      parent: null,
+      order: 2.5,
+      covers: [],
+      fixed_type: "other",
+    });
     const s = scoreOf(tabs, r);
     expect(s.item_recall.hit).toBe(s.item_recall.of - 1);
     expect(s.item_precision.hit).toBe(s.item_precision.of - 1);
-    expect(s.misses).toContain('tabs-format-section tech: no item "Tab G Subcontractor"');
+    expect(s.misses).toContain(
+      'tabs-format-section tech: no item "Tab G Subcontractor"',
+    );
   });
 
   it("scores covers over an item and the answers under it, so a deeper answer still counts", () => {
@@ -72,7 +104,16 @@ describe("runOutlineEval", () => {
     const t = tech(r);
     const s2312 = t.items.find((i) => i.id === "s2312")!;
     s2312.covers = [];
-    t.items.push({ id: "ans", kind: "answer", words: "Response", print_words: false, parent: "s2312", order: 0, covers: ["p9", "p10", "p11", "p12", "p13"], fixed_type: null });
+    t.items.push({
+      id: "ans",
+      kind: "answer",
+      words: "Response",
+      print_words: false,
+      parent: "s2312",
+      order: 0,
+      covers: ["p9", "p10", "p11", "p12", "p13"],
+      fixed_type: null,
+    });
     const s = scoreOf(tabs, r);
     expect(s.covers_recall.value).toBe(1);
     expect(s.covers_precision.value).toBe(1);
@@ -90,10 +131,21 @@ describe("runOutlineEval", () => {
     const r = labelsAsRead(tabs);
     const t = tech(r);
     t.items.find((i) => i.id === "s2313")!.kind = "section";
-    t.items.push({ id: "a", kind: "answer", words: "Reporting response", print_words: true, parent: "s2313", order: 0, covers: ["p15", "p16"], fixed_type: null });
+    t.items.push({
+      id: "a",
+      kind: "answer",
+      words: "Reporting response",
+      print_words: true,
+      parent: "s2313",
+      order: 0,
+      covers: ["p15", "p16"],
+      fixed_type: null,
+    });
     const s = scoreOf(tabs, r);
     expect(s.print_words.hit).toBe(s.print_words.of - 1);
-    expect(s.misses).toContain("tabs-format-section s2313: print words true, expected false");
+    expect(s.misses).toContain(
+      "tabs-format-section s2313: print words true, expected false",
+    );
   });
 
   it("checks the deliverable's kind and file, so a form the package lacks must say no file", () => {
@@ -106,16 +158,34 @@ describe("runOutlineEval", () => {
     expect(s.deliverable_kind.hit).toBe(s.deliverable_kind.of - 1);
   });
 
+  it("keeps the same denominators when a whole deliverable is missed", () => {
+    const full = scoreOf(tabs, labelsAsRead(tabs));
+    const r = labelsAsRead(tabs);
+    r.deliverables = r.deliverables.filter((d) => d.id !== "sec");
+    const s = scoreOf(tabs, r);
+    expect(s.deliverable_recall.hit).toBe(s.deliverable_recall.of - 1);
+    expect(s.item_recall.of).toBe(full.item_recall.of);
+    expect(s.item_recall.hit).toBe(full.item_recall.hit - 2);
+    expect(s.covers_recall.of).toBe(full.covers_recall.of);
+    expect(s.covers_recall.hit).toBe(full.covers_recall.hit - 4); // p24 and p25, once for the deliverable and once for its items
+  });
+
   it("does not let one read item match two labels", () => {
     const r = labelsAsRead(tabs);
     const t = tech(r);
     t.items = t.items.filter((i) => i.id !== "tabB");
-    t.items.find((i) => i.id === "tabA")!.words = "Tab A Title Page Tab B Confidentiality";
+    t.items.find((i) => i.id === "tabA")!.words =
+      "Tab A Title Page Tab B Confidentiality";
     const s = scoreOf(tabs, r);
     expect(s.item_recall.hit).toBe(s.item_recall.of - 1);
   });
 
   it("refuses a read that is not the agreed shape", () => {
-    expect(() => runOutlineEval([tabs], () => ({ deliverables: [{ id: "x" }] }) as unknown as OutlineRead)).toThrow();
+    expect(() =>
+      runOutlineEval(
+        [tabs],
+        () => ({ deliverables: [{ id: "x" }] }) as unknown as OutlineRead,
+      ),
+    ).toThrow();
   });
 });
