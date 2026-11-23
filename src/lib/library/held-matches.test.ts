@@ -138,4 +138,15 @@ describe("heldMatches", () => {
     drain();
     expect(held.generation(db)).toBeGreaterThan(g);
   });
+
+  it("outside the server a pass runs to its end at once, in a loop, so scripts and evals read the same every run", () => {
+    const db = openDb(":memory:");
+    let version = 1;
+    const held = heldMatches<string, string>({ name: "test", key: (raw) => raw, matcher: () => (raw) => `${raw}@${version}` });
+    const items = Array.from({ length: 5000 }, (_, i) => `answer ${i}`);
+    items.forEach(held.reader(db, "v1"));
+    version = 2;
+    const read = held.reader(db, "v2");
+    expect(items.map(read).every((m) => m.endsWith("@2"))).toBe(true);
+  });
 });

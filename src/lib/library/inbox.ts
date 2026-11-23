@@ -368,8 +368,12 @@ const matches = heldMatches<Raw, InboxMatch | null>({
   },
 });
 
-/** `fresh` for a caller that acts on the match with no person looking: the carry into the library, a paid read. */
-const closestFor = (db: Db, fresh = false): ((raw: Raw) => InboxMatch | null) => matches.reader(db, libraryStamp(db), { fresh });
+/**
+ * `fresh` for a caller that acts on a match with no person looking at it: the carry into the library, a paid read, a
+ * bulk approval, and a decision, which acts on the one candidate it decides.
+ */
+type Fresh = boolean | ((raw: Raw) => boolean);
+const closestFor = (db: Db, fresh: Fresh = false): ((raw: Raw) => InboxMatch | null) => matches.reader(db, libraryStamp(db), { fresh });
 
 function diffParts(from: string, to: string): DiffPart[] {
   return diffWords(from, to).map((p) => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value }));
@@ -412,7 +416,7 @@ interface Offered {
   in_library: number;
 }
 
-function offered(db: Db): Offered {
+function offered(db: Db, fresh: Fresh = false): Offered {
   const decided = decidedIds(db);
   const answers = approvedAnswers(db);
   const approvedReqs = new Set(answers.map((a) => a.requirement_id!));
@@ -420,7 +424,7 @@ function offered(db: Db): Offered {
   let in_library = 0;
   let unread = 0;
   const out: Offered["offered"] = [];
-  const closest = closestFor(db);
+  const closest = closestFor(db, fresh);
   for (const raw of raws) {
     const match = closest(raw);
     if (match && match.similarity >= FOLD_LEXICAL && raw.source === "approved_answer") {
@@ -436,8 +440,8 @@ function offered(db: Db): Offered {
   return { offered: out, rewordings, unread, in_library };
 }
 
-export function libraryInbox(db: Db): Inbox {
-  const { offered: found, rewordings, unread, in_library } = offered(db);
+export function libraryInbox(db: Db, opts: { fresh?: Fresh } = {}): Inbox {
+  const { offered: found, rewordings, unread, in_library } = offered(db, opts.fresh);
   const certifications = certificationsRow(db);
   const open: InboxCandidate[] = found.map(({ raw, match }) => asCandidate(raw, match, certifications));
   for (const { raw, match } of rewordings) {
@@ -548,7 +552,7 @@ export function decideCandidate(
   db: Db,
   input: { candidate_id: string; decision: InboxDecision; actor_id: string; text?: string; title?: string; /** D-380: the act's own way in, when the Inbox decides for an act on Ask. */ via?: "app" | "ask" },
 ): { ok: true; message: string; content_item_id?: string; demoted?: boolean } | { ok: false; message: string } {
-  const c = libraryInbox(db).open.find((x) => x.id === input.candidate_id);
+  const c = libraryInbox(db, { fresh: (raw) => raw.id === input.candidate_id }).open.find((x) => x.id === input.candidate_id);
   if (!c) return { ok: false, message: "That answer was already decided, or it is no longer approved." };
   const [type, source_id] = c.id.split(":");
   const from =

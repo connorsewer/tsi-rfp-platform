@@ -11,12 +11,27 @@ import { log } from "@/lib/log/logger";
 
 export type Step = () => void;
 
-/** How a pass runs its next slice: after the waiting requests (setImmediate). Tests run it at once. */
-let schedule: (step: Step) => void = process.env.VITEST ? (step) => step() : (step) => void setImmediate(step);
+/** Outside the server (scripts, evals, tests) a pass runs to its end at once, in a loop, so their results stay exact. */
+const queued: Step[] = [];
+let draining = false;
+function runNow(step: Step): void {
+  queued.push(step);
+  if (draining) return;
+  draining = true;
+  try {
+    while (queued.length) queued.shift()!();
+  } finally {
+    draining = false;
+  }
+}
+
+/** How a pass runs its next slice: in the server, after the waiting requests (setImmediate); elsewhere at once. */
+let schedule: ((step: Step) => void) | null = null;
+const scheduler = (): ((step: Step) => void) => (schedule ??= process.env.NEXT_RUNTIME === "nodejs" ? (step) => void setImmediate(step) : runNow);
 
 /** Tests hold the slices to read what a request sees before the pass. Returns the scheduler it replaced. */
 export function setRefreshScheduler(next: (step: Step) => void): (step: Step) => void {
-  const was = schedule;
+  const was = scheduler();
   schedule = next;
   return was;
 }
@@ -51,9 +66,10 @@ interface Store<R, M> {
 export interface HeldMatches<R, M> {
   /**
    * Each item's match as held, and at once for an item nobody held. A stamp that moved starts a pass in the
-   * background. With `fresh`, a held match from an older stamp is worked out again at once instead.
+   * background. With `fresh` (every item, or the items it names), a held match from an older stamp is worked out
+   * again at once instead.
    */
-  reader(db: Db, stamp: string, opts?: { fresh?: boolean }): (raw: R) => M;
+  reader(db: Db, stamp: string, opts?: { fresh?: boolean | ((raw: R) => boolean) }): (raw: R) => M;
   /** Works these items out again now, for a caller that just changed what their matches read. */
   refreshNow(db: Db, raws: readonly R[]): void;
   /** Moves whenever a held match changes; a value kept from the held matches is good while it stays the same. */
@@ -114,9 +130,9 @@ export function heldMatches<R, M>(opts: { name: string; key: (raw: R) => string;
           s.byKey.set(k, { ...e, failed: stamp });
         }
       }
-      schedule(step);
+      scheduler()(step);
     };
-    schedule(step);
+    scheduler()(step);
   }
 
   function sweep(s: Store<R, M>, now: number): void {
@@ -138,7 +154,7 @@ export function heldMatches<R, M>(opts: { name: string; key: (raw: R) => string;
         const k = opts.key(raw);
         const now = Date.now();
         const held = s.byKey.get(k);
-        if (held && (!fresh || held.stamp === s.stamp)) {
+        if (held && (held.stamp === s.stamp || !(fresh === true || (fresh !== false && fresh(raw))))) {
           held.used = now;
           return held.match;
         }

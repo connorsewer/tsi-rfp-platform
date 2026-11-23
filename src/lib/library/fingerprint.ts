@@ -3,16 +3,18 @@ import type { Db } from "@/lib/domain/db";
 import { rawClient } from "@/lib/retrieve/fts";
 
 /**
- * What the Inbox's matches read from the library: each entry's version (every change of words is a new one), trust
- * status, whether it is a file, and the marks that keep it out of a search (a fold, a quality mark, an expert's
- * hold), plus the last edit or import event. The Inbox keys its held matches on this (inbox.ts). A recheck writes a
- * ledger row and an event but changes nothing a match reads, so it does not move the stamp.
+ * What the Inbox's matches read from the library: each entry's title, version (every change of words is a new one),
+ * trust status, whether it is a file, and the marks that keep it out of a search (a fold, a quality mark, an
+ * expert's hold), plus the last edit or import event. The Inbox keys its held matches on this (inbox.ts). A recheck
+ * writes a ledger row and an event but changes nothing a match reads, so it does not move the stamp. The search's
+ * ranking inputs (use counts, outcome signals) are left out on purpose: they only reorder close entries, and the
+ * next change to the library works the matches out again.
  */
 export function libraryStamp(db: Db): string {
   const r = rawClient(db)
     .prepare(
       `SELECT group_concat(
-          rowid || ':' || version || ':' || trust_status || ':' || content_type || ':' ||
+          rowid || ':' || version || ':' || title || ':' || trust_status || ':' || content_type || ':' ||
           coalesce(json_extract(metadata, '$.refine.duplicate_of'), '') || ':' ||
           coalesce(json_extract(metadata, '$.refine.quality'), '') || ':' ||
           (json_extract(metadata, '$.expert_hold') IS NOT NULL),
