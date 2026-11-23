@@ -126,18 +126,22 @@ export function fixCount(db: Db, now: Date = new Date()): number {
 export const todayCount = (db: Db, viewer: Viewer, now: Date = new Date()): number => dueCount(railActs(db, viewer, now).acts);
 
 /** `acts` is the request's own Today list when the caller already has it. */
-export function railCounts(db: Db, viewer: Viewer, now: Date = new Date(), acts?: Act[]): RailCounts {
+/** Runs one named part of a read: the shell's state read passes its own, to time each count. */
+type Part = <T>(name: string, f: () => T) => T;
+const untimed: Part = (_name, f) => f();
+
+export function railCounts(db: Db, viewer: Viewer, now: Date = new Date(), acts?: Act[], part: Part = untimed): RailCounts {
   const one = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   const notLive = sql.join(NOT_LIVE.map((s) => sql`${s}`), sql`, `);
   return {
-    today: acts ? dueCount(acts) : todayCount(db, viewer, now),
+    today: acts ? dueCount(acts) : part("today", () => todayCount(db, viewer, now)),
     rfps: one(sql`select count(*) as n from rfp_opportunities where lifecycle_state not in (${notLive}) and ${sql.raw(notPracticeRaw("rfp_id"))}`),
     // The same rule as the Intake page's "waiting on a person": no outcome recorded yet.
     intake: one(sql`select count(*) as n from intake_events where review_outcome is null`),
     // D-049: the Library's To review tab, from the one library review count (review-progress.ts).
-    review: libraryReviewProgress(db).toReview,
+    review: part("review", () => libraryReviewProgress(db).toReview),
     // D-028: approved and expert answers waiting to be offered to the library.
-    inbox: inboxCount(db),
-    fix: fixCount(db, now),
+    inbox: part("inbox", () => inboxCount(db)),
+    fix: part("fix", () => fixCount(db, now)),
   };
 }

@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import os from "node:os";
 import { EXELON_SHEET, exelonLikeWorkbook } from "../__fixtures__/exelon-like";
 import { makeXlsxFixture } from "../__fixtures__/make";
+import { REQUIREMENT_TABS, requirementTabsWorkbook } from "../__fixtures__/requirement-tabs";
 import { extractXlsxText, questionnaireLayoutForFile } from "./xlsx";
 
 const fixturePath = path.join(__dirname, "..", "__fixtures__", "sample-xlsx.xlsx");
@@ -112,6 +113,47 @@ describe("a sheet with a mark beside the answer (UCLA Tab 2 shape)", () => {
     expect(l.question_column_letter).toBe("B");
     expect(l.answer_column_letter).toBe("E");
     expect(l.question_rows).toEqual([4, 5, 6]);
+  });
+});
+
+describe("requirements tabs: a section name or no words over the question, and a second header row inside the sheet (D-561)", () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "xlsx-tabs-")), "tabs.xlsx");
+  beforeAll(async () => fs.writeFileSync(file, await requirementTabsWorkbook()));
+  afterAll(() => fs.rmSync(path.dirname(file), { recursive: true, force: true }));
+  const tab = async (name: string) => (await questionnaireLayoutForFile(file)).find((l) => l.sheet === name)!;
+
+  it("reads the question under a section name, never in a Meets column, and answers in Comment", async () => {
+    const l = await tab(REQUIREMENT_TABS.implementation);
+    expect([l.question_column_letter, l.answer_column_letter]).toEqual(["C", "F"]);
+  });
+
+  it("never gives the repeated header row (B - Reports) an answer cell, and keeps every item under it", async () => {
+    const l = await tab(REQUIREMENT_TABS.implementation);
+    expect(l.question_rows).toEqual([4, 5, 6, 8, 9]);
+  });
+
+  it("reads the question in a column whose header has no words", async () => {
+    const l = await tab(REQUIREMENT_TABS.technology);
+    expect([l.question_column_letter, l.answer_column_letter, l.question_rows]).toEqual(["B", "E", [4, 5, 6]]);
+  });
+
+  it("keeps a question row whose answer and yes/no cells hold the header's words as a placeholder", async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Placeholders");
+    ws.addRow(["#", "Requirement", "Yes/No", "Response"]);
+    ws.addRow(["1", "Describe your onboarding process.", "Yes/No", "Response"]);
+    ws.addRow(["2", "Describe your training program.", "Yes/No", "Response"]);
+    ws.addRow(["3", "Describe your escalation path.", "", ""]);
+    const placeholders = path.join(path.dirname(file), "placeholders.xlsx");
+    await wb.xlsx.writeFile(placeholders);
+    const [l] = await questionnaireLayoutForFile(placeholders);
+    expect(l.question_rows).toEqual([2, 3, 4]);
+  });
+
+  it("keeps the criteria tab as it was read before", async () => {
+    const l = await tab(REQUIREMENT_TABS.criteria);
+    expect([l.question_column_letter, l.answer_column_letter, l.question_rows]).toEqual(["B", "E", [4, 5, 6]]);
   });
 });
 
