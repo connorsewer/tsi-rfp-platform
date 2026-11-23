@@ -2543,3 +2543,25 @@ export const library_views = sqliteTable(
   (t) => [index("library_views_assignee_idx").on(t.assignee_id, t.archived_at)],
 );
 export type LibraryViewRow = typeof library_views.$inferSelect;
+
+/**
+ * A slow match kept per item (lib/library/held-matches.ts): the Library Inbox's closest entry for each candidate. Kept in
+ * the database, not only in memory, so every part of the server reads the same matches and a deploy starts with them:
+ * the server never works every candidate out again inside a request. `stamp` is what the match was worked out against;
+ * `raw` is the item, so a later pass can work it out again. Rows not worked out for two weeks are swept.
+ */
+export const held_matches = sqliteTable(
+  "held_matches",
+  {
+    name: text().notNull(),
+    key: text().notNull(),
+    stamp: text().notNull(),
+    /** JSON of the item, for the pass that works it out again. */
+    raw: text().notNull(),
+    /** JSON of the match (null for no match). */
+    match: text().notNull(),
+    /** Epoch milliseconds it was last worked out. */
+    put_at: integer().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.name, t.key] }), index("held_matches_put_idx").on(t.name, t.put_at)],
+);

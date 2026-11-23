@@ -149,4 +149,50 @@ describe("heldMatches", () => {
     const read = held.reader(db, "v2");
     expect(items.map(read).every((m) => m.endsWith("@2"))).toBe(true);
   });
+
+  /**
+   * Each part of the server (pages, API routes, instrumentation) has its own copy of the module, and a deploy starts a
+   * new process. A second store with the same name over the same database stands for either.
+   */
+  it("another copy of the module, or the next process, reads the stored matches and works none out", () => {
+    const { db, calls, held } = setup();
+    const items = Array.from({ length: 50 }, (_, i) => `answer ${i}`);
+    items.forEach(held.reader(db, "v1"));
+    expect(calls).toHaveLength(50);
+    let other = 0;
+    const copy = heldMatches<string, string>({ name: "test", key: (raw) => raw, matcher: () => (raw) => `${raw}@other${++other}` });
+    expect(items.map(copy.reader(db, "v1"))[7]).toBe("answer 7@1");
+    expect(other).toBe(0);
+    // A different name keeps its own rows.
+    const elsewhere = heldMatches<string, string>({ name: "test-other", key: (raw) => raw, matcher: () => (raw) => `${raw}@x` });
+    expect(elsewhere.reader(db, "v1")("answer 7")).toBe("answer 7@x");
+  });
+
+  it("a pass takes the match another copy already worked out at the new stamp", () => {
+    const { db, library, calls, held, drain } = setup();
+    held.reader(db, "v1")("a");
+    const copy = heldMatches<string, string>({ name: "test", key: (raw) => raw, matcher: () => (raw) => `${raw}@copy` });
+    copy.reader(db, "v2", { fresh: true })("a");
+    library.version = 2;
+    calls.length = 0;
+    held.reader(db, "v2");
+    drain();
+    expect(calls).toEqual([]);
+    expect(held.reader(db, "v2")("a")).toBe("a@copy");
+  });
+
+  it("warm-up stores the matches the items lack at the stamp, in slices, and leaves stored ones alone", async () => {
+    const { db, calls, held, steps } = setup();
+    held.reader(db, "v1")("a");
+    calls.length = 0;
+    const warmed = held.warm(db, "v1", ["a", "b", "c"]);
+    expect(calls).toEqual([]);
+    while (steps.length) steps.shift()!();
+    expect(await warmed).toBe(2);
+    expect(calls).toEqual(["b", "c"]);
+    let other = 0;
+    const copy = heldMatches<string, string>({ name: "test", key: (raw) => raw, matcher: () => (raw) => `${raw}@other${++other}` });
+    expect(["a", "b", "c"].map(copy.reader(db, "v1"))).toEqual(["a@1", "b@1", "c@1"]);
+    expect(other).toBe(0);
+  });
 });
