@@ -24,3 +24,26 @@ export function timed<T>(scope: string, message: string, f: () => T, fields: (re
  * a slow page. Above it, the read is worth a look.
  */
 export const SLOW_READ_MS = 250;
+
+/**
+ * Times the named parts of one read, then logs them on one line when the whole read took at least `atLeast` ms, so a
+ * slow read says which part was slow without a line per part on every page.
+ */
+export function splits() {
+  const start = performance.now();
+  const ms: Record<string, number> = {};
+  return {
+    part<T>(name: string, f: () => T): T {
+      const t = performance.now();
+      try {
+        return f();
+      } finally {
+        ms[name] = Math.round((ms[name] ?? 0) + performance.now() - t);
+      }
+    },
+    log(scope: string, message: string, fields: Fields, atLeast: number): void {
+      const total = Math.round(performance.now() - start);
+      if (total >= atLeast) log.info(scope, message, { ...fields, ms: total, parts: ms });
+    },
+  };
+}

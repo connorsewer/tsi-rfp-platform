@@ -19,6 +19,7 @@ import { plainText } from "@/lib/text/rich";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
 import { refreshAnswerLinks } from "@/lib/library/fact-links";
+import { recheckDueIso } from "@/lib/library/recheck-day";
 
 /**
  * The library tagging pass (D-020). Per item, one TypeSafe Jev judge call proposes a topic, a
@@ -329,7 +330,7 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
     }
     const domain_tags = [...new Set([...(now.domain_tags ?? item.domain_tags), ...e.topics_added])];
     // A date the file states sets the review date only when the filename carried none.
-    const next_review_due_at = isDoc && !meta.valid_through && e.valid_through_read ? e.valid_through_read : item.next_review_due_at;
+    const next_review_due_at = isDoc && !meta.valid_through && e.valid_through_read ? recheckDueIso(e.valid_through_read) : item.next_review_due_at;
     if (next_review_due_at !== item.next_review_due_at) report.dates_read++;
     const metadata = { ...((now.metadata ?? meta) as Record<string, unknown>), ...retitle, enrichment: e };
     db.update(content_items)

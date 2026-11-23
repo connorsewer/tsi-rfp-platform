@@ -73,7 +73,7 @@ describe("RFPs portfolio", () => {
     const { db } = seed();
     const late = db
       .insert(rfp_opportunities)
-      .values({ rfp_name: "Decision overdue", issuer_name: "Denver Health", lifecycle_state: "decision_pending", next_action: "Record the pursue decision", next_action_due_at: "2026-09-05" })
+      .values({ rfp_name: "Decision overdue", issuer_name: "Denver Health", lifecycle_state: "decision_pending", next_action: "Record the pursue decision", next_action_due_at: "2026-09-05T16:00:00.000Z" })
       .returning()
       .get();
     // D-481 step 5: the late decision comes from Today's act, which carries the package's decision due date.
@@ -96,7 +96,7 @@ describe("RFPs portfolio", () => {
     const { db } = seed();
     const crm = db
       .insert(rfp_opportunities)
-      .values({ rfp_name: "From the CRM", issuer_name: "Regina Health", lifecycle_state: "package_acquisition", submission_deadline: "2026-11-30T20:00:00.000Z", next_action_due_at: "2026-09-01" })
+      .values({ rfp_name: "From the CRM", issuer_name: "Regina Health", lifecycle_state: "package_acquisition", submission_deadline: "2026-11-30T20:00:00.000Z", next_action_due_at: "2026-09-01T16:00:00.000Z" })
       .returning()
       .get();
     db.insert(zoho_rfp_records).values({ zoho_record_id: "z-1", rfp_id: crm.rfp_id }).run();

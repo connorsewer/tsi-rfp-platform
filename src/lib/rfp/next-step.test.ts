@@ -16,7 +16,7 @@ function seed(lifecycle_state: "drafting" | "decision_pending" = "drafting") {
   const rfp = db
     .insert(rfp_opportunities)
     // A stored line from before D-481 step 5: no person's mark, so nothing shows it.
-    .values({ rfp_name: "SGI collections", issuer_name: "Saskatchewan Government Insurance", lifecycle_state, submission_deadline: "2026-10-22T20:00:00.000Z", next_action: "Draft the responses", next_action_due_at: "2026-10-01" })
+    .values({ rfp_name: "SGI collections", issuer_name: "Saskatchewan Government Insurance", lifecycle_state, submission_deadline: "2026-10-22T20:00:00.000Z", next_action: "Draft the responses", next_action_due_at: "2026-10-01T16:00:00.000Z" })
     .returning()
     .get();
   const row = () => db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!;
