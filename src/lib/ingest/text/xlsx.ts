@@ -156,7 +156,15 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
   if (usingHeader) {
     const candidates = header.flatMap((h, idx) => (h && QUESTION_HEADER.test(h) && idx + 1 !== id_column ? [idx + 1] : []));
     const notAnswers = candidates.filter((c) => !ANSWER_HEADER.test(header[c - 1]) && !MARK_HEADER.test(header[c - 1]));
-    const pool = notAnswers.length ? notAnswers : candidates;
+    // UCLA (11-23): the question header can name a section ("A - Project Management") or be empty, so the only
+    // question words left on the header are a mark column's ("Meets Requirement"). The mark is never the question:
+    // the question is then the column with the most words that no header names as an id, answer, mark or choice.
+    const sideColumn = (c: number) => {
+      const h = header[c - 1];
+      return c === id_column || (!!h && (ANSWER_HEADER.test(h) || MARK_HEADER.test(h) || YES_NO_HEADER.test(h) || OPTIONS_HEADER.test(h)));
+    };
+    const byWords = Array.from({ length: maxCol }, (_, i) => i + 1).filter((c) => !sideColumn(c) && totalLen[c] > 0);
+    const pool = notAnswers.length ? notAnswers : byWords.length ? byWords : candidates;
     for (const c of pool) if (question_column === null || totalLen[c] > totalLen[question_column]) question_column = c;
   }
   if (!question_column) {
@@ -213,10 +221,15 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
   // NJNG: when most rows carry an item number, a row without one continues the item above it (a list of statuses, a second sentence) and has no answer cell of its own.
   const numbered = rowsWithWords.filter((r) => r.id && r.id !== r.q).length;
   const itemsAreNumbered = id_column !== null && numbered >= rowsWithWords.length * 0.5;
+  // UCLA Tab 5 (11-23): a second section repeats the header row inside the sheet ("Item No." | "B - Analytics" |
+  // "Does Not Meet Requirement" | "Meets Requirement"). It is a heading, never a question with an answer cell.
+  const repeatsHeader = (r: number, id: string) =>
+    (id !== "" && ID_HEADER.test(id)) || header.filter((h, idx) => h && text(r, idx + 1).trim() === h).length >= 2;
   const question_rows: number[] = [];
   for (const { rowNumber, q, id, a } of rowsWithWords) {
     // Merged section headings repeat the same text across the question and answer (or id) columns.
     if ((a && a === q) || (id && id === q)) continue;
+    if (repeatsHeader(rowNumber, id)) continue;
     if (itemsAreNumbered && !id) continue;
     question_rows.push(rowNumber);
   }

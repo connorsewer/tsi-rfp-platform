@@ -303,8 +303,9 @@ export async function decomposeRequirements(
         if (layouts.length) {
           const slot = answerSlotFor([...ids.map((id) => byShort.get(id)!.locator), byShort.get(ids[0])!.label ?? ""], layouts, item.checksum);
           const kept = db.select({ answer_slot: requirements.answer_slot }).from(requirements).where(eq(requirements.requirement_id, existing)).get();
-          // A kept row this read finds no cell for loses its old one, so its fill never writes a stale cell.
-          if (kept?.answer_slot && JSON.stringify(kept.answer_slot) !== JSON.stringify(slot)) db.update(requirements).set({ answer_slot: slot }).where(eq(requirements.requirement_id, existing)).run();
+          // A kept row this read finds no cell for loses its old one, so its fill never writes a stale cell. A kept row
+          // with no cell gains the one this read finds (UCLA 11-23: a reader fix reaches drafted answers on Read again).
+          if (JSON.stringify(kept?.answer_slot ?? null) !== JSON.stringify(slot)) db.update(requirements).set({ answer_slot: slot }).where(eq(requirements.requirement_id, existing)).run();
         }
         for (const p of passage_ids) owner.set(p, existing);
         for (const id of ids) rowOf.set(id, existing);

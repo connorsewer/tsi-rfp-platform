@@ -470,6 +470,22 @@ describe("decomposeRequirements", () => {
     expect(after[1].answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2", checksum: "c".repeat(64) });
   });
 
+  it("gives a kept row with no cell the one a read of the file again finds (UCLA 11-23)", async () => {
+    const { db, rfp_id } = setup();
+    const fixture = path.join(tmpDir, "questionnaire-gain.xlsx");
+    await makeXlsxFixture(fixture);
+    db.insert(package_items)
+      .values({ rfp_id, source_type: "portal_download", original_filename: "questionnaire-gain.xlsx", normalized_display_name: "questionnaire-gain.xlsx", captured_by: "tester", storage_reference: fixture, mime_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", document_type: "questionnaire", checksum: "d".repeat(64) })
+      .run();
+    const outputs = { "AI-TASK-036": classified([passageClass("P1", { kind: "boilerplate" }), passageClass("P2", { kind: "instruction" }), passageClass("P3"), passageClass("P4")]) };
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c1");
+    const row = rowsOf(db, rfp_id)[1];
+    // As an older reader left it: the row is listed and may hold a drafted answer, but has no cell in the buyer's file.
+    db.update(requirements).set({ answer_slot: null }).where(eq(requirements.requirement_id, row.requirement_id)).run();
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c2");
+    expect(rowsOf(db, rfp_id).find((x) => x.requirement_id === row.requirement_id)!.answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2", checksum: "d".repeat(64) });
+  });
+
   it("cuts a file no layout reader takes from its stored page text, and says so", async () => {
     const { db, rfp_id } = setup();
     const id = addItem(db, rfp_id, { name: "Old.pdf", document_type: "solicitation", chunks: [{ locator_value: "page 4", text: "3.2 Service requirements." }] });
