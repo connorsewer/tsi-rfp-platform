@@ -37,9 +37,7 @@ export function CheckCoverageInMore({ rfpId, coverage, read }: { rfpId: string; 
         {unchecked > 0 && <span className="ml-auto pl-3 text-meta text-muted-foreground tabular-nums">{unchecked.toLocaleString()} not checked</span>}
       </DropdownMenuItem>
     ),
-    !!read && !coverage?.running,
-    unchecked > 0 ? { n: unchecked, words: "not checked" } : undefined,
-    true,
+    { shown: !!read && !coverage?.running, flag: unchecked > 0 ? { n: unchecked, words: "not checked" } : undefined, always: true },
   );
   return null;
 }
