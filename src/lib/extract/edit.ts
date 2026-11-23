@@ -461,8 +461,9 @@ export function joinWithNext(db: Db, input: Via & { rfp_id: string; requirement_
   if (!r || !next) return { ok: false, message: "One of those rows is gone. Reload and try again." };
   const name = (x: typeof r) => x.source_label ?? `#${x.ordinal + 1}`;
   // D-427: a heading cut from this question joins back as a picked pair does, into the question.
-  if (isTitlePair(r, next)) return joinRows(db, { rfp_id: input.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id], actor_id: input.actor_id, via: input.via });
-  if (r.kind === "heading" || next.kind === "heading") return { ok: false, message: "Headings are not joined. Edit the heading's words instead." };
+  // D-564: and two headings join as a picked pair does, into the top one.
+  if (isTitlePair(r, next) || (r.kind === "heading" && next.kind === "heading")) return joinRows(db, { rfp_id: input.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id], actor_id: input.actor_id, via: input.via });
+  if (r.kind === "heading" || next.kind === "heading") return { ok: false, message: HEADING_ONLY };
   const d = requirementDependents(db, next.requirement_id);
   const why = hangsOff(d);
   if (why) return { ok: false, message: `${name(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.` };
@@ -567,7 +568,7 @@ type Row = typeof requirements.$inferSelect;
 export function planJoin(
   db: Db,
   input: { rfp_id: string; requirement_ids: readonly string[] },
-): string | { into: Row; joined: Row[]; text: string; source_label?: string | null; parent_requirement_id?: string | null } {
+): string | { into: Row; joined: Row[]; text: string; source_label?: string | null; parent_requirement_id?: string | null; children?: string[] } {
   const ids = [...new Set(input.requirement_ids)];
   if (ids.length < 2) return "Pick two or more rows to join.";
   if (ids.length > JOIN_MOST) return `Join up to ${JOIN_MOST} rows at a time.`;
@@ -589,8 +590,7 @@ export function planJoin(
     const [heading, question] = rows;
     const why = hangsOff(requirementDependents(db, heading.requirement_id));
     if (why) return `${name(heading)} cannot be joined in. ${why} that depend on it.`;
-    const sent = db.select({ id: expert_documents.expert_document_id }).from(expert_documents).where(eq(expert_documents.heading_requirement_id, heading.requirement_id)).get();
-    if (sent) return `${name(heading)} cannot be joined in. Its section was sent to an expert.`;
+    if (sectionSent(db, heading)) return `${name(heading)} cannot be joined in. Its section was sent to an expert.`;
     const title = heading.requirement_text.trim();
     const text = `${title}${/[:.?!]$/.test(title) ? "" : ":"} ${question.requirement_text.trim()}`;
     if (tooLong(text, question.requirement_text)) return "Together they are too long for one question.";
@@ -601,7 +601,8 @@ export function planJoin(
     const parent = question.parent_requirement_id === heading.requirement_id ? { parent_requirement_id: heading.parent_requirement_id } : {};
     return { into: question, joined: [heading], text, source_label: question.source_label ?? heading.source_label, ...parent };
   }
-  if (rows.some((r) => r.kind === "heading")) return "Headings are not joined. Unpick the heading, or edit its words instead.";
+  if (rows.every((r) => r.kind === "heading")) return planHeadingJoin(db, rows, name);
+  if (rows.some((r) => r.kind === "heading")) return HEADING_ONLY;
   const [into, ...joined] = rows;
   for (const r of joined) {
     const d = requirementDependents(db, r.requirement_id);
@@ -611,6 +612,43 @@ export function planJoin(
   const text = joinedText(db, rows);
   if (tooLong(text)) return "Together they are too long for one question.";
   return { into, joined, text };
+}
+
+const HEADING_ONLY = "A heading joins only with headings, or with the question cut from it. Unpick the other rows, or edit the heading's words instead.";
+
+const sectionSent = (db: Db, heading: Row) =>
+  !!db.select({ id: expert_documents.expert_document_id }).from(expert_documents).where(eq(expert_documents.heading_requirement_id, heading.requirement_id)).get();
+
+/**
+ * D-564. Heading rows the read cut apart ("2.2.1" over "Scope of Work"; Nikki, Maryland MDTA) made one heading: the top
+ * keeps its id, level and print setting and takes the others' words on one line. A lower heading's own number goes in
+ * front of its words when the top keeps another, so no number is lost. The rows under a lower heading already fall under
+ * the top by position; rows the read or a person tied to it (`parent_requirement_id`) are tied to the top, so a draft
+ * reads the whole heading above it. A section sent to an expert names its heading, so that heading is not joined in.
+ */
+function planHeadingJoin(db: Db, rows: Row[], name: (x: Row) => string): string | { into: Row; joined: Row[]; text: string; source_label: string | null; children: string[] } {
+  const [into, ...joined] = rows;
+  for (const h of joined) {
+    const why = hangsOff(requirementDependents(db, h.requirement_id));
+    if (why) return `${name(h)} cannot be joined in. ${why} that depend on it.`;
+    if (sectionSent(db, h)) return `${name(h)} cannot be joined in. Its section was sent to an expert.`;
+  }
+  const source_label = into.source_label ?? joined.find((h) => h.source_label)?.source_label ?? null;
+  const words = (h: Row) => {
+    const own = h.requirement_text.trim();
+    return h.source_label && h.source_label !== source_label && !own.startsWith(h.source_label) ? `${h.source_label} ${own}` : own;
+  };
+  const text = [into.requirement_text.trim(), ...joined.map(words)].join(" ");
+  if (tooLong(text)) return "Together they are too long for one heading.";
+  const gone = joined.map((h) => h.requirement_id);
+  const children = db
+    .select({ id: requirements.requirement_id, status: requirements.status })
+    .from(requirements)
+    .where(inArray(requirements.parent_requirement_id, gone))
+    .all()
+    .filter((c) => c.status !== REMOVED_STATUS && !gone.includes(c.id))
+    .map((c) => c.id);
+  return { into, joined, text, source_label, children };
 }
 
 /**
@@ -638,6 +676,21 @@ export function joinRows(db: Db, input: Via & { rfp_id: string; requirement_ids:
       // D-521: a row joined in goes, and Signet's draft on it with it; Undo of the join puts both back.
       if (requirementDependents(txDb(tx), j.requirement_id).signet) setAsideSignetWork(txDb(tx), j.requirement_id, asActor(input.actor_id, correlation_id, input.via));
       tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, j.requirement_id)).run();
+    }
+    // D-564: rows tied to a heading joined in are tied to the kept one; each is its own edit, which Undo of the join takes back.
+    for (const id of plan.children ?? []) {
+      const child = tx.select({ parent: requirements.parent_requirement_id }).from(requirements).where(eq(requirements.requirement_id, id)).get();
+      tx.update(requirements).set({ parent_requirement_id: r.requirement_id }).where(eq(requirements.requirement_id, id)).run();
+      recordEvent(tx, {
+        rfp_id: input.rfp_id,
+        event_type: "requirement.edited",
+        actor_type: "user",
+        actor_id: input.actor_id,
+        correlation_id,
+        related_object_type: "requirement",
+        related_object_id: id,
+        metadata: { changed: ["parent_requirement_id"], joined_with: r.requirement_id, before: { parent_requirement_id: child?.parent ?? null }, after: { parent_requirement_id: r.requirement_id } },
+      });
     }
     // D-545: a joined row's gate is recorded as Not a gate, which Undo of the join puts back.
     const gates = new Map(joined.map((j) => [j.requirement_id, settleGateWithRow(txDb(tx), { requirement_id: j.requirement_id, actor_id: input.actor_id, correlation_id, notes: `Joined into ${name(r)}.` })] as const));
