@@ -31,6 +31,17 @@ export const CLOSE_REASONS = {
 } as const satisfies Record<string, { to: RfpLifecycleState; label: string }>;
 export type CloseReason = keyof typeof CLOSE_REASONS;
 
+/**
+ * D-568: what a duplicate close that moved the CRM link found, on its event: the copy's deal, the kept RFP's
+ * own record and deal, and each field of the kept RFP it filled from the CRM, before and after.
+ */
+export interface CrmBefore {
+  copy_deal: string | null;
+  keep_record: string | null;
+  keep_deal: string | null;
+  filled: Record<string, { before: unknown; after: unknown }>;
+}
+
 export type CloseResult = { ok: true; message: string } | { ok: false; message: string };
 
 
@@ -101,11 +112,14 @@ export function closeRfp(
   // Only the record the CRM was asked about: a link made while it answered is live.
   const keepDead = Boolean(input.keep_crm_gone && keep?.zoho_rfp_record_id === input.keep_crm_gone);
   const moveCrm = Boolean(keep && rfp.zoho_rfp_record_id && (!keep.zoho_rfp_record_id || keepDead));
+  // D-568: what the move found, so Undo puts each piece back while the record still holds what the close left.
+  let crmBefore: CrmBefore | null = null;
   try {
     // One transaction, so a close that fails leaves the CRM link where it was.
     db.transaction((txn) => {
       const tx = txDb(txn);
       if (keep && moveCrm) {
+        let filled: CrmBefore["filled"] = {};
         tx.update(rfp_opportunities).set({ zoho_rfp_record_id: null, zoho_deal_id: null }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
         tx.update(rfp_opportunities).set({ zoho_rfp_record_id: rfp.zoho_rfp_record_id, zoho_deal_id: keepDead ? (rfp.zoho_deal_id ?? keep.zoho_deal_id) : (keep.zoho_deal_id ?? rfp.zoho_deal_id) }).where(eq(rfp_opportunities.rfp_id, keep.rfp_id)).run();
         // The dead record's stored copy goes, so the kept RFP holds one CRM record, as every reader expects.
@@ -120,8 +134,10 @@ export function closeRfp(
           const { zoho_rfp_record_id: _id, ...fields } = crmFields(record, match);
           const patch = blanksFrom(keep, fields);
           if (Object.keys(patch).length) tx.update(rfp_opportunities).set(patch).where(eq(rfp_opportunities.rfp_id, keep.rfp_id)).run();
+          filled = Object.fromEntries(Object.entries(patch).map(([k, after]) => [k, { before: keep[k as keyof typeof keep] ?? null, after }]));
           recordCrmLink(tx, keep, rfp.zoho_rfp_record_id!, record.row, input.actor_id, "user");
         }
+        crmBefore = { copy_deal: rfp.zoho_deal_id, keep_record: keep.zoho_rfp_record_id, keep_deal: keep.zoho_deal_id, filled };
       }
       transition(tx, {
         rfp_id: rfp.rfp_id,
@@ -131,7 +147,7 @@ export function closeRfp(
         actor_id: input.actor_id,
         actor_type: "user",
         reason: [label, note || keep?.rfp_name].filter(Boolean).join(": "),
-        metadata: { by_hand: true, close_reason: kind, note: note || null, ...(keep ? { duplicate_of: keep.rfp_id, crm_moved: moveCrm, ...(keepDead && moveCrm ? { crm_replaced: keep.zoho_rfp_record_id } : {}) } : {}) },
+        metadata: { by_hand: true, close_reason: kind, note: note || null, ...(keep ? { duplicate_of: keep.rfp_id, crm_moved: moveCrm, ...(keepDead && moveCrm ? { crm_replaced: keep.zoho_rfp_record_id } : {}), ...(crmBefore ? { crm_before: crmBefore } : {}) } : {}) },
         patch: { blocker: null },
       });
     });

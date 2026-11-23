@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { txDb, type Tx } from "@/lib/domain/tx";
+import { undoesItsOwnClose } from "@/lib/rfp/close-undo";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import type { Reversing } from "./reverse";
 import { reverserOf } from "./reversers";
@@ -10,7 +11,7 @@ import { reverserOf } from "./reversers";
  * The one way recorded changes come back (D-506). Ask's Undo this turn and Take back this run both
  * hand it a list of changes, newest first, each change the events one act wrote on one record. Each
  * change comes back whole, its events under one savepoint, or not at all. A change on an RFP closed
- * since stays. A change whose reverser says it stays `alone` stays by itself; any other change that
+ * since stays, apart from the hand close itself (D-568). A change whose reverser says it stays `alone` stays by itself; any other change that
  * stays stops the stack there, so nothing older is reversed under a newer change, unless the caller
  * says its changes never build on each other (`independent`: the drafts of one run).
  */
@@ -71,9 +72,9 @@ export function reverseChanges(
       continue;
     }
     try {
-      if (rfp_id && isClosed(t.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s)) {
-        throw new Stays(CLOSED);
-      }
+      const state = rfp_id ? t.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s : null;
+      // D-568: the one change on a closed RFP that comes back is the hand close that closed it.
+      if (isClosed(state) && !undoesItsOwnClose(events, state)) throw new Stays(CLOSED);
       tx.transaction((sp) => {
         for (const e of events) {
           const done = reverserOf(e)!(txDb(sp), e, by);

@@ -430,6 +430,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-558 | 2026-11-20 | Confirm tier and plan has Undo: a way back act (plan_unconfirm) puts back the state, the next action and the tier the confirm found; drafts, the kick-off record and a tier set since stay | here | Design on #1123 ("Undo anywhere"); amends D-545 |
 | D-560 | 2026-11-20 | Approve never waits on the checks: a version the checks have not read is approved, and its event records `checks_read: false`; only a missing version or a blocked claim refuses | here | D-545 gap found in P3 review; amends D-169 (C) |
 | D-561 | 2026-11-23 | Buyer spreadsheets: the question under a section name or a blank header, and a repeated header row (UCLA bid fix) | here | UCLA bid fix; builds on D-451, D-461 |
+| D-568 | 2026-11-23 | Closing an RFP by hand and reopening it are do acts Undo takes back, so Ask and an agent's key run them; Undo of a duplicate close moves the CRM link back | here | Connor 11-23 (MCP parity, max agency); amends D-144, D-181, D-545 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -544,6 +545,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - New event type `portal_watch.ran` (enums.ts, additive). No migration, no policy change.
 
 ## D-144 · 2026-09-25 · Close a duplicate by naming the RFP to keep; the CRM link follows it
+- **Amended by D-568:** closing an RFP by hand, a duplicate included, is a do act Undo takes back, and Undo moves the CRM link back.
 - **Amended by D-348:** the link also moves when the kept RFP has its own CRM link but the CRM no longer holds that record.
 - **Why.** Connor found SGI twice in the app (25 Sep): the copy the team worked for the demo, and the copy the CRM import linked. The app never deletes an RFP (its history is the audit trail). Closing one as a duplicate already takes it off the live lists, Today and the win rate, but a CRM link on the closed copy would have stopped the kept one getting CRM changes and write-back (D-139).
 - **What.** In the RFP's details, Close this RFP › It's a duplicate lists the RFPs with the same buyer or solicitation number and asks which to keep. When the closed copy is linked to the CRM and the kept one isn't, the link (record, deal and stored CRM row) moves to the kept one in the same transaction as the close. The close event records `duplicate_of` and `crm_moved`. With no candidate, the old free-text "Duplicate of" stays.
@@ -3383,6 +3385,7 @@ Built overnight on 16 Nov from the Lite plan (item 6) behind `policy.submission.
 - **Ask.** The act's describe, lasting line and result say the words stay marked as the person's; replay keys move (re-record in the slot). Help topic `add-words` and one What is new line. No migration, enum or contract change.
 
 ## D-545 · 2026-11-18 · Nothing stops a bid: final QA, its sign-off, the authorization and the receipt are records, never gates
+- **Amended by D-568:** closing and reopening an RFP by hand are do acts Undo takes back, run by Ask and agent keys, no longer the always-human card.
 - **Why.** Connor, 18 Nov: "we can't ever have anything that gets in the way of us advancing a bid". Nikki's team must be able to send fast, independent of a sign-off, and a sign-off may happen outside Signet. Audit of every stop from intake to debrief: project file `no-blockers/audit.md`. This entry covers the send end (rows 1 to 9); later PRs cite it for the rest.
 - **The rule.** A step refuses only where it would stop no work: no such RFP, no named person, the same act done twice (a second start, a second sign-off), or an RFP already sent or closed (Reopen is the way back). Everything else (questions not done, open checks, [To confirm] blanks, open mandatory rows, a missing note, reason or condition, no authorization in Signet) is recorded on the step's event and shown as a quiet line, never refused.
 - **Final QA.** `startFinalQa` starts from any open state before final QA; `final_qa.started` keeps `open`, the open-work items for the start. `signOffFinalQa` takes no note if none is given; from before final QA it records `final_qa.started` first ("Started with the sign-off.") in the same transaction, then `final_qa.signed_off` with `open`. Past final QA with no sign-off, the sign-off is recorded and the state stays.
@@ -3485,3 +3488,12 @@ Joana, UCLA Health RFI "RFI Requirements Tabs" workbook. Builds on D-451 and D-4
 - **Read this file again reaches rows an older read left without a cell.** A kept row with no `answer_slot` gains the cell the read finds, so drafted answers are kept and filled. Never on a row whose cell a person set or took off (`requirement.edited` with `answer_slot`, not undone).
 - Not in this decision: the Meets / Does Not Meet marks (D-562) and grids with more than one cell per row (D-563).
 - No migration, schema, enum or prompt change.
+
+## D-568 · 2026-11-23 · Closing and reopening an RFP are do acts Undo takes back
+
+- **Why.** Connor (23 Nov): Ask and an agent's key should do anything a person can, with Undo. An agent could not close three duplicate RFPs the CRM sync added, because `rfp_close` was a confirm act, which has no agent door (D-189). Closing an RFP is not on rule 12's always-human list (AGENTS.md): it decides nothing about the bid that cannot be put back. The plan for the rest of the MCP's parity is in the project's `mcp-parity/plan.md`.
+- **What changes.** `rfp_close` and `rfp_reopen` are `do` acts with `undo: "reversed"`. Ask runs them as the person, and Undo this turn takes them back; a key with the work lane runs them once `AGENT_ACTS` is on. The reason, the line and, for a duplicate, the RFP kept are plain inputs. The header's Close form is unchanged.
+- **The reverse** (`lib/rfp/close-undo.ts`). A hand close or reopen comes back only while it is still the newest move on the RFP. A duplicate close that moved the CRM link (D-144) moves it back to the copy, with its deal, puts back the kept RFP's own record and deal, blanks each field the CRM filled on the kept RFP that still holds the CRM's value, and records the copy's link again so write-back reads it (D-148). The close's event keeps what it found (`crm_before`). A close that replaced a record the CRM had deleted (D-348) stays: that record's stored copy is gone, and Undo says Reopen is the way back.
+- **Undo on a closed RFP.** Undo leaves every change on a closed RFP, except the hand close that closed it (`undoesItsOwnClose` in `undo-core`).
+- **Not in this decision.** Turning `AGENT_ACTS` on, Undo for an agent's call, and the other confirm acts: each is its own step of the plan.
+

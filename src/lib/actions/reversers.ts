@@ -24,6 +24,7 @@ import { LIBRARY_REVERSERS } from "@/lib/library/library-undo";
 import { withdrawDraftedQuestion } from "@/lib/review/sme";
 import { BUYER_REVERSERS } from "@/lib/rfp/buyer-undo";
 import { reverseOwners } from "@/lib/rfp/owner";
+import { CLOSE_REVERSERS } from "@/lib/rfp/close-undo";
 import { DIRECTORY_REVERSERS } from "@/lib/people/directory-undo";
 import { reverseRename } from "@/lib/people/area-undo";
 import { TEAM_NOTE_REVERSERS } from "@/lib/decide/team-notes";
@@ -71,6 +72,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   "sme_question.drafted": withdrawDraftedQuestion,
   // The RFP header and the expert directory.
   "rfp.owner_assigned": reverseOwners,
+  // D-568: an RFP closed or reopened by hand.
+  ...CLOSE_REVERSERS,
   ...DIRECTORY_REVERSERS,
   "subject_area.renamed": reverseRename,
   // D-194: a note for the decision package.
