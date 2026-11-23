@@ -208,10 +208,11 @@ const approvalWords = (status: string): string => (isApprovedStatus(status) ? "A
 
 /**
  * What a Word document's event says it holds. A file made before D-565 held approved answers only: its
- * `approved_count` was every answer and `not_yet_approved_count` the questions it left out.
+ * `approved_count` was every answer, and it did not count questions with no answer (its `not_yet_approved_count`
+ * also held drafted ones), so that count is null.
  */
-export function wordCounts(metadata: Record<string, unknown>): { answers: number; approved: number; unanswered: number } {
+export function wordCounts(metadata: Record<string, unknown>): { answers: number; approved: number; unanswered: number | null } {
   const n = (v: unknown) => Number(v ?? 0);
-  if (metadata.answer_count === undefined) return { answers: n(metadata.approved_count), approved: n(metadata.approved_count), unanswered: n(metadata.not_yet_approved_count) };
+  if (metadata.answer_count === undefined) return { answers: n(metadata.approved_count), approved: n(metadata.approved_count), unanswered: null };
   return { answers: n(metadata.answer_count), approved: n(metadata.approved_count), unanswered: n(metadata.unanswered_count) };
 }

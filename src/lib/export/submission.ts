@@ -334,7 +334,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           label: "Every row of the compliance matrix says where it is answered and what Comply says",
           ok: !open.has("printed_matrix"),
           blocking: true,
-          detail: parts.length ? `${parts.join("; ")}. Notes go in the matrix only once approved.` : `All ${m.rows} included rows are answered, with Comply set.`,
+          detail: parts.length ? `${parts.join("; ")}. The latest notes print, approved or not.` : `All ${m.rows} included rows are answered, with Comply set.`,
           lines: [{ text: "Open the compliance matrix", href: `/rfps/${rfp_id}/drafting/matrix` }],
         },
       ];

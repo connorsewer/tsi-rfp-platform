@@ -430,7 +430,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-558 | 2026-11-20 | Confirm tier and plan has Undo: a way back act (plan_unconfirm) puts back the state, the next action and the tier the confirm found; drafts, the kick-off record and a tier set since stay | here | Design on #1123 ("Undo anywhere"); amends D-545 |
 | D-560 | 2026-11-20 | Approve never waits on the checks: a version the checks have not read is approved, and its event records `checks_read: false`; only a missing version or a blocked claim refuses | here | D-545 gap found in P3 review; amends D-169 (C) |
 | D-561 | 2026-11-23 | Buyer spreadsheets: the question under a section name or a blank header, and a repeated header row (UCLA bid fix) | here | UCLA bid fix; builds on D-451, D-461 |
-| D-565 | 2026-11-23 | Approval is never a filter on what goes out: every buyer file carries each question's latest answer with words, approved or not, and says which are approved | here | Bid fix from Nikki's 11-23 call; applies D-545; amends D-505 |
+| D-565 | 2026-11-23 | Approval is never a filter on what goes out: every buyer file carries each question's latest answer with words, approved or not, and says which are approved | here | Bid fix from Nikki's 11-23 call; applies D-545; amends D-505, D-298 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2092,6 +2092,8 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - One new event type (`expert.reminder_copied`, enums.ts, coordinator approved). No migration, no schema change.
 
 ## D-298 · 2026-10-26 · A compliance matrix per RFP: rows linked to where they're answered, and a table in the response's Word file
+
+- **Amended by D-565:** a row's latest notes print, approved or not; approval stays a record on the matrix.
 - **Why.** Nikki (26 Oct), on New Jersey Natural Gas AR Collection: the buyer wants a compliance matrix that maps every Scope item in sections 1 to 9 to where the response answers it, and it goes in the response NJNG receives. The call with Nikki, Sarah and Neil (26 Oct) set the shape. Connor approved the plan, the mockups and the shots (26 Oct).
 - **Opt in, per RFP.** (Amended by D-332: the switch is on Draft › Compliance matrix; Requirements and Proposal link to it.) Triage has a switch: "has a compliance matrix", with the heading it goes after. Off by default. The team can change the place at any time.
 - **Rows.** Every question and instruction is a row. Each row has an include tick: mandatory, scored and requested rows are included by default; dates and instructions to bidders are usually left out by a person. A question answers itself. An instruction is answered by a link to a question or heading (Signet suggests, a person confirms), or by its notes.
@@ -3496,8 +3498,9 @@ From Nikki's call with Connor on 2026-11-23: to get the OHSU Excel file she appr
 - **One rule, one place.** `answersOut` (`src/lib/export/answers-out.ts`): each question's latest version, whenever it has words, approved or not. A question whose latest version has no words sends nothing, so a buyer's cell is never written blank. An older approved version under a newer draft never goes out: the newest words do.
 - **Who reads it.** The Word document for the buyer (`exportBuyerDocx`, was `exportApprovedDocx`), the final filled spreadsheet (D-505's `final` mode), the submission record's shipped answers, the final QA read of the whole response, Ask's Word link, and the Export page's count of cells that would go out empty. The Excel working copy keeps every latest version, blank ones too, so an answer typed into an empty cell comes back.
 - **Approval is shown, not filtered.** The Word document says "Approved" or "Not approved yet" beside each answer and "N of M answers are approved" on the cover; its last section is "No answer yet" (questions with no words). A change of approval makes a new file. The event records `answer_count`, `approved_count` and `unanswered_count`; an older event is read as before (its `approved_count` was every answer).
-- **Branded proposal.** The default is each question's newest answer at every stage (it was approved answers only from Submit on). "Approved only" stays as a person's own choice.
-- **Compliance matrix.** A row's latest notes print, approved or not. Notes still waiting for approval stay on open work as a record.
+- **Branded proposal.** The default is each question's newest answer at every stage (it was approved answers only from Submit on). "Approved only" stays as a person's own choice. An RFP at Submit where nobody changed the setting now prints the newest answers: that was the old default, so it was never saved as a choice.
+- **The final QA read** covers the same set, so a read made before this change shows as out of date where an unapproved answer exists; Read the whole response again brings it up to date.
+- **Compliance matrix (amends D-298).** A row's latest notes print, approved or not. Notes still waiting for approval stay on open work as a record.
 - **Kept as it was.** The Export menu's link keeps `?copy=approved` and Ask's `word_copy` keeps the `approved` kind, so saved links and stored Ask chats still work; the label reads "Answers for the buyer in Word".
 - No migration, schema, enum or prompt change.
 

@@ -81,7 +81,7 @@ function FileRow({ name, what, tip, line, children }: { name: React.ReactNode; w
 }
 
 const n = (v: unknown) => Number(v ?? 0);
-const wordLine = (c: { answers: number; approved: number; unanswered: number }) => `${countLocale(c.answers, "answer")}, ${c.approved.toLocaleString()} approved, ${c.unanswered.toLocaleString()} with no answer`;
+const wordLine = (c: { answers: number; approved: number; unanswered: number | null }) => [countLocale(c.answers, "answer"), `${c.approved.toLocaleString()} approved`, c.unanswered === null ? null : `${c.unanswered.toLocaleString()} with no answer`].filter(Boolean).join(", ");
 
 /**
  * docs/ui/pages/submit.md (WO-UI-26). Submit › Export: a pre-flight line, the response files

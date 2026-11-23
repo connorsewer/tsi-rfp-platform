@@ -345,7 +345,7 @@ export function askTools(ctx: ToolContext): ToolSet {
   // A Word copy is a link the person downloads themselves, never a file Ask builds or sends.
   const word_copy = tool({
     description:
-      "Give the person a link to download a Word copy of an RFP, as its Export menu does: the whole draft as it stands, to edit and upload back (draft); every answer for the buyer, approved or not, each marked if it is approved (approved); or the branded proposal (proposal). It builds and sends nothing; the panel shows the link, and the person's own click downloads it. Say what the copy holds; do not write the link yourself.",
+      "Give the person a link to download a Word copy of an RFP, as its Export menu does: the whole draft as it stands, to edit and upload back (draft); the approved answers for the buyer (approved); or the branded proposal (proposal). It builds and sends nothing; the panel shows the link, and the person's own click downloads it. Say what the copy holds; do not write the link yourself.",
     inputSchema: z.object({
       rfp_id: z.string().min(1).describe("The RFP's id, from an earlier result."),
       kind: z.enum(WORD_COPY_KINDS).describe("draft, approved or proposal."),

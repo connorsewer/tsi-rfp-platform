@@ -445,13 +445,13 @@ export interface PrintedMatrixRow {
   comply: string | null;
   /** The questions or headings that answer the row, each by its label; the Word file adds the page it starts on. */
   where: { ref: string; target_id: string }[];
-  /** Approved notes only: on a row nothing else answers, or beside an exception. */
+  /** The latest notes, approved or not (D-565): on a row nothing else answers, or beside an exception. */
   notes: string | null;
 }
 
 /**
  * D-298, part C. What the Word file prints for the compliance matrix, or null while the matrix is off.
- * Only included rows; only approved notes and a Comply a person set that still holds. Never a draft, an
+ * Only included rows; the latest notes, approved or not (D-565), and a Comply a person set that still holds. Never an
  * unset or stale Comply, a hold line, or any gap or partial word: those stay on the matrix page, and
  * Submit's printed_matrix item blocks Submit until they're settled.
  */
