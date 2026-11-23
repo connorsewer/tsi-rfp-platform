@@ -137,6 +137,20 @@ describe("UCLA RFI Requirements Tabs (11-23): a section name or no words over th
     expect([l.question_column_letter, l.answer_column_letter, l.question_rows]).toEqual(["B", "E", [4, 5, 6]]);
   });
 
+  it("keeps a question row whose answer and yes/no cells hold the header's words as a placeholder", async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Placeholders");
+    ws.addRow(["#", "Requirement", "Yes/No", "Response"]);
+    ws.addRow(["1", "Describe your onboarding process.", "Yes/No", "Response"]);
+    ws.addRow(["2", "Describe your training program.", "Yes/No", "Response"]);
+    ws.addRow(["3", "Describe your escalation path.", "", ""]);
+    const placeholders = path.join(path.dirname(file), "placeholders.xlsx");
+    await wb.xlsx.writeFile(placeholders);
+    const [l] = await questionnaireLayoutForFile(placeholders);
+    expect(l.question_rows).toEqual([2, 3, 4]);
+  });
+
   it("keeps the criteria tab as it was read before", async () => {
     const l = await tab(UCLA_TABS.criteria);
     expect([l.question_column_letter, l.answer_column_letter, l.question_rows]).toEqual(["B", "E", [4, 5, 6]]);

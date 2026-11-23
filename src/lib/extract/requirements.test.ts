@@ -10,7 +10,7 @@ import { REQUIREMENT_READ_TIER } from "@/lib/ai-gateway/tasks/requirement-classi
 import { decomposeRequirements, isNoise, listItemKeys, NOISE_MAX_WORDS, readSentence, sameKey, withoutLabel } from "./requirements";
 import { checkClasses, disagree, parts, rowStarts, shortId, type PassageRow } from "./passage-read";
 import { readNote } from "./run";
-import { changeRequirementKinds } from "./edit";
+import { changeRequirementKinds, editRequirement } from "./edit";
 import { requirementsView } from "./requirements-view";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
@@ -484,6 +484,22 @@ describe("decomposeRequirements", () => {
     db.update(requirements).set({ answer_slot: null }).where(eq(requirements.requirement_id, row.requirement_id)).run();
     await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c2");
     expect(rowsOf(db, rfp_id).find((x) => x.requirement_id === row.requirement_id)!.answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2", checksum: "d".repeat(64) });
+  });
+
+  it("never gives back a cell a person took off, on a read of the file again (UCLA 11-23)", async () => {
+    const { db, rfp_id } = setup();
+    const fixture = path.join(tmpDir, "questionnaire-off.xlsx");
+    await makeXlsxFixture(fixture);
+    db.insert(package_items)
+      .values({ rfp_id, source_type: "portal_download", original_filename: "questionnaire-off.xlsx", normalized_display_name: "questionnaire-off.xlsx", captured_by: "tester", storage_reference: fixture, mime_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", document_type: "questionnaire", checksum: "e".repeat(64) })
+      .run();
+    const outputs = { "AI-TASK-036": classified([passageClass("P1", { kind: "boilerplate" }), passageClass("P2", { kind: "instruction" }), passageClass("P3"), passageClass("P4")]) };
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c1");
+    const row = rowsOf(db, rfp_id)[1];
+    const off = editRequirement(db, { rfp_id, requirement_id: row.requirement_id, actor_id: "joana", text: row.requirement_text, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind, answer_sheet: "", answer_cell: "" });
+    expect(off.ok).toBe(true);
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c2");
+    expect(rowsOf(db, rfp_id).find((x) => x.requirement_id === row.requirement_id)!.answer_slot).toBeNull();
   });
 
   it("cuts a file no layout reader takes from its stored page text, and says so", async () => {

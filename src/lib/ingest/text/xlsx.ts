@@ -223,8 +223,11 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
   const itemsAreNumbered = id_column !== null && numbered >= rowsWithWords.length * 0.5;
   // UCLA Tab 5 (11-23): a second section repeats the header row inside the sheet ("Item No." | "B - Analytics" |
   // "Does Not Meet Requirement" | "Meets Requirement"). It is a heading, never a question with an answer cell.
+  // Answer and yes/no cells are left out of the count: a template may print "Response" or "Yes/No" in them as a placeholder.
+  const idHeader = id_column ? header[id_column - 1] : "";
   const repeatsHeader = (r: number, id: string) =>
-    (id !== "" && ID_HEADER.test(id)) || header.filter((h, idx) => h && text(r, idx + 1).trim() === h).length >= 2;
+    (id !== "" && id === idHeader) ||
+    header.filter((h, idx) => h && idx + 1 !== answer_column && idx + 1 !== yes_no_column && text(r, idx + 1).trim() === h).length >= 2;
   const question_rows: number[] = [];
   for (const { rowNumber, q, id, a } of rowsWithWords) {
     // Merged section headings repeat the same text across the question and answer (or id) columns.
