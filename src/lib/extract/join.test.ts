@@ -150,7 +150,7 @@ describe("joining heading rows", () => {
   it("makes two headings one: the top keeps its level and takes the words, the rows under the lower one stay in the section, and one Undo puts it all back", () => {
     const { db, rfp_id, top, title, q } = headings();
     const r = joinRows(db, { rfp_id, requirement_ids: [title.requirement_id, top.requirement_id], actor_id: "nikki.parker" });
-    expect(r).toMatchObject({ ok: true, requirement_id: top.requirement_id });
+    expect(r).toMatchObject({ ok: true, message: "2 headings joined into one: 2.2.1 Scope of Work.", requirement_id: top.requirement_id });
     expect(texts(db, rfp_id)).toEqual(["2.2.1 Scope of Work", "Describe your approach to toll collection."]);
     expect(get(db, top.requirement_id)).toMatchObject({ kind: "heading", heading_level: 2 });
     expect(get(db, q.requirement_id).parent_requirement_id).toBe(top.requirement_id);

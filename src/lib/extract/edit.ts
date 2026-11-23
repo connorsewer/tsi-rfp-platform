@@ -726,7 +726,9 @@ export function joinRows(db: Db, input: Via & { rfp_id: string; requirement_ids:
     }
     return [...gates.values()].some(Boolean);
   });
-  return { ok: true, message: `${joined.length + 1} rows joined into ${name(r)}.${gated ? GATES_WENT : ""}`, requirement_id: r.requirement_id, batch: correlation_id };
+  // D-564: a heading's number is often not its own label, so the heading is named by its words.
+  const said = r.kind === "heading" ? `${joined.length + 1} headings joined into one: ${text.length > 80 ? `${text.slice(0, 79).trimEnd()}…` : text}.` : `${joined.length + 1} rows joined into ${name(r)}.`;
+  return { ok: true, message: `${said}${gated ? GATES_WENT : ""}`, requirement_id: r.requirement_id, batch: correlation_id };
 }
 
 /**
