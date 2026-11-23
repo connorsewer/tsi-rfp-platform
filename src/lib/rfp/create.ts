@@ -62,7 +62,6 @@ export function createRfpRow(db: Db, r: NewRfp & { actor_id: string }): CreateRf
       entity: isEntity(r.entity) ? r.entity : entityForLine(r.line_of_business),
       submission_deadline: deadline ? zonedLocalToIso(deadline, timezone) : null,
       submission_timezone: timezone || null,
-      next_action: "Acquire the package",
     })
     .run();
   recordEvent(db, {

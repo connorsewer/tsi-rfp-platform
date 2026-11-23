@@ -1,6 +1,6 @@
 import { label } from "@/lib/rfp/labels";
 import { encode } from "@/lib/tsi/governance-map";
-import { NONE, type FacetKey } from "@/lib/library/facets";
+import { NONE, SENT_BEFORE, type FacetKey } from "@/lib/library/facets";
 import { CLEANUP_LABELS, type CleanupFlag } from "@/lib/library/cleanup";
 import { cleanupListLabel } from "@/lib/library/cleanup-lists";
 import { SHELF_LABELS, isShelf } from "@/lib/library/shelves";
@@ -56,10 +56,11 @@ export const FACET_TITLES: Record<FacetKey, string> = {
   list: "Cleanup for",
   shelf: "Shelf",
   trust: "Trust",
+  sent: "Evidence",
   cleanup: "Cleanup",
   lob: "Line of business",
   topic: "Topic",
-  owner: "Owner",
+  owner: "Expert",
   type: "Type",
   origin: "Origin",
 };
@@ -73,6 +74,8 @@ export function facetLabel(key: FacetKey, value: string, names?: Record<string, 
       return shelfLabel(value);
     case "trust":
       return trustLabel(value);
+    case "sent":
+      return value === SENT_BEFORE ? "Sent before" : label(value);
     case "cleanup":
       return CLEANUP_LABELS[value as CleanupFlag] ?? label(value);
     case "lob":
@@ -80,7 +83,7 @@ export function facetLabel(key: FacetKey, value: string, names?: Record<string, 
     case "topic":
       return topicLabel(value);
     case "owner":
-      return value === NONE ? "No owner" : (names?.[value] ?? value);
+      return value === NONE ? "No expert" : (names?.[value] ?? value);
     case "type":
       return typeLabel(value);
     case "origin":

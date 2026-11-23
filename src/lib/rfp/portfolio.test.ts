@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { ai_runs, people, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
+import { ai_runs, people, rfp_opportunities, triage_decision_packages, zoho_rfp_records } from "@/lib/domain/schema";
 import { openActs } from "@/lib/today/acts";
 import { portfolioRows } from "./portfolio";
+import { rfpOpenWork } from "./open-work-lines";
 import { inView, lifecycleFacts, matchesFilter, portfolioCsv } from "./portfolio-views";
 
 const NOW = new Date("2026-09-23T12:00:00Z");
@@ -46,16 +47,26 @@ describe("RFPs portfolio", () => {
     expect(portfolioRows(db, NOW).every((r) => !r.mine)).toBe(true);
   });
 
-  it("reads the next action from the RFP's top open act on Today, linked to where it's done", () => {
-    const { db, sgi } = seed();
-    db.update(rfp_opportunities).set({ next_action: "Draft the responses" }).run();
+  it("before drafting, reads the next action from the RFP's top open act on Today, linked to where it's done", () => {
+    const { db, soon } = seed();
+    db.update(rfp_opportunities).set({ next_action: "Read the package" }).run();
     const acts = openActs(db, "nobody", NOW);
     const rows = portfolioRows(db, NOW, acts);
-    const top = acts.find((a) => a.rfpId === sgi.rfp_id)!;
+    const top = acts.find((a) => a.rfpId === soon.rfp_id)!;
     expect(top).toBeDefined();
-    expect(rows.find((r) => r.rfp_id === sgi.rfp_id)).toMatchObject({ next_action: top.title, next_action_href: top.href });
-    // Without Today's acts the stored note still shows.
-    expect(portfolioRows(db, NOW).find((r) => r.rfp_id === sgi.rfp_id)).toMatchObject({ next_action: "Draft the responses", next_action_href: null });
+    expect(rows.find((r) => r.rfp_id === soon.rfp_id)).toMatchObject({ next_action: top.title, next_action_href: top.href, open_count: null });
+    // Without Today's acts nothing shows: a stage's stored line is never the next step (D-481 step 5).
+    expect(portfolioRows(db, NOW).find((r) => r.rfp_id === soon.rfp_id)).toMatchObject({ next_action: null, next_action_due_at: null, next_action_href: null });
+  });
+
+  it("from drafting, reads the next step and the count from open work, as the RFP's chip and Overview do (D-481 step 3)", () => {
+    const { db, sgi } = seed();
+    db.update(rfp_opportunities).set({ next_action: "Draft the responses" }).run();
+    const { lines, next } = rfpOpenWork(db, sgi.rfp_id, { now: NOW });
+    const row = portfolioRows(db, NOW, openActs(db, "nobody", NOW)).find((r) => r.rfp_id === sgi.rfp_id)!;
+    expect(next).not.toBeNull();
+    // The stored note and Today's acts give way: the list says what the RFP's own pages say.
+    expect(row).toMatchObject({ next_action: next!.words, next_action_href: next!.place!.href, next_action_due_at: null, open_count: lines.length });
   });
 
   it("says Watch for an overdue next step, and nothing with no deadline and nothing late", () => {
@@ -65,8 +76,13 @@ describe("RFPs portfolio", () => {
       .values({ rfp_name: "Decision overdue", issuer_name: "Denver Health", lifecycle_state: "decision_pending", next_action: "Record the pursue decision", next_action_due_at: "2026-09-05T16:00:00.000Z" })
       .returning()
       .get();
+    // D-481 step 5: the late decision comes from Today's act, which carries the package's decision due date.
+    db.insert(triage_decision_packages)
+      .values({ rfp_id: late.rfp_id, package_completeness_summary: "s", executive_summary: "s", gate_summary: {}, attractiveness_summary: {}, delivery_feasibility_summary: {}, risk_summary: {}, recommended_decision: "pursue", recommended_support_tier: "standard", recommendation_confidence: 0.7, decision_due_at: "2026-09-05T21:00:00.000Z" })
+      .run();
     const quiet = db.insert(rfp_opportunities).values({ rfp_name: "No files yet", issuer_name: "Unity Health", lifecycle_state: "package_acquisition" }).returning().get();
-    const rows = portfolioRows(db, NOW);
+    expect(portfolioRows(db, NOW).find((r) => r.rfp_id === late.rfp_id)?.schedule).toBeNull();
+    const rows = portfolioRows(db, NOW, openActs(db, "nobody", NOW));
     expect(rows.find((r) => r.rfp_id === late.rfp_id)?.schedule).toBe("amber");
     const none = rows.find((r) => r.rfp_id === quiet.rfp_id)!;
     expect(none.schedule).toBeNull();

@@ -50,7 +50,6 @@ type Preview = ActionPreview | ActionRefusal;
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 const package_item_id = z.string().min(1).describe("The file's id, from the RFP's Files and checks page (files, or addenda_to_check).");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 const nope = (message: string) => refuse("invalid_input", message);
 
@@ -94,13 +93,16 @@ function itemVersion(db: Db, id: string, item: string): string {
   return digest(key, last);
 }
 
-function missingPreview(db: Db, i: { rfp_id: string; item: string }, handle: boolean): ActionRefusal | { item: string } {
+/** Which of a suspected-missing item's two acts: off the list as handled, or back on it. */
+type MissingAct = "handle" | "reopen";
+
+function missingPreview(db: Db, i: { rfp_id: string; item: string }, act: MissingAct): ActionRefusal | { item: string } {
   const state = missingState(db, i.rfp_id);
-  const list = handle ? state.open : state.handled.map((h) => h.item);
+  const list = act === "handle" ? state.open : state.handled.map((h) => h.item);
   const item = findItem(list, i.item);
   if (!item) {
-    const other = findItem(handle ? state.handled.map((h) => h.item) : state.open, i.item);
-    if (other) return nope(handle ? "That item is already handled." : "That item is still on the Suspected missing list.");
+    const other = findItem(act === "handle" ? state.handled.map((h) => h.item) : state.open, i.item);
+    if (other) return nope(act === "handle" ? "That item is already handled." : "That item is still on the Suspected missing list.");
     return nope("That item is not on this RFP's Suspected missing list. Read Files and checks again for its words.");
   }
   return { item };
@@ -299,7 +301,6 @@ export const PACKAGE_ACTIONS = {
       { name: "access_blockers", label: "Access blockers, one per line", kind: "lines" },
     ],
     preview: (i, { db }) => attestPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said & { nextHref?: string }> => {
       try {
@@ -339,14 +340,13 @@ export const PACKAGE_ACTIONS = {
     undo: "none",
     input: z.object({
       rfp_id,
-      stage: z.enum(["draft", "review", "submit"], { error: "Choose a stage." }).describe("The check's stage, as the list it is on gives it: Final QA's checks_first (draft or review), or the Checklist's submit_checks."),
+      stage: z.enum(["draft", "review", "submit"], { error: "Choose a stage." }).describe("The check's stage, as the list it is on gives it: Final QA's portal_checks (draft or review), or the Checklist's submit_checks."),
       key: z.string().describe(`The check's key, from the same list: one of ${checkKeys.join(", ")}.`),
       note: z.string(),
     }),
     // What they found is the person's own line beside the check's Done, and may stay empty.
     person: [{ name: "note", label: "What you found", kind: "line" }],
     preview: (i, { db }) => stageCheckPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const r = confirmStageChecks(db, { rfp_id: i.rfp_id, stage: i.stage as CheckStage, keys: [i.key], notes: { [i.key]: i.note }, actor_id: principal.actor_id });
@@ -375,7 +375,6 @@ export const PACKAGE_ACTIONS = {
         versions: { [`rfp_method:${i.rfp_id}`]: digest(rfp.methods) },
       };
     },
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => setSubmissionMethod(db, { rfp_id: i.rfp_id, method: i.method, actor_id: principal.actor_id }),
   }),
@@ -394,13 +393,12 @@ export const PACKAGE_ACTIONS = {
       note: z.string().nullish().describe("What was done about it (found, asked for, or not needed), or null for no note."),
     }),
     preview: (i, { db }) => {
-      const p = missingPreview(db, i, true);
+      const p = missingPreview(db, i, "handle");
       if ("ok" in p) return p;
       return { says: `Mark ${missingSays(p.item)} handled`, shows: { item: p.item, note: i.note ?? null }, versions: { [`missing:${i.rfp_id}`]: itemVersion(db, i.rfp_id, p.item) }, from: "buyer_file" };
     },
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
-      const p = missingPreview(db, i, true);
+      const p = missingPreview(db, i, "handle");
       if ("ok" in p) return p;
       return handleMissing(db, { rfp_id: i.rfp_id, item: p.item, note: i.note ?? null, actor_id: principal.actor_id });
     },
@@ -416,13 +414,12 @@ export const PACKAGE_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, item: z.string().min(1).describe("The item as Files and checks lists it under handled_missing.") }),
     preview: (i, { db }) => {
-      const p = missingPreview(db, i, false);
+      const p = missingPreview(db, i, "reopen");
       if ("ok" in p) return p;
       return { says: `Put ${missingSays(p.item)} back on the Suspected missing list`, shows: { item: p.item }, versions: { [`missing:${i.rfp_id}`]: itemVersion(db, i.rfp_id, p.item) }, from: "buyer_file" };
     },
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
-      const p = missingPreview(db, i, false);
+      const p = missingPreview(db, i, "reopen");
       if ("ok" in p) return p;
       return reopenMissing(db, { rfp_id: i.rfp_id, item: p.item, actor_id: principal.actor_id });
     },
@@ -446,7 +443,6 @@ export const PACKAGE_ACTIONS = {
       requirements_source: z.boolean().nullish().describe("Whether its requirements are read (Read for requirements), or null to keep it."),
     }),
     preview: (i, { db }) => correctPreview(db, i),
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}`],
     run: async (i, { db, principal }): Promise<Said> => {
       const p = correctPreview(db, i);
@@ -483,7 +479,6 @@ export const PACKAGE_ACTIONS = {
       replaces: z.string().min(1).nullable().describe("The earlier file's id, from Files and checks, or null when it replaces no file."),
     }),
     preview: (i, { db }) => replacesPreview(db, i),
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}`],
     run: (i, { db, principal }): Said => {
       const p = replacesPreview(db, i);
@@ -503,7 +498,6 @@ export const PACKAGE_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => inventoryPreview(db, i),
     lasting: "Reading the files runs a model, charged to you, and types each file a person has not corrected.",
-    rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "inventory", { actor_id: principal.actor_id });
@@ -529,7 +523,6 @@ export const PACKAGE_ACTIONS = {
     }),
     preview: (i, { db }) => addendumPreview(db, i),
     lasting: "The dates move, the answers go back for another look and the questions are added, and the file stops asking to be checked.",
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said =>
       checkAddendum(db, { rfp_id: i.rfp_id, package_item_id: i.package_item_id, actor_id: principal.actor_id, apply_dates: i.apply_dates, send_back: i.send_back, add: addKeys(db, i), reopen: i.reopen }),

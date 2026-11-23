@@ -2,7 +2,7 @@ import { instantMs } from "@/lib/time/zone";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { actorLabel, whoActedOn } from "@/lib/activity/actor-kind";
 import { ClockAlert, Scale } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
 import { DecideKeys } from "@/components/decide/decide-keys";
@@ -31,7 +31,7 @@ import { WhoCan } from "@/components/shell/who-can";
 import { cn } from "@/lib/utils";
 import { policy } from "@/config/policy";
 import { getDb } from "@/lib/domain/db";
-import { canDecide as decidable, canPassWithoutPackage, canRevise } from "@/lib/decide/decision";
+import { canDecide as decidable, canRevise } from "@/lib/decide/decision";
 import { decisionView, factorLines, pursueForm, slaConsequence } from "@/lib/decide/decision-view";
 import type { DimensionName } from "@/lib/decide/rank";
 import { TIER_DELIVERABLES } from "@/lib/decide/tier";
@@ -144,15 +144,16 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
       what="package"
       label={pkg ? "Generate a new version" : "Generate the decision package"}
       busyLabel="Writing the decision package"
-      variant={pkg ? "outline" : "default"}
+      // D-545: with no package the decision form is on the page, and it is the one primary.
+      variant={pkg || (canDecide && canWrite) ? "outline" : "default"}
       running={running}
     />
   );
 
   if (!pkg) {
-    // Passing on a bid doesn't wait on a package. A no-pursue recorded without one shows here as the decision.
+    // D-545: no decision waits on a package. One recorded without it shows here as the decision.
     const passed = decisions[0] ?? null;
-    const canPass = !passed && canPassWithoutPackage(rfp.lifecycle_state) && canWrite;
+    const canPass = canDecide && canWrite;
     return (
       <PageFrame width="reading" className="gap-card-gap">
         {passed ? (
@@ -161,8 +162,9 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               {who(passed.decision_owner_id)} · {eventTime(passed.decided_at)} · recorded without a decision package
             </p>
             <p className="text-table text-pretty">{passed.rationale}</p>
-            <p className="text-table">
+            <p className="flex flex-wrap gap-x-4 gap-y-1 text-table">
               <TextLink href={`/rfps/${rfp_id}/decision/summary`}>Go/no-go summary</TextLink>
+              {canAssignTier && <TextLink href={`/rfps/${rfp_id}/plan#tier-h`}>Open Plan & assign</TextLink>}
             </p>
             {firstNoteLink}
           </Card>
@@ -170,7 +172,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <Card id="package-h" title="Decision package" bodyClassName="px-4">
             <EmptyState icon={Scale}
               variant="panel"
-              title="No decision package yet. Generate it after Signet has read the RFP. You do not need one to pass on the bid."
+              title="No decision package yet. Generate it after Signet has read the RFP. You do not need one to record the decision."
               action={canWrite ? generate : <WhoCan action="app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage" act="generate the package" />}
             />
             {firstNoteLink && <div className="pb-4">{firstNoteLink}</div>}
@@ -178,7 +180,12 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
         )}
         {fromTheTeam(null)}
         {canPass && (
-          <Card id="pass-h" title="Record no pursue now" bodyClassName="p-4">
+          <Card id="pass-h" title="Record pursue decision" bodyClassName="flex flex-col gap-3 p-4">
+            {pursueWaitsOnTriage(db, rfp_id) && (
+              <Quiet>
+                A pursue waits on the Triage checks. Confirm them on <TextLink inline href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>; a no-pursue does not.
+              </Quiet>
+            )}
             <DecisionForm rfpId={rfp_id} actorId={signed.actorId} {...form} submit={submitBidDecision} />
           </Card>
         )}

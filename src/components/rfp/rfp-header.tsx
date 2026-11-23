@@ -5,7 +5,6 @@ import { ENTITY, type RfpView } from "@/lib/domain/enums";
 import { wallInput } from "@/lib/rfp/details";
 import { entityForLine, RFP_LINES } from "@/lib/rfp/entity";
 import { ExportMenu } from "./export-menu";
-import { currentStage, STAGES } from "./stages";
 import { type HeaderFold, RfpMoreMenu, type RfpRemoval } from "./rfp-more-menu";
 import { HIT_Y } from "@/components/ui/hit-area";
 import { cn } from "@/lib/utils";
@@ -16,6 +15,7 @@ import type { RfpFrame } from "@/lib/rfp/frame";
 import { formatDeadlineTime, tsiDeadlineTime } from "./dates";
 import { DeadlineChip } from "@/components/tsi/deadline-chip";
 import { YourMoveChip } from "./your-move-chip";
+import { OpenWorkChip, type OpenWorkView } from "./open-work-chip";
 import { label } from "./labels";
 import { monthDayYear } from "@/lib/format/date";
 import { Tip } from "@/components/tsi/tip";
@@ -25,9 +25,9 @@ import { isPersonsOwn } from "@/lib/rfp/mine";
 
 /**
  * WO-UI-04 (shell.md RFP rows), D-198 (DESIGN.md rule 2), D-288 to D-290, D-294, D-332. Two rows at every width: the
- * name, then the deadline as relative time in the attention chip, the tier, the entity, the blue "your move" chip,
+ * name, then the deadline as relative time in the attention chip, the open-work chip (D-481 step 3), the tier, the entity, the blue "your move" chip,
  * The RFP, the More menu (How this stage works, who's on it, Edit RFP details, Close) and Export. No facts
- * line, no counts and no inline acts: the deal owner and the decision are on the record in The RFP, approvals
+ * line, no other count and no inline acts: the deal owner and the decision are on the record in The RFP, approvals
  * live on Overview and in Review, and the Assign dialog opens from `?assign=1`.
  */
 /** AI cost lives on Activity and Settings, and "Last time" on Decide's track record, not in every stage header. */
@@ -42,25 +42,26 @@ export function RfpHeader({
   move,
   ownAct = false,
   otherView,
+  openWork = null,
   canAdminister = false,
+  canClose = false,
   canWrite = true,
   canTakeWord = false,
-  superAdmin = false,
 }: {
   frame: RfpFrame;
   actorId: string;
   /** D-355: the person's People row; the team fields can hold it instead of the actor id (as the rail reads them). */
   personId?: string;
   theRfp?: React.ReactNode;
-  /** Close and Reopen, and adding a person, show only to someone whose save works (a super admin, D-111, D-536). */
+  /** Adding a person shows only to someone whose save works (a super admin, D-111, D-536). */
   canAdminister?: boolean;
+  /** D-545: Close and Reopen are any writer's. */
+  canClose?: boolean;
   /** A viewer reads the owner and the details; who's on it and the details are a writer's to change (D-536). */
   canWrite?: boolean;
   /** Export's Word copies show only to someone the Word routes serve (`takesWord`). */
   canTakeWord?: boolean;
-  /** D-225: Export shows at every stage. */
-  superAdmin?: boolean;
-  /** Whether the header offers Close, Reopen (closed by hand) or neither (closed by an outcome). */
+  /** Whether the header offers Close (open) or Reopen (closed by hand or by an outcome, D-545). */
   closeState?: "open" | "by_hand" | "outcome";
   /** D-144. What Close as a duplicate offers to keep. */
   duplicates?: Array<{ rfp_id: string; name: string; crm: boolean }>;
@@ -72,6 +73,8 @@ export function RfpHeader({
   ownAct?: boolean;
   /** D-516: the view More offers, "Use Lite" in Full or "Use Full" in Lite. */
   otherView?: RfpView;
+  /** D-481 step 3: the RFP's open work for the chip and its drawer, from drafting to the send; null elsewhere. */
+  openWork?: OpenWorkView | null;
 }) {
   const { rfp, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
@@ -112,7 +115,8 @@ export function RfpHeader({
         save: saveRfpDetails,
       }
     : null;
-  const showExport = frame.facts.questions > 0 && (superAdmin || frame.facts.drafted > 0 || STAGES.findIndex((s) => s.key === currentStage(frame.facts)) >= STAGES.findIndex((s) => s.key === "draft"));
+  // D-545: Export shows at every stage, once there is a question to put in it.
+  const showExport = frame.facts.questions > 0;
   const fold: HeaderFold = {
     facts: [rfp.support_tier ? label(rfp.support_tier) : "Tier not assigned", entity !== "TSI" ? label(entity) : null].filter(Boolean).join(" · "),
     confirmHref: !closed && rfp.submission_deadline && !frame.deadlineConfirmed ? `/rfps/${rfp.rfp_id}/extraction` : null,
@@ -156,6 +160,7 @@ export function RfpHeader({
               No deadline yet
             </a>
           )}
+          {openWork && !closed && <OpenWorkChip rfpName={rfp.rfp_name} open={openWork} />}
           {rfp.support_tier ? (
             <Tip plain text={tier?.override_flag ? `Assigned by ${actorName(tier.assigned_by, names)}; suggested ${label(tier.recommended_tier).toLowerCase()}` : undefined}><span data-rfp-facts className="shrink-0 @max-xl:hidden">
               <Tag>{label(rfp.support_tier)}</Tag>
@@ -176,7 +181,7 @@ export function RfpHeader({
             <RfpMoreMenu
               rfpId={rfp.rfp_id}
               rfpName={rfp.rfp_name}
-              close={canAdminister ? { close: closeRfpAction, reopen: reopenRfpAction } : null}
+              close={canClose ? { close: closeRfpAction, reopen: reopenRfpAction } : null}
               closeState={closeState}
               duplicates={duplicates}
               remove={remove}
@@ -186,7 +191,7 @@ export function RfpHeader({
               fold={fold}
               otherView={otherView}
             />
-            {/* D-178 (Nikki, 8 Oct): one Export from Draft on, whatever page is open and however much is written. D-225: a super admin's at any stage. */}
+            {/* D-178 (Nikki, 8 Oct): one Export, whatever page is open and however much is written. D-545: at every stage. */}
             {showExport && <ExportMenu rfpId={rfp.rfp_id} approved={frame.facts.approved} word={canTakeWord} className="@max-5xl:hidden" />}
           </span>
         </div>

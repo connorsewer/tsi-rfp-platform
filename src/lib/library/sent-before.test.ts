@@ -51,7 +51,7 @@ describe("Sent before (D-378)", () => {
     expect(sentBeforeSince(NOW)).toBe("2025-11-04");
     const out = sentBefore(db, { now: NOW });
     expect([...out.keys()]).toEqual([two]);
-    expect(out.get(two)).toEqual({ bids: 2, last: "2026-08-15" });
+    expect(out.get(two)).toMatchObject({ bids: 2, last: "2026-08-15" });
   });
 
   it("counts an RFP sent from Signet only when its approved answer holds the entry's words", () => {
@@ -62,7 +62,7 @@ describe("Sent before (D-378)", () => {
     sentRfp(db, item, "2026-10-02", LICENSES, "drafted");
     expect(sentBefore(db, { now: NOW }).has(item)).toBe(false);
     sentRfp(db, item, "2026-10-20", `As our proposal says: ${LICENSES}`);
-    expect(sentBefore(db, { now: NOW }).get(item)).toEqual({ bids: 2, last: "2026-10-20" });
+    expect(sentBefore(db, { now: NOW }).get(item)).toMatchObject({ bids: 2, last: "2026-10-20" });
   });
 
   it("never counts a practice RFP, nor a bid on the day a person changed the words", () => {

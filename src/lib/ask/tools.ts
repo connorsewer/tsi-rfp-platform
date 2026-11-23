@@ -164,7 +164,7 @@ export function askTools(ctx: ToolContext): ToolSet {
         .string()
         .max(120)
         .optional()
-        .describe("When no row fits: the title of the card to light on that page, word for word as its heading shows it (a card is a box with a heading, such as \"Set the support tier\" or \"Milestones\"), from the app's help or the page."),
+        .describe("When no row fits: the title of the card to light on that page, word for word as its heading shows it (a card is a box with a heading, such as \"Milestones\" or \"Kick-off questions\"), from the app's help or the page."),
     }),
     execute: async ({ path, row, card }) => {
       // The panel's own rule for a link: a path on this site, never `//` or `/\` to another.
@@ -354,7 +354,7 @@ export function askTools(ctx: ToolContext): ToolSet {
       // Only an RFP whose page this person can read: the page's own rules say what Ask may hand them.
       const page = await readView(ctx.db, ctx.principal, `/rfps/${rfp_id}`, views, memo);
       if (isActionRefusal(page)) return failed("There is no RFP with that id.", "Find the RFP with app_search and use its id.");
-      const made = wordCopy(ctx.db, rfp_id, kind, ctx.principal.role);
+      const made = wordCopy(ctx.db, rfp_id, kind);
       if (!made.ok) return failed(made.error, "Tell the person why, and offer another copy if one fits.");
       return { ok: true as const, word_copy: made.copy };
     },

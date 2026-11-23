@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy, Download, Pencil, RotateCcw, ThumbsDown } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { memo, useEffect, useMemo, useRef, useState } from "react";

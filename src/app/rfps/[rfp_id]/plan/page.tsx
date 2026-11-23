@@ -1,7 +1,7 @@
 import { instantMs } from "@/lib/time/zone";
 import { ClipboardList } from "lucide-react";
 import { planGoTo } from "@/lib/decide/plan-go-to";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
@@ -65,6 +65,7 @@ import {
   submitTaskRemoval,
   submitTaskStatus,
   submitTierAndPlan,
+  undoTierAndPlan,
   submitTier,
 } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -271,17 +272,20 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   return (
     <PageFrame className="gap-card-gap">
       {/* The page's main act sits at the top, where the page opens, not under the timeline. */}
-      {milestones.length > 0 && canConfirm && (
+      {canConfirm && (
         <Card id="confirm-h" title="Confirm tier and plan" attrs={{ "data-main-act": "" }} className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
-          {planRunning ? (
+          {planRunning && milestones.length > 0 ? (
             <p className="text-table text-pretty text-muted-foreground">The plan is being redrawn for the {label(tier ?? suggested).toLowerCase()} tier. Confirm it here when it is back.</p>
           ) : (
             <>
-              <div className="flex flex-col gap-1 text-table">
+              {(suggested || history[0]) && (
+                <div className="flex flex-col gap-1 text-table">
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span>
-                    Suggested: <span className="font-semibold">{label(suggested)}</span>
-                  </span>
+                  {suggested && (
+                    <span>
+                      Suggested: <span className="font-semibold">{label(suggested)}</span>
+                    </span>
+                  )}
                   {tierRec && <ConfidenceMeter value={tierRec.recommendation.confidence} />}
                   {tierRec && (
                     <TextLink href={`?ev=run:${tierRec.ai_run_id}`} scroll={false} className="text-meta">
@@ -296,16 +300,18 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                     {history[0].override_flag && ` · different from the suggestion: ${history[0].override_reason}`}
                   </p>
                 )}
-              </div>
+                </div>
+              )}
               {canEdit ? (
                 <ConfirmTierPlanForm
                   rfpId={rfp_id}
                   actorName={signed.name}
-                  recommendedTier={suggested!}
-                  plannedTier={planned}
+                  recommendedTier={suggested}
+                  plannedTier={milestones.length ? planned : null}
                   assignedTier={rfp.lifecycle_state === "tier_assigned" ? tier : null}
                   held={!!kickoff}
                   submit={submitTierAndPlan}
+                  undo={undoTierAndPlan}
                   firstDrafts={<FirstDraftsNote db={db} rfpId={rfp_id} />}
                 />
               ) : (
@@ -340,7 +346,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         canChange={canEdit}
         move={
           canEdit && !closed && !rfp.opportunity_owner_id && !rfp.rfp_lead_id ? (
-            <Link href="?assign=1" scroll={false} className={buttonVariants({ variant: canSetTier && !tier ? "outline" : "default" })}>
+            <Link href="?assign=1" scroll={false} className={buttonVariants({ variant: (canSetTier && !tier) || canConfirm ? "outline" : "default" })}>
               Assign a deal owner and lead
             </Link>
           ) : undefined
@@ -370,7 +376,9 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           milestones.length
             ? `${milestones.length} milestones · ${tasks.length} tasks, back-planned from the deadline`
             : pursued
-              ? "Back-planned from the deadline for the suggested tier"
+              ? suggested
+                ? "Back-planned from the deadline for the suggested tier"
+                : "Back-planned from the deadline"
               : "Drafted for the suggested tier once the RFP is pursued"
         }
         actions={
@@ -388,7 +396,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               label={milestones.length ? "Draft the plan again" : "Draft the plan"}
               busyLabel={tier || suggested ? "Back-planning from the deadline" : "Suggesting a tier and back-planning"}
               running={planRunning}
-              variant={milestones.length ? "outline" : "default"}
+              // D-545: with Confirm tier and plan on the page, that is its one primary.
+              variant={milestones.length || canConfirm ? "outline" : "default"}
               hint={milestones.length ? "Replaces the current plan" : undefined}
             />
           )
@@ -463,11 +472,11 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           title={planRunning ? "The plan is being drafted" : closed ? "No plan was drafted" : "No plan yet"}
           body={
             planRunning
-              ? "It is back-planned from the deadline for the suggested tier. You confirm the tier and the plan together when it is back."
+              ? "It is back-planned from the deadline for the suggested tier. You can confirm the tier now; the plan shows here when it is back."
               : closed
                 ? "This RFP closed before a plan was drafted."
                 : pursued
-                ? "Draft it for the suggested tier. The submission milestone is the deadline itself."
+                ? `Draft it${suggested ? " for the suggested tier" : ""}, or confirm the tier without one. The submission milestone is the deadline itself.`
                 : "The plan is drafted for the suggested tier once the RFP is pursued."
           }
         />

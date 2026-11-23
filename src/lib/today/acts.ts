@@ -1,15 +1,16 @@
 import { expertQuestionText } from "@/lib/governance/expert-text";
+import { currentTierAssignment } from "@/lib/decide/tier";
 import { count } from "@/lib/format/count";
 import { monthDay, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
 import { dayInZone, daysLeft, instantMs, startOfDayIn, teamZone } from "@/lib/time/zone";
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
-import { questionsInScope } from "@/lib/write/owners";
 import { openRequestViews, REQUEST_STAGE } from "@/lib/agent/requests";
 import { bandFor } from "@/lib/draft/confidence";
 import type { DRAFTING_KIND } from "@/lib/extract/jobs";
 import type { StepKind } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import {
+  content_items,
   bid_decisions,
   extracted_fields,
   intake_events,
@@ -26,7 +27,6 @@ import {
   sme_questions,
   submission_authorizations,
   submission_receipts,
-  support_tier_assignments,
   triage_decision_packages,
   workflow_events,
 } from "@/lib/domain/schema";
@@ -39,9 +39,8 @@ import { actorName } from "@/lib/shell/people";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { label } from "@/lib/rfp/labels";
 import { countVerdicts, encode, encodeFlag } from "@/lib/tsi/governance-map";
-import { finalQaStatus } from "@/lib/export/final-qa";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
-import { pursueWaitsOnTriage, STAGE_GATE, STAGE_NAME, stageStatus, triageAttested, type CheckStage } from "@/lib/ingest/stage-checks";
+import { pursueWaitsOnTriage, stageStatus, triageAttested } from "@/lib/ingest/stage-checks";
 import { buyerQa } from "@/lib/rfp/buyer-questions";
 import { openSuggestions } from "@/lib/rfp/buyer-suggestions";
 import { documentsToRenew, EXPIRING_DAYS } from "@/lib/library/artifact-match";
@@ -49,6 +48,7 @@ import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { rechecksDue } from "@/lib/library/review-cadence";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { inboxCount } from "@/lib/library/inbox";
+import { sentBefore } from "@/lib/library/sent-before";
 import { VERDICT_WORDS, verdictsToConfirm } from "@/lib/library/expert-verdicts";
 import { policy } from "@/config/policy";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
@@ -74,6 +74,9 @@ import { ACCOUNT_LOCK, lockedAccounts } from "@/lib/auth/accounts";
 import { retentionNotice } from "@/lib/retention/notice";
 import { whoCan } from "@/lib/shell/who-can-words";
 import { pursued } from "@/lib/rfp/pursued";
+import { firstName as lineFirstName, lineNames, lineSub, listsOpenWork, openWorkMany, type OpenLine } from "@/lib/rfp/open-work-lines";
+import { stopsOnlyTheSend } from "@/lib/rfp/open-work";
+import { questionStates } from "@/lib/review/question-done";
 import { ROUTE_ANSWER_LABEL, ROUTE_ANSWER_SAYS, routeStatus } from "@/lib/intake/route-link";
 import { firstName } from "@/lib/text/first-name";
 import { outlineSections, sectionName, sectionStates } from "@/lib/write/sections";
@@ -94,9 +97,9 @@ import { DAY_MS } from "@/lib/time/day";
 
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_section", "review_answers",
-  "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "pre_bid_meeting", "buyer_answers_posted", "classify_intake", "routed_intake", "start_final_qa",
+  "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "open_line", "addendum_review", "send_buyer_questions", "pre_bid_meeting", "buyer_answers_posted", "classify_intake", "routed_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
-  "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered", "assign_writers", "remind_expert",
+  "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered", "remind_expert",
   "remind_department", "waiting_department", "record_outcome",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
@@ -118,7 +121,7 @@ export const ACT_GROUPS: ReadonlyArray<{ key: ActGroup; label: string }> = [
   { key: "overdue", label: "Late" },
   { key: "due_today", label: "Due today" },
   { key: "this_week", label: "This week" },
-  { key: "later", label: "Later" },
+  { key: "later", label: "After this week" },
   { key: "anytime", label: "Anytime" },
   { key: "waiting", label: "Waiting on others" },
 ];
@@ -151,7 +154,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
  * Which form the Today detail pane renders. `stage_form` is the act's own form from its
  * stage page, rendered in place; `link` opens the act in its stage.
  */
-export type ActFormKind = "remind_expert" | "remind_department" | "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "stage_checks" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "unlock_account" | "link" | "readonly";
+export type ActFormKind = "remind_expert" | "remind_department" | "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "unlock_account" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -179,6 +182,8 @@ export interface Act {
   dueNow: boolean;
   /** D-332: its due moment has gone by, so the row carries the one late mark (`LateMark`) with `dueText`. */
   late: boolean;
+  /** D-481 step 3: the open-work lines this row carries, by key (an `open_line` row only). Each line is on one row at most. */
+  lines?: readonly string[];
   /** Waiting items: who the act waits on, and their status in words. */
   waitingOn?: { name: string; status: string };
   /** Set when a running job owns the data behind this act ("Extraction running, 40%"). */
@@ -208,8 +213,6 @@ export interface DoneAct {
 
 /** Drafting is over once final QA starts. */
 const PAST_DRAFTING = new Set<string>(span("final_qa", "awaiting_outcome"));
-/** Where a final QA act can come from: the states it starts from, and final QA itself. */
-const QA_STATES = new Set<string>(span("drafting", "final_qa"));
 /** Before the bid decision: where the Triage checks are asked (D-151; a pursue waits on them only with D-520's switch turned back). */
 const TRIAGE_STATES = new Set<string>(BEFORE_DECISION);
 
@@ -392,6 +395,29 @@ export function rfpActs(db: Db, who: string | Viewer, rfp_id: string, now: Date 
 }
 
 /** The acts that belong to each of these RFPs: their stages, asks and comments. */
+/** What a kept act on one viewer's Today carries, so a line it covers never shows on Today beside it. */
+interface Kept {
+  isPursued: boolean;
+  isMe: (id: string | null | undefined) => boolean;
+  /** Final QA's act (start or sign-off) is on Today. */
+  qaAct: boolean;
+  /** Every answer the not-checked line names has its own recheck row. */
+  rechecked: boolean;
+}
+
+/**
+ * D-481 step 3 (plan rev 26, Code 18 Nov): the lines a kept act carries. A writer's questions are their draft_assigned
+ * (not drafted) and review_answers or review_section (drafted, waiting for approval); gates are decide_gates until a
+ * pursue is recorded; Final QA's line is start_final_qa or sign_off_final_qa while one shows; answers not checked are
+ * the recheck rows when those name every one.
+ */
+function carried(l: OpenLine, k: Kept): boolean {
+  if (l.check === "questions_approved") return typeof l.person === "string" && k.isMe(l.person);
+  if (l.check === "open_gates") return !k.isPursued;
+  if (l.check === "final_qa") return k.qaAct;
+  return l.check === "answers_checked" && k.rechecked;
+}
+
 function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): Draft[] {
   const isMe = isMeFor(viewer);
   const drafts: Draft[] = [];
@@ -416,6 +442,9 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
 
 
   const crm = crmSays(db, rfps);
+  // D-481 step 3: open work for the RFPs whose pages list it, read once for all of them.
+  const openFor = openWorkMany(db, rfps.filter((r) => listsOpenWork(r.lifecycle_state)).map((r) => r.rfp_id), { viewer: new Set(viewer.ids), now });
+  const lineNameMap = openFor.size ? lineNames(db) : new Map<string, string>();
 
   for (const rfp of rfps) {
     const short = rfpShortName(rfp);
@@ -625,7 +654,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
     }
     // assign_tier and approve_plan are one act, "Confirm tier and plan", on Plan & assign.
     // assign_tier is the pursued RFP with no tier recorded; approve_plan the one with a tier and a plan to approve.
-    const tier = db.select({ id: support_tier_assignments.support_tier_assignment_id }).from(support_tier_assignments).where(eq(support_tier_assignments.rfp_id, rfp.rfp_id)).get();
+    const tier = currentTierAssignment(db, rfp.rfp_id);
     const rfpMilestones = milestones.filter((m) => m.rfp_id === rfp.rfp_id);
     const drafting = jobFor(rfp.rfp_id, "plan");
     const planLine = (first: (typeof rfpMilestones)[number] | undefined) =>
@@ -648,8 +677,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
       });
     }
 
-    // approve_plan
-    if (rfp.lifecycle_state === "tier_assigned" && (rfpMilestones.length > 0 || drafting)) {
+    // approve_plan: a tier is recorded and the plan waits for a person, drafted or not (D-545).
+    if (rfp.lifecycle_state === "tier_assigned") {
       const first = rfpMilestones[0];
       drafts.push({
         ...base,
@@ -752,40 +781,21 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
       });
     }
 
-    // assign_writers (D-302): nothing fills Writers by itself, so questions with none wait for a person on Plan.
-    // Scoped as the pursue decision is: a writer sees it once the RFP is theirs.
-    if (rfp.lifecycle_state === "drafting" && (viewer.role !== "writer" || onIt)) {
-      const unwritten = questionsInScope(db, rfp.rfp_id, { kind: "unassigned" }).length;
-      if (unwritten > 0) {
-        drafts.push({
-          ...base,
-          id: `assign_writers:${rfp.rfp_id}`,
-          kind: "assign_writers",
-          title: `Assign a writer to ${count(unwritten, "question")}`,
-          objectLabel: `${short} · no writer yet`,
-          dueAt: next?.planned_at ?? null,
-          dueLabel: null,
-          evidenceSummary: `${count(unwritten, "question")} on ${short} ${unwritten === 1 ? "has" : "have"} no writer yet. Choose who writes them on Plan, a section or all at once.`,
-          href: `${root}/plan#who-h`,
-          stage: "Plan & assign",
-          formKind: "link",
-          priority: "milestone_delay",
-        });
-      }
-    }
+    // D-481 step 3: assign_writers (D-302) is open work's no-writer line now, an open_line act below.
 
     // draft_assigned: questions this actor owns that have no draft yet, until final QA starts.
+    // D-481 step 3: the viewer's questions that `questionStates` calls not drafted, the part of their open-work line this act carries.
     if (!PAST_DRAFTING.has(rfp.lifecycle_state)) {
-      const mine = db
-        .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
-        .from(requirements)
-        .where(and(eq(requirements.rfp_id, rfp.rfp_id), eq(requirements.kind, "question"), inArray(requirements.proposed_domain_owner_id, viewer.ids)))
-        .orderBy(asc(requirements.ordinal))
-        .all()
-        .filter((q) => {
-          const v = latestAnswer.get(q.id);
-          return !v || v.status === "not_started";
-        });
+      const notDrafted = new Set(questionStates(db, rfp.rfp_id).filter((q) => !q.drafted && q.owner !== null && viewer.ids.includes(q.owner)).map((q) => q.requirement_id));
+      const mine = notDrafted.size
+        ? db
+            .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
+            .from(requirements)
+            .where(and(eq(requirements.rfp_id, rfp.rfp_id), eq(requirements.kind, "question")))
+            .orderBy(asc(requirements.ordinal))
+            .all()
+            .filter((q) => notDrafted.has(q.id))
+        : [];
       if (mine.length > 0) {
         const labels = mine.map((q) => q.label ?? `#${q.ordinal + 1}`);
         const shown = labels.length > 4 ? `${labels.slice(0, 3).join(", ")} and ${labels.length - 3} more` : labels.join(", ");
@@ -815,6 +825,9 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
       .orderBy(desc(workflow_events.sequence))
       .all();
     const seenReq = new Set<string>();
+    // D-481 step 3 (Code, 18 Nov): the answers a recheck row names; open work's not-checked line for them is that row's.
+    const rechecked = new Set<string>();
+    let fixLabel: ReturnType<typeof labelFixer> | null = null;
     for (const ev of approvals) {
       const overridden = (ev.metadata.overridden_flags as unknown[] | undefined) ?? [];
       const item = versions.find((v) => v.response_item_id === ev.related_object_id);
@@ -826,11 +839,14 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
       // The event is the record of the override; the flags list says what's still on the answer now.
       const hard = item.governance_flags.filter((f) => f.verdict === "blocked" || f.verdict === "red");
       const req = db.select({ source_label: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, item.requirement_id)).get();
-      const ref = req?.source_label ?? "an answer";
+      // The label as open work and every page print it (a "1.60" the file's text lost to "1.6").
+      fixLabel ??= labelFixer(db, rfp.rfp_id);
+      const ref = fixLabel(req?.source_label ?? null) ?? "an answer";
       const counts = hard.length ? countVerdicts(hard) : null;
       const what = hard.length ? hard.map((f) => flagPhrase(f)).join(", ") : overridden.map(String).join(", ");
       const over = hard.length ? hard.map((f) => lowerFirst(encodeFlag(f).label)).join(" and ") : count(overridden.length, "flag");
       const reason = (ev.metadata.override_reason as string | undefined) ?? ev.reason;
+      rechecked.add(ref);
       drafts.push({
         ...base,
         id: `recheck_override:${item.response_item_id}`,
@@ -934,7 +950,9 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
             : `Send ${count(n, "question")} to the buyer`
           : `Review ${count(suggested, "suggested question")} for the buyer`,
         objectLabel: `${short} · ${due ? `${passed ? "questions deadline passed" : "questions due"} ${monthDay(due)}` : "no questions deadline stated"}`,
-        dueAt: due,
+        // Once the questions deadline has passed it is no longer a deadline to rank by: the line stays, as
+        // Anytime, under the work with real dates (Nikki, Nov 9: an unsent question led Oakland as late for weeks).
+        dueAt: passed ? null : due,
         dueLabel: null,
         evidenceSummary:
           (n ? `${count(n, "question")} for the buyer ${n === 1 ? "is" : "are"} written and not sent. ` : "") +
@@ -1039,30 +1057,85 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
       }
     }
 
-    // start_final_qa, sign_off_final_qa: every question approved, then a person checks the whole package.
-    const qa = QA_STATES.has(rfp.lifecycle_state) ? finalQaStatus(db, rfp.rfp_id) : null;
-    // D-151: when a stage's portal checks are what stands before its act, the checks are the act (one at a time).
-    const authorizable = (rfp.lifecycle_state === "final_qa" && qa?.state === "signed_off") || rfp.lifecycle_state === "submission_ready";
-    const checkStage: CheckStage | null = qa?.state === "ready" ? "draft" : qa?.state === "in_qa" ? "review" : authorizable ? "submit" : null;
-    const checks = checkStage ? stageStatus(db, rfp.rfp_id, checkStage) : null;
-    const checksOpen = !!checks && !checks.met && !(checkStage === "submit" && hasAuthorization(db, rfp.rfp_id));
-    if (checks && checksOpen) {
+    // D-481 step 3 (plan rev 26, Design 18 Nov): open work's lines reach Today once each. A kept act carries some; the
+    // viewer's own line is its own row; a line someone else holds is a Waiting row for the deal owner and the lead; and
+    // every line nobody holds is one row per RFP that opens the list. Which RFPs read open work is the pages' choice
+    // (`listsOpenWork`); inside it every act below reads facts on record, never the lifecycle state. Checks are records,
+    // not gates (Connor, 18 Nov): an open line never hides an act, it is a warning beside it.
+    const ow = openFor.get(rfp.rfp_id);
+    const lines = ow?.lines ?? [];
+    const qa = ow ? ow.work.facts.qa : null;
+    const leadsIt = viewer.ids.includes(TEAM_QUEUE) || isMe(rfp.opportunity_owner_id) || isMe(rfp.rfp_lead_id);
+    const notChecked = ow?.work.items.find((i) => i.check === "answers_checked")?.refs ?? [];
+    const kept: Kept = {
+      isPursued: lines.length > 0 && pursued(db, rfp.rfp_id),
+      isMe,
+      qaAct: qa?.state === "ready" || qa?.state === "in_qa",
+      rechecked: notChecked.length > 0 && notChecked.every((r) => rechecked.has(r)),
+    };
+    const qStates = lines.some((l) => l.check === "questions_approved" && typeof l.person === "string") ? questionStates(db, rfp.rfp_id) : [];
+    const lineRow = (l: OpenLine, title: string, extra: Partial<Draft>): Draft => ({
+      ...base,
+      id: `open_line:${rfp.rfp_id}:${l.key}`,
+      kind: "open_line",
+      title,
+      objectLabel: `${short} · ${l.group === "before_final_qa" ? "usually done before final QA" : "before the send"}`,
+      dueAt: rfp.submission_deadline,
+      dueLabel: null,
+      evidenceSummary: lineSub(l),
+      href: l.place?.href ?? root,
+      stage: l.place?.words.replace(/^Go to /, "") ?? "Overview",
+      formKind: "link",
+      priority: stopsOnlyTheSend(l) ? "package_blocker" : "milestone_delay",
+      lines: [l.key],
+      ...extra,
+    });
+    const team: OpenLine[] = [];
+    for (const l of lines) {
+      if (carried(l, kept)) continue;
+      if (typeof l.person !== "string") {
+        team.push(l);
+        continue;
+      }
+      if (isMe(l.person)) {
+        drafts.push(lineRow(l, l.words, { mine: true }));
+        continue;
+      }
+      if (!leadsIt) continue;
+      const name = lineFirstName(l.person, lineNameMap);
+      let words = l.words;
+      if (l.check === "questions_approved") {
+        // Code (18 Nov): their drafted questions are review_answers on this Today already, so the row counts the rest.
+        const k = qStates.filter((q) => q.owner === l.person && !q.drafted).length;
+        if (k === 0) continue;
+        words = `Waiting on ${name}: ${count(k, "question")} with no draft.`;
+      }
+      drafts.push(lineRow(l, words, { mine: false, group: "waiting", waitingOn: { name, status: words } }));
+    }
+    // D-302: the lines nobody holds are the team's, one row that opens the list; a writer sees it once the RFP is theirs.
+    if (team.length && (leadsIt || viewer.role !== "writer" || rfp.proposal_writer_ids.some(isMe))) {
       drafts.push({
         ...base,
-        id: `stage_checks:${rfp.rfp_id}`,
-        kind: "stage_checks",
-        title: `Confirm the ${STAGE_NAME[checks.stage]} checks`,
-        objectLabel: `${short} · ${count(checks.open.length, "check")} before ${STAGE_GATE[checks.stage]}`,
+        id: `open_line:${rfp.rfp_id}:team`,
+        kind: "open_line",
+        title: `${count(team.length, "thing")} to do before the send`,
+        objectLabel: `${short} · nobody is set for ${team.length === 1 ? "it" : "these"} yet`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `Before ${STAGE_GATE[checks.stage]}, confirm each of these with what you found: ${checks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.${checks.checks.some((c) => c.not_applicable) ? " The portal checks do not apply: this is not submitted through a portal." : ""}`,
-        href: checks.stage === "submit" ? `${root}/submission#s-ready` : `${root}/review/final-qa`,
-        stage: checks.stage === "submit" ? "Submit › Checklist" : "Review › Final QA",
-        formKind: "stage_checks",
-        priority: "authorization",
+        evidenceSummary: team.map((l) => l.words).join(" "),
+        href: `${root}/overview#ov-open`,
+        stage: "Overview",
+        formKind: "link",
+        priority: team.some(stopsOnlyTheSend) ? "package_blocker" : "milestone_delay",
+        lines: team.map((l) => l.key),
       });
     }
-    if (qa?.state === "ready" && !checksOpen) {
+    // What is still open beside Final QA's act: a warning, never a reason to hide it.
+    const besideQa = lines.filter((l) => l.check !== "final_qa");
+    const stillOpen = besideQa.length ? ` Still open on ${short}: ${count(besideQa.length, "thing")}. The record keeps ${besideQa.length === 1 ? "it" : "them"}, and the list on the Overview has ${besideQa.length === 1 ? "it" : "them"}.` : "";
+    // D-151: authorizing is the step the Submit checks hold back.
+    const authorizable = (rfp.lifecycle_state === "final_qa" && qa?.state === "signed_off") || rfp.lifecycle_state === "submission_ready";
+    if (qa?.state === "ready") {
       drafts.push({
         ...base,
         id: `start_final_qa:${rfp.rfp_id}`,
@@ -1071,14 +1144,14 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         objectLabel: `${short} · all ${count(qa.questions, "question")} approved`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `Every one of the ${count(qa.questions, "question")} on ${short} has an approved answer. Final QA is a person reading the whole package before anyone authorizes it.`,
+        evidenceSummary: `Every one of the ${count(qa.questions, "question")} on ${short} has an approved answer. Final QA is a person reading the whole package before anyone authorizes it.${stillOpen}`,
         href: `${root}/review/final-qa`,
         stage: "Review › Final QA",
         formKind: "stage_form",
         priority: "authorization",
       });
     }
-    if (qa?.state === "in_qa" && !checksOpen) {
+    if (qa?.state === "in_qa") {
       drafts.push({
         ...base,
         id: `sign_off_final_qa:${rfp.rfp_id}`,
@@ -1087,7 +1160,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         objectLabel: `${short} · ${qa.started_by ? `started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}` : "in final QA"}`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The sign-off records who read it and what was still open.`,
+        evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The sign-off records who read it and what was still open.${stillOpen}`,
         href: `${root}/review/final-qa`,
         stage: "Review › Final QA",
         formKind: "stage_form",
@@ -1106,7 +1179,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
           objectLabel: `${short} · ${label(rfp.lifecycle_state).toLowerCase()}`,
           dueAt: rfp.submission_deadline,
           dueLabel: null,
-          evidenceSummary: `${short} is at ${label(rfp.lifecycle_state).toLowerCase()}. The authorization records a named person. Nothing is sent from this app.${checks && checksOpen ? ` Still open: ${checks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}. The record keeps ${checks.open.length === 1 ? "it" : "them"}.` : ""}`,
+          evidenceSummary: `${short} is at ${label(rfp.lifecycle_state).toLowerCase()}. The authorization records a named person. Nothing is sent from this app.${stillOpen}`,
           href: `${root}/submission`,
           stage: "Submit › Checklist",
           formKind: "stage_form",
@@ -1315,7 +1388,7 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): 
   }
 
   // library_review: the custodian gets the top-100 target; anyone else, the items they own.
-  const libraryAct = libraryReview(db, viewer);
+  const libraryAct = libraryReview(db, viewer, now);
   if (libraryAct) drafts.push(libraryAct);
 
   // X-2: a saved view someone else gave this person, for two weeks after it was given (D-264).
@@ -1855,7 +1928,7 @@ function assignedViews(db: Db, viewer: Viewer, now: Date): Draft[] {
     });
 }
 
-function libraryReview(db: Db, viewer: Viewer): Draft | null {
+function libraryReview(db: Db, viewer: Viewer, now: Date): Draft | null {
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   // Library upkeep is a standing weekly batch; it never outranks an RFP blocker.
   const target = null;
@@ -1886,11 +1959,15 @@ function libraryReview(db: Db, viewer: Viewer): Draft | null {
   const owners = sql.join(viewer.ids.map((id) => sql`${id}`), sql`, `);
   const mine = n(sql`select count(*) as n from content_items where trust_status = 'review_needed' and owner_id in (${owners})`);
   if (mine === 0) {
-    // D-155: an owner's unreviewed entries that already went out in shipped bids are the batch worth confirming.
-    const sent = n(
-      sql`select count(distinct c.content_item_id) as n from content_items c join shipped_answers s on s.content_item_id = c.content_item_id
-          where c.owner_id in (${owners}) and c.trust_status in ('imported_unreviewed', 'stale') and s.match in ('same', 'newer', 'older')`,
-    );
+    // D-155, D-378 PR 2: an owner's Sent before entries (sent word for word in 2 or more bids this year) are the batch worth confirming.
+    // Only the viewer's own unreviewed entries are read, so Today does not pay for the whole Library.
+    const owned = db
+      .select({ id: content_items.content_item_id })
+      .from(content_items)
+      .where(and(eq(content_items.trust_status, "imported_unreviewed"), inArray(content_items.owner_id, viewer.ids)))
+      .all()
+      .map((r) => r.id);
+    const sent = owned.length ? sentBefore(db, { ids: owned, now }).size : 0;
     if (sent === 0) return null;
     return {
       id: `library_review:sent:${viewer.ids[0]}`,
@@ -1902,7 +1979,7 @@ function libraryReview(db: Db, viewer: Viewer): Draft | null {
       dueAt: target,
       dueLabel: "Weekly",
       group: "anytime",
-      evidenceSummary: `${count(sent, "library item")} you own went out in sent proposals but ${sent === 1 ? "has not" : "have not"} been confirmed. Each shows the bids it went out in, so confirming takes one decision.`,
+      evidenceSummary: `${count(sent, "library item")} you own went out word for word in 2 or more bids this year but ${sent === 1 ? "has not" : "have not"} been confirmed. Each shows the bids it went out in, and one batch confirms them all.`,
       href: `/content/review?v=sent&owner=${encodeURIComponent(viewer.ids[0])}`,
       stage: "Library › To review",
       formKind: "library_review",
@@ -2103,6 +2180,7 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "support_tier.assigned": "Assigned a support tier",
   "support_tier.overridden": "Assigned a support tier different from the suggestion",
   "kickoff.waived": "Waived the kickoff",
+  "plan.unconfirmed": "Undid Confirm tier and plan",
   "kickoff.answers_recorded": "Recorded kick-off answers",
   "task.owner_assigned": "Assigned a plan task",
   "task.status_changed": "Moved a plan task",

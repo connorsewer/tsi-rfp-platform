@@ -127,6 +127,15 @@ describe("which acts Ask may take", () => {
     expect(Object.keys(tools({ ...joana, role: "super_admin" }))).toContain("test_admin_rename");
   });
 
+  it("tells Ask that a closed RFP can be reopened, and keeps 'cannot be undone' for an always-human act with no way to change it (D-451)", () => {
+    const { tools } = setup();
+    const offered = tools(joana, definitions());
+    expect(offered.rfp_close.description).toContain("Undo this turn does not take it back, but you can reopen it on its page.");
+    expect(offered.rfp_close.description).not.toMatch(/cannot be undone/i);
+    expect(offered.sheet_mark.description).toContain("but you can change this mark on the row.");
+    expect(Object.values(offered).some((t) => String(t.description).includes("recorded as theirs via Ask. It cannot be undone."))).toBe(true);
+  });
+
   it("offers nothing to a viewer, nor while Ask's acts are off", () => {
     const { tools } = setup();
     expect(tools({ ...joana, role: "viewer" })).toEqual({});
@@ -146,6 +155,11 @@ describe("which acts Ask may take", () => {
 
   // The model fills every field a tool has (a live run once sent `to: "none"`), so null is how it
   // leaves one out: a field it may leave out takes null too, and its describe says what null means.
+  // D-181 rule 12: AI never decides a gate. Marking many gates met is a card the person presses, as one gate's record is.
+  it("never runs a gate decision itself, one gate or many", () => {
+    for (const name of ["gate_record", "gate_record_suggested"]) expect(actWay(definitions().find((d) => d.name === name)!), name).not.toBe("runs");
+  });
+
   it("lets the model leave out a field with null wherever it may leave it out", () => {
     // What null means, not a bare mention: "or null for the newest", "null when it is", "Null only with `to`".
     const saysNull = /\b(?:or\s+)?null\s+(?:for|to|when|if|only|means)\b/i;
@@ -204,6 +218,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   requirement_add_passage: { row: "the new row", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_edit: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_set_kinds: { row: "the first requirement marked", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  requirement_set_kinds_each: { row: "the first requirement marked", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // Its row is gone from the list once it runs, so nothing lights.
   requirement_remove: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_restore: { row: "the requirement put back", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
@@ -256,6 +271,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   insights_remove_table: null,
   // A fact's owner lands on its row in the registry.
   fact_set_owner: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
+  fact_set_writer: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   fact_set_details: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   // A question for the buyer lands on its row on Q&A; a dropped one leaves the list, so nothing lights.
   buyer_question_add: { row: "the new question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
@@ -296,6 +312,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   area_rename: null,
   // A library act lands on the Library, on the entry's row.
   library_entry_set_owner: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  library_entry_set_writer: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_set_tags: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_set_type: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_accept_suggestions: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },

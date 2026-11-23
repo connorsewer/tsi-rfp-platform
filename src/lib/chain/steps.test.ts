@@ -6,7 +6,7 @@ import { generateDecisionPackage } from "@/lib/decide/package";
 import { recordBidDecision } from "@/lib/decide/decision";
 import { assignTier } from "@/lib/decide/tier";
 import { createDecideStubGateway, stubPackage } from "@/lib/decide/stub-gateway";
-import { chainStatus } from "./status";
+import { chainProgress, chainStatus } from "./status";
 import { interruptStale, STALE_MS } from "./queue";
 import { continueChain, dismissStep, latestStepJob, readLibraryAgainIfOnFile, readyToStart, retryStep, startStep } from "./steps";
 import { recordEvent } from "@/lib/domain/events";
@@ -57,6 +57,9 @@ describe("the AI chain (D-067)", () => {
     expect(first.ok).toBe(true);
     expect(startStep(db, gateway, rfp_id, "decision_package")).toEqual({ ok: false, message: "The decision package is already running." });
     expect(chainStatus(db, rfp_id, "nikki.parker").running?.kind).toBe("decision_package");
+    // D-557: the stage bar's poll reads the same line without the acts.
+    const { waiting: _waiting, ...line } = chainStatus(db, rfp_id, "nikki.parker");
+    expect(chainProgress(db, rfp_id)).toEqual(line);
     await settle(db, rfp_id);
     const job = latestStepJob(db, rfp_id, "decision_package")!;
     expect(job.status).toBe("succeeded");

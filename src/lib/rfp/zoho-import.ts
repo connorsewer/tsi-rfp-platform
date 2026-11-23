@@ -790,7 +790,7 @@ function closeDuplicate(db: Db, dup_id: string, kept_id: string, actor_id: strin
   db.delete(bid_decisions).where(and(eq(bid_decisions.rfp_id, dup_id), inArray(bid_decisions.next_action, IMPORTED_DECISIONS))).run();
   db.delete(outcome_records).where(sql`${outcome_records.rfp_id} = ${dup_id} and ${outcome_records.confirmed_by} = ${ZOHO_IMPORT_ACTOR}`).run();
   db.update(rfp_opportunities)
-    .set({ lifecycle_state: "cancelled_closed", zoho_rfp_record_id: null, next_action: null, blocker: null, updated_at: at })
+    .set({ lifecycle_state: "cancelled_closed", zoho_rfp_record_id: null, blocker: null, updated_at: at })
     .where(eq(rfp_opportunities.rfp_id, dup_id))
     .run();
   recordEvent(db, {
