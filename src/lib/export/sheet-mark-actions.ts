@@ -5,7 +5,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import { SHEET_MARK } from "@/lib/domain/enums";
 import { named } from "@/lib/extract/requirement-previews";
-import { MARK_WORDS, markRow, setSheetCost, setSheetMark, type SheetMark } from "./sheet-marks";
+import { markRow, marksOf, markWord, missingMark, setSheetCost, setSheetMark, type SheetMark } from "./sheet-marks";
 
 /**
  * D-451. The X marks in the buyer's spreadsheet. Choosing a mark is a person's word on what the buyer
@@ -23,10 +23,13 @@ const refresh = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}/drafting`, `/rfps
 function markPreview(db: Db, i: { rfp_id: string; requirement_id: string; mark: SheetMark }): ActionPreview | ActionRefusal {
   const r = markRow(db, i.rfp_id, i.requirement_id);
   if ("refusal" in r) return refuse("invalid_input", r.refusal);
-  if (r.sheet_mark === i.mark) return refuse("invalid_input", `${named(r)} is already marked ${MARK_WORDS[i.mark]}.`);
+  const m = marksOf(r)!;
+  const gone = missingMark(r, m, i.mark);
+  if (gone) return refuse("invalid_input", gone);
+  if (r.sheet_mark === i.mark) return refuse("invalid_input", `${named(r)} is already marked ${markWord(m, i.mark)}.`);
   return {
-    says: `Mark ${named(r)} ${MARK_WORDS[i.mark]} in the buyer's spreadsheet; the file the buyer receives has an X in that column only`,
-    shows: { requirement: named(r), before: r.sheet_mark ? MARK_WORDS[r.sheet_mark] : null, after: MARK_WORDS[i.mark] },
+    says: `Mark ${named(r)} ${markWord(m, i.mark)} in the buyer's spreadsheet; the file the buyer receives has an X in that column only`,
+    shows: { requirement: named(r), before: r.sheet_mark ? markWord(m, r.sheet_mark) : null, after: markWord(m, i.mark) },
     versions: { [`requirements:${r.requirement_id}`]: digest(r.sheet_mark, r.answer_slot) },
   };
 }
