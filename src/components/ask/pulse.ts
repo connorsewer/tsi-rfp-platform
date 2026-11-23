@@ -20,7 +20,9 @@ export function usePulse(ref: RefObject<Element | null>, on: boolean): void {
   useEffect(() => {
     const el = ref.current;
     if (!on || !el || typeof IntersectionObserver !== "function") return;
-    const watch = new IntersectionObserver(([entry]) => {
+    const watch = new IntersectionObserver((entries) => {
+      // A busy page can hand over several entries for the element at once; the last one is current.
+      const entry = entries[entries.length - 1];
       if (entry?.isIntersecting) seen.add(el);
       else seen.delete(el);
       mark();

@@ -33,13 +33,15 @@ const ALLOWED = new Map<string, RegExp>([
 
 const BANNED = [
   // Tailwind group or peer variants built on :has().
-  /\b(?:group|peer)-has-[^\s"'`]*/g,
+  /\b(?:group|peer)-(?:not-)?has-[^\s"'`]*/g,
   // A :has() on the page root or body.
   /(?:\bbody|\bhtml|:root)\s*:has\(/g,
   // A negated :has(), which matches nearly every ancestor.
   /:not\(\s*:has\(/g,
   // Tailwind has-...: followed by an arbitrary descendant variant.
   /\bhas-[^\s"'`]*?:\[&_[^\s"'`]*/g,
+  // Tailwind arbitrary variant with an ancestor :has(), like [.x:has(...)_&].
+  /\[[^\]\s]*:has\([^\]\s]*\)_&[^\s"'`]*/g,
   // Tailwind arbitrary [&:has(...)_X] variant.
   /\[&:has\([^\]\s]*\)_[^\s"'`]*/g,
   // CSS: a :has() with a descendant selector after it.
