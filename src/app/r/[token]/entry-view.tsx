@@ -389,7 +389,7 @@ export function ReviewEntry({
                       className="grid grid-cols-[1.5rem_1fr] gap-x-1 px-4 py-3 text-table"
                     >
                       <span className="text-tertiary tabular-nums">{s.rank}</span>
-                      <span className="group/src flex min-w-0 flex-col items-start gap-1.5">
+                      <span className="flex min-w-0 flex-col items-start gap-1.5">
                         <span className="font-semibold text-pretty">{s.title}</span>
                         {/* A chip only where a source differs from the rest. */}
                         {!sameStanding(s.trust_status, usual) && (
@@ -400,7 +400,7 @@ export function ReviewEntry({
                           />
                         )}
                         {/* A source the answer does not cite has no sheet to read the rest in, so a long one opens in place. */}
-                        <span className={cn("text-pretty whitespace-pre-line text-muted-foreground", s.excerpt.length > LONG_EXCERPT && "line-clamp-6 group-has-[details[open]]/src:line-clamp-none")}>
+                        <span className={cn("text-pretty whitespace-pre-line text-muted-foreground", s.excerpt.length > LONG_EXCERPT && "line-clamp-6 has-[~details[open]]:line-clamp-none")}>
                           {s.excerpt}
                         </span>
                         {s.excerpt.length > LONG_EXCERPT && (

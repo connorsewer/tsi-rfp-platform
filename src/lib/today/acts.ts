@@ -364,10 +364,10 @@ export function openRfps(db: Db, viewer: Viewer): OpenRfps {
 
 const isMeFor = (viewer: Viewer) => (id: string | null | undefined) => !!id && isViewerId(viewer, id);
 
-/** The person's open acts: every open RFP's, and the team-wide ones. Today and the rail read these. */
-export function openActs(db: Db, viewer: Viewer, now: Date = new Date()): Act[] {
+/** The person's open acts: every open RFP's, and the team-wide ones. Today and the rail read these; the rail passes `held` (openWorkHeld). */
+export function openActs(db: Db, viewer: Viewer, now: Date = new Date(), opts: { held?: boolean } = {}): Act[] {
   const open = openRfps(db, viewer);
-  return finishActs(db, viewer, open, [...rfpDrafts(db, viewer, open.rfps, now), ...teamDrafts(db, viewer, open.rfps, now)], now);
+  return finishActs(db, viewer, open, [...rfpDrafts(db, viewer, open.rfps, now, opts.held), ...teamDrafts(db, viewer, open.rfps, now)], now);
 }
 
 /**
@@ -406,7 +406,7 @@ function carried(l: OpenLine, k: Kept): boolean {
   return l.check === "answers_checked" && k.rechecked;
 }
 
-function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): Draft[] {
+function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, held = false): Draft[] {
   const isMe = isMeFor(viewer);
   const drafts: Draft[] = [];
   const today = startOfDay(now).getTime();
@@ -431,7 +431,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
 
   const crm = crmSays(db, rfps);
   // D-481 step 3: open work for the RFPs whose pages list it, read once for all of them.
-  const openFor = openWorkMany(db, rfps.filter((r) => listsOpenWork(r.lifecycle_state)).map((r) => r.rfp_id), { viewer: new Set(viewer.ids), now });
+  const openFor = openWorkMany(db, rfps.filter((r) => listsOpenWork(r.lifecycle_state)).map((r) => r.rfp_id), { viewer: new Set(viewer.ids), now, held });
   const lineNameMap = openFor.size ? lineNames(db) : new Map<string, string>();
 
   for (const rfp of rfps) {
