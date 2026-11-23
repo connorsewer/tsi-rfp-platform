@@ -430,6 +430,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-558 | 2026-11-20 | Confirm tier and plan has Undo: a way back act (plan_unconfirm) puts back the state, the next action and the tier the confirm found; drafts, the kick-off record and a tier set since stay | here | Design on #1123 ("Undo anywhere"); amends D-545 |
 | D-560 | 2026-11-20 | Approve never waits on the checks: a version the checks have not read is approved, and its event records `checks_read: false`; only a missing version or a blocked claim refuses | here | D-545 gap found in P3 review; amends D-169 (C) |
 | D-561 | 2026-11-23 | Buyer spreadsheets: the question under a section name or a blank header, and a repeated header row (UCLA bid fix) | here | UCLA bid fix; builds on D-451, D-461 |
+| D-562 | 2026-11-23 | Buyer spreadsheets with two X columns (Meets / Does Not Meet): the reader finds them, Draft offers them in the buyer's words and order, the fill writes the X | here | UCLA bid; amends D-451 |
 | D-564 | 2026-11-23 | Heading rows join: a run of adjacent headings becomes the top heading, words on one line, rows tied to a lower heading tied to the top; one Undo | here | Nikki, Maryland MDTA (bid fix); amends D-427, D-282 |
 | D-571 | 2026-11-23 | A row read from several passages starts each numbered or bulleted passage on its own line, number kept | here | Joana, UCLA (feedback 11-18); amends D-407, follows D-350 |
 
@@ -3488,6 +3489,17 @@ Joana, UCLA Health RFI "RFI Requirements Tabs" workbook. Builds on D-451 and D-4
 - **Read this file again reaches rows an older read left without a cell.** A kept row with no `answer_slot` gains the cell the read finds, so drafted answers are kept and filled. Never on a row whose cell a person set or took off (`requirement.edited` with `answer_slot`, not undone).
 - Not in this decision: the Meets / Does Not Meet marks (D-562) and grids with more than one cell per row (D-563).
 - No migration, schema, enum or prompt change.
+
+## D-562 · 2026-11-23 · Buyer spreadsheets with two X columns: Meets and Does Not Meet
+
+Joana, UCLA Health RFI "RFI Requirements Tabs" workbook. Amends D-451 (X marks), which knew only the three-column shape (Yes, partly / Yes, fully / No).
+
+- **The problem.** Every requirements tab asks for an X in "Does Not Meet ..." or "Meets ..." beside each row. The reader looked for all three D-451 columns, found two, and kept no marks, so writers could not choose an X and the export left both cells empty.
+- **The reader.** `markColumns` also takes a pair of headers that start "Meets" and "Does Not Meet" (one of each). Meets is stored as `fully`, Does Not Meet as `no`, and the headers in the buyer's words go in `answer_slot.marks.words`. `partial` is now optional on `answer_slot.marks`. Two Meets columns, or one alone, are not a pair.
+- **Draft.** The row's mark control shows the marks the sheet has, in the buyer's column order and words (two parts on a two-mark sheet, three otherwise). Signet's own words stay for the three-mark sheet.
+- **Saving and the fill.** Choosing a mark the sheet has no column for is refused with the reason, in the act and in its preview. The fill writes an X only into cells the row has.
+- **Rows already read.** They gain the marks on Read this file again (D-561 gives a kept row a slot it lacks; a slot whose marks change is updated, unless a person set or took off the cell).
+- No migration or enum change; `answer_slot` is JSON and older slots read as before.
 
 ## D-564 · 2026-11-23 · Heading rows join into one heading
 - **Why.** Nikki, Maryland MDTA (11-23, live bid): the read cut one heading into two heading rows (a number and its title), and Join, both on the page and in Ask, refused any heading that was not cut from the question below it. Connor's rules: never block a bid, max agency, Undo anywhere.

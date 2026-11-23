@@ -25,6 +25,7 @@
 
 import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
+import { usePulse } from "./pulse";
 
 /** Reduced motion, or forced colours (Windows High Contrast), where the clipped background drops and the words would vanish. */
 const STILL = "(prefers-reduced-motion: reduce), (forced-colors: active)";
@@ -59,6 +60,7 @@ export function Shimmer({ children, className, duration = 2000 }: { children: st
     const sweep = el.animate([{ backgroundPosition: "100% center" }, { backgroundPosition: "0% center" }], { duration, easing: "linear", iterations: Infinity });
     return () => sweep.cancel();
   }, [still, duration]);
+  usePulse(ref, !still);
 
   if (still) return <span className={className}>{children}</span>;
   return (
