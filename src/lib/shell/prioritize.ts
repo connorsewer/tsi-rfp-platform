@@ -137,7 +137,7 @@ export interface HandoffCard {
   where: string;
   who: string;
   next: string;
-  blocked: string;
+  waiting: string;
   /** The four sentences, one per line. What "Copy as text" puts on the clipboard. */
   text: string;
 }
@@ -186,11 +186,11 @@ export function handoffCard(row: HandoffSubject, now: Date = new Date()): Handof
     : row.next_action
     ? `Next: ${row.next_action} (${row.next_action_due_at ? `due ${dayAndTime(row.next_action_due_at, null, now)}` : "no due date set"}).`
     : "No next action is recorded. Set one on the handoff card so the queue can order this row.";
-  const blocked = row.blocker
-    ? `Blocked: ${row.blocker}.`
+  const waiting = row.blocker
+    ? `Waiting: ${row.blocker}.`
     : (row.open_gate_count ?? 0) > 0
-      ? `Nothing is blocked, but ${row.open_gate_count} requirement ${row.open_gate_count === 1 ? "gate is" : "gates are"} unresolved.`
-      : "Nothing is blocked.";
+      ? `Nothing is waiting. ${row.open_gate_count} requirement ${row.open_gate_count === 1 ? "gate is" : "gates are"} still open.`
+      : "Nothing is waiting.";
 
-  return { where, who, next, blocked, text: [where, who, next, blocked].join("\n") };
+  return { where, who, next, waiting, text: [where, who, next, waiting].join("\n") };
 }

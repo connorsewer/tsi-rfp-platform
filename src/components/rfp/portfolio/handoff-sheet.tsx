@@ -17,7 +17,7 @@ const QUESTIONS: Array<[keyof Omit<HandoffCard, "text">, string]> = [
   ["where", "Where is it"],
   ["who", "Who owns it"],
   ["next", "What is next"],
-  ["blocked", "What is blocked"],
+  ["waiting", "What is waiting"],
 ];
 
 type Result = { ok: boolean; message: string };
