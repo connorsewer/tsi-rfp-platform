@@ -241,8 +241,9 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
   const next = i.next_id !== i.requirement_id ? rowOf(db, i.rfp_id, i.next_id) : undefined;
   if (!r || !next) return nope(NO_ROW);
   // D-427: a heading cut from this question joins back into the question, as the page does.
-  if (isTitlePair(r, next)) return joinRowsPreview(db, { rfp_id: i.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id] });
-  if (r.kind === "heading" || next.kind === "heading") return nope("Headings are not joined. Correct the heading's words instead.");
+  // D-564: and two headings join as a picked pair does, into the top one.
+  if (isTitlePair(r, next) || (r.kind === "heading" && next.kind === "heading")) return joinRowsPreview(db, { rfp_id: i.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id] });
+  if (r.kind === "heading" || next.kind === "heading") return nope("A heading joins only with headings, or with the question cut from it. Correct the heading's words instead.");
   const d = requirementDependents(db, next.requirement_id);
   const why = hangsOff(d);
   if (why) return nope(`${named(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`);

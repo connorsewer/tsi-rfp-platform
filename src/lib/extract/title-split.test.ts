@@ -258,7 +258,7 @@ describe("Join puts the heading back (D-427)", () => {
     const { db, rfp_id } = await setup(["SCOPE", "Describe your approach."]);
     await decomposeRequirements(db, reads({ P1: "heading", P2: "question" }), rfp_id, "c1");
     const [h, q] = live(db, rfp_id);
-    expect(planJoin(db, { rfp_id, requirement_ids: [h.requirement_id, q.requirement_id] })).toBe("Headings are not joined. Unpick the heading, or edit its words instead.");
+    expect(planJoin(db, { rfp_id, requirement_ids: [h.requirement_id, q.requirement_id] })).toBe("A heading joins only with headings, or with the question cut from it. Unpick the other rows, or edit the heading's words instead.");
   });
 });
 
