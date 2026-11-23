@@ -140,7 +140,7 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     rfpViewChoice,
     railHeld: rail.held,
   };
-  // Which part of the side menu's read is slow, on one line (live 11-23: about 0.64 s a page, 0.2 s of it the acts).
+  // Which part of the side menu's read is slow, on one line.
   t.log("shell", "state parts", { path }, SLOW_SHELL_MS);
   return state;
 }
