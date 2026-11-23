@@ -445,6 +445,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-578 | 2026-11-24 | Gates route one way, from the row: its Expert, else the department its category suggests; the row's category is the one category a gate has, shown in the gates export and set on many rows in Mark as; gate_set_category retired | here | Nikki, UT El Paso (bid fix); Connor 11-24; replaces the Category part of D-209 |
 | D-571 | 2026-11-23 | A row read from several passages starts each numbered or bulleted passage on its own line, number kept | here | Joana, UCLA (feedback 11-18); amends D-407, follows D-350 |
 | D-580 | 2026-11-25 | Ask deletes a fact (`fact_delete`), a do act with Undo; the page's Delete fact runs the same definition | here | MCP parity (D-568); planned by D-539, builds on D-574 |
+| D-570 | 2026-11-23 | Every confirm act names why it waits for a person: a rule 12 act, D-181's line (approval, send, attest, record of word), or no way back yet (plan step F) | here | MCP parity plan step 0; builds on D-181, D-568 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3677,3 +3678,9 @@ Nikki, Maryland toll RFP: she joined heading rows and moved text only so the dra
 - **Undo.** Changing a certification, adding one and deleting one all have Undo; a deleted certification can be put back.
 - **Seed.** `scripts/seed-certification-facts.ts`: Connor runs it, dry run first, then `--apply --actor`.
 - Never blocks a bid (D-545): a flag is a record, not a gate. Ask is recorded again for the flag wording.
+## D-570 · 2026-11-23 · Every confirm act names why it waits for a person
+
+- **Why.** MCP parity plan step 0 (D-568, Connor approved 11-23). "Confirm" mixed two things: a person's own word (AGENTS.md rule 12, D-181's line) and an act with no way back yet. Moving acts to `do` with Undo (step F) needs the second kind named, so none of the first moves by accident.
+- **What.** `CONFIRM_REASON` (`src/lib/actions/human-word.ts`) names a reason for every confirm act: one of rule 12's ten (`RULE_12`), one of D-181's line (`HUMAN_LINE`: approval, send, attest, record of word), or `no_way_back_yet`. A test holds it to the registry both ways, holds `RULE_12` to the ten in AGENTS.md, and checks an agent's key never runs an act that is a person's word.
+- **No way back yet (step F's list):** choose-one gates, instruction confirm, matrix Comply and link, the buyer's spreadsheet marks, a question's boxes, a form's link to its pages, department member add, a field the RFP does not state, a document's valid-through date. Each moves only with its reverser, its area's list approved by Connor.
+- No migration, schema, prompt or act description change, so the Ask recordings do not move. Nobody sees a change.
