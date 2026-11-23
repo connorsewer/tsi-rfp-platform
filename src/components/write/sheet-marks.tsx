@@ -28,7 +28,7 @@ const COSTS: Array<{ value: "yes" | "no"; label: string }> = [
   { value: "no", label: "No" },
 ];
 const PART =
-  "flex min-h-9 items-center justify-center gap-1.5 border-r border-border bg-surface px-3 text-table font-medium whitespace-nowrap outline-none transition-colors duration-(--dur-1) last:border-r-0 hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2 data-checked:bg-surface-selected data-checked:text-foreground data-checked:shadow-[inset_0_0_0_2px_var(--color-primary)] data-disabled:cursor-default pointer-coarse:min-h-11";
+  "flex min-h-9 items-center justify-center gap-1.5 border-r border-border bg-surface px-3 text-table font-medium py-1.5 text-center text-balance outline-none transition-colors duration-(--dur-1) last:border-r-0 hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2 data-checked:bg-surface-selected data-checked:text-foreground data-checked:shadow-[inset_0_0_0_2px_var(--color-primary)] data-disabled:cursor-default pointer-coarse:min-h-11";
 const GROUP = "grid w-full overflow-hidden rounded-md border border-border @md:w-auto";
 
 

@@ -15,6 +15,7 @@ import { answerDetail } from "@/lib/write/answers";
 import { njngLikeWorkbook } from "./__fixtures__/njng-like";
 import { REQUIREMENT_TABS, requirementTabsWorkbook } from "@/lib/ingest/__fixtures__/requirement-tabs";
 import { markChoices } from "./sheet-mark-words";
+import { readView, VIEWS } from "@/lib/ask/views";
 import { exportPage } from "./export-page";
 import { exportDir } from "./paths";
 import { markGaps, markWrites, setSheetCost, setSheetMark } from "./sheet-marks";
@@ -294,5 +295,10 @@ describe("a sheet with two marks, Meets and Does Not Meet (D-562)", () => {
     const at = await cellsOf(fill.path);
     expect(["C4", "D4", "E4"].map((c) => at(REQUIREMENT_TABS.criteria, c))).toEqual(["", "X", ""]);
     expect(fill.written.map((w) => `${w.sheet}!${w.cell}`)).toEqual([`${REQUIREMENT_TABS.criteria}!D4`]);
+    // Ask reads the two marks under the buyer's headers, so it never offers Yes, partly here.
+    const read = await readView(db, NEIL, `/rfps/${rfp.rfp_id}/drafting?requirement=${r.requirement_id}`, VIEWS);
+    const said = JSON.stringify(read);
+    expect(said).toContain('"spreadsheet_mark":{"mark":"fully","choices":[{"mark":"no","column":');
+    expect(said).toContain("Meets Qualification");
   });
 });
