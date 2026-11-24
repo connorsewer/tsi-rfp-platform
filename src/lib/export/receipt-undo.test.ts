@@ -16,6 +16,7 @@ import { undoTurn } from "@/lib/ask/undo";
 import { recordReceipt } from "./submission";
 import { insertReceipt, latestLiveReceipt, withdrawnReceipts } from "./receipts";
 import { putBackReceipt, takeBackPreview, takeBackReceipt } from "./receipt-undo";
+import { submissionPage } from "./submission-page";
 
 const MFA = "TSI requires multi-factor authentication for every workforce login, including remote access, privileged accounts and all client-facing systems, using an authenticator app or hardware key.";
 const DR = "TSI tests disaster recovery twice a year with a full failover to the secondary data center in Kansas City, and restores critical systems within four hours.";
@@ -144,6 +145,18 @@ describe("taking a receipt back (D-572)", () => {
     expect(withdrawn.metadata).toMatchObject({ reverses: recorded.event_id, undoes_turn: "turn-1" });
     expect(REVERSERS["submission.receipt_withdrawn"]!(db, withdrawn, { principal, undoes_turn: "turn-2" })).toEqual({ ok: true });
     expect(latestLiveReceipt(db, s.rfp.rfp_id)?.submission_receipt_id).toBe(receipt.submission_receipt_id);
+  });
+
+  it("the Checklist's line names when the receipt was taken back, not when it was recorded", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const receipt = s.receive();
+    vi.setSystemTime(new Date("2026-11-20T15:30:00.000Z"));
+    takeBackReceipt(db, { receipt_id: receipt.submission_receipt_id, actor_id: "connor.admin" });
+    const page = submissionPage(db, s.rfp.rfp_id)!;
+    expect(page.receipt).toBeFalsy();
+    expect(page.takenBack).toMatchObject({ submission_receipt_id: receipt.submission_receipt_id, withdrawn_by: "connor.admin", withdrawn_at: "2026-11-20T15:30:00.000Z" });
+    expect(page.takenBack!.submitted_at).toBe("2026-11-20T12:00:00.000Z");
   });
 
   it("names Zoho when a sync wrote the submitted date", () => {

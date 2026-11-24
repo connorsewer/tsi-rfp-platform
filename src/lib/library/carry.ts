@@ -665,7 +665,7 @@ export function undecidedEventIds(db: Db): Set<string> {
   const rows = db.all<{ id: string }>(sql`
     select j.value as id from workflow_events w, json_each(w.metadata, '$.undecided') j
     where w.event_type = 'submission.receipt_withdrawn'
-      and not exists (select 1 from workflow_events r where json_extract(r.metadata, '$.reverses') = w.event_id)`);
+      and not exists (select 1 from workflow_events r where r.event_type = 'submission.receipt_restored' and json_extract(r.metadata, '$.reverses') = w.event_id)`);
   return new Set(rows.map((r) => r.id));
 }
 
@@ -673,6 +673,8 @@ export function undecidedEventIds(db: Db): Set<string> {
 export interface CarriedBack {
   /** The carry's deciding event, which the take-back undecides. */
   event_id: string;
+  /** The answer the carry took the words from. A put back names it again, so a later take-back finds the words it put back. */
+  response_item_id: string;
   content_item_id: string;
   title: string;
   added: boolean;
@@ -694,13 +696,13 @@ export function takeBackCarried(db: Db, input: { response_item_ids: readonly str
     const entry = db.select().from(content_items).where(eq(content_items.content_item_id, w.content_item_id)).get();
     if (!entry) continue;
     if (entry.version !== w.version || isRetired(entry.trust_status)) {
-      stays.push(`“${entry.title}” stays: it was edited since.`);
+      stays.push(`“${entry.title}” stays: it was ${entry.version !== w.version ? "edited" : "archived"} since.`);
       continue;
     }
     const correlation_id = takeBackCorrelation(entry.content_item_id, w.version);
     if (w.added) {
       promoteContentItem(db, { content_item_id: entry.content_item_id, to: "archived", actor_id: input.actor_id, note: input.why, correlation_id });
-      back.push({ event_id: w.event_id, content_item_id: entry.content_item_id, title: entry.title, added: true, carried: w.version, now: w.version });
+      back.push({ event_id: w.event_id, response_item_id: w.response_item_id, content_item_id: entry.content_item_id, title: entry.title, added: true, carried: w.version, now: w.version });
       continue;
     }
     const before = db.select().from(content_item_versions).where(and(eq(content_item_versions.content_item_id, entry.content_item_id), eq(content_item_versions.version, w.version - 1))).get();
@@ -713,7 +715,7 @@ export function takeBackCarried(db: Db, input: { response_item_ids: readonly str
       stays.push(`“${entry.title}” stays: ${edited.message}`);
       continue;
     }
-    back.push({ event_id: w.event_id, content_item_id: entry.content_item_id, title: entry.title, added: false, carried: w.version, now: edited.version });
+    back.push({ event_id: w.event_id, response_item_id: w.response_item_id, content_item_id: entry.content_item_id, title: entry.title, added: false, carried: w.version, now: edited.version });
   }
   return { back, stays };
 }
@@ -732,7 +734,8 @@ export function putBackCarried(db: Db, input: { back: readonly CarriedBack[]; ac
       continue;
     }
     const carried = db.select().from(content_item_versions).where(and(eq(content_item_versions.content_item_id, entry.content_item_id), eq(content_item_versions.version, b.carried))).get();
-    const edited = carried && editContentItem(db, { content_item_id: entry.content_item_id, title: carried.title, body: carried.body, actor_id: input.actor_id, via: "app", note: input.why, base_version: b.now, keep_trust: true });
+    // The put-back version names the answer again, so it is the carry's write a later take-back finds.
+    const edited = carried && editContentItem(db, { content_item_id: entry.content_item_id, title: carried.title, body: carried.body, actor_id: input.actor_id, via: "app", note: input.why, base_version: b.now, keep_trust: true, candidate: `response_item:${b.response_item_id}` });
     if (!edited || !edited.ok) stays.push(`“${b.title}” stays as it is: its carried words could not be put back.`);
   }
   return { stays };

@@ -694,3 +694,37 @@ describe("watching the loop (D-226 step 6)", () => {
     expect(read.failed).toBe(read.judge_calls);
   });
 });
+
+describe("a taken-back receipt and the entry the carry updated (D-572)", () => {
+  it("take back, put back, take back: each take back gives the words before back", async () => {
+    const { takeBackReceipt, putBackReceipt } = await import("@/lib/export/receipt-undo");
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    carryApprovals(db);
+    expect(entryOf(db, s.entry.content_item_id)).toMatchObject({ content_text_or_reference: MFA_NEWER, version: 2 });
+    const receipt_id = db.select().from(submission_receipts).all()[0].submission_receipt_id;
+
+    expect(takeBackReceipt(db, { receipt_id, actor_id: "connor.admin" })).toMatchObject({ ok: true });
+    expect(entryOf(db, s.entry.content_item_id)).toMatchObject({ content_text_or_reference: MFA, version: 3, trust_status: "approved_trusted" });
+    expect(putBackReceipt(db, { receipt_id, actor_id: "connor.admin" })).toMatchObject({ ok: true });
+    expect(entryOf(db, s.entry.content_item_id)).toMatchObject({ content_text_or_reference: MFA_NEWER, version: 4 });
+
+    const again = takeBackReceipt(db, { receipt_id, actor_id: "connor.admin" });
+    expect(again).toMatchObject({ ok: true });
+    expect(again.ok && again.message).toContain("the Library gave back 1 entry.");
+    expect(entryOf(db, s.entry.content_item_id)).toMatchObject({ content_text_or_reference: MFA, version: 5, trust_status: "approved_trusted" });
+    // The answer leaves From RFPs while the receipt stays taken back.
+    expect(libraryInbox(db).open.find((c) => c.id === `response_item:${s.a.response_item_id}`)).toBeUndefined();
+  });
+
+  it("names an entry archived since as archived, not edited", async () => {
+    const { takeBackReceipt } = await import("@/lib/export/receipt-undo");
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    carryApprovals(db);
+    promoteContentItem(db, { content_item_id: s.entry.content_item_id, to: "archived", actor_id: "connor.admin", note: "Old" });
+    const receipt_id = db.select().from(submission_receipts).all()[0].submission_receipt_id;
+    const r = takeBackReceipt(db, { receipt_id, actor_id: "connor.admin" });
+    expect(r.ok && r.message).toContain("stays: it was archived since.");
+  });
+});

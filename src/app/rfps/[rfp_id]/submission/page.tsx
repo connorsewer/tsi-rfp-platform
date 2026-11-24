@@ -24,7 +24,7 @@ import { me as signedIn } from "@/lib/shell/me";
 import { confirmChecks, setMethodAction } from "../package/actions";
 import { StageChecks } from "@/components/package/stage-checks";
 import { confirmInstructionAction, markReminderAction, putBackReceiptAction, suggestPlacementsAction, submitAuthorization, submitNoArtifacts, submitReceipt, takeBackReceiptAction } from "./actions";
-import { TakeBackReceipt } from "@/components/submission/take-back-receipt";
+import { PutBackReceipt, TakeBackReceipt } from "@/components/submission/take-back-receipt";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
@@ -409,6 +409,12 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           {takenBack?.withdrawn_at && (
             <Quiet>
               Receipt taken back by {who(takenBack.withdrawn_by ?? "")}, {formatDateTime(takenBack.withdrawn_at)}.
+              {canWrite && (
+                <>
+                  {" "}
+                  <PutBackReceipt rfpId={rfp_id} receiptId={takenBack.submission_receipt_id} takeBack={takeBackReceiptAction} putBack={putBackReceiptAction} />
+                </>
+              )}
             </Quiet>
           )}
           {/* A bid sent outside Signet has no authorization; the final proposal added from the Library is its record of what went. */}
@@ -418,9 +424,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               {x.added_by ? `, added by ${who(x.added_by)}` : ""}. {count(x.answers, "answer")} read from it.
             </Quiet>
           ))}
-          {/* D-545: a receipt needs no authorization in Signet; one recorded without says "Authorized outside Signet". */}
+          {/* D-545: a receipt needs no authorization in Signet; one recorded without says "Authorized outside Signet". D-572: after a take back the form stays folded. */}
           {canWrite ? (
-            <Later open={!receipt} summary={receipt ? "Record another receipt" : "Record receipt"}>
+            <Later open={!receipt && !takenBack} summary={receipt ? "Record another receipt" : "Record receipt"}>
               {/* D-566: the library takes the words in Signet when the receipt is recorded. A note only: the receipt always records. */}
               {copyOut && (
                 <Quiet className="mb-3">
