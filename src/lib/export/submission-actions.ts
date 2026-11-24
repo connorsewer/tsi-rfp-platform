@@ -63,7 +63,7 @@ const rfp_id = z.string().min(1).describe("The RFP's id.");
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 
 /** D-572: the receipt named, else the RFP's newest live one. */
-const receiptOf = (db: Db, i: { rfp_id: string; receipt_id?: string }) => i.receipt_id ?? latestLiveReceipt(db, i.rfp_id)?.submission_receipt_id;
+const receiptOf = (db: Db, i: { rfp_id: string; receipt_id?: string | null }) => i.receipt_id ?? latestLiveReceipt(db, i.rfp_id)?.submission_receipt_id;
 
 const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
 const nope = (message: string) => refuse("invalid_input", message);
@@ -227,8 +227,7 @@ export const SUBMISSION_ACTIONS = {
     title: "Authorize the submission",
     class: "line",
     who: "writer",
-    // D-572: Undo takes the receipt back (lib/export/receipt-undo.ts).
-    undo: "reversed",
+    undo: "none",
     input: z.object({
       rfp_id,
       submission_method: z.enum(SUBMISSION_METHOD, { error: "Pick how this is being submitted." }),
@@ -284,7 +283,7 @@ export const SUBMISSION_ACTIONS = {
     closedOk: true,
     // The press alone is the person's word.
     person: [],
-    input: z.object({ rfp_id, receipt_id: z.string().min(1).optional().describe("The receipt's id, from the RFP's Checklist page; left out, the RFP's newest receipt.") }),
+    input: z.object({ rfp_id, receipt_id: z.string().min(1).nullish().describe("The receipt's id from the Checklist page's Receipt card, or null for the RFP's newest receipt.") }),
     preview: (i, { db }) => {
       const id = receiptOf(db, i);
       const p = id ? takeBackPreview(db, id) : { ok: false as const, message: "This RFP has no receipt on record." };
@@ -308,7 +307,7 @@ export const SUBMISSION_ACTIONS = {
     undo: "none",
     back: { act: "submission_receipt_take_back" },
     closedOk: true,
-    input: z.object({ rfp_id, receipt_id: z.string().min(1).optional().describe("The receipt's id; left out, the RFP's receipt taken back last.") }),
+    input: z.object({ rfp_id, receipt_id: z.string().min(1).nullish().describe("The receipt's id from the Checklist page's Receipt card, or null for the receipt taken back last.") }),
     preview: (i, { db }) => {
       const id = i.receipt_id ?? withdrawnReceipts(db, i.rfp_id)[0]?.submission_receipt_id;
       const r = id ? receiptById(db, id) : undefined;

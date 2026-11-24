@@ -404,7 +404,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           )}
           {/* D-572: one press takes it back, with Undo in the toast. */}
           {receipt && canWrite && takeBack?.ok && (
-            <TakeBackReceipt rfpId={rfp_id} receiptId={receipt.submission_receipt_id} leaving={`${takeBack.leaving} ${takeBack.leaving === 1 ? "answer leaves" : "answers leave"} From RFPs`} takeBack={takeBackReceiptAction} putBack={putBackReceiptAction} />
+            <TakeBackReceipt rfpId={rfp_id} receiptId={receipt.submission_receipt_id} takeBack={takeBackReceiptAction} putBack={putBackReceiptAction} />
           )}
           {takenBack?.withdrawn_at && (
             <Quiet>

@@ -400,6 +400,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     submitNoArtifacts: ["writer"],
     submitOutcome: ["writer"],
     submitReceipt: ["writer"],
+    takeBackReceiptAction: ["writer"],
+    putBackReceiptAction: ["writer"],
     submitSignOffFinalQa: ["writer"],
     submitStartFinalQa: ["writer"],
     suggestPlacementsAction: ["writer"],

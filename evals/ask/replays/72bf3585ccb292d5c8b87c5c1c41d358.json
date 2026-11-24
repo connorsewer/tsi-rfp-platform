@@ -1,0 +1,77 @@
+{
+ "key": "72bf3585ccb292d5c8b87c5c1c41d358",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a9ecbe6b8139115006b04dc3d4f3087d18450463c016d2b17",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a9ecbe6b8139115006b04dc3d4f3087d18450463c016d2b17",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a9ecbe6b8139115006b04dc3d4f3087d18450463c016d2b17",
+   "delta": "Finance has no open item for gate 3.09, so there is nothing to take back. The gate itself remains open. [[/people/departments/⟨id:77⟩]][[⟨id:49⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a9ecbe6b8139115006b04dc3d4f3087d18450463c016d2b17",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a9ecbe6b8139115006b04dc3d4f3087d18450463c016d2b17",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27422,
+     "noCache": 3,
+     "cacheRead": 27131,
+     "cacheWrite": 288
+    },
+    "outputTokens": {
+     "total": 93,
+     "text": 93,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27422,
+     "input_tokens_details": {
+      "cache_write_tokens": 288,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 288
+      },
+      "cached_tokens": 27131
+     },
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27515
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a9ecbe6b8139115006b04dc3bed3887d19d873b38bd494cff",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

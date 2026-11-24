@@ -55,9 +55,9 @@ export const submitReceipt = serverAction("submission_record_receipt", (rfp_id: 
 }));
 
 /** D-572: takes a receipt back; with no receipt named, the newest (the toast's Undo right after Record receipt). */
-export const takeBackReceiptAction = serverAction("submission_receipt_take_back", (rfp_id: string, receipt_id?: string) => ({ rfp_id, ...(receipt_id ? { receipt_id } : {}) }));
+export const takeBackReceiptAction = serverAction("submission_receipt_take_back", (rfp_id: string, receipt_id?: string) => ({ rfp_id, receipt_id: receipt_id ?? null }));
 /** D-572: the take-back's Undo. */
-export const putBackReceiptAction = serverAction("submission_receipt_put_back", (rfp_id: string, receipt_id?: string) => ({ rfp_id, ...(receipt_id ? { receipt_id } : {}) }));
+export const putBackReceiptAction = serverAction("submission_receipt_put_back", (rfp_id: string, receipt_id?: string) => ({ rfp_id, receipt_id: receipt_id ?? null }));
 
 /** BR-010, rule 12: the final outcome beside the CRM's disposition. A match closes the RFP. */
 export const submitOutcome = serverAction("outcome_record", (rfp_id: string, formData: FormData) => ({

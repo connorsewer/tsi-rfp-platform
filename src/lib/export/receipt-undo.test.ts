@@ -9,6 +9,10 @@ import { decidedIds, libraryInbox } from "@/lib/library/inbox";
 import { editContentItem } from "@/lib/library/edit";
 import { REVERSERS } from "@/lib/actions/reversers";
 import type { Principal } from "@/lib/actions/principal";
+import { runAction, type ActionDef } from "@/lib/actions/define";
+import { REGISTRY } from "@/lib/actions/registry";
+import { endTurn, openConversation, startTurn } from "@/lib/ask/store";
+import { undoTurn } from "@/lib/ask/undo";
 import { recordReceipt } from "./submission";
 import { insertReceipt, latestLiveReceipt, withdrawnReceipts } from "./receipts";
 import { putBackReceipt, takeBackPreview, takeBackReceipt } from "./receipt-undo";
@@ -148,5 +152,71 @@ describe("taking a receipt back (D-572)", () => {
     const receipt = s.receive();
     recordEvent(db, { rfp_id: s.rfp.rfp_id, event_type: "crm.fields_written", actor_type: "user", actor_id: "connor.admin", correlation_id: "crm", metadata: { zoho_record_id: "z1", fields: { Submission_Date: "2026-11-20" } } });
     expect(takeBackReceipt(db, { receipt_id: receipt.submission_receipt_id, actor_id: "connor.admin" }).message).toContain("Zoho still shows the submitted date.");
+  });
+});
+
+/** A finished Ask turn on the RFP, and the principal its acts run as. */
+function turnOf(db: Db, rfp_id: string): { turn_id: string; asAsk: Principal } {
+  const base: Principal = { person_id: "p", actor_id: "connor.admin", role: "super_admin", via: "ask", correlation_id: "ask.connor.admin" };
+  const opened = openConversation(db, base, { scope: "rfp", rfp_id, title: "Receipt" });
+  if (!opened.ok) throw new Error(opened.message);
+  const started = startTurn(db, base, { conversation_id: opened.conversation.conversation_id, message: [{ type: "text", text: "Record the receipt." }], tier: "fast" });
+  if (!started.ok) throw new Error(started.message);
+  endTurn(db, started.turn_id, "done");
+  return { turn_id: started.turn_id, asAsk: { ...base, correlation_id: started.turn_id, turn_id: started.turn_id } };
+}
+
+describe("Undo this turn on the receipt acts (D-572)", () => {
+  const atButton = { person_id: "p", actor_id: "connor.admin", role: "super_admin", via: "button", correlation_id: "undo-1" } as Principal;
+  const events = (db: Db) => db.select().from(workflow_events).all();
+  beforeEach(() => {
+    vi.stubEnv("ASK", "on");
+    vi.stubEnv("CSP", "enforce");
+    vi.stubEnv("ASK_ACTS", "on");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("Record the receipt: Undo this turn takes the receipt back, reversing each event the act wrote", async () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const { turn_id, asAsk } = turnOf(db, s.rfp.rfp_id);
+    const before = events(db).length;
+    const r = await runAction(REGISTRY.submission_record_receipt as unknown as ActionDef, asAsk, { rfp_id: s.rfp.rfp_id, submission_method: "portal", confirmation_type: "portal_screen", confirmation_identifier: "PECO-1", evidence_references: [] }, { db });
+    expect(r, JSON.stringify(r)).toMatchObject({ ok: true });
+    const wrote = events(db).slice(before);
+    expect(latestLiveReceipt(db, s.rfp.rfp_id)).toBeDefined();
+    expect(added(db)).toMatchObject({ trust_status: "approved_with_conditions" });
+
+    vi.stubEnv("ASK_ACTS", "");
+    expect(undoTurn(db, atButton, turn_id)).toMatchObject({ ok: true, kept: [] });
+    expect(latestLiveReceipt(db, s.rfp.rfp_id)).toBeUndefined();
+    expect(added(db)).toMatchObject({ trust_status: "archived" });
+    expect(rfpOf(db, s.rfp.rfp_id)).toMatchObject({ submission_state: "authorized", blocker: "Waiting on the portal" });
+    const reversals = events(db).slice(before + wrote.length);
+    // The Library's own changes are taken back inside the receipt's reverse, so only the receipt's event names what it reverses.
+    expect(reversals.map((e) => e.metadata.reverses).filter(Boolean).sort()).toEqual(wrote.filter((e) => e.event_type === "submission.receipt_recorded").map((e) => e.event_id));
+  });
+
+  it("Take back the receipt: Undo this turn puts the receipt back as it was", async () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const receipt = s.receive();
+    const stateBefore = rfpOf(db, s.rfp.rfp_id).submission_state;
+    const trustBefore = added(db)!.trust_status;
+    const { turn_id, asAsk } = turnOf(db, s.rfp.rfp_id);
+    const before = events(db).length;
+    const r = await runAction(REGISTRY.submission_receipt_take_back as unknown as ActionDef, asAsk, { rfp_id: s.rfp.rfp_id, receipt_id: null }, { db });
+    expect(r, JSON.stringify(r)).toMatchObject({ ok: true });
+    const wrote = events(db).slice(before);
+    expect(latestLiveReceipt(db, s.rfp.rfp_id)).toBeUndefined();
+
+    vi.stubEnv("ASK_ACTS", "");
+    expect(undoTurn(db, atButton, turn_id)).toMatchObject({ ok: true, kept: [] });
+    expect(latestLiveReceipt(db, s.rfp.rfp_id)?.submission_receipt_id).toBe(receipt.submission_receipt_id);
+    expect(rfpOf(db, s.rfp.rfp_id).submission_state).toBe(stateBefore);
+    expect(added(db)!.trust_status).toBe(trustBefore);
+    const reversals = events(db).slice(before + wrote.length);
+    // The Library's own trust change is put back inside the receipt's reverse, so only the receipt's event names what it reverses.
+    expect(reversals.map((e) => e.metadata.reverses).filter(Boolean)).toEqual(wrote.filter((e) => e.event_type === "submission.receipt_withdrawn").map((e) => e.event_id));
   });
 });

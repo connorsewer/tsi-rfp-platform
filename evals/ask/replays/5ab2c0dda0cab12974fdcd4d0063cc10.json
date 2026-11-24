@@ -1,0 +1,77 @@
+{
+ "key": "5ab2c0dda0cab12974fdcd4d0063cc10",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_089ea7741d3690c8006b04dc5ca7b887d1809693601daace1e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_089ea7741d3690c8006b04dc5ca7b887d1809693601daace1e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_089ea7741d3690c8006b04dc5ca7b887d1809693601daace1e",
+   "delta": "Press the card and enter your own words describing where the response meets instruction #41. It will record your confirmation under your name; #41 is still open now. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_089ea7741d3690c8006b04dc5ca7b887d1809693601daace1e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_089ea7741d3690c8006b04dc5ca7b887d1809693601daace1e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11393,
+     "noCache": 3,
+     "cacheRead": 11145,
+     "cacheWrite": 245
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11393,
+     "input_tokens_details": {
+      "cache_write_tokens": 245,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 245
+      },
+      "cached_tokens": 11145
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11461
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_089ea7741d3690c8006b04dc5be4d087d1a0a254c3083e93f2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
