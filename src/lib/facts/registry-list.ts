@@ -1,5 +1,6 @@
 import type { FactUse, Proof, RegistryViewRow } from "@/lib/governance/registry";
 import type { FactLinkCount } from "@/lib/library/fact-links";
+import { NEEDS_SOURCE } from "./source";
 import type { Stewardship } from "./stewardship";
 
 /**
@@ -37,7 +38,8 @@ export function filterFacts<R extends RegistryRow>(rows: R[], p: FactListParams)
   const cycle = p.cycle ? Number(p.cycle) : null;
   return rows.filter(
     (r) =>
-      (!p.proof || r.proof.kind === p.proof) &&
+      // D-579: "Needs a source" is its own test, not a proof kind: a Verified fact may still need one.
+      (!p.proof || (p.proof === NEEDS_SOURCE ? r.no_source : r.proof.kind === p.proof)) &&
       (!p.check || r.steward.state === p.check) &&
       (!p.owner || (!r.superseded_by && (p.owner === NO_OWNER ? !r.steward.owner : r.steward.owner?.person_id === p.owner))) &&
       (cycle === null || (!r.superseded_by && r.steward.review_every_days === cycle)) &&

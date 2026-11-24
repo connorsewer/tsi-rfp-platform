@@ -159,6 +159,8 @@ export interface FactEvidence {
   };
   /** D-547: each TSI company that may keep its own value, with that value, or null when it reads TSI's. */
   companies: Array<{ company: string; name: string; value_text: string | null; reason: string | null }>;
+  /** D-579: the value was set in the app with no word on where it comes from (`hasNoSource`). */
+  no_source: boolean;
 }
 
 export interface RunEvidence {
@@ -316,6 +318,7 @@ function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
     fact: { fact_id: f.fact_id, label: f.label, value_text: f.value_text, unit: f.unit, source: f.source, governance: f.governance, as_of: f.as_of, note: f.note },
     proof: proofOf(v).label,
     source_label: v.source,
+    no_source: v.no_source,
     supersedes: v.supersedes,
     superseded_by: v.superseded_by,
     steward: factStewardship(db).get(fact_id)!,

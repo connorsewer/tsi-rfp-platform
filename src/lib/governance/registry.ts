@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry, requirements, response_items } from "@/lib/domain/schema";
 import { APP_SOURCE } from "@/lib/facts/terms";
+import { hasNoSource } from "@/lib/facts/source";
 import { sourceLabel } from "./numbers";
 import { effectiveFacts, type FactRow } from "@/lib/facts/resolve";
 
@@ -20,6 +21,8 @@ export interface RegistryViewRow {
   governance: string;
   note: string | null;
   pending_sign_off: boolean;
+  /** D-579: the value was set in the app with nothing said on where it comes from (`hasNoSource`). */
+  no_source: boolean;
   /** Set on an overlay row: the registry row it replaced. */
   supersedes: { fact_id: string; value_text: string } | null;
   /** Set on a registry row an overlay replaced. */
@@ -36,6 +39,7 @@ const view = (row: FactRow): RegistryViewRow => ({
   // Rows loaded before the wording changed still say "for the demo".
   note: row.note?.replace(/\s*for the demo/gi, "") ?? null,
   pending_sign_off: /pending/i.test(row.governance),
+  no_source: hasNoSource(row),
   supersedes: null,
   superseded_by: null,
 });
