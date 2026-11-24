@@ -59,7 +59,7 @@ import { AnswerOnlyMark, QuestionPrintLine } from "./question-print";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { SendGatesToExperts, type AskableGate, type DepartmentSendAct, type GateAskAct } from "./gate-ask";
-import { expertGroup, gateGroup, gateRouteWords } from "@/lib/extract/expert-groups";
+import { gateGroup, gateRouteWords } from "@/lib/extract/expert-groups";
 import { FileLists } from "./file-lists";
 import { ExportGates, type GatesExportActs } from "./gates-export";
 import { LeftOffList, leftOffCount, RemovedRows, removedCount } from "./off-list-views";
