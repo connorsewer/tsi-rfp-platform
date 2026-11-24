@@ -299,6 +299,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   rfp_save_details: null,
   // The RFP list marks no row; the next step shows in its Next column and on the handoff card.
   rfp_set_next_step: null,
+  set_document_format: null,
   // No page marks a person's or a subject area's row yet, so these light nothing; Today and People show the change.
   person_set_away: null,
   directory_name_person: null,
