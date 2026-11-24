@@ -289,6 +289,7 @@ export function RemoveRequirement({ rfpId, requirementId, name, words, remove, r
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
   const { offer } = useUndo();
   // D-352: the toast names the row by its first words, and its Undo (and ⌘Z) puts it back.
   const go = () => {
@@ -299,7 +300,7 @@ export function RemoveRequirement({ rfpId, requirementId, name, words, remove, r
       const r = await remove(rfpId, fd);
       if (!r.ok) return setError(r.message);
       const message = `Removed: ${firstWords(words)}`;
-      if (restore) offer({ message, undo: () => restore(rfpId, requirementId) });
+      if (restore) offer({ message, undo: async () => { const u = await restore(rfpId, requirementId); if (!u.ok) router.refresh(); return u; } });
       else toast(message);
       setOpen(false);
       onRemoved();
@@ -424,6 +425,7 @@ export function SplitRow({ rfpId, row, split, unsplit, startOpen = false }: { rf
   const [suggest, setSuggest] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
   const { offer } = useUndo();
   const pick = (i: number) => {
     const head = row.text.slice(0, i).trim();
@@ -448,7 +450,7 @@ export function SplitRow({ rfpId, row, split, unsplit, startOpen = false }: { rf
       if (!r.ok) return setError(r.message);
       const batch = r.batch;
       // Rule 9: the toast takes it back, while nobody has worked on either row since.
-      if (unsplit && batch) offer({ message: r.message, undo: () => unsplit(rfpId, batch) });
+      if (unsplit && batch) offer({ message: r.message, undo: async () => { const u = await unsplit(rfpId, batch); if (!u.ok) router.refresh(); return u; } });
       else toast(r.message);
       setOpen(false);
     });

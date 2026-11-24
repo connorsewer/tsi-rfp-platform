@@ -62,7 +62,7 @@ function useRun(rfpId: string, place?: Act, unread?: Act, unconfirm?: Act) {
       if (!r.ok) return void toast.error(r.message);
       if (place && r.placed?.length) offer({ message: r.message, undo: () => back(r.placed!) });
       // D-248: a read replaces the last read's suggestions, so its toast offers them back.
-      else if (unread && r.read) offer({ message: r.message, undo: () => unread(rfpId, form({ ai_run_id: r.read! })) });
+      else if (unread && r.read) offer({ message: r.message, undo: async () => { const u = await unread(rfpId, form({ ai_run_id: r.read! })); if (!u.ok) router.refresh(); return u; } });
       else toast(r.message);
     });
   };
@@ -207,7 +207,7 @@ export function PlacePicked({ rfpId, ids, own, place, unplace, onDone }: { rfpId
     start(async () => {
       const r = (await place(rfpId, form({ requirement_ids: ids.join(","), destination }))) as Awaited<ReturnType<Act>> & { batch?: string };
       const batch = r.batch;
-      if (r.ok && unplace && batch) offer({ message: r.message, undo: () => unplace(rfpId, batch) });
+      if (r.ok && unplace && batch) offer({ message: r.message, undo: async () => { const u = await unplace(rfpId, batch); if (!u.ok) router.refresh(); return u; } });
       else if (r.ok) toast(r.message);
       else toast.error(r.message);
       if (r.ok) onDone();
