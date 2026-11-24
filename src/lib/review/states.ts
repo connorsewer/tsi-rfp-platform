@@ -109,7 +109,8 @@ export function editResponse(db: Db, input: { response_item_id: string; response
 /**
  * An older version's words come back as the next version, under the name of the
  * person who restored them. History is never rewritten: every version stays. Like an edit, it
- * clears an approval, and the checks read it again.
+ * clears an approval, and the checks read it again. D-563: the newest version's fields stay; a version
+ * with the same words comes back for its fields alone.
  */
 export function restoreVersion(db: Db, input: { response_item_id: string; actor_id: string }): StateResult {
   const older = load(db, input.response_item_id);
@@ -210,6 +211,9 @@ function nextVersion(
   const at = new Date().toISOString();
   // The checks read the words: a graphic, a field beside them, or a version brought back for its fields alone (D-563) leaves what they found standing.
   const sameWords = !!input.figure || !!input.field || (!!input.restored && input.response_text === latest.response_text);
+  // D-563: a restore of older words keeps the newest version's fields, so a value set since is never emptied; only a
+  // restore for the fields alone (the same words) brings back the older version's fields.
+  const fieldsFrom = input.restored && !sameWords ? latest : from;
   // Two saves in the same instant both pass the stale check; writeVersion gives the loser the same refusal.
   const written = writeVersion(db, { requirement_id: latest.requirement_id, open: latest.version }, () => {
     const row = db
@@ -218,7 +222,7 @@ function nextVersion(
         // Sources and routing ride along; approval and every check belong to the old text.
         ...from,
         // D-563: the row's other cells ride along as the words do, unless this version sets one.
-        ...carriedFields(from, input.field && { [input.field.cell]: input.field.value }),
+        ...carriedFields(fieldsFrom, input.field && { [input.field.cell]: input.field.value }),
         status: isApprovedStatus(latest.status) ? "needs_domain_review" : latest.status,
         owner_approved_by: null,
         owner_approved_at: null,

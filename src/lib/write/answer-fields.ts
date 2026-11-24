@@ -56,7 +56,12 @@ export function fieldSetPreview(db: Db, i: { rfp_id: string; requirement_id: str
   const after = i.value.trim();
   if (before === after) return refuse("invalid_input", `${field.label} for ${named(q)} already says that.`);
   return {
-    says: after ? `Put “${clipAtWord(after, 120)}” in ${fieldName(field)} for ${named(q)}, as version ${a.version + 1}` : `Empty ${fieldName(field)} for ${named(q)}, as version ${a.version + 1}`,
+    // The card shows the value now in the cell beside the new one, as a change of any other value does.
+    says: !after
+      ? `Empty ${fieldName(field)} for ${named(q)}, now “${clipAtWord(before, 120)}”, as version ${a.version + 1}`
+      : before
+        ? `Change ${fieldName(field)} for ${named(q)} from “${clipAtWord(before, 120)}” to “${clipAtWord(after, 120)}”, as version ${a.version + 1}`
+        : `Put “${clipAtWord(after, 120)}” in ${fieldName(field)} for ${named(q)}, which is empty now, as version ${a.version + 1}`,
     shows: { question: named(q), field: field.label, cell: field.cell, before, after },
     versions: { ...answerVersion(q, a), [`response_items:${a.response_item_id}`]: digest(a.version, a.fields ?? null) },
     // The field's name is the buyer's header.

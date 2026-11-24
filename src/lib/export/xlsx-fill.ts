@@ -211,10 +211,11 @@ export async function fillQuestionnaire(
     });
 
     // D-563: the row's other cells, each under the buyer's header, in the final file only: a working copy comes back by its
-    // answer cells alone. Merged or formula cells are left out and said; an empty value writes nothing.
+    // answer cells alone. Merged or formula cells, and a cell that already holds the buyer's words, are left out and said;
+    // an empty value writes nothing.
     if (!working)
       for (const f of fieldWrites(requirement, answer)) {
-        writes.push({ sheet: slot.sheet, cell: f.cell, text: f.text, optional: true });
+        writes.push({ sheet: slot.sheet, cell: f.cell, text: f.text, optional: true, only_empty: true });
         fieldCells.set(`${slot.sheet}!${f.cell}`, { requirement, label: f.label });
         written.push({ requirement_id: requirement.requirement_id, source_label: requirement.source_label, sheet: slot.sheet, cell: f.cell, characters: f.text.length, read_back: "" });
       }
@@ -264,7 +265,7 @@ export async function fillQuestionnaire(
   const left = new Set(out.skipped.map((k) => `${k.sheet}!${k.cell}`));
   for (const k of out.skipped) {
     const f = fieldCells.get(`${k.sheet}!${k.cell}`);
-    if (f) unslotted.push({ requirement_id: f.requirement.requirement_id, source_label: f.requirement.source_label, requirement_text: rowsAsWords(f.requirement.requirement_text), reason: `${f.label} (${k.cell}) is not in the file: ${k.reason} Type it into the buyer's spreadsheet by hand.` });
+    if (f) unslotted.push({ requirement_id: f.requirement.requirement_id, source_label: f.requirement.source_label, requirement_text: rowsAsWords(f.requirement.requirement_text), reason: k.held ? `${f.label} (${k.cell}) holds the buyer's words, so Signet left it.` : `${f.label} (${k.cell}) is not in the file: ${k.reason} Type it into the buyer's spreadsheet by hand.` });
   }
   for (let i = written.length - 1; i >= 0; i--) if (left.has(`${written[i].sheet}!${written[i].cell}`)) written.splice(i, 1);
   for (let i = workingCells.length - 1; i >= 0; i--) if (left.has(`${workingCells[i].sheet}!${workingCells[i].cell}`)) workingCells.splice(i, 1);

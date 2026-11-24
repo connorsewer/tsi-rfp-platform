@@ -9,7 +9,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { runAction } from "@/lib/actions/define";
 import { openDb, type Db } from "@/lib/domain/db";
 import { package_items, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
-import { REQUIREMENT_TABS, requirementTabsWorkbook } from "@/lib/ingest/__fixtures__/requirement-tabs";
+import { PRICING_SET_BY_BUYER, REQUIREMENT_TABS, requirementTabsWorkbook } from "@/lib/ingest/__fixtures__/requirement-tabs";
 import { njngLikeWorkbook } from "@/lib/export/__fixtures__/njng-like";
 import { decomposeRequirements } from "@/lib/extract/requirements";
 import { editRequirement } from "@/lib/extract/edit";
@@ -21,6 +21,7 @@ import { approveResponse, editResponse, restoreVersion, writeResponse } from "@/
 import { readView, VIEWS } from "@/lib/ask/views";
 import { answerDetail } from "./answers";
 import { ANSWER_FIELD_ACTIONS } from "./answer-field-actions";
+import { fieldSetPreview } from "./answer-fields";
 
 const NEIL: Principal = { person_id: "p-neil", actor_id: "neil", role: "writer", via: "button", correlation_id: "c-1" };
 const dirs: string[] = [];
@@ -72,6 +73,9 @@ async function answer(c: Ctx, text: string, words: string, fields: Record<string
   }
   return q;
 }
+
+/** The Filing fees row, whose fee cell the buyer filled: the row's words include what the buyer wrote beside them. */
+const filingFees = (c: Ctx) => c.db.select().from(requirements).all().find((r) => r.requirement_text.startsWith("Filing fees"))!;
 
 const approve = (c: Ctx, requirement_id: string) => expect(approveResponse(c.db, { response_item_id: newest(c.db, requirement_id).response_item_id, actor_id: "neil" }).ok).toBe(true);
 
@@ -140,28 +144,32 @@ describe("a row's other cells in the buyer's spreadsheet (D-563)", () => {
     expect(edited.ok && edited.response_item.fields).toEqual({ C4: "Birch Water District" });
     await runAction(ANSWER_FIELD_ACTIONS.answer_field_set, NEIL, { rfp_id: c.rfp_id, requirement_id: customer.requirement_id, version: 3, cell: "D4", value: "Cobalt Credit Union" }, { db: c.db });
     expect(newest(c.db, customer.requirement_id)).toMatchObject({ version: 4, response_text: "Avery Freight Lines, Inc.", fields: { C4: "Birch Water District", D4: "Cobalt Credit Union" } });
-    // Version 2 differs from the newest by its words and a field: bringing it back brings back both.
+    // Version 2 differs from the newest by its words: bringing back its words keeps the newest version's fields, so D4,
+    // filled after version 2, is not emptied.
     const back = restoreVersion(c.db, { response_item_id: v2.response_item_id, actor_id: "neil" });
-    expect(back.ok && [back.response_item.response_text, back.response_item.fields]).toEqual(["Avery Freight Lines", { C4: "Birch Water District" }]);
-    // A version whose words match and whose fields differ can still be brought back.
-    const v4 = c.db.select().from(response_items).where(eq(response_items.version, 4)).get()!;
-    const again = editResponse(c.db, { response_item_id: newest(c.db, customer.requirement_id).response_item_id, response_text: "Avery Freight Lines, Inc.", actor_id: "neil" });
-    expect(again.ok).toBe(true);
-    const restored = restoreVersion(c.db, { response_item_id: v4.response_item_id, actor_id: "neil" });
-    expect(restored.ok && restored.response_item.fields).toEqual({ C4: "Birch Water District", D4: "Cobalt Credit Union" });
+    expect(back.ok && [back.response_item.version, back.response_item.response_text, back.response_item.fields]).toEqual([5, "Avery Freight Lines", { C4: "Birch Water District", D4: "Cobalt Credit Union" }]);
+    // D4 is emptied; version 5 has the same words and differs by its cells, so bringing it back brings back its cells.
+    await runAction(ANSWER_FIELD_ACTIONS.answer_field_set, NEIL, { rfp_id: c.rfp_id, requirement_id: customer.requirement_id, version: 5, cell: "D4", value: "" }, { db: c.db });
+    expect(newest(c.db, customer.requirement_id)).toMatchObject({ version: 6, fields: { C4: "Birch Water District" } });
+    const restored = restoreVersion(c.db, { response_item_id: back.ok ? back.response_item.response_item_id : "", actor_id: "neil" });
+    expect(restored.ok && [restored.response_item.response_text, restored.response_item.fields]).toEqual(["Avery Freight Lines", { C4: "Birch Water District", D4: "Cobalt Credit Union" }]);
   });
 
   it("takes a field off the row: it is not written, it stays off when the file is read again, and Undo puts it back", async () => {
     const c = await tabs();
     const customer = await answer(c, "Customer", "Avery Freight Lines", { C4: "Birch Water District", D4: "Cobalt Credit Union" });
     approve(c, customer.requirement_id);
+    await fillQuestionnaire(c.db, c.rfp_id, c.item.package_item_id, "export.fillQuestionnaire", { reuse: true });
+    expect((await fillQuestionnaire(c.db, c.rfp_id, c.item.package_item_id, "export.fillQuestionnaire", { reuse: true })).reused).toBeDefined();
     const off = (await runAction(ANSWER_FIELD_ACTIONS.answer_field_off, NEIL, { rfp_id: c.rfp_id, requirement_id: customer.requirement_id, cell: "D4" }, { db: c.db })) as { ok: boolean; batch: string };
     expect(off).toMatchObject({ ok: true, batch: expect.any(String) });
     expect(c.row("Customer").answer_slot?.fields).toEqual([{ cell: "C4", label: "REFERENCE #2" }]);
     // The approval stands: the words and values did not change, only where Signet writes.
     expect(newest(c.db, customer.requirement_id).status).toBe("approved");
 
-    const fill = await fillQuestionnaire(c.db, c.rfp_id, c.item.package_item_id);
+    // Taking a cell off changes the file, so the download is a new file, not the one made before.
+    const fill = await fillQuestionnaire(c.db, c.rfp_id, c.item.package_item_id, "export.fillQuestionnaire", { reuse: true });
+    expect(fill.reused).toBeUndefined();
     expect(fill.written.map((w) => w.cell)).toEqual(["B4", "C4"]);
     expect((await cellsOf(fill.path))(REQUIREMENT_TABS.references, "D4")).toBe("");
 
@@ -199,6 +207,45 @@ describe("a row's other cells in the buyer's spreadsheet (D-563)", () => {
     expect(exportPage(c.db, c.rfp_id)!.emptyFields).toBe(1);
     const fill = await fillQuestionnaire(c.db, c.rfp_id, c.item.package_item_id);
     expect(fill.written.map((w) => w.cell)).toEqual(["B4", "C4"]);
+  });
+
+  it("gives no box for a cell where the buyer already put words, and keeps the box on the rows where it is empty", async () => {
+    const c = await tabs();
+    const filing = filingFees(c);
+    expect(filing.answer_slot).toMatchObject({ sheet: REQUIREMENT_TABS.pricing, cell: "D6" });
+    expect(filing.answer_slot?.fields).toBeUndefined();
+    expect(answerDetail(c.db, c.rfp_id, filing.requirement_id)!.requirement.fields).toEqual([]);
+    expect(c.row("Collecting large balances").answer_slot?.fields).toEqual([{ cell: "C5", label: "Fee Structure & Rate" }]);
+  });
+
+  it("never writes over the buyer's words in a field cell: the fill leaves the cell and says so, and writes the rest", async () => {
+    const c = await tabs();
+    const filing = filingFees(c);
+    // A row read before the reader knew the cell held words still names it as a field.
+    c.db.update(requirements).set({ answer_slot: { ...filing.answer_slot!, label: "COMMENT", fields: [{ cell: "C6", label: "Fee Structure & Rate" }] } }).where(eq(requirements.requirement_id, filing.requirement_id)).run();
+    await answer(c, filing.requirement_text, "We pass filing fees through at cost.", { C6: "At cost" });
+    approve(c, filing.requirement_id);
+
+    const fill = await fillQuestionnaire(c.db, c.rfp_id, c.item.package_item_id);
+    const at = await cellsOf(fill.path);
+    expect([at(REQUIREMENT_TABS.pricing, "C6"), at(REQUIREMENT_TABS.pricing, "D6")]).toEqual([PRICING_SET_BY_BUYER, "We pass filing fees through at cost."]);
+    expect(fill.written.map((w) => w.cell)).toEqual(["D6"]);
+    expect(fill.unslotted).toEqual([expect.objectContaining({ requirement_id: filing.requirement_id, reason: "Fee Structure & Rate (C6) holds the buyer's words, so Signet left it." })]);
+  });
+
+  it("shows the value now in the cell beside the new one on Ask's card", async () => {
+    const c = await tabs();
+    const customer = await answer(c, "Customer", "Avery Freight Lines", { C4: "Birch Water District" });
+    const at = { rfp_id: c.rfp_id, requirement_id: customer.requirement_id, version: newest(c.db, customer.requirement_id).version, cell: "C4" };
+    const change = fieldSetPreview(c.db, { ...at, value: "Delta Hospital" });
+    expect(change).toMatchObject({ shows: { field: "REFERENCE #2", before: "Birch Water District", after: "Delta Hospital" } });
+    expect("says" in change && change.says).toMatch(/from “Birch Water District” to “Delta Hospital”/);
+    const empty = fieldSetPreview(c.db, { ...at, value: "" });
+    expect(empty).toMatchObject({ shows: { before: "Birch Water District", after: "" } });
+    expect("says" in empty && empty.says).toContain("“Birch Water District”");
+    const first = fieldSetPreview(c.db, { ...at, cell: "D4", value: "Cobalt Credit Union" });
+    expect(first).toMatchObject({ shows: { before: "", after: "Cobalt Credit Union" } });
+    expect("says" in first && first.says).toContain("empty now");
   });
 
   it("leaves a sheet with one answer cell per row as it was: no fields, and the same cells filled", async () => {
