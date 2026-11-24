@@ -52,7 +52,10 @@ const tiesOf = (db: Db, id: string) =>
       .sort(),
   );
 
-function tiePreview(db: Db, i: { rfp_id: string; exhibit_id: string; requirement_id: string }, untie: boolean): Preview {
+/** Which of an exhibit's two acts on a requirement the card is for. */
+type TieAct = "tie" | "untie";
+
+function tiePreview(db: Db, i: { rfp_id: string; exhibit_id: string; requirement_id: string }, act: TieAct): Preview {
   const x = onIt(db, i.rfp_id, i.exhibit_id);
   if (!x) return GONE();
   const req = requirementOf(db, i.rfp_id, i.requirement_id);
@@ -62,10 +65,10 @@ function tiePreview(db: Db, i: { rfp_id: string; exhibit_id: string; requirement
     .from(exhibit_ties)
     .where(and(eq(exhibit_ties.exhibit_id, i.exhibit_id), eq(exhibit_ties.requirement_id, i.requirement_id), isNull(exhibit_ties.untied_at)))
     .get();
-  if (untie && !tied) return nope(`Nothing changed: ${quoted(x.name)} is not tied to ${req.label}.`);
-  if (!untie && tied) return nope(`Nothing changed: ${quoted(x.name)} is already tied to ${req.label}.`);
+  if (act === "untie" && !tied) return nope(`Nothing changed: ${quoted(x.name)} is not tied to ${req.label}.`);
+  if (act === "tie" && tied) return nope(`Nothing changed: ${quoted(x.name)} is already tied to ${req.label}.`);
   return {
-    says: untie ? `Untie ${quoted(x.name)} from ${req.label}` : `Tie ${quoted(x.name)} to ${req.label}`,
+    says: act === "untie" ? `Untie ${quoted(x.name)} from ${req.label}` : `Tie ${quoted(x.name)} to ${req.label}`,
     shows: { exhibit: x.name, requirement: req.label },
     versions: { ...x.versions, [`exhibit_ties:${i.exhibit_id}`]: tiesOf(db, i.exhibit_id) },
   };
@@ -212,7 +215,7 @@ export const EXHIBIT_ACTIONS = {
     who: "writer",
     undo: "reversed",
     input: z.object({ rfp_id, exhibit_id, requirement_id }),
-    preview: (i, { db }) => tiePreview(db, i, false),
+    preview: (i, { db }) => tiePreview(db, i, "tie"),
     refresh: pages,
     run: (i, { db, principal }) => tieExhibit(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -225,7 +228,7 @@ export const EXHIBIT_ACTIONS = {
     who: "writer",
     undo: "reversed",
     input: z.object({ rfp_id, exhibit_id, requirement_id }),
-    preview: (i, { db }) => tiePreview(db, i, true),
+    preview: (i, { db }) => tiePreview(db, i, "untie"),
     refresh: pages,
     run: (i, { db, principal }) => untieExhibit(db, { ...i, actor_id: principal.actor_id }),
   }),

@@ -48,7 +48,7 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
   "/settings/crm": ["crm_record_release", "crm_sync"],
   "/settings/people": ["area_create", "area_remove", "area_rename", "area_set_cover", "department_archive", "department_create", "department_member_add", "department_member_remove", "department_rename", "expert_page_new", "expert_page_stop", "person_set_away"],
   "/settings/system": ["portal_watch_run"],
-  "/today": ["answer_approve", "answer_run_checks", "answer_send_back", "bid_decision_record", "crm_match_decide", "department_reminder_copy", "directory_name_person", "expert_page_new", "expert_reminder_copy", "extracted_field_confirm", "extracted_field_not_stated", "final_qa_sign_off", "final_qa_start", "gate_record", "gate_record_suggested", "gate_record_suggested_undo", "intake_add_to_rfp", "intake_convert", "intake_review", "intake_route_link_again", "library_entry_decide_trust", "package_attest", "package_set_method", "people_move_leaver_work", "plan_confirm", "plan_unconfirm", "recheck_packet_make", "rfp_assign_owner", "rfp_settle_past_deadline", "sme_answer_record", "sme_question_send", "stage_checks_confirm", "use_expert_copy"],
+  "/today": ["answer_approve", "answer_run_checks", "answer_send_back", "bid_decision_record", "crm_match_decide", "department_reminder_copy", "directory_name_person", "expert_page_new", "expert_reminder_copy", "extracted_field_confirm", "extracted_field_not_stated", "final_qa_sign_off", "final_qa_start", "gate_record", "gate_record_suggested", "gate_record_suggested_undo", "intake_add_to_rfp", "intake_convert", "intake_review", "intake_route_link_again", "library_entry_decide_trust", "package_attest", "people_move_leaver_work", "plan_confirm", "plan_unconfirm", "recheck_packet_make", "rfp_assign_owner", "rfp_settle_past_deadline", "sme_answer_record", "sme_question_send", "use_expert_copy"],
 };
 
 /** Acts Ask takes that no page's button does, with the pages whose records they change. */
@@ -57,6 +57,9 @@ export const ASK_ONLY_PAGES: Record<string, readonly string[]> = {
   answer_revise: ["/rfps/[rfp_id]/drafting", "/rfps/[rfp_id]/drafting/document", "/rfps/[rfp_id]/review", "/rfps/[rfp_id]/review/approve"],
   // D-421: a writer's own words from their message go in on Ask's card; on a page they type them with Edit.
   answer_add_words: ["/rfps/[rfp_id]/drafting", "/rfps/[rfp_id]/drafting/document", "/rfps/[rfp_id]/review"],
+  // D-567: which rows an answer covers is said in Ask for now; the Draft page's outline takes it next.
+  answer_cover: ["/rfps/[rfp_id]/requirements", "/rfps/[rfp_id]/drafting/matrix"],
+  answer_uncover: ["/rfps/[rfp_id]/requirements", "/rfps/[rfp_id]/drafting/matrix"],
   // D-217: a table's own button and Insights' Remove go through /api/insights/tables, which isn't a page's
   // action; ask_show's table is offered for keeping wherever it's drawn (act-find.ts' TAKES).
   insights_keep_table: ["/insights"],

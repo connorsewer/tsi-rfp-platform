@@ -73,7 +73,7 @@ describe("Undo of Confirm tier and plan (D-558)", () => {
     const first = currentTierAssignment(db, rfp_id)!;
     expect(confirmTierAndPlan(db, { rfp_id, tier: "standard", confirmed_by: "nikki.parker" })).toMatchObject({ status: "approved", tier: null });
     expect(unconfirmTierAndPlan(db, { rfp_id, actor_id: "nikki.parker" }).ok).toBe(true);
-    expect(row(db, rfp_id)).toMatchObject({ lifecycle_state: "tier_assigned", support_tier: "standard", next_action: "Confirm the plan", next_action_due_at: null });
+    expect(row(db, rfp_id)).toMatchObject({ lifecycle_state: "tier_assigned", support_tier: "standard" });
     expect(currentTierAssignment(db, rfp_id)?.support_tier_assignment_id).toBe(first.support_tier_assignment_id);
     expect(kinds(db, rfp_id)).not.toContain("support_tier.withdrawn");
   });

@@ -69,7 +69,7 @@ export function ExportGates({ rfpId, rows, file, actorName, acts }: { rfpId: str
   }, [open, format, key, picked.length]);
 
   const item = () => <DropdownMenuItem onClick={() => setOpen(true)}>Download gates</DropdownMenuItem>;
-  const inMore = useToolbarAct(item, gates.length > 0);
+  const inMore = useToolbarAct(item, { shown: gates.length > 0 });
   if (gates.length === 0) return null;
 
   const download = () =>

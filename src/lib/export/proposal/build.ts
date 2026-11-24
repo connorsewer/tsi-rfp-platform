@@ -5,7 +5,6 @@ import { figureFiles } from "@/lib/exhibits/figure-files";
 import { figureIds } from "@/lib/exhibits/figures";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { withoutReversed } from "@/lib/actions/reverse";
-import { stageOfState } from "@/lib/rfp/stages";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { document_passages, people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
@@ -21,7 +20,7 @@ import { crmBuyerContact, crmDealOwner } from "@/lib/rfp/crm-tracked";
 import { foundField } from "@/lib/decide/kickoff";
 import { personMatcher } from "@/lib/rfp/zoho-import";
 import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
-import { zoneOr } from "@/lib/time/zone";
+import { readInstant, zoneOr } from "@/lib/time/zone";
 import { printedMatrix } from "../matrix";
 import { exportKey, lastEvent, recordEvent } from "../paths";
 import { formatTag, normalizeText, textForMode, type FieldTag } from "../word-tags";
@@ -114,8 +113,8 @@ export const LETTER_MAX = 6_000;
 
 type Rfp = typeof rfp_opportunities.$inferSelect;
 
-/** Approved answers are the default once the RFP is ready to submit; before that, the latest. */
-export const defaultAnswers = (state: string): AnswerSource => (["submit", "debrief"].includes(stageOfState(state)) ? "approved" : "latest");
+/** D-565: each question's newest answer at every stage. "approved" is only ever a person's own choice, never the default. */
+export const DEFAULT_ANSWERS: AnswerSource = "latest";
 
 /** "RFP 26-26" reads "RFP No. RFP 26-26" in the template; the number alone reads right. */
 export function rfpNumber(solicitation: string | null): string {
@@ -147,8 +146,8 @@ export const NO_PERSON_SALUTATION = "Evaluation Committee";
 /** "October 19, 2026", the date in the RFP's own zone. */
 export function proposalDate(deadline: string | null, zone: string | null): string {
   if (!deadline) return "";
-  const at = new Date(deadline);
-  if (Number.isNaN(at.getTime())) return "";
+  const at = readInstant(deadline, zone);
+  if (!at) return "";
   return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: zoneOr(zone) }).format(at);
 }
 
@@ -317,7 +316,7 @@ export function proposalSettings(db: Db, rfp_id: string): { settings: ProposalSe
     template,
     cover: "editorial",
     lockup: TEMPLATES[template].lockups ? defaultLockup(rfp.line_of_business) : "tsi",
-    answers: defaultAnswers(rfp.lifecycle_state),
+    answers: DEFAULT_ANSWERS,
     fields: defaultFields(db, rfp, template),
   };
   const fields = { ...defaults.fields, ...saved.fields };
@@ -369,7 +368,7 @@ export function saveProposalSettings(db: Db, input: { rfp_id: string; actor_id: 
     template: defaultTemplate(rfp),
     cover: "editorial",
     lockup: TEMPLATES[template].lockups ? defaultLockup(rfp.line_of_business) : "tsi",
-    answers: defaultAnswers(rfp.lifecycle_state),
+    answers: DEFAULT_ANSWERS,
     fields: defaultFields(db, rfp, template),
   };
   // D-414: the body a person sees on the page is its start from the details as saved, so an untouched box is not saved as theirs.

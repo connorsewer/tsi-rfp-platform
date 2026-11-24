@@ -55,20 +55,34 @@ export interface QuestionnaireLayout {
   question_rows: number[];
   /**
    * D-451: the buyer's X columns (NJNG: "YES (PARTIAL)", "YES (FULLY)", "NO", and "ADDITIONAL COST"), as
-   * column letters. Only when the header has all three of partial, fully and no; cost only when it has one.
+   * column letters. Only when the header has all three of partial, fully and no, or a Meets / Does Not Meet pair (D-562); cost only when it has one.
    */
   mark_columns: MarkColumns | null;
+  /** D-563: the answer column's header in the buyer's words ("REFERENCE #1", "COMMENT"), or null when it has none. */
+  answer_label: string | null;
+  /**
+   * D-563: the row's other cells to fill, each under its header in the buyer's words: the rest of a grid
+   * ("REFERENCE #2", "REFERENCE #3") or a field beside the answer ("Fee Structure & Rate"). Empty on most sheets.
+   */
+  field_columns: Array<{ column: number; letter: string; label: string }>;
   row_count: number;
 }
 
-/** Column letters, plus the cost column's header in the buyer's own words, which Draft shows as its label. */
-export interface MarkColumns { partial: string; fully: string; no: string; cost?: string; cost_label?: string }
+/**
+ * Column letters, plus the cost column's header in the buyer's own words, which Draft shows as its label.
+ * A sheet with two marks (D-562: "Does Not Meet Qualification" / "Meets Qualification") has no partial column,
+ * and `words` keeps each mark's header in the buyer's words, which Draft shows on its choices.
+ */
+export interface MarkColumns { partial?: string; fully: string; no: string; cost?: string; cost_label?: string; words?: { fully: string; no: string } }
 
 const MARK_PARTIAL = /^yes\b.*\bpartial(ly)?\b/i;
 const MARK_FULLY = /^yes\b.*\bfully\b/i;
 // "NO" exactly: "No." heads an item number column (ID_HEADER), never a mark.
 const MARK_NO = /^no$/i;
 const MARK_COST = /^additional\s+costs?\b/i;
+// D-562: "Meets Requirement" / "Does Not Meet Requirement", "Meets Qualification" / "Does Not Meet Qualification".
+const MARK_MEETS = /^meets\b/i;
+const MARK_DOES_NOT_MEET = /^does\s+not\s+meet\b/i;
 
 /** D-451: the exactly-one set of X columns on a header row, and the optional additional cost column. Each must be one column only. */
 export function markColumns(header: string[]): MarkColumns | null {
@@ -81,15 +95,27 @@ export function markColumns(header: string[]): MarkColumns | null {
     const c = at(re);
     return c ? columnLetter(c) : null;
   };
+  const cost = at(MARK_COST);
+  const costPart = cost ? { cost: columnLetter(cost), cost_label: words(header[cost - 1]) } : {};
   const partial = one(MARK_PARTIAL);
   const fully = one(MARK_FULLY);
   const no = one(MARK_NO);
-  if (!partial || !fully || !no) return null;
-  const cost = at(MARK_COST);
-  return { partial, fully, no, ...(cost ? { cost: columnLetter(cost), cost_label: words(header[cost - 1]) } : {}) };
+  if (partial && fully && no) return { partial, fully, no, ...costPart };
+  // Two marks: Meets is "fully", Does Not Meet is "no", each shown in the buyer's words.
+  const meets = at(MARK_MEETS);
+  const doesNot = at(MARK_DOES_NOT_MEET);
+  if (!meets || !doesNot) return null;
+  return { fully: columnLetter(meets), no: columnLetter(doesNot), ...costPart, words: { fully: words(header[meets - 1]), no: words(header[doesNot - 1]) } };
 }
 
-const QUESTION_HEADER = /requirement|crit[ie]+r|question|capabilit|outcome|description|item/i;
+// D-563: "INFORMATION REQUESTED" heads the labels of a references grid.
+const QUESTION_HEADER = /requirement|crit[ie]+r|question|capabilit|outcome|description|item|requested/i;
+/**
+ * D-563: a column the buyer keeps for itself is never a cell TSI fills: its scoring, its notes, its own
+ * clarifications, and a header that is only a date ("Date", "Date Requested").
+ */
+const BUYER_USE = /score|points|weight|evaluat|reviewer|for\s.*\buse\b|office use|internal use|buyer|purchaser|agency|owner|clarification/i;
+const DATE_ONLY = /^date(\s+(requested|received|issued|asked|answered|submitted))?$/i;
 // NJNG Appendix 1 heads its answer column "COMMENTS / EVIDENCE".
 const ANSWER_HEADER = /substantiation|answer|response|vendor comment|proponent comment|explanation|^comments?\b|evidence/i;
 const YES_NO_HEADER = /yes\s*\/\s*no|\(y\/n\)|fully meets|compliance|comply/i;
@@ -156,7 +182,15 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
   if (usingHeader) {
     const candidates = header.flatMap((h, idx) => (h && QUESTION_HEADER.test(h) && idx + 1 !== id_column ? [idx + 1] : []));
     const notAnswers = candidates.filter((c) => !ANSWER_HEADER.test(header[c - 1]) && !MARK_HEADER.test(header[c - 1]));
-    const pool = notAnswers.length ? notAnswers : candidates;
+    // D-561: the question header can name a section ("A - Setup") or be empty, so the only question words left on
+    // the header may be a mark column's ("Meets Requirement"). The mark is never the question:
+    // the question is then the column with the most words that no header names as an id, answer, mark or choice.
+    const sideColumn = (c: number) => {
+      const h = header[c - 1];
+      return c === id_column || (!!h && (ANSWER_HEADER.test(h) || MARK_HEADER.test(h) || YES_NO_HEADER.test(h) || OPTIONS_HEADER.test(h)));
+    };
+    const byWords = Array.from({ length: maxCol }, (_, i) => i + 1).filter((c) => !sideColumn(c) && totalLen[c] > 0);
+    const pool = notAnswers.length ? notAnswers : byWords.length ? byWords : candidates;
     for (const c of pool) if (question_column === null || totalLen[c] > totalLen[question_column]) question_column = c;
   }
   if (!question_column) {
@@ -213,12 +247,35 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
   // NJNG: when most rows carry an item number, a row without one continues the item above it (a list of statuses, a second sentence) and has no answer cell of its own.
   const numbered = rowsWithWords.filter((r) => r.id && r.id !== r.q).length;
   const itemsAreNumbered = id_column !== null && numbered >= rowsWithWords.length * 0.5;
+  // D-561: a second section may repeat the header row inside the sheet ("Item No." | "B - Reports" |
+  // "Does Not Meet Requirement" | "Meets Requirement"). It is a heading, never a question with an answer cell.
+  // Answer and yes/no cells are left out of the count: a template may print "Response" or "Yes/No" in them as a placeholder.
+  const idHeader = id_column ? header[id_column - 1] : "";
+  const repeatsHeader = (r: number, id: string) =>
+    (id !== "" && id === idHeader) ||
+    header.filter((h, idx) => h && idx + 1 !== answer_column && idx + 1 !== yes_no_column && text(r, idx + 1).trim() === h).length >= 2;
   const question_rows: number[] = [];
   for (const { rowNumber, q, id, a } of rowsWithWords) {
     // Merged section headings repeat the same text across the question and answer (or id) columns.
     if ((a && a === q) || (id && id === q)) continue;
+    if (repeatsHeader(rowNumber, id)) continue;
     if (itemsAreNumbered && !id) continue;
     question_rows.push(rowNumber);
+  }
+
+  // D-563: the row's other cells to fill. A headed column that is not the question, id, answer, yes/no, choice or mark
+  // column, and is empty on most question rows: the rest of a grid ("REFERENCE #2") or a field ("Fee Structure & Rate").
+  const marks = usingHeader ? markColumns(header) : null;
+  const markLetters = new Set(marks ? [marks.partial, marks.fully, marks.no, marks.cost].filter(Boolean) : []);
+  const field_columns: QuestionnaireLayout["field_columns"] = [];
+  if (usingHeader && answer_column && question_rows.length) {
+    for (let c = 1; c <= maxCol; c++) {
+      const h = header[c - 1];
+      if (!h || c === question_column || c === answer_column || c === id_column || c === yes_no_column || optionColumns.includes(c)) continue;
+      if (MARK_HEADER.test(h) || markLetters.has(columnLetter(c)) || BUYER_USE.test(h) || DATE_ONLY.test(h.trim())) continue;
+      const filled = question_rows.filter((r) => text(r, c).trim()).length;
+      if (filled / question_rows.length < 0.5) field_columns.push({ column: c, letter: columnLetter(c), label: h });
+    }
   }
 
   return {
@@ -233,7 +290,9 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
     answer_by,
     yes_no_column,
     question_rows,
-    mark_columns: usingHeader ? markColumns(header) : null,
+    mark_columns: marks,
+    answer_label: usingHeader && answer_column ? header[answer_column - 1] || null : null,
+    field_columns,
     row_count: dataRows,
   };
 }

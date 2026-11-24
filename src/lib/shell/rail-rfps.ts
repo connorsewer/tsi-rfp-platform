@@ -1,3 +1,4 @@
+import { instantMs } from "@/lib/time/zone";
 import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { isLive } from "@/lib/rfp/lifecycle";
@@ -52,7 +53,7 @@ export function railRfps(db: Db, who: string | Viewer, acts: Act[], now: Date = 
     // The RFPs count's own live rule (D-088): a sent, closed or duplicate bid leaves the rail.
     .filter((r) => isLive(r.lifecycle_state) && !hidden.has(r.rfp_id))
     .filter((r) => viewer.keeper || rank.has(r.rfp_id) || isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe))
-    .map((r) => ({ r, name: wholeWhenCut(r), rank: rank.get(r.rfp_id) ?? NO_ACT, at: r.submission_deadline ? new Date(r.submission_deadline).getTime() : Infinity }));
+    .map((r) => ({ r, name: wholeWhenCut(r), rank: rank.get(r.rfp_id) ?? NO_ACT, at: r.submission_deadline ? instantMs(r.submission_deadline, r.submission_timezone) : Infinity }));
   rows.sort((a, b) => a.rank - b.rank || a.at - b.at || a.name.localeCompare(b.name));
   return rows.slice(0, RAIL_RFPS).map(({ r, name }) => ({ id: r.rfp_id, name, ...dueOf(r.submission_deadline, now), mine: isPersonsOwn(r, viewer.ids, rank.has(r.rfp_id)), waiting: dueNow.has(r.rfp_id) }));
 }

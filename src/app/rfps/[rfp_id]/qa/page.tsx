@@ -1,3 +1,4 @@
+import { instantMs } from "@/lib/time/zone";
 import { notFound } from "next/navigation";
 import { BuyerQaView } from "@/components/qa/buyer-qa-view";
 import { getDb } from "@/lib/domain/db";
@@ -29,7 +30,7 @@ export default async function QaPage({ params }: PageProps<"/rfps/[rfp_id]/qa">)
   ].filter((x): x is string => !!x);
   const dates = Object.fromEntries(isoDates.map((iso) => [iso, monthDay(iso)]));
   const due = qa.questions_deadline;
-  const deadline = due ? { text: weekdayMonthDay(due), passed: new Date(due).getTime() < now.getTime() } : null;
+  const deadline = due ? { text: weekdayMonthDay(due), passed: instantMs(due) < now.getTime() } : null;
 
   return (
     <BuyerQaView

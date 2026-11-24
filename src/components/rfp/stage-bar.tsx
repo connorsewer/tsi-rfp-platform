@@ -7,7 +7,8 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { fadeMask, useTabStrip } from "./use-tab-strip";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { cn } from "@/lib/utils";
-import { ACTIVITY_PATH, currentStage, locate, OVERVIEW_PATH, stageProgress, STAGES, type StageFacts } from "./stages";
+import { ACTIVITY_PATH, currentStage, locate, OVERVIEW_PATH, stageProgress, STAGES, type StageFacts, type StageKey } from "./stages";
+import { OpenCount } from "./open-work-chip";
 import { Tip } from "@/components/tsi/tip";
 
 export interface SubCounts {
@@ -46,7 +47,7 @@ const TAB =
  */
 /** Fold steps, least first: 1 readings to icons, 2 stage counts, 3 stage labels. */
 const MAX_FOLD = 3;
-export function StageBar({ rfpId, facts, counts, status, background = [], has = {} }: { rfpId: string; facts: StageFacts; counts: SubCounts; status?: React.ReactNode; background?: readonly string[]; /** Views most RFPs don't have (`SubView.only`), shown while the RFP has them. */ has?: { matrix?: boolean } }) {
+export function StageBar({ rfpId, facts, counts, status, background = [], has = {}, open }: { rfpId: string; facts: StageFacts; counts: SubCounts; status?: React.ReactNode; background?: readonly string[]; /** Views most RFPs don't have (`SubView.only`), shown while the RFP has them. */ has?: { matrix?: boolean }; /** D-481 step 3: open-work lines done on each stage, the lines the header's chip lists. */ open?: Partial<Record<StageKey, number>> }) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const rest = pathname.split("/").slice(3).filter(Boolean);
@@ -159,9 +160,11 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
                         {s.label}
                         {p.done && <span className="sr-only">, done</span>}
                         {/* Rule 4: Draft's count says what it counts, so it can't be read as approvals. */}
-                        {p.text && countShown && <span className="text-meta font-normal text-tertiary tabular-nums">{s.key === "draft" ? `${p.text} drafted` : p.text}</span>}
+                        {/* D-481 (Design): while open work counts the stage, its badge says what is open, not the words. */}
+                        {p.text && countShown && !(open && p.behind) && <span className="text-meta font-normal text-tertiary tabular-nums">{s.key === "draft" ? `${p.text} drafted` : p.text}</span>}
                       </>
                     )}
+                    <OpenCount n={open?.[s.key]} />
                   </Link></Tip>
                 </li>
                 </Fragment>

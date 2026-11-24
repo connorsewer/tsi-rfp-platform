@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Tx } from "@/lib/domain/tx";
 import { erase as eraseEntries, refDigest, removeFiles } from "@/lib/library/delete";
+import { clearHeldMatches } from "@/lib/library/held-matches";
 import { libraryDocuments } from "@/lib/library/artifact-match";
 import { sameName } from "@/lib/library/key-personnel";
 import { membershipsOf } from "./departments";
@@ -372,6 +373,8 @@ export function erasePerson(
   const placeholder = db.transaction((tx) => {
     // The outer handle: library delete reads its search index through the connection, and on one connection its own transaction nests as a savepoint of this one.
     files = eraseEntries(db, papers);
+    // The Inbox's stored matches hold entries' words, which can name the person.
+    clearHeldMatches(db);
     const { actor: former, suffix } = formerId(tx, p.person_id);
     const placeholder = `${FORMER_COLLEAGUE} ${suffix}`;
     const swaps: Swap[] = [

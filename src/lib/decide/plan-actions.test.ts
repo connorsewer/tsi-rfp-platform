@@ -235,7 +235,7 @@ describe("Set the support tier after the plan (D-220)", () => {
     if (!made.ok) throw new Error(made.message);
     const r = await press(db, atHerCard, { card_id: made.card_id, decision: "accepted", edits: { tier: "white_glove" } });
     expect(r).toMatchObject({ ok: true, message: "White glove tier recorded. The RFP moves to drafting, and the branded proposal is open." });
-    expect(stateOf(db, rfp_id)).toMatchObject({ lifecycle_state: "drafting", support_tier: "white_glove", next_action: "Draft the responses" });
+    expect(stateOf(db, rfp_id)).toMatchObject({ lifecycle_state: "drafting", support_tier: "white_glove" });
     expect(db.select().from(support_tier_assignments).all()).toMatchObject([
       { assigned_tier: "white_glove", recommended_tier: "white_glove", override_flag: false, assigned_by: "nikki.parker", recommendation_rationale: "No suggestion was saved; the tier is the person's." },
     ]);

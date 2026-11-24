@@ -87,7 +87,7 @@ export function railActs(db: Db, who: string | Viewer, now: Date = new Date(), d
   const hit = byViewer.get(whoKey);
   if (hit && hit.events === stamp.events && hit.rest === stamp.rest && hit.minute === minute) return { acts: hit.acts, held: false };
   const work = (at: Date, s: { events: string; rest: string }) => {
-    const acts = timed("shell", "rail acts worked out", () => openActs(db, viewer, at), () => ({ deferred: !!defer }), SLOW_READ_MS);
+    const acts = timed("shell", "rail acts worked out", () => openActs(db, viewer, at, { held: true }), () => ({ deferred: !!defer }), SLOW_READ_MS);
     byViewer.set(whoKey, { events: s.events, rest: s.rest, minute: at.toISOString().slice(0, 16), acts });
     return acts;
   };
@@ -127,18 +127,22 @@ export function fixCount(db: Db, now: Date = new Date()): number {
 export const todayCount = (db: Db, who: string | Viewer, now: Date = new Date()): number => dueCount(railActs(db, who, now).acts);
 
 /** `acts` is the request's own Today list when the caller already has it. */
-export function railCounts(db: Db, actorId: string | Viewer, now: Date = new Date(), acts?: Act[]): RailCounts {
+/** Runs one named part of a read: the shell's state read passes its own, to time each count. */
+type Part = <T>(name: string, f: () => T) => T;
+const untimed: Part = (_name, f) => f();
+
+export function railCounts(db: Db, actorId: string | Viewer, now: Date = new Date(), acts?: Act[], part: Part = untimed): RailCounts {
   const one = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   const notLive = sql.join(NOT_LIVE.map((s) => sql`${s}`), sql`, `);
   return {
-    today: acts ? dueCount(acts) : todayCount(db, actorId, now),
+    today: acts ? dueCount(acts) : part("today", () => todayCount(db, actorId, now)),
     rfps: one(sql`select count(*) as n from rfp_opportunities where lifecycle_state not in (${notLive}) and ${sql.raw(notPracticeRaw("rfp_id"))}`),
     // The same rule as the Intake page's "waiting on a person": no outcome recorded yet.
     intake: one(sql`select count(*) as n from intake_events where review_outcome is null`),
     // D-049: the Library's To review tab, from the one library review count (review-progress.ts).
-    review: libraryReviewProgress(db).toReview,
+    review: part("review", () => libraryReviewProgress(db).toReview),
     // D-028: approved and expert answers waiting to be offered to the library.
-    inbox: inboxCount(db),
-    fix: fixCount(db, now),
+    inbox: part("inbox", () => inboxCount(db)),
+    fix: part("fix", () => fixCount(db, now)),
   };
 }

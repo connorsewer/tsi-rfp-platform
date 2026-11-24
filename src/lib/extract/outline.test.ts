@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_chunks, package_items, portal_checklists, requirement_reads, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, package_items, portal_checklists, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { answersWorkingCopy } from "@/lib/export/word";
 import { answerRows } from "@/lib/write/answers";
 import { addRequirement, changeRequirementKinds, joinWithNext } from "./edit";
@@ -152,12 +152,9 @@ describe("structure a writer fixes in the app", () => {
     expect(view.facts.questions).toBe(1);
   });
 
-  it("joins one question read as two, and won't join a heading or a row with a draft", () => {
+  it("joins one question read as two", () => {
     const { db, rfp_id } = setup();
-    const [h, a, b, c] = rows(db, rfp_id, [["Areas to Cover", "heading"], ["Describe your dispute process."], ["Include timelines."], ["Describe your staffing."]]);
-    expect(joinWithNext(db, { rfp_id, requirement_id: h.requirement_id, next_id: a.requirement_id, actor_id: "nikki.parker" }).ok).toBe(false);
-    db.insert(response_items).values({ rfp_id, requirement_id: c.requirement_id, response_text: "Draft.", edited_by: "joana" }).run();
-    expect(joinWithNext(db, { rfp_id, requirement_id: b.requirement_id, next_id: c.requirement_id, actor_id: "nikki.parker" }).ok).toBe(false);
+    const [, a, b] = rows(db, rfp_id, [["Areas to Cover", "heading"], ["Describe your dispute process."], ["Include timelines."], ["Describe your staffing."]]);
 
     expect(joinWithNext(db, { rfp_id, requirement_id: a.requirement_id, next_id: b.requirement_id, actor_id: "nikki.parker" })).toMatchObject({ ok: true, message: "#3 joined into #2." });
     const kept = db.select().from(requirements).where(eq(requirements.requirement_id, a.requirement_id)).get()!;

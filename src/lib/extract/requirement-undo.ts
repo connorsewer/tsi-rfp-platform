@@ -10,7 +10,7 @@ import { txDb } from "@/lib/domain/tx";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import type { Principal } from "@/lib/actions/principal";
-import { answer_comments, department_asks, answer_outcome_marks, matrix_notes, required_artifacts, requirement_gates, requirement_links, requirements, response_items, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
+import { answer_comments, department_asks, answer_outcome_marks, expert_documents, matrix_notes, required_artifacts, requirement_gates, requirement_links, requirements, response_items, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
 import { provisionOf, providedState, type ProvidedState } from "@/lib/library/artifacts";
 import { DETAIL_FIELDS } from "./details";
 import { reverseMoved } from "./move";
@@ -174,6 +174,11 @@ function bringBack(db: Db, e: WorkflowEventRow, by: Pick<Reversing, "principal" 
   putBackSetAside(db, id, { principal: by.principal, correlation_id: e.correlation_id });
   // D-545: and the gate decision and department items the removal settled.
   putBackGateWithRow(db, e, by.principal.actor_id);
+  // D-564: and an expert request a heading join moved to the kept heading names this heading again.
+  const sections = Array.isArray(m.sections_moved) ? m.sections_moved.filter((x): x is string => typeof x === "string") : [];
+  const movedTo = typeof m.sections_to === "string" ? m.sections_to : m.joined_into;
+  if (sections.length && typeof movedTo === "string")
+    db.update(expert_documents).set({ heading_requirement_id: id }).where(and(inArray(expert_documents.expert_document_id, sections), eq(expert_documents.heading_requirement_id, movedTo))).run();
   appendEvent(db, by.principal, {
     rfp_id: e.rfp_id,
     event_type: "requirement.added",
@@ -348,6 +353,8 @@ export function unjoinRows(db: Db, principal: Principal, input: { rfp_id: string
     .all();
   const edited = events.find((e) => e.event_type === "requirement.edited" && Array.isArray(meta(e).joined));
   const removed = events.filter((e) => e.event_type === "requirement.removed" && typeof meta(e).joined_into === "string");
+  // D-564: rows a heading join tied to the kept heading are tied back.
+  const retied = events.filter((e) => e.event_type === "requirement.edited" && typeof meta(e).joined_with === "string");
   if (!edited || !removed.length) return { ok: false, message: "There is no join to undo." };
   if (alreadyReversed(db, input.rfp_id, edited.event_id)) return { ok: false, message: "That join is already undone." };
   const by = { principal, undoes_turn: input.batch, reason: UNJOINED };
@@ -355,7 +362,7 @@ export function unjoinRows(db: Db, principal: Principal, input: { rfp_id: string
   class Stays extends Error {}
   try {
     db.transaction((tx) => {
-      for (const e of [edited, ...removed]) {
+      for (const e of [edited, ...removed, ...retied]) {
         const done = REQUIREMENT_REVERSERS[e.event_type as "requirement.edited" | "requirement.removed"](txDb(tx), e, by);
         if (!done.ok) throw new Stays(done.why);
       }
