@@ -35,6 +35,23 @@ function seed(): Db {
 const answer = (db: Db, body: string) =>
   db.insert(content_items).values({ title: body, content_type: "atomic_answer", content_text_or_reference: body, content_hash: contentHash(body, body), origin: "responsive_export" }).run();
 
+/** The figure flags each answer's stored facts read keeps (an agreeing figure keeps none), in insert order. */
+const verdicts = (db: Db) =>
+  db
+    .select({ meta: content_items.metadata })
+    .from(content_items)
+    .all()
+    .map((r) => (typeof r.meta === "string" ? JSON.parse(r.meta) : r.meta))
+    .flatMap((meta) => ((meta as { facts_check?: { flags?: Array<{ kind: string; verdict: string }> } } | null)?.facts_check?.flags ?? []).filter((f) => f.kind === "number_check").map((f) => f.verdict));
+
+/** Each answer's count of figures no fact states. */
+const unregistered = (db: Db) =>
+  db
+    .select({ meta: content_items.metadata })
+    .from(content_items)
+    .all()
+    .map((r) => ((typeof r.meta === "string" ? JSON.parse(r.meta) : r.meta) as { facts_check?: { unregistered?: number } } | null)?.facts_check?.unregistered ?? 0);
+
 describe("deleting a fact (D-539)", () => {
   it("takes the fact, who keeps it and its RFP values, closes its requests, and Undo puts every one back", () => {
     const db = seed();
@@ -68,13 +85,23 @@ describe("deleting a fact (D-539)", () => {
     expect(after).toEqual(before);
   });
 
-  it("is refused while a Library answer states a fact of that name", async () => {
+  it("goes while Library answers state it, stops checking their figure, and Undo links them again (D-574)", async () => {
     const db = seed();
     answer(db, "TSI has 4,900 employees.");
+    answer(db, "Our 4,900 employees serve clients.");
     await checkLibraryFacts(db, null);
-    expect(factLinkCounts(db).get("reg-headcount")?.answers).toBe(1);
-    expect(deleteFact(db, at(), { fact_id: "reg-headcount" })).toEqual({ ok: false, message: "1 Library answer states Company headcount. Change or delete that answer first." });
-    expect(db.select().from(facts_registry).where(eq(facts_registry.fact_id, "reg-headcount")).get()).toBeDefined();
+    expect(factLinkCounts(db).get("reg-headcount")?.answers).toBe(2);
+    expect(verdicts(db)).toEqual([]);
+    const r = deleteFact(db, at(), { fact_id: "reg-headcount" });
+    expect(r).toMatchObject({ ok: true, message: "Deleted Company headcount. Signet no longer checks it in 2 Library answers." });
+    expect(unregistered(db)).toEqual([1, 1]);
+    expect(factLinkCounts(db).get("reg-headcount")).toBeUndefined();
+    if (!r.ok) throw new Error(r.message);
+    expect(undoFactDelete(db, at(), { batch: r.batch })).toMatchObject({ ok: true });
+    // Agreeing figures keep no flag, only their link.
+    expect(verdicts(db)).toEqual([]);
+    expect(unregistered(db)).toEqual([0, 0]);
+    expect(factLinkCounts(db).get("reg-headcount")?.answers).toBe(2);
   });
 
   it("never deletes Certifications, which the compliance check reads", () => {
@@ -90,7 +117,10 @@ describe("deleting a fact (D-539)", () => {
     await checkLibraryFacts(db, null);
     expect(factDeletePreview(db, "overlay-sites")?.stated_by).toEqual([{ id: expect.any(String), title: "We run 22 sites." }]);
     expect(factDeletePreview(db, "reg-sites")?.stated_by).toHaveLength(1);
-    expect(deleteFact(db, at(), { fact_id: "reg-sites" })).toMatchObject({ ok: false });
+    // D-574: a row the overlay covers goes; the overlay still counts, so nothing is flagged.
+    expect(deleteFact(db, at(), { fact_id: "reg-sites" })).toMatchObject({ ok: true, message: "Deleted Sites." });
+    expect(verdicts(db)).toEqual([]);
+    expect(factLinkCounts(db).get("overlay-sites")?.answers).toBe(1);
   });
 
   it("an overlay with no answers goes, and the registry value counts again", () => {

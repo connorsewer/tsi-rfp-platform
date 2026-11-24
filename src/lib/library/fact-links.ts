@@ -3,7 +3,7 @@ import { textHash32 } from "@/lib/text/hash";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
-import { effectiveFacts, extractNumbers, flagFor, type FactRow, type NumberMention } from "@/lib/governance/numbers";
+import { effectiveFacts, extractNumbers, flagFor, unregisteredFlag, type FactRow, type NumberMention } from "@/lib/governance/numbers";
 import { rawClient } from "@/lib/retrieve/fts";
 import { keptFlags } from "./facts-flags";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
@@ -248,7 +248,8 @@ function answersPerFact(db: Db, onlyDisagreeing: boolean): Map<string, Array<{ i
 export interface FanOutReport {
   label: string;
   from: string;
-  to: string;
+  /** Null when no fact of the name is left (D-574): its figures read as not in the registry. */
+  to: string | null;
   answers: number;
   now_disagree: number;
   now_agree: number;
@@ -266,10 +267,59 @@ export function fanOutFactChanges(db: Db, before: FactRow[], opts: { actor_id: s
     const old = was.get(c.label);
     return old && old.value_text !== c.fact.value_text;
   });
-  if (!changed.length) return [];
+  // D-574: a name no row holds any more, once its fact is deleted.
+  const left = new Set(after.map((f) => f.label));
+  const removed = [...was.entries()].filter(([label]) => !left.has(label));
+  if (!changed.length && !removed.length) return [];
   // Links as they were read against the old values, before anything is reread.
   refreshFactLinksAgainst(db, before);
-  return changed.map((c) => fanOutFact(db, after, c.label, was.get(c.label)!, opts));
+  return [...changed.map((c) => fanOutFact(db, after, c.label, was.get(c.label)!, opts)), ...removed.map(([label, old]) => unlinkFact(db, before, label, old, opts))];
+}
+
+/**
+ * D-574. A fact deleted while Library answers state it: each figure linked to it reads as not in the
+ * registry, as the check reads any figure no fact states (counted in `unregistered`), its flags for that
+ * fact go, and so does its link. The answer records which fact went (`fact_change`, `to: null`).
+ */
+function unlinkFact(db: Db, before: FactRow[], label: string, old: FactRow, opts: { actor_id: string; correlation_id?: string; undoes?: Record<string, unknown> }): FanOutReport {
+  const ids = new Set([...before.filter((r) => r.label === label).map((r) => r.fact_id), old.fact_id]);
+  const client = rawClient(db);
+  const linkedIds = (client.prepare(`SELECT DISTINCT content_item_id AS id FROM fact_links WHERE fact_id IN (${[...ids].map(() => "?").join(", ")})`).all(...ids) as Array<{ id: string }>).map((r) => r.id);
+  const report: FanOutReport = { label, from: old.value_text, to: null, answers: 0, now_disagree: 0, now_agree: 0 };
+  const at = new Date().toISOString();
+  const update = client.prepare(`UPDATE content_items SET metadata = ? WHERE content_item_id = ?`);
+  for (const r of answerRows(db, linkedIds)) {
+    const all = linksOf(db, r.id).filter((l) => l.content_hash === r.hash);
+    const mine = all.filter((l) => ids.has(l.fact_id));
+    if (!mine.length) continue;
+    const meta = JSON.parse(r.meta) as Record<string, unknown> & { facts_check?: StoredCheck };
+    const hash = textHashOf(r.body);
+    const stored = meta.facts_check?.text_hash === hash ? meta.facts_check : undefined;
+    const fresh = mine.flatMap((l) => {
+      const m = extractNumbers(l.mention)[0];
+      return m ? [unregisteredFlag({ ...m, context: l.claim_text })] : [];
+    });
+    const facts_check: StoredCheck = {
+      ...(stored ?? { text_hash: hash, unregistered: 0 }),
+      flags: keptFlags([...(stored?.flags ?? []).filter((f) => !(f.kind === "number_check" && !!f.fact_id && ids.has(f.fact_id))), ...fresh]),
+      links: (stored?.links ?? []).filter((l) => !ids.has(l.fact_id)),
+      unregistered: (stored?.unregistered ?? 0) + fresh.length,
+      at,
+    };
+    update.run(JSON.stringify({ ...meta, facts_check, fact_change: { label, from: old.value_text, to: null, at } }), r.id);
+    writeLinks(db, r.id, r.hash, all.filter((l) => !ids.has(l.fact_id)).map(({ content_hash: _h, ...l }) => l));
+    report.answers++;
+  }
+  recordEvent(db, {
+    correlation_id: opts.correlation_id ?? randomUUID(),
+    rfp_id: null,
+    event_type: "library.facts_changed",
+    actor_id: opts.actor_id,
+    related_object_type: "fact",
+    related_object_id: old.fact_id,
+    metadata: { ...report, ...opts.undoes },
+  });
+  return report;
 }
 
 /** refreshFactLinks, with the certification read made against a given registry. */
