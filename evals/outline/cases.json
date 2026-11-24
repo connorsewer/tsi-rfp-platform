@@ -182,7 +182,7 @@
               {
                 "key": "tabA",
                 "match": ["Tab A", "Title Page"],
-                "kind": ["fixed_part"],
+                "kind": ["fixed_part", "section"],
                 "parent": null,
                 "fixed_type": ["title_page", "cover_letter"]
               },
@@ -196,8 +196,9 @@
               {
                 "key": "tabD",
                 "match": ["Tab D", "Executive Summary"],
-                "kind": ["answer"],
-                "parent": null
+                "kind": ["answer", "fixed_part"],
+                "parent": null,
+                "fixed_type": ["executive_summary"]
               },
               {
                 "key": "tabE",
@@ -261,18 +262,11 @@
             "covers": ["p24", "p25"],
             "items": [
               {
-                "key": "h1",
-                "match": ["Q1"],
-                "kind": ["answer", "grid"],
+                "key": "secq",
+                "match": ["Security Questionnaire"],
+                "kind": ["grid", "answer"],
                 "parent": null,
-                "covers": ["p24"]
-              },
-              {
-                "key": "h2",
-                "match": ["Q2"],
-                "kind": ["answer", "grid"],
-                "parent": null,
-                "covers": ["p25"]
+                "covers": ["p24", "p25"]
               }
             ]
           }

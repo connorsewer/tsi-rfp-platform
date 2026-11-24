@@ -1,5 +1,8 @@
 import fs from "node:fs";
 import { z } from "zod";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { openDb, type Db } from "@/lib/domain/db";
+import { readOutline } from "@/lib/extract/outline-read";
 import {
   DELIVERABLE_KINDS,
   FIXED_PART_TYPES,
@@ -166,6 +169,7 @@ export interface OutlineScore {
   deliverable_kind: Ratio;
   deliverable_file: Ratio;
   item_recall: Ratio;
+  /** Matched items over read items, leaving out items inside a matched item. */
   item_precision: Ratio;
   /** On matched items. */
   item_kind: Ratio;
@@ -323,7 +327,8 @@ export function scoreCase(
             );
         }
       }
-      if (wi.fixed_type) {
+      // A fixed part's type is scored only where the read made it a fixed part; its kind is scored above.
+      if (wi.fixed_type && gi.kind === "fixed_part") {
         const ok =
           gi.fixed_type !== null && wi.fixed_type.includes(gi.fixed_type);
         add(s.fixed_type, ok);
@@ -334,7 +339,28 @@ export function scoreCase(
       }
       if (wi.covers) scoreCovers(s, wi.covers, covers.get(gi.id) ?? new Set());
     }
-    add(s.item_precision, usedI.size, got.items.length);
+    // Precision: a read item counts against it only when nothing above it matched a label, since the labels
+    // name the outline's frame and leave the answers inside a matched section to the read.
+    const byId = new Map(got.items.map((i) => [i.id, i]));
+    const underMatch = (i: ReadItem) => {
+      const seen = new Set<string>();
+      for (
+        let p = i.parent;
+        p !== null && !seen.has(p);
+        p = byId.get(p)?.parent ?? null
+      ) {
+        if (usedI.has(p)) return true;
+        seen.add(p);
+      }
+      return false;
+    };
+    const judged = got.items.filter((i) => usedI.has(i.id) || !underMatch(i));
+    add(s.item_precision, usedI.size, judged.length);
+    for (const i of judged)
+      if (!usedI.has(i.id))
+        s.misses.push(
+          `${c.slug} ${want.key}: item "${i.words}" matches no label`,
+        );
 
     // Order: every pair of matched siblings (same expected parent) in the expected order.
     const byParent = new Map<string | null, string[]>();
@@ -351,6 +377,9 @@ export function scoreCase(
         }
   }
   add(s.deliverable_precision, usedD.size, read.deliverables.length);
+  for (const d of read.deliverables)
+    if (!usedD.has(d.id))
+      s.misses.push(`${c.slug}: deliverable "${d.name}" matches no label`);
 }
 
 /** Scores every case; `readFor` returns null for a case with no read (it is listed, not scored). */
@@ -412,4 +441,50 @@ export function labelsAsRead(c: OutlineCase): OutlineRead {
       })),
     })),
   };
+}
+
+/** One case's read through the outline reader, timed; `read` is null when it has no stored output. */
+export interface CaseRead {
+  read: OutlineRead | null;
+  refused: { ids: number; parents: number };
+  ms: number;
+}
+
+/**
+ * Reads every case with the outline reader (AI-TASK-048) through `gatewayFor`, the extraction eval's replay
+ * gateway in practice, so a re-run costs nothing until the prompt or the cases change.
+ */
+export async function readCases(
+  cases: OutlineCase[],
+  gatewayFor: (db: Db) => Pick<AiGateway, "generate">,
+): Promise<Map<string, CaseRead>> {
+  const out = new Map<string, CaseRead>();
+  for (const c of cases) {
+    const db = openDb(":memory:");
+    const t0 = Date.now();
+    const r = await readOutline(
+      gatewayFor(db),
+      { files: c.files, passages: c.passages },
+      { rfp_id: null, correlation_id: `outline-eval-${c.slug}` },
+    );
+    const ms = Date.now() - t0;
+    if (r.status !== "read") {
+      out.set(c.slug, { read: null, refused: { ids: 0, parents: 0 }, ms });
+      continue;
+    }
+    out.set(c.slug, {
+      read: {
+        deliverables: r.deliverables.map((d) => ({
+          id: d.id,
+          kind: d.kind,
+          name: d.name,
+          file: d.file,
+          items: d.items,
+        })),
+      },
+      refused: r.refused,
+      ms,
+    });
+  }
+  return out;
 }
