@@ -1,0 +1,20 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.14.0",
+  "prompt_hash": "fc35bdf4e34ceea3ef32e712308bfa1fa04359fd10c03a2404c9346946def292",
+  "provider": "openai",
+  "recorded_at": "2026-11-24T12:53:58.581Z",
+  "cost_usd": 0.009801599999999999,
+  "output": {
+    "status": "cannot_complete_safely",
+    "result": null,
+    "failure": {
+      "reason_code": "missing_source",
+      "summary": "The supplied material does not establish which information security certifications TSI currently holds or identify the certifying body for each. A historical statement mentions PCI compliance, a SOC 2 report and an unspecified certification, but does not establish their current status or provide a certifying body for each. The HITRUST and ISO 27001 text explicitly says it is fictional and not a TSI statement.",
+      "missing_inputs": [
+        "A current, verified list of TSI's information security certifications and the certifying body for each."
+      ],
+      "required_human_action": "Confirm the current certifications and their certifying bodies before drafting the response."
+    }
+  }
+}
