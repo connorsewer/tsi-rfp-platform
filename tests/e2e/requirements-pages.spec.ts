@@ -345,43 +345,60 @@ test("picking passages on the page picks their rows in the list", async ({ page 
 test("a page that just fits the pane holds still while rows are selected", async ({ playwright }) => {
   // Headless Chromium hides scroll bars; a Windows desk shows ones that take width, so this browser does too.
   const browser = await playwright.chromium.launch({ executablePath: process.env.PW_CHROMIUM, ignoreDefaultArgs: ["--hide-scrollbars"] });
-  const context = await browser.newContext({ storageState: E2E.storageState, baseURL: E2E.baseURL, reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
-  const page = await context.newPage();
-  await requirements(page);
-  const pane = page.getByRole("complementary", { name: "The RFP's pages" });
-  await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
-  await page.keyboard.press("Escape");
-  await expect(pane.getByRole("textbox", { name: "Page, 1 to 14" })).toHaveValue("4");
-  await page.locator("tbody tr").getByRole("checkbox").nth(1).check();
-  await expect(page.getByRole("toolbar", { name: "Change the selected requirements" }).getByText("1 selected")).toBeVisible();
-  await expect(pane.getByText(/^Drag a box over passages/)).toBeHidden();
-  const canvas = pane.locator("canvas");
-  await expect(canvas).toBeVisible();
+  try {
+    const context = await browser.newContext({ storageState: E2E.storageState, baseURL: E2E.baseURL, reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await requirements(page);
+    const pane = page.getByRole("complementary", { name: "The RFP's pages" });
+    await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
+    await page.keyboard.press("Escape");
+    await expect(pane.getByRole("textbox", { name: "Page, 1 to 14" })).toHaveValue("4");
+    await page.locator("tbody tr").getByRole("checkbox").nth(1).check();
+    await expect(page.getByRole("toolbar", { name: "Change the selected requirements" }).getByText("1 selected")).toBeVisible();
+    await expect(pane.getByText(/^Drag a box over passages/)).toBeHidden();
+    const canvas = pane.locator("canvas");
+    await expect(canvas).toBeVisible();
 
-  // At this height the page runs past the pane, so its scroll bar shows and says how wide it is.
-  const at = await pane.locator("div.overflow-auto").evaluate((el: HTMLElement, c) => {
-    const pad = 24;
-    const drawn = c as HTMLCanvasElement;
-    return { bar: el.offsetWidth - el.clientWidth, inner: el.clientHeight, full: el.offsetWidth - pad, ratio: drawn.offsetHeight / drawn.offsetWidth, pad };
-  }, await canvas.elementHandle());
-  expect(at.bar, "the browser draws a scroll bar that takes width").toBeGreaterThan(0);
-  // Halfway between the page's height drawn at the full width (needs the bar) and at the width left beside a bar (fits without it).
-  const fits = at.ratio * at.full + at.pad - (at.ratio * at.bar) / 2;
-  await page.setViewportSize({ width: 1440, height: Math.round(900 + fits - at.inner) });
+    // At this height the page runs past the pane, so its scroll bar shows and says how wide it is.
+    const at = await pane.locator("div.overflow-auto").evaluate((el: HTMLElement, c) => {
+      const pad = 24;
+      const drawn = c as HTMLCanvasElement;
+      return { bar: el.offsetWidth - el.clientWidth, inner: el.clientHeight, full: el.offsetWidth - pad, ratio: drawn.offsetHeight / drawn.offsetWidth, pad };
+    }, await canvas.elementHandle());
+    expect(at.bar, "the browser draws a scroll bar that takes width").toBeGreaterThan(0);
+    // Halfway between the page's height drawn at the full width (needs the bar) and at the width left beside a bar (fits without it).
+    const fits = at.ratio * at.full + at.pad - (at.ratio * at.bar) / 2;
+    // The pane need not grow one for one with the window, so the window is moved until the pane sits in the band where only
+    // the bar decides whether the page fits.
+    const scroller = pane.locator("div.overflow-auto");
+    const low = at.ratio * (at.full - at.bar) + at.pad;
+    const high = at.ratio * at.full + at.pad;
+    let height = 900;
+    let inner = at.inner;
+    for (let tries = 0; tries < 6 && !(inner > low && inner < high); tries++) {
+      height = Math.round(height + fits - inner);
+      await page.setViewportSize({ width: 1440, height });
+      await expect.poll(() => scroller.evaluate((el) => el.clientHeight)).not.toBe(inner);
+      inner = await scroller.evaluate((el) => el.clientHeight);
+    }
+    expect(inner).toBeGreaterThan(low);
+    expect(inner).toBeLessThan(high);
 
-  const frames = (n: number) => page.evaluate((count) => new Promise<void>((done) => {
-    const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : done());
-    step(count);
-  }), n);
-  await frames(20);
-  await canvas.evaluate((el) => {
-    const w = window as unknown as { e2eRedraws: number };
-    w.e2eRedraws = 0;
-    new MutationObserver((m) => (w.e2eRedraws += m.length)).observe(el, { attributes: true, attributeFilter: ["width", "height"] });
-  });
-  await frames(60);
-  expect(await page.evaluate(() => (window as unknown as { e2eRedraws: number }).e2eRedraws), "the page is drawn again and again").toBe(0);
-  await browser.close();
+    const frames = (n: number) => page.evaluate((count) => new Promise<void>((done) => {
+      const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : done());
+      step(count);
+    }), n);
+    await frames(20);
+    await canvas.evaluate((el) => {
+      const w = window as unknown as { e2eRedraws: number };
+      w.e2eRedraws = 0;
+      new MutationObserver((m) => (w.e2eRedraws += m.length)).observe(el, { attributes: true, attributeFilter: ["width", "height"] });
+    });
+    await frames(60);
+    expect(await page.evaluate(() => (window as unknown as { e2eRedraws: number }).e2eRedraws), "the page is drawn again and again").toBe(0);
+  } finally {
+    await browser.close();
+  }
 });
 
 // D-283, D-384: the ITN, read and listed before any of this, says so on Files from what that read wrote. Each added file
