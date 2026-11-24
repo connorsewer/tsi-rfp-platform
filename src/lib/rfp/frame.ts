@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { currentTierAssignment } from "@/lib/decide/tier";
 import { pursueWaitsOnTriage } from "@/lib/ingest/stage-checks";
 import { desc, eq, sql } from "drizzle-orm";
 import { fieldRow, valueOf } from "@/lib/extract/field-value";
@@ -7,7 +8,6 @@ import {
   bid_decisions,
   facts_registry,
   rfp_opportunities,
-  support_tier_assignments,
 } from "@/lib/domain/schema";
 import type { StageFacts } from "@/lib/rfp/stages";
 import { factUsage } from "@/lib/governance/registry";
@@ -25,7 +25,7 @@ export function rfpFrame(db: Db, rfpId: string) {
   if (!rfp) return null;
   const roster = pickerRoster(db);
   const decision = db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, rfpId)).orderBy(desc(bid_decisions.decided_at), sql`rowid desc`).get() ?? null;
-  const tier = db.select().from(support_tier_assignments).where(eq(support_tier_assignments.rfp_id, rfpId)).orderBy(desc(support_tier_assignments.assigned_at)).get() ?? null;
+  const tier = currentTierAssignment(db, rfpId);
   const deadlineField = fieldRow(db, rfpId, "submission_deadline");
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   // D-480: one rule for a finished question, read once.

@@ -1,0 +1,77 @@
+{
+ "key": "91c9deb8e3023d96180b3ca5258738da",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ba5c81aaae697f6006b0294ace2c087d1a31787dc37887bc7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ba5c81aaae697f6006b0294ace2c087d1a31787dc37887bc7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ba5c81aaae697f6006b0294ace2c087d1a31787dc37887bc7",
+   "delta": "Nothing on this RFP changes: it is closed (lost). Any writer can reopen it from More for this RFP in its header. [[/rfps/⟨id:1⟩]]\n\nQuestion 12 is “Describe how you obtain consent before recording calls.” [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ba5c81aaae697f6006b0294ace2c087d1a31787dc37887bc7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ba5c81aaae697f6006b0294ace2c087d1a31787dc37887bc7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18963,
+     "noCache": 3,
+     "cacheRead": 18694,
+     "cacheWrite": 266
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18963,
+     "input_tokens_details": {
+      "cache_write_tokens": 266,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 266
+      },
+      "cached_tokens": 18694
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19062
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ba5c81aaae697f6006b0294aba8f887d1a21e78f96867fb04",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -13,11 +13,10 @@ function seed() {
 }
 
 describe("closing an RFP by hand", () => {
-  it("withdraws with a reason, and reopens where it left off", () => {
+  it("withdraws with no line needed (D-545), and reopens where it left off", () => {
     const { db, rfp, state } = seed();
-    expect(closeRfp(db, { rfp_id: rfp.rfp_id, reason: "withdrawn", note: "", actor_id: NIKKI }).ok).toBe(false);
-    expect(closeRfp(db, { rfp_id: rfp.rfp_id, reason: "withdrawn", note: "Pricing floor too low", actor_id: NIKKI }).ok).toBe(true);
-    expect(state()).toMatchObject({ lifecycle_state: "withdrawn_closed", next_action: null });
+    expect(closeRfp(db, { rfp_id: rfp.rfp_id, reason: "withdrawn", note: "", actor_id: NIKKI }).ok).toBe(true);
+    expect(state()).toMatchObject({ lifecycle_state: "withdrawn_closed" });
     expect(handClose(db, rfp.rfp_id)).toMatchObject({ from: "drafting", reason: "withdrawn" });
     expect(closeRfp(db, { rfp_id: rfp.rfp_id, reason: "cancelled", note: "x", actor_id: NIKKI }).ok).toBe(false);
     expect(reopenRfp(db, { rfp_id: rfp.rfp_id, actor_id: NIKKI }).ok).toBe(true);
@@ -101,10 +100,11 @@ describe("closing an RFP by hand", () => {
     expect(byId(copy.rfp_id).zoho_rfp_record_id).toBe("b1");
   });
 
-  it("won't reopen an RFP an outcome closed", () => {
+  it("reopens an RFP closed with no change on record at awaiting its outcome, and says so (D-545)", () => {
     const { db, rfp } = seed();
     db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
     expect(handClose(db, rfp.rfp_id)).toBeNull();
-    expect(reopenRfp(db, { rfp_id: rfp.rfp_id, actor_id: NIKKI }).ok).toBe(false);
+    expect(reopenRfp(db, { rfp_id: rfp.rfp_id, actor_id: NIKKI })).toMatchObject({ ok: true, message: expect.stringMatching(/^Signet has no record of where this was/) });
+    expect(db.select().from(S.rfp_opportunities).get()?.lifecycle_state).toBe("awaiting_outcome");
   });
 });

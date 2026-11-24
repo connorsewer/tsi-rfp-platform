@@ -7,9 +7,9 @@ import { fanOutFactChanges } from "@/lib/library/fact-links";
 import { factEdits } from "./edits";
 import { APP_SOURCE, DEFAULT_REVIEW_DAYS, REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
 import { recordEvent } from "@/lib/domain/events";
-import { DAY_MS } from "@/lib/time/day";
 import { tsiDay } from "@/lib/time/days";
 import { monthDayYear } from "@/lib/format/date";
+import { dueAt, instant } from "@/lib/library/keeping-terms";
 
 /**
  * D-101. Every registry fact has a person who keeps it true and a date they last said it still
@@ -24,6 +24,9 @@ export type StewardState = "current" | "due" | "unowned";
 
 export interface Stewardship {
   fact_id: string;
+  /** D-554: who keeps the fact up to date. */
+  writer: { person_id: string; name: string } | null;
+  /** The expert (stored as `owner_id`): who gives the value and signs it off. */
   owner: { person_id: string; name: string } | null;
   backup: { person_id: string; name: string } | null;
   review_every_days: number;
@@ -39,24 +42,26 @@ export interface FactActResult {
   ok: boolean;
   message: string;
   fact_id?: string;
+  /** D-574: the change's correlation id, for Undo on the page's toast (`undoFactValue`). */
+  batch?: string;
 }
 
-/** A date-only as_of ("2026-06-30") or an ISO time, as epoch ms. A day is read at noon UTC, so it is the same day in every US zone (D-534). */
-const at = (s: string | null | undefined) => {
-  const t = s ? Date.parse(s.length === 10 ? `${s}T12:00:00Z` : s) : NaN;
-  return Number.isFinite(t) ? t : null;
-};
+/** A date-only as_of ("2026-06-30") or an ISO time, as epoch ms (D-534); one reading for every Library item (D-554). */
+const at = instant;
 
 function stewardshipOf(fact: Pick<FactRow, "fact_id" | "as_of">, row: typeof fact_stewardship.$inferSelect | undefined, names: Map<string, string>, now = Date.now()): Stewardship {
   const review_every_days = row?.review_every_days ?? DEFAULT_REVIEW_DAYS;
   const confirmed = at(row?.confirmed_at);
   const dated = at(fact.as_of);
   const checked = confirmed ?? dated;
-  const due = checked === null ? null : checked + review_every_days * DAY_MS;
+  // D-554: the one due-date sum every Library item uses.
+  const dueIso = checked === null ? null : dueAt(new Date(checked).toISOString(), { days: review_every_days });
+  const due = dueIso === null ? null : Date.parse(dueIso);
   const person = (id: string | null | undefined) => (id && names.has(id) ? { person_id: id, name: names.get(id)! } : null);
   const owner = person(row?.owner_id);
   return {
     fact_id: fact.fact_id,
+    writer: person(row?.writer_id),
     owner,
     backup: person(row?.backup_id),
     review_every_days,
@@ -70,7 +75,7 @@ function stewardshipOf(fact: Pick<FactRow, "fact_id" | "as_of">, row: typeof fac
 export function factStewardship(db: Db, now = Date.now()): Map<string, Stewardship> {
   const facts = db.select({ fact_id: facts_registry.fact_id, as_of: facts_registry.as_of }).from(facts_registry).all();
   const rows = new Map(db.select().from(fact_stewardship).all().map((r) => [r.fact_id, r] as const));
-  const ids = [...new Set([...rows.values()].flatMap((r) => [r.owner_id, r.backup_id]).filter((x): x is string => !!x))];
+  const ids = [...new Set([...rows.values()].flatMap((r) => [r.writer_id, r.owner_id, r.backup_id]).filter((x): x is string => !!x))];
   const names = new Map(ids.length ? db.select({ id: people.person_id, name: people.name }).from(people).where(inArray(people.person_id, ids)).all().map((p) => [p.id, p.name] as const) : []);
   return new Map(facts.map((f) => [f.fact_id, stewardshipOf(f, rows.get(f.fact_id), names, now)] as const));
 }
@@ -86,7 +91,7 @@ export function stewardCounts(db: Db, now = Date.now()): StewardCounts {
   return { facts: all.length, due: all.filter((s) => s.state === "due").length, unowned: all.filter((s) => s.state === "unowned").length };
 }
 
-function event(db: Db, event_type: "fact.added" | "fact.value_changed" | "fact.confirmed" | "fact.owner_set", actor_id: string, fact_id: string, metadata: Record<string, unknown>, reason?: string, correlation_id: string = randomUUID()) {
+function event(db: Db, event_type: "fact.added" | "fact.value_changed" | "fact.confirmed" | "fact.owner_set" | "fact.writer_set", actor_id: string, fact_id: string, metadata: Record<string, unknown>, reason?: string, correlation_id: string = randomUUID()) {
   recordEvent(db, { correlation_id, event_type, actor_type: "user", actor_id, related_object_type: "fact", related_object_id: fact_id, metadata, reason });
 }
 
@@ -126,13 +131,13 @@ const personExists = (db: Db, id: string) => !!db.select({ id: people.person_id 
  * row held before, and when it was last changed (null when there was no row), so Undo this turn
  * can put it back (`./registry-undo`).
  */
-export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string | null; backup_id: string | null; review_every_days?: number; actor_id: string }): FactActResult {
-  if (!input.actor_id.trim()) return { ok: false, message: "A named person sets a fact's owner." };
+export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string | null; backup_id: string | null; review_every_days?: number; actor_id: string; correlation_id?: string }): FactActResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A named person sets a fact's expert." };
   const fact = factRow(db, input.fact_id);
   if (!fact) return { ok: false, message: "No registry fact with this id." };
-  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an owner from the directory." };
+  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an expert from the directory." };
   if (input.backup_id && !personExists(db, input.backup_id)) return { ok: false, message: "Choose a backup from the directory." };
-  if (input.owner_id && input.owner_id === input.backup_id) return { ok: false, message: "The backup has to be someone other than the owner." };
+  if (input.owner_id && input.owner_id === input.backup_id) return { ok: false, message: "The backup has to be someone other than the expert." };
   const days = input.review_every_days ?? DEFAULT_REVIEW_DAYS;
   if (!Number.isInteger(days) || days < REVIEW_DAYS_MIN || days > REVIEW_DAYS_MAX) return { ok: false, message: REVIEW_RANGE_WORDS };
   const was = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, input.fact_id)).get();
@@ -147,8 +152,25 @@ export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string 
     previous_review_every_days: was?.review_every_days ?? DEFAULT_REVIEW_DAYS,
     updated_at,
     updated_at_before: was?.updated_at ?? null,
-  });
-  return { ok: true, message: input.owner_id ? "Owner saved." : "Owner cleared.", fact_id: input.fact_id };
+  }, undefined, input.correlation_id);
+  return { ok: true, message: input.owner_id ? "Expert saved." : "Expert cleared.", fact_id: input.fact_id };
+}
+
+/**
+ * D-554. Names who keeps the fact current: its writer. The expert, backup and cycle stay as they are
+ * (`setFactOwner`). The event keeps the writer before, so Undo puts it back (`./registry-undo`).
+ */
+export function setFactWriter(db: Db, input: { fact_id: string; writer_id: string | null; actor_id: string; correlation_id?: string }): FactActResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A named person sets a fact's writer." };
+  const fact = factRow(db, input.fact_id);
+  if (!fact) return { ok: false, message: "No registry fact with this id." };
+  const writer_id = input.writer_id?.trim() || null;
+  if (writer_id && !personExists(db, writer_id)) return { ok: false, message: "Choose a writer from the directory." };
+  const was = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, input.fact_id)).get();
+  if ((was?.writer_id ?? null) === writer_id) return { ok: false, message: "That is already the writer." };
+  const updated_at = upsertSteward(db, input.fact_id, { writer_id });
+  event(db, "fact.writer_set", input.actor_id, input.fact_id, { label: fact.label, writer_id, previous_writer_id: was?.writer_id ?? null, updated_at, updated_at_before: was?.updated_at ?? null }, undefined, input.correlation_id);
+  return { ok: true, message: writer_id ? "Writer saved." : "Writer cleared.", fact_id: input.fact_id };
 }
 
 /**
@@ -200,7 +222,7 @@ export function addFact(db: Db, input: { label: string; value_text: string; unit
   if (!input.actor_id.trim()) return { ok: false, message: "A named person adds a fact." };
   if (!label || !value_text) return { ok: false, message: "A fact needs a name and a value." };
   if (!where) return { ok: false, message: "Say where the value comes from, so the next person can check it." };
-  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an owner from the directory." };
+  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an expert from the directory." };
   const clash = db.select({ label: facts_registry.label }).from(facts_registry).all().find((f) => f.label.toLowerCase() === label.toLowerCase());
   if (clash) return { ok: false, message: `The registry already has "${clash.label}". Change that one instead.` };
 
@@ -217,15 +239,15 @@ export function addFact(db: Db, input: { label: string; value_text: string; unit
 }
 
 /**
- * A new value for a fact added in the app. Every library answer that states it is read again
- * against the new value (D-085). A KB row changes in the KB, or the next import would undo it.
+ * A new value for any fact. Every library answer that states it is read again against the new value
+ * (D-085). D-574: on a row the KB file brought in, the value is marked as set in the app
+ * (`set_in_app.value`), so the next import keeps it (`keptFactFields`). Undo takes the mark back too.
  */
 export function changeFactValue(db: Db, input: { fact_id: string; value_text: string; where: string; actor_id: string }): FactActResult {
   const fact = factRow(db, input.fact_id);
   const value_text = input.value_text.trim();
   if (!input.actor_id.trim()) return { ok: false, message: "A named person changes a fact." };
   if (!fact) return { ok: false, message: "No registry fact with this id." };
-  if (fact.source !== APP_SOURCE) return { ok: false, message: "This fact comes from the registry file. Change it there, or the next import puts the old value back." };
   if (!value_text) return { ok: false, message: "Give the new value." };
   if (value_text === fact.value_text) return { ok: false, message: "That is the value it already has." };
   if (!input.where.trim()) return { ok: false, message: "Say where the new value comes from." };
@@ -236,7 +258,10 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
   const confirmed_at = new Date().toISOString();
   // The value and the answers it reads again are one change, so Undo takes them back together.
   const correlation_id = randomUUID();
-  db.update(facts_registry).set(after).where(eq(facts_registry.fact_id, fact.fact_id)).run();
+  // D-574: a KB row keeps a value set here across imports. An app row has no file to guard against.
+  const marks_before = fact.set_in_app ?? null;
+  const marks_after = fact.source === APP_SOURCE ? marks_before : { ...(marks_before ?? {}), value: { by: input.actor_id, at: confirmed_at } };
+  db.update(facts_registry).set({ ...after, set_in_app: marks_after }).where(eq(facts_registry.fact_id, fact.fact_id)).run();
   const updated_at = upsertSteward(db, fact.fact_id, { confirmed_at, confirmed_by: input.actor_id });
   // D-536: what Undo puts back, the value as it was and the check it replaced.
   event(
@@ -244,7 +269,7 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
     "fact.value_changed",
     input.actor_id,
     fact.fact_id,
-    { label: fact.label, from: fact.value_text, to: value_text, before: valueOf(fact), after, confirmed_at, ...was, updated_at },
+    { label: fact.label, from: fact.value_text, to: value_text, before: valueOf(fact), after, marks_before, confirmed_at, ...was, updated_at },
     input.where.trim(),
     correlation_id,
   );
@@ -253,5 +278,5 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
   // D-123: the answers that now disagree come with their edits in the Library Inbox.
   const edits = factEdits(db).find((g) => g.fact_id === fact.fact_id)?.edits.length ?? 0;
   const inbox = edits ? ` ${edits === 1 ? "Its edit is" : "Their edits are"} in the Library Inbox.` : "";
-  return { ok: true, message: `Changed to ${value_text}.${reread}${inbox}`, fact_id: fact.fact_id };
+  return { ok: true, message: `Changed to ${value_text}.${reread}${inbox}`, fact_id: fact.fact_id, batch: correlation_id };
 }

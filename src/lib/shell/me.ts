@@ -115,6 +115,17 @@ export async function writer(): Promise<Gate> {
   return { ok: true, me: m };
 }
 
+/**
+ * D-554. Who writes or is the expert on a Library item, and how often it is checked: any signed-in
+ * person, viewers included, with their name on the record and an Undo. Doing the check itself stays
+ * with `writer()`. `action-gates.test.ts` keeps this gate to those acts, so it does not spread.
+ */
+export async function keeper(): Promise<Gate> {
+  const m = await currentMe();
+  if (!m) return refuse("signed_out", "Sign in again to make this change.");
+  return { ok: true, me: m };
+}
+
 /** Super-admin edits (People, roles, RFP details, closing, policy values, bid revisions). */
 export async function superAdmin(): Promise<Gate> {
   const m = await currentMe();

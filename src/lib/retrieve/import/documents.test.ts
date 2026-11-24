@@ -202,7 +202,7 @@ describe("importDocuments", () => {
     expect(aoc.content_type).toBe("attachment");
     expect(aoc.trust_status).toBe("imported_unreviewed");
     expect(aoc.content_text_or_reference).toContain("Attestation of Compliance 2026");
-    expect(aoc.next_review_due_at).toBe("2026-12-31");
+    expect(aoc.next_review_due_at).toBe("2026-12-31T12:00:00.000Z");
     expect(shelfOf(aoc)).toBe("certifications");
     const file = (aoc.metadata as { file: { stored: string } }).file;
     expect(fs.existsSync(path.join(store, file.stored))).toBe(true);
@@ -212,7 +212,7 @@ describe("importDocuments", () => {
     const coi = byRef.get("Insurance and W-9/Certificate of Insurance - TSI Canada - exp 2025-01-31.pdf")!;
     expect(coi.trust_status).toBe("stale");
     expect(coi.line_of_business_tags).toEqual(["TSI_CANADA"]);
-    expect(coi.next_review_due_at).toBe("2025-01-31");
+    expect(coi.next_review_due_at).toBe("2025-01-31T12:00:00.000Z");
     expect(byRef.get("Key Personnel Resumes/Executive/Jordan Rivers - Resume.docx")!.metadata).toMatchObject({ person: "Jordan Rivers", folder: "Executive", doc_type: "resume" });
 
     // The SME list in the folder fills people (with phones) and a backup owner.
@@ -259,11 +259,11 @@ describe("a document's details set in the app (D-213)", () => {
     const opts = { root, storeDir: fs.mkdtempSync(path.join(os.tmpdir(), "library-store-")), now: new Date("2026-09-23T12:00:00Z") };
     await importDocuments(db, opts);
     const row = () => db.select().from(content_items).where(eq(content_items.origin, DOCUMENT_ORIGIN)).get()!;
-    expect(row()).toMatchObject({ trust_status: "stale", next_review_due_at: "2025-01-31", line_of_business_tags: ["TSI_CANADA"] });
+    expect(row()).toMatchObject({ trust_status: "stale", next_review_due_at: "2025-01-31T12:00:00.000Z", line_of_business_tags: ["TSI_CANADA"] });
 
     const r = setDocumentDetails(db, { content_item_id: row().content_item_id, valid_through: "2027-01-31", entity: "TSI", actor_id: "joana.x", today: "2026-09-23" });
     expect(r).toMatchObject({ ok: true, message: "Valid-through date and entity saved. It no longer reads as expired." });
-    const set = { trust_status: "imported_unreviewed", next_review_due_at: "2027-01-31", line_of_business_tags: ["OTHER"] };
+    const set = { trust_status: "imported_unreviewed", next_review_due_at: "2027-01-31T12:00:00.000Z", line_of_business_tags: ["OTHER"] };
     expect(row()).toMatchObject(set);
     expect(row().metadata).toMatchObject({ valid_through: "2027-01-31", entity: "TSI", review_due_basis: "valid-through date set in the app" });
 

@@ -12,8 +12,10 @@ import { labelFixer } from "@/lib/rfp/source-label";
  * buyer's portal). D-419: the separate files are listed from separate-files.ts.
  */
 export interface ExportPlaces {
-  /** Questions the Word documents leave out: a person sent them somewhere else. */
+  /** Questions the Word documents leave out: a person, or Signet on a firm reason (item 4 S2), sent them somewhere else. */
   leftOut: number;
+  /** Item 4 S2: of the questions whose answers go outside Word, the ones Signet placed. A record for Send, never a stop. */
+  placedBySignet: number;
   /** Questions worked in Word, then filled into the buyer's spreadsheet. */
   viaWord: string[];
   /** Questions whose answers go in the buyer's portal, suggested or set. */
@@ -35,6 +37,7 @@ export function exportPlaces(db: Db, rfp_id: string, map: Map<string, Destinatio
   return {
     // D-426: a question sent to the buyer's form keeps its line in the Word files, so it is not left out.
     leftOut: questions.filter((q) => leavesWord(map.get(q.id)) && !pointsToForm(map.get(q.id))).length,
+    placedBySignet: questions.filter((q) => leavesWord(map.get(q.id)) && map.get(q.id)?.bySignet).length,
     viaWord: of("spreadsheet_via_word"),
     portal: of("portal"),
     forms: of("buyer_form").length,

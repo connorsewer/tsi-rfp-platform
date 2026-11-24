@@ -1,4 +1,5 @@
 
+import { clip } from "@/lib/text/clip";
 import { takeOffExhibitAction, uploadPicture } from "../exhibits/actions";
 import { ClipboardCheck, PenLine } from "lucide-react";
 import { Card } from "@/components/tsi/card";
@@ -10,7 +11,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { monthDay, weekdayMonthDay } from "@/lib/format/date";
 import { SheetMarks, type SheetMarksView } from "@/components/write/sheet-marks";
 import { usd } from "@/lib/format/money";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { notFound } from "next/navigation";
@@ -415,7 +416,7 @@ export default async function WriteAnswersPage({
           .map((f) => ({ phrase: flagPhrase(f), tone: f.verdict === "blocked" ? ("blocked" as const) : ("contradicts" as const), detail: f.detail })),
         // Sentences no source backs, so the reviewer reads those first.
         ...unbackedSentences(item.flags).map((f) => ({ phrase: f.phrase, tone: "unbacked" as const, detail: f.detail })),
-        // D-421: words a person added through Ask hold no source until an expert confirms them, checked or not.
+        // D-540: words a person added through Ask hold no source, checked or not, so they stay marked with who added them.
         ...added.map((a) => ({ phrase: a.words, tone: "unbacked" as const, detail: `${a.by} added these words through Ask. No source holds them.` })),
         // D-423: a kept best guess's blanks, which stop the bid until a person fills or removes them.
         ...blanksOf(item.response_text).map((b) => ({ phrase: b, tone: "blank" as const, detail: "To confirm. Fill this or remove it before the bid goes out." })),
@@ -717,8 +718,8 @@ export default async function WriteAnswersPage({
                       {/* Derived on read, so it goes the moment someone changes the words. */}
                       {/* To approve says it beside Approve instead, so a screen says it once. */}
                       {added.map((a) => (
-                        <p key={a.review} className="-mt-1 mb-3 text-meta text-pretty text-muted-foreground">
-                          {a.review}
+                        <p key={a.words} className="-mt-1 mb-3 text-meta text-pretty text-muted-foreground">
+                          {a.by} added these words through Ask, and no source holds them: &ldquo;{clip(a.words, 200)}&rdquo;
                         </p>
                       ))}
                       {aiUntouched && !approveView && <p className="-mt-1 mb-3 text-meta text-muted-foreground">{AI_UNTOUCHED_LINE}</p>}
@@ -842,7 +843,7 @@ const answerLength = (text: string) => stripMarkers(plainText(text)).length;
 
 /** D-451: the Draft row's marks as the person sees them, with who chose last and when ("Neil chose this, Nov 10"). */
 function sheetMarksView(
-  m: { mark: SheetMarksView["mark"]; mark_by: string | null; mark_at: string | null; cost: boolean | null; cost_by: string | null; cost_at: string | null; cost_label: string | null },
+  m: { mark: SheetMarksView["mark"]; mark_by: string | null; mark_at: string | null; cost: boolean | null; cost_by: string | null; cost_at: string | null; cost_label: string | null; choices: SheetMarksView["choices"] },
   rosterNames: Parameters<typeof actorName>[1],
 ): SheetMarksView {
   const latest = [m.mark ? { by: m.mark_by, at: m.mark_at } : null, m.cost !== null ? { by: m.cost_by, at: m.cost_at } : null]
@@ -850,6 +851,7 @@ function sheetMarksView(
     .sort((a, b) => b.at!.localeCompare(a.at!))[0];
   return {
     mark: m.mark,
+    choices: m.choices,
     cost: m.cost,
     cost_label: m.cost_label,
     chose: latest ? `${latest.by ? actorName(latest.by, rosterNames) : "Someone"} chose this, ${monthDay(latest.at!)}` : null,

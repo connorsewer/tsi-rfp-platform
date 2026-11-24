@@ -1,0 +1,77 @@
+{
+ "key": "6957d01aa0183c529bdcb3b2529bbc39",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f848ed39a0b92a7006b027520d87087d1a874a210e84279c7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f848ed39a0b92a7006b027520d87087d1a874a210e84279c7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f848ed39a0b92a7006b027520d87087d1a874a210e84279c7",
+   "delta": "The link code was removed before it reached me, so I cannot confirm which review link you mean or see the page as its reviewer. Please do not send the code again.\n\nFor this RFP, **Reviewer packets** records one review link for Xena Patel. It is marked **completed** for a question, but the record does not show the reviewer-facing page. [[/rfps/⟨id:1⟩/review?view=packets]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f848ed39a0b92a7006b027520d87087d1a874a210e84279c7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f848ed39a0b92a7006b027520d87087d1a874a210e84279c7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10077,
+     "noCache": 3,
+     "cacheRead": 9679,
+     "cacheWrite": 395
+    },
+    "outputTokens": {
+     "total": 117,
+     "text": 117,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10077,
+     "input_tokens_details": {
+      "cache_write_tokens": 395,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 395
+      },
+      "cached_tokens": 9679
+     },
+     "output_tokens": 117,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10194
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f848ed39a0b92a7006b027520257887d1b8e721cb321cad47",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

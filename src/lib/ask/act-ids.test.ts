@@ -66,6 +66,8 @@ const SOURCES: Record<string, Source[]> = {
     // D-352: a removed row, to put back.
     { file: `${VIEW}/requirements.ts`, returns: /removed: data\.removed\.map\(\(r\) => \(\{ id: r\.id,/ },
   ],
+  // D-567: an answer is a question row on Requirements.
+  answer_id: [{ file: `${VIEW}/requirements.ts`, returns: /function row\(r: RequirementView, lines: Lines\) \{[^]*?return \{\n    id: r\.id,/ }],
   // A file on Files and checks, and an addendum to check, by the id the page lists it under.
   package_item_id: [
     { file: `${VIEW}/package.ts`, returns: /files: p\.items\.map\(\(i\) => \{[^]*?return \{\n          id: i\.package_item_id,/ },
@@ -73,6 +75,8 @@ const SOURCES: Record<string, Source[]> = {
   ],
   // A gate to propose a fact on, by the id the opened row's gate carries (D-194 3e).
   gate_id: [{ file: `${VIEW}/requirements.ts`, returns: /gate: g\n      \? \{\n          id: g\.gate_id,/ }],
+  // P2b-2: several gates marked together, by the ids the opened rows' gates carry.
+  gate_ids: [{ file: `${VIEW}/requirements.ts`, returns: /gate: g\n      \? \{\n          id: g\.gate_id,/ }],
   // A debrief to correct, by the id Debrief lists it under.
   debrief_id: [{ file: `${VIEW}/debrief.ts`, returns: /debriefs: p\.all\.map\(\(d\) => \(\{ id: d\.debrief_id,/ }],
   // Several rows at once, as the Requirements list returns them.

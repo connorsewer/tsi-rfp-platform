@@ -66,8 +66,8 @@ describe("lessonsFor", () => {
     const a = row(db, one, VISIT);
     const b = row(db, two, VISIT);
     changeRequirementKinds(db, { rfp_id: one, requirement_ids: [a], kind: "instruction", actor_id: NIKKI });
-    changeRequirementKinds(db, { rfp_id: two, requirement_ids: [b], kind: "boilerplate", actor_id: "joanna" });
-    expect(lessonsFor(db, next).kinds.get(sameKey(VISIT))).toMatchObject({ kind: "boilerplate", by: "joanna", rfp_name: "Two" });
+    changeRequirementKinds(db, { rfp_id: two, requirement_ids: [b], kind: "boilerplate", actor_id: "joana" });
+    expect(lessonsFor(db, next).kinds.get(sameKey(VISIT))).toMatchObject({ kind: "boilerplate", by: "joana", rfp_name: "Two" });
   });
 
   it("reads Make a gate, a disposition and Not a gate as calls on the words, and a routing's gate as none", () => {
@@ -106,9 +106,9 @@ describe("lessonsFor", () => {
       .run();
     expect(lessonsFor(db, next).gates.has(sameKey(VISIT))).toBe(false);
 
-    // Routing an instruction to Joanna makes a gate she confirms; that is who answers it, not a call that it is one.
+    // Routing an instruction to Joana makes a gate she confirms; that is who answers it, not a call that it is one.
     const routed = row(db, fau, COVER, { kind: "instruction", ordinal: 1 });
-    gateFollowsOwner(db, { requirement_id: routed, rfp_id: fau, kind: "instruction" }, "joanna", { actor_id: NIKKI, correlation_id: "route" });
+    gateFollowsOwner(db, { requirement_id: routed, rfp_id: fau, kind: "instruction" }, "joana", { actor_id: NIKKI, correlation_id: "route" });
     expect(db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, routed)).get()).toBeTruthy();
     expect(lessonsFor(db, next).gates.has(sameKey(COVER))).toBe(false);
   });

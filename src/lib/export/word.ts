@@ -2,6 +2,8 @@ import { questionWords } from "@/lib/write/checkbox-options";
 import fs from "node:fs";
 import path from "node:path";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { formatDocx } from "./format/apply";
+import { rfpFormat } from "@/lib/response/format";
 import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, CommentReference, Document, Footer, HeadingLevel, ImageRun, Packer, PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, VerticalAlign, VerticalMergeType, WidthType, type ICommentOptions, type ParagraphChild } from "docx";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -409,7 +411,7 @@ export async function answersWorkingCopy(
   }
 
   const one = questions.length === 1 ? questions[0] : null;
-  const buffer = await brandedDocx(
+  const plain = await brandedDocx(
     {
       title: rfp.rfp_name,
       subtitle: one ? `Answer ${fix(one.source_label) ?? ""}`.trim() : rfp.issuer_name,
@@ -424,6 +426,8 @@ export async function answersWorkingCopy(
     comments,
     keys,
   );
+  // D-575: the answers read in the RFP's document format, so a writer sees them as they will print.
+  const buffer = await formatDocx(plain, rfpFormat(db, rfp_id).format, { coverSection: false });
   const file_name = `${safeName(rfp.solicitation_number ? `RFP ${rfp.solicitation_number}` : rfp.rfp_name)} - ${one ? `answer ${safeName(fix(one.source_label) ?? "1")}` : "working copy"} - ${day()}.docx`;
   return { buffer, file_name, count: questions.length, requirement_ids: questions.map((q) => q.requirement_id), comments: people };
 }

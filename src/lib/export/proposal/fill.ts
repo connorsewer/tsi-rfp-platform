@@ -128,8 +128,6 @@ export interface ProposalInput {
   appendices: Array<string | ProposalAppendix>;
   /** D-233: the pictures the answers show, by exhibit id; each goes in where its line stands. */
   figures?: ReadonlyMap<string, FigureFile>;
-  /** D-225. A file taken before the proposal opens: this note leads the response, and every running header reads DRAFT. */
-  draft?: string;
   /**
    * The client after its first mention, as people there say it ("FAU College of Medicine"): the cover
    * and the letter name the client in full, the running headers, the summary and the answers'
@@ -708,7 +706,7 @@ function keptWithNext(p: Protos["question"]): Protos["question"] {
 }
 
 /** The response: the RFP's headings at their own Word levels, questions and answers. */
-function responseBlocks(body: BodyItem[], client: string, protos: Protos, ids: WordIds, figures?: FigureParts, underNote = false): Block[] {
+function responseBlocks(body: BodyItem[], client: string, protos: Protos, ids: WordIds, figures?: FigureParts): Block[] {
   const blocks: Block[] = [];
   // D-298: the questions and headings a matrix row points at, when they're in this file, carry a bookmark for its page number.
   const wanted = new Set(body.flatMap((i) => (i.kind === "matrix" ? i.rows.flatMap((r) => r.where.map((w) => w.target_id)) : [])));
@@ -716,15 +714,14 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, ids: W
   const mark = (xml: string, id?: string) => (id && anchored.has(id) ? bookmarked(xml, anchorName(id), ids) : xml);
   for (const item of body) {
     if (item.kind === "matrix") {
-      const look = blocks.length || !underNote ? styleProto(`Heading${Math.min(Math.max(item.level, 1), 9)}`) : { pPr: `<w:pPr><w:pStyle w:val="Heading${Math.min(Math.max(item.level, 1), 9)}"/><w:pageBreakBefore w:val="0"/></w:pPr>`, rPr: "" };
+      const look = styleProto(`Heading${Math.min(Math.max(item.level, 1), 9)}`);
       blocks.push({ kind: "p", xml: protoParagraph(look, [{ text: "Compliance Matrix" }]) });
       blocks.push({ kind: "tbl", xml: matrixTable(item.rows, anchored) });
     } else if (item.kind === "heading") {
       // D-244: the RFP's Heading 1 is Word's Heading 1, and so on down; every template has Heading 1 to 9.
       // D-261: TSI Heading 1-3 carry no outline level, so the templates' table of contents leaves them out.
       const style = item.inside ? `TSIHeading${Math.min(Math.max(item.inside, 1), 3)}` : `Heading${Math.min(Math.max(item.level, 1), 9)}`;
-      // TSI's Heading 1 starts a page; right under the early-draft note that page would hold the note alone.
-      const look = blocks.length || !underNote ? styleProto(style) : { pPr: `<w:pPr><w:pStyle w:val="${style}"/><w:pageBreakBefore w:val="0"/></w:pPr>`, rPr: "" };
+      const look = styleProto(style);
       blocks.push({ kind: "p", xml: mark(protoParagraph(look, [{ text: xmlChars(item.text) }]), item.id) });
     } else if (item.kind === "lead_in") {
       // D-221: the RFP's words above the questions they introduce, as the questions are written, with no answer.
@@ -916,9 +913,8 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   const response = indexOrThrow(blocks, (b) => isHeading1(b, "proposal response"), "Proposal response heading");
   const appendices = indexOrThrow(blocks, (b) => isHeading1(b, "appendices"), "Appendices heading", response + 1);
   if (blocks.slice(response + 1, appendices).some(hasSectionBreak)) throw new Error("This template's response section is not where it is expected.");
-  const note: Block[] = input.draft ? [{ kind: "p", xml: protoParagraph(protos.body, [{ text: xmlChars(input.draft), bold: true }]) }] : [];
   // D-265, Nikki: the template's "Proposal response" heading was a placeholder for a person; the RFP's first section takes its place.
-  const made = startsPage([...note, ...responseBlocks(input.body, short, protos, ids, figureParts, note.length > 0)]);
+  const made = startsPage(responseBlocks(input.body, short, protos, ids, figureParts));
   blocks.splice(response, appendices - response, ...made);
 
   const appStart = blocks.findIndex((b) => isHeading1(b, "appendices"));
@@ -1002,7 +998,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
 
   // Headers and footers carry the client, RFP number and title on every page.
   const unfilled = [...leftovers(documentXml), ...(guidance ? [guidance] : [])];
-  const running = { ...f, client: input.draft ? `DRAFT · ${short}`.trim() : short };
+  const running = { ...f, client: short };
   for (const name of Object.keys(zip.files).filter((n) => /^word\/(header|footer)\d+\.xml$/.test(n))) {
     const xml = (await zip.file(name)!.async("string")).replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, /^word\/header/.test(name) ? running : f, word));
     zip.file(name, xml);

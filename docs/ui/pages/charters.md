@@ -65,9 +65,9 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Title row: Intake, count line ("4 from the shared mailbox · 3 not read by Signet yet · the oldest is Late 41 days": intake work is due two days after it arrives, as on Today, D-355), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
   - Toolbar on one row: To review and All, search.
-  - Full-bleed table: Received, Subject, System read.
-- **Not here:** The outcome form lives on [Intake item](#intake-item--intakeintake_event_id). Mailbox and portal configuration live in Settings › System. The system read here is a short suggestion; its evidence is on the item.
-- **Budget at 1280:** Four columns at most; Source is dropped when every row shares it and said once in the count line. Bold and a dot mark unread rows, which is how the count line's "3 not read by Signet yet" is found. System read is one word plus "suggested" and, for a read row, a small muted confidence and fit cue under it; unread rows leave it empty. One primary and one secondary in the title row, even at 400.
+  - Full-bleed table: Received, Subject, Signet's read.
+- **Not here:** The outcome form lives on [Intake item](#intake-item--intakeintake_event_id). Mailbox and portal configuration live in Settings › System. Signet's read here is a short suggestion; its evidence is on the item.
+- **Budget at 1280:** Four columns at most; Source is dropped when every row shares it and said once in the count line. Bold and a dot mark unread rows, which is how the count line's "3 not read by Signet yet" is found. Signet's read is one word plus "suggested" and, for a read row, a small muted confidence and fit cue under it; unread rows leave it empty. One primary and one secondary in the title row, even at 400.
 
 ### Intake item · `/intake/[intake_event_id]`
 - **Job:** Decide what happens to one notice and record who decided and why.
@@ -76,10 +76,10 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - List column (a Workbench): the page title Intake, then filter and search, then the waiting items, the selected one marked.
   - Detail title row: title at `title-sm`, one facts line (received, source), nothing repeated in tabs below.
-  - System read: one block, "Not read yet" with "Read it now" as a quiet link, or the read with its evidence.
+  - Signet's read: one block, "Not read yet" with "Read it now" as a quiet link, or the read with its evidence.
   - Decision: outcome choices as the flat radio list the trust form uses, Why, "Records as", Record outcome, in that order.
   - Source and Activity tabs, with only what the header does not already say.
-- **Not here:** The queue and its system read per row are on [Intake](#intake--intake). Converting creates the RFP; its work starts on Overview.
+- **Not here:** The queue and its Signet's read per row are on [Intake](#intake--intake). Converting creates the RFP; its work starts on Overview.
 - **Budget at 1280:** List column about 320 px. Detail: one block for the read, one for the decision. Six outcome choices at most, shown compact. One primary (Record outcome); "Read it now" is a text link. No status line floating under the title.
 
 ## Places
@@ -189,9 +189,9 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Title row: Facts, "23 facts · 21 verified · 2 need verification".
   - Toolbar on one row: Proof, Check, Owner and Cycle facets, search; Sort, Export CSV and Add a fact at its end (D-534).
-  - Full-bleed table: Fact, Value (with its unit), Source, Proof, Owner, Last checked, Next check (with the cycle under it). A super admin changes Owner, Last checked and the cycle in place.
+  - Full-bleed table: Fact, Value (with its unit), Source, Proof, Expert, Last checked, Next check (with the cycle beside it, on one line). Anyone signed in changes Expert, Last checked and the cycle in place. A keeping column whose rows all hold one value is not drawn; the line over the rows says the value once ("Proof is Verified unless the row says Needs verification. No fact has an expert yet. No fact is checked yet. Each fact is checked every year.", or "Every fact has Joana as expert." when every fact shares one); a column drops only when every row holds the same value, never "the same except the empty ones", and the count line keeps "N with no expert" while some facts have an expert and some do not, and the fact's panel keeps the same acts (L-34).
 - **Not here:** The RFP's Draft › Facts registry reads this registry for one RFP ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). Disagreeing library answers are shown by a mark with a link, not stacked inside Value.
-- **Budget at 1280:** Six columns: Source steps aside below 80rem and its word and note go under the fact's name. Value gets the width left after the fixed ones; Proof, Owner, Last checked and Next check are narrow fixed ones. Two lines per row (the name and its source; the next check and its cycle). "No owner" is not in the count line while it is true of every fact.
+- **Budget at 1280:** Six columns: Source steps aside below 80rem and its word and note go under the fact's name. Value gets the width left after the fixed ones; Proof, Expert, Last checked and Next check are narrow fixed ones. Two lines per row (the name and its source); a date never wraps. "No expert" is not in the count line while it is true of every fact: the line over the rows says it.
 
 ### Library: Suggested owners · `/content/owners`
 - **Job:** Match entries with no owner to the expert whose topics cover them, and let a writer assign them.
@@ -280,7 +280,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki and leadership, once per RFP, and again if the package is regenerated.
 - **Primary act:** Record the pursue decision. If a reason is required and missing, the press says so. "Generate a new version" is the secondary.
 - **Regions, in order:**
-  - Side rail first: "Decision: Pursue" with name and date, then "System read" as a flush divider row (value with the dashed "suggested" tag, and confidence; no box), then the "Go/no-go summary" link with no heading (D-363). With no decision yet the rail leads with "System read" and the one form to record it, with no "not recorded" line.
+  - Side rail first: "Decision: Pursue" with name and date, then "Signet's read" as a flush divider row (value with the dashed "suggested" tag, and confidence; no box), then the "Go/no-go summary" link with no heading (D-363). With no decision yet the rail leads with "Signet's read" and the one form to record it, with no "not recorded" line.
   - Package line: version, date, Show the run, Generate a new version.
   - Cards: Summary, Deadline and SLA, Blockers, Fit and risk (attractiveness, delivery, risk), Contract terms collapsed, Support tier (the assigned tier with who and when, the time from its workflow event as Activity shows it, and "Change the tier"), Missing info.
 - **Not here:** The audit trail is a link to Activity filtered to this package. The analysis summary elsewhere is one line that links here ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). The header shows tier and deadline as values; this page owns the tier act (Support tier card) and the SLA (Deadline and SLA card).

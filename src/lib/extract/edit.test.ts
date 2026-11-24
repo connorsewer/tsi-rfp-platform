@@ -2,7 +2,8 @@ import { eq, sql } from "drizzle-orm";
 import { viaOf } from "@/lib/actions/events";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_chunks, package_items, portal_checklists, proposed_changes, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { department_asks, departments, document_chunks, package_items, portal_checklists, proposed_changes, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { decideGate } from "./gates";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, removeRequiredArtifact, removeRequirement } from "./edit";
 import { decomposeRequirements } from "./requirements";
 import { reverserOf } from "@/lib/actions/reversers";
@@ -286,17 +287,42 @@ describe("removeRequirement", () => {
     expect(events(db, "response_item.draft_withdrawn")).toHaveLength(0);
   });
 
-  it("refuses while a gate is open or decided, and allows it once the gate is not a gate", () => {
+  it("removes a row with a decided gate and an open department item: the gate is Not a gate, the item taken back, and Undo puts both back (D-545)", () => {
     const { db, rfp_id } = setup();
     const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Hold a license.", mandatory_level: "mandatory", kind: "question" });
     const gate = db
       .insert(requirement_gates)
-      .values({ rfp_id, requirement_id: requirement_id!, gate_category: "licensing", system_classification: "unresolved", system_rationale: "r", confidence: 0.5 })
+      .values({ rfp_id, requirement_id: requirement_id!, gate_category: "licensing", system_classification: "unresolved", system_rationale: "r", confidence: 0.5, final_disposition: "pass", decided_by: "nikki.parker", decided_at: "2026-11-01T00:00:00.000Z", decision_notes: "Licensed in all states." })
       .returning()
       .get();
-    expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" }).message).toMatch(/has a gate/);
-    db.update(requirement_gates).set({ final_disposition: "not_a_gate" }).where(eq(requirement_gates.gate_id, gate.gate_id)).run();
+    const dept = db.insert(departments).values({ name: "Compliance" }).returning().get();
+    const ask = db.insert(department_asks).values({ send_id: "s", department_id: dept.department_id, rfp_id, requirement_id: requirement_id!, sent_by: "p-nikki" }).returning().get();
+
+    expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" })).toEqual({ ok: true, message: "Question removed. Its gate is recorded as Not a gate." });
+    expect(db.select().from(requirement_gates).get()).toMatchObject({ final_disposition: "not_a_gate", decided_by: "a.b", decision_notes: "The question was removed." });
+    expect(db.select().from(department_asks).get()).toMatchObject({ state: "taken_back", closed_by: "a.b" });
+
+    const by = { principal: { person_id: "p-a", actor_id: "a.b", role: "writer", via: "button", correlation_id: "u-3" } as const, undoes_turn: "turn-3" };
+    const [removed] = events(db, "requirement.removed");
+    expect(removed.metadata).toMatchObject({ gate_with_row: { gate_id: gate.gate_id, asks: [ask.department_ask_id] } });
+    expect(reverserOf(removed)!(db, removed, by)).toEqual({ ok: true });
+    expect(db.select().from(requirement_gates).get()).toMatchObject({ final_disposition: "pass", decided_by: "nikki.parker", decided_at: "2026-11-01T00:00:00.000Z", decision_notes: "Licensed in all states." });
+    expect(db.select().from(department_asks).get()).toMatchObject({ state: "open", closed_by: null, closed_at: null });
+    expect(events(db, "department.ask_reopened")).toHaveLength(1);
+  });
+
+  it("leaves a gate someone decided after the removal as they decided it when the row comes back (D-545)", () => {
+    const { db, rfp_id } = setup();
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Hold a license.", mandatory_level: "mandatory", kind: "question" });
+    db.insert(requirement_gates).values({ rfp_id, requirement_id: requirement_id!, gate_category: "licensing", system_classification: "unresolved", system_rationale: "r", confidence: 0.5 }).run();
     expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" }).ok).toBe(true);
+    const gate = db.select().from(requirement_gates).get()!;
+    decideGate(db, { gate_id: gate.gate_id, final_disposition: "fail", decided_by: "nikki.parker" });
+    const by = { principal: { person_id: "p-a", actor_id: "a.b", role: "writer", via: "button", correlation_id: "u-4" } as const, undoes_turn: "turn-4" };
+    const [removed] = events(db, "requirement.removed");
+    expect(reverserOf(removed)!(db, removed, by)).toEqual({ ok: true });
+    expect(db.select().from(requirements).get()!.kind).toBe("question");
+    expect(db.select().from(requirement_gates).get()).toMatchObject({ final_disposition: "fail", decided_by: "nikki.parker" });
   });
 });
 

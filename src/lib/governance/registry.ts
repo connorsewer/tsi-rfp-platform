@@ -52,6 +52,14 @@ export function registryOverlayView(db: Db): RegistryViewRow[] {
 }
 
 
+/**
+ * D-511. The facts people work with: one row per fact, the one in force. A registry row an overlay
+ * replaced stays in the table, so the import and older links still find it, but no list shows it.
+ */
+export function factsInForce(db: Db): RegistryViewRow[] {
+  return registryOverlayView(db).filter((r) => !r.superseded_by);
+}
+
 export type ProofKind = "verified" | "external_safe" | "needs_verification" | "pending" | "other";
 
 export interface Proof {

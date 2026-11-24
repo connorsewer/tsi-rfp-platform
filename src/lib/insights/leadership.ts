@@ -6,7 +6,7 @@ import { bid_decisions, intake_events, rfp_opportunities, submission_receipts } 
 import { countedOutcomes } from "@/lib/outcomes/signals";
 import { winRate, type WinRate } from "@/lib/outcomes/outcomes";
 import { portfolioRows } from "@/lib/rfp/portfolio";
-import { calendarDaysBetween, readInstant, teamZone, zoneOr } from "@/lib/time/zone";
+import { calendarDaysBetween, instantMs, readInstant, teamZone, zoneOr } from "@/lib/time/zone";
 import type { RiskLevel } from "@/lib/shell/prioritize";
 import { AWAITING_STATES, BEFORE_DECISION, span, states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 import { stageLabel, stageOfState } from "@/lib/rfp/stages";
@@ -267,7 +267,7 @@ export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter =
 
   const stages = STAGE_GROUPS.map((g) => {
     const inStage = rows.filter((r) => (g.states as readonly string[]).includes(r.lifecycle_state));
-    for (const r of inStage) keep(m, `stage:${g.key}`, { rfp_id: r.rfp_id, note: dueNote(r, now), weight: -(r.submission_deadline ? new Date(r.submission_deadline).getTime() || Infinity : Infinity) });
+    for (const r of inStage) keep(m, `stage:${g.key}`, { rfp_id: r.rfp_id, note: dueNote(r, now), weight: -(instantMs(r.submission_deadline, r.submission_timezone) || Infinity) });
     const vals = inStage.map((r) => values.get(r.rfp_id)).filter((v): v is number => typeof v === "number");
     return { key: g.key, label: g.label, count: inStage.length, value_usd: vals.reduce((a, b) => a + b, 0), valued: vals.length };
   });

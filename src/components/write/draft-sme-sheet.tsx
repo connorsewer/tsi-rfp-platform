@@ -7,7 +7,7 @@ import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ChevronDown } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 
 type Act = (formData: FormData) => Promise<ReviewActionResult>;
 
@@ -27,7 +27,7 @@ export function DraftSmeSheet({
   link,
 }: {
   rfpId: string;
-  requirements: Array<{ id: string; label: string }>;
+  requirements: Array<{ id: string; label: string; main?: boolean }>;
   domains: string[];
   askTo?: Record<string, string>;
   chosenTo?: ChosenTo;

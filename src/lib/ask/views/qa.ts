@@ -1,3 +1,4 @@
+import { instantMs } from "@/lib/time/zone";
 import type { BuyerQuestionRow } from "@/lib/rfp/buyer-questions";
 import { qaPage, questionsFromAddenda } from "@/lib/rfp/qa-page";
 import { actorName } from "@/lib/shell/people";
@@ -30,7 +31,7 @@ export const qaView = defineView({
     const due = qa.questions_deadline;
     return {
       questions_due: due,
-      questions_due_passed: due ? new Date(due).getTime() < now.getTime() : null,
+      questions_due_passed: due ? instantMs(due) < now.getTime() : null,
       answers_in_the_addenda: p.fromAddenda.map((a) => ({
         key: a.key,
         file: outside("buyer_file", a.file),

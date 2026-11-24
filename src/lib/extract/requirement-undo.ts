@@ -1,6 +1,7 @@
 import { putBackQuestions } from "./withdrawn-questions";
 import { and, desc, eq, gt, inArray, lt, ne, or, sql } from "drizzle-orm";
 import { putBackSetAside } from "@/lib/draft/untouched";
+import { putBackGateWithRow } from "./row-gate";
 import { appendEvent } from "@/lib/actions/events";
 import { canonical } from "@/lib/actions/preview";
 import { alreadyReversed, reverses, UNDID, type Reversal, type Reverser, type Reversing } from "@/lib/actions/reverse";
@@ -9,7 +10,7 @@ import { txDb } from "@/lib/domain/tx";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import type { Principal } from "@/lib/actions/principal";
-import { answer_comments, department_asks, answer_outcome_marks, matrix_notes, required_artifacts, requirement_gates, requirement_links, requirements, response_items, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
+import { answer_comments, department_asks, answer_outcome_marks, expert_documents, matrix_notes, required_artifacts, requirement_gates, requirement_links, requirements, response_items, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
 import { provisionOf, providedState, type ProvidedState } from "@/lib/library/artifacts";
 import { DETAIL_FIELDS } from "./details";
 import { reverseMoved } from "./move";
@@ -111,7 +112,7 @@ function removeAgain(db: Db, e: WorkflowEventRow, by: Parameters<Reverser>[2], r
 }
 
 /** The fields an edit, a change of kind or a join changes in place. */
-const EDITED = ["requirement_text", "normalized_requirement", "source_label", "mandatory_level", "kind", "heading_level", "source_reference_ids", "passage_ids", "second_read_kind", "heading_print", ...DETAIL_FIELDS] as const;
+const EDITED = ["requirement_text", "normalized_requirement", "source_label", "parent_requirement_id", "mandatory_level", "kind", "heading_level", "source_reference_ids", "passage_ids", "second_read_kind", "heading_print", ...DETAIL_FIELDS] as const;
 
 /** An edit goes back by an edit, before and after swapped, while every field it changed still holds what it left. */
 const reverseEdited: Reverser = (db, e, by) => {
@@ -166,6 +167,13 @@ function bringBack(db: Db, e: WorkflowEventRow, by: Pick<Reversing, "principal" 
   db.update(requirements).set(back).where(eq(requirements.requirement_id, id)).run();
   // D-521: Signet's draft the removal set aside comes back with the row.
   putBackSetAside(db, id, { principal: by.principal, correlation_id: e.correlation_id });
+  // D-545: and the gate decision and department items the removal settled.
+  putBackGateWithRow(db, e, by.principal.actor_id);
+  // D-564: and an expert request a heading join moved to the kept heading names this heading again.
+  const sections = Array.isArray(m.sections_moved) ? m.sections_moved.filter((x): x is string => typeof x === "string") : [];
+  const movedTo = typeof m.sections_to === "string" ? m.sections_to : m.joined_into;
+  if (sections.length && typeof movedTo === "string")
+    db.update(expert_documents).set({ heading_requirement_id: id }).where(and(inArray(expert_documents.expert_document_id, sections), eq(expert_documents.heading_requirement_id, movedTo))).run();
   appendEvent(db, by.principal, {
     rfp_id: e.rfp_id,
     event_type: "requirement.added",
@@ -339,6 +347,8 @@ export function unjoinRows(db: Db, principal: Principal, input: { rfp_id: string
     .all();
   const edited = events.find((e) => e.event_type === "requirement.edited" && Array.isArray(meta(e).joined));
   const removed = events.filter((e) => e.event_type === "requirement.removed" && typeof meta(e).joined_into === "string");
+  // D-564: rows a heading join tied to the kept heading are tied back.
+  const retied = events.filter((e) => e.event_type === "requirement.edited" && typeof meta(e).joined_with === "string");
   if (!edited || !removed.length) return { ok: false, message: "There is no join to undo." };
   if (alreadyReversed(db, input.rfp_id, edited.event_id)) return { ok: false, message: "That join is already undone." };
   const by = { principal, undoes_turn: input.batch, reason: UNJOINED };
@@ -346,7 +356,7 @@ export function unjoinRows(db: Db, principal: Principal, input: { rfp_id: string
   class Stays extends Error {}
   try {
     db.transaction((tx) => {
-      for (const e of [edited, ...removed]) {
+      for (const e of [edited, ...removed, ...retied]) {
         const done = REQUIREMENT_REVERSERS[e.event_type as "requirement.edited" | "requirement.removed"](txDb(tx), e, by);
         if (!done.ok) throw new Stays(done.why);
       }
@@ -356,6 +366,42 @@ export function unjoinRows(db: Db, principal: Principal, input: { rfp_id: string
     throw err;
   }
   return { ok: true, message: `${named(requirementRow(db, edited.related_object_id ?? ""))} and the ${removed.length === 1 ? "row" : `${removed.length} rows`} joined into it are separate again.` };
+}
+
+/** The reason kinds taken back on a page carry, which Activity shows beside them. */
+export const UNMARKED = "Undo put these rows back as they were.";
+
+/**
+ * Upload-to-draft P2: a press of Mark as (one row or a whole group of unsure rows on Start) taken back from its Undo. Every
+ * row the press changed gets its kind back, and a row the two reads differed on is unsure again, by the reversers Undo
+ * this turn uses, all or none. It refuses, in a sentence, once someone has worked on one of the rows since. All or none, not
+ * Undo this turn's keep-the-rest: one press is one change to the person, so it comes back whole or stays whole.
+ */
+export function unmarkKinds(db: Db, principal: Principal, input: { rfp_id: string; batch: string }): { ok: boolean; message: string } {
+  const events = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.correlation_id, input.batch)))
+    .orderBy(desc(workflow_events.sequence))
+    .all()
+    .filter((e) => e.event_type === "requirement.edited" && Array.isArray(meta(e).changed) && (meta(e).changed as unknown[]).includes("kind"));
+  if (!events.length) return { ok: false, message: "There is no change of kind to undo." };
+  if (events.some((e) => alreadyReversed(db, input.rfp_id, e.event_id))) return { ok: false, message: "That change is already undone." };
+  const by = { principal, undoes_turn: input.batch, reason: UNMARKED };
+  // A reverse that stays throws, so the transaction takes back the ones that ran before it.
+  class Stays extends Error {}
+  try {
+    db.transaction((tx) => {
+      for (const e of events) {
+        const done = REQUIREMENT_REVERSERS["requirement.edited"](txDb(tx), e, by);
+        if (!done.ok) throw new Stays(done.why);
+      }
+    });
+  } catch (err) {
+    if (err instanceof Stays) return { ok: false, message: err.message };
+    throw err;
+  }
+  return { ok: true, message: events.length === 1 ? "Put back as it was." : `Put ${events.length} rows back as they were.` };
 }
 
 /** The reason a row put back carries, which Activity shows beside it. */
@@ -399,14 +445,14 @@ export function putBackCheck(db: Db, rfp_id: string, requirement_id: string): { 
  * event names the removal it puts back (`put_back_of`) and does not reverse it, so the removal stays in the
  * record: Undo of the Put back then takes back only the Put back.
  */
-export function putBackRow(db: Db, principal: Principal, input: { rfp_id: string; requirement_id: string }): { ok: boolean; message: string; requirement_id?: string } {
+export function putBackRow(db: Db, principal: Principal, input: { rfp_id: string; requirement_id: string }, reason: string = PUT_BACK): { ok: boolean; message: string; requirement_id?: string } {
   const c = putBackCheck(db, input.rfp_id, input.requirement_id);
   if (!c.ok) return { ok: false, message: c.why };
   const { row, removal } = c;
-  const done = bringBack(db, removal, { principal, reason: PUT_BACK }, { put_back_of: removal.event_id });
+  const done = bringBack(db, removal, { principal, reason }, { put_back_of: removal.event_id });
   if (!done.ok) return { ok: false, message: done.why };
   // D-524: a row Remove from the list removed comes back with the expert questions it withdrew.
-  putBackQuestions(db, { principal, reason: PUT_BACK }, removal);
+  putBackQuestions(db, { principal, reason }, removal);
   const words = row.requirement_text.length > 60 ? `${row.requirement_text.slice(0, 60).replace(/\s+\S*$/, "")}…` : row.requirement_text;
   return { ok: true, message: `Put back: ${words}`, requirement_id: row.requirement_id };
 }
