@@ -1,7 +1,6 @@
 "use client";
 
 import { ListChecks, Undo2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -60,7 +59,7 @@ export function RemovedRows({ rfpId, reads, removed: all, putBack, q = "" }: { r
                 <span className="flex min-w-0 flex-col">
                   <span className="text-pretty">{x.text}</span>
                   <span className="text-meta text-tertiary">
-                    {x.was} · removed by {x.by}, {formatDeadlineTime(x.at, null, null, zone)}
+                    {x.was} · {x.reason ?? `removed by ${x.by}`}, {formatDeadlineTime(x.at, null, null, zone)}
                   </span>
                 </span>
                 {putBack && <PutBackRow rfpId={rfpId} row={x} putBack={putBack} />}
@@ -75,7 +74,6 @@ export function RemovedRows({ rfpId, reads, removed: all, putBack, q = "" }: { r
 
 function PutBackRow({ rfpId, row, putBack }: { rfpId: string; row: RemovedRowView; putBack: PutBack }) {
   const [pending, start] = useTransition();
-  const router = useRouter();
   return (
     <Button
       type="button"
@@ -89,7 +87,6 @@ function PutBackRow({ rfpId, row, putBack }: { rfpId: string; row: RemovedRowVie
           const r = await putBack(rfpId, row.id);
           if (!r.ok) return void toast.error(r.message);
           toast(r.message);
-          router.refresh();
         })
       }
     >
@@ -166,7 +163,6 @@ function Passages({ items, more, add }: { items: Array<{ passage_id?: string; wh
 function AddAsRow({ id, add }: { id: string; add: (passage_id: string) => Promise<GateActionResult> }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
   return (
     <span className="flex shrink-0 flex-col">
       <Button
@@ -181,7 +177,6 @@ function AddAsRow({ id, add }: { id: string; add: (passage_id: string) => Promis
             const r = await add(id);
             if (!r.ok) return setError(r.message);
             toast(r.message);
-            router.refresh();
           })
         }
       >

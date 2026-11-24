@@ -60,10 +60,10 @@ describe("importing shipped pieces (D-152)", () => {
   it("matches bids to the CRM's record and pieces to entries, counts evidence, and reruns in place", () => {
     const db = openDb(":memory:");
     const lic = entry(db, "Licenses", LICENSES);
-    const won = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "City of Springfield", lifecycle_state: "won_closed", submission_deadline: "2026-07-20" }).returning().get();
+    const won = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "City of Springfield", lifecycle_state: "won_closed", submission_deadline: "2026-07-20T16:00:00.000Z" }).returning().get();
     db.insert(S.outcome_records).values({ rfp_id: won.rfp_id, final_outcome: "won" }).run();
     // A record for the same buyer two years earlier is a different bid.
-    db.insert(S.rfp_opportunities).values({ rfp_name: "Old", issuer_name: "City of Springfield", lifecycle_state: "lost_closed", submission_deadline: "2024-07-20" }).run();
+    db.insert(S.rfp_opportunities).values({ rfp_name: "Old", issuer_name: "City of Springfield", lifecycle_state: "lost_closed", submission_deadline: "2024-07-20T16:00:00.000Z" }).run();
 
     const pieces = [
       piece("City of Springfield", LICENSES),
@@ -98,7 +98,7 @@ describe("importing shipped pieces (D-152)", () => {
   it("keeps what was sent when its bid's RFP is deleted, unlinked", () => {
     const db = openDb(":memory:");
     entry(db, "Licenses", LICENSES);
-    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "City of Springfield", lifecycle_state: "won_closed", submission_deadline: "2026-07-20" }).returning().get();
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "City of Springfield", lifecycle_state: "won_closed", submission_deadline: "2026-07-20T16:00:00.000Z" }).returning().get();
     importShipped(db, [piece("City of Springfield", LICENSES)]);
     expect(db.select().from(S.shipped_answers).all()[0].rfp_id).toBe(rfp.rfp_id);
     expect(deleteRfp(db, { rfp_id: rfp.rfp_id, confirm: "delete", actor_id: "nikki.parker" }, null)).toMatchObject({ ok: true });

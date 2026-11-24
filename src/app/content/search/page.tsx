@@ -1,6 +1,6 @@
 import { ArrowRight, Search } from "lucide-react";
 import { Suspense } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { randomUUID } from "node:crypto";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { EmptyState } from "@/components/tsi/empty-state";

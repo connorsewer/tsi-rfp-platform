@@ -37,11 +37,11 @@ export const libraryFactsView = defineView({
           note: r.note,
           replaces: r.supersedes?.value_text ?? null,
           library: library.get(r.fact_id) ?? null,
-          keeper: s ? { owner: s.owner?.name ?? null, backup: s.backup?.name ?? null, checked_at: s.checked_at, due_at: s.due_at, state: s.state } : null,
+          keeper: s ? { writer: s.writer?.name ?? null, expert: s.owner?.name ?? null, backup: s.backup?.name ?? null, checked_at: s.checked_at, due_at: s.due_at, state: s.state } : null,
         };
       }),
       values_set: factValues(db, null).map((v) => ({ fact: v.label, where: v.where, value: v.value_text, registry: v.registry, reason: typed(v.reason), by: v.set_by, at: v.set_at })),
-      requests: openFactRequests(db).map((q) => ({ fact: q.label, now: q.value_text, asked: typed(q.asked), reason: typed(q.reason), by: q.requested_by, at: q.requested_at, changes_in_kb_file: q.kb, proposed_fact: q.proposed && { holds_it: q.proposed.holder_words, said_by: typed(q.proposed.said_by) } })),
+      requests: openFactRequests(db).map((q) => ({ fact: q.label, now: q.value_text, asked: typed(q.asked), reason: typed(q.reason), by: q.requested_by, at: q.requested_at, proposed_fact: q.proposed && { holds_it: q.proposed.holder_words, said_by: typed(q.proposed.said_by) } })),
       library_proposes: factProposals(db).map((p) => ({
         key: p.key,
         label: p.label,

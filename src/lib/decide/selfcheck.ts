@@ -30,6 +30,7 @@ import { assignTier, recommendTier } from "./tier";
 import { approvePlan, generatePlan, planFor } from "./plan";
 import { createDecideStubGateway } from "./stub-gateway";
 import { DAY_MS } from "@/lib/time/day";
+import { instantMs } from "@/lib/time/zone";
 
 const ACTOR = "nikki.parker";
 const blocked: string[] = [];
@@ -225,11 +226,12 @@ async function main() {
   }
   console.log(`  ${plan.milestones.length} milestones, ${plan.tasks.length} tasks | ${plan.clamped} date(s) pulled back to the deadline | submission milestone added: ${plan.submission_milestone_added}`);
   const { milestones, tasks: taskRows } = planFor(db, rfp_id);
-  const deadlineMs = new Date(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline!).getTime();
+  const rfpRow = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
+  const deadlineMs = instantMs(rfpRow.submission_deadline, rfpRow.submission_timezone);
   for (const m of milestones) {
     console.log(`    ${m.planned_at.slice(0, 10)} ${m.source_deadline ? "*" : " "} ${m.title} (${m.owner_role})`);
   }
-  const late = [...milestones.map((m) => m.planned_at), ...taskRows.map((t) => t.due_at)].filter((d) => new Date(d).getTime() > deadlineMs);
+  const late = [...milestones.map((m) => m.planned_at), ...taskRows.map((t) => t.due_at)].filter((d) => instantMs(d) > deadlineMs);
   console.log(`  back-planning invariant: ${late.length === 0 ? "holds — nothing is scheduled past the deadline" : `BROKEN — ${late.length} date(s) past it`}`);
   for (const t of taskRows) {
     const effort = t.effort_hours_low === null || t.effort_hours_high === null ? "effort not estimated" : `${t.effort_hours_low}–${t.effort_hours_high}h`;

@@ -19,6 +19,7 @@ import * as schema from "@/lib/domain/schema";
 import { finalQaStatus, signOffRefusal } from "@/lib/export/final-qa";
 import { submissionChecklist } from "@/lib/export/submission";
 import { rfpFrame } from "@/lib/rfp/frame";
+import { rfpOpenWork } from "@/lib/rfp/open-work-lines";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { openActs } from "@/lib/today/acts";
 
@@ -58,6 +59,7 @@ for (const { rfp_id } of rfps.slice(0, 1)) {
   finalQaStatus(db, rfp_id);
   signOffRefusal(db, rfp_id);
   rfpFrame(db, rfp_id);
+  rfpOpenWork(db, rfp_id);
 }
 
 const perRfp = rfps.map(({ rfp_id }) => ({
@@ -67,6 +69,8 @@ const perRfp = rfps.map(({ rfp_id }) => ({
     signOffRefusal(db, rfp_id);
   }),
   frame: ms(() => rfpFrame(db, rfp_id)),
+  // D-481 step 3: one RFP's open work as the pages will read it, to set the many-RFP read's budget.
+  openWork: ms(() => rfpOpenWork(db, rfp_id)),
 }));
 // The deal owners of open RFPs stand in for viewers: Today is read the way they read it.
 const owners = [...new Set(rfps.map((r) => r.owner).filter((o): o is string => !!o))].slice(0, 5);
@@ -84,6 +88,11 @@ const result = {
   per_rfp_max_ms: r1(Math.max(0, ...perRfp.map((r) => r.checklist + r.finalQa + r.frame))),
   all_open_rfps_total_ms: r1(perRfp.reduce((s, r) => s + r.checklist + r.finalQa + r.frame, 0)),
   today_open_acts_median_ms: r1(median(today)),
+  open_work: {
+    per_rfp_median_ms: r1(median(perRfp.map((r) => r.openWork))),
+    per_rfp_max_ms: r1(Math.max(0, ...perRfp.map((r) => r.openWork))),
+    all_open_rfps_total_ms: r1(perRfp.reduce((s, r) => s + r.openWork, 0)),
+  },
 };
 
 if (process.argv.includes("--json")) console.log(JSON.stringify(result, null, 2));
@@ -93,4 +102,5 @@ else {
   console.log(`Slowest RFP, the three together: ${result.per_rfp_max_ms} ms`);
   console.log(`All open RFPs, the three together: ${result.all_open_rfps_total_ms} ms`);
   console.log(`Today's open acts for one viewer, median of ${today.length}: ${result.today_open_acts_median_ms} ms`);
+  console.log(`Open work, one RFP read one at a time: median ${result.open_work.per_rfp_median_ms} ms, slowest ${result.open_work.per_rfp_max_ms} ms, all open RFPs ${result.open_work.all_open_rfps_total_ms} ms`);
 }

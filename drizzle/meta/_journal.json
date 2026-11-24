@@ -617,6 +617,34 @@
       "when": 1794685725530,
       "tag": "0100_drafting_speed",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "6",
+      "when": 1795060579494,
+      "tag": "0104_read_speed_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "6",
+      "when": 1795155708113,
+      "tag": "0109_tier_withdrawn",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "6",
+      "when": 1795160000000,
+      "tag": "0110_library_writer",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "6",
+      "when": 1795455402119,
+      "tag": "0111_held_matches",
+      "breakpoints": true
     }
   ]
 }

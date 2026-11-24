@@ -10,7 +10,7 @@ import { fact_stewardship, facts_registry, people, workflow_events } from "@/lib
 import { adoptProposal, dismissProposal, factProposals } from "./proposals";
 import { planFactDetails, setFactDetails } from "./details";
 import { applyFactWording, previewFactWording, undoFactWording } from "@/lib/library/fact-wording";
-import { APP_SOURCE, changeFactValue, checkedOn, confirmFact, DEFAULT_REVIEW_DAYS, setFactOwner } from "./stewardship";
+import { changeFactValue, checkedOn, confirmFact, DEFAULT_REVIEW_DAYS, setFactOwner, setFactWriter } from "./stewardship";
 import { monthDayYear } from "@/lib/format/date";
 import { REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
 
@@ -61,16 +61,32 @@ function ownerPreview(db: Db, i: { fact_id: string; owner_id?: string | null; ba
   const next = keeperOf(db, i);
   const owner = nameOf(db, next.owner_id);
   const backup = nameOf(db, next.backup_id);
-  if (next.owner_id && !owner) return nope("Choose an owner from the directory.");
+  if (next.owner_id && !owner) return nope("Choose an expert from the directory.");
   if (next.backup_id && !backup) return nope("Choose a backup from the directory.");
-  if (next.owner_id && next.owner_id === next.backup_id) return nope("The backup has to be someone other than the owner.");
+  if (next.owner_id && next.owner_id === next.backup_id) return nope("The backup has to be someone other than the expert.");
   if (next.review_every_days < REVIEW_DAYS_MIN || next.review_every_days > REVIEW_DAYS_MAX) return nope(REVIEW_RANGE_WORDS);
   const now = { owner_id: row?.owner_id ?? null, backup_id: row?.backup_id ?? null, review_every_days: row?.review_every_days ?? DEFAULT_REVIEW_DAYS };
   if (now.owner_id === next.owner_id && now.backup_id === next.backup_id && now.review_every_days === next.review_every_days) return nope(`That is who keeps ${fact.label} now.`);
   return {
-    says: `${owner ? `Make ${owner} the owner of ${fact.label}` : `Leave ${fact.label} with no owner`}${backup ? `, with ${backup} as backup` : ", with no backup"}, checked every ${next.review_every_days} days`,
+    says: `${owner ? `Make ${owner} the expert on ${fact.label}` : `Leave ${fact.label} with no expert`}${backup ? `, with ${backup} as backup` : ", with no backup"}, checked every ${next.review_every_days} days`,
     shows: { fact: fact.label, owner, backup, review_every_days: next.review_every_days },
     versions: { [`fact_stewardship:${fact.fact_id}`]: digest(now.owner_id, now.backup_id, now.review_every_days) },
+  };
+}
+
+/** D-554. The writer keeps a fact up to date: one person, or nobody. */
+function writerPreview(db: Db, i: { fact_id: string; writer_id: string | null }): Preview {
+  const fact = factOf(db, i.fact_id);
+  if (!fact) return nope("No registry fact with this id.");
+  const now = db.select({ w: fact_stewardship.writer_id }).from(fact_stewardship).where(eq(fact_stewardship.fact_id, i.fact_id)).get()?.w ?? null;
+  const writer = i.writer_id?.trim() || null;
+  const name = nameOf(db, writer);
+  if (writer && !name) return nope("Choose a writer from the directory.");
+  if (now === writer) return nope("That is already the writer.");
+  return {
+    says: writer ? `Make ${name} the writer of ${fact.label}` : `Leave ${fact.label} with no writer`,
+    shows: { fact: fact.label, before: nameOf(db, now), after: name },
+    versions: { [`fact_stewardship:${fact.fact_id}:writer`]: digest(now) },
   };
 }
 
@@ -100,7 +116,6 @@ function confirmPreview(db: Db, i: { fact_id: string; on?: string | null }): Pre
 function changePreview(db: Db, i: { fact_id: string; value_text: string; where?: string }): Preview {
   const fact = factOf(db, i.fact_id);
   if (!fact) return nope("No registry fact with this id.");
-  if (fact.source !== APP_SOURCE) return nope("This fact comes from the registry file. Change it there, or the next import puts the old value back.");
   const to = i.value_text.trim();
   if (!to) return nope("Give the new value.");
   if (to === fact.value_text) return nope("That is the value it already has.");
@@ -219,14 +234,14 @@ export const REGISTRY_ACTIONS = {
   /** The fact's owner, their backup, and how often it is checked. Each field left out keeps what it is now. */
   fact_set_owner: defineAction({
     name: "fact_set_owner",
-    title: "Set a fact's owner",
-    describe: "Sets the owner who keeps a registry fact true, their backup, and how often it is checked.",
+    title: "Set a fact's expert",
+    describe: "Sets the expert on a registry fact, their backup, and how often it is checked.",
     class: "do",
-    who: "writer",
+    who: "keeper",
     undo: "reversed",
     input: z.object({
       fact_id,
-      owner_id: z.string().min(1).nullish().describe(`Who keeps it: a person's id from the People list or app_search, "${NOBODY}" for nobody, or null to keep who it is now.`),
+      owner_id: z.string().min(1).nullish().describe(`The expert: a person's id from the People list or app_search, "${NOBODY}" for nobody, or null to keep who it is now.`),
       backup_id: z.string().min(1).nullish().describe(`Their backup, the same way: a person's id, "${NOBODY}" for no backup, or null to keep the backup it has now.`),
       review_every_days: z.number().int().nullish().describe(`How many days between checks, ${REVIEW_DAYS_MIN} to ${REVIEW_DAYS_MAX}, or null to keep how often it is checked now.`),
     }),
@@ -235,7 +250,21 @@ export const REGISTRY_ACTIONS = {
     run: (i, { db, principal }): Said => setFactOwner(db, { fact_id: i.fact_id, ...keeperOf(db, i), actor_id: principal.actor_id }),
   }),
 
-  /** A new value for a fact added in the app. Every library answer that states it is read again against the new value (D-085). */
+  /** D-554. The writer keeps a registry fact up to date. */
+  fact_set_writer: defineAction({
+    name: "fact_set_writer",
+    title: "Set a fact's writer",
+    describe: "Names the writer who keeps a registry fact up to date, or clears its writer.",
+    class: "do",
+    who: "keeper",
+    undo: "reversed",
+    input: z.object({ fact_id, writer_id: z.string().min(1).nullable().describe("The writer's id, from the People list or app_search, or null for no writer.") }),
+    refresh: everywhere,
+    preview: (i, { db }) => writerPreview(db, i),
+    run: (i, { db, principal }): Said => setFactWriter(db, { fact_id: i.fact_id, writer_id: i.writer_id, actor_id: principal.actor_id }),
+  }),
+
+  /** A new value for any fact (D-574). Every library answer that states it is read again against the new value (D-085). */
   fact_change_value: defineAction({
     name: "fact_change_value",
     title: "Change a fact's value",

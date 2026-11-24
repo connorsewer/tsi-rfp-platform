@@ -118,7 +118,7 @@ describe("Final QA", () => {
 
   it("refuses a second read or search while one is running", async () => {
     const { db, rfp_id } = seed("final_qa");
-    expect(await preview(db, "response_read_again", { rfp_id })).toMatchObject({ says: "Read the whole response again: 1 approved answer, for conflicts" });
+    expect(await preview(db, "response_read_again", { rfp_id })).toMatchObject({ says: "Read the whole response again: 1 answer, for conflicts" });
     expect(await preview(db, "placements_suggest", { rfp_id })).toMatchObject({ says: "Suggest where the response meets 1 open instruction" });
     const live = { rfp_id, correlation_id: "c", status: "running" as const, heartbeat_at: new Date().toISOString() };
     db.insert(S.jobs).values([{ ...live, kind: READ_KIND }, { ...live, kind: PLACE_KIND }]).run();
@@ -143,16 +143,16 @@ describe("the outcome and the debrief", () => {
     expect(await run(db, "placements_suggest", { rfp_id }, BUTTON)).toMatchObject({ ok: false, code: "rfp_closed" });
   });
 
-  it("refuses a debrief before the outcome, and a correction or mark that changes nothing", async () => {
+  it("offers a debrief before the outcome (D-545), and refuses a correction or mark that changes nothing", async () => {
     const { db, rfp_id, requirement_id } = seed("submitted");
-    expect(await preview(db, "debrief_record", { rfp_id, what_worked: "Fast.", what_to_change: "", awarded_to: "" })).toMatchObject({ ok: false, message: "Record the outcome first. The debrief is about that result." });
+    expect(await preview(db, "debrief_record", { rfp_id, what_worked: "Fast.", what_to_change: "", awarded_to: "" })).toMatchObject({ says: "Record the debrief, before any outcome is on record" });
     lost(db, rfp_id);
     expect(await preview(db, "debrief_record", { rfp_id, what_worked: "Fast.", what_to_change: "", awarded_to: "" })).toMatchObject({ says: "Record the debrief on the lost outcome" });
     await run(db, "debrief_record", { rfp_id, what_worked: "Fast.", what_to_change: "", awarded_to: "" }, BUTTON);
     const { debrief_id } = db.select().from(S.debriefs).get()!;
     expect(await preview(db, "debrief_edit", { rfp_id, debrief_id, what_worked: "Fast.", what_to_change: "", awarded_to: "" })).toMatchObject({ ok: false, message: "Nothing was changed: the debrief already reads that way. Say what should be different." });
     expect(await preview(db, "debrief_edit", { rfp_id, debrief_id, what_worked: "Fast.", what_to_change: "", awarded_to: "Acme" })).toMatchObject({ says: "Correct the debrief: Awarded to", shows: { before: { awarded_to: null }, after: { awarded_to: "Acme" } } });
-    expect(await preview(db, "debrief_mark_answer", { rfp_id, requirement_id, mark: "rework", note: "" })).toMatchObject({ ok: false, message: "Say what to rework, so the next writer knows." });
+    expect(await preview(db, "debrief_mark_answer", { rfp_id, requirement_id, mark: "rework", note: "" })).toMatchObject({ says: "Mark the answer to rework" });
     await run(db, "debrief_mark_answer", { rfp_id, requirement_id, mark: "reuse", note: "" }, BUTTON);
     expect(await preview(db, "debrief_mark_answer", { rfp_id, requirement_id, mark: "reuse", note: "" })).toMatchObject({ ok: false, message: "Nothing was changed: the answer's mark already reads that way. Say what should be different." });
   });
@@ -289,8 +289,8 @@ describe("the outcome on Ask's always-human card", () => {
       versions: { [`outcome_records:${rfp_id}`]: expect.any(String), [`crm_rfp:${rfp_id}`]: expect.any(String) },
     });
     expect(await def("outcome_record").preview!({ rfp_id }, { db, principal: w1 })).not.toHaveProperty("offers");
-    // No receipt, no outcome: Debrief doesn't offer the form yet.
-    expect(await def("outcome_record").preview!({ rfp_id: fx.rfps.DRAFT }, { db, principal: w1 })).toMatchObject({ ok: false, message: "No outcome yet: it is recorded on Debrief once the receipt is in. Record the receipt on Submit › Checklist first." });
+    // D-545: no receipt in Signet, and Debrief still offers the outcome.
+    expect(await def("outcome_record").preview!({ rfp_id: fx.rfps.DRAFT }, { db, principal: w1 })).toMatchObject({ says: expect.stringMatching(/^Record the outcome of /) });
 
     expect(await mintCard(db, def("outcome_record"), w1, { rfp_id, final_outcome: "won" })).toMatchObject({ ok: false, message: expect.stringMatching(/^final_outcome is the person's to fill on the card/) });
     const first = await card(db, "outcome_record", { rfp_id }, w1);
@@ -335,7 +335,6 @@ describe("the outcome on Ask's always-human card", () => {
 
     expect(await mintCard(db, def("outcome_resolve_mismatch"), w1, { rfp_id, rationale: "The award letter." })).toMatchObject({ ok: false, message: expect.stringMatching(/^rationale is the person's to fill on the card/) });
     const made = await card(db, "outcome_resolve_mismatch", { rfp_id }, w1);
-    expect(await pressed(db, made, { final_outcome: "lost" }, atButton)).toMatchObject({ ok: false, message: `Nothing was recorded: the card's field "Why" is empty. Fill it in and press again.` });
     expect(await pressed(db, made, { rationale: "The CRM is right." }, atButton)).toMatchObject({ ok: false, message: `Nothing was recorded: nothing is picked for "Final outcome". Choose one and press again.` });
     expect(await pressed(db, made, { final_outcome: "lost", rationale: "The award went to Northgate; the CRM was entered early." }, atButton)).toMatchObject({ ok: true, message: "Mismatch resolved: Lost. Both sources stay on the record." });
     expect(eventOf(db, rfp_id, "outcome.recorded")).toMatchObject({

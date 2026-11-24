@@ -42,15 +42,22 @@ describe("reviewQueue, sent in bids (D-155)", () => {
     ["e", ev(9, 9, "2026-09-01")],
   ]);
 
-  it("lists entries waiting on a person that went out in bids, most bids then wins first", () => {
-    const q = reviewQueue(db, "sent", rows, { evidence });
-    expect(q.rows.map((r) => r.id)).toEqual(["d", "c", "b"]);
+  // D-378 PR 2: Sent before holds only unreviewed entries (sent-before.ts reads that rule); the queue keeps them in order.
+  const proven = new Map([
+    ["a", { bids: 2, last: "2026-07-01", went: [] }],
+    ["b", { bids: 2, last: "2026-08-01", went: [] }],
+    ["d", { bids: 4, last: "2026-02-01", went: [] }],
+  ]);
+
+  it("lists Sent before entries, most bids then wins then the latest first", () => {
+    const q = reviewQueue(db, "sent", rows, { evidence, proven });
+    expect(q.rows.map((r) => r.id)).toEqual(["d", "b", "a"]);
     expect(q.counts.sent).toBe(3);
   });
 
   it("narrows every view to one owner", () => {
-    const q = reviewQueue(db, "sent", rows, { evidence, owner: "p1" });
-    expect(q.rows.map((r) => r.id)).toEqual(["d", "c"]);
+    const q = reviewQueue(db, "sent", rows, { evidence, proven, owner: "p1" });
+    expect(q.rows.map((r) => r.id)).toEqual(["d", "a"]);
     expect(q.counts).toEqual({ all: 3, used: 3, returned: 1, first: 2, sent: 2 });
   });
 });
@@ -63,7 +70,7 @@ describe("reviewQueue, most used (B6)", () => {
     row("rare", "imported_unreviewed", null, 1),
   ];
   it("lists the waiting entries among the 100 most used in use, most used first", () => {
-    const q = reviewQueue(db, "used", many, { evidence: new Map() });
+    const q = reviewQueue(db, "used", many, { evidence: new Map(), proven: new Map() });
     // u100 is the 101st most used in use: outside the top 100. The archived one takes no slot.
     expect(q.rows[0].id).toBe("u1");
     expect(q.rows.map((r) => r.id)).not.toContain("u100");

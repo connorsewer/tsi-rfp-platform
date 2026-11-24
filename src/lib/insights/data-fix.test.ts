@@ -61,7 +61,7 @@ describe("dataToFix", () => {
     expect(who).toEqual({
       no_result: ["writer", "Only writers and super admins can record a result."],
       crm_differs: ["writer", "Only writers and super admins can change a result."],
-      past_deadline: ["super_admin", "Only a super admin can say whether an RFP went out."],
+      past_deadline: ["writer", "Only writers and super admins can say whether an RFP went out."],
       no_writer: ["writer", "Only writers and super admins can name a writer."],
       no_value: ["writer", "Only writers and super admins can add the value."],
     });
@@ -86,7 +86,9 @@ describe("dataToFix", () => {
   it("reads a deadline with no zone as Eastern before measuring the 90 days", () => {
     const db = openDb(":memory:");
     // 4 PM Eastern on 30 Jul is 20:00Z, two hours inside the 90 days before NOW; read as UTC it would be outside.
-    rfp(db, "Zone-less", "awaiting_outcome", { submission_deadline: "2026-07-30T16:00" });
+    // An older row, from before the app refused a due time with no zone: planted the way it got in.
+    const old = rfp(db, "Zone-less", "awaiting_outcome");
+    db.$client.prepare("UPDATE rfp_opportunities SET submission_deadline = ? WHERE rfp_id = ?").run("2026-07-30T16:00", old.rfp_id);
     expect(noResultCount(db, NOW)).toBe(0);
   });
 });

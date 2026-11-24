@@ -9,8 +9,8 @@ import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
 /**
  * D-213. A registry fact's name and unit, corrected by a super admin. The number check reads a
  * figure against a fact only when their units agree, so a wrong unit makes it misfire; the name is
- * what every page and flag calls the fact. The value stays the KB's or its own act's
- * (`changeFactValue`). The KB import keeps a name or unit set here (`facts_registry.set_in_app`).
+ * what every page and flag calls the fact. The value changes by its own act (`changeFactValue`).
+ * The KB import keeps a name, unit or value set in the app (`facts_registry.set_in_app`).
  *
  * Some names stay as they are: the certifications row, which the certification check finds by name,
  * and any name an overlay row replaces by (the overlay's own names, and a name two rows share), so a
@@ -81,9 +81,20 @@ export function setFactDetails(db: Db, input: { fact_id: string; label?: string;
   return { ok: true, message: `${said.join(" ")}${changed.includes("unit") && after.unit ? " The number check reads figures against it in that unit from now on." : ""}` };
 }
 
-/** The name and unit a KB import writes, with the ones a person set in the app kept as they are. */
-export function keptFactFields<T extends { label: string; unit: string | null }>(incoming: T, current: { label: string; unit: string | null; set_in_app: FactMarks | null } | undefined): T {
+/** The fields of a fact's value, which a value set in the app (`set_in_app.value`) keeps together. */
+type ValueFields = { value_text: string; value_number: number | null; as_of: string | null; note: string | null };
+
+/**
+ * The row a KB import writes, with what a person set in the app kept as it is: the name, the unit, and
+ * (D-574) the value with its date and where it comes from. What a person set in the app wins over the file.
+ */
+export function keptFactFields<T extends { label: string; unit: string | null } & ValueFields>(incoming: T, current: ({ label: string; unit: string | null; set_in_app: FactMarks | null } & ValueFields) | undefined): T {
   const marks = current?.set_in_app;
   if (!current || !marks) return incoming;
-  return { ...incoming, ...(marks.label ? { label: current.label } : {}), ...(marks.unit ? { unit: current.unit } : {}) };
+  return {
+    ...incoming,
+    ...(marks.label ? { label: current.label } : {}),
+    ...(marks.unit ? { unit: current.unit } : {}),
+    ...(marks.value ? { value_text: current.value_text, value_number: current.value_number, as_of: current.as_of, note: current.note } : {}),
+  };
 }

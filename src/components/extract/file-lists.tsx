@@ -4,8 +4,7 @@ import { RecordsAs } from "@/components/tsi/human-act";
 import { Check } from "lucide-react";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/ui/link";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -48,7 +47,7 @@ export function FileLists({
   /** Who a confirm records as, until the signed-in name is known. */
   actorName: string;
   /** Read the RFP again, the lead's act while its file is not read whole; left out for a viewer. */
-  reread?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
+  reread?: (rfp_id: string, anyway?: boolean) => Promise<{ ok: boolean; message: string; anyway?: boolean }>;
   /** The list shows only one file's rows the two reads differ on ("differ"), or its scanned rows whose words wait on a check ("words"). No file: every file's. */
   checking: { mode: "differ" | "words"; file: string | null } | null;
   onCheck: (mode: "differ" | "words", file: string) => void;
@@ -114,7 +113,7 @@ function Lead({
   r: FileReadView;
   confirm?: Confirm;
   actorName: string;
-  reread?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
+  reread?: (rfp_id: string, anyway?: boolean) => Promise<{ ok: boolean; message: string; anyway?: boolean }>;
   checking: { mode: "differ" | "words"; file: string | null } | null;
   onCheck: (mode: "differ" | "words", file: string) => void;
   only: string | null;
@@ -284,7 +283,6 @@ function ConfirmList({ rfpId, file, confirm, actorName, quiet }: { rfpId: string
   // A refusal holds while what it named still stands: once a type is chosen, the hint before the confirm comes back.
   const [refused, setError] = useState<{ message: string; open: number } | null>(null);
   const error = refused && refused.open === file.to_confirm ? refused.message : null;
-  const router = useRouter();
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -300,7 +298,6 @@ function ConfirmList({ rfpId, file, confirm, actorName, quiet }: { rfpId: string
               const r = await confirm(rfpId, fd);
               if (!r.ok) return setError({ message: r.message, open: file.to_confirm });
               toast(r.message);
-              router.refresh();
             })
           }
         >

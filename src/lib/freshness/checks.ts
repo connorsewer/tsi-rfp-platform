@@ -1,3 +1,4 @@
+import { instantMs } from "@/lib/time/zone";
 import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { rfpShortName } from "@/lib/rfp/short-name";
@@ -45,7 +46,7 @@ export function freshnessChecks(db: Db): FreshnessItem[] {
     const cells = (typeof z.row === "string" ? JSON.parse(z.row) : z.row) as Record<string, string>;
     const theirs = toRecord({ cells, line: 0 })?.submission_deadline;
     if (!theirs) continue;
-    if (Math.abs(new Date(theirs).getTime() - new Date(rfp.submission_deadline).getTime()) <= DAY_MS) continue;
+    if (Math.abs(instantMs(theirs, rfp.submission_timezone) - instantMs(rfp.submission_deadline, rfp.submission_timezone)) <= DAY_MS) continue;
     items.push({
       id: `deadline:${rfp.rfp_id}`,
       rfp_id: rfp.rfp_id,
