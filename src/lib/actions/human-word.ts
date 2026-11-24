@@ -102,6 +102,7 @@ export const CONFIRM_REASON: Readonly<Record<string, HumanReason>> = {
   instruction_confirm: NO_WAY_BACK_YET,
   matrix_comply: NO_WAY_BACK_YET,
   matrix_link: NO_WAY_BACK_YET,
+  answer_cover: NO_WAY_BACK_YET,
   sheet_mark: NO_WAY_BACK_YET,
   answer_choose_option: NO_WAY_BACK_YET,
   artifact_link: NO_WAY_BACK_YET,
