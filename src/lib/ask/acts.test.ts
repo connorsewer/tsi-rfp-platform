@@ -260,6 +260,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   matrix_print: { row: "the matrix row", file: "src/components/matrix/matrix-view.tsx", mark: "data-row={r.id}" },
   matrix_unlink: { row: "the matrix row", file: "src/components/matrix/matrix-view.tsx", mark: "data-row={r.id}" },
   matrix_switch: null,
+  // D-567: rows taken off an answer land on their matrix rows, as a link taken off does.
+  answer_uncover: { row: "the matrix row", file: "src/components/matrix/matrix-view.tsx", mark: "data-row={r.id}" },
   // D-248: a read suggests places across the RFP, not on one row, so nothing lights; the rows show what it suggests.
   destinations_read: null,
   // The drafting notes are the RFP's, not a row's, so nothing lights; the Draft page shows them above the list.
@@ -297,6 +299,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   rfp_save_details: null,
   // The RFP list marks no row; the next step shows in its Next column and on the handoff card.
   rfp_set_next_step: null,
+  set_document_format: null,
   // No page marks a person's or a subject area's row yet, so these light nothing; Today and People show the change.
   person_set_away: null,
   directory_name_person: null,

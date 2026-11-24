@@ -2,7 +2,7 @@
   "version": "6",
   "dialect": "sqlite",
   "id": "55161c51-3fbb-4138-9720-c79634cafd3c",
-  "prevId": "ed99e154-00e3-487a-b959-526a5fb4762a",
+  "prevId": "241291b3-f72f-4757-b920-a221bdf9a0de",
   "tables": {
     "accounts": {
       "name": "accounts",
@@ -2556,6 +2556,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "writer_id": {
+          "name": "writer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "approver_id": {
           "name": "approver_id",
           "type": "text",
@@ -2612,13 +2619,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
-        },
-        "writer_id": {
-          "name": "writer_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
           "autoincrement": false
         }
       },
@@ -5094,6 +5094,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "writer_id": {
+          "name": "writer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "review_every_days": {
           "name": "review_every_days",
           "type": "integer",
@@ -5121,13 +5128,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
-        },
-        "writer_id": {
-          "name": "writer_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
           "autoincrement": false
         }
       },
@@ -5550,6 +5550,68 @@
         }
       },
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "held_matches": {
+      "name": "held_matches",
+      "columns": {
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "stamp": {
+          "name": "stamp",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "match": {
+          "name": "match",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "put_at": {
+          "name": "put_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "held_matches_put_idx": {
+          "name": "held_matches_put_idx",
+          "columns": [
+            "name",
+            "put_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "held_matches_name_key_pk": {
+          "columns": [
+            "name",
+            "key"
+          ],
+          "name": "held_matches_name_key_pk"
+        }
+      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     },

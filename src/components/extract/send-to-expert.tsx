@@ -140,8 +140,10 @@ export function SendToExpert({
     fd.set("due", due || usualDue);
     start(async () => {
       const r = await send(rfpId, fd);
-      router.refresh();
-      if (!r.ok) return setError(r.message);
+      if (!r.ok) {
+        router.refresh();
+        return setError(r.message);
+      }
       if (r.packets?.length || addForm) return setSent({ message: r.message, packets: r.packets ?? [] });
       toast(r.message);
       close(false);
@@ -154,8 +156,10 @@ export function SendToExpert({
     fd.set("name", title);
     start(async () => {
       const r = await addForm(rfpId, fd);
-      router.refresh();
-      if (!r.ok) return setError(r.message);
+      if (!r.ok) {
+        router.refresh();
+        return setError(r.message);
+      }
       setListed(true);
     });
   };

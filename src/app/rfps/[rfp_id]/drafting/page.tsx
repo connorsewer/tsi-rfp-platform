@@ -843,7 +843,7 @@ const answerLength = (text: string) => stripMarkers(plainText(text)).length;
 
 /** D-451: the Draft row's marks as the person sees them, with who chose last and when ("Neil chose this, Nov 10"). */
 function sheetMarksView(
-  m: { mark: SheetMarksView["mark"]; mark_by: string | null; mark_at: string | null; cost: boolean | null; cost_by: string | null; cost_at: string | null; cost_label: string | null },
+  m: { mark: SheetMarksView["mark"]; mark_by: string | null; mark_at: string | null; cost: boolean | null; cost_by: string | null; cost_at: string | null; cost_label: string | null; choices: SheetMarksView["choices"] },
   rosterNames: Parameters<typeof actorName>[1],
 ): SheetMarksView {
   const latest = [m.mark ? { by: m.mark_by, at: m.mark_at } : null, m.cost !== null ? { by: m.cost_by, at: m.cost_at } : null]
@@ -851,6 +851,7 @@ function sheetMarksView(
     .sort((a, b) => b.at!.localeCompare(a.at!))[0];
   return {
     mark: m.mark,
+    choices: m.choices,
     cost: m.cost,
     cost_label: m.cost_label,
     chose: latest ? `${latest.by ? actorName(latest.by, rosterNames) : "Someone"} chose this, ${monthDay(latest.at!)}` : null,

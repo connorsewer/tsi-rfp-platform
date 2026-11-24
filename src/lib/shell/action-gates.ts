@@ -77,6 +77,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     setCompanyValueAction: ["writer"],
     undoCompanyValueAction: ["writer"],
     undoFactDeleteAction: ["writer"],
+    undoFactValueAction: ["writer"],
   },
   "app/content/review/actions.ts": {
     recordReview: ["writer"],
@@ -222,6 +223,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     redraftLetterAct: ["writer"],
     redraftSummaryAct: ["writer"],
     saveProposalAct: ["writer"],
+    setFormatAct: ["writer"],
     undoAsksEditAction: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/registry/actions.ts": {
