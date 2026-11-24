@@ -1,0 +1,77 @@
+{
+ "key": "76c7388c8f15a585387c60ac54cf04ee",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c8352b72c09205c006b04e2737be087d1a4da4a32a309840e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c8352b72c09205c006b04e2737be087d1a4da4a32a309840e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c8352b72c09205c006b04e2737be087d1a4da4a32a309840e",
+   "delta": "For the branded proposal, go to **Export** and press **Download branded .docx**. It includes the cover, letter, executive summary and answers in TSI’s format. [[/rfps/⟨id:1⟩/export]]\n\nIf you want a Word copy to edit instead, press **Download the working copy** on the same page. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c8352b72c09205c006b04e2737be087d1a4da4a32a309840e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c8352b72c09205c006b04e2737be087d1a4da4a32a309840e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20693,
+     "noCache": 3,
+     "cacheRead": 20561,
+     "cacheWrite": 129
+    },
+    "outputTokens": {
+     "total": 129,
+     "text": 129,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20693,
+     "input_tokens_details": {
+      "cache_write_tokens": 129,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 129
+      },
+      "cached_tokens": 20561
+     },
+     "output_tokens": 129,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20822
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c8352b72c09205c006b04e272357c87d1a12c9b01f82af20a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
