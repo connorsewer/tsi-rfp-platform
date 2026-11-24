@@ -1,0 +1,77 @@
+{
+ "key": "27698f116a13fc4e59dd2093c80196e7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0596fffbc3025e1e006b04e6c49a7087d197910e2db2f80b8e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0596fffbc3025e1e006b04e6c49a7087d197910e2db2f80b8e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0596fffbc3025e1e006b04e6c49a7087d197910e2db2f80b8e",
+   "delta": "On **Export**, press **Download branded .docx**. It downloads the proposal in Word, including the cover, letter, executive summary, and answers. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0596fffbc3025e1e006b04e6c49a7087d197910e2db2f80b8e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0596fffbc3025e1e006b04e6c49a7087d197910e2db2f80b8e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20487,
+     "noCache": 3,
+     "cacheRead": 20355,
+     "cacheWrite": 129
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20487,
+     "input_tokens_details": {
+      "cache_write_tokens": 129,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 129
+      },
+      "cached_tokens": 20355
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20556
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0596fffbc3025e1e006b04e6c2b53c87d1a2dfb379b3b0d61b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
