@@ -260,7 +260,7 @@ describe("trust status mapping", () => {
   });
 });
 
-async function fixtures(dir: string, address = "500 Virginia Drive") {
+async function fixtures(dir: string, address = "500 Virginia Drive", nextReview = "2027-01-01") {
   const responsive = path.join(dir, "responsive.xlsx");
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet("Answer Library");
@@ -305,7 +305,7 @@ async function fixtures(dir: string, address = "500 Virginia Drive") {
               ["Star Rating", "4"],
               ["Status", "ACTIVE"],
               ["Last Used Date", "2026-05-01"],
-              ["Next Review Date", "2027-01-01"],
+              ["Next Review Date", nextReview],
               ["Last Reviewed Date", "2026-01-01"],
             ] as Array<[string, string]>).map(
               ([k, v]) => new TableRow({ children: [new TableCell({ children: [new Paragraph(k)] }), new TableCell({ children: [new Paragraph(v)] })] }),
@@ -323,6 +323,20 @@ async function fixtures(dir: string, address = "500 Virginia Drive") {
 }
 
 describe("importAll", () => {
+  it("imports an entry whose Next Review Date names no real day, with no recheck date, instead of stopping (primitive obsession PR 3)", { timeout: 30_000 }, async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "retrieve-import-"));
+    try {
+      const db = openDb(":memory:");
+      clearFixturePeople(db);
+      await importAll(db, await fixtures(dir, "500 Virginia Drive", "2025-02-30"));
+      const mfa = db.select().from(content_items).all().find((r) => r.origin_ref === "bbb222");
+      expect(mfa).toBeDefined();
+      expect(mfa?.next_review_due_at).toBeNull();
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("imports every source, keeps imported rows unreviewed, and is idempotent", { timeout: 30_000 }, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "retrieve-import-"));
     try {
@@ -520,14 +534,14 @@ describe("importAll with the full Responsive Word export (D-039)", () => {
       // A bulk edit in the app sets topics, lines and the review date; a re-import leaves them.
       const set_in_app = { domain_tags: { at: "2026-09-24", by: "nikki.parker" }, line_of_business_tags: { at: "2026-09-24", by: "nikki.parker" }, next_review_due_at: { at: "2026-09-24", by: "nikki.parker" } };
       db.update(content_items)
-        .set({ domain_tags: ["finance"], line_of_business_tags: ["ARM"], next_review_due_at: "2027-01-01", metadata: { ...row().metadata, set_in_app } })
+        .set({ domain_tags: ["finance"], line_of_business_tags: ["ARM"], next_review_due_at: "2027-01-01T12:00:00.000Z", metadata: { ...row().metadata, set_in_app } })
         .where(eq(content_items.origin_ref, "ccc333"))
         .run();
       await importAll(db, opts);
       const after = row();
       expect(after.domain_tags).toEqual(["finance"]);
       expect(after.line_of_business_tags).toEqual(["ARM"]);
-      expect(after.next_review_due_at).toBe("2027-01-01");
+      expect(after.next_review_due_at).toBe("2027-01-01T12:00:00.000Z");
       expect(after.metadata.set_in_app).toEqual(set_in_app);
       expect(after.usage_conditions).toBe("Specific for Current Client Only");
 
@@ -539,12 +553,12 @@ describe("importAll with the full Responsive Word export (D-039)", () => {
 
       // An approval in the app sets the review and recheck dates; a re-import of the older source row keeps them.
       db.update(content_items)
-        .set({ last_reviewed_at: "2026-09-24T15:00:00.000Z", next_review_due_at: "2027-03-24", metadata: { ...after.metadata, set_in_app: undefined } })
+        .set({ last_reviewed_at: "2026-09-24T15:00:00.000Z", next_review_due_at: "2027-03-24T12:00:00.000Z", metadata: { ...after.metadata, set_in_app: undefined } })
         .where(eq(content_items.origin_ref, "ccc333"))
         .run();
       await importAll(db, opts);
       expect(row().last_reviewed_at).toBe("2026-09-24T15:00:00.000Z");
-      expect(row().next_review_due_at).toBe("2027-03-24");
+      expect(row().next_review_due_at).toBe("2027-03-24T12:00:00.000Z");
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

@@ -1,0 +1,77 @@
+{
+ "key": "edf3573198421013f114d7356572f7fc",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04764f98f129d8bf006b02958a21ec87d18753a4500c7cbaf0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04764f98f129d8bf006b02958a21ec87d18753a4500c7cbaf0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04764f98f129d8bf006b02958a21ec87d18753a4500c7cbaf0",
+   "delta": "Press the card to record your decision to pursue the Maple Ridge RFP. It will ask for your rationale and what happens next, and will record the decision under your name without a decision package. Nothing has been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04764f98f129d8bf006b02958a21ec87d18753a4500c7cbaf0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04764f98f129d8bf006b02958a21ec87d18753a4500c7cbaf0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9856,
+     "noCache": 3,
+     "cacheRead": 9648,
+     "cacheWrite": 205
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9856,
+     "input_tokens_details": {
+      "cache_write_tokens": 205,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 205
+      },
+      "cached_tokens": 9648
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9938
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04764f98f129d8bf006b02958931e487d1821a4994926a5415",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

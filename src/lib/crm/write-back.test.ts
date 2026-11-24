@@ -100,6 +100,21 @@ describe("CRM write-back (D-139)", () => {
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "crm.fields_written")).all().at(-1)).toMatchObject({ actor_type: "integration", actor_id: "crm.sync" });
   });
 
+  it("leaves a CRM due date with only a day alone: the app stores it as that day's moment, not a new time (primitive obsession PR 3)", async () => {
+    const db = openDb(":memory:");
+    const crm = fakeCrm([{ ...LIVE, "Due Date": "2026-10-02" }]);
+    await runCrmSync(db, crm.adapter, "connor");
+    const rfp = rfpOf(db, "900002");
+    expect(rfp.submission_deadline).toBe("2026-10-02T16:00:00.000Z");
+    work(db, rfp.rfp_id);
+    const plan = planCrmWriteBack(db, (await crm.adapter.readRfps()).rows);
+    expect(plan.rows.flatMap((r) => r.changes).filter((c) => c.label === "Due Date")).toEqual([]);
+    // A real time set in the app still goes, as before.
+    db.update(rfp_opportunities).set({ submission_deadline: "2026-10-02T19:00:00.000Z" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    const moved = planCrmWriteBack(db, (await crm.adapter.readRfps()).rows);
+    expect(moved.rows.flatMap((r) => r.changes).filter((c) => c.label === "Due Date")).toEqual([expect.objectContaining({ value: "2026-10-02T19:00:00+00:00" })]);
+  });
+
   it("holds a field the CRM's Blueprint turns down instead of sending it every sync, until the CRM's value moves (D-308)", async () => {
     const db = openDb(":memory:");
     const crm = fakeCrm([LIVE]);

@@ -127,6 +127,15 @@ describe("which acts Ask may take", () => {
     expect(Object.keys(tools({ ...joana, role: "super_admin" }))).toContain("test_admin_rename");
   });
 
+  it("tells Ask that a closed RFP can be reopened, and keeps 'cannot be undone' for an always-human act with no way to change it (D-451)", () => {
+    const { tools } = setup();
+    const offered = tools(joana, definitions());
+    expect(offered.rfp_close.description).toContain("Undo this turn does not take it back, but you can reopen it on its page.");
+    expect(offered.rfp_close.description).not.toMatch(/cannot be undone/i);
+    expect(offered.sheet_mark.description).toContain("but you can change this mark on the row.");
+    expect(Object.values(offered).some((t) => String(t.description).includes("recorded as theirs via Ask. It cannot be undone."))).toBe(true);
+  });
+
   it("offers nothing to a viewer, nor while Ask's acts are off", () => {
     const { tools } = setup();
     expect(tools({ ...joana, role: "viewer" })).toEqual({});
@@ -251,6 +260,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   matrix_print: { row: "the matrix row", file: "src/components/matrix/matrix-view.tsx", mark: "data-row={r.id}" },
   matrix_unlink: { row: "the matrix row", file: "src/components/matrix/matrix-view.tsx", mark: "data-row={r.id}" },
   matrix_switch: null,
+  // D-567: rows taken off an answer land on their matrix rows, as a link taken off does.
+  answer_uncover: { row: "the matrix row", file: "src/components/matrix/matrix-view.tsx", mark: "data-row={r.id}" },
   // D-248: a read suggests places across the RFP, not on one row, so nothing lights; the rows show what it suggests.
   destinations_read: null,
   // The drafting notes are the RFP's, not a row's, so nothing lights; the Draft page shows them above the list.

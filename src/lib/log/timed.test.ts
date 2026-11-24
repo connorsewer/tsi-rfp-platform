@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { timed } from "./timed";
+import { splits, timed } from "./timed";
 
 describe("timed", () => {
   afterEach(() => vi.restoreAllMocks());
@@ -28,5 +28,26 @@ describe("timed", () => {
     const out = vi.spyOn(console, "log").mockImplementation(() => {});
     expect(timed("shell", "state read", () => 7, undefined, 10_000)).toBe(7);
     expect(out).not.toHaveBeenCalled();
+  });
+});
+
+describe("splits", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("logs each named part of a slow read on one line, and nothing for a fast one", () => {
+    const out = vi.spyOn(console, "log").mockImplementation(() => {});
+    let clock = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => clock);
+    const t = splits();
+    expect(t.part("inbox", () => ((clock += 300), 7))).toBe(7);
+    t.part("fix", () => (clock += 5));
+    t.part("fix", () => (clock += 5));
+    t.log("shell", "state parts", { path: "/today" }, 250);
+    expect(out).toHaveBeenCalledTimes(1);
+    expect(String(out.mock.calls[0][0])).toMatch(/"parts":\{"inbox":300,"fix":10\}/);
+    const fast = splits();
+    fast.part("inbox", () => (clock += 1));
+    fast.log("shell", "state parts", {}, 250);
+    expect(out).toHaveBeenCalledTimes(1);
   });
 });

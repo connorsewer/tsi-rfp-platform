@@ -1,0 +1,77 @@
+{
+ "key": "8caa03da19f1865480316078e0c66245",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06f78f65599a4021006b029528a2a087d192b4c930761ba3f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06f78f65599a4021006b029528a2a087d192b4c930761ba3f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06f78f65599a4021006b029528a2a087d192b4c930761ba3f3",
+   "delta": "Signet proposed a best-guess answer for the data-breach notification question, with blanks for TSI facts the library does not cover. [[⟨id:2⟩]] It is waiting for you to review, edit, accept, or reject. The answer has not changed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06f78f65599a4021006b029528a2a087d192b4c930761ba3f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06f78f65599a4021006b029528a2a087d192b4c930761ba3f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19351,
+     "noCache": 3,
+     "cacheRead": 19128,
+     "cacheWrite": 220
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19351,
+     "input_tokens_details": {
+      "cache_write_tokens": 220,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 220
+      },
+      "cached_tokens": 19128
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19431
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06f78f65599a4021006b0295274d0487d197f04936f4f15173",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

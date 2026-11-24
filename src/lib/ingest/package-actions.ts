@@ -93,13 +93,16 @@ function itemVersion(db: Db, id: string, item: string): string {
   return digest(key, last);
 }
 
-function missingPreview(db: Db, i: { rfp_id: string; item: string }, handle: boolean): ActionRefusal | { item: string } {
+/** Which of a suspected-missing item's two acts: off the list as handled, or back on it. */
+type MissingAct = "handle" | "reopen";
+
+function missingPreview(db: Db, i: { rfp_id: string; item: string }, act: MissingAct): ActionRefusal | { item: string } {
   const state = missingState(db, i.rfp_id);
-  const list = handle ? state.open : state.handled.map((h) => h.item);
+  const list = act === "handle" ? state.open : state.handled.map((h) => h.item);
   const item = findItem(list, i.item);
   if (!item) {
-    const other = findItem(handle ? state.handled.map((h) => h.item) : state.open, i.item);
-    if (other) return nope(handle ? "That item is already handled." : "That item is still on the Suspected missing list.");
+    const other = findItem(act === "handle" ? state.handled.map((h) => h.item) : state.open, i.item);
+    if (other) return nope(act === "handle" ? "That item is already handled." : "That item is still on the Suspected missing list.");
     return nope("That item is not on this RFP's Suspected missing list. Read Files and checks again for its words.");
   }
   return { item };
@@ -349,7 +352,7 @@ export const PACKAGE_ACTIONS = {
     undo: "none",
     input: z.object({
       rfp_id,
-      stage: z.enum(["draft", "review", "submit"], { error: "Choose a stage." }).describe("The check's stage, as the list it is on gives it: Final QA's checks_first (draft or review), or the Checklist's submit_checks."),
+      stage: z.enum(["draft", "review", "submit"], { error: "Choose a stage." }).describe("The check's stage, as the list it is on gives it: Final QA's portal_checks (draft or review), or the Checklist's submit_checks."),
       key: z.string().describe(`The check's key, from the same list: one of ${checkKeys.join(", ")}.`),
       note: z.string(),
     }),
@@ -402,12 +405,12 @@ export const PACKAGE_ACTIONS = {
       note: z.string().nullish().describe("What was done about it (found, asked for, or not needed), or null for no note."),
     }),
     preview: (i, { db }) => {
-      const p = missingPreview(db, i, true);
+      const p = missingPreview(db, i, "handle");
       if ("ok" in p) return p;
       return { says: `Mark ${missingSays(p.item)} handled`, shows: { item: p.item, note: i.note ?? null }, versions: { [`missing:${i.rfp_id}`]: itemVersion(db, i.rfp_id, p.item) }, from: "buyer_file" };
     },
     run: (i, { db, principal }): Said => {
-      const p = missingPreview(db, i, true);
+      const p = missingPreview(db, i, "handle");
       if ("ok" in p) return p;
       return handleMissing(db, { rfp_id: i.rfp_id, item: p.item, note: i.note ?? null, actor_id: principal.actor_id });
     },
@@ -423,12 +426,12 @@ export const PACKAGE_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, item: z.string().min(1).describe("The item as Files and checks lists it under handled_missing.") }),
     preview: (i, { db }) => {
-      const p = missingPreview(db, i, false);
+      const p = missingPreview(db, i, "reopen");
       if ("ok" in p) return p;
       return { says: `Put ${missingSays(p.item)} back on the Suspected missing list`, shows: { item: p.item }, versions: { [`missing:${i.rfp_id}`]: itemVersion(db, i.rfp_id, p.item) }, from: "buyer_file" };
     },
     run: (i, { db, principal }): Said => {
-      const p = missingPreview(db, i, false);
+      const p = missingPreview(db, i, "reopen");
       if ("ok" in p) return p;
       return reopenMissing(db, { rfp_id: i.rfp_id, item: p.item, actor_id: principal.actor_id });
     },

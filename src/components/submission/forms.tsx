@@ -13,6 +13,7 @@ import { CRM_DISPOSITIONS } from "@/lib/outcomes/crm-dispositions";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
+import { stillOpen } from "@/lib/rfp/open-work-cards";
 
 type Submit = (rfp_id: string, formData: FormData) => Promise<ActResult>;
 
@@ -136,7 +137,7 @@ export function AuthorizationForm({
         {unmet.length > 0 && !unmetListedAt && (
           <>
             <p className="font-semibold">
-              {unmet.length} {unmet.length === 1 ? "check is" : "checks are"} still open
+              {stillOpen(unmet.length)}
             </p>
             <ul className="flex list-disc flex-col gap-0.5 pl-4 marker:text-tertiary">
               {unmet.map((u) => (
@@ -195,7 +196,7 @@ export function AuthorizationForm({
       {blocked && unmetListedAt && (
         <div className="flex flex-col gap-1.5 text-table">
           <p className="text-pretty">
-            {unmet.length === 1 ? "1 check is" : `${unmet.length} checks are`} still open. You can authorize now: the record keeps {unmet.length === 1 ? "it" : "them"}.
+            {stillOpen(unmet.length)}. You can authorize now: the record keeps {unmet.length === 1 ? "it" : "them"}.
           </p>
           <ul className="flex list-disc flex-col gap-0.5 pl-4 text-muted-foreground marker:text-tertiary">
             {unmet.map((u) => (

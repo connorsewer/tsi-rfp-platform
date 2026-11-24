@@ -1,3 +1,4 @@
+import { instantMs } from "@/lib/time/zone";
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray, ne, notInArray } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -43,7 +44,7 @@ export interface BuyerSuggestion {
 const MAX_REQUIREMENTS = 250;
 const MAX_REQUIREMENT_CHARS = 700;
 
-const deadlinePassed = (due: string | null, now = new Date()) => !!due && new Date(due).getTime() < now.getTime();
+const deadlinePassed = (due: string | null, now = new Date()) => !!due && instantMs(due) < now.getTime();
 
 export function lastSuggested(db: Db, rfp_id: string) {
   return db

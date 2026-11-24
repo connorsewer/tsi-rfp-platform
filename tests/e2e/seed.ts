@@ -13,4 +13,5 @@ import "./seed-forms";
 import "./seed-held";
 import "./seed-replaces";
 import "./seed-deal-owner";
+import "./seed-fact-keeping";
 import "./seed-review-link";

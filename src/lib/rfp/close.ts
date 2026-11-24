@@ -132,7 +132,7 @@ export function closeRfp(
         actor_type: "user",
         reason: [label, note || keep?.rfp_name].filter(Boolean).join(": "),
         metadata: { by_hand: true, close_reason: kind, note: note || null, ...(keep ? { duplicate_of: keep.rfp_id, crm_moved: moveCrm, ...(keepDead && moveCrm ? { crm_replaced: keep.zoho_rfp_record_id } : {}) } : {}) },
-        patch: { next_action: null, blocker: null },
+        patch: { blocker: null },
       });
     });
   } catch (e) {

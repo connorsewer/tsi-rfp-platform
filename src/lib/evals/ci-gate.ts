@@ -53,6 +53,8 @@ export const FloorsSchema = z.strictObject({
       /** D-407: the fill-in draft is the question's own table, and holds at most this many figures in its value cells. */
       fill_in_kept: z.literal(true),
       max_fill_in_priced_cells: z.number().int().min(0),
+      /** D-567: the covering answer's draft addresses at least this many of the rows it covers. */
+      min_covered_addressed: z.number().int().min(0),
       recorded: z.strictObject({ at: z.string(), prompt_hash: z.string() }),
     })
     .partial()
@@ -201,6 +203,13 @@ function gateDraft(report: GateReport, floors: Floors["draft"], d: DraftScore) {
     if (floors.min_part_headings !== undefined) report.failures.push(`Drafting the many-part question not drafted (at least ${floors.min_part_headings} headings)`);
   } else if (floors.min_part_headings === undefined) report.notes.push(`Drafting the many-part question with ${d.part_headings} headings (no floor yet)`);
   else (d.part_headings >= floors.min_part_headings ? report.passes : report.failures).push(`Drafting the many-part question with ${d.part_headings} headings (at least ${floors.min_part_headings})`);
+  if (d.covered_addressed === null) {
+    if (floors.min_covered_addressed !== undefined) report.failures.push(`Drafting the covering answer not drafted (at least ${floors.min_covered_addressed} covered rows addressed)`);
+  } else {
+    const what = `Drafting the covering answer addresses ${d.covered_addressed} of the ${d.covered_sent} rows it read`;
+    if (floors.min_covered_addressed === undefined) report.notes.push(`${what} (no floor yet)`);
+    else (d.covered_addressed >= floors.min_covered_addressed ? report.passes : report.failures).push(`${what} (at least ${floors.min_covered_addressed})`);
+  }
   if (d.reference_tables === null) {
     if (floors.min_reference_tables !== undefined) report.failures.push(`Drafting client references not drafted (at least ${floors.min_reference_tables} tables)`);
   } else {

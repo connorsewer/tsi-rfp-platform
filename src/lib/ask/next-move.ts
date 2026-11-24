@@ -13,12 +13,10 @@ import { hiddenPractice } from "@/lib/tour/practice-scope";
  */
 export const NEXT_MOVE = {
   assign_owner: "Who could own this RFP?",
-  assign_writers: "Which questions on this RFP have no writer yet?",
   confirm_fields: "Which fields on this RFP still need confirming?",
   draft_assigned: "Which sections of this RFP are mine to draft?",
   section_returned: "What came back on my sections of this RFP?",
   addendum_review: "What did the latest addendum change on this RFP?",
-  stage_checks: "Which checks on this RFP are still open?",
   send_buyer_questions: "Which buyer questions on this RFP are ready to send?",
   start_final_qa: "What is left before final QA on this RFP?",
   waiting_sme: "Which expert questions on this RFP are still waiting?",
@@ -31,6 +29,7 @@ export const NEXT_MOVE = {
  */
 export const NO_NEXT_MOVE: Readonly<Record<Exclude<ActKind, keyof typeof NEXT_MOVE>, string>> = {
   decide_gates: "always-human: a gate is a person's call",
+  open_line: "open work's own line: its words say what is open and its press opens the page (D-481)",
   remind_expert: "across RFPs, not this RFP: Ask gives the reminder through expert_reminder_copy",
   remind_department: "across RFPs, not this RFP: Ask gives the reminder through department_reminder_copy",
   waiting_department: "waiting on a department: its page lists what is with it",

@@ -8,7 +8,7 @@ import * as S from "@/lib/domain/schema";
 import { switchMatrix } from "../matrix";
 import { importEditedDocument, readTaggedDocx } from "../upload";
 import { PLACEHOLDER, parseTag } from "../word-tags";
-import { NO_PERSON_SALUTATION, saveSummaryChoice, summaryOf, summaryPagesIn, summaryRead, summarySaidBy, buildProposal, proposalTitle, cleanChoices, defaultAnswers, placeholderField, proposalBody, proposalDate, proposalSettings, recordProposalDownload, rfpNumber, saveProposalSettings, FIELD_KEYS } from "./build";
+import { NO_PERSON_SALUTATION, saveSummaryChoice, summaryOf, summaryPagesIn, summaryRead, summarySaidBy, buildProposal, proposalTitle, cleanChoices, placeholderField, proposalBody, proposalDate, proposalSettings, recordProposalDownload, rfpNumber, saveProposalSettings, FIELD_KEYS } from "./build";
 import { answerParagraphs, fillProposal, type ProposalFields, type ProposalInput } from "./fill";
 import { TEMPLATES, TEMPLATE_IDS, defaultLockup, signersFor, defaultTemplate, lockupPath, templatePath } from "./templates";
 
@@ -310,9 +310,12 @@ describe("the template an RFP starts on", () => {
     expect(proposalDate(null, null)).toBe("");
   });
 
-  it("defaults to approved answers at Submit", () => {
-    expect(defaultAnswers("drafting")).toBe("latest");
-    expect(defaultAnswers("submission_ready")).toBe("approved");
+  it("prints each newest answer, approved or not, even at Submit (D-565)", () => {
+    const { db, rfp_id, q1 } = seed({ state: "submission_ready" });
+    const { settings } = proposalSettings(db, rfp_id);
+    expect(settings.answers).toBe("latest");
+    const unapproved = proposalBody(db, rfp_id, settings.answers).find((b) => b.kind === "question" && b.id === q1.requirement_id);
+    expect(unapproved).toMatchObject({ answer: { text: expect.stringContaining("recover more") } });
   });
 
   it("keeps only allowed choices from a saved event", () => {

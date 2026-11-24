@@ -7,6 +7,7 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { txDb } from "@/lib/domain/tx";
 import { declaredChange, removedEvents } from "@/lib/domain/event-chain";
 import { recordEvent } from "@/lib/domain/events";
+import { clearHeldMatches } from "@/lib/library/held-matches";
 import { ENDED_BY_ERASURE, replaceWords } from "@/lib/ask/store";
 import { likeOf, swapJson, swapText, usable, type Swap } from "@/lib/people/words";
 
@@ -178,6 +179,8 @@ export function deleteRfp(
 
   db.transaction((tx) => {
     const t = txDb(tx);
+    // The Inbox's stored matches were worked out for this RFP's answers too.
+    clearHeldMatches(db);
     // Written first, so it lists the events below while they still exist, and links to the newest.
     recordEvent(tx, {
       correlation_id: id,
