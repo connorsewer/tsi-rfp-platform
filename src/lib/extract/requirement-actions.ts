@@ -568,7 +568,7 @@ export const REQUIREMENT_ACTIONS = {
 
   /**
    * D-578: several rows' category at once, from Mark as. The category a gate on the row shows in the gates export,
-   * and the one its group comes from when nobody chose an expert (Nikki, 11-24).
+   * and the one its group comes from when nobody chose an expert.
    */
   requirement_set_categories: defineAction({
     name: "requirement_set_categories",

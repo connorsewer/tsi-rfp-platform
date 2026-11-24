@@ -1,5 +1,5 @@
 /**
- * `npx tsx scripts/carry-gate-categories.ts [--apply] [--actor <your People id, e.g. connor.laughlin>]`
+ * `npx tsx scripts/carry-gate-categories.ts [--apply] [--actor <your People id>]`
  *
  * D-578. Each gate category a person picked, apart from its row's, moves onto the row, where the gates export and
  * routing read it (`lib/extract/category-carry.ts` says which picks carry).

@@ -55,13 +55,13 @@ export function gateRouteWords(row: Pick<RequirementView, "category" | "expert">
 const isGroup = (k: string | null | undefined): k is ExpertGroup => !!k && (EXPERT_GROUPS as readonly string[]).includes(k);
 
 /**
- * D-578, the one routing rule for a gate's group: the department a person chose as the row's Expert (by its stable key),
+ * D-578, the one routing rule for a gate's group: the department that is the row's Expert (chosen, else suggested; by its stable key),
  * else the group the row's category suggests. A chosen person keeps the category's group, since the export groups by
  * department. `keyOf` names a department's key; without it a chosen department counts as unknown and the category decides.
  */
 export function gateGroup(row: Pick<RequirementView, "category" | "expert">, keyOf?: (department_id: string) => string | null | undefined): ExpertGroup {
   const e = row.expert;
-  if (e?.kind === "department" && !e.suggested) {
+  if (e?.kind === "department") {
     const key = keyOf?.(e.id);
     if (isGroup(key)) return key;
   }
