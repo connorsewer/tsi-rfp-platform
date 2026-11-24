@@ -231,7 +231,7 @@ export function setCycle(db: Db, input: { items: readonly KeepItemRef[]; every: 
 }
 
 /** The kinds of event a keeping batch writes. */
-const BATCH_EVENTS = ["content.writer_assigned", "content.owner_assigned", "content.review_cadence_set", "fact.writer_set", "fact.owner_set"] as const;
+const BATCH_EVENTS = ["content.writer_assigned", "content.owner_assigned", "content.review_cadence_set", "content.review_date_set", "fact.writer_set", "fact.owner_set"] as const;
 
 /**
  * The page's Undo for one keeping batch: every event it wrote, entries and facts together, taken back

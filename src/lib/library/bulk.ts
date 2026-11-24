@@ -130,12 +130,13 @@ function indexTags(db: Db, rows: Array<typeof content_items.$inferSelect>) {
 /** `YYYY-MM-DD` at noon UTC, so the day reads the same in every US time zone. */
 export const reviewDateIso = recheckDayIso;
 
-export function bulkSetReviewDate(db: Db, input: { ids: string[]; date: string | null; actor_id: string; reason?: string }): BulkResult {
+export function bulkSetReviewDate(db: Db, input: { ids: string[]; date: string | null; actor_id: string; reason?: string; batch_id?: string }): BulkResult {
   const refused = check(input.ids, input.actor_id);
   if (refused) return { ok: false, message: refused };
   if (input.date !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || Number.isNaN(new Date(reviewDateIso(input.date)).getTime()))) return { ok: false, message: "Choose a date." };
   const next = input.date ? reviewDateIso(input.date) : null;
-  const batch_id = newBatchId();
+  // A caller's own batch (a keeping batch, D-576) keeps the date with the rest of its Undo.
+  const batch_id = input.batch_id ?? newBatchId();
   const at = new Date().toISOString();
   const rows = load(db, input.ids);
   let changed = 0;

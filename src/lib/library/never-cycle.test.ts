@@ -9,7 +9,7 @@ import { REGISTRY_ACTIONS } from "@/lib/facts/registry-actions";
 import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
 import { nextCheckWords } from "@/lib/facts/next-check";
 import { cycleChoices } from "@/lib/facts/terms";
-import { cycleWords, keepingOf, setCycle, undoKeeping } from "./keeping";
+import { cycleWords, keepingOf, setCycle, setExpert, undoKeeping } from "./keeping";
 import { LIBRARY_ACTIONS } from "./library-actions";
 import { libraryNeeds } from "./needs";
 import { rechecksDue } from "./review-cadence";
@@ -66,11 +66,14 @@ describe("D-576 Never: an item that does not change leaves every due count, and 
     expect(stewardCounts(db, NOW.getTime()).due).toBe(0);
     expect(libraryNeeds(db, NOW).map((n) => n.key)).not.toEqual(expect.arrayContaining([`entry:${entry}`]));
     expect(libraryNeeds(db, NOW).map((n) => n.key)).not.toEqual(expect.arrayContaining(["fact:f-debtnext"]));
+    // The entry's stored date goes with Never, so no reader of the raw date counts it.
+    expect(db.select().from(S.content_items).where(eq(S.content_items.content_item_id, entry)).get()!.next_review_due_at).toBeNull();
 
     // Undo: the fact goes back to 365 days (not the default by accident, not null), the entry to its own cadence.
     expect(undoKeeping(db, nikki, { batch_id: (done as { batch_id: string }).batch_id }).ok).toBe(true);
     expect(db.select().from(S.fact_stewardship).where(eq(S.fact_stewardship.fact_id, "f-debtnext")).get()!.review_every_days).toBe(365);
     expect(db.select().from(S.content_items).where(eq(S.content_items.content_item_id, entry)).get()!.review_cadence).toBe("annual");
+    expect(db.select().from(S.content_items).where(eq(S.content_items.content_item_id, entry)).get()!.next_review_due_at).toBe("2026-10-01T15:00:00.000Z");
     expect(rowOf(db, `entry:${entry}`).status).toBe("overdue");
     expect(rowOf(db, "fact:f-debtnext").status).toBe("overdue");
   });
@@ -110,5 +113,19 @@ describe("D-576 Never: an item that does not change leaves every due count, and 
     expect(nextCheckWords({ review_every_days: null, checked_at: null, due_at: null, state: "due" }, zone)).toBe("Due now");
     expect(cycleChoices(null).map((c) => c.label)).toEqual(["Every month", "Every 3 months", "Every 6 months", "Every year", "Every 2 years", "Never"]);
     expect(cycleChoices(45).map((c) => c.value)).toEqual(["30", "45", "90", "180", "365", "730", "never"]);
+  });
+
+  it("stays Never through an expert change, and Undo of a change from Never puts Never back", () => {
+    const { db } = fixture();
+    const fact = [{ kind: "fact", id: "f-debtnext" }] as const;
+    setCycle(db, { items: fact, every: "never", actor_id: "nikki.parker" });
+    const neil = db.insert(S.people).values({ name: "Neil Writer" }).returning().get().person_id;
+    expect(setExpert(db, { items: fact, expert_id: neil, actor_id: "nikki.parker" }).ok).toBe(true);
+    expect(db.select().from(S.fact_stewardship).get()!.review_every_days).toBeNull();
+    const back = setCycle(db, { items: fact, every: 12, actor_id: "nikki.parker" });
+    expect(rowOf(db, "fact:f-debtnext").status).toBe("overdue");
+    expect(undoKeeping(db, nikki, { batch_id: (back as { batch_id: string }).batch_id }).ok).toBe(true);
+    expect(db.select().from(S.fact_stewardship).get()!.review_every_days).toBeNull();
+    expect(rowOf(db, "fact:f-debtnext")).toMatchObject({ status: "current", dueAt: null });
   });
 });

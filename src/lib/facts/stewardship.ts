@@ -139,7 +139,7 @@ const personExists = (db: Db, id: string) => !!db.select({ id: people.person_id 
 
 /**
  * Names who keeps the fact, their backup, and how often it is checked: a number of days, null for Never
- * (D-576), or left out for the default year. The event keeps what the
+ * (D-576), or left out to keep it. The event keeps what the
  * row held before, and when it was last changed (null when there was no row), so Undo this turn
  * can put it back (`./registry-undo`).
  */
@@ -150,9 +150,10 @@ export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string 
   if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an expert from the directory." };
   if (input.backup_id && !personExists(db, input.backup_id)) return { ok: false, message: "Choose a backup from the directory." };
   if (input.owner_id && input.owner_id === input.backup_id) return { ok: false, message: "The backup has to be someone other than the expert." };
-  const days = input.review_every_days === undefined ? DEFAULT_REVIEW_DAYS : input.review_every_days;
-  if (days !== null && (!Number.isInteger(days) || days < REVIEW_DAYS_MIN || days > REVIEW_DAYS_MAX)) return { ok: false, message: REVIEW_RANGE_WORDS };
   const was = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, input.fact_id)).get();
+  // Left out, the cycle stays as it is (a Never stays Never, D-576); a fact with no row yet starts at the default year.
+  const days = input.review_every_days === undefined ? (was ? was.review_every_days : DEFAULT_REVIEW_DAYS) : input.review_every_days;
+  if (days !== null && (!Number.isInteger(days) || days < REVIEW_DAYS_MIN || days > REVIEW_DAYS_MAX)) return { ok: false, message: REVIEW_RANGE_WORDS };
   const updated_at = upsertSteward(db, input.fact_id, { owner_id: input.owner_id, backup_id: input.backup_id, review_every_days: days });
   event(db, "fact.owner_set", input.actor_id, input.fact_id, {
     label: fact.label,

@@ -5,6 +5,7 @@ import { content_items, verification_ledger } from "@/lib/domain/schema";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { bulkRetag, bulkSetReviewDate, inAppOf, reviewDateIso, type SetInApp } from "./bulk";
 import { isEntryCycleChoice, type EntryCycleChoice } from "./review-cadence";
+import { NEVER } from "./keeping-terms";
 import { TAG_VALUES, type TagField } from "./bulk-choices";
 import { beforeApprove } from "./before-approve";
 import { editContentItem } from "./edit";
@@ -87,14 +88,16 @@ export function setEntryRecheck(db: Db, input: { content_item_id: string; date?:
   if (item.content_type === "attachment") return { ok: false, message: "A document renews from its valid-through date." };
   const cadence = input.cadence === undefined ? undefined : input.cadence || null;
   if (cadence && !isEntryCycleChoice(cadence)) return { ok: false, message: "Pick how often it is rechecked." };
-  const date = input.date === undefined ? undefined : input.date || null;
+  // D-576: an entry on Never has no next date, so setting Never clears a stored one (its event keeps it for Undo).
+  if (cadence === NEVER && input.date) return { ok: false, message: "An entry on Never has no next recheck date." };
+  const date = input.date === undefined ? (cadence === NEVER && item.next_review_due_at ? null : undefined) : input.date || null;
   if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(reviewDateIso(date)).getTime()))) return { ok: false, message: "Choose a date." };
   const next = date === undefined ? undefined : date ? reviewDateIso(date) : null;
   const dateChanges = next !== undefined && next !== (item.next_review_due_at ?? null);
   const cadenceChanges = cadence !== undefined && cadence !== (item.review_cadence ?? null);
   if (!dateChanges && !cadenceChanges) return { ok: false, message: "Nothing changed." };
   db.transaction(() => {
-    if (dateChanges) bulkSetReviewDate(db, { ids: [item.content_item_id], date: date ?? null, actor_id: input.actor_id });
+    if (dateChanges) bulkSetReviewDate(db, { ids: [item.content_item_id], date: date ?? null, actor_id: input.actor_id, batch_id: input.correlation_id });
     if (cadenceChanges) {
       const fresh = db.select({ metadata: content_items.metadata }).from(content_items).where(eq(content_items.content_item_id, item.content_item_id)).get()!;
       const at = new Date().toISOString();
@@ -116,7 +119,7 @@ export function setEntryRecheck(db: Db, input: { content_item_id: string; date?:
       });
     }
   });
-  const said = [dateChanges ? (next ? "Next recheck date saved." : "Next recheck date cleared.") : null, cadenceChanges ? (cadence === "never" ? "It is not rechecked by date now." : cadence ? "Schedule saved." : "Schedule back to the policy's.") : null];
+  const said = [dateChanges ? (next ? "Next recheck date saved." : "Next recheck date cleared.") : null, cadenceChanges ? (cadence === NEVER ? "It is not rechecked by date now." : cadence ? "Schedule saved." : "Schedule back to the policy's.") : null];
   return { ok: true, message: said.filter(Boolean).join(" ") };
 }
 
