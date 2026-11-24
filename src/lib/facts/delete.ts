@@ -209,7 +209,7 @@ export function undoFactDelete(db: Db, principal: Principal, input: { batch: str
   const back = db.select().from(workflow_events).where(and(eq(workflow_events.event_type, FACT_RESTORED), eq(workflow_events.related_object_id, e.related_object_id ?? ""))).orderBy(desc(workflow_events.sequence)).get();
   const relinked = (back?.metadata as { relinked?: { answers: number; changed: number } } | null)?.relinked;
   // D-574: an answer whose words changed since keeps its own read; the facts check reads it again later.
-  const changed = relinked?.changed ? ` ${count(relinked.changed, "Library answer")} changed since, so Signet checks ${relinked.changed === 1 ? "it" : "them"} again at the next facts check.` : "";
+  const changed = relinked?.changed ? ` ${count(relinked.changed, "answer")} changed since and ${relinked.changed === 1 ? "is" : "are"} checked at the next facts check.` : "";
   return { ok: true, message: `${snapshotIn(e)?.fact.label ?? "The fact"} is back.${changed}` };
 }
 

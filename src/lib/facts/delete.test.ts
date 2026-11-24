@@ -113,7 +113,7 @@ describe("deleting a fact (D-539)", () => {
     if (!r.ok) throw new Error(r.message);
     const [first] = db.select().from(content_items).all();
     db.update(content_items).set({ content_text_or_reference: "TSI has 5,000 employees." }).where(eq(content_items.content_item_id, first.content_item_id)).run();
-    expect(undoFactDelete(db, at(), { batch: r.batch })).toEqual({ ok: true, message: "Company headcount is back. 1 Library answer changed since, so Signet checks it again at the next facts check." });
+    expect(undoFactDelete(db, at(), { batch: r.batch })).toEqual({ ok: true, message: "Company headcount is back. 1 answer changed since and is checked at the next facts check." });
     expect(factLinkCounts(db).get("reg-headcount")?.answers).toBe(1);
   });
 
