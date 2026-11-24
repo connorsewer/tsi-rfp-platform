@@ -55,6 +55,16 @@ describe("mapBack", () => {
     expect(refused.parents).toBe(2);
   });
 
+  it("breaks a parent loop by putting an item of it at the top", () => {
+    const { deliverables, refused } = mapBack(
+      readOf([item({ id: "a", parent: "b" }), item({ id: "b", parent: "a" }), item({ id: "c", parent: "a" })]),
+      passageId,
+      fileName,
+    );
+    expect(deliverables[0].items.map((i) => i.parent)).toEqual([null, "a", "a"]);
+    expect(refused.parents).toBe(1);
+  });
+
   it("keeps a fixed type only on a fixed part", () => {
     const { deliverables } = mapBack(
       readOf([item({ id: "t", kind: "fixed_part", fixed_type: "title_page" }), item({ id: "a", kind: "answer", fixed_type: "title_page" })]),

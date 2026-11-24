@@ -91,27 +91,41 @@ export function mapBack(read: NonNullable<OutlineReadOutputT["result"]>, passage
       if (file === null) refused.ids++;
     }
     const ids = new Set(d.items.map((i) => i.id));
+    // A parent that is not an item of this deliverable, or the item itself, puts the item at the top.
+    const parent = new Map<string, string | null>();
+    for (const i of d.items) {
+      const ok = i.parent === null || (i.parent !== i.id && ids.has(i.parent));
+      if (!ok) refused.parents++;
+      parent.set(i.id, ok ? i.parent : null);
+    }
+    // A parent chain that comes back to the item is a loop, not a tree: the item goes to the top.
+    for (const i of d.items) {
+      const seen = new Set<string>();
+      for (let p = parent.get(i.id) ?? null; p !== null && !seen.has(p); p = parent.get(p) ?? null) {
+        if (p === i.id) {
+          parent.set(i.id, null);
+          refused.parents++;
+          break;
+        }
+        seen.add(p);
+      }
+    }
     return {
       id: d.id,
       kind: d.kind,
       name: d.name,
       file,
       said_in: passages(d.said_in),
-      items: d.items.map((i) => {
-        // A parent that is not an item of this deliverable, or the item itself, puts the item at the top.
-        const ok = i.parent === null || (i.parent !== i.id && ids.has(i.parent));
-        if (!ok) refused.parents++;
-        return {
-          id: i.id,
-          kind: i.kind,
-          words: i.words,
-          print_words: i.print_words,
-          parent: ok ? i.parent : null,
-          order: i.order,
-          covers: passages(i.covers),
-          fixed_type: i.kind === "fixed_part" ? i.fixed_type : null,
-        };
-      }),
+      items: d.items.map((i) => ({
+        id: i.id,
+        kind: i.kind,
+        words: i.words,
+        print_words: i.print_words,
+        parent: parent.get(i.id) ?? null,
+        order: i.order,
+        covers: passages(i.covers),
+        fixed_type: i.kind === "fixed_part" ? i.fixed_type : null,
+      })),
     };
   });
   return { deliverables, refused };

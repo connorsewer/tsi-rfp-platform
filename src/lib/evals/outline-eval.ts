@@ -66,6 +66,8 @@ const ExpectedItem = z.strictObject({
   /** Set only where the RFP's own words say whether the asked words are printed. */
   print_words: z.boolean().optional(),
   fixed_type: z.array(z.enum(FIXED_PART_TYPES)).optional(),
+  /** Why a label allows more than one reading, so an honest label can be told from a loosened one. */
+  why: z.string().optional(),
 });
 
 const ExpectedDeliverable = z.strictObject({
@@ -171,6 +173,8 @@ export interface OutlineScore {
   item_recall: Ratio;
   /** Matched items over read items, leaving out items inside a matched item. */
   item_precision: Ratio;
+  /** Read items inside a matched item that match no label: left out of precision, counted here so extra answers stay visible. */
+  items_under_match: number;
   /** On matched items. */
   item_kind: Ratio;
   item_parent: Ratio;
@@ -356,6 +360,7 @@ export function scoreCase(
     };
     const judged = got.items.filter((i) => usedI.has(i.id) || !underMatch(i));
     add(s.item_precision, usedI.size, judged.length);
+    s.items_under_match += got.items.length - judged.length;
     for (const i of judged)
       if (!usedI.has(i.id))
         s.misses.push(
@@ -396,6 +401,7 @@ export function runOutlineEval(
     deliverable_file: ratio(),
     item_recall: ratio(),
     item_precision: ratio(),
+    items_under_match: 0,
     item_kind: ratio(),
     item_parent: ratio(),
     item_order: ratio(),

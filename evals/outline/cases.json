@@ -181,6 +181,7 @@
             "items": [
               {
                 "key": "tabA",
+                "why": "Tab A is a title page and a transmittal letter together, so it reads as one fixed part or as a section holding both.",
                 "match": ["Tab A", "Title Page"],
                 "kind": ["fixed_part", "section"],
                 "parent": null,
@@ -195,6 +196,7 @@
               },
               {
                 "key": "tabD",
+                "why": "An executive summary is text TSI writes, so it reads as an answer or as an executive summary fixed part.",
                 "match": ["Tab D", "Executive Summary"],
                 "kind": ["answer", "fixed_part"],
                 "parent": null,
@@ -263,6 +265,7 @@
             "items": [
               {
                 "key": "secq",
+                "why": "Attachment H is a buyer workbook: its questions are buyer rows TSI fills in the file, so the outline holds one grid (or one answer) for it, not an item per question.",
                 "match": ["Security Questionnaire"],
                 "kind": ["grid", "answer"],
                 "parent": null,
