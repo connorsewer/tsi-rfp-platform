@@ -24,7 +24,6 @@ export function MakeOneGate({ rfpId, rows, make, separate, onDone, open, onOpenC
   const setOpen = onOpenChange;
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const router = useRouter();
   const { offer } = useUndo();
   if (rows.length < 2) return null;
   const [kept, ...others] = rows;
@@ -37,11 +36,10 @@ export function MakeOneGate({ rfpId, rows, make, separate, onDone, open, onOpenC
       const r = await make(rfpId, fd);
       if (!r.ok) return setError(r.message);
       const gate = r.gate_id;
-      if (separate && gate) offer({ message: r.message, undo: async () => { const u = await separate(rfpId, gate); router.refresh(); return u; } });
+      if (separate && gate) offer({ message: r.message, undo: () => separate(rfpId, gate) });
       else toast(r.message);
       setOpen(false);
       onDone();
-      router.refresh();
     });
   };
   return (
@@ -110,7 +108,7 @@ export function GateChoicesLine({ rfpId, gateId, choices, separate, split }: { r
             start(async () => {
               const r = await separate(rfpId, gateId);
               toast(r.message, r.ok ? undefined : { duration: 10_000 });
-              router.refresh();
+              if (!r.ok) router.refresh();
             })
           }
         >

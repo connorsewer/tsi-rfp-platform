@@ -289,7 +289,6 @@ export function RemoveRequirement({ rfpId, requirementId, name, words, remove, r
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
   const { offer } = useUndo();
   // D-352: the toast names the row by its first words, and its Undo (and ⌘Z) puts it back.
   const go = () => {
@@ -300,11 +299,10 @@ export function RemoveRequirement({ rfpId, requirementId, name, words, remove, r
       const r = await remove(rfpId, fd);
       if (!r.ok) return setError(r.message);
       const message = `Removed: ${firstWords(words)}`;
-      if (restore) offer({ message, undo: async () => { const u = await restore(rfpId, requirementId); router.refresh(); return u; } });
+      if (restore) offer({ message, undo: () => restore(rfpId, requirementId) });
       else toast(message);
       setOpen(false);
       onRemoved();
-      router.refresh();
     });
   };
   return (
@@ -426,7 +424,6 @@ export function SplitRow({ rfpId, row, split, unsplit, startOpen = false }: { rf
   const [suggest, setSuggest] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
   const { offer } = useUndo();
   const pick = (i: number) => {
     const head = row.text.slice(0, i).trim();
@@ -451,10 +448,9 @@ export function SplitRow({ rfpId, row, split, unsplit, startOpen = false }: { rf
       if (!r.ok) return setError(r.message);
       const batch = r.batch;
       // Rule 9: the toast takes it back, while nobody has worked on either row since.
-      if (unsplit && batch) offer({ message: r.message, undo: async () => { const u = await unsplit(rfpId, batch); router.refresh(); return u; } });
+      if (unsplit && batch) offer({ message: r.message, undo: () => unsplit(rfpId, batch) });
       else toast(r.message);
       setOpen(false);
-      router.refresh();
     });
   };
   return (
@@ -584,7 +580,7 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
     if (r.ok && undo) offer({ message: r.message, undo });
     else toast(r.message);
     if (r.ok) onDone();
-    router.refresh();
+    else router.refresh();
   };
   // Rule 9: the triggers never grey out; a press while one runs does nothing.
   const mark = (kind: string, level: string) => {
@@ -686,7 +682,6 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
  */
 export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: string; ids: string[]; people: Array<{ id: string; name: string }>; assign: Act; onDone: () => void }) {
   const [pending, start] = useTransition();
-  const router = useRouter();
   const give = (owner_id: string) => {
     if (pending) return;
     const fd = new FormData();
@@ -697,7 +692,6 @@ export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: 
       if (!r.ok) return void toast.error(r.message);
       toast(r.message);
       onDone();
-      router.refresh();
     });
   };
   return (
@@ -776,7 +770,7 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "g
           last = res.message;
         } else failed.push(rows.length === 1 ? res.message : `${r.name}: ${res.message}`);
       }
-      router.refresh();
+      if (!done) router.refresh();
       if (failed.length) return setError(failed.join(" "));
       const message = done === 1 ? last : `${done} gates made.`;
       if (unmark && made.length && made.length === done) offer({ message, undo: () => takeBack(unmark, made) });
@@ -849,7 +843,6 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "g
 /** D-209: a gate's category, changed from the gate's own panel. */
 export function GateCategory({ rfpId, gateId, category, change }: { rfpId: string; gateId: string; category: string; change: Act }) {
   const [pending, start] = useTransition();
-  const router = useRouter();
   const pick = (value: string) => {
     if (pending || value === category) return;
     const fd = new FormData();
@@ -859,7 +852,6 @@ export function GateCategory({ rfpId, gateId, category, change }: { rfpId: strin
       const r = await change(rfpId, fd);
       if (!r.ok) return void toast.error(r.message);
       toast(r.message);
-      router.refresh();
     });
   };
   return (
