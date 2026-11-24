@@ -169,6 +169,14 @@ export function copyInBid(db: Db, rfp_id: string, expert_file_read_id: string): 
   return found ? { required_artifact_id: found.form.required_artifact_id, name: found.form.name, exhibit_id: found.form.exhibit_id!, batch: found.event.correlation_id } : null;
 }
 
+/** The expert files whose copy is in the bid now, read once for a list that asks about many files (copyInBid's test). */
+export function copiesInBid(db: Db, rfp_id: string): Set<string> {
+  return new Set(copiesIn(db, rfp_id).flatMap(({ event }) => {
+    const id = meta(event).expert_file_read_id;
+    return typeof id === "string" ? [id] : [];
+  }));
+}
+
 export interface FormCopy {
   /** The expert's name, or null when the file names no expert. */
   expert: string | null;
