@@ -58,15 +58,16 @@ export function planCategoryCarry(db: Db): CategoryCarry[] {
     .where(and(eq(workflow_events.event_type, "requirement.edited"), inArray(workflow_events.related_object_id, [...rows.keys()])))
     .all()
     .filter((e) => ((e.metadata as { changed?: unknown })?.changed as unknown[] | undefined)?.includes?.("category"));
-  const out: CategoryCarry[] = [];
+  const out: Array<CategoryCarry & { ordinal: number }> = [];
   for (const g of gates) {
     const pick = last.get(g.gate_id)!;
     const r = rows.get(g.requirement_id);
     if (!r || r.status === REMOVED_STATUS || !LISTED.has(pick.category) || g.gate_category !== pick.category || r.category === pick.category) continue;
     if (rowEdits.some((e) => e.id === r.requirement_id && e.sequence > pick.sequence)) continue;
-    out.push({ rfp_id: r.rfp_id, requirement_id: r.requirement_id, label: r.source_label, from: r.category, to: pick.category, picked_by: pick.by });
+    out.push({ rfp_id: r.rfp_id, requirement_id: r.requirement_id, label: r.source_label, from: r.category, to: pick.category, picked_by: pick.by, ordinal: r.ordinal });
   }
-  return out.sort((a, b) => a.rfp_id.localeCompare(b.rfp_id));
+  // Each RFP's rows in document order, so the dry run reads like the Requirements page.
+  return out.sort((a, b) => a.rfp_id.localeCompare(b.rfp_id) || a.ordinal - b.ordinal).map(({ ordinal: _, ...c }) => c);
 }
 
 /** Writes the plan: each row's category, with a `requirement.edited` event naming D-578, so Activity says why. */
