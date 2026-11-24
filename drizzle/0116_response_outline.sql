@@ -41,4 +41,5 @@ CREATE TABLE `outline_items` (
 	FOREIGN KEY (`requirement_id`) REFERENCES `requirements`(`requirement_id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
-CREATE INDEX `outline_items_rfp_idx` ON `outline_items` (`rfp_id`,`deliverable_id`);
+CREATE INDEX `outline_items_rfp_idx` ON `outline_items` (`rfp_id`,`deliverable_id`);--> statement-breakpoint
+CREATE INDEX `outline_items_requirement_idx` ON `outline_items` (`requirement_id`);

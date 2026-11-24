@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "92d28a4f-d120-48c3-97b1-0b58cf328604",
+  "id": "e074a2d7-a984-4531-9900-54e59ffccbda",
   "prevId": "241291b3-f72f-4757-b920-a221bdf9a0de",
   "tables": {
     "accounts": {
@@ -7022,6 +7022,13 @@
           "columns": [
             "rfp_id",
             "deliverable_id"
+          ],
+          "isUnique": false
+        },
+        "outline_items_requirement_idx": {
+          "name": "outline_items_requirement_idx",
+          "columns": [
+            "requirement_id"
           ],
           "isUnique": false
         }

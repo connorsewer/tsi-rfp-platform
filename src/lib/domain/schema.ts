@@ -770,7 +770,7 @@ export const outline_items = sqliteTable(
     removed_at: text(),
     created_at: now().notNull(),
   },
-  (t) => [index("outline_items_rfp_idx").on(t.rfp_id, t.deliverable_id)],
+  (t) => [index("outline_items_rfp_idx").on(t.rfp_id, t.deliverable_id), index("outline_items_requirement_idx").on(t.requirement_id)],
 );
 
 /**
