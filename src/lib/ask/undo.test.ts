@@ -9,6 +9,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { linkMatrixRow } from "@/lib/export/matrix";
+import { coverRows } from "@/lib/response/cover";
 import { assignTaskOwner } from "@/lib/decide/kickoff";
 import { editTask } from "@/lib/decide/plan-edits";
 import { HAND_TASK_TYPE } from "@/lib/decide/plan-edits";
@@ -389,6 +390,15 @@ const CASES: Record<
     input: (s) => ({ rfp_id: s.rfp_id, link_id: s.db.select().from(S.requirement_links).get()!.link_id }),
     pages: (s) => [`/rfps/${s.rfp_id}/drafting/matrix`],
   },
+  // D-567: rows taken off an answer are covered by it again.
+  answer_uncover: {
+    before: async (s) => {
+      expect(coverRows(s.db, atButton(), { rfp_id: s.rfp_id, answer_id: s.collections.requirement_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id] }).ok).toBe(true);
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, answer_id: s.collections.requirement_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id] }),
+    changes: 2,
+    pages: (s) => [`/rfps/${s.rfp_id}`, `/rfps/${s.rfp_id}/requirements`, `/rfps/${s.rfp_id}/drafting/matrix`],
+  },
   // D-248: a read of the instructions takes its suggestions back with it.
   destinations_read: {
     before: async (s) => {
@@ -698,6 +708,22 @@ describe("Undo this turn on Requirements", () => {
       ok: true,
       reversed: ["Attached “COI - TSI - exp 2027-03-31” to “Certificate of Insurance”", "Took 4.3 off the list, joined into 4.2", "Joined 4.3 into 4.2", "Added 4.4"],
     });
+  });
+
+  it("takes back a heading join whole: both headings, the rows tied to the lower one and its expert request (D-564)", async () => {
+    const s = setup();
+    const heading = (ordinal: number, text: string, level: number) =>
+      s.db.insert(S.requirements).values({ rfp_id: s.rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "general", kind: "heading", heading_level: level, mandatory_level: "informational", source_reference_ids: [] }).returning().get();
+    const top = heading(-2, "2.2.1", 2);
+    const title = heading(-1, "Scope of Work", 3);
+    s.db.update(S.requirements).set({ parent_requirement_id: title.requirement_id }).where(eq(S.requirements.requirement_id, s.references.requirement_id)).run();
+    s.db.insert(S.expert_documents).values({ rfp_id: s.rfp_id, person_id: "p-walt", heading_requirement_id: title.requirement_id, title: "Scope of Work", mode: "items", created_by: "joana.neal" }).run();
+    const before = rows(s.db);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "requirement_join", asAsk, { rfp_id: s.rfp_id, requirement_ids: [top.requirement_id, title.requirement_id] });
+    expect(s.db.select().from(S.requirements).where(eq(S.requirements.requirement_id, s.references.requirement_id)).get()!.parent_requirement_id).not.toBe(title.requirement_id);
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true });
+    expect(diff(before, rows(s.db))).toEqual([]);
   });
 
   it("leaves a requirement someone has corrected since, as they left it", async () => {
