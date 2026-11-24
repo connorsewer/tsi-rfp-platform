@@ -73,7 +73,7 @@ export interface WatchCandidate {
 export interface WatchPlan {
   since: string;
   /** A run that reads again only the portals an earlier run today could not read. */
-  retry: boolean;
+  retry?: boolean;
   sources: SourceRead[];
   /** New notices to add, surest first, at most MAX_PER_RUN. */
   add: WatchCandidate[];
@@ -134,9 +134,16 @@ export function portalWatchStarted(db: Db): boolean {
  * be read are read on the next one that works.
  */
 export function readSince(db: Db, now: Date, source?: PortalSourceId): Date {
-  const at = source ? lastGoodRead(db, source, now) : lastPortalWatch(db)?.at;
+  const cap = now.getTime() - MAX_LOOK_BACK_DAYS * DAY_MS;
+  const last = lastPortalWatch(db)?.at;
+  // A portal with no good read inside the week, on a watch older than that, reads the whole week.
+  const at = source ? (lastGoodRead(db, source, now) ?? (last && Date.parse(firstPortalWatch(db)!) < cap ? new Date(cap + DAY_MS).toISOString() : null)) : last;
   const from = at ? Date.parse(at) - DAY_MS : now.getTime() - FIRST_LOOK_BACK_DAYS * DAY_MS;
-  return new Date(Math.max(from, now.getTime() - MAX_LOOK_BACK_DAYS * DAY_MS));
+  return new Date(Math.max(from, cap));
+}
+
+function firstPortalWatch(db: Db): string | null {
+  return db.select({ at: workflow_events.event_at }).from(workflow_events).where(eq(workflow_events.event_type, "portal_watch.ran")).orderBy(asc(workflow_events.sequence)).limit(1).get()?.at ?? null;
 }
 
 function lastGoodRead(db: Db, source: PortalSourceId, now: Date): string | null {
@@ -185,7 +192,7 @@ export function retrySources(db: Db, now: Date): PortalSourceId[] {
   if (!last || now.getTime() - Date.parse(last.at) < RETRY_GAP_MS) return [];
   if (today.filter((r) => (r.metadata as RanMetadata).retry).length >= MAX_RETRIES) return [];
   const failed = new Map<PortalSourceId, boolean>();
-  for (const r of today) for (const s of (r.metadata as RanMetadata).sources ?? []) if (!s.missing) failed.set(s.id, Boolean(s.error));
+  for (const r of today) for (const s of (r.metadata as RanMetadata).sources ?? []) failed.set(s.id, Boolean(s.error) && !s.missing);
   return [...failed].filter(([, f]) => f).map(([id]) => id);
 }
 

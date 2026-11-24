@@ -329,6 +329,9 @@ describe("the watch (D-143)", () => {
       nycDown = true;
       await tickPortalWatch(db, gateway, new Date("2026-09-25T11:00:00Z"), sources());
       expect(taskHealth(db, "portal_watch")?.failing_since).toBe("2026-09-25T11:00:00.000Z");
+      // A restart's first tick, a minute later, does not read it again so soon.
+      expect(await tickPortalWatch(db, gateway, new Date("2026-09-25T11:10:00Z"), sources())).toBeNull();
+      expect(reads.nyc_city_record).toHaveLength(1);
       expect(retrySources(db, new Date("2026-09-25T11:30:00Z"))).toEqual(["nyc_city_record"]);
 
       nycDown = false;
@@ -373,6 +376,22 @@ describe("the watch (D-143)", () => {
       expect(reads.sam).toEqual(["2026-09-25T11:00:00.000Z"]);
       expect(reads.nyc_city_record).toEqual(["2026-09-23T15:00:00.000Z"]);
       expect(readSince(db, new Date("2026-09-28T11:00:00Z"), "nyc_city_record").toISOString()).toBe("2026-09-26T11:00:00.000Z");
+    });
+
+    it("reads the whole week for a portal down longer than that", async () => {
+      nycDown = true;
+      for (let d = 25; d <= 30; d++) await tickPortalWatch(db, gateway, new Date(`2026-09-${d}T11:00:00Z`), sources());
+      for (let d = 1; d <= 5; d++) await tickPortalWatch(db, gateway, new Date(`2026-10-0${d}T11:00:00Z`), sources());
+      expect(readSince(db, new Date("2026-10-06T11:00:00Z"), "nyc_city_record").toISOString()).toBe("2026-09-29T11:00:00.000Z");
+      expect(readSince(db, new Date("2026-10-06T11:00:00Z"), "sam").toISOString()).toBe("2026-10-04T11:00:00.000Z");
+    });
+
+    it("does not read again a portal that lost its key after failing", async () => {
+      nycDown = true;
+      await tickPortalWatch(db, gateway, new Date("2026-09-25T11:00:00Z"), sources());
+      const keyless = sources().map((s) => (s.id === "nyc_city_record" ? { ...s, missing: () => "Needs a key" } : s));
+      await tickPortalWatch(db, gateway, new Date("2026-09-25T11:30:00Z"), [keyless[0]!, keyless[1]!]);
+      expect(retrySources(db, new Date("2026-09-25T12:00:00Z"))).toEqual([]);
     });
   });
 });
