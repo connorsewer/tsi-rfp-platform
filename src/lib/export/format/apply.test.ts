@@ -8,8 +8,9 @@ import { TEMPLATE_IDS, templatePath } from "../proposal/templates";
 import { formatDocx, formatPart, partKind } from "./apply";
 import { TEMPLATE_FORMAT, type DocumentFormat } from "./format";
 
-/** Maryland MDTA: "Font size shall be at least 12 point for readability and Arial font type shall be utilized." */
-const MARYLAND: DocumentFormat = { font: "Arial", size_pt: 12, size_scope: "all_text", line_spacing: null, margins_in: null };
+/** Maryland MDTA: "Font size shall be at least 12 point for readability and Arial font type shall be utilized." Nikki, 11-24: tables at 12 pt too; headers and footers keep their standard size. */
+const MARYLAND: DocumentFormat = { font: "Arial", size_pt: 12, size_scope: "body_text", line_spacing: null, margins_in: null };
+const FURNITURE = /w:styleId="(Header|Footer|HeaderChar|FooterChar|TSIHeader|TSIFooter|TSIPageNumber|PageNumber)"/;
 
 const A = "9281c018-9216-40bc-92c6-03d41211f61d";
 const fields = Object.fromEntries(FIELD_KEYS.map((k) => [k, ""])) as unknown as ProposalFields;
@@ -55,7 +56,10 @@ describe("a document format on the proposal (D-575)", () => {
           const scan = partKind(name) === "numbering" ? xml.replace(/<w:lvl\b[^>]*>[\s\S]*?<\/w:lvl>/g, (l) => (/<w:numFmt\s+w:val="bullet"/.test(l) ? "" : l)) : xml;
           for (const m of scan.matchAll(/<w:rFonts\b[^>]*\sw:ascii="([^"]*)"/g)) if (!GLYPHS.test(m[1])) expect(m[1], name).toMatch(/^Arial( Black)?$/);
           // No text under 12 pt; spacer rows under 4 pt are layout and stay. Complex-script size follows.
-          for (const rPr of scan.match(/<w:rPr>[\s\S]*?<\/w:rPr>/g) ?? []) {
+          // Headers and footers keep their standard size.
+          if (partKind(name) === "furniture") continue;
+          const sized = partKind(name) === "styles" ? scan.replace(/<w:style\b[^>]*>[\s\S]*?<\/w:style>/g, (st) => (FURNITURE.test(st) ? "" : st)) : scan;
+          for (const rPr of sized.match(/<w:rPr>[\s\S]*?<\/w:rPr>/g) ?? []) {
             const sz = /<w:sz\s+w:val="(\d+)"/.exec(rPr)?.[1];
             const szCs = /<w:szCs\s+w:val="(\d+)"/.exec(rPr)?.[1];
             for (const v of [sz, szCs]) if (v && Number(v) >= 8) expect(Number(v), `${name} ${rPr}`).toBeGreaterThanOrEqual(24);
@@ -116,10 +120,10 @@ describe("a document format on the proposal (D-575)", () => {
     expect(out).toContain('<w:numFmt w:val="decimal"/><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>');
   });
 
-  it("keeps headers, footers and notes as they are when the size is for the body only", () => {
+  it("keeps headers and footers at their standard size unless the size covers every word", () => {
     const footer = '<w:ftr><w:p><w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:t>Page 1</w:t></w:r></w:p></w:ftr>';
-    expect(formatPart("word/footer1.xml", footer, { ...MARYLAND, size_scope: "body_text" }, { coverSection: false })).toContain('<w:sz w:val="16"/>');
-    expect(formatPart("word/footer1.xml", footer, MARYLAND, { coverSection: false })).toContain('<w:sz w:val="24"/><w:szCs w:val="24"/>');
+    expect(formatPart("word/footer1.xml", footer, MARYLAND, { coverSection: false })).toContain('<w:sz w:val="16"/>');
+    expect(formatPart("word/footer1.xml", footer, { ...MARYLAND, size_scope: "all_text" }, { coverSection: false })).toContain('<w:sz w:val="24"/><w:szCs w:val="24"/>');
   });
 
   it("sets body line spacing and margins, and leaves headings, exact spacing and the cover as they are", () => {

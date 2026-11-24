@@ -30,7 +30,7 @@ export const FORMAT_FONTS = [
 ] as const;
 export type FormatFont = (typeof FORMAT_FONTS)[number];
 
-/** Which text the smallest size reaches: every page's text, or the body only (not headers, footers or notes). */
+/** Which text the smallest size reaches: every word, or all but headers and footers, which keep their standard size (body_text, the default: Nikki for Maryland, 11-24). */
 export const SIZE_SCOPES = ["all_text", "body_text"] as const;
 export type SizeScope = (typeof SIZE_SCOPES)[number];
 
@@ -55,7 +55,7 @@ export const DOCUMENT_FORMAT = z
 export type DocumentFormat = z.infer<typeof DOCUMENT_FORMAT>;
 
 /** The format when nothing is set: the brand templates as they are. */
-export const TEMPLATE_FORMAT: DocumentFormat = { font: null, size_pt: null, size_scope: "all_text", line_spacing: null, margins_in: null };
+export const TEMPLATE_FORMAT: DocumentFormat = { font: null, size_pt: null, size_scope: "body_text", line_spacing: null, margins_in: null };
 
 /** True when the format changes nothing, so the file prints exactly as the template has it. */
 export const isTemplateFormat = (f: DocumentFormat): boolean => f.font === null && f.size_pt === null && f.line_spacing === null && f.margins_in === null;
@@ -71,7 +71,7 @@ export function formatLine(f: DocumentFormat): string {
   if (isTemplateFormat(f)) return "As the template has it";
   const parts: string[] = [];
   if (f.font) parts.push(f.font);
-  if (f.size_pt !== null) parts.push(`at least ${f.size_pt} pt${f.size_scope === "body_text" ? " in the body" : ""}`);
+  if (f.size_pt !== null) parts.push(`at least ${f.size_pt} pt${f.size_scope === "all_text" ? " everywhere, headers and footers too" : ""}`);
   if (f.line_spacing !== null) parts.push(f.line_spacing === 1 ? "single spaced" : f.line_spacing === 2 ? "double spaced" : `${f.line_spacing} line spacing`);
   if (f.margins_in) {
     const m = f.margins_in;

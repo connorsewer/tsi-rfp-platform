@@ -21,7 +21,7 @@ const Input = z.object({
   reset: z.boolean().nullish().describe("true puts the whole format back to the template's first, before any field below; or null to leave it."),
   font: z.enum(FORMAT_FONTS).nullish().describe(`The font for every word of the response documents: one of ${FORMAT_FONTS.join(", ")}; or null to keep it.`),
   size_pt: z.number().min(MIN_SIZE_PT).max(MAX_SIZE_PT).multipleOf(0.5).nullish().describe('The smallest text size in points (an RFP\'s "at least 12 point" is 12); larger text such as headings stays larger. Or null to keep it.'),
-  size_scope: z.enum(SIZE_SCOPES).nullish().describe("all_text when the size covers every word on the page, headers, footers and notes too (the usual RFP wording); body_text when it covers the body only. Or null to keep it."),
+  size_scope: z.enum(SIZE_SCOPES).nullish().describe("body_text (the team's practice) raises every word but headers and footers, which keep their standard size; all_text raises headers and footers too. Or null to keep it."),
   line_spacing: z.number().min(1).max(3).multipleOf(0.05).nullish().describe("Body line spacing: 1 single, 1.5, 2 double; or null to keep it."),
   margins_in: margins.nullish().describe("Page margins in inches (top, right, bottom, left), on every page but the cover; or null to keep them."),
 });
@@ -57,14 +57,14 @@ function preview(db: Db, i: Input): ActionPreview | ActionRefusal {
 export function changedWords(f: DocumentFormat): string {
   if (formatLine(f) === formatLine(TEMPLATE_FORMAT)) return "The response documents use the template font and sizes again.";
   if (f.font === null && f.size_pt !== null) return `The response documents use the template font again, ${formatLine(f)}.`;
-  return `The response documents print in ${formatLine(f)}.`;
+  return `The response documents use ${formatLine(f)}.`;
 }
 
 export const FORMAT_ACTIONS = {
   set_document_format: defineAction({
     name: "set_document_format",
     title: "Set the document format",
-    describe: "Sets the font, smallest text size, line spacing and margins that this RFP's Word files print in, as the RFP asks (for example Arial, at least 12 pt).",
+    describe: "Sets the font, smallest text size, line spacing and margins of this RFP's Word files, as the RFP asks (for example Arial, at least 12 pt).",
     class: "do",
     who: "writer",
     undo: "reversed",

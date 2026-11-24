@@ -11,7 +11,8 @@ import { isTemplateFormat, type DocumentFormat } from "./format";
  * - Font: every text font (`w:rFonts`) and the theme's heading and body fonts. Theme font links on a
  *   run override its named font, so they are removed. Bullet glyphs keep their symbol fonts.
  * - Size: text smaller than the format's size is raised to it, `w:szCs` with `w:sz`. Larger text,
- *   such as headings, stays larger. Spacer runs under 4 pt are layout, not text, and stay.
+ *   such as headings, stays larger. Spacer runs under 4 pt are layout, not text, and stay. With
+ *   `body_text`, headers and footers keep their standard size; tables and notes are body.
  * - Line spacing: body paragraphs whose spacing is proportional ("auto"); headings and exact
  *   spacing are layout and stay.
  * - Margins: every section but the cover, when the file has one.
@@ -29,8 +30,8 @@ const HEAVY_FACE: Partial<Record<string, string>> = { Arial: "Arial Black" };
 /** Half-points under this are spacers (the templates' 1 pt rows), not text. */
 const SPACER_HALF_POINTS = 8;
 
-/** Styles that are page furniture, which a body-only size leaves alone. */
-const FURNITURE_STYLES = /^(Header|Footer|FootnoteText|EndnoteText|FootnoteReference|EndnoteReference)$/;
+/** Header and footer styles, which a body-only size leaves at their standard size (Nikki, 11-24). */
+const FURNITURE_STYLES = /^(Header|Footer|HeaderChar|FooterChar|TSIHeader|TSIFooter|TSIPageNumber|PageNumber)$/;
 
 /** Paragraph styles that keep their own line spacing. */
 const OWN_SPACING_STYLES = /^(Heading\d|Title|Subtitle|TOC\d*|TOCHeading)$/i;
@@ -49,7 +50,8 @@ export function partKind(name: string): PartKind | null {
   if (m[1] === "document") return "document";
   if (m[1] === "styles") return "styles";
   if (m[1] === "numbering") return "numbering";
-  if (/^(header|footer)\d*$|^(footnotes|endnotes)$/.test(m[1])) return "furniture";
+  if (/^(header|footer)\d*$/.test(m[1])) return "furniture";
+  if (/^(footnotes|endnotes)$/.test(m[1])) return "document";
   return null;
 }
 
