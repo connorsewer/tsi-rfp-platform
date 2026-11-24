@@ -1,0 +1,77 @@
+{
+ "key": "9187e5f975735b747e1d58e3d73c5875",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d571efa5dcb98c2006b050b49c24087d1a9e661cf6aa237ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d571efa5dcb98c2006b050b49c24087d1a9e661cf6aa237ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d571efa5dcb98c2006b050b49c24087d1a9e661cf6aa237ec",
+   "delta": "Removed row #3 from Requirements. [[⟨id:5⟩]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d571efa5dcb98c2006b050b49c24087d1a9e661cf6aa237ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d571efa5dcb98c2006b050b49c24087d1a9e661cf6aa237ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19820,
+     "noCache": 3,
+     "cacheRead": 19591,
+     "cacheWrite": 226
+    },
+    "outputTokens": {
+     "total": 45,
+     "text": 45,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19820,
+     "input_tokens_details": {
+      "cache_write_tokens": 226,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 226
+      },
+      "cached_tokens": 19591
+     },
+     "output_tokens": 45,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19865
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d571efa5dcb98c2006b050b48a3f487d1b48a4b0bb5f2ecc1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
