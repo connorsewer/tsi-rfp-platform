@@ -437,6 +437,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-565 | 2026-11-23 | Approval is never a filter on what goes out: every buyer file carries each question's latest answer with words, approved or not, and says which are approved | here | Bid fix from Nikki's 11-23 call; applies D-545; amends D-505, D-298 |
 | D-567 | 2026-11-23 | What an answer covers: the RFP rows an answer addresses are compliance matrix links; an answer whose words are left out covers its heading's instructions by default; its draft reads every covered row | here | Connor 11-23 (response outline, stage 1); builds on D-298, D-342 |
 | D-569 | 2026-11-23 | Join selected: any rows picked, of any kind and anywhere in the RFP, become one row; the row with work on it is kept; one Undo | here | Connor (bid fix); amends D-282, D-391, D-427, D-564 |
+| D-577 | 2026-11-24 | A join has no length rule; the 8,000-character cap is only for words a person types | here | Joana via Connor (bid fix); amends D-538 |
 | D-571 | 2026-11-23 | A row read from several passages starts each numbered or bulleted passage on its own line, number kept | here | Joana, UCLA (feedback 11-18); amends D-407, follows D-350 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -3569,6 +3570,11 @@ Nikki, Maryland toll RFP: she joined heading rows and moved text only so the dra
 - **Undo.** The toast's Undo and Undo this turn take the join back whole (`unjoinRows`, the requirement reversers).
 - Ask act descriptions for `requirement_join` and `requirement_join_next` change, so Ask is recorded again. No migration, schema or enum change.
 - **Not here.** Giving one answer the context of several rows, without changing how the RFP was read, is the answer cover (D-567, `answer_cover`).
+
+## D-577 · 2026-11-24 · A join has no length rule
+- **Why.** Joana (24 Nov, Maryland 2.3.8 Reporting) could not join question A with #238, a long report table: Join said "Together they are too long for one row." The cap was the app's own rule, `ROW_MAX_CHARS` (8,000), not a storage limit: SQLite text has no such limit and the reader already keeps longer rows (D-538). Nothing may stop a bid (D-545).
+- **The rule.** Join rows, Join with next, the title pair (D-427), Ask's `requirement_join` and `requirement_join_next`, and both previews no longer check length. The joined words are the rows' own words, so a join can never hold more than the rows held. The 8,000 cap stays only for words a person types (Add, Edit; `checkInput`). Amends D-538 ("the two parts of a split long row cannot be joined back past the cap"): they now can. Undo is unchanged.
+- No migration, no change to Ask's act descriptions. `src/lib/extract/{edit,requirement-previews,join.test}.ts`.
 
 ## D-571 · 2026-11-23 · A row read from several passages starts each numbered item on its own line
 - **Why.** Joana, UCLA (in-app feedback, 18 Nov): row 8.1 of "UC Terms and Conditions - 2025.pdf" showed the FAR clauses of 8.1 (a) run together, with their numbers (i) to (v) gone. She needs the RFP's own numbers to point to a clause. The cause was a Join of 22 and 23 Oct, before D-350 made Join keep numbers and lines; the reader itself keeps every number (`uc-terms.test.ts` reads the public UC file). A row read from several passages still put them all on one line, so a list read as one row was hard to refer to.

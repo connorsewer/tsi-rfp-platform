@@ -18,6 +18,7 @@ import { GO_NO_GO_ACTIONS } from "@/lib/go-no-go/actions";
 import { SME_ACTIONS } from "@/lib/review/sme-actions";
 import { LINK_ACTIONS } from "@/lib/review/link-actions";
 import { PROPOSAL_ACTIONS } from "@/lib/export/proposal/proposal-actions";
+import { FORMAT_ACTIONS } from "@/lib/response/format-actions";
 import { REGISTRY_ACTIONS } from "@/lib/facts/registry-actions";
 import { REVIEW_ANSWER_ACTIONS } from "@/lib/review/answer-actions";
 import { BUYER_ACTIONS } from "@/lib/rfp/buyer-actions";
@@ -76,6 +77,7 @@ export const REGISTRY = {
   ...SME_ACTIONS,
   ...LINK_ACTIONS,
   ...PROPOSAL_ACTIONS,
+  ...FORMAT_ACTIONS,
   ...REGISTRY_ACTIONS,
   ...REVIEW_ANSWER_ACTIONS,
   ...BUYER_ACTIONS,
