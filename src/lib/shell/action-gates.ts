@@ -188,6 +188,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     markSheetAction: ["writer"],
     clearSheetMarkAction: ["writer"],
     sheetCostAction: ["writer"],
+    setFieldAction: ["writer"],
+    takeFieldOffAction: ["writer"],
+    putFieldBackAction: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/governance-actions.ts": {
     runGovernanceChecks: ["writer"],

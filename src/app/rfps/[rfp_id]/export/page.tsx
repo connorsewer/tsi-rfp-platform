@@ -102,7 +102,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
 
   const page = exportPage(db, rfp_id);
   if (!page) notFound();
-  const { questionnaires, questions, undrafted, marks, docx, filled, copyOut, csv, preview, uploads, approvedCount, places, separate } = page;
+  const { questionnaires, questions, undrafted, marks, emptyFields, docx, filled, copyOut, csv, preview, uploads, approvedCount, places, separate } = page;
   // The Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
   // D-419: the files that go apart from the Word response, each under the name the proposal lists it by.
@@ -120,7 +120,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
 
   // S5a: an open RFP's Export leads with what is still open, so it has no rail; the lines the open list does not say sit under it.
   const readyToSend = !!send && send.ready && !send.authorized;
-  const hasNotes = places.toConfirm > 0 || places.placedBySignet > 0 || marks.unmarked > 0 || marks.no_cost > 0;
+  const hasNotes = places.toConfirm > 0 || places.placedBySignet > 0 || marks.unmarked > 0 || marks.no_cost > 0 || emptyFields > 0;
   const sendNotes = (
     <>
       {/* D-250: a place nobody has confirmed still goes out where it was suggested; the Word documents only leave out a place a person set. */}
@@ -146,6 +146,12 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
       {marks.no_cost > 0 && (
         <Quiet>
           {countLocale(marks.no_cost, "row")} {marks.no_cost === 1 ? "has" : "have"} a mark but no additional cost answer. An empty answer leaves that cell empty.
+        </Quiet>
+      )}
+      {/* D-563: the cells beside an answer, such as a second reference. Never blocks the download. */}
+      {emptyFields > 0 && (
+        <Quiet>
+          {countLocale(emptyFields, "row")} in the buyer&apos;s spreadsheet {emptyFields === 1 ? "has" : "have"} a cell beside the answer with nothing in it. An empty cell goes out as the buyer sent it.
         </Quiet>
       )}
     </>

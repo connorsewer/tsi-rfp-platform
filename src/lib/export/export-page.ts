@@ -1,4 +1,5 @@
 import { appendixLines } from "@/lib/exhibits/separate-files";
+import { fieldGaps } from "@/lib/write/answer-fields";
 import { and, desc, eq, like, or } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -55,6 +56,8 @@ export function exportPage(db: Db, rfp_id: string) {
   const emptySlots = questionnaires.length > 0 ? reqs.filter((r) => r.slot && !approved(r.id) && !goesOut(r.id)).length : 0;
   // D-451: rows of the buyer's spreadsheet with no X yet, and marked rows whose additional cost nobody answered. Neither blocks a download.
   const marks = questionnaires.length > 0 ? markGaps(reqs.map((q) => ({ answer_slot: q.slot, sheet_mark: q.sheet_mark, sheet_cost: q.sheet_cost, status: q.status }))) : { unmarked: 0, no_cost: 0 };
+  // D-563: rows with another cell to fill that the newest answer leaves empty. It never blocks a download either.
+  const emptyFields = questionnaires.length > 0 ? fieldGaps(reqs.filter((q) => q.kind === "question").map((q) => ({ requirement_id: q.id, answer_slot: q.slot, status: q.status })), latest) : 0;
 
   const docx = lastEvent(db, rfp_id, "export.docx_created");
   const fills = new Map(questionnaires.map((q) => [q.package_item_id, lastFill(db, rfp_id, q.package_item_id)] as const));
@@ -75,7 +78,7 @@ export function exportPage(db: Db, rfp_id: string) {
   const places = exportPlaces(db, rfp_id);
   // D-419: every file that goes apart from the Word response, named as the proposal lists it, with where it goes.
   const separate = appendixLines(db, rfp_id).filter((l) => l.place === "upload" && !l.same_file_as);
-  return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, marks, docx, filled: fills, copyOut, csv, preview, uploads, approvedCount, places, separate };
+  return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, marks, emptyFields, docx, filled: fills, copyOut, csv, preview, uploads, approvedCount, places, separate };
 }
 
 export type ExportPage = NonNullable<ReturnType<typeof exportPage>>;

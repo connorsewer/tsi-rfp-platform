@@ -1,4 +1,5 @@
 import { bracketMarkers } from "@/lib/draft/sentences";
+import { carriedFields } from "@/lib/write/field-values";
 import { checkboxOptions, chosenIn } from "@/lib/write/checkbox-options";
 import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
@@ -510,6 +511,8 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         requirement_id: input.requirement_id,
         version: (previous?.version ?? 0) + 1,
         response_text,
+        // D-563: a redraft writes the words; the row's other cells keep what a person filled in.
+        ...carriedFields(previous),
         status: routing.status,
         source_content_item_ids: cited,
         source_reference_ids: refIds,

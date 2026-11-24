@@ -82,6 +82,10 @@ export const ACT_PAGE: Record<string, string> = {
   sheet_mark: "/rfps/[rfp_id]/drafting",
   sheet_mark_clear: "/rfps/[rfp_id]/drafting",
   sheet_cost: "/rfps/[rfp_id]/drafting",
+  // D-563: the row's other cells in the buyer's spreadsheet, under the answer on the Draft row.
+  answer_field_set: "/rfps/[rfp_id]/drafting",
+  answer_field_off: "/rfps/[rfp_id]/drafting",
+  answer_field_off_undo: "/rfps/[rfp_id]/drafting",
   // D-204: comments are a person's own words, written and settled in the Document's margin.
   comment_add: "/rfps/[rfp_id]/drafting/document",
   comment_reply: "/rfps/[rfp_id]/drafting/document",

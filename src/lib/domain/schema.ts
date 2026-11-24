@@ -1259,6 +1259,11 @@ export const response_items = sqliteTable(
     requirement_id: text().notNull().references(() => requirements.requirement_id),
     version: integer().notNull().default(1),
     response_text: text().notNull(),
+    /**
+     * D-563: the row's other cells in the buyer's spreadsheet (`requirements.answer_slot.fields`), each value by its cell
+     * ("C4"). One list per version, so approval, history and Undo cover them as they cover the words. Null on a plain answer.
+     */
+    fields: json<Record<string, string>>(),
     status: text({ enum: E.RESPONSE_ITEM_STATUS }).notNull().default("drafted"),
     source_content_item_ids: json<string[]>().notNull().default([]),
     source_reference_ids: json<string[]>().notNull().default([]),
