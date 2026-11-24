@@ -396,8 +396,9 @@ export function FactsRegistryView({
                       {nextColumn && (
                         <TableCell top hide="2xl" className="max-w-0 py-1.5">
                           <span className="flex h-7 min-w-0 items-center gap-1.5 whitespace-nowrap">
-                            <span className="shrink-0"><NextCheck steward={r.steward} /></span>
-                            <span className="min-w-0 text-meta text-muted-foreground">
+                            {/* D-576: on Never the cycle picker alone says it, so "Never" is not said twice. */}
+                            {!(r.steward.review_every_days === null && r.steward.checked_at) && <span className="shrink-0"><NextCheck steward={r.steward} /></span>}
+                            <span className={cn("text-meta text-muted-foreground", r.steward.review_every_days === null ? "shrink-0" : "min-w-0")}>
                               <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} />
                             </span>
                           </span>
