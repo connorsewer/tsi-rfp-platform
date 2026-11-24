@@ -15,6 +15,7 @@ import { latestCoverage } from "@/lib/library/coverage";
 import { currentFiles, personnelKind } from "@/lib/library/key-personnel";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
 import { label, lowerLabel } from "@/lib/rfp/labels";
+import { REQUIREMENT_CATEGORIES } from "./details";
 import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { encode } from "@/lib/tsi/governance-map";
@@ -201,6 +202,25 @@ export function levelsPreview(db: Db, i: { rfp_id: string; requirement_ids: stri
   return {
     says: `Set ${moving.length === 1 ? named(moving[0]) : count(moving.length, "requirement")} to ${named_}`,
     shows: { requirements: moving.map(named), how_required: named_, before: moving.map((r) => `${named(r)}: ${LEVEL_WORDS[r.mandatory_level]}`) },
+    versions: Object.assign({}, ...found.map(rowVersion)),
+    from: "buyer_file",
+  };
+}
+
+/** D-578: several rows' category at once. A heading keeps its own. */
+export function categoriesPreview(db: Db, i: { rfp_id: string; requirement_ids: string[]; category: string }): Preview {
+  if (!(REQUIREMENT_CATEGORIES as readonly string[]).includes(i.category)) return nope("Choose a category from the list.");
+  const ids = [...new Set(i.requirement_ids)];
+  const rows = ids.map((id) => rowOf(db, i.rfp_id, id));
+  if (!ids.length || rows.some((r) => !r)) return nope(NO_ROW);
+  const found = rows as Requirement[];
+  const headings = found.filter((r) => r.kind === "heading");
+  const moving = found.filter((r) => r.kind !== "heading" && r.category !== i.category);
+  const named_ = label(i.category);
+  if (!moving.length) return nope(headings.length === found.length ? "Nothing changed: headings keep their own category." : `Nothing changed: ${ids.length === 1 ? "it is" : "they are"} already ${named_}.`);
+  return {
+    says: `Set ${moving.length === 1 ? named(moving[0]) : count(moving.length, "requirement")} to ${named_}`,
+    shows: { requirements: moving.map(named), category: named_, before: moving.map((r) => `${named(r)}: ${label(r.category)}`) },
     versions: Object.assign({}, ...found.map(rowVersion)),
     from: "buyer_file",
   };

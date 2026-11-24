@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { markGate } from "./gate-mark";
+import { changeRequirementCategories } from "./edit";
 import { exportGates } from "./gates-export";
 import { gateGroup } from "./expert-groups";
 import { requirementsView } from "./requirements-view";
@@ -45,6 +46,18 @@ describe("one routing rule for a gate (D-578)", () => {
     const r = rows.find((x) => x.id === signet.requirement_id)!;
     expect(gateGroup(r, keyOf)).toBe("finance");
     expect(exportGates(db, rfp_id).map((g) => g.group)).toEqual(["finance", "finance"]);
+  });
+
+  it("a category a person sets on the rows is the one the export shows, and Other stays Other (Nikki, 11-24)", () => {
+    const { db, rfp_id, signet, person } = setup();
+    db.update(S.requirements).set({ category: "eligibility" }).run();
+    const r = changeRequirementCategories(db, { rfp_id, requirement_ids: [signet.requirement_id, person.requirement_id], category: "other", actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, message: "Set 2 rows to Other." });
+    expect(exportGates(db, rfp_id).map((g) => [g.category, g.group])).toEqual([
+      ["Other", "other"],
+      ["Other", "other"],
+    ]);
+    expect(changeRequirementCategories(db, { rfp_id, requirement_ids: [person.requirement_id], category: "nonsense", actor_id: "nikki.parker" }).ok).toBe(false);
   });
 
   it("no routing path reads a gate's own category", () => {

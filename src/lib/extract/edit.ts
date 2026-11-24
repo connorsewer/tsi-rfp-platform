@@ -9,7 +9,8 @@ import { document_passages, expert_documents, required_artifacts, requirement_ga
 import { recordEvent } from "@/lib/export/paths";
 import { normalize } from "./requirements";
 import { HEADING_LEVELS, REMOVED_STATUS, headingPaths, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
-import { changedDetails, detailColumns, detailsOf, type RequirementDetails } from "./details";
+import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type RequirementDetails } from "./details";
+import { label } from "@/lib/rfp/labels";
 import { outRefusal, personName } from "@/lib/forms/form-place";
 import { isTitlePair } from "./title-split";
 
@@ -401,6 +402,56 @@ export function changeRequirementLevels(db: Db, input: { rfp_id: string; require
     changed++;
   }
   const named = LEVEL_WORDS[level];
+  const rows = (n: number) => (n === 1 ? "1 row" : `${n} rows`);
+  const same = ids.length - changed - headings - gone;
+  const already = same ? `${same === 1 ? "1 was" : `${same} were`} already ${named}.` : "";
+  const skipped = headings ? `${headings === 1 ? "1 heading was" : `${headings} headings were`} not changed.` : "";
+  const removed = gone ? `${gone} ${gone === 1 ? "was" : "were"} removed by someone else.` : "";
+  if (!changed) return { ok: false, message: ["Nothing changed.", already, skipped, removed].filter(Boolean).join(" ") };
+  return { ok: true, message: [`Set ${rows(changed)} to ${named}.`, already, skipped, removed].filter(Boolean).join(" ") };
+}
+
+/**
+ * D-578. Several rows' category at once, from Mark as (Nikki, 11-24: 296 gates sorted for the person who sends them).
+ * The category is the one a gate on the row shows in the gates export, and the one its group comes from when nobody chose
+ * an expert. Each change is its own `requirement.edited` event, so a re-read keeps it and Undo this turn reverses it.
+ * A heading has no category to sort by, so it keeps its own and the message says how many.
+ */
+export function changeRequirementCategories(db: Db, input: { rfp_id: string; requirement_ids: string[]; category: string; actor_id: string }): EditResult {
+  if (!input.actor_id) return { ok: false, message: "Changing the category needs a named person." };
+  const category = input.category.trim();
+  if (!(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return { ok: false, message: "Choose a category from the list." };
+  const ids = [...new Set(input.requirement_ids.filter(Boolean))];
+  if (ids.length === 0) return { ok: false, message: "Choose at least one requirement." };
+  const correlation_id = randomUUID();
+  let changed = 0;
+  let headings = 0;
+  let gone = 0;
+  for (const id of ids) {
+    const r = requirementFor(db, input.rfp_id, id);
+    if (!r) {
+      gone++;
+      continue;
+    }
+    if (r.kind === "heading") {
+      headings++;
+      continue;
+    }
+    if (r.category === category) continue;
+    db.update(requirements).set({ category }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    recordEvent(db, {
+      rfp_id: input.rfp_id,
+      event_type: "requirement.edited",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      correlation_id,
+      related_object_type: "requirement",
+      related_object_id: r.requirement_id,
+      metadata: { changed: ["category"], before: { category: r.category }, after: { category } },
+    });
+    changed++;
+  }
+  const named = label(category);
   const rows = (n: number) => (n === 1 ? "1 row" : `${n} rows`);
   const same = ids.length - changed - headings - gone;
   const already = same ? `${same === 1 ? "1 was" : `${same} were`} already ${named}.` : "";

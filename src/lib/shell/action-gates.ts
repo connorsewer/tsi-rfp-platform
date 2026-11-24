@@ -348,6 +348,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     unsplitRowAction: ["writer"],
     joinRowsAction: ["writer"],
     setLevelsAction: ["writer"],
+    setCategoriesAction: ["writer"],
     unjoinRowsAction: ["writer"],
     makeOneGateAction: ["writer"],
     separateGatesAction: ["writer"],

@@ -87,6 +87,8 @@ export interface ExportGate {
   /** Signet's row ("Row 12"), so the person who sends the file can find each gate again. */
   label: string;
   group: ExpertGroup;
+  /** D-578: the row's category in words ("Other", "Security"), as a person chose it on the row or in Mark as. */
+  category: string;
   open: boolean;
   section: string | null;
   /** "Attachment B - Standard Terms and Conditions.pdf · page 2": the gate's first source, else the row's. */
@@ -119,6 +121,7 @@ export function gatesOf(rows: readonly RequirementView[], keyOf?: (department_id
       reference: r.source_label ? r.label : null,
       label: `Row ${r.label.replace(/^#/, "")}`,
       group: gateGroup(r, keyOf),
+      category: label(r.category),
       open: r.gate.disposition === "unresolved",
       section,
       source: (r.gate.citations[0] ?? r.citations[0])?.label || null,
