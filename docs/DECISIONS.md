@@ -438,6 +438,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-567 | 2026-11-23 | What an answer covers: the RFP rows an answer addresses are compliance matrix links; an answer whose words are left out covers its heading's instructions by default; its draft reads every covered row | here | Connor 11-23 (response outline, stage 1); builds on D-298, D-342 |
 | D-569 | 2026-11-23 | Join selected: any rows picked, of any kind and anywhere in the RFP, become one row; the row with work on it is kept; one Undo | here | Connor (bid fix); amends D-282, D-391, D-427, D-564 |
 | D-573 | 2026-11-24 | The response outline is stored: deliverables and outline items, an outline read from the rows until the first change, one step of changes with one Undo; the Word body prints from the outline | here | Connor 11-23 (response outline, stage 3); builds on D-567, D-298 |
+| D-577 | 2026-11-24 | A join has no length rule; the 8,000-character cap is only for words a person types | here | Joana via Connor (bid fix); amends D-538 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3568,6 +3569,11 @@ Nikki, Maryland toll RFP: she joined heading rows and moved text only so the dra
 - **Undo.** The toast's Undo and Undo this turn take the join back whole (`unjoinRows`, the requirement reversers).
 - Ask act descriptions for `requirement_join` and `requirement_join_next` change, so Ask is recorded again. No migration, schema or enum change.
 - **Not here.** Giving one answer the context of several rows, without changing how the RFP was read, is the answer cover (D-567, `answer_cover`).
+
+## D-577 · 2026-11-24 · A join has no length rule
+- **Why.** Joana (24 Nov, Maryland 2.3.8 Reporting) could not join question A with #238, a long report table: Join said "Together they are too long for one row." The cap was the app's own rule, `ROW_MAX_CHARS` (8,000), not a storage limit: SQLite text has no such limit and the reader already keeps longer rows (D-538). Nothing may stop a bid (D-545).
+- **The rule.** Join rows, Join with next, the title pair (D-427), Ask's `requirement_join` and `requirement_join_next`, and both previews no longer check length. The joined words are the rows' own words, so a join can never hold more than the rows held. The 8,000 cap stays only for words a person types (Add, Edit; `checkInput`). Amends D-538 ("the two parts of a split long row cannot be joined back past the cap"): they now can. Undo is unchanged.
+- No migration, no change to Ask's act descriptions. `src/lib/extract/{edit,requirement-previews,join.test}.ts`.
 
 ## D-573 · 2026-11-24 · The response outline is stored (response outline, stage 3)
 
