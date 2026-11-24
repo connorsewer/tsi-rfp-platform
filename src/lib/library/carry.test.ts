@@ -708,6 +708,11 @@ describe("a taken-back receipt and the entry the carry updated (D-572)", () => {
     expect(entryOf(db, s.entry.content_item_id)).toMatchObject({ content_text_or_reference: MFA, version: 3, trust_status: "approved_trusted" });
     expect(putBackReceipt(db, { receipt_id, actor_id: "connor.admin" })).toMatchObject({ ok: true });
     expect(entryOf(db, s.entry.content_item_id)).toMatchObject({ content_text_or_reference: MFA_NEWER, version: 4 });
+    // Taken from RFPs lists it once, at the put-back version, under the approver the library first took it from.
+    const taken = takenFromRfps(db, new Date("2026-11-20T12:00:00.000Z")).filter((t) => t.content_item_id === s.entry.content_item_id);
+    expect(taken).toHaveLength(1);
+    expect(taken[0]).toMatchObject({ version: 4, current: true });
+    expect(taken[0].by).not.toContain("Connor");
 
     const again = takeBackReceipt(db, { receipt_id, actor_id: "connor.admin" });
     expect(again).toMatchObject({ ok: true });

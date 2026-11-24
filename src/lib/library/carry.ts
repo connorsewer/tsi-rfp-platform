@@ -492,11 +492,19 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
   const roster = peopleNames(db);
   // D-572: what a taken-back receipt gave back is no longer the library's to list.
   const undone = undecidedEventIds(db);
+  // D-572: a put back writes the carried words again under the same answer. One row per answer and entry, the newest, named
+  // for the person the library first took the words under (the oldest write), not for who put the receipt back.
+  const keyOf = (e: (typeof edits)[number]) => `${(e.metadata as { candidate?: string }).candidate}:${e.related_object_id}`;
+  const firstBy = new Map<string, string>();
+  for (const e of edits) if (!undone.has(e.event_id)) firstBy.set(keyOf(e), e.actor_id);
+  const listed = new Set<string>();
   const out: TakenVersion[] = [];
   for (const e of edits) {
     const meta = (e.metadata ?? {}) as { candidate?: string; version?: number };
     const rid = meta.candidate!.slice("response_item:".length);
-    if (undone.has(e.event_id) || !carried.has(carryCorrelation(rid)) || !e.related_object_id || !meta.version) continue;
+    if (undone.has(e.event_id) || !carried.has(carryCorrelation(rid)) || !e.related_object_id || !meta.version || listed.has(keyOf(e))) continue;
+    listed.add(keyOf(e));
+    const actor_id = firstBy.get(keyOf(e)) ?? e.actor_id;
     const entry = db.select().from(content_items).where(eq(content_items.content_item_id, e.related_object_id)).get();
     const answer = db
       .select({ r: response_items, rfp_name: rfp_opportunities.rfp_name, issuer: rfp_opportunities.issuer_name, short: rfp_opportunities.client_short_name, source_label: requirements.source_label, ordinal: requirements.ordinal })
@@ -527,7 +535,7 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
       requirement_id: answer.r.requirement_id,
       label: answer.source_label ?? `#${answer.ordinal + 1}`,
       // Step 5: someone else's approval, confirmed by the person the library took it under.
-      by: answer.r.owner_approved_by && answer.r.owner_approved_by !== e.actor_id ? `${actorName(answer.r.owner_approved_by, roster)} and confirmed by ${actorName(e.actor_id, roster)}` : actorName(e.actor_id, roster),
+      by: answer.r.owner_approved_by && answer.r.owner_approved_by !== actor_id ? `${actorName(answer.r.owner_approved_by, roster)} and confirmed by ${actorName(actor_id, roster)}` : actorName(actor_id, roster),
       at: e.event_at,
       // A new entry someone has since retired is no longer the library's to take back.
       current: entry.version === meta.version && !isRetired(entry.trust_status),
