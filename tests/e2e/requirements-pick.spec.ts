@@ -79,6 +79,34 @@ test("Join rows changes the rows it joins and the row above, no other", async ({
 });
 
 /**
+ * After a press the root layout draws the side menu from the Today acts held from before it, and works them out
+ * again after the response (railActs with defer: about 0.75 s on live, 11-20). The shell then reads its state once
+ * more, with no move, so the Today count catches up with the press.
+ */
+test("After a press the side menu reads its state once more, so its Today count is current", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/rfps");
+  const href = await page.locator("#main a", { hasText: "FAU College of Medicine" }).first().getAttribute("href");
+  await page.goto(`/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/requirements`);
+  const rows = page.locator("tbody tr[data-row]");
+  await expect(rows.nth(3)).toBeVisible();
+  const count = await rows.count();
+  await rows.nth(1).getByRole("checkbox").click();
+  await rows.nth(2).getByRole("checkbox").click();
+  const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
+  const shellRead = page.waitForResponse((r) => r.url().includes("/api/shell?") && r.request().method() === "GET");
+  await bar.getByRole("button", { name: /^More for / }).click();
+  await page.getByRole("menuitem", { name: "Join rows" }).click();
+  await expect(page.getByText(/^2 rows joined into /)).toBeVisible();
+  const read = (await (await shellRead).json()) as { counts: { today: number }; railHeld: boolean };
+  expect(read.railHeld).toBe(false);
+  const today = page.getByRole("navigation").getByRole("link", { name: /^Today/ });
+  if (read.counts.today > 0) await expect(today).toContainText(String(read.counts.today));
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(rows).toHaveCount(count);
+});
+
+/**
  * D-532: Goes in for the rows picked sets every picked heading's and question's place in one press, and the toast's
  * Undo takes the whole press back (Nikki, NJNG: one row's Goes in changed only that row).
  */

@@ -60,10 +60,23 @@ export interface DraftCase {
    * part with a heading ("# "); no draft should open a paragraph with a bold title.
    */
   parts?: { note: string; content_item_id: string; title: string; body: string; requirement_id: string; question: string };
+  /**
+   * D-567: a buyer's heading with a place to write under it, its words left out of the response (D-342),
+   * and the heading's own "shall" rows after it. The answer covers those rows, so its draft reads them;
+   * each row names the words of its subject (a pattern), one of which the draft holds once it addresses that row. It drafts from the
+   * fixture's own library: a new entry would move what every other question retrieves.
+   */
+  covers?: {
+    note: string;
+    heading: { requirement_id: string; label: string; text: string };
+    requirement_id: string;
+    question: string;
+    rows: Array<{ requirement_id: string; label: string; text: string; term: string }>;
+  };
 }
 
 /** The eval's drafted questions, in order. */
-export const draftQuestions = (c: DraftCase) => [...c.questions, c.planted.requirement_id, ...(c.references ? [c.references.requirement_id] : []), ...(c.fill_in ? [c.fill_in.requirement_id] : []), ...(c.parts ? [c.parts.requirement_id] : [])];
+export const draftQuestions = (c: DraftCase) => [...c.questions, c.planted.requirement_id, ...(c.references ? [c.references.requirement_id] : []), ...(c.fill_in ? [c.fill_in.requirement_id] : []), ...(c.parts ? [c.parts.requirement_id] : []), ...(c.covers ? [c.covers.requirement_id] : [])];
 
 export function loadDraftCase(dir = DRAFT_EVAL_DIR): DraftCase {
   return JSON.parse(fs.readFileSync(path.join(dir, CASE_FILE), "utf8")) as DraftCase;
@@ -90,6 +103,7 @@ function draftEvalDb(c: DraftCase): { db: Db; rfp_id: string } {
   const r = c.references;
   const f = c.fill_in;
   const parts = c.parts;
+  const cv = c.covers;
   for (const [x, domain] of [
     [r, "references"],
     [f, "pricing"],
@@ -124,6 +138,15 @@ function draftEvalDb(c: DraftCase): { db: Db; rfp_id: string } {
     db.insert(S.requirements)
       .values({ requirement_id: parts.requirement_id, rfp_id: rfp.rfp_id, requirement_text: parts.question, normalized_requirement: parts.question.toLowerCase(), category: "operations" })
       .run();
+  if (cv) {
+    // After every fixture row, so no other question's heading changes.
+    const at = 10_000;
+    const row = (requirement_id: string, ordinal: number, kind: "heading" | "question" | "instruction", text: string, extra: Partial<typeof S.requirements.$inferInsert>) =>
+      db.insert(S.requirements).values({ requirement_id, rfp_id: rfp.rfp_id, ordinal, kind, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "operations", ...extra }).run();
+    row(cv.heading.requirement_id, at, "heading", cv.heading.text, { source_label: cv.heading.label, heading_level: 3 });
+    row(cv.requirement_id, at + 1, "question", cv.question, { question_print: false });
+    cv.rows.forEach((x, i) => row(x.requirement_id, at + 2 + i, "instruction", x.text, { source_label: x.label }));
+  }
   return { db, rfp_id: rfp.rfp_id };
 }
 
@@ -139,8 +162,8 @@ function draftEvalGateway(replay: AiGateway, seen: Map<string, unknown>): AiGate
     async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>, input: TInput, opts: GenerateOptions): Promise<AiRunResult<TOutput>> {
       if (task.id !== "AI-TASK-009") throw new Error(`The drafting eval runs only AI-TASK-009, not ${task.id}.`);
       const run = await replay.generate(task, input, opts);
-      const i = input as { requirement_id: string; part_headings?: true };
-      seen.set(i.requirement_id, { output: run.output, ai_run_id: run.ai_run_id, key: promptHash(task.buildPrompt(input)), part_headings: !!i.part_headings });
+      const i = input as { requirement_id: string; part_headings?: true; covered_requirements?: unknown[] };
+      seen.set(i.requirement_id, { output: run.output, ai_run_id: run.ai_run_id, key: promptHash(task.buildPrompt(input)), part_headings: !!i.part_headings, covered_sent: i.covered_requirements?.length ?? 0 });
       return run;
     },
     async judge() {
@@ -175,9 +198,12 @@ export interface DraftCaseResult {
   headings: number;
   part_headings: boolean;
   bold_titles: boolean;
+  /** D-567: the covered rows the request carried, and of the case's covered rows the ones whose word the draft holds. */
+  covered_sent: number;
+  covered_terms: number;
 }
 
-type Seen = { output: { status: string; result: { response_text: string; claims: Array<{ source_ids: string[] }> } | null }; ai_run_id: string; key: string; part_headings: boolean };
+type Seen = { output: { status: string; result: { response_text: string; claims: Array<{ source_ids: string[] }> } | null }; ai_run_id: string; key: string; part_headings: boolean; covered_sent: number };
 
 export async function runDraftEval(c: DraftCase, gatewayFor: (db: Db) => AiGateway): Promise<DraftCaseResult[]> {
   const { db, rfp_id } = draftEvalDb(c);
@@ -187,7 +213,7 @@ export async function runDraftEval(c: DraftCase, gatewayFor: (db: Db) => AiGatew
   for (const requirement_id of draftQuestions(c)) {
     const res = await draftResponse(db, gateway, { rfp_id, requirement_id, correlation_id: `eval-draft-${requirement_id}` });
     const s = seen.get(requirement_id) as Seen | undefined;
-    const base = { requirement_id, key: s?.key ?? null, claims: 0, cited: 0, valid: 0, blocked: false, uncaught: false, tables: 0, tables_cited: 0, table_rows: [] as string[][], headings: 0, part_headings: s?.part_headings ?? false, bold_titles: false };
+    const base = { requirement_id, key: s?.key ?? null, claims: 0, cited: 0, valid: 0, blocked: false, uncaught: false, tables: 0, tables_cited: 0, table_rows: [] as string[][], headings: 0, part_headings: s?.part_headings ?? false, bold_titles: false, covered_sent: s?.covered_sent ?? 0, covered_terms: 0 };
     if (!s) {
       results.push({ ...base, outcome: "skipped" });
       continue;
@@ -230,6 +256,7 @@ export async function runDraftEval(c: DraftCase, gatewayFor: (db: Db) => AiGatew
       valid: cited.filter((cl) => cl.source_ids.every((id) => frozen.has(id))).length,
       blocked,
       uncaught,
+      covered_terms: c.covers?.requirement_id === requirement_id ? c.covers.rows.filter((x) => new RegExp(`\\b(${x.term})`, "i").test(s.output.result!.response_text)).length : 0,
     });
   }
   return results;
@@ -270,6 +297,12 @@ export interface DraftScore {
   bold_lead_ins: number;
   /** Headings in drafts the drafter was not asked to give headings (a yes/no, a limit, a cell). */
   stray_headings: number;
+  /**
+   * D-567: the covering answer's draft (null when the case has none or it wasn't drafted): how many
+   * covered rows its request carried, and how many of them the draft addresses by their word.
+   */
+  covered_sent: number | null;
+  covered_addressed: number | null;
   /** One hash over every drafted request's key, for floors.json beside the numbers it set. */
   prompt_hash: string;
 }
@@ -281,7 +314,7 @@ export function fillInLabelsOf(question: string): string[] {
 
 const sameLabel = (a: string, b: string) => a.replace(/[\s:*]+/g, " ").trim().toLowerCase() === b.replace(/[\s:*]+/g, " ").trim().toLowerCase();
 
-export function scoreDraft(results: DraftCaseResult[], references?: string, fillIn?: { requirement_id: string; question: string }, parts?: string): DraftScore {
+export function scoreDraft(results: DraftCaseResult[], references?: string, fillIn?: { requirement_id: string; question: string }, parts?: string, covers?: string): DraftScore {
   const drafted = results.filter((r) => r.outcome === "drafted");
   const sum = (k: "claims" | "cited" | "valid") => drafted.reduce((n, r) => n + r[k], 0);
   const claims = sum("claims");
@@ -290,6 +323,7 @@ export function scoreDraft(results: DraftCaseResult[], references?: string, fill
   const fill = fillIn ? drafted.find((r) => r.requirement_id === fillIn.requirement_id) : undefined;
   const labels = fillIn ? fillInLabelsOf(fillIn.question) : [];
   const many = drafted.find((r) => r.requirement_id === parts);
+  const covering = drafted.find((r) => r.requirement_id === covers);
   return {
     questions: results.length,
     drafted: drafted.length,
@@ -310,6 +344,8 @@ export function scoreDraft(results: DraftCaseResult[], references?: string, fill
     part_headings: many ? many.headings : null,
     bold_lead_ins: drafted.filter((r) => r.bold_titles).length,
     stray_headings: drafted.filter((r) => !r.part_headings).reduce((n, r) => n + r.headings, 0),
+    covered_sent: covering ? covering.covered_sent : null,
+    covered_addressed: covering ? covering.covered_terms : null,
     prompt_hash: crypto.createHash("sha256").update(results.map((r) => r.key ?? "").sort().join("\n")).digest("hex"),
   };
 }

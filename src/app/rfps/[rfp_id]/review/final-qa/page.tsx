@@ -13,7 +13,7 @@ import { StatePill } from "@/components/tsi/state-pill";
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { finalQaStatus, signOffRefusal, startRefusal } from "@/lib/export/final-qa";
+import { finalQaOffers, finalQaStatus } from "@/lib/export/final-qa";
 import { finalQaCards } from "@/lib/export/final-qa-start";
 import { lastEvent } from "@/lib/export/paths";
 import { responseRead } from "@/lib/export/response-read";
@@ -23,6 +23,8 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { confirmChecks, setMethodAction } from "../../package/actions";
 import { readResponseAgain, submitSignOffFinalQa, submitStartFinalQa } from "../../submission/actions";
 import { peopleNames } from "@/lib/people/roster";
+import { withLineNote } from "@/lib/rfp/open-work-cards";
+import { rfpOpenWork } from "@/lib/rfp/open-work-lines";
 
 export const metadata = { title: "Final QA · Signet" };
 export const dynamic = "force-dynamic";
@@ -45,10 +47,12 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
   const me = who(signed.actorId);
   const qa = finalQaStatus(db, rfp_id);
   // D-545: neither act waits on open work. Each is offered wherever the server takes it, and records what was open.
-  const canStart = (qa.state === "not_ready" || qa.state === "ready") && startRefusal(db, rfp_id) === null;
-  const canSignOff = (qa.state === "in_qa" || (qa.state === "not_ready" && !canStart)) && signOffRefusal(db, rfp_id) === null;
+  const { start: canStart, sign_off: canSignOff } = finalQaOffers(db, rfp_id, qa.state);
   // D-151, D-528, D-529: which checks show here (finalQaCards). They never hold an act.
-  const cards = finalQaCards(db, rfp_id, qa.state);
+  // D-481 step 3 (Design MUST 4): each card leads with open work's own sentence for its checks.
+  const { lines } = rfpOpenWork(db, rfp_id);
+  const { draft, review } = finalQaCards(db, rfp_id, qa.state);
+  const cards = { draft: draft && withLineNote(draft, lines), review: review && withLineNote(review, lines) };
   const whole = responseRead(db, rfp_id);
   const last = lastEvent(db, rfp_id, qa.state === "signed_off" ? "final_qa.signed_off" : "final_qa.started");
 
@@ -75,7 +79,7 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
         aside={qa.state === "signed_off" ? <span className="text-meta text-muted-foreground">Signed off</span> : qa.state === "in_qa" ? <StatePill mine>In final QA</StatePill> : null}
       >
         {cards.draft && <StageChecks rfpId={rfp_id} {...cards.draft} confirm={confirmChecks} setMethod={setMethodAction} />}
-        {canStart && <StartFinalQaForm rfpId={rfp_id} actorName={me} questions={qa.questions} notDone={qa.state === "not_ready" ? qa.notDone : 0} submit={submitStartFinalQa} />}
+        {canStart && (qa.state === "not_ready" || qa.state === "ready") && <StartFinalQaForm rfpId={rfp_id} actorName={me} questions={qa.questions} notDone={qa.state === "not_ready" ? qa.notDone : 0} submit={submitStartFinalQa} />}
         {(qa.state === "in_qa" || qa.state === "signed_off") && (
           <dl className="grid grid-cols-[9rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-table">
             <dt className="text-meta text-muted-foreground">Started by</dt>

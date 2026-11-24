@@ -20,10 +20,10 @@ export function whoIsTold(rows: ReadonlyArray<{ questions: number }>): string | 
   return "Nobody gets a message. The open expert questions leave the experts' lists, and Undo puts them back.";
 }
 
-/** The rows a gate holds back, in one line, or null when none is held. Remove asks for the gate first, and so does this act. */
+/** D-545: the rows with a gate, in one line, or null when none has one. Removing them records each gate as Not a gate, as Remove does. */
 export function heldByGate(rows: ReadonlyArray<{ label: string; gate: boolean }>): string | null {
   const held = rows.filter((r) => r.gate);
   if (!held.length) return null;
   const names = held.length <= 3 ? held.map((r) => r.label).join(", ") : `${held.length} questions`;
-  return `${names} ${held.length === 1 ? "has a gate, so it stays" : "have gates, so they stay"} until the gate is recorded as not a gate on Requirements.`;
+  return `${names} ${held.length === 1 ? "has a gate. It is" : "have gates. They are"} recorded as Not a gate, and Undo puts ${held.length === 1 ? "it" : "them"} back.`;
 }

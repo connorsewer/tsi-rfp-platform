@@ -1,4 +1,5 @@
 import { and, count, desc, eq, inArray, isNotNull, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { sentBefore } from "./sent-before";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST, neverUsed, type CleanupFlag } from "./cleanup";
@@ -60,6 +61,7 @@ function readLibraryRows(db: Db): LibraryRow[] {
       content_hash: content_items.content_hash,
       nextReview: content_items.next_review_due_at,
       owner: content_items.owner_id,
+      writer: content_items.writer_id,
       origin: content_items.origin,
       type: content_items.content_type,
       length: sql<number>`length(${content_items.content_text_or_reference})`,
@@ -124,6 +126,12 @@ function readLibraryRows(db: Db): LibraryRow[] {
     });
   const titles = new Map(rows.map((r) => [r.id, r.title]));
   for (const { row, flag, metadata } of reasons) row.reason = cleanupReason(flag, metadata, (id) => titles.get(id));
+  // D-378 PR 2: the Sent before label and its Trust filter value.
+  const proven = sentBefore(db);
+  for (const row of rows) {
+    const p = proven.get(row.id);
+    if (p) row.sent = p;
+  }
   return rows;
 }
 

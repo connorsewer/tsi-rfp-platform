@@ -432,7 +432,7 @@ describe("cardViews", () => {
     const admins = defineAction({ ...final, who: "super_admin" });
     expect((await cardViews(db, joana, [turn_id], () => admins as unknown as ActionDef))[card_id].held).toBe("That change was not made: it is a super admin's to make. A super admin can make it on its page.");
     db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
-    expect((await views(db, joana, [turn_id]))[card_id].held).toBe("Nothing on this RFP changes: it is closed (lost). A super admin can reopen an RFP that was closed by hand, from its details.");
+    expect((await views(db, joana, [turn_id]))[card_id].held).toBe("Nothing on this RFP changes: it is closed (lost). Any writer can reopen it from More for this RFP in its header.");
   });
 
   it("keeps where a card's words came from when nobody at TSI wrote them, and says so (oversight L2 on #384)", async () => {

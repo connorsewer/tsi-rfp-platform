@@ -1,3 +1,4 @@
+import { tsiDayOf } from "@/lib/time/days";
 import { notFound } from "next/navigation";
 import { CrumbName } from "@/components/shell/crumb-name";
 import { DepartmentPage, type DepartmentItemRow } from "@/components/people/department-page";
@@ -9,7 +10,6 @@ import { DUE_NOTE, openItems, reminderText, replyWords } from "@/lib/people/depa
 import { activeDepartments, departmentRow, departmentsView, onlyFor } from "@/lib/people/departments";
 import { shownMe } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
-import { TSI_ZONE, dayInZone } from "@/lib/time/zone";
 import { changeDepartmentItemDue, copyDepartmentReminder, moveDepartmentItem, takeBackDepartmentItem } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -42,7 +42,7 @@ export default async function DepartmentView({ params }: PageProps<"/people/depa
     text: it.text,
     href: `/rfps/${it.rfp_id}/requirements?req=${encodeURIComponent(it.requirement_id)}`,
     due: replyWords(it),
-    due_day: it.due_at ? dayInZone(new Date(it.due_at), TSI_ZONE) : null,
+    due_day: it.due_at ? tsiDayOf(it.due_at) : null,
     late: it.late,
     sent_by: it.sent_by_name,
   }));
