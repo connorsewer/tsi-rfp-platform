@@ -1,5 +1,5 @@
 {
- "key": "49a971159450eb365bd746889c219012",
+ "key": "f42fe795234cc3999e2db1461d14e179",
  "pages": "b2a455c8101af857",
  "chunks": [
   {
@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_060053da82676d49006b029570eee487d1a149a1373e2ae85a",
+   "id": "msg_06651f8dc3fcffa6006b05ec35719c87d1a6ed962fdcf1512f",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_060053da82676d49006b029570eee487d1a149a1373e2ae85a",
+     "itemId": "msg_06651f8dc3fcffa6006b05ec35719c87d1a6ed962fdcf1512f",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_060053da82676d49006b029570eee487d1a149a1373e2ae85a",
+   "id": "msg_06651f8dc3fcffa6006b05ec35719c87d1a6ed962fdcf1512f",
    "delta": "Press the card to set the proposal to use **approved answers only** and name **Dana Ruiz** as the buyer contact. The changes have not been saved yet."
   },
   {
    "type": "text-end",
-   "id": "msg_060053da82676d49006b029570eee487d1a149a1373e2ae85a",
+   "id": "msg_06651f8dc3fcffa6006b05ec35719c87d1a6ed962fdcf1512f",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_060053da82676d49006b029570eee487d1a149a1373e2ae85a",
+     "itemId": "msg_06651f8dc3fcffa6006b05ec35719c87d1a6ed962fdcf1512f",
      "phase": "final_answer"
     }
    }
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 10351,
+     "total": 10910,
      "noCache": 3,
-     "cacheRead": 10024,
-     "cacheWrite": 324
+     "cacheRead": 10581,
+     "cacheWrite": 326
     },
     "outputTokens": {
      "total": 37,
@@ -49,25 +49,25 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 10351,
+     "input_tokens": 10910,
      "input_tokens_details": {
-      "cache_write_tokens": 324,
+      "cache_write_tokens": 326,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 324
+       "ttl_30m_tokens": 326
       },
-      "cached_tokens": 10024
+      "cached_tokens": 10581
      },
      "output_tokens": 37,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 10388
+     "total_tokens": 10947
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_060053da82676d49006b029570407087d18860162cd2422108",
+     "responseId": "resp_06651f8dc3fcffa6006b05ec3482f487d1be99a46b6f645702",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
