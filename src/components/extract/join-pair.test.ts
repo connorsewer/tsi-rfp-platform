@@ -19,15 +19,22 @@ describe("joinPair (D-427)", () => {
   it("offers a plain question the row below it", () => {
     expect(joinPair(n, q, row("m", "question", ["c"]))).toMatchObject({ first: n, heading: false });
   });
-  it("offers nothing for a heading whose section went to an expert, or a heading over a question from another passage", () => {
-    expect(joinPair(row("h", "heading", ["a"], true), null, q)).toBeNull();
-    expect(joinPair(row("x", "heading", ["z"]), null, q)).toBeNull();
+  it("offers any row the row below it, of any kind, also a heading whose section went to an expert (D-569)", () => {
+    const sent = row("h", "heading", ["a"], true);
+    expect(joinPair(sent, null, q)).toEqual({ first: sent, next: q, heading: false });
+    const x = row("x", "heading", ["z"]);
+    expect(joinPair(x, null, q)).toEqual({ first: x, next: q, heading: false });
+    expect(joinPair(n, null, x)).toEqual({ first: n, next: x, heading: false });
   });
-  it("offers a heading the heading below it, unless that one's section went to an expert (D-564)", () => {
+  it("offers nothing on the last row", () => {
+    expect(joinPair(n, q, null)).toBeNull();
+  });
+  it("offers a heading the heading below it, also when that one's section went to an expert (D-564)", () => {
     const x = row("x", "heading", ["z"]);
     const y = row("y", "heading", ["w"]);
     expect(joinPair(x, null, y)).toEqual({ first: x, next: y, heading: false });
-    expect(joinPair(x, null, row("y", "heading", ["w"], true))).toBeNull();
+    const sent = row("y", "heading", ["w"], true);
+    expect(joinPair(x, null, sent)).toEqual({ first: x, next: sent, heading: false });
   });
 });
 
