@@ -4,16 +4,19 @@ import { document_passages, requirements } from "@/lib/domain/schema";
 
 /**
  * A questionnaire's "1.10" read as the number 1.1 (an older import, or a sheet stored it as a
- * number), so the label reads "1.1" between 1.09 and 1.11. Where a section numbers its items with
- * two digits, a one-digit label in it gets its zero back ("1.1" becomes "1.10"). Everything else
- * is kept. Read-time only: the stored label is left as it was.
+ * number), so the label reads "1.1" between 1.09 and 1.11. Only a section that numbers its items
+ * with a leading zero ("1.01" ... "1.09") does that, so only there does a one-digit label get its
+ * zero back ("1.1" becomes "1.10"), and never when "1.10" is there too. An RFP outline that numbers
+ * 2.1, 2.2 ... 2.12 keeps 2.1 as it is. Everything else is kept. Read-time only: the stored label
+ * is left as it was.
  */
 export function restoreLabels(labels: string[]): Map<string, string> {
-  const twoDigit = new Set(labels.map((l) => /^(\d+)\.\d{2}$/.exec(l)?.[1]).filter((m): m is string => !!m));
+  const zeroPadded = new Set(labels.map((l) => /^(\d+)\.0\d$/.exec(l)?.[1]).filter((m): m is string => !!m));
+  const present = new Set(labels);
   return new Map(
     labels.map((l) => {
       const m = /^(\d+)\.(\d)$/.exec(l);
-      return [l, m && twoDigit.has(m[1]) ? `${l}0` : l] as const;
+      return [l, m && zeroPadded.has(m[1]) && !present.has(`${l}0`) ? `${l}0` : l] as const;
     }),
   );
 }
