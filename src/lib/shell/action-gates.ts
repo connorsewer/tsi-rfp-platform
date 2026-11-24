@@ -343,7 +343,6 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     readPlacesAction: ["writer"],
     undoReadPlacesAction: ["writer"],
     editRequirementAction: ["writer"],
-    gateCategoryAction: ["writer"],
     joinWithNextAction: ["writer"],
     splitRowAction: ["writer"],
     unsplitRowAction: ["writer"],

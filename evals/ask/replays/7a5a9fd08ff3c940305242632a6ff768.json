@@ -1,0 +1,77 @@
+{
+ "key": "7a5a9fd08ff3c940305242632a6ff768",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04a003dbd56038f9006b05fe8053a087d1af97bcbd6c9924a1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04a003dbd56038f9006b05fe8053a087d1af97bcbd6c9924a1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04a003dbd56038f9006b05fe8053a087d1af97bcbd6c9924a1",
+   "delta": "There are no open HR gates to download. You can choose another group or include every gate on Requirements. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04a003dbd56038f9006b05fe8053a087d1af97bcbd6c9924a1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04a003dbd56038f9006b05fe8053a087d1af97bcbd6c9924a1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25648,
+     "noCache": 3,
+     "cacheRead": 25495,
+     "cacheWrite": 150
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25648,
+     "input_tokens_details": {
+      "cache_write_tokens": 150,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 150
+      },
+      "cached_tokens": 25495
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25701
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04a003dbd56038f9006b05fe7f4b9887d18616ee24fab09910",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

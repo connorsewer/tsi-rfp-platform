@@ -68,7 +68,7 @@ export const addRequirementAction = serverAction("requirement_add", (rfp_id: str
 export const editRequirementAction = serverAction("requirement_edit", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), ...requirementFields(formData), ...detailFields(formData) }));
 
 /** D-209: a question or an instruction made a gate by hand. */
-export const markGateAction = serverAction("gate_add", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), gate_category: field(formData, "gate_category") || null }));
+export const markGateAction = serverAction("gate_add", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id") }));
 
 /** D-235, D-302: open gates to the person picked, on their one link. The ids come comma-separated in `requirement_ids`. */
 export const askGateExpertsAction = serverAction("gate_ask_experts", (rfp_id: string, formData: FormData) => ({
@@ -92,9 +92,6 @@ export const makeOneGateAction = serverAction("gate_make_one_choice", (rfp_id: s
 export const separateGatesAction = serverAction("gate_make_one_choice_undo", (rfp_id: string, gate_id: string) => ({ rfp_id, gate_id }));
 
 export const unmarkGateAction = serverAction("gate_remove", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_id: field(formData, "gate_id") }));
-
-/** D-209: a gate's category. */
-export const gateCategoryAction = serverAction("gate_set_category", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_id: field(formData, "gate_id"), gate_category: field(formData, "gate_category") }));
 
 /** Several requirements' kind at once: the ids come comma-separated in `requirement_ids`. */
 export const changeKindsAction = serverAction("requirement_set_kinds", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), kind: field(formData, "kind"), heading_level: level(formData) }));

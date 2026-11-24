@@ -794,37 +794,6 @@ export function gatesMadeWords(done: number, one: string, already: number, boile
   return `${head}${was}${plain}${again}`;
 }
 
-/** D-209: a gate's category, changed from the gate's own panel. */
-export function GateCategory({ rfpId, gateId, category, change }: { rfpId: string; gateId: string; category: string; change: Act }) {
-  const [pending, start] = useTransition();
-  const pick = (value: string) => {
-    if (pending || value === category) return;
-    const fd = new FormData();
-    fd.set("gate_id", gateId);
-    fd.set("gate_category", value);
-    start(async () => {
-      const r = await change(rfpId, fd);
-      if (!r.ok) return void toast.error(r.message);
-      toast(r.message);
-    });
-  };
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger aria-busy={pending || undefined} aria-label={`Gate category: ${label(category)}. Change it`} className={buttonVariants({ size: "sm", variant: "ghost" })}>
-        {label(category)} gate
-        <ChevronDown aria-hidden />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="max-h-80 w-auto min-w-48 overflow-y-auto">
-        {categoryOptions(category).map((o) => (
-          <DropdownMenuItem key={o.value} onClick={() => pick(o.value)}>
-            {o.label}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
 /** D-209: a gate a person made, taken off while nobody has decided it. */
 export function TakeOffGate({ rfpId, gateId, name, unmark }: { rfpId: string; gateId: string; name: string; unmark: Act }) {
   const [open, setOpen] = useState(false);

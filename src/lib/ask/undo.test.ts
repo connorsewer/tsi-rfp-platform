@@ -353,24 +353,19 @@ const CASES: Record<
   fact_propose: {
     before: async (s) => {
       s.db.insert(S.requirement_gates).values({ gate_id: "g-soc2", rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: "certification", system_classification: "unresolved", system_rationale: "No registry fact covers SOC 2.", confidence: 0.6 }).run();
+      // D-578: held evidence is read from the row's category.
+      s.db.update(S.requirements).set({ category: "certification" }).where(eq(S.requirements.requirement_id, s.references.requirement_id)).run();
     },
     input: (s) => ({ rfp_id: s.rfp_id, gate_id: "g-soc2", statement: "TSI holds a current SOC 2 Type II report.", holder: "tsi", said_by: "Barb, on a call Oct 9" }),
     pages: (s) => [`/rfps/${s.rfp_id}/requirements`, "/content/facts"],
   },
-  // D-209: a gate Ask made comes off; one a person made and Ask took off comes back; a category goes back.
-  gate_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: "insurance" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
+  // D-209: a gate Ask made comes off; one a person made and Ask took off comes back.
+  gate_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   gate_remove: {
     before: async (s) => {
       await run(s.db, "gate_add", NEIL, { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: null });
     },
     input: (s) => ({ rfp_id: s.rfp_id, gate_id: s.db.select().from(S.requirement_gates).all()[0].gate_id }),
-    pages: (s) => [`/rfps/${s.rfp_id}/requirements`],
-  },
-  gate_set_category: {
-    before: async (s) => {
-      s.db.insert(S.requirement_gates).values({ gate_id: "g-soc2", rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: "certification", system_classification: "unresolved", system_rationale: "No registry fact covers SOC 2.", confidence: 0.6 }).run();
-    },
-    input: (s) => ({ rfp_id: s.rfp_id, gate_id: "g-soc2", gate_category: "security" }),
     pages: (s) => [`/rfps/${s.rfp_id}/requirements`],
   },
   // D-243: a place Ask set goes back to none; a confirm takes back each place it stored.

@@ -60,8 +60,6 @@ export interface GateView {
   made_by: { name: string; at: string; via: "row" | "owner" } | null;
   /** D-209: a gate a person made and nobody has decided can be taken off. */
   removable: boolean;
-  /** Undecided and no fact proposal waiting, so a person can change its category (D-209). */
-  recategorizable: boolean;
   /** D-235: the experts asked about this row, oldest first: out on their link, or what they answered. */
   experts: GateExpert[];
   /** D-455: an expert said it is not theirs and nobody said TSI meets it since; it waits for the person who sent it. */
@@ -483,7 +481,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
             decided_at: g.decided_at,
             notes: g.decision_notes,
             citations: cite(g.source_reference_ids),
-            proposable: proposable(g),
+            proposable: proposable(g, r.category),
             proposed: (() => {
               const p = proposals.get(g.gate_id);
               return p ? { statement: p.statement, by: actorName(p.by, roster), at: p.at } : null;
@@ -493,7 +491,6 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
               return m ? { name: actorName(m.by, roster), at: m.at, via: m.via } : null;
             })(),
             removable: made.has(g.gate_id) && !g.ai_run_id && g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
-            recategorizable: g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
             experts: gateExperts(g),
             ...choicesView(g),
           }

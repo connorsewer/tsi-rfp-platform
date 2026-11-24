@@ -29,7 +29,9 @@ const FORMAT_WORDS: Record<ExportFormat, string> = { xlsx: "Excel", docx: "Word"
 /** Every gate the Gates view lists, in the view's order, with what the export needs. */
 export function exportGates(db: Db, rfp_id: string, rows: RequirementView[] = requirementsView(db, rfp_id).rows): ExportGate[] {
   // D-407: a buyer's table in the row goes out as its rows' words, one line each, never as stored "| … |" lines.
-  return gatesOf(rows).map((g) => ({ ...g, text: rowsAsWords(g.text) }));
+  // D-578: a department a person chose as the row's Expert decides the gate's group, by its key.
+  const keys = new Map(db.select({ id: departments.department_id, key: departments.key }).from(departments).all().map((d) => [d.id, d.key] as const));
+  return gatesOf(rows, (id) => keys.get(id)).map((g) => ({ ...g, text: rowsAsWords(g.text) }));
 }
 
 interface Built {
