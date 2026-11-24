@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { toast } from "sonner";
 import { UNDO_TOAST_MS } from "@/components/shell/undo";
 import { Textarea } from "@/components/ui/textarea";
-import { FIELD_NOT_SAVED, FIELD_SAVING, FieldBox, type SaveField } from "@/lib/write/field-box";
+import { changedSince, FIELD_NOT_SAVED, FIELD_SAVING, FieldBox, type SaveField } from "@/lib/write/field-box";
 
 type Said = { ok: boolean; message: string };
 
@@ -17,6 +17,8 @@ export interface AnswerFieldView {
   value: string;
   /** "Neil Brooks changed this, Nov 24", or null when nobody has. */
   changed: string | null;
+  /** Who changed it last, for Undo's refusal: "you" for the person looking, or their name; null when nobody has. */
+  changedBy: string | null;
 }
 
 /** The quiet control that takes a field off its row: words that say what it means, not a symbol. */
@@ -73,7 +75,7 @@ export function AnswerFields({
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   const saver =
-    (cell: string, box: () => FieldBox): SaveField =>
+    (cell: string, box: () => FieldBox, field: () => AnswerFieldView): SaveField =>
     (value, before, o) => {
       const done = queue.current.then(async (): Promise<number | null> => {
         const r = await set(rfpId, requirementId, newest.current, cell, value).catch((): Said => ({ ok: false, message: "That did not save. Check the connection and try again." }));
@@ -89,7 +91,9 @@ export function AnswerFields({
             action: {
               label: "Undo",
               onClick: () => {
-                if (!box().undo(value, before)) toast.error("That cell has changed since, so Undo left it as it is.");
+                const undone = box().undo(value, before);
+                // Not a dead end: one line says who changed it, and that their words stay.
+                if (!undone.ok) toast(changedSince(field().label, undone.by === "you" ? "you" : (field().changedBy ?? "someone else")), { duration: UNDO_TOAST_MS });
               },
             },
           });
@@ -131,7 +135,7 @@ export function AnswerFields({
   return (
     <div className="flex flex-col gap-4">
       {fields.map((f) => (
-        <FieldRow key={f.cell} field={f} version={version} canWrite={canWrite} saver={(box) => saver(f.cell, box)} off={off} />
+        <FieldRow key={f.cell} field={f} version={version} canWrite={canWrite} saver={(box, field) => saver(f.cell, box, field)} off={off} />
       ))}
     </div>
   );
@@ -147,13 +151,18 @@ function FieldRow({
   field: AnswerFieldView;
   version: number;
   canWrite: boolean;
-  saver: (box: () => FieldBox) => SaveField;
+  saver: (box: () => FieldBox, field: () => AnswerFieldView) => SaveField;
   off: (cell: string) => void;
 }) {
   const id = useId();
   const [box] = useState(() => new FieldBox(field.value));
   // The page's save closes over the newest props; the box, made once, calls whichever is current.
-  useEffect(() => box.connect(saver(() => box)));
+  // The newest props, for an Undo pressed after a refresh.
+  const shown = useRef(field);
+  useEffect(() => {
+    shown.current = field;
+    box.connect(saver(() => box, () => shown.current));
+  });
   const s = useSyncExternalStore(box.subscribe, box.get, box.get);
 
   // A value saved elsewhere (another writer, Ask's card, Undo) and the version a save wrote arrive with the refresh.

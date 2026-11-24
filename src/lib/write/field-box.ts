@@ -22,6 +22,12 @@ export type SaveField = (value: string, before: string, o: { undo: boolean }) =>
 export const FIELD_SAVING = "Saving…";
 export const FIELD_NOT_SAVED = "Not saved. Try again";
 
+/** Who changed a box since the save an Undo would take back: the person at the box, or someone else whose save arrived. */
+export type ChangedBy = "you" | "someone else";
+
+/** Undo's refusal, in one line that says why and that nothing more is needed: the buyer's header, and who changed it. */
+export const changedSince = (label: string, name: string) => `“${label}” was changed since by ${name} and stays.`;
+
 export class FieldBox {
   state: FieldBoxState;
   /** The value the page showed last, so a value saved elsewhere replaces the box only when nobody is typing in it. */
@@ -30,6 +36,8 @@ export class FieldBox {
   private waiting: number | null = null;
   /** The newest version the page has shown. */
   private seen = 0;
+  /** Who made the value saved now: this box, or another person's save that arrived with a refresh. */
+  private savedBy: ChangedBy = "you";
   private listeners = new Set<() => void>();
 
   /** The page's save, which a component sets again as its props change (`connect`). */
@@ -74,6 +82,7 @@ export class FieldBox {
     const before = this.state.saved;
     if (value === before && this.state.status !== "failed") return;
     if (value === before) return this.set({ status: "idle" });
+    this.savedBy = "you";
     this.set({ saved: value, status: "saving" });
     const version = await this.save(value, before, { undo: !!o.undo }).catch(() => null);
     // A later save from this box has taken over the line.
@@ -109,13 +118,14 @@ export class FieldBox {
 
   /**
    * Undo on a save's toast: puts `before` back in the box and saves it, only while the box still holds what that save
-   * wrote. A value typed or saved since stays, and the answer says so.
+   * wrote. A value typed or saved since stays, and the answer names who changed it.
    */
-  undo(value: string, before: string): boolean {
-    if (this.state.saved !== value || this.state.text.trim() !== value) return false;
+  undo(value: string, before: string): { ok: true } | { ok: false; by: ChangedBy } {
+    if (this.state.text.trim() !== this.state.saved) return { ok: false, by: "you" };
+    if (this.state.saved !== value) return { ok: false, by: this.savedBy };
     this.set({ text: before });
     void this.leave({ undo: true });
-    return true;
+    return { ok: true };
   }
 
   /** The page's newest value and version, after a refresh: someone else's save replaces the box unless the person is typing in it. */
@@ -125,7 +135,10 @@ export class FieldBox {
       const typing = this.state.text !== this.shown;
       this.shown = value;
       // The last write wins: theirs is what is saved now.
-      if (this.state.status !== "saving") this.set({ saved: value, ...(typing ? {} : { text: value }) });
+      if (this.state.status !== "saving" && value !== this.state.saved) {
+        this.savedBy = "someone else";
+        this.set({ saved: value, ...(typing ? {} : { text: value }) });
+      }
     }
     if (this.waiting !== null && version >= this.waiting) {
       this.waiting = null;

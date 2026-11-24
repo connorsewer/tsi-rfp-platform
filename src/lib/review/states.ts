@@ -191,7 +191,7 @@ function carryChecks(db: Db, from: ResponseItemRow, row: ResponseItemRow) {
   });
 }
 
-/** What Undo checks before it takes a graphic's change back, on a page or in a turn: the text it left and the question's status. */
+/** What Undo checks before it takes a graphic's or a field's change back (D-233, D-563), on a page or in a turn: the text it left and the question's status. */
 function figureUndo(db: Db, row: ResponseItemRow) {
   const status = db.select({ status: requirements.status }).from(requirements).where(eq(requirements.requirement_id, row.requirement_id)).get()?.status;
   return { text_sha256: sha256Hex(row.response_text), requirement_status: status ?? null };
@@ -253,7 +253,7 @@ function nextVersion(
       ...(input.restored ? { restored_from: from.version, ...restoredInTurn(db, row) } : {}),
       ...(input.figure ? { ...input.figure, ...figureUndo(db, row) } : {}),
       ...(input.added ? { added_words: input.added } : {}),
-      ...(input.field ? { field: { cell: input.field.cell, label: input.field.label, before: from.fields?.[input.field.cell] ?? "", after: input.field.value } } : {}),
+      ...(input.field ? { field: { cell: input.field.cell, label: input.field.label, before: from.fields?.[input.field.cell] ?? "", after: input.field.value }, ...figureUndo(db, row) } : {}),
     }, input.by);
     if (sameWords && checkedVersions(db, [latest.response_item_id]).has(latest.response_item_id)) carryChecks(db, latest, row);
     return row;

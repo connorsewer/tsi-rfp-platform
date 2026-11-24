@@ -753,7 +753,7 @@ export default async function WriteAnswersPage({
                         requirementId={r.requirement_id}
                         version={detail.latestVersion ?? item.version}
                         canWrite={canWrite && isLatest}
-                        fields={r.fields.map((f) => ({ cell: f.cell, label: f.label, value: f.value, changed: f.by && f.at ? `${actorName(f.by, rosterNames)} changed this, ${monthDay(f.at)}` : null }))}
+                        fields={r.fields.map((f) => ({ cell: f.cell, label: f.label, value: f.value, changed: f.by && f.at ? `${actorName(f.by, rosterNames)} changed this, ${monthDay(f.at)}` : null, changedBy: f.by ? (f.by === signed.actorId ? "you" : actorName(f.by, rosterNames)) : null }))}
                         set={setFieldAction}
                         takeOff={takeFieldOffAction}
                         putBack={putFieldBackAction}

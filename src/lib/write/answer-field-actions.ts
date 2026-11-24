@@ -5,7 +5,7 @@ import { FIELD_MAX_CHARS, fieldOffPreview, fieldSetPreview, putFieldBack, setAns
 /**
  * D-563. The other cells of a buyer's spreadsheet row (a second reference, a fee beside the answer), on the Draft row.
  * A value is what the buyer reads, so Ask offers it on an always-human card the person presses, worded from what the
- * person said or a record Ask read; setting it again is how it changes back. Taking a field off the row is the row's own
+ * person said or a record Ask read; Undo this turn withdraws the version it saved. Taking a field off the row is the row's own
  * correction, which Undo this turn reverses; the page's Undo has a line act of its own.
  */
 const rfp_id = z.string().min(1).describe("The RFP's id.");
@@ -20,7 +20,8 @@ export const ANSWER_FIELD_ACTIONS = {
     describe: "Sets the value of one of a question's other cells in the buyer's spreadsheet, under the buyer's header, as the answer's next version.",
     class: "confirm",
     who: "writer",
-    undo: "none",
+    // The version it saves is withdrawn by Undo this turn, as a graphic's is (`withdrawRestored`).
+    undo: "reversed",
     input: z.object({
       rfp_id,
       requirement_id,
@@ -31,9 +32,6 @@ export const ANSWER_FIELD_ACTIONS = {
     // The value is what the buyer reads. The card shows Ask's wording beside its source, and the person may change it before pressing.
     person: [],
     wording: [{ name: "value", label: "Value", kind: "words" }],
-    changeable: "You can change this on the answer.",
-    // Setting it again replaces the value.
-    back: { act: "answer_field_set" },
     preview: (i, { db }) => fieldSetPreview(db, i),
     refresh,
     run: (i, { db, principal }) => setAnswerField(db, principal, i),

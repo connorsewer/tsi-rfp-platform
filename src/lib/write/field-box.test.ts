@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { FieldBox, type SaveField } from "./field-box";
+import { changedSince, FieldBox, type SaveField } from "./field-box";
 
 /** A page that saves: each call is recorded, and answers with the version written, or null when the save did not land. */
 function page(answers: Array<number | null | Error> = []) {
@@ -90,13 +90,33 @@ describe("a field box under the answer on Draft (D-563)", () => {
     box.type("Net 45");
     await box.leave();
     box.arrived("Net 45", 2);
-    expect(box.undo("Net 45", "Net 30")).toBe(true);
+    expect(box.undo("Net 45", "Net 30")).toEqual({ ok: true });
     expect(box.state.text).toBe("Net 30");
     await vi.waitFor(() => expect(p.calls.at(-1)).toEqual({ value: "Net 30", before: "Net 45", undo: true }));
-    // A save that the box has moved past is not taken back.
+    // A save that the box has moved past is not taken back: the person typed since.
     box.type("Net 60");
-    expect(box.undo("Net 30", "Net 45")).toBe(false);
+    expect(box.undo("Net 30", "Net 45")).toEqual({ ok: false, by: "you" });
     expect(box.state.text).toBe("Net 60");
+  });
+
+  it("an Undo refused says in one line who changed the field since, by the buyer's header, and that it stays", async () => {
+    const p = page();
+    const box = new FieldBox("", p.save);
+    box.type("Birch Water District");
+    await box.leave();
+    box.arrived("Birch Water District", 2);
+    // The person saved again since: theirs is the change that stays.
+    box.type("Birch Water District, Fresno");
+    await box.leave();
+    box.arrived("Birch Water District, Fresno", 3);
+    expect(box.undo("Birch Water District", "")).toEqual({ ok: false, by: "you" });
+    // Another person's save arrived since.
+    box.arrived("Cobalt Credit Union", 4);
+    expect(box.undo("Birch Water District, Fresno", "Birch Water District")).toEqual({ ok: false, by: "someone else" });
+    expect(box.state.text).toBe("Cobalt Credit Union");
+    expect(p.calls).toHaveLength(2);
+    expect(changedSince("REFERENCE #2", "Neil Brooks")).toBe("“REFERENCE #2” was changed since by Neil Brooks and stays.");
+    expect(changedSince("REFERENCE #2", "you")).toBe("“REFERENCE #2” was changed since by you and stays.");
   });
 
   it("the last write wins: another person's value replaces the box unless the person is typing in it", () => {
