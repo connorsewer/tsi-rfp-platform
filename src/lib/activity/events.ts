@@ -165,6 +165,7 @@ const EVENT_LABEL: Record<string, string> = {
   "export.word_downloaded": "Word copy downloaded",
   "export.gates_exported": "Gates downloaded for experts",
   "proposal.settings_saved": "Branded proposal details saved",
+  "response.format_set": "Document format set",
   "proposal.downloaded": "Branded proposal downloaded",
   "proposal.asks_read": "What the RFP asks the letter and summary for, read",
   "proposal.asks_checked": "Letter or summary checked against what the RFP asks",
