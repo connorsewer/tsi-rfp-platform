@@ -12,7 +12,7 @@ async function download(page: Page, link: RegExp, ext: string) {
 // The buyer's spreadsheet is not walked: the fixture keeps no workbook file, so its download is a note that says so.
 flow("Export: Word and the working copy", "A file on Export does not download.", async (page) => {
   await page.goto(`/rfps/${SGI}/export`);
-  await download(page, /^Download the Word document/, "docx");
+  await download(page, /^Download the review copy/, "docx");
   await download(page, /^Download the working copy/, "docx");
 });
 
@@ -20,5 +20,5 @@ flow("Export: Word with 4,100 questions", "The Word document for an RFP with 4,1
   await page.goto("/rfps");
   const href = await page.locator("#main a", { hasText: "Walk: Statewide Receivables" }).first().getAttribute("href");
   await page.goto(`/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/export`);
-  await download(page, /^Download the Word document/, "docx");
+  await download(page, /^Download the review copy/, "docx");
 });
