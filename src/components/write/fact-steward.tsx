@@ -107,7 +107,12 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           <dt className="text-muted-foreground">Next check</dt>
           <dd className={cn(overdue && steward.owner && "font-semibold")}>
             {/* D-576: a fact on Never that was checked has no next check. */}
-            {steward.review_every_days === null && steward.checked_at ? "Never" : overdue ? (steward.due_at ? `Due since ${due}` : "Due now") : due}
+            {steward.review_every_days === null && steward.checked_at ? (
+              <>
+                Never
+                {data.never_set && <span className="text-muted-foreground"> · set by {actorName(data.never_set.by)}, {monthDayYear(data.never_set.at, zone)}</span>}
+              </>
+            ) : overdue ? (steward.due_at ? `Due since ${due}` : "Due now") : due}
             {steward.review_every_days !== null && <span className="text-muted-foreground"> · {everyWords(steward.review_every_days).toLowerCase()}</span>}
           </dd>
         </dl>

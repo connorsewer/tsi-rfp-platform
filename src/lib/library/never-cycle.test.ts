@@ -16,6 +16,11 @@ import { cycleWords, keepingOf, setCycle, setExpert, undoKeeping } from "./keepi
 import { LIBRARY_ACTIONS } from "./library-actions";
 import { libraryNeeds } from "./needs";
 import { rechecksDue } from "./review-cadence";
+import { entryPage } from "./entry-page";
+import { neverSetOf } from "./never-set";
+import { libraryFactRows } from "@/lib/facts/registry-rows";
+import { cycleOptions, filterFacts } from "@/lib/facts/registry-list";
+import { openActs } from "@/lib/today/acts";
 
 const NOW = new Date("2026-11-24T15:00:00Z");
 const A_YEAR_AGO = "2025-10-01T15:00:00.000Z";
@@ -154,5 +159,30 @@ describe("D-576 Never: an item that does not change leaves every due count, and 
   it("labels the Never value on the Cycle filter", () => {
     expect(cycleLabel("never")).toBe("Never");
     expect(cycleLabel("365")).toBe("Every year");
+  });
+
+  it("is never due in Facts, on the entry page or in Today, and the item says who chose Never", () => {
+    const { db, entry } = fixture();
+    const due = () => ({
+      facts: filterFacts(libraryFactRows(db, NOW.getTime()), { check: "due" }).map((r) => r.fact_id),
+      page: entryPage(db, entry)!.cadence,
+      today: openActs(db, { ids: ["nikki.parker"], keeper: true }, NOW).filter((a) => a.kind === "recheck_library").length,
+    });
+    expect(due()).toMatchObject({ facts: ["f-debtnext"], page: { overdue: true }, today: 1 });
+
+    setCycle(db, { items: [{ kind: "entry", id: entry }, { kind: "fact", id: "f-debtnext" }], every: "never", actor_id: "nikki.parker" });
+    expect(due()).toEqual({ facts: [], page: expect.objectContaining({ due: null, overdue: false }), today: 0 });
+    // The Cycle filter offers Never, and its count is the facts on it.
+    const rows = libraryFactRows(db, NOW.getTime());
+    expect(cycleOptions(rows)).toContain("never");
+    expect(filterFacts(rows, { cycle: "never" }).map((r) => r.fact_id)).toEqual(["f-debtnext"]);
+    // Who chose it, and when: an expert change later keeps Never but is not the choice.
+    const neil = db.insert(S.people).values({ name: "Neil Writer" }).returning().get().person_id;
+    setExpert(db, { items: [{ kind: "fact", id: "f-debtnext" }], expert_id: neil, actor_id: "neil.writer" });
+    expect(neverSetOf(db, { kind: "fact", id: "f-debtnext" })).toMatchObject({ by: "nikki.parker" });
+    expect(entryPage(db, entry)!.detail.neverSet).toMatchObject({ by: "nikki.parker" });
+    // Back on a cycle: no one chose Never now.
+    setCycle(db, { items: [{ kind: "fact", id: "f-debtnext" }], every: 12, actor_id: "nikki.parker" });
+    expect(neverSetOf(db, { kind: "fact", id: "f-debtnext" })).toBeNull();
   });
 });

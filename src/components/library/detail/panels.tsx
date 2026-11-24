@@ -14,6 +14,7 @@ import { plainText } from "@/lib/text/rich";
 import type { ContentDetail, LedgerRow, RefineNotes, SourceRow, UsageRow } from "@/lib/library/detail";
 import { splitFillIns } from "@/lib/library/copy-answer";
 import { actorName } from "@/lib/shell/people";
+import type { NeverSet } from "@/lib/library/never-set";
 import { expertHold, type ExpertVerdict } from "@/lib/library/expert-verdicts";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { countGrouped } from "@/lib/format/count";
@@ -650,6 +651,7 @@ export function SideFacts({
   tags,
   cadence,
   refine,
+  neverSet,
   cleanup,
   unfold,
   recheck,
@@ -669,6 +671,8 @@ export function SideFacts({
   /** The policy's recheck cadence for the entry's topics, and its next date. */
   cadence?: { months: number; due: string | null; overdue: boolean };
   refine?: RefineNotes | null;
+  /** D-576. Who chose Never for the entry, and when. */
+  neverSet?: NeverSet | null;
   /** Every cleanup flag on the entry, open and settled. */
   cleanup?: CleanupLine[];
   unfold?: React.ReactNode;
@@ -774,7 +778,10 @@ export function SideFacts({
           {APPROVED.has(item.trust_status) && (
             <Fact k="Next recheck">
               {item.review_cadence === NEVER ? (
-                "Never"
+                <>
+                  Never
+                  {neverSet && <span className="block text-muted-foreground">{`Set by ${actorName(neverSet.by)}, ${shortDate(neverSet.at)}`}</span>}
+                </>
               ) : cadence?.due ? (
                 <span className={cadence.overdue ? "text-destructive" : undefined}>
                   {shortDate(cadence.due)}

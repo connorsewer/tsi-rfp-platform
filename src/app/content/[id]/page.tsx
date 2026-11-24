@@ -251,6 +251,7 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
             item={item}
             roster={roster}
             refine={detail.refine}
+            neverSet={detail.neverSet}
             cleanup={page.cleanup}
             use={page.use}
             dates={page.dates}

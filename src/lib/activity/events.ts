@@ -282,7 +282,7 @@ const EVENT_LABEL: Record<string, string> = {
   "fact.value_changed": "Fact changed",
   "fact.details_set": "Fact name or unit changed",
   "fact.confirmed": "Fact confirmed",
-  "fact.owner_set": "Fact expert set",
+  "fact.owner_set": "Fact expert or check cycle set",
   "fact.writer_set": "Fact writer set",
   "fact.proposal_dismissed": "Suggested fact dismissed",
   "fact.value_kept": "Fact value kept for one RFP",
