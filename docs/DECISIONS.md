@@ -430,7 +430,10 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-558 | 2026-11-20 | Confirm tier and plan has Undo: a way back act (plan_unconfirm) puts back the state, the next action and the tier the confirm found; drafts, the kick-off record and a tier set since stay | here | Design on #1123 ("Undo anywhere"); amends D-545 |
 | D-560 | 2026-11-20 | Approve never waits on the checks: a version the checks have not read is approved, and its event records `checks_read: false`; only a missing version or a blocked claim refuses | here | D-545 gap found in P3 review; amends D-169 (C) |
 | D-561 | 2026-11-23 | Buyer spreadsheets: the question under a section name or a blank header, and a repeated header row (UCLA bid fix) | here | UCLA bid fix; builds on D-451, D-461 |
+| D-562 | 2026-11-23 | Buyer spreadsheets with two X columns (Meets / Does Not Meet): the reader finds them, Draft offers them in the buyer's words and order, the fill writes the X | here | UCLA bid; amends D-451 |
+| D-563 | 2026-11-23 | Buyer spreadsheets with more than one cell to fill per row (a references grid, a field beside the answer): the reader names each cell under the buyer's header | here | UCLA bid; Connor 11-23; builds on D-451, D-561 |
 | D-564 | 2026-11-23 | Heading rows join: a run of adjacent headings becomes the top heading, words on one line, rows tied to a lower heading tied to the top; one Undo | here | Nikki, Maryland MDTA (bid fix); amends D-427, D-282 |
+| D-565 | 2026-11-23 | Approval is never a filter on what goes out: every buyer file carries each question's latest answer with words, approved or not, and says which are approved | here | Bid fix from Nikki's 11-23 call; applies D-545; amends D-505, D-298 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2092,6 +2095,8 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - One new event type (`expert.reminder_copied`, enums.ts, coordinator approved). No migration, no schema change.
 
 ## D-298 · 2026-10-26 · A compliance matrix per RFP: rows linked to where they're answered, and a table in the response's Word file
+
+- **Amended by D-565:** a row's latest notes print, approved or not; approval stays a record on the matrix.
 - **Why.** Nikki (26 Oct), on New Jersey Natural Gas AR Collection: the buyer wants a compliance matrix that maps every Scope item in sections 1 to 9 to where the response answers it, and it goes in the response NJNG receives. The call with Nikki, Sarah and Neil (26 Oct) set the shape. Connor approved the plan, the mockups and the shots (26 Oct).
 - **Opt in, per RFP.** (Amended by D-332: the switch is on Draft › Compliance matrix; Requirements and Proposal link to it.) Triage has a switch: "has a compliance matrix", with the heading it goes after. Off by default. The team can change the place at any time.
 - **Rows.** Every question and instruction is a row. Each row has an include tick: mandatory, scored and requested rows are included by default; dates and instructions to bidders are usually left out by a person. A question answers itself. An instruction is answered by a link to a question or heading (Signet suggests, a person confirms), or by its notes.
@@ -3132,6 +3137,8 @@ Connor approved Phase 0 of the ambition roadmap (measure before building) on 202
 - **Not changed.** When first drafts start, what they draft, the $1 cap and the expert asks are as before; those change in step 2, behind the switch. No migration, schema, enum, policy or contract change. Ask reads nothing new and gains no act in this step.
 
 ## D-505 · 2026-11-11 · An answer can be edited in the buyer's spreadsheet in Excel and brought back: each changed answer is a proposed change, and the final file is always made again from the original
+
+- **Amended by D-565:** the final file carries every answer with words, approved or not; approval is a record, not a filter.
 - **Why.** Connor: "Bring back from Excel would be very helpful - I just want to make sure we get it RIGHT." He approved the plan on 11 Nov ("Let's go with your recommendations"). Writers answer some buyers' questions in the buyer's own workbook, and they edit faster there.
 - **The working copy.** `fillQuestionnaire(..., { mode: "working" })` (`lib/export/xlsx-fill.ts`) writes every latest answer, approved or not, as plain words, with no X marks. Its event is `export.xlsx_working_copy`, never `export.xlsx_filled`, so it never counts as the last fill or the file that went to the buyer. Its name starts "WORKING COPY - not for the buyer - ". It carries a custom property `SignetWorkingCopy` with a new id (`withCopyId`, `lib/export/xlsx-cells.ts`), and its event keeps the id, each cell it wrote with the answer's version, and the file's checksum. Send's Work in Excel › Download for Excel is `?copy=working` on the questionnaire route.
 - **Bringing it back.** `importExcelCopy` (`lib/export/excel-back.ts`) refuses, with what to do next: a file that is not .xlsx, an old or password-locked file, a file too large when unpacked, a part with a DOCTYPE, the buyer's blank original, the final file, a copy Signet did not make, and a copy whose answers mostly differ. It finds the copy by its id, or (a program that drops the property, such as Google Sheets) by the kept copy that shares at least half its words.
@@ -3487,9 +3494,43 @@ Joana, UCLA Health RFI "RFI Requirements Tabs" workbook. Builds on D-451 and D-4
 - Not in this decision: the Meets / Does Not Meet marks (D-562) and grids with more than one cell per row (D-563).
 - No migration, schema, enum or prompt change.
 
+## D-562 · 2026-11-23 · Buyer spreadsheets with two X columns: Meets and Does Not Meet
+
+Joana, UCLA Health RFI "RFI Requirements Tabs" workbook. Amends D-451 (X marks), which knew only the three-column shape (Yes, partly / Yes, fully / No).
+
+- **The problem.** Every requirements tab asks for an X in "Does Not Meet ..." or "Meets ..." beside each row. The reader looked for all three D-451 columns, found two, and kept no marks, so writers could not choose an X and the export left both cells empty.
+- **The reader.** `markColumns` also takes a pair of headers that start "Meets" and "Does Not Meet" (one of each). Meets is stored as `fully`, Does Not Meet as `no`, and the headers in the buyer's words go in `answer_slot.marks.words`. `partial` is now optional on `answer_slot.marks`. Two Meets columns, or one alone, are not a pair.
+- **Draft.** The row's mark control shows the marks the sheet has, in the buyer's column order and words (two parts on a two-mark sheet, three otherwise). Signet's own words stay for the three-mark sheet.
+- **Saving and the fill.** Choosing a mark the sheet has no column for is refused with the reason, in the act and in its preview. The fill writes an X only into cells the row has.
+- **Rows already read.** They gain the marks on Read this file again (D-561 gives a kept row a slot it lacks; a slot whose marks change is updated, unless a person set or took off the cell).
+- No migration or enum change; `answer_slot` is JSON and older slots read as before.
+
+## D-563 · 2026-11-23 · Buyer spreadsheets with more than one cell to fill per row
+
+Joana, UCLA Health RFI "RFI Requirements Tabs" workbook; Connor approved the plan 11-23. Builds on D-451 (the answer cell) and D-561.
+
+- **The problem.** Tab 3 References is a grid: each row names a detail ("Client name", "Contact") and the buyer wants it for three references, in three columns. Tab 8 Pricing has a "Fee Structure & Rate" column beside the Comment column. The reader knew one answer cell per row, so Signet saw one reference and no fee cell.
+- **The reader (this PR).** A sheet's layout keeps the answer column's header (`answer_label`) and its other cells to fill (`field_columns`): a headed column that is not the question, id, answer, yes/no, choice or mark column, and is empty on most question rows. Never a field: the question, id, answer, yes/no, choice and mark columns; a column a buyer keeps for itself (score, points, weight, evaluator, reviewer, "for office use", internal use, buyer, purchaser, agency, owner, clarification); a header that is only a date ("Date", "Date Requested"); a hidden column. "Requested" now names a question column ("INFORMATION REQUESTED"). The row's `answer_slot` gains `label` and `fields` [{cell, label}] only when the sheet has such cells; every other sheet reads as before.
+- **Next (PR B).** A header like "Notes" cannot be read either way, so Draft shows every field as found, and a person can take one off with Undo before anything is written into the buyer's file. Each field gets its own text on the answer (`response_items.fields`, migration), its own box in Draft under the buyer's header, the fill writes each field's cell, and Ask sees and sets the fields.
+- No migration in this PR; `answer_slot` is JSON and older slots read as before.
+
 ## D-564 · 2026-11-23 · Heading rows join into one heading
 - **Why.** Nikki, Maryland MDTA (11-23, live bid): the read cut one heading into two heading rows (a number and its title), and Join, both on the page and in Ask, refused any heading that was not cut from the question below it. Connor's rules: never block a bid, max agency, Undo anywhere.
 - **What.** `planJoin` (`src/lib/extract/edit.ts`) takes a run of adjacent rows that are all headings: the top heading keeps its id, level, print setting and section, and takes the others' words after its own, on one line with a space. When a lower heading carries its own number and the top keeps a different one, that number goes in front of its words. Rows tied to a lower heading by `parent_requirement_id` (by the read or Move under) are tied to the top heading, each as its own `requirement.edited` event under the join's correlation id; rows under it by position already fall under the top heading. Join with next on a heading over a heading, Ask's `requirement_join` and `requirement_join_next`, and their previews all use this one plan.
 - **Still refused.** A lower heading whose section was sent to an expert (the send names that heading), or one with a draft or an expert question on it. A heading picked with rows that are not headings, apart from the D-427 pair, is refused with a sentence saying how.
 - **Undo.** The toast's Undo and Undo this turn put the lower headings back, the top heading's words back, and each tied row back under its own heading (`unjoinRows` reverses the re-tie events too).
 - No migration, schema, enum, contract or prompt change. Act descriptions are unchanged, so the Ask recordings do not move.
+
+## D-565 · 2026-11-23 · Approval is never a filter on what goes out (bid fix)
+
+From Nikki's call with Connor on 2026-11-23: to get the OHSU Excel file she approved every answer first, only because the final spreadsheet kept approved answers only. Applies D-545 (checks and sign-offs are records, never gates). Amends D-505.
+
+- **One rule, one place.** `answersOut` (`src/lib/export/answers-out.ts`): each question's latest version, whenever it has words, approved or not. A question whose latest version has no words sends nothing, so a buyer's cell is never written blank. An older approved version under a newer draft never goes out: the newest words do.
+- **Who reads it.** The Word document for the buyer (`exportBuyerDocx`, was `exportApprovedDocx`), the final filled spreadsheet (D-505's `final` mode), the submission record's shipped answers, the final QA read of the whole response, Ask's Word link, and the Export page's count of cells that would go out empty. The Excel working copy keeps every latest version, blank ones too, so an answer typed into an empty cell comes back.
+- **Approval is shown, not filtered.** The Word document says "Approved" or "Not approved yet" beside each answer and "N of M answers are approved" on the cover; its last section is "No answer yet" (questions with no words). A change of approval makes a new file. The event records `answer_count`, `approved_count` and `unanswered_count`; an older event is read as before (its `approved_count` was every answer).
+- **Branded proposal.** The default is each question's newest answer at every stage (it was approved answers only from Submit on). "Approved only" stays as a person's own choice. An RFP at Submit where nobody changed the setting now prints the newest answers: that was the old default, so it was never saved as a choice.
+- **The final QA read** covers the same set, so a read made before this change shows as out of date where an unapproved answer exists; Read the whole response again brings it up to date.
+- **Compliance matrix (amends D-298).** A row's latest notes print, approved or not. Notes still waiting for approval stay on open work as a record.
+- **Kept as it was.** The Export menu's link keeps `?copy=approved` and Ask's `word_copy` keeps the `approved` kind, so saved links and stored Ask chats still work; the label reads "Review copy in Word, with approval marked".
+- No migration, schema, enum or prompt change.
+

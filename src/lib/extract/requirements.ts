@@ -753,8 +753,19 @@ function answerSlotFor(candidates: string[], layouts: QuestionnaireLayout[], che
     // D-451: the slot names the exact file it was read from, so a fill of any other copy refuses.
     // D-451: the row's X cells, where the sheet has the buyer's mark columns.
     const m = layout.mark_columns;
-    const marks = m ? { partial: `${m.partial}${row}`, fully: `${m.fully}${row}`, no: `${m.no}${row}`, ...(m.cost ? { cost: `${m.cost}${row}`, cost_label: m.cost_label } : {}) } : null;
-    return { sheet: layout.sheet, cell: `${layout.answer_column_letter}${row}`, ...(checksum ? { checksum } : {}), ...(marks ? { marks } : {}) };
+    const marks = m
+      ? { ...(m.partial ? { partial: `${m.partial}${row}` } : {}), fully: `${m.fully}${row}`, no: `${m.no}${row}`, ...(m.cost ? { cost: `${m.cost}${row}`, cost_label: m.cost_label } : {}), ...(m.words ? { words: m.words } : {}) }
+      : null;
+    // D-563: a grid's other columns and any field beside the answer, each under the buyer's header; a plain row has none.
+    const fields = layout.field_columns.map((f) => ({ cell: `${f.letter}${row}`, label: f.label }));
+    return {
+      sheet: layout.sheet,
+      cell: `${layout.answer_column_letter}${row}`,
+      ...(checksum ? { checksum } : {}),
+      ...(marks ? { marks } : {}),
+      ...(fields.length && layout.answer_label ? { label: layout.answer_label } : {}),
+      ...(fields.length ? { fields } : {}),
+    };
   }
   return null;
 }
