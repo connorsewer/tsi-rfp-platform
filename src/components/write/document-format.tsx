@@ -33,6 +33,7 @@ export function DocumentFormatChoice({ rfpId, format, set }: { rfpId: string; fo
       const r = await set(rfpId, change);
       if (!r.ok) return void toast.error(r.message);
       toast(r.message, {
+        duration: 10_000,
         action: {
           label: "Undo",
           onClick: () =>
@@ -55,7 +56,7 @@ export function DocumentFormatChoice({ rfpId, format, set }: { rfpId: string; fo
           id={ids.font}
           value={format.font ?? TEMPLATE}
           onValueChange={(v) => save(v === TEMPLATE ? { ...whole(format), font: null } : { font: v as FormatFont })}
-          options={[{ value: TEMPLATE, label: "Template font" }, ...FORMAT_FONTS.map((f) => ({ value: f, label: <span style={{ fontFamily: f }}>{f}</span> }))]}
+          options={[{ value: TEMPLATE, label: "Poppins (template)" }, ...FORMAT_FONTS.map((f) => ({ value: f, label: <span style={{ fontFamily: f }}>{f}</span> }))]}
         />
       </div>
       <div className="flex flex-col gap-1.5">
@@ -66,7 +67,7 @@ export function DocumentFormatChoice({ rfpId, format, set }: { rfpId: string; fo
           id={ids.size}
           value={format.size_pt === null ? TEMPLATE : String(format.size_pt)}
           onValueChange={(v) => save(v === TEMPLATE ? { ...whole(format), size_pt: null } : { size_pt: Number(v) })}
-          options={[{ value: TEMPLATE, label: "Template sizes" }, ...SIZES.map((n) => ({ value: String(n), label: `${n} pt` }))]}
+          options={[{ value: TEMPLATE, label: "Template sizes" }, ...SIZES.map((n) => ({ value: String(n), label: `At least ${n} pt` }))]}
         />
       </div>
     </>

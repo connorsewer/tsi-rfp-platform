@@ -30,6 +30,8 @@ describe("the RFP's document format (D-575)", () => {
     const { db, rfp_id } = setup();
     expect(await runAction(SET, JOANA, { rfp_id, font: "Arial", size_pt: 12 }, { db })).toMatchObject({ ok: true, message: "The response documents print in Arial, at least 12 pt." });
     await runAction(SET, JOANA, { rfp_id, line_spacing: 1 }, { db });
+    expect(await runAction(SET, JOANA, { rfp_id, reset: true }, { db })).toMatchObject({ ok: true, message: "The response documents use the template font and sizes again." });
+    await runAction(SET, JOANA, { rfp_id, font: "Arial", size_pt: 12, line_spacing: 1 }, { db });
     expect(rfpFormat(db, rfp_id)).toMatchObject({ format: { font: "Arial", size_pt: 12, size_scope: "all_text", line_spacing: 1, margins_in: null }, by: "person" });
   });
 

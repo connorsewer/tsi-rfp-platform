@@ -53,6 +53,13 @@ function preview(db: Db, i: Input): ActionPreview | ActionRefusal {
   };
 }
 
+/** What a change says: the format now, or that the template's is back. */
+export function changedWords(f: DocumentFormat): string {
+  if (formatLine(f) === formatLine(TEMPLATE_FORMAT)) return "The response documents use the template font and sizes again.";
+  if (f.font === null && f.size_pt !== null) return `The response documents use the template font again, ${formatLine(f)}.`;
+  return `The response documents print in ${formatLine(f)}.`;
+}
+
 export const FORMAT_ACTIONS = {
   set_document_format: defineAction({
     name: "set_document_format",
@@ -68,7 +75,7 @@ export const FORMAT_ACTIONS = {
       if (!rfpExists(db, i.rfp_id)) return { ok: false, message: "No such RFP." };
       const now = rfpFormat(db, i.rfp_id);
       const r = setRfpFormat(db, principal, { rfp_id: i.rfp_id, format: nextFormat(now.format, i), by: "person" });
-      return { ok: r.ok, message: r.changed ? `The response documents print in ${formatLine(rfpFormat(db, i.rfp_id).format)}.` : r.message };
+      return { ok: r.ok, message: r.changed ? changedWords(rfpFormat(db, i.rfp_id).format) : r.message };
     },
   }),
 };
