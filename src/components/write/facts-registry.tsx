@@ -12,7 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { columnNorm, Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import type { FactUse, ProofKind } from "@/lib/governance/registry";
 import { cycleOptions, FACT_SORT_LABELS, FACT_SORTS, filterFacts, isFactSort, NO_OWNER, ownerOptions, sortFacts, type FactSort, type RegistryRow } from "@/lib/facts/registry-list";
-import { everyWords } from "@/lib/facts/terms";
+import { cycleLabel, everyWords } from "@/lib/facts/terms";
 import { nextCheckWords } from "@/lib/facts/next-check";
 import { SortMenu } from "@/components/tsi/sort-menu";
 import { ExportButton } from "@/components/tsi/export-button";
@@ -218,7 +218,7 @@ export function FactsRegistryView({
           {(proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
           {(checks.length > 1 || p.check) && <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />}
           {keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Expert" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} anyLabel="All experts" count={(v) => filterFacts(rows, { ...list, owner: v }).length} />}
-          {keeping && (cycles.length > 1 || p.cycle) && <FacetMenu name="Cycle" value={p.cycle} options={cycles} onChange={(v) => void setP({ cycle: v, view: null })} labelFor={(d) => everyWords(Number(d))} />}
+          {keeping && (cycles.length > 1 || p.cycle) && <FacetMenu name="Cycle" value={p.cycle} options={cycles} onChange={(v) => void setP({ cycle: v, view: null })} labelFor={cycleLabel} />}
           {/* Rule 16: the used-here and proposed toggles are items of one facet menu, not bordered buttons. */}
           {(rfpId || proposals.length > 0 || proposed) && (
             <FacetMenu
@@ -471,7 +471,7 @@ export function keepingLine(rows: RegistryRow[], same: ReturnType<typeof keeping
   if (same.next) {
     const every = everyWords(first.review_every_days).toLowerCase();
     // D-576: Never reads as its own sentence, not "checked never".
-    parts.push(first.review_every_days === null ? "No fact is checked again by date." : first.due_at ? `Each fact is checked ${every}, next on ${monthDayYear(first.due_at, zone)}.` : `Each fact is checked ${every}.`);
+    parts.push(first.review_every_days === null && first.checked_at ? "No fact is checked again by date." : first.due_at ? `Each fact is checked ${every}, next on ${monthDayYear(first.due_at, zone)}.` : `Each fact is checked ${every}.`);
   }
   return parts.length ? parts.join(" ") : null;
 }

@@ -69,7 +69,11 @@ function factDueReader(db: Db): FactDue {
 function settles(r: Row, factDue: FactDue): boolean {
   if (r.event === "content.trust_status_changed") return (!!r.previous && WAITING_TRUST.has(r.previous)) || r.previous === r.next;
   if (r.event === "content.owner_assigned") return !r.previous;
-  if (r.event === "fact.owner_set") return !(r.metadata as { previous_owner_id?: string | null } | null)?.previous_owner_id;
+  // An expert named where there was none; a cycle change (Never included, D-576) names nobody.
+  if (r.event === "fact.owner_set") {
+    const m = r.metadata as { owner_id?: string | null; previous_owner_id?: string | null } | null;
+    return !m?.previous_owner_id && !!m?.owner_id;
+  }
   if (r.event === "content.writer_assigned") return !r.previous;
   if (r.event === "fact.writer_set") return !(r.metadata as { previous_writer_id?: string | null } | null)?.previous_writer_id;
   if (r.event === "fact.confirmed" || r.event === "fact.value_changed") {

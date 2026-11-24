@@ -143,6 +143,8 @@ export function bulkSetReviewDate(db: Db, input: { ids: string[]; date: string |
   db.transaction((tx) => {
     for (const item of rows) {
       if ((item.next_review_due_at ?? null) === next) continue;
+      // D-576: an entry on Never has no next date; a bulk date leaves it as it is.
+      if (next && item.review_cadence === "never") continue;
       const set_in_app = { ...((item.metadata.set_in_app as Record<string, SetInApp> | undefined) ?? {}), next_review_due_at: { at, by: input.actor_id } };
       tx.update(content_items).set({ next_review_due_at: next, metadata: { ...item.metadata, set_in_app } }).where(eq(content_items.content_item_id, item.content_item_id)).run();
       recordEvent(tx, {

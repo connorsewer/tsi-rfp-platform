@@ -132,7 +132,10 @@ export function CyclePick({ factId, label, steward }: { factId: string; label: s
       aria-label={`How often ${label} is checked`}
       value={cycleValue(steward.review_every_days)}
       options={choices}
-      onValueChange={(v) => run(() => setFactKeepingAct({ fact_id: factId, review_every_days: cycleDays(v) ?? null }), () => setFactKeepingAct({ fact_id: factId, review_every_days: steward.review_every_days }))}
+      onValueChange={(v) => {
+        const days = cycleDays(v);
+        if (days !== undefined) run(() => setFactKeepingAct({ fact_id: factId, review_every_days: days }), () => setFactKeepingAct({ fact_id: factId, review_every_days: steward.review_every_days }));
+      }}
       // D-576: "Never" stands alone in its cell, so it takes its full width rather than a share of the cell's.
       className={cn(QUIET, "h-5 text-meta text-muted-foreground", steward.review_every_days === null && "max-w-none", pending && "opacity-60")}
     />

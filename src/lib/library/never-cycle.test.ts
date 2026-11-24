@@ -8,7 +8,10 @@ import { runAction, type ActionDef } from "@/lib/actions/define";
 import { REGISTRY_ACTIONS } from "@/lib/facts/registry-actions";
 import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
 import { nextCheckWords } from "@/lib/facts/next-check";
-import { cycleChoices } from "@/lib/facts/terms";
+import { cycleChoices, cycleLabel } from "@/lib/facts/terms";
+import { setEntryRecheck } from "./entry-acts";
+import { libraryHealth } from "./load";
+import { doneThisWeek } from "./needs-done";
 import { cycleWords, keepingOf, setCycle, setExpert, undoKeeping } from "./keeping";
 import { LIBRARY_ACTIONS } from "./library-actions";
 import { libraryNeeds } from "./needs";
@@ -127,5 +130,29 @@ describe("D-576 Never: an item that does not change leaves every due count, and 
     expect(undoKeeping(db, nikki, { batch_id: (back as { batch_id: string }).batch_id }).ok).toBe(true);
     expect(db.select().from(S.fact_stewardship).get()!.review_every_days).toBeNull();
     expect(rowOf(db, "fact:f-debtnext")).toMatchObject({ status: "current", dueAt: null });
+  });
+
+  it("takes an entry's stored date with Never and back with Undo, and keeps a later import's date out of the expiring count", () => {
+    const { db, entry } = fixture();
+    expect(setEntryRecheck(db, { content_item_id: entry, cadence: "never", actor_id: "nikki.parker", correlation_id: "batch-1" })).toMatchObject({ ok: true });
+    expect(undoKeeping(db, nikki, { batch_id: "batch-1" }).ok).toBe(true);
+    const back = db.select().from(S.content_items).where(eq(S.content_items.content_item_id, entry)).get()!;
+    expect(back).toMatchObject({ review_cadence: "annual", next_review_due_at: "2026-10-01T15:00:00.000Z" });
+    // An import writes a past date onto an entry on Never: it does not count as expiring.
+    db.update(S.content_items).set({ review_cadence: "never" }).where(eq(S.content_items.content_item_id, entry)).run();
+    expect(libraryHealth(db, NOW).expiring).toBe(0);
+    expect(setEntryRecheck(db, { content_item_id: entry, cadence: "never", date: "2027-01-01", actor_id: "nikki.parker" }).ok).toBe(false);
+  });
+
+  it("does not count setting Never on a due fact with no expert as work done", () => {
+    const { db } = fixture();
+    db.update(S.fact_stewardship).set({ owner_id: null }).run();
+    setCycle(db, { items: [{ kind: "fact", id: "f-debtnext" }], every: "never", actor_id: "nikki.parker" });
+    expect(doneThisWeek(db, ["nikki.parker"], NOW)).toBe(0);
+  });
+
+  it("labels the Never value on the Cycle filter", () => {
+    expect(cycleLabel("never")).toBe("Never");
+    expect(cycleLabel("365")).toBe("Every year");
   });
 });

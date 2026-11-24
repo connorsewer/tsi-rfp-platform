@@ -25,6 +25,8 @@ export function cycleDays(v: string): number | null | undefined {
   const n = Number(v);
   return Number.isInteger(n) && n > 0 ? n : undefined;
 }
+/** A cycle filter value in words: "Every year", "Never". */
+export const cycleLabel = (v: string) => everyWords(cycleDays(v) ?? null);
 /** The cycles a fact's picker offers: the one list, the fact's own value when it is off the list, then Never last. */
 export function cycleChoices(current: number | null): Array<{ value: string; label: string }> {
   const days = [...new Set<number>([...REVIEW_CHOICES, ...(current === null ? [] : [current])])].sort((a, b) => a - b);

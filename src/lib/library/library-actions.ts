@@ -184,6 +184,7 @@ function recheckPreview(db: Db, i: { content_item_id: string; date?: string | nu
   const date = keepOrClear(i.date);
   const cadence = keepOrClear(i.cadence);
   if (cadence && !isEntryCycleChoice(cadence)) return nope("Pick how often it is rechecked.");
+  if (cadence === NEVER && date) return nope("An entry on Never has no next recheck date.");
   if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(reviewDateIso(date)).getTime()))) return nope("Choose a date.");
   const next = date === undefined ? undefined : date ? reviewDateIso(date) : null;
   const dateChanges = next !== undefined && next !== (item.next_review_due_at ?? null);

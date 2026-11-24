@@ -184,7 +184,7 @@ function OwnerForm({ data, pending, onSave, onCancel }: { data: FactEvidence; pe
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        onSave({ owner_id: owner || null, backup_id: backup === NOBODY ? null : backup, review_every_days: cycleDays(every) ?? null });
+        onSave({ owner_id: owner || null, backup_id: backup === NOBODY ? null : backup, review_every_days: cycleDays(every) ?? data.steward.review_every_days });
       }}
     >
       <FormField label="Expert" hint="Gives the value and signs it off. The writer keeps it up to date.">
