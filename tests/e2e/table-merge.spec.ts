@@ -14,8 +14,8 @@ async function shot(page: Page, name: string) {
   if (!dir) return;
   const vp = page.viewportSize()!;
   const theme = process.env.SHOTS_THEME ?? "light";
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: `${dir}/${name}-${vp.width}-${theme}.png` });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `${dir}/${name}-${vp.width}-${theme}.png`, animations: "disabled" });
 }
 
 test("a pasted table keeps its merged cells, and the table bar merges and splits cells", async ({ page }) => {
