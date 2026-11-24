@@ -1,0 +1,77 @@
+{
+ "key": "e6aeaf102ff5cd55e28b643975d53659",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09cce3014ea4f6ea006b05fb1da6a087d1b33d6379dc1d949d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09cce3014ea4f6ea006b05fb1da6a087d1b33d6379dc1d949d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09cce3014ea4f6ea006b05fb1da6a087d1b33d6379dc1d949d",
+   "delta": "On **Requirements**, select the three rows under **Compliance**: #40, #41 and #42. [[⟨id:17⟩]][[⟨id:18⟩]][[⟨id:19⟩]] Then use **More for # › Join rows**. Open the joined row and press **Make a gate**. [[/rfps/⟨id:1⟩/requirements]]\n\nBefore joining, check that you want one item: all three are scored questions, but #41 is suggested for the buyer’s spreadsheet while #40 and #42 are suggested for the Word response. [[⟨id:17⟩]][[⟨id:18⟩]][[⟨id:19⟩]] I have not joined them or made a gate."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09cce3014ea4f6ea006b05fb1da6a087d1b33d6379dc1d949d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09cce3014ea4f6ea006b05fb1da6a087d1b33d6379dc1d949d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21956,
+     "noCache": 3,
+     "cacheRead": 21724,
+     "cacheWrite": 229
+    },
+    "outputTokens": {
+     "total": 270,
+     "text": 270,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21956,
+     "input_tokens_details": {
+      "cache_write_tokens": 229,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 229
+      },
+      "cached_tokens": 21724
+     },
+     "output_tokens": 270,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22226
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09cce3014ea4f6ea006b05fb1c69cc87d18fce196c40d74f76",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
