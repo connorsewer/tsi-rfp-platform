@@ -339,7 +339,7 @@ test("picking passages on the page picks their rows in the list", async ({ page 
   await expect(bar.getByText(/^\d+ selected/)).toBeVisible();
 });
 
-// Joana, on Maryland: with rows selected, the hint over the page goes and the pane grows. A page that then just fits must
+// Selecting rows hides the hint over the page, and the pane grows. A page that then just fits must
 // not turn the pane's scroll bar on and off, each turn drawing the page again at the other width, which flickers until the
 // selection is cleared. The pane is set to that height here, from what it measures, and the page must hold still.
 test("a page that just fits the pane holds still while rows are selected", async ({ playwright }) => {
