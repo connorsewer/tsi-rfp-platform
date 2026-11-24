@@ -4,6 +4,7 @@ import { domain_owners, fact_stewardship, facts_registry, people } from "@/lib/d
 import { factStewardship } from "@/lib/facts/stewardship";
 import { coverFor, isAway, whoLeft } from "@/lib/people/directory";
 import { teamDay } from "@/lib/time/days";
+import { instantMs } from "@/lib/time/zone";
 import type { CleanupFlag } from "./cleanup";
 import { isRetired } from "@/lib/domain/trust-sets";
 import { verdictsToConfirm } from "./expert-verdicts";
@@ -188,7 +189,7 @@ function readNeeds(db: Db, now: Date): NeedItem[] {
   for (const f of facts) {
     const s = steward.get(f.fact_id);
     // Due: never dated or confirmed, or its review period has run out (D-101). Owned or not.
-    if (!s || (s.due_at && Date.parse(s.due_at) > now.getTime())) continue;
+    if (!s || (s.due_at && instantMs(s.due_at) > now.getTime())) continue;
     const k = kept.get(f.fact_id);
     const { owner, why } = waitsOn(who, "fact_due", k?.writer_id ?? null, () => factOwner(who, k?.owner_id ?? null, k?.backup_id ?? null));
     items.push({

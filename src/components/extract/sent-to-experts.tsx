@@ -57,8 +57,8 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
     fd.set("expert_document_id", id);
     start(async () => {
       const r = await act(rfpId, fd);
-      router.refresh();
       if (!r.ok) {
+        router.refresh();
         if (onLink) setLink({ message: r.message, packets: [] });
         else toast.error(r.message);
         return;

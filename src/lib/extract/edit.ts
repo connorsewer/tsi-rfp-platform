@@ -5,12 +5,11 @@ import { and, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { txDb } from "@/lib/domain/tx";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
-import { document_passages, expert_documents, package_items, required_artifacts, requirement_gates, requirements, response_items, sme_questions } from "@/lib/domain/schema";
+import { document_passages, expert_documents, required_artifacts, requirement_gates, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { normalize } from "./requirements";
-import { HEADING_LEVELS, REMOVED_STATUS, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
+import { HEADING_LEVELS, REMOVED_STATUS, headingPaths, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
 import { changedDetails, detailColumns, detailsOf, type RequirementDetails } from "./details";
-import { fileOfRows } from "./list-confirm";
 import { outRefusal, personName } from "@/lib/forms/form-place";
 import { isTitlePair } from "./title-split";
 
@@ -60,7 +59,7 @@ export function levelFor(kind: string, level: RequirementInput["heading_level"])
   return (HEADING_LEVELS as readonly number[]).includes(n) ? (n as HeadingLevel) : undefined;
 }
 
-/** The most words a person may make one row hold. */
+/** The most words a person may write into one row (Add, Edit). A join or a split has no such rule (D-577, D-538). */
 export const ROW_MAX_CHARS = 8000;
 
 /**
@@ -461,13 +460,12 @@ export function joinWithNext(db: Db, input: Via & { rfp_id: string; requirement_
   if (!r || !next) return { ok: false, message: "One of those rows is gone. Reload and try again." };
   const name = (x: typeof r) => x.source_label ?? `#${x.ordinal + 1}`;
   // D-427: a heading cut from this question joins back as a picked pair does, into the question.
-  if (isTitlePair(r, next)) return joinRows(db, { rfp_id: input.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id], actor_id: input.actor_id, via: input.via });
-  if (r.kind === "heading" || next.kind === "heading") return { ok: false, message: "Headings are not joined. Edit the heading's words instead." };
+  // D-564, D-569: and a pair with a heading in it joins as a picked pair does.
+  // D-569: and when the next row has the work, it is the row kept, as a picked pair does.
   const d = requirementDependents(db, next.requirement_id);
-  const why = hangsOff(d);
-  if (why) return { ok: false, message: `${name(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.` };
+  if (isTitlePair(r, next) || r.kind === "heading" || next.kind === "heading" || hangsOff(d)) return joinRows(db, { rfp_id: input.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id], actor_id: input.actor_id, via: input.via });
+  // D-577: a join has no length rule: its words are the rows' own words, as the reader may keep a long clause whole.
   const text = joinedText(db, [r, next]);
-  if (tooLong(text)) return { ok: false, message: "Together they are too long for one question." };
   const correlation_id = randomUUID();
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
   const source_reference_ids = [...new Set([...r.source_reference_ids, ...next.source_reference_ids])];
@@ -521,7 +519,7 @@ export function joinWithNext(db: Db, input: Via & { rfp_id: string; requirement_
  * front, since the joined row loses its own number. Rows cut from inside one passage, or typed by a person,
  * join with a space, as a sentence the read cut in two does.
  */
-function joinedText(db: Db, rows: readonly Row[]): string {
+function joinedText(db: Db, rows: readonly Row[], kept: Row = rows[0]): string {
   const firsts = rows.map((r) => r.passage_ids[0]).filter((id): id is string => !!id);
   const printed = new Map(
     (firsts.length ? db.select({ id: document_passages.passage_id, text: document_passages.text, body_start: document_passages.body_start }).from(document_passages).where(inArray(document_passages.passage_id, firsts)).all() : []).map((p) => [
@@ -529,29 +527,20 @@ function joinedText(db: Db, rows: readonly Row[]): string {
       p.text.slice(0, p.body_start).trim(),
     ]),
   );
-  // The top row's own number shows beside it in the list, so only its bullet goes in its words.
+  // The kept row's own number shows beside it in the list, so only its bullet goes in its words.
   const marker = (r: Row, top: boolean) => {
     const m = printed.get(r.passage_ids[0] ?? "") || (top ? "" : (r.source_label ?? ""));
     return !m || (top && r.source_label) || r.requirement_text.trimStart().startsWith(m) ? "" : `${m} `;
   };
   return rows.reduce((text, r, i) => {
-    if (i === 0) return marker(r, true) + r.requirement_text.trimEnd();
+    if (i === 0) return marker(r, r === kept) + r.requirement_text.trimEnd();
     const last = rows[i - 1].passage_ids.at(-1);
     // A row cut from inside the passage the row above ends in goes on with a space: the passage's marker is already above.
     if (last && r.passage_ids[0] === last) return `${text} ${r.requirement_text.trim()}`;
-    const m = marker(r, false);
+    const m = marker(r, r === kept);
     const own = !!m || (!!last && !!r.passage_ids[0]);
     return `${text}${own ? "\n" : " "}${m}${r.requirement_text.trim()}`;
   }, "");
-}
-
-/** D-391: the files a join would mix, by name: "Solicitation.pdf and Exhibit A.docx". */
-function fileWords(db: Db, ids: readonly string[]): string {
-  const names = new Map(
-    db.select({ id: package_items.package_item_id, name: package_items.original_filename, display: package_items.normalized_display_name }).from(package_items).where(inArray(package_items.package_item_id, [...ids])).all().map((f) => [f.id, f.display || f.name] as const),
-  );
-  const words = ids.map((id) => names.get(id) ?? "a file");
-  return words.length === 2 ? `${words[0]} and ${words[1]}` : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
 }
 
 /** The most rows one Join takes: a run picked on the page, not a whole file. */
@@ -559,15 +548,29 @@ export const JOIN_MOST = 50;
 
 type Row = typeof requirements.$inferSelect;
 
+/** What a join does: the row kept, the rows that go, the kept row's words after, and what moves to it. */
+export interface JoinPlan {
+  into: Row;
+  joined: Row[];
+  text: string;
+  source_label?: string | null;
+  parent_requirement_id?: string | null;
+  /** D-564, D-569: rows tied to a row that goes (`parent_requirement_id`), and the row each is tied to instead. */
+  children?: Map<string, string | null>;
+  /** D-564: per heading that goes, the expert requests that name its section and the row they name after. */
+  sections?: Map<string, { docs: string[]; to: string }>;
+  /** D-569: the rows picked are not all next to each other, so some words move to the kept row's place. */
+  apart?: boolean;
+}
+
 /**
- * D-282. What a Join of these rows would do, or why it can't: the rows are a run next to each other
- * in one file, in list order, none a heading, and nothing hangs off a row that goes. The top row keeps
- * its id and its work; the others' words go on its end, in order.
+ * D-282, D-569. What a Join of these rows would do, or why it can't. Any rows picked on the list, of any kind and
+ * anywhere in the RFP, become one row; the rows between them stay where they are. The row kept is the first in list
+ * order, or the one row with a person's work on it (a draft answer or an expert question), so no work is lost; it keeps
+ * its place, kind and level and takes every picked row's words in list order. Only two rows with work on them, which
+ * cannot both be kept, refuse.
  */
-export function planJoin(
-  db: Db,
-  input: { rfp_id: string; requirement_ids: readonly string[] },
-): string | { into: Row; joined: Row[]; text: string; source_label?: string | null; parent_requirement_id?: string | null } {
+export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: readonly string[] }): string | JoinPlan {
   const ids = [...new Set(input.requirement_ids)];
   if (ids.length < 2) return "Pick two or more rows to join.";
   if (ids.length > JOIN_MOST) return `Join up to ${JOIN_MOST} rows at a time.`;
@@ -575,42 +578,102 @@ export function planJoin(
   const at = ids.map((id) => order.findIndex((r) => r.requirement_id === id));
   if (at.some((i) => i < 0)) return "One of those rows is gone. Reload and try again.";
   at.sort((a, b) => a - b);
-  if (at[at.length - 1] - at[0] !== at.length - 1) return "Only rows next to each other in the list join. Choose a run with no gaps.";
   const rows = at.map((i) => order[i]);
-  // D-391: a row whose file is not known (typed by a person, or one whose page link a Read again lost) joins the file of the
-  // rows around it. Only two known files stop a join (Joana, State of Minnesota: the cover page rows).
-  const fileOf = fileOfRows(db, input.rfp_id, rows);
-  const files = [...new Set(rows.map((r) => fileOf.get(r.requirement_id)).filter((f): f is string => !!f))];
-  if (files.length > 1) return `These rows come from ${fileWords(db, files)}. Choose rows from one file.`;
   const name = (x: Row) => x.source_label ?? `#${x.ordinal + 1}`;
   // D-427: a heading cut from the question right below it (one passage) joins back into the question, which keeps
-  // its id and its work. The words are both rows' words as they stand now, so a person's edit is never lost.
-  if (rows.length === 2 && isTitlePair(rows[0], rows[1])) {
+  // its id and its work. The words are both rows' words as they stand now, so a person's edit is never lost. A heading
+  // with work, a sent section or other rows under it joins as any rows do (D-569), so nothing refuses.
+  if (rows.length === 2 && at[1] - at[0] === 1 && isTitlePair(rows[0], rows[1])) {
     const [heading, question] = rows;
-    const why = hangsOff(requirementDependents(db, heading.requirement_id));
-    if (why) return `${name(heading)} cannot be joined in. ${why} that depend on it.`;
-    const sent = db.select({ id: expert_documents.expert_document_id }).from(expert_documents).where(eq(expert_documents.heading_requirement_id, heading.requirement_id)).get();
-    if (sent) return `${name(heading)} cannot be joined in. Its section was sent to an expert.`;
     const title = heading.requirement_text.trim();
     const text = `${title}${/[:.?!]$/.test(title) ? "" : ":"} ${question.requirement_text.trim()}`;
-    if (tooLong(text, question.requirement_text)) return "Together they are too long for one question.";
-    // Rows a person moved under the heading would be left under a removed row.
-    const others = db.select({ id: requirements.requirement_id, status: requirements.status }).from(requirements).where(eq(requirements.parent_requirement_id, heading.requirement_id)).all().filter((c) => c.id !== question.requirement_id && c.status !== REMOVED_STATUS);
-    if (others.length) return `${name(heading)} has other rows under it. Move them under another heading first, then join.`;
-    // A question a person moved under the heading goes back to the heading's own section.
-    const parent = question.parent_requirement_id === heading.requirement_id ? { parent_requirement_id: heading.parent_requirement_id } : {};
-    return { into: question, joined: [heading], text, source_label: question.source_label ?? heading.source_label, ...parent };
+    const clean =
+      !hangsOff(requirementDependents(db, heading.requirement_id)) &&
+      !sectionSent(db, heading) &&
+      !db.select({ id: requirements.requirement_id, status: requirements.status }).from(requirements).where(eq(requirements.parent_requirement_id, heading.requirement_id)).all().some((c) => c.id !== question.requirement_id && c.status !== REMOVED_STATUS);
+    if (clean) {
+      // A question a person moved under the heading goes back to the heading's own section.
+      const parent = question.parent_requirement_id === heading.requirement_id ? { parent_requirement_id: heading.parent_requirement_id } : {};
+      return { into: question, joined: [heading], text, source_label: question.source_label ?? heading.source_label, ...parent };
+    }
+    // The question still keeps the heading's words in front, unless the heading has the work.
+    return planAnyJoin(db, order, rows, name, { keep: question, text });
   }
-  if (rows.some((r) => r.kind === "heading")) return "Headings are not joined. Unpick the heading, or edit its words instead.";
-  const [into, ...joined] = rows;
-  for (const r of joined) {
-    const d = requirementDependents(db, r.requirement_id);
-    const why = hangsOff(d);
-    if (why) return `${name(r)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`;
+  return planAnyJoin(db, order, rows, name);
+}
+
+const sectionSent = (db: Db, heading: Row) =>
+  !!db.select({ id: expert_documents.expert_document_id }).from(expert_documents).where(eq(expert_documents.heading_requirement_id, heading.requirement_id)).get();
+
+/** D-564: the expert requests that name each heading, by heading. */
+function sentSections(db: Db, headings: readonly Row[]): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  const ids = headings.filter((h) => h.kind === "heading").map((h) => h.requirement_id);
+  if (!ids.length) return out;
+  for (const d of db.select({ id: expert_documents.expert_document_id, heading: expert_documents.heading_requirement_id }).from(expert_documents).where(inArray(expert_documents.heading_requirement_id, ids)).all())
+    if (d.heading) out.set(d.heading, [...(out.get(d.heading) ?? []), d.id]);
+  return out;
+}
+
+/**
+ * D-564, D-569. The general join. The row kept is the one with work, else the row of the strongest kind (question,
+ * instruction, other, heading), first in list order among equals. Into a heading, the words go on one line (a joined row's own number in front of its
+ * words when the kept heading has another, so no number is lost); into any other row, as the file lays them out
+ * (`joinedText`). Rows tied to a heading that goes, and an expert request on it, move to the heading that holds its
+ * rows by position after the join, so a draft reads the right parent and the expert keeps the rows they were sent
+ * (D-545); rows tied to another row that goes are tied to the kept row. The kept row, if tied to a row that goes, takes
+ * that row's parent. `prefer` is the row kept, and its words, when no row has work.
+ */
+function planAnyJoin(db: Db, order: Row[], rows: Row[], name: (x: Row) => string, prefer?: { keep: Row; text: string }): string | JoinPlan {
+  const worked = rows.filter((r) => hangsOff(requirementDependents(db, r.requirement_id)));
+  if (worked.length > 1) return `${worked.map(name).join(" and ")} each have a draft answer or an expert question, and only one can keep it. Join the other rows into one of them.`;
+  // With no work on any row, the row of the strongest kind is kept, so a question never quietly stops being one.
+  const strength = (r: Row) => (r.kind === "question" ? 0 : r.kind === "instruction" ? 1 : r.kind === "heading" ? 3 : 2);
+  const strongest = rows.reduce((best, r) => (strength(r) < strength(best) ? r : best), rows[0]);
+  const into = worked[0] ?? prefer?.keep ?? strongest;
+  const joined = rows.filter((r) => r !== into);
+  const gone = new Set(joined.map((r) => r.requirement_id));
+  const heading = into.kind === "heading";
+  const source_label = into.source_label ?? (heading ? (joined.find((h) => h.source_label)?.source_label ?? null) : null);
+  const words = (r: Row) => {
+    const own = r.requirement_text.trim();
+    return r !== into && r.source_label && r.source_label !== source_label && !own.startsWith(r.source_label) ? `${r.source_label} ${own}` : own;
+  };
+  const text = prefer && into === prefer.keep ? prefer.text : heading ? rows.map(words).join(" ") : joinedText(db, rows, into);
+  // The kept row tied to a row that goes takes that row's own parent, past any others that go.
+  const byId = new Map(rows.map((r) => [r.requirement_id, r]));
+  let parent = into.parent_requirement_id;
+  while (parent && gone.has(parent)) parent = byId.get(parent)?.parent_requirement_id ?? null;
+  // Headings hold rows by position, so a row's heading after the join is read off the list without the rows that go.
+  const paths = headingPaths(order);
+  const after = headingPaths(order.filter((r) => !gone.has(r.requirement_id)));
+  const headingOf = (id: string) => (after.get(id) ?? []).filter((x) => x.requirement_id !== id).at(-1)?.requirement_id ?? null;
+  // The heading that holds a removed heading's rows after the join: read off its first row that stays, else its nearest heading above that stays.
+  const holder = (h: string) => {
+    const row = order.find((r) => r.requirement_id !== h && !gone.has(r.requirement_id) && (paths.get(r.requirement_id) ?? []).some((x) => x.requirement_id === h));
+    return row ? headingOf(row.requirement_id) : ((paths.get(h) ?? []).filter((x) => x.requirement_id !== h && !gone.has(x.requirement_id)).at(-1)?.requirement_id ?? (heading ? into.requirement_id : null));
+  };
+  const kinds = new Map(rows.map((r) => [r.requirement_id, r.kind]));
+  const children = new Map(
+    db
+      .select({ id: requirements.requirement_id, status: requirements.status, parent: requirements.parent_requirement_id })
+      .from(requirements)
+      .where(inArray(requirements.parent_requirement_id, [...gone]))
+      .all()
+      .filter((c) => c.status !== REMOVED_STATUS && !gone.has(c.id) && c.id !== into.requirement_id)
+      .map((c) => [c.id, kinds.get(c.parent!) === "heading" ? headingOf(c.id) : into.requirement_id] as const),
+  );
+  const sections = new Map<string, { docs: string[]; to: string }>();
+  for (const [h, docs] of sentSections(db, joined)) {
+    // With no heading left to hold the section, the expert keeps the kept row when it is all the section holds; else they would lose rows.
+    const only = order.every((r) => r === into || r.requirement_id === h || gone.has(r.requirement_id) || !(paths.get(r.requirement_id) ?? []).some((x) => x.requirement_id === h));
+    const to = holder(h) ?? (only ? into.requirement_id : null);
+    if (!to) return `The section under ${name(byId.get(h)!)} was sent to an expert, and no heading would hold it after the join. Join it into a heading instead.`;
+    sections.set(h, { docs, to });
   }
-  const text = joinedText(db, rows);
-  if (tooLong(text)) return "Together they are too long for one question.";
-  return { into, joined, text };
+  const at = rows.map((r) => order.indexOf(r));
+  const apart = at.some((i, k) => k > 0 && i !== at[k - 1] + 1);
+  return { into, joined, text, source_label, children, sections, apart, ...(parent !== into.parent_requirement_id ? { parent_requirement_id: parent } : {}) };
 }
 
 /**
@@ -638,6 +701,23 @@ export function joinRows(db: Db, input: Via & { rfp_id: string; requirement_ids:
       // D-521: a row joined in goes, and Signet's draft on it with it; Undo of the join puts both back.
       if (requirementDependents(txDb(tx), j.requirement_id).signet) setAsideSignetWork(txDb(tx), j.requirement_id, asActor(input.actor_id, correlation_id, input.via));
       tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, j.requirement_id)).run();
+    }
+    // D-564: an expert request on a heading joined in names the kept heading; the heading's removal records which, for Undo.
+    for (const { docs, to } of plan.sections?.values() ?? []) tx.update(expert_documents).set({ heading_requirement_id: to }).where(inArray(expert_documents.expert_document_id, docs)).run();
+    // D-564: rows tied to a row joined in are tied to the kept heading, or the heading above; each is its own edit, which Undo of the join takes back.
+    for (const [id, to] of plan.children ?? []) {
+      const child = tx.select({ parent: requirements.parent_requirement_id }).from(requirements).where(eq(requirements.requirement_id, id)).get();
+      tx.update(requirements).set({ parent_requirement_id: to }).where(eq(requirements.requirement_id, id)).run();
+      recordEvent(tx, {
+        rfp_id: input.rfp_id,
+        event_type: "requirement.edited",
+        actor_type: "user",
+        actor_id: input.actor_id,
+        correlation_id,
+        related_object_type: "requirement",
+        related_object_id: id,
+        metadata: { changed: ["parent_requirement_id"], joined_with: r.requirement_id, before: { parent_requirement_id: child?.parent ?? null }, after: { parent_requirement_id: to } },
+      });
     }
     // D-545: a joined row's gate is recorded as Not a gate, which Undo of the join puts back.
     const gates = new Map(joined.map((j) => [j.requirement_id, settleGateWithRow(txDb(tx), { requirement_id: j.requirement_id, actor_id: input.actor_id, correlation_id, notes: `Joined into ${name(r)}.` })] as const));
@@ -668,12 +748,30 @@ export function joinRows(db: Db, input: Via & { rfp_id: string; requirement_ids:
         reason: `Joined into ${name(r)}`,
         related_object_type: "requirement",
         related_object_id: j.requirement_id,
-        metadata: { text: j.requirement_text, label: j.source_label, kind: j.kind, heading_level: j.heading_level, status: j.status, joined_into: r.requirement_id, ...(gates.get(j.requirement_id) ? { gate_with_row: gates.get(j.requirement_id) } : {}) },
+        metadata: {
+          text: j.requirement_text,
+          label: j.source_label,
+          kind: j.kind,
+          heading_level: j.heading_level,
+          status: j.status,
+          joined_into: r.requirement_id,
+          ...(gates.get(j.requirement_id) ? { gate_with_row: gates.get(j.requirement_id) } : {}),
+          ...(plan.sections?.get(j.requirement_id) ? { sections_moved: plan.sections.get(j.requirement_id)!.docs, sections_to: plan.sections.get(j.requirement_id)!.to } : {}),
+        },
       });
     }
     return [...gates.values()].some(Boolean);
   });
-  return { ok: true, message: `${joined.length + 1} rows joined into ${name(r)}.${gated ? GATES_WENT : ""}`, requirement_id: r.requirement_id, batch: correlation_id };
+  // D-564: a heading's number is often not its own label, so the heading is named by its words.
+  // The sentence ends with its own full stop, so the words' last full stop is dropped.
+  const clip = text.length > 80 ? `${text.slice(0, 79).trimEnd()}…` : text.replace(/\.$/, "");
+  // D-569: a heading that takes other kinds of rows is named by its own words, not every word joined in.
+  const own = r.requirement_text.trim().replace(/\.$/, "");
+  const ownClip = own.length > 60 ? `${own.slice(0, 59).trimEnd()}…` : own;
+  const said =
+    r.kind !== "heading" ? `${joined.length + 1} rows joined into ${name(r)}.` : joined.every((j) => j.kind === "heading") ? `${joined.length + 1} headings joined into one: ${clip}.` : `${joined.length + 1} rows joined into the heading ${ownClip}.`;
+  const sent = plan.sections?.size ? (![...plan.sections.values()].every((x) => x.to === r.requirement_id) ? " The section sent to an expert is now the section of the heading above it." : r.kind === "heading" ? " The section sent to an expert is now this heading's section." : " The expert it was sent to keeps this row.") : "";
+  return { ok: true, message: `${said}${sent}${gated ? GATES_WENT : ""}`, requirement_id: r.requirement_id, batch: correlation_id };
 }
 
 /**

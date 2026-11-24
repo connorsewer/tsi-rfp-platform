@@ -1,3 +1,4 @@
+import { instantMs } from "@/lib/time/zone";
 import type { SmeReplyNote } from "./sme-check";
 import type { WriterFiles } from "./writer-file-words";
 import type { ShownStatement } from "./statement-words";
@@ -71,7 +72,7 @@ export interface SmeRow {
  */
 export function isOverdue(r: Pick<SmeRow, "status" | "due_at" | "answer">, now: Date, live = true): boolean {
   if (!live || r.answer || r.status === "answered" || r.status === "withdrawn") return false;
-  return r.status === "overdue" || (r.status === "awaiting_response" && !!r.due_at && Date.parse(r.due_at) < now.getTime());
+  return r.status === "overdue" || (r.status === "awaiting_response" && !!r.due_at && instantMs(r.due_at) < now.getTime());
 }
 
 export function inFilter(r: SmeRow, f: SmeFilter, now: Date, live = true): boolean {

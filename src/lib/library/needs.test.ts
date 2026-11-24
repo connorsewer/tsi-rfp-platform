@@ -47,7 +47,7 @@ function fixture() {
     areaOnly: entry(db, "Area owns it", { domain_tags: ["pricing"], last_reviewed_at: OLD }),
     nobody: entry(db, "Nobody owns it", { trust_status: "review_needed" }),
     // Two reasons: an out-of-date read both flags it and brings its recheck round early.
-    twoReasons: entry(db, "Two reasons", { owner_id: ana, last_reviewed_at: "2026-09-01T00:00:00.000Z", next_review_due_at: "2027-09-01", metadata: { enrichment: { out_of_date: true, at: "2026-10-01T00:00:00.000Z" } } }),
+    twoReasons: entry(db, "Two reasons", { owner_id: ana, last_reviewed_at: "2026-09-01T00:00:00.000Z", next_review_due_at: "2027-09-01T12:00:00.000Z", metadata: { enrichment: { out_of_date: true, at: "2026-10-01T00:00:00.000Z" } } }),
     sent: entry(db, "Sent before", { owner_id: ana, trust_status: "imported_unreviewed" }),
     verdict: entry(db, "Expert said yes", { owner_id: ana, trust_status: "review_needed" }),
     retired: entry(db, "Retired", { owner_id: ana, trust_status: "archived", metadata: { refine: { duplicate_of: "x" } } }),

@@ -30,7 +30,7 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
   "/rfps/[rfp_id]/drafting/matrix": ["matrix_comply", "matrix_link", "matrix_note_edit", "matrix_notes_draft", "matrix_print", "matrix_switch", "matrix_unlink"],
   "/rfps/[rfp_id]/drafting/document": ["answer_approve_clean", "answer_best_guess", "answer_draft", "answer_figure_insert", "answer_figure_move", "answer_figure_remove", "answer_redo", "answer_restore_version", "change_accept_approve", "comment_add", "comment_edit", "comment_reopen", "comment_reply", "comment_resolve", "comment_withdraw", "draft_all", "exhibit_add_from_library", "exhibit_put_back", "exhibit_take_off", "exhibit_tie", "exhibit_untie", "exhibit_use_version", "fact_change_value", "fact_confirm", "fact_place_change", "fact_set_details", "fact_set_owner", "fact_set_writer", "library_place_change", "placements_suggest", "section_mark_ready", "section_reopen", "sme_question_draft", "sme_question_send"],
   "/rfps/[rfp_id]/drafting/library": ["review_link_send_entries", "review_link_send_to_owners"],
-  "/rfps/[rfp_id]/drafting/proposal": ["proposal_letter_redraft", "proposal_save_choices", "proposal_summary_redraft"],
+  "/rfps/[rfp_id]/drafting/proposal": ["proposal_letter_redraft", "proposal_save_choices", "proposal_summary_redraft", "set_document_format"],
   "/rfps/[rfp_id]/drafting/registry": ["fact_adopt_proposal", "fact_dismiss_proposal", "fact_request_decide", "fact_value_remove"],
   "/rfps/[rfp_id]/export/changes/[import_id]": ["change_accept_approve", "fact_place_change", "library_place_change"],
   "/rfps/[rfp_id]/extraction": ["extracted_field_confirm", "extracted_field_not_stated", "proposal_save_choices"],
@@ -57,6 +57,9 @@ export const ASK_ONLY_PAGES: Record<string, readonly string[]> = {
   answer_revise: ["/rfps/[rfp_id]/drafting", "/rfps/[rfp_id]/drafting/document", "/rfps/[rfp_id]/review", "/rfps/[rfp_id]/review/approve"],
   // D-421: a writer's own words from their message go in on Ask's card; on a page they type them with Edit.
   answer_add_words: ["/rfps/[rfp_id]/drafting", "/rfps/[rfp_id]/drafting/document", "/rfps/[rfp_id]/review"],
+  // D-567: which rows an answer covers is said in Ask for now; the Draft page's outline takes it next.
+  answer_cover: ["/rfps/[rfp_id]/requirements", "/rfps/[rfp_id]/drafting/matrix"],
+  answer_uncover: ["/rfps/[rfp_id]/requirements", "/rfps/[rfp_id]/drafting/matrix"],
   // D-217: a table's own button and Insights' Remove go through /api/insights/tables, which isn't a page's
   // action; ask_show's table is offered for keeping wherever it's drawn (act-find.ts' TAKES).
   insights_keep_table: ["/insights"],

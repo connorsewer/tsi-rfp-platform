@@ -1,3 +1,4 @@
+import { instantMs } from "@/lib/time/zone";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { actorLabel, whoActedOn } from "@/lib/activity/actor-kind";
 import { ClockAlert, Scale } from "lucide-react";
@@ -222,7 +223,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const planDrafted = canAssignTier && planFor(db, rfp_id).milestones.length > 0;
   const planRunning = canAssignTier && isJobLive(latestStepJob(db, rfp_id, "plan"));
   const now = new Date();
-  const overdue = !final && !!pkg.decision_due_at && Date.parse(pkg.decision_due_at) < now.getTime();
+  const overdue = !final && !!pkg.decision_due_at && instantMs(pkg.decision_due_at, rfp.submission_timezone) < now.getTime();
 
   /** The level in words, then the judge's score as a bar out of 5. "Unknown" beside a score contradicts the bar, so it shows only unscored. */
   const reading = (level: string | undefined, d: DimensionName) => (

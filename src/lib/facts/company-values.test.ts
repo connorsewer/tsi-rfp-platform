@@ -89,7 +89,7 @@ describe("D-547 day one: a fact has a value for each TSI company", () => {
     const change_id = db.select().from(S.proposed_changes).where(eq(S.proposed_changes.batch_id, batch)).get()!.proposed_change_id;
     expect(decideProposed(db, { change_id, decision: "accepted", actor_id: "neil.ortiz", rfp_id: canadaBid.rfp_id })).toMatchObject({ ok: true });
 
-    expect(touchedFacts(db, change_id)).toMatchObject([{ fact_id, was: "2", scoped_for: "TSI Canada", update: "none" }]);
+    expect(touchedFacts(db, change_id)).toMatchObject([{ fact_id, was: "2", scoped_for: "TSI Canada", update: false }]);
     expect(placeFact(db, { change_id, fact_id, home: "update", actor_id: "neil.ortiz" })).toMatchObject({ ok: false, message: expect.stringContaining("TSI's own value stays as it is") });
     expect(placeFact(db, { change_id, fact_id, home: "scoped", actor_id: "neil.ortiz" })).toMatchObject({ ok: true, message: expect.stringContaining("Every TSI Canada RFP and entry now reads") });
     const values = db.select().from(S.fact_values).all();

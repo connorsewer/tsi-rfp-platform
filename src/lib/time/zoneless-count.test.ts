@@ -25,8 +25,12 @@ describe("countZonelessDues", () => {
     process.env.TZ = "UTC";
     const file = `${process.env.TMPDIR ?? "/tmp"}/zoneless-${process.pid}-${Date.now()}.sqlite`;
     const db = openDb(file);
-    const add = (submission_deadline: string, submission_timezone: string | null) =>
-      db.insert(rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", line_of_business: "OTHER", lifecycle_state: "drafting", submission_deadline, submission_timezone }).returning().get().rfp_id;
+    // The app now refuses a due time with no zone (schema.ts `dueTime`), so an older row is planted the way it once got in: raw SQL.
+    const add = (submission_deadline: string, submission_timezone: string | null) => {
+      const id = db.insert(rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", line_of_business: "OTHER", lifecycle_state: "drafting", submission_timezone }).returning().get().rfp_id;
+      db.$client.prepare("UPDATE rfp_opportunities SET submission_deadline = ? WHERE rfp_id = ?").run(submission_deadline, id);
+      return id;
+    };
     add("2026-11-17T22:00:00.000Z", "America/Los_Angeles");
     const wall = add("2026-11-17T14:00", "America/Los_Angeles");
     const day = add("2026-11-17", null);

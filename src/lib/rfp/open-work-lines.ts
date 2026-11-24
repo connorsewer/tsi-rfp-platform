@@ -7,7 +7,7 @@ import { refList } from "@/lib/export/submission";
 import { plural } from "@/lib/format/count";
 import { peopleNames } from "@/lib/people/roster";
 import type { ByPerson } from "./open-work-kinds";
-import { openWork, type OpenItem, type OpenWork, type OpenWorkKind, type OpenWorkStop } from "./open-work";
+import { openWork, openWorkHeld, type OpenItem, type OpenWork, type OpenWorkKind, type OpenWorkStop } from "./open-work";
 import { assignWritersPlace, finalQaWords, placeOf, whereDone } from "./open-work-places";
 import { span } from "./lifecycle";
 import type { StageKey } from "./stages";
@@ -253,15 +253,16 @@ export const lineNames = cache((db: Db): Map<string, string> => {
 /**
  * Open work for many RFPs at once, as every list page reads it (the RFP list, Today). The names and the
  * Final QA switch are read once for all of them, and each RFP's lines come from the same `openLines`
- * the one-RFP read uses, so a list and an RFP's own pages cannot disagree.
+ * the one-RFP read uses, so a list and an RFP's own pages cannot disagree. With `held`, the side menu's
+ * read, each RFP's open work may be up to a minute old (`openWorkHeld`).
  */
-export function openWorkMany(db: Db, rfp_ids: readonly string[], opts: { viewer?: ReadonlySet<string>; now?: Date } = {}) {
+export function openWorkMany(db: Db, rfp_ids: readonly string[], opts: { viewer?: ReadonlySet<string>; now?: Date; held?: boolean } = {}) {
   const now = opts.now ?? new Date();
   const names = lineNames(db);
   const startsItself = qaStartsItself();
   const out = new Map<string, { work: OpenWork; lines: OpenLine[]; next: OpenLine | null }>();
   for (const rfp_id of new Set(rfp_ids)) {
-    const work = openWork(db, rfp_id, now);
+    const work = (opts.held ? openWorkHeld : openWork)(db, rfp_id, now);
     const lines = openLines(work, { rfp_id, names, qaWords: finalQaWords(work.facts.qa.state, startsItself), qaStartsItself: startsItself, viewer: opts.viewer });
     out.set(rfp_id, { work, lines, next: nextLine(lines, opts.viewer) });
   }
