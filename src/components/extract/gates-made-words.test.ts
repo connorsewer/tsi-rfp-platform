@@ -10,6 +10,9 @@ describe("gatesMadeWords", () => {
     expect(gatesMadeWords(2, "x", 1, 0)).toBe("2 gates made. 1 was already a gate.");
     expect(gatesMadeWords(2, "x", 3, 0)).toBe("2 gates made. 3 were already gates.");
   });
+  it("a reopened gate stays reopened after Undo, and says so", () => {
+    expect(gatesMadeWords(3, "x", 0, 0, 1)).toBe("3 gates made. 1 reopened gate stays reopened after Undo.");
+  });
   it("boilerplate stays boilerplate, said once", () => {
     expect(gatesMadeWords(1, "#9 is a gate now, waiting on a decision.", 0, 1)).toBe("#9 is a gate now, waiting on a decision. It stays Boilerplate: a review, with no draft.");
     expect(gatesMadeWords(3, "x", 0, 1)).toBe("3 gates made. 1 stays Boilerplate: a review, with no draft.");

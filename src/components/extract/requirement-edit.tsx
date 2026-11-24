@@ -761,8 +761,10 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "g
       }
       if (!done) router.refresh();
       if (failed.length && !done) return void toast.error(failed.join(" "));
-      const message = gatesMadeWords(done, last, already, rows.filter((r) => r.kind === "boilerplate").length) + (failed.length ? ` ${failed.join(" ")}` : "");
-      if (unmark && made.length && made.length === done) offer({ message, undo: () => takeBack(unmark, made) });
+      const reopened = done - made.length;
+      const message = gatesMadeWords(done, last, already, rows.filter((r) => r.kind === "boilerplate").length, made.length ? reopened : 0) + (failed.length ? ` ${failed.join(" ")}` : "");
+      // Undo takes back the gates this press made new; a gate opened again stays open, and the toast says so (Design, D-578).
+      if (unmark && made.length) offer({ message, undo: () => takeBack(unmark, made) });
       else toast(message);
       onDone?.();
     });
@@ -781,13 +783,15 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "g
 /**
  * D-578: what a Make a gate press says. One gate: the server's own sentence. Several: "2 gates made." Then, when some
  * picked rows were gates already, "1 was already a gate.", and (D-284) when boilerplate became a gate, that it stays
- * boilerplate, a review with no draft. Words the dialog used to say before the press, said once after it.
+ * boilerplate, a review with no draft; and when the press also opened again a gate recorded Not a gate, that Undo leaves
+ * that one open. Words the dialog used to say before the press, said once after it.
  */
-export function gatesMadeWords(done: number, one: string, already: number, boilerplate: number): string {
+export function gatesMadeWords(done: number, one: string, already: number, boilerplate: number, reopened = 0): string {
   const head = done === 1 ? one : `${done} gates made.`;
+  const again = reopened ? ` ${reopened} reopened ${reopened === 1 ? "gate stays" : "gates stay"} reopened after Undo.` : "";
   const was = already ? ` ${already} ${already === 1 ? "was already a gate" : "were already gates"}.` : "";
   const plain = boilerplate ? ` ${boilerplate === done ? (done === 1 ? "It stays" : "They stay") : boilerplate === 1 ? "1 stays" : `${boilerplate} stay`} Boilerplate: a review, with no draft.` : "";
-  return `${head}${was}${plain}`;
+  return `${head}${was}${plain}${again}`;
 }
 
 /** D-209: a gate's category, changed from the gate's own panel. */
