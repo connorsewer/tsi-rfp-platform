@@ -57,6 +57,9 @@ export const ASK_ONLY_PAGES: Record<string, readonly string[]> = {
   answer_revise: ["/rfps/[rfp_id]/drafting", "/rfps/[rfp_id]/drafting/document", "/rfps/[rfp_id]/review", "/rfps/[rfp_id]/review/approve"],
   // D-421: a writer's own words from their message go in on Ask's card; on a page they type them with Edit.
   answer_add_words: ["/rfps/[rfp_id]/drafting", "/rfps/[rfp_id]/drafting/document", "/rfps/[rfp_id]/review"],
+  // D-567: which rows an answer covers is said in Ask for now; the Draft page's outline takes it next.
+  answer_cover: ["/rfps/[rfp_id]/requirements", "/rfps/[rfp_id]/drafting/matrix"],
+  answer_uncover: ["/rfps/[rfp_id]/requirements", "/rfps/[rfp_id]/drafting/matrix"],
   // D-217: a table's own button and Insights' Remove go through /api/insights/tables, which isn't a page's
   // action; ask_show's table is offered for keeping wherever it's drawn (act-find.ts' TAKES).
   insights_keep_table: ["/insights"],

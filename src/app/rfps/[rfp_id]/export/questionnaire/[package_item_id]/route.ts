@@ -15,9 +15,9 @@ import { writer } from "@/lib/shell/me";
 export const dynamic = "force-dynamic";
 
 /**
- * S-02. The buyer's questionnaire with every approved answer filled in, as a download. Filling is
- * part of the download: the same answers again serve the file already written (S-04), so nobody
- * needs a server folder to get the file. The filled workbook carries every approved answer, so it
+ * S-02. The buyer's questionnaire with every answer filled in (D-565: approved or not), as a download.
+ * Filling is part of the download: the same answers again serve the file already written (S-04), so nobody
+ * needs a server folder to get the file. The filled workbook carries the answers, so it
  * follows the Word copies' rule (`takes-word.ts`): a writer or a super admin takes it.
  * D-505: `?copy=working` is the Excel working copy instead: every latest answer, approved or not,
  * named as not for the buyer, to edit in Excel and bring back.
