@@ -127,6 +127,15 @@ describe("which acts Ask may take", () => {
     expect(Object.keys(tools({ ...joana, role: "super_admin" }))).toContain("test_admin_rename");
   });
 
+  it("tells Ask that a closed RFP can be reopened, and keeps 'cannot be undone' for an always-human act with no way to change it (D-451)", () => {
+    const { tools } = setup();
+    const offered = tools(joana, definitions());
+    expect(offered.rfp_close.description).toContain("Undo this turn does not take it back, but you can reopen it on its page.");
+    expect(offered.rfp_close.description).not.toMatch(/cannot be undone/i);
+    expect(offered.sheet_mark.description).toContain("but you can change this mark on the row.");
+    expect(Object.values(offered).some((t) => String(t.description).includes("recorded as theirs via Ask. It cannot be undone."))).toBe(true);
+  });
+
   it("offers nothing to a viewer, nor while Ask's acts are off", () => {
     const { tools } = setup();
     expect(tools({ ...joana, role: "viewer" })).toEqual({});

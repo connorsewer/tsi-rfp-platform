@@ -11,6 +11,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { PASS_REASONS } from "@/lib/crm/pass-reasons";
 import { momentWords } from "@/lib/format/date";
+import { storedInstant } from "@/lib/time/zone";
 
 /**
  * D-139 phase 2: the app writes its own fields back to the CRM, so nobody copies a stage, a date
@@ -228,9 +229,14 @@ function shown(kind: Kind, value: string | null, zone: string): string | null {
 }
 
 /** Whether the CRM's text and the app's value are the same thing. */
-function same(kind: Kind, crm: string | null, value: string): boolean {
+function same(kind: Kind, crm: string | null, value: string, zone: string | null): boolean {
   if (!crm) return false;
-  if (kind === "datetime") return zohoInstant(crm) === new Date(value).toISOString();
+  if (kind === "datetime") {
+    const theirs = zohoInstant(crm);
+    // A CRM cell with only a day is stored as its moment on the RFP's clock (zoho-import.ts): that moment is the same date, not a new one.
+    if (theirs && /^\d{4}-\d{2}-\d{2}$/.test(theirs)) return storedInstant(theirs, zone) === storedInstant(value, zone);
+    return theirs === new Date(value).toISOString();
+  }
   return crm.trim() === value;
 }
 
@@ -267,7 +273,7 @@ export function linkDisagreements(rfp: DateFields, cells: Record<string, string>
   const out: Record<string, string> = {};
   for (const [f, value] of appDates(rfp)) {
     const crm = cells[f.label]?.trim() || null;
-    if (value && crm && !same(f.kind, crm, value)) out[f.api] = value;
+    if (value && crm && !same(f.kind, crm, value, rfp.submission_timezone)) out[f.api] = value;
   }
   return out;
 }
@@ -442,7 +448,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
     const want = (f: Field, value: string | null, heldReason?: string) => {
       if (!value) return;
       const crm = crmOf(f);
-      if (same(f.kind, crm, value)) return;
+      if (same(f.kind, crm, value, zone)) return;
       const change: CrmWriteChange = {
         api: f.api,
         label: f.label === "Disposition (Won / Lost)" ? "Disposition" : f.label,
@@ -455,7 +461,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
       const atLinkValue = disagreed[f.api];
       if (heldReason) row.held.push({ ...change, reason: heldReason });
       else if (Object.hasOwn(blocked, f.api) && blocked[f.api] === (crm ?? "")) row.held.push({ ...change, reason: BLUEPRINT_HELD });
-      else if (last !== undefined && !same(f.kind, crm, last)) row.held.push({ ...change, reason: "Changed in the CRM since the app wrote it" });
+      else if (last !== undefined && !same(f.kind, crm, last, zone)) row.held.push({ ...change, reason: "Changed in the CRM since the app wrote it" });
       else if (last === undefined && atLinkValue !== undefined && atLinkValue === value)
         row.held.push({ ...change, reason: "The CRM had its own date when this RFP was tied to it; a person decides which is right" });
       else row.changes.push(change);

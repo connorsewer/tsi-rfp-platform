@@ -170,7 +170,7 @@ describe("assignTaskOwner (D-066)", () => {
   it("names a person from the roster, records the change, and clears back to the role", () => {
     const { db, rfp_id } = setup();
     const person = db.insert(people).values({ name: "Shivam Raykhere" }).returning().get();
-    const task = db.insert(tasks).values({ rfp_id, task_type: "pricing", title: "Build the price sheet", owner_role: "sme_pricing", start_at: "2026-11-01", due_at: "2026-11-10" }).returning().get();
+    const task = db.insert(tasks).values({ rfp_id, task_type: "pricing", title: "Build the price sheet", owner_role: "sme_pricing", start_at: "2026-11-01T16:00:00.000Z", due_at: "2026-11-10T16:00:00.000Z" }).returning().get();
 
     expect(assignTaskOwner(db, { rfp_id, task_id: task.task_id, owner_id: "someone.else", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That person is not in the roster." });
     expect(assignTaskOwner(db, { rfp_id, task_id: task.task_id, owner_id: person.person_id, actor_id: "nikki.parker" })).toEqual({ ok: true, changed: true });
@@ -187,7 +187,7 @@ describe("assignTaskOwner (D-066)", () => {
 describe("setTaskStatus", () => {
   it("moves a task along, stamps done, clears it when reopened, and records each change", () => {
     const { db, rfp_id } = setup();
-    const task = db.insert(tasks).values({ rfp_id, task_type: "pricing", title: "Build the price sheet", start_at: "2026-11-01", due_at: "2026-11-10" }).returning().get();
+    const task = db.insert(tasks).values({ rfp_id, task_type: "pricing", title: "Build the price sheet", start_at: "2026-11-01T16:00:00.000Z", due_at: "2026-11-10T16:00:00.000Z" }).returning().get();
     const read = () => db.select().from(tasks).where(eq(tasks.task_id, task.task_id)).get()!;
 
     expect(setTaskStatus(db, { rfp_id, task_id: task.task_id, status: "finished", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That is not a task status." });

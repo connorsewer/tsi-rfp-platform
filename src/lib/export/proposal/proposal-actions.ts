@@ -167,7 +167,6 @@ export const PROPOSAL_ACTIONS = {
     who: "writer",
     undo: "reversed",
     input: Input,
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}/drafting/proposal`, `/rfps/${i.rfp_id}/extraction`],
     buttonOnly: (i) => (Object.entries(i.fields ?? {}).some(([k, v]) => v != null && PROSE.has(k)) ? refusal("proposal_prose") : undefined),
     preview: (i, { db }) => savePreview(db, i),
@@ -189,7 +188,6 @@ export const PROPOSAL_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id: z.string().min(1).describe("The RFP's id.") }),
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}/drafting/proposal`],
     preview: (i, { db }) => redraftPreview(db, i),
     run: async (i, { db, principal, gateway }): Promise<{ ok: boolean; message: string }> => {
@@ -207,7 +205,6 @@ export const PROPOSAL_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id: z.string().min(1).describe("The RFP's id.") }),
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}/drafting/proposal`],
     preview: (i, { db }) => letterRedraftPreview(db, i),
     run: async (i, { db, principal, gateway }): Promise<{ ok: boolean; message: string }> => {

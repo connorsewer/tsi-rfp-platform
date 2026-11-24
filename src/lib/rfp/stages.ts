@@ -277,20 +277,20 @@ function openBehind(key: StageKey, f: StageFacts): number {
 /**
  * Done mark and progress text on each stage label (shell.md StageBar). Stages never lock. A stage before the one
  * the RFP is in is done unless its own act still waits (D-200): then it keeps the ring and says how many are
- * open. Debrief is done once an outcome is on the record. The text counts what is left.
+ * open (`behind`). Debrief is done once an outcome is on the record. The text counts what is left.
  */
-export function stageProgress(key: StageKey, f: StageFacts): { done: boolean; text: string | null } {
+export function stageProgress(key: StageKey, f: StageFacts): { done: boolean; text: string | null; behind: boolean } {
   const open = indexOf(key) < indexOf(currentStage(f)) ? openBehind(key, f) : 0;
   const done = (indexOf(key) < indexOf(currentStage(f)) && open === 0) || (key === "debrief" && f.hasOutcome);
-  if (open > 0) return { done, text: `${open} open` };
+  if (open > 0) return { done, text: `${open} open`, behind: true };
   switch (key) {
     case "draft":
-      return { done, text: f.questions > 0 && f.drafted < f.questions ? `${f.drafted} of ${f.questions}` : null };
+      return { done, text: f.questions > 0 && f.drafted < f.questions ? `${f.drafted} of ${f.questions}` : null, behind: false };
     case "review":
       // The count is what To approve shows: drafts still waiting on approval.
-      return { done, text: f.toApprove > 0 ? `${f.toApprove} to approve` : null };
+      return { done, text: f.toApprove > 0 ? `${f.toApprove} to approve` : null, behind: false };
     default:
-      return { done, text: null };
+      return { done, text: null, behind: false };
   }
 }
 

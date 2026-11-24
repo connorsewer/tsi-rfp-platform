@@ -72,7 +72,7 @@ type Undoable = (rfp_id: string, batch: string) => Promise<Said>;
 
 /**
  * Runs one act: a toast on success, with Undo when the act left a batch to take back; the refusal inline, or as a toast
- * where there is no place for it (a menu on the selection bar); a refresh so the table reads the record.
+ * where there is no place for it (a menu on the selection bar). A refused act is read again; one that ran sends the page itself.
  */
 function useAct(rfpId: string) {
   const [pending, start] = useTransition();
@@ -94,10 +94,11 @@ function useAct(rfpId: string) {
       }
       const batch = r.batch;
       const undo = how.undo;
-      if (undo && batch) offer({ message: tell(r.message), undo: async () => { const u = await undo(rfpId, batch); router.refresh(); return u; } });
+      // No router.refresh() after an act that ran: the act sends the page again itself (serverAction), and a second
+      // refresh drew the whole page, the RFP's layout and the side menu twice for every press (Joana, PECO, 11-20).
+      if (undo && batch) offer({ message: tell(r.message), undo: () => undo(rfpId, batch) });
       else toast(tell(r.message));
       done();
-      router.refresh();
     });
   };
   return { pending, error, setError, run };
@@ -391,7 +392,7 @@ export function JoinWithNext({ label, rfpId, requirementId, name, next, join, st
           )}
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <Button pending={pending} onClick={() => run(join, { requirement_id: requirementId, next_id: next.id }, () => { setOpen(false); onDone?.(); }, undefined, { undo: heading === undefined ? undefined : unjoin })}>
+            <Button pending={pending} onClick={() => run(join, { requirement_id: requirementId, next_id: next.id }, () => { setOpen(false); onDone?.(); }, undefined, { undo: unjoin })}>
               Join
             </Button>
           </AlertDialogFooter>
