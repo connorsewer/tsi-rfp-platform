@@ -169,6 +169,9 @@ const amber = (mention: NumberMention, detail: string): GovernanceFlag => ({
 
 const NOT_IN_REGISTRY = "not in the registry yet: someone has to verify this number.";
 
+/** The flag on a figure no registry fact states: amber, for a person to verify. */
+export const unregisteredFlag = (mention: NumberMention): GovernanceFlag => amber(mention, `"${mention.text}" is ${NOT_IN_REGISTRY}`);
+
 /** Without a judge: only an exact match to a candidate counts, and it says so. */
 function fallbackFlag(mention: NumberMention, candidates: FactCandidate[]): GovernanceFlag {
   const hit = candidates.find((c) => matchesFact(mention, c.fact) || (c.superseded !== null && matchesFact(mention, c.superseded)));
@@ -198,7 +201,7 @@ export async function numberCheck(
   for (const mention of extractNumbers(text)) {
     const candidates = candidatesFor(mention, facts);
     if (candidates.length === 0) {
-      result.flags.push(amber(mention, `"${mention.text}" is ${NOT_IN_REGISTRY}`));
+      result.flags.push(unregisteredFlag(mention));
       continue;
     }
     if (result.fallback) {
@@ -235,12 +238,12 @@ export async function numberCheck(
     }
 
     if (!answer || answer.kind !== "choice" || answer.choice === NONE_OF_THESE) {
-      result.flags.push(amber(mention, `"${mention.text}" is ${NOT_IN_REGISTRY}`));
+      result.flags.push(unregisteredFlag(mention));
       continue;
     }
     const chosen = candidates.find((c) => c.label === answer.choice);
     if (!chosen) {
-      result.flags.push(amber(mention, `"${mention.text}" is ${NOT_IN_REGISTRY}`));
+      result.flags.push(unregisteredFlag(mention));
       continue;
     }
     const flag = flagFor(mention, chosen, answer.probabilities[answer.choice] ?? 0, calibrated);

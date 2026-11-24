@@ -13,6 +13,11 @@ export interface ContentRetrievalAndResponseDraftInput {
   /** Solicitation text. Untrusted: it goes in a fenced segment, never the JSON half. */
   requirement_text: string;
   parent_context: string | null;
+  /**
+   * D-567. The buyer's rows this answer covers (`lib/response/covers.ts`), each fenced: part of what it
+   * must answer, never sources. Absent when it covers none, so such a prompt reads as it did before.
+   */
+  covered_requirements?: UntrustedText[];
   retrieved_sources: UntrustedText[];
   format_constraints: string | null;
   /**
@@ -91,7 +96,7 @@ export type ResponseDraftOutputT = z.infer<typeof ResponseDraftOutput>;
 
 export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT> = {
   id: "AI-TASK-009",
-  version: "1.13.0",
+  version: "1.14.0",
   tier: "reasoning",
   temperature: 0.2,
   outputSchema: ResponseDraftOutput,
@@ -105,6 +110,11 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
           "Use the client's terminology without changing what TSI actually commits to.",
           "Keep source-backed facts distinct from persuasive framing; cite every material statement with source ids from the retrieved set only, in square brackets right after it: [id] or [id; id], never in parentheses.",
           "The requirement segment is the question, never a source: never cite it or requirement_id, and never write a sentence about what the buyer will do, review or decide.",
+          ...(input.covered_requirements?.length
+            ? [
+                "covered_requirement segments are the buyer's own requirements this answer covers, in the RFP's order, and part of the question: address every one of them, in that order, where the requirement segment is only a heading or a short label. Never restate them as a list of what the buyer asks; say how TSI meets each. Like the requirement segment, they are never sources: never cite them.",
+              ]
+            : []),
           "Where sources cover the same point, build the answer on and cite the one source_standing marks written_for_this_requirement first, then approved sources, then approved_with_conditions; cite an unreviewed source only for what no approved source covers.",
           "A source with conditions in source_standing may support a statement only where those conditions hold for this requirement; where they don't hold, or you can't tell, don't rely on it.",
           "A source marked written_for_one_client was written for another client: take only what holds for TSI in general, never that client's name, figures or terms.",
@@ -153,6 +163,7 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
       user: userPrompt({ requirement_id: input.requirement_id, ...(input.bidder ? { bidder: input.bidder } : {}), ...(input.client ? { client: input.client } : {}), ...(input.branded_bidder ? { branded_bidder: true } : {}), format_constraints: input.format_constraints, ...(input.source_standing ? { source_standing: input.source_standing } : {}), ...(input.summary ? { summary_kind: input.summary.kind } : {}), ...(input.part_headings ? { part_headings: true } : {}), ...(input.speed ? { speed: input.speed } : {}) }, [
         { source_object_type: "requirement", source_object_id: input.requirement_id, text: input.requirement_text },
         ...(input.parent_context ? [{ source_object_type: "parent_requirement", source_object_id: input.requirement_id, text: input.parent_context }] : []),
+        ...(input.covered_requirements ?? []),
         ...input.retrieved_sources,
         ...(input.drafting_notes ? [input.drafting_notes] : []),
         ...(input.bid_context ? [...input.bid_context.positioning, ...input.bid_context.buyer_answers, ...input.bid_context.expert_replies] : []),

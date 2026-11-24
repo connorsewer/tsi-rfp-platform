@@ -51,7 +51,7 @@ describe("where an answer's new figure holds", () => {
 
   it("names the fact the changed figure states, and that anyone who edits updates it (D-536)", () => {
     const { db, fact_id, change_id } = setup();
-    expect(touchedFacts(db, change_id)).toEqual([{ fact_id, label: "Company headcount", was: "4,900", now: "5,200", line_of_business: "ARM", update: "direct", steward_name: "Patty Peterson" }]);
+    expect(touchedFacts(db, change_id)).toEqual([{ fact_id, label: "Company headcount", was: "4,900", now: "5,200", line_of_business: "ARM", steward_name: "Patty Peterson" }]);
   });
 
   it("keeps the figure for this RFP alone", () => {

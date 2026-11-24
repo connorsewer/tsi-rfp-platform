@@ -16,7 +16,7 @@ import { monthDay } from "@/lib/format/date";
 import { coverFor, isAway, rfpLob } from "@/lib/people/directory";
 import { label } from "@/lib/rfp/labels";
 import { expertState } from "@/lib/write/expert-undo";
-import { dayInZone, endOfDayOrNull, teamZone } from "@/lib/time/zone";
+import { dayInZone, endOfDayOrNull, instantMs, teamZone } from "@/lib/time/zone";
 import { expertMovedMessage, makeExpertRequest, moveQuestionToExpert } from "./expert-desk";
 import { hasOpenPage, linkAgain } from "./expert-page";
 import { dueInput, dueRefusal, dueSentence, sendDueAt } from "./due-choice";
@@ -240,7 +240,7 @@ export const SME_ACTIONS = {
       const result = setQuestionDue(db, { sme_question_id: i.sme_question_id, due: i.due, actor_id: principal.actor_id });
       if (!result.ok) return { ok: false, message: result.error };
       if (!result.changed) return { ok: true, message: "That is already the due date." };
-      const due = Date.parse(result.question.due_at ?? "");
+      const due = instantMs(result.question.due_at);
       const short = result.links.find((l) => Date.parse(l.expires_at) < due);
       const link = result.links.length ? " The link shows the new date too." : "";
       const warn = short ? ` The link stops working ${monthDay(short.expires_at)}, before it is due. Make a new link if they need the time.` : "";

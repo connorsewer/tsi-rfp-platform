@@ -140,6 +140,10 @@ git add evals/extraction/*/replays
 
 For the sentence check, Measure in the app, click Download reads and commit the file as `evals/judge/reads.json` (or copy the `judge-eval-<time>.json` that scripts/eval-judge.ts writes).
 
+## Response outline read
+
+`npx tsx scripts/eval-outline.ts [--reads reads.json]` scores the outline read (Fix 1, AI-TASK-048) over the invented packages in `evals/outline/cases.json`, at $0. A case lists its files and passages, and what the RFP asks TSI to send: each deliverable (its kind, the buyer's name for it, and the package file when the buyer supplied one) and, in each, the response outline's items in output order, with the passages each answer must answer. Items match by their words (every word in `match`, as whole words); kind, parent, order, print words, fixed part type and covered passages are scored on matched items only, and covers count over an item and everything under it. The labels read back as a read score 1 everywhere (`outline-eval.test.ts`). Until the read lands (Fix 1 PR B, with its replays and floors), every case is listed as not read; `--reads` scores reads made elsewhere. Client packages stay local and out of the repo.
+
 ## Policy lines
 
 ```

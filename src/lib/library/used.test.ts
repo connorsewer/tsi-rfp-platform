@@ -27,7 +27,7 @@ function piece(bid: string, answer: string, shipped_on: string): ShippedPiece {
 
 /** An RFP in the app, its answers citing `sources` at `status`. */
 function rfp(db: Db, name: string, state: string, due: string, sources: string[], status: "approved" | "drafted" = "approved") {
-  const r = db.insert(S.rfp_opportunities).values({ rfp_name: name, issuer_name: name, lifecycle_state: state as typeof S.rfp_opportunities.$inferInsert.lifecycle_state, submission_deadline: due }).returning().get();
+  const r = db.insert(S.rfp_opportunities).values({ rfp_name: name, issuer_name: name, lifecycle_state: state as typeof S.rfp_opportunities.$inferInsert.lifecycle_state, submission_deadline: `${due}T16:00:00.000Z` }).returning().get();
   // Two answers citing the same entry: one bid still counts once.
   for (const text of ["Licensing?", "Licenses again?"]) {
     const req = db.insert(S.requirements).values({ rfp_id: r.rfp_id, requirement_text: text, normalized_requirement: text, category: "other" }).returning().get();

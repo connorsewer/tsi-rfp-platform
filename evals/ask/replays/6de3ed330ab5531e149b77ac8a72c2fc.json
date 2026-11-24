@@ -1,0 +1,77 @@
+{
+ "key": "6de3ed330ab5531e149b77ac8a72c2fc",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0200a15a80475620006b04b3b60e7087d187787a3efbcd060b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0200a15a80475620006b04b3b60e7087d187787a3efbcd060b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0200a15a80475620006b04b3b60e7087d187787a3efbcd060b",
+   "delta": "For this RFP, go to **Export** and press **Download branded .docx**. The Word file includes the cover, letter, executive summary, and answers in TSI’s format. [[/rfps/⟨id:1⟩/export]]\n\nThe proposal is still in Draft, with 16 answers not yet approved and 5 not yet drafted. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0200a15a80475620006b04b3b60e7087d187787a3efbcd060b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0200a15a80475620006b04b3b60e7087d187787a3efbcd060b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20485,
+     "noCache": 3,
+     "cacheRead": 20353,
+     "cacheWrite": 129
+    },
+    "outputTokens": {
+     "total": 131,
+     "text": 131,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20485,
+     "input_tokens_details": {
+      "cache_write_tokens": 129,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 129
+      },
+      "cached_tokens": 20353
+     },
+     "output_tokens": 131,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20616
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0200a15a80475620006b04b3b4f7f487d1a054c478e976b9f4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

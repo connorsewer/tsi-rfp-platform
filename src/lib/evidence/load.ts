@@ -1,5 +1,5 @@
 import { clipAtWord } from "@/lib/text/clip";
-import { factDeletePreview, whyFactStays } from "@/lib/facts/delete";
+import { factDeletePreview, statedWords, whyFactStays } from "@/lib/facts/delete";
 import { actorLabel, KIND_TYPE, whoActedOn } from "@/lib/activity/actor-kind";
 import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
 import { expertReply, isExpertReplyId, EXPERT_REPLY_ORIGIN } from "@/lib/retrieve/expert-replies";
@@ -17,7 +17,6 @@ import { entryCleanup, type CleanupLine } from "@/lib/library/cleanup-record";
 import type { CleanupFlag } from "@/lib/library/cleanup";
 import { cleanupReason } from "@/lib/library/cleanup-reason";
 import { factStewardship, type Stewardship } from "@/lib/facts/stewardship";
-import { APP_SOURCE } from "@/lib/facts/terms";
 import { peopleWhoLeft } from "@/lib/people/directory";
 import { sentSinceCached, usedOf } from "@/lib/library/used";
 import {
@@ -146,12 +145,16 @@ export interface FactEvidence {
   steward: Stewardship;
   /** The directory, for picking an owner. People who left are not offered. */
   people: Array<{ person_id: string; name: string }>;
-  /** Only a fact added in the app changes here; a KB row changes in the KB. */
-  value_editable: boolean;
   /** Whether the person reading edits, as Library › Facts decides it for its rows (`mayEdit` of the shown role); the evidence route sets it. */
   can_edit?: boolean;
-  /** D-539: why the fact cannot be deleted (Library answers state it, or it is Certifications), with the answers that state it; null when it can go. */
-  delete_refused: { why: string; answers: Array<{ id: string; title: string }> } | null;
+  /** D-539, D-574: deleting the fact: refused only for Certifications; the answers that state it are listed, never a stop. */
+  delete: {
+    /** Why it cannot be deleted (only Certifications), or null. */
+    refused: string | null;
+    /** D-574: how many Library answers state it, and that a delete stops checking it there; null when none do. */
+    stated: string | null;
+    answers: Array<{ id: string; title: string }>;
+  };
 }
 
 export interface RunEvidence {
@@ -309,8 +312,7 @@ function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
       .orderBy(people.name)
       .all()
       .filter((p) => !left.has(p.person_id)),
-    value_editable: f.source === APP_SOURCE,
-    delete_refused: deleteRefused(db, f.fact_id),
+    delete: deleteOf(db, f.fact_id),
   };
 }
 
@@ -445,9 +447,8 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
   return out;
 }
 
-function deleteRefused(db: Db, fact_id: string): FactEvidence["delete_refused"] {
+function deleteOf(db: Db, fact_id: string): FactEvidence["delete"] {
   const p = factDeletePreview(db, fact_id);
-  if (!p) return { why: "That fact is not in the registry any more.", answers: [] };
-  const why = whyFactStays(p);
-  return why ? { why, answers: p.stated_by } : null;
+  if (!p) return { refused: "That fact is not in the registry any more.", stated: null, answers: [] };
+  return { refused: whyFactStays(p), stated: statedWords(p), answers: statedWords(p) ? p.stated_by : [] };
 }

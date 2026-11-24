@@ -13,7 +13,7 @@ import { factsFor, REGISTRY_SUBJECT, subjectOfRfp, type FactRow } from "@/lib/fa
 import { editChanges } from "@/lib/library/edit-proposals";
 import { lobLabel } from "@/lib/library/labels";
 import { actorName } from "@/lib/shell/people";
-import { addFact, APP_SOURCE, changeFactValue } from "./stewardship";
+import { addFact, changeFactValue } from "./stewardship";
 import { HELD_BY, HOLDER_WORDS, HOLDERS, newFactRow, proposalOf, proposeFact, proposeRefusal, SAID_BY_MAX, STATEMENT_MAX, type Holder } from "./propose";
 import { peopleNames } from "@/lib/people/roster";
 
@@ -23,8 +23,8 @@ import { peopleNames } from "@/lib/people/roster";
  *
  * - Keep for this RFP: the RFP's answers are read against it; the registry stays as it is.
  * - Add a scoped fact: every RFP in this line of business is read against it.
- * - Update the fact: the registry's next value, for anyone who edits (D-536), when it was added in
- *   the app; a fact from the KB file changes there.
+ * - Update the fact: the registry's next value, for anyone who edits (D-536), on any fact; a value
+ *   set here on a fact from the KB file stays through the next import (D-574).
  *
  * Model-free. The figure is tied to its fact the way the number check ties it (same unit,
  * same value), preferring the fact the old version's check already named. A figure two facts
@@ -41,8 +41,6 @@ export interface TouchedFact {
   now: string;
   /** The RFP's line of business, for "Add a scoped fact". Null hides it. */
   line_of_business: string | null;
-  /** direct: the person writes it; kb: it changes in the KB file. */
-  update: "direct" | "kb";
   steward_name: string | null;
 }
 
@@ -101,7 +99,6 @@ function stewardOf(db: Db, fact_id: string) {
   return db.select({ owner_id: fact_stewardship.owner_id, backup_id: fact_stewardship.backup_id }).from(fact_stewardship).where(eq(fact_stewardship.fact_id, fact_id)).get() ?? null;
 }
 
-const updateKind = (fact: FactRow): TouchedFact["update"] => (fact.source === APP_SOURCE ? "direct" : "kb");
 
 /** The facts an accepted change gave a new figure, for the choice under its card. */
 export function touchedFacts(db: Db, change_id: string): TouchedFact[] {
@@ -116,7 +113,6 @@ export function touchedFacts(db: Db, change_id: string): TouchedFact[] {
       was,
       now: valueWords(now, fact.unit),
       line_of_business: found.lob,
-      update: updateKind(fact),
       steward_name: owner ? actorName(owner, names) : null,
     };
   });
@@ -168,7 +164,6 @@ export function placeFact(db: Db, input: { change_id: string; fact_id: string; h
     return { ok: true, message: `Every ${lobLabel(found.lob)} RFP now reads ${fact.label} as ${value_text}. The registry still says ${fact.value_text} elsewhere.` };
   }
 
-  if (updateKind(fact) === "kb") return { ok: false, message: `${fact.label} comes from the registry file. Change it there, or the next import puts the old value back.` };
   const r = changeFactValue(db, { fact_id: fact.fact_id, value_text, where: reason, actor_id: input.actor_id });
   return r.ok ? { ok: true, message: `${fact.label}: ${r.message}` } : { ok: false, message: r.message };
 }
@@ -183,8 +178,6 @@ export interface FactRequestRow {
   reason: string | null;
   requested_by: string;
   requested_at: string;
-  /** The fact changes in the KB file, not here. */
-  kb: boolean;
   /** D-194 3e: a fact nobody has registered yet, proposed on a gate, and what holds it. */
   proposed: { /** Null when the proposal's record doesn't say; it can only be closed then. */ holder: Holder | null; holder_words: string; /** "Held by TSI": the words the registry will keep. */ held_by: string; said_by: string | null } | null;
 }
@@ -204,13 +197,13 @@ export function openFactRequests(db: Db): FactRequestRow[] {
       if (!p) return [];
       // A proposal that doesn't say what holds it stays listed, so a super admin can close it; adding it refuses.
       const proposed = isActionRefusal(p) ? { holder: null, holder_words: "Not recorded", held_by: "What holds it was not recorded", said_by: null } : { ...p, holder_words: HOLDER_WORDS[p.holder], held_by: HELD_BY[p.holder] };
-      return [{ ...row, label: "New fact", value_text: "", kb: false, proposed }];
+      return [{ ...row, label: "New fact", value_text: "", proposed }];
     }
-    return [{ ...row, label: f.label, value_text: f.value_text, kb: f.source !== APP_SOURCE, proposed: null }];
+    return [{ ...row, label: f.label, value_text: f.value_text, proposed: null }];
   });
 }
 
-/** The steward's answer: apply the value (a fact added in the app), or close it (changed in the KB, or not wanted). */
+/** The steward's answer: apply the value, or close it (not wanted). */
 export function decideFactRequest(db: Db, input: { request_id: string; decision: "apply" | "dismiss"; actor_id: string }): FactHomeResult {
   const r = db.select().from(fact_requests).where(eq(fact_requests.request_id, input.request_id)).get();
   if (!r || r.status !== "open") return { ok: false, message: "That request was already answered. Reload to see the answer." };
@@ -317,7 +310,6 @@ export function placeFactPreview(db: Db, input: { rfp_id: string; change_id: str
     if (!found.lob) return nope("This RFP has no line of business to scope the fact to.");
     return { says: `Read ${fact.label} as ${value} on every ${lobLabel(found.lob)} RFP`, shows, versions };
   }
-  if (updateKind(fact) === "kb") return nope(`${fact.label} comes from the registry file. Change it there, or the next import puts the old value back.`);
   return { says: `Change ${fact.label} from ${fact.value_text} to ${value} in the registry, for every RFP`, shows, versions };
 }
 
@@ -353,7 +345,6 @@ export function requestPreview(db: Db, input: { request_id: string; decision: "a
   }
   const fact = db.select().from(facts_registry).where(eq(facts_registry.fact_id, r.fact_id)).get();
   if (!fact) return nope("No registry fact with this id.");
-  if (input.decision === "apply" && fact.source !== APP_SOURCE) return nope(`${fact.label} comes from the registry file. Change it there, then close the request.`);
   const asker = actorName(r.requested_by, roster(db));
   return {
     says: input.decision === "apply" ? `Change ${fact.label} from ${fact.value_text} to ${r.value_text} in the registry, as ${asker} asked` : `Close ${asker}'s request to change ${fact.label} to ${r.value_text}, keeping ${fact.value_text}`,

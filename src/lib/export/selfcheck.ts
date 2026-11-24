@@ -17,7 +17,7 @@ import { eq, like } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
 import { package_items, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { approveResponse } from "@/lib/review/states";
-import { exportApprovedDocx } from "./docx";
+import { exportBuyerDocx } from "./docx";
 import { fillQuestionnaire } from "./xlsx-fill";
 import { crmCsv, crmPreview } from "./crm";
 import { authorizeSubmission, recordOutcome, recordReceipt, submissionChecklist } from "./submission";
@@ -50,7 +50,7 @@ async function main() {
   }
 
   rule("Word document");
-  const docx = await exportApprovedDocx(db, rfp.rfp_id, `${ACTOR}.docx`);
+  const docx = await exportBuyerDocx(db, rfp.rfp_id, `${ACTOR}.docx`);
   say(true, shortPath(docx));
 
   rule("Questionnaire fill");

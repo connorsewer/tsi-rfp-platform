@@ -15,7 +15,8 @@ import { onlyWhen } from "@/lib/extract/listed-forms";
 import { asksChecklistRow } from "./proposal/asks";
 import { reminderRows } from "./reminders";
 import { count } from "@/lib/format/count";
-import { latestResponses } from "@/lib/domain/latest-version";
+import { answersOut } from "./answers-out";
+import { isApprovedStatus } from "@/lib/review/approved";
 import { label } from "@/lib/rfp/labels";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
@@ -333,7 +334,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           label: "Every row of the compliance matrix says where it is answered and what Comply says",
           ok: !open.has("printed_matrix"),
           blocking: true,
-          detail: parts.length ? `${parts.join("; ")}. Notes go in the matrix only once approved.` : `All ${m.rows} included rows are answered, with Comply set.`,
+          detail: parts.length ? `${parts.join("; ")}. The latest notes print, approved or not.` : `All ${m.rows} included rows are answered, with Comply set.`,
           lines: [{ text: "Open the compliance matrix", href: `/rfps/${rfp_id}/drafting/matrix` }],
         },
       ];
@@ -566,12 +567,11 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
   const authorized = !!latestAuthorization(db, input.rfp_id);
 
   const identifier = input.confirmation_identifier?.trim() || null;
-  // What went out: each question's latest approved answer, the set the Word export ships. The
-  // next bid to this client starts from these, not from whatever was approved after. D-545: a bid may go with a question
-  // never approved in Signet; its latest version went, so it is kept too and named on the event.
-  const approved = latestResponses(db, input.rfp_id, { approvedOnly: true });
-  const unapproved = [...latestResponses(db, input.rfp_id)].filter(([q]) => !approved.has(q)).map(([, r]) => r.response_item_id);
-  const shipped = [...[...approved.values()].map((r) => r.response_item_id), ...unapproved];
+  // What went out: each question's latest answer with words, approved or not, the set every buyer file carries (D-565).
+  // The next bid to this client starts from these, not from whatever was written after. Unapproved ones are named on the event.
+  const out = answersOut(db, input.rfp_id);
+  const shipped = [...out.values()].map((r) => r.response_item_id);
+  const unapproved = [...out.values()].filter((r) => !isApprovedStatus(r.status)).map((r) => r.response_item_id);
   const row = db
     .insert(submission_receipts)
     .values({

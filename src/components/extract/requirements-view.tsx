@@ -1417,7 +1417,9 @@ function Detail({
               {!g && edit.markGate && picked === 0 && GATEABLE_KINDS.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} />}
               {(() => {
                 const j = joinPair(row, above, below);
-                return j && <JoinWithNext label={j.heading ? joinName(j, row) : undefined} rfpId={rfpId} requirementId={j.first.id} name={j.heading ? j.first.text : j.first.label} next={{ id: j.next.id, name: j.next.label, text: j.next.text }} join={edit.join} startOpen={act === "join"} heading={j.heading ? j.first.text : undefined} from={row.id} unjoin={edit.unjoinRows} onDone={onActDone} />;
+                // D-564: two headings are named by their words, as the list shows them, and the button keeps its menu name.
+                const both = j && !j.heading && j.first.kind === "heading" && j.next.kind === "heading";
+                return j && <JoinWithNext label={j.heading || both ? joinName(j, row) : undefined} rfpId={rfpId} requirementId={j.first.id} name={j.heading ? j.first.text : both ? quotedWords(j.first.text) : j.first.label} next={{ id: j.next.id, name: both ? quotedWords(j.next.text) : j.next.label, text: j.next.text }} join={edit.join} startOpen={act === "join"} heading={j.heading ? j.first.text : undefined} from={row.id} unjoin={edit.unjoinRows} onDone={onActDone} />;
               })()}
               {edit.split && /\S\s+\S/.test(row.text) && <SplitRow rfpId={rfpId} row={{ id: row.id, name: row.label, text: row.text, kind: row.kind, heading_level: row.heading_level }} split={edit.split} unsplit={edit.unsplit} startOpen={act === "split"} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} words={row.text} remove={edit.remove} restore={edit.restore} onRemoved={onClose} />
@@ -1670,17 +1672,23 @@ function Artifacts({ artifacts, rfpId, actorId, addArtifact, people, reminders =
  */
 /** On 83 rows a standing "…" is loud: it shows on the row under the pointer or the cursor, while its menu is open, and always on touch. */
 /**
- * The pair Join with next acts on for a row: the row and the row below, neither a heading; or (D-427) a heading and
- * the question cut from the same passage, from either row of the pair.
+ * The pair Join with next acts on for a row: the row and the row below, neither a heading or (D-564) both headings; or
+ * (D-427) a heading and the question cut from the same passage, from either row of the pair.
  */
 export function joinPair(row: RequirementView, above: RequirementView | null, below: RequirementView | null): { first: RequirementView; next: RequirementView; heading: boolean } | null {
   const pair = (h: RequirementView, q: RequirementView) => !h.sent_section && isTitlePair({ kind: h.kind, passage_ids: h.passages }, { kind: q.kind, passage_ids: q.passages });
   if (below && pair(row, below)) return { first: row, next: below, heading: true };
   // A question cut from the heading above joins back into it first; Join rows still joins it with the row below.
   if (above && pair(above, row)) return { first: above, next: row, heading: true };
-  if (row.kind !== "heading" && below && below.kind !== "heading") return { first: row, next: below, heading: false };
-  return null;
+  // D-564, D-569: any other row takes the row below it, of any kind; a section sent to an expert goes with it.
+  return below ? { first: row, next: below, heading: false } : null;
 }
+
+/** A heading's words as a dialog names it: in quotes, cut at a word past 60 characters. */
+const quotedWords = (text: string) => {
+  const t = text.trim();
+  return `“${t.length > 60 ? `${t.slice(0, 59).replace(/\s+\S*$/, "")}…` : t}”`;
+};
 
 /** The Join act's one name, the same in the row's menu and its detail. */
 export const joinName = (join: { next: RequirementView; heading: boolean }, row: RequirementView): string =>

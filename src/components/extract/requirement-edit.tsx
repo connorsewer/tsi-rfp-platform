@@ -300,11 +300,10 @@ export function RemoveRequirement({ rfpId, requirementId, name, words, remove, r
       const r = await remove(rfpId, fd);
       if (!r.ok) return setError(r.message);
       const message = `Removed: ${firstWords(words)}`;
-      if (restore) offer({ message, undo: async () => { const u = await restore(rfpId, requirementId); router.refresh(); return u; } });
+      if (restore) offer({ message, undo: async () => { const u = await restore(rfpId, requirementId); if (!u.ok) router.refresh(); return u; } });
       else toast(message);
       setOpen(false);
       onRemoved();
-      router.refresh();
     });
   };
   return (
@@ -392,7 +391,7 @@ export function JoinWithNext({ label, rfpId, requirementId, name, next, join, st
           )}
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <Button pending={pending} onClick={() => run(join, { requirement_id: requirementId, next_id: next.id }, () => { setOpen(false); onDone?.(); }, undefined, { undo: heading === undefined ? undefined : unjoin })}>
+            <Button pending={pending} onClick={() => run(join, { requirement_id: requirementId, next_id: next.id }, () => { setOpen(false); onDone?.(); }, undefined, { undo: unjoin })}>
               Join
             </Button>
           </AlertDialogFooter>
@@ -451,10 +450,9 @@ export function SplitRow({ rfpId, row, split, unsplit, startOpen = false }: { rf
       if (!r.ok) return setError(r.message);
       const batch = r.batch;
       // Rule 9: the toast takes it back, while nobody has worked on either row since.
-      if (unsplit && batch) offer({ message: r.message, undo: async () => { const u = await unsplit(rfpId, batch); router.refresh(); return u; } });
+      if (unsplit && batch) offer({ message: r.message, undo: async () => { const u = await unsplit(rfpId, batch); if (!u.ok) router.refresh(); return u; } });
       else toast(r.message);
       setOpen(false);
-      router.refresh();
     });
   };
   return (
@@ -584,7 +582,7 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
     if (r.ok && undo) offer({ message: r.message, undo });
     else toast(r.message);
     if (r.ok) onDone();
-    router.refresh();
+    else router.refresh();
   };
   // Rule 9: the triggers never grey out; a press while one runs does nothing.
   const mark = (kind: string, level: string) => {
@@ -686,7 +684,6 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
  */
 export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: string; ids: string[]; people: Array<{ id: string; name: string }>; assign: Act; onDone: () => void }) {
   const [pending, start] = useTransition();
-  const router = useRouter();
   const give = (owner_id: string) => {
     if (pending) return;
     const fd = new FormData();
@@ -697,7 +694,6 @@ export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: 
       if (!r.ok) return void toast.error(r.message);
       toast(r.message);
       onDone();
-      router.refresh();
     });
   };
   return (
@@ -776,7 +772,7 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "g
           last = res.message;
         } else failed.push(rows.length === 1 ? res.message : `${r.name}: ${res.message}`);
       }
-      router.refresh();
+      if (!done) router.refresh();
       if (failed.length) return setError(failed.join(" "));
       const message = done === 1 ? last : `${done} gates made.`;
       if (unmark && made.length && made.length === done) offer({ message, undo: () => takeBack(unmark, made) });
@@ -849,7 +845,6 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "g
 /** D-209: a gate's category, changed from the gate's own panel. */
 export function GateCategory({ rfpId, gateId, category, change }: { rfpId: string; gateId: string; category: string; change: Act }) {
   const [pending, start] = useTransition();
-  const router = useRouter();
   const pick = (value: string) => {
     if (pending || value === category) return;
     const fd = new FormData();
@@ -859,7 +854,6 @@ export function GateCategory({ rfpId, gateId, category, change }: { rfpId: strin
       const r = await change(rfpId, fd);
       if (!r.ok) return void toast.error(r.message);
       toast(r.message);
-      router.refresh();
     });
   };
   return (
@@ -927,7 +921,7 @@ type GateRow = { id: string; name: string; text: string };
  * - Move under… (D-313, D-349): every heading in the document's order, indented by its level, or Top of the list. The
  *   rows go to the end of the one picked and keep their words, page link and gates.
  * - Make one gate from these… (D-402): two or more open gates become one, in a dialog.
- * - Join rows (D-282): rows next to each other in one file become one; the top row keeps its id.
+ * - Join rows (D-282, D-569): any rows picked become one; the row with work on it, else the first, keeps its id.
  * A refusal says why in a toast; a move or a join comes with Undo. On a touch screen it is a bottom sheet, never a
  * submenu inside a menu; both are drawn and CSS picks one, so the server and the browser agree. The menu and the sheet
  * are modal, and each press reads the pick from the current props, never a copy taken when they opened.
