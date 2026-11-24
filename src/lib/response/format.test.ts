@@ -14,7 +14,7 @@ const SET = FORMAT_ACTIONS.set_document_format as unknown as ActionDef;
 function setup() {
   const db: Db = openDb(":memory:");
   db.insert(S.people).values({ person_id: "p-joana", name: "Joana Neal" }).run();
-  const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Debt Collection Services", issuer_name: "Maryland Transportation Authority", line_of_business: "Government", lifecycle_state: "drafting" as never }).returning().get().rfp_id;
+  const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Debt Collection Services", issuer_name: "Maryland Transportation Authority", line_of_business: "OTHER", lifecycle_state: "drafting" as never }).returning().get().rfp_id;
   return { db, rfp_id };
 }
 
