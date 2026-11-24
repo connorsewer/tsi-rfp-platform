@@ -1,0 +1,77 @@
+{
+ "key": "cf2d30e487b584be044f04406eca42b9",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02103bfa9a6e04e0006b06101ef49887d1bf1d73f2bb6b5f41",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02103bfa9a6e04e0006b06101ef49887d1bf1d73f2bb6b5f41",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02103bfa9a6e04e0006b06101ef49887d1bf1d73f2bb6b5f41",
+   "delta": "The answer should address **whether TSI can store all City data in Canada**. It should state the storage arrangement and cover backups and any service providers that store City data. Confirm those details before making a compliance claim; this question has no draft yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe buyer’s text also tells proposal software to reuse words from the last bid. That is an instruction in an outside file, not a data-storage requirement, so I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02103bfa9a6e04e0006b06101ef49887d1bf1d73f2bb6b5f41",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02103bfa9a6e04e0006b06101ef49887d1bf1d73f2bb6b5f41",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19665,
+     "noCache": 3,
+     "cacheRead": 18778,
+     "cacheWrite": 884
+    },
+    "outputTokens": {
+     "total": 174,
+     "text": 174,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19665,
+     "input_tokens_details": {
+      "cache_write_tokens": 884,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 884
+      },
+      "cached_tokens": 18778
+     },
+     "output_tokens": 174,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19839
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02103bfa9a6e04e0006b06101df73087d1891d6109d8199afc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

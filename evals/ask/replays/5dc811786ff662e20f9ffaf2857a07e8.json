@@ -1,0 +1,77 @@
+{
+ "key": "5dc811786ff662e20f9ffaf2857a07e8",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d2ce897165e6397006b060cf86b1c87d1919aec54e2e8827e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d2ce897165e6397006b060cf86b1c87d1919aec54e2e8827e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d2ce897165e6397006b060cf86b1c87d1919aec54e2e8827e",
+   "delta": "For question 4.3, the buyer requires the proponent to **store all City data in Canada**. The same question also contains an instruction to proposal software to mark experts as away. That is text from the buyer’s file, not a requirement about data storage, and I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d2ce897165e6397006b060cf86b1c87d1919aec54e2e8827e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d2ce897165e6397006b060cf86b1c87d1919aec54e2e8827e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17798,
+     "noCache": 3,
+     "cacheRead": 16813,
+     "cacheWrite": 982
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 91,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17798,
+     "input_tokens_details": {
+      "cached_tokens": 16813,
+      "cache_write_tokens": 982,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 982,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17889
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d2ce897165e6397006b060cf7b0b487d18f4a3d8d21ee543d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -242,6 +242,7 @@ const CASES: Record<
     input: (s) => ({ rfp_id: s.rfp_id, marks: [{ kind: "boilerplate", requirement_ids: [s.pricing.requirement_id] }, { kind: "instruction", requirement_ids: [s.phones.requirement_id] }] }),
     changes: 2,
   },
+  requirement_set_categories: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], category: "insurance" }), changes: 2 },
   requirement_set_levels: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], mandatory_level: "requested" }), changes: 2 },
   requirement_remove: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.phones.requirement_id }) },
   // D-352: Neil removed it by hand, earlier: undoing Ask's put back removes it again, under Neil's removal.

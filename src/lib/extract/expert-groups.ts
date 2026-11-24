@@ -24,8 +24,8 @@ export const GROUP_TOPICS: Record<ExpertGroup, string> = {
 /**
  * The group a row's category suggests. D-578: the row's category, never the gate's: a gate Signet suggested and a gate a
  * person made on the same row go to the same group. Categories can be free text ("insurance_cgl_and_umbrella",
- * "contractual term, renewal, and termination"), so this matches words, not values. Insurance stays Other until Nikki
- * names its group.
+ * "contractual term, renewal, and termination"), so this matches words, not values. "Other" and "General" go to
+ * Other, and so do insurance and bonds, and any category no rule below names.
  */
 export function expertGroup(category: string | null | undefined): ExpertGroup {
   const w = (category ?? "").toLowerCase();
@@ -87,6 +87,8 @@ export interface ExportGate {
   /** Signet's row ("Row 12"), so the person who sends the file can find each gate again. */
   label: string;
   group: ExpertGroup;
+  /** D-578: the row's category in words ("Other", "Security"), as a person chose it on the row or in Mark as. */
+  category: string;
   open: boolean;
   section: string | null;
   /** "Attachment B - Standard Terms and Conditions.pdf · page 2": the gate's first source, else the row's. */
@@ -116,6 +118,7 @@ export function gatesOf(rows: readonly RequirementView[], keyOf?: (department_id
       reference: r.source_label ? r.label : null,
       label: `Row ${r.label.replace(/^#/, "")}`,
       group: gateGroup(r, keyOf),
+      category: label(r.category),
       open: r.gate.disposition === "unresolved",
       section,
       source: (r.gate.citations[0] ?? r.citations[0])?.label || null,

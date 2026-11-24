@@ -564,14 +564,30 @@ async function levelsBack(rfpId: string, rows: ReadonlyArray<{ id: string; manda
   return { ok: true, message: rows.length === 1 ? "Put back as it was." : `Put ${rows.length} back as they were.` };
 }
 
-type PickedRow = { id: string; kind: string; heading_level: number | null; mandatory: string };
+/** D-578: the picked rows' category set back: one act per category they had before, since each act sets one. */
+async function categoriesBack(rfpId: string, rows: ReadonlyArray<{ id: string; category: string }>, set: Act): Promise<{ ok: boolean; message: string }> {
+  const groups = new Map<string, string[]>();
+  for (const r of rows) groups.set(r.category, [...(groups.get(r.category) ?? []), r.id]);
+  const failed: string[] = [];
+  for (const [category, ids] of groups) {
+    const fd = new FormData();
+    fd.set("requirement_ids", ids.join(","));
+    fd.set("category", category);
+    const r = await set(rfpId, fd);
+    if (!r.ok) failed.push(r.message);
+  }
+  if (failed.length) return { ok: false, message: failed.join(" ") };
+  return { ok: true, message: rows.length === 1 ? "Put back as it was." : `Put ${rows.length} back as they were.` };
+}
+
+type PickedRow = { id: string; kind: string; heading_level: number | null; mandatory: string; category: string };
 
 /**
  * The picked rows' kind and "How required", in one go: "Mark as" Question to answer, Instruction, Boilerplate or
  * Heading 1 to 4, and (D-306) "How required" Mandatory to Unknown. Each change offers Undo on its toast. A refusal or a
  * partial change comes back as a toast in a sentence. On a phone both lists share one bottom sheet (D-287).
  */
-export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: string; rows: PickedRow[]; change: Act; setLevels?: Act; onDone: () => void }) {
+export function MarkPicked({ rfpId, rows, change, setLevels, setCategories, onDone }: { rfpId: string; rows: PickedRow[]; change: Act; setLevels?: Act; setCategories?: Act; onDone: () => void }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const { offer } = useUndo();
@@ -606,6 +622,17 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
     const before = rows.filter((r) => r.kind !== "heading" && r.mandatory !== level);
     start(async () => finish(await setLevels(rfpId, fd), before.length ? () => levelsBack(rfpId, before, setLevels) : null));
   };
+  // D-578: the category a gate shows in the gates export, set on many rows at once. A heading keeps its own.
+  const setCategory = (category: string) => {
+    if (pending || !setCategories) return;
+    setOpen(false);
+    const fd = new FormData();
+    fd.set("requirement_ids", rows.map((r) => r.id).join(","));
+    fd.set("category", category);
+    const before = rows.filter((r) => r.kind !== "heading" && r.category !== category);
+    start(async () => finish(await setCategories(rfpId, fd), before.length ? () => categoriesBack(rfpId, before, setCategories) : null));
+  };
+  const categories = categoryOptions();
 
   if (phone) {
     const row = "flex h-11 w-full items-center rounded-sm px-2 text-left text-body outline-none hover:bg-surface-hover focus-visible:focus-ring";
@@ -638,6 +665,7 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
           <div className="min-h-0 overflow-y-auto">
             {group("Type", MARK_OPTIONS.map((o) => ({ key: o.label, label: o.label, run: () => mark(o.value, o.level) })))}
             {setLevels && group("Requirement level", LEVEL_OPTIONS.map((o) => ({ key: o.value, label: o.label, run: () => setLevel(o.value) })))}
+            {setCategories && group("Category", categories.map((o) => ({ key: o.value, label: o.label, run: () => setCategory(o.value) })))}
           </div>
         </SheetContent>
       </Sheet>
@@ -671,6 +699,21 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
                 </DropdownMenuItem>
               ))}
             </DropdownMenuGroup>
+          </>
+        )}
+        {setCategories && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>Category</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="max-h-[min(36rem,80dvh)] overflow-y-auto">
+                {categories.map((o) => (
+                  <DropdownMenuItem key={o.value} onClick={() => setCategory(o.value)}>
+                    {o.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
           </>
         )}
       </DropdownMenuContent>

@@ -96,6 +96,7 @@ export const unmarkGateAction = serverAction("gate_remove", (rfp_id: string, for
 /** Several requirements' kind at once: the ids come comma-separated in `requirement_ids`. */
 export const changeKindsAction = serverAction("requirement_set_kinds", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), kind: field(formData, "kind"), heading_level: level(formData) }));
 
+export const setCategoriesAction = serverAction("requirement_set_categories", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), category: field(formData, "category") }));
 export const setLevelsAction = serverAction("requirement_set_levels", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), mandatory_level: field(formData, "mandatory_level") }));
 
 /** D-545: `anyway` reads now, past scanned pages still being read. */

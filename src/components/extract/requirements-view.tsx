@@ -103,6 +103,8 @@ export interface EditActs {
   kinds: Act;
   /** D-306: How required on the picked rows. */
   levels?: Act;
+  /** D-578: Category on the picked rows. */
+  categories?: Act;
   /** D-174: the row below joined into this one. */
   join: Act;
   /** D-262: one row cut in two at a word, in its own words. */
@@ -309,8 +311,8 @@ function GateCell({ gate, narrow = false, usualClass, quiet = false }: { gate: R
     return (
       <span className="flex min-w-0 items-baseline gap-1.5">
         <span className="shrink-0 text-meta text-muted-foreground">Open gate</span>
-        {notSent(gate) && <NotSentWord />}
-        <GateBy gate={gate} dot={notSent(gate)} />
+        {/* D-578 (Design): on a phone "Not sent" is never the part cut off; who made the gate is in the row's pane. */}
+        {notSent(gate) ? <NotSentWord /> : <GateBy gate={gate} />}
       </span>
     );
   // The usual suggestion is said once in the count line; only a row that differs, or has an expert out, says more.
@@ -933,7 +935,7 @@ export function RequirementsView({
             {pickedGateable.length === 0 && pickedAlready > 0 && edit.markGate && <span className="shrink-0 px-1 text-foreground">{pickedAlready === 1 ? (picked.size === 1 ? "Already a gate" : "1 is already a gate") : pickedAlready === picked.size ? `All ${pickedAlready} are gates already` : `${pickedAlready} are gates already`}</span>}
             {/* D-535: one order at every width, the primary last. A narrow bar wraps rather than hiding an act. */}
             <PickedMore rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} gates={pickedOpenGates} move={edit.moveRows} unmove={edit.unmoveRows} join={edit.joinRows} unjoin={edit.unjoinRows} oneGate={edit.oneGate} separate={edit.separateGates} onDone={() => setPicked(new Set())} />
-            <MarkPicked rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level, mandatory: r.mandatory }))} change={edit.kinds} setLevels={edit.levels} onDone={() => setPicked(new Set())} />
+            <MarkPicked rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level, mandatory: r.mandatory, category: r.category }))} change={edit.kinds} setLevels={edit.levels} setCategories={edit.categories} onDone={() => setPicked(new Set())} />
           </span>
           )}
         </div>
