@@ -39,9 +39,9 @@ const fieldName = (f: AnswerField) => `${f.label} (${f.cell})`;
 function fieldOn(db: Db, i: { rfp_id: string; requirement_id: string; version: number; cell: string }): { q: Requirement; a: Answer; field: AnswerField } | string {
   const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
   if (typeof found === "string") return found;
-  const { q, a } = found;
-  const newest = currentResponse(db, q.requirement_id)!;
-  if (newest.response_item_id !== a.response_item_id) return `Version ${newest.version} of ${named(q)} was saved since. Read it first.`;
+  const { q } = found;
+  // The last write wins: a value lands on the newest version, which keeps whatever else was saved since.
+  const a = currentResponse(db, q.requirement_id)!;
   const field = fieldsOf(q).find((f) => f.cell === i.cell);
   if (!field) return `${named(q)} has no cell ${i.cell} to fill in the buyer's spreadsheet.`;
   return { q, a, field };

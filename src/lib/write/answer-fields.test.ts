@@ -120,12 +120,15 @@ describe("a row's other cells in the buyer's spreadsheet (D-563)", () => {
     const after = newest(c.db, customer.requirement_id);
     expect(after).toMatchObject({ version: 2, response_text: before.response_text, fields: { C4: "Birch Water District" }, edited_by: "neil", owner_approved_by: null });
     expect(after.status).not.toBe("approved");
-    // An older version shown on the page cannot be the one a field is set on.
-    expect(await runAction(ANSWER_FIELD_ACTIONS.answer_field_set, NEIL, { rfp_id: c.rfp_id, requirement_id: customer.requirement_id, version: 1, cell: "D4", value: "x" }, { db: c.db })).toMatchObject({ ok: false });
+    // A page that still shows version 1 (someone saved since): the last write wins, on the newest version, keeping what was saved since.
+    const joana: Principal = { ...NEIL, person_id: "p-joana", actor_id: "joana" };
+    expect(await runAction(ANSWER_FIELD_ACTIONS.answer_field_set, joana, { rfp_id: c.rfp_id, requirement_id: customer.requirement_id, version: 1, cell: "C4", value: "Delta Hospital" }, { db: c.db })).toMatchObject({ ok: true, version: 3 });
+    expect(newest(c.db, customer.requirement_id)).toMatchObject({ version: 3, response_text: before.response_text, fields: { C4: "Delta Hospital" } });
+    expect(answerDetail(c.db, c.rfp_id, customer.requirement_id)!.requirement.fields[0]).toMatchObject({ value: "Delta Hospital", by: "joana" });
     // A cell the row does not have is refused in a sentence.
-    expect(await runAction(ANSWER_FIELD_ACTIONS.answer_field_set, NEIL, { rfp_id: c.rfp_id, requirement_id: customer.requirement_id, version: 2, cell: "E4", value: "x" }, { db: c.db })).toMatchObject({ ok: false, message: expect.stringContaining("no cell E4") });
+    expect(await runAction(ANSWER_FIELD_ACTIONS.answer_field_set, NEIL, { rfp_id: c.rfp_id, requirement_id: customer.requirement_id, version: 3, cell: "E4", value: "x" }, { db: c.db })).toMatchObject({ ok: false, message: expect.stringContaining("no cell E4") });
     // Undo on the page sets the value from before, as the next version.
-    expect(await runAction(ANSWER_FIELD_ACTIONS.answer_field_set, NEIL, { rfp_id: c.rfp_id, requirement_id: customer.requirement_id, version: 2, cell: "C4", value: "" }, { db: c.db })).toMatchObject({ ok: true, version: 3 });
+    expect(await runAction(ANSWER_FIELD_ACTIONS.answer_field_set, NEIL, { rfp_id: c.rfp_id, requirement_id: customer.requirement_id, version: 3, cell: "C4", value: "" }, { db: c.db })).toMatchObject({ ok: true, version: 4 });
     expect(newest(c.db, customer.requirement_id).fields).toBeNull();
   });
 

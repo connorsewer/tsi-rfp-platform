@@ -10,7 +10,7 @@ import { plainText } from "@/lib/text/rich";
 import { Spinner } from "@/components/ui/spinner";
 import { monthDay, weekdayMonthDay } from "@/lib/format/date";
 import { SheetMarks, type SheetMarksView } from "@/components/write/sheet-marks";
-import { AnswerFields } from "@/components/write/answer-fields";
+import { AnswerFields, SLOT_HEADER } from "@/components/write/answer-fields";
 import { usd } from "@/lib/format/money";
 import Link from "@/components/ui/link";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -676,7 +676,7 @@ export default async function WriteAnswersPage({
                       bodyClassName="px-6 pt-4 pb-6"
                     >
                       {/* D-563: beside other cells to fill, the answer's own cell is named by the buyer's header. */}
-                      {r.answer_label && <p className="mb-1 text-table text-pretty [overflow-wrap:anywhere]">{r.answer_label}</p>}
+                      {r.answer_label && <p className={`mb-1 ${SLOT_HEADER}`}>{r.answer_label}</p>}
                       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-table text-muted-foreground">
                         <span className="tabular-nums">
                           Version {item.version} ·{" "}

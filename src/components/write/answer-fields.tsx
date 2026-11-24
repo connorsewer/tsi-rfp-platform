@@ -1,15 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
-import { HIT_Y } from "@/components/ui/hit-area";
+import { UNDO_TOAST_MS } from "@/components/shell/undo";
 import { Textarea } from "@/components/ui/textarea";
+import { FIELD_NOT_SAVED, FIELD_SAVING, FieldBox, type SaveField } from "@/lib/write/field-box";
 
 type Said = { ok: boolean; message: string };
-
-/** What a save needs from its box: the value saved last, a way to put a value back in it, and what to do when the save fails. */
-type Box = { saved: () => string; back: (v: string) => void; failed: () => void };
 
 /** One of the row's other cells, as the Draft page shows it; built on the server from the answer's version. */
 export interface AnswerFieldView {
@@ -24,13 +22,22 @@ export interface AnswerFieldView {
 /** The quiet control that takes a field off its row: words that say what it means, not a symbol. */
 export const TAKE_OFF = "Not ours to fill";
 
-const OFF = `${HIT_Y} shrink-0 rounded-xs text-meta text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:focus-ring`;
+/**
+ * A buyer's header over a cell to fill, the answer's and each field's alike, so the answer and its fields read as one
+ * set: the buyer's words as written, at the table size.
+ */
+export const SLOT_HEADER = "text-table text-pretty [overflow-wrap:anywhere]";
+
+// The words stay quiet; on touch the press area is 44 px tall, and the header row grows to hold it.
+const OFF = "ml-auto inline-flex shrink-0 items-center rounded-xs text-meta text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:focus-ring pointer-coarse:min-h-11";
+const LINE = "text-meta text-muted-foreground";
+const RETRY = "rounded-xs text-meta text-attention underline underline-offset-2 outline-none hover:text-foreground focus-visible:focus-ring pointer-coarse:min-h-11";
 
 /**
  * D-563. Under the answer, one box per cell the buyer's row also asks for, each under the buyer's header. A box saves
- * when the person leaves it, as the answer's next version, with an Undo that puts the value from before back. A header
- * like "Notes" cannot be read either way, so every box is shown as found, and Not ours to fill takes one off the row,
- * with an Undo; nothing is written to that cell then.
+ * when the person leaves it, and only when its words changed, as the answer's next version, with an Undo that puts the
+ * words from before back. A header like "Notes" cannot be read either way, so every box is shown as found, and Not ours
+ * to fill takes one off the row, with an Undo; nothing is written to that cell then.
  */
 export function AnswerFields({
   rfpId,
@@ -54,8 +61,8 @@ export function AnswerFields({
   putBack: (rfp_id: string, batch: string) => Promise<Said>;
 }) {
   const router = useRouter();
-  // The version a save goes on: the newest the page or a save has seen, so two boxes left one after the other both land.
-  // When the page's newest goes down (a redraft undone deletes a version), the page is right and the save's number is gone.
+  // The version a save goes on: the newest the page or a save has seen. The server sets the value on the newest version
+  // whatever this says, so the last write wins; it is kept current so the card's words name the right version.
   const newest = useRef(version);
   const shown = useRef(version);
   useEffect(() => {
@@ -65,37 +72,37 @@ export function AnswerFields({
   // Saves go one after another, so each reads the version the one before it wrote.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
-  const save = (cell: string, value: string, before: string, box: Box, said = true) => {
-    queue.current = queue.current.then(async () => {
-      const r = await set(rfpId, requirementId, newest.current, cell, value).catch((): Said => ({ ok: false, message: "That did not save. Reload the page and try again." }));
-      if (!r.ok) {
-        box.failed();
-        toast.error(r.message);
-        return;
-      }
-      if ("version" in r && r.version) newest.current = r.version;
-      if (said)
-        toast(r.message, {
-          action: {
-            label: "Undo",
-            onClick: () => {
-              // A value typed or set since this save stays: Undo takes back this save only.
-              if (box.saved() !== value) {
-                toast.error("That cell has changed since, so Undo left it as it is.");
-                return;
-              }
-              box.back(before);
-              save(cell, before, value, { ...box, failed: () => box.back(value) }, false);
+  const saver =
+    (cell: string, box: () => FieldBox): SaveField =>
+    (value, before, o) => {
+      const done = queue.current.then(async (): Promise<number | null> => {
+        const r = await set(rfpId, requirementId, newest.current, cell, value).catch((): Said => ({ ok: false, message: "That did not save. Check the connection and try again." }));
+        if (!r.ok) {
+          toast.error(r.message);
+          return null;
+        }
+        const written = "version" in r && r.version ? r.version : newest.current;
+        newest.current = written;
+        if (!o.undo)
+          toast(r.message, {
+            duration: UNDO_TOAST_MS,
+            action: {
+              label: "Undo",
+              onClick: () => {
+                if (!box().undo(value, before)) toast.error("That cell has changed since, so Undo left it as it is.");
+              },
             },
-          },
-        });
-      router.refresh();
-    });
-  };
+          });
+        router.refresh();
+        return written;
+      });
+      queue.current = done;
+      return done;
+    };
 
   const off = (cell: string) => {
     void takeOff(rfpId, requirementId, cell)
-      .catch((): Said => ({ ok: false, message: "That did not save. Reload the page and try again." }))
+      .catch((): Said => ({ ok: false, message: "That did not save. Check the connection and try again." }))
       .then((r) => {
         if (!r.ok) {
           toast.error(r.message);
@@ -106,15 +113,16 @@ export function AnswerFields({
           r.message,
           batch
             ? {
+                duration: UNDO_TOAST_MS,
                 action: {
                   label: "Undo",
                   onClick: () =>
                     void putBack(rfpId, batch)
-                      .catch((): Said => ({ ok: false, message: "That did not save. Reload the page and try again." }))
+                      .catch((): Said => ({ ok: false, message: "That did not save. Check the connection and try again." }))
                       .then((b) => (b.ok ? router.refresh() : toast.error(b.message))),
                 },
               }
-            : undefined,
+            : { duration: UNDO_TOAST_MS },
         );
         router.refresh();
       });
@@ -123,50 +131,61 @@ export function AnswerFields({
   return (
     <div className="flex flex-col gap-4">
       {fields.map((f) => (
-        <FieldBox key={f.cell} field={f} canWrite={canWrite} save={save} off={off} />
+        <FieldRow key={f.cell} field={f} version={version} canWrite={canWrite} saver={(box) => saver(f.cell, box)} off={off} />
       ))}
     </div>
   );
 }
 
-function FieldBox({
+function FieldRow({
   field,
+  version,
   canWrite,
-  save,
+  saver,
   off,
 }: {
   field: AnswerFieldView;
+  version: number;
   canWrite: boolean;
-  save: (cell: string, value: string, before: string, box: Box) => void;
+  saver: (box: () => FieldBox) => SaveField;
   off: (cell: string) => void;
 }) {
   const id = useId();
-  const [text, setText] = useState(field.value);
-  // The value saved last, so leaving the box unchanged saves nothing.
-  const saved = useRef(field.value);
-  // A value saved elsewhere (another writer, Ask's card, Undo) arrives with the refresh; it replaces the box unless the person is typing in it.
-  const [seen, setSeen] = useState(field.value);
-  if (seen !== field.value) {
-    setSeen(field.value);
-    if (text === seen) setText(field.value);
-  }
+  const [box] = useState(() => new FieldBox(field.value));
+  // The page's save closes over the newest props; the box, made once, calls whichever is current.
+  useEffect(() => box.connect(saver(() => box)));
+  const s = useSyncExternalStore(box.subscribe, box.get, box.get);
+
+  // A value saved elsewhere (another writer, Ask's card, Undo) and the version a save wrote arrive with the refresh.
+  useEffect(() => box.arrived(field.value, version), [box, field.value, version]);
+
+  // Leaving the page (a link, Back, Next question) takes the box away: it saves what was typed first. A reload or a
+  // closed tab asks the browser to keep the page while words are not saved.
   useEffect(() => {
-    saved.current = field.value;
-  }, [field.value]);
+    const unload = (e: BeforeUnloadEvent) => {
+      if (box.unsaved) e.preventDefault();
+    };
+    window.addEventListener("beforeunload", unload);
+    return () => {
+      window.removeEventListener("beforeunload", unload);
+      void box.leave();
+    };
+  }, [box]);
 
   if (!canWrite)
     return (
       <div className="flex flex-col gap-1">
-        <p className="text-table text-pretty [overflow-wrap:anywhere]">{field.label}</p>
+        <p className={SLOT_HEADER}>{field.label}</p>
         <p className="text-table whitespace-pre-wrap text-pretty [overflow-wrap:anywhere]">{field.value || <span className="text-muted-foreground">Nothing in this cell yet</span>}</p>
-        {field.changed && <p className="text-meta text-muted-foreground">{field.changed}</p>}
+        {field.changed && <p className={LINE}>{field.changed}</p>}
       </div>
     );
 
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <label htmlFor={id} className="min-w-0 text-table text-pretty [overflow-wrap:anywhere]">
+      {/* "Not ours to fill" keeps one place: the right end of the header's line, or a line of its own when the header fills it. */}
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <label htmlFor={id} className={`min-w-0 ${SLOT_HEADER}`}>
           {field.label}
         </label>
         <button type="button" className={OFF} onClick={() => off(field.cell)}>
@@ -175,28 +194,27 @@ function FieldBox({
       </div>
       <Textarea
         id={id}
-        value={text}
+        value={s.text}
         rows={1}
         maxLength={32000}
         className="min-h-9"
-        onChange={(e) => setText(e.target.value)}
-        onBlur={() => {
-          const value = text.trim();
-          const before = saved.current;
-          if (value === before) return;
-          saved.current = value;
-          save(field.cell, value, before, {
-            saved: () => saved.current,
-            back: (v) => {
-              saved.current = v;
-              setText(v);
-            },
-            // The words stay in the box, so leaving it again tries again.
-            failed: () => (saved.current = before),
-          });
+        onChange={(e) => box.type(e.target.value)}
+        onKeyDown={(e) => {
+          if (box.key({ key: e.key, shiftKey: e.shiftKey, altKey: e.altKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey, isComposing: e.nativeEvent.isComposing })) e.preventDefault();
         }}
+        onBlur={() => void box.leave()}
       />
-      {field.changed && <p className="text-meta text-muted-foreground">{field.changed}</p>}
+      <p className={LINE} aria-live="polite">
+        {s.status === "saving" ? (
+          FIELD_SAVING
+        ) : s.status === "failed" ? (
+          <button type="button" className={RETRY} onClick={() => void box.retry()}>
+            {FIELD_NOT_SAVED}
+          </button>
+        ) : (
+          field.changed
+        )}
+      </p>
     </div>
   );
 }
