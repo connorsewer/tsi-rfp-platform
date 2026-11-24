@@ -1,10 +1,11 @@
 import { and, eq, gt, gte, inArray, like, max, ne, notInArray, or, sql } from "drizzle-orm";
+import { answerWentOut } from "@/lib/export/receipts";
 import { notSignetsOwn } from "@/lib/domain/actor-kind";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { answer_outcome_marks, proposed_changes, requirements, response_items, sme_questions, source_references, submission_receipts, workflow_events } from "@/lib/domain/schema";
+import { answer_outcome_marks, proposed_changes, requirements, response_items, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
 import { sha256Hex } from "@/lib/text/hash";
 import { readySections } from "@/lib/write/sections";
 import { isApprovedStatus } from "@/lib/review/approved";
@@ -74,8 +75,7 @@ function touched(db: Db, e: WorkflowEventRow, row: typeof response_items.$inferS
     return "An expert was asked about it, so it stays.";
   if (db.select({ id: workflow_events.event_id }).from(workflow_events).where(and(eq(workflow_events.rfp_id, row.rfp_id), gt(workflow_events.sequence, e.sequence), EXPORTS)).get())
     return "The RFP was exported since, so this draft may be in a file someone has. It stays.";
-  const shipped = sql`exists (select 1 from json_each(${submission_receipts.shipped_response_item_ids}) where value = ${row.response_item_id})`;
-  if (db.select({ id: submission_receipts.submission_receipt_id }).from(submission_receipts).where(shipped).get()) return "It went out in a submission, so it stays.";
+  if (answerWentOut(db, row.response_item_id)) return "It went out in a submission, so it stays.";
   // A copy made from it (a reworded question, D-124) keeps it, unless that copy was withdrawn first: Undo takes the newest first.
   const copied = sql`exists (select 1 from json_each(${response_items.change_history}) where json_extract(value, '$.from_response_item_id') = ${row.response_item_id})`;
   if (db.select({ id: response_items.response_item_id }).from(response_items).where(and(eq(response_items.rfp_id, row.rfp_id), copied)).get()) return "Another answer was copied from it, so it stays.";

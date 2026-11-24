@@ -872,6 +872,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Parity is a build rule.** A guard fails the build when an exported server action has no definition and no stated reason for leaving it out. Every new button ships with its Ask door.
 - **Closed RFPs.** Every definition that takes an RFP refuses a closed one before the preview and before the run. Reopen, debrief and outcome are the exceptions, and each says so with a flag. The buttons get this refusal too.
   - **Amended 9 Oct (go/no-go summary).** Making the go/no-go summary, and sharing or withdrawing its link, work on a closed RFP too, since a no pursue closes the RFP and its summary is still worth reading. A CRM note of it does not.
+  - **Amended 24 Nov (D-572).** Taking a receipt back, and putting it back, work on a closed RFP too. The outcome stays, and the result says so.
 - **Rule 1.** The conversation gets one exception to `generateObject`, for streamed text with tools (AI-TASK-035: the SDK's `ToolLoopAgent` in `src/lib/ask/turn.ts`). It stays on the AI SDK and provider-neutral (AGENTS.md rule 1).
 - **Shape.** Ask is one conversation in three sizes: closed, a panel (⌘J) and full size (⌘⇧J). There is no new top-level page. It is called "Ask" and has no persona.
 - **Artifacts** are typed (brief, matrix, chart, checklist, draft) and drawn by the app.
@@ -3516,3 +3517,22 @@ Connor, 11-23 20:25Z, after the Nikki call: "imported finals feed it and only a 
 - **The Word case.** On the Receipt, when a Word or Excel working copy was downloaded after the last copy came back, one note says "The Library gets the words in Signet. If you changed the Word copy, bring it back to Signet first.", with "bring it back" linking to the Export page's For editing section. A note only: the receipt always records (D-545). The buyer's copy is not counted: it is made to send, not to edit.
 - **Not in this decision.** Bulk Reject and Add in From RFPs (PR A) and the list of CRM bids sent with no imported final (PR B). Record receipt has no Undo today (`undo: "none"`); that is not changed here.
 - No migration, schema or enum change. The policy row goes; Ask reads From RFPs, so its recordings may move.
+
+## D-572 · 2026-11-24 · Undo for Record receipt
+
+Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the carry, so it had to be possible to take one back. Plan: /mnt/project-files/library-inventory/receipt-undo-plan.md, rev 3, with Code and Design adversarial reads.
+
+- **Withdrawn, never deleted.** `submission_receipts` gets `withdrawn_at` and `withdrawn_by` (migration 0115). `lib/export/receipts.ts` is the one way to read or write receipts, and it leaves a taken-back receipt out, so the receipt reads as never recorded everywhere. `receipts.guard.test.ts` fails on any other file that names the table.
+- **What comes back.** Each part comes back only while it still holds what the receipt left.
+  - The RFP's state, lifecycle, submission state and blocker come back. `recordReceipt` now keeps the state before it on its event. The state stays, and the result says why, when another live receipt is on record, when an outcome was recorded, when the state changed since, or when the receipt is older than that record.
+  - The carry's writes for the answers only this receipt sent come back. An update gets its words before as the next version and keeps its trust, and an entry the carry added is archived. One edited since stays, by name. An answer another live receipt names stays sent, with its carry. The carry's undone decisions do not count as decided (`undecidedEventIds`), so a later receipt carries them again.
+  - From RFPs: the answers leave it at once.
+  - A person's own Add or Dismiss stays (it has its own Undo). A draft that used the carried words keeps them. Rechecks stay on the record. A date written to Zoho stays there, and the result says "Zoho still shows the submitted date."
+- **Putting it back.** The same record comes back, with the carried words and the state, while nothing has changed them since. Version numbers go up, because history is never rewritten.
+- **Acts.**
+  - `submission_record_receipt` is now `undo: "reversed"`: Undo this turn, and the toast's Undo after Record receipt.
+  - `submission_receipt_take_back` is a confirm act. In Ask the person presses it; the AI never takes a receipt back on its own.
+  - `submission_receipt_put_back` is its Undo.
+  - Both are closedOk (D-181).
+- **Page.** The Receipt card has "Take back this receipt": one press, no confirm, and the toast says what came back, with Undo. A taken-back receipt leaves one quiet line: "Receipt taken back by <name>, <date>."
+- **The carry and the Undo cannot interleave.** Both run synchronously on the one database connection, so each reads and writes in one go.

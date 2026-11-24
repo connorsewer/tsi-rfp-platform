@@ -11,6 +11,8 @@ import { addedProposalsFor } from "@/lib/library/proposal-upload";
 import { lineSentences, withLineNote } from "@/lib/rfp/open-work-cards";
 import { rfpOpenWork } from "@/lib/rfp/open-work-lines";
 import { copyOutSinceBack } from "@/lib/export/copy-out";
+import { withdrawnReceipts } from "@/lib/export/receipts";
+import { takeBackPreview } from "@/lib/export/receipt-undo";
 
 /** The next act around submission, in order; null once the outcome is on the record. */
 export type SubmissionNext = "start_final_qa" | "sign_off_final_qa" | "clear_blocking" | "authorize" | "record_receipt" | "record_outcome";
@@ -58,7 +60,10 @@ export function submissionPage(db: Db, rfp_id: string) {
                 : null;
   // D-566: a working copy out in Word or Excel since the last one came back; the Receipt notes it.
   const copyOut = copyOutSinceBack(db, rfp_id);
-  return { rfp, roster, checklist, lineWords, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, files, names, contents, counted, met, next, added, copyOut };
+  // D-572: what Take back says it would do, and the last receipt taken back when none is on record.
+  const takeBack = receipt ? takeBackPreview(db, receipt.submission_receipt_id) : null;
+  const takenBack = receipt ? null : (withdrawnReceipts(db, rfp_id)[0] ?? null);
+  return { rfp, roster, checklist, lineWords, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, files, names, contents, counted, met, next, added, copyOut, takeBack, takenBack };
 }
 
 export type SubmissionPage = NonNullable<ReturnType<typeof submissionPage>>;

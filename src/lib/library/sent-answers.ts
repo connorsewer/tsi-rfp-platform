@@ -1,6 +1,6 @@
-import { and, eq, gte } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { submission_receipts } from "@/lib/domain/schema";
+import type { Tx } from "@/lib/domain/tx";
+import { liveReceipts } from "@/lib/export/receipts";
 
 /**
  * D-566: only what TSI sent feeds the library. An answer approved while a bid is drafted is not final,
@@ -11,11 +11,17 @@ import { submission_receipts } from "@/lib/domain/schema";
  * `since` is the carry's own cut-off (`CARRY_STARTS`): it never writes an old receipt into the library by itself. From
  * RFPs takes every receipt.
  */
-export function sentAnswerIds(db: Db, opts: { rfp_id?: string; since?: string } = {}): Set<string> {
-  const rows = db
-    .select({ ids: submission_receipts.shipped_response_item_ids })
-    .from(submission_receipts)
-    .where(and(opts.since ? gte(submission_receipts.submitted_at, opts.since) : undefined, opts.rfp_id ? eq(submission_receipts.rfp_id, opts.rfp_id) : undefined))
-    .all();
-  return new Set(rows.flatMap((r) => r.ids));
+export function sentAnswerIds(db: Db | Tx, opts: { rfp_id?: string; since?: string } = {}): Set<string> {
+  return new Set(sentBy(db, opts).keys());
+}
+
+/**
+ * D-572: each sent answer and the newest live receipt that names it. The carry tags its write with that receipt, so taking a
+ * receipt back reverses only what it alone sent.
+ */
+export function sentBy(db: Db | Tx, opts: { rfp_id?: string; since?: string } = {}): Map<string, string> {
+  const out = new Map<string, string>();
+  // Newest first, so the first receipt to name an answer is the newest.
+  for (const r of liveReceipts(db, opts)) for (const id of r.shipped_response_item_ids) if (!out.has(id)) out.set(id, r.submission_receipt_id);
+  return out;
 }

@@ -28,6 +28,8 @@ import { finalQaStatus, signOffFinalQa, signOffRefusal, startFinalQa, startRefus
 import { doneCounts } from "@/lib/review/question-done";
 import { howFrom } from "./placement-words";
 import { responseRead, startResponseRead } from "./response-read";
+import { putBackReceipt, takeBackPreview, takeBackReceipt } from "./receipt-undo";
+import { latestLiveReceipt, receiptById, withdrawnReceipts } from "./receipts";
 import {
   authorizeSubmission,
   confirmNoArtifacts,
@@ -59,6 +61,9 @@ type Preview = ActionPreview | ActionRefusal;
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 // "Mine" counts and the Today queue read the submission, so Today refreshes with the RFP.
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
+
+/** D-572: the receipt named, else the RFP's newest live one. */
+const receiptOf = (db: Db, i: { rfp_id: string; receipt_id?: string }) => i.receipt_id ?? latestLiveReceipt(db, i.rfp_id)?.submission_receipt_id;
 
 const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
 const nope = (message: string) => refuse("invalid_input", message);
@@ -222,7 +227,8 @@ export const SUBMISSION_ACTIONS = {
     title: "Authorize the submission",
     class: "line",
     who: "writer",
-    undo: "none",
+    // D-572: Undo takes the receipt back (lib/export/receipt-undo.ts).
+    undo: "reversed",
     input: z.object({
       rfp_id,
       submission_method: z.enum(SUBMISSION_METHOD, { error: "Pick how this is being submitted." }),
@@ -244,7 +250,8 @@ export const SUBMISSION_ACTIONS = {
     title: "Record the receipt",
     class: "line",
     who: "writer",
-    undo: "none",
+    // D-572: Undo takes the receipt back (lib/export/receipt-undo.ts).
+    undo: "reversed",
     input: z.object({
       rfp_id,
       submission_method: z.enum(SUBMISSION_METHOD, { error: "Pick how it was submitted." }),
@@ -260,6 +267,59 @@ export const SUBMISSION_ACTIONS = {
         ok: true,
         message: r.value.confirmation_identifier ? `Receipt recorded: ${r.value.confirmation_identifier}.` : "Receipt recorded. Delivery reads unknown until there is a confirmation number.",
       };
+    },
+  }),
+
+  /**
+   * D-572: takes a recorded receipt back. The person presses it (a confirm card in Ask): the AI never takes a receipt back
+   * on its own. Its own Undo puts the receipt back.
+   */
+  submission_receipt_take_back: defineAction({
+    name: "submission_receipt_take_back",
+    title: "Take back the receipt",
+    describe: "Takes a recorded submission receipt back, so its answers leave From RFPs and what the library took from them goes back.",
+    class: "confirm",
+    who: "writer",
+    undo: "reversed",
+    closedOk: true,
+    // The press alone is the person's word.
+    person: [],
+    input: z.object({ rfp_id, receipt_id: z.string().min(1).optional().describe("The receipt's id, from the RFP's Checklist page; left out, the RFP's newest receipt.") }),
+    preview: (i, { db }) => {
+      const id = receiptOf(db, i);
+      const p = id ? takeBackPreview(db, id) : { ok: false as const, message: "This RFP has no receipt on record." };
+      if (!p.ok) return nope(p.message);
+      return { says: p.says, shows: { answers_leaving: p.leaving }, versions: { [`receipt:${id}`]: digest(receiptById(db, id!)?.withdrawn_at ?? null) } };
+    },
+    refresh: (i) => [...rfpAndToday(i), "/content/inbox"],
+    run: (i, { db, principal }): Said => {
+      const id = receiptOf(db, i);
+      return id ? takeBackReceipt(db, { receipt_id: id, actor_id: principal.actor_id }) : { ok: false, message: "This RFP has no receipt on record." };
+    },
+  }),
+
+  /** D-572: puts a taken-back receipt back, the same record: the Undo of Take back the receipt. */
+  submission_receipt_put_back: defineAction({
+    name: "submission_receipt_put_back",
+    title: "Put the receipt back",
+    describe: "Puts a receipt that was taken back on record again, with what the library took from its answers.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    back: { act: "submission_receipt_take_back" },
+    closedOk: true,
+    input: z.object({ rfp_id, receipt_id: z.string().min(1).optional().describe("The receipt's id; left out, the RFP's receipt taken back last.") }),
+    preview: (i, { db }) => {
+      const id = i.receipt_id ?? withdrawnReceipts(db, i.rfp_id)[0]?.submission_receipt_id;
+      const r = id ? receiptById(db, id) : undefined;
+      if (!r?.withdrawn_at) return nope("This RFP has no receipt that was taken back.");
+      return { says: `Put the receipt back: ${count(r.shipped_response_item_ids.length, "answer")} join From RFPs again`, shows: { answers: r.shipped_response_item_ids.length }, versions: { [`receipt:${r.submission_receipt_id}`]: digest(r.withdrawn_at) } };
+    },
+    lasting: "The receipt is on record again, and the library takes back the words it gave back while nobody has changed them.",
+    refresh: (i) => [...rfpAndToday(i), "/content/inbox"],
+    run: (i, { db, principal }): Said => {
+      const id = i.receipt_id ?? withdrawnReceipts(db, i.rfp_id)[0]?.submission_receipt_id;
+      return id ? putBackReceipt(db, { receipt_id: id, actor_id: principal.actor_id }) : { ok: false, message: "This RFP has no receipt that was taken back." };
     },
   }),
 

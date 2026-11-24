@@ -1,4 +1,5 @@
 import { expertQuestionText } from "@/lib/governance/expert-text";
+import { latestLiveReceipt } from "@/lib/export/receipts";
 import { currentTierAssignment } from "@/lib/decide/tier";
 import { count } from "@/lib/format/count";
 import { monthDay, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
@@ -26,7 +27,6 @@ import {
   rfp_opportunities,
   sme_questions,
   submission_authorizations,
-  submission_receipts,
   triage_decision_packages,
   workflow_events,
 } from "@/lib/domain/schema";
@@ -1875,7 +1875,7 @@ function crmOutcomeAct(rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId
 /** record_receipt: marked submitted, and no receipt on the record yet. */
 function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string): Draft | null {
   if (rfp.lifecycle_state !== "submitted" && rfp.submission_state !== "submitted_unconfirmed") return null;
-  if (db.select({ id: submission_receipts.submission_receipt_id }).from(submission_receipts).where(eq(submission_receipts.rfp_id, rfp.rfp_id)).get()) return null;
+  if (latestLiveReceipt(db, rfp.rfp_id)) return null;
   return {
     ...base,
     id: `record_receipt:${rfp.rfp_id}`,

@@ -1,4 +1,5 @@
 import { log } from "@/lib/log/logger";
+import { rfpsWithLiveReceipt } from "@/lib/export/receipts";
 import { policy } from "@/config/policy";
 import { createHash } from "node:crypto";
 import { diffWords } from "diff";
@@ -124,10 +125,17 @@ export function issuerNamedIn(issuer: string, text: string): string | null {
 
 /** Candidate ids a person already decided: added, used for an update, or dismissed. Edit proposals share them. */
 export function decidedIds(db: Db): Set<string> {
+  // D-572: a carry decision a taken-back receipt undid does not count, so the answer comes back with a new receipt.
   const rows = db
     .select({ c: sql<string>`json_extract(${workflow_events.metadata}, '$.candidate')` })
     .from(workflow_events)
-    .where(and(inArray(workflow_events.event_type, [...DECIDED_EVENTS]), sql`json_extract(${workflow_events.metadata}, '$.candidate') IS NOT NULL`))
+    .where(
+      and(
+        inArray(workflow_events.event_type, [...DECIDED_EVENTS]),
+        sql`json_extract(${workflow_events.metadata}, '$.candidate') IS NOT NULL`,
+        sql`not exists (select 1 from workflow_events w, json_each(w.metadata, '$.undecided') j where w.event_type = 'submission.receipt_withdrawn' and j.value = ${workflow_events.event_id} and not exists (select 1 from workflow_events r where json_extract(r.metadata, '$.reverses') = w.event_id))`,
+      ),
+    )
     .all();
   return new Set(rows.map((r) => r.c));
 }
@@ -474,7 +482,7 @@ export function approvalsAwaitReceipt(db: Db): boolean {
     .where(
       and(
         inArray(response_items.status, [...APPROVED_STATUSES]),
-        sql`${response_items.rfp_id} not in (select rfp_id from submission_receipts)`,
+        sql`${response_items.rfp_id} not in ${rfpsWithLiveReceipt}`,
         notPractice(response_items.rfp_id),
         notDuplicate(response_items.rfp_id),
       ),

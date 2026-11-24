@@ -204,6 +204,8 @@ const EVENT_LABEL: Record<string, string> = {
   "submission.reminder_marked": "Checklist reminder marked done or not done",
   "submission.authorized": "Submission authorized",
   "submission.receipt_recorded": "Submission receipt recorded",
+  "submission.receipt_withdrawn": "Submission receipt taken back",
+  "submission.receipt_restored": "Submission receipt put back",
   "outcome.recorded": "Outcome recorded",
   "outcome.debrief_recorded": "Debrief recorded",
   "outcome.notes_read": "Notice or debrief notes read",

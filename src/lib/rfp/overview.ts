@@ -1,4 +1,5 @@
 import { asksLive } from "./deadline-state";
+import { liveReceipts } from "@/lib/export/receipts";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { fieldRow, settledField, settledValue } from "@/lib/extract/field-value";
 import type { Db } from "@/lib/domain/db";
@@ -10,7 +11,6 @@ import {
   requirements,
   response_items,
   source_references,
-  submission_receipts,
   workflow_events,
   zoho_rfp_records,
 } from "@/lib/domain/schema";
@@ -450,7 +450,8 @@ function measures(db: Db, frame: RfpFrame, spend: RfpOverview["spend"], now: Dat
       out.push({ key: "days", figure: n(left), of: null, label: left === 1 ? "Day left" : "Days left", sub: weekdayMonthDay(rfp.submission_deadline), href: `${root}/plan`, aria: `${count(left, "day")} left to the deadline, ${weekdayMonthDay(rfp.submission_deadline)}` });
   }
   if (closed) {
-    const receipt = db.select({ at: submission_receipts.submitted_at }).from(submission_receipts).where(eq(submission_receipts.rfp_id, rfp.rfp_id)).orderBy(asc(submission_receipts.submitted_at)).get();
+    const first = liveReceipts(db, { rfp_id: rfp.rfp_id, order: "oldest" })[0];
+    const receipt = first && { at: first.submitted_at };
     if (receipt) {
       const days = Math.max(0, Math.round((startOf(receipt.at) - startOf(rfp.created_at)) / DAY_MS));
       out.push({ key: "days", figure: n(days), of: null, label: "Days, intake to submit", sub: `submitted ${monthDay(receipt.at)}`, href: `${root}/timeline`, aria: `${count(days, "day")} from intake to submission` });

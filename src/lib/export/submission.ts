@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { insertReceipt, latestLiveReceipt, type Receipt } from "@/lib/export/receipts";
 import { isDone } from "@/lib/rfp/lifecycle";
 import fs from "node:fs";
 import path from "node:path";
@@ -6,8 +7,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import {
-  bid_decisions, outcome_records, rfp_opportunities, submission_authorizations, submission_receipts,
-  workflow_events,
+  bid_decisions, outcome_records, rfp_opportunities, submission_authorizations, workflow_events,
 } from "@/lib/domain/schema";
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
 import { carryQuietly } from "@/lib/library/carry";
@@ -421,7 +421,7 @@ export function latestAuthorization(db: Db, rfp_id: string) {
   return db.select().from(submission_authorizations).where(eq(submission_authorizations.rfp_id, rfp_id)).orderBy(desc(submission_authorizations.authorized_at)).get();
 }
 export function latestReceipt(db: Db, rfp_id: string) {
-  return db.select().from(submission_receipts).where(eq(submission_receipts.rfp_id, rfp_id)).orderBy(desc(submission_receipts.submitted_at)).get();
+  return latestLiveReceipt(db, rfp_id);
 }
 export function latestOutcome(db: Db, rfp_id: string) {
   return db.select().from(outcome_records).where(eq(outcome_records.rfp_id, rfp_id)).orderBy(desc(outcome_records.confirmed_at)).get();
@@ -559,7 +559,7 @@ export const AUTHORIZED_OUTSIDE = "Authorized outside Signet.";
  * Evidence of a submission a person made elsewhere. Nothing is sent from here. D-545: no authorization in Signet is
  * needed first; the event says so. Works from any state, so a bid sent early is recorded as sent.
  */
-export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submission_receipts.$inferSelect> {
+export function recordReceipt(db: Db, input: ReceiptInput): Result<Receipt> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
   if (!rfp) return { ok: false, error: "No such RFP." };
   if (!input.submitted_by.trim()) return { ok: false, error: "Name the person who submitted it." };
@@ -572,21 +572,17 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
   const approved = latestResponses(db, input.rfp_id, { approvedOnly: true });
   const unapproved = [...latestResponses(db, input.rfp_id)].filter(([q]) => !approved.has(q)).map(([, r]) => r.response_item_id);
   const shipped = [...[...approved.values()].map((r) => r.response_item_id), ...unapproved];
-  const row = db
-    .insert(submission_receipts)
-    .values({
-      rfp_id: input.rfp_id,
-      submitted_at: input.submitted_at ?? new Date().toISOString(),
-      submission_method: input.submission_method,
-      submitted_by: input.submitted_by.trim(),
-      confirmation_type: input.confirmation_type,
-      confirmation_identifier: identifier,
-      evidence_references: input.evidence_references.map((e) => e.trim()).filter(Boolean),
-      shipped_response_item_ids: shipped,
-      delivery_status: identifier ? "submitted" : "unknown",
-    })
-    .returning()
-    .get();
+  const row = insertReceipt(db, {
+    rfp_id: input.rfp_id,
+    submitted_at: input.submitted_at ?? new Date().toISOString(),
+    submission_method: input.submission_method,
+    submitted_by: input.submitted_by.trim(),
+    confirmation_type: input.confirmation_type,
+    confirmation_identifier: identifier,
+    evidence_references: input.evidence_references.map((e) => e.trim()).filter(Boolean),
+    shipped_response_item_ids: shipped,
+    delivery_status: identifier ? "submitted" : "unknown",
+  });
 
   // Any open state -> submitted -> awaiting_outcome, in one write. The event keeps both ends. One already sent or closed
   // keeps its state: the receipt adds evidence, it never moves an outcome back.
@@ -607,7 +603,7 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
     reason: authorized ? null : AUTHORIZED_OUTSIDE,
     related_object_type: "submission_receipt",
     related_object_id: row.submission_receipt_id,
-    metadata: { through_state: "submitted", authorized_in_signet: authorized, confirmation_type: row.confirmation_type, confirmation_identifier: identifier, evidence_references: row.evidence_references, shipped_answers: shipped.length, unapproved, no_decision: noDecision(db, input.rfp_id) },
+    metadata: { through_state: "submitted", authorized_in_signet: authorized, before: { submission_state: rfp.submission_state, blocker: rfp.blocker }, after: { submission_state: identifier ? "confirmed" : "submitted_unconfirmed" }, confirmation_type: row.confirmation_type, confirmation_identifier: identifier, evidence_references: row.evidence_references, shipped_answers: shipped.length, unapproved, no_decision: noDecision(db, input.rfp_id) },
   });
   // D-226: the approvals that went out reach the library.
   carryQuietly(db, { rfp_id: input.rfp_id }, (err) => log.error("library", "carrying a package's approvals failed", { err }));

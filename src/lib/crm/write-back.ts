@@ -1,8 +1,9 @@
-import { and, desc, eq, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
+import { liveReceipts } from "@/lib/export/receipts";
 import { typeByRule } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
-import { bid_decisions, outcome_records, people, rfp_opportunities, submission_receipts, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { bid_decisions, outcome_records, people, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { IMPORTED_DECISIONS, ZOHO_IMPORT_ACTOR, zohoInstant, type ZohoRow } from "@/lib/rfp/zoho-import";
 import { workedRfpIds } from "@/lib/rfp/worked";
 import { CRM_SYNC_ACTOR, type CrmAdapter, type CrmUpdate, type CrmUser } from "./adapter";
@@ -399,12 +400,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
       .map((d) => d.rfp_id),
   );
   const submittedAt = new Map<string, string>();
-  for (const r of db
-    .select({ rfp_id: submission_receipts.rfp_id, submitted_at: submission_receipts.submitted_at })
-    .from(submission_receipts)
-    .where(inArray(submission_receipts.rfp_id, ids))
-    .orderBy(desc(submission_receipts.submitted_at))
-    .all()) {
+  for (const r of liveReceipts(db, { rfp_ids: ids })) {
     if (!submittedAt.has(r.rfp_id)) submittedAt.set(r.rfp_id, r.submitted_at);
   }
   const written = lastWritten(db);
