@@ -16,11 +16,11 @@ import { activeDepartments } from "@/lib/people/departments";
  */
 function setup() {
   const db = openDb(":memory:");
-  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "Uni", lifecycle_state: "package_ready" }).returning().get();
+  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "Example County", lifecycle_state: "package_ready" }).returning().get();
   const row = (ordinal: number, text: string) =>
     db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal, source_label: `${ordinal}`, category: "security", kind: "instruction", mandatory_level: "mandatory", requirement_text: text, normalized_requirement: text }).returning().get();
-  const signet = row(1, "Contractor will safeguard University Records under the security controls in UTS165.");
-  const person = row(2, "Contractor will give written notice of any impermissible use within one business day.");
+  const signet = row(1, "The vendor will protect client records under its written security controls.");
+  const person = row(2, "The vendor will report any misuse of client records within two business days.");
   // Signet's model writes its own words for a category; a person-made gate takes the row's.
   db.insert(S.requirement_gates).values({ rfp_id: rfp.rfp_id, requirement_id: signet.requirement_id, gate_category: "contract and legal review", system_classification: "unresolved", system_rationale: "Needs review.", confidence: 0.7 }).run();
   expect(markGate(db, { rfp_id: rfp.rfp_id, requirement_id: person.requirement_id, actor_id: "nikki.parker" }).ok).toBe(true);
@@ -32,7 +32,8 @@ describe("one routing rule for a gate (D-578)", () => {
     const { db, rfp_id } = setup();
     const [a, b] = exportGates(db, rfp_id);
     expect([a.group, b.group]).toEqual(["it", "it"]);
-    expect(suggestedDepartment(db, "security")).toEqual(suggestedDepartment(db, "security"));
+    const it_ = activeDepartments(db).find((d) => d.key === "it")!;
+    expect(suggestedDepartment(db, "security")?.department_id).toBe(it_.department_id);
   });
 
   it("a department chosen as the row's Expert decides its gate's group", () => {

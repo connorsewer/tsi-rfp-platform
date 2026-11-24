@@ -24,8 +24,8 @@ export const GROUP_TOPICS: Record<ExpertGroup, string> = {
 /**
  * The group a row's category suggests. D-578: the row's category, never the gate's: a gate Signet suggested and a gate a
  * person made on the same row go to the same group. Categories can be free text ("insurance_cgl_and_umbrella",
- * "contractual term, renewal, and termination"), so this matches words, not values. Insurance stays Other until Nikki
- * names its group.
+ * "contractual term, renewal, and termination"), so this matches words, not values. "Other" and "General" go to
+ * Other, and so do insurance and bonds, and any category no rule below names.
  */
 export function expertGroup(category: string | null | undefined): ExpertGroup {
   const w = (category ?? "").toLowerCase();
