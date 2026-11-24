@@ -59,7 +59,7 @@ export function levelFor(kind: string, level: RequirementInput["heading_level"])
   return (HEADING_LEVELS as readonly number[]).includes(n) ? (n as HeadingLevel) : undefined;
 }
 
-/** The most words a person may make one row hold. */
+/** The most words a person may write into one row (Add, Edit). A join or a split has no such rule (D-577, D-538). */
 export const ROW_MAX_CHARS = 8000;
 
 /**
@@ -464,8 +464,8 @@ export function joinWithNext(db: Db, input: Via & { rfp_id: string; requirement_
   // D-569: and when the next row has the work, it is the row kept, as a picked pair does.
   const d = requirementDependents(db, next.requirement_id);
   if (isTitlePair(r, next) || r.kind === "heading" || next.kind === "heading" || hangsOff(d)) return joinRows(db, { rfp_id: input.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id], actor_id: input.actor_id, via: input.via });
+  // D-577: a join has no length rule: its words are the rows' own words, as the reader may keep a long clause whole.
   const text = joinedText(db, [r, next]);
-  if (tooLong(text)) return { ok: false, message: "Together they are too long for one question." };
   const correlation_id = randomUUID();
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
   const source_reference_ids = [...new Set([...r.source_reference_ids, ...next.source_reference_ids])];
@@ -592,7 +592,6 @@ export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: reado
       !sectionSent(db, heading) &&
       !db.select({ id: requirements.requirement_id, status: requirements.status }).from(requirements).where(eq(requirements.parent_requirement_id, heading.requirement_id)).all().some((c) => c.id !== question.requirement_id && c.status !== REMOVED_STATUS);
     if (clean) {
-      if (tooLong(text, question.requirement_text)) return "Together they are too long for one question.";
       // A question a person moved under the heading goes back to the heading's own section.
       const parent = question.parent_requirement_id === heading.requirement_id ? { parent_requirement_id: heading.parent_requirement_id } : {};
       return { into: question, joined: [heading], text, source_label: question.source_label ?? heading.source_label, ...parent };
@@ -641,7 +640,6 @@ function planAnyJoin(db: Db, order: Row[], rows: Row[], name: (x: Row) => string
     return r !== into && r.source_label && r.source_label !== source_label && !own.startsWith(r.source_label) ? `${r.source_label} ${own}` : own;
   };
   const text = prefer && into === prefer.keep ? prefer.text : heading ? rows.map(words).join(" ") : joinedText(db, rows, into);
-  if (tooLong(text)) return `Together they are too long for one ${heading ? "heading" : "row"}.`;
   // The kept row tied to a row that goes takes that row's own parent, past any others that go.
   const byId = new Map(rows.map((r) => [r.requirement_id, r]));
   let parent = into.parent_requirement_id;

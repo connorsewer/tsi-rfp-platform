@@ -89,6 +89,21 @@ describe("joinRows", () => {
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, a.requirement_id)).get()).toMatchObject({ kind: "instruction", source_label: "7.1" });
   });
 
+  it("joins rows however long they are together, from Join rows and Join with next, and Undo takes it back (D-577)", () => {
+    const { db, rfp_id, a, b, c, d } = setup();
+    const table = `Report Name | Description | Frequency\n${"Placement Acknowledgement Summary | These reports provide confirmation of receipt. | Within 24 hours\n".repeat(80)}`;
+    db.update(requirements).set({ requirement_text: table, normalized_requirement: table }).where(eq(requirements.requirement_id, b.requirement_id)).run();
+    const before = texts(db, rfp_id);
+    const r = joinRows(db, { rfp_id, requirement_ids: [a.requirement_id, b.requirement_id], actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, requirement_id: a.requirement_id });
+    expect(texts(db, rfp_id)[1].length).toBeGreaterThan(8000);
+    expect(unjoinRows(db, nikki, { rfp_id, batch: r.batch! }).ok).toBe(true);
+    expect(texts(db, rfp_id)).toEqual(before);
+    expect(joinPreview(db, { rfp_id, requirement_id: b.requirement_id, next_id: c.requirement_id })).toMatchObject({ says: expect.stringContaining("Join") });
+    expect(joinWithNext(db, { rfp_id, requirement_id: b.requirement_id, next_id: c.requirement_id, actor_id: "nikki.parker" }).ok).toBe(true);
+    expect(d.requirement_id).toBeTruthy();
+  });
+
   it("is taken back from the page's toast: the rows are separate again, once, until someone changes the kept row", () => {
     const { db, rfp_id, a, b, c } = setup();
     const before = texts(db, rfp_id);
