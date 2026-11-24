@@ -118,7 +118,7 @@ describe("Final QA", () => {
 
   it("refuses a second read or search while one is running", async () => {
     const { db, rfp_id } = seed("final_qa");
-    expect(await preview(db, "response_read_again", { rfp_id })).toMatchObject({ says: "Read the whole response again: 1 approved answer, for conflicts" });
+    expect(await preview(db, "response_read_again", { rfp_id })).toMatchObject({ says: "Read the whole response again: 1 answer, for conflicts" });
     expect(await preview(db, "placements_suggest", { rfp_id })).toMatchObject({ says: "Suggest where the response meets 1 open instruction" });
     const live = { rfp_id, correlation_id: "c", status: "running" as const, heartbeat_at: new Date().toISOString() };
     db.insert(S.jobs).values([{ ...live, kind: READ_KIND }, { ...live, kind: PLACE_KIND }]).run();

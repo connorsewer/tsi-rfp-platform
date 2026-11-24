@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-23", place: "Submit", text: "A recorded receipt can be taken back: Undo in the toast, or Take back this receipt on the Receipt card. Its answers leave From RFPs, and what the Library took from them goes back.", ...writers },
+  { date: "2026-11-23", place: "Export", text: "The Word document and the filled spreadsheet for the buyer now hold every answer, approved or not. You no longer need to approve answers to get the file. The Word document says beside each answer if it is approved.", topic: "export", ...writers },
   { date: "2026-11-23", place: "Library", text: "From RFPs now lists only answers from bids that were sent: a bid's answers join when its receipt is recorded. If you changed the Word copy, bring it back before you record the receipt.", topic: "library-from-rfps", ...writers },
   { date: "2026-11-23", place: "Answers", text: "When the buyer's spreadsheet has Meets and Does Not Meet columns, each answer shows them in the buyer's words. Choose one, and the filled file gets an X in that column.", topic: "export", ...writers },
   { date: "2026-11-23", place: "Requirements", text: "Two heading rows that were read apart, such as a number and its title, now join into one heading with More > Join with next. The rows under them stay in the section, and Undo puts both back.", topic: "headings", ...writers },

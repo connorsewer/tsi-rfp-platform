@@ -94,9 +94,9 @@ function startPreview(db: Db, id: string): ActionPreview | ActionRefusal {
 function readPreview(db: Db, id: string): ActionPreview | ActionRefusal {
   const r = responseRead(db, id);
   if (r.reading) return refusal("step_running", { step: "The read of the whole response" });
-  if (r.answers === 0) return nope("No answer is approved yet, so there is nothing to read.");
+  if (r.answers === 0) return nope("No question has an answer yet, so there is nothing to read.");
   return {
-    says: `Read the whole response again: ${count(r.answers, "approved answer")}, for conflicts`,
+    says: `Read the whole response again: ${count(r.answers, "answer")}, for conflicts`,
     shows: { answers: r.answers, last_read_at: r.read?.at ?? null, last_read_stale: r.read?.stale ?? null },
     versions: { [`final_qa_read:${id}`]: digest(r.read?.at ?? null) },
   };
