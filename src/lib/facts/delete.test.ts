@@ -97,11 +97,24 @@ describe("deleting a fact (D-539)", () => {
     expect(unregistered(db)).toEqual([1, 1]);
     expect(factLinkCounts(db).get("reg-headcount")).toBeUndefined();
     if (!r.ok) throw new Error(r.message);
-    expect(undoFactDelete(db, at(), { batch: r.batch })).toMatchObject({ ok: true });
+    expect(undoFactDelete(db, at(), { batch: r.batch })).toEqual({ ok: true, message: "Company headcount is back." });
     // Agreeing figures keep no flag, only their link.
     expect(verdicts(db)).toEqual([]);
     expect(unregistered(db)).toEqual([0, 0]);
     expect(factLinkCounts(db).get("reg-headcount")?.answers).toBe(2);
+  });
+
+  it("Undo says which answer changed since and is left to the next facts check (D-574)", async () => {
+    const db = seed();
+    answer(db, "TSI has 4,900 employees.");
+    answer(db, "Our 4,900 employees serve clients.");
+    await checkLibraryFacts(db, null);
+    const r = deleteFact(db, at(), { fact_id: "reg-headcount" });
+    if (!r.ok) throw new Error(r.message);
+    const [first] = db.select().from(content_items).all();
+    db.update(content_items).set({ content_text_or_reference: "TSI has 5,000 employees." }).where(eq(content_items.content_item_id, first.content_item_id)).run();
+    expect(undoFactDelete(db, at(), { batch: r.batch })).toEqual({ ok: true, message: "Company headcount is back. 1 Library answer changed since, so Signet checks it again at the next facts check." });
+    expect(factLinkCounts(db).get("reg-headcount")?.answers).toBe(1);
   });
 
   it("never deletes Certifications, which the compliance check reads", () => {

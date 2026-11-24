@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
 import { reverses, withoutReversed, type Reverser, type Reversing } from "@/lib/actions/reverse";
@@ -99,7 +99,7 @@ export function whyFactStays(p: FactDeletePreview): string | null {
 export function statedWords(p: Pick<FactDeletePreview, "label" | "stated_by" | "uncovers">): string | null {
   const n = p.stated_by.length;
   if (!n || p.uncovers) return null;
-  return `${count(n, "Library answer")} ${n === 1 ? "states" : "state"} ${p.label}. After you delete it, Signet no longer checks that figure in ${n === 1 ? "it" : "them"}.`;
+  return `Stated in ${count(n, "Library answer")}. Signet checks this figure in ${n === 1 ? "it" : "them"}.`;
 }
 
 /** The figures answers link to any fact of this name, as the number check read them. */
@@ -172,7 +172,7 @@ const reverseFactDelete: Reverser = (db, e, by) => {
   db.insert(facts_registry).values(s.fact).run();
   if (s.stewardship) db.insert(fact_stewardship).values({ ...s.stewardship, owner_id: person(s.stewardship.owner_id), backup_id: person(s.stewardship.backup_id), writer_id: person(s.stewardship.writer_id ?? null) }).run();
   if (s.values.length) db.insert(fact_values).values(s.values).run();
-  if (nameWasGone && s.links?.length) relinkFact(db, s.fact, s.links);
+  const relinked = nameWasGone && s.links?.length ? relinkFact(db, s.fact, s.links) : null;
   // Requests the deletion closed open again, while nobody has answered them since.
   for (const r of s.requests)
     db.update(fact_requests)
@@ -184,7 +184,7 @@ const reverseFactDelete: Reverser = (db, e, by) => {
     reason: by.reason ?? "Undo put back a deleted fact.",
     related_object_type: "fact",
     related_object_id: s.fact.fact_id,
-    metadata: { label: s.fact.label, ...reverses(e, by) },
+    metadata: { label: s.fact.label, ...(relinked ? { relinked } : {}), ...reverses(e, by) },
   });
   return { ok: true };
 };
@@ -205,7 +205,12 @@ export function undoFactDelete(db: Db, principal: Principal, input: { batch: str
   const before = db.select().from(facts_registry).all();
   const r = db.transaction((t) => reverseFactDelete(txDb(t), e, by));
   if (r.ok) fanOutFactChanges(db, before, { actor_id: principal.actor_id, correlation_id: principal.correlation_id });
-  return r.ok ? { ok: true, message: `${snapshotIn(e)?.fact.label ?? "The fact"} is back.` } : { ok: false, message: r.why };
+  if (!r.ok) return { ok: false, message: r.why };
+  const back = db.select().from(workflow_events).where(and(eq(workflow_events.event_type, FACT_RESTORED), eq(workflow_events.related_object_id, e.related_object_id ?? ""))).orderBy(desc(workflow_events.sequence)).get();
+  const relinked = (back?.metadata as { relinked?: { answers: number; changed: number } } | null)?.relinked;
+  // D-574: an answer whose words changed since keeps its own read; the facts check reads it again later.
+  const changed = relinked?.changed ? ` ${count(relinked.changed, "Library answer")} changed since, so Signet checks ${relinked.changed === 1 ? "it" : "them"} again at the next facts check.` : "";
+  return { ok: true, message: `${snapshotIn(e)?.fact.label ?? "The fact"} is back.${changed}` };
 }
 
 /** The ids of facts whose deletion stands: deleted, and not put back since. The KB import leaves these out. */
@@ -220,11 +225,15 @@ export function deletedFactIds(db: Db): Set<string> {
   return gone;
 }
 
-/** D-574: the figures a deletion flagged, linked again to the fact put back: amber becomes green or red, with no model call. */
-function relinkFact(db: Db, fact: FactRow, links: NonNullable<Snapshot["links"]>): void {
+/**
+ * D-574: the figures a deletion stopped checking, linked again to the fact put back, with no model call.
+ * An answer whose words changed since is left to the next facts check (`changed`).
+ */
+function relinkFact(db: Db, fact: FactRow, links: NonNullable<Snapshot["links"]>): { answers: number; changed: number } {
   const mentions = links.flatMap((l) => {
     const m = extractNumbers(l.mention)[0];
     return m ? [{ content_item_id: l.content_item_id, mention: { ...m, context: l.claim_text } }] : [];
   });
-  if (mentions.length) linkNewFact(db, fact, mentions);
+  const answers = mentions.length ? linkNewFact(db, fact, mentions).answers : 0;
+  return { answers, changed: new Set(mentions.map((m) => m.content_item_id)).size - answers };
 }

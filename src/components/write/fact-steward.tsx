@@ -164,9 +164,7 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           <p className="text-meta text-muted-foreground">{data.delete.refused}</p>
         ) : (
           <div className="flex flex-col gap-1.5">
-            <button type="button" onClick={remove} disabled={pending} className={cn(LINK, "self-start text-table")}>
-              Delete fact
-            </button>
+            {/* Design (D-574): what the answers say comes first, so nothing blue sits under the delete. */}
             {data.delete.stated && <p className="text-meta text-muted-foreground">{data.delete.stated}</p>}
             {data.delete.answers.length > 0 && (
               <ul aria-label="Library answers that state this fact" className="flex flex-col gap-1">
@@ -184,6 +182,10 @@ export function FactSteward({ data }: { data: FactEvidence }) {
                 Show {data.delete.answers.length - FIRST_STATING} more
               </button>
             )}
+            <button type="button" onClick={remove} disabled={pending} className={cn(LINK, "self-start text-table pointer-coarse:min-h-11", data.delete.stated && "mt-2")}>
+              Delete fact
+            </button>
+            {data.delete.stated && <p className="text-meta text-muted-foreground">If you delete it, Signet no longer checks it in those answers. Their words stay as they are.</p>}
           </div>
         ))}
     </section>
