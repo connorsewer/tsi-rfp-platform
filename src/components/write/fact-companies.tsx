@@ -137,7 +137,7 @@ function CompanyValueForm({
       <FormField label="Value" hint="Library answers for this company are read again against it.">
         <Input value={next} onChange={(e) => setNext(e.target.value)} className="tabular-nums" autoFocus={!!one} />
       </FormField>
-      <FormField label="Where it comes from" hint="Required: a document or a person, so others can check the value.">
+      <FormField label="Where it comes from" hint="A document or a person.">
         <Input value={where} onChange={(e) => setWhere(e.target.value)} />
       </FormField>
       <div className="flex flex-wrap items-center gap-2">
