@@ -15,7 +15,7 @@ export function restoreLabels(labels: string[]): Map<string, string> {
   const present = new Set(labels);
   return new Map(
     labels.map((l) => {
-      const m = /^(\d+)\.(\d)$/.exec(l);
+      const m = /^(\d+)\.([1-9])$/.exec(l);
       return [l, m && zeroPadded.has(m[1]) && !present.has(`${l}0`) ? `${l}0` : l] as const;
     }),
   );

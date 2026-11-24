@@ -21,6 +21,10 @@ describe("restoreLabels (1.1 between 1.09 and 1.11)", () => {
     expect(m.get("1.10")).toBe("1.10");
   });
 
+  it("keeps 1.0 as it is in a section that numbers with a leading zero", () => {
+    expect(restoreLabels(["1.0", "1.01", "1.02"]).get("1.0")).toBe("1.0");
+  });
+
   it("leaves one-digit sections alone", () => {
     const m = restoreLabels(["2.1", "2.2", "2.3", "Q4", ""]);
     expect([...m.values()]).toEqual(["2.1", "2.2", "2.3", "Q4", ""]);
