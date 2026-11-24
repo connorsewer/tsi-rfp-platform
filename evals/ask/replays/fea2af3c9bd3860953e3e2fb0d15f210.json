@@ -1,0 +1,77 @@
+{
+ "key": "fea2af3c9bd3860953e3e2fb0d15f210",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a73fbaad61579ec006b053df66c6887d1b56c86edec2a72de",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a73fbaad61579ec006b053df66c6887d1b56c86edec2a72de",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a73fbaad61579ec006b053df66c6887d1b56c86edec2a72de",
+   "delta": "I redid the “Make it plainer” rewrite for #32 on the latest answer version, after your heading was saved. The new proposal is waiting for you to read, edit, accept or reject. The answer has not changed. [[⟨id:3⟩]][[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a73fbaad61579ec006b053df66c6887d1b56c86edec2a72de",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a73fbaad61579ec006b053df66c6887d1b56c86edec2a72de",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12765,
+     "noCache": 3,
+     "cacheRead": 12561,
+     "cacheWrite": 201
+    },
+    "outputTokens": {
+     "total": 108,
+     "text": 108,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12765,
+     "input_tokens_details": {
+      "cache_write_tokens": 201,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 201
+      },
+      "cached_tokens": 12561
+     },
+     "output_tokens": 108,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12873
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a73fbaad61579ec006b053df5a34c87d184ab5f2644d73160",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

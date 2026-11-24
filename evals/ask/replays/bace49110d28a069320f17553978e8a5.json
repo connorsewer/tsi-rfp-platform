@@ -1,0 +1,77 @@
+{
+ "key": "bace49110d28a069320f17553978e8a5",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_007b30098959ce5c006b053de9b5e887d1bcee320241f90e6b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_007b30098959ce5c006b053de9b5e887d1bcee320241f90e6b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_007b30098959ce5c006b053de9b5e887d1bcee320241f90e6b",
+   "delta": "The card will add your exact sentence to #45 when you press it. The sentence will be marked as your words, with no source; it has not been added yet. [[⟨id:16⟩]]\n\nIf you want the fee term supported by a source, we can ask an expert to confirm it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_007b30098959ce5c006b053de9b5e887d1bcee320241f90e6b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_007b30098959ce5c006b053de9b5e887d1bcee320241f90e6b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27507,
+     "noCache": 3,
+     "cacheRead": 27288,
+     "cacheWrite": 216
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27507,
+     "input_tokens_details": {
+      "cached_tokens": 27288,
+      "cache_write_tokens": 216,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 216,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27592
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_007b30098959ce5c006b053de91d1c87d1b843102b25a1aa0c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
