@@ -1,6 +1,6 @@
 import { log } from "@/lib/log/logger";
 import crypto from "node:crypto";
-import { desc, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { createIntakeEvent } from "@/lib/intake/intake";
@@ -37,6 +37,14 @@ const FIRST_LOOK_BACK_DAYS = 3;
 const MAX_LOOK_BACK_DAYS = 7;
 /** The daily run goes at or after this time on the team's clock (D-164), before Nikki's morning. */
 export const RUN_AT = "06:00";
+/**
+ * A portal the morning run could not read is read again, alone, on the timer's next ticks: at most
+ * this many times a day, at least RETRY_GAP_MS apart, and not after RETRY_UNTIL on the team's clock.
+ * One busy minute at a portal then costs half an hour, not a day of its notices.
+ */
+export const MAX_RETRIES = 4;
+const RETRY_GAP_MS = 25 * 60_000;
+const RETRY_UNTIL = "18:00";
 
 
 export function portalSources(): PortalSource[] {
@@ -64,6 +72,8 @@ export interface WatchCandidate {
 
 export interface WatchPlan {
   since: string;
+  /** A run that reads again only the portals an earlier run today could not read. */
+  retry: boolean;
   sources: SourceRead[];
   /** New notices to add, surest first, at most MAX_PER_RUN. */
   add: WatchCandidate[];
@@ -78,11 +88,39 @@ export interface LastWatch {
   sources: SourceRead[];
 }
 
+interface RanMetadata {
+  added?: string[];
+  sources?: SourceRead[];
+  retry?: boolean;
+}
+
+/**
+ * The last run as a person reads it: the last full run with the retries after it laid over, so each
+ * portal shows its latest read and the added count covers them all.
+ */
 export function lastPortalWatch(db: Db): LastWatch | null {
-  const e = db.select().from(workflow_events).where(eq(workflow_events.event_type, "portal_watch.ran")).orderBy(desc(workflow_events.sequence)).limit(1).get();
-  if (!e) return null;
-  const m = e.metadata as { added?: string[]; sources?: SourceRead[] };
-  return { at: e.event_at, actor_type: e.actor_type === "user" ? "user" : "system", added: m.added?.length ?? 0, sources: m.sources ?? [] };
+  const runs = db
+    .select()
+    .from(workflow_events)
+    .where(eq(workflow_events.event_type, "portal_watch.ran"))
+    .orderBy(desc(workflow_events.sequence))
+    .limit(MAX_RETRIES + 2)
+    .all();
+  const latest = runs[0];
+  if (!latest) return null;
+  const fold: typeof runs = [];
+  for (const e of runs) {
+    fold.unshift(e);
+    if (!(e.metadata as RanMetadata).retry) break;
+  }
+  const sources = new Map<PortalSourceId, SourceRead>();
+  let added = 0;
+  for (const e of fold) {
+    const m = e.metadata as RanMetadata;
+    added += m.added?.length ?? 0;
+    for (const s of m.sources ?? []) sources.set(s.id, s);
+  }
+  return { at: latest.event_at, actor_type: latest.actor_type === "user" ? "user" : "system", added, sources: [...sources.values()] };
 }
 
 /** Whether a person has run the watch. Until then the timer does nothing. */
@@ -90,25 +128,69 @@ export function portalWatchStarted(db: Db): boolean {
   return Boolean(db.select({ s: workflow_events.sequence }).from(workflow_events).where(eq(workflow_events.event_type, "portal_watch.ran")).limit(1).get());
 }
 
-/** Where the next run starts reading: a day before the last run, or FIRST_LOOK_BACK_DAYS back, never more than a week. */
-export function readSince(db: Db, now: Date): Date {
-  const last = lastPortalWatch(db);
-  const from = last ? Date.parse(last.at) - DAY_MS : now.getTime() - FIRST_LOOK_BACK_DAYS * DAY_MS;
+/**
+ * Where the next run starts reading: a day before the last run, or FIRST_LOOK_BACK_DAYS back, never
+ * more than a week. For one portal, a day before its own last good read, so mornings it could not
+ * be read are read on the next one that works.
+ */
+export function readSince(db: Db, now: Date, source?: PortalSourceId): Date {
+  const at = source ? lastGoodRead(db, source, now) : lastPortalWatch(db)?.at;
+  const from = at ? Date.parse(at) - DAY_MS : now.getTime() - FIRST_LOOK_BACK_DAYS * DAY_MS;
   return new Date(Math.max(from, now.getTime() - MAX_LOOK_BACK_DAYS * DAY_MS));
+}
+
+function lastGoodRead(db: Db, source: PortalSourceId, now: Date): string | null {
+  const runs = db
+    .select({ at: workflow_events.event_at, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "portal_watch.ran"), gte(workflow_events.event_at, new Date(now.getTime() - MAX_LOOK_BACK_DAYS * DAY_MS).toISOString())))
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  for (const r of runs) {
+    const read = (r.metadata as RanMetadata).sources?.find((s) => s.id === source);
+    if (read && !read.error && !read.missing) return r.at;
+  }
+  return null;
+}
+
+/** Today's run mark on the team's clock (D-164). */
+function runMark(now: Date, wall = RUN_AT): Date {
+  const zone = teamZone();
+  return zonedWallToUtc(dayInZone(now, zone), wall, zone);
 }
 
 /** Whether the daily run is due: started, past the morning hour, and not yet run since it. */
 export function watchDue(db: Db, now: Date): boolean {
   if (!portalWatchStarted(db)) return false;
-  const zone = teamZone();
-  const mark = zonedWallToUtc(dayInZone(now, zone), RUN_AT, zone);
+  const mark = runMark(now);
   if (now < mark) return false;
   const last = lastPortalWatch(db);
   return !last || Date.parse(last.at) < mark.getTime();
 }
 
-/** Read every portal and say what a run would add. Writes nothing. */
-export async function planPortalWatch(db: Db, sources: PortalSource[], now = new Date()): Promise<WatchPlan> {
+/**
+ * The portals to read again now: those whose latest read today failed, while today has tries left
+ * and the last run was at least RETRY_GAP_MS ago. Empty when nothing is owed.
+ */
+export function retrySources(db: Db, now: Date): PortalSourceId[] {
+  const mark = runMark(now);
+  if (now < mark || now >= runMark(now, RETRY_UNTIL)) return [];
+  const today = db
+    .select({ at: workflow_events.event_at, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "portal_watch.ran"), gte(workflow_events.event_at, mark.toISOString())))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  const last = today.at(-1);
+  if (!last || now.getTime() - Date.parse(last.at) < RETRY_GAP_MS) return [];
+  if (today.filter((r) => (r.metadata as RanMetadata).retry).length >= MAX_RETRIES) return [];
+  const failed = new Map<PortalSourceId, boolean>();
+  for (const r of today) for (const s of (r.metadata as RanMetadata).sources ?? []) if (!s.missing) failed.set(s.id, Boolean(s.error));
+  return [...failed].filter(([, f]) => f).map(([id]) => id);
+}
+
+/** Read every portal given and say what a run would add. Writes nothing. */
+export async function planPortalWatch(db: Db, sources: PortalSource[], now = new Date(), opts: { retry?: boolean } = {}): Promise<WatchPlan> {
   const since = readSince(db, now);
   const reads: SourceRead[] = [];
   const found: Array<{ notice: PortalNotice; match: PortalMatch }> = [];
@@ -118,7 +200,7 @@ export async function planPortalWatch(db: Db, sources: PortalSource[], now = new
     reads.push(row);
     if (missing) continue;
     try {
-      const notices = await s.read(since, now);
+      const notices = await s.read(readSince(db, now, s.id), now);
       row.read = notices.length;
       for (const notice of notices) {
         const match = matchNotice(notice);
@@ -165,7 +247,7 @@ export async function planPortalWatch(db: Db, sources: PortalSource[], now = new
 
   const history = loadFitHistory(db);
   const add = fresh.slice(0, MAX_PER_RUN).map((f) => ({ ...f, package: packageFor(f.notice, f.match, history, now) }));
-  return { since: since.toISOString(), sources: reads, add, skipped };
+  return { since: since.toISOString(), retry: Boolean(opts.retry), sources: reads, add, skipped };
 }
 
 /** Add the plan's notices to Intake and record the run. Returns the new intake item ids. */
@@ -200,7 +282,7 @@ export function applyPortalWatch(db: Db, plan: WatchPlan, actor: { id: string; t
       actor_id: actor.type === "user" ? actor.id : PORTAL_WATCH_ACTOR,
       event_at: now.toISOString(),
       reason: `${out.length} added to Intake`,
-      metadata: { since: plan.since, sources: plan.sources, skipped: plan.skipped, added: out },
+      metadata: { since: plan.since, sources: plan.sources, skipped: plan.skipped, added: out, ...(plan.retry ? { retry: true } : {}) },
     });
     return out;
   });
@@ -217,14 +299,18 @@ export function watchSummary(sources: SourceRead[], added: number): string {
 let ticking = false;
 
 /**
- * The timer's tick: runs the watch when it's due, adds what it finds, and starts the arrival read
- * on the new items. One run at a time; a failure is logged and the next tick tries again.
+ * The timer's tick: runs the watch when it's due, or reads again the portals this morning could
+ * not, adds what it finds, and starts the arrival read on the new items. One run at a time; a
+ * failure is logged and the next tick tries again.
  */
 export async function tickPortalWatch(db: Db, gateway: AiGateway, now = new Date(), sources = portalSources()): Promise<string[] | null> {
-  if (ticking || !watchDue(db, now)) return null;
+  if (ticking) return null;
+  const due = watchDue(db, now);
+  const again = due ? [] : retrySources(db, now);
+  if (!due && !again.length) return null;
   ticking = true;
   try {
-    const plan = await planPortalWatch(db, sources, now);
+    const plan = await planPortalWatch(db, due ? sources : sources.filter((s) => again.includes(s.id)), now, { retry: !due });
     const ids = applyPortalWatch(db, plan, { id: PORTAL_WATCH_ACTOR, type: "system" }, now);
     if (ids.length) (await import("@/lib/intake/auto-classify")).classifyInBackground(db, gateway, ids);
     log.info("portals", watchSummary(plan.sources, ids.length), { added: ids.length });

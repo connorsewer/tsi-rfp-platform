@@ -13,7 +13,9 @@ import { canadaBuysNotice } from "./sources/canadabuys";
 import { samBuyer, samNotice, samSource } from "./sources/sam";
 import { openTenders, seaoSource, weeklyFiles } from "./sources/seao";
 import type { PortalNotice, PortalSource } from "./types";
-import { applyPortalWatch, MAX_PER_RUN, planPortalWatch, portalWatchStarted, readSince, watchDue } from "./watch";
+import { applyPortalWatch, lastPortalWatch, MAX_PER_RUN, MAX_RETRIES, planPortalWatch, portalWatchStarted, readSince, retrySources, tickPortalWatch, watchDue } from "./watch";
+import { taskHealth } from "@/lib/shell/background-health";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
 
 const notice = (o: Partial<PortalNotice> = {}): PortalNotice => ({
   source: "nyc_city_record",
@@ -298,4 +300,80 @@ describe("the watch (D-143)", () => {
     applyPortalWatch(db, await planPortalWatch(db, [source([])], now), { id: "portals.watch", type: "system" }, now);
     expect(watchDue(db, new Date("2026-09-25T20:00:00Z"))).toBe(false);
   });
+  // A portal the morning could not read is read again on the next ticks, alone, until it works.
+  describe("a portal that failed this morning", () => {
+    const gateway = {} as AiGateway;
+    const reads: Record<string, string[]> = {};
+    const portal = (id: PortalSource["id"], name: string, failing: () => string | null): PortalSource => ({
+      id,
+      name,
+      home: "https://example.test",
+      missing: () => null,
+      read: async (since) => {
+        (reads[id] ??= []).push(since.toISOString());
+        const fail = failing();
+        if (fail) throw new Error(fail);
+        return [];
+      },
+    });
+    let nycDown = false;
+    const sources = () => [portal("sam", "SAM.gov", () => null), portal("nyc_city_record", "NYC City Record", () => (nycDown ? "NYC Open Data answered 503." : null))];
+    beforeEach(async () => {
+      for (const k of Object.keys(reads)) delete reads[k];
+      nycDown = false;
+      applyPortalWatch(db, await planPortalWatch(db, sources(), new Date("2026-09-24T15:00:00Z")), { id: "nikki.parker", type: "user" }, new Date("2026-09-24T15:00:00Z"));
+      for (const k of Object.keys(reads)) delete reads[k];
+    });
+
+    it("reads only that portal again on the next tick, and the stall clears when it works", async () => {
+      nycDown = true;
+      await tickPortalWatch(db, gateway, new Date("2026-09-25T11:00:00Z"), sources());
+      expect(taskHealth(db, "portal_watch")?.failing_since).toBe("2026-09-25T11:00:00.000Z");
+      expect(retrySources(db, new Date("2026-09-25T11:30:00Z"))).toEqual(["nyc_city_record"]);
+
+      nycDown = false;
+      await tickPortalWatch(db, gateway, new Date("2026-09-25T11:30:00Z"), sources());
+      expect(reads.sam).toHaveLength(1);
+      expect(reads.nyc_city_record).toHaveLength(2);
+      expect(taskHealth(db, "portal_watch")).toMatchObject({ failing_since: null, failures: 0 });
+      // Settings shows every portal as the day ended: SAM.gov from the morning, NYC from the retry.
+      expect(lastPortalWatch(db)!.sources.map((s) => [s.id, s.error])).toEqual([
+        ["sam", null],
+        ["nyc_city_record", null],
+      ]);
+
+      // Nothing left to read again today.
+      expect(await tickPortalWatch(db, gateway, new Date("2026-09-25T12:00:00Z"), sources())).toBeNull();
+      expect(reads.nyc_city_record).toHaveLength(2);
+    });
+
+    it("stops after MAX_RETRIES tries, and never after 6 p.m.", async () => {
+      nycDown = true;
+      await tickPortalWatch(db, gateway, new Date("2026-09-25T11:00:00Z"), sources());
+      for (let i = 1; i <= MAX_RETRIES + 2; i++) await tickPortalWatch(db, gateway, new Date(Date.parse("2026-09-25T11:00:00Z") + i * 30 * 60_000), sources());
+      expect(reads.nyc_city_record).toHaveLength(1 + MAX_RETRIES);
+      expect(reads.sam).toHaveLength(1);
+      expect(taskHealth(db, "portal_watch")?.failing_since).toBe("2026-09-25T11:00:00.000Z");
+
+      // 6 p.m. Chicago is 23:00 UTC in daylight time: a morning that failed late gets no evening try.
+      const late = openDb(":memory:");
+      applyPortalWatch(late, await planPortalWatch(late, sources(), new Date("2026-09-25T22:40:00Z")), { id: "nikki.parker", type: "user" }, new Date("2026-09-25T22:40:00Z"));
+      expect(retrySources(late, new Date("2026-09-25T23:10:00Z"))).toEqual([]);
+    });
+
+    it("reads a portal from its own last good read, so two failed mornings lose nothing", async () => {
+      nycDown = true;
+      await tickPortalWatch(db, gateway, new Date("2026-09-25T11:00:00Z"), sources());
+      for (let i = 1; i <= MAX_RETRIES; i++) await tickPortalWatch(db, gateway, new Date(Date.parse("2026-09-25T11:00:00Z") + i * 30 * 60_000), sources());
+      await tickPortalWatch(db, gateway, new Date("2026-09-26T11:00:00Z"), sources());
+      for (const k of Object.keys(reads)) delete reads[k];
+      nycDown = false;
+      await tickPortalWatch(db, gateway, new Date("2026-09-27T11:00:00Z"), sources());
+      // SAM.gov read fine yesterday morning; NYC last read fine on the person's run, 09-24 15:00.
+      expect(reads.sam).toEqual(["2026-09-25T11:00:00.000Z"]);
+      expect(reads.nyc_city_record).toEqual(["2026-09-23T15:00:00.000Z"]);
+      expect(readSince(db, new Date("2026-09-28T11:00:00Z"), "nyc_city_record").toISOString()).toBe("2026-09-26T11:00:00.000Z");
+    });
+  });
 });
+
