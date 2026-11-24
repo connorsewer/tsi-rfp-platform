@@ -12,7 +12,7 @@ import { defineView } from "../view";
  * Review › Final QA: where final QA stands, the acts the page offers (D-545: Start and Sign off wherever the server
  * takes them, never waiting on a check), what is still open at each (open work's lines, D-481 step 4), the portal-check
  * cards the page shows (records, led by open work's sentence), who started and signed it off with what they checked, and
- * the read across the whole response. The read and its quotes are of TSI's own approved answers, and the checks' notes
+ * the read across the whole response. The read and its quotes are of TSI's own answers, and the checks' notes
  * and the sign-off note are TSI's words, so nothing here comes back marked.
  */
 export const finalQaView = defineView({
