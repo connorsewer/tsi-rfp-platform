@@ -36,8 +36,8 @@ describe("a registry fact's value changed in the app (D-574)", () => {
     expect(r).toMatchObject({ ok: true, message: "Changed to $470M." });
     expect(row(db)).toMatchObject({ value_text: "$470M", value_number: 470e6, note: "FY2025 audited statements", set_in_app: { label: { by: "nikki.parker" }, value: { by: "nikki.parker" } } });
 
-    // The file still says ~$454M; the import keeps what a person set in the app.
-    writeFactRows(db, [fileRow], { actor_id: "retrieve.import" });
+    // The file still says ~$454M; the import keeps what a person set in the app, and says so.
+    expect(writeFactRows(db, [fileRow], { actor_id: "retrieve.import" }).kept).toEqual([{ label: "TSI revenue", file: "~$454M", app: "$470M" }]);
     expect(row(db)).toMatchObject({ label: "TSI revenue", value_text: "$470M", note: "FY2025 audited statements" });
 
     expect(REGISTRY_REVERSERS["fact.value_changed"](db, lastChange(db), by)).toEqual({ ok: true });
