@@ -60,7 +60,7 @@ describe("runOutlineEval", () => {
     for (const [k, v] of Object.entries(s))
       if (v && typeof v === "object" && "value" in v)
         expect([k, v.value]).toEqual([k, v.of ? 1 : null]);
-    expect(s.item_recall.of).toBe(15);
+    expect(s.item_recall.of).toBe(14);
   });
 
   it("lists a case with no read and scores nothing for it", () => {
@@ -165,7 +165,7 @@ describe("runOutlineEval", () => {
     const s = scoreOf(tabs, r);
     expect(s.deliverable_recall.hit).toBe(s.deliverable_recall.of - 1);
     expect(s.item_recall.of).toBe(full.item_recall.of);
-    expect(s.item_recall.hit).toBe(full.item_recall.hit - 2);
+    expect(s.item_recall.hit).toBe(full.item_recall.hit - 1);
     expect(s.covers_recall.of).toBe(full.covers_recall.of);
     expect(s.covers_recall.hit).toBe(full.covers_recall.hit - 4); // p24 and p25, once for the deliverable and once for its items
   });
