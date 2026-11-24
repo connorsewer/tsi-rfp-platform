@@ -311,8 +311,8 @@ function GateCell({ gate, narrow = false, usualClass, quiet = false }: { gate: R
     return (
       <span className="flex min-w-0 items-baseline gap-1.5">
         <span className="shrink-0 text-meta text-muted-foreground">Open gate</span>
-        {notSent(gate) && <NotSentWord />}
-        <GateBy gate={gate} dot={notSent(gate)} />
+        {/* D-578 (Design): on a phone "Not sent" is never the part cut off; who made the gate is in the row's pane. */}
+        {notSent(gate) ? <NotSentWord /> : <GateBy gate={gate} />}
       </span>
     );
   // The usual suggestion is said once in the count line; only a row that differs, or has an expert out, says more.
