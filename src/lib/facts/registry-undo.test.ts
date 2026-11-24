@@ -48,6 +48,30 @@ describe("a registry fact's value changed in the app (D-574)", () => {
     expect(row(db)).toMatchObject({ label: "TSI revenue", value_text: "~$460M" });
   });
 
+  const lastOf = (db: ReturnType<typeof openDb>, t: string) => db.select().from(S.workflow_events).all().filter((e) => e.event_type === t && !(e.metadata as { undoes_turn?: string } | null)?.undoes_turn).at(-1)!;
+
+  it("rename, then value, then Undo the rename: the value and its mark stay", () => {
+    const db = openDb(":memory:");
+    writeFactRows(db, [fileRow], { actor_id: "retrieve.import" });
+    setFactDetails(db, { fact_id: "rev", label: "TSI revenue", actor_id: "nikki.parker" });
+    changeFactValue(db, { fact_id: "rev", value_text: "$470M", where: "FY2025 statements", actor_id: "nikki.parker" });
+    expect(REGISTRY_REVERSERS["fact.details_set"](db, lastOf(db, "fact.details_set"), by)).toEqual({ ok: true });
+    expect(row(db)).toMatchObject({ label: "Company revenue", value_text: "$470M", set_in_app: { value: expect.objectContaining({ by: "nikki.parker" }) } });
+    expect(Object.keys(row(db).set_in_app ?? {})).toEqual(["value"]);
+  });
+
+  it("value, then rename, then Undo the value, then Undo the rename: each goes back alone", () => {
+    const db = openDb(":memory:");
+    writeFactRows(db, [fileRow], { actor_id: "retrieve.import" });
+    changeFactValue(db, { fact_id: "rev", value_text: "$470M", where: "FY2025 statements", actor_id: "nikki.parker" });
+    setFactDetails(db, { fact_id: "rev", label: "TSI revenue", actor_id: "nikki.parker" });
+    expect(REGISTRY_REVERSERS["fact.value_changed"](db, lastOf(db, "fact.value_changed"), by)).toEqual({ ok: true });
+    expect(row(db)).toMatchObject({ label: "TSI revenue", value_text: "~$454M" });
+    expect(Object.keys(row(db).set_in_app ?? {})).toEqual(["label"]);
+    expect(REGISTRY_REVERSERS["fact.details_set"](db, lastOf(db, "fact.details_set"), by)).toEqual({ ok: true });
+    expect(row(db)).toMatchObject({ label: "Company revenue", value_text: "~$454M", set_in_app: null });
+  });
+
   it("a fact added in the app gets no mark, as it has no file", () => {
     const db = openDb(":memory:");
     db.insert(S.facts_registry).values({ ...fileRow, fact_id: "app-rev", source: "app" }).run();

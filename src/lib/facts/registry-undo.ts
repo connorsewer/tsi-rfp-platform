@@ -83,15 +83,28 @@ const reverseFactWriter: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
-/** A name or unit set in the app goes back, marks included, while the row still reads as the act left it. */
+/**
+ * A name or unit set in the app goes back, with its own marks, while the row still reads as the act left
+ * it. D-574: only the fields and mark keys this act changed are compared and put back, so a value changed
+ * since (its own `value` mark) neither stops this Undo nor is undone by it.
+ */
 const reverseFactDetails: Reverser = (db, e, by) => {
   const m = meta(e) as { before?: FactSide; after?: FactSide; changed?: unknown };
   const row = e.related_object_id ? db.select().from(facts_registry).where(eq(facts_registry.fact_id, e.related_object_id)).get() : undefined;
   if (!row) return { ok: false, why: `${label(e)} is no longer in the registry, so there is nothing to put back.` };
   if (!m.before || !m.after) return { ok: false, why: `${label(e)} cannot be checked against what was changed, so it stays.` };
+  const keys = (Array.isArray(m.changed) ? m.changed : []).filter((k): k is "label" | "unit" => k === "label" || k === "unit");
+  const own = (side: FactSide) => keys.map((k) => [k, side[k] ?? null, side.set_in_app?.[k] ?? null]);
   const now: FactSide = { label: row.label, unit: row.unit ?? null, set_in_app: row.set_in_app ?? null };
-  if (canonical(now) !== canonical(m.after)) return { ok: false, why: `${label(e)} has changed since, so it stays as it is now.` };
-  db.update(facts_registry).set({ label: m.before.label, unit: m.before.unit, set_in_app: m.before.set_in_app }).where(eq(facts_registry.fact_id, row.fact_id)).run();
+  if (!keys.length || canonical(own(now)) !== canonical(own(m.after))) return { ok: false, why: `${label(e)} has changed since, so it stays as it is now.` };
+  const marks: FactMarks = { ...(row.set_in_app ?? {}) };
+  for (const k of keys) {
+    const was = m.before.set_in_app?.[k];
+    if (was) marks[k] = was;
+    else delete marks[k];
+  }
+  const back = { ...Object.fromEntries(keys.map((k) => [k, m.before![k]])), set_in_app: Object.keys(marks).length ? marks : null };
+  db.update(facts_registry).set(back).where(eq(facts_registry.fact_id, row.fact_id)).run();
   appendEvent(db, by.principal, {
     event_type: "fact.details_set",
     reason: UNDID,
