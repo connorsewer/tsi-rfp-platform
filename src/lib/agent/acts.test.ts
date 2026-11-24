@@ -570,6 +570,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       sheet_mark: { ...any, requirement_id: "q-1", mark: "fully" },
       answer_choose_option: { ...any, requirement_id: "q-1", options: ["None"] },
       matrix_link: { ...any, requirement_id: "q-1", answered_by: "q-2" },
+      answer_cover: { ...any, answer_id: "q-2", requirement_ids: ["q-1"] },
       outcome_record: { ...any, deal_status: null, final_outcome: "won", outcome_reason: "", client_feedback: "" },
       outcome_resolve_mismatch: { ...any, final_outcome: "won", rationale: "The award letter says so." },
       extracted_field_confirm: { ...any, extracted_field_id: "f-1", human_value: "City of Regina" },

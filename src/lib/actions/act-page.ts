@@ -14,6 +14,8 @@ export const ACT_PAGE: Record<string, string> = {
   // D-298: Comply and a link are confirm acts on the matrix; approving its notes is a line act there.
   matrix_comply: "/rfps/[rfp_id]/drafting/matrix",
   matrix_link: "/rfps/[rfp_id]/drafting/matrix",
+  // D-567: which rows an answer covers is a matrix link per row.
+  answer_cover: "/rfps/[rfp_id]/drafting/matrix",
   matrix_note_approve: "/rfps/[rfp_id]/drafting/matrix",
   go_no_go_link: "/rfps/[rfp_id]/decision/summary",
   go_no_go_unlink: "/rfps/[rfp_id]/decision/summary",
