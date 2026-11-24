@@ -35,6 +35,7 @@ import { reverseSectionEvent } from "@/lib/write/sections";
 import { COMMENT_REVERSERS } from "@/lib/comments/comment-undo";
 import { withdrawDraft, withdrawRestored } from "@/lib/draft/draft-undo";
 import { NOT_IN_NEW_VERSION_REVERSERS } from "@/lib/extract/withdrawn-questions";
+import { OUTLINE_REVERSERS } from "@/lib/response/outline-ops";
 
 /**
  * The reversers, by the event each takes back: one registry, so every way back that reverses
@@ -51,6 +52,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...HEADING_PRINT_REVERSERS,
   ...QUESTION_PRINT_REVERSERS,
   ...MATRIX_REVERSERS,
+  // D-573: one step of changes to a response outline.
+  ...OUTLINE_REVERSERS,
   ...EXHIBIT_PLACE_REVERSERS,
   ...FORM_REVERSERS,
   ...DRAFTING_REVERSERS,

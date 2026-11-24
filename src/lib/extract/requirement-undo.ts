@@ -1,4 +1,5 @@
 import { putBackQuestions } from "./withdrawn-questions";
+import { releaseRows, rowSetOut } from "@/lib/response/outline-ops";
 import { and, desc, eq, gt, inArray, lt, ne, or, sql } from "drizzle-orm";
 import { putBackSetAside } from "@/lib/draft/untouched";
 import { putBackGateWithRow } from "./row-gate";
@@ -53,7 +54,9 @@ function workOn(db: Db, id: string): boolean {
     any(db.select({ id: matrix_notes.note_id }).from(matrix_notes).where(eq(matrix_notes.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: requirement_links.link_id }).from(requirement_links).where(or(eq(requirement_links.requirement_id, id), eq(requirement_links.answered_by_requirement_id, id))).limit(1).all()) ||
     any(db.select({ id: answer_outcome_marks.requirement_id }).from(answer_outcome_marks).where(eq(answer_outcome_marks.requirement_id, id)).limit(1).all()) ||
-    any(db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.parent_requirement_id, id)).limit(1).all())
+    any(db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.parent_requirement_id, id)).limit(1).all()) ||
+    // D-573: an outline item a person or Signet set out on the row.
+    rowSetOut(db, id)
   );
 }
 
@@ -71,6 +74,7 @@ const reverseAdded: Reverser = (db, e, by) => {
   if (!added) return unread(named(row));
   if (canonical(row) !== canonical(added)) return stays(named(row));
   if (workOn(db, id)) return { ok: false, why: `${named(row)} has work on it now, so it stays.` };
+  releaseRows(db, [id]);
   db.delete(requirements).where(eq(requirements.requirement_id, id)).run();
   // D-349: a row added from a passage wrote its own page link, which goes with it.
   if (m.from_flagged_passage === true && row.source_reference_ids.length) db.delete(source_references).where(inArray(source_references.source_reference_id, row.source_reference_ids)).run();
