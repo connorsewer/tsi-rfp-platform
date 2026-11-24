@@ -58,6 +58,8 @@ export interface FactDeletePreview {
   stated_by: Array<{ id: string; title: string }>;
   /** What goes with it, each with how many, left out at nought. */
   goes: Array<{ label: string; count: number }>;
+  /** Whether another row of the same name stays, so the name still counts once this row goes. */
+  name_stays: boolean;
   /** The registry row this one replaced, whose value counts for the name once this one goes. */
   uncovers: { fact_id: string; value_text: string } | null;
 }
@@ -83,6 +85,7 @@ export function factDeletePreview(db: Db, fact_id: string): FactDeletePreview | 
     // Links count under the row that counts for the name, whichever row of that name goes.
     stated_by: named ? (statingAnswers(db).get(named.fact.fact_id) ?? []) : [],
     goes,
+    name_stays: db.select({ id: facts_registry.fact_id }).from(facts_registry).where(eq(facts_registry.label, fact.label)).all().some((r) => r.id !== fact_id),
     uncovers: uncovers ? { fact_id: uncovers.fact_id, value_text: uncovers.value_text } : null,
   };
 }
@@ -96,9 +99,9 @@ export function whyFactStays(p: FactDeletePreview): string | null {
 }
 
 /** D-574: what deleting does to the answers that state it, said before. Null when none do, or another row of the name still counts. */
-export function statedWords(p: Pick<FactDeletePreview, "label" | "stated_by" | "uncovers">): string | null {
+export function statedWords(p: Pick<FactDeletePreview, "stated_by" | "name_stays">): string | null {
   const n = p.stated_by.length;
-  if (!n || p.uncovers) return null;
+  if (!n || p.name_stays) return null;
   return `Stated in ${count(n, "Library answer")}. Signet checks this figure in ${n === 1 ? "it" : "them"}.`;
 }
 
@@ -130,7 +133,7 @@ export function deleteFact(db: Db, principal: Principal, input: { fact_id: strin
     const tx = txDb(t);
     const s = snapshotOf(tx, factOf(tx, input.fact_id)!);
     // The links go when the name does; Undo links them again. A row that uncovers another keeps its name, so its links are reread instead.
-    if (!p.uncovers) s.links = linksOfName(tx, s.fact.label);
+    if (!p.name_stays) s.links = linksOfName(tx, s.fact.label);
     const ids = s.requests.map((r) => r.request_id);
     if (ids.length) tx.update(fact_requests).set({ status: "dismissed", decided_by: principal.actor_id, decided_at: new Date().toISOString() }).where(inArray(fact_requests.request_id, ids)).run();
     tx.delete(fact_values).where(eq(fact_values.fact_id, input.fact_id)).run();
@@ -227,13 +230,14 @@ export function deletedFactIds(db: Db): Set<string> {
 
 /**
  * D-574: the figures a deletion stopped checking, linked again to the fact put back, with no model call.
- * An answer whose words changed since is left to the next facts check (`changed`).
+ * An answer whose words changed since is left to the next facts check (`changed`); one retired or deleted since is not counted.
  */
 function relinkFact(db: Db, fact: FactRow, links: NonNullable<Snapshot["links"]>): { answers: number; changed: number } {
   const mentions = links.flatMap((l) => {
     const m = extractNumbers(l.mention)[0];
     return m ? [{ content_item_id: l.content_item_id, mention: { ...m, context: l.claim_text } }] : [];
   });
-  const answers = mentions.length ? linkNewFact(db, fact, mentions).answers : 0;
-  return { answers, changed: new Set(mentions.map((m) => m.content_item_id)).size - answers };
+  if (!mentions.length) return { answers: 0, changed: 0 };
+  const { answers, changed } = linkNewFact(db, fact, mentions);
+  return { answers, changed };
 }

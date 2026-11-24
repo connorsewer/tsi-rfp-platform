@@ -6,7 +6,7 @@ import { content_items, fact_requests, fact_stewardship, fact_values, facts_regi
 import { checkLibraryFacts } from "@/lib/library/facts-check";
 import { factLinkCounts } from "@/lib/library/fact-links";
 import { contentHash } from "@/lib/retrieve/import";
-import { deletedFactIds, deleteFact, factDeletePreview, undoFactDelete } from "./delete";
+import { deletedFactIds, deleteFact, factDeletePreview, statedWords, undoFactDelete } from "./delete";
 
 // D-539. Delete a fact nobody needs, with Undo; the KB import leaves it out after.
 let n = 0;
@@ -130,6 +130,9 @@ describe("deleting a fact (D-539)", () => {
     await checkLibraryFacts(db, null);
     expect(factDeletePreview(db, "overlay-sites")?.stated_by).toEqual([{ id: expect.any(String), title: "We run 22 sites." }]);
     expect(factDeletePreview(db, "reg-sites")?.stated_by).toHaveLength(1);
+    // The overlay still counts once the registry row goes, so the pane says nothing about answers.
+    expect(statedWords(factDeletePreview(db, "reg-sites")!)).toBeNull();
+    expect(statedWords(factDeletePreview(db, "overlay-sites")!)).toBeNull();
     // D-574: a row the overlay covers goes; the overlay still counts, so nothing is flagged.
     expect(deleteFact(db, at(), { fact_id: "reg-sites" })).toMatchObject({ ok: true, message: "Deleted Sites." });
     expect(verdicts(db)).toEqual([]);

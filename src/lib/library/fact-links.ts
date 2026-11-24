@@ -394,17 +394,21 @@ function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: 
  * answer's current text. Its amber "not in the registry" flag for those words becomes green or
  * red, and a link. An answer the check never read links when it is.
  */
-export function linkNewFact(db: Db, fact: FactRow, mentions: Array<{ content_item_id: string; mention: NumberMention }>): { answers: number; disagree: number } {
+export function linkNewFact(db: Db, fact: FactRow, mentions: Array<{ content_item_id: string; mention: NumberMention }>): { answers: number; disagree: number; changed: number } {
   const byItem = new Map<string, NumberMention[]>();
   for (const m of mentions) (byItem.get(m.content_item_id) ?? byItem.set(m.content_item_id, []).get(m.content_item_id)!).push(m.mention);
   const candidate = { label: fact.label, fact, superseded: null };
   const update = rawClient(db).prepare(`UPDATE content_items SET metadata = ? WHERE content_item_id = ?`);
   const at = new Date().toISOString();
-  const report = { answers: 0, disagree: 0 };
+  // `changed`: answers still in use whose words changed since the check read them (D-574's Undo says so).
+  const report = { answers: 0, disagree: 0, changed: 0 };
   for (const r of answerRows(db, [...byItem.keys()])) {
     const meta = JSON.parse(r.meta) as Record<string, unknown> & { facts_check?: StoredCheck };
     const stored = meta.facts_check;
-    if (!stored || stored.text_hash !== textHashOf(r.body)) continue;
+    if (!stored || stored.text_hash !== textHashOf(r.body)) {
+      report.changed++;
+      continue;
+    }
     const said = byItem.get(r.id)!;
     // The figure's digits: the check may have read it with marks around it ("**10,000**").
     const digits = (t: string) => t.replace(/[^\d.]/g, "");

@@ -1,5 +1,5 @@
 /**
- * D-574 PR B shots only (not part of the app): after the UI fixture, four Library answers that state
+ * D-574 shots only (not part of the app): after the UI fixture, four Library answers that state
  * Company revenue, read by the facts check, so the fact's panel lists them under "Delete fact".
  * Nothing calls a model: the check reads figures against the registry by value alone.
  */
