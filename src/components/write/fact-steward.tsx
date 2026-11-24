@@ -128,11 +128,9 @@ export function FactSteward({ data }: { data: FactEvidence }) {
             <Tip text={"Say the value above is still true today"}><Button size="sm" variant={overdue ? "default" : "outline"} disabled={pending} onClick={() => run(() => confirmFactAct(fact.fact_id))}>
               Confirm still true
             </Button></Tip>
-            {data.value_editable && (
-              <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("value")}>
-                Change value
-              </Button>
-            )}
+            <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("value")}>
+              Change value
+            </Button>
             {/* D-213: the name and unit change on any fact; a KB re-import keeps them. */}
             <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("details")}>
               Rename or change unit
@@ -167,7 +165,6 @@ export function FactSteward({ data }: { data: FactEvidence }) {
             Delete fact
           </button>
         ))}
-      {!data.value_editable && <p className="text-meta text-muted-foreground">The value comes from the registry file. Change it there; the next import reads every answer that states it again.</p>}
     </section>
   );
 }

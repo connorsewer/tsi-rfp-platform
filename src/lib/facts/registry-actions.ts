@@ -10,7 +10,7 @@ import { fact_stewardship, facts_registry, people, workflow_events } from "@/lib
 import { adoptProposal, dismissProposal, factProposals } from "./proposals";
 import { planFactDetails, setFactDetails } from "./details";
 import { applyFactWording, previewFactWording, undoFactWording } from "@/lib/library/fact-wording";
-import { APP_SOURCE, changeFactValue, checkedOn, confirmFact, DEFAULT_REVIEW_DAYS, setFactOwner, setFactWriter } from "./stewardship";
+import { changeFactValue, checkedOn, confirmFact, DEFAULT_REVIEW_DAYS, setFactOwner, setFactWriter } from "./stewardship";
 import { monthDayYear } from "@/lib/format/date";
 import { REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
 
@@ -116,7 +116,6 @@ function confirmPreview(db: Db, i: { fact_id: string; on?: string | null }): Pre
 function changePreview(db: Db, i: { fact_id: string; value_text: string; where?: string }): Preview {
   const fact = factOf(db, i.fact_id);
   if (!fact) return nope("No registry fact with this id.");
-  if (fact.source !== APP_SOURCE) return nope("This fact comes from the registry file. Change it there, or the next import puts the old value back.");
   const to = i.value_text.trim();
   if (!to) return nope("Give the new value.");
   if (to === fact.value_text) return nope("That is the value it already has.");
@@ -265,7 +264,7 @@ export const REGISTRY_ACTIONS = {
     run: (i, { db, principal }): Said => setFactWriter(db, { fact_id: i.fact_id, writer_id: i.writer_id, actor_id: principal.actor_id }),
   }),
 
-  /** A new value for a fact added in the app. Every library answer that states it is read again against the new value (D-085). */
+  /** A new value for any fact (D-574). Every library answer that states it is read again against the new value (D-085). */
   fact_change_value: defineAction({
     name: "fact_change_value",
     title: "Change a fact's value",

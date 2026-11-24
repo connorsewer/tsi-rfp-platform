@@ -9,7 +9,7 @@ import { fanOutFactChanges } from "@/lib/library/fact-links";
 import { peopleNames } from "@/lib/people/roster";
 import { actorName } from "@/lib/shell/people";
 import { valueOf, type FactValue, type StewardWas } from "./stewardship";
-import type { FactSide } from "./details";
+import type { FactMarks, FactSide } from "./details";
 import { DEFAULT_REVIEW_DAYS } from "./terms";
 
 /**
@@ -130,8 +130,16 @@ function checkBack(db: Db, fact_id: string, e: WorkflowEventRow) {
  * still reads as the change left it. Every library answer that states it is read again, as the change
  * read them. A value changed since stays, and Undo says who changed it.
  */
+/** D-574: the value's mark as it was before the change; a name or unit marked since stays marked. */
+function valueMarkBack(now: FactMarks | null, was: FactMarks | null): FactMarks | null {
+  const { value: _drop, ...rest } = now ?? {};
+  const marks: FactMarks = { ...rest, ...(was?.value ? { value: was.value } : {}) };
+  return Object.keys(marks).length ? marks : null;
+}
+
 const reverseFactValue: Reverser = (db, e, by) => {
-  const m = meta(e) as unknown as Checked & { before?: FactValue; after?: FactValue };
+  // D-574: the app's marks as the change found them; older events have none, and leave the marks as they are.
+  const m = meta(e) as unknown as Checked & { before?: FactValue; after?: FactValue; marks_before?: FactMarks | null };
   const row = e.related_object_id ? db.select().from(facts_registry).where(eq(facts_registry.fact_id, e.related_object_id)).get() : undefined;
   if (!row) return { ok: false, why: `${label(e)} is no longer in the registry, so there is nothing to put back.` };
   if (!m.before || !m.after) return { ok: false, why: `${label(e)} cannot be checked against what was changed, so it stays.` };
@@ -141,7 +149,7 @@ const reverseFactValue: Reverser = (db, e, by) => {
     return { ok: false, why: `${label(e)} now reads ${row.value_text}.${who} so it stays as it is now.` };
   }
   const before = db.select().from(facts_registry).all();
-  db.update(facts_registry).set(m.before).where(eq(facts_registry.fact_id, row.fact_id)).run();
+  db.update(facts_registry).set({ ...m.before, ...("marks_before" in m ? { set_in_app: valueMarkBack(row.set_in_app ?? null, m.marks_before ?? null) } : {}) }).where(eq(facts_registry.fact_id, row.fact_id)).run();
   checkBack(db, row.fact_id, e);
   appendEvent(db, by.principal, {
     event_type: "fact.value_changed",
