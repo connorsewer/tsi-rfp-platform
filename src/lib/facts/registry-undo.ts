@@ -1,6 +1,8 @@
 import { and, desc, eq } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
-import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
+import { reverses, UNDID, withoutReversed, type Reverser, type Reversing } from "@/lib/actions/reverse";
+import type { Principal } from "@/lib/actions/principal";
+import { txDb } from "@/lib/domain/tx";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { canonical } from "@/lib/actions/preview";
@@ -219,3 +221,18 @@ export const REGISTRY_REVERSERS = {
   "fact.confirmed": reverseFactConfirmed,
   "library.facts_changed": reverseFactsRead,
 } satisfies Record<string, Reverser>;
+
+/**
+ * D-574. Undo on the page's toast after "Change value": the value that change replaced comes back, and
+ * the answers it read again are read against it, as Undo in Ask does (`reverseFactValue`).
+ */
+export function undoFactValue(db: Db, principal: Principal, input: { batch: string }): { ok: boolean; message: string } {
+  const changes = db.select().from(workflow_events).where(eq(workflow_events.event_type, "fact.value_changed")).all() as WorkflowEventRow[];
+  const e = changes.find((x) => x.correlation_id === input.batch);
+  if (!e) return { ok: false, message: "No value was changed, so there is nothing to put back." };
+  if (!withoutReversed(changes).some((x) => x.event_id === e.event_id)) return { ok: false, message: "That value is back already." };
+  const by: Reversing = { principal, undoes_turn: input.batch, reason: "Undo on Library › Facts put back a fact's value." };
+  const r = db.transaction((t) => reverseFactValue(txDb(t), e, by));
+  const m = meta(e) as { label?: string; from?: string };
+  return r.ok ? { ok: true, message: `${m.label ?? "The fact"} reads ${m.from ?? "its old value"} again.` } : { ok: false, message: r.why };
+}

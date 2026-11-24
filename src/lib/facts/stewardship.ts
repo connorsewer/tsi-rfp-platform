@@ -42,6 +42,8 @@ export interface FactActResult {
   ok: boolean;
   message: string;
   fact_id?: string;
+  /** D-574: the change's correlation id, for Undo on the page's toast (`undoFactValue`). */
+  batch?: string;
 }
 
 /** A date-only as_of ("2026-06-30") or an ISO time, as epoch ms (D-534); one reading for every Library item (D-554). */
@@ -276,5 +278,5 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
   // D-123: the answers that now disagree come with their edits in the Library Inbox.
   const edits = factEdits(db).find((g) => g.fact_id === fact.fact_id)?.edits.length ?? 0;
   const inbox = edits ? ` ${edits === 1 ? "Its edit is" : "Their edits are"} in the Library Inbox.` : "";
-  return { ok: true, message: `Changed to ${value_text}.${reread}${inbox}`, fact_id: fact.fact_id };
+  return { ok: true, message: `Changed to ${value_text}.${reread}${inbox}`, fact_id: fact.fact_id, batch: correlation_id };
 }

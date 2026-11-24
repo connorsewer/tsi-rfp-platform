@@ -5,7 +5,7 @@ import { parseAsString, useQueryState } from "nuqs";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { changeFactValueAct, confirmFactAct, setFactDetailsAct, setFactOwnerAct, setFactWriterAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
-import { deleteFactAction, undoFactDeleteAction } from "@/app/content/facts/actions";
+import { deleteFactAction, undoFactDeleteAction, undoFactValueAction } from "@/app/content/facts/actions";
 import { useUndo } from "@/components/shell/undo";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
@@ -76,6 +76,26 @@ export function FactSteward({ data }: { data: FactEvidence }) {
       router.refresh();
     });
 
+  // D-574: a new value comes with Undo on its toast, as a delete does.
+  const changeValue = (v: { value_text: string; where: string }) =>
+    start(async () => {
+      const r = (await withAdmin(() => changeFactValueAct({ fact_id: fact.fact_id, ...v }))()) as Result & { batch?: string };
+      if (!r.ok) return void toast.error(r.message);
+      setEditing(null);
+      const batch = r.batch;
+      if (batch)
+        offer({
+          message: r.message,
+          undo: async () => {
+            const u = await withAdmin(() => undoFactValueAction(batch))();
+            done();
+            return u;
+          },
+        });
+      else toast(r.message);
+      done();
+    });
+
   const due = steward.due_at ? monthDayYear(steward.due_at, zone) : "Now";
   const overdue = steward.state === "due";
 
@@ -121,7 +141,7 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           onSave={(v) => run(() => setFactDetailsAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))}
         />
       ) : editing === "value" ? (
-        <ValueForm value={fact.value_text} pending={pending} onCancel={() => setEditing(null)} onSave={(v) => run(() => changeFactValueAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))} />
+        <ValueForm value={fact.value_text} pending={pending} onCancel={() => setEditing(null)} onSave={changeValue} />
       ) : (
         editing === null && (
           <div className="flex flex-wrap items-center gap-2">

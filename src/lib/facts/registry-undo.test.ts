@@ -4,7 +4,7 @@ import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { writeFactRows } from "@/lib/retrieve/import";
 import { setFactDetails } from "./details";
-import { REGISTRY_REVERSERS } from "./registry-undo";
+import { REGISTRY_REVERSERS, undoFactValue } from "./registry-undo";
 import { changeFactValue } from "./stewardship";
 
 const by = { principal: { person_id: "p", actor_id: "p", role: "writer", via: "button", correlation_id: "u" }, undoes_turn: "t1" } as unknown as Parameters<(typeof REGISTRY_REVERSERS)["library.facts_changed"]>[2];
@@ -70,6 +70,16 @@ describe("a registry fact's value changed in the app (D-574)", () => {
     expect(Object.keys(row(db).set_in_app ?? {})).toEqual(["label"]);
     expect(REGISTRY_REVERSERS["fact.details_set"](db, lastOf(db, "fact.details_set"), by)).toEqual({ ok: true });
     expect(row(db)).toMatchObject({ label: "Company revenue", value_text: "~$454M", set_in_app: null });
+  });
+
+  it("the page's toast Undo puts the value back once", () => {
+    const db = openDb(":memory:");
+    writeFactRows(db, [fileRow], { actor_id: "retrieve.import" });
+    const r = changeFactValue(db, { fact_id: "rev", value_text: "$470M", where: "FY2025 statements", actor_id: "nikki.parker" });
+    expect(r.batch).toEqual(expect.any(String));
+    expect(undoFactValue(db, by.principal, { batch: r.batch! })).toEqual({ ok: true, message: "Company revenue reads ~$454M again." });
+    expect(row(db)).toMatchObject({ value_text: "~$454M", set_in_app: null });
+    expect(undoFactValue(db, by.principal, { batch: r.batch! })).toMatchObject({ ok: false, message: "That value is back already." });
   });
 
   it("a fact added in the app gets no mark, as it has no file", () => {
