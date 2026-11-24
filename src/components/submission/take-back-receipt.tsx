@@ -22,7 +22,7 @@ export function TakeBackReceipt({ rfpId, receiptId, takeBack, putBack }: { rfpId
       size="xs"
       variant="ghost"
       pending={pending}
-      className="w-fit"
+      className="-ml-2 w-fit text-muted-foreground"
       onClick={() =>
         start(async () => {
           const r = await takeBack(rfpId, receiptId);
