@@ -3183,6 +3183,7 @@ Connor approved Phase 0 of the ambition roadmap (measure before building) on 202
 - **Next.** PR 2: answer depth (Full or Standard) on each person, used for the RFP's deal owner (migration). PR 3: a price list on the kick-off, used only for price questions.
 - **Not changed.** No migration, schema or enum change. Moves the drafting replays: re-recorded in its slot. Tests: `src/lib/draft/part-headings.test.ts`.
 - Amended by D-515: depth by deal owner (PR 2) is D-515's per-RFP speed, starting from the deal owner's setting.
+- **Several asks keep their headings (11-24).** The lead-in rule made the drafter write a several-ask answer as plain paragraphs, which broke the D-424 floor (the many-part question drafted with 0 headings). The decision is to keep the D-424 floor. A lead-in followed by plain paragraphs is for a requirement with one ask. Where part_headings is set and the requirement asks several things, each part after the lead-in keeps its own heading, because evaluators score each ask and must find it. The prompt says so, and the many-part question is drafted with 3 headings again. This is easy to change later.
 
 ## D-512 · 2026-11-12 · The Library backtest: questions TSI answered in bids it sent are drafted again from a copy of today's Library and graded against what TSI sent
 - **Why.** Connor (11-12) asked how to make the Library healthier and first drafts 90 to 95% ready, and chose "Backtest on sent bids first". A measure on real past work says where drafts fall short and why, before anything is cut or written.

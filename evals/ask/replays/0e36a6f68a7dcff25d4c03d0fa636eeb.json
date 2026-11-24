@@ -1,0 +1,77 @@
+{
+ "key": "0e36a6f68a7dcff25d4c03d0fa636eeb",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e6c0cb6a6daffe3006b0544cd949487d1bee2620a07e9479f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e6c0cb6a6daffe3006b0544cd949487d1bee2620a07e9479f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e6c0cb6a6daffe3006b0544cd949487d1bee2620a07e9479f",
+   "delta": "I redid the waiting rewrite on the latest version of the answer, using the same “Make it plainer” note. The new proposal is waiting for you to review; the answer has not changed. [[/rfps/⟨id:1⟩/drafting/changes]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e6c0cb6a6daffe3006b0544cd949487d1bee2620a07e9479f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e6c0cb6a6daffe3006b0544cd949487d1bee2620a07e9479f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10236,
+     "noCache": 3,
+     "cacheRead": 10002,
+     "cacheWrite": 231
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10236,
+     "input_tokens_details": {
+      "cache_write_tokens": 231,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 231
+      },
+      "cached_tokens": 10002
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10317
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e6c0cb6a6daffe3006b0544cc9ad887d18275786ceb46153b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "894b0376a9e5632d841f0ee4c4341ee8",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00c7239ee6d9f2ef006b05449f9a3887d1a3dc417da0a23db5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00c7239ee6d9f2ef006b05449f9a3887d1a3dc417da0a23db5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00c7239ee6d9f2ef006b05449f9a3887d1a3dc417da0a23db5",
+   "delta": "In section 1, I proposed replacing “TSI” with “Transworld Systems” in answer #12. The proposal waits for you to review and accept; the answer has not changed. It does **not** confirm the company’s stated health system experience. [[⟨id:5⟩]]\n\nAnswers #10 and #11 remain approved and unchanged. You can edit their words on Answers. [[⟨id:3⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00c7239ee6d9f2ef006b05449f9a3887d1a3dc417da0a23db5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00c7239ee6d9f2ef006b05449f9a3887d1a3dc417da0a23db5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28432,
+     "noCache": 3,
+     "cacheRead": 28174,
+     "cacheWrite": 255
+    },
+    "outputTokens": {
+     "total": 149,
+     "text": 149,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28432,
+     "input_tokens_details": {
+      "cache_write_tokens": 255,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 255
+      },
+      "cached_tokens": 28174
+     },
+     "output_tokens": 149,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28581
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00c7239ee6d9f2ef006b05449e5b0087d1af7d2680e4b8dfb1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -98,6 +98,7 @@ describe("D-514 a short answer has no headings", () => {
     const { system } = contentRetrievalAndResponseDraftTask.buildPrompt({ requirement_id: "r", requirement_text: "q", retrieved_sources: [], format_constraints: {} } as never);
     expect(system).toContain("Open with a lead-in sentence");
     expect(system).toContain("Put no heading in a short answer");
+    expect(system).toContain("the parts after the lead-in each still take their own heading");
     expect(system).toContain("Never name a trade name, former company name");
     expect(system).toContain("[To confirm: the price for this bid]");
   });
