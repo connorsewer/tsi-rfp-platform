@@ -18,6 +18,7 @@ import { expertHold, type ExpertVerdict } from "@/lib/library/expert-verdicts";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { countGrouped } from "@/lib/format/count";
 import { cadenceWords, isEntryCadence } from "@/lib/library/review-cadence";
+import { NEVER } from "@/lib/library/keeping-terms";
 import { fmt, originLabel, reviewTeams, shelfLabel, shortDate } from "../labels";
 import { shownZone } from "@/lib/time/request-zone";
 import { Tip } from "@/components/tsi/tip";
@@ -759,7 +760,9 @@ export function SideFacts({
         </h2>
         <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
           <Fact k="Rechecked">
-            {cadence && isEntryCadence(item.review_cadence)
+            {item.review_cadence === NEVER
+              ? "Never, set for this entry"
+              : cadence && isEntryCadence(item.review_cadence)
               ? `${cadenceWords(cadence.months)}, set for this entry`
               : item.review_cadence
                 ? label(item.review_cadence)
@@ -770,7 +773,9 @@ export function SideFacts({
           {/* Only an approved entry has a recheck date; the row says nothing on the others. */}
           {APPROVED.has(item.trust_status) && (
             <Fact k="Next recheck">
-              {cadence?.due ? (
+              {item.review_cadence === NEVER ? (
+                "Never"
+              ) : cadence?.due ? (
                 <span className={cadence.overdue ? "text-destructive" : undefined}>
                   {shortDate(cadence.due)}
                   {cadence.overdue ? ", overdue" : ""}

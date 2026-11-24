@@ -9,7 +9,8 @@ import { APP_SOURCE, DEFAULT_REVIEW_DAYS, REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVI
 import { recordEvent } from "@/lib/domain/events";
 import { tsiDay } from "@/lib/time/days";
 import { monthDayYear } from "@/lib/format/date";
-import { dueAt, instant } from "@/lib/library/keeping-terms";
+import { dueAt, factCycle, instant, isNever } from "@/lib/library/keeping-terms";
+import { instantMs } from "@/lib/time/zone";
 
 /**
  * D-101. Every registry fact has a person who keeps it true and a date they last said it still
@@ -29,7 +30,8 @@ export interface Stewardship {
   /** The expert (stored as `owner_id`): who gives the value and signs it off. */
   owner: { person_id: string; name: string } | null;
   backup: { person_id: string; name: string } | null;
-  review_every_days: number;
+  /** Days between checks; null when it is never checked again by date (D-576). */
+  review_every_days: number | null;
   /** The last time a person said the value still holds: a confirmation, else the fact's as-of date. */
   checked_at: string | null;
   checked_by: string | null;
@@ -48,12 +50,13 @@ export interface FactActResult {
 const at = instant;
 
 function stewardshipOf(fact: Pick<FactRow, "fact_id" | "as_of">, row: typeof fact_stewardship.$inferSelect | undefined, names: Map<string, string>, now = Date.now()): Stewardship {
-  const review_every_days = row?.review_every_days ?? DEFAULT_REVIEW_DAYS;
+  const cycle = factCycle(row, DEFAULT_REVIEW_DAYS);
+  const review_every_days = isNever(cycle) ? null : (cycle as { days: number }).days;
   const confirmed = at(row?.confirmed_at);
   const dated = at(fact.as_of);
   const checked = confirmed ?? dated;
   // D-554: the one due-date sum every Library item uses.
-  const dueIso = checked === null ? null : dueAt(new Date(checked).toISOString(), { days: review_every_days });
+  const dueIso = checked === null ? null : dueAt(new Date(checked).toISOString(), cycle);
   const due = dueIso === null ? null : Date.parse(dueIso);
   const person = (id: string | null | undefined) => (id && names.has(id) ? { person_id: id, name: names.get(id)! } : null);
   const owner = person(row?.owner_id);
@@ -66,8 +69,18 @@ function stewardshipOf(fact: Pick<FactRow, "fact_id" | "as_of">, row: typeof fac
     checked_at: checked === null ? null : new Date(checked).toISOString(),
     checked_by: confirmed !== null ? (row?.confirmed_by ?? null) : null,
     due_at: due === null ? null : new Date(due).toISOString(),
-    state: !owner ? "unowned" : due === null || due <= now ? "due" : "current",
+    // D-576: a fact on Never that a person checked once is never due again by date.
+    state: !owner ? "unowned" : due === null ? (isNever(cycle) && checked !== null ? "current" : "due") : due <= now ? "due" : "current",
   };
+}
+
+/**
+ * Whether a fact waits on a check, owned or not: never dated or confirmed, or its period has run out (D-101).
+ * D-576: a fact on Never that a person checked once does not.
+ */
+export function factCheckDue(s: Pick<Stewardship, "due_at" | "checked_at" | "review_every_days">, now: number): boolean {
+  if (s.review_every_days === null && s.checked_at) return false;
+  return !s.due_at || instantMs(s.due_at) <= now;
 }
 
 export function factStewardship(db: Db, now = Date.now()): Map<string, Stewardship> {
@@ -125,19 +138,20 @@ function stewardWas(db: Db, fact_id: string): StewardWas {
 const personExists = (db: Db, id: string) => !!db.select({ id: people.person_id }).from(people).where(eq(people.person_id, id)).get();
 
 /**
- * Names who keeps the fact, their backup, and how often it is checked. The event keeps what the
+ * Names who keeps the fact, their backup, and how often it is checked: a number of days, null for Never
+ * (D-576), or left out for the default year. The event keeps what the
  * row held before, and when it was last changed (null when there was no row), so Undo this turn
  * can put it back (`./registry-undo`).
  */
-export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string | null; backup_id: string | null; review_every_days?: number; actor_id: string; correlation_id?: string }): FactActResult {
+export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string | null; backup_id: string | null; review_every_days?: number | null; actor_id: string; correlation_id?: string }): FactActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A named person sets a fact's expert." };
   const fact = factRow(db, input.fact_id);
   if (!fact) return { ok: false, message: "No registry fact with this id." };
   if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an expert from the directory." };
   if (input.backup_id && !personExists(db, input.backup_id)) return { ok: false, message: "Choose a backup from the directory." };
   if (input.owner_id && input.owner_id === input.backup_id) return { ok: false, message: "The backup has to be someone other than the expert." };
-  const days = input.review_every_days ?? DEFAULT_REVIEW_DAYS;
-  if (!Number.isInteger(days) || days < REVIEW_DAYS_MIN || days > REVIEW_DAYS_MAX) return { ok: false, message: REVIEW_RANGE_WORDS };
+  const days = input.review_every_days === undefined ? DEFAULT_REVIEW_DAYS : input.review_every_days;
+  if (days !== null && (!Number.isInteger(days) || days < REVIEW_DAYS_MIN || days > REVIEW_DAYS_MAX)) return { ok: false, message: REVIEW_RANGE_WORDS };
   const was = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, input.fact_id)).get();
   const updated_at = upsertSteward(db, input.fact_id, { owner_id: input.owner_id, backup_id: input.backup_id, review_every_days: days });
   event(db, "fact.owner_set", input.actor_id, input.fact_id, {
@@ -147,7 +161,8 @@ export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string 
     review_every_days: days,
     previous_owner_id: was?.owner_id ?? null,
     previous_backup_id: was?.backup_id ?? null,
-    previous_review_every_days: was?.review_every_days ?? DEFAULT_REVIEW_DAYS,
+    // A null before is Never, kept as null; no row before was the default year.
+    previous_review_every_days: was ? was.review_every_days : DEFAULT_REVIEW_DAYS,
     updated_at,
     updated_at_before: was?.updated_at ?? null,
   }, undefined, input.correlation_id);

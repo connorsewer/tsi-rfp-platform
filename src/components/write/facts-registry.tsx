@@ -13,6 +13,7 @@ import { columnNorm, Table, TableBody, TableCell, TableEmpty, TableHead, TableHe
 import type { FactUse, ProofKind } from "@/lib/governance/registry";
 import { cycleOptions, FACT_SORT_LABELS, FACT_SORTS, filterFacts, isFactSort, NO_OWNER, ownerOptions, sortFacts, type FactSort, type RegistryRow } from "@/lib/facts/registry-list";
 import { everyWords } from "@/lib/facts/terms";
+import { nextCheckWords } from "@/lib/facts/next-check";
 import { SortMenu } from "@/components/tsi/sort-menu";
 import { ExportButton } from "@/components/tsi/export-button";
 import type { KeepingPickers } from "./fact-keeping";
@@ -468,7 +469,8 @@ export function keepingLine(rows: RegistryRow[], same: ReturnType<typeof keeping
   if (same.checked) parts.push(first.checked_at ? `Every fact was last checked on ${monthDayYear(first.checked_at, zone)}.` : "No fact is checked yet.");
   if (same.next) {
     const every = everyWords(first.review_every_days).toLowerCase();
-    parts.push(first.due_at ? `Each fact is checked ${every}, next on ${monthDayYear(first.due_at, zone)}.` : `Each fact is checked ${every}.`);
+    // D-576: Never reads as its own sentence, not "checked never".
+    parts.push(first.review_every_days === null ? "No fact is checked again by date." : first.due_at ? `Each fact is checked ${every}, next on ${monthDayYear(first.due_at, zone)}.` : `Each fact is checked ${every}.`);
   }
   return parts.length ? parts.join(" ") : null;
 }
@@ -510,8 +512,6 @@ function Disagreeing({ count, answers, label }: { count: number; answers: Array<
   );
 }
 
-const isPast = (iso: string) => Date.parse(iso) <= Date.now();
-
 /** D-534. When the next check falls due: from the last check and the cycle. A check that is due reads in full colour, and says so. */
 export function NextCheck({ steward }: { steward: Stewardship }) {
   const zone = useZone();
@@ -519,11 +519,7 @@ export function NextCheck({ steward }: { steward: Stewardship }) {
   return <span className={cn("block truncate tabular-nums", steward.state === "due" ? "font-semibold" : words === "—" ? "text-tertiary" : "text-muted-foreground")}>{words}</span>;
 }
 
-/** The next check in words: "Due now" or "Due since Oct 3, 2026" only while it is due (it has an owner to do it), a dash for a fact nobody keeps and nobody has checked. */
-function nextWords(s: Stewardship, zone: string): string {
-  if (!s.due_at) return s.state === "due" ? "Due now" : "—";
-  return isPast(s.due_at) ? `Due since ${monthDayYear(s.due_at, zone)}` : monthDayYear(s.due_at, zone);
-}
+const nextWords = (s: Stewardship, zone: string) => nextCheckWords(s, zone);
 
 /**
  * On a phone the keeping columns drop: who keeps the fact and its next check ride in one line under its name; the fact's
@@ -537,7 +533,7 @@ function PhoneKeeping({ steward, owner, next: showNext }: { steward: Stewardship
     owner ? <span key="owner">{steward.owner ? `Expert: ${steward.owner.name}` : "Expert not set"}</span> : null,
     showNext && words !== "—" ? (
       <span key="next" className={cn(steward.state === "due" && "font-semibold text-foreground")}>
-        {words === "Due now" ? "Check due now" : words.startsWith("Due") ? `Check ${words.toLowerCase()}` : `Next check ${words}`}
+        {words === "Due now" ? "Check due now" : words === "Never" ? "No next check" : words.startsWith("Due") ? `Check ${words.toLowerCase()}` : `Next check ${words}`}
       </span>
     ) : null,
   ].filter(Boolean);

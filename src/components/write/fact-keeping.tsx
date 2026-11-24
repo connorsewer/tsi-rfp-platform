@@ -11,7 +11,7 @@ import { useZone } from "@/components/shell/zone";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { DatePicker } from "@/components/tsi/date-picker";
 import type { Stewardship } from "@/lib/facts/stewardship";
-import { everyWords, REVIEW_CHOICES } from "@/lib/facts/terms";
+import { cycleChoices, cycleDays, cycleValue } from "@/lib/facts/terms";
 import { monthDayYear } from "@/lib/format/date";
 import { tsiDay, tsiDayOf } from "@/lib/time/days";
 import { cn } from "@/lib/utils";
@@ -125,13 +125,14 @@ export function CheckedPick({ factId, label, steward, canEdit }: { factId: strin
 /** D-554: anyone signed in changes how often a fact is checked, with Undo. */
 export function CyclePick({ factId, label, steward }: { factId: string; label: string; steward: Stewardship }) {
   const { pending, run } = useKeep();
-  const choices = [...new Set([...REVIEW_CHOICES, steward.review_every_days])].sort((a, b) => a - b).map((d) => ({ value: String(d), label: everyWords(d) }));
+  // D-576: Never comes last on the list.
+  const choices = cycleChoices(steward.review_every_days);
   return (
     <ChoiceSelect
       aria-label={`How often ${label} is checked`}
-      value={String(steward.review_every_days)}
+      value={cycleValue(steward.review_every_days)}
       options={choices}
-      onValueChange={(v) => run(() => setFactKeepingAct({ fact_id: factId, review_every_days: Number(v) }), () => setFactKeepingAct({ fact_id: factId, review_every_days: steward.review_every_days }))}
+      onValueChange={(v) => run(() => setFactKeepingAct({ fact_id: factId, review_every_days: cycleDays(v) ?? null }), () => setFactKeepingAct({ fact_id: factId, review_every_days: steward.review_every_days }))}
       className={cn(QUIET, "h-5 text-meta text-muted-foreground", pending && "opacity-60")}
     />
   );

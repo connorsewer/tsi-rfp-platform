@@ -334,6 +334,8 @@ export const REVIEW_CADENCE = [
   "semiannual",
   "annual",
   "biennial",
+  /** D-576: not rechecked by date (it does not change); unlike "none", which keeps the policy's cadence. */
+  "never",
   "event_driven",
   "none",
 ] as const;

@@ -35,7 +35,8 @@ import { applyReplace, previewReplace } from "./replace";
 import { RESTRICTED_REASONS, restrictedOf, restrictedWords, setRestricted } from "./restricted";
 import { oneClientMark, oneClientRead, setOneClient } from "./one-client";
 import { DOCUMENT_ENTITIES, planDocumentDetails, setDocumentDetails, type DocumentEntity } from "./document-details";
-import { ENTRY_CADENCES, isEntryCadence } from "./review-cadence";
+import { ENTRY_CYCLE_CHOICES, isEntryCycleChoice } from "./review-cadence";
+import { NEVER } from "./keeping-terms";
 
 import { isJobLive } from "@/lib/extract/jobs";
 import { reviewDateIso } from "./bulk";
@@ -182,13 +183,13 @@ function recheckPreview(db: Db, i: { content_item_id: string; date?: string | nu
   if (item.content_type === "attachment") return nope("A document renews from its valid-through date.");
   const date = keepOrClear(i.date);
   const cadence = keepOrClear(i.cadence);
-  if (cadence && !isEntryCadence(cadence)) return nope("Pick how often it is rechecked.");
+  if (cadence && !isEntryCycleChoice(cadence)) return nope("Pick how often it is rechecked.");
   if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(reviewDateIso(date)).getTime()))) return nope("Choose a date.");
   const next = date === undefined ? undefined : date ? reviewDateIso(date) : null;
   const dateChanges = next !== undefined && next !== (item.next_review_due_at ?? null);
   const cadenceChanges = cadence !== undefined && cadence !== (item.review_cadence ?? null);
   if (!dateChanges && !cadenceChanges) return nope("Nothing changed.");
-  const parts = [dateChanges ? (date ? `next recheck on ${date}` : "no next recheck date") : null, cadenceChanges ? (cadence ? `rechecked ${cadence.replace(/_/g, " ")}` : "checked again on its topics' schedule") : null];
+  const parts = [dateChanges ? (date ? `next recheck on ${date}` : "no next recheck date") : null, cadenceChanges ? (cadence === NEVER ? "not rechecked by date" : cadence ? `rechecked ${cadence.replace(/_/g, " ")}` : "checked again on its topics' schedule") : null];
   return {
     says: `Set ${titled(item)} to ${parts.filter(Boolean).join(", ")}`,
     shows: { entry: item.title, before: { date: item.next_review_due_at, cadence: item.review_cadence }, after: { date: next ?? item.next_review_due_at, cadence: cadence === undefined ? item.review_cadence : cadence } },
@@ -735,7 +736,10 @@ export const LIBRARY_ACTIONS = {
     input: z.object({
       content_item_id,
       date: z.string().nullish().describe(`The next recheck date as YYYY-MM-DD, "${NONE}" to clear it, or null to keep it.`),
-      cadence: z.enum([NONE, ...ENTRY_CADENCES] as unknown as [string, ...string[]]).nullish().describe(`How often it is rechecked, "${NONE}" for its topics' schedule, or null to keep it.`),
+      cadence: z
+        .enum([NONE, ...ENTRY_CYCLE_CHOICES] as unknown as [string, ...string[]])
+        .nullish()
+        .describe(`How often it is rechecked, "${NEVER}" for an entry that does not change and is not rechecked by date, "${NONE}" for its topics' schedule, or null to keep it.`),
     }),
     refresh: (i) => entryPages(i.content_item_id),
     preview: (i, { db }) => recheckPreview(db, i),

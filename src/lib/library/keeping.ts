@@ -14,9 +14,9 @@ import { assignContentOwner, assignContentWriter } from "./owner";
 import { setEntryRecheck } from "./entry-acts";
 import { libraryListFingerprint } from "./fingerprint";
 import { whoReader } from "./needs";
-import { cadenceMonths, earlyRechecks, recheckDue } from "./review-cadence";
+import { earlyRechecks, entryCycle, recheckDue } from "./review-cadence";
 import { outOfDateRead } from "./staleness";
-import { FACT_DAYS, NOBODY, statusOf, type CheckEvery, type Cycle, type KeepStatus } from "./keeping-terms";
+import { FACT_DAYS, factCycle, NEVER, NOBODY, statusOf, type Cycle, type CycleChoice, type KeepStatus } from "./keeping-terms";
 
 export * from "./keeping-terms";
 
@@ -102,7 +102,7 @@ function readKeeping(db: Db, now: Date): KeepRow[] {
       out.push({ ...base, key: `document:${e.id}`, kind: "document", cycle: null, checkedAt: e.reviewed, dueAt: through, early: null, status: statusOf({ checkedAt: e.reviewed ?? through, dueAt: through }, now, window) });
       continue;
     }
-    const cycle: Cycle = { months: cadenceMonths(e.domains ?? [], e.cadence) };
+    const cycle = entryCycle(e.domains ?? [], e.cadence);
     // Never decided in Signet: nothing to count a next check from yet.
     const checkedAt = e.trust === "imported_unreviewed" ? null : e.reviewed;
     const stale = checkedAt ? outOfDateRead({ metadata: e.metadata, content_hash: e.content_hash, last_reviewed_at: e.reviewed }) : null;
@@ -128,7 +128,7 @@ function readKeeping(db: Db, now: Date): KeepRow[] {
       writer: named(k?.writer_id),
       expert: named(k?.owner_id),
       expertFromArea: false,
-      cycle: { days: k?.review_every_days ?? DEFAULT_REVIEW_DAYS },
+      cycle: factCycle(k, DEFAULT_REVIEW_DAYS),
       checkedAt: s?.checked_at ?? null,
       dueAt: s?.due_at ?? null,
       early: null,
@@ -201,16 +201,19 @@ export function setExpert(db: Db, input: { items: readonly KeepItemRef[]; expert
       if ((k?.owner_id ?? null) === input.expert_id) return { ok: false };
       // The backup stays unless it is the new expert.
       const backup = k?.backup_id && k.backup_id !== input.expert_id ? k.backup_id : null;
-      return setFactOwner(db, { fact_id: ref.id, owner_id: input.expert_id, backup_id: backup, review_every_days: k?.review_every_days ?? DEFAULT_REVIEW_DAYS, actor_id: input.actor_id, correlation_id: batch_id });
+      return setFactOwner(db, { fact_id: ref.id, owner_id: input.expert_id, backup_id: backup, review_every_days: k ? k.review_every_days : DEFAULT_REVIEW_DAYS, actor_id: input.actor_id, correlation_id: batch_id });
     },
     db,
     (n) => `Expert ${input.expert_id ? "set" : "cleared"} on ${items(n)}.`,
   );
 }
 
-/** Sets how often every item given is checked, from the one list. A document renews from its date, so it is left as it is. */
-export function setCycle(db: Db, input: { items: readonly KeepItemRef[]; every: CheckEvery; actor_id: string }): BatchResult {
-  const cadence = ({ 1: "monthly", 3: "quarterly", 6: "semiannual", 12: "annual", 24: "biennial" } as const)[input.every];
+/**
+ * Sets how often every item given is checked, from the one list, or Never (D-576). A document renews from
+ * its date, so it is left as it is.
+ */
+export function setCycle(db: Db, input: { items: readonly KeepItemRef[]; every: CycleChoice; actor_id: string }): BatchResult {
+  const cadence = ({ 1: "monthly", 3: "quarterly", 6: "semiannual", 12: "annual", 24: "biennial", [NEVER]: NEVER } as const)[input.every];
   if (!cadence) return { ok: false, message: "Choose how often it is checked." };
   return batch(
     input.items,
@@ -218,8 +221,8 @@ export function setCycle(db: Db, input: { items: readonly KeepItemRef[]; every: 
       if (ref.kind === "document") return { ok: false };
       if (ref.kind === "entry") return setEntryRecheck(db, { content_item_id: ref.id, cadence, actor_id: input.actor_id, correlation_id: batch_id });
       const k = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, ref.id)).get();
-      const days = FACT_DAYS[input.every];
-      if ((k?.review_every_days ?? DEFAULT_REVIEW_DAYS) === days) return { ok: false };
+      const days = input.every === NEVER ? null : FACT_DAYS[input.every];
+      if ((k ? k.review_every_days : DEFAULT_REVIEW_DAYS) === days) return { ok: false };
       return setFactOwner(db, { fact_id: ref.id, owner_id: k?.owner_id ?? null, backup_id: k?.backup_id ?? null, review_every_days: days, actor_id: input.actor_id, correlation_id: batch_id });
     },
     db,

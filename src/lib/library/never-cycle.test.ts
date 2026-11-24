@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import type { Principal } from "@/lib/actions/principal";
+import { openDb, type Db } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { factStewardship, stewardCounts } from "@/lib/facts/stewardship";
+import { runAction, type ActionDef } from "@/lib/actions/define";
+import { REGISTRY_ACTIONS } from "@/lib/facts/registry-actions";
+import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
+import { nextCheckWords } from "@/lib/facts/next-check";
+import { cycleChoices } from "@/lib/facts/terms";
+import { cycleWords, keepingOf, setCycle, undoKeeping } from "./keeping";
+import { LIBRARY_ACTIONS } from "./library-actions";
+import { libraryNeeds } from "./needs";
+import { rechecksDue } from "./review-cadence";
+
+const NOW = new Date("2026-11-24T15:00:00Z");
+const A_YEAR_AGO = "2025-10-01T15:00:00.000Z";
+const nikki: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "button", correlation_id: "never-test" };
+
+/** A confirmed fact and an approved entry, both overdue: the entry by a stored next date in the past. */
+function fixture() {
+  const db = openDb(":memory:");
+  const lisa = db.insert(S.people).values({ name: "Lisa Expert" }).returning().get().person_id;
+  const entry = db
+    .insert(S.content_items)
+    .values({
+      title: "TSI is a C corporation",
+      content_type: "atomic_answer",
+      content_text_or_reference: "TSI is a C corporation.",
+      content_hash: "c-corp",
+      origin: "responsive_export",
+      trust_status: "approved_trusted",
+      owner_id: lisa,
+      review_cadence: "annual",
+      last_reviewed_at: A_YEAR_AGO,
+      next_review_due_at: "2026-10-01T15:00:00.000Z",
+    })
+    .returning()
+    .get().content_item_id;
+  db.insert(S.facts_registry).values({ fact_id: "f-debtnext", label: "DebtNext acquisition announced", value_text: "March 4, 2025", source: "app", governance: "registry", as_of: "2025-03-04" }).run();
+  db.insert(S.fact_stewardship).values({ fact_id: "f-debtnext", owner_id: lisa, review_every_days: 365, confirmed_at: A_YEAR_AGO }).run();
+  return { db, entry };
+}
+
+const rowOf = (db: Db, key: string) => keepingOf(db, NOW).find((r) => r.key === key)!;
+
+describe("D-576 Never: an item that does not change leaves every due count, and comes back with Undo", () => {
+  it("takes a confirmed fact and an approved entry out of every due list, then Undo puts both back as they were", () => {
+    const { db, entry } = fixture();
+    const items = [{ kind: "entry", id: entry }, { kind: "fact", id: "f-debtnext" }] as const;
+    // Both are due before.
+    expect(rowOf(db, `entry:${entry}`).status).toBe("overdue");
+    expect(rowOf(db, "fact:f-debtnext").status).toBe("overdue");
+
+    const done = setCycle(db, { items, every: "never", actor_id: "nikki.parker" });
+    expect(done).toMatchObject({ ok: true, changed: 2 });
+
+    for (const key of [`entry:${entry}`, "fact:f-debtnext"]) {
+      const row = rowOf(db, key);
+      expect(row).toMatchObject({ status: "current", dueAt: null });
+      expect(cycleWords(row.cycle!)).toBe("Never");
+    }
+    expect(rechecksDue(db, NOW).map((r) => r.content_item_id)).not.toContain(entry);
+    expect(factStewardship(db, NOW.getTime()).get("f-debtnext")).toMatchObject({ due_at: null, state: "current", review_every_days: null });
+    expect(stewardCounts(db, NOW.getTime()).due).toBe(0);
+    expect(libraryNeeds(db, NOW).map((n) => n.key)).not.toEqual(expect.arrayContaining([`entry:${entry}`]));
+    expect(libraryNeeds(db, NOW).map((n) => n.key)).not.toEqual(expect.arrayContaining(["fact:f-debtnext"]));
+
+    // Undo: the fact goes back to 365 days (not the default by accident, not null), the entry to its own cadence.
+    expect(undoKeeping(db, nikki, { batch_id: (done as { batch_id: string }).batch_id }).ok).toBe(true);
+    expect(db.select().from(S.fact_stewardship).where(eq(S.fact_stewardship.fact_id, "f-debtnext")).get()!.review_every_days).toBe(365);
+    expect(db.select().from(S.content_items).where(eq(S.content_items.content_item_id, entry)).get()!.review_cadence).toBe("annual");
+    expect(rowOf(db, `entry:${entry}`).status).toBe("overdue");
+    expect(rowOf(db, "fact:f-debtnext").status).toBe("overdue");
+  });
+
+  it("still needs one first check: a Never fact nobody ever confirmed stays Not checked yet", () => {
+    const { db } = fixture();
+    db.update(S.facts_registry).set({ as_of: null }).run();
+    db.update(S.fact_stewardship).set({ confirmed_at: null, review_every_days: null }).run();
+    expect(rowOf(db, "fact:f-debtnext")).toMatchObject({ status: "not_checked", dueAt: null });
+    expect(factStewardship(db, NOW.getTime()).get("f-debtnext")?.state).toBe("due");
+  });
+
+  it("is set and taken back through Ask the same way, for a fact and for an entry (MCP parity)", async () => {
+    const { db, entry } = fixture();
+    const SA: Principal = { ...nikki, via: "ask", correlation_id: "ask.nikki.t1" };
+    const fact = REGISTRY_ACTIONS.fact_set_owner as unknown as ActionDef;
+    expect(await fact.preview!({ fact_id: "f-debtnext", review_every_days: "never" }, { db, principal: SA })).toMatchObject({ says: expect.stringMatching(/never checked again by date$/) });
+    const ran = await runAction(fact, nikki, { fact_id: "f-debtnext", review_every_days: "never" }, { db });
+    expect(ran, JSON.stringify(ran)).toMatchObject({ ok: true });
+    expect(rowOf(db, "fact:f-debtnext")).toMatchObject({ status: "current", dueAt: null });
+    // A null in the act keeps the cycle: it does not turn Never back into a year.
+    expect(await fact.preview!({ fact_id: "f-debtnext", review_every_days: null }, { db, principal: SA })).toMatchObject({ message: expect.stringMatching(/That is who keeps/) });
+    const set = db.select().from(S.workflow_events).all().filter((e) => e.event_type === "fact.owner_set").at(-1)!;
+    expect(REGISTRY_REVERSERS["fact.owner_set"](db, set as never, { principal: SA, undoes_turn: "t1" } as never)).toEqual({ ok: true });
+    expect(db.select().from(S.fact_stewardship).get()!.review_every_days).toBe(365);
+
+    const recheck = LIBRARY_ACTIONS.library_entry_set_recheck as unknown as ActionDef;
+    expect(await recheck.preview!({ content_item_id: entry, cadence: "never" }, { db, principal: SA })).toMatchObject({ says: expect.stringContaining("not rechecked by date") });
+    expect(await runAction(recheck, nikki, { content_item_id: entry, cadence: "never" }, { db })).toMatchObject({ ok: true });
+    expect(rowOf(db, `entry:${entry}`)).toMatchObject({ status: "current", dueAt: null });
+  });
+
+  it("reads Never under Next check, and offers it last on the Cycle list", () => {
+    const zone = "America/New_York";
+    expect(nextCheckWords({ review_every_days: null, checked_at: A_YEAR_AGO, due_at: null, state: "current" }, zone)).toBe("Never");
+    // Never checked at all: still one check to make.
+    expect(nextCheckWords({ review_every_days: null, checked_at: null, due_at: null, state: "due" }, zone)).toBe("Due now");
+    expect(cycleChoices(null).map((c) => c.label)).toEqual(["Every month", "Every 3 months", "Every 6 months", "Every year", "Every 2 years", "Never"]);
+    expect(cycleChoices(45).map((c) => c.value)).toEqual(["30", "45", "90", "180", "365", "730", "never"]);
+  });
+});
