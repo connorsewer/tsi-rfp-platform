@@ -66,7 +66,7 @@ describe("the Plan page's views", () => {
 });
 
 /**
- * D-578 day-one test (Nikki, UT El Paso): marking a gate and sending it are separate. A gate marked and not yet sent is
+ * D-578 day-one test: marking a gate and sending it are separate. A gate marked and not yet sent is
  * "Not sent" and the Gate filter's "Not sent yet" lists exactly those; once an expert is asked it leaves the list, and a
  * decided gate never shows as not sent.
  */
@@ -88,7 +88,7 @@ describe("Not sent yet", () => {
     expect(notSent(open)).toBe(true);
     expect(notSent({ ...open, experts: [{ person_id: "p", name: "Dani", status: "out", due_at: null, answered_at: null, answer: null, verdict: null, via: "row" }] })).toBe(false);
     expect(notSent({ ...open, disposition: "pass", decided_by: "Danielle" })).toBe(false);
-    expect(notSent({ ...open, disposition: "not_a_gate", decided_by: "Nikki" })).toBe(false);
+    expect(notSent({ ...open, disposition: "not_a_gate", decided_by: "Pat Doe" })).toBe(false);
     expect(notSent(null)).toBe(false);
   });
 });

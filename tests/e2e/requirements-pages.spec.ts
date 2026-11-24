@@ -278,7 +278,7 @@ test("a gate recorded Not a gate shows who took it off, not the gate form, and c
   await expect(page.getByRole("button", { name: "Make a gate", exact: true })).toBeVisible();
 });
 
-// D-578, Nikki on UT El Paso: a row that is a gate already says so on the bar, and a new gate is Open · Not sent until sent.
+// D-578: a row that is a gate already says so on the bar, and a new gate is Open · Not sent until sent.
 test("Make a gate is one press; picked again, the bar says Already a gate and the row says Not sent (D-578)", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);

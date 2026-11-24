@@ -717,7 +717,7 @@ export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: 
 
 /**
  * D-209: "Make this a gate", on a question, an instruction or (D-284) boilerplate, which keeps its kind: the open row from its pane, or the picked rows from
- * the bar. D-578 (Nikki, UT El Paso): one press, no dialog and no category to choose. Who answers a gate is the row's
+ * the bar. D-578: one press, no dialog and no category to choose. Who answers a gate is the row's
  * Expert, the same for a gate Signet suggested and one a person made, so a category picked here only made the two
  * disagree. Each gate starts open and not sent; sending stays its own act. The toast says what happened, with Undo for
  * the gates the press made new. D-240: a row recorded Not a gate (`again`) opens that gate again, with the decision kept

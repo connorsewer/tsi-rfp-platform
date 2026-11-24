@@ -15,7 +15,7 @@ export const gateOrigin = (r: Pick<RequirementView, "gate">): GateOrigin => (!r.
 
 /**
  * D-578: an open gate nobody has sent yet: undecided, with no expert or department asked on it (a withdrawn ask is not
- * listed, so it counts as not sent again). Marking a gate and sending it are separate, so Nikki can mark them all first.
+ * listed, so it counts as not sent again). Marking a gate and sending it are separate, so every gate can be marked first and sent together.
  */
 export const notSent = (g: Pick<NonNullable<RequirementView["gate"]>, "disposition" | "decided_by" | "experts"> | null | undefined): boolean =>
   !!g && g.disposition === "unresolved" && !g.decided_by && g.experts.length === 0;
