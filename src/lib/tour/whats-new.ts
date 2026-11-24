@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-24", place: "Changes from Word", text: "Pictures Word keeps in its older form now come back. A picture or chart Signet cannot show is named in the line after the upload, not offered to accept.", topic: "word-changes", ...writers },
   { date: "2026-11-23", place: "Requirements", text: "Select any rows, of any kind and anywhere in the RFP, and use More for # > Join rows to make them one row. A row with a draft or expert question is kept, else a question, and Undo puts them all back.", topic: "requirements", ...writers },
   { date: "2026-11-23", place: "Export", text: "The Word document and the filled spreadsheet for the buyer now hold every answer, approved or not. You no longer need to approve answers to get the file. The Word document says beside each answer if it is approved.", topic: "export", ...writers },
   { date: "2026-11-23", place: "Answers", text: "When the buyer's spreadsheet has Meets and Does Not Meet columns, each answer shows them in the buyer's words. Choose one, and the filled file gets an X in that column.", topic: "export", ...writers },
