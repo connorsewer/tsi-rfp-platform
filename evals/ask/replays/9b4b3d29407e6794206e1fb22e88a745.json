@@ -1,0 +1,77 @@
+{
+ "key": "9b4b3d29407e6794206e1fb22e88a745",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a56a0f855f8645b006b052eef153887d1b724e35e1552d9c5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a56a0f855f8645b006b052eef153887d1b724e35e1552d9c5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a56a0f855f8645b006b052eef153887d1b724e35e1552d9c5",
+   "delta": "**Confirm checks** opens a form; it does not confirm all the items immediately. You can fill in individual fields and leave others empty. **Record Triage checks** then saves what you entered as one record, not as separate confirmations. [[/rfps/⟨id:1⟩/package]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a56a0f855f8645b006b052eef153887d1b724e35e1552d9c5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a56a0f855f8645b006b052eef153887d1b724e35e1552d9c5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11538,
+     "noCache": 3,
+     "cacheRead": 11197,
+     "cacheWrite": 338
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11538,
+     "input_tokens_details": {
+      "cache_write_tokens": 338,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 338
+      },
+      "cached_tokens": 11197
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11623
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a56a0f855f8645b006b052eee520c87d19fe9f70d8005ea9c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

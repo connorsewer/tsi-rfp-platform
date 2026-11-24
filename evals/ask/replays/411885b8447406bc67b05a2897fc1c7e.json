@@ -1,5 +1,5 @@
 {
- "key": "3fec529e046ac47f6016cf432014f7ba",
+ "key": "411885b8447406bc67b05a2897fc1c7e",
  "pages": "b2a455c8101af857",
  "chunks": [
   {
@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0d56a473b43fd2c2006b016622eedc87d1bf03aba70c955333",
+   "id": "msg_027af836fa3655b2006b052ef359f087d193d2a1a1d5bc016d",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0d56a473b43fd2c2006b016622eedc87d1bf03aba70c955333",
+     "itemId": "msg_027af836fa3655b2006b052ef359f087d193d2a1a1d5bc016d",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0d56a473b43fd2c2006b016622eedc87d1bf03aba70c955333",
-   "delta": "Press the card to add both files to this RFP’s Files and checks, with the note “Addendum 2.” The app will then inventory them. [[/rfps/⟨id:1⟩/package]]"
+   "id": "msg_027af836fa3655b2006b052ef359f087d193d2a1a1d5bc016d",
+   "delta": "Press the card to add both files to this RFP’s **Files and checks**, with the note “Addendum 2.” The files have not been added yet."
   },
   {
    "type": "text-end",
-   "id": "msg_0d56a473b43fd2c2006b016622eedc87d1bf03aba70c955333",
+   "id": "msg_027af836fa3655b2006b052ef359f087d193d2a1a1d5bc016d",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0d56a473b43fd2c2006b016622eedc87d1bf03aba70c955333",
+     "itemId": "msg_027af836fa3655b2006b052ef359f087d193d2a1a1d5bc016d",
      "phase": "final_answer"
     }
    }
@@ -40,34 +40,34 @@
     "inputTokens": {
      "total": 12910,
      "noCache": 3,
-     "cacheRead": 12629,
-     "cacheWrite": 278
+     "cacheRead": 12642,
+     "cacheWrite": 265
     },
     "outputTokens": {
-     "total": 69,
-     "text": 69,
+     "total": 38,
+     "text": 38,
      "reasoning": 0
     },
     "raw": {
      "input_tokens": 12910,
      "input_tokens_details": {
-      "cache_write_tokens": 278,
+      "cache_write_tokens": 265,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 278
+       "ttl_30m_tokens": 265
       },
-      "cached_tokens": 12629
+      "cached_tokens": 12642
      },
-     "output_tokens": 69,
+     "output_tokens": 38,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 12979
+     "total_tokens": 12948
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0d56a473b43fd2c2006b016621cfbc87d19483e15849707d81",
+     "responseId": "resp_027af836fa3655b2006b052ef2612087d192c9044da86a6dc8",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
