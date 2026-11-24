@@ -24,13 +24,13 @@ const GLYPH_FONTS = new Set(["symbol", "wingdings", "wingdings 2", "wingdings 3"
 /** Poppins's weights are font names in the templates; in another font they are bold or regular. */
 const BOLD_WEIGHT = /^poppins\s+(semibold|semi bold|bold|extrabold|extra bold|black)$/i;
 const HEAVY_WEIGHT = /^poppins\s+(extrabold|extra bold|black)$/i;
-/** A font's own heavy face, where Word ships one on Windows and Mac; Nikki's Arial template uses Arial Black for Poppins Black. */
+/** A font's own heavy face, where Word ships one on Windows and Mac: Poppins Black becomes Arial Black under Arial. */
 const HEAVY_FACE: Partial<Record<string, string>> = { Arial: "Arial Black" };
 
 /** Half-points under this are spacers (the templates' 1 pt rows), not text. */
 const SPACER_HALF_POINTS = 8;
 
-/** Header and footer styles, which a body-only size leaves at their standard size (Nikki, 11-24). */
+/** Header and footer styles, which a body-only size leaves at their standard size. */
 const FURNITURE_STYLES = /^(Header|Footer|HeaderChar|FooterChar|TSIHeader|TSIFooter|TSIPageNumber|PageNumber)$/;
 
 /** Paragraph styles that keep their own line spacing. */
@@ -116,7 +116,45 @@ function respace(tag: string, line: number): string {
   return withAttr(withAttr(tag, "w:line", String(line)), "w:lineRule", "auto");
 }
 
+/** A style's own size in half-points, its parent, and its type, as the template has them. */
+type StyleSize = { type: string; based: string | null; sz: number | null };
+
+function styleSizes(xml: string): { styles: Map<string, StyleSize>; fallback: number } {
+  const styles = new Map<string, StyleSize>();
+  for (const style of xml.match(/<w:style\b[^>]*>[\s\S]*?<\/w:style>/g) ?? []) {
+    const open = /<w:style\b[^>]*>/.exec(style)![0];
+    const sz = /<w:rPr>[\s\S]*?<w:sz\s+w:val="(\d+)"[\s\S]*?<\/w:rPr>/.exec(style)?.[1];
+    styles.set(attr(open, "w:styleId") ?? "", { type: attr(open, "w:type") ?? "", based: /<w:basedOn\s+w:val="([^"]*)"/.exec(style)?.[1] ?? null, sz: sz ? Number(sz) : null });
+  }
+  const def = /<w:rPrDefault>[\s\S]*?<w:sz\s+w:val="(\d+)"[\s\S]*?<\/w:rPrDefault>/.exec(xml)?.[1];
+  return { styles, fallback: def ? Number(def) : 20 };
+}
+
+/** The size a paragraph style draws at in the template: its own, else its parent's, else the default. */
+function inheritedSize(id: string, sizes: ReturnType<typeof styleSizes>): number {
+  const seen = new Set<string>();
+  for (let s = sizes.styles.get(id); s && !seen.has(id); id = s.based ?? "", s = sizes.styles.get(id)) {
+    seen.add(id);
+    if (s.sz !== null) return s.sz;
+    if (!s.based) break;
+  }
+  return sizes.fallback;
+}
+
+/**
+ * With a body-only size, a header or footer paragraph style with no size of its own would take the
+ * raised default. It is given the size it had in the template first, so it keeps it.
+ */
+function pinFurnitureSize(style: string, id: string, sizes: ReturnType<typeof styleSizes>): string {
+  const own = sizes.styles.get(id);
+  if (!own || own.type !== "paragraph" || own.sz !== null) return style;
+  const v = inheritedSize(id, sizes);
+  const tags = `<w:sz w:val="${v}"/><w:szCs w:val="${v}"/>`;
+  return /<w:rPr>[\s\S]*?<\/w:rPr>/.test(style) ? style.replace(/<\/w:rPr>/, `${tags}</w:rPr>`) : style.replace("</w:style>", `<w:rPr>${tags}</w:rPr></w:style>`);
+}
+
 function formatStyles(xml: string, f: DocumentFormat): string {
+  const original = styleSizes(xml);
   let out = xml;
   // Defaults: text with no size or font of its own takes these, so they must be stated.
   out = out.replace(/<w:rPrDefault>([\s\S]*?)<\/w:rPrDefault>/, (whole, inner: string) => {
@@ -133,7 +171,8 @@ function formatStyles(xml: string, f: DocumentFormat): string {
   }
   out = out.replace(/<w:style\b[^>]*>[\s\S]*?<\/w:style>/g, (style) => {
     const id = attr(/<w:style\b[^>]*>/.exec(style)![0], "w:styleId") ?? "";
-    let s = formatAllRunProps(style, f, f.size_scope === "all_text" || !FURNITURE_STYLES.test(id));
+    const furniture = f.size_scope === "body_text" && FURNITURE_STYLES.test(id);
+    let s = formatAllRunProps(furniture && f.size_pt !== null ? pinFurnitureSize(style, id, original) : style, f, !furniture);
     if (line !== null && /w:type="paragraph"/.test(style) && !OWN_SPACING_STYLES.test(id)) s = s.replace(/<w:pPr>[\s\S]*?<\/w:pPr>/, (pPr) => pPr.replace(/<w:spacing\b[^>]*\/>/g, (sp) => respace(sp, line)));
     return s;
   });

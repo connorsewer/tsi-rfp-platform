@@ -14,7 +14,7 @@ const SET = FORMAT_ACTIONS.set_document_format as unknown as ActionDef;
 function setup() {
   const db: Db = openDb(":memory:");
   db.insert(S.people).values({ person_id: "p-joana", name: "Joana Neal" }).run();
-  const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Debt Collection Services", issuer_name: "Maryland Transportation Authority", line_of_business: "OTHER", lifecycle_state: "drafting" as never }).returning().get().rfp_id;
+  const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Debt Collection Services", issuer_name: "Example Toll Authority", line_of_business: "OTHER", lifecycle_state: "drafting" as never }).returning().get().rfp_id;
   return { db, rfp_id };
 }
 
@@ -50,11 +50,11 @@ describe("the RFP's document format (D-575)", () => {
 
   it("Signet fills it in only while no person has set it", () => {
     const { db, rfp_id } = setup();
-    const maryland = { ...TEMPLATE_FORMAT, font: "Arial" as const, size_pt: 12 };
-    expect(setRfpFormat(db, SIGNET, { rfp_id, format: maryland, by: "signet", said_in: ["p-12"] })).toMatchObject({ changed: true });
+    const arial12 = { ...TEMPLATE_FORMAT, font: "Arial" as const, size_pt: 12 };
+    expect(setRfpFormat(db, SIGNET, { rfp_id, format: arial12, by: "signet", said_in: ["p-12"] })).toMatchObject({ changed: true });
     expect(rfpFormat(db, rfp_id).by).toBe("signet");
-    setRfpFormat(db, JOANA, { rfp_id, format: { ...maryland, font: "Calibri" }, by: "person" });
-    expect(setRfpFormat(db, SIGNET, { rfp_id, format: maryland, by: "signet" })).toMatchObject({ changed: false });
+    setRfpFormat(db, JOANA, { rfp_id, format: { ...arial12, font: "Calibri" }, by: "person" });
+    expect(setRfpFormat(db, SIGNET, { rfp_id, format: arial12, by: "signet" })).toMatchObject({ changed: false });
     expect(rfpFormat(db, rfp_id).format.font).toBe("Calibri");
   });
 

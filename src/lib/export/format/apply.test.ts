@@ -8,13 +8,13 @@ import { TEMPLATE_IDS, templatePath } from "../proposal/templates";
 import { formatDocx, formatPart, partKind } from "./apply";
 import { TEMPLATE_FORMAT, type DocumentFormat } from "./format";
 
-/** Maryland MDTA: "Font size shall be at least 12 point for readability and Arial font type shall be utilized." Nikki, 11-24: tables at 12 pt too; headers and footers keep their standard size. */
-const MARYLAND: DocumentFormat = { font: "Arial", size_pt: 12, size_scope: "body_text", line_spacing: null, margins_in: null };
+/** An RFP that asks for Arial at 12 pt or larger: body text and tables at 12 pt, headers and footers at their standard size. */
+const ARIAL_12: DocumentFormat = { font: "Arial", size_pt: 12, size_scope: "body_text", line_spacing: null, margins_in: null };
 const FURNITURE = /w:styleId="(Header|Footer|HeaderChar|FooterChar|TSIHeader|TSIFooter|TSIPageNumber|PageNumber)"/;
 
 const A = "9281c018-9216-40bc-92c6-03d41211f61d";
 const fields = Object.fromEntries(FIELD_KEYS.map((k) => [k, ""])) as unknown as ProposalFields;
-Object.assign(fields, { response_title: "Out of state toll recovery", client: "Maryland Transportation Authority", rfp_title: "Debt Collection Services", summary: "MDTA needs **more recovered**.\n\n• Proven program\n• Compliance first", lead: "TSI recovers more." });
+Object.assign(fields, { response_title: "Out of state account recovery", client: "Example Toll Authority", rfp_title: "Debt Collection Services", summary: "The authority needs **more recovered**.\n\n• Proven program\n• Compliance first", lead: "TSI recovers more." });
 
 const input = (template: (typeof TEMPLATE_IDS)[number], cover: ProposalInput["cover"] = "editorial"): ProposalInput => ({
   template,
@@ -42,7 +42,7 @@ describe("a document format on the proposal (D-575)", () => {
     for (const cover of ["editorial", "full_bleed"] as const) {
       it(`puts every word of the ${id} proposal (${cover} cover) in Arial, at least 12 pt, and it still uploads the same`, async () => {
         const plain = (await fillProposal(fs.readFileSync(templatePath(id)), input(id, cover))).buffer;
-        const formatted = await formatDocx(plain, MARYLAND, { coverSection: true });
+        const formatted = await formatDocx(plain, ARIAL_12, { coverSection: true });
         const parts = await partsOf(formatted);
 
         for (const [name, xml] of Object.entries(parts)) {
@@ -92,7 +92,7 @@ describe("a document format on the proposal (D-575)", () => {
   it("leaves larger text larger: headings keep their size", async () => {
     const plain = (await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi"))).buffer;
     const before = await partsOf(plain);
-    const after = await partsOf(await formatDocx(plain, MARYLAND, { coverSection: true }));
+    const after = await partsOf(await formatDocx(plain, ARIAL_12, { coverSection: true }));
     const h2 = (xml: string) => /<w:style\b[^>]*w:styleId="Heading2"[\s\S]*?<w:sz\s+w:val="(\d+)"/.exec(xml)?.[1];
     expect(Number(h2(before["word/styles.xml"]))).toBeGreaterThan(24);
     expect(h2(after["word/styles.xml"])).toBe(h2(before["word/styles.xml"]));
@@ -105,25 +105,39 @@ describe("a document format on the proposal (D-575)", () => {
 
   it("turns Poppins's heavy weights to bold and its light ones to regular", () => {
     const styles = '<w:styles><w:style w:type="paragraph" w:styleId="A"><w:rPr><w:rFonts w:ascii="Poppins Black" w:hAnsi="Poppins Black"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="B"><w:rPr><w:rFonts w:ascii="Poppins Medium" w:hAnsi="Poppins Medium"/></w:rPr></w:style></w:styles>';
-    const out = formatPart("word/styles.xml", styles, MARYLAND, { coverSection: false });
-    // Arial has its own heavy face, as in Nikki's Arial template for Maryland; another font is bold.
+    const out = formatPart("word/styles.xml", styles, ARIAL_12, { coverSection: false });
+    // Arial has its own heavy face; another font is bold.
     expect(out).toContain('<w:rFonts w:ascii="Arial Black" w:hAnsi="Arial Black" w:cs="Arial Black"/></w:rPr>');
-    expect(formatPart("word/styles.xml", styles, { ...MARYLAND, font: "Calibri" }, { coverSection: false })).toContain('<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:b/>');
+    expect(formatPart("word/styles.xml", styles, { ...ARIAL_12, font: "Calibri" }, { coverSection: false })).toContain('<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:b/>');
     expect(out).toMatch(/w:styleId="B"><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"\/><\/w:rPr>/);
   });
 
   it("gives a numbered list the new font and keeps a bullet's glyph", () => {
     const numbering =
       '<w:numbering><w:lvl w:ilvl="0"><w:numFmt w:val="bullet"/><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/><w:sz w:val="16"/></w:rPr></w:lvl><w:lvl w:ilvl="1"><w:numFmt w:val="decimal"/><w:rPr><w:rFonts w:ascii="Poppins" w:hAnsi="Poppins"/></w:rPr></w:lvl></w:numbering>';
-    const out = formatPart("word/numbering.xml", numbering, MARYLAND, { coverSection: false });
+    const out = formatPart("word/numbering.xml", numbering, ARIAL_12, { coverSection: false });
     expect(out).toContain('<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/><w:sz w:val="16"/>');
     expect(out).toContain('<w:numFmt w:val="decimal"/><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>');
   });
 
   it("keeps headers and footers at their standard size unless the size covers every word", () => {
     const footer = '<w:ftr><w:p><w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:t>Page 1</w:t></w:r></w:p></w:ftr>';
-    expect(formatPart("word/footer1.xml", footer, MARYLAND, { coverSection: false })).toContain('<w:sz w:val="16"/>');
-    expect(formatPart("word/footer1.xml", footer, { ...MARYLAND, size_scope: "all_text" }, { coverSection: false })).toContain('<w:sz w:val="24"/><w:szCs w:val="24"/>');
+    expect(formatPart("word/footer1.xml", footer, ARIAL_12, { coverSection: false })).toContain('<w:sz w:val="16"/>');
+    expect(formatPart("word/footer1.xml", footer, { ...ARIAL_12, size_scope: "all_text" }, { coverSection: false })).toContain('<w:sz w:val="24"/><w:szCs w:val="24"/>');
+  });
+
+  it("keeps a header style with no size of its own at the template size, while body text is raised", () => {
+    const styles =
+      '<w:styles><w:docDefaults><w:rPrDefault><w:rPr><w:sz w:val="18"/></w:rPr></w:rPrDefault></w:docDefaults>' +
+      '<w:style w:type="paragraph" w:styleId="Normal"><w:rPr><w:sz w:val="20"/></w:rPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="Header"><w:basedOn w:val="Normal"/><w:pPr><w:jc w:val="right"/></w:pPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="Footer"><w:basedOn w:val="Normal"/></w:style></w:styles>';
+    const out = formatPart("word/styles.xml", styles, ARIAL_12, { coverSection: false });
+    expect(out).toContain('w:styleId="Normal"><w:rPr><w:sz w:val="24"/><w:szCs w:val="24"/>');
+    expect(out).toMatch(/w:styleId="Header">[\s\S]*?<w:sz w:val="20"\/><w:szCs w:val="20"\/>[\s\S]*?<\/w:style>/);
+    expect(out).toMatch(/w:styleId="Footer">[\s\S]*?<w:sz w:val="20"\/>[\s\S]*?<\/w:style>/);
+    const all = formatPart("word/styles.xml", styles, { ...ARIAL_12, size_scope: "all_text" }, { coverSection: false });
+    expect(all).not.toMatch(/w:styleId="Header">[\s\S]*?<w:sz w:val="20"/);
   });
 
   it("sets body line spacing and margins, and leaves headings, exact spacing and the cover as they are", () => {

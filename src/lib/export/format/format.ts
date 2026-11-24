@@ -2,8 +2,7 @@ import { z } from "zod";
 
 /**
  * D-575. A response document's format: the font, smallest text size, line spacing and margins that
- * an RFP sets for what is submitted (Maryland MDTA: "Font size shall be at least 12 point ... and
- * Arial font type shall be utilized"). One value, set on the RFP and taken by each document unless
+ * an RFP may set for what is submitted, such as one named font at a smallest size. One value, set on the RFP and taken by each document unless
  * that document overrides it. It shapes the Word file only; the app keeps its own font.
  */
 
@@ -30,7 +29,7 @@ export const FORMAT_FONTS = [
 ] as const;
 export type FormatFont = (typeof FORMAT_FONTS)[number];
 
-/** Which text the smallest size reaches: every word, or all but headers and footers, which keep their standard size (body_text, the default: Nikki for Maryland, 11-24). */
+/** Which text the smallest size reaches: every word, or all but headers and footers, which keep their standard size (body_text, the default). */
 export const SIZE_SCOPES = ["all_text", "body_text"] as const;
 export type SizeScope = (typeof SIZE_SCOPES)[number];
 
