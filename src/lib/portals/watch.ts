@@ -95,8 +95,8 @@ interface RanMetadata {
 }
 
 /**
- * The last run as a person reads it: the last full run with the retries after it laid over, so each
- * portal shows its latest read and the added count covers them all.
+ * The last run as a person reads it: the last full run (its time and who ran it) with the retries
+ * after it laid over, so each portal shows its latest read and the added count covers them all.
  */
 export function lastPortalWatch(db: Db): LastWatch | null {
   const runs = db
@@ -106,8 +106,7 @@ export function lastPortalWatch(db: Db): LastWatch | null {
     .orderBy(desc(workflow_events.sequence))
     .limit(MAX_RETRIES + 2)
     .all();
-  const latest = runs[0];
-  if (!latest) return null;
+  if (!runs.length) return null;
   const fold: typeof runs = [];
   for (const e of runs) {
     fold.unshift(e);
@@ -120,7 +119,8 @@ export function lastPortalWatch(db: Db): LastWatch | null {
     added += m.added?.length ?? 0;
     for (const s of m.sources ?? []) sources.set(s.id, s);
   }
-  return { at: latest.event_at, actor_type: latest.actor_type === "user" ? "user" : "system", added, sources: [...sources.values()] };
+  const run = fold[0]!;
+  return { at: run.event_at, actor_type: run.actor_type === "user" ? "user" : "system", added, sources: [...sources.values()] };
 }
 
 /** Whether a person has run the watch. Until then the timer does nothing. */
@@ -135,11 +135,11 @@ export function portalWatchStarted(db: Db): boolean {
  */
 export function readSince(db: Db, now: Date, source?: PortalSourceId): Date {
   const cap = now.getTime() - MAX_LOOK_BACK_DAYS * DAY_MS;
-  const last = lastPortalWatch(db)?.at;
-  // A portal with no good read inside the week, on a watch older than that, reads the whole week.
-  const at = source ? (lastGoodRead(db, source, now) ?? (last && Date.parse(firstPortalWatch(db)!) < cap ? new Date(cap + DAY_MS).toISOString() : null)) : last;
-  const from = at ? Date.parse(at) - DAY_MS : now.getTime() - FIRST_LOOK_BACK_DAYS * DAY_MS;
-  return new Date(Math.max(from, cap));
+  const at = source ? lastGoodRead(db, source, now) : lastPortalWatch(db)?.at;
+  if (at) return new Date(Math.max(Date.parse(at) - DAY_MS, cap));
+  // A portal with no good read in the week reads from where the first run began.
+  const first = source ? firstPortalWatch(db) : null;
+  return new Date(Math.max((first ? Date.parse(first) : now.getTime()) - FIRST_LOOK_BACK_DAYS * DAY_MS, cap));
 }
 
 function firstPortalWatch(db: Db): string | null {

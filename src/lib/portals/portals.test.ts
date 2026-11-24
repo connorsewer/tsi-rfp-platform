@@ -386,6 +386,25 @@ describe("the watch (D-143)", () => {
       expect(readSince(db, new Date("2026-10-06T11:00:00Z"), "sam").toISOString()).toBe("2026-10-04T11:00:00.000Z");
     });
 
+    it("reads a portal that never read well from where the first run began", async () => {
+      nycDown = true;
+      // The person's first run, 09-24 15:00, asked NYC for three days back; NYC has not read since.
+      const fresh = openDb(":memory:");
+      applyPortalWatch(fresh, await planPortalWatch(fresh, sources(), new Date("2026-09-24T15:00:00Z")), { id: "nikki.parker", type: "user" }, new Date("2026-09-24T15:00:00Z"));
+      for (let d = 25; d <= 26; d++) await tickPortalWatch(fresh, gateway, new Date(`2026-09-${d}T11:00:00Z`), sources());
+      expect(readSince(fresh, new Date("2026-09-27T11:00:00Z"), "nyc_city_record").toISOString()).toBe("2026-09-21T15:00:00.000Z");
+    });
+
+    it("shows who ran the morning, not the retry", async () => {
+      nycDown = true;
+      const morning = new Date("2026-09-25T13:00:00Z");
+      applyPortalWatch(db, await planPortalWatch(db, sources(), morning), { id: "nikki.parker", type: "user" }, morning);
+      nycDown = false;
+      await tickPortalWatch(db, gateway, new Date("2026-09-25T13:30:00Z"), sources());
+      expect(lastPortalWatch(db)).toMatchObject({ at: "2026-09-25T13:00:00.000Z", actor_type: "user" });
+      expect(lastPortalWatch(db)!.sources.every((s) => !s.error)).toBe(true);
+    });
+
     it("does not read again a portal that lost its key after failing", async () => {
       nycDown = true;
       await tickPortalWatch(db, gateway, new Date("2026-09-25T11:00:00Z"), sources());
