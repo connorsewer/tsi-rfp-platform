@@ -24,6 +24,7 @@ import { keptFactFields } from "@/lib/facts/details";
 import { reapplyLibraryDeletes } from "@/lib/library/delete";
 import { libraryHealth, type LibraryHealth } from "../health";
 import { recordEvent } from "@/lib/domain/events";
+import { recheckDueIso } from "@/lib/library/recheck-day";
 
 export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
 
@@ -586,7 +587,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
         usage_count: Number.isFinite(usedCount) ? usedCount : null,
         last_used_at: later(existing?.last_used_at, m["Last Used Date"]),
         last_reviewed_at: later(existing?.last_reviewed_at, m["Last Reviewed Date"]),
-        next_review_due_at: m["Next Review Date"] || null,
+        next_review_due_at: recheckDueIso(m["Next Review Date"]),
         metadata: {
           ...previousMeta,
           collections,

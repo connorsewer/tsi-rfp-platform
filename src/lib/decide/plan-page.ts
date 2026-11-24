@@ -34,9 +34,9 @@ export function planPage(db: Db, rfp_id: string, viewer: Pick<Me, "actorId" | "n
   const shownTier = tier ?? planned ?? suggested;
   // The header's reading of the deadline, offset included, so the two never disagree.
   const deadlineSource = frame(db, rfp_id)?.deadlineSource ?? null;
-  const deadlineMs = rfp.submission_deadline ? Date.parse(rfp.submission_deadline) : null;
   // The deadline day on the RFP's clock is the latest day a plan date picker offers.
   const deadlineAt = readInstant(rfp.submission_deadline, rfp.submission_timezone);
+  const deadlineMs = deadlineAt ? deadlineAt.getTime() : null;
   const lastDay = deadlineAt ? dayInZone(deadlineAt, zoneOr(rfp.submission_timezone)) : null;
   // A viewer sees the plan without the row menus; the acts refuse them anyway.
   const canEdit = viewer.role !== "viewer";
@@ -119,7 +119,8 @@ export function tierAndPlan(db: Db, rfp: typeof rfp_opportunities.$inferSelect) 
   const pursued = rfp.lifecycle_state === "pursue_approved" || rfp.lifecycle_state === "tier_assigned";
   const approved = APPROVED_STATES.includes(rfp.lifecycle_state);
   const planRunning = isJobLive(latestStepJob(db, rfp.rfp_id, "plan"));
-  const canConfirm = pursued && milestones.length > 0 && !!suggested;
+  // D-545: no plan drafted yet and no tier suggestion yet stop nothing; the person confirms what is there.
+  const canConfirm = pursued;
   // D-220. Past confirming, the tier stays the person's to set until the package goes out.
   const canSetTier = (TIER_CHANGE_STATES as readonly string[]).includes(rfp.lifecycle_state);
   // D-113: the questions every plan asks; a super admin changes them on the page.

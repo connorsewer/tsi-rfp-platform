@@ -445,13 +445,13 @@ export interface PrintedMatrixRow {
   comply: string | null;
   /** The questions or headings that answer the row, each by its label; the Word file adds the page it starts on. */
   where: { ref: string; target_id: string }[];
-  /** Approved notes only: on a row nothing else answers, or beside an exception. */
+  /** The latest notes, approved or not (D-565): on a row nothing else answers, or beside an exception. */
   notes: string | null;
 }
 
 /**
  * D-298, part C. What the Word file prints for the compliance matrix, or null while the matrix is off.
- * Only included rows; only approved notes and a Comply a person set that still holds. Never a draft, an
+ * Only included rows; the latest notes, approved or not (D-565), and a Comply a person set that still holds. Never an
  * unset or stale Comply, a hold line, or any gap or partial word: those stay on the matrix page, and
  * Submit's printed_matrix item blocks Submit until they're settled.
  */
@@ -469,7 +469,8 @@ export function printedMatrix(db: Db, rfp_id: string): { after_requirement_id: s
         comply: r.comply && !r.comply_stale ? complyWords(r.comply) : null,
         // D-416: a heading prints without the RFP's trailing colon, here as in the response.
         where: r.kind === "question" ? [{ ref: r.ref, target_id: r.id }] : r.links.map((l) => ({ ref: l.kind === "heading" ? withoutTrailingColon(l.ref) : l.ref, target_id: l.answered_by })),
-        notes: r.note?.status === "approved" && (r.place === "notes" || r.comply === "exception") ? r.note.text : null,
+        // D-565: the latest notes print, approved or not; approval stays a record on the matrix.
+        notes: r.note && (r.place === "notes" || r.comply === "exception") ? r.note.text : null,
       })),
   };
 }

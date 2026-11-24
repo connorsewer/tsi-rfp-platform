@@ -7,6 +7,7 @@ import { content_items, workflow_events } from "@/lib/domain/schema";
 import { rawClient } from "@/lib/retrieve/fts";
 import { txDb } from "@/lib/domain/tx";
 import { recordEvent } from "@/lib/domain/events";
+import { clearHeldMatches } from "./held-matches";
 
 /**
  * D-145. A super admin erases a library entry that is junk: an import artefact, a test, a copy
@@ -108,6 +109,8 @@ export function erase(db: Db, ids: string[]): Array<{ stored: string }> {
     // D-152: what TSI sent stays; it just stops counting for an entry that is gone.
     t.run(sql`update shipped_answers set content_item_id = null, match = null, match_score = null where content_item_id in (${list})`);
     t.run(sql`delete from content_items where content_item_id in (${list})`);
+    // The Inbox's stored matches hold entries' words.
+    clearHeldMatches(db);
   });
   const client = rawClient(db);
   const fts = client.prepare(`select 1 from sqlite_master where name = 'content_fts'`).get();

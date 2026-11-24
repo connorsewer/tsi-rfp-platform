@@ -14,6 +14,7 @@ export const confirmFactAct = serverAction("fact_confirm", (fact_id: string, on?
 
 /** The owner form: an empty owner or backup is nobody. */
 export const setFactOwnerAct = serverAction("fact_set_owner", (input: { fact_id: string; owner_id: string | null; backup_id: string | null; review_every_days: number }) => ({ fact_id: input.fact_id, owner_id: input.owner_id ?? "none", backup_id: input.backup_id ?? "none", review_every_days: input.review_every_days }));
+export const setFactWriterAct = serverAction("fact_set_writer", (fact_id: string, writer_id: string | null) => ({ fact_id, writer_id }));
 
 /** D-534: Library › Facts's Owner and Cycle pickers change one thing each; what the input leaves out keeps what it is. */
 export const setFactKeepingAct = serverAction("fact_set_owner", (input: { fact_id: string; owner_id?: string | null; review_every_days?: number }) => ({

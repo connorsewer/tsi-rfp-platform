@@ -1,0 +1,77 @@
+{
+ "key": "6e662cd9f47aa215ca7cb0a8f3ed6c29",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_033a78259c6a2eae006b02959920cc87d1b61bae9644d8faac",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_033a78259c6a2eae006b02959920cc87d1b61bae9644d8faac",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_033a78259c6a2eae006b02959920cc87d1b61bae9644d8faac",
+   "delta": "The outcome card is ready for Lakeview. The RFP currently says **lost**, and the CRM also says **Lost**. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nChoose **won** on the card and press it to record the new outcome under your name. It has not been recorded yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_033a78259c6a2eae006b02959920cc87d1b61bae9644d8faac",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_033a78259c6a2eae006b02959920cc87d1b61bae9644d8faac",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11538,
+     "noCache": 3,
+     "cacheRead": 11299,
+     "cacheWrite": 236
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11538,
+     "input_tokens_details": {
+      "cache_write_tokens": 236,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 236
+      },
+      "cached_tokens": 11299
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11626
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_033a78259c6a2eae006b029598296087d186339d8e0ec4789d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

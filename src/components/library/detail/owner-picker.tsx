@@ -29,6 +29,7 @@ export function OwnerPicker({
   suggestion,
   openKey,
   noun = "owner",
+  everyone = false,
 }: {
   ownerName: string | null;
   /** D-206: the owner's id, so their disc keeps the hue it has everywhere else. */
@@ -39,10 +40,12 @@ export function OwnerPicker({
   suggestion?: ({ person_id: string; name: string; backup: string | null } & SuggestionBasis) | null;
   /** A key that opens the picker while it is closed ("o" on Triage's Requirements). Save is then outline: the pane holds its own primary. */
   openKey?: string;
-  /** What the person is called here: an entry's "owner", a question's "writer". */
+  /** What the person is called here: an entry's "expert" or "writer", a question's "writer". */
   noun?: string;
+  /** D-554: a Library item's writer and expert are anyone's to change who is signed in, viewers included. */
+  everyone?: boolean;
 }) {
-  const canWrite = useCanWrite();
+  const canWrite = useCanWrite() || everyone;
   const Noun = noun[0].toUpperCase() + noun.slice(1);
   const [open, setOpen] = useState(false);
   const [owner, setOwner] = useState("");
@@ -87,7 +90,7 @@ export function OwnerPicker({
       {ownerName}
     </span>
   ) : (
-    <span className="text-muted-foreground">No {noun} yet</span>
+    <span className="text-muted-foreground">Not set</span>
   );
 
   // A viewer reads who owns it; changing it is a writer's act.
@@ -114,7 +117,7 @@ export function OwnerPicker({
               onClick={() => submit(suggestion.person_id, suggestionReason(suggestion), suggestion.name)}
               className={cn(LINK_INLINE, "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] disabled:opacity-60")}
             >
-              Make {suggestion.name} {noun}
+              Make {suggestion.name} the {noun}
             </button>
           </p>
         )}

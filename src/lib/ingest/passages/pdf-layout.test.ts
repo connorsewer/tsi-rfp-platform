@@ -212,3 +212,56 @@ describe("misplacedRuns", () => {
     expect(misplacedRuns(pages, [...ps, ps[0]])).toBe(1);
   });
 });
+
+describe("a title on its own first line (Fix 2)", () => {
+  const titles = (pages: PdfPageRuns[]) => {
+    const ps = passagesFromPdfRuns(pages);
+    expectFullCoverage(pages, ps);
+    return ps.map((p) => [p.text.slice(0, 30), p.style.title_line ?? null]);
+  };
+
+  it("names the short title over the item's words, without its number (Oakland)", () => {
+    const ps = passagesFromPdfRuns([
+      page(3, [
+        t("4.", 72, 700),
+        t("Legal Collections and Post-Judgment Services", 90, 700),
+        t("Describe the criteria for recommending legal action, the steps taken before filing,", 90, 688),
+        t("and how the City is kept informed while a case is open.", 90, 676),
+      ]),
+    ]);
+    expect(ps).toHaveLength(1);
+    expect(ps[0]).toMatchObject({ label: "4", style: { title_line: "Legal Collections and Post-Judgment Services" } });
+  });
+
+  it("leaves an address, a sentence that wraps early, a full first line and a one-line item alone", () => {
+    expect(
+      titles([
+        page(1, [
+          t("Purchasing Department", 72, 700),
+          t("Auburn Hills, MI 48326", 72, 688),
+          t("Proposals must be received by", 72, 660),
+          t("November 12, 2026 at 2 PM local time at the office named above, or they are late.", 72, 648),
+          t("The Contractor will keep every record of the work for five years after the contract", 72, 620),
+          t("Ends, and give the City a copy of any record it asks for within ten days.", 72, 608),
+          t("Describe your approach to collections.", 72, 580),
+        ]),
+      ]).map(([, title]) => title),
+    ).toEqual([null, null, null, null]);
+  });
+
+  it("does not name a title over a bulleted list or over a table", () => {
+    const out = titles([
+      page(1, [
+        t("Required Insurance", 72, 700),
+        t("•", 72, 680),
+        t("General liability of at least one million dollars for each claim made against the firm.", 84, 680),
+        t("Fee Schedule", 72, 650),
+        t("Service", 72, 630),
+        t("Rate", 300, 630),
+        t("Collections", 72, 618),
+        t("20%", 300, 618),
+      ]),
+    ]);
+    expect(out.filter(([, title]) => title !== null)).toEqual([]);
+  });
+});

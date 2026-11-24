@@ -639,6 +639,14 @@ const DestinationReadSchema = z.object({
 });
 export const DestinationReadOutput = taskOutput(DestinationReadSchema);
 
+// AI-TASK-053 proposal_block_labeller (D-552)
+/** What each block of a proposal TSI sent is, as runs of consecutive block ids. The app copies the words. */
+export const PROPOSAL_BLOCK_LABEL = ["question", "heading", "answer", "group_heading", "legend", "cover", "contents", "signature", "form", "pointer", "buyer_instructions", "pricing", "other_out"] as const;
+const ProposalBlockLabelSchema = z.object({
+  runs: z.array(z.object({ from: z.number().int(), to: z.number().int(), label: z.enum(PROPOSAL_BLOCK_LABEL) })),
+});
+export const ProposalBlockLabelOutput = taskOutput(ProposalBlockLabelSchema);
+
 // AI-TASK-047 best_guess_writer (D-423)
 const BestGuessSchema = z.object({
   /** The parts of the question the current answer does not answer, in the question's words; all of them when there is no answer. */
@@ -704,4 +712,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-045": UnclearSpotOutput,
   "AI-TASK-046": ProposalLetterOutput,
   "AI-TASK-047": BestGuessOutput,
+  "AI-TASK-053": ProposalBlockLabelOutput,
 } as const;

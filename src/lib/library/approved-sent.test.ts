@@ -6,8 +6,9 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { policy } from "@/config/policy";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { approvedSentLines, asSentCondition } from "./approved-sent";
+import { approveSentProposal, approvedSentLines, asSentCondition } from "./approved-sent";
 import { undoBulkChange } from "./bulk";
+import { setRefreshScheduler, type Step } from "./held-matches";
 import { libraryInbox } from "./inbox";
 import { addSubmittedProposal } from "./proposal-upload";
 
@@ -96,6 +97,26 @@ describe("a proposal TSI approved before it was sent (D-380)", () => {
     expect(db.select().from(S.content_items).all().some((e) => e.content_text_or_reference.includes("18 percent"))).toBe(false);
   });
 
+  it("reads each piece against the library as the pieces before it left it, so two near answers make one entry", async () => {
+    const { db } = library();
+    // The library's background pass is held, as on the server while the upload runs.
+    const steps: Step[] = [];
+    const restore = setRefreshScheduler((step) => steps.push(step));
+    try {
+      // The Inbox has read both pieces before the upload is approved.
+      const NEAR = `${NEW_ANSWER} Every time.`;
+      const r0 = await add(db, await proposal([p("Describe your hospital billing team.", "TSIQuestionNumber"), p(NEW_ANSWER), p("Who works on hospital accounts?", "TSIQuestionNumber"), p(NEAR)]), { approved_before_sent: false });
+      if (!r0.ok) throw new Error(r0.message);
+      expect(libraryInbox(db).open.filter((c) => c.bid)).toHaveLength(2);
+      const pieces = db.select().from(S.shipped_answers).all().map((x) => x.shipped_answer_id);
+      approveSentProposal(db, { bid_key: db.select().from(S.shipped_answers).get()!.bid_key, piece_ids: pieces, buyer: "Denver Health", sent_on: "2026-11-04", actor_id: "connor.laughlin" });
+      const made = db.select().from(S.content_items).all().filter((e) => e.content_text_or_reference.startsWith(NEW_ANSWER.slice(0, 40)));
+      expect(made).toHaveLength(1);
+    } finally {
+      setRefreshScheduler(restore);
+    }
+  });
+
   it("leaves an entry the checks flag for its own page, and a question naming the buyer in From RFPs", async () => {
     const { db } = library();
     const hit = entry(db, "HITRUST", HITRUST);
@@ -117,7 +138,7 @@ describe("a proposal TSI approved before it was sent (D-380)", () => {
     if (!r.ok) throw new Error(r.message);
     expect(r.approved).toMatchObject({ existing_already: 1, existing_approved: 0 });
     expect(row(db, lic.content_item_id).trust_status).toBe("approved_trusted");
-    for (const batch_id of r.approved!.batch_ids) expect(undoBulkChange(db, { batch_id, actor_id: "connor.laughlin" }).ok).toBe(true);
+    for (const batch_id of r.approved!.batch_ids) expect(undoBulkChange(db, { batch_id, actor_id: "connor.laughlin", may_edit: true }).ok).toBe(true);
     const made = db.select().from(S.content_items).all().find((e) => e.content_text_or_reference === NEW_ANSWER)!;
     expect(made.trust_status).not.toMatch(/^approved/);
     expect(row(db, lic.content_item_id).trust_status).toBe("approved_trusted");

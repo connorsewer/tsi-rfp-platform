@@ -1,9 +1,10 @@
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import * as acts from "@/lib/today/acts";
-import { railCounts, todayCount } from "./counts";
+import { railActs, railCounts, todayCount } from "./counts";
+import { shellState } from "./state";
 
 vi.mock("@/lib/today/acts", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/lib/today/acts")>();
@@ -103,5 +104,83 @@ describe("todayCount", () => {
     base = calls();
     expect(railCounts(db, NIKKI, NOW, list).today).toBe(list.filter((a) => a.group !== "waiting").length);
     expect(runs()).toBe(0);
+  });
+});
+
+describe("railActs with defer (the root layout)", () => {
+  let base = 0;
+  const runs = () => openActs.mock.calls.length - base;
+  beforeEach(() => {
+    base = openActs.mock.calls.length;
+    // The work after the response reads the clock it runs at; hold it at NOW.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => vi.useRealTimers());
+  /** A stand-in for next/server's after(): holds the work until the test runs it. */
+  function deferred() {
+    const queue: (() => void)[] = [];
+    const defer = vi.fn((work: () => void) => void queue.push(work));
+    return { defer, flush: () => queue.splice(0).forEach((w) => w()) };
+  }
+
+  it("works the acts out in the request when nothing is held yet", () => {
+    const { db } = seed();
+    const { defer } = deferred();
+    const r = railActs(db, NIKKI, NOW, defer);
+    expect(r.held).toBe(false);
+    expect(r.acts).toEqual(acts.openActs(db, NIKKI, NOW));
+    expect(defer).not.toHaveBeenCalled();
+  });
+
+  it("after a person's write, hands back the held acts and works them out once after the response", () => {
+    const { db, rfp } = seed();
+    const { defer, flush } = deferred();
+    const before = railActs(db, NIKKI, NOW, defer).acts;
+    base = openActs.mock.calls.length;
+    assignOwner(db, rfp.rfp_id);
+    const first = railActs(db, NIKKI, NOW, defer);
+    expect(first).toEqual({ acts: before, held: true });
+    // Presses in a row before the work runs queue one run, not one each.
+    assignOwner(db, rfp.rfp_id);
+    expect(railActs(db, NIKKI, NOW, defer).held).toBe(true);
+    expect(defer).toHaveBeenCalledTimes(1);
+    expect(runs()).toBe(0);
+    flush();
+    expect(runs()).toBe(1);
+    const fresh = railActs(db, NIKKI, NOW, defer);
+    expect(fresh.held).toBe(false);
+    expect(fresh.acts.filter((a) => a.group !== "waiting").length).toBe(before.filter((a) => a.group !== "waiting").length - 1);
+    expect(runs()).toBe(1);
+  });
+
+  it("works the acts out in the request when a job or a row changed, not only events", () => {
+    const { db, rfp } = seed();
+    const { defer } = deferred();
+    railActs(db, NIKKI, NOW, defer);
+    db.insert(S.jobs).values({ kind: "extraction", rfp_id: rfp.rfp_id, status: "running", correlation_id: "c" }).run();
+    expect(railActs(db, NIKKI, NOW, defer).held).toBe(false);
+    expect(defer).not.toHaveBeenCalled();
+  });
+
+  it("without defer (Ask, /api/shell, the Today count) always reads fresh", () => {
+    const { db, rfp } = seed();
+    const before = todayCount(db, NIKKI, NOW);
+    assignOwner(db, rfp.rfp_id);
+    expect(railActs(db, NIKKI, NOW).held).toBe(false);
+    expect(todayCount(db, NIKKI, NOW)).toBe(before - 1);
+  });
+
+  it("the shell on Today reads fresh even with defer, so its count matches the page's list", () => {
+    const { db, rfp } = seed();
+    const { defer } = deferred();
+    const me = { actorId: NIKKI, role: "writer" as const };
+    shellState(db, "/rfps/x/requirements", NIKKI, undefined, me, null, "full", defer);
+    assignOwner(db, rfp.rfp_id);
+    const onRfp = shellState(db, "/rfps/x/requirements", NIKKI, undefined, me, null, "full", defer);
+    expect(onRfp.railHeld).toBe(true);
+    const onToday = shellState(db, "/today", NIKKI, undefined, me, null, "full", defer);
+    expect(onToday.railHeld).toBe(false);
+    expect(onToday.counts.today).toBe(acts.openActs(db, NIKKI, NOW).filter((a) => a.group !== "waiting").length);
   });
 });

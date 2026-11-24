@@ -4,6 +4,7 @@ import { content_items } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
 import { inAppOf, type SetInApp } from "./bulk";
 import { tsiDay } from "@/lib/time/days";
+import { recheckDueIso } from "@/lib/library/recheck-day";
 
 /**
  * D-213. A library document's own facts, corrected on its page: the date it is good through, the
@@ -91,7 +92,7 @@ export function planDocumentDetails(db: Db, input: Omit<DocumentDetailsInput, "a
   }
   if (changed.includes("valid_through")) {
     const year = (item.metadata as { year?: number | null }).year ?? null;
-    after.next_review_due_at = after.valid_through ?? (year ? `${year}-12-31` : null);
+    after.next_review_due_at = recheckDueIso(after.valid_through ?? (year ? `${year}-12-31` : null));
     after.review_due_basis = after.valid_through ? "valid-through date set in the app" : year ? "end of the year in the filename" : null;
     // An expiry the importer set follows the date, as a re-import would; a person's trust decision stands.
     if (MACHINE_TRUST.has(item.trust_status)) {

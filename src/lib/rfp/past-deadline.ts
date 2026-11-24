@@ -1,3 +1,4 @@
+import { instantMs } from "@/lib/time/zone";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
@@ -16,9 +17,9 @@ import { PAST_DEADLINE_CHOICES, type PastDeadlineChoice } from "./past-deadline-
 export { PAST_DEADLINE_CHOICES, type PastDeadlineChoice } from "./past-deadline-choices";
 
 /** Open, with a submission deadline already behind us. */
-export function pastDeadline(rfp: { lifecycle_state: string; submission_deadline: string | null }, now: Date): boolean {
+export function pastDeadline(rfp: { lifecycle_state: string; submission_deadline: string | null; submission_timezone?: string | null }, now: Date): boolean {
   if (isDone(rfp.lifecycle_state) || !rfp.submission_deadline) return false;
-  const due = new Date(rfp.submission_deadline).getTime();
+  const due = instantMs(rfp.submission_deadline, rfp.submission_timezone);
   return Number.isFinite(due) && due < now.getTime();
 }
 
@@ -46,7 +47,7 @@ export function settlePastDeadline(db: Db, input: { rfp_id: string; choice: stri
       reason,
       // A no-bid is a hand close (Reopen finds it); "it went out" was sent outside the app.
       metadata: choice === "sent" ? { past_deadline: choice, sent_outside_app: true } : { by_hand: true, past_deadline: choice, note: note || null },
-      patch: { next_action: null, blocker: null, ...(choice === "sent" ? { submission_state: "confirmed" as const } : {}) },
+      patch: { blocker: null, ...(choice === "sent" ? { submission_state: "confirmed" as const } : {}) },
     });
   } catch (e) {
     return { ok: false, message: (e as Error).message };
