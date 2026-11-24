@@ -5,6 +5,7 @@ import ExcelJS from "exceljs";
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
+import { answersOut } from "./answers-out";
 import { package_items, requirements } from "@/lib/domain/schema";
 import { sheetLayout, type QuestionnaireLayout } from "@/lib/ingest/text/xlsx";
 import { cellText, columnLetter } from "@/lib/ingest/text/workbook";
@@ -20,7 +21,7 @@ import { isReplaced, replacedIds } from "@/lib/ingest/replaces";
 
 /**
  * WO-export item 2. Fill the client's own questionnaire in place: open the stored
- * file, write each approved answer into the cell its requirement names, and save
+ * file, write each answer into the cell its requirement names, and save
  * a new copy. Every other cell is left exactly as it was, and the original file
  * is never opened for writing (BR-007). D-451: the cells are written into the file's own
  * sheet XML (`xlsx-cells.ts`); exceljs only reads.
@@ -67,7 +68,7 @@ export interface FillResult {
 }
 
 /**
- * D-505: what a fill is for. `final` is the buyer's file: approved answers, plain words, the X marks,
+ * D-505: what a fill is for. `final` is the buyer's file: each answer with words, approved or not (D-565), plain words, the X marks,
  * and the event Send counts. `working` is the team's copy to edit in Excel: the latest answers, drafts
  * included, with short citation markers ([S1]), its own event and name, so it can never become the
  * buyer's file or count as sent. The marks come back in D-505's second step, so a working copy leaves
@@ -100,7 +101,9 @@ export async function fillQuestionnaire(
   if (!item) throw new Error(`fillQuestionnaire: no package item ${package_item_id}`);
   if (item.rfp_id !== rfp_id) throw new Error("fillQuestionnaire: that questionnaire belongs to another RFP.");
 
-  const approved = latestResponses(db, rfp_id, { approvedOnly: !working });
+  // D-565: approval never decides what goes in the buyer's file. The working copy also carries a question with no words
+  // yet, so an answer typed into its empty cell comes back.
+  const answers = working ? latestResponses(db, rfp_id) : answersOut(db, rfp_id);
   const all = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all();
   // D-243: a question read from another of the buyer's workbooks belongs to that one's fill, not this one's.
   const fileOf = fileOfRows(db, rfp_id, all);
@@ -115,8 +118,8 @@ export async function fillQuestionnaire(
   );
   const goes = destinations(db, rfp_id);
   const rows = all
-    .filter((requirement) => approved.has(requirement.requirement_id) && !workbooks.has(fileOf.get(requirement.requirement_id) ?? ""))
-    .map((requirement) => ({ requirement, answer: approved.get(requirement.requirement_id)! }));
+    .filter((requirement) => answers.has(requirement.requirement_id) && !workbooks.has(fileOf.get(requirement.requirement_id) ?? ""))
+    .map((requirement) => ({ requirement, answer: answers.get(requirement.requirement_id)! }));
 
   // D-451: the cells were read from one exact file. The stored bytes and the package row must both
   // still be it before any file is served; a slot that names another file's checksum is that row's problem.
@@ -128,7 +131,7 @@ export async function fillQuestionnaire(
   if (item.checksum && item.checksum !== bytesNow) throw new CellWriteError(READ_AGAIN);
   const slotted = rows.filter((r) => r.requirement.answer_slot);
 
-  // S-04: the same approved answers into the same workbook give the same file, so a repeat download reuses it.
+  // S-04: the same answers into the same workbook give the same file, so a repeat download reuses it.
   // FILL_WRITER: a file the earlier writer made is never served again.
   const original_filename = item.original_filename ?? `${item.normalized_display_name}.xlsx`;
   // D-451: the X marks are a person's word on every row of this file, answered or not.

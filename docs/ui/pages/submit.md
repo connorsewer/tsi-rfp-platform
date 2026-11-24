@@ -44,7 +44,7 @@ Checklist with the authorization form:
 ## Elements
 | Region | Element | Component | Source | Data | Notes |
 |---|---|---|---|---|---|
-| Export | Export the Word document | `Button` + `JobStatus` | `ActionButton` | `runDocxExport` | "Export again" after the first; approved answers only, open ones listed under "Not yet approved" |
+| Export | Export the Word document | `Button` + `JobStatus` | `ActionButton` | `runDocxExport` | "Export again" after the first; every answer with words, approved or not, each marked; questions with no answer listed under "No answer yet" (D-565) |
 | Export | Last file line | definition list, mono path | `FileLine` | `lastEvent(db, rfp_id, "export.docx_created").metadata`: path, approved_count, not_yet_approved_count | "Open event" opens `?ev=event:<id>` |
 | Export | Fill the questionnaire | `Select` + `Button` | `components/export/fill-form.tsx` | `runQuestionnaireFill`: package_item_id; options from `package_items` (questionnaire or .xlsx) | SGI: "RFP-26-26 Appendix E - Response Form Final.xlsx" |
 | Export | Cells written, unslotted answers | two lists, mono | `CellList` | `export.xlsx_filled` metadata: cells, unslotted | |
@@ -66,7 +66,7 @@ Checklist with the authorization form:
 | Loading | Section skeletons |
 | AI job running | Not applicable (exports don't call a model); file writes show `JobStatus` "Writing the document" |
 | Error | Action error under its button: "The export didn't run: <message>" |
-| Partial data | SGI now: "82 of 83 questions have no approved answer"; the Word export lists them under "Not yet approved" |
+| Partial data | SGI now: "82 of 83 questions have no approved answer"; the Word export still includes the drafted ones and lists only questions with no answer under "No answer yet" |
 | Unmet blocking items | Authorization form shows the unmet list as its evidence summary and requires conditions |
 | Authorized | Record shown; form collapses to "Authorize again" (a new record, the old one kept) |
 | Mismatch | Contradicts chip "Zoho and this record disagree" and the resolve form; nothing closes the RFP on its own |
