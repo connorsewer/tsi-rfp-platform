@@ -24,6 +24,8 @@ import { readInstant, zoneOr } from "@/lib/time/zone";
 import { printedMatrix } from "../matrix";
 import { exportKey, lastEvent, recordEvent } from "../paths";
 import { formatTag, normalizeText, textForMode, type FieldTag } from "../word-tags";
+import { formatDocx } from "../format/apply";
+import { rfpFormat } from "@/lib/response/format";
 import { fillProposal, solicitationWord, type BodyItem, type ProposalFields, type ProposalAppendix, type ProposalInput } from "./fill";
 import { fieldTarget, isWordField, printedWords, wordsHash, WORD_FIELD_LABEL, type WordField } from "./word-fields";
 import { startLetter } from "./letter";
@@ -684,7 +686,10 @@ export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltPropos
   // After its first mention the client goes by the short name a person set in the RFP's details (D-219).
   // D-277: the lines a person writes go in tagged controls, so an edited copy brings them back.
   const input = { ...base, rfp_id, client_short: rfp.client_short_name ?? undefined, rfx_type: rfp.rfx_type, figures: figureFiles(db, rfp_id, [...new Set(shown)]) };
-  const { buffer, unfilled } = await fillProposal(fs.readFileSync(templatePath(settings.template)), input);
+  const filled = await fillProposal(fs.readFileSync(templatePath(settings.template)), input);
+  // D-575: the RFP's document format (Maryland: Arial, at least 12 pt) over the filled template; none set prints it as it is.
+  const buffer = await formatDocx(filled.buffer, rfpFormat(db, rfp_id).format, { coverSection: true });
+  const { unfilled } = filled;
   const questions = input.body.filter((b) => b.kind === "question");
   const name = rfp.solicitation_number ? `RFP ${rfpNumber(rfp.solicitation_number)}` : rfp.rfp_name;
   return {

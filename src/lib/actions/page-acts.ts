@@ -67,6 +67,8 @@ export const ASK_ONLY_PAGES: Record<string, readonly string[]> = {
   // D-218: a file attached in Ask, placed where the page's own upload places one. A message that carries
   // files offers these on every page (act-find.ts' `actsInHistory`).
   library_add_document: ["/content"],
+  // D-575: until Draft › Proposal has its Format row.
+  set_document_format: ["/rfps/[rfp_id]/drafting/proposal"],
   library_add_proposal: ["/content", "/content/inbox"],
   library_add_approved_proposal: ["/content", "/content/inbox"],
   package_add_files: ["/rfps/[rfp_id]/package", "/rfps/[rfp_id]/start"],
