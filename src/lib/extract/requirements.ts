@@ -756,7 +756,16 @@ function answerSlotFor(candidates: string[], layouts: QuestionnaireLayout[], che
     const marks = m
       ? { ...(m.partial ? { partial: `${m.partial}${row}` } : {}), fully: `${m.fully}${row}`, no: `${m.no}${row}`, ...(m.cost ? { cost: `${m.cost}${row}`, cost_label: m.cost_label } : {}), ...(m.words ? { words: m.words } : {}) }
       : null;
-    return { sheet: layout.sheet, cell: `${layout.answer_column_letter}${row}`, ...(checksum ? { checksum } : {}), ...(marks ? { marks } : {}) };
+    // D-563: a grid's other columns and any field beside the answer, each under the buyer's header; a plain row has none.
+    const fields = layout.field_columns.map((f) => ({ cell: `${f.letter}${row}`, label: f.label }));
+    return {
+      sheet: layout.sheet,
+      cell: `${layout.answer_column_letter}${row}`,
+      ...(checksum ? { checksum } : {}),
+      ...(marks ? { marks } : {}),
+      ...(fields.length && layout.answer_label ? { label: layout.answer_label } : {}),
+      ...(fields.length ? { fields } : {}),
+    };
   }
   return null;
 }
