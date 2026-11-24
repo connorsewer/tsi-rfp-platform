@@ -927,7 +927,7 @@ type GateRow = { id: string; name: string; text: string };
  * - Move under… (D-313, D-349): every heading in the document's order, indented by its level, or Top of the list. The
  *   rows go to the end of the one picked and keep their words, page link and gates.
  * - Make one gate from these… (D-402): two or more open gates become one, in a dialog.
- * - Join rows (D-282): rows next to each other in one file become one; the top row keeps its id.
+ * - Join rows (D-282, D-569): any rows picked become one; the row with work on it, else the first, keeps its id.
  * A refusal says why in a toast; a move or a join comes with Undo. On a touch screen it is a bottom sheet, never a
  * submenu inside a menu; both are drawn and CSS picks one, so the server and the browser agree. The menu and the sheet
  * are modal, and each press reads the pick from the current props, never a copy taken when they opened.

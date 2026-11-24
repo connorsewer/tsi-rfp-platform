@@ -710,6 +710,22 @@ describe("Undo this turn on Requirements", () => {
     });
   });
 
+  it("takes back a heading join whole: both headings, the rows tied to the lower one and its expert request (D-564)", async () => {
+    const s = setup();
+    const heading = (ordinal: number, text: string, level: number) =>
+      s.db.insert(S.requirements).values({ rfp_id: s.rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "general", kind: "heading", heading_level: level, mandatory_level: "informational", source_reference_ids: [] }).returning().get();
+    const top = heading(-2, "2.2.1", 2);
+    const title = heading(-1, "Scope of Work", 3);
+    s.db.update(S.requirements).set({ parent_requirement_id: title.requirement_id }).where(eq(S.requirements.requirement_id, s.references.requirement_id)).run();
+    s.db.insert(S.expert_documents).values({ rfp_id: s.rfp_id, person_id: "p-walt", heading_requirement_id: title.requirement_id, title: "Scope of Work", mode: "items", created_by: "joana.neal" }).run();
+    const before = rows(s.db);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "requirement_join", asAsk, { rfp_id: s.rfp_id, requirement_ids: [top.requirement_id, title.requirement_id] });
+    expect(s.db.select().from(S.requirements).where(eq(S.requirements.requirement_id, s.references.requirement_id)).get()!.parent_requirement_id).not.toBe(title.requirement_id);
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true });
+    expect(diff(before, rows(s.db))).toEqual([]);
+  });
+
   it("leaves a requirement someone has corrected since, as they left it", async () => {
     const s = setup();
     const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
