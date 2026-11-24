@@ -7,6 +7,7 @@ import { changeRequirementCategories } from "./edit";
 
 function setup() {
   const db = openDb(":memory:");
+  db.insert(S.people).values([{ person_id: "writer.one", name: "Writer One" }, { person_id: "admin.one", name: "Admin One" }]).run();
   const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "Example County" }).returning().get();
   const row = (ordinal: number, category: string) =>
     db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal, source_label: `2.${ordinal}`, category, kind: "instruction", mandatory_level: "mandatory", requirement_text: `Rule ${ordinal}.`, normalized_requirement: `Rule ${ordinal}.` }).returning().get();
@@ -17,7 +18,7 @@ function setup() {
       correlation_id: "c",
       event_type: how === "added" ? "requirement_gate.added" : "requirement_gate.category_changed",
       actor_type: by,
-      actor_id: by === "user" ? "nikki.parker" : "signet",
+      actor_id: by === "user" ? "writer.one" : "signet",
       related_object_type: "requirement_gate",
       related_object_id: g.gate_id,
       metadata: how === "added" ? { gate_category } : { before: "compliance", after: gate_category },
@@ -40,14 +41,14 @@ describe("carry a person's gate category to the row (D-578)", () => {
     gate(same, "pricing", "user");
     const later = row(5, "legal");
     gate(later, "finance", "user");
-    changeRequirementCategories(db, { rfp_id, requirement_ids: [later.requirement_id], category: "staffing", actor_id: "nikki.parker" });
+    changeRequirementCategories(db, { rfp_id, requirement_ids: [later.requirement_id], category: "staffing", actor_id: "writer.one" });
 
     const plan = planCategoryCarry(db);
     expect(plan.map((c) => [c.label, c.from, c.to])).toEqual([
       ["2.1", "eligibility", "other"],
       ["2.2", "compliance", "insurance"],
     ]);
-    expect(applyCategoryCarry(db, plan, { actor_type: "user", actor_id: "connor.laughlin" })).toEqual({ written: 2, skipped: 0 });
+    expect(applyCategoryCarry(db, plan, { actor_type: "user", actor_id: "admin.one" })).toEqual({ written: 2, skipped: 0 });
     const cat = (id: string) => db.select().from(S.requirements).all().find((r) => r.requirement_id === id)!.category;
     expect([cat(picked.requirement_id), cat(changed.requirement_id), cat(signets.requirement_id), cat(later.requirement_id)]).toEqual(["other", "insurance", "security", "staffing"]);
     expect(planCategoryCarry(db)).toEqual([]);

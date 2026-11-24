@@ -412,7 +412,7 @@ export function changeRequirementLevels(db: Db, input: { rfp_id: string; require
 }
 
 /**
- * D-578. Several rows' category at once, from Mark as (Nikki, 11-24: 296 gates sorted for the person who sends them).
+ * D-578. Several rows' category at once, from Mark as, so a long list of gates is sorted for the person who sends them.
  * The category is the one a gate on the row shows in the gates export, and the one its group comes from when nobody chose
  * an expert. Each change is its own `requirement.edited` event, so a re-read keeps it and Undo this turn reverses it.
  * A heading has no category to sort by, so it keeps its own and the message says how many.
@@ -427,30 +427,33 @@ export function changeRequirementCategories(db: Db, input: { rfp_id: string; req
   let changed = 0;
   let headings = 0;
   let gone = 0;
-  for (const id of ids) {
-    const r = requirementFor(db, input.rfp_id, id);
-    if (!r) {
-      gone++;
-      continue;
+  // One change: every row or none.
+  db.transaction(() => {
+    for (const id of ids) {
+      const r = requirementFor(db, input.rfp_id, id);
+      if (!r) {
+        gone++;
+        continue;
+      }
+      if (r.kind === "heading") {
+        headings++;
+        continue;
+      }
+      if (r.category === category) continue;
+      db.update(requirements).set({ category }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+      recordEvent(db, {
+        rfp_id: input.rfp_id,
+        event_type: "requirement.edited",
+        actor_type: "user",
+        actor_id: input.actor_id,
+        correlation_id,
+        related_object_type: "requirement",
+        related_object_id: r.requirement_id,
+        metadata: { changed: ["category"], before: { category: r.category }, after: { category } },
+      });
+      changed++;
     }
-    if (r.kind === "heading") {
-      headings++;
-      continue;
-    }
-    if (r.category === category) continue;
-    db.update(requirements).set({ category }).where(eq(requirements.requirement_id, r.requirement_id)).run();
-    recordEvent(db, {
-      rfp_id: input.rfp_id,
-      event_type: "requirement.edited",
-      actor_type: "user",
-      actor_id: input.actor_id,
-      correlation_id,
-      related_object_type: "requirement",
-      related_object_id: r.requirement_id,
-      metadata: { changed: ["category"], before: { category: r.category }, after: { category } },
-    });
-    changed++;
-  }
+  });
   const named = label(category);
   const rows = (n: number) => (n === 1 ? "1 row" : `${n} rows`);
   const same = ids.length - changed - headings - gone;

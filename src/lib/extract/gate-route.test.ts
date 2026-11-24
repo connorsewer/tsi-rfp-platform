@@ -17,6 +17,7 @@ import { activeDepartments } from "@/lib/people/departments";
  */
 function setup() {
   const db = openDb(":memory:");
+  db.insert(S.people).values([{ person_id: "writer.one", name: "Writer One" }, { person_id: "admin.one", name: "Admin One" }]).run();
   const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "Example County", lifecycle_state: "package_ready" }).returning().get();
   const row = (ordinal: number, text: string) =>
     db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal, source_label: `${ordinal}`, category: "security", kind: "instruction", mandatory_level: "mandatory", requirement_text: text, normalized_requirement: text }).returning().get();
@@ -24,7 +25,7 @@ function setup() {
   const person = row(2, "The vendor will report any misuse of client records within two business days.");
   // Signet's model writes its own words for a category; a person-made gate takes the row's.
   db.insert(S.requirement_gates).values({ rfp_id: rfp.rfp_id, requirement_id: signet.requirement_id, gate_category: "contract and legal review", system_classification: "unresolved", system_rationale: "Needs review.", confidence: 0.7 }).run();
-  expect(markGate(db, { rfp_id: rfp.rfp_id, requirement_id: person.requirement_id, actor_id: "nikki.parker" }).ok).toBe(true);
+  expect(markGate(db, { rfp_id: rfp.rfp_id, requirement_id: person.requirement_id, actor_id: "writer.one" }).ok).toBe(true);
   return { db, rfp_id: rfp.rfp_id, signet, person };
 }
 
@@ -40,7 +41,7 @@ describe("one routing rule for a gate (D-578)", () => {
   it("a department chosen as the row's Expert decides its gate's group", () => {
     const { db, rfp_id, signet } = setup();
     const finance = activeDepartments(db).find((d) => d.key === "finance")!;
-    db.update(S.requirements).set({ expert_department_id: finance.department_id, expert_set_by: "nikki.parker" }).run();
+    db.update(S.requirements).set({ expert_department_id: finance.department_id, expert_set_by: "writer.one" }).run();
     const keyOf = (id: string) => activeDepartments(db).find((d) => d.department_id === id)?.key;
     const rows = requirementsView(db, rfp_id).rows;
     const r = rows.find((x) => x.id === signet.requirement_id)!;
@@ -48,16 +49,16 @@ describe("one routing rule for a gate (D-578)", () => {
     expect(exportGates(db, rfp_id).map((g) => g.group)).toEqual(["finance", "finance"]);
   });
 
-  it("a category a person sets on the rows is the one the export shows, and Other stays Other (Nikki, 11-24)", () => {
+  it("a category a person sets on the rows is the one the export shows, and Other stays Other", () => {
     const { db, rfp_id, signet, person } = setup();
     db.update(S.requirements).set({ category: "eligibility" }).run();
-    const r = changeRequirementCategories(db, { rfp_id, requirement_ids: [signet.requirement_id, person.requirement_id], category: "other", actor_id: "nikki.parker" });
+    const r = changeRequirementCategories(db, { rfp_id, requirement_ids: [signet.requirement_id, person.requirement_id], category: "other", actor_id: "writer.one" });
     expect(r).toMatchObject({ ok: true, message: "Set 2 rows to Other." });
     expect(exportGates(db, rfp_id).map((g) => [g.category, g.group])).toEqual([
       ["Other", "other"],
       ["Other", "other"],
     ]);
-    expect(changeRequirementCategories(db, { rfp_id, requirement_ids: [person.requirement_id], category: "nonsense", actor_id: "nikki.parker" }).ok).toBe(false);
+    expect(changeRequirementCategories(db, { rfp_id, requirement_ids: [person.requirement_id], category: "nonsense", actor_id: "writer.one" }).ok).toBe(false);
   });
 
   it("no routing path reads a gate's own category", () => {
@@ -72,8 +73,8 @@ describe("gateRouteWords (D-578)", () => {
   const dept = (g: string) => ({ it: "IT", finance: "Finance" })[g as "it"];
   it("names who a gate goes to and what decided it, with names and no pronouns", async () => {
     const { gateRouteWords } = await import("./expert-groups");
-    expect(gateRouteWords({ category: "security", expert: { kind: "person", id: "p", name: "Danielle Smathers", area: "Information security", suggested: true } }, dept)).toBe("Goes to Danielle Smathers because the row is about Information security.");
-    expect(gateRouteWords({ category: "security", expert: { kind: "person", id: "p", name: "Danielle Smathers", area: null, suggested: false } }, dept)).toBe("Goes to Danielle Smathers, the expert chosen for this row.");
+    expect(gateRouteWords({ category: "security", expert: { kind: "person", id: "p", name: "Alex Rivera", area: "Information security", suggested: true } }, dept)).toBe("Goes to Alex Rivera because the row is about Information security.");
+    expect(gateRouteWords({ category: "security", expert: { kind: "person", id: "p", name: "Alex Rivera", area: null, suggested: false } }, dept)).toBe("Goes to Alex Rivera, the expert chosen for this row.");
     expect(gateRouteWords({ category: "pricing", expert: { kind: "department", id: "d", name: "Finance", area: null, suggested: false } }, dept)).toBe("Goes to Finance department, the expert chosen for this row.");
     expect(gateRouteWords({ category: "security", expert: null }, dept)).toBe("Goes to IT department because the row's category is Security.");
     expect(gateRouteWords({ category: "general", expert: null }, dept)).toBeNull();

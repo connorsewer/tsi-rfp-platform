@@ -59,7 +59,7 @@ import { AnswerOnlyMark, QuestionPrintLine } from "./question-print";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { SendGatesToExperts, type AskableGate, type DepartmentSendAct, type GateAskAct } from "./gate-ask";
-import { expertGroup, gateRouteWords } from "@/lib/extract/expert-groups";
+import { expertGroup, gateGroup, gateRouteWords } from "@/lib/extract/expert-groups";
 import { FileLists } from "./file-lists";
 import { ExportGates, type GatesExportActs } from "./gates-export";
 import { LeftOffList, leftOffCount, RemovedRows, removedCount } from "./off-list-views";
@@ -536,9 +536,9 @@ export function RequirementsView({
   const pickedAlready = data.rows.filter((r) => picked.has(r.id) && isGate(r)).length;
   // D-235, D-302: of the rows picked, the open gates, each with the expert its subject area suggests. A person picks who is asked.
   // D-455: an instruction's "Who confirms we can comply" goes with it and is pre-picked first; a question's Writer never is.
-  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert?.kind === "person" && r.expert.suggested ? { id: r.expert.id, name: r.expert.name, area: r.expert.area ?? "" } : null, confirms: r.expert?.kind === "person" && !r.expert.suggested ? { id: r.expert.id, name: r.expert.name } : null, out: r.gate.experts.filter((e) => e.status === "out").map((e) => e.person_id), department: r.expert?.kind === "department" ? r.expert.id : (departments?.find((d) => d.key === expertGroup(r.category))?.id ?? null) }] : []));
-  // D-578: a department's key, for the export's groups.
   const departmentKey = useCallback((id: string) => departments?.find((d) => d.id === id)?.key, [departments]);
+  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert?.kind === "person" && r.expert.suggested ? { id: r.expert.id, name: r.expert.name, area: r.expert.area ?? "" } : null, confirms: r.expert?.kind === "person" && !r.expert.suggested ? { id: r.expert.id, name: r.expert.name } : null, out: r.gate.experts.filter((e) => e.status === "out").map((e) => e.person_id), department: r.expert?.kind === "department" ? r.expert.id : (departments?.find((d) => d.key === gateGroup(r, departmentKey))?.id ?? null) }] : []));
+  // D-578: a department's key, for the export's groups.
   // D-402: the picked open gates, in the list's order, that "Make one gate…" can take; the server checks the rest.
   const pickedOpenGates = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition !== "not_a_gate" ? [{ id: r.id, name: r.label, text: r.text }] : []));
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);

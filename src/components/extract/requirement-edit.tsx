@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Pencil, Plus, X } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Pencil, Plus, X } from "lucide-react";
 import { Avatar } from "@/components/tsi/avatar";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
@@ -593,6 +593,8 @@ export function MarkPicked({ rfpId, rows, change, setLevels, setCategories, onDo
   const { offer } = useUndo();
   const phone = usePhone();
   const [open, setOpen] = useState(false);
+  // D-578 (Design): on a phone the categories are a page of their own in the sheet, with Back.
+  const [sheetPage, setSheetPage] = useState<"marks" | "category">("marks");
   const drag = useDragSheet({ onDown: () => setOpen(false) });
   const finish = (r: { ok: boolean; message: string }, undo: (() => Promise<{ ok: boolean; message: string }>) | null) => {
     if (r.ok && undo) offer({ message: r.message, undo });
@@ -633,6 +635,11 @@ export function MarkPicked({ rfpId, rows, change, setLevels, setCategories, onDo
     start(async () => finish(await setCategories(rfpId, fd), before.length ? () => categoriesBack(rfpId, before, setCategories) : null));
   };
   const categories = categoryOptions();
+  // D-578 (Design): what the picked rows have now, so a press says what it replaces: their one category, else Mixed.
+  const rowsOwn = rows.filter((r) => r.kind !== "heading");
+  const shared = rowsOwn.length && rowsOwn.every((r) => r.category === rowsOwn[0].category) ? rowsOwn[0].category : null;
+  const nowWords = shared ? (categories.find((o) => o.value === shared)?.label ?? shared) : rowsOwn.length ? "Mixed" : null;
+  const forRows = rows.length === 1 ? "the selected row" : `${rows.length} rows`;
 
   if (phone) {
     const row = "flex h-11 w-full items-center rounded-sm px-2 text-left text-body outline-none hover:bg-surface-hover focus-visible:focus-ring";
@@ -647,7 +654,13 @@ export function MarkPicked({ rfpId, rows, change, setLevels, setCategories, onDo
       </div>
     );
     return (
-      <Sheet open={open} onOpenChange={setOpen}>
+      <Sheet
+        open={open}
+        onOpenChange={(o) => {
+          setOpen(o);
+          if (!o) setSheetPage("marks");
+        }}
+      >
         <SheetTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm" })}>
           Mark as
           <ChevronDown aria-hidden />
@@ -656,17 +669,43 @@ export function MarkPicked({ rfpId, rows, change, setLevels, setCategories, onDo
           <div {...drag.handle} className="shrink-0 touch-none">
             <span aria-hidden className="mx-auto mt-2 block h-1 w-9 rounded-full bg-border-strong" />
             <div className="flex items-center gap-2 py-1 pr-1 pl-4">
-              <SheetTitle className="min-w-0 flex-1 truncate">{rows.length === 1 ? "Mark the selected row" : `Mark ${rows.length} selected rows`}</SheetTitle>
+              {sheetPage === "category" && (
+                <button type="button" aria-label="Back" onClick={() => setSheetPage("marks")} className="inline-grid size-11 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring">
+                  <ChevronLeft aria-hidden className="size-4" />
+                </button>
+              )}
+              <SheetTitle className="min-w-0 flex-1 truncate">
+                {sheetPage === "category" ? `Category for ${forRows}` : rows.length === 1 ? "Mark the selected row" : `Mark ${rows.length} selected rows`}
+              </SheetTitle>
               <SheetClose aria-label="Close" className="inline-grid size-11 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring">
                 <X aria-hidden className="size-4" />
               </SheetClose>
             </div>
           </div>
-          <div className="min-h-0 overflow-y-auto">
-            {group("Type", MARK_OPTIONS.map((o) => ({ key: o.label, label: o.label, run: () => mark(o.value, o.level) })))}
-            {setLevels && group("Requirement level", LEVEL_OPTIONS.map((o) => ({ key: o.value, label: o.label, run: () => setLevel(o.value) })))}
-            {setCategories && group("Category", categories.map((o) => ({ key: o.value, label: o.label, run: () => setCategory(o.value) })))}
-          </div>
+          {sheetPage === "category" ? (
+            <div role="group" aria-label="Category" className="min-h-0 overflow-y-auto border-t border-border px-2 py-2">
+              {categories.map((o) => (
+                <button key={o.value} type="button" className={row} onClick={() => setCategory(o.value)}>
+                  <span className="flex-1">{o.label}</span>
+                  {o.value === shared && <Check aria-label="Now" className="size-4 text-muted-foreground" />}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="min-h-0 overflow-y-auto">
+              {group("Type", MARK_OPTIONS.map((o) => ({ key: o.label, label: o.label, run: () => mark(o.value, o.level) })))}
+              {setLevels && group("Requirement level", LEVEL_OPTIONS.map((o) => ({ key: o.value, label: o.label, run: () => setLevel(o.value) })))}
+              {setCategories && (
+                <div className="border-t border-border px-2 py-2">
+                  <button type="button" className={row} onClick={() => setSheetPage("category")}>
+                    <span className="flex-1">Category</span>
+                    {nowWords && <span className="text-meta text-muted-foreground">{nowWords}</span>}
+                    <ChevronRight aria-hidden className="ml-1 size-4 text-muted-foreground" />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </SheetContent>
       </Sheet>
     );
@@ -705,11 +744,15 @@ export function MarkPicked({ rfpId, rows, change, setLevels, setCategories, onDo
           <>
             <DropdownMenuSeparator />
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger>Category</DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="max-h-[min(36rem,80dvh)] overflow-y-auto">
+              <DropdownMenuSubTrigger>
+                <span className="flex-1">Category</span>
+                {nowWords && <span className="text-meta text-muted-foreground">{nowWords}</span>}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="max-h-[min(22rem,60dvh)] overflow-y-auto">
                 {categories.map((o) => (
                   <DropdownMenuItem key={o.value} onClick={() => setCategory(o.value)}>
-                    {o.label}
+                    <span className="flex-1">{o.label}</span>
+                    {o.value === shared && <Check aria-label="Now" className="size-4 text-muted-foreground" />}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuSubContent>

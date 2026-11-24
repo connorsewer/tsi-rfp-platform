@@ -8,8 +8,8 @@ import { REMOVED_STATUS } from "./outline";
 
 /**
  * D-578. Before D-578 a person could pick a gate's own category, apart from its row's. The row's category is now the
- * one category a gate shows and routes by, so each pick a person made carries over to the row once (Nikki, 11-24: her
- * UT El Paso picks must show in the export). A pick carries when:
+ * one category a gate shows and routes by, so each pick a person made carries over to the row once, so the
+ * picks made before show in the export. A pick carries when:
  * - a person (not Signet) made it, as the gate's category when making the gate or by changing it after;
  * - it is one of the categories on the list and the gate still has it;
  * - the row still has a different category, nobody changed the row's category after the pick, and the row is kept.
