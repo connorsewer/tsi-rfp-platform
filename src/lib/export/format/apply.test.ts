@@ -51,9 +51,9 @@ describe("a document format on the proposal (D-575)", () => {
           }
           // Theme links override a named font, so none may be left.
           expect(xml, name).not.toMatch(/w:(asciiTheme|hAnsiTheme|cstheme)=/);
-          // Bullet levels keep their glyph font; every other text font is Arial.
+          // Bullet levels keep their glyph font; every other text font is Arial, or Arial Black for the heavy headings.
           const scan = partKind(name) === "numbering" ? xml.replace(/<w:lvl\b[^>]*>[\s\S]*?<\/w:lvl>/g, (l) => (/<w:numFmt\s+w:val="bullet"/.test(l) ? "" : l)) : xml;
-          for (const m of scan.matchAll(/<w:rFonts\b[^>]*\sw:ascii="([^"]*)"/g)) if (!GLYPHS.test(m[1])) expect(m[1], name).toBe("Arial");
+          for (const m of scan.matchAll(/<w:rFonts\b[^>]*\sw:ascii="([^"]*)"/g)) if (!GLYPHS.test(m[1])) expect(m[1], name).toMatch(/^Arial( Black)?$/);
           // No text under 12 pt; spacer rows under 4 pt are layout and stay. Complex-script size follows.
           for (const rPr of scan.match(/<w:rPr>[\s\S]*?<\/w:rPr>/g) ?? []) {
             const sz = /<w:sz\s+w:val="(\d+)"/.exec(rPr)?.[1];
@@ -102,7 +102,9 @@ describe("a document format on the proposal (D-575)", () => {
   it("turns Poppins's heavy weights to bold and its light ones to regular", () => {
     const styles = '<w:styles><w:style w:type="paragraph" w:styleId="A"><w:rPr><w:rFonts w:ascii="Poppins Black" w:hAnsi="Poppins Black"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="B"><w:rPr><w:rFonts w:ascii="Poppins Medium" w:hAnsi="Poppins Medium"/></w:rPr></w:style></w:styles>';
     const out = formatPart("word/styles.xml", styles, MARYLAND, { coverSection: false });
-    expect(out).toContain('<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:b/>');
+    // Arial has its own heavy face, as in Nikki's Arial template for Maryland; another font is bold.
+    expect(out).toContain('<w:rFonts w:ascii="Arial Black" w:hAnsi="Arial Black" w:cs="Arial Black"/></w:rPr>');
+    expect(formatPart("word/styles.xml", styles, { ...MARYLAND, font: "Calibri" }, { coverSection: false })).toContain('<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:b/>');
     expect(out).toMatch(/w:styleId="B"><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"\/><\/w:rPr>/);
   });
 

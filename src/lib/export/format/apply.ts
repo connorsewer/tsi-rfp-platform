@@ -22,6 +22,9 @@ const GLYPH_FONTS = new Set(["symbol", "wingdings", "wingdings 2", "wingdings 3"
 
 /** Poppins's weights are font names in the templates; in another font they are bold or regular. */
 const BOLD_WEIGHT = /^poppins\s+(semibold|semi bold|bold|extrabold|extra bold|black)$/i;
+const HEAVY_WEIGHT = /^poppins\s+(extrabold|extra bold|black)$/i;
+/** A font's own heavy face, where Word ships one on Windows and Mac; Nikki's Arial template uses Arial Black for Poppins Black. */
+const HEAVY_FACE: Partial<Record<string, string>> = { Arial: "Arial Black" };
 
 /** Half-points under this are spacers (the templates' 1 pt rows), not text. */
 const SPACER_HALF_POINTS = 8;
@@ -71,8 +74,9 @@ function formatRunProps(rPr: string, f: DocumentFormat, sizes: boolean): string 
   if (f.font) {
     const fontsTag = /<w:rFonts\b[^>]*\/>/.exec(out)?.[0];
     const named = fontsTag ? (attr(fontsTag, "w:ascii") ?? "") : "";
-    if (fontsTag) out = out.replace(fontsTag, refont(fontsTag, f.font));
-    if (BOLD_WEIGHT.test(named) && !/<w:b(\s[^>]*)?\/>/.test(out)) out = out.replace(/(<w:rFonts\b[^>]*\/>)/, "$1<w:b/>");
+    const heavy = HEAVY_WEIGHT.test(named) ? HEAVY_FACE[f.font] : undefined;
+    if (fontsTag) out = out.replace(fontsTag, refont(fontsTag, heavy ?? f.font));
+    if (!heavy && BOLD_WEIGHT.test(named) && !/<w:b(\s[^>]*)?\/>/.test(out)) out = out.replace(/(<w:rFonts\b[^>]*\/>)/, "$1<w:b/>");
   }
   if (sizes && f.size_pt !== null) {
     const min = Math.round(f.size_pt * 2);
