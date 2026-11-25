@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { setFromList } from "@/lib/governance/certification-set";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { beforeApprove, beforeApproveFor } from "./before-approve";
@@ -6,7 +7,7 @@ import { bulkTrustDecision } from "./bulk";
 import { textHash } from "./facts-check";
 import { recordTrustDecisionCore } from "./trust-decision-record";
 
-const ROW = "SOC 2 Type II; PCI DSS 4.0 Level 1";
+const ROW = setFromList("SOC 2 Type II; PCI DSS 4.0 Level 1");
 const redFigure: S.GovernanceFlag = { kind: "number_check", verdict: "red", claim_text: "TSI has 10,000 employees.", detail: '"10,000" is not what the registry says for Company headcount: registry says 4,900 (Nikki).', probability: 0.95 };
 
 function seed(body: string, metadata: Record<string, unknown> = {}) {

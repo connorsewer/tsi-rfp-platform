@@ -377,6 +377,8 @@ export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat", "
 /** What a proposed change changes: an answer's or entry's words, or an act a person presses (a typed change). */
 /** Writer view W2: where a fact holds a value other than the registry's. A line of business's value outranks the registry; an RFP's outranks both. */
 export const FACT_VALUE_SCOPE = ["rfp", "line_of_business"] as const;
+/** D-553. Where TSI stands on a standard: one fact per certification. */
+export const CERTIFICATION_STATUS = ["held", "aligned", "not_held"] as const;
 export const FACT_REQUEST_STATUS = ["open", "applied", "dismissed"] as const;
 /** D-513. Where a new-fact request came from when it is not a gate proposal: `question`, a fact read in TSI's sent bids, asked of the department that keeps it. Null on every other request. */
 export const FACT_REQUEST_ORIGIN = ["question"] as const;
