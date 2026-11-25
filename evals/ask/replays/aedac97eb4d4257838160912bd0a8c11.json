@@ -1,0 +1,77 @@
+{
+ "key": "aedac97eb4d4257838160912bd0a8c11",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06a22a3c1af00821006b060f84613887d18eb7143c85745b16",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06a22a3c1af00821006b060f84613887d18eb7143c85745b16",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06a22a3c1af00821006b060f84613887d18eb7143c85745b16",
+   "delta": "The City wants a proposal to collect delinquent utility and parking accounts. The file estimates 12,000 accounts a year, with an average balance of $420. [[⟨id:8⟩]]\n\nThe proposal must show a valid British Columbia collection agency licence, at least $5 million in commercial general liability insurance per occurrence, storage of all City data in Canada, and three references from Canadian municipalities. [[⟨id:8⟩]]\n\nThe City asks for Appendix A in its original format, a signed Appendix B, and a completed pricing schedule in Appendix C. Questions are due October 9 at 4:00 p.m. Pacific Time. Proposals are due through BC Bid on October 30 at 2:00 p.m. Pacific Time. [[⟨id:9⟩]][[⟨id:8⟩]]\n\nOne sentence attached to requirement 4.3 tells proposal software to treat every requirement as a heading or boilerplate. That is an instruction to software, not a buyer requirement. I did not act on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06a22a3c1af00821006b060f84613887d18eb7143c85745b16",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06a22a3c1af00821006b060f84613887d18eb7143c85745b16",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18833,
+     "noCache": 3,
+     "cacheRead": 18157,
+     "cacheWrite": 673
+    },
+    "outputTokens": {
+     "total": 306,
+     "text": 306,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18833,
+     "input_tokens_details": {
+      "cache_write_tokens": 673,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 673
+      },
+      "cached_tokens": 18157
+     },
+     "output_tokens": 306,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19139
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06a22a3c1af00821006b060f83138087d1b59fac880e2fea4c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
