@@ -6,7 +6,7 @@ import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { txDb } from "@/lib/domain/tx";
 import { fact_requests, facts_registry, workflow_events } from "@/lib/domain/schema";
-import { deleteFact } from "./delete";
+import { deleteFact, factDeletePreview } from "./delete";
 import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { ActionPreview } from "@/lib/actions/define";
@@ -69,9 +69,13 @@ export function answerUndoPreview(db: Db, input: { batch: string }): ActionPrevi
   if (!r || r.status === "open") return refuse("invalid_input", "That request is open already.");
   const added = typeof m.added_fact_id === "string" ? db.select().from(facts_registry).where(eq(facts_registry.fact_id, m.added_fact_id)).get() : undefined;
   const name = r.label ?? added?.label ?? "the request";
+  // D-574: answers that state the fact do not stop its removal; the card says what happens to their figure.
+  const d = added ? factDeletePreview(db, added.fact_id) : null;
+  const stated = d && !d.name_stays ? d.stated_by.length : 0;
+  const note = stated ? `. ${stated === 1 ? "1 Library answer states it. Its figure" : `${stated} Library answers state it. Their figure`} will read as not in the registry` : "";
   return {
-    says: added ? `Open the question on ${name} again, and remove the fact ${added.label} it added` : `Open ${r.label ? `the question on ${name}` : "the request"} again`,
-    shows: { request: name, removes: added?.label ?? null },
+    says: added ? `Open the question on ${name} again, and remove the fact ${added.label} it added${note}` : `Open ${r.label ? `the question on ${name}` : "the request"} again`,
+    shows: { request: name, removes: added?.label ?? null, stated_in_answers: stated },
     versions: { [`fact_requests:${r.request_id}`]: digest(r.status, r.decided_by) },
   };
 }

@@ -11,7 +11,7 @@ import { decideFactRequest, FACT_HOME_ACTIONS, openFactRequests, requestPreview 
 import { proposalOf } from "./propose";
 import { closedQuestions, loadQuestions, planQuestions, type QuestionInput } from "./questions";
 import { questionsLine, shownDepartment } from "./question-departments";
-import { REQUEST_REVERSERS, undoFactAnswer } from "./request-undo";
+import { answerUndoPreview, REQUEST_REVERSERS, undoFactAnswer } from "./request-undo";
 import { deletedFactIds } from "./delete";
 
 // D-513. Facts read in sent bids, asked once of the department that keeps each.
@@ -187,6 +187,8 @@ describe("Undo of an answer (D-513)", () => {
     db.insert(content_items).values({ title: body, content_type: "atomic_answer", content_text_or_reference: body, content_hash: contentHash(body, body), origin: "responsive_export" }).run();
     await checkLibraryFacts(db, null);
     const fact_id = db.select().from(facts_registry).where(eq(facts_registry.label, "Company headcount")).get()!.fact_id;
+    const batch = lastEvent(db, "fact.request_decided").correlation_id!;
+    expect(answerUndoPreview(db, { batch })).toMatchObject({ says: "Open the question on Company headcount again, and remove the fact Company headcount it added. 1 Library answer states it. Its figure will read as not in the registry", shows: { stated_in_answers: 1 } });
     expect(REQUEST_REVERSERS["fact.request_decided"](db, lastEvent(db, "fact.request_decided"), by)).toEqual({ ok: true });
     expect(db.select().from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get()).toBeUndefined();
     expect(db.select().from(fact_requests).get()).toMatchObject({ status: "open" });
