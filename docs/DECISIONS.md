@@ -3585,6 +3585,7 @@ Nikki, Maryland toll RFP: she joined heading rows and moved text only so the dra
 - **Set it on many rows.** Mark as has Category: the picked rows take one category, with Undo (`requirement_set_categories`). A heading keeps its own.
 - **The export.** The gates file has a Category column (the row's category, as chosen), a filter on every column, and the Group column from the route. "Other" stays Other.
 - **Carry over.** `scripts/carry-gate-categories.ts` moves each gate category a person picked before D-578 onto its row, unless the row's category was changed after; dry run first, a backup before writing.
+- **Headings.** An expert's gate question starts with the headings the gate sits under ("Under: 14 … › 14.1 …"), and the export's Section column shows the same path (`headingPathLine`: each heading clipped at a word, outer headings dropped first past 240 characters; the subject line stays the label and the question).
 - Never blocks a bid (D-545): nothing here stops a row being worked. Ask acts change, so Ask is recorded again. No migration.
 
 ## D-571 · 2026-11-23 · A row read from several passages starts each numbered item on its own line
