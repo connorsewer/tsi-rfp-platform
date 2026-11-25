@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_7c35ddd960534303849e03916971008d",
+   "id": "call_31d28508475d4111a9430e73f9e89b36",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_7c35ddd960534303849e03916971008d",
-   "delta": "{\"words\":\"download branded proposal as Word document from Answers Export\"}"
+   "id": "call_31d28508475d4111a9430e73f9e89b36",
+   "delta": "{\"words\":\"download proposal as a Word document Export menu\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_7c35ddd960534303849e03916971008d"
+   "id": "call_31d28508475d4111a9430e73f9e89b36"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_7c35ddd960534303849e03916971008d",
+   "toolCallId": "call_31d28508475d4111a9430e73f9e89b36",
    "toolName": "app_help",
-   "input": "{\"words\":\"download branded proposal as Word document from Answers Export\"}",
+   "input": "{\"words\":\"download proposal as a Word document Export menu\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_06c7f4219bd218a1006b061106be7087d18fa6550305bcff13"
+     "itemId": "fc_0f4bb1c2ad3c391e006b06912f45d087d19a21d086ae1d9113"
     }
    }
   },
@@ -40,34 +40,34 @@
     "inputTokens": {
      "total": 19398,
      "noCache": 3,
-     "cacheRead": 16813,
-     "cacheWrite": 2582
+     "cacheRead": 0,
+     "cacheWrite": 19395
     },
     "outputTokens": {
-     "total": 26,
-     "text": 26,
+     "total": 25,
+     "text": 25,
      "reasoning": 0
     },
     "raw": {
      "input_tokens": 19398,
      "input_tokens_details": {
-      "cached_tokens": 16813,
-      "cache_write_tokens": 2582,
+      "cached_tokens": 0,
+      "cache_write_tokens": 19395,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 2582,
+       "ttl_30m_tokens": 19395,
        "ttl_12h_tokens": 0
       }
      },
-     "output_tokens": 26,
+     "output_tokens": 25,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 19424
+     "total_tokens": 19423
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_06c7f4219bd218a1006b06110616f087d1a14b8f5064eff50e",
+     "responseId": "resp_0f4bb1c2ad3c391e006b06912e587c87d1bafc45a343d74100",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
