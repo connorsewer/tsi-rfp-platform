@@ -106,7 +106,7 @@ export interface TransitionInput {
 export function transition(db: Db, input: TransitionInput): void {
   const { changes } = db
     .update(rfp_opportunities)
-    .set({ ...input.patch, lifecycle_state: input.to, updated_at: new Date().toISOString() })
+    .set({ ...input.patch, lifecycle_state: input.to, updated_at: input.patch?.updated_at ?? new Date().toISOString() })
     .where(and(eq(rfp_opportunities.rfp_id, input.rfp_id), eq(rfp_opportunities.lifecycle_state, input.from)))
     .run();
   if (changes === 0) {
