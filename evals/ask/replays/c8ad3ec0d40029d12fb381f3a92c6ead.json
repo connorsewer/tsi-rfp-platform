@@ -1,0 +1,77 @@
+{
+ "key": "c8ad3ec0d40029d12fb381f3a92c6ead",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_073781288736f60a006b06d5ef06b887d1adbe69a38eae7d25",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_073781288736f60a006b06d5ef06b887d1adbe69a38eae7d25",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_073781288736f60a006b06d5ef06b887d1adbe69a38eae7d25",
+   "delta": "For question 4.3, **“Hosting and availability”** is the closest approved entry. It describes two geographically separate data centers, but does **not** say they are in Canada. [[⟨id:2⟩]][[⟨id:8⟩]]\n\n**“TSI Canada - Privacy and Regulatory Compliance”** may help with privacy context, but it discusses access to customer information, not where data is stored. It is imported and unreviewed. [[⟨id:11⟩]]\n\nI did not find a library entry that confirms **all City data can be stored in Canada**. That point needs confirmation before the answer makes the commitment. [[⟨id:2⟩]][[⟨id:8⟩]][[⟨id:11⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_073781288736f60a006b06d5ef06b887d1adbe69a38eae7d25",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_073781288736f60a006b06d5ef06b887d1adbe69a38eae7d25",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25609,
+     "noCache": 3,
+     "cacheRead": 24098,
+     "cacheWrite": 1508
+    },
+    "outputTokens": {
+     "total": 266,
+     "text": 266,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25609,
+     "input_tokens_details": {
+      "cache_write_tokens": 1508,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1508
+      },
+      "cached_tokens": 24098
+     },
+     "output_tokens": 266,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25875
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_073781288736f60a006b06d5edf43487d1a9617d3153d2c9ab",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -19,6 +19,7 @@ import { cleanupReason } from "@/lib/library/cleanup-reason";
 import { companyName, FACT_COMPANIES, factsFor, subjectOfRfp } from "@/lib/facts/resolve";
 import { companyValues } from "@/lib/facts/company-value";
 import { factStewardship, type Stewardship } from "@/lib/facts/stewardship";
+import { neverSetOf, type NeverSet } from "@/lib/library/never-set";
 import { peopleWhoLeft } from "@/lib/people/directory";
 import { sentSinceCached, usedOf } from "@/lib/library/used";
 import {
@@ -145,6 +146,8 @@ export interface FactEvidence {
   superseded_by: { fact_id: string; value_text: string } | null;
   /** D-101. Who keeps it true and when it was last said to be. */
   steward: Stewardship;
+  /** D-576. Who chose Never for the fact, and when; null when it is on a cycle. */
+  never_set: NeverSet | null;
   /** The directory, for picking an owner. People who left are not offered. */
   people: Array<{ person_id: string; name: string }>;
   /** Whether the person reading edits, as Library › Facts decides it for its rows (`mayEdit` of the shown role); the evidence route sets it. */
@@ -322,6 +325,7 @@ function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
     supersedes: v.supersedes,
     superseded_by: v.superseded_by,
     steward: factStewardship(db).get(fact_id)!,
+    never_set: neverSetOf(db, { kind: "fact", id: fact_id }),
     people: db
       .select({ person_id: people.person_id, name: people.name })
       .from(people)

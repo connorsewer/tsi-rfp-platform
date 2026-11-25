@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { formatEvidenceRef, loadEvidence, parseEvidenceRef } from "./load";
+import { EVIDENCE_SHAPE } from "./shape";
 
 function seed() {
   const db = openDb(":memory:");
@@ -82,6 +83,16 @@ describe("loadEvidence", () => {
     expect(loadEvidence(db, { kind: "fact", id: "f1" }).kind).toBe("fact");
     expect(loadEvidence(db, { kind: "run", id: run.ai_run_id }).kind).toBe("run");
     expect(loadEvidence(db, { kind: "event", id: "1" }).kind).toBe("event");
+  });
+
+  it("keeps the fact shape the panel reads at this EVIDENCE_SHAPE; a renamed or removed field raises it (shape.ts)", () => {
+    const { db } = seed();
+    const ev = loadEvidence(db, { kind: "fact", id: "f1" });
+    if (ev.kind !== "fact") throw new Error(ev.kind);
+    // If this fails, the fields changed: raise EVIDENCE_SHAPE in shape.ts and the number here, then update the list.
+    expect(EVIDENCE_SHAPE).toBe(4);
+    expect(Object.keys(ev).sort()).toEqual(["companies", "delete", "fact", "kind", "never_set", "no_source", "people", "proof", "source_label", "steward", "superseded_by", "supersedes"]);
+    expect(Object.keys(ev.delete).sort()).toEqual(["answers", "refused", "stated"]);
   });
 
   it("loads a page of an RFP's file for the whole-page view, page 1 when the page isn't a number (D-196)", () => {

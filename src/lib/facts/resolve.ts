@@ -131,5 +131,11 @@ export function forSubject(db: Db, facts: FactCandidate[], subject: FactSubject)
   });
 }
 
+/** The registry's rows as the subject reads them: each fact's value for the subject in place of TSI's (D-547). */
+export function rowsFor(db: Db, rows: readonly FactRow[], subject: FactSubject): FactRow[] {
+  const read = new Map(forSubject(db, effectiveFacts([...rows]), subject).map((c) => [c.fact.fact_id, c.fact] as const));
+  return rows.map((r) => read.get(r.fact_id) ?? r);
+}
+
 /** True when the candidate is a company's own value: a change to TSI's value does not reach it. */
 export const isCompanyValue = (c: FactCandidate): boolean => c.fact.source.startsWith(COMPANY_VALUE);

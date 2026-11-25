@@ -1,8 +1,9 @@
 import { eq, inArray } from "drizzle-orm";
+import type { CertificationSet } from "@/lib/governance/certification-set";
+import { readCertificationSet } from "@/lib/governance/certifications-fact";
 import type { Db } from "@/lib/domain/db";
 import { content_items, type GovernanceFlag } from "@/lib/domain/schema";
 import { subjectOfEntry } from "@/lib/facts/resolve";
-import { certificationsText } from "@/lib/governance/certifications-fact";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { cleanupFlags, type CleanupFlag } from "./cleanup";
 import { keptFlags, textHash, type FactsCheckMark } from "./facts-check";
@@ -38,7 +39,7 @@ const NOTES: Partial<Record<CleanupFlag, string>> = {
 type Entry = Pick<typeof content_items.$inferSelect, "content_text_or_reference" | "metadata" | "last_reviewed_at"> & { content_hash?: string };
 
 /** Pure over the row and the certifications row; `beforeApprove` reads the row from the db. */
-export function beforeApproveFor(item: Entry, certifications?: string): BeforeApprove {
+export function beforeApproveFor(item: Entry, certifications?: CertificationSet): BeforeApprove {
   const body = item.content_text_or_reference ?? "";
   const meta = (item.metadata ?? {}) as { facts_check?: FactsCheckMark };
   const stored = meta.facts_check;
@@ -58,7 +59,7 @@ export function beforeApprove(db: Db, content_item_id: string): BeforeApprove | 
     .from(content_items)
     .where(eq(content_items.content_item_id, content_item_id))
     .get();
-  return item ? beforeApproveFor(item, certificationsText(db, subjectOfEntry(item.tags))) : null;
+  return item ? beforeApproveFor(item, readCertificationSet(db, subjectOfEntry(item.tags))) : null;
 }
 
 /** Many entries at once, for a queue: one certifications read per company the entries are about (D-547). */
@@ -69,10 +70,10 @@ export function beforeApproveMany(db: Db, items: Array<Entry & { content_item_id
     const chunk = ids.slice(i, i + 500);
     for (const r of db.select({ id: content_items.content_item_id, tags: content_items.line_of_business_tags }).from(content_items).where(inArray(content_items.content_item_id, chunk)).all()) tags.set(r.id, r.tags);
   }
-  const certs = new Map<string | null, string | undefined>();
+  const certs = new Map<string | null, CertificationSet>();
   const certsFor = (id: string) => {
     const subject = subjectOfEntry(tags.get(id));
-    if (!certs.has(subject.company)) certs.set(subject.company, certificationsText(db, subject));
+    if (!certs.has(subject.company)) certs.set(subject.company, readCertificationSet(db, subject));
     return certs.get(subject.company);
   };
   return new Map(items.map((i) => [i.content_item_id, beforeApproveFor(i, certsFor(i.content_item_id))] as const));

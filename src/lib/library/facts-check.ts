@@ -6,10 +6,10 @@ import { content_items, facts_registry, type GovernanceFlag } from "@/lib/domain
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { extractNumbers, numberCheck } from "@/lib/governance/numbers";
-import { factsFor, REGISTRY_SUBJECT, subjectOfEntry, type FactRow, type FactSubject } from "@/lib/facts/resolve";
-import { certificationsFor } from "@/lib/governance/certifications-fact";
+import { factsFor, REGISTRY_SUBJECT, rowsFor, subjectOfEntry, type FactSubject } from "@/lib/facts/resolve";
 import { rawClient } from "@/lib/retrieve/fts";
-import { linksFromFlags, writeLinks, type FactLink } from "./fact-links";
+import { certificationLinks, certificationRead, writeLinks, type CertificationRead, type FactLink } from "./fact-links";
+import { readCertificationRows } from "@/lib/governance/certifications-fact";
 import { factKeywords } from "./fact-words";
 import { readOf, refiltered, wordRules } from "./facts-refilter";
 
@@ -81,14 +81,16 @@ export async function checkLibraryFacts(
   const maxJudge = opts.maxJudgeCalls ?? 3_000;
   const report: FactsCheckReport = { correlation_id, considered: 0, checked: 0, already: 0, refiltered: 0, flagged: 0, red: 0, blocked: 0, amber: 0, judge_calls: 0, stopped: null, fallback: false };
   // Which sentences are worth a read comes from the facts' words, the same for every company.
+  const registry = db.select().from(facts_registry).all();
   const keywords = factKeywords(factsFor(db, REGISTRY_SUBJECT));
   // D-547: each entry is read for its own subject (TSI, or the one company it is about); the certifications per company.
-  const certs = new Map<string | null, FactRow | undefined>();
+  const certRows = readCertificationRows(db);
+  const certs = new Map<string | null, CertificationRead>();
   const certFor = (subject: FactSubject) => {
-    if (!certs.has(subject.company)) certs.set(subject.company, certificationsFor(db, subject));
-    return certs.get(subject.company);
+    if (!certs.has(subject.company)) certs.set(subject.company, certificationRead(rowsFor(db, registry, subject), certRows));
+    return certs.get(subject.company)!;
   };
-  const rules = wordRules(db.select().from(facts_registry).all());
+  const rules = wordRules(registry);
 
   const rows = db
     .select({ id: content_items.content_item_id, body: content_items.content_text_or_reference, hash: content_items.content_hash, trust: content_items.trust_status, usage: content_items.usage_count, meta: content_items.metadata, tags: content_items.line_of_business_tags })
@@ -125,8 +127,8 @@ export async function checkLibraryFacts(
       const body = r.body ?? "";
       const hash = textHash(body);
       const subject = subjectOfEntry(r.tags);
-      const certFact = certFor(subject);
-      const row = certFact?.value_text;
+      const cert = certFor(subject);
+      const row = cert.set;
       const prev = meta.facts_check as FactsCheckMark | undefined;
       if (prev?.text_hash === hash && prev.rules === FACTS_CHECK_RULES) {
         report.already++;
@@ -137,7 +139,7 @@ export async function checkLibraryFacts(
         // flags and links are filtered again (facts-refilter.ts). No Jev call.
         const next = refiltered(prev, body, row, rules);
         record(r.id, meta, { ...next, links: next.links ?? [] });
-        writeLinks(db, r.id, r.hash, [...(next.links ?? []), ...linksFromFlags(certificationCheck(body, row), certFact?.fact_id)]);
+        writeLinks(db, r.id, r.hash, [...(next.links ?? []), ...certificationLinks(body, cert)]);
         report.refiltered++;
         continue;
       }
@@ -166,7 +168,7 @@ export async function checkLibraryFacts(
         links,
       };
       record(r.id, meta, mark);
-      writeLinks(db, r.id, r.hash, [...links, ...linksFromFlags(certClaims, certFact?.fact_id)]);
+      writeLinks(db, r.id, r.hash, [...links, ...certificationLinks(body, cert, certClaims)]);
       report.checked++;
       if (report.checked % 200 === 0) opts.onProgress?.(`${report.checked} checked, ${report.flagged} flagged, ${report.judge_calls} the fact checker calls`);
     }

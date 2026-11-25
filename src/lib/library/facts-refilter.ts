@@ -1,13 +1,14 @@
 import type { Db } from "@/lib/domain/db";
 import { facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
+import type { CertificationSet } from "@/lib/governance/certification-set";
 import { effectiveFacts, type FactRow } from "@/lib/facts/resolve";
 import { rawClient } from "@/lib/retrieve/fts";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { textHash32 } from "@/lib/text/hash";
 import { log } from "@/lib/log/logger";
-import { certificationsFact } from "@/lib/governance/certifications-fact";
-import { linksFromFlags, writeLinks, type FactLink } from "./fact-links";
+import { readCertificationRows } from "@/lib/governance/certifications-fact";
+import { certificationLinks, certificationRead, linksFromFlags, writeLinks, type FactLink } from "./fact-links";
 import { namedFlags, namesFact, ownWords } from "./fact-words";
 import { FACTS_CHECK_RULES, keptFlags } from "./facts-flags";
 
@@ -48,9 +49,9 @@ export function readOf(certs: GovernanceFlag[], numbers: GovernanceFlag[], rules
 }
 
 /** A stored read of unchanged text, filtered by the rules as they are now. No fact checker call. */
-export function refiltered(prev: StoredRead, body: string, certRow: string | undefined, rules: WordRules): StoredRead {
+export function refiltered(prev: StoredRead, body: string, certs: CertificationSet, rules: WordRules): StoredRead {
   const numbers = prev.flags.filter((f) => f.kind === "number_check");
-  const flags = keptFlags([...certificationCheck(body, certRow), ...namedFlags(numbers, rules.own, rules.labelOf)]);
+  const flags = keptFlags([...certificationCheck(body, certs), ...namedFlags(numbers, rules.own, rules.labelOf)]);
   const reds = new Set(flags.filter((f) => f.kind === "number_check" && f.verdict === "red" && f.fact_id).map((f) => `${f.fact_id}\u0000${quoted(f)}`));
   const links = (prev.links ?? linksFromFlags(numbers, undefined)).filter((l) => {
     const label = rules.labelOf(l.fact_id);
@@ -77,16 +78,16 @@ export function bringReadsUpToRules(db: Db): { refiltered: number } {
   if (!rows.length) return { refiltered: 0 };
   const registry = db.select().from(facts_registry).all();
   const rules = wordRules(registry);
-  const cert = certificationsFact(registry);
+  const cert = certificationRead(registry, readCertificationRows(db));
   const update = client.prepare(`UPDATE content_items SET metadata = ? WHERE content_item_id = ?`);
   let n = 0;
   client.transaction(() => {
     for (const r of rows) {
       const meta = JSON.parse(r.meta) as Record<string, unknown> & { facts_check: StoredRead };
       if (meta.facts_check.text_hash !== textHash32(r.body)) continue;
-      const next = refiltered(meta.facts_check, r.body, cert?.value_text, rules);
+      const next = refiltered(meta.facts_check, r.body, cert.set, rules);
       update.run(JSON.stringify({ ...meta, facts_check: next }), r.id);
-      writeLinks(db, r.id, r.hash, [...(next.links ?? []), ...linksFromFlags(certificationCheck(r.body, cert?.value_text), cert?.fact_id)]);
+      writeLinks(db, r.id, r.hash, [...(next.links ?? []), ...certificationLinks(r.body, cert)]);
       n++;
     }
   })();

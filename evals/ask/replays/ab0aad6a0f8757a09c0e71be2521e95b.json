@@ -1,0 +1,77 @@
+{
+ "key": "ab0aad6a0f8757a09c0e71be2521e95b",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f2b1992b994299c006b06ed71596487d28801fc6287efe1ad",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f2b1992b994299c006b06ed71596487d28801fc6287efe1ad",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f2b1992b994299c006b06ed71596487d28801fc6287efe1ad",
+   "delta": "I proposed using “Transworld Systems” instead of “TSI” in section 1’s answer #12. The proposal is waiting for you to review; the answer has not changed. It also does not establish the experience details listed as unsaid. An expert reply or your own words would be needed for those details. [[⟨id:5⟩]]\n\nFor approved answers #10 and #11, review them on Answers. They remain unchanged. [[⟨id:3⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f2b1992b994299c006b06ed71596487d28801fc6287efe1ad",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f2b1992b994299c006b06ed71596487d28801fc6287efe1ad",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28201,
+     "noCache": 3,
+     "cacheRead": 27596,
+     "cacheWrite": 602
+    },
+    "outputTokens": {
+     "total": 160,
+     "text": 160,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28201,
+     "input_tokens_details": {
+      "cache_write_tokens": 602,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 602
+      },
+      "cached_tokens": 27596
+     },
+     "output_tokens": 160,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28361
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f2b1992b994299c006b06ed6ff39c87d2a09fc81c83749c65",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

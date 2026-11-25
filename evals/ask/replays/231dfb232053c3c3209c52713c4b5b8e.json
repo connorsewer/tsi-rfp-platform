@@ -1,0 +1,77 @@
+{
+ "key": "231dfb232053c3c3209c52713c4b5b8e",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f1dd5c882f56a43006b06eca9437487d29b5f17a950bbc0b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1dd5c882f56a43006b06eca9437487d29b5f17a950bbc0b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f1dd5c882f56a43006b06eca9437487d29b5f17a950bbc0b2",
+   "delta": "The card will add your exact sentence to #45 as your own words, without a source, if you press it. The answer has not changed. [[⟨id:16⟩]]\n\nYou can also ask an expert to confirm whether customized reports have a fee."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f1dd5c882f56a43006b06eca9437487d29b5f17a950bbc0b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1dd5c882f56a43006b06eca9437487d29b5f17a950bbc0b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27533,
+     "noCache": 3,
+     "cacheRead": 27312,
+     "cacheWrite": 218
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27533,
+     "input_tokens_details": {
+      "cached_tokens": 27312,
+      "cache_write_tokens": 218,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 218,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27608
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f1dd5c882f56a43006b06eca8b85087d29bf53bfc31135d9d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

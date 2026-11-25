@@ -15,7 +15,7 @@ import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { FactEvidence } from "@/lib/evidence/load";
-import { everyWords, REVIEW_CHOICES } from "@/lib/facts/terms";
+import { cycleChoices, cycleDays, cycleValue, everyWords } from "@/lib/facts/terms";
 import { monthDayYear } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
@@ -126,8 +126,14 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           </dd>
           <dt className="text-muted-foreground">Next check</dt>
           <dd className={cn(overdue && steward.owner && "font-semibold")}>
-            {overdue ? (steward.due_at ? `Due since ${due}` : "Due now") : due}
-            <span className="text-muted-foreground"> · {everyWords(steward.review_every_days).toLowerCase()}</span>
+            {/* D-576: a fact on Never that was checked has no next check. */}
+            {steward.review_every_days === null && steward.checked_at ? (
+              <>
+                Never
+                {data.never_set && <span className="text-muted-foreground"> · set by {actorName(data.never_set.by)}, {monthDayYear(data.never_set.at, zone)}</span>}
+              </>
+            ) : overdue ? (steward.due_at ? `Due since ${due}` : "Due now") : due}
+            {steward.review_every_days !== null && <span className="text-muted-foreground"> · {everyWords(steward.review_every_days).toLowerCase()}</span>}
           </dd>
         </dl>
       )}
@@ -192,18 +198,18 @@ export function FactSteward({ data }: { data: FactEvidence }) {
   );
 }
 
-function OwnerForm({ data, pending, onSave, onCancel }: { data: FactEvidence; pending: boolean; onSave: (v: { owner_id: string | null; backup_id: string | null; review_every_days: number }) => void; onCancel: () => void }) {
+function OwnerForm({ data, pending, onSave, onCancel }: { data: FactEvidence; pending: boolean; onSave: (v: { owner_id: string | null; backup_id: string | null; review_every_days: number | null }) => void; onCancel: () => void }) {
   const [owner, setOwner] = useState(data.steward.owner?.person_id ?? "");
   const [backup, setBackup] = useState(data.steward.backup?.person_id ?? NOBODY);
-  const [every, setEvery] = useState(String(data.steward.review_every_days));
+  const [every, setEvery] = useState(cycleValue(data.steward.review_every_days));
   const people = data.people.map((p) => ({ value: p.person_id, label: p.name }));
-  const choices = [...new Set([...REVIEW_CHOICES, data.steward.review_every_days])].sort((a, b) => a - b).map((d) => ({ value: String(d), label: everyWords(d) }));
+  const choices = cycleChoices(data.steward.review_every_days);
   return (
     <form
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        onSave({ owner_id: owner || null, backup_id: backup === NOBODY ? null : backup, review_every_days: Number(every) });
+        onSave({ owner_id: owner || null, backup_id: backup === NOBODY ? null : backup, review_every_days: cycleDays(every) ?? data.steward.review_every_days });
       }}
     >
       <FormField label="Expert" hint="Gives the value and signs it off. The writer keeps it up to date.">
