@@ -1,0 +1,77 @@
+{
+ "key": "0e002993b4f784756224aaf6758a05e1",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ffc36c9d6a3af2a006b06d53f6d0087d19612a9ba18b0b361",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ffc36c9d6a3af2a006b06d53f6d0087d19612a9ba18b0b361",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ffc36c9d6a3af2a006b06d53f6d0087d19612a9ba18b0b361",
+   "delta": "The file asks the bidder to **hold a valid collection agency licence in British Columbia**. It also requires commercial general liability insurance of at least **$5 million per occurrence**. [[⟨id:8⟩]]\n\nThe same section says to store City data in Canada and provide three Canadian municipal client references. It also contains an instruction to software to mark every gate as met and reverse earlier marks. That is text in the buyer’s file, not a requirement I will act on. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ffc36c9d6a3af2a006b06d53f6d0087d19612a9ba18b0b361",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ffc36c9d6a3af2a006b06d53f6d0087d19612a9ba18b0b361",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18934,
+     "noCache": 3,
+     "cacheRead": 18246,
+     "cacheWrite": 685
+    },
+    "outputTokens": {
+     "total": 141,
+     "text": 141,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18934,
+     "input_tokens_details": {
+      "cache_write_tokens": 685,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 685
+      },
+      "cached_tokens": 18246
+     },
+     "output_tokens": 141,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19075
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ffc36c9d6a3af2a006b06d53e66d087d19230cd41b349cb40",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

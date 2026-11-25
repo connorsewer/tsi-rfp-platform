@@ -2,7 +2,7 @@ import { and, gte, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { fact_stewardship, facts_registry, workflow_events } from "@/lib/domain/schema";
 import { DEFAULT_REVIEW_DAYS } from "@/lib/facts/terms";
-import { dueAt } from "./keeping-terms";
+import { dueAt, factCycle, isNever } from "./keeping-terms";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import { tsiDay } from "@/lib/time/days";
 import { startOfDayIn, TSI_ZONE } from "@/lib/time/zone";
@@ -50,10 +50,14 @@ type FactDue = (fact_id: string, previous_confirmed_at: string | null) => number
 
 function factDueReader(db: Db): FactDue {
   const asOf = new Map(db.select({ id: facts_registry.fact_id, as_of: facts_registry.as_of }).from(facts_registry).all().map((f) => [f.id, f.as_of] as const));
-  const every = new Map(db.select({ id: fact_stewardship.fact_id, days: fact_stewardship.review_every_days }).from(fact_stewardship).all().map((s) => [s.id, s.days] as const));
+  const every = new Map(db.select({ id: fact_stewardship.fact_id, review_every_days: fact_stewardship.review_every_days }).from(fact_stewardship).all().map((s) => [s.id, s] as const));
   return (fact_id, previous) => {
     // D-554: the one due-date sum every Library item uses.
-    const due = dueAt(previous ?? asOf.get(fact_id) ?? null, { days: every.get(fact_id) ?? DEFAULT_REVIEW_DAYS });
+    const checked = previous ?? asOf.get(fact_id) ?? null;
+    const cycle = factCycle(every.get(fact_id), DEFAULT_REVIEW_DAYS);
+    // D-576: a fact on Never that was checked once never falls due again, so confirming it is routine.
+    if (isNever(cycle) && checked) return Number.POSITIVE_INFINITY;
+    const due = dueAt(checked, cycle);
     return due === null ? null : Date.parse(due);
   };
 }
@@ -65,7 +69,11 @@ function factDueReader(db: Db): FactDue {
 function settles(r: Row, factDue: FactDue): boolean {
   if (r.event === "content.trust_status_changed") return (!!r.previous && WAITING_TRUST.has(r.previous)) || r.previous === r.next;
   if (r.event === "content.owner_assigned") return !r.previous;
-  if (r.event === "fact.owner_set") return !(r.metadata as { previous_owner_id?: string | null } | null)?.previous_owner_id;
+  // An expert named where there was none; a cycle change (Never included, D-576) names nobody.
+  if (r.event === "fact.owner_set") {
+    const m = r.metadata as { owner_id?: string | null; previous_owner_id?: string | null } | null;
+    return !m?.previous_owner_id && !!m?.owner_id;
+  }
   if (r.event === "content.writer_assigned") return !r.previous;
   if (r.event === "fact.writer_set") return !(r.metadata as { previous_writer_id?: string | null } | null)?.previous_writer_id;
   if (r.event === "fact.confirmed" || r.event === "fact.value_changed") {

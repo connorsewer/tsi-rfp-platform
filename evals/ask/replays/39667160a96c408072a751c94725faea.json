@@ -1,0 +1,77 @@
+{
+ "key": "39667160a96c408072a751c94725faea",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03b7ba9585f73a67006b06d7819e5487d1942626e9540d0d7d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03b7ba9585f73a67006b06d7819e5487d1942626e9540d0d7d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03b7ba9585f73a67006b06d7819e5487d1942626e9540d0d7d",
+   "delta": "The card lets you approve **Penetration testing** as trusted and enter your note. It will record the decision only when you press it. [[/content/⟨id:1⟩]]\n\nThe entry says findings are tracked to closure. It does not confirm that all of last year’s findings are closed, so please check that claim before putting it in the note. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03b7ba9585f73a67006b06d7819e5487d1942626e9540d0d7d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03b7ba9585f73a67006b06d7819e5487d1942626e9540d0d7d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10157,
+     "noCache": 3,
+     "cacheRead": 9931,
+     "cacheWrite": 223
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10157,
+     "input_tokens_details": {
+      "cache_write_tokens": 223,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 223
+      },
+      "cached_tokens": 9931
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10273
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03b7ba9585f73a67006b06d780cde887d180a4e7d62af9946f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

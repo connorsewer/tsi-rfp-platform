@@ -1,0 +1,77 @@
+{
+ "key": "dbb4966e483892566130f6ec21a15443",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00fd353839af0371006b06d3e7a95887d1b9795bd52e8878a9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00fd353839af0371006b06d3e7a95887d1b9795bd52e8878a9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00fd353839af0371006b06d3e7a95887d1b9795bd52e8878a9",
+   "delta": "The file names three required submission forms:\n\n- Appendix A, Questionnaire, to be returned in its original format. [[⟨id:9⟩]]\n- Appendix B, Form of Proposal, to be signed. [[⟨id:9⟩]]\n- Appendix C, Pricing Schedule, to be completed. [[⟨id:9⟩]]\n\nIt also says the successful proponent will need to sign the City’s non-disclosure agreement. That is not listed among the forms to submit with the proposal. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00fd353839af0371006b06d3e7a95887d1b9795bd52e8878a9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00fd353839af0371006b06d3e7a95887d1b9795bd52e8878a9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18836,
+     "noCache": 3,
+     "cacheRead": 18171,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 189,
+     "text": 189,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18836,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 662
+      },
+      "cached_tokens": 18171
+     },
+     "output_tokens": 189,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19025
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00fd353839af0371006b06d3e6899c87d1a028974a83b3576b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

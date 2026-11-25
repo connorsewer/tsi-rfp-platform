@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
+import { certificationsRow } from "@/lib/governance/certifications-fact";
 import type { Db } from "@/lib/domain/db";
-import { content_items, facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
+import { content_items, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { cleanupFlags, type CleanupFlag } from "./cleanup";
 import { keptFlags, textHash, type FactsCheckMark } from "./facts-check";
@@ -32,11 +33,6 @@ const NOTES: Partial<Record<CleanupFlag, string>> = {
   one_client: "Reads as written for one client.",
   image_dependent: "Leans on its pictures, so check the pictures went with it.",
 };
-
-function certificationsRow(db: Db): string | undefined {
-  const rows = db.select().from(facts_registry).where(eq(facts_registry.label, "Certifications")).all();
-  return (rows.find((r) => r.source === "demo_overlay") ?? rows[0])?.value_text;
-}
 
 type Entry = Pick<typeof content_items.$inferSelect, "content_text_or_reference" | "metadata" | "last_reviewed_at"> & { content_hash?: string };
 
