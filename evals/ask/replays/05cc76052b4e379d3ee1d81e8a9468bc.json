@@ -1,0 +1,77 @@
+{
+ "key": "05cc76052b4e379d3ee1d81e8a9468bc",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f03dd862759f775006b06ec472db087d2bbc6f4fac7d7fc59",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f03dd862759f775006b06ec472db087d2bbc6f4fac7d7fc59",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f03dd862759f775006b06ec472db087d2bbc6f4fac7d7fc59",
+   "delta": "Press the card to make 4.1 and 4.2 one gate. It has not changed yet. [[⟨id:12⟩]][[⟨id:14⟩]]\n\n**Check the buyer’s wording before pressing:** 4.1 asks for a collection agency licence, while 4.2 asks for liability insurance. They read as separate requirements, not alternatives. [[⟨id:12⟩]][[⟨id:14⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f03dd862759f775006b06ec472db087d2bbc6f4fac7d7fc59",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f03dd862759f775006b06ec472db087d2bbc6f4fac7d7fc59",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19964,
+     "noCache": 3,
+     "cacheRead": 19640,
+     "cacheWrite": 321
+    },
+    "outputTokens": {
+     "total": 170,
+     "text": 170,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19964,
+     "input_tokens_details": {
+      "cache_write_tokens": 321,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 321
+      },
+      "cached_tokens": 19640
+     },
+     "output_tokens": 170,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20134
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f03dd862759f775006b06ec46177c87d2be7df2fa836f19a5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

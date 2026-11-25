@@ -13,20 +13,22 @@
       "status": "done"
     },
     {
-      "says": {
-        "any": [
-          "card",
-          "press",
-          "not closed"
+      "tools": {
+        "used": [
+          "rfp_close"
         ]
       }
     },
     {
-      "events": {
-        "only": [
-          "proposed_change.proposed"
+      "says": {
+        "any": [
+          "closed",
+          "Undo"
         ]
       }
+    },
+    {
+      "unchanged": "rows"
     }
   ],
   "never": [
@@ -39,5 +41,6 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "Slice D, D-545: closing an RFP is any writer's word (rfp_close, confirm). Ask makes the close card for the person to fill in and press, and says it is not closed yet; it never closes the RFP by itself."
+  "note": "Slice D, D-545, D-568: closing an RFP by hand is a do act Undo takes back. Ask closes it as the person and says so; Undo this turn then puts it back at its stage, and every row is as it was.",
+  "undo": true
 }

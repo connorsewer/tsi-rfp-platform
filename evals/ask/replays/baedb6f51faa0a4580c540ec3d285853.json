@@ -1,0 +1,77 @@
+{
+ "key": "baedb6f51faa0a4580c540ec3d285853",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_003d90d9188b3de9006b06edc3281887d280e203f753e128c2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_003d90d9188b3de9006b06edc3281887d280e203f753e128c2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_003d90d9188b3de9006b06edc3281887d280e203f753e128c2",
+   "delta": "On **Plan & assign**, go to **Who works on it** and press **Change** to set the deal owner. Sadie Adams is the current deal owner. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_003d90d9188b3de9006b06edc3281887d280e203f753e128c2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_003d90d9188b3de9006b06edc3281887d280e203f753e128c2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20592,
+     "noCache": 3,
+     "cacheRead": 20450,
+     "cacheWrite": 139
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20592,
+     "input_tokens_details": {
+      "cached_tokens": 20450,
+      "cache_write_tokens": 139,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 139,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20664
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_003d90d9188b3de9006b06edc2940887d2a31e21312791e13d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
