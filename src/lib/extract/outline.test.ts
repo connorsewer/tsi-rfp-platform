@@ -6,7 +6,7 @@ import { document_chunks, package_items, portal_checklists, requirement_reads, r
 import { answersWorkingCopy } from "@/lib/export/word";
 import { answerRows } from "@/lib/write/answers";
 import { addRequirement, changeRequirementKinds, joinWithNext } from "./edit";
-import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, printedHeading, questionLevel, type OutlineRow } from "./outline";
+import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, printedHeading, printedOutline, questionLevel, type OutlineRow } from "./outline";
 import { decomposeRequirements } from "./requirements";
 import { requirementsView } from "./requirements-view";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
@@ -97,6 +97,69 @@ describe("headingPaths", () => {
     expect(paths.get("q1")!.map((h) => h.requirement_id)).toEqual(["C", "D"]);
     const levels = headingLevels(outline);
     expect(["A", "B", "C", "D"].map((id) => levels.get(id))).toEqual([2, 3, 2, 3]);
+  });
+
+  describe("siblings export at one level", () => {
+    const h = (id: string, level: number, text: string, label: string | null = null): OutlineRow => ({ requirement_id: id, kind: "heading", heading_level: level, requirement_text: text, source_label: label });
+    const q = (id: string) => row(id, "question");
+    const ids = (paths: Map<string, OutlineRow[]>, id: string) => paths.get(id)!.map((r) => r.requirement_id);
+
+    it("puts \"Tab J\" beside \"Tab I\" when Tab I has nothing of its own (Maryland, Joana 11-25)", () => {
+      const outline = [h("TH", 1, "Tab H – Financial Capability"), q("q0"), h("TI", 1, "Tab I – References"), h("TJ", 1, "Tab J – List of Current or Prior State Contracts"), q("q1"), q("q2"), h("TK", 1, "Tab K – Economic Benefit Factors"), q("q3")];
+      const paths = headingPaths(outline);
+      expect(ids(paths, "q1")).toEqual(["TJ"]);
+      expect(ids(paths, "q3")).toEqual(["TK"]);
+      const levels = headingLevels(outline);
+      expect(["TH", "TI", "TJ", "TK"].map((id) => levels.get(id))).toEqual([1, 1, 1, 1]);
+      const { inside } = printedOutline(outline, () => "inside");
+      expect(["TH", "TJ", "TK"].map((id) => inside.get(id))).toEqual([1, 1, 1]);
+    });
+
+    it("gives a sibling its sibling's level when the stored levels disagree, and nests what is under it the same way", () => {
+      const outline = [h("TI", 1, "Tab I – References"), q("q1"), h("TJ", 2, "Tab J: State Contracts"), q("q2"), h("TJ1", 2, "Contract list"), q("q3")];
+      const paths = headingPaths(outline);
+      expect(ids(paths, "q2")).toEqual(["TJ"]);
+      expect(ids(paths, "q3")).toEqual(["TJ", "TJ1"]);
+      const levels = headingLevels(outline);
+      expect(["TI", "TJ", "TJ1"].map((id) => levels.get(id))).toEqual([1, 1, 2]);
+    });
+
+    it("keeps numbered siblings level when extraction read them at different depths (2.3 at H2, 2.4 at H3)", () => {
+      const outline = [h("S2", 1, "Scope", "2"), h("S23", 2, "Reports", "2.3"), q("q1"), h("S24", 3, "Payments", "2.4"), q("q2"), h("S241", 3, "Methods", "2.4.1"), q("q3")];
+      const levels = headingLevels(outline);
+      expect(["S2", "S23", "S24", "S241"].map((id) => levels.get(id))).toEqual([1, 2, 2, 3]);
+      expect(ids(headingPaths(outline), "q3")).toEqual(["S2", "S24", "S241"]);
+    });
+
+    it("closes everything inside a section when the next section in its run starts, however deep it went", () => {
+      const outline = [h("TF", 1, "Tab F – Technical Response"), h("S2", 2, "Scope", "2"), h("S23", 3, "Reports", "2.3"), h("L1", 4, "Monthly", "1."), q("q1"), h("TG", 3, "Tab G – Staffing"), q("q2")];
+      const paths = headingPaths(outline);
+      expect(ids(paths, "q2")).toEqual(["TG"]);
+      expect(headingLevels(outline).get("TG")).toBe(1);
+    });
+
+    it("reads Roman runs and letter runs, and keeps a run under its own heading", () => {
+      const outline = [h("P1", 1, "Part I Background"), q("q1"), h("A", 2, "Section A: Firm"), q("q2"), h("B", 3, "Section B: Staff"), q("q3"), h("P2", 1, "Part II Pricing"), q("q4"), h("A2", 2, "Section A: Rates"), q("q5")];
+      const paths = headingPaths(outline);
+      expect(ids(paths, "q3")).toEqual(["P1", "B"]);
+      expect(ids(paths, "q4")).toEqual(["P2"]);
+      // "Section A" again under Part II starts a new run there, not beside Part I's Section B.
+      expect(ids(paths, "q5")).toEqual(["P2", "A2"]);
+      const levels = headingLevels(outline);
+      expect(["P1", "A", "B", "P2", "A2"].map((id) => levels.get(id))).toEqual([1, 2, 2, 1, 2]);
+    });
+
+    it("leaves words that only look like a run as their levels say", () => {
+      const outline = [h("S", 1, "Section 2.3 Reports"), q("q1"), h("T", 2, "Section of the Contract"), q("q2"), h("U", 2, "Tab Format"), q("q3"), h("V", 2, "Section 3"), q("q4")];
+      const levels = headingLevels(outline);
+      expect(["S", "T", "U", "V"].map((id) => levels.get(id))).toEqual([1, 2, 2, 2]);
+    });
+
+    it("a later mark that does not come after the last one starts no run (\"Tab A\" again in a second volume)", () => {
+      const outline = [h("V1", 1, "Volume I"), h("A1", 2, "Tab A – Cover"), q("q1"), h("B1", 2, "Tab B – Forms"), q("q2"), h("A2", 2, "Tab A – Price"), q("q3")];
+      const paths = headingPaths(outline);
+      expect(ids(paths, "q3")).toEqual(["V1", "A2"]);
+    });
   });
 
   it("writes a heading with the RFP's number in front, once", () => {

@@ -59,6 +59,53 @@ function outlineNumbers(label: string | null | undefined): string[] | null {
 }
 
 /**
+ * A heading's place in a run of siblings, read from what the RFP itself wrote.
+ *
+ * - The RFP's number with two parts or more: "2.4" is in the run "2.x" after "2.3". Its first parts
+ *   name the heading that holds the run, so the run can't be mistaken for anything else.
+ * - Words that open with a sequence word and a mark: "Tab J – List of …", "Section 4", "Attachment B:",
+ *   "Part II". "Tab I" and "Tab J" are in the run "tab", ordered by the mark (letters, Roman or plain numbers).
+ *
+ * One-part numbers ("1.", "2.") are left to `holds`: they are as often a list inside a section as the
+ * RFP's own top sections.
+ */
+interface Series {
+  key: string;
+  /** Where the heading falls in its run. Only a later mark joins a run ("2.4" after "2.3", "Tab J" after "Tab I"); a repeat or a smaller one starts again. Gaps don't matter. */
+  at: number;
+}
+
+const SEQUENCE_WORDS = new Set(["tab", "section", "part", "attachment", "exhibit", "appendix", "volume", "article", "chapter", "schedule", "phase", "lot", "book", "annex"]);
+/** A sequence word, then its mark in capitals or digits, then a dash, colon, stop, bracket, the end or more words; "Section 2.3" is not "Section 2". */
+const SEQUENCE_HEADING = /^\s*([A-Za-z]+)\s+([A-Z]{1,2}|[IVXLC]{2,6}|\d+)(?=\s*(?:[-–—:)]|\.(?!\d))|\s*$|\s+[^\s\d])/;
+const ROMAN: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100 };
+
+function romanValue(s: string): number | null {
+  if (!/^[IVXLC]+$/.test(s)) return null;
+  let n = 0;
+  for (let i = 0; i < s.length; i++) n += ROMAN[s[i]] < (ROMAN[s[i + 1]] ?? 0) ? -ROMAN[s[i]] : ROMAN[s[i]];
+  return n;
+}
+
+const letterValue = (mark: string) => [...mark].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0);
+
+/** The runs a heading may belong to: one, or two for a mark that reads as a letter and as a Roman number ("Part I" before "Part II", "Tab I" before "Tab J"). */
+function seriesOf(r: OutlineRow): Series[] {
+  const numbers = outlineNumbers(r.source_label);
+  if (numbers && numbers.length >= 2) return [{ key: `n:${numbers.slice(0, -1).join(".")}`, at: Number(numbers.at(-1)) }];
+  const m = SEQUENCE_HEADING.exec(r.requirement_text);
+  if (!m || !SEQUENCE_WORDS.has(m[1].toLowerCase())) return [];
+  const word = m[1].toLowerCase();
+  const mark = m[2];
+  if (/^\d+$/.test(mark)) return [{ key: `w:${word}:n`, at: Number(mark) }];
+  const roman = romanValue(mark);
+  const runs: Series[] = [];
+  if (mark.length <= 2 && /^[A-Z]+$/.test(mark)) runs.push({ key: `w:${word}:a`, at: letterValue(mark) });
+  if (roman !== null) runs.push({ key: `w:${word}:r`, at: roman });
+  return runs;
+}
+
+/**
  * Whether an open heading still holds the next one although its level says it doesn't ("3 Provider
  * Credentialing" and "3.1 Initial Credentialing" both read as level 4, so 3.1 closed 3 and 3 went
  * missing from the draft). Its number starts the next one's ("3" over
@@ -70,40 +117,82 @@ function outlineNumbers(label: string | null | undefined): string[] | null {
  * A one-part number that does not carry on from the numbered heading above it ("2." in a list under
  * "2.2.1") counts a list, not the outline, so it holds nothing by its number: "2.3" after it closes
  * it as its level says, rather than exporting 2.3 to 2.10 a level too deep.
+ *
+ * Two headings in one run of siblings (`seriesOf`) never hold each other: `walk` places the later one
+ * beside the earlier before this is asked.
  */
-function holds<T extends OutlineRow>(open: T, next: T, adjacent: boolean, heldBeside: ReadonlySet<string>, listNumbered: ReadonlySet<string>): "number" | "beside" | null {
+function holds<T extends OutlineRow>(open: T, next: T, adjacent: boolean, heldBeside: ReadonlySet<string>, listNumbered: ReadonlySet<string>, level: (r: T) => number): "number" | "beside" | null {
   const a = outlineNumbers(open.source_label);
   const b = outlineNumbers(next.source_label);
   if (a && b) return !listNumbered.has(open.requirement_id) && a.length < b.length && a.every((n, i) => n === b[i]) ? "number" : null;
-  return adjacent && levelOf(open) === levelOf(next) && !heldBeside.has(open.requirement_id) ? "beside" : null;
+  return adjacent && level(open) === level(next) && !heldBeside.has(open.requirement_id) ? "beside" : null;
 }
 
 /** The deepest Word heading a response writes an RFP heading at; its questions go one deeper. */
 const MAX_LEVEL = 5;
 
+const ROOT = "";
+
+/**
+ * The one place an RFP's headings are nested, for every export and every page that shows a heading path.
+ *
+ * Siblings first: a heading in the same run as a heading already placed (`seriesOf`: "Tab J" after
+ * "Tab I", "2.4" after "2.3") goes beside it, under the same heading and at the same level, whatever
+ * the two stored levels say and whatever sits between them. Its own stored level is read as its
+ * sibling's from then on, so the headings under it nest as they would under the sibling.
+ *
+ * Every other heading closes the open headings at its level or deeper, unless one holds it (`holds`).
+ */
 function walk<T extends OutlineRow>(rows: T[]) {
   const open: T[] = [];
   const paths = new Map<string, T[]>();
   const levels = new Map<string, number>();
+  const stored = new Map<string, number>();
   const heldBeside = new Set<string>();
   const listNumbered = new Set<string>();
+  /** The last heading of each run, by the heading that holds the run (ROOT at the top). */
+  const lastInRun = new Map<string, { row: T; at: number }>();
+  const level = (r: T) => stored.get(r.requirement_id) ?? levelOf(r);
   let prev: T | undefined;
   for (const r of rows) {
     if (isHeading(r)) {
-      while (open.length) {
-        const top = open[open.length - 1];
-        if (levelOf(top) < levelOf(r)) break;
-        const why = holds(top, r, prev === top, heldBeside, listNumbered);
-        if (why === "beside") heldBeside.add(r.requirement_id);
-        if (why) break;
-        open.pop();
+      const series = seriesOf(r);
+      let sibling: T | undefined;
+      for (const run of series) {
+        // A number names its own holder, so the nearest run wins ("3.2" beside "3.1" under "3", not an
+        // earlier "3.1" elsewhere). A word run is searched from the outside in, so "Tab G" closes the
+        // lists and sub-sections inside Tab F.
+        const depths = [...Array(open.length + 1).keys()];
+        for (const depth of run.key.startsWith("n:") ? depths.reverse() : depths) {
+          const last = lastInRun.get(`${depth === 0 ? ROOT : open[depth - 1].requirement_id}|${run.key}`);
+          if (!last || run.at <= last.at) continue;
+          // The sibling is open under that holder, or was closed by a heading deeper than the holder.
+          sibling = last.row;
+          open.length = depth;
+          break;
+        }
+        if (sibling) break;
       }
-      const own = outlineNumbers(r.source_label);
-      const numberedAbove = [...open].reverse().find((h) => outlineNumbers(h.source_label));
-      const above = numberedAbove && outlineNumbers(numberedAbove.source_label)!;
-      if (own?.length === 1 && above && !(above.length < own.length && above.every((n, i) => n === own[i]))) listNumbered.add(r.requirement_id);
-      const parent = open.at(-1);
-      levels.set(r.requirement_id, Math.min(Math.max(levelOf(r), parent ? levels.get(parent.requirement_id)! + 1 : 1), MAX_LEVEL));
+      if (sibling) {
+        stored.set(r.requirement_id, level(sibling));
+        levels.set(r.requirement_id, levels.get(sibling.requirement_id)!);
+      } else {
+        while (open.length) {
+          const top = open[open.length - 1];
+          if (level(top) < level(r)) break;
+          const why = holds(top, r, prev === top, heldBeside, listNumbered, level);
+          if (why === "beside") heldBeside.add(r.requirement_id);
+          if (why) break;
+          open.pop();
+        }
+        const own = outlineNumbers(r.source_label);
+        const numberedAbove = [...open].reverse().find((h) => outlineNumbers(h.source_label));
+        const above = numberedAbove && outlineNumbers(numberedAbove.source_label)!;
+        if (own?.length === 1 && above && !(above.length < own.length && above.every((n, i) => n === own[i]))) listNumbered.add(r.requirement_id);
+        const parent = open.at(-1);
+        levels.set(r.requirement_id, Math.min(Math.max(level(r), parent ? levels.get(parent.requirement_id)! + 1 : 1), MAX_LEVEL));
+      }
+      for (const run of series) lastInRun.set(`${open.at(-1)?.requirement_id ?? ROOT}|${run.key}`, { row: r, at: run.at });
       open.push(r);
     }
     paths.set(r.requirement_id, [...open]);
