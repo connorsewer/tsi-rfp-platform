@@ -104,8 +104,8 @@ describe("headingPaths", () => {
     const q = (id: string) => row(id, "question");
     const ids = (paths: Map<string, OutlineRow[]>, id: string) => paths.get(id)!.map((r) => r.requirement_id);
 
-    it("puts \"Tab J\" beside \"Tab I\" when Tab I has nothing of its own (Maryland, Joana 11-25)", () => {
-      const outline = [h("TH", 1, "Tab H – Financial Capability"), q("q0"), h("TI", 1, "Tab I – References"), h("TJ", 1, "Tab J – List of Current or Prior State Contracts"), q("q1"), q("q2"), h("TK", 1, "Tab K – Economic Benefit Factors"), q("q3")];
+    it("puts \"Tab C\" beside \"Tab B\" when Tab B has nothing of its own", () => {
+      const outline = [h("TH", 1, "Tab A – Overview"), q("q0"), h("TI", 1, "Tab B – Staffing"), h("TJ", 1, "Tab C – Past Work"), q("q1"), q("q2"), h("TK", 1, "Tab D – Pricing"), q("q3")];
       const paths = headingPaths(outline);
       expect(ids(paths, "q1")).toEqual(["TJ"]);
       expect(ids(paths, "q3")).toEqual(["TK"]);
@@ -116,7 +116,7 @@ describe("headingPaths", () => {
     });
 
     it("gives a sibling its sibling's level when the stored levels disagree, and nests what is under it the same way", () => {
-      const outline = [h("TI", 1, "Tab I – References"), q("q1"), h("TJ", 2, "Tab J: State Contracts"), q("q2"), h("TJ1", 2, "Contract list"), q("q3")];
+      const outline = [h("TI", 1, "Tab B – Staffing"), q("q1"), h("TJ", 2, "Tab C: Past Work"), q("q2"), h("TJ1", 2, "Contract list"), q("q3")];
       const paths = headingPaths(outline);
       expect(ids(paths, "q2")).toEqual(["TJ"]);
       expect(ids(paths, "q3")).toEqual(["TJ", "TJ1"]);
@@ -132,7 +132,7 @@ describe("headingPaths", () => {
     });
 
     it("closes everything inside a section when the next section in its run starts, however deep it went", () => {
-      const outline = [h("TF", 1, "Tab F – Technical Response"), h("S2", 2, "Scope", "2"), h("S23", 3, "Reports", "2.3"), h("L1", 4, "Monthly", "1."), q("q1"), h("TG", 3, "Tab G – Staffing"), q("q2")];
+      const outline = [h("TF", 1, "Tab F – Approach"), h("S2", 2, "Scope", "2"), h("S23", 3, "Reports", "2.3"), h("L1", 4, "Monthly", "1."), q("q1"), h("TG", 3, "Tab G – Schedule"), q("q2")];
       const paths = headingPaths(outline);
       expect(ids(paths, "q2")).toEqual(["TG"]);
       expect(headingLevels(outline).get("TG")).toBe(1);
@@ -155,11 +155,23 @@ describe("headingPaths", () => {
       expect(["S", "T", "U", "V"].map((id) => levels.get(id))).toEqual([1, 2, 2, 2]);
     });
 
-    it("puts an empty Exhibit's neighbour beside it, and leaves a title under an Exhibit that broke an Attachment run (live bids)", () => {
-      const exhibits = [h("EA", 2, "Exhibit A: Executive Summary"), q("q1"), h("EB", 2, "Exhibit B: Requirements"), h("EC", 2, "Exhibit C: Pricing and Commercial Proposal"), q("q2"), h("ED", 2, "Exhibit D: Implementation"), q("q3")];
+    it("puts an empty Exhibit's neighbour beside it, and leaves a title under an Exhibit that broke an Attachment run", () => {
+      const exhibits = [h("EA", 2, "Exhibit A: Summary"), q("q1"), h("EB", 2, "Exhibit B: Scope"), h("EC", 2, "Exhibit C: Price"), q("q2"), h("ED", 2, "Exhibit D: Plan"), q("q3")];
       expect(["EA", "EB", "EC", "ED"].map((id) => headingLevels(exhibits).get(id))).toEqual([2, 2, 2, 2]);
-      const titled = [h("AE", 1, "ATTACHMENT E: REFERENCE FORM"), q("q1"), h("XC", 1, "Exhibit C: Business Associate Agreement"), h("AX", 1, "ATTACHMENT X – DATA SHARING AND BUSINESS ASSOCIATE AGREEMENT TERMS"), q("q2")];
+      const titled = [h("AE", 1, "ATTACHMENT E: FORM"), q("q1"), h("XC", 1, "Exhibit C: Agreement"), h("AX", 1, "ATTACHMENT G – AGREEMENT TERMS"), q("q2")];
       expect(ids(headingPaths(titled), "q2")).toEqual(["XC", "AX"]);
+    });
+
+    it("never reads a far mark or a two-letter word as the next in a run (\"Section 508\", \"Section IT\")", () => {
+      const far = [h("S3", 1, "Section 3 Technical"), h("AC", 2, "Accessibility"), h("S508", 3, "Section 508 Compliance"), q("q1")];
+      expect(ids(headingPaths(far), "q1")).toEqual(["S3", "AC", "S508"]);
+      const word = [h("SA", 1, "Section A Firm"), h("OV", 2, "Overview"), h("SIT", 3, "Section IT Requirements"), q("q1")];
+      expect(ids(headingPaths(word), "q1")).toEqual(["SA", "OV", "SIT"]);
+    });
+
+    it("never closes a heading that really holds the next number to reach an earlier sibling", () => {
+      const outline = [h("N31", 1, "Scope", "3.1"), q("q0"), h("N32", 1, "Terms", "3.2"), q("q1"), h("AB", 1, "Attachment B – Form"), h("N33", 2, "Detail", "3.3"), q("q2")];
+      expect(ids(headingPaths(outline), "q2")).toEqual(["AB", "N33"]);
     });
 
     it("a later mark that does not come after the last one starts no run (\"Tab A\" again in a second volume)", () => {

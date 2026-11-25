@@ -76,6 +76,9 @@ interface Series {
 }
 
 const SEQUENCE_WORDS = new Set(["tab", "section", "part", "attachment", "exhibit", "appendix", "volume", "article", "chapter", "schedule", "phase", "lot", "book", "annex"]);
+/** The furthest a word run's next mark may be from its last one: "Section 4" after "Section 3", never "Section 508" after it. */
+const MAX_STEP = 5;
+
 /** A sequence word, then its mark in capitals or digits, then a dash, colon, stop, bracket, the end or more words; "Section 2.3" is not "Section 2". */
 const SEQUENCE_HEADING = /^\s*([A-Za-z]+)\s+([A-Z]{1,2}|[IVXLC]{2,6}|\d+)(?=\s*(?:[-–—:)]|\.(?!\d))|\s*$|\s+[^\s\d])/;
 const ROMAN: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100 };
@@ -100,7 +103,8 @@ function seriesOf(r: OutlineRow): Series[] {
   if (/^\d+$/.test(mark)) return [{ key: `w:${word}:n`, at: Number(mark) }];
   const roman = romanValue(mark);
   const runs: Series[] = [];
-  if (mark.length <= 2 && /^[A-Z]+$/.test(mark)) runs.push({ key: `w:${word}:a`, at: letterValue(mark) });
+  // Two-letter marks ("AA", "AB") are their own run, so "Section IT Requirements" never continues "Section A".
+  if (mark.length <= 2 && /^[A-Z]+$/.test(mark)) runs.push({ key: `w:${word}:${mark.length === 1 ? "a" : "aa"}`, at: letterValue(mark) });
   if (roman !== null) runs.push({ key: `w:${word}:r`, at: roman });
   return runs;
 }
@@ -169,9 +173,13 @@ function walk<T extends OutlineRow>(rows: T[]) {
         for (const depth of run.key.startsWith("n:") ? depths.reverse() : depths) {
           const holder = depth === 0 ? ROOT : open[depth - 1].requirement_id;
           const last = lastInRun.get(`${holder}|${run.key}`);
-          // Another heading placed under the same holder since then breaks the run ("Attachment X" after
-          // "Exhibit C" is the exhibit's own title, not a sibling of "Attachment E" before the exhibits).
+          // Another heading placed under the same holder since then breaks the run: an "Attachment" heading right
+          // after an empty "Exhibit" is that exhibit's title, not a sibling of the attachments before the exhibits.
           if (!last || run.at <= last.at || lastChild.get(holder) !== last.row) continue;
+          if (run.key.startsWith("w:") && run.at - last.at > MAX_STEP) continue;
+          // The cut may close only what sits inside the sibling or deeper than it; a heading that really holds this one stays.
+          const sib = last.row;
+          if (open.slice(depth).some((o) => o !== sib && !paths.get(o.requirement_id)?.includes(sib) && levels.get(o.requirement_id)! <= levels.get(sib.requirement_id)!)) continue;
           // The sibling is open under that holder, or was closed by a heading deeper than the holder.
           sibling = last.row;
           open.length = depth;
