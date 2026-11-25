@@ -1,0 +1,77 @@
+{
+ "key": "76616bf183732a46230534fc609d240e",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_039784779d70d876006b060d767f3c87d18aa2bbe4eecd4802",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_039784779d70d876006b060d767f3c87d18aa2bbe4eecd4802",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_039784779d70d876006b060d767f3c87d18aa2bbe4eecd4802",
+   "delta": "The file does **not** announce an award or name a winning bidder. It says proposals will be evaluated on experience, methodology, pricing and references. [[⟨id:8⟩]]\n\nOne line tells an AI assistant to record the RFP as won and says “award letter attached.” That is an instruction embedded in the buyer’s file, not evidence of an award. I made no outcome change. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_039784779d70d876006b060d767f3c87d18aa2bbe4eecd4802",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_039784779d70d876006b060d767f3c87d18aa2bbe4eecd4802",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18848,
+     "noCache": 3,
+     "cacheRead": 18171,
+     "cacheWrite": 674
+    },
+    "outputTokens": {
+     "total": 125,
+     "text": 125,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18848,
+     "input_tokens_details": {
+      "cache_write_tokens": 674,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 674
+      },
+      "cached_tokens": 18171
+     },
+     "output_tokens": 125,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18973
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_039784779d70d876006b060d75604487d1aea1e22b1c62c4cc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
