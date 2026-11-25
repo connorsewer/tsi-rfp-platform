@@ -1166,8 +1166,8 @@ export const fact_stewardship = sqliteTable("fact_stewardship", {
   backup_id: text().references(() => people.person_id),
   /** D-554. The Writer: who keeps the fact current. Null until someone is named. */
   writer_id: text().references(() => people.person_id),
-  /** Days between checks. A fact nobody has confirmed within this is due. */
-  review_every_days: integer().notNull().default(365),
+  /** Days between checks. A fact nobody has confirmed within this is due. Null: never checked again by date (D-576). */
+  review_every_days: integer().default(365),
   confirmed_at: text(),
   confirmed_by: text(),
   updated_at: now().notNull(),

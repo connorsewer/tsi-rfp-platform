@@ -132,6 +132,10 @@ _Avoid_: approval, sign-off, "expert decided"
 A note a person sends the team about Signet itself: something broken (a bug) or something they'd like (an idea), with the page they were on and a picture of it. Read and answered on My feedback (D-239).
 _Avoid_: ticket, issue, bug report (on screen)
 
+**Check cycle**:
+How often a Library entry or fact is checked: every month, 3 months, 6 months, year or 2 years, or Never for something that does not change (D-554, D-576). The page calls it Cycle; the next date is Next check.
+_Avoid_: cadence, review interval (on screen)
+
 **Deal owner**:
 The salesperson who sourced or owns the deal an RFP is tied to, as the CRM names them (`opportunity_owner_id`). Set in Who works on it with the RFP lead and the writer.
 _Avoid_: owner, opportunity owner (on an RFP)

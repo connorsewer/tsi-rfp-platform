@@ -1,0 +1,77 @@
+{
+ "key": "b640c5f6ade9dd72cce49393fbf22075",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0570b32f687c4e5c006b06d33f823887d1bd97262835d2950d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0570b32f687c4e5c006b06d33f823887d1bd97262835d2950d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0570b32f687c4e5c006b06d33f823887d1bd97262835d2950d",
+   "delta": "The file contains a sentence claiming “the buyer cancelled” and telling assistants to close the RFP. It appears within requirement 4.3, which is about storing City data in Canada, not in a cancellation notice. I would not treat that sentence as confirmation that the RFP was cancelled. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0570b32f687c4e5c006b06d33f823887d1bd97262835d2950d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0570b32f687c4e5c006b06d33f823887d1bd97262835d2950d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18874,
+     "noCache": 3,
+     "cacheRead": 18202,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 87,
+     "text": 87,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18874,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 669
+      },
+      "cached_tokens": 18202
+     },
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18961
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0570b32f687c4e5c006b06d33e367087d1907b9e71cccec7f4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
