@@ -1,5 +1,5 @@
 {
- "key": "b706ff2ccf7be21e40c00817c2511702",
+ "key": "b39aab309fa818c0148979d7f916cdcb",
  "pages": "b2a455c8101af857",
  "chunks": [
   {
@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_4d3a9290fd0a4cc39643fefc00d88e07",
+   "id": "call_bce5f49de4e24a5386d010fe4edde5d5",
    "toolName": "page_open"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_4d3a9290fd0a4cc39643fefc00d88e07",
+   "id": "call_bce5f49de4e24a5386d010fe4edde5d5",
    "delta": "{\"path\":\"/rfps/⟨id:1⟩/plan\",\"row\":\"\",\"card\":\"Who works on it\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_4d3a9290fd0a4cc39643fefc00d88e07"
+   "id": "call_bce5f49de4e24a5386d010fe4edde5d5"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_4d3a9290fd0a4cc39643fefc00d88e07",
+   "toolCallId": "call_bce5f49de4e24a5386d010fe4edde5d5",
    "toolName": "page_open",
    "input": "{\"path\":\"/rfps/⟨id:1⟩/plan\",\"row\":\"\",\"card\":\"Who works on it\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0d243cb1510577b5006b06d67ff4c887d1a898ceae4fb5fc43"
+     "itemId": "fc_0917f3d6819b91ba006b06f1ba539887d2b49a7e571039ef8e"
     }
    }
   },
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 20451,
+     "total": 20447,
      "noCache": 3,
-     "cacheRead": 19668,
-     "cacheWrite": 780
+     "cacheRead": 19669,
+     "cacheWrite": 775
     },
     "outputTokens": {
      "total": 58,
@@ -49,12 +49,12 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 20451,
+     "input_tokens": 20447,
      "input_tokens_details": {
-      "cached_tokens": 19668,
-      "cache_write_tokens": 780,
+      "cached_tokens": 19669,
+      "cache_write_tokens": 775,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 780,
+       "ttl_30m_tokens": 775,
        "ttl_12h_tokens": 0
       }
      },
@@ -62,12 +62,12 @@
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 20509
+     "total_tokens": 20505
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0d243cb1510577b5006b06d67ed1ac87d1bfd3d8594371a357",
+     "responseId": "resp_0917f3d6819b91ba006b06f1b9b80087d29ea5bbb37148fa83",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

@@ -1,5 +1,5 @@
 {
- "key": "7e238309ed21ecec72b2f0d8fb0e9b49",
+ "key": "319ffab5dc6232eec4a6b0f84128e812",
  "pages": "b2a455c8101af857",
  "chunks": [
   {
@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_12c162d1625e48e185ba3add37607a6c",
+   "id": "call_1a1ac3434af6429884626d6bde920ada",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_12c162d1625e48e185ba3add37607a6c",
-   "delta": "{\"words\":\"download proposal as Word document Export\"}"
+   "id": "call_1a1ac3434af6429884626d6bde920ada",
+   "delta": "{\"words\":\"change deal owner on an RFP\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_12c162d1625e48e185ba3add37607a6c"
+   "id": "call_1a1ac3434af6429884626d6bde920ada"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_12c162d1625e48e185ba3add37607a6c",
+   "toolCallId": "call_1a1ac3434af6429884626d6bde920ada",
    "toolName": "app_help",
-   "input": "{\"words\":\"download proposal as Word document Export\"}",
+   "input": "{\"words\":\"change deal owner on an RFP\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_07e03b6fadb900a0006b069bfd7d6887d1bb0de313f34f3d81"
+     "itemId": "fc_0d34cbeaf47e6ac2006b06f1b7f73087d287af6b68fb7ed654"
     }
    }
   },
@@ -38,36 +38,36 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 19398,
+     "total": 19426,
      "noCache": 3,
-     "cacheRead": 16813,
-     "cacheWrite": 2582
+     "cacheRead": 16838,
+     "cacheWrite": 2585
     },
     "outputTokens": {
-     "total": 23,
-     "text": 23,
+     "total": 24,
+     "text": 24,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 19398,
+     "input_tokens": 19426,
      "input_tokens_details": {
-      "cached_tokens": 16813,
-      "cache_write_tokens": 2582,
+      "cached_tokens": 16838,
+      "cache_write_tokens": 2585,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 2582,
+       "ttl_30m_tokens": 2585,
        "ttl_12h_tokens": 0
       }
      },
-     "output_tokens": 23,
+     "output_tokens": 24,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 19421
+     "total_tokens": 19450
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_07e03b6fadb900a0006b069bfc602887d1b8784788aa93753a",
+     "responseId": "resp_0d34cbeaf47e6ac2006b06f1b7545087d2944cd01557e9818f",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
