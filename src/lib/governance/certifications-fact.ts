@@ -1,26 +1,47 @@
 import type { Db } from "@/lib/domain/db";
-import { effectiveFacts, factsFor, type FactRow, type FactSubject } from "@/lib/facts/resolve";
+import { fact_certifications, facts_registry } from "@/lib/domain/schema";
+import { setFromFacts, setFromList, type CertificationSet } from "./certification-set";
+import { DEFAULT_CERTIFICATIONS } from "./certifications";
+import { effectiveFacts, type FactRow } from "@/lib/facts/resolve";
 
 /**
- * The one place that says which fact the certification check reads (D-553 step 1). Every check,
- * link, wording rule and approval read takes the certifications fact from here, so the move to one
- * fact per certification changes this file and not seven copies of the same lookup. Which value
- * counts for a subject (an RFP's own, a company's, the registry's) is the resolver's (D-547).
+ * The one place that says what the certification check reads (D-553). One fact per standard once
+ * they are seeded (`scripts/seed-certification-facts.ts`); until then the old one-line list fact; with
+ * neither, the list as code ships it. Every check, link, wording rule and approval read takes its
+ * set from here.
  */
 
-/** The fact's name. The check finds it by this name, so the name stays (D-213, D-539). */
+/** The old one-line list's name. Kept only to read it until the per-standard facts are seeded. */
 export const CERTIFICATIONS_LABEL = "Certifications";
 
-/** Pure: the certifications fact in force among `rows`, the overlay's when there is one (D-009). */
+/** Pure: the old one-line list fact in force among `rows`, the overlay's when there is one (D-009). */
 export function certificationsFact<R extends FactRow>(rows: readonly R[]): R | undefined {
   // effectiveFacts hands back one of the rows given, so the row keeps its own type.
   return effectiveFacts([...rows]).find((c) => c.label === CERTIFICATIONS_LABEL)?.fact as R | undefined;
 }
 
-/** The certifications fact that counts for the subject: what the certification check reads. */
-export function certificationsFor(db: Db, subject: FactSubject): FactRow | undefined {
-  return factsFor(db, subject).find((c) => c.label === CERTIFICATIONS_LABEL)?.fact;
+export type CertificationRow = Pick<typeof fact_certifications.$inferSelect, "fact_id" | "standard" | "status" | "version">;
+
+/**
+ * Pure: the set from the registry and the per-standard rows. A per-standard row whose registry fact
+ * is gone (deleted) counts for nothing, and its standard falls back to the catalogue's safe default.
+ */
+export function certificationSetOf(registry: readonly FactRow[], certifications: readonly CertificationRow[]): CertificationSet {
+  const byId = new Map(registry.map((r) => [r.fact_id, r] as const));
+  const facts = certifications.flatMap((c) => {
+    const fact = byId.get(c.fact_id);
+    return fact ? [{ ...c, value_text: fact.value_text }] : [];
+  });
+  if (facts.length) return setFromFacts(facts);
+  const list = certificationsFact(registry);
+  return list ? setFromList(list.value_text, list.fact_id) : DEFAULT_CERTIFICATIONS;
 }
 
-/** The text the certification check compares claims against for the subject; undefined lets the check use its own default. */
-export const certificationsText = (db: Db, subject: FactSubject): string | undefined => certificationsFor(db, subject)?.value_text;
+export function readCertificationRows(db: Db): CertificationRow[] {
+  return db.select({ fact_id: fact_certifications.fact_id, standard: fact_certifications.standard, status: fact_certifications.status, version: fact_certifications.version }).from(fact_certifications).all();
+}
+
+/** The set the check reads, from the database. */
+export function readCertificationSet(db: Db): CertificationSet {
+  return certificationSetOf(db.select().from(facts_registry).all(), readCertificationRows(db));
+}

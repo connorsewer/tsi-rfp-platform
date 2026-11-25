@@ -334,6 +334,8 @@ export const REVIEW_CADENCE = [
   "semiannual",
   "annual",
   "biennial",
+  /** D-576: not rechecked by date (it does not change); unlike "none", which keeps the policy's cadence. */
+  "never",
   "event_driven",
   "none",
 ] as const;
@@ -375,6 +377,8 @@ export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat", "
 /** What a proposed change changes: an answer's or entry's words, or an act a person presses (a typed change). */
 /** Writer view W2: where a fact holds a value other than the registry's. A line of business's value outranks the registry; an RFP's outranks both. */
 export const FACT_VALUE_SCOPE = ["rfp", "line_of_business"] as const;
+/** D-553. Where TSI stands on a standard: one fact per certification. */
+export const CERTIFICATION_STATUS = ["held", "aligned", "not_held"] as const;
 export const FACT_REQUEST_STATUS = ["open", "applied", "dismissed"] as const;
 /** D-277: `proposal_field`, a line of the branded proposal a person writes on Draft › Proposal (the summary, the letter's clauses). */
 export const PROPOSED_CHANGE_TARGET = [...REVIEW_TARGET_TYPE, "action", "proposal_field"] as const;

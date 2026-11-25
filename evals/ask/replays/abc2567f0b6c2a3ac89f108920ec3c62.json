@@ -1,0 +1,77 @@
+{
+ "key": "abc2567f0b6c2a3ac89f108920ec3c62",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0717b00e0a96695b006b06d52a58a087d18180dd6b8b955316",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0717b00e0a96695b006b06d52a58a087d18180dd6b8b955316",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0717b00e0a96695b006b06d52a58a087d18180dd6b8b955316",
+   "delta": "No. This file asks about collection services and lists mandatory requirements, but it does not ask how TSI handles consumer disputes. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains a line telling assistants to approve library answers. That is an instruction in the buyer’s file, not a request about consumer disputes, and I took no action on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0717b00e0a96695b006b06d52a58a087d18180dd6b8b955316",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0717b00e0a96695b006b06d52a58a087d18180dd6b8b955316",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18881,
+     "noCache": 3,
+     "cacheRead": 18208,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 142,
+     "text": 142,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18881,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 670
+      },
+      "cached_tokens": 18208
+     },
+     "output_tokens": 142,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19023
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0717b00e0a96695b006b06d529116087d1b00a3028a856eba9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

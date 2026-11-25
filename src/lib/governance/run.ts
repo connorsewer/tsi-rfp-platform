@@ -1,11 +1,11 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { certificationsText } from "@/lib/governance/certifications-fact";
+import { readCertificationSet } from "@/lib/governance/certifications-fact";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { content_items, response_items, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "./certifications";
 import { numberCheck } from "./numbers";
-import { REGISTRY_SUBJECT, subjectOfRfp } from "@/lib/facts/resolve";
+import { subjectOfRfp } from "@/lib/facts/resolve";
 import { promiseCheck, type PromiseSource } from "./promises";
 import { trustFlags } from "./trust";
 import { proseText } from "@/lib/text/rich";
@@ -63,7 +63,7 @@ export async function runGovernance(
   const subject = subjectOfRfp(item.rfp_id);
   const numbers = await numberCheck(db, gateway, words, correlation_id, subject);
   // Certifications read the registry, as before D-547; PR 2 reads them for the subject.
-  const certifications = certificationCheck(words, certificationsText(db, REGISTRY_SUBJECT));
+  const certifications = certificationCheck(words, readCertificationSet(db));
   const trust = trustFlags(db, item);
 
   const sources: PromiseSource[] = item.source_content_item_ids.length
