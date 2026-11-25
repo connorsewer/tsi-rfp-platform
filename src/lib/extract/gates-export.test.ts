@@ -65,11 +65,11 @@ describe("exportGates and pickGates (D-395)", () => {
     const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Paths", issuer_name: "Paths" }).returning().get();
     const add = (ordinal: number, text: string, kind: "heading" | "instruction", label: string, level: number | null) =>
       db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal, source_label: label, category: "security", kind, heading_level: level, mandatory_level: "mandatory", requirement_text: text, normalized_requirement: text }).returning().get();
-    add(0, "Confidentiality of Records", "heading", "14", 1);
-    add(1, "Notice of Impermissible Use", "heading", "14.1", 2);
-    const r = add(2, "Contractor will give notice within one business day.", "instruction", "14.1.1", null);
+    add(0, "Records", "heading", "7", 1);
+    add(1, "Notice of Misuse", "heading", "7.2", 2);
+    const r = add(2, "The vendor reports any misuse within two days.", "instruction", "7.2.1", null);
     markGate(db, { rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, actor_id: SARAH });
-    expect(exportGates(db, rfp.rfp_id)[0].section).toBe("14 Confidentiality of Records › 14.1 Notice of Impermissible Use");
+    expect(exportGates(db, rfp.rfp_id)[0].section).toBe("7 Records › 7.2 Notice of Misuse");
   });
 
   it("lists the Gates view's gates with section, reference, group and twins", () => {

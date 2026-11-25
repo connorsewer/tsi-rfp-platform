@@ -49,7 +49,7 @@ export const PATH_LINE_MAX = 240;
 
 /**
  * D-578. The headings a row sits under, outermost first, as one line an expert reads above a gate
- * ("14 Confidentiality and Safeguarding of University Records › 14.1 Notice of Impermissible Use"),
+ * ("7 Records Kept for the Buyer › 7.2 Notice of Misuse"),
  * and the gates export's Section column. `path` is the row's `headingPaths` entry; a heading row's own
  * entry ends with itself, which is left off. Each heading is clipped at a word; a line still too long
  * drops headings from the outside and starts with "… ›". Null when the row sits under no heading.

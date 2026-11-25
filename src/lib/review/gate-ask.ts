@@ -66,10 +66,15 @@ function domainFor(db: Db, person_id: string, lob: string | null, fallback: stri
  * The subject stays the label and the question.
  */
 export function gateQuestion(label: string, text: string, under?: string | null): { subject: string; body: string } {
+  // D-578: the Under line and the question always fit; a long gate gives up the end of the RFP's words instead.
+  const head = `${under ? `Under: ${under}\n\n` : ""}The RFP says:\n\n`;
+  const ask = "\n\nCan TSI meet this as written? If not, what would it take? Say what we would need to attach to show it, if anything.";
   const words = expertQuestionText(text);
+  const room = Math.max(0, QUESTION_BODY_MAX - head.length - ask.length);
+  const fits = words.length <= room ? words : `${words.slice(0, Math.max(0, room - 1)).trimEnd()}…`;
   return {
     subject: `${label} Can TSI meet this?`.slice(0, QUESTION_SUBJECT_MAX),
-    body: `${under ? `Under: ${under}\n\n` : ""}The RFP says:\n\n${words}\n\nCan TSI meet this as written? If not, what would it take? Say what we would need to attach to show it, if anything.`.slice(0, QUESTION_BODY_MAX),
+    body: `${head}${fits}${ask}`.slice(0, QUESTION_BODY_MAX),
   };
 }
 

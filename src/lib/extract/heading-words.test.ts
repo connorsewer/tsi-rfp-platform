@@ -5,8 +5,8 @@ const h = (id: string, label: string | null, text: string) => ({ requirement_id:
 
 describe("headingPathLine (D-578)", () => {
   it("joins the headings over a row, outermost first, with their numbers", () => {
-    const path = [h("a", "14", "Confidentiality and Safeguarding of University Records"), h("b", "14.1", "Notice of Impermissible Use")];
-    expect(headingPathLine(path)).toBe("14 Confidentiality and Safeguarding of University Records › 14.1 Notice of Impermissible Use");
+    const path = [h("a", "7", "Records Kept for the Buyer"), h("b", "7.2", "Notice of Misuse")];
+    expect(headingPathLine(path)).toBe("7 Records Kept for the Buyer › 7.2 Notice of Misuse");
   });
 
   it("leaves off the row itself when the row is a heading, and is null under no heading", () => {

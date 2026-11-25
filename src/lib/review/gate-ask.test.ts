@@ -8,6 +8,7 @@ import { domain_owners, expert_desks, people, requirement_gates, requirements, r
 import { requirementsView } from "@/lib/extract/requirements-view";
 import { askOnGates, gateQuestion, planGateAsk } from "./gate-ask";
 import { dueSentence, usualDueAt } from "./due-choice";
+import { QUESTION_BODY_MAX } from "./sme";
 const DUE_LINE = dueSentence(usualDueAt(3));
 import { recordAnswer } from "./sme";
 
@@ -78,6 +79,14 @@ describe("gates to their experts (D-235)", () => {
     expect(q.subject).toBe("4.1 Can TSI meet this?");
     expect(q.body).toContain("The vendor must hold $5M cyber insurance.");
     expect(q.body).toContain("Can TSI meet this as written?");
+  });
+
+  it("keeps the question when a long gate fills the body: the RFP's words are clipped instead (D-578)", () => {
+    const q = gateQuestion("4.1", "word ".repeat(QUESTION_BODY_MAX).trim(), "4 Insurance › 4.1 Cyber");
+    expect(q.body.length).toBeLessThanOrEqual(QUESTION_BODY_MAX);
+    expect(q.body.startsWith("Under: 4 Insurance › 4.1 Cyber\n\nThe RFP says:")).toBe(true);
+    expect(q.body.endsWith("Say what we would need to attach to show it, if anything.")).toBe(true);
+    expect(q.body).toContain("…\n\nCan TSI meet this as written?");
   });
 
   it("puts the headings the gate sits under above the RFP's words, never in the subject (D-578)", () => {
