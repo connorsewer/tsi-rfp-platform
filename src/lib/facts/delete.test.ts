@@ -15,13 +15,13 @@ import { deletedFactIds, deleteFact, factDeletePreview, statedWords, undoFactDel
 
 // D-539. Delete a fact nobody needs, with Undo; the KB import leaves it out after.
 let n = 0;
-const at = (): Principal => ({ person_id: "p-nikki", actor_id: "nikki.lead", role: "super_admin", via: "button", correlation_id: `fact_delete-${++n}` });
+const at = (): Principal => ({ person_id: "p-lead", actor_id: "lead.one", role: "super_admin", via: "button", correlation_id: `fact_delete-${++n}` });
 
 const row = (fact_id: string, label: string, value_text: string, source = "registry") => ({ fact_id, label, value_text, value_number: /^[\d,]+$/.test(value_text) ? Number(value_text.replace(/,/g, "")) : null, unit: label === "Sites" ? "sites" : null, source, governance: "verified", as_of: null, note: null });
 
 function seed(): Db {
   const db = openDb(":memory:");
-  db.insert(people).values([{ person_id: "p-nikki", name: "Nikki Lead" }, { person_id: "p-walt", name: "Walt Okafor" }]).run();
+  db.insert(people).values([{ person_id: "p-lead", name: "Lead One" }, { person_id: "p-walt", name: "Walt Okafor" }]).run();
   db.insert(facts_registry)
     .values([
       row("unused", "Founding city", "Chicago"),
@@ -66,7 +66,7 @@ describe("deleting a fact (D-539)", () => {
     expect(db.select().from(facts_registry).where(eq(facts_registry.fact_id, "unused")).get()).toBeUndefined();
     expect(db.select().from(fact_stewardship).all()).toEqual([]);
     expect(db.select().from(fact_values).all()).toEqual([]);
-    expect(db.select().from(fact_requests).get()).toMatchObject({ status: "dismissed", decided_by: "nikki.lead" });
+    expect(db.select().from(fact_requests).get()).toMatchObject({ status: "dismissed", decided_by: "lead.one" });
     expect(deletedFactIds(db)).toEqual(new Set(["unused"]));
 
     expect(undoFactDelete(db, at(), { batch: (r as { batch: string }).batch })).toMatchObject({ ok: true, message: "Founding city is back." });
@@ -81,7 +81,7 @@ describe("deleting a fact (D-539)", () => {
 
   it("Undo brings the fact back whole: every field of every row that went", () => {
     const db = seed();
-    db.update(fact_stewardship).set({ backup_id: "p-nikki" }).where(eq(fact_stewardship.fact_id, "unused")).run();
+    db.update(fact_stewardship).set({ backup_id: "p-lead" }).where(eq(fact_stewardship.fact_id, "unused")).run();
     db.update(facts_registry).set({ governance: "external-safe", as_of: "2026-01-01", note: "From the 2025 report.", set_in_app: { label: { by: "walt.okafor", at: "2026-09-01T12:00:00.000Z" } } }).where(eq(facts_registry.fact_id, "unused")).run();
     const before = { fact: db.select().from(facts_registry).where(eq(facts_registry.fact_id, "unused")).get(), steward: db.select().from(fact_stewardship).all(), values: db.select().from(fact_values).all(), requests: db.select().from(fact_requests).all() };
     const r = deleteFact(db, at(), { fact_id: "unused" }) as { batch: string };
@@ -174,7 +174,7 @@ describe("deleting a fact by Ask, with Undo this turn (D-580)", () => {
     vi.stubEnv("ASK_ACTS", "on");
   });
   afterEach(() => vi.unstubAllEnvs());
-  const base: Principal = { person_id: "p-nikki", actor_id: "nikki.lead", role: "writer", via: "ask", correlation_id: "ask.nikki" };
+  const base: Principal = { person_id: "p-lead", actor_id: "lead.one", role: "writer", via: "ask", correlation_id: "ask.lead" };
   function turnOf(db: Db): Principal {
     const opened = openConversation(db, base, { scope: "library", rfp_id: null, title: "Facts" });
     if (!opened.ok) throw new Error(opened.message);
