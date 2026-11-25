@@ -138,7 +138,8 @@ const ROOT = "";
  *
  * Siblings first: a heading in the same run as a heading already placed (`seriesOf`: "Tab J" after
  * "Tab I", "2.4" after "2.3") goes beside it, under the same heading and at the same level, whatever
- * the two stored levels say and whatever sits between them. Its own stored level is read as its
+ * the two stored levels say and whatever sits under the first one. A heading of another kind placed
+ * beside the first one in between breaks the run. Its own stored level is read as its
  * sibling's from then on, so the headings under it nest as they would under the sibling.
  *
  * Every other heading closes the open headings at its level or deeper, unless one holds it (`holds`).
@@ -152,6 +153,8 @@ function walk<T extends OutlineRow>(rows: T[]) {
   const listNumbered = new Set<string>();
   /** The last heading of each run, by the heading that holds the run (ROOT at the top). */
   const lastInRun = new Map<string, { row: T; at: number }>();
+  /** The last heading placed directly under each heading (ROOT at the top). */
+  const lastChild = new Map<string, T>();
   const level = (r: T) => stored.get(r.requirement_id) ?? levelOf(r);
   let prev: T | undefined;
   for (const r of rows) {
@@ -164,8 +167,11 @@ function walk<T extends OutlineRow>(rows: T[]) {
         // lists and sub-sections inside Tab F.
         const depths = [...Array(open.length + 1).keys()];
         for (const depth of run.key.startsWith("n:") ? depths.reverse() : depths) {
-          const last = lastInRun.get(`${depth === 0 ? ROOT : open[depth - 1].requirement_id}|${run.key}`);
-          if (!last || run.at <= last.at) continue;
+          const holder = depth === 0 ? ROOT : open[depth - 1].requirement_id;
+          const last = lastInRun.get(`${holder}|${run.key}`);
+          // Another heading placed under the same holder since then breaks the run ("Attachment X" after
+          // "Exhibit C" is the exhibit's own title, not a sibling of "Attachment E" before the exhibits).
+          if (!last || run.at <= last.at || lastChild.get(holder) !== last.row) continue;
           // The sibling is open under that holder, or was closed by a heading deeper than the holder.
           sibling = last.row;
           open.length = depth;
@@ -192,7 +198,9 @@ function walk<T extends OutlineRow>(rows: T[]) {
         const parent = open.at(-1);
         levels.set(r.requirement_id, Math.min(Math.max(level(r), parent ? levels.get(parent.requirement_id)! + 1 : 1), MAX_LEVEL));
       }
-      for (const run of series) lastInRun.set(`${open.at(-1)?.requirement_id ?? ROOT}|${run.key}`, { row: r, at: run.at });
+      const holder = open.at(-1)?.requirement_id ?? ROOT;
+      for (const run of series) lastInRun.set(`${holder}|${run.key}`, { row: r, at: run.at });
+      lastChild.set(holder, r);
       open.push(r);
     }
     paths.set(r.requirement_id, [...open]);

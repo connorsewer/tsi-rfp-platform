@@ -155,6 +155,13 @@ describe("headingPaths", () => {
       expect(["S", "T", "U", "V"].map((id) => levels.get(id))).toEqual([1, 2, 2, 2]);
     });
 
+    it("puts an empty Exhibit's neighbour beside it, and leaves a title under an Exhibit that broke an Attachment run (live bids)", () => {
+      const exhibits = [h("EA", 2, "Exhibit A: Executive Summary"), q("q1"), h("EB", 2, "Exhibit B: Requirements"), h("EC", 2, "Exhibit C: Pricing and Commercial Proposal"), q("q2"), h("ED", 2, "Exhibit D: Implementation"), q("q3")];
+      expect(["EA", "EB", "EC", "ED"].map((id) => headingLevels(exhibits).get(id))).toEqual([2, 2, 2, 2]);
+      const titled = [h("AE", 1, "ATTACHMENT E: REFERENCE FORM"), q("q1"), h("XC", 1, "Exhibit C: Business Associate Agreement"), h("AX", 1, "ATTACHMENT X – DATA SHARING AND BUSINESS ASSOCIATE AGREEMENT TERMS"), q("q2")];
+      expect(ids(headingPaths(titled), "q2")).toEqual(["XC", "AX"]);
+    });
+
     it("a later mark that does not come after the last one starts no run (\"Tab A\" again in a second volume)", () => {
       const outline = [h("V1", 1, "Volume I"), h("A1", 2, "Tab A – Cover"), q("q1"), h("B1", 2, "Tab B – Forms"), q("q2"), h("A2", 2, "Tab A – Price"), q("q3")];
       const paths = headingPaths(outline);
