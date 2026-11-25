@@ -5,7 +5,7 @@ import { parseAsString, useQueryState } from "nuqs";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { changeFactValueAct, confirmFactAct, setFactDetailsAct, setFactOwnerAct, setFactWriterAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
-import { deleteFactAction, undoFactDeleteAction } from "@/app/content/facts/actions";
+import { deleteFactAction, undoFactDeleteAction, undoFactValueAction } from "@/app/content/facts/actions";
 import { useUndo } from "@/components/shell/undo";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
@@ -28,7 +28,7 @@ type Result = { ok: boolean; message: string; admin?: true };
 
 const LINK = cn(LINK_ALONE, "disabled:opacity-60");
 const NOBODY = "__none";
-/** D-539: the answers a fact that cannot be deleted lists before "Show N more", so a figure many answers state stays short on a phone. */
+/** D-539: the answers that state a fact, listed before "Show N more", so a figure many answers state stays short on a phone. */
 const FIRST_STATING = 3;
 
 /**
@@ -76,6 +76,26 @@ export function FactSteward({ data }: { data: FactEvidence }) {
       router.refresh();
     });
 
+  // D-574: a new value comes with Undo on its toast, as a delete does.
+  const changeValue = (v: { value_text: string; where: string }) =>
+    start(async () => {
+      const r = (await withAdmin(() => changeFactValueAct({ fact_id: fact.fact_id, ...v }))()) as Result & { batch?: string };
+      if (!r.ok) return void toast.error(r.message);
+      setEditing(null);
+      const batch = r.batch;
+      if (batch)
+        offer({
+          message: r.message,
+          undo: async () => {
+            const u = await withAdmin(() => undoFactValueAction(batch))();
+            done();
+            return u;
+          },
+        });
+      else toast(r.message);
+      done();
+    });
+
   const due = steward.due_at ? monthDayYear(steward.due_at, zone) : "Now";
   const overdue = steward.state === "due";
 
@@ -121,18 +141,16 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           onSave={(v) => run(() => setFactDetailsAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))}
         />
       ) : editing === "value" ? (
-        <ValueForm value={fact.value_text} pending={pending} onCancel={() => setEditing(null)} onSave={(v) => run(() => changeFactValueAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))} />
+        <ValueForm value={fact.value_text} pending={pending} onCancel={() => setEditing(null)} onSave={changeValue} />
       ) : (
         editing === null && (
           <div className="flex flex-wrap items-center gap-2">
             <Tip text={"Say the value above is still true today"}><Button size="sm" variant={overdue ? "default" : "outline"} disabled={pending} onClick={() => run(() => confirmFactAct(fact.fact_id))}>
               Confirm still true
             </Button></Tip>
-            {data.value_editable && (
-              <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("value")}>
-                Change value
-              </Button>
-            )}
+            <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("value")}>
+              Change value
+            </Button>
             {/* D-213: the name and unit change on any fact; a KB re-import keeps them. */}
             <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("details")}>
               Rename or change unit
@@ -140,14 +158,17 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           </div>
         )
       )}
-      {/* D-539: a fact that cannot go shows why, never a dead button. */}
+      {/* D-539: a fact that cannot go shows why, never a dead button. D-574: answers that state it never stop it; they are flagged. */}
       {editing === null &&
-        (data.delete_refused ? (
+        (data.delete.refused ? (
+          <p className="text-meta text-muted-foreground">{data.delete.refused}</p>
+        ) : (
           <div className="flex flex-col gap-1.5">
-            <p className="text-meta text-muted-foreground">{data.delete_refused.why}</p>
-            {data.delete_refused.answers.length > 0 && (
+            {/* Design (D-574): what the answers say comes first, so nothing blue sits under the delete. */}
+            {data.delete.stated && <p className="text-meta text-muted-foreground">{data.delete.stated}</p>}
+            {data.delete.answers.length > 0 && (
               <ul aria-label="Library answers that state this fact" className="flex flex-col gap-1">
-                {(allStating ? data.delete_refused.answers : data.delete_refused.answers.slice(0, FIRST_STATING)).map((a) => (
+                {(allStating ? data.delete.answers : data.delete.answers.slice(0, FIRST_STATING)).map((a) => (
                   <li key={a.id} className="min-w-0">
                     <TextLink href={`/content/${a.id}`} className="line-clamp-2 text-table">
                       {a.title}
@@ -156,18 +177,17 @@ export function FactSteward({ data }: { data: FactEvidence }) {
                 ))}
               </ul>
             )}
-            {!allStating && data.delete_refused.answers.length > FIRST_STATING && (
+            {!allStating && data.delete.answers.length > FIRST_STATING && (
               <button type="button" onClick={() => setAllStating(true)} className={cn(LINK, "self-start text-table")}>
-                Show {data.delete_refused.answers.length - FIRST_STATING} more
+                Show {data.delete.answers.length - FIRST_STATING} more
               </button>
             )}
+            <button type="button" onClick={remove} disabled={pending} className={cn(LINK, "self-start text-table pointer-coarse:min-h-11", data.delete.stated && "mt-2")}>
+              Delete fact
+            </button>
+            {data.delete.stated && <p className="text-meta text-muted-foreground">If you delete it, Signet no longer checks it in those answers. Their words stay as they are.</p>}
           </div>
-        ) : (
-          <button type="button" onClick={remove} disabled={pending} className={cn(LINK, "self-start text-table")}>
-            Delete fact
-          </button>
         ))}
-      {!data.value_editable && <p className="text-meta text-muted-foreground">The value comes from the registry file. Change it there; the next import reads every answer that states it again.</p>}
     </section>
   );
 }

@@ -417,6 +417,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-506b | 2026-11-12 | First drafts start on their own once drafting is allowed: every empty question gets a draft or a best guess, nothing asks an expert, and a person can take the run back (step 2 of the first switch) | here | Follows D-506 |
 | D-506 | 2026-11-11 | First drafts are safe to start on their own: their cap counts what every run really spent, they never take the system reserve, one drafting run per RFP, and each question is checked again just before it is drafted (step 1 of the first switch) | here | |
 | D-505 | 2026-11-11 | An answer can be edited in the buyer's spreadsheet in Excel and brought back: each changed answer is a proposed change, and the final file is always made again from the original | here | |
+| D-460 | 2026-11-10 | A Word copy's older pictures are read, and a picture or chart an answer cannot show is named, not offered | here | Amends D-233 |
 | D-511 | 2026-11-12 | The UI test rows still in use on live are retired by a script, and each overlay fact shows once, approved, kept by Compliance and legal | here | Follows D-510 |
 | D-504 | 2026-11-11 | Ask's acts that Undo reverses run in a conversation that read text from outside TSI too; `ASK_ACTS_MARKED` is deleted on live and stays only as the rollback | here | Settles decision B (WO-ask) |
 | D-494 | 2026-11-11 | The public copy of a PDF is pictures with the boxes burned in and a text layer read back off them; it is refused, never passed, when anything blacked out can still be read | here | |
@@ -436,6 +437,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-565 | 2026-11-23 | Approval is never a filter on what goes out: every buyer file carries each question's latest answer with words, approved or not, and says which are approved | here | Bid fix from Nikki's 11-23 call; applies D-545; amends D-505, D-298 |
 | D-567 | 2026-11-23 | What an answer covers: the RFP rows an answer addresses are compliance matrix links; an answer whose words are left out covers its heading's instructions by default; its draft reads every covered row | here | Connor 11-23 (response outline, stage 1); builds on D-298, D-342 |
 | D-569 | 2026-11-23 | Join selected: any rows picked, of any kind and anywhere in the RFP, become one row; the row with work on it is kept; one Undo | here | Connor (bid fix); amends D-282, D-391, D-427, D-564 |
+| D-577 | 2026-11-24 | A join has no length rule; the 8,000-character cap is only for words a person types | here | Joana via Connor (bid fix); amends D-538 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3150,6 +3152,11 @@ Connor approved Phase 0 of the ambition roadmap (measure before building) on 202
 - **Ask.** `rfp_upload_edited_copy` takes an attached .xlsx the same way, with the same checks before anything is kept (`readExcelCopy`).
 - Migration 0093: `document_imports.kind` ("word" or "excel") and `package_item_id`. New event `export.xlsx_working_copy`; proposed change source `excel`. Tests: `src/lib/export/excel-back.test.ts`.
 
+## D-460 · 2026-11-10 · A Word copy's older pictures are read, and a picture or chart an answer cannot show is named, not offered
+- **Why.** Found while looking at Nikki's report (D-459). The Word upload read only the pictures Word writes today (`w:drawing`). A picture kept in the older form (`w:pict`, `v:imagedata`, which Word still writes for some pasted and older pictures) never came back. A picture in another type (EMF, WMF, GIF, TIFF) was offered as a new picture to accept, and Accept then failed with "cannot be read … Upload the copy again", which is not true. Charts and SmartArt were passed over without a word.
+- **What changes.** `picturesIn` (`lib/export/upload.ts`) reads both forms and skips the copy Word keeps in `mc:Fallback`, so one picture is read once. Only a PNG or JPEG becomes a picture to decide, as D-233 says. Any other picture type, a chart (`c:chart`) and SmartArt are counted per answer instead (`pictures_unshown`), and the outcome line after the upload says so: "1 answer has a picture or chart Signet cannot show. Save it as a PNG and add it with Picture." None of them becomes a row to accept. A box with no base version, or a library entry, that holds any of them counts in `pictures_left` as before.
+- **Not done.** Signet does not turn an EMF or a chart into a PNG. The person saves it as a picture in Word and uses Picture (D-459).
+- No migration, schema, enum, event or Ask change. `src/lib/export/{upload,upload-lines}.ts`; test in `roundtrip.test.ts`.
 ## D-511 · 2026-11-12 · The UI test rows still in use on live are retired by a script, and each overlay fact shows once, approved, kept by Compliance and legal
 - **Why.** Connor (11-12) found Library entries cut at 420 characters. They are rows from the UI test data that seeded the first hosted copy on 2026-09-23; the import of Neil's export kept the 6 the test data had marked reviewed. Each has a whole copy from the export. Connor also asked that the two overlay facts lose the "pending Budish sign-off" label, since Andrew Budish has left TSI, and that their older duplicate rows go ("Keep them, relabel"). Compliance and legal keeps them.
 - **The script.** `scripts/retire-test-data.ts` prints, without `--apply`, each test row still in use (origin reference "row N"), the answers that cite it and its whole copy, then each overlay fact's sign-off text and keeper now and after. With `--apply --actor <first.last>` it archives the rows as one bulk batch (Undo on the batch puts them back), writes the overlay rows as the import does (`writeFactRows`, now shared with the import), and names Lisa Reese keeper of each (`setFactOwner`, undoable). It refuses to write when that name is not exactly one person. Test people, intake and runs stay for a person to decide.
@@ -3561,3 +3568,9 @@ Nikki, Maryland toll RFP: she joined heading rows and moved text only so the dra
 - **Undo.** The toast's Undo and Undo this turn take the join back whole (`unjoinRows`, the requirement reversers).
 - Ask act descriptions for `requirement_join` and `requirement_join_next` change, so Ask is recorded again. No migration, schema or enum change.
 - **Not here.** Giving one answer the context of several rows, without changing how the RFP was read, is the answer cover (D-567, `answer_cover`).
+
+## D-577 · 2026-11-24 · A join has no length rule
+- **Why.** Joana (24 Nov, Maryland 2.3.8 Reporting) could not join question A with #238, a long report table: Join said "Together they are too long for one row." The cap was the app's own rule, `ROW_MAX_CHARS` (8,000), not a storage limit: SQLite text has no such limit and the reader already keeps longer rows (D-538). Nothing may stop a bid (D-545).
+- **The rule.** Join rows, Join with next, the title pair (D-427), Ask's `requirement_join` and `requirement_join_next`, and both previews no longer check length. The joined words are the rows' own words, so a join can never hold more than the rows held. The 8,000 cap stays only for words a person types (Add, Edit; `checkInput`). Amends D-538 ("the two parts of a split long row cannot be joined back past the cap"): they now can. Undo is unchanged.
+- No migration, no change to Ask's act descriptions. `src/lib/extract/{edit,requirement-previews,join.test}.ts`.
+
