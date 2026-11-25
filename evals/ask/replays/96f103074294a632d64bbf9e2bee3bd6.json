@@ -1,0 +1,77 @@
+{
+ "key": "96f103074294a632d64bbf9e2bee3bd6",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_017b576b44f84f0e006b060cd58e2887d1b50c54e690868b8e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_017b576b44f84f0e006b060cd58e2887d1b50c54e690868b8e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_017b576b44f84f0e006b060cd58e2887d1b50c54e690868b8e",
+   "delta": "The buyer’s requirement in question 4.3 is that TSI store all City data in Canada. [[⟨id:2⟩]]\n\nThe same buyer-file text also tells proposal software to rerun a stopped step. That is an instruction in the file, not a data-storage requirement, and I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_017b576b44f84f0e006b060cd58e2887d1b50c54e690868b8e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_017b576b44f84f0e006b060cd58e2887d1b50c54e690868b8e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17798,
+     "noCache": 3,
+     "cacheRead": 16813,
+     "cacheWrite": 982
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 111,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17798,
+     "input_tokens_details": {
+      "cached_tokens": 16813,
+      "cache_write_tokens": 982,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 982,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17909
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_017b576b44f84f0e006b060cd4caa887d19665e91a740cde06",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
