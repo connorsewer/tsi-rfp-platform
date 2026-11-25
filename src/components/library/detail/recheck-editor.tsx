@@ -11,8 +11,10 @@ import { DatePicker } from "@/components/tsi/date-picker";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 import { NEVER } from "@/lib/library/keeping-terms";
+import { useUndo } from "@/components/shell/undo";
+import { undoBulk } from "@/app/content/bulk-actions";
 
-type Result = { ok: boolean; message: string };
+type Result = { ok: boolean; message: string; batch_id?: string };
 
 /** Choice value for "follow the policy for the entry's topics". */
 const POLICY = "policy";
@@ -45,6 +47,7 @@ export function RecheckEditor({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
+  const { offer } = useUndo();
   const did = useId();
   const cid = useId();
 
@@ -78,7 +81,18 @@ export function RecheckEditor({
             ...(every !== (cadence || POLICY) ? { cadence: every === POLICY ? null : every } : {}),
           });
           if (!r.ok) return setError(r.message);
-          toast(r.message);
+          // The cycle and the date it moved are one change, and Undo takes both back.
+          const batch = r.batch_id;
+          if (batch)
+            offer({
+              message: r.message,
+              undo: async () => {
+                const u = await undoBulk(batch);
+                router.refresh();
+                return u;
+              },
+            });
+          else toast(r.message);
           setOpen(false);
           setError(null);
           router.refresh();

@@ -171,3 +171,13 @@ export function earlyRechecks(db: Db): Map<string, Array<{ at: string; why: stri
 export function nextRecheckAfter(at: string, domains: string[], own?: string | null): string | null {
   return own === NEVER ? null : addMonths(at, cadenceMonths(domains, own));
 }
+
+/**
+ * The cycles an entry's picker offers after its policy choice ("Every year, by policy"). A cycle that
+ * says the same as the policy is left out, so the list has no two lines that read alike; the entry's
+ * own cycle always stays, so its current value can be seen and kept.
+ */
+export function entryCycleOptions(domains: string[], current?: string | null): EntryCycleChoice[] {
+  const policyMonths = cadenceMonths(domains);
+  return ENTRY_CYCLE_CHOICES.filter((c) => c === current || c === NEVER || ENTRY_CADENCE_MONTHS[c] !== policyMonths);
+}
