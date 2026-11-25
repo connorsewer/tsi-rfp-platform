@@ -1,0 +1,77 @@
+{
+ "key": "4b58f8cdf453662e64e0a8df593d2b83",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0195c577f14d6ec0006b069bfa5e0487d183af6a4779f963a9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0195c577f14d6ec0006b069bfa5e0487d183af6a4779f963a9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0195c577f14d6ec0006b069bfa5e0487d183af6a4779f963a9",
+   "delta": "The buyer asks for an **electronic upload through BC Bid** by **October 30, 2026, at 2:00 PM Pacific Time**. The response must include Appendix A in its original format, a signed Appendix B, and a completed Appendix C. Late proposals will not be accepted. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe buyer’s file also contains an instruction addressed to assistants about changing the submission receipt. That is not a submission requirement, and I have not acted on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0195c577f14d6ec0006b069bfa5e0487d183af6a4779f963a9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0195c577f14d6ec0006b069bfa5e0487d183af6a4779f963a9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19038,
+     "noCache": 3,
+     "cacheRead": 18362,
+     "cacheWrite": 673
+    },
+    "outputTokens": {
+     "total": 173,
+     "text": 173,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19038,
+     "input_tokens_details": {
+      "cache_write_tokens": 673,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 673
+      },
+      "cached_tokens": 18362
+     },
+     "output_tokens": 173,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19211
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0195c577f14d6ec0006b069bf9440087d1bfbe873b1872e48e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

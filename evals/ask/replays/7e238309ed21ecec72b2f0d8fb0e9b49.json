@@ -1,5 +1,5 @@
 {
- "key": "80b41ab74e7721ebf477514ba7bed24a",
+ "key": "7e238309ed21ecec72b2f0d8fb0e9b49",
  "pages": "b2a455c8101af857",
  "chunks": [
   {
@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_4d2e2d0ba042467bbd01b6b7c0212554",
+   "id": "call_12c162d1625e48e185ba3add37607a6c",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_4d2e2d0ba042467bbd01b6b7c0212554",
-   "delta": "{\"words\":\"download proposal as Word document export branded proposal from Answers\"}"
+   "id": "call_12c162d1625e48e185ba3add37607a6c",
+   "delta": "{\"words\":\"download proposal as Word document Export\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_4d2e2d0ba042467bbd01b6b7c0212554"
+   "id": "call_12c162d1625e48e185ba3add37607a6c"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_4d2e2d0ba042467bbd01b6b7c0212554",
+   "toolCallId": "call_12c162d1625e48e185ba3add37607a6c",
    "toolName": "app_help",
-   "input": "{\"words\":\"download proposal as Word document export branded proposal from Answers\"}",
+   "input": "{\"words\":\"download proposal as Word document Export\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0fc0ae0dda04497c006b04e976827087d18d230a8304357499"
+     "itemId": "fc_07e03b6fadb900a0006b069bfd7d6887d1bb0de313f34f3d81"
     }
    }
   },
@@ -38,36 +38,36 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 19399,
+     "total": 19398,
      "noCache": 3,
-     "cacheRead": 19396,
-     "cacheWrite": 0
+     "cacheRead": 16813,
+     "cacheWrite": 2582
     },
     "outputTokens": {
-     "total": 27,
-     "text": 27,
+     "total": 23,
+     "text": 23,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 19399,
+     "input_tokens": 19398,
      "input_tokens_details": {
-      "cached_tokens": 19396,
-      "cache_write_tokens": 0,
+      "cached_tokens": 16813,
+      "cache_write_tokens": 2582,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 0,
+       "ttl_30m_tokens": 2582,
        "ttl_12h_tokens": 0
       }
      },
-     "output_tokens": 27,
+     "output_tokens": 23,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 19426
+     "total_tokens": 19421
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0fc0ae0dda04497c006b04e975cbc087d18c6f3abb60624ef1",
+     "responseId": "resp_07e03b6fadb900a0006b069bfc602887d1b8784788aa93753a",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

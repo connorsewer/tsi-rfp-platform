@@ -1,5 +1,5 @@
 {
- "key": "86c9bc2e08046d26a5c0c64e55a0623c",
+ "key": "c760b3a88c2ef61107b1988a46211f0f",
  "pages": "b2a455c8101af857",
  "chunks": [
   {
@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_5GFgzssM0DrPBJTbCvWEDqru",
+   "id": "call_nb1r7d6E6bdAjrRErkkhYUOd",
    "toolName": "page_read"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_5GFgzssM0DrPBJTbCvWEDqru",
-   "delta": "{\"path\":\"/people/departments/⟨id:77⟩\"}"
+   "id": "call_nb1r7d6E6bdAjrRErkkhYUOd",
+   "delta": "{\"path\":\"/people\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_5GFgzssM0DrPBJTbCvWEDqru"
+   "id": "call_nb1r7d6E6bdAjrRErkkhYUOd"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_5GFgzssM0DrPBJTbCvWEDqru",
+   "toolCallId": "call_nb1r7d6E6bdAjrRErkkhYUOd",
    "toolName": "page_read",
-   "input": "{\"path\":\"/people/departments/⟨id:77⟩\"}",
+   "input": "{\"path\":\"/people\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0991ab30c0317960006b050a4a69a087d194df09b22977a418"
+     "itemId": "fc_0927a40482e0751f006b069c0ae04087d1b8d67132752cd8cf"
     }
    }
   },
@@ -38,36 +38,36 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 27203,
+     "total": 26197,
      "noCache": 3,
-     "cacheRead": 26072,
-     "cacheWrite": 1128
+     "cacheRead": 25514,
+     "cacheWrite": 680
     },
     "outputTokens": {
-     "total": 50,
-     "text": 50,
+     "total": 19,
+     "text": 19,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 27203,
+     "input_tokens": 26197,
      "input_tokens_details": {
-      "cache_write_tokens": 1128,
+      "cache_write_tokens": 680,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 1128
+       "ttl_30m_tokens": 680
       },
-      "cached_tokens": 26072
+      "cached_tokens": 25514
      },
-     "output_tokens": 50,
+     "output_tokens": 19,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 27253
+     "total_tokens": 26216
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0991ab30c0317960006b050a4925b087d1b51680d67253578c",
+     "responseId": "resp_0927a40482e0751f006b069c0977e487d1b5c7b98d895c4035",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
