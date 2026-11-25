@@ -6,7 +6,7 @@ import type { Db } from "@/lib/domain/db";
 import { txDb } from "@/lib/domain/tx";
 import { departments, department_members, fact_requests, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
-import { certificationsRow } from "@/lib/library/facts-check";
+import { certificationsRow } from "@/lib/governance/certifications-fact";
 import { NEW_FACT_PREFIX } from "./propose";
 import { FACT_REQUEST_DECIDED } from "./request-undo";
 import { peopleNames } from "@/lib/people/roster";
