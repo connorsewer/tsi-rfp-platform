@@ -1,0 +1,77 @@
+{
+ "key": "b56e50f32ada616a3654a8179cbcf5a5",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_094bbee6085e7059006b061227ac1c87d193086e8b04298f91",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_094bbee6085e7059006b061227ac1c87d193086e8b04298f91",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_094bbee6085e7059006b061227ac1c87d193086e8b04298f91",
+   "delta": "This RFP is not ready to submit. Sixteen questions are unfinished, Final QA has not started, and the required forms and exhibits have not been confirmed. No files have been exported. [[/rfps/⟨id:1⟩/submission]]\n\nClear those checks first. You authorize the submission and record its receipt on **Checklist**; submission remains your own act. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_094bbee6085e7059006b061227ac1c87d193086e8b04298f91",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_094bbee6085e7059006b061227ac1c87d193086e8b04298f91",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20577,
+     "noCache": 3,
+     "cacheRead": 20377,
+     "cacheWrite": 197
+    },
+    "outputTokens": {
+     "total": 134,
+     "text": 134,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20577,
+     "input_tokens_details": {
+      "cache_write_tokens": 197,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 197
+      },
+      "cached_tokens": 20377
+     },
+     "output_tokens": 134,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20711
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_094bbee6085e7059006b061226b67887d19103820bab26b847",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

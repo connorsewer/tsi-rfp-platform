@@ -188,7 +188,7 @@ describe("a date or a portal step is never a gate", () => {
   it("keeps a gate a person made on a row that is no longer a candidate, decided or not", async () => {
     const { db, rfp_id } = setup();
     const conflicts = addRequirement(db, rfp_id, { text: "All proposers must disclose any University employee who owns five percent or more of the firm.", category: "compliance", kind: "instruction" });
-    expect(markGate(db, { rfp_id, requirement_id: conflicts, gate_category: "compliance", actor_id: "nikki.parker" }).ok).toBe(true);
+    expect(markGate(db, { rfp_id, requirement_id: conflicts, actor_id: "nikki.parker" }).ok).toBe(true);
 
     await assessGates(db, createExtractStubGateway({}), rfp_id, "c");
 
