@@ -1,0 +1,83 @@
+{
+ "key": "3483af035ff11ffdf4c64d4ee5915287",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a786c5ef406faca006b06ecdae07887d289bc1c199a05b697",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a786c5ef406faca006b06ecdae07887d289bc1c199a05b697",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a786c5ef406faca006b06ecdae07887d289bc1c199a05b697",
+   "delta": "On **Answers**, press **Keep** to keep the best guess. [[/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩]]\n\nThe 24-hour breach-notification promise is not supported by a source I can use, so I have not filled the blank. You can ask an information-security expert to confirm the timing, or enter your own words on Answers. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a786c5ef406faca006b06ecdae07887d289bc1c199a05b697",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a786c5ef406faca006b06ecdae07887d289bc1c199a05b697",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24674,
+     "noCache": 3,
+     "cacheRead": 24370,
+     "cacheWrite": 301
+    },
+    "outputTokens": {
+     "total": 154,
+     "text": 154,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24674,
+     "input_tokens_details": {
+      "cache_write_tokens": 301,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 301
+      },
+      "cached_tokens": 24370
+     },
+     "output_tokens": 154,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24828
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a786c5ef406faca006b06ecd9a38c87d2900ae657ff7c9ae6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

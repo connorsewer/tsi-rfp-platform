@@ -5,6 +5,7 @@ import { fact_stewardship, facts_registry, people } from "@/lib/domain/schema";
 import { extractNumbers, type FactRow } from "@/lib/governance/numbers";
 import { fanOutFactChanges } from "@/lib/library/fact-links";
 import { factEdits } from "./edits";
+import { certificationOf, certificationProblem, fieldsFromWords, writeCertification, type CertificationFields, type CertificationRowValue } from "./certification";
 import { APP_SOURCE, DEFAULT_REVIEW_DAYS, REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
 import { recordEvent } from "@/lib/domain/events";
 import { tsiDay } from "@/lib/time/days";
@@ -231,7 +232,7 @@ const slug = (s: string) =>
  * A new fact, added by a named person, confirmed as of today. `where` says where the value comes
  * from (a document, a person); it is kept as the fact's note.
  */
-export function addFact(db: Db, input: { label: string; value_text: string; unit?: string | null; where: string; owner_id: string | null; actor_id: string }): FactActResult {
+export function addFact(db: Db, input: { label: string; value_text: string; unit?: string | null; where: string; owner_id: string | null; actor_id: string; certification?: CertificationRowValue; confirm?: boolean }): FactActResult {
   const label = input.label.trim();
   const value_text = input.value_text.trim();
   const where = input.where.trim();
@@ -242,15 +243,19 @@ export function addFact(db: Db, input: { label: string; value_text: string; unit
   const clash = db.select({ label: facts_registry.label }).from(facts_registry).all().find((f) => f.label.toLowerCase() === label.toLowerCase());
   if (clash) return { ok: false, message: `The registry already has "${clash.label}". Change that one instead.` };
 
-  const parsed = numericValue(value_text);
+  // A certification's version ("4.0") is not a figure the number check should match (D-553).
+  const parsed = input.certification ? { value: null, unit: null } : numericValue(value_text);
   let fact_id = `${APP_SOURCE}-${slug(label)}`;
   for (let n = 2; factRow(db, fact_id); n++) fact_id = `${APP_SOURCE}-${slug(label)}-${n}`;
   const today = tsiDay();
   db.insert(facts_registry)
-    .values({ fact_id, label, value_text, value_number: parsed.value, unit: input.unit?.trim() || parsed.unit, source: APP_SOURCE, governance: "verified", as_of: today, note: where })
+    .values({ fact_id, label, value_text, value_number: parsed.value, unit: input.unit?.trim() || parsed.unit, source: APP_SOURCE, governance: "verified", as_of: input.confirm === false ? null : today, note: where })
     .run();
-  upsertSteward(db, fact_id, { owner_id: input.owner_id, confirmed_at: new Date().toISOString(), confirmed_by: input.actor_id });
-  event(db, "fact.added", input.actor_id, fact_id, { label, value_text, owner_id: input.owner_id }, where);
+  if (input.certification) writeCertification(db, fact_id, input.certification);
+  // `confirm: false` for a fact a script adds on someone else's word: the keeper confirms it on Facts.
+  const confirmed = input.confirm === false ? { confirmed_at: null, confirmed_by: null } : { confirmed_at: new Date().toISOString(), confirmed_by: input.actor_id };
+  upsertSteward(db, fact_id, { owner_id: input.owner_id, ...confirmed });
+  event(db, "fact.added", input.actor_id, fact_id, { label, value_text, owner_id: input.owner_id, ...(input.certification ? { certification: input.certification } : {}) }, where);
   return { ok: true, message: `Added ${label}.`, fact_id };
 }
 
@@ -259,7 +264,11 @@ export function addFact(db: Db, input: { label: string; value_text: string; unit
  * (D-085). D-574: on a row the KB file brought in, the value is marked as set in the app
  * (`set_in_app.value`), so the next import keeps it (`keptFactFields`). Undo takes the mark back too.
  */
-export function changeFactValue(db: Db, input: { fact_id: string; value_text: string; where: string; actor_id: string }): FactActResult {
+/**
+ * A certification fact (D-553) changes here too, so it has one act and one Undo: `certification` sets
+ * its status, version and day; without it, they are read from the words typed (M1).
+ */
+export function changeFactValue(db: Db, input: { fact_id: string; value_text: string; where: string; actor_id: string; certification?: CertificationFields }): FactActResult {
   const fact = factRow(db, input.fact_id);
   const value_text = input.value_text.trim();
   if (!input.actor_id.trim()) return { ok: false, message: "A named person changes a fact." };
@@ -267,8 +276,12 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
   if (!value_text) return { ok: false, message: "Give the new value." };
   if (value_text === fact.value_text) return { ok: false, message: "That is the value it already has." };
   if (!input.where.trim()) return { ok: false, message: "Say where the new value comes from." };
+  const certBefore = certificationOf(db, fact.fact_id);
+  const certAfter: CertificationRowValue | undefined = certBefore && { standard: certBefore.standard, ...(input.certification ?? fieldsFromWords(certBefore, value_text)) };
+  const refused = certAfter && certificationProblem(certAfter);
+  if (refused) return { ok: false, message: refused };
   const before = db.select().from(facts_registry).all();
-  const parsed = numericValue(value_text);
+  const parsed = certAfter ? { value: null, unit: null } : numericValue(value_text);
   const after: FactValue = { value_text, value_number: parsed.value, unit: fact.unit ?? parsed.unit, as_of: tsiDay(), note: input.where.trim() };
   const was = stewardWas(db, fact.fact_id);
   const confirmed_at = new Date().toISOString();
@@ -278,6 +291,7 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
   const marks_before = fact.set_in_app ?? null;
   const marks_after = fact.source === APP_SOURCE ? marks_before : { ...(marks_before ?? {}), value: { by: input.actor_id, at: confirmed_at } };
   db.update(facts_registry).set({ ...after, set_in_app: marks_after }).where(eq(facts_registry.fact_id, fact.fact_id)).run();
+  if (certAfter) writeCertification(db, fact.fact_id, certAfter);
   const updated_at = upsertSteward(db, fact.fact_id, { confirmed_at, confirmed_by: input.actor_id });
   // D-536: what Undo puts back, the value as it was and the check it replaced.
   event(
@@ -285,7 +299,7 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
     "fact.value_changed",
     input.actor_id,
     fact.fact_id,
-    { label: fact.label, from: fact.value_text, to: value_text, before: valueOf(fact), after, marks_before, confirmed_at, ...was, updated_at },
+    { label: fact.label, from: fact.value_text, to: value_text, before: valueOf(fact), after, marks_before, confirmed_at, ...was, updated_at, ...(certBefore ? { certification_before: certBefore, certification_after: certAfter } : {}) },
     input.where.trim(),
     correlation_id,
   );

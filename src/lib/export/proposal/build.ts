@@ -3,11 +3,11 @@ import fs from "node:fs";
 import JSZip from "jszip";
 import { figureFiles } from "@/lib/exhibits/figure-files";
 import { figureIds } from "@/lib/exhibits/figures";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { withoutReversed } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { document_passages, people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { namesSummary, summaryKind } from "@/lib/draft/summary";
 import { headingPaths, headingsToWrite, printedHeading, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
@@ -22,6 +22,7 @@ import { personMatcher } from "@/lib/rfp/zoho-import";
 import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
 import { readInstant, zoneOr } from "@/lib/time/zone";
 import { printedMatrix } from "../matrix";
+import { bulletRows } from "./bullets";
 import { exportKey, lastEvent, recordEvent } from "../paths";
 import { formatTag, normalizeText, textForMode, type FieldTag } from "../word-tags";
 import { formatDocx } from "../format/apply";
@@ -621,19 +622,6 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
   }
   if (matrix && !placed) placeMatrix();
   return body;
-}
-
-/** The questions the RFP set as a bulleted item (a typed "•" or a Word bullet list), by their first passage. */
-function bulletRows(db: Db, rows: Array<{ requirement_id: string; kind: string; passage_ids: string[] }>): Set<string> {
-  const first = new Map(rows.filter((r) => r.kind === "question" && r.passage_ids.length).map((r) => [r.passage_ids[0], r.requirement_id] as const));
-  const out = new Set<string>();
-  const ids = [...first.keys()];
-  for (let i = 0; i < ids.length; i += 500) {
-    for (const p of db.select({ passage_id: document_passages.passage_id, style: document_passages.style }).from(document_passages).where(inArray(document_passages.passage_id, ids.slice(i, i + 500))).all()) {
-      if (p.style.bullet || (p.style.list && !p.style.list.ordered)) out.add(first.get(p.passage_id)!);
-    }
-  }
-  return out;
 }
 
 /**
