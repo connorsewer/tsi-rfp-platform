@@ -6,7 +6,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { addRequirement } from "@/lib/extract/edit";
 import { fileOfRows } from "@/lib/extract/list-confirm";
-import { headingPaths, headingWords, inDocumentOrder } from "@/lib/extract/outline";
+import { headingPathLine, headingPaths, headingWords, inDocumentOrder } from "@/lib/extract/outline";
 import { closedRefusal } from "@/lib/draft/draft";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { expertState, writeExpertFor } from "@/lib/write/expert-undo";
@@ -331,6 +331,9 @@ export function sendDocument(
           .all()
           .map((g) => [g.requirement_id, g] as const),
       );
+      // D-578: the headings over each gate, read once and only when a gate goes on its own.
+      let paths: Map<string, Row[]> | null = null;
+      const pathsOf = () => (paths ??= headingPaths(inDocumentOrder(db, input.rfp_id)));
       let expires_at: string | null = null;
       let path: string | null = null;
       let replaced = false;
@@ -343,8 +346,8 @@ export function sendDocument(
             const r = it.requirement;
             const gate = gates.get(r.requirement_id);
             const section = plan.adds_gate?.title ?? plan.section_gates[r.requirement_id];
-            const words = plan.mode === "whole_file" ? wholeFileQuestion(plan.title) : section ? sectionQuestion(section) : it.kind === "gate" ? gateQuestion(it.label, rowsAsWords(r.requirement_text)) : documentQuestion(it.label, rowsAsWords(r.requirement_text));
-            return { requirement: r, words, domain: gate?.gate_category ?? r.category, gate_id: gate?.gate_id ?? null };
+            const words = plan.mode === "whole_file" ? wholeFileQuestion(plan.title) : section ? sectionQuestion(section) : it.kind === "gate" ? gateQuestion(it.label, rowsAsWords(r.requirement_text), headingPathLine(pathsOf().get(r.requirement_id) ?? [], r.requirement_id)) : documentQuestion(it.label, rowsAsWords(r.requirement_text));
+            return { requirement: r, words, domain: r.category, gate_id: gate?.gate_id ?? null };
           });
       for (const a of asks) {
         const r = a.requirement;

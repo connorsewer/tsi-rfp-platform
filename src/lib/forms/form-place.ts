@@ -57,6 +57,13 @@ function terms(s: string): Map<string, number> {
   });
   return out;
 }
+/** Each place's title words, worked out once for a base that ranks many forms. */
+const titlesHeld = new WeakMap<PlaceBase, Array<Map<string, number>>>();
+function titleTerms(base: PlaceBase): Array<Map<string, number>> {
+  let out = titlesHeld.get(base);
+  if (!out) titlesHeld.set(base, (out = base.map((c) => terms(c.title))));
+  return out;
+}
 const shared = (a: Map<string, number>, b: Map<string, number>) => [...a].reduce((n, [t, w]) => n + (b.has(t) ? w : 0), 0);
 
 /** The PDFs on the RFP, by id, with their names and page counts: only a PDF has pages to cut. */
@@ -117,7 +124,8 @@ export function placeChoices(db: Db, rfp_id: string, required_artifact_id: strin
         .filter((r) => Number.isFinite(r.page))
     : [];
   const name = terms(form.name);
-  const scored = base.map((c) => ({ c, score: shared(name, terms(c.title)) * 2 + (found.some((f) => f.file === c.package_item_id && f.page >= c.from_page && f.page <= c.to_page && c.requirement_id) ? 1 : 0) }));
+  const titles = titleTerms(base);
+  const scored = base.map((c, i) => ({ c, score: shared(name, titles[i]) * 2 + (found.some((f) => f.file === c.package_item_id && f.page >= c.from_page && f.page <= c.to_page && c.requirement_id) ? 1 : 0) }));
   scored.sort((a, b) => b.score - a.score || a.c.order - b.c.order);
   return scored.map(({ c: { order: _order, ...c }, score }, i) => ({ ...c, best: i === 0 && score > 0 }));
 }

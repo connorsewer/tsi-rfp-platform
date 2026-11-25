@@ -32,14 +32,18 @@ export const HOLDER_WORDS: Record<Holder, string> = { tsi: "TSI", platform: "A T
 /** How the registry keeps the holder in the fact's value, so the gate assessor reads whose it is. Facts reads the same words. */
 export const HELD_BY: Record<Holder, string> = { tsi: "Held by TSI", platform: "Held by a TSI platform or system, not TSI as a company", vendor: "Held by a vendor or partner, not TSI" };
 
-/** Gate categories whose evidence is something TSI holds (a certificate, a policy, a licence), not the buyer's terms. */
+/** Row categories whose evidence is something TSI holds (a certificate, a policy, a licence), not the buyer's terms. */
 const HELD_CATEGORIES = new Set(["certification", "insurance", "licensing", "security", "compliance", "privacy", "auditing"]);
 
 export const isNewFactId = (fact_id: string) => fact_id.startsWith(NEW_FACT_PREFIX);
 
-/** A gate a person can answer with a fact: a held-evidence gate the system can't read as met, and nobody has decided. */
-export function proposable(g: Pick<typeof requirement_gates.$inferSelect, "gate_category" | "system_classification" | "final_disposition">): boolean {
-  return HELD_CATEGORIES.has(g.gate_category.toLowerCase()) && (g.system_classification === "unresolved" || g.system_classification === "likely_fail_candidate") && g.final_disposition === "unresolved";
+/**
+ * A gate a person can answer with a fact: a held-evidence gate the system can't read as met, and nobody has decided.
+ * D-578: held evidence is read from the row's category (a person's Edit counts), never the gate's own category, so a
+ * gate Signet suggested and one a person made on the same row are treated the same.
+ */
+export function proposable(g: Pick<typeof requirement_gates.$inferSelect, "system_classification" | "final_disposition">, rowCategory: string): boolean {
+  return HELD_CATEGORIES.has(rowCategory.toLowerCase()) && (g.system_classification === "unresolved" || g.system_classification === "likely_fail_candidate") && g.final_disposition === "unresolved";
 }
 
 /** A proposal still waiting on a super admin, as the gate it was made on shows it. */
@@ -87,15 +91,15 @@ export type ProposeResult = { ok: true; request_id: string; fact_id: string } | 
 function gateOn(db: Db, rfp_id: string, gate_id: string) {
   const g = db.select().from(requirement_gates).where(and(eq(requirement_gates.gate_id, gate_id), eq(requirement_gates.rfp_id, rfp_id))).get();
   if (!g) return null;
-  const req = db.select({ label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, g.requirement_id)).get();
-  return { gate: g, label: req?.label ?? (req ? `row ${req.ordinal + 1}` : null) };
+  const req = db.select({ label: requirements.source_label, ordinal: requirements.ordinal, category: requirements.category }).from(requirements).where(eq(requirements.requirement_id, g.requirement_id)).get();
+  return { gate: g, category: req?.category ?? "", label: req?.label ?? (req ? `row ${req.ordinal + 1}` : null) };
 }
 
 /** Why the act refuses, in the person's words, or null when it can go ahead. Read by the run and its preview alike. */
 export function proposeRefusal(db: Db, i: ProposeInput): string | null {
   const found = gateOn(db, i.rfp_id, i.gate_id);
   if (!found) return "That gate is not on this RFP.";
-  if (!proposable(found.gate)) return "Facts are proposed on a gate about something TSI holds (a certification, insurance, a licence, a security or compliance control) that the system cannot read as met and nobody has decided.";
+  if (!proposable(found.gate, found.category)) return "Facts are proposed on a gate about something TSI holds (a certification, insurance, a licence, a security or compliance control) that the system cannot read as met and nobody has decided.";
   if (openProposalsByGate(db, i.rfp_id).has(i.gate_id)) return "A fact proposed on this gate is already waiting for a super admin on Facts.";
   const statement = i.statement.trim();
   if (!statement) return "Say what is true first.";

@@ -1,0 +1,77 @@
+{
+ "key": "f793a6c702b2ba090f17a3622d2e9ab3",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dcc24b17a671e81006b061125d13087d19c163feebc8da99f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dcc24b17a671e81006b061125d13087d19c163feebc8da99f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dcc24b17a671e81006b061125d13087d19c163feebc8da99f",
+   "delta": "Press the card to add the PDF to Xena Patel’s open recovery-plan question. Signet will then read it for that question; this will not record an answer. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dcc24b17a671e81006b061125d13087d19c163feebc8da99f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dcc24b17a671e81006b061125d13087d19c163feebc8da99f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16272,
+     "noCache": 3,
+     "cacheRead": 16007,
+     "cacheWrite": 262
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16272,
+     "input_tokens_details": {
+      "cache_write_tokens": 262,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 262
+      },
+      "cached_tokens": 16007
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16336
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dcc24b17a671e81006b061124969887d1864c4f6dd6f7a5ae",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

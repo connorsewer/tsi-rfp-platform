@@ -21,7 +21,7 @@ function setup() {
       .values({ rfp_id: rfp.rfp_id, ordinal: ordinal++, source_label: label, category, kind, heading_level: kind === "heading" ? 1 : null, mandatory_level: "requested", requirement_text: text, normalized_requirement: text })
       .returning()
       .get();
-  const gate = (r: { requirement_id: string }, category?: string) => markGate(db, { rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, gate_category: category, actor_id: SARAH }).gate_id!;
+  const gate = (r: { requirement_id: string }) => markGate(db, { rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, actor_id: SARAH }).gate_id!;
   row("Records and audit", "other", "heading", null);
   const audit = row(TERM, "finance");
   const insurance = row("=HYPERLINK(\"x\") Company shall carry general liability insurance of $2,000,000.", "insurance");
@@ -35,14 +35,15 @@ function setup() {
 }
 
 describe("expertGroup (D-395)", () => {
-  it("suggests a group from free-text categories, the gate's own first", () => {
+  it("suggests a group from free-text categories", () => {
     expect(expertGroup("pricing_and_payment")).toBe("finance");
     expect(expertGroup("contractual term, renewal, and termination")).toBe("compliance");
     expect(expertGroup("insurance_cgl_and_umbrella")).toBe("other");
     expect(expertGroup("staffing")).toBe("hr");
     expect(expertGroup("data security")).toBe("it");
-    expect(expertGroup("other", "licensing")).toBe("compliance");
-    expect(expertGroup(null, null)).toBe("other");
+    expect(expertGroup("licensing")).toBe("compliance");
+    expect(expertGroup("other")).toBe("other");
+    expect(expertGroup(null)).toBe("other");
   });
 });
 
@@ -59,6 +60,18 @@ describe("sameWords (D-395)", () => {
 });
 
 describe("exportGates and pickGates (D-395)", () => {
+  it("names each gate's section by its full heading path (D-578)", () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Paths", issuer_name: "Paths" }).returning().get();
+    const add = (ordinal: number, text: string, kind: "heading" | "instruction", label: string, level: number | null) =>
+      db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal, source_label: label, category: "security", kind, heading_level: level, mandatory_level: "mandatory", requirement_text: text, normalized_requirement: text }).returning().get();
+    add(0, "Records", "heading", "7", 1);
+    add(1, "Notice of Misuse", "heading", "7.2", 2);
+    const r = add(2, "The vendor reports any misuse within two days.", "instruction", "7.2.1", null);
+    markGate(db, { rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, actor_id: SARAH });
+    expect(exportGates(db, rfp.rfp_id)[0].section).toBe("7 Records › 7.2 Notice of Misuse");
+  });
+
   it("lists the Gates view's gates with section, reference, group and twins", () => {
     const { db, rfp_id } = setup();
     const gates = exportGates(db, rfp_id);
@@ -76,7 +89,7 @@ describe("exportGates and pickGates (D-395)", () => {
     const { db, rfp_id } = setup();
     const t = "What percent will the Contractor charge?\n| New Accounts: |  |\n| Other: |  |";
     const r = db.insert(requirements).values({ rfp_id, ordinal: 99, source_label: "17", category: "pricing", kind: "question", mandatory_level: "requested", requirement_text: t, normalized_requirement: t }).returning().get();
-    markGate(db, { rfp_id, requirement_id: r.requirement_id, gate_category: "pricing", actor_id: SARAH });
+    markGate(db, { rfp_id, requirement_id: r.requirement_id, actor_id: SARAH });
     const gate = exportGates(db, rfp_id).find((g) => g.reference === "17")!;
     expect(gate.text).toBe("What percent will the Contractor charge?\nNew Accounts:\nOther:");
     const text = await buildGatesExport(db, rfp_id, { group: null, open: true, file: null }, "text", "Sarah Sanchez Anderson", SARAH);
