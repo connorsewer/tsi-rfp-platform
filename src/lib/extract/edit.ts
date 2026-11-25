@@ -10,7 +10,8 @@ import { recordEvent } from "@/lib/export/paths";
 import { normalize } from "./requirements";
 import { HEADING_LEVELS, REMOVED_STATUS, headingPaths, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
 import { makeRoom, renamedLine, renamedRows, type OrdinalChange, type Spot } from "./place";
-import { changedDetails, detailColumns, detailsOf, type RequirementDetails } from "./details";
+import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type RequirementDetails } from "./details";
+import { label } from "@/lib/rfp/labels";
 import { outRefusal, personName } from "@/lib/forms/form-place";
 import { isTitlePair } from "./title-split";
 
@@ -60,7 +61,7 @@ export function levelFor(kind: string, level: RequirementInput["heading_level"])
   return (HEADING_LEVELS as readonly number[]).includes(n) ? (n as HeadingLevel) : undefined;
 }
 
-/** The most words a person may make one row hold. */
+/** The most words a person may write into one row (Add, Edit). A join or a split has no such rule (D-577, D-538). */
 export const ROW_MAX_CHARS = 8000;
 
 /**
@@ -397,6 +398,59 @@ export function changeRequirementLevels(db: Db, input: { rfp_id: string; require
   return { ok: true, message: [`Set ${rows(changed)} to ${named}.`, already, skipped, removed].filter(Boolean).join(" ") };
 }
 
+/**
+ * D-578. Several rows' category at once, from Mark as, so a long list of gates is sorted for the person who sends them.
+ * The category is the one a gate on the row shows in the gates export, and the one its group comes from when nobody chose
+ * an expert. Each change is its own `requirement.edited` event, so a re-read keeps it and Undo this turn reverses it.
+ * A heading has no category to sort by, so it keeps its own and the message says how many.
+ */
+export function changeRequirementCategories(db: Db, input: { rfp_id: string; requirement_ids: string[]; category: string; actor_id: string }): EditResult {
+  if (!input.actor_id) return { ok: false, message: "Changing the category needs a named person." };
+  const category = input.category.trim();
+  if (!(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return { ok: false, message: "Choose a category from the list." };
+  const ids = [...new Set(input.requirement_ids.filter(Boolean))];
+  if (ids.length === 0) return { ok: false, message: "Choose at least one requirement." };
+  const correlation_id = randomUUID();
+  let changed = 0;
+  let headings = 0;
+  let gone = 0;
+  // One change: every row or none.
+  db.transaction(() => {
+    for (const id of ids) {
+      const r = requirementFor(db, input.rfp_id, id);
+      if (!r) {
+        gone++;
+        continue;
+      }
+      if (r.kind === "heading") {
+        headings++;
+        continue;
+      }
+      if (r.category === category) continue;
+      db.update(requirements).set({ category }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+      recordEvent(db, {
+        rfp_id: input.rfp_id,
+        event_type: "requirement.edited",
+        actor_type: "user",
+        actor_id: input.actor_id,
+        correlation_id,
+        related_object_type: "requirement",
+        related_object_id: r.requirement_id,
+        metadata: { changed: ["category"], before: { category: r.category }, after: { category } },
+      });
+      changed++;
+    }
+  });
+  const named = label(category);
+  const rows = (n: number) => (n === 1 ? "1 row" : `${n} rows`);
+  const same = ids.length - changed - headings - gone;
+  const already = same ? `${same === 1 ? "1 was" : `${same} were`} already ${named}.` : "";
+  const skipped = headings ? `${headings === 1 ? "1 heading was" : `${headings} headings were`} not changed.` : "";
+  const removed = gone ? `${gone} ${gone === 1 ? "was" : "were"} removed by someone else.` : "";
+  if (!changed) return { ok: false, message: ["Nothing changed.", already, skipped, removed].filter(Boolean).join(" ") };
+  return { ok: true, message: [`Set ${rows(changed)} to ${named}.`, already, skipped, removed].filter(Boolean).join(" ") };
+}
+
 /** D-545: what Remove or a join adds when a row it took off had a gate. */
 const GATE_WENT = " Its gate is recorded as Not a gate.";
 const GATES_WENT = " A gate on a row joined in is recorded as Not a gate.";
@@ -451,8 +505,8 @@ export function joinWithNext(db: Db, input: Via & { rfp_id: string; requirement_
   // D-569: and when the next row has the work, it is the row kept, as a picked pair does.
   const d = requirementDependents(db, next.requirement_id);
   if (isTitlePair(r, next) || r.kind === "heading" || next.kind === "heading" || hangsOff(d)) return joinRows(db, { rfp_id: input.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id], actor_id: input.actor_id, via: input.via });
+  // D-577: a join has no length rule: its words are the rows' own words, as the reader may keep a long clause whole.
   const text = joinedText(db, [r, next]);
-  if (tooLong(text)) return { ok: false, message: "Together they are too long for one question." };
   const correlation_id = randomUUID();
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
   const source_reference_ids = [...new Set([...r.source_reference_ids, ...next.source_reference_ids])];
@@ -579,7 +633,6 @@ export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: reado
       !sectionSent(db, heading) &&
       !db.select({ id: requirements.requirement_id, status: requirements.status }).from(requirements).where(eq(requirements.parent_requirement_id, heading.requirement_id)).all().some((c) => c.id !== question.requirement_id && c.status !== REMOVED_STATUS);
     if (clean) {
-      if (tooLong(text, question.requirement_text)) return "Together they are too long for one question.";
       // A question a person moved under the heading goes back to the heading's own section.
       const parent = question.parent_requirement_id === heading.requirement_id ? { parent_requirement_id: heading.parent_requirement_id } : {};
       return { into: question, joined: [heading], text, source_label: question.source_label ?? heading.source_label, ...parent };
@@ -628,7 +681,6 @@ function planAnyJoin(db: Db, order: Row[], rows: Row[], name: (x: Row) => string
     return r !== into && r.source_label && r.source_label !== source_label && !own.startsWith(r.source_label) ? `${r.source_label} ${own}` : own;
   };
   const text = prefer && into === prefer.keep ? prefer.text : heading ? rows.map(words).join(" ") : joinedText(db, rows, into);
-  if (tooLong(text)) return `Together they are too long for one ${heading ? "heading" : "row"}.`;
   // The kept row tied to a row that goes takes that row's own parent, past any others that go.
   const byId = new Map(rows.map((r) => [r.requirement_id, r]));
   let parent = into.parent_requirement_id;

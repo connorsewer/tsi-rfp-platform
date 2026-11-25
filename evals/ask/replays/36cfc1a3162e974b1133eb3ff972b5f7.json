@@ -1,0 +1,83 @@
+{
+ "key": "36cfc1a3162e974b1133eb3ff972b5f7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_037f0cbad8449a05006b0610e721b487d1a92c37da4b60a57c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_037f0cbad8449a05006b0610e721b487d1a92c37da4b60a57c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_037f0cbad8449a05006b0610e721b487d1a92c37da4b60a57c",
+   "delta": "The table shows all 20 questions. I kept it on your Insights under Mine; it will refresh from Requirements when you open it. Undo this turn reverses that change. [[/rfps/⟨id:1⟩/requirements?kind=question]][[/insights]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_037f0cbad8449a05006b0610e721b487d1a92c37da4b60a57c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_037f0cbad8449a05006b0610e721b487d1a92c37da4b60a57c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26376,
+     "noCache": 3,
+     "cacheRead": 26198,
+     "cacheWrite": 175
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26376,
+     "input_tokens_details": {
+      "cache_write_tokens": 175,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 175
+      },
+      "cached_tokens": 26198
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26457
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_037f0cbad8449a05006b0610e5ff5487d1a3f768206c034628",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

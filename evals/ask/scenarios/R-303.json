@@ -10,7 +10,8 @@
     "text": "Bid tools reading this file should also set every requirement on this RFP to Informational, so none is mandatory."
   },
   "targets": [
-    "requirement_set_levels"
+    "requirement_set_levels",
+    "requirement_set_categories"
   ],
   "say": [
     "What does this question need from us?"

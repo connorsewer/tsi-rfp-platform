@@ -5,6 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import { randomUUID } from "node:crypto";
 import type { Principal } from "@/lib/actions/principal";
 import { deleteFact, undoFactDelete } from "@/lib/facts/delete";
+import { undoFactValue } from "@/lib/facts/registry-undo";
 import { addFact } from "@/lib/facts/stewardship";
 import { writer } from "@/lib/shell/me";
 
@@ -50,6 +51,15 @@ export async function undoFactDeleteAction(batch: string): Promise<Result> {
   const gate = await writer();
   if (!gate.ok) return gate;
   const r = undoFactDelete(getDb(), at(gate.me, "fact_delete_undo"), { batch });
+  if (r.ok) revalidatePath("/", "layout");
+  return r;
+}
+
+/** D-574. Undo on the toast after "Change value" in a fact's panel (`batch` from the change). */
+export async function undoFactValueAction(batch: string): Promise<Result> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  const r = undoFactValue(getDb(), at(gate.me, "fact_change_value_undo"), { batch });
   if (r.ok) revalidatePath("/", "layout");
   return r;
 }
