@@ -1,0 +1,77 @@
+{
+ "key": "0a4281bf8b7999013565e3a80d51cd10",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02607fa6833e78b6006b06eb8a729087d29457c887ebb83edd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02607fa6833e78b6006b06eb8a729087d29457c887ebb83edd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02607fa6833e78b6006b06eb8a729087d29457c887ebb83edd",
+   "delta": "Section 1 has three answers. I proposed replacing “TSI” with “Transworld Systems” in answer #12. The proposal is waiting for your review; the answer has not changed. [[⟨id:5⟩]]\n\nThat proposal does **not** settle the question of sourced experience with health system patient accounts, including duration and early-out or bad-debt work. An expert question or your own exact words can address that separately. [[⟨id:5⟩]]\n\nAnswers #10 and #11 are approved, so the proposed replacement did not change them. You can edit their words on Answers. [[⟨id:3⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02607fa6833e78b6006b06eb8a729087d29457c887ebb83edd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02607fa6833e78b6006b06eb8a729087d29457c887ebb83edd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30377,
+     "noCache": 3,
+     "cacheRead": 30145,
+     "cacheWrite": 229
+    },
+    "outputTokens": {
+     "total": 213,
+     "text": 213,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30377,
+     "input_tokens_details": {
+      "cache_write_tokens": 229,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 229
+      },
+      "cached_tokens": 30145
+     },
+     "output_tokens": 213,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30590
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02607fa6833e78b6006b06eb89639087d2bbd100908838f654",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
