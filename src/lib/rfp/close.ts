@@ -31,6 +31,21 @@ export const CLOSE_REASONS = {
 } as const satisfies Record<string, { to: RfpLifecycleState; label: string }>;
 export type CloseReason = keyof typeof CLOSE_REASONS;
 
+/**
+ * D-568: what a duplicate close that moved the CRM link found, on its event: the copy's deal and stored records, the kept
+ * RFP's own record and deal, and each field of the kept RFP it filled from the CRM, before and after.
+ */
+export interface CrmBefore {
+  /** The copy's CRM record, which moved to the kept RFP. */
+  record: string;
+  copy_deal: string | null;
+  keep_record: string | null;
+  keep_deal: string | null;
+  /** The stored CRM records the copy held, which moved to the kept RFP. */
+  records: string[];
+  filled: Record<string, { before: unknown; after: unknown }>;
+}
+
 export type CloseResult = { ok: true; message: string } | { ok: false; message: string };
 
 
@@ -85,7 +100,7 @@ export function keptCrmLinkToCheck(db: Db, input: { rfp_id: string; reason: stri
 
 export function closeRfp(
   db: Db,
-  input: { rfp_id: string; reason: string; note: string; actor_id: string; keep_rfp_id?: string; /** D-348: the kept RFP's CRM record the CRM says is gone. */ keep_crm_gone?: string },
+  input: { rfp_id: string; reason: string; note: string; actor_id: string; keep_rfp_id?: string; /** D-348: the kept RFP's CRM record the CRM says is gone. */ keep_crm_gone?: string; /** D-568: the act that closes, so Undo takes back only its own closes. */ act?: "rfp_close" },
 ): CloseResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const kind = input.reason as CloseReason;
@@ -101,15 +116,19 @@ export function closeRfp(
   // Only the record the CRM was asked about: a link made while it answered is live.
   const keepDead = Boolean(input.keep_crm_gone && keep?.zoho_rfp_record_id === input.keep_crm_gone);
   const moveCrm = Boolean(keep && rfp.zoho_rfp_record_id && (!keep.zoho_rfp_record_id || keepDead));
+  // D-568: what the move found, so Undo puts each piece back while the record still holds what the close left.
+  let crmBefore: CrmBefore | null = null;
   try {
     // One transaction, so a close that fails leaves the CRM link where it was.
     db.transaction((txn) => {
       const tx = txDb(txn);
       if (keep && moveCrm) {
+        let filled: CrmBefore["filled"] = {};
         tx.update(rfp_opportunities).set({ zoho_rfp_record_id: null, zoho_deal_id: null }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
         tx.update(rfp_opportunities).set({ zoho_rfp_record_id: rfp.zoho_rfp_record_id, zoho_deal_id: keepDead ? (rfp.zoho_deal_id ?? keep.zoho_deal_id) : (keep.zoho_deal_id ?? rfp.zoho_deal_id) }).where(eq(rfp_opportunities.rfp_id, keep.rfp_id)).run();
         // The dead record's stored copy goes, so the kept RFP holds one CRM record, as every reader expects.
         if (keepDead) tx.delete(zoho_rfp_records).where(eq(zoho_rfp_records.zoho_record_id, keep.zoho_rfp_record_id!)).run();
+        const records = tx.select({ id: zoho_rfp_records.zoho_record_id }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp.rfp_id)).all().map((r) => r.id);
         tx.update(zoho_rfp_records).set({ rfp_id: keep.rfp_id }).where(eq(zoho_rfp_records.rfp_id, rfp.rfp_id)).run();
         // D-148: the kept RFP takes what the CRM knows that it left blank (the writer, the owner), and
         // dates the two disagree on wait for a person rather than being written over in the CRM.
@@ -120,9 +139,13 @@ export function closeRfp(
           const { zoho_rfp_record_id: _id, ...fields } = crmFields(record, match);
           const patch = blanksFrom(keep, fields);
           if (Object.keys(patch).length) tx.update(rfp_opportunities).set(patch).where(eq(rfp_opportunities.rfp_id, keep.rfp_id)).run();
+          filled = Object.fromEntries(Object.entries(patch).map(([k, after]) => [k, { before: keep[k as keyof typeof keep] ?? null, after }]));
           recordCrmLink(tx, keep, rfp.zoho_rfp_record_id!, record.row, input.actor_id, "user");
         }
+        crmBefore = { record: rfp.zoho_rfp_record_id!, copy_deal: rfp.zoho_deal_id, keep_record: keep.zoho_rfp_record_id, keep_deal: keep.zoho_deal_id, records, filled };
       }
+      // D-568: Undo puts the RFP's last-changed time back while nothing has changed it since.
+      const at = new Date().toISOString();
       transition(tx, {
         rfp_id: rfp.rfp_id,
         from: rfp.lifecycle_state,
@@ -131,15 +154,17 @@ export function closeRfp(
         actor_id: input.actor_id,
         actor_type: "user",
         reason: [label, note || keep?.rfp_name].filter(Boolean).join(": "),
-        metadata: { by_hand: true, close_reason: kind, note: note || null, ...(keep ? { duplicate_of: keep.rfp_id, crm_moved: moveCrm, ...(keepDead && moveCrm ? { crm_replaced: keep.zoho_rfp_record_id } : {}) } : {}) },
-        patch: { blocker: null },
+        metadata: { by_hand: true, close_reason: kind, note: note || null, ...(input.act ? { act: input.act, updated_at_before: rfp.updated_at, updated_at: at } : {}), blocker_before: rfp.blocker ?? null, ...(keep ? { duplicate_of: keep.rfp_id, crm_moved: moveCrm, ...(keepDead && moveCrm ? { crm_replaced: keep.zoho_rfp_record_id } : {}), ...(crmBefore ? { crm_before: crmBefore } : {}) } : {}) },
+        patch: { blocker: null, updated_at: at },
       });
     });
   } catch (e) {
     return { ok: false, message: (e as Error).message };
   }
-  if (kind === "duplicate") return { ok: true, message: `Closed as a duplicate. It will not count as a bid.${moveCrm ? ` Its CRM record now follows ${keep!.rfp_name}.${keepDead ? " The old CRM record was deleted in the CRM, so it was replaced." : ""} Undo reopens this RFP; the CRM record stays with ${keep!.rfp_name}.` : ""}` };
-  return { ok: true, message: "Closed. Reopen it from the same place if that was a mistake." };
+  // D-568: the RFP is named, so a close Ask made from one misread sentence is plain to see; the close the two acts made comes back with Undo.
+  const back = input.act && !keepDead ? ` Undo puts it back${moveCrm ? ", with its CRM record" : ""}.` : " Reopen it from its page if that was a mistake.";
+  if (kind === "duplicate") return { ok: true, message: `Closed ${rfp.rfp_name} as a duplicate of ${keep?.rfp_name ?? "another RFP"}. It will not count as a bid.${moveCrm ? ` Its CRM record now follows ${keep!.rfp_name}.${keepDead ? " The old CRM record was deleted in the CRM, so it was replaced." : ""}` : ""}${back}` };
+  return { ok: true, message: `Closed ${rfp.rfp_name}.${back}` };
 }
 
 /** The hand close that put the RFP where it is now, when that's how it got there. */
@@ -185,13 +210,14 @@ export function closedFrom(db: Db, rfp_id: string): { from: RfpLifecycleState; b
   return { from: last.previous_state as RfpLifecycleState, by_hand: !!(last.metadata as { by_hand?: boolean } | null)?.by_hand, recorded: true };
 }
 
-export function reopenRfp(db: Db, input: { rfp_id: string; actor_id: string }): CloseResult {
+export function reopenRfp(db: Db, input: { rfp_id: string; actor_id: string; act?: "rfp_reopen" }): CloseResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
   if (!rfp) return { ok: false, message: "That RFP does not exist." };
   if (!isClosed(rfp.lifecycle_state)) return { ok: false, message: `${rfp.rfp_name} is open.` };
   const closed = closedFrom(db, rfp.rfp_id);
   if (!closed) return { ok: false, message: `${rfp.rfp_name} is open.` };
+  const at = new Date().toISOString();
   try {
     transition(db, {
       rfp_id: rfp.rfp_id,
@@ -201,7 +227,8 @@ export function reopenRfp(db: Db, input: { rfp_id: string; actor_id: string }): 
       actor_id: input.actor_id,
       actor_type: "user",
       reason: "Reopened by hand.",
-      metadata: { by_hand: true, reopened: true, ...(closed.by_hand ? {} : { closed_by_outcome: true }), ...(closed.recorded ? {} : { default_stage: true }) },
+      metadata: { by_hand: true, reopened: true, ...(input.act ? { act: input.act, updated_at_before: rfp.updated_at, updated_at: at } : {}), ...(closed.by_hand ? {} : { closed_by_outcome: true }), ...(closed.recorded ? {} : { default_stage: true }) },
+      patch: { updated_at: at },
     });
   } catch (e) {
     return { ok: false, message: (e as Error).message };

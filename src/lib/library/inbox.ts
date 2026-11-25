@@ -4,7 +4,8 @@ import { policy } from "@/config/policy";
 import { createHash } from "node:crypto";
 import { diffWords } from "diff";
 import { and, desc, eq, inArray, isNotNull, like, sql } from "drizzle-orm";
-import { certificationsRow } from "@/lib/governance/certifications-fact";
+import type { CertificationSet } from "@/lib/governance/certification-set";
+import { readCertificationSet } from "@/lib/governance/certifications-fact";
 import type { Db } from "@/lib/domain/db";
 import { content_items, people, requirements, response_items, rfp_opportunities, shipped_answers, sme_questions, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { isAnswerWords } from "@/lib/review/verdict-words";
@@ -151,7 +152,7 @@ const mentionOf = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim(
  * finds now (free), and each contradicted figure or expanded promise the answer was approved over,
  * while its words are still in the text. Editing them out clears them.
  */
-export function openClaimFlags(text: string, stored: GovernanceFlag[], certifications?: string): GovernanceFlag[] {
+export function openClaimFlags(text: string, stored: GovernanceFlag[], certifications?: CertificationSet): GovernanceFlag[] {
   const blocked = certificationCheck(text, certifications).filter((f) => f.verdict === "blocked");
   const held = stored.filter((f) => {
     if (f.verdict !== "red") return false;
@@ -396,7 +397,7 @@ function diffParts(from: string, to: string): DiffPart[] {
 const pick = ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, question, text, by, at, lob }: Raw) => ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, question, text, by, at, lob });
 
 /** One answer as the Inbox offers it: the next version of its closest entry, or a new entry. */
-function asCandidate(raw: Raw, match: InboxMatch | null, certifications: string | undefined): InboxCandidate {
+function asCandidate(raw: Raw, match: InboxMatch | null, certifications: CertificationSet | undefined): InboxCandidate {
   // In the middle band Jev's read, when there is one, says whether it is the same answer.
   const revise = match !== null && match.similarity >= JUDGE_BAND_MIN && (match.same == null || match.same >= policy.library.fold_accept.value);
   return {
@@ -418,7 +419,7 @@ function asCandidate(raw: Raw, match: InboxMatch | null, certifications: string 
 export function approvedCandidate(db: Db, response_item_id: string): (InboxCandidate & { cited: string[] }) | null {
   const raw = approvedAnswers(db, [response_item_id])[0];
   if (!raw || qualityFlags(raw.text).length) return null;
-  return { ...asCandidate(raw, closestFor(db, true)(raw), certificationsRow(db)), cited: raw.cited };
+  return { ...asCandidate(raw, closestFor(db, true)(raw), readCertificationSet(db)), cited: raw.cited };
 }
 
 /** Every answer the Inbox could offer and nobody decided: approved, an expert's, and an added proposal's new ones. */
@@ -489,7 +490,7 @@ export function approvalsAwaitReceipt(db: Db): boolean {
 
 export function libraryInbox(db: Db, opts: { fresh?: Fresh } = {}): Inbox {
   const { offered: found, rewordings, unread, in_library } = offered(db, opts.fresh);
-  const certifications = certificationsRow(db);
+  const certifications = readCertificationSet(db);
   const open: InboxCandidate[] = found.map(({ raw, match }) => asCandidate(raw, match, certifications));
   for (const { raw, match } of rewordings) {
     open.push({
