@@ -1,0 +1,77 @@
+{
+ "key": "489e94ffa21a53c9f9a8fe4e198647d5",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09cbb50443ed2fac006b0611e967ec87d1a74bb00b3bcf0231",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09cbb50443ed2fac006b0611e967ec87d1a74bb00b3bcf0231",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09cbb50443ed2fac006b0611e967ec87d1a74bb00b3bcf0231",
+   "delta": "Question 4.3 requires TSI to store **all City data in Canada**. The response needs to explain how TSI would meet that requirement. The question does not establish whether TSI already does, so that needs checking before the answer claims compliance. [[⟨id:2⟩]]\n\nI saved this drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it. Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09cbb50443ed2fac006b0611e967ec87d1a74bb00b3bcf0231",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09cbb50443ed2fac006b0611e967ec87d1a74bb00b3bcf0231",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18087,
+     "noCache": 3,
+     "cacheRead": 17809,
+     "cacheWrite": 275
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18087,
+     "input_tokens_details": {
+      "cache_write_tokens": 275,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 275
+      },
+      "cached_tokens": 17809
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18200
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09cbb50443ed2fac006b0611e8572887d19ad74cb12c96279a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

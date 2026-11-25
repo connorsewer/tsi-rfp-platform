@@ -42,6 +42,8 @@ export interface FactActResult {
   ok: boolean;
   message: string;
   fact_id?: string;
+  /** D-574: the change's correlation id, for Undo on the page's toast (`undoFactValue`). */
+  batch?: string;
 }
 
 /** A date-only as_of ("2026-06-30") or an ISO time, as epoch ms (D-534); one reading for every Library item (D-554). */
@@ -237,15 +239,15 @@ export function addFact(db: Db, input: { label: string; value_text: string; unit
 }
 
 /**
- * A new value for a fact added in the app. Every library answer that states it is read again
- * against the new value (D-085). A KB row changes in the KB, or the next import would undo it.
+ * A new value for any fact. Every library answer that states it is read again against the new value
+ * (D-085). D-574: on a row the KB file brought in, the value is marked as set in the app
+ * (`set_in_app.value`), so the next import keeps it (`keptFactFields`). Undo takes the mark back too.
  */
 export function changeFactValue(db: Db, input: { fact_id: string; value_text: string; where: string; actor_id: string }): FactActResult {
   const fact = factRow(db, input.fact_id);
   const value_text = input.value_text.trim();
   if (!input.actor_id.trim()) return { ok: false, message: "A named person changes a fact." };
   if (!fact) return { ok: false, message: "No registry fact with this id." };
-  if (fact.source !== APP_SOURCE) return { ok: false, message: "This fact comes from the registry file. Change it there, or the next import puts the old value back." };
   if (!value_text) return { ok: false, message: "Give the new value." };
   if (value_text === fact.value_text) return { ok: false, message: "That is the value it already has." };
   if (!input.where.trim()) return { ok: false, message: "Say where the new value comes from." };
@@ -256,7 +258,10 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
   const confirmed_at = new Date().toISOString();
   // The value and the answers it reads again are one change, so Undo takes them back together.
   const correlation_id = randomUUID();
-  db.update(facts_registry).set(after).where(eq(facts_registry.fact_id, fact.fact_id)).run();
+  // D-574: a KB row keeps a value set here across imports. An app row has no file to guard against.
+  const marks_before = fact.set_in_app ?? null;
+  const marks_after = fact.source === APP_SOURCE ? marks_before : { ...(marks_before ?? {}), value: { by: input.actor_id, at: confirmed_at } };
+  db.update(facts_registry).set({ ...after, set_in_app: marks_after }).where(eq(facts_registry.fact_id, fact.fact_id)).run();
   const updated_at = upsertSteward(db, fact.fact_id, { confirmed_at, confirmed_by: input.actor_id });
   // D-536: what Undo puts back, the value as it was and the check it replaced.
   event(
@@ -264,7 +269,7 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
     "fact.value_changed",
     input.actor_id,
     fact.fact_id,
-    { label: fact.label, from: fact.value_text, to: value_text, before: valueOf(fact), after, confirmed_at, ...was, updated_at },
+    { label: fact.label, from: fact.value_text, to: value_text, before: valueOf(fact), after, marks_before, confirmed_at, ...was, updated_at },
     input.where.trim(),
     correlation_id,
   );
@@ -273,5 +278,5 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
   // D-123: the answers that now disagree come with their edits in the Library Inbox.
   const edits = factEdits(db).find((g) => g.fact_id === fact.fact_id)?.edits.length ?? 0;
   const inbox = edits ? ` ${edits === 1 ? "Its edit is" : "Their edits are"} in the Library Inbox.` : "";
-  return { ok: true, message: `Changed to ${value_text}.${reread}${inbox}`, fact_id: fact.fact_id };
+  return { ok: true, message: `Changed to ${value_text}.${reread}${inbox}`, fact_id: fact.fact_id, batch: correlation_id };
 }

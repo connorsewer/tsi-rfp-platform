@@ -49,7 +49,7 @@ export interface GateAskSkipped {
 
 export type GateAskResult = { ok: true; sent: GateAskSent[]; skipped: GateAskSkipped[] } | { ok: false; message: string };
 
-/** The subject area a person answers for on this RFP's line of business, or the gate's own category when they answer for none. */
+/** The subject area a person answers for on this RFP's line of business, or the row's category when they answer for none. */
 function domainFor(db: Db, person_id: string, lob: string | null, fallback: string): string {
   const rows = db
     .select({ domain: domain_owners.domain, lob: domain_owners.line_of_business })
@@ -147,7 +147,8 @@ export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: str
     db.transaction(() => {
       for (const { requirement: r, gate: g, person, label } of plan.items) {
         const words = gateQuestion(label, rowsAsWords(r.requirement_text));
-        const domain = domainFor(db, person.person_id, lob, g.gate_category);
+        // D-578: the row's subject area, as the expert suggestion reads it, never the gate's own category.
+        const domain = domainFor(db, person.person_id, lob, r.category);
         const drafted = db
           .insert(sme_questions)
           .values({ rfp_id: input.rfp_id, requirement_id: r.requirement_id, response_item_id: null, domain, sme_person_id: person.person_id, subject: words.subject, body: words.body, status: "pending_dispatch_approval" })
