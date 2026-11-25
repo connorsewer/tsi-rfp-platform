@@ -28,7 +28,7 @@ type Result = { ok: boolean; message: string; admin?: true };
 
 const LINK = cn(LINK_ALONE, "disabled:opacity-60");
 const NOBODY = "__none";
-/** D-539: the answers a fact that cannot be deleted lists before "Show N more", so a figure many answers state stays short on a phone. */
+/** D-539: the answers that state a fact, listed before "Show N more", so a figure many answers state stays short on a phone. */
 const FIRST_STATING = 3;
 
 /**
@@ -164,14 +164,17 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           </div>
         )
       )}
-      {/* D-539: a fact that cannot go shows why, never a dead button. */}
+      {/* D-539: a fact that cannot go shows why, never a dead button. D-574: answers that state it never stop it; they are flagged. */}
       {editing === null &&
-        (data.delete_refused ? (
+        (data.delete.refused ? (
+          <p className="text-meta text-muted-foreground">{data.delete.refused}</p>
+        ) : (
           <div className="flex flex-col gap-1.5">
-            <p className="text-meta text-muted-foreground">{data.delete_refused.why}</p>
-            {data.delete_refused.answers.length > 0 && (
+            {/* Design (D-574): what the answers say comes first, so nothing blue sits under the delete. */}
+            {data.delete.stated && <p className="text-meta text-muted-foreground">{data.delete.stated}</p>}
+            {data.delete.answers.length > 0 && (
               <ul aria-label="Library answers that state this fact" className="flex flex-col gap-1">
-                {(allStating ? data.delete_refused.answers : data.delete_refused.answers.slice(0, FIRST_STATING)).map((a) => (
+                {(allStating ? data.delete.answers : data.delete.answers.slice(0, FIRST_STATING)).map((a) => (
                   <li key={a.id} className="min-w-0">
                     <TextLink href={`/content/${a.id}`} className="line-clamp-2 text-table">
                       {a.title}
@@ -180,16 +183,16 @@ export function FactSteward({ data }: { data: FactEvidence }) {
                 ))}
               </ul>
             )}
-            {!allStating && data.delete_refused.answers.length > FIRST_STATING && (
+            {!allStating && data.delete.answers.length > FIRST_STATING && (
               <button type="button" onClick={() => setAllStating(true)} className={cn(LINK, "self-start text-table")}>
-                Show {data.delete_refused.answers.length - FIRST_STATING} more
+                Show {data.delete.answers.length - FIRST_STATING} more
               </button>
             )}
+            <button type="button" onClick={remove} disabled={pending} className={cn(LINK, "self-start text-table pointer-coarse:min-h-11", data.delete.stated && "mt-2")}>
+              Delete fact
+            </button>
+            {data.delete.stated && <p className="text-meta text-muted-foreground">If you delete it, Signet no longer checks it in those answers. Their words stay as they are.</p>}
           </div>
-        ) : (
-          <button type="button" onClick={remove} disabled={pending} className={cn(LINK, "self-start text-table")}>
-            Delete fact
-          </button>
         ))}
     </section>
   );
