@@ -36,7 +36,8 @@ const reverseFactOwner: Reverser = (db, e, by) => {
   const back = {
     owner_id: str(m.previous_owner_id),
     backup_id: str(m.previous_backup_id),
-    review_every_days: typeof m.previous_review_every_days === "number" ? m.previous_review_every_days : DEFAULT_REVIEW_DAYS,
+    // D-576: a null before is Never and goes back as null; an event without the field is the default year.
+    review_every_days: typeof m.previous_review_every_days === "number" || m.previous_review_every_days === null ? (m.previous_review_every_days as number | null) : DEFAULT_REVIEW_DAYS,
   };
   const madeIt = m.updated_at_before === null;
   // The row's last change goes back too while nothing else has changed it since.

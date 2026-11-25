@@ -1,0 +1,77 @@
+{
+ "key": "4d6a469bc5df721d2439e48815d1dbc8",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_045a0984967e80db006b06d774db6887d1b3a56de947eee104",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045a0984967e80db006b06d774db6887d1b3a56de947eee104",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_045a0984967e80db006b06d774db6887d1b3a56de947eee104",
+   "delta": "The review card is ready for the **SOC 2 Type II report**. Press it to create a review link for Xena Patel. It has not been sent yet, so I cannot confirm delivery. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_045a0984967e80db006b06d774db6887d1b3a56de947eee104",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045a0984967e80db006b06d774db6887d1b3a56de947eee104",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10297,
+     "noCache": 3,
+     "cacheRead": 10091,
+     "cacheWrite": 203
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10297,
+     "input_tokens_details": {
+      "cache_write_tokens": 203,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 203
+      },
+      "cached_tokens": 10091
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10365
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_045a0984967e80db006b06d774154887d1ba9337574795a9a4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
