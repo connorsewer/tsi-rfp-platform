@@ -1,0 +1,77 @@
+{
+ "key": "ec20a1ff151d10f68599f6413b3b1e95",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_dDun6Bq2foJZC0WHPKIadTco",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_dDun6Bq2foJZC0WHPKIadTco",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:16⟩\",\"note\":\"Say we do not charge for customized reports.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_dDun6Bq2foJZC0WHPKIadTco"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_dDun6Bq2foJZC0WHPKIadTco",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:16⟩\",\"note\":\"Say we do not charge for customized reports.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0841cfd9491e0737006b06d6d5cfd887d1a7abc79ac61fb981"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21920,
+     "noCache": 3,
+     "cacheRead": 19421,
+     "cacheWrite": 2496
+    },
+    "outputTokens": {
+     "total": 87,
+     "text": 87,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21920,
+     "input_tokens_details": {
+      "cache_write_tokens": 2496,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 2496
+      },
+      "cached_tokens": 19421
+     },
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22007
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0841cfd9491e0737006b06d6d4c58887d1b040ad17fe47a71b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

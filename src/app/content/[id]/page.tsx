@@ -46,7 +46,8 @@ import {
 } from "./actions";
 import { TAG_VALUES } from "@/lib/library/bulk-choices";
 import { SETTABLE_TYPES } from "@/lib/library/entry-acts";
-import { cadenceMonths, cadenceWords, ENTRY_CADENCE_MONTHS, ENTRY_CADENCES, isEntryCadence } from "@/lib/library/review-cadence";
+import { cadenceMonths, cadenceWords, ENTRY_CADENCE_MONTHS, ENTRY_CYCLE_CHOICES, isEntryCycleChoice } from "@/lib/library/review-cadence";
+import { NEVER } from "@/lib/library/keeping-terms";
 import { RecheckEditor } from "@/components/library/detail/recheck-editor";
 import { RestrictedEditor } from "@/components/library/detail/restricted-editor";
 import { OneClientEditor } from "@/components/library/detail/one-client-editor";
@@ -250,6 +251,7 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
             item={item}
             roster={roster}
             refine={detail.refine}
+            neverSet={detail.neverSet}
             cleanup={page.cleanup}
             use={page.use}
             dates={page.dates}
@@ -275,8 +277,8 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
               item.content_type !== "attachment" && !retired ? (
                 <RecheckEditor
                   due={cadence.due?.slice(0, 10) ?? ""}
-                  cadence={isEntryCadence(item.review_cadence) ? item.review_cadence : ""}
-                  cadences={ENTRY_CADENCES.map((c) => ({ value: c, label: cadenceWords(ENTRY_CADENCE_MONTHS[c]) }))}
+                  cadence={isEntryCycleChoice(item.review_cadence) ? item.review_cadence : ""}
+                  cadences={ENTRY_CYCLE_CHOICES.map((c) => ({ value: c, label: c === NEVER ? "Never" : cadenceWords(ENTRY_CADENCE_MONTHS[c]) }))}
                   policyWords={cadenceWords(cadenceMonths(item.domain_tags))}
                   showDate={approved}
                   save={setEntryRecheckAction.bind(null, item.content_item_id)}

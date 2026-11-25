@@ -12,7 +12,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { columnNorm, Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import type { FactUse, ProofKind } from "@/lib/governance/registry";
 import { cycleOptions, FACT_SORT_LABELS, FACT_SORTS, filterFacts, isFactSort, NO_OWNER, ownerOptions, sortFacts, type FactSort, type RegistryRow } from "@/lib/facts/registry-list";
-import { everyWords } from "@/lib/facts/terms";
+import { cycleLabel, everyWords } from "@/lib/facts/terms";
+import { nextCheckWords } from "@/lib/facts/next-check";
 import { SortMenu } from "@/components/tsi/sort-menu";
 import { ExportButton } from "@/components/tsi/export-button";
 import type { KeepingPickers } from "./fact-keeping";
@@ -232,7 +233,7 @@ export function FactsRegistryView({
           {!onQuestions && (proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
           {!onQuestions && (checks.length > 1 || p.check) && <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />}
           {!onQuestions && keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Expert" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} anyLabel="All experts" count={(v) => filterFacts(rows, { ...list, owner: v }).length} />}
-          {!onQuestions && keeping && (cycles.length > 1 || p.cycle) && <FacetMenu name="Cycle" value={p.cycle} options={cycles} onChange={(v) => void setP({ cycle: v, view: null })} labelFor={(d) => everyWords(Number(d))} />}
+          {!onQuestions && keeping && (cycles.length > 1 || p.cycle) && <FacetMenu name="Cycle" value={p.cycle} options={cycles} onChange={(v) => void setP({ cycle: v, view: null })} labelFor={cycleLabel} count={(v) => filterFacts(rows, { ...list, cycle: v }).length} />}
           {/* Rule 16: the used-here and proposed toggles are items of one facet menu, not bordered buttons. */}
           {(rfpId || proposals.length > 0 || proposed || questions.length > 0 || closed.length > 0) && (
             <FacetMenu
@@ -414,8 +415,9 @@ export function FactsRegistryView({
                       {nextColumn && (
                         <TableCell top hide="2xl" className="max-w-0 py-1.5">
                           <span className="flex h-7 min-w-0 items-center gap-1.5 whitespace-nowrap">
-                            <span className="shrink-0"><NextCheck steward={r.steward} /></span>
-                            <span className="min-w-0 text-meta text-muted-foreground">
+                            {/* D-576: on Never the cycle picker alone says it, so "Never" is not said twice. */}
+                            {!(r.steward.review_every_days === null && r.steward.checked_at) && <span className="shrink-0"><NextCheck steward={r.steward} /></span>}
+                            <span className={cn("text-meta text-muted-foreground", r.steward.review_every_days === null ? "shrink-0" : "min-w-0")}>
                               <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} />
                             </span>
                           </span>
@@ -487,7 +489,8 @@ export function keepingLine(rows: RegistryRow[], same: ReturnType<typeof keeping
   if (same.checked) parts.push(first.checked_at ? `Every fact was last checked on ${monthDayYear(first.checked_at, zone)}.` : "No fact is checked yet.");
   if (same.next) {
     const every = everyWords(first.review_every_days).toLowerCase();
-    parts.push(first.due_at ? `Each fact is checked ${every}, next on ${monthDayYear(first.due_at, zone)}.` : `Each fact is checked ${every}.`);
+    // D-576: Never reads as its own sentence, not "checked never".
+    parts.push(first.review_every_days === null && first.checked_at ? "No fact is checked again by date." : first.due_at ? `Each fact is checked ${every}, next on ${monthDayYear(first.due_at, zone)}.` : `Each fact is checked ${every}.`);
   }
   return parts.length ? parts.join(" ") : null;
 }
@@ -529,8 +532,6 @@ function Disagreeing({ count, answers, label }: { count: number; answers: Array<
   );
 }
 
-const isPast = (iso: string) => Date.parse(iso) <= Date.now();
-
 /** D-534. When the next check falls due: from the last check and the cycle. A check that is due reads in full colour, and says so. */
 export function NextCheck({ steward }: { steward: Stewardship }) {
   const zone = useZone();
@@ -538,11 +539,7 @@ export function NextCheck({ steward }: { steward: Stewardship }) {
   return <span className={cn("block truncate tabular-nums", steward.state === "due" ? "font-semibold" : words === "—" ? "text-tertiary" : "text-muted-foreground")}>{words}</span>;
 }
 
-/** The next check in words: "Due now" or "Due since Oct 3, 2026" only while it is due (it has an owner to do it), a dash for a fact nobody keeps and nobody has checked. */
-function nextWords(s: Stewardship, zone: string): string {
-  if (!s.due_at) return s.state === "due" ? "Due now" : "—";
-  return isPast(s.due_at) ? `Due since ${monthDayYear(s.due_at, zone)}` : monthDayYear(s.due_at, zone);
-}
+const nextWords = (s: Stewardship, zone: string) => nextCheckWords(s, zone);
 
 /**
  * On a phone the keeping columns drop: who keeps the fact and its next check ride in one line under its name; the fact's
@@ -556,7 +553,7 @@ function PhoneKeeping({ steward, owner, next: showNext }: { steward: Stewardship
     owner ? <span key="owner">{steward.owner ? `Expert: ${steward.owner.name}` : "Expert not set"}</span> : null,
     showNext && words !== "—" ? (
       <span key="next" className={cn(steward.state === "due" && "font-semibold text-foreground")}>
-        {words === "Due now" ? "Check due now" : words.startsWith("Due") ? `Check ${words.toLowerCase()}` : `Next check ${words}`}
+        {words === "Due now" ? "Check due now" : words === "Never" ? "No next check" : words.startsWith("Due") ? `Check ${words.toLowerCase()}` : `Next check ${words}`}
       </span>
     ) : null,
   ].filter(Boolean);
