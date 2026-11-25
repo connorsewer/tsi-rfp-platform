@@ -2,10 +2,10 @@ import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, content_item_versions, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
-import { certificationsFact } from "@/lib/facts/resolve";
 import { factStewardship } from "@/lib/facts/stewardship";
 import { actorName } from "@/lib/shell/people";
 import { certificationCheck } from "@/lib/governance/certifications";
+import { certificationsFact } from "@/lib/governance/certifications-fact";
 import { newBatchId } from "./bulk";
 import { editContentItem } from "./edit";
 import { fixFacts } from "./fact-fix";
@@ -231,7 +231,7 @@ function ruleSets(db: Db): RuleSet[] {
   const steward = factStewardship(db);
   const all = db.select().from(facts_registry).all();
   const confirmed = (f: Fact) => !!steward.get(f.fact_id)?.checked_by;
-  // The overlay's certifications row wins, as the certification check reads it; it gives rules only once confirmed.
+  // The certifications fact the check reads; it gives rules only once confirmed.
   const cert = certificationsFact(all);
   return [...(cert && confirmed(cert) ? [certificationRules(cert)] : []), ...foundedRules(all.filter(confirmed))];
 }

@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
+import { certificationsText } from "@/lib/governance/certifications-fact";
 import type { Db } from "@/lib/domain/db";
 import { content_items, type GovernanceFlag } from "@/lib/domain/schema";
-import { certificationsText, REGISTRY_SUBJECT } from "@/lib/facts/resolve";
+import { REGISTRY_SUBJECT } from "@/lib/facts/resolve";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { cleanupFlags, type CleanupFlag } from "./cleanup";
 import { keptFlags, textHash, type FactsCheckMark } from "./facts-check";

@@ -37,8 +37,6 @@ export const subjectOfRfp = (rfp_id: string | null | undefined): FactSubject => 
 export const RFP_VALUE = "rfp_value";
 export const LOB_VALUE = "line_of_business:";
 
-export const CERTIFICATIONS_LABEL = "Certifications";
-
 /** Overlay rows win over registry rows with the same label. Pure over the rows given. */
 export function effectiveFacts(rows: FactRow[]): FactCandidate[] {
   const byLabel = new Map<string, FactCandidate>();
@@ -50,12 +48,6 @@ export function effectiveFacts(rows: FactRow[]): FactCandidate[] {
     else if (current.fact.source === "demo_overlay" && row.source !== "demo_overlay") current.superseded = row;
   }
   return [...byLabel.values()];
-}
-
-/** The certifications fact as the checks read it, from rows already loaded. */
-export function certificationsFact<R extends FactRow>(rows: R[]): R | undefined {
-  // effectiveFacts hands back one of the rows given, so the row keeps its own type.
-  return effectiveFacts(rows).find((c) => c.label === CERTIFICATIONS_LABEL)?.fact as R | undefined;
 }
 
 /** Every fact with the value that counts for the subject. */
@@ -79,11 +71,3 @@ export function factsFor(db: Db, subject: FactSubject): FactCandidate[] {
     return { label: c.label, fact: { ...c.fact, value_text: v.value_text, value_number: v.value_number, source }, superseded: c.fact };
   });
 }
-
-/** The certifications fact that counts for the subject: what the certification check reads. */
-export function certificationsFor(db: Db, subject: FactSubject): FactRow | undefined {
-  return factsFor(db, subject).find((c) => c.label === CERTIFICATIONS_LABEL)?.fact;
-}
-
-/** The certifications words the certification check reads for the subject. */
-export const certificationsText = (db: Db, subject: FactSubject): string | undefined => certificationsFor(db, subject)?.value_text;

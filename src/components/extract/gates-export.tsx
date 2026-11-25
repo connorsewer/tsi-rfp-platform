@@ -31,8 +31,8 @@ const gatesWord = (n: number, open: boolean, group: ExpertGroup | null, words: G
  * sends each group's gates by email). The Gates view's File filter carries in. Each export is recorded; an export is
  * not a send, so nothing here marks a gate as asked.
  */
-export function ExportGates({ rfpId, rows, file, actorName, acts }: { rfpId: string; rows: readonly RequirementView[]; file: string | null; actorName: string; acts: GatesExportActs }) {
-  const gates = useMemo(() => gatesOf(rows), [rows]);
+export function ExportGates({ rfpId, rows, file, actorName, acts, departmentKey }: { rfpId: string; rows: readonly RequirementView[]; file: string | null; actorName: string; acts: GatesExportActs; /** D-578: a department's key, so a department chosen as a row's Expert decides its gate's group. */ departmentKey?: (department_id: string) => string | null | undefined }) {
+  const gates = useMemo(() => gatesOf(rows, departmentKey), [rows, departmentKey]);
   const words = acts.words ?? GROUP_WORDS;
   const [open, setOpen] = useState(false);
   const [group, setGroup] = useState<ExpertGroup | "all">("all");

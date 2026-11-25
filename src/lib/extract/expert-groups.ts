@@ -1,3 +1,4 @@
+import { label } from "@/lib/rfp/labels";
 import { listedGate } from "./gateable";
 import type { RequirementView } from "./requirements-view";
 
@@ -21,21 +22,50 @@ export const GROUP_TOPICS: Record<ExpertGroup, string> = {
 };
 
 /**
- * The group a gate goes to, suggested from its category (the gate's own first, then the row's). Gate categories
- * are free text from the reader ("insurance_cgl_and_umbrella", "contractual term, renewal, and termination"), so
- * this matches words, not values. Insurance stays Other until Nikki names its group.
+ * The group a row's category suggests. D-578: the row's category, never the gate's: a gate Signet suggested and a gate a
+ * person made on the same row go to the same group. Categories can be free text ("insurance_cgl_and_umbrella",
+ * "contractual term, renewal, and termination"), so this matches words, not values. "Other" and "General" go to
+ * Other, and so do insurance and bonds, and any category no rule below names.
  */
-export function expertGroup(gateCategory: string | null | undefined, rowCategory?: string | null): ExpertGroup {
-  for (const c of [gateCategory, rowCategory]) {
-    const w = (c ?? "").toLowerCase();
-    if (!w || w === "other" || w === "general") continue;
-    if (/financ|pric|payment|invoice|\bfee/.test(w)) return "finance";
-    if (/staff|\bhr\b|human resource|personnel/.test(w)) return "hr";
-    if (/secur|privacy|data|cyber|\bit\b|technolog/.test(w)) return "it";
-    if (/complian|legal|licens|certif|contract|eligib|geograph|submission/.test(w)) return "compliance";
-    if (/insur|bond/.test(w)) return "other";
-  }
+export function expertGroup(category: string | null | undefined): ExpertGroup {
+  const w = (category ?? "").toLowerCase();
+  if (!w || w === "other" || w === "general") return "other";
+  if (/financ|pric|payment|invoice|\bfee/.test(w)) return "finance";
+  if (/staff|\bhr\b|human resource|personnel/.test(w)) return "hr";
+  if (/secur|privacy|data|cyber|\bit\b|technolog/.test(w)) return "it";
+  if (/complian|legal|licens|certif|contract|eligib|geograph|submission/.test(w)) return "compliance";
   return "other";
+}
+
+/**
+ * D-578 (Design): one quiet line that says where a gate goes and which input decided it, so nobody has to guess: the
+ * expert a person chose, else Signet's suggestion from the row's subject or category, else the department the row's
+ * category suggests. Null when nothing decides it yet. Names, never pronouns.
+ */
+export function gateRouteWords(row: Pick<RequirementView, "category" | "expert">, groupDepartment: (g: ExpertGroup) => string | null | undefined): string | null {
+  const e = row.expert;
+  if (e?.kind === "none") return "Goes to nobody yet: the row is set to No expert.";
+  if (e && !e.suggested) return `Goes to ${e.kind === "department" ? `${e.name} department` : e.name}, the expert chosen for this row.`;
+  const why = e?.area ? `the row is about ${e.area}` : `the row's category is ${label(row.category)}`;
+  if (e) return `Goes to ${e.name} because ${why}.`;
+  const dept = groupDepartment(expertGroup(row.category));
+  return dept ? `Goes to ${dept} department because the row's category is ${label(row.category)}.` : null;
+}
+
+const isGroup = (k: string | null | undefined): k is ExpertGroup => !!k && (EXPERT_GROUPS as readonly string[]).includes(k);
+
+/**
+ * D-578, the one routing rule for a gate's group: the department that is the row's Expert (chosen, else suggested; by its stable key),
+ * else the group the row's category suggests. A chosen person keeps the category's group, since the export groups by
+ * department. `keyOf` names a department's key; without it a chosen department counts as unknown and the category decides.
+ */
+export function gateGroup(row: Pick<RequirementView, "category" | "expert">, keyOf?: (department_id: string) => string | null | undefined): ExpertGroup {
+  const e = row.expert;
+  if (e?.kind === "department") {
+    const key = keyOf?.(e.id);
+    if (isGroup(key)) return key;
+  }
+  return expertGroup(row.category);
 }
 
 const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -57,6 +87,8 @@ export interface ExportGate {
   /** Signet's row ("Row 12"), so the person who sends the file can find each gate again. */
   label: string;
   group: ExpertGroup;
+  /** D-578: the row's category in words ("Other", "Security"), as a person chose it on the row or in Mark as. */
+  category: string;
   open: boolean;
   section: string | null;
   /** "Attachment B - Standard Terms and Conditions.pdf · page 2": the gate's first source, else the row's. */
@@ -75,20 +107,18 @@ export interface ExportGate {
 }
 
 /** Every gate the Gates view lists, in the view's order, with what the export needs. */
-export function gatesOf(rows: readonly RequirementView[]): ExportGate[] {
+export function gatesOf(rows: readonly RequirementView[], keyOf?: (department_id: string) => string | null | undefined): ExportGate[] {
   const out: ExportGate[] = [];
-  let section: string | null = null;
   for (const r of rows) {
-    if (r.kind === "heading") {
-      section = r.text.trim() || null;
-      continue;
-    }
-    if (!r.gate || !listedGate(r.gate.disposition)) continue;
+    if (r.kind === "heading" || !r.gate || !listedGate(r.gate.disposition)) continue;
+    // D-578: the full heading path over the gate, as the expert reads it above the gate.
+    const section = r.gate.under;
     out.push({
       id: r.id,
       reference: r.source_label ? r.label : null,
       label: `Row ${r.label.replace(/^#/, "")}`,
-      group: expertGroup(r.gate.category, r.category),
+      group: gateGroup(r, keyOf),
+      category: label(r.category),
       open: r.gate.disposition === "unresolved",
       section,
       source: (r.gate.citations[0] ?? r.citations[0])?.label || null,

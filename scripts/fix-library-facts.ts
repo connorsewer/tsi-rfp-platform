@@ -17,8 +17,9 @@ import { RETIRED_TRUST } from "@/lib/library/cleanup";
 import { editContentItem } from "@/lib/library/edit";
 import { fixFacts } from "@/lib/library/fact-fix";
 import { refreshAnswerLinks } from "@/lib/library/fact-links";
+import { certificationsText } from "@/lib/governance/certifications-fact";
 import { APPROVED_TRUST } from "@/lib/retrieve/trust";
-import { certificationsText, REGISTRY_SUBJECT } from "@/lib/facts/resolve";
+import { REGISTRY_SUBJECT } from "@/lib/facts/resolve";
 import { FACTS_CHECK_RULES, keptFlags, textHash, type FactsCheckMark } from "@/lib/library/facts-check";
 
 function flag(name: string): string | null {

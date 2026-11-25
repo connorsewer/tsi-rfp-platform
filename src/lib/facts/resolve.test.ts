@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { certificationsFact, certificationsFor, factsFor, LOB_VALUE, REGISTRY_SUBJECT, RFP_VALUE, subjectOfRfp, type FactRow } from "./resolve";
+import { certificationsFact, certificationsFor } from "@/lib/governance/certifications-fact";
+import { factsFor, LOB_VALUE, REGISTRY_SUBJECT, RFP_VALUE, subjectOfRfp, type FactRow } from "./resolve";
 
 const row = (fact_id: string, label: string, value_text: string, source = "registry", value_number: number | null = null): FactRow => ({
   fact_id,

@@ -6,7 +6,8 @@ import { content_items, type GovernanceFlag } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { extractNumbers, numberCheck } from "@/lib/governance/numbers";
-import { CERTIFICATIONS_LABEL, factsFor, REGISTRY_SUBJECT, type FactCandidate } from "@/lib/facts/resolve";
+import { factsFor, REGISTRY_SUBJECT, type FactCandidate } from "@/lib/facts/resolve";
+import { CERTIFICATIONS_LABEL } from "@/lib/governance/certifications-fact";
 import { rawClient } from "@/lib/retrieve/fts";
 import { linksFromFlags, writeLinks, type FactLink } from "./fact-links";
 

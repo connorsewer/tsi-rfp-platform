@@ -34,9 +34,9 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 const list = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const gateWords = (labels: string[]) => (labels.length === 1 ? `Gate ${labels[0]}` : `Gates ${list(labels)}`);
 
-/** The department a gate's category suggests: the active department with that key, or null when it was archived. */
-export function suggestedDepartment(db: Db, gateCategory: string | null, rowCategory: string | null): { department_id: string; name: string } | null {
-  const key = expertGroup(gateCategory, rowCategory);
+/** The department a row's category suggests for its gate (D-578: the row's, never the gate's): the active department with that key, or null when it was archived. */
+export function suggestedDepartment(db: Db, rowCategory: string | null): { department_id: string; name: string } | null {
+  const key = expertGroup(rowCategory);
   const d = activeDepartments(db).find((x) => x.key === key);
   return d ? { department_id: d.department_id, name: d.name } : null;
 }
@@ -93,7 +93,8 @@ export function planDepartmentSend(
     const g = gates.get(r.requirement_id);
     if (!g || g.final_disposition === "not_a_gate") skipped.push({ label, why: "not_a_gate" });
     else if (!openGate(g)) skipped.push({ label, why: "decided" });
-    else if (input.suggested_only && suggestedDepartment(db, g.gate_category, r.category)?.department_id !== d.department_id) skipped.push({ label, why: "not_suggested" });
+    // D-578: the row's Expert when a person chose a department, else the department the row's category suggests.
+    else if (input.suggested_only && (r.expert_set_by && r.expert_department_id ? r.expert_department_id : suggestedDepartment(db, r.category)?.department_id) !== d.department_id) skipped.push({ label, why: "not_suggested" });
     else if (open.has(r.requirement_id)) skipped.push({ label, why: "already_with" });
     else items.push({ requirement_id: r.requirement_id, label });
   }
