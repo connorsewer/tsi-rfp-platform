@@ -109,13 +109,10 @@ export interface ExportGate {
 /** Every gate the Gates view lists, in the view's order, with what the export needs. */
 export function gatesOf(rows: readonly RequirementView[], keyOf?: (department_id: string) => string | null | undefined): ExportGate[] {
   const out: ExportGate[] = [];
-  let section: string | null = null;
   for (const r of rows) {
-    if (r.kind === "heading") {
-      section = r.text.trim() || null;
-      continue;
-    }
-    if (!r.gate || !listedGate(r.gate.disposition)) continue;
+    if (r.kind === "heading" || !r.gate || !listedGate(r.gate.disposition)) continue;
+    // D-578: the full heading path over the gate, as the expert reads it above the gate.
+    const section = r.gate.under;
     out.push({
       id: r.id,
       reference: r.source_label ? r.label : null,
