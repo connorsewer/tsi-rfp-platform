@@ -154,4 +154,15 @@ describe("D-579 where a value comes from is a record, never a gate", () => {
     expect(companyValues(db, fact_id)[0]).toMatchObject({ value_text: "300", reason: null });
     expect(reads()).toBe(readsBefore);
   });
+
+  it("a certification whose words stay the same but whose valid-through day moves is a value change, not a source change", () => {
+    const { db, row } = setup();
+    db.insert(S.facts_registry).values({ fact_id: "iso", label: "ISO 27001", value_text: "ISO 27001: aligned (not certified).", source: "app", governance: "verified", note: "Policy" }).run();
+    db.insert(S.fact_certifications).values({ fact_id: "iso", standard: "iso_27001", status: "aligned", version: null, valid_through: null }).run();
+    const r = changeFactValue(db, { fact_id: "iso", value_text: "ISO 27001: aligned (not certified).", where: "Policy", actor_id: "joana", certification: { status: "aligned", version: null, valid_through: "2027-06-30" } });
+    expect(r.ok).toBe(true);
+    expect(db.select().from(S.fact_certifications).where(eq(S.fact_certifications.fact_id, "iso")).get()?.valid_through).toBe("2027-06-30");
+    expect(row("iso").note).toBe("Policy");
+  });
 });
+

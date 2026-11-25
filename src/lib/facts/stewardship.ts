@@ -6,7 +6,7 @@ import { extractNumbers } from "@/lib/governance/numbers";
 import type { FactRow } from "@/lib/facts/resolve";
 import { fanOutFactChanges } from "@/lib/library/fact-links";
 import { factEdits } from "./edits";
-import { certificationOf, certificationProblem, fieldsFromWords, writeCertification, type CertificationFields, type CertificationRowValue } from "./certification";
+import { certificationOf, certificationProblem, fieldsFromWords, sameCertification, writeCertification, type CertificationFields, type CertificationRowValue } from "./certification";
 import { APP_SOURCE, DEFAULT_REVIEW_DAYS, REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
 import { recordEvent } from "@/lib/domain/events";
 import { txDb } from "@/lib/domain/tx";
@@ -276,10 +276,12 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
   if (!input.actor_id.trim()) return { ok: false, message: "A named person changes a fact." };
   if (!fact) return { ok: false, message: "No registry fact with this id." };
   if (!value_text) return { ok: false, message: "Give the new value." };
-  // D-579: the same value with other words is a source added or corrected, which changes the note only.
-  if (value_text === fact.value_text) return setFactSource(db, { fact_id: fact.fact_id, where: input.where, actor_id: input.actor_id });
   const certBefore = certificationOf(db, fact.fact_id);
   const certAfter: CertificationRowValue | undefined = certBefore && { standard: certBefore.standard, ...(input.certification ?? fieldsFromWords(certBefore, value_text)) };
+  // D-579: the same value with other words is a source added or corrected, which changes the note only. A
+  // certification whose fields change keeps the same words when only an unshown field moves (a valid-through
+  // day on a standard not held), so that is a value change.
+  if (value_text === fact.value_text && (!certBefore || sameCertification(certBefore, certAfter))) return setFactSource(db, { fact_id: fact.fact_id, where: input.where, actor_id: input.actor_id });
   const refused = certAfter && certificationProblem(certAfter);
   if (refused) return { ok: false, message: refused };
   const before = db.select().from(facts_registry).all();
