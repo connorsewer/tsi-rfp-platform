@@ -159,6 +159,17 @@ describe("closing and reopening an RFP by hand, with Undo (D-568)", () => {
     expect(byId(copy.rfp_id)).toMatchObject({ lifecycle_state: "cancelled_closed", zoho_rfp_record_id: null });
   });
 
+  it("puts back the RFP's last-changed time with the stage, so Undo leaves the row as it was", async () => {
+    const { db, worked, byId } = duplicatePair();
+    db.update(S.rfp_opportunities).set({ updated_at: "2026-01-02T03:04:05.000Z" }).where(eq(S.rfp_opportunities.rfp_id, worked.rfp_id)).run();
+    const before = byId(worked.rfp_id);
+    const turn = turnOf(db, worked.rfp_id);
+    await runAction(close, turn, { rfp_id: worked.rfp_id, reason: "withdrawn", note: "" }, { db });
+    expect(byId(worked.rfp_id).updated_at).not.toBe(before.updated_at);
+    expect(undoTurn(db, button("b-1"), turn.turn_id)).toMatchObject({ ok: true });
+    expect(byId(worked.rfp_id)).toEqual(before);
+  });
+
   it("leaves the CRM link with the kept RFP when someone set its deal since", async () => {
     const { db, worked, copy, byId } = duplicatePair();
     const turn = turnOf(db, copy.rfp_id);

@@ -18,7 +18,7 @@ import { recordCrmLink } from "./zoho-import";
  * record the CRM had deleted (D-348) stays: that record's stored copy is gone, and Reopen is the way back.
  */
 
-type Meta = { act?: string; past_deadline?: string; by_hand?: boolean; close_reason?: string; reopened?: boolean; reverses?: string; duplicate_of?: string; crm_moved?: boolean; crm_replaced?: string; crm_before?: CrmBefore; blocker_before?: string | null };
+type Meta = { act?: string; past_deadline?: string; by_hand?: boolean; close_reason?: string; reopened?: boolean; reverses?: string; duplicate_of?: string; crm_moved?: boolean; crm_replaced?: string; crm_before?: CrmBefore; blocker_before?: string | null; updated_at?: string; updated_at_before?: string };
 const metaOf = (e: Pick<WorkflowEventRow, "metadata">) => (e.metadata ?? {}) as Meta;
 
 /** A close or reopen a person or an act made by hand, and not a reverse of one. */
@@ -91,7 +91,9 @@ export const reverseHandMove: Reverser = Object.assign(
     const to = e.previous_state as RfpLifecycleState;
     // The close cleared the RFP's blocker; it comes back while nobody has set another since.
     const blocker = closing && rfp.blocker === null && m.blocker_before ? { blocker: m.blocker_before } : {};
-    db.update(rfp_opportunities).set({ ...blocker, lifecycle_state: to, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    // The last-changed time goes back too, while nothing has changed the RFP since the move (D-568).
+    const untouched = rfp.updated_at === m.updated_at && typeof m.updated_at_before === "string";
+    db.update(rfp_opportunities).set({ ...blocker, lifecycle_state: to, updated_at: untouched ? m.updated_at_before : new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
     appendEvent(db, by.principal, {
       rfp_id: rfp.rfp_id,
       event_type: "rfp.state_changed",

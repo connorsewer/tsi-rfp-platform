@@ -144,6 +144,8 @@ export function closeRfp(
         }
         crmBefore = { record: rfp.zoho_rfp_record_id!, copy_deal: rfp.zoho_deal_id, keep_record: keep.zoho_rfp_record_id, keep_deal: keep.zoho_deal_id, records, filled };
       }
+      // D-568: Undo puts the RFP's last-changed time back while nothing has changed it since.
+      const at = new Date().toISOString();
       transition(tx, {
         rfp_id: rfp.rfp_id,
         from: rfp.lifecycle_state,
@@ -152,8 +154,8 @@ export function closeRfp(
         actor_id: input.actor_id,
         actor_type: "user",
         reason: [label, note || keep?.rfp_name].filter(Boolean).join(": "),
-        metadata: { by_hand: true, close_reason: kind, note: note || null, ...(input.act ? { act: input.act } : {}), blocker_before: rfp.blocker ?? null, ...(keep ? { duplicate_of: keep.rfp_id, crm_moved: moveCrm, ...(keepDead && moveCrm ? { crm_replaced: keep.zoho_rfp_record_id } : {}), ...(crmBefore ? { crm_before: crmBefore } : {}) } : {}) },
-        patch: { blocker: null },
+        metadata: { by_hand: true, close_reason: kind, note: note || null, ...(input.act ? { act: input.act, updated_at_before: rfp.updated_at, updated_at: at } : {}), blocker_before: rfp.blocker ?? null, ...(keep ? { duplicate_of: keep.rfp_id, crm_moved: moveCrm, ...(keepDead && moveCrm ? { crm_replaced: keep.zoho_rfp_record_id } : {}), ...(crmBefore ? { crm_before: crmBefore } : {}) } : {}) },
+        patch: { blocker: null, updated_at: at },
       });
     });
   } catch (e) {
@@ -215,6 +217,7 @@ export function reopenRfp(db: Db, input: { rfp_id: string; actor_id: string; act
   if (!isClosed(rfp.lifecycle_state)) return { ok: false, message: `${rfp.rfp_name} is open.` };
   const closed = closedFrom(db, rfp.rfp_id);
   if (!closed) return { ok: false, message: `${rfp.rfp_name} is open.` };
+  const at = new Date().toISOString();
   try {
     transition(db, {
       rfp_id: rfp.rfp_id,
@@ -224,7 +227,8 @@ export function reopenRfp(db: Db, input: { rfp_id: string; actor_id: string; act
       actor_id: input.actor_id,
       actor_type: "user",
       reason: "Reopened by hand.",
-      metadata: { by_hand: true, reopened: true, ...(input.act ? { act: input.act } : {}), ...(closed.by_hand ? {} : { closed_by_outcome: true }), ...(closed.recorded ? {} : { default_stage: true }) },
+      metadata: { by_hand: true, reopened: true, ...(input.act ? { act: input.act, updated_at_before: rfp.updated_at, updated_at: at } : {}), ...(closed.by_hand ? {} : { closed_by_outcome: true }), ...(closed.recorded ? {} : { default_stage: true }) },
+      patch: { updated_at: at },
     });
   } catch (e) {
     return { ok: false, message: (e as Error).message };
