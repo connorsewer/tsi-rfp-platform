@@ -1,9 +1,5 @@
 {
-<<<<<<<< HEAD:evals/ask/replays/8541f75f69dbcd6f5c620e962ae0fea8.json
- "key": "8541f75f69dbcd6f5c620e962ae0fea8",
-========
  "key": "163a0aad077a282281f5affd8ee5c92d",
->>>>>>>> origin/main:evals/ask/replays/163a0aad077a282281f5affd8ee5c92d.json
  "pages": "b2a455c8101af857",
  "chunks": [
   {
@@ -12,46 +8,26 @@
   },
   {
    "type": "tool-input-start",
-<<<<<<<< HEAD:evals/ask/replays/8541f75f69dbcd6f5c620e962ae0fea8.json
-   "id": "call_64a2c67580dc45cdbf122dae7c533686",
-========
    "id": "call_42c2f3c8db714624a182b4a0b77695af",
->>>>>>>> origin/main:evals/ask/replays/163a0aad077a282281f5affd8ee5c92d.json
    "toolName": "page_read"
   },
   {
    "type": "tool-input-delta",
-<<<<<<<< HEAD:evals/ask/replays/8541f75f69dbcd6f5c620e962ae0fea8.json
-   "id": "call_64a2c67580dc45cdbf122dae7c533686",
-========
    "id": "call_42c2f3c8db714624a182b4a0b77695af",
->>>>>>>> origin/main:evals/ask/replays/163a0aad077a282281f5affd8ee5c92d.json
    "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:16⟩\"}"
   },
   {
    "type": "tool-input-end",
-<<<<<<<< HEAD:evals/ask/replays/8541f75f69dbcd6f5c620e962ae0fea8.json
-   "id": "call_64a2c67580dc45cdbf122dae7c533686"
-  },
-  {
-   "type": "tool-call",
-   "toolCallId": "call_64a2c67580dc45cdbf122dae7c533686",
-========
    "id": "call_42c2f3c8db714624a182b4a0b77695af"
   },
   {
    "type": "tool-call",
    "toolCallId": "call_42c2f3c8db714624a182b4a0b77695af",
->>>>>>>> origin/main:evals/ask/replays/163a0aad077a282281f5affd8ee5c92d.json
    "toolName": "page_read",
    "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:16⟩\"}",
    "providerMetadata": {
     "openai": {
-<<<<<<<< HEAD:evals/ask/replays/8541f75f69dbcd6f5c620e962ae0fea8.json
-     "itemId": "fc_0839a6323f0a8c4d006b058b00269c87d1986afc9377c5c76a"
-========
      "itemId": "fc_0b3edd68668f530d006b0611a37a0887d1b016df4a949592a8"
->>>>>>>> origin/main:evals/ask/replays/163a0aad077a282281f5affd8ee5c92d.json
     }
    }
   },
@@ -91,11 +67,7 @@
    },
    "providerMetadata": {
     "openai": {
-<<<<<<<< HEAD:evals/ask/replays/8541f75f69dbcd6f5c620e962ae0fea8.json
-     "responseId": "resp_0839a6323f0a8c4d006b058aff830887d197192153a56e6bd6",
-========
      "responseId": "resp_0b3edd68668f530d006b0611a2b57087d185a2de2beda1b484",
->>>>>>>> origin/main:evals/ask/replays/163a0aad077a282281f5affd8ee5c92d.json
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
