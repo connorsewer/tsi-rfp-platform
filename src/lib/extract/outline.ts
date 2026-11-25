@@ -59,17 +59,17 @@ function outlineNumbers(label: string | null | undefined): string[] | null {
 }
 
 /**
- * Whether an open heading still holds the next one although its level says it doesn't (Nikki,
- * FAU 2026-10-16: "3 Provider Credentialing" and "3.1 Initial Credentialing" both read as level 4,
- * so 3.1 closed 3 and 3 went missing from the draft). Its number starts the next one's ("3" over
+ * Whether an open heading still holds the next one although its level says it doesn't ("3 Provider
+ * Credentialing" and "3.1 Initial Credentialing" both read as level 4, so 3.1 closed 3 and 3 went
+ * missing from the draft). Its number starts the next one's ("3" over
  * "3.1"), or, when the two don't both carry numbers, it is the row just before with nothing of its
  * own. A heading held only that way holds nothing that way itself, so a run of unnumbered headings
  * at one level nests one deep, not one under the next. Levels still decide everything else:
  * "1. Purpose" under "3.1" stays under it.
  *
- * A numbered heading whose number does not carry on from the numbered heading above it ("2." in a
- * list under "2.2.1") counts a list, not the outline, so it holds nothing by its number: "2.3" after
- * it closes it as its level says (Joana, Maryland 2026-11-25: 2.3 to 2.10 exported a level too deep).
+ * A one-part number that does not carry on from the numbered heading above it ("2." in a list under
+ * "2.2.1") counts a list, not the outline, so it holds nothing by its number: "2.3" after it closes
+ * it as its level says, rather than exporting 2.3 to 2.10 a level too deep.
  */
 function holds<T extends OutlineRow>(open: T, next: T, adjacent: boolean, heldBeside: ReadonlySet<string>, listNumbered: ReadonlySet<string>): "number" | "beside" | null {
   const a = outlineNumbers(open.source_label);
@@ -101,7 +101,7 @@ function walk<T extends OutlineRow>(rows: T[]) {
       const own = outlineNumbers(r.source_label);
       const numberedAbove = [...open].reverse().find((h) => outlineNumbers(h.source_label));
       const above = numberedAbove && outlineNumbers(numberedAbove.source_label)!;
-      if (own && above && !(above.length < own.length && above.every((n, i) => n === own[i]))) listNumbered.add(r.requirement_id);
+      if (own?.length === 1 && above && !(above.length < own.length && above.every((n, i) => n === own[i]))) listNumbered.add(r.requirement_id);
       const parent = open.at(-1);
       levels.set(r.requirement_id, Math.min(Math.max(levelOf(r), parent ? levels.get(parent.requirement_id)! + 1 : 1), MAX_LEVEL));
       open.push(r);

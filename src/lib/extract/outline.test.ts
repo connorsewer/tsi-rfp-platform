@@ -63,7 +63,7 @@ describe("headingPaths", () => {
     expect(headingsToWrite(paths.get("q2")!, written).map((h) => h.requirement_id)).toEqual(["H3", "H31"]);
   });
 
-  it("closes a list's numbered heading at the next section, so 2.3 stays level 2 after a \"2.\" in 2.2.1 (Maryland)", () => {
+  it("closes a list's numbered heading at the next section, so 2.3 stays level 2 after a \"2.\" in 2.2.1", () => {
     const at = (id: string, level: number, label: string | null): OutlineRow => ({ ...row(id, "heading", level), source_label: label });
     const outline = [at("S2", 1, "2"), at("S21", 2, "2.1"), row("q1", "question"), at("S22", 2, "2.2"), at("S221", 3, "2.2.1"), at("L1", 3, "1."), row("q2", "question"), at("L2", 3, "2."), row("q3", "question"), at("S23", 2, "2.3"), row("q4", "question"), at("S231", 3, "2.3.1"), row("q5", "question"), at("S210", 2, "2.10"), row("q6", "question")];
     const paths = headingPaths(outline);
@@ -74,6 +74,12 @@ describe("headingPaths", () => {
     expect(ids("q6")).toEqual(["S2", "S210"]);
     const levels = headingLevels(outline);
     expect(["S2", "S21", "S22", "S23", "S231", "S210"].map((id) => levels.get(id))).toEqual([1, 2, 2, 2, 3, 2]);
+  });
+
+  it("never reads a two-part number as a list, so \"4.1\" under \"3\" still holds \"4.1.1\" when \"4\" was missed", () => {
+    const at = (id: string, level: number, label: string | null): OutlineRow => ({ ...row(id, "heading", level), source_label: label });
+    const paths = headingPaths([at("H3", 1, "3"), at("H41", 2, "4.1"), at("H411", 2, "4.1.1"), row("q1", "question")]);
+    expect(paths.get("q1")!.map((h) => h.requirement_id)).toEqual(["H3", "H41", "H411"]);
   });
 
   it("keeps an unnumbered heading with nothing under it over the same-level heading right after it", () => {
