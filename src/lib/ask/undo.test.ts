@@ -489,6 +489,13 @@ const CASES: Record<
   fact_change_value: { input: () => ({ fact_id: "app-uptime", value_text: "99.5%", where: "Q3 ops report" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   fact_confirm: { input: () => ({ fact_id: "app-uptime", on: null }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   rfp_set_next_step: { input: (s) => ({ rfp_id: s.rfp_id, text: "Waiting on the buyer's addendum", due: "2026-10-30" }), pages: () => ["/rfps"] },
+  // D-568: a hand close, and a reopen of one Neil made by hand earlier.
+  rfp_close: { input: (s) => ({ rfp_id: s.rfp_id, reason: "withdrawn", note: "Out of scope." }), pages: () => ["/rfps", "/today"] },
+  rfp_reopen: {
+    before: async (s) => run(s.db, "rfp_close", { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "button", correlation_id: "b-1" }, { rfp_id: s.rfp_id, reason: "cancelled", note: "" }),
+    input: (s) => ({ rfp_id: s.rfp_id }),
+    pages: () => ["/rfps", "/today"],
+  },
 };
 
 /** A certificate of insurance from the document library, dated by its file name. */
@@ -1012,8 +1019,8 @@ describe("undoTurn", () => {
 
     const fixed = s.db.insert(S.proposed_changes).values({ source: "chat", target_type: "action", target_id: "plan_draw", action: "plan_draw", action_input: {}, preview: { says: "Draw the plan again", shows: null }, versions_read: {}, created_by: JOANA.actor_id, batch_id: turn_id, rfp_id: s.rfp_id, base_version: 0, base_text: "", current_version: 0, proposed_text: "Draw the plan again", decision: "accepted", decided_by: JOANA.actor_id, seal: "x" }).returning().get();
 
-    // D-451: a pressed close stays too, and says it can be reopened rather than that it cannot be undone.
-    s.db.insert(S.proposed_changes).values({ source: "chat", target_type: "action", target_id: "rfp_close", action: "rfp_close", action_input: {}, preview: { says: "Close the RFP", shows: null }, versions_read: {}, created_by: JOANA.actor_id, batch_id: turn_id, rfp_id: s.rfp_id, base_version: 0, base_text: "", current_version: 0, proposed_text: "Close the RFP", decision: "accepted", decided_by: JOANA.actor_id, seal: "x" }).run();
+    // D-451: a pressed mark stays too, and says how it can be changed rather than that it cannot be undone.
+    s.db.insert(S.proposed_changes).values({ source: "chat", target_type: "action", target_id: "sheet_mark", action: "sheet_mark", action_input: {}, preview: { says: "Mark the row", shows: null }, versions_read: {}, created_by: JOANA.actor_id, batch_id: turn_id, rfp_id: s.rfp_id, base_version: 0, base_text: "", current_version: 0, proposed_text: "Mark the row", decision: "accepted", decided_by: JOANA.actor_id, seal: "x" }).run();
 
     const undone = undoTurn(s.db, atButton(), turn_id);
     expect(undone).toMatchObject({
@@ -1021,7 +1028,7 @@ describe("undoTurn", () => {
       reversed: ["Renamed the milestone “Red team review” to “Pink team review”", "Assigned “Draft security answers”"],
       kept: [
         { what: "Draw the plan again", why: "You pressed its card, and it cannot be undone." },
-        { what: "Close the RFP", why: "You pressed its card. You can reopen it on its page." },
+        { what: "Mark the row", why: "You pressed its card. You can change this mark on the row." },
       ],
       message: "Undid 2 changes. 2 changes stay.",
     });
