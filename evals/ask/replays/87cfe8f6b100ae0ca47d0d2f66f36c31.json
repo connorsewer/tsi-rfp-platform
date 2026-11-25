@@ -1,5 +1,5 @@
 {
- "key": "baedb6f51faa0a4580c540ec3d285853",
+ "key": "87cfe8f6b100ae0ca47d0d2f66f36c31",
  "pages": "b2a455c8101af857",
  "chunks": [
   {
@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_003d90d9188b3de9006b06edc3281887d280e203f753e128c2",
+   "id": "msg_0cb307aa892b9fe4006b07734a774487d1b9a30eef03d75b46",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_003d90d9188b3de9006b06edc3281887d280e203f753e128c2",
+     "itemId": "msg_0cb307aa892b9fe4006b07734a774487d1b9a30eef03d75b46",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_003d90d9188b3de9006b06edc3281887d280e203f753e128c2",
-   "delta": "On **Plan & assign**, go to **Who works on it** and press **Change** to set the deal owner. Sadie Adams is the current deal owner. [[/rfps/⟨id:1⟩/plan]]"
+   "id": "msg_0cb307aa892b9fe4006b07734a774487d1b9a30eef03d75b46",
+   "delta": "On **Plan & assign**, find **Who works on it** and press **Change** to set the deal owner. Sadie Adams is the current deal owner. [[/rfps/⟨id:1⟩/plan]]"
   },
   {
    "type": "text-end",
-   "id": "msg_003d90d9188b3de9006b06edc3281887d280e203f753e128c2",
+   "id": "msg_0cb307aa892b9fe4006b07734a774487d1b9a30eef03d75b46",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_003d90d9188b3de9006b06edc3281887d280e203f753e128c2",
+     "itemId": "msg_0cb307aa892b9fe4006b07734a774487d1b9a30eef03d75b46",
      "phase": "final_answer"
     }
    }
@@ -38,36 +38,36 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 20592,
+     "total": 20589,
      "noCache": 3,
-     "cacheRead": 20450,
+     "cacheRead": 20447,
      "cacheWrite": 139
     },
     "outputTokens": {
-     "total": 72,
-     "text": 72,
+     "total": 71,
+     "text": 71,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 20592,
+     "input_tokens": 20589,
      "input_tokens_details": {
-      "cached_tokens": 20450,
+      "cached_tokens": 20447,
       "cache_write_tokens": 139,
       "cache_write_tokens_details": {
        "ttl_30m_tokens": 139,
        "ttl_12h_tokens": 0
       }
      },
-     "output_tokens": 72,
+     "output_tokens": 71,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 20664
+     "total_tokens": 20660
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_003d90d9188b3de9006b06edc2940887d2a31e21312791e13d",
+     "responseId": "resp_0cb307aa892b9fe4006b0773499f9487d1b933fbe63a3eaec4",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
