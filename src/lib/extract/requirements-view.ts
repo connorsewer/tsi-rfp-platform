@@ -1,7 +1,7 @@
 import { openProposalsByGate, proposable } from "@/lib/facts/propose";
 import { removedRows, type RemovedRowView } from "./removed-rows";
 import { madeByPerson } from "./gate-mark";
-import { carriedKind, lessonsFor, taughtLines } from "./learned";
+import { carriedKind, lessonsHeld, taughtLines } from "./learned";
 import { readableLocator } from "@/lib/decide/decision-view";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
@@ -19,7 +19,7 @@ import { passageCoverage } from "@/lib/ingest/passages/store";
 import { lostWords } from "@/lib/text/lost-letters";
 import { textOpenRows } from "./text-check";
 import { latestStepJob } from "@/lib/chain/steps";
-import { headingPaths, inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } from "./outline";
+import { headingPathLine, headingPaths, inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } from "./outline";
 import { fileOfRows, listStates } from "./list-confirm";
 import { twinsOfRows } from "./answer-cell-twins";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
@@ -60,8 +60,6 @@ export interface GateView {
   made_by: { name: string; at: string; via: "row" | "owner" } | null;
   /** D-209: a gate a person made and nobody has decided can be taken off. */
   removable: boolean;
-  /** Undecided and no fact proposal waiting, so a person can change its category (D-209). */
-  recategorizable: boolean;
   /** D-235: the experts asked about this row, oldest first: out on their link, or what they answered. */
   experts: GateExpert[];
   /** D-455: an expert said it is not theirs and nobody said TSI meets it since; it waits for the person who sent it. */
@@ -74,6 +72,8 @@ export interface GateView {
   choice_of: { id: string; name: string } | null;
   /** D-402: the choice the experts named, in the RFP's words, once the gate passed on it. */
   chosen: string | null;
+  /** D-578: the headings the row sits under, as the expert reads them above the gate; null when none. */
+  under: string | null;
 }
 
 export interface GateExpert {
@@ -382,7 +382,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
 
   const proposals = s.part("proposals", () => openProposalsByGate(db, rfp_id));
   const made = s.part("made_by", () => madeByPerson(db, rfp_id));
-  const lessons = s.part("lessons", () => lessonsFor(db, rfp_id));
+  const lessons = s.part("lessons", () => lessonsHeld(db, rfp_id));
   const experts = s.part("row_experts", () => expertsByRow(db, rfp_id, roster));
   // D-271: on a gate, everyone asked about it, sections they confirm whole included, with what each said.
   const asked = s.part("asked", () => askedByGate(db, rfp_id));
@@ -417,7 +417,8 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const goes = s.part("places", () => destinations(db, rfp_id, roster));
   const prints = s.part("prints", () => headingPrints(db, rfp_id, { roster }));
   const wordsSetBy = s.part("question_words", () => reqs.some((r) => r.question_print === false) ? questionPrintSetters(db, rfp_id, roster) : new Map<string, { by: string; at: string }>());
-  const pathsOf = reqs.some((r) => r.question_print === false) ? headingPaths(reqs) : new Map<string, typeof reqs>();
+  // D-578: every gate carries its heading path, so the paths are read whenever the RFP has a gate.
+  const pathsOf = reqs.some((r) => r.question_print === false) || gateByReq.size ? headingPaths(reqs) : new Map<string, typeof reqs>();
   const questionWordsOf = (r: (typeof reqs)[number]): QuestionWordsView | null => {
     if (r.kind !== "question") return null;
     // A person sent the answer outside the Word response, so the setting has nothing to change there.
@@ -483,7 +484,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
             decided_at: g.decided_at,
             notes: g.decision_notes,
             citations: cite(g.source_reference_ids),
-            proposable: proposable(g),
+            proposable: proposable(g, r.category),
             proposed: (() => {
               const p = proposals.get(g.gate_id);
               return p ? { statement: p.statement, by: actorName(p.by, roster), at: p.at } : null;
@@ -493,9 +494,9 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
               return m ? { name: actorName(m.by, roster), at: m.at, via: m.via } : null;
             })(),
             removable: made.has(g.gate_id) && !g.ai_run_id && g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
-            recategorizable: g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
             experts: gateExperts(g),
             ...choicesView(g),
+            under: headingPathLine(pathsOf.get(r.requirement_id) ?? [], r.requirement_id),
           }
         : null,
     };

@@ -55,6 +55,8 @@ describe("send a document to an expert (D-270)", () => {
       [q.requirement_id, "awaiting_response", sent.result.document.expert_document_id],
     ]);
     expect(qs[0].subject).toBe("C.1 Can TSI meet this?");
+    // D-578: the gate says which headings it sits under.
+    expect(qs[0].body.startsWith("Under: ARTICLE 1 PURPOSE\n\n")).toBe(true);
     expect(qs[1].subject).toBe("Ex 1.2: Select all data types that apply.");
     expect(qs[1].ai_run_id).toBeNull();
     expect(db.select().from(expert_desks).all()).toHaveLength(1);

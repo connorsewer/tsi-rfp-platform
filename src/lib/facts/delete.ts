@@ -1,3 +1,4 @@
+import { CERTIFICATIONS_LABEL } from "@/lib/governance/certifications-fact";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
@@ -91,12 +92,9 @@ export function factDeletePreview(db: Db, fact_id: string): FactDeletePreview | 
   };
 }
 
-/** The fact the compliance check compares certification claims against (governance/run.ts). */
-const CERTIFICATIONS = "certifications";
-
 /** Why the fact cannot be deleted, or null when it can. Only Certifications stays (D-553 replaces it). */
 export function whyFactStays(p: FactDeletePreview): string | null {
-  return p.label.trim().toLowerCase() === CERTIFICATIONS ? "The compliance check reads Certifications in every answer, so it cannot be deleted." : null;
+  return p.label.trim().toLowerCase() === CERTIFICATIONS_LABEL.toLowerCase() ? "The compliance check reads Certifications in every answer, so it cannot be deleted." : null;
 }
 
 /** D-574: what deleting does to the answers that state it, said before. Null when none do, or another row of the name still counts. */

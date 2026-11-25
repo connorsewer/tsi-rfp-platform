@@ -1,10 +1,11 @@
 import { and, eq, inArray } from "drizzle-orm";
+import { certificationsText } from "@/lib/governance/certifications-fact";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { content_items, response_items, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "./certifications";
 import { numberCheck } from "./numbers";
-import { certificationsText, subjectOfRfp } from "@/lib/facts/resolve";
+import { subjectOfRfp } from "@/lib/facts/resolve";
 import { promiseCheck, type PromiseSource } from "./promises";
 import { trustFlags } from "./trust";
 import { proseText } from "@/lib/text/rich";
