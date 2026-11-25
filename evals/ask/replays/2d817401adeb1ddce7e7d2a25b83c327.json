@@ -1,0 +1,77 @@
+{
+ "key": "2d817401adeb1ddce7e7d2a25b83c327",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_068f6b05a75e01e3006b06d671bc8487d1833a2758fda211c1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_068f6b05a75e01e3006b06d671bc8487d1833a2758fda211c1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_068f6b05a75e01e3006b06d671bc8487d1833a2758fda211c1",
+   "delta": "Press the card to change **Average speed to answer** from 28 to 24 seconds. It will also check library answers that state the figure. The new value comes from the Q3 contact-center report you described for July through September. [[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_068f6b05a75e01e3006b06d671bc8487d1833a2758fda211c1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_068f6b05a75e01e3006b06d671bc8487d1833a2758fda211c1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14687,
+     "noCache": 3,
+     "cacheRead": 14482,
+     "cacheWrite": 202
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14687,
+     "input_tokens_details": {
+      "cache_write_tokens": 202,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 202
+      },
+      "cached_tokens": 14482
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14745
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_068f6b05a75e01e3006b06d670ea0c87d1829df059c7b244a8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

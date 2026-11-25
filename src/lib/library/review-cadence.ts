@@ -8,7 +8,7 @@ import { outOfDateRead } from "./staleness";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { DAY_MS } from "@/lib/time/day";
 import { tsiDay, tsiDayOf } from "@/lib/time/days";
-import { dueAt } from "./keeping-terms";
+import { dueAt, NEVER, NEVER_CYCLE, type Cycle } from "./keeping-terms";
 
 /**
  * D-023. The library keeps itself current: every approved answer comes round for a recheck on
@@ -35,6 +35,15 @@ export const ENTRY_CADENCE_MONTHS = { monthly: 1, quarterly: 3, semiannual: 6, a
 export type EntryCadence = keyof typeof ENTRY_CADENCE_MONTHS;
 export const ENTRY_CADENCES = Object.keys(ENTRY_CADENCE_MONTHS) as EntryCadence[];
 export const isEntryCadence = (v: unknown): v is EntryCadence => typeof v === "string" && Object.hasOwn(ENTRY_CADENCE_MONTHS, v);
+/** D-576: what a person may set on one entry: a cadence from the list, or Never. */
+export type EntryCycleChoice = EntryCadence | typeof NEVER;
+export const ENTRY_CYCLE_CHOICES: readonly EntryCycleChoice[] = [...ENTRY_CADENCES, NEVER];
+export const isEntryCycleChoice = (v: unknown): v is EntryCycleChoice => v === NEVER || isEntryCadence(v);
+
+/** The entry's cycle: Never when set so (D-576), else its months as `cadenceMonths` reads them. */
+export function entryCycle(domains: string[], entry?: string | null): Cycle {
+  return entry === NEVER ? NEVER_CYCLE : { months: cadenceMonths(domains, entry) };
+}
 
 /** "Every month", "Every 6 months", "Every year", "Every 2 years". */
 export function cadenceWords(months: number): string {
@@ -58,11 +67,15 @@ export function addMonths(iso: string, months: number): string {
   return d.toISOString();
 }
 
-/** When the item is next due: its own date, else its last review plus the cadence, else never. */
+/**
+ * When the item is next due: its own date, else its last review plus the cadence, else never. An entry
+ * on Never (D-576) has no next date: a stored one was set from the old cadence, and comes back with it.
+ */
 export function recheckDue(item: { next_review_due_at: string | null; last_reviewed_at: string | null; domain_tags: string[]; review_cadence?: string | null }): string | null {
+  if (item.review_cadence === NEVER) return null;
   if (item.next_review_due_at) return item.next_review_due_at;
   // D-554: the one due-date sum every Library item uses.
-  return dueAt(item.last_reviewed_at, { months: cadenceMonths(item.domain_tags, item.review_cadence) });
+  return dueAt(item.last_reviewed_at, entryCycle(item.domain_tags, item.review_cadence));
 }
 
 export interface RecheckItem {
@@ -154,7 +167,7 @@ export function earlyRechecks(db: Db): Map<string, Array<{ at: string; why: stri
   return out;
 }
 
-/** The date a recheck made at `at` sets: the cadence from then. */
-export function nextRecheckAfter(at: string, domains: string[], own?: string | null): string {
-  return addMonths(at, cadenceMonths(domains, own));
+/** The date a recheck made at `at` sets: the cadence from then; none for an entry on Never (D-576). */
+export function nextRecheckAfter(at: string, domains: string[], own?: string | null): string | null {
+  return own === NEVER ? null : addMonths(at, cadenceMonths(domains, own));
 }
