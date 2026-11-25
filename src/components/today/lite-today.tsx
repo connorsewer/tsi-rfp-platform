@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Card } from "@/components/tsi/card";
 import { TextLink } from "@/components/tsi/text-link";
 import { buttonVariants } from "@/components/ui/button";
@@ -36,7 +36,7 @@ export function LiteTodayView({ name, today }: { name: string; today: LiteToday 
                 <div className="min-w-0 flex-1">
                   <p className="text-body font-semibold">{r.name}</p>
                   <p className="text-table text-muted-foreground">
-                    {[r.due_at ? `Due ${weekdayMonthDay(r.due_at)}` : "No due date", r.left, r.stage].filter(Boolean).join(" · ")}
+                    {[r.due_at ? `Due ${weekdayMonthDay(r.due_at)}` : "No due date", r.left, r.stage, r.start > 0 ? `${r.start.toLocaleString()} on Start` : null].filter(Boolean).join(" · ")}
                   </p>
                   <p className="mt-1 text-body text-pretty">{r.step}</p>
                 </div>

@@ -16,8 +16,10 @@ import { carryQuietly, carryWhen } from "@/lib/library/carry";
 import { figuresRefusal } from "@/lib/exhibits/figure-rules";
 import { log } from "@/lib/log/logger";
 import { asksAboutGate } from "./gate-verdicts";
-import { isApprovedStatus } from "@/lib/review/approved";
+import { CHECKS_NOT_READ, isApprovedStatus } from "@/lib/review/approved";
+import type { AddedWords } from "@/lib/write/added-words";
 import { reopenWhenUndone, startWhenDone } from "@/lib/export/final-qa-start";
+import { reasonOrNone } from "@/lib/domain/reasons";
 
 /**
  * WO-review item 1. The only writers of `response_items.status` after drafting.
@@ -90,7 +92,7 @@ function staleVersion(db: Db, item: ResponseItemRow): { ok: false; error: string
  * An edit never overwrites a draft: it writes the next version. An approved
  * answer goes back to review, because a reviewer who rewrites it has not approved the new text.
  */
-export function editResponse(db: Db, input: { response_item_id: string; response_text: string; actor_id: string; review?: string } & EventActor): StateResult {
+export function editResponse(db: Db, input: { response_item_id: string; response_text: string; actor_id: string; added?: AddedWords } & EventActor): StateResult {
   const previous = load(db, input.response_item_id);
   if (!previous) return { ok: false, error: "No such answer." };
   if (!input.response_text.trim()) return { ok: false, error: "An edit needs text. Use Send back to return it to drafting." };
@@ -100,7 +102,7 @@ export function editResponse(db: Db, input: { response_item_id: string; response
   // D-459: a picture new to the answer holds the rules Put a picture in holds, whoever saves it.
   const pictures = figuresRefusal(db, { requirement_id: previous.requirement_id, before: previous.response_text, after: input.response_text });
   if (pictures) return { ok: false, error: pictures };
-  return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id, ...(input.review ? { review: input.review } : {}), by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
+  return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id, ...(input.added ? { added: input.added } : {}), by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
 }
 
 /**
@@ -180,8 +182,8 @@ function figureUndo(db: Db, row: ResponseItemRow) {
  */
 function nextVersion(
   db: Db,
-  /** `review`: D-421, words a person added with no source wait for an expert, so the version names the review and waits for it. */
-  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean; figure?: FigureChange; review?: string; by?: EventActor },
+  /** `added`: D-540, words a person added with no source. The edit's event records who added which words; no expert is asked. */
+  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean; figure?: FigureChange; added?: AddedWords; by?: EventActor },
 ): StateResult {
   const { latest, from } = input;
   const at = new Date().toISOString();
@@ -192,8 +194,7 @@ function nextVersion(
       .values({
         // Sources and routing ride along; approval and every check belong to the old text.
         ...from,
-        status: input.review || isApprovedStatus(latest.status) ? "needs_domain_review" : latest.status,
-        ...(input.review ? { required_domain_reviews: [...new Set([...from.required_domain_reviews, input.review])] } : {}),
+        status: isApprovedStatus(latest.status) ? "needs_domain_review" : latest.status,
         owner_approved_by: null,
         owner_approved_at: null,
         final_approved_at: null,
@@ -226,7 +227,7 @@ function nextVersion(
       characters: row.response_text.length,
       ...(input.restored ? { restored_from: from.version, ...restoredInTurn(db, row) } : {}),
       ...(input.figure ? { ...input.figure, ...figureUndo(db, row) } : {}),
-      ...(input.review ? { added_words: true } : {}),
+      ...(input.added ? { added_words: input.added } : {}),
     }, input.by);
     if (input.figure && checkedVersions(db, [latest.response_item_id]).has(latest.response_item_id)) carryChecks(db, latest, row);
     return row;
@@ -289,7 +290,6 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
  * Why Approve refuses this version, in the words it refuses with, or null when it can be approved: already approved, a newer
  * version saved since, or a blocked claim in its words. Ask's always-human card reads it too, so it refuses as the button does.
  */
-export const RED_NEEDS_REASON = "A check found a statement in it that may not be correct, so approve it on Review with your reason.";
 
 export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
   if (isApprovedStatus(item.status)) return "This version is already approved.";
@@ -314,14 +314,26 @@ export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
  * the claim out and approve the new version. A written reason still rides along with an
  * approval over contradicted claims, and it lands in the event ledger.
  */
-export function approveResponse(db: Db, input: { response_item_id: string; actor_id: string; note?: string; override_reason?: string }): StateResult {
+/** What a batch or an agent's approval says when a check doubts a statement: a person approves that one on Review. */
+export const RED_ON_REVIEW = "A check found a statement in it that may not be correct, so approve it on Review.";
+
+/**
+ * `over_doubts` is a person's own Approve on this one answer, where the doubted statements were shown (Review and Ask's
+ * card): it approves over them, with their reason or "No reason given." (D-545, NB-4). A batch, a clean approve or an
+ * agent's request never sets it, so an answer a check doubts is left for a person to read.
+ */
+export function approveResponse(db: Db, input: { response_item_id: string; actor_id: string; note?: string; override_reason?: string; over_doubts?: boolean }): StateResult {
   const item = load(db, input.response_item_id);
   if (!item) return { ok: false, error: "No such answer." };
   const refused = approveRefusal(db, item);
   if (refused) return { ok: false, error: refused };
-  const override = input.override_reason?.trim();
-  // A contradicted statement ships only with the approving person's written reason, whoever calls this.
-  if (!override && item.governance_flags.some((f) => f.verdict === "red")) return { ok: false, error: RED_NEEDS_REASON };
+  // D-545 (NB-4): approving over a statement a check doubts is recorded as an override, with the person's reason or
+  // "No reason given." A blocked claim still refuses above (`approveRefusal`): it is a compliance stop, not a reason.
+  const red = item.governance_flags.some((f) => f.verdict === "red");
+  if (red && !input.over_doubts) return { ok: false, error: RED_ON_REVIEW };
+  const override = red ? reasonOrNone(input.override_reason) : input.override_reason?.trim() || undefined;
+  // D-560: approval never waits on the checks (D-545). The event records whether they had read these words.
+  const checks_read = checkedVersions(db, [item.response_item_id]).has(item.response_item_id);
 
   const at = new Date().toISOString();
   const row = db.transaction((tx) => {
@@ -337,13 +349,16 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
       .returning()
       .get();
 
-    writeEvent(tx, row, "response_item.approved", input.actor_id, item.status, "approved", override ?? input.note ?? null, {
+    // D-560: the Activity entry says so when the checks had not read these words.
+    const said = [override ?? input.note, checks_read ? null : CHECKS_NOT_READ].filter(Boolean).join(" ") || null;
+    writeEvent(tx, row, "response_item.approved", input.actor_id, item.status, "approved", said, {
       requirement_id: row.requirement_id,
       version: row.version,
       override_reason: override ?? null,
       // A blocked claim refuses above, so none is ever approved over; the field stays as older approvals wrote it.
       overridden_flags: [] as string[],
       note: input.note ?? null,
+      checks_read,
     });
     tx.update(requirements).set({ status: "reviewed" }).where(eq(requirements.requirement_id, row.requirement_id)).run();
     withdrawUnsentSignetQuestions(tx, row, input.actor_id);
@@ -433,8 +448,7 @@ export function approveWithoutExpert(
   db: Db,
   input: { response_item_id: string; actor_id: string; reason: string; seen: string[]; override_reason?: string },
 ): { ok: true; response_item: ResponseItemRow; closed: Array<{ sme_question_id: string; name: string | null }> } | { ok: false; error: string } {
-  const reason = input.reason.trim();
-  if (!reason) return { ok: false, error: "Say why it can be approved without the expert. The record keeps your reason." };
+  const reason = reasonOrNone(input.reason);
   const item = load(db, input.response_item_id);
   if (!item) return { ok: false, error: "No such answer." };
   const seen = db.select().from(sme_questions).where(inArray(sme_questions.sme_question_id, input.seen.length ? input.seen : [""])).all();
@@ -449,7 +463,7 @@ export function approveWithoutExpert(
   const at = new Date().toISOString();
   try {
     return db.transaction((tx) => {
-      const approved = approveResponse(tx as unknown as Db, { response_item_id: input.response_item_id, actor_id: input.actor_id, note: reason, override_reason: input.override_reason });
+      const approved = approveResponse(tx as unknown as Db, { response_item_id: input.response_item_id, actor_id: input.actor_id, note: reason, override_reason: input.override_reason, over_doubts: true });
       if (!approved.ok) throw new Error(approved.error);
       const closed: Array<{ sme_question_id: string; name: string | null }> = [];
       for (const q of open) {

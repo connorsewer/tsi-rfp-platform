@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy, Download, Pencil, RotateCcw, ThumbsDown } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
@@ -34,6 +34,7 @@ import { UndoTurn } from "./undo-turn";
 import type { Decided, FlagResult, Part, Pressed, ShownTurn, Undid } from "./use-ask";
 import { isAct, isTool, toolName, WorkLine, type ToolPart } from "./work-line";
 import { attachedLine } from "./attach";
+import { turnOffers } from "./turn-offers";
 
 /**
  * One turn in the conversation: the person's message (with what they pointed at),
@@ -412,9 +413,7 @@ function TurnRow({
 }) {
   const failed = turn.status === "failed";
   const copies = !failed && shown.some((p) => p.kind === "text" || p.kind === "clarify" || p.kind === "card" || p.kind === "block" || p.kind === "block-says");
-  // A failed turn's Edit sits in its ending, beside Retry, as "Edit and retry".
-  const edits = !readOnly && !failed && latest && idle;
-  const again = !readOnly && !failed && idle && !acted && (turn.status === "done" || turn.status === "stopped") && !shown.some((p) => p.kind === "card");
+  const { edits, again } = turnOffers({ status: turn.status, readOnly: !!readOnly, latest, idle, acted, card: shown.some((p) => p.kind === "card") });
   // "This was wrong" is the owner's, on an answer that finished; a flag already made keeps the row showing, so it is never a hidden state.
   const wrong = !readOnly && (turn.status === "done" || turn.status === "stopped");
   const [asking, setAsking] = useState(false);

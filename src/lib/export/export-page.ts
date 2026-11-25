@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { package_items, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { crmPreview } from "@/lib/export/crm";
+import { hasWords } from "@/lib/export/answers-out";
 import { lastEvent, type ExportEventRow } from "@/lib/export/paths";
 import { documentImportsFor } from "@/lib/export/upload";
 import { questionStates } from "@/lib/review/question-done";
@@ -40,7 +41,8 @@ export function exportPage(db: Db, rfp_id: string) {
     // D-431: a questionnaire whose buyer's file is gone from this site cannot be filled, so the row says it cannot be filled and offers no download.
     .map((q) => ({ ...q, stored: sourceStored(q.storage_reference) }));
 
-  // S-02: the pre-flight. Questions without an approved answer, and questionnaire cells that would go out empty.
+  // S-02: the pre-flight. Questions without an approved answer, and questionnaire cells that would go out empty
+  // (D-565: a cell goes out with any answer that has words, approved or not).
   const latest = latestResponses(db, rfp_id);
   const reqs = db.select({ id: requirements.requirement_id, kind: requirements.kind, slot: requirements.answer_slot, type: requirements.response_type, sheet_mark: requirements.sheet_mark, sheet_cost: requirements.sheet_cost, status: requirements.status }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
   const questions = reqs.filter((r) => r.kind === "question");
@@ -49,7 +51,8 @@ export function exportPage(db: Db, rfp_id: string) {
   const approved = (id: string) => done.has(id);
   const open = questions.filter((q) => !approved(q.id));
   const undrafted = open.filter((q) => !latest.get(q.id) || latest.get(q.id)!.status === "not_started").length;
-  const emptySlots = questionnaires.length > 0 ? reqs.filter((r) => r.slot && !approved(r.id)).length : 0;
+  const goesOut = (id: string) => { const a = latest.get(id); return !!a && hasWords(a); };
+  const emptySlots = questionnaires.length > 0 ? reqs.filter((r) => r.slot && !approved(r.id) && !goesOut(r.id)).length : 0;
   // D-451: rows of the buyer's spreadsheet with no X yet, and marked rows whose additional cost nobody answered. Neither blocks a download.
   const marks = questionnaires.length > 0 ? markGaps(reqs.map((q) => ({ answer_slot: q.slot, sheet_mark: q.sheet_mark, sheet_cost: q.sheet_cost, status: q.status }))) : { unmarked: 0, no_cost: 0 };
 

@@ -71,7 +71,6 @@ export const GATES_EXPORT_ACTIONS = {
     undo: "none",
     back: { outside: "The file or text is with the person, outside Signet, and the record only notes it." },
     input,
-    rfp: (i) => i.rfp_id,
     pressRecordsNothing: (i) => i.format !== "text",
     preview: (i, { db, principal }) => {
       const p = picked(db, i, principal.actor_id);

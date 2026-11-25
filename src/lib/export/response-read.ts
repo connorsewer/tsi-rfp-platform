@@ -6,7 +6,7 @@ import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import type { ChargeFields } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { COMPANY, TSI_COMPANIES } from "@/lib/rfp/entity";
-import { latestResponses } from "@/lib/domain/latest-version";
+import { answersOut } from "./answers-out";
 import { jobs, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { isJobLive, withExpiry } from "@/lib/extract/jobs";
 import { labelFixer } from "@/lib/rfp/source-label";
@@ -44,18 +44,12 @@ interface Answer {
   approved: boolean;
 }
 
-/** Every approved latest answer in question order, as the buyer will read it (no citation markers, no marks). */
-export function approvedAnswers(db: Db, rfp_id: string): Answer[] {
-  return answersOf(db, rfp_id, true);
-}
-
-/** Every answer with words in it, approved or not, in question order: what the response says so far. */
+/**
+ * Every answer with words in it, approved or not, in question order: what the response says so far, and what the
+ * buyer will read (D-565), with no citation markers and no marks.
+ */
 export function draftedAnswers(db: Db, rfp_id: string): Answer[] {
-  return answersOf(db, rfp_id, false);
-}
-
-function answersOf(db: Db, rfp_id: string, approvedOnly: boolean): Answer[] {
-  const latest = latestResponses(db, rfp_id, { approvedOnly });
+  const latest = answersOut(db, rfp_id);
   const fix = labelFixer(db, rfp_id);
   return db
     .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
@@ -66,7 +60,7 @@ function answersOf(db: Db, rfp_id: string, approvedOnly: boolean): Answer[] {
     .flatMap((q) => {
       const a = latest.get(q.id);
       const text = a ? proseText(withoutMarkers(a.response_text)) : "";
-      return a && (approvedOnly || (a.status !== "not_started" && text.trim())) ? [{ requirement_id: q.id, label: fix(q.label) ?? `#${q.ordinal + 1}`, version: a.version, text, approved: isApprovedStatus(a.status) }] : [];
+      return a && text.trim() ? [{ requirement_id: q.id, label: fix(q.label) ?? `#${q.ordinal + 1}`, version: a.version, text, approved: isApprovedStatus(a.status) }] : [];
     });
 }
 
@@ -139,7 +133,7 @@ export interface ResponseRead {
 }
 
 export function responseRead(db: Db, rfp_id: string): ResponseRead {
-  const answers = approvedAnswers(db, rfp_id);
+  const answers = draftedAnswers(db, rfp_id);
   const last = lastRead(db, rfp_id);
   const job = latestJob(db, rfp_id);
   const failed = job?.status === "failed" && (!last || job.created_at > last.at) ? (job.error ?? "The read did not finish.") : null;
@@ -152,11 +146,11 @@ export function responseRead(db: Db, rfp_id: string): ResponseRead {
   };
 }
 
-/** One AI read of every approved answer, kept as a `final_qa.read` event. Throws what the gateway throws. */
+/** One AI read of every answer the buyer will read (D-565: approved or not), kept as a `final_qa.read` event. Throws what the gateway throws. */
 export async function readWholeResponse(db: Db, gateway: Pick<AiGateway, "generate">, rfp_id: string, actor_id: string, correlation_id: string): Promise<ReadRecord> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) throw new Error("No such RFP.");
-  const answers = approvedAnswers(db, rfp_id);
+  const answers = draftedAnswers(db, rfp_id);
   const hash = answersHash(answers);
   let findings: ReadFinding[] = [];
   if (answers.length > 1) {

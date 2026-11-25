@@ -31,7 +31,6 @@ export const DRAFT_ACTIONS = {
     who: "writer",
     undo: "reversed",
     input: z.object({ rfp_id }),
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`],
     // It refuses as the button does, so no card is made that couldn't run. The questions it would draft and the cost it
     // states are what the card read: a press after either moved draws it again and refuses moved_on.

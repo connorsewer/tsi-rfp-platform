@@ -43,7 +43,7 @@ describe("Read again after the PDF reader's version went up", () => {
     for (const r of worked) db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, response_text: "Draft.", edited_by: "joana" }).run();
     const textsBefore = db.select({ t: requirements.requirement_text }).from(requirements).all().map((r) => r.t).sort();
 
-    // Read again cuts the file with today's reader (pdfjs-layout@2).
+    // Read again cuts the file with today's reader (pdfjs-layout@3).
     await rereadRequirements(db, gateway, rfp.rfp_id, "c2", "nikki.parker");
     const reads = db.select({ id: document_passages.passage_id }).from(document_passages).all().map((p) => p.id).sort();
     expect(reads).toEqual(idsBefore);

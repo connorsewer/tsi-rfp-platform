@@ -1,13 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { textHash32 } from "@/lib/text/hash";
-import { eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { effectiveFacts, extractNumbers, numberCheck } from "@/lib/governance/numbers";
 import { rawClient } from "@/lib/retrieve/fts";
-import { certificationsFact, linksFromFlags, writeLinks, type FactLink } from "./fact-links";
+import { linksFromFlags, writeLinks, type FactLink } from "./fact-links";
+import { certificationsFact } from "@/lib/governance/certifications-fact";
 import { factKeywords } from "./fact-words";
 import { readOf, refiltered, wordRules } from "./facts-refilter";
 
@@ -65,11 +66,6 @@ function factSentences(text: string, keywords: string[]): string {
   return (text.match(/[^.!?\n]+(?:[.!?](?=\s|$)|$)?/g) ?? []).filter((s) => /\d/.test(s) && re.test(s)).join("\n");
 }
 
-export function certificationsRow(db: Db): string | undefined {
-  const rows = db.select().from(facts_registry).where(eq(facts_registry.label, "Certifications")).all();
-  return (rows.find((r) => r.source === "demo_overlay") ?? rows[0])?.value_text;
-}
-
 export { FACTS_CHECK_RULES, keptFlags } from "./facts-flags";
 import { FACTS_CHECK_RULES } from "./facts-flags";
 import { isRetired } from "@/lib/domain/trust-sets";
@@ -83,11 +79,11 @@ export async function checkLibraryFacts(
   const now = (opts.now ?? new Date()).toISOString();
   const maxJudge = opts.maxJudgeCalls ?? 3_000;
   const report: FactsCheckReport = { correlation_id, considered: 0, checked: 0, already: 0, refiltered: 0, flagged: 0, red: 0, blocked: 0, amber: 0, judge_calls: 0, stopped: null, fallback: false };
-  const row = certificationsRow(db);
   const registry = db.select().from(facts_registry).all();
   const keywords = factKeywords(effectiveFacts(registry));
   const certFact = certificationsFact(registry);
   const rules = wordRules(registry);
+  const row = certFact?.value_text;
 
   const rows = db
     .select({ id: content_items.content_item_id, body: content_items.content_text_or_reference, hash: content_items.content_hash, trust: content_items.trust_status, usage: content_items.usage_count, meta: content_items.metadata })

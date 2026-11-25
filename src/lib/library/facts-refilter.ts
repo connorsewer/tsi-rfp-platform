@@ -6,7 +6,8 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { textHash32 } from "@/lib/text/hash";
 import { log } from "@/lib/log/logger";
-import { certificationsFact, linksFromFlags, writeLinks, type FactLink } from "./fact-links";
+import { certificationsFact } from "@/lib/governance/certifications-fact";
+import { linksFromFlags, writeLinks, type FactLink } from "./fact-links";
 import { namedFlags, namesFact, ownWords } from "./fact-words";
 import { FACTS_CHECK_RULES, keptFlags } from "./facts-flags";
 

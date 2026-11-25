@@ -17,6 +17,7 @@ import { domainTagsFor } from "@/lib/retrieve/domains";
 import { keepSeparate } from "@/lib/retrieve/refine";
 import { createReviewRequest } from "@/lib/review/review-links";
 import { endOfDayOrNull } from "@/lib/time/zone";
+import { mayEdit } from "@/lib/auth/may";
 import { bulkAssignOwner, bulkRetag, bulkSetReviewDate, bulkTrustDecision, undoBulkChange, BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, type TagField } from "./bulk";
 import { TAG_VALUES } from "./bulk-choices";
 import { cleanupStatus, latestCleanupJob, startCleanup } from "./cleanup-run";
@@ -26,7 +27,7 @@ import { decideEditProposal, editProposals, lastEditSweep, runEditProposalSweep 
 import { acceptSuggestions, editAndApprove, openSuggestions, replaceEntry, setEntryRecheck, setEntryTags, setEntryType, SETTABLE_TYPES } from "./entry-acts";
 import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches } from "./inbox";
 import { batchSummary, confirmApprovals, othersApprovals, takenFromRfps, undoCarry } from "./carry";
-import { assignContentOwner } from "./owner";
+import { assignContentOwner, assignContentWriter } from "./owner";
 import { archiveView, assignView, checkArchive, checkAssign, checkView, cleanParams, listViews, saveView, VIEW_NAME_MAX, type ViewActor } from "./views";
 import { acceptEveryOwnerSuggestion, acceptOwnerSuggestions, everySuggested, suggestedEntries } from "./owner-suggest";
 import { createReviewPacket } from "./recheck-packets";
@@ -35,6 +36,7 @@ import { RESTRICTED_REASONS, restrictedOf, restrictedWords, setRestricted } from
 import { oneClientMark, oneClientRead, setOneClient } from "./one-client";
 import { DOCUMENT_ENTITIES, planDocumentDetails, setDocumentDetails, type DocumentEntity } from "./document-details";
 import { ENTRY_CADENCES, isEntryCadence } from "./review-cadence";
+
 import { isJobLive } from "@/lib/extract/jobs";
 import { reviewDateIso } from "./bulk";
 import { verdictsFor } from "./expert-verdicts";
@@ -100,11 +102,27 @@ function ownerPreview(db: Db, i: { content_item_id: string; owner_id: string | n
   const owner = i.owner_id?.trim() || null;
   const name = owner ? nameOf(db, owner) : null;
   if (owner && !name) return nope("That person is not in the roster.");
-  if ((item.owner_id ?? null) === owner) return nope("That is already the owner.");
+  if ((item.owner_id ?? null) === owner) return nope("That is already the expert.");
   return {
-    says: owner ? `Make ${name} the owner of ${titled(item)}` : `Clear the owner of ${titled(item)}`,
+    says: owner ? `Make ${name} the expert on ${titled(item)}` : `Clear the expert on ${titled(item)}`,
     shows: { entry: item.title, before: item.owner_id ? (nameOf(db, item.owner_id) ?? item.owner_id) : null, after: name },
     versions: { [`content_items:${item.content_item_id}`]: digest(item.owner_id) },
+    ...fromOf([item]),
+  };
+}
+
+/** D-554. The writer keeps the entry up to date; one person, or nobody. */
+function writerPreview(db: Db, i: { content_item_id: string; writer_id: string | null }): Preview {
+  const item = entryOf(db, i.content_item_id);
+  if (!item) return nope(MISSING);
+  const writer = i.writer_id?.trim() || null;
+  const name = writer ? nameOf(db, writer) : null;
+  if (writer && !name) return nope("That person is not in the roster.");
+  if ((item.writer_id ?? null) === writer) return nope("That is already the writer.");
+  return {
+    says: writer ? `Make ${name} the writer of ${titled(item)}` : `Clear the writer of ${titled(item)}`,
+    shows: { entry: item.title, before: item.writer_id ? (nameOf(db, item.writer_id) ?? item.writer_id) : null, after: name },
+    versions: { [`content_items:${item.content_item_id}:writer`]: digest(item.writer_id) },
     ...fromOf([item]),
   };
 }
@@ -232,7 +250,10 @@ function restrictedPreview(db: Db, i: { content_item_id: string; restricted: boo
   };
 }
 
-function editPreview(db: Db, i: { content_item_id: string; title?: string | null; body: string; base_version?: number | null }, approving = false): Preview {
+/** Which of the two ways to save an entry's new words: saved alone, or saved and approved in one act. */
+type EditAct = "save" | "save_and_approve";
+
+function editPreview(db: Db, i: { content_item_id: string; title?: string | null; body: string; base_version?: number | null }, act: EditAct): Preview {
   const item = entryOf(db, i.content_item_id);
   if (!item) return nope(MISSING);
   if (i.base_version != null && i.base_version !== item.version) return nope(`Someone saved version ${item.version} while you were editing. Reload to see it, then edit again.`);
@@ -240,6 +261,7 @@ function editPreview(db: Db, i: { content_item_id: string; title?: string | null
   if (!body) return nope("An entry needs text.");
   const title = i.title?.trim() || item.title;
   if (title === item.title && body === item.content_text_or_reference) return nope("Nothing changed, so no version was written.");
+  const approving = act === "save_and_approve";
   if (approving && !isApproved(item.trust_status)) return nope("Only an approved entry can be saved and approved in one step.");
   const back = !approving && isApproved(item.trust_status) ? ", and send it back to review until someone approves the new words" : "";
   return {
@@ -556,17 +578,34 @@ const TRUST_PERSON = [
 export const LIBRARY_ACTIONS = {
   library_entry_set_owner: defineAction({
     name: "library_entry_set_owner",
-    title: "Set a library entry's owner",
-    describe: "Names the person who owns a library entry and keeps it true, or clears its owner.",
+    title: "Set a library entry's expert",
+    describe: "Names the expert who gives a library entry its content and signs it off, or clears its expert.",
     class: "do",
-    who: "writer",
+    who: "keeper",
     undo: "reversed",
-    input: z.object({ content_item_id, owner_id: z.string().min(1).nullable().describe("The owner's id, from the People list or app_search, or null for no owner."), reason }),
+    input: z.object({ content_item_id, owner_id: z.string().min(1).nullable().describe("The expert's id, from the People list or app_search, or null for no expert."), reason }),
     refresh: (i) => [...entryPages(i.content_item_id), "/content/owners"],
     preview: (i, { db }) => ownerPreview(db, i),
     run: (i, { db, principal }) => {
       const r = assignContentOwner(db, { content_item_id: i.content_item_id, owner_id: i.owner_id, actor_id: principal.actor_id, reason: i.reason ?? undefined });
-      return r.ok ? ({ ok: true, message: r.owner_id ? "Owner saved." : "Owner cleared." } satisfies Said) : nope(r.message);
+      return r.ok ? ({ ok: true, message: r.owner_id ? "Expert saved." : "Expert cleared." } satisfies Said) : nope(r.message);
+    },
+  }),
+
+  /** D-554. The writer keeps a library entry up to date: one person, or nobody. */
+  library_entry_set_writer: defineAction({
+    name: "library_entry_set_writer",
+    title: "Set a library entry's writer",
+    describe: "Names the writer who keeps a library entry up to date, or clears its writer.",
+    class: "do",
+    who: "keeper",
+    undo: "reversed",
+    input: z.object({ content_item_id, writer_id: z.string().min(1).nullable().describe("The writer's id, from the People list or app_search, or null for no writer.") }),
+    refresh: (i) => [...entryPages(i.content_item_id), "/content/owners"],
+    preview: (i, { db }) => writerPreview(db, i),
+    run: (i, { db, principal }) => {
+      const r = assignContentWriter(db, { content_item_id: i.content_item_id, writer_id: i.writer_id, actor_id: principal.actor_id });
+      return r.ok ? ({ ok: true, message: r.writer_id ? "Writer saved." : "Writer cleared." } satisfies Said) : nope(r.message);
     },
   }),
 
@@ -691,7 +730,7 @@ export const LIBRARY_ACTIONS = {
     title: "Set when a library entry is rechecked",
     describe: "Sets a library entry's next recheck date, how often it is checked again, or both.",
     class: "do",
-    who: "writer",
+    who: "keeper",
     undo: "reversed",
     input: z.object({
       content_item_id,
@@ -785,7 +824,7 @@ export const LIBRARY_ACTIONS = {
     undo: "reversed",
     input: z.object({ content_item_id, ...words }),
     refresh: (i) => entryPages(i.content_item_id),
-    preview: (i, { db }) => editPreview(db, i),
+    preview: (i, { db }) => editPreview(db, i, "save"),
     run: (i, { db, principal }) => {
       const r = editContentItem(db, { content_item_id: i.content_item_id, title: i.title ?? undefined, body: i.body, note: i.note ?? undefined, base_version: i.base_version ?? undefined, actor_id: principal.actor_id, entry_save: true });
       if (!r.ok) return nope(r.message);
@@ -795,12 +834,12 @@ export const LIBRARY_ACTIONS = {
 
   library_bulk_set_owner: defineAction({
     name: "library_bulk_set_owner",
-    title: "Set the owner of several library entries",
-    describe: "Names one owner for several library entries at once, or clears their owner.",
+    title: "Set the expert of several library entries",
+    describe: "Names one expert for several library entries at once, or clears their expert.",
     class: "do",
-    who: "writer",
+    who: "keeper",
     undo: "reversed",
-    input: z.object({ content_item_ids, owner_id: z.string().min(1).nullable().describe("The owner's id, from the People list or app_search, or null for no owner."), reason }),
+    input: z.object({ content_item_ids, owner_id: z.string().min(1).nullable().describe("The expert's id, from the People list or app_search, or null for no expert."), reason }),
     refresh: library,
     preview: (i, { db }) => bulkOwnerPreview(db, i),
     run: (i, { db, principal }) => {
@@ -836,7 +875,7 @@ export const LIBRARY_ACTIONS = {
     title: "Set the next review date of several library entries",
     describe: "Sets, or clears, the next review date of several library entries at once.",
     class: "do",
-    who: "writer",
+    who: "keeper",
     undo: "reversed",
     input: z.object({ content_item_ids, date: z.string().nullable().describe("The date as YYYY-MM-DD, or null to clear it."), reason }),
     refresh: library,
@@ -849,10 +888,10 @@ export const LIBRARY_ACTIONS = {
 
   library_owners_accept_suggestions: defineAction({
     name: "library_owners_accept_suggestions",
-    title: "Take the expert map's owners for a person",
-    describe: "Makes a person the owner of the unowned library entries the expert map suggests for them, or only the ones named.",
+    title: "Take the expert map's suggestions for a person",
+    describe: "Makes a person the expert on the library entries with no expert that the expert map suggests for them, or only the ones named.",
     class: "do",
-    who: "writer",
+    who: "keeper",
     undo: "reversed",
     input: z.object({ person_id, content_item_ids: z.array(z.string().min(1)).nullish().describe("Only these suggested entries, from the Owners page, or null for every one.") }),
     refresh: () => ["/content", "/content/owners"],
@@ -865,10 +904,10 @@ export const LIBRARY_ACTIONS = {
 
   library_owners_accept_every_suggestion: defineAction({
     name: "library_owners_accept_every_suggestion",
-    title: "Take every owner the expert map suggests",
-    describe: "Makes each expert the owner of the unowned library entries the expert map suggests for them, every expert at once.",
+    title: "Take every expert the expert map suggests",
+    describe: "Makes each person the expert on the library entries with no expert that the expert map suggests for them, every expert at once.",
     class: "do",
-    who: "writer",
+    who: "keeper",
     undo: "reversed",
     input: z.object({}),
     refresh: () => ["/content", "/content/owners"],
@@ -1016,6 +1055,7 @@ export const LIBRARY_ACTIONS = {
       rfp_id: z.string().min(1).describe("The RFP's id, from the same page."),
       response_item_ids: z.array(z.string().min(1)).max(1000).nullish().describe("The answers the person was shown, so none approved since is taken; null for the batch as it stands."),
     }),
+    closedOk: true,
     refresh: () => ["/content", "/content/inbox"],
     preview: (i, { db, principal }) => carryConfirmPreview(db, i, principal.actor_id),
     lasting: "The library keeps the versions and entries it took; each can be taken back from the From RFPs page.",
@@ -1160,7 +1200,7 @@ export const LIBRARY_ACTIONS = {
       { name: "body", label: "The entry's words" },
     ],
     refresh: (i) => [...entryPages(i.content_item_id), "/content/review"],
-    preview: (i, { db }) => editPreview(db, i, true),
+    preview: (i, { db }) => editPreview(db, i, "save_and_approve"),
     run: (i, { db, principal }) => {
       const r = editAndApprove(db, {
         content_item_id: i.content_item_id,
@@ -1355,10 +1395,11 @@ export const LIBRARY_ACTIONS = {
     name: "library_bulk_undo",
     title: "Undo a bulk change to the library",
     class: "line",
-    who: "writer",
+    // D-554: anyone signed in undoes a batch of experts or review dates; a batch with topics or trust decisions stays an editor's (undoBulkChange).
+    who: "keeper",
     undo: "none",
     input: z.object({ batch_id: z.string().min(1) }),
     refresh: library,
-    run: (i, { db, principal }) => undoBulkChange(db, { batch_id: i.batch_id, actor_id: principal.actor_id }),
+    run: (i, { db, principal }) => undoBulkChange(db, { batch_id: i.batch_id, actor_id: principal.actor_id, may_edit: mayEdit(principal.role) }),
   }),
 };

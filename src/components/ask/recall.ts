@@ -52,3 +52,13 @@ export function recall(questions: readonly string[], at: Recalled | null, draft:
   if (index < questions.length) return { at: { ...from, index, text: questions[index] }, draft: questions[index] };
   return { at: null, draft: from.before };
 }
+
+/**
+ * What a key does in the composer once no menu has taken it: Tab takes the ghost's words, ↑ and ↓ are recall's, and
+ * only Enter sends. Recall only puts a question in the draft: it never sends one by itself.
+ */
+export function composerKey(key: string, ghost: boolean): "ghost" | "recall" | "send" | null {
+  if (key === "Tab" && ghost) return "ghost";
+  if (key === "ArrowUp" || key === "ArrowDown") return "recall";
+  return key === "Enter" ? "send" : null;
+}

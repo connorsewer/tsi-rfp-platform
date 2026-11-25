@@ -63,6 +63,14 @@ export async function register() {
   // The nightly retention purge, queued after 4 a.m. on the team's clock. Imported here,
   // inside the Node-only branch, so the edge build never traces better-sqlite3.
   scheduleRetention(await import("@/lib/retention/purge"), getDb);
+  // The Library Inbox's matches are kept in the database; work out the ones it lacks in the background, so the first
+  // pages after a deploy read them instead of working out every candidate inside a request.
+  setTimeout(() => {
+    void import("@/lib/library/inbox")
+      .then(({ warmInboxMatches }) => warmInboxMatches(getDb()))
+      .then((n) => n && log.info("library", "inbox matches worked out at start", { items: n }))
+      .catch((err) => log.error("library", "inbox matches warm-up failed", { err }));
+  }, 2_000).unref();
   // D-386: a program the app starts that the image lacks fails only when someone uses that feature, so say it at start.
   setTimeout(() => {
     void import("@/lib/shell/outside-programs").then(({ missingPrograms }) => {

@@ -61,7 +61,7 @@ export function AddFilesDialog({
   /** Requirements are already read: a file ticked to read waits for Read the RFP again. */
   hasRequirements?: boolean;
   /** Read the RFP again, offered in the result when a ticked file waits for it. A writer's act. */
-  reread?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
+  reread?: (rfp_id: string, anyway?: boolean) => Promise<{ ok: boolean; message: string; anyway?: boolean }>;
   /** D-524: the files a new one may replace (no later file replaces them yet). Replaces shows only when there are some. */
   earlier?: ReplaceCandidate[];
   /** D-524: change what an added file replaces, after it is added (package_file_replaces, with its Undo). */

@@ -108,6 +108,8 @@ describe("erasePerson", () => {
     const othersBefore = db.all(sql`select * from ask_turns where turn_id = ${untouched.turn_id}`).concat(db.all(sql`select * from ask_parts where turn_id = ${untouched.turn_id}`));
     const eventsBefore = new Map(db.select().from(S.workflow_events).all().map((e) => [e.sequence, JSON.stringify(e)] as const));
 
+    // An Inbox match stored with an entry's words that name her.
+    db.run(sql`insert into held_matches (name, key, stamp, match, put_at) values ('inbox@1', 'k', 's', '{"body":"Maya Chen leads the team."}', 0)`);
     const r = erasePerson(db, { person_id: maya.person_id, actor_id: "nikki.parker", confirm: "maya chen" }, NOW, null);
     expect(r).toMatchObject({ ok: true });
     const placeholder = r.ok ? r.placeholder : "";

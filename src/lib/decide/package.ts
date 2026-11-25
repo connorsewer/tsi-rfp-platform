@@ -244,11 +244,7 @@ export async function generateDecisionPackage(
       actor_id: ACTOR_ID,
       reason: `Waiting on a pursue decision from ${row.required_decision_owner_id}.`,
       metadata: { decision_due_at },
-      patch: {
-        decision_state: "owner_review_needed",
-        next_action: "Record the pursue decision",
-        next_action_due_at: decision_due_at,
-      },
+      patch: { decision_state: "owner_review_needed" },
     });
   }
 

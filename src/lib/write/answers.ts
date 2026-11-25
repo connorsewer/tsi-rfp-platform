@@ -1,5 +1,5 @@
 import { questionStates } from "@/lib/review/question-done";
-import { addedWordsOf } from "./added-words";
+import { addedWordsShown } from "./added-words";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { restrictedIds, restrictedWords } from "@/lib/library/restricted";
 import type { Db } from "@/lib/domain/db";
@@ -17,7 +17,7 @@ import { byLabel, labelFixer } from "@/lib/rfp/source-label";
 import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline";
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
 import { boxesOf } from "./checkbox-options";
-import { costLabel } from "@/lib/export/sheet-mark-words";
+import { costLabel, markChoices } from "@/lib/export/sheet-mark-words";
 import { peopleNames } from "@/lib/people/roster";
 
 /**
@@ -189,6 +189,7 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
             cost_by: q.sheet_cost_by,
             cost_at: q.sheet_cost_at,
             cost_label: q.answer_slot.marks.cost ? costLabel(q.answer_slot.marks) : null,
+            choices: markChoices(q.answer_slot.marks),
           }
         : null,
       character_limit: q.character_limit,
@@ -217,8 +218,8 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       source_content_item_ids: item.source_content_item_ids,
       // D-141: the restricted library entries this version cites, read live so a later mark shows too.
       restricted: [...restrictedIds(db, item.source_content_item_ids)].map(([id, r]) => ({ id, title: r.title, trust_status: r.trust_status, words: restrictedWords(r) })),
-      // D-421: words a person added through Ask that an expert has still to confirm.
-      added_words: addedWordsOf(item.required_domain_reviews),
+      // D-540: words a person added through Ask that no source holds, while the answer still holds them.
+      added_words: addedWordsShown(db, item),
     },
     /** An older version whose words differ from the latest's, so restoring it writes something new. */
     restorable: !!item && item !== versions[0] && item.response_text !== versions[0].response_text,

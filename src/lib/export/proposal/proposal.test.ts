@@ -8,7 +8,7 @@ import * as S from "@/lib/domain/schema";
 import { switchMatrix } from "../matrix";
 import { importEditedDocument, readTaggedDocx } from "../upload";
 import { PLACEHOLDER, parseTag } from "../word-tags";
-import { EARLY_DRAFT_NOTE, NO_PERSON_SALUTATION, saveSummaryChoice, summaryOf, summaryPagesIn, summaryRead, summarySaidBy, buildProposal, proposalTitle, cleanChoices, defaultAnswers, placeholderField, proposalBody, proposalDate, proposalOpen, proposalSettings, proposalTakeable, recordProposalDownload, rfpNumber, saveProposalSettings, FIELD_KEYS } from "./build";
+import { NO_PERSON_SALUTATION, saveSummaryChoice, summaryOf, summaryPagesIn, summaryRead, summarySaidBy, buildProposal, proposalTitle, cleanChoices, placeholderField, proposalBody, proposalDate, proposalSettings, recordProposalDownload, rfpNumber, saveProposalSettings, FIELD_KEYS } from "./build";
 import { answerParagraphs, fillProposal, type ProposalFields, type ProposalInput } from "./fill";
 import { TEMPLATES, TEMPLATE_IDS, defaultLockup, signersFor, defaultTemplate, lockupPath, templatePath } from "./templates";
 
@@ -310,13 +310,12 @@ describe("the template an RFP starts on", () => {
     expect(proposalDate(null, null)).toBe("");
   });
 
-  it("opens from Draft on, and defaults to approved answers at Submit", () => {
-    expect(proposalOpen("planning")).toBe(false);
-    expect(proposalOpen("pursue_approved")).toBe(false);
-    expect(proposalOpen("drafting")).toBe(true);
-    expect(proposalOpen("won_closed")).toBe(true);
-    expect(defaultAnswers("drafting")).toBe("latest");
-    expect(defaultAnswers("submission_ready")).toBe("approved");
+  it("prints each newest answer, approved or not, even at Submit (D-565)", () => {
+    const { db, rfp_id, q1 } = seed({ state: "submission_ready" });
+    const { settings } = proposalSettings(db, rfp_id);
+    expect(settings.answers).toBe("latest");
+    const unapproved = proposalBody(db, rfp_id, settings.answers).find((b) => b.kind === "question" && b.id === q1.requirement_id);
+    expect(unapproved).toMatchObject({ answer: { text: expect.stringContaining("recover more") } });
   });
 
   it("keeps only allowed choices from a saved event", () => {
@@ -607,36 +606,24 @@ describe("an RFP's proposal", () => {
     expect(settings.fields.signer_name).toBe("Paul Goske");
   });
 
-  it("refuses before Plan & assign is done", () => {
+  it("is open at every stage, the same file before Plan & assign is done (D-545)", async () => {
     const { db, rfp_id } = seed({ state: "planning" });
-    expect(saveProposalSettings(db, { rfp_id, actor_id: "nikki", choices: {} }).ok).toBe(false);
-  });
-
-  it("goes to a super admin before Plan & assign is done, marked as a draft on every page (D-225)", async () => {
-    expect(proposalTakeable("planning", "writer")).toBe(false);
-    expect(proposalTakeable("planning", "super_admin")).toBe(true);
-    expect(proposalTakeable("drafting", "writer")).toBe(true);
-    const { db, rfp_id } = seed({ state: "planning" });
+    expect(saveProposalSettings(db, { rfp_id, actor_id: "nikki", choices: { fields: { signer_name: "Paul Goske" } } }).ok).toBe(true);
     const built = await buildProposal(db, rfp_id);
-    expect(built).toMatchObject({ draft: true, questions: 3, answered: 2, file_name: "Saskatchewan Government Insurance - RFP 26-26 - proposal DRAFT.docx" });
+    expect(built).toMatchObject({ questions: 3, answered: 2, file_name: "Saskatchewan Government Insurance - RFP 26-26 - proposal.docx" });
     const { zip, xml } = await docOf(built.buffer);
-    expect(xml).toContain(EARLY_DRAFT_NOTE.replace("&", "&amp;"));
+    expect(xml).not.toContain("DRAFT.");
     const headers = await Promise.all(Object.keys(zip.files).filter((n) => /^word\/header\d+\.xml$/.test(n)).map((n) => zip.file(n)!.async("string")));
-    expect(headers.some((h) => h.includes("DRAFT · Saskatchewan Government Insurance"))).toBe(true);
+    expect(headers.some((h) => h.includes("DRAFT"))).toBe(false);
     // The question with no answer yet is an empty box, still tagged so an edit can come back.
     const { items } = await readTaggedDocx(built.buffer);
     expect(items).toHaveLength(3);
     // Taking it is recorded, once per distinct file, and changes nothing else.
     recordProposalDownload(db, rfp_id, "connor.laughlin", built);
     recordProposalDownload(db, rfp_id, "connor.laughlin", built);
-    const events = db.select().from(S.workflow_events).where(eq(S.workflow_events.rfp_id, rfp_id)).all();
-    expect(events.map((e) => [e.event_type, e.actor_id, (e.metadata as { draft?: boolean }).draft])).toEqual([["proposal.downloaded", "connor.laughlin", true]]);
+    const events = db.select().from(S.workflow_events).where(eq(S.workflow_events.rfp_id, rfp_id)).all().filter((e) => e.event_type === "proposal.downloaded");
+    expect(events.map((e) => e.actor_id)).toEqual(["connor.laughlin"]);
     expect(db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).get()?.lifecycle_state).toBe("planning");
-    // Once open, the same RFP's file is the plain proposal again.
-    db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" as never }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
-    const open = await buildProposal(db, rfp_id);
-    expect(open.draft).toBe(false);
-    expect((await docOf(open.buffer)).xml).not.toContain("DRAFT.");
   });
 });
 
@@ -696,8 +683,6 @@ describe("the executive summary on every proposal (D-265)", () => {
     expect(saveSummaryChoice(db, { rfp_id, actor_id: "nikki.parker", summary: { on: true, pages: 2 } })).toEqual({ ok: true, message: "Saved." });
     expect(proposalSettings(db, rfp_id).settings.summary).toEqual({ on: true, pages: 2 });
     expect(summarySaidBy(db, rfp_id)?.actor_id).toBe("nikki.parker");
-    // The proposal's other details stay closed until Plan & assign is done.
-    expect(saveProposalSettings(db, { rfp_id, actor_id: "nikki.parker", choices: { fields: { response_title: "x" } } }).ok).toBe(false);
     // A later save of the other details keeps the person's word, and doesn't name a new one for it.
     db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" as never }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
     const now = proposalSettings(db, rfp_id).settings;

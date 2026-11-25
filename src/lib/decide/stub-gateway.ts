@@ -1,3 +1,4 @@
+import { readInstant } from "@/lib/time/zone";
 import type { AiGateway, AiRunResult, AiTask, AiTaskId, GenerateOptions, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { stubRun } from "@/lib/ai-gateway/stub-run";
 import type { KickoffAndProjectPlanInput } from "@/lib/ai-gateway/tasks/kickoff-and-project-plan-generator";
@@ -120,7 +121,7 @@ function stubTier(input: SupportTierRecommenderInput) {
  * `plan.ts` is exercised by the self-check as well as by the tests.
  */
 function stubPlan(input: KickoffAndProjectPlanInput) {
-  const deadline = new Date(input.submission_deadline);
+  const deadline = readInstant(input.submission_deadline) ?? new Date(Number.NaN);
   const back = (days: number) => new Date(deadline.getTime() - days * DAY_MS).toISOString();
   return {
     status: "ok" as const,

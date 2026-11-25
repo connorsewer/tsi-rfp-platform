@@ -3,7 +3,7 @@
 import { usdFine } from "@/lib/format/money";
 import { useState, useTransition } from "react";
 import Form from "next/form";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Copy, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";

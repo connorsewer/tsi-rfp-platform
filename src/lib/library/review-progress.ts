@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { APPROVED_TRUST, RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import type { LibraryReviewProgress } from "./progress";
+import { libraryListFingerprint } from "./fingerprint";
 import { loadLibraryRows } from "./load";
 import { topUsedRows } from "./review-queue";
 import { SHELVES } from "./shelves";
@@ -31,6 +32,19 @@ const FIRST_REVIEW = sql`trust_status = 'imported_unreviewed'
  * queue's `topUsedRows`, read from the cached Library list), so the rail can read it on every poll.
  */
 export function libraryReviewProgress(db: Db): LibraryReviewProgress {
+  // D-555: the rail and /api/shell read this on every page and poll, so it is worked out again only
+  // when the Library changes (the same fingerprint the cached Library list uses), not per request.
+  const key = libraryListFingerprint(db);
+  const hit = progressMemo.get(db);
+  if (hit && hit.key === key) return hit.progress;
+  const progress = countProgress(db);
+  progressMemo.set(db, { key, progress });
+  return progress;
+}
+
+const progressMemo = new WeakMap<Db, { key: string; progress: LibraryReviewProgress }>();
+
+function countProgress(db: Db): LibraryReviewProgress {
   const tally = (cond: ReturnType<typeof sql>) => sql`coalesce(sum(case when ${cond} then 1 else 0 end), 0)`;
   const r = db.get<Record<"toReview" | "inReview" | "unreviewed" | "stale" | "approved", number>>(sql`select
     ${tally(sql`trust_status in ('review_needed', 'stale') or (${FIRST_REVIEW})`)} as toReview,

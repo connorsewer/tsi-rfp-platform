@@ -26,7 +26,7 @@ describe("recheck cadence", () => {
   });
 
   it("dates a recheck from the item's own date, else its last review plus the cadence", () => {
-    expect(recheckDue({ next_review_due_at: "2026-10-01", last_reviewed_at: "2026-01-01T00:00:00.000Z", domain_tags: [] })).toBe("2026-10-01");
+    expect(recheckDue({ next_review_due_at: "2026-10-01T12:00:00.000Z", last_reviewed_at: "2026-01-01T00:00:00.000Z", domain_tags: [] })).toBe("2026-10-01T12:00:00.000Z");
     expect(recheckDue({ next_review_due_at: null, last_reviewed_at: "2026-03-10T00:00:00.000Z", domain_tags: ["pricing"] })).toBe("2026-09-10T00:00:00.000Z");
     expect(recheckDue({ next_review_due_at: null, last_reviewed_at: null, domain_tags: [] })).toBeNull();
   });
@@ -48,10 +48,10 @@ describe("rechecks due", () => {
   it("lists approved answers past due or due within two weeks, and leaves documents and unapproved items out", () => {
     const db = openDb(":memory:");
     item(db, "Rates", { domain_tags: ["pricing"], last_reviewed_at: "2026-03-01T00:00:00.000Z" });
-    item(db, "Headcount", { domain_tags: ["company_information"], next_review_due_at: "2026-10-01" });
+    item(db, "Headcount", { domain_tags: ["company_information"], next_review_due_at: "2026-10-01T12:00:00.000Z" });
     item(db, "History", { domain_tags: ["company_information"], last_reviewed_at: "2026-03-01T00:00:00.000Z" });
-    item(db, "Draft", { trust_status: "review_needed", next_review_due_at: "2026-01-01" });
-    item(db, "COI", { content_type: "attachment", origin: "document_library", next_review_due_at: "2026-09-01" });
+    item(db, "Draft", { trust_status: "review_needed", next_review_due_at: "2026-01-01T12:00:00.000Z" });
+    item(db, "COI", { content_type: "attachment", origin: "document_library", next_review_due_at: "2026-09-01T12:00:00.000Z" });
     expect(rechecksDue(db, NOW).map((i) => [i.title, i.overdue])).toEqual([["Rates", true], ["Headcount", false]]);
   });
 
@@ -81,9 +81,9 @@ describe("rechecks due", () => {
   it("brings an answer round early after a rework mark or an out-of-date read, until it is approved again (D-028)", () => {
     const db = openDb(":memory:");
     const reviewed = "2026-09-01T00:00:00.000Z";
-    const soc = item(db, "SOC 2 report", { domain_tags: ["information_security"], last_reviewed_at: reviewed, next_review_due_at: "2027-09-01" });
-    item(db, "Office count", { domain_tags: ["company_information"], last_reviewed_at: reviewed, next_review_due_at: "2027-09-01", metadata: { enrichment: { out_of_date: true, at: "2026-09-10T00:00:00.000Z" } } });
-    item(db, "Old flag", { last_reviewed_at: reviewed, next_review_due_at: "2027-09-01", metadata: { enrichment: { out_of_date: true, at: "2026-08-01T00:00:00.000Z" } } });
+    const soc = item(db, "SOC 2 report", { domain_tags: ["information_security"], last_reviewed_at: reviewed, next_review_due_at: "2027-09-01T12:00:00.000Z" });
+    item(db, "Office count", { domain_tags: ["company_information"], last_reviewed_at: reviewed, next_review_due_at: "2027-09-01T12:00:00.000Z", metadata: { enrichment: { out_of_date: true, at: "2026-09-10T00:00:00.000Z" } } });
+    item(db, "Old flag", { last_reviewed_at: reviewed, next_review_due_at: "2027-09-01T12:00:00.000Z", metadata: { enrichment: { out_of_date: true, at: "2026-08-01T00:00:00.000Z" } } });
     const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "SGI collections", issuer_name: "SGI" }).returning().get();
     const req = db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, requirement_text: "SOC 2?", normalized_requirement: "soc 2", category: "security" }).returning().get();
     const answer = db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Yes.", status: "approved", source_content_item_ids: [soc.content_item_id] }).returning().get();

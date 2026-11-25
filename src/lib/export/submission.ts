@@ -15,7 +15,8 @@ import { onlyWhen } from "@/lib/extract/listed-forms";
 import { asksChecklistRow } from "./proposal/asks";
 import { reminderRows } from "./reminders";
 import { count } from "@/lib/format/count";
-import { latestResponses } from "@/lib/domain/latest-version";
+import { answersOut } from "./answers-out";
+import { isApprovedStatus } from "@/lib/review/approved";
 import { label } from "@/lib/rfp/labels";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
@@ -29,7 +30,8 @@ import { versionBytes } from "@/lib/exhibits/store";
 import { formPointers } from "./places";
 import { log } from "@/lib/log/logger";
 import { SUBMIT_CHECK, sendChecksAtApproval } from "./send-rules";
-import { openWork } from "@/lib/rfp/open-work";
+import { openWork, sendStopChecks } from "@/lib/rfp/open-work";
+import { reasonOrNone } from "@/lib/domain/reasons";
 
 /**
  * WO-export item 4. The submission record: what is still missing, the
@@ -58,10 +60,15 @@ export interface ChecklistItem {
 }
 
 /**
- * The one test for "this item blocks": the count, the rail and each row's mark all read it, so a
- * blocking item nobody has checked yet is drawn and counted as blocking, with "Not checked" beside it.
+ * The Send rows still open before the send (D-481 step 5): the rows whose open-work item stops the send, in the
+ * checklist's order. The count, the rail, each row's mark, the Authorize form and the authorization's record read
+ * it, so a row nobody has checked yet is drawn and counted as open, with "Not checked" beside it. The Draft and
+ * Review checks are rows only while they stop the send. It is a record, never a refusal (D-545).
  */
-export const blocksSubmission = (item: Pick<ChecklistItem, "blocking" | "ok">) => item.blocking && !item.ok;
+export function sendRowsOpen(db: Db, rfp_id: string, checklist: readonly ChecklistItem[] = submissionChecklist(db, rfp_id), now: Date = new Date()): ChecklistItem[] {
+  const stops = sendStopChecks(openWork(db, rfp_id, now).items);
+  return checklist.filter((i) => stops.has(i.key));
+}
 
 export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
   // D-481: the blocking rows read open work, so Send, Final QA and the pages count the same things.
@@ -75,7 +82,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   // D-528 (B16): with final QA starting by itself, the Draft and Review checks stop the send, so each is a row here while open.
   const atApproval = sendChecksAtApproval();
   const instructionsRead = submitChecks.checks.find((c) => c.key === SUBMIT_CHECK && c.done);
-  const stopsSend = (check: string) => work.items.some((i) => i.check === check && i.stops.includes("send"));
+  const stopsSend = (check: string) => sendStopChecks(work.items).has(check);
   const { questions, done, toApprove } = q;
   const notDone = questions - done;
   const { artifacts, dueNow, dueLater, missing: missingArtifacts, outdated: outdatedArtifacts, staleTeam, noneConfirmed, pricing, signed } = forms;
@@ -327,7 +334,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           label: "Every row of the compliance matrix says where it is answered and what Comply says",
           ok: !open.has("printed_matrix"),
           blocking: true,
-          detail: parts.length ? `${parts.join("; ")}. Notes go in the matrix only once approved.` : `All ${m.rows} included rows are answered, with Comply set.`,
+          detail: parts.length ? `${parts.join("; ")}. The latest notes print, approved or not.` : `All ${m.rows} included rows are answered, with Comply set.`,
           lines: [{ text: "Open the compliance matrix", href: `/rfps/${rfp_id}/drafting/matrix` }],
         },
       ];
@@ -499,7 +506,7 @@ export function authorizeSubmission(db: Db, input: AuthorizeInput): Result<typeo
   const checklist = submissionChecklist(db, input.rfp_id);
   const conditions = input.conditions.map((c) => c.trim()).filter(Boolean);
   const rationale = input.rationale?.trim() || null;
-  const unmet = checklist.filter(blocksSubmission);
+  const unmet = sendRowsOpen(db, input.rfp_id, checklist);
   const blanks = unmet.some((i) => i.key === "no_guess_blanks") ? (openWork(db, input.rfp_id, new Date()).items.find((i) => i.check === "no_guess_blanks")?.refs ?? []) : [];
 
   const { checksum, files } = packageChecksum(db, input.rfp_id);
@@ -560,12 +567,11 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
   const authorized = !!latestAuthorization(db, input.rfp_id);
 
   const identifier = input.confirmation_identifier?.trim() || null;
-  // What went out: each question's latest approved answer, the set the Word export ships. The
-  // next bid to this client starts from these, not from whatever was approved after. D-545: a bid may go with a question
-  // never approved in Signet; its latest version went, so it is kept too and named on the event.
-  const approved = latestResponses(db, input.rfp_id, { approvedOnly: true });
-  const unapproved = [...latestResponses(db, input.rfp_id)].filter(([q]) => !approved.has(q)).map(([, r]) => r.response_item_id);
-  const shipped = [...[...approved.values()].map((r) => r.response_item_id), ...unapproved];
+  // What went out: each question's latest answer with words, approved or not, the set every buyer file carries (D-565).
+  // The next bid to this client starts from these, not from whatever was written after. Unapproved ones are named on the event.
+  const out = answersOut(db, input.rfp_id);
+  const shipped = [...out.values()].map((r) => r.response_item_id);
+  const unapproved = [...out.values()].filter((r) => !isApprovedStatus(r.status)).map((r) => r.response_item_id);
   const row = db
     .insert(submission_receipts)
     .values({
@@ -587,7 +593,7 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
   const new_state = isDone(rfp.lifecycle_state) ? rfp.lifecycle_state : "awaiting_outcome";
   db.update(rfp_opportunities)
     // The stored next step and blocker were about getting it out; once it is out they only mislead.
-    .set({ lifecycle_state: new_state, submission_state: identifier ? "confirmed" : "submitted_unconfirmed", next_action: null, blocker: null, updated_at: new Date().toISOString() })
+    .set({ lifecycle_state: new_state, submission_state: identifier ? "confirmed" : "submitted_unconfirmed", blocker: null, updated_at: new Date().toISOString() })
     .where(eq(rfp_opportunities.rfp_id, input.rfp_id))
     .run();
   recordEvent(db, {
@@ -679,7 +685,7 @@ export function recordOutcome(db: Db, input: OutcomeInput): Result<typeof outcom
     .get();
 
   const closed = reconciliation_status === "aligned" ? CLOSED_STATE[final_outcome] : undefined;
-  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, next_action: null, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "outcome.recorded",
@@ -715,8 +721,8 @@ export function resolveOutcomeMismatch(db: Db, input: ResolveMismatchInput): Res
   const current = latestOutcome(db, input.rfp_id);
   if (!current || current.reconciliation_status !== "mismatch") return { ok: false, error: "There is no outcome mismatch to resolve on this RFP." };
   if (!input.resolved_by.trim()) return { ok: false, error: "Name the person resolving the mismatch." };
-  const reason = input.reason.trim();
-  if (!reason) return { ok: false, error: "Say why this is the final outcome. Both sources stay on the record." };
+  // D-545 (NB-4): why is optional; the record says "No reason given." when none is written.
+  const reason = reasonOrNone(input.reason);
   if (input.final_outcome === "unknown") return { ok: false, error: "Choose an outcome. Unknown does not resolve anything." };
 
   const row = db
@@ -726,7 +732,7 @@ export function resolveOutcomeMismatch(db: Db, input: ResolveMismatchInput): Res
     .returning()
     .get();
   const closed = CLOSED_STATE[input.final_outcome];
-  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, next_action: null, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "outcome.recorded",

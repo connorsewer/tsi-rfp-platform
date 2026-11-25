@@ -3,7 +3,7 @@
 import { Card } from "@/components/tsi/card";
 import { Check, CheckCheck, ChevronRight, Pencil, X } from "lucide-react";
 import { FormError } from "@/components/tsi/form-error";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -195,11 +195,10 @@ function homesFor(changeId: string, placed: Placed, place: Place | undefined, pl
             <span className="text-meta text-muted-foreground tabular-nums">was {f.was}</span>
           </span>
         ),
-        note: f.update === "kb" ? "This fact comes from the registry file, so a new value goes in there." : undefined,
         choices: [
           { label: "Keep for this RFP", run: () => placeFact(changeId, f.fact_id, "keep") },
           ...(f.line_of_business ? [{ label: `Add a scoped fact for ${lobLabel(f.line_of_business)}`, run: () => placeFact(changeId, f.fact_id, "scoped") }] : []),
-          ...(f.update === "kb" ? [] : [{ label: "Update the fact", run: () => placeFact(changeId, f.fact_id, "update") }]),
+          { label: "Update the fact", run: () => placeFact(changeId, f.fact_id, "update") },
         ],
       }))
     : [];

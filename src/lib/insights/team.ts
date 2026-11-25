@@ -11,7 +11,7 @@ import { holdersOf, inRange, keeps, NO_FILTER, periodRange, scopeOf, type Insigh
 import { keep, type Members } from "./members";
 import { monthDay } from "@/lib/format/date";
 import { count } from "@/lib/format/count";
-import { teamZone } from "@/lib/time/zone";
+import { instantMs, teamZone } from "@/lib/time/zone";
 import { DAY_MS } from "@/lib/time/day";
 
 /**
@@ -61,7 +61,7 @@ export function bidLoad(db: Db, now = new Date(), ids: Set<string> | null = null
     if (!keeps(ids, r.rfp_id)) continue;
     // D-327: with a writer chosen, only that writer's line.
     const holders = holdersOf(r).filter((id) => !writer || id === writer);
-    const due = r.submission_deadline ? new Date(r.submission_deadline).getTime() : NaN;
+    const due = instantMs(r.submission_deadline, r.submission_timezone);
     const live = isLive(r.lifecycle_state);
     const sent = SENT.has(r.lifecycle_state) && !Number.isNaN(due) && due >= span.start && due < span.end && due <= now.getTime();
     if (!live && !sent) continue;

@@ -4,7 +4,7 @@ import { requirementsView } from "@/lib/extract/requirements-view";
 import { emailOn } from "@/lib/email/setting";
 import { draftHolds } from "@/lib/extract/list-gate";
 import { me } from "@/lib/shell/me";
-import { addPassageRowAction, confirmDestinationsAction, undoConfirmPlacesAction, readPlacesAction, undoReadPlacesAction, setDestinationAction, setRowDestinationsAction, undoRowDestinationsAction, setHeadingPrintAction, setQuestionPrintAction, addArtifactAction, addRequirementAction, askGateExpertsAction, sendToDepartmentAction, assignRowOwnersAction, checkRowsAction, setRowExpertsAction, changeKindsAction, setLevelsAction, confirmListAction, confirmWordsAction, editRequirementAction, gateCategoryAction, joinRowsAction, joinWithNextAction, makeOneGateAction, separateGatesAction, moveRowsAction, unmoveRowsAction, markGateAction, unjoinRowsAction, splitRowAction, unsplitRowAction, proposeFactAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction, restoreRowAction, rereadAction, unmarkGateAction, sendExpertDocumentAction, closeExpertDocumentAction, newExpertDocumentLinkAction } from "./actions";
+import { addPassageRowAction, confirmDestinationsAction, undoConfirmPlacesAction, readPlacesAction, undoReadPlacesAction, setDestinationAction, setRowDestinationsAction, undoRowDestinationsAction, setHeadingPrintAction, setQuestionPrintAction, addArtifactAction, addRequirementAction, askGateExpertsAction, sendToDepartmentAction, assignRowOwnersAction, checkRowsAction, setRowExpertsAction, changeKindsAction, setLevelsAction, setCategoriesAction, confirmListAction, confirmWordsAction, editRequirementAction, joinRowsAction, joinWithNextAction, makeOneGateAction, separateGatesAction, moveRowsAction, unmoveRowsAction, markGateAction, unjoinRowsAction, splitRowAction, unsplitRowAction, proposeFactAction, readLibraryCoverage, recordGateDisposition, recordSuggestedGatesAction, unrecordSuggestedGatesAction, removeRequirementAction, restoreRowAction, rereadAction, unmarkGateAction, sendExpertDocumentAction, closeExpertDocumentAction, newExpertDocumentLinkAction } from "./actions";
 import { documentStatuses } from "@/lib/review/expert-document-view";
 import { sendTargets } from "@/lib/review/expert-document-targets";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -14,7 +14,7 @@ import { matrixSettings, printedMatrix } from "@/lib/export/matrix";
 import { writingTeam } from "@/lib/write/owners";
 import { gatesExportText, recordGatesCopy } from "./gates-export/actions";
 import { departmentsView, departmentWords } from "@/lib/people/departments";
-import { timed } from "@/lib/log/timed";
+import { SLOW_READ_MS, timed } from "@/lib/log/timed";
 import { formReminders } from "@/lib/forms/form-reminders";
 
 export const metadata = { title: "Requirements · Signet" };
@@ -32,7 +32,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
   // D-302: a question's Writer comes from the writing team; an instruction's person and an expert can be anyone.
   const writers = canWrite ? [you, ...writingTeam(getDb()).filter((p) => p.id !== signed.personId)] : [];
   // D-270: the files and sections sent whole to experts, and, for a writer, what Send to an expert can send.
-  const docs = documentStatuses(getDb(), rfp_id).map((d) => ({
+  const docs = timed("requirements", "expert files read", () => documentStatuses(getDb(), rfp_id), () => ({ rfp_id }), SLOW_READ_MS).map((d) => ({
     id: d.document.expert_document_id,
     title: d.document.title,
     person: { id: d.document.person_id, name: d.person_name },
@@ -48,7 +48,8 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
   }));
   const matrix = matrixSettings(getDb(), rfp_id);
   // The list's read, once per load and once per act that sends the page again. With the act's own line ("act ran") and
-  // the request's total in Railway's HTTP log, the rest is drawing and sending the page (about 7 MB on PECO).
+  // the request's total in Railway's HTTP log, and the slow reads here and in the layouts (SLOW_READ_MS), the rest is
+  // drawing and sending the page (about 7 MB on PECO).
   const data = timed("requirements", "list read", () => requirementsView(getDb(), rfp_id), (d) => ({ rfp_id, rows: d.rows.length }));
   return (
     <RequirementsView
@@ -57,21 +58,21 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       actorId={signed.actorId}
       actorName={signed.name}
       record={recordGateDisposition}
-      recordPasses={canWrite ? recordSuggestedPasses : undefined}
+      suggestedActs={canWrite ? { record: recordSuggestedGatesAction, unrecord: unrecordSuggestedGatesAction } : undefined}
       readCoverage={canWrite ? readLibraryCoverage : undefined}
       confirm={canWrite ? confirmListAction : undefined}
       confirmWords={canWrite ? confirmWordsAction : undefined}
-      gated={draftHolds(getDb(), rfp_id)}
+      gated={timed("requirements", "draft holds read", () => draftHolds(getDb(), rfp_id), () => ({ rfp_id }), SLOW_READ_MS)}
       people={owners}
       writers={writers}
       // A viewer sees the list without the acts (the acts refuse a viewer anyway).
-      edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, restore: restoreRowAction, addArtifact: addArtifactAction, kinds: changeKindsAction, levels: setLevelsAction, join: joinWithNextAction, split: splitRowAction, unsplit: unsplitRowAction, joinRows: joinRowsAction, unjoinRows: unjoinRowsAction, oneGate: makeOneGateAction, separateGates: separateGatesAction, moveRows: moveRowsAction, addPassage: addPassageRowAction, unmoveRows: unmoveRowsAction, reread: rereadAction, propose: proposeFactAction, owner: assignRowOwnersAction, expert: setRowExpertsAction, check: checkRowsAction, markGate: markGateAction, unmarkGate: unmarkGateAction, gateCategory: gateCategoryAction, askExperts: askGateExpertsAction, sendDepartment: sendToDepartmentAction, place: setDestinationAction, placeRows: setRowDestinationsAction, unplaceRows: undoRowDestinationsAction, confirmPlaces: confirmDestinationsAction, readPlaces: readPlacesAction, unreadPlaces: undoReadPlacesAction, unconfirmPlaces: undoConfirmPlacesAction, printHeading: setHeadingPrintAction, printQuestion: setQuestionPrintAction }}
+      edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, restore: restoreRowAction, addArtifact: addArtifactAction, kinds: changeKindsAction, levels: setLevelsAction, categories: setCategoriesAction, join: joinWithNextAction, split: splitRowAction, unsplit: unsplitRowAction, joinRows: joinRowsAction, unjoinRows: unjoinRowsAction, oneGate: makeOneGateAction, separateGates: separateGatesAction, moveRows: moveRowsAction, addPassage: addPassageRowAction, unmoveRows: unmoveRowsAction, reread: rereadAction, propose: proposeFactAction, owner: assignRowOwnersAction, expert: setRowExpertsAction, check: checkRowsAction, markGate: markGateAction, unmarkGate: unmarkGateAction, askExperts: askGateExpertsAction, sendDepartment: sendToDepartmentAction, place: setDestinationAction, placeRows: setRowDestinationsAction, unplaceRows: undoRowDestinationsAction, confirmPlaces: confirmDestinationsAction, readPlaces: readPlacesAction, unreadPlaces: undoReadPlacesAction, unconfirmPlaces: undoConfirmPlacesAction, printHeading: setHeadingPrintAction, printQuestion: setQuestionPrintAction }}
       emailOn={canWrite && emailOn(getDb())}
       departments={canWrite ? departmentsView(getDb()).map((d) => ({ id: d.department_id, name: d.name, key: d.key, members: d.members.length })) : undefined}
       gatesExport={canWrite ? { text: gatesExportText, recordCopy: recordGatesCopy, words: departmentWords(getDb()) } : undefined}
-      matrix={{ on: matrix.on, after: matrix.after?.label ?? null, empty: printedMatrix(getDb(), rfp_id)?.rows.length === 0, canWrite }}
-      formReminders={canWrite ? formReminders(getDb(), { actor_id: signed.actorId, person_id: signed.personId }, rfp_id) : undefined}
-      experts={canWrite ? { targets: sendTargets(getDb(), rfp_id), docs, send: sendExpertDocumentAction, close: closeExpertDocumentAction, newLink: newExpertDocumentLinkAction } : { targets: null, docs }}
+      matrix={{ on: matrix.on, after: matrix.after?.label ?? null, empty: timed("requirements", "matrix read", () => printedMatrix(getDb(), rfp_id), () => ({ rfp_id }), SLOW_READ_MS)?.rows.length === 0, canWrite }}
+      formReminders={canWrite ? timed("requirements", "form reminders read", () => formReminders(getDb(), { actor_id: signed.actorId, person_id: signed.personId }, rfp_id), () => ({ rfp_id }), SLOW_READ_MS) : undefined}
+      experts={canWrite ? { targets: timed("requirements", "send targets read", () => sendTargets(getDb(), rfp_id), () => ({ rfp_id }), SLOW_READ_MS), docs, send: sendExpertDocumentAction, close: closeExpertDocumentAction, newLink: newExpertDocumentLinkAction } : { targets: null, docs }}
     />
   );
 }

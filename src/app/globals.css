@@ -578,6 +578,16 @@
   ::selection {
     background: var(--selection);
   }
+  /*
+   * A pop-up window's content never sets its width. Its body, and the one form or wrapper inside it,
+   * lay out in a single column as wide as the window, so a long chosen value or file name ends in an
+   * ellipsis instead of pushing fields and buttons past the right edge. In the base layer, so a
+   * grid-cols class on that wrapper (two columns from sm up, say) still wins.
+   */
+  :is([data-slot="dialog-body"], [data-slot="alert-dialog-body"]),
+  :is([data-slot="dialog-body"], [data-slot="alert-dialog-body"]) > .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @layer components {
@@ -670,11 +680,11 @@
   line-height: 22px;
 }
 
-/* DESIGN.md Motion, one pulse per screen: while Ask's working line sweeps (data-pulse) where it
-   can be seen, the job tray's spinner and any loading skeleton hold still. A sweep in a dock tab
-   that went behind (hidden, still mounted) doesn't count. */
-body:has([data-pulse]:not([hidden] *)) [data-slot="spinner"][data-tray],
-body:has([data-pulse]:not([hidden] *)) [data-slot="skeleton"] {
+/* DESIGN.md Motion, one pulse per screen: while a pulse of Ask can be seen, the page root carries
+   data-pulsing (components/ask/pulse.ts), and the job tray's spinner and any loading skeleton hold
+   still. A pulse in a dock tab that went behind (hidden, still mounted) does not count. */
+:root[data-pulsing] [data-slot="spinner"][data-tray],
+:root[data-pulsing] [data-slot="skeleton"] {
   animation: none;
 }
 

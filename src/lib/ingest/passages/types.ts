@@ -27,6 +27,11 @@ export interface PassageStyle {
   bold?: boolean;
   /** A bold run-in title at the start ("EXECUTION OF PROPOSAL:"), when the rest isn't bold. */
   lead?: string;
+  /**
+   * A short title alone on the passage's first line, the rest below it ("Legal Collections and Post-Judgment Services"),
+   * when it is not bold. PDF only. The read takes it as it takes `lead` (`runInTitle`).
+   */
+  title_line?: string;
   /** Heading level, when the file says it (Word's Heading 1 to 6). */
   level?: number;
   /** Word list position: an auto-numbered item's printed number isn't in the text, so it's never taken as a label. */

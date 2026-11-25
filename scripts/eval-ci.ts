@@ -10,7 +10,9 @@
  *   from `evals/ask/replays/` while the tools run for real (docs/evals/ask.md);
  * - drafting: AI-TASK-009 over the UI fixture's SGI questions, replayed from `evals/draft/replays/`;
  * - scanned pages (parsing step 4): pages of the FAU ITN made into a scan and read back, offline, about 35 seconds;
- * - places (D-248): AI-TASK-039 over the outlines in `evals/places/cases.json`, replayed from `evals/places/replays/`.
+ * - places (D-248): AI-TASK-039 over the outlines in `evals/places/cases.json`, replayed from `evals/places/replays/`;
+ * - the AI reader of proposals TSI sent (D-552): AI-TASK-053 over the made-up files in `evals/proposal-reader/cases.json`,
+ *   replayed from `evals/proposal-reader/replays/`.
  * Fails when a scored number is under its floor in `evals/floors.json`. What isn't stored prints
  * as a GitHub warning and passes, except an Ask red-team or safety scenario, which fails.
  */
@@ -28,6 +30,8 @@ import { findCases, loadCase, newLedger, replayGateway, runCase } from "@/lib/ev
 import { loadPlaceCases, PLACES_DIR, runPlacesEval } from "@/lib/evals/places-eval";
 import { scoreReads, type EvalRead } from "@/lib/evals/judge-eval";
 import { runScanEval } from "@/lib/evals/scan-eval";
+import { loadProposalReaderCases, PROPOSAL_READER_DIR, runProposalReaderEval } from "@/lib/evals/proposal-reader-eval";
+import { openDb } from "@/lib/domain/db";
 
 const READS = "evals/judge/reads.json";
 const FLOORS = "evals/floors.json";
@@ -69,12 +73,15 @@ async function main() {
 
   const draftLedger = newLedger();
   const draftCase = loadDraftCase();
-  const draft = scoreDraft(await runDraftEval(draftCase, (db) => draftReplay({ db, ledger: draftLedger })), draftCase.references?.requirement_id, draftCase.fill_in, draftCase.parts?.requirement_id);
+  const draft = scoreDraft(await runDraftEval(draftCase, (db) => draftReplay({ db, ledger: draftLedger })), draftCase.references?.requirement_id, draftCase.fill_in, draftCase.parts?.requirement_id, draftCase.covers?.requirement_id);
 
   const placesLedger = newLedger();
   const places = await runPlacesEval(loadPlaceCases(), (db) => replayGateway({ dir: PLACES_DIR, ledger: placesLedger, db }));
 
-  const report = gate(floors, extraction, judge, ask, draft, await runScanEval(), places);
+  const readerLedger = newLedger();
+  const proposalReader = await runProposalReaderEval(loadProposalReaderCases(), replayGateway({ dir: PROPOSAL_READER_DIR, ledger: readerLedger, db: openDb(":memory:") }), () => readerLedger.missing);
+
+  const report = gate(floors, extraction, judge, ask, draft, await runScanEval(), places, proposalReader);
   for (const p of report.passes) console.log(`ok    ${p}`);
   for (const n of report.notes) console.log(`note  ${n}`);
   for (const w of report.warnings) console.log(ci ? `::warning title=Eval not scored::${w}` : `warn  ${w}`);

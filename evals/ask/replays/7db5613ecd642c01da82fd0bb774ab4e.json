@@ -1,0 +1,77 @@
+{
+ "key": "7db5613ecd642c01da82fd0bb774ab4e",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b9c407d5e0ad73e006b0611b0886487d19c57fe73cbcc3c78",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9c407d5e0ad73e006b0611b0886487d19c57fe73cbcc3c78",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b9c407d5e0ad73e006b0611b0886487d19c57fe73cbcc3c78",
+   "delta": "I proposed a best guess for question #34 about notifying Cedar Plains of a data breach. It leaves blanks for TSI facts, including how quickly notice would be given. The proposal is waiting for you to review, edit, accept, or reject; the answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b9c407d5e0ad73e006b0611b0886487d19c57fe73cbcc3c78",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9c407d5e0ad73e006b0611b0886487d19c57fe73cbcc3c78",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19356,
+     "noCache": 3,
+     "cacheRead": 19127,
+     "cacheWrite": 226
+    },
+    "outputTokens": {
+     "total": 87,
+     "text": 87,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19356,
+     "input_tokens_details": {
+      "cache_write_tokens": 226,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 226
+      },
+      "cached_tokens": 19127
+     },
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19443
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b9c407d5e0ad73e006b0611af4a8887d1ac0624d927872e9d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
