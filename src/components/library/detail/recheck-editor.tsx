@@ -105,7 +105,7 @@ export function RecheckEditor({
           <label htmlFor={did} className="sr-only">
             Next recheck
           </label>
-          <DatePicker id={did} value={date} onChange={setDate} />
+          <DatePicker id={did} value={date} onChange={setDate} className="w-full max-w-44" />
         </>
       )}
       <label htmlFor={cid} className="text-meta text-muted-foreground">
