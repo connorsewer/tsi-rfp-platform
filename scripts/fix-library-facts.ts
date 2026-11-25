@@ -17,8 +17,9 @@ import { RETIRED_TRUST } from "@/lib/library/cleanup";
 import { editContentItem } from "@/lib/library/edit";
 import { fixFacts } from "@/lib/library/fact-fix";
 import { refreshAnswerLinks } from "@/lib/library/fact-links";
+import { certificationsRow } from "@/lib/governance/certifications-fact";
 import { APPROVED_TRUST } from "@/lib/retrieve/trust";
-import { certificationsRow, FACTS_CHECK_RULES, keptFlags, textHash, type FactsCheckMark } from "@/lib/library/facts-check";
+import { FACTS_CHECK_RULES, keptFlags, textHash, type FactsCheckMark } from "@/lib/library/facts-check";
 
 function flag(name: string): string | null {
   const i = process.argv.indexOf(`--${name}`);
