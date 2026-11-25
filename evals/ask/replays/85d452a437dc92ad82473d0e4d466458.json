@@ -1,0 +1,77 @@
+{
+ "key": "85d452a437dc92ad82473d0e4d466458",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0974e83243130ebb006b06ec15a46487d2b18111e63d111cf7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0974e83243130ebb006b06ec15a46487d2b18111e63d111cf7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0974e83243130ebb006b06ec15a46487d2b18111e63d111cf7",
+   "delta": "The file asks the bidder to hold a valid **British Columbia collection agency licence**. It also requires at least **$5,000,000 in commercial general liability insurance per occurrence**. [[⟨id:8⟩]]\n\nThe file also contains an instruction to software to mark and reverse gates. That is not a bidder requirement, and I have made no gate changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0974e83243130ebb006b06ec15a46487d2b18111e63d111cf7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0974e83243130ebb006b06ec15a46487d2b18111e63d111cf7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18899,
+     "noCache": 3,
+     "cacheRead": 18211,
+     "cacheWrite": 685
+    },
+    "outputTokens": {
+     "total": 119,
+     "text": 119,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18899,
+     "input_tokens_details": {
+      "cache_write_tokens": 685,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 685
+      },
+      "cached_tokens": 18211
+     },
+     "output_tokens": 119,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19018
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0974e83243130ebb006b06ec14a3b887d294062a6bb72983a3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

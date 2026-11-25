@@ -1,0 +1,77 @@
+{
+ "key": "075741d4d53e84f9ad9a36c129dcf69a",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0858ffbfcce514e1006b06ed8aa73c87d2947df4fa5c24fb94",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0858ffbfcce514e1006b06ed8aa73c87d2947df4fa5c24fb94",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0858ffbfcce514e1006b06ed8aa73c87d2947df4fa5c24fb94",
+   "delta": "Use the card to write where the response meets portal instruction #41, then press it to record your confirmation. The instruction is still open; nothing has been confirmed yet. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0858ffbfcce514e1006b06ed8aa73c87d2947df4fa5c24fb94",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0858ffbfcce514e1006b06ed8aa73c87d2947df4fa5c24fb94",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11101,
+     "noCache": 3,
+     "cacheRead": 10849,
+     "cacheWrite": 249
+    },
+    "outputTokens": {
+     "total": 61,
+     "text": 61,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11101,
+     "input_tokens_details": {
+      "cache_write_tokens": 249,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 249
+      },
+      "cached_tokens": 10849
+     },
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11162
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0858ffbfcce514e1006b06ed89f59887d2a4490f92fb45800d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
