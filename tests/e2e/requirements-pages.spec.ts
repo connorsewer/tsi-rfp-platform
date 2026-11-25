@@ -248,8 +248,8 @@ test("a gate recorded Not a gate shows who took it off, not the gate form, and c
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);
   await page.locator("tbody tr", { hasText: "TAXES: FAU is a public body" }).click();
+  // D-578: one press, no dialog: the row is a gate at once.
   await page.getByRole("button", { name: "Make a gate", exact: true }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Make it a gate" }).click();
   const record = page.getByRole("button", { name: "Record gate decision" });
   await expect(record).toBeVisible();
   await page.getByRole("radio", { name: "Not a gate" }).check();
@@ -263,9 +263,7 @@ test("a gate recorded Not a gate shows who took it off, not the gate form, and c
   await expect(page.getByRole("button", { name: "Make a gate", exact: true })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Make it a gate again" }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText(/recorded as Not a gate\. Its gate opens again/)).toBeVisible();
-  await dialog.getByRole("button", { name: "Make it a gate" }).click();
+  await expect(page.getByText(/is a gate again, waiting on a decision\./)).toBeVisible();
   await expect(record).toBeVisible();
 
   // Back as it was: no gate on the row. The pane redraws with "Gate made by …" first; on CI's runner the sticky
@@ -278,6 +276,25 @@ test("a gate recorded Not a gate shows who took it off, not the gate form, and c
   await confirm.getByRole("button", { name: "Remove as a gate" }).click();
   await expect(confirm).toBeHidden();
   await expect(page.getByRole("button", { name: "Make a gate", exact: true })).toBeVisible();
+});
+
+// D-578: a row that is a gate already says so on the bar, and a new gate is Open · Not sent until sent.
+test("Make a gate is one press; picked again, the bar says Already a gate and the row says Not sent (D-578)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const row = page.locator("tbody tr", { hasText: "TAXES: FAU is a public body" });
+  const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
+  await row.getByRole("checkbox").check();
+  await bar.getByRole("button", { name: "Make a gate", exact: true }).click();
+  await expect(page.getByText(/is a gate now, waiting on a decision\./)).toBeVisible();
+  await expect(row.getByText("Not sent", { exact: true }).filter({ visible: true })).toBeVisible();
+  await row.getByRole("checkbox").check();
+  await expect(bar.getByText("Already a gate", { exact: true })).toBeVisible();
+  await expect(bar.getByRole("button", { name: "Make a gate", exact: true })).toHaveCount(0);
+  // Undo leaves the list as the other tests expect it.
+  await bar.getByRole("button", { name: "Clear" }).click();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(row.getByText("Not sent", { exact: true }).filter({ visible: true })).toHaveCount(0);
 });
 
 // D-282, Nikki's painter: passages picked on the RFP's page pick their rows in the list, for the bar.
