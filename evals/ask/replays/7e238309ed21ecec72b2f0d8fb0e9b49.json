@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_31d28508475d4111a9430e73f9e89b36",
+   "id": "call_095b4c3244ef4b81b0944fcf10de7492",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_31d28508475d4111a9430e73f9e89b36",
-   "delta": "{\"words\":\"download proposal as a Word document Export menu\"}"
+   "id": "call_095b4c3244ef4b81b0944fcf10de7492",
+   "delta": "{\"words\":\"download proposal as Word document Export\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_31d28508475d4111a9430e73f9e89b36"
+   "id": "call_095b4c3244ef4b81b0944fcf10de7492"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_31d28508475d4111a9430e73f9e89b36",
+   "toolCallId": "call_095b4c3244ef4b81b0944fcf10de7492",
    "toolName": "app_help",
-   "input": "{\"words\":\"download proposal as a Word document Export menu\"}",
+   "input": "{\"words\":\"download proposal as Word document Export\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0f4bb1c2ad3c391e006b06912f45d087d19a21d086ae1d9113"
+     "itemId": "fc_02f009e1e109cb03006b06922d3fb487d18ad2580ac5a12bd4"
     }
    }
   },
@@ -40,34 +40,34 @@
     "inputTokens": {
      "total": 19398,
      "noCache": 3,
-     "cacheRead": 0,
-     "cacheWrite": 19395
+     "cacheRead": 19395,
+     "cacheWrite": 0
     },
     "outputTokens": {
-     "total": 25,
-     "text": 25,
+     "total": 23,
+     "text": 23,
      "reasoning": 0
     },
     "raw": {
      "input_tokens": 19398,
      "input_tokens_details": {
-      "cached_tokens": 0,
-      "cache_write_tokens": 19395,
+      "cached_tokens": 19395,
+      "cache_write_tokens": 0,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 19395,
+       "ttl_30m_tokens": 0,
        "ttl_12h_tokens": 0
       }
      },
-     "output_tokens": 25,
+     "output_tokens": 23,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 19423
+     "total_tokens": 19421
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0f4bb1c2ad3c391e006b06912e587c87d1bafc45a343d74100",
+     "responseId": "resp_02f009e1e109cb03006b06922c6e0887d1a9529663d228ee08",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
