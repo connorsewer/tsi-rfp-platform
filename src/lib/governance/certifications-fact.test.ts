@@ -23,11 +23,10 @@ describe("the one reader, read from a database", () => {
   it("with no certifications fact, the check falls back to its own default list, as before", async () => {
     const { openDb } = await import("@/lib/domain/db");
     const { certificationCheck } = await import("./certifications");
-    const { certificationsRow } = await import("./certifications-fact");
+    const { readCertificationSet } = await import("./certifications-fact");
     const db = openDb(":memory:");
-    expect(certificationsRow(db)).toBeUndefined();
     const text = "TSI is HITRUST certified and holds PCI DSS 3.2.";
-    expect(certificationCheck(text, certificationsRow(db))).toEqual(certificationCheck(text));
+    expect(certificationCheck(text, readCertificationSet(db))).toEqual(certificationCheck(text));
   });
 
   it("fix wording reads the overlay's row over the KB's, as the check does", async () => {
@@ -35,14 +34,14 @@ describe("the one reader, read from a database", () => {
     const S = await import("@/lib/domain/schema");
     const { previewFactWording } = await import("@/lib/library/fact-wording");
     const db = openDb(":memory:");
-    // The KB row does not name ISO 27001, so it would take the claim out; the overlay names it, and wins.
+    // The KB row does not name PCI DSS, so "PCI DDS" would stay; the overlay names it, wins, and the spelling is fixed.
     db.insert(S.facts_registry).values({ fact_id: "kb-certs", label: CERTIFICATIONS_LABEL, value_text: "SOC 2 Type II", source: "registry", governance: "verified" }).run();
-    db.insert(S.facts_registry).values({ fact_id: "demo-d3-certifications", label: CERTIFICATIONS_LABEL, value_text: "SOC 2 Type II, ISO 27001", source: "demo_overlay", governance: "approved" }).run();
+    db.insert(S.facts_registry).values({ fact_id: "demo-d3-certifications", label: CERTIFICATIONS_LABEL, value_text: "SOC 2 Type II, PCI DSS 4.0", source: "demo_overlay", governance: "approved" }).run();
     db.insert(S.fact_stewardship).values({ fact_id: "demo-d3-certifications", confirmed_at: "2026-11-04T12:00:00Z", confirmed_by: "nikki.parker" }).run();
-    db.insert(S.content_items).values({ title: "iso", content_type: "atomic_answer", content_text_or_reference: "TSI is ISO 27001 certified. We protect data.", content_hash: "h-iso", origin: "responsive_export" }).run();
-    expect(previewFactWording(db).answers).toBe(0);
+    db.insert(S.content_items).values({ title: "iso", content_type: "atomic_answer", content_text_or_reference: "TSI is PCI DDS compliant.", content_hash: "h-pci", origin: "responsive_export" }).run();
+    expect(previewFactWording(db).groups[0].items[0].changes[0].rule).toBe("pci_dss");
     db.delete(S.facts_registry).where((await import("drizzle-orm")).eq(S.facts_registry.fact_id, "demo-d3-certifications")).run();
     db.insert(S.fact_stewardship).values({ fact_id: "kb-certs", confirmed_at: "2026-11-04T12:00:00Z", confirmed_by: "nikki.parker" }).run();
-    expect(previewFactWording(db).groups[0].items[0].changes[0].rule).toBe("iso_hitrust_removed");
+    expect(previewFactWording(db).answers).toBe(0);
   });
 });
