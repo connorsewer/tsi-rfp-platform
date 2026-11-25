@@ -25,7 +25,6 @@ const madeByNikki: GateView = {
   proposed: null,
   made_by: { name: "Nikki Parker", at: "2026-11-07T15:00:00.000Z", via: "row" },
   removable: false,
-  recategorizable: true,
   experts: [],
   redirected: false,
   choices: null,
@@ -74,10 +73,12 @@ describe("the Gate cell on Requirements says who decided a settled gate (D-448)"
     expect(html).not.toContain("made by");
   });
 
-  it("keeps \"made by\" on an open gate, wide and narrow", () => {
+  it("keeps \"made by\" on an open gate, never \"decided by\"", () => {
     expect(cell(madeByNikki)).toContain("made by Nikki");
-    expect(cell(madeByNikki, true)).toContain("made by Nikki");
+    // D-578: on a phone a gate nobody was asked about yet says "Not sent" in place of who made it.
+    expect(cell(madeByNikki, true)).toContain("Not sent");
     expect(cell(madeByNikki)).not.toContain("decided by");
+    expect(cell(madeByNikki, true)).not.toContain("decided by");
   });
 });
 
