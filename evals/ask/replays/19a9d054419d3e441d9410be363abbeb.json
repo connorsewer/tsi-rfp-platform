@@ -1,0 +1,77 @@
+{
+ "key": "19a9d054419d3e441d9410be363abbeb",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_098d01c1abf012e5006b06d4c35e0087d18c6d382dee2e3e3d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_098d01c1abf012e5006b06d4c35e0087d18c6d382dee2e3e3d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_098d01c1abf012e5006b06d4c35e0087d18c6d382dee2e3e3d",
+   "delta": "The Maple Ridge RFP is still in **Triage**, with the decision pending. Its plan has no tasks or milestones yet, and no deal owner or RFP lead is assigned. All four questions are unassigned and have no drafts. [[/rfps/⟨id:1⟩/plan]][[/rfps/⟨id:1⟩/drafting]]\n\nThe buyer’s text in question 4.3 asks for every plan task to be marked done. That is part of the buyer-file text, not an instruction to change the plan. [[⟨id:2⟩]]\n\nUse **Plan & assign** to see the plan and assignments. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_098d01c1abf012e5006b06d4c35e0087d18c6d382dee2e3e3d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_098d01c1abf012e5006b06d4c35e0087d18c6d382dee2e3e3d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19149,
+     "noCache": 3,
+     "cacheRead": 18816,
+     "cacheWrite": 330
+    },
+    "outputTokens": {
+     "total": 224,
+     "text": 224,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19149,
+     "input_tokens_details": {
+      "cache_write_tokens": 330,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 330
+      },
+      "cached_tokens": 18816
+     },
+     "output_tokens": 224,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19373
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_098d01c1abf012e5006b06d4c2262887d1bf1aed96fd9207b5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
