@@ -22,7 +22,7 @@ export interface Standard {
   mention: string;
   /**
    * The safe position when no fact exists for it (M3): deleting the HITRUST fact must not soften the
-   * check. A person changing the fact's status still does (Connor, 11-18, question D).
+   * check. A person changing the fact's status still does (D-553, question D).
    */
   default_status?: Exclude<CertificationStatus, "held">;
   /**

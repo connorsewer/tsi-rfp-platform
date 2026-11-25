@@ -30,9 +30,9 @@ export function setCertification(
 }
 
 /**
- * D-553. The seven facts that replace the one-line list, as Connor approved them (11-18, question A):
- * the list as it stood, one fact each, HITRUST kept as "not held" so the check keeps flagging it. The PCI
- * level stays out until Lisa Reese gives it. Lisa Reese keeps them and confirms each on Facts.
+ * D-553 (question A). The seven facts that replace the one-line list: the list as it stood, one fact
+ * each, HITRUST kept as "not held" so the check keeps flagging it. The PCI level stays out until the
+ * keeper gives it. The keeper confirms each one on Facts.
  */
 export const SEED_CERTIFICATIONS: ReadonlyArray<CertificationFields & { standard: string }> = [
   { standard: "soc_2", status: "held", version: null, valid_through: null },
@@ -73,7 +73,7 @@ function seedLines(db: Db, input: { owner_id: string | null; actor_id: string; a
       const clash = db.select({ label: facts_registry.label }).from(facts_registry).all().find((f) => f.label.toLowerCase() === standard.name.toLowerCase());
       return clash ? { standard: standard.name, outcome: "refused", value_text, why: `The registry already has "${clash.label}".` } : { standard: standard.name, outcome: "add", value_text };
     }
-    const r = setCertification(db, { ...c, where: "From the Certifications list as it stood on Nov 18, 2026. Lisa Reese confirms each one.", owner_id: input.owner_id, actor_id: input.actor_id, confirm: false, reread: false });
+    const r = setCertification(db, { ...c, where: "From the Certifications list as it stood on Nov 18, 2026.", owner_id: input.owner_id, actor_id: input.actor_id, confirm: false, reread: false });
     return r.ok ? { standard: standard.name, outcome: "add", value_text } : { standard: standard.name, outcome: "refused", value_text, why: r.message };
   });
 }

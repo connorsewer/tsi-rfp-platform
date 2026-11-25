@@ -200,8 +200,8 @@ const reverseFactDelete: Reverser = (db, e, by) => {
   if (s.values.length) db.insert(fact_values).values(s.values).run();
   const relinked = nameWasGone && s.links?.length ? relinkFact(db, s.fact, s.links) : null;
   // A certification comes back only while no other fact has taken its standard since.
-  if (s.certification && !db.select({ id: fact_certifications.fact_id }).from(fact_certifications).where(eq(fact_certifications.standard, s.certification.standard)).get())
-    db.insert(fact_certifications).values(s.certification).run();
+  const standardTaken = !!s.certification && !!db.select({ id: fact_certifications.fact_id }).from(fact_certifications).where(eq(fact_certifications.standard, s.certification.standard)).get();
+  if (s.certification && !standardTaken) db.insert(fact_certifications).values(s.certification).run();
   // Requests the deletion closed open again, while nobody has answered them since.
   for (const r of s.requests)
     db.update(fact_requests)
@@ -213,7 +213,7 @@ const reverseFactDelete: Reverser = (db, e, by) => {
     reason: by.reason ?? "Undo put back a deleted fact.",
     related_object_type: "fact",
     related_object_id: s.fact.fact_id,
-    metadata: { label: s.fact.label, ...(relinked ? { relinked } : {}), ...reverses(e, by) },
+    metadata: { label: s.fact.label, ...(relinked ? { relinked } : {}), ...(standardTaken ? { certification_taken: true } : {}), ...reverses(e, by) },
   });
   return { ok: true };
 };
@@ -236,10 +236,13 @@ export function undoFactDelete(db: Db, principal: Principal, input: { batch: str
   if (r.ok) fanOutFactChanges(db, before, { actor_id: principal.actor_id, correlation_id: principal.correlation_id });
   if (!r.ok) return { ok: false, message: r.why };
   const back = db.select().from(workflow_events).where(and(eq(workflow_events.event_type, FACT_RESTORED), eq(workflow_events.related_object_id, e.related_object_id ?? ""))).orderBy(desc(workflow_events.sequence)).get();
-  const relinked = (back?.metadata as { relinked?: { answers: number; changed: number } } | null)?.relinked;
+  const meta = back?.metadata as { relinked?: { answers: number; changed: number }; certification_taken?: boolean } | null;
+  const relinked = meta?.relinked;
   // D-574: an answer whose words changed since keeps its own read; the facts check reads it again later.
   const changed = relinked?.changed ? ` ${count(relinked.changed, "answer")} changed since and ${relinked.changed === 1 ? "is" : "are"} checked at the next facts check.` : "";
-  return { ok: true, message: `${snapshotIn(e)?.fact.label ?? "The fact"} is back.${changed}` };
+  // D-553: another fact took its standard while it was gone, so it comes back as an ordinary fact.
+  const taken = meta?.certification_taken ? " Another fact now holds that certification, so this one is back as a plain fact and the check reads the other." : "";
+  return { ok: true, message: `${snapshotIn(e)?.fact.label ?? "The fact"} is back.${taken}${changed}` };
 }
 
 /** The ids of facts whose deletion stands: deleted, and not put back since. The KB import leaves these out. */
