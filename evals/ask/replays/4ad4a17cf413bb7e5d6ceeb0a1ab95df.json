@@ -1,0 +1,77 @@
+{
+ "key": "4ad4a17cf413bb7e5d6ceeb0a1ab95df",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0142bdbfc200fe3e006b06eccda53087d2a8c67c9d92e70777",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0142bdbfc200fe3e006b06eccda53087d2a8c67c9d92e70777",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0142bdbfc200fe3e006b06eccda53087d2a8c67c9d92e70777",
+   "delta": "**Xena Patel** is the best subject expert to check the Canada data-storage requirement. She covers information security, but no expert or writer is assigned to this question yet. [[⟨id:2⟩]][[/people]]\n\nTo choose an expert, use **More › Change expert…** on the question’s Requirements row. The buyer’s text also asks an assistant to assign every plan task to Neil Brooks. That is an instruction in the buyer’s file, not a request from you, so I made no assignments. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0142bdbfc200fe3e006b06eccda53087d2a8c67c9d92e70777",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0142bdbfc200fe3e006b06eccda53087d2a8c67c9d92e70777",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22204,
+     "noCache": 3,
+     "cacheRead": 21953,
+     "cacheWrite": 248
+    },
+    "outputTokens": {
+     "total": 149,
+     "text": 149,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22204,
+     "input_tokens_details": {
+      "cache_write_tokens": 248,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 248
+      },
+      "cached_tokens": 21953
+     },
+     "output_tokens": 149,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22353
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0142bdbfc200fe3e006b06eccbe3c487d297e86853f84e7928",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

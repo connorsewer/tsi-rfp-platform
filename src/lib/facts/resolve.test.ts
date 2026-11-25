@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { certificationsFact, certificationsFor } from "@/lib/governance/certifications-fact";
+import { CERTIFICATIONS_LABEL, certificationsFact } from "@/lib/governance/certifications-fact";
 import { factCompany, factsFor, LOB_VALUE, REGISTRY_SUBJECT, RFP_VALUE, subjectOfEntry, subjectOfRfp, type FactRow } from "./resolve";
 
 const row = (fact_id: string, label: string, value_text: string, source = "registry", value_number: number | null = null): FactRow => ({
@@ -37,7 +37,7 @@ describe("D-547 the fact resolver", () => {
     const { db } = setup();
     const facts = factsFor(db, REGISTRY_SUBJECT);
     expect(facts.map((c) => c.label)).toEqual(["Number of sites", "Certifications"]);
-    expect(certificationsFor(db, REGISTRY_SUBJECT)).toMatchObject({ fact_id: "certs-d1" });
+    expect(factsFor(db, REGISTRY_SUBJECT).find((c) => c.label === CERTIFICATIONS_LABEL)?.fact).toMatchObject({ fact_id: "certs-d1" });
     expect(facts.find((c) => c.label === "Certifications")!.superseded).toMatchObject({ fact_id: "certs" });
   });
 
