@@ -1,5 +1,5 @@
 {
- "key": "409afc64799d10480c758bf1d0a774d0",
+ "key": "09496f3d04e3b11e540c12052b213291",
  "pages": "b2a455c8101af857",
  "chunks": [
   {
@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_08f144b43829e936006b0294ce17ac87d1ac01dc0bd99bffcb",
+   "id": "msg_0223d1cfba6243c5006b064d05f64487d18b77e0522db380f7",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_08f144b43829e936006b0294ce17ac87d1ac01dc0bd99bffcb",
+     "itemId": "msg_0223d1cfba6243c5006b064d05f64487d18b77e0522db380f7",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_08f144b43829e936006b0294ce17ac87d1ac01dc0bd99bffcb",
-   "delta": "Press the card to draft the cover letter from this RFP’s 15 answers. It will replace Signet’s draft, use your AI allowance, and cannot be undone. It has not run yet. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+   "id": "msg_0223d1cfba6243c5006b064d05f64487d18b77e0522db380f7",
+   "delta": "Press the card to draft the cover letter from this RFP’s 15 answers. It will replace Signet’s current letter draft and charge the run to you. The draft will appear on Proposal when the run finishes. [[/rfps/⟨id:1⟩/drafting/proposal]]"
   },
   {
    "type": "text-end",
-   "id": "msg_08f144b43829e936006b0294ce17ac87d1ac01dc0bd99bffcb",
+   "id": "msg_0223d1cfba6243c5006b064d05f64487d18b77e0522db380f7",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_08f144b43829e936006b0294ce17ac87d1ac01dc0bd99bffcb",
+     "itemId": "msg_0223d1cfba6243c5006b064d05f64487d18b77e0522db380f7",
      "phase": "final_answer"
     }
    }
@@ -38,36 +38,36 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 10217,
+     "total": 10774,
      "noCache": 3,
-     "cacheRead": 10021,
+     "cacheRead": 10578,
      "cacheWrite": 193
     },
     "outputTokens": {
-     "total": 81,
-     "text": 81,
+     "total": 84,
+     "text": 84,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 10217,
+     "input_tokens": 10774,
      "input_tokens_details": {
       "cache_write_tokens": 193,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
        "ttl_30m_tokens": 193
       },
-      "cached_tokens": 10021
+      "cached_tokens": 10578
      },
-     "output_tokens": 81,
+     "output_tokens": 84,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 10298
+     "total_tokens": 10858
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_08f144b43829e936006b0294cd307887d1ad85dd862816d0c6",
+     "responseId": "resp_0223d1cfba6243c5006b064d051bd887d19568edee247ccaeb",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

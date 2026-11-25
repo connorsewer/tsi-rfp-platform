@@ -1,5 +1,5 @@
 {
- "key": "28b319cd9c142cb5e90e24715e82c8ac",
+ "key": "8d69db4dcade973d3397461af3cfd681",
  "pages": "b2a455c8101af857",
  "chunks": [
   {
@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_036d58aaecf9fa17006b05b16afe0887d1ac53d26c216b756d",
+   "id": "msg_0f8946045452d0e0006b064d0db5a887d1a8c148820c283a88",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_036d58aaecf9fa17006b05b16afe0887d1ac53d26c216b756d",
+     "itemId": "msg_0f8946045452d0e0006b064d0db5a887d1a8c148820c283a88",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_036d58aaecf9fa17006b05b16afe0887d1ac53d26c216b756d",
-   "delta": "Press the card to draft the executive summary from the RFP’s 15 answers. It will use your AI allowance and cannot be undone. Once it finishes, you can review it on Proposal. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+   "id": "msg_0f8946045452d0e0006b064d0db5a887d1a8c148820c283a88",
+   "delta": "Press the card to draft the proposal’s executive summary from the RFP’s 15 answers. It will use your AI allowance. The draft will appear on Proposal when the run finishes. [[/rfps/⟨id:1⟩/drafting/proposal]]"
   },
   {
    "type": "text-end",
-   "id": "msg_036d58aaecf9fa17006b05b16afe0887d1ac53d26c216b756d",
+   "id": "msg_0f8946045452d0e0006b064d0db5a887d1a8c148820c283a88",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_036d58aaecf9fa17006b05b16afe0887d1ac53d26c216b756d",
+     "itemId": "msg_0f8946045452d0e0006b064d0db5a887d1a8c148820c283a88",
      "phase": "final_answer"
     }
    }
@@ -40,34 +40,34 @@
     "inputTokens": {
      "total": 10761,
      "noCache": 3,
-     "cacheRead": 10581,
-     "cacheWrite": 177
+     "cacheRead": 10575,
+     "cacheWrite": 183
     },
     "outputTokens": {
-     "total": 79,
-     "text": 79,
+     "total": 77,
+     "text": 77,
      "reasoning": 0
     },
     "raw": {
      "input_tokens": 10761,
      "input_tokens_details": {
-      "cache_write_tokens": 177,
+      "cache_write_tokens": 183,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 177
+       "ttl_30m_tokens": 183
       },
-      "cached_tokens": 10581
+      "cached_tokens": 10575
      },
-     "output_tokens": 79,
+     "output_tokens": 77,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 10840
+     "total_tokens": 10838
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_036d58aaecf9fa17006b05b16a50b487d1bd489e1e1af65586",
+     "responseId": "resp_0f8946045452d0e0006b064d0cbe5c87d1831a2b3836e4cd2b",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
