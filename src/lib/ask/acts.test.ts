@@ -217,6 +217,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   requirement_add: { row: "the new requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_add_passage: { row: "the new row", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_edit: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  requirement_set_categories: { row: "the first requirement set", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_set_kinds: { row: "the first requirement marked", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_set_kinds_each: { row: "the first requirement marked", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // Its row is gone from the list once it runs, so nothing lights.
@@ -247,7 +248,6 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // D-209: a gate made, taken off or recategorised lands on its requirement's row.
   gate_add: { row: "the requirement made a gate", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   gate_remove: { row: "the requirement taken off the gates", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
-  gate_set_category: { row: "the gate's requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-243: a place set lands on its heading's or question's row; a confirm on the first row it placed.
   destination_set: { row: "the heading or question", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   destination_set_rows: { row: "the first row placed", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },

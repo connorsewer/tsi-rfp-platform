@@ -13,6 +13,17 @@ export const GATE_ORIGINS = ["signet", "person", "taken_off", "none"] as const;
 export type GateOrigin = (typeof GATE_ORIGINS)[number];
 export const gateOrigin = (r: Pick<RequirementView, "gate">): GateOrigin => (!r.gate ? "none" : r.gate.disposition === "not_a_gate" ? "taken_off" : r.gate.made_by ? "person" : "signet");
 
+/**
+ * D-578: an open gate nobody has sent yet: undecided, with no expert or department asked on it (a withdrawn ask is not
+ * listed, so it counts as not sent again). Marking a gate and sending it are separate, so every gate can be marked first and sent together.
+ */
+export const notSent = (g: Pick<NonNullable<RequirementView["gate"]>, "disposition" | "decided_by" | "experts"> | null | undefined): boolean =>
+  !!g && g.disposition === "unresolved" && !g.decided_by && g.experts.length === 0;
+
+/** The Gate filter's values: whose gate a row is, and (D-578) the open gates not sent yet. */
+export const GATE_FILTERS = [...GATE_ORIGINS, "not_sent"] as const;
+export type GateFilter = (typeof GATE_FILTERS)[number];
+
 /** A row the Gates filter lists and counts: a person who settled it as not a gate took it off that list. */
 export const isGate = (r: Pick<RequirementView, "gate">) => listedGate(r.gate?.disposition);
 
@@ -50,7 +61,7 @@ export interface Facets {
   owner?: string | null;
   expert?: string | null;
   words?: "changed" | "not_changed" | null;
-  gate?: GateOrigin | null;
+  gate?: GateFilter | null;
   q?: string | null;
 }
 
@@ -67,7 +78,7 @@ export function rowMatches(r: RequirementView, f: Facets, categoryWord: (categor
     (!f.owner || (f.owner === NO_OWNER ? !r.owner : r.owner?.id === f.owner)) &&
     (!f.expert || expertKey(r) === f.expert) &&
     (!f.words || (f.words === "changed") === !!r.words) &&
-    (!f.gate || gateOrigin(r) === f.gate) &&
+    (!f.gate || (f.gate === "not_sent" ? notSent(r.gate) : gateOrigin(r) === f.gate)) &&
     words.every((w) => `${r.label} ${r.text} ${r.category} ${categoryWord(r.category)}`.toLowerCase().includes(w))
   );
 }

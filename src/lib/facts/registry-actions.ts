@@ -271,7 +271,7 @@ export const REGISTRY_ACTIONS = {
   fact_change_value: defineAction({
     name: "fact_change_value",
     title: "Change a fact's value",
-    describe: "Gives a fact a new value, or new words on where its value comes from; library answers that state a new value are read again.",
+    describe: "Gives any registry fact a new value, or new words on its source; it stays through registry file imports, and answers that state a new value are read again.",
     class: "confirm",
     who: "writer",
     undo: "reversed",

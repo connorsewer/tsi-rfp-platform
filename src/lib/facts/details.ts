@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
+import { CERTIFICATIONS_LABEL } from "@/lib/governance/certifications-fact";
 import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
 
 /**
@@ -16,7 +17,6 @@ import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
  * rename never leaves a KB row the overlay no longer finds.
  */
 
-const CERTIFICATIONS = "Certifications";
 
 export type FactMarks = Record<string, { by: string; at: string }>;
 
@@ -43,7 +43,7 @@ export function planFactDetails(db: Db, input: { fact_id: string; label?: string
   if (!changed.length) return { ok: false, message: "Nothing changed." };
   if (changed.includes("label")) {
     const rows = db.select({ fact_id: facts_registry.fact_id, label: facts_registry.label }).from(facts_registry).all();
-    if (fact.label === CERTIFICATIONS || label!.toLowerCase() === CERTIFICATIONS.toLowerCase()) return { ok: false, message: "The certification check finds the certifications fact by its name, so that name stays." };
+    if (fact.label === CERTIFICATIONS_LABEL || label!.toLowerCase() === CERTIFICATIONS_LABEL.toLowerCase()) return { ok: false, message: "The certification check finds the certifications fact by its name, so that name stays." };
     const overlaid = new Set(demoOverlayRows().map((r) => r.label));
     if (overlaid.has(fact.label) || overlaid.has(label!)) return { ok: false, message: "The overlay replaces this fact by its name, so that name stays." };
     if (rows.some((r) => r.fact_id !== fact.fact_id && r.label === fact.label)) return { ok: false, message: "Another row shares this name and replaces it by name, so the name stays." };
