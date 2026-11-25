@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-11-25", place: "Requirements", text: "A decided gate now says who decided it, such as \"decided by Neil\". When every expert asked says We meet this, it names each expert. \"Made by\" shows only on an open gate.", topic: "gate-review", ...anyone },
+  { date: "2026-11-24", place: "Requirements", text: "A decided gate now says who decided it, such as \"decided by Neil\". When every expert asked says We meet this, it names each expert. \"Made by\" shows only on an open gate.", topic: "gate-review", ...anyone },
   { date: "2026-11-24", place: "Requirements", text: "The RFP's page beside the list no longer flickers when you select rows. It stays still while rows are selected.", topic: "requirements", ...writers },
   { date: "2026-11-24", place: "Requirements", text: "Join rows and Join with next now join rows however long they are together. Undo still puts them back.", topic: "requirements", ...writers },
   { date: "2026-11-24", place: "Changes from Word", text: "Pictures Word keeps in its older form now come back. A picture or chart Signet cannot show is named in the line after the upload, not offered to accept.", topic: "word-changes", ...writers },
