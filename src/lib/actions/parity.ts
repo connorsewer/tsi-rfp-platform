@@ -45,6 +45,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/policy/actions.ts approvePolicyAction": "approving the policy is a super admin's word, and AI never approves",
   "app/content/facts/actions.ts deleteFactAction": "D-539 v1 is a page act: Ask gets fact_delete with the next replay re-record, so the manual changes once",
   "app/content/facts/actions.ts undoFactDeleteAction": "the toast's Undo for deleteFactAction, a page act for now (D-539)",
+  "app/content/facts/actions.ts undoFactValueAction": "the toast's Undo for Change value on the page; Ask undoes the same change through Undo this turn (D-574)",
   "app/content/facts/actions.ts addFactAction": "adding a fact to the registry is a super admin's word on TSI's record, never an AI act (D-303)",
   "app/policy/actions.ts changePolicyAction": ADMIN,
   "app/policy/actions.ts resetPolicyAction": ADMIN,

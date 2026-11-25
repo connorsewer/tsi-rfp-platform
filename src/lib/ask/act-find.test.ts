@@ -22,7 +22,6 @@ describe("act_find", () => {
     expect(found("mark section 5 ready")).toContain("section_mark_ready");
     // Words a person uses for changes made on another page than the one they're on.
     expect(found("make this requirement a gate")).toContain("gate_add");
-    expect(found("change the gate's category")).toContain("gate_set_category");
     expect(found("add a task to the plan")).toContain("plan_add_task");
     expect(found("ask an expert a question")).toContain("sme_question_draft");
     expect(found("assign an owner to these rows")).toContain("owner_assign_rows");

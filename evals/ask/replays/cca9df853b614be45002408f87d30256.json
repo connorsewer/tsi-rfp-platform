@@ -1,5 +1,9 @@
 {
+<<<<<<<< HEAD:evals/ask/replays/cca9df853b614be45002408f87d30256.json
  "key": "cca9df853b614be45002408f87d30256",
+========
+ "key": "3032e7caa6d8f167fb06ef2b225fc2bd",
+>>>>>>>> origin/main:evals/ask/replays/3032e7caa6d8f167fb06ef2b225fc2bd.json
  "pages": "b2a455c8101af857",
  "chunks": [
   {
@@ -8,16 +12,24 @@
   },
   {
    "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/cca9df853b614be45002408f87d30256.json
    "id": "msg_0e5b8b9c372388df006b058b25e5f887d1b7a4e33844694b46",
    "providerMetadata": {
     "openai": {
      "itemId": "msg_0e5b8b9c372388df006b058b25e5f887d1b7a4e33844694b46",
+========
+   "id": "msg_0da9a96695276545006b0611330d4c87d18e59a93f9b57b35d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0da9a96695276545006b0611330d4c87d18e59a93f9b57b35d",
+>>>>>>>> origin/main:evals/ask/replays/3032e7caa6d8f167fb06ef2b225fc2bd.json
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/cca9df853b614be45002408f87d30256.json
    "id": "msg_0e5b8b9c372388df006b058b25e5f887d1b7a4e33844694b46",
    "delta": "I drafted a fresh library-based answer for #12 as version 2. The checks are reading it against its sources now. Undo this turn reverses the draft. [[⟨id:5⟩]]"
   },
@@ -27,6 +39,17 @@
    "providerMetadata": {
     "openai": {
      "itemId": "msg_0e5b8b9c372388df006b058b25e5f887d1b7a4e33844694b46",
+========
+   "id": "msg_0da9a96695276545006b0611330d4c87d18e59a93f9b57b35d",
+   "delta": "Question 4.4’s words are now left out of the Word response. Only its answer will appear. Undo this turn reverses the change. [[⟨id:17⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0da9a96695276545006b0611330d4c87d18e59a93f9b57b35d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0da9a96695276545006b0611330d4c87d18e59a93f9b57b35d",
+>>>>>>>> origin/main:evals/ask/replays/3032e7caa6d8f167fb06ef2b225fc2bd.json
      "phase": "final_answer"
     }
    }
@@ -38,10 +61,17 @@
    },
    "usage": {
     "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/cca9df853b614be45002408f87d30256.json
      "total": 19649,
      "noCache": 3,
      "cacheRead": 19394,
      "cacheWrite": 252
+========
+     "total": 19917,
+     "noCache": 3,
+     "cacheRead": 19656,
+     "cacheWrite": 258
+>>>>>>>> origin/main:evals/ask/replays/3032e7caa6d8f167fb06ef2b225fc2bd.json
     },
     "outputTokens": {
      "total": 66,
@@ -49,25 +79,42 @@
      "reasoning": 0
     },
     "raw": {
+<<<<<<<< HEAD:evals/ask/replays/cca9df853b614be45002408f87d30256.json
      "input_tokens": 19649,
      "input_tokens_details": {
       "cache_write_tokens": 252,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
        "ttl_30m_tokens": 252
+========
+     "input_tokens": 19917,
+     "input_tokens_details": {
+      "cache_write_tokens": 258,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 258
+>>>>>>>> origin/main:evals/ask/replays/3032e7caa6d8f167fb06ef2b225fc2bd.json
       },
-      "cached_tokens": 19394
+      "cached_tokens": 19656
      },
      "output_tokens": 66,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
+<<<<<<<< HEAD:evals/ask/replays/cca9df853b614be45002408f87d30256.json
      "total_tokens": 19715
+========
+     "total_tokens": 19979
+>>>>>>>> origin/main:evals/ask/replays/3032e7caa6d8f167fb06ef2b225fc2bd.json
     }
    },
    "providerMetadata": {
     "openai": {
+<<<<<<<< HEAD:evals/ask/replays/cca9df853b614be45002408f87d30256.json
      "responseId": "resp_0e5b8b9c372388df006b058b2498d887d18d8192cc81c1487f",
+========
+     "responseId": "resp_0da9a96695276545006b061131264087d187da264f7d6810fb",
+>>>>>>>> origin/main:evals/ask/replays/3032e7caa6d8f167fb06ef2b225fc2bd.json
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

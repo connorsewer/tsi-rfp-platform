@@ -1,0 +1,128 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/19e0aaac68a54233c59d4d7fdadeaf7d.json
+ "key": "19e0aaac68a54233c59d4d7fdadeaf7d",
+========
+ "key": "42cbce074fafaaf59400ddbde12d1f39",
+>>>>>>>> origin/main:evals/ask/replays/42cbce074fafaaf59400ddbde12d1f39.json
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/19e0aaac68a54233c59d4d7fdadeaf7d.json
+   "id": "msg_00409052ea969040006b058ac2493487d182c598a26659d213",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00409052ea969040006b058ac2493487d182c598a26659d213",
+========
+   "id": "msg_01f3d669fd29df12006b061384916087d18ef56ed3ad62f9cc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f3d669fd29df12006b061384916087d18ef56ed3ad62f9cc",
+>>>>>>>> origin/main:evals/ask/replays/42cbce074fafaaf59400ddbde12d1f39.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/19e0aaac68a54233c59d4d7fdadeaf7d.json
+   "id": "msg_00409052ea969040006b058ac2493487d182c598a26659d213",
+   "delta": "I proposed shortening the encryption answer to one sentence. The proposed words are waiting for you to review; the answer has not changed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00409052ea969040006b058ac2493487d182c598a26659d213",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00409052ea969040006b058ac2493487d182c598a26659d213",
+========
+   "id": "msg_01f3d669fd29df12006b061384916087d18ef56ed3ad62f9cc",
+   "delta": "Press the card to prepare a Word download of the 8 open Compliance and legal gates. [[⟨id:70⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01f3d669fd29df12006b061384916087d18ef56ed3ad62f9cc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f3d669fd29df12006b061384916087d18ef56ed3ad62f9cc",
+>>>>>>>> origin/main:evals/ask/replays/42cbce074fafaaf59400ddbde12d1f39.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/19e0aaac68a54233c59d4d7fdadeaf7d.json
+     "total": 19628,
+     "noCache": 3,
+     "cacheRead": 19394,
+     "cacheWrite": 231
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19628,
+     "input_tokens_details": {
+      "cache_write_tokens": 231,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 231
+      },
+      "cached_tokens": 19394
+     },
+     "output_tokens": 30,
+========
+     "total": 25019,
+     "noCache": 3,
+     "cacheRead": 24851,
+     "cacheWrite": 165
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25019,
+     "input_tokens_details": {
+      "cached_tokens": 24851,
+      "cache_write_tokens": 165,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 165,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 51,
+>>>>>>>> origin/main:evals/ask/replays/42cbce074fafaaf59400ddbde12d1f39.json
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25070
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/19e0aaac68a54233c59d4d7fdadeaf7d.json
+     "responseId": "resp_00409052ea969040006b058ac147a487d1ba5880597640c9a9",
+========
+     "responseId": "resp_01f3d669fd29df12006b061383ff3887d1b6a4857b3dd65f79",
+>>>>>>>> origin/main:evals/ask/replays/42cbce074fafaaf59400ddbde12d1f39.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
