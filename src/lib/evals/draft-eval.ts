@@ -9,7 +9,7 @@ import { draftResponse } from "@/lib/draft/draft";
 import { frozenSourcesFor } from "@/lib/draft/sources";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { runGovernance } from "@/lib/governance/run";
-import { certificationsRow } from "@/lib/library/facts-check";
+import { certificationsRow } from "@/lib/governance/certifications-fact";
 import { contentHash } from "@/lib/retrieve/import";
 import { reindexAll } from "@/lib/retrieve/fts";
 import { parseBlocks, proseText, rfpBlocks } from "@/lib/text/rich";

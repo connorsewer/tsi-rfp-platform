@@ -334,6 +334,8 @@ export const REVIEW_CADENCE = [
   "semiannual",
   "annual",
   "biennial",
+  /** D-576: not rechecked by date (it does not change); unlike "none", which keeps the policy's cadence. */
+  "never",
   "event_driven",
   "none",
 ] as const;
@@ -476,7 +478,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "department.asked", "department.ask_moved", "department.ask_due_changed", "department.ask_taken_back", "department.ask_reopened", "department.reminder_copied",
   "review_request.created", "review_request.revoked", "review_request.recorded", "expert_desk.created", "expert_desk.replaced", "expert_page.created", "expert_page.replaced", "expert_page.stopped", "expert_page.link_copied", "expert.reminder_copied", "expert_document.sent", "expert_document.finished", "expert_document.closed",
   "export.docx_created", "export.word_downloaded", "export.xlsx_filled", "export.xlsx_working_copy", "export.zoho_csv_created", "export.gates_exported",
-  "proposal.settings_saved", "proposal.downloaded", "proposal.asks_read", "proposal.asks_checked", "proposal.ask_marked",
+  "proposal.settings_saved", "proposal.downloaded", "response.format_set", "proposal.asks_read", "proposal.asks_checked", "proposal.ask_marked",
   "go_no_go.summary_made", "go_no_go.summary_exported", "crm.note_added",
   "content.import_completed", "content.trust_status_changed", "content.owner_assigned", "content.writer_assigned", "content.created", "content.edited", "content.candidate_dismissed", "content.rechecked",
   "content.retagged", "content.review_date_set", "content.review_cadence_set", "content.restricted_set", "content.one_client_set", "content.document_details_set", "content.deleted", "content.shipped_imported", "library.coverage_read", "library.facts_changed", "library.swept", "library.ai_reader_switched",

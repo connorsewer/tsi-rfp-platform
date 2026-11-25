@@ -1,7 +1,8 @@
 import { and, eq, inArray } from "drizzle-orm";
+import { certificationsRow } from "@/lib/governance/certifications-fact";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { content_items, facts_registry, response_items, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { content_items, response_items, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "./certifications";
 import { numberCheck } from "./numbers";
 import { promiseCheck, type PromiseSource } from "./promises";
@@ -45,12 +46,6 @@ export function countVerdicts(flags: GovernanceFlag[]): Record<GovernanceFlag["v
  */
 export function riskScore(counts: Record<GovernanceFlag["verdict"], number>): number {
   return Math.min(5, 1 + 3 * counts.blocked + 2 * counts.red + 0.5 * counts.amber);
-}
-
-/** The certifications row the check compares against: the overlay's when there is one. */
-function certificationsRow(db: Db): string | undefined {
-  const rows = db.select().from(facts_registry).where(eq(facts_registry.label, "Certifications")).all();
-  return (rows.find((r) => r.source === "demo_overlay") ?? rows[0])?.value_text;
 }
 
 export async function runGovernance(

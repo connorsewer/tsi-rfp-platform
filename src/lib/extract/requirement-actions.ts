@@ -13,13 +13,13 @@ import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, chooseArtifactExhibit, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { undoExpertCopy, putExpertCopy } from "@/lib/review/expert-copy";
-import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementKindsEach, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
+import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementCategories, changeRequirementKindsEach, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
 import { putBackRow, unjoinRows, unmarkKinds, unsplitRow } from "./requirement-undo";
 import { takeOffList, undoTakeOff } from "./not-in-new-version";
 import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
 import { addPassageRow } from "./add-passage";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
-import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
+import { markGate, unmarkGate } from "./gate-mark";
 import { makeOneGate, separateGates } from "./gate-group";
 import { decideGate, type GateFinalDisposition } from "./gates";
 import { recordSuggestedGates, unrecordSuggestedGates } from "./gate-suggested";
@@ -113,7 +113,6 @@ export const REQUIREMENT_ACTIONS = {
     input: z.object({
       rfp_id,
       requirement_id,
-      gate_category: z.string().nullish().describe(`The gate's category, one of ${REQUIREMENT_CATEGORIES.join(", ")}, or null for the requirement's own category.`),
     }),
     preview: (i, { db }) => P.gateMarkPreview(db, i),
     refresh: rfpAndToday,
@@ -174,20 +173,6 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.separateGatesPreview(db, i),
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => separateGates(db, { ...i, actor_id: principal.actor_id }),
-  }),
-
-  /** D-209: a gate's category, the system's or a person's. */
-  gate_set_category: defineAction({
-    name: "gate_set_category",
-    title: "Change a gate's category",
-    describe: "Changes the category of a gate, such as insurance, licensing or security.",
-    class: "do",
-    who: "writer",
-    undo: "reversed",
-    input: z.object({ rfp_id, gate_id, gate_category: z.string().describe(`One of ${REQUIREMENT_CATEGORIES.join(", ")}.`) }),
-    preview: (i, { db }) => P.gateCategoryPreview(db, i),
-    refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => setGateCategory(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /** D-243: where a heading's questions, or one question's answer, go; null hands it back to its heading or the suggestion. */
@@ -579,6 +564,27 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.levelsPreview(db, i),
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => changeRequirementLevels(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /**
+   * D-578: several rows' category at once, from Mark as. The category a gate on the row shows in the gates export,
+   * and the one its group comes from when nobody chose an expert.
+   */
+  requirement_set_categories: defineAction({
+    name: "requirement_set_categories",
+    title: "Set the category on requirements",
+    describe: "Sets the category on several requirements at once; a gate on the row shows it in the gates export, and it routes the gate when nobody chose an expert.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(z.string().min(1)).min(1).describe("Each requirement's id, from the RFP's Requirements page."),
+      category: z.enum(REQUIREMENT_CATEGORIES).describe(`Their category: one of ${REQUIREMENT_CATEGORIES.join(", ")}.`),
+    }),
+    preview: (i, { db }) => P.categoriesPreview(db, i),
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => changeRequirementCategories(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /**
