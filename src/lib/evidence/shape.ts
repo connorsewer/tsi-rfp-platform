@@ -9,7 +9,7 @@
  * route adds after loading (a fact's `can_edit`). load.test.ts holds the fact shape's field names and
  * route.test.ts the route's, and they fail until it is raised.
  */
-export const EVIDENCE_SHAPE = 2;
+export const EVIDENCE_SHAPE = 3;
 
 /** Whether evidence came from a server that sends the shape this code reads. Anything not stamped with it does not. */
 export function fitsShape(data: unknown): boolean {

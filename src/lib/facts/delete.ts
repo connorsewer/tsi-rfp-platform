@@ -270,3 +270,17 @@ function relinkFact(db: Db, fact: FactRow, links: NonNullable<Snapshot["links"]>
   const { answers, changed } = linkNewFact(db, fact, mentions);
   return { answers, changed };
 }
+
+/**
+ * D-553, Design MUST 5: a deleted certification stays one press from coming back after its toast has
+ * gone. The Certifications group lists each whose deletion stands, newest first, with Put back.
+ */
+export function deletedCertifications(db: Db): Array<{ batch: string; name: string; at: string; by: string }> {
+  return withoutReversed(eventsOf(db))
+    .filter((e) => e.event_type === FACT_DELETED)
+    .flatMap((e) => {
+      const s = snapshotIn(e as WorkflowEventRow);
+      return s?.certification ? [{ batch: e.correlation_id, name: s.fact.label, at: e.event_at, by: e.actor_id }] : [];
+    })
+    .reverse();
+}

@@ -12,7 +12,12 @@ import { addFact, changeFactValue } from "./stewardship";
 import { seedCertifications, setCertification } from "./certification-acts";
 import { certificationOf, certificationText } from "./certification";
 import { deleteFact, factDeletePreview, undoFactDelete } from "./delete";
-import { REGISTRY_REVERSERS } from "./registry-undo";
+import { lastFactChange, REGISTRY_REVERSERS, undoFactValue } from "./registry-undo";
+import { certificationExtras, certificationNote, statusChangeLine } from "./certification-text";
+import { certificationsShown } from "./certification";
+import { deletedCertifications } from "./delete";
+import { libraryFactRows } from "./registry-rows";
+import { certificationsFirst } from "./registry-list";
 import { standardByKey } from "@/lib/governance/standards";
 import { monthDayYear } from "@/lib/format/date";
 
@@ -140,6 +145,9 @@ describe("one fact per certification (D-553)", () => {
     const db = seeded();
     expect(seedCertifications(db, { owner_id: null, actor_id: "approver.one", apply: true }).map((l) => l.outcome)).toEqual(Array(7).fill("kept"));
     expect(db.select().from(S.fact_stewardship).all().every((s) => s.confirmed_at === null)).toBe(true);
+    // Undated too, so each falls due for its keeper at once instead of reading as checked the day it was seeded.
+    const certIds = new Set(db.select().from(S.fact_certifications).all().map((c) => c.fact_id));
+    expect(db.select().from(S.facts_registry).all().filter((f) => certIds.has(f.fact_id)).every((f) => f.as_of === null)).toBe(true);
     // The certification's version is not a figure for the number check.
     expect(db.select().from(S.facts_registry).all().every((f) => f.value_number === null)).toBe(true);
   });
@@ -167,5 +175,65 @@ describe("one fact per certification (D-553)", () => {
     };
     walk(root);
     expect(hits).toEqual([]);
+  });
+
+  it("the page shows the status word once and only the words it does not say (Design MUST 1)", () => {
+    const pci = standardByKey("pci_dss")!;
+    const held = { status: "held" as const, version: "4.0", valid_through: "2027-03-31" };
+    const text = certificationText(pci, held, "Level 1 service provider");
+    expect(certificationExtras(pci, held, text)).toBe(`4.0 · Valid through ${monthDayYear("2027-03-31")}. Level 1 service provider.`);
+    expect(certificationNote(pci, held, text)).toBe("Level 1 service provider.");
+    const iso = standardByKey("iso_27001")!;
+    const aligned = { status: "aligned" as const, version: null, valid_through: null };
+    expect(certificationExtras(iso, aligned, certificationText(iso, aligned))).toBe("Not certified.");
+    expect(certificationExtras(standardByKey("hitrust")!, { status: "not_held", version: null, valid_through: null }, "HITRUST. Not held.")).toBe("");
+    // Free words Signet did not write show whole, and give the form no note to repeat.
+    expect(certificationExtras(pci, held, "We passed our audit.")).toBe("We passed our audit.");
+    expect(certificationNote(pci, held, "We passed our audit.")).toBe("");
+  });
+
+  it("the line under the status says what the check will do, and never says block", () => {
+    const iso = standardByKey("iso_27001")!;
+    expect(statusChangeLine(iso, "aligned", "held")).toBe('Signet will stop flagging "ISO 27001 certified" in answers. Your name is recorded with this change, and Undo puts it back.');
+    expect(statusChangeLine(iso, "aligned", "aligned")).toBeNull();
+    for (const to of ["held", "aligned", "not_held"] as const) expect(statusChangeLine(iso, null, to)).not.toMatch(/block/i);
+  });
+
+  it("the Facts page groups the certification facts first, each with its status", () => {
+    const db = seeded();
+    const rows = certificationsFirst(libraryFactRows(db));
+    const certs = rows.filter((r) => r.certification);
+    expect(certs).toHaveLength(7);
+    expect(rows.slice(0, 7).every((r) => r.certification)).toBe(true);
+    expect(certificationsShown(db).get(factOf(db, "iso_27001"))).toMatchObject({ name: "ISO 27001", status: "aligned", extras: "Not certified.", note: "" });
+  });
+
+  it("the panel's Undo outlasts the toast: the last change stays undoable until a newer one, and only once (Design MUST 5)", () => {
+    const db = seeded();
+    const fact_id = factOf(db, "pci_dss");
+    expect(lastFactChange(db, fact_id)).toBeNull();
+    setCertification(db, { standard: "pci_dss", status: "held", version: "4.0.1", valid_through: null, where: "New AOC", actor_id: "keeper.one" });
+    const first = lastFactChange(db, fact_id)!;
+    expect(first).toMatchObject({ by: "keeper.one", from: "PCI DSS 4.0. Held." });
+    setCertification(db, { standard: "pci_dss", status: "not_held", version: "4.0.1", valid_through: null, where: "Lapsed", actor_id: "keeper.one" });
+    const second = lastFactChange(db, fact_id)!;
+    // An older change is not the last one any more, so its Undo refuses rather than skip the newer one.
+    expect(undoFactValue(db, principal, { batch: first.batch }).ok).toBe(false);
+    expect(undoFactValue(db, principal, { batch: second.batch })).toMatchObject({ ok: true });
+    expect(certificationOf(db, fact_id)).toMatchObject({ status: "held", version: "4.0.1" });
+    // The change before it is the last standing one again, so the panel offers its Undo next.
+    expect(lastFactChange(db, fact_id)?.batch).toBe(first.batch);
+    expect(undoFactValue(db, principal, { batch: second.batch }).ok).toBe(false);
+  });
+
+  it("a deleted certification stays one press from Put back after its toast, until it is back", () => {
+    const db = seeded();
+    const fact_id = factOf(db, "hitrust");
+    const d = deleteFact(db, principal, { fact_id });
+    expect(d.ok).toBe(true);
+    const gone = deletedCertifications(db);
+    expect(gone).toEqual([expect.objectContaining({ name: "HITRUST", by: "writer.one" })]);
+    expect(undoFactDelete(db, principal, { batch: gone[0].batch }).ok).toBe(true);
+    expect(deletedCertifications(db)).toEqual([]);
   });
 });
