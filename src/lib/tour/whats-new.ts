@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-25", place: "Requirements", text: "A decided gate now says who decided it, such as \"decided by Neil\". When every expert asked says We meet this, it names each expert. \"Made by\" shows only on an open gate.", topic: "gate-review", ...anyone },
+  { date: "2026-11-25", place: "Ask", text: "Ask can now close an RFP, for example as a duplicate of another, or reopen one, when you ask it to. Undo this turn takes it back, and a duplicate's CRM link goes back with it.", topic: "close-rfp", ...writers },
   { date: "2026-11-25", place: "Library", text: "How often a fact or an entry is checked can now be Never, for something that does not change, such as how TSI is incorporated. It then has no next check and leaves every due list. Undo takes it back.", topic: "library-owners", ...anyone },
   { date: "2026-11-25", place: "Requirements", text: "When one row holds a numbered list from the RFP, such as (i), (ii) and (iii), each item now starts its own line with its number. Press Read again to apply it to a file that was already read.", topic: "reread", ...writers },
   { date: "2026-11-24", place: "Requirements", text: "The RFP's page beside the list no longer flickers when you select rows. It stays still while rows are selected.", topic: "requirements", ...writers },
