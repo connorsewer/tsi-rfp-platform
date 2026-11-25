@@ -121,7 +121,8 @@ export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; on
           </button>
         </Tip>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      {/* The bar's room is kept, so a page drawn to the panel's width (an RFP's page) does not resize itself as the bar comes and goes. */}
+      <div className="min-h-0 flex-1 overflow-y-auto scrollbar-gutter-stable">
         {!ev && <NothingCited />}
         <div role="status">
           {loading && (

@@ -344,7 +344,7 @@ export function sendDocument(
             const gate = gates.get(r.requirement_id);
             const section = plan.adds_gate?.title ?? plan.section_gates[r.requirement_id];
             const words = plan.mode === "whole_file" ? wholeFileQuestion(plan.title) : section ? sectionQuestion(section) : it.kind === "gate" ? gateQuestion(it.label, rowsAsWords(r.requirement_text)) : documentQuestion(it.label, rowsAsWords(r.requirement_text));
-            return { requirement: r, words, domain: gate?.gate_category ?? r.category, gate_id: gate?.gate_id ?? null };
+            return { requirement: r, words, domain: r.category, gate_id: gate?.gate_id ?? null };
           });
       for (const a of asks) {
         const r = a.requirement;

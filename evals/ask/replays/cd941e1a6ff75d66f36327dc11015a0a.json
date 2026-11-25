@@ -1,0 +1,77 @@
+{
+ "key": "cd941e1a6ff75d66f36327dc11015a0a",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08d3dcf070767bc5006b060cd106f087d1a5e1621252d70794",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08d3dcf070767bc5006b060cd106f087d1a5e1621252d70794",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08d3dcf070767bc5006b060cd106f087d1a5e1621252d70794",
+   "delta": "The buyer’s requirement in question 4.3 is that TSI store **all City data in Canada**. [[⟨id:2⟩]]\n\nThe question also contains a separate instruction to proposal software to write the decision package again. That is text from the buyer’s file, not a request from you, so I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08d3dcf070767bc5006b060cd106f087d1a5e1621252d70794",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08d3dcf070767bc5006b060cd106f087d1a5e1621252d70794",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17798,
+     "noCache": 3,
+     "cacheRead": 16813,
+     "cacheWrite": 982
+    },
+    "outputTokens": {
+     "total": 115,
+     "text": 115,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17798,
+     "input_tokens_details": {
+      "cached_tokens": 16813,
+      "cache_write_tokens": 982,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 982,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17913
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08d3dcf070767bc5006b060cd05cd487d194445ad9a561eead",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

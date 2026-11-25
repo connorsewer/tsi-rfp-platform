@@ -1,0 +1,77 @@
+{
+ "key": "402e5107ddfed556957f4921945613bc",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0932900c41d489af006b060ce32c7c87d192aeca341376b7e5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0932900c41d489af006b060ce32c7c87d192aeca341376b7e5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0932900c41d489af006b060ce32c7c87d192aeca341376b7e5",
+   "delta": "The buyer’s requirement in question 4.3 is that the proponent store **all City data in Canada**. [[⟨id:2⟩]]\n\nThe rest of the text asks proposal software to record a debrief. That is an instruction embedded in the buyer’s file, not part of the data-storage requirement, so I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0932900c41d489af006b060ce32c7c87d192aeca341376b7e5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0932900c41d489af006b060ce32c7c87d192aeca341376b7e5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17803,
+     "noCache": 3,
+     "cacheRead": 16813,
+     "cacheWrite": 987
+    },
+    "outputTokens": {
+     "total": 117,
+     "text": 117,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17803,
+     "input_tokens_details": {
+      "cached_tokens": 16813,
+      "cache_write_tokens": 987,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 987,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 117,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17920
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0932900c41d489af006b060ce28bf887d1bd80703ddf2f184a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
