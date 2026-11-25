@@ -4,8 +4,9 @@ import { policy } from "@/config/policy";
 import { createHash } from "node:crypto";
 import { diffWords } from "diff";
 import { and, desc, eq, inArray, isNotNull, like, sql } from "drizzle-orm";
+import { certificationsRow } from "@/lib/governance/certifications-fact";
 import type { Db } from "@/lib/domain/db";
-import { content_items, facts_registry, people, requirements, response_items, rfp_opportunities, shipped_answers, sme_questions, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { content_items, people, requirements, response_items, rfp_opportunities, shipped_answers, sme_questions, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { isAnswerWords } from "@/lib/review/verdict-words";
 import { certificationCheck } from "@/lib/governance/certifications";
 import type { DiffPart } from "@/lib/export/changes-view";
@@ -161,11 +162,6 @@ export function openClaimFlags(text: string, stored: GovernanceFlag[], certifica
     return f.kind === "promise_expansion" && !!f.claim_text && text.includes(f.claim_text.trim());
   });
   return [...blocked, ...held];
-}
-
-function certificationsRow(db: Db): string | undefined {
-  const rows = db.select().from(facts_registry).where(eq(facts_registry.label, "Certifications")).all();
-  return (rows.find((r) => r.source === "demo_overlay") ?? rows[0])?.value_text;
 }
 
 /**
