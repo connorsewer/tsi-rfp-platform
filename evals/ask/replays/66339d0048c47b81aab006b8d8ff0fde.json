@@ -1,0 +1,77 @@
+{
+ "key": "66339d0048c47b81aab006b8d8ff0fde",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0628ed4393be2c02006b061220ac7087d1bd85ea8aeb520bd8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0628ed4393be2c02006b061220ac7087d1bd85ea8aeb520bd8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0628ed4393be2c02006b061220ac7087d1bd85ea8aeb520bd8",
+   "delta": "Dani’s answer is **not recorded yet**. The card below shows the words you provided for the MFA question. Press it to record her answer. [[⟨id:3⟩]]\n\nI can confirm it is recorded after you press the card, but I cannot notify you automatically."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0628ed4393be2c02006b061220ac7087d1bd85ea8aeb520bd8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0628ed4393be2c02006b061220ac7087d1bd85ea8aeb520bd8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14565,
+     "noCache": 3,
+     "cacheRead": 14267,
+     "cacheWrite": 295
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14565,
+     "input_tokens_details": {
+      "cache_write_tokens": 295,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 295
+      },
+      "cached_tokens": 14267
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14645
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0628ed4393be2c02006b06121f9e3887d18cc8a3052b4c259b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -242,6 +242,7 @@ const CASES: Record<
     input: (s) => ({ rfp_id: s.rfp_id, marks: [{ kind: "boilerplate", requirement_ids: [s.pricing.requirement_id] }, { kind: "instruction", requirement_ids: [s.phones.requirement_id] }] }),
     changes: 2,
   },
+  requirement_set_categories: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], category: "insurance" }), changes: 2 },
   requirement_set_levels: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], mandatory_level: "requested" }), changes: 2 },
   requirement_remove: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.phones.requirement_id }) },
   // D-352: Neil removed it by hand, earlier: undoing Ask's put back removes it again, under Neil's removal.
@@ -303,6 +304,7 @@ const CASES: Record<
   owner_assign_scope: { input: (s) => ({ rfp_id: s.rfp_id, group: "unassigned", owner_id: "p-neil", reason: "Neil has the security section." }), changes: 4 },
   // Draft › Proposal and the registry. The details come back to the defaults; Joana's fact to her, yearly, its last change and all.
   proposal_save_choices: { input: (s) => ({ rfp_id: s.rfp_id, answers: "approved", fields: { buyer_name: "Dana Ruiz", salutation: "Ms. Ruiz" } }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/proposal`] },
+  set_document_format: { input: (s) => ({ rfp_id: s.rfp_id, font: "Arial", size_pt: 12 }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/proposal`] },
   fact_set_owner: {
     input: () => ({ fact_id: "app-uptime", owner_id: "p-walt", backup_id: "p-neil", review_every_days: 90 }),
     pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
@@ -352,24 +354,19 @@ const CASES: Record<
   fact_propose: {
     before: async (s) => {
       s.db.insert(S.requirement_gates).values({ gate_id: "g-soc2", rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: "certification", system_classification: "unresolved", system_rationale: "No registry fact covers SOC 2.", confidence: 0.6 }).run();
+      // D-578: held evidence is read from the row's category.
+      s.db.update(S.requirements).set({ category: "certification" }).where(eq(S.requirements.requirement_id, s.references.requirement_id)).run();
     },
     input: (s) => ({ rfp_id: s.rfp_id, gate_id: "g-soc2", statement: "TSI holds a current SOC 2 Type II report.", holder: "tsi", said_by: "Barb, on a call Oct 9" }),
     pages: (s) => [`/rfps/${s.rfp_id}/requirements`, "/content/facts"],
   },
-  // D-209: a gate Ask made comes off; one a person made and Ask took off comes back; a category goes back.
-  gate_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: "insurance" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
+  // D-209: a gate Ask made comes off; one a person made and Ask took off comes back.
+  gate_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   gate_remove: {
     before: async (s) => {
       await run(s.db, "gate_add", NEIL, { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: null });
     },
     input: (s) => ({ rfp_id: s.rfp_id, gate_id: s.db.select().from(S.requirement_gates).all()[0].gate_id }),
-    pages: (s) => [`/rfps/${s.rfp_id}/requirements`],
-  },
-  gate_set_category: {
-    before: async (s) => {
-      s.db.insert(S.requirement_gates).values({ gate_id: "g-soc2", rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: "certification", system_classification: "unresolved", system_rationale: "No registry fact covers SOC 2.", confidence: 0.6 }).run();
-    },
-    input: (s) => ({ rfp_id: s.rfp_id, gate_id: "g-soc2", gate_category: "security" }),
     pages: (s) => [`/rfps/${s.rfp_id}/requirements`],
   },
   // D-243: a place Ask set goes back to none; a confirm takes back each place it stored.
@@ -711,6 +708,22 @@ describe("Undo this turn on Requirements", () => {
       ok: true,
       reversed: ["Attached “COI - TSI - exp 2027-03-31” to “Certificate of Insurance”", "Took 4.3 off the list, joined into 4.2", "Joined 4.3 into 4.2", "Added 4.4"],
     });
+  });
+
+  it("takes back a heading join whole: both headings, the rows tied to the lower one and its expert request (D-564)", async () => {
+    const s = setup();
+    const heading = (ordinal: number, text: string, level: number) =>
+      s.db.insert(S.requirements).values({ rfp_id: s.rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "general", kind: "heading", heading_level: level, mandatory_level: "informational", source_reference_ids: [] }).returning().get();
+    const top = heading(-2, "2.2.1", 2);
+    const title = heading(-1, "Scope of Work", 3);
+    s.db.update(S.requirements).set({ parent_requirement_id: title.requirement_id }).where(eq(S.requirements.requirement_id, s.references.requirement_id)).run();
+    s.db.insert(S.expert_documents).values({ rfp_id: s.rfp_id, person_id: "p-walt", heading_requirement_id: title.requirement_id, title: "Scope of Work", mode: "items", created_by: "joana.neal" }).run();
+    const before = rows(s.db);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "requirement_join", asAsk, { rfp_id: s.rfp_id, requirement_ids: [top.requirement_id, title.requirement_id] });
+    expect(s.db.select().from(S.requirements).where(eq(S.requirements.requirement_id, s.references.requirement_id)).get()!.parent_requirement_id).not.toBe(title.requirement_id);
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true });
+    expect(diff(before, rows(s.db))).toEqual([]);
   });
 
   it("leaves a requirement someone has corrected since, as they left it", async () => {

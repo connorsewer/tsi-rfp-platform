@@ -243,22 +243,25 @@ describe("Join puts the heading back (D-427)", () => {
     expect(live(db, rfp_id).find((r) => r.requirement_id === q.requirement_id)?.parent_requirement_id).toBe(h.requirement_id);
   });
 
-  it("is offered by Ask's preview as the page does it, and refused for a heading whose section went to an expert", async () => {
+  it("is offered by Ask's preview as the page does it, and joins a heading whose section went to an expert too (D-569)", async () => {
     const { db, rfp_id } = await setup([SERVICE]);
     await decomposeRequirements(db, reads({ P1: "question" }), rfp_id, "c1");
     const [h, q] = live(db, rfp_id);
     expect(JSON.stringify(joinPreview(db, { rfp_id, requirement_id: h.requirement_id, next_id: q.requirement_id }))).toContain("Service Availability: Is there a required timeframe");
     const person = db.insert(people).values({ name: "Lisa Reese" }).returning().get();
-    db.insert(expert_documents).values({ rfp_id, person_id: person.person_id, heading_requirement_id: h.requirement_id, title: "Service Availability", mode: "items", created_by: "nikki.parker" }).run();
+    const doc = db.insert(expert_documents).values({ rfp_id, person_id: person.person_id, heading_requirement_id: h.requirement_id, title: "Service Availability", mode: "items", created_by: "nikki.parker" }).returning().get();
     const j = joinWithNext(db, { rfp_id, requirement_id: h.requirement_id, next_id: q.requirement_id, actor_id: "nikki.parker" });
-    expect(j).toMatchObject({ ok: false, message: "#1 cannot be joined in. Its section was sent to an expert." });
+    expect(j).toMatchObject({ ok: true, requirement_id: q.requirement_id });
+    expect(live(db, rfp_id).map((r) => r.requirement_text)).toEqual([expect.stringContaining("Service Availability: Is there a required timeframe")]);
+    // With no heading above, the expert keeps the one question they were sent.
+    expect(db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, doc.expert_document_id)).get()?.heading_requirement_id).toBe(q.requirement_id);
   });
 
-  it("still refuses any other heading", async () => {
+  it("joins any other heading as any rows do, into the question, which stays a question (D-569)", async () => {
     const { db, rfp_id } = await setup(["SCOPE", "Describe your approach."]);
     await decomposeRequirements(db, reads({ P1: "heading", P2: "question" }), rfp_id, "c1");
     const [h, q] = live(db, rfp_id);
-    expect(planJoin(db, { rfp_id, requirement_ids: [h.requirement_id, q.requirement_id] })).toBe("A heading joins only with headings, or with the question cut from it. Unpick the other rows, or edit the heading's words instead.");
+    expect(planJoin(db, { rfp_id, requirement_ids: [h.requirement_id, q.requirement_id] })).toMatchObject({ into: { requirement_id: q.requirement_id, kind: "question" } });
   });
 });
 
@@ -298,12 +301,15 @@ describe("review fixes (D-427)", () => {
     expect(live(db, rfp_id).map((r) => r.kind)).toEqual(["lead_in", "heading", "question"]);
   });
 
-  it("refuses to join a heading back in while a person moved other rows under it", async () => {
+  it("joins a heading back in while a person moved other rows under it: they go under the heading that holds them after (D-569)", async () => {
     const { db, rfp_id } = await setup([SERVICE, "Describe your staffing."]);
     await decomposeRequirements(db, reads({ P1: "question", P2: "question" }), rfp_id, "c1");
     const [h, q, other] = live(db, rfp_id);
     db.update(requirements).set({ parent_requirement_id: h.requirement_id }).where(eq(requirements.requirement_id, other.requirement_id)).run();
-    expect(planJoin(db, { rfp_id, requirement_ids: [h.requirement_id, q.requirement_id] })).toBe("#1 has other rows under it. Move them under another heading first, then join.");
+    const plan = planJoin(db, { rfp_id, requirement_ids: [h.requirement_id, q.requirement_id] });
+    expect(plan).toMatchObject({ into: { requirement_id: q.requirement_id }, text: expect.stringContaining("Service Availability: Is there") });
+    // No heading is left above them, so they stand at the top level.
+    expect(typeof plan !== "string" && plan.children?.get(other.requirement_id)).toBeNull();
   });
 });
 
