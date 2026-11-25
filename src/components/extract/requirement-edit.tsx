@@ -714,32 +714,20 @@ export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: 
   );
 }
 
-/** "a", "a and b", "a, b and c". */
-const andList = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 /**
  * D-209: "Make this a gate", on a question, an instruction or (D-284) boilerplate, which keeps its kind: the open row from its pane, or the picked rows from
- * the bar. The dialog names every row it will make a gate. Each gate starts open, with no suggestion, and is
- * decided on its own form like any other. D-240: a row recorded Not a gate (`again`) opens that gate again,
- * with the decision kept on the record; Undo is offered only for the gates the press made new. D-309: `link` opens the
- * same dialog from a link with those words, under a taken-off gate's line.
+ * the bar. D-578: one press, no dialog and no category to choose. Who answers a gate is the row's
+ * Expert, the same for a gate Signet suggested and one a person made, so a category picked here only made the two
+ * disagree. Each gate starts open and not sent; sending stays its own act. The toast says what happened, with Undo for
+ * the gates the press made new. D-240: a row recorded Not a gate (`again`) opens that gate again, with the decision kept
+ * on the record. D-309: `link` draws the press as a link with those words, under a taken-off gate's line. `already`
+ * counts the picked rows that were gates before the press, so the toast can say so.
  */
-export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "ghost" }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string; again?: boolean }>; mark: Act; unmark?: Act; onDone?: () => void; link?: string; /** The selection bar draws its acts outlined, as Writer for N and More for N are (D-535). */ variant?: "ghost" | "outline" }) {
-  const first = rows[0]?.category ?? "other";
-  const [open, setOpen] = useState(false);
-  const [picked, setPicked] = useState(first);
-  const [error, setError] = useState<string | null>(null);
+export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "ghost", already = 0 }: { rfpId: string; rows: Array<{ id: string; name: string; kind: string; again?: boolean }>; mark: Act; unmark?: Act; onDone?: () => void; link?: string; /** The selection bar draws its acts outlined, as Writer for N and More for N are (D-535). */ variant?: "ghost" | "outline"; already?: number }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const { offer } = useUndo();
-  const names = rows.map((r) => r.name);
-  const few = names.length <= 3;
-  const named = few ? andList(names) : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`;
-  const title = rows.length === 1 ? `Make ${named} a gate` : few ? `Make ${named} gates` : `Turn ${rows.length} requirements into gates`;
-  // D-284: boilerplate keeps its kind; its gate is a review, not an answer.
-  const plain = rows.filter((r) => r.kind === "boilerplate");
-  // D-240: rows someone recorded as Not a gate; their gate opens again and the record keeps that decision.
-  const again = rows.filter((r) => r.again);
   /** Undo: the gates this press made come off. */
   const takeBack = async (unmark: Act, made: Array<{ id: string; gate_id: string }>) => {
     const off: string[] = [];
@@ -754,8 +742,8 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "g
     if (failed.length) return { ok: false, message: failed.join(" ") };
     return { ok: true, message: off.length === 1 ? `${rows.find((r) => r.id === off[0])?.name ?? "It"} is no longer a gate.` : `${off.length} rows removed as gates.` };
   };
-  const submit = () => {
-    setError(null);
+  const press = () => {
+    if (pending) return;
     start(async () => {
       const failed: string[] = [];
       const made: Array<{ id: string; gate_id: string }> = [];
@@ -764,7 +752,6 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "g
       for (const r of rows) {
         const fd = new FormData();
         fd.set("requirement_id", r.id);
-        fd.set("gate_category", picked);
         const res = await mark(rfpId, fd);
         if (res.ok) {
           if (res.gate_id && !res.reopened) made.push({ id: r.id, gate_id: res.gate_id });
@@ -773,73 +760,38 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "g
         } else failed.push(rows.length === 1 ? res.message : `${r.name}: ${res.message}`);
       }
       if (!done) router.refresh();
-      if (failed.length) return setError(failed.join(" "));
-      const message = done === 1 ? last : `${done} gates made.`;
-      if (unmark && made.length && made.length === done) offer({ message, undo: () => takeBack(unmark, made) });
+      if (failed.length && !done) return void toast.error(failed.join(" "));
+      const reopened = done - made.length;
+      const message = gatesMadeWords(done, last, already, rows.filter((r) => r.kind === "boilerplate").length, made.length ? reopened : 0) + (failed.length ? ` ${failed.join(" ")}` : "");
+      // Undo takes back the gates this press made new; a gate opened again stays open, and the toast says so (Design, D-578).
+      if (unmark && made.length) offer({ message, undo: () => takeBack(unmark, made) });
       else toast(message);
-      setOpen(false);
       onDone?.();
     });
   };
-  const opener = () => {
-    setPicked(first);
-    setError(null);
-    setOpen(true);
-  };
-  return (
-    <>
-      {link ? (
-        <button type="button" onClick={opener} className={cn(LINK_ALONE, "inline-flex min-h-6 w-fit items-center text-table max-sm:min-h-11")}>
-          {link}
-        </button>
-      ) : (
-        <Button type="button" size="sm" variant={variant} onClick={opener}>
-          {rows.length === 1 ? "Make a gate" : `Make ${rows.length} gates`}
-        </Button>
-      )}
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
-          <form
-            className="grid gap-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (pending) return;
-              submit();
-            }}
-          >
-            <DialogHeader>
-              <DialogTitle>{title}</DialogTitle>
-              <DialogDescription>
-                {!few && <>{named}. </>}{plain.length === rows.length ? "A term an expert should review." : "A requirement that can make TSI not eligible."} It stays open until someone records a decision before the pursue decision. Recorded under your name.
-              </DialogDescription>
-              {plain.length > 0 && (
-                <p className="text-table text-pretty">
-                  {rows.length === 1 ? "It stays" : plain.length <= 3 ? `${andList(plain.map((r) => r.name))} ${plain.length === 1 ? "stays" : "stay"}` : `${plain.length} of them stay`} Boilerplate. This is a review, not an answer: {plain.length === 1 ? "it gets" : "they get"} no draft and no matrix row.
-                </p>
-              )}
-              {again.length > 0 && (
-                <p className="text-table text-pretty">
-                  {rows.length === 1 ? "It was" : again.length <= 3 ? `${andList(again.map((r) => r.name))} ${again.length === 1 ? "was" : "were"}` : `${again.length} of them were`} recorded as Not a gate. {again.length === 1 ? "Its gate opens again" : "Their gates open again"}, and the RFP&rsquo;s Activity keeps that decision.
-                </p>
-              )}
-            </DialogHeader>
-            <FormField label="Category">
-              <ChoiceSelect value={picked} onValueChange={setPicked} options={categoryOptions(first)} />
-            </FormField>
-            {error && <FormError>{error}</FormError>}
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                Cancel
-              </Button>
-              <SubmitButton missing={null} pending={pending} keys={null} primary={false}>
-                {rows.length === 1 ? "Make it a gate" : `Make ${rows.length} gates`}
-              </SubmitButton>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-    </>
+  return link ? (
+    <button type="button" onClick={press} aria-busy={pending || undefined} className={cn(LINK_ALONE, "inline-flex min-h-6 w-fit items-center text-table max-sm:min-h-11")}>
+      {link}
+    </button>
+  ) : (
+    <Button type="button" size="sm" variant={variant} onClick={press} aria-busy={pending || undefined}>
+      {rows.length === 1 ? "Make a gate" : `Make ${rows.length} gates`}
+    </Button>
   );
+}
+
+/**
+ * D-578: what a Make a gate press says. One gate: the server's own sentence. Several: "2 gates made." Then, when some
+ * picked rows were gates already, "1 was already a gate.", and (D-284) when boilerplate became a gate, that it stays
+ * boilerplate, a review with no draft; and when the press also opened again a gate recorded Not a gate, that Undo leaves
+ * that one open. Words the dialog used to say before the press, said once after it.
+ */
+export function gatesMadeWords(done: number, one: string, already: number, boilerplate: number, reopened = 0): string {
+  const head = done === 1 ? one : `${done} gates made.`;
+  const again = reopened ? ` ${reopened} reopened ${reopened === 1 ? "gate stays" : "gates stay"} reopened after Undo.` : "";
+  const was = already ? ` ${already} ${already === 1 ? "was already a gate" : "were already gates"}.` : "";
+  const plain = boilerplate ? ` ${boilerplate === done ? (done === 1 ? "It stays" : "They stay") : boilerplate === 1 ? "1 stays" : `${boilerplate} stay`} Boilerplate: a review, with no draft.` : "";
+  return `${head}${was}${plain}${again}`;
 }
 
 /** D-209: a gate's category, changed from the gate's own panel. */

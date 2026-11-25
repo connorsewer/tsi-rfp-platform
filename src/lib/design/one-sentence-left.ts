@@ -24,7 +24,7 @@ export const ONE_SENTENCE_LEFT: Record<string, number> = {
   "components/extract/fields-view.tsx:EmptyState": 1,
   "components/extract/read-the-rfp-again.tsx:AlertDialogDescription": 1,
   "components/extract/requirement-edit.tsx:AlertDialogDescription": 2,
-  "components/extract/requirement-edit.tsx:DialogDescription": 3,
+  "components/extract/requirement-edit.tsx:DialogDescription": 2,
   "components/extract/requirements-view.tsx:EmptyState": 2,
   "components/extract/sent-to-experts.tsx:DialogDescription": 1,
   "components/feedback/send-feedback.tsx:DialogDescription": 1,
