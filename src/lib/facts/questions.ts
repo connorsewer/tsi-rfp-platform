@@ -6,7 +6,7 @@ import type { Db } from "@/lib/domain/db";
 import { txDb } from "@/lib/domain/tx";
 import { departments, department_members, fact_requests, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
-import { certificationsRow } from "@/lib/governance/certifications-fact";
+import { readCertificationSet } from "@/lib/governance/certifications-fact";
 import { NEW_FACT_PREFIX } from "./propose";
 import { FACT_REQUEST_DECIDED } from "./request-undo";
 import { peopleNames } from "@/lib/people/roster";
@@ -42,7 +42,7 @@ export interface QuestionDetails {
 
 /** The certification check on a value, as one line a person reads beside "Add as a fact", or null when nothing is flagged. */
 export function questionFlag(db: Db, value: string): string | null {
-  const flags = certificationCheck(value, certificationsRow(db)).filter((f) => f.verdict === "blocked" || f.verdict === "red");
+  const flags = certificationCheck(value, readCertificationSet(db)).filter((f) => f.verdict === "blocked" || f.verdict === "red");
   return flags.length ? flags.map((f) => f.detail).join(" ") : null;
 }
 
