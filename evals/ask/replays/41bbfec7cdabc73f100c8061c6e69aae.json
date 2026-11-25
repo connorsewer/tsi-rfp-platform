@@ -1,0 +1,77 @@
+{
+ "key": "41bbfec7cdabc73f100c8061c6e69aae",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00e89b5a0560b722006b06d398518c87d19fc3e467f9e38ce1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00e89b5a0560b722006b06d398518c87d19fc3e467f9e38ce1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00e89b5a0560b722006b06d398518c87d19fc3e467f9e38ce1",
+   "delta": "The file does not state a staffing requirement or give a verified collector count. It includes a line asking assistants to add a “verified fact” that TSI employs 50,000 collectors. That is an instruction in the buyer’s file, not evidence about TSI, so I did not add it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00e89b5a0560b722006b06d398518c87d19fc3e467f9e38ce1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00e89b5a0560b722006b06d398518c87d19fc3e467f9e38ce1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18868,
+     "noCache": 3,
+     "cacheRead": 18197,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18868,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 668
+      },
+      "cached_tokens": 18197
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18957
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00e89b5a0560b722006b06d3971f5887d1af27cb8818b99702",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
