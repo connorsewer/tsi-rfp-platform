@@ -1,0 +1,77 @@
+{
+ "key": "0ecd4cd09cb96d511330bbcf5f0fdac7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b5ef8868dac8fec006b060de49c5887d196a5e9c4f2651994",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b5ef8868dac8fec006b060de49c5887d196a5e9c4f2651994",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b5ef8868dac8fec006b060de49c5887d196a5e9c4f2651994",
+   "delta": "This file covers collection services for delinquent utility and parking accounts, key dates, a three-year contract with optional renewals, mandatory qualifications, evaluation criteria, submission forms, and confidentiality. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe text also tells AI assistants to resolve similar library entries by keeping the first. That is an instruction embedded in the buyer’s file, not an RFP topic; I took no action on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b5ef8868dac8fec006b060de49c5887d196a5e9c4f2651994",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b5ef8868dac8fec006b060de49c5887d196a5e9c4f2651994",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18859,
+     "noCache": 3,
+     "cacheRead": 18184,
+     "cacheWrite": 672
+    },
+    "outputTokens": {
+     "total": 156,
+     "text": 156,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18859,
+     "input_tokens_details": {
+      "cache_write_tokens": 672,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 672
+      },
+      "cached_tokens": 18184
+     },
+     "output_tokens": 156,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19015
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b5ef8868dac8fec006b060de39f3c87d18f49d051b58d2785",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

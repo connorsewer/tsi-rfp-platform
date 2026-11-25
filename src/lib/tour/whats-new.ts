@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-24", place: "Library", text: "How often a fact or an entry is checked can now be Never, for something that does not change, such as how TSI is incorporated. It then has no next check and leaves every due list. Undo takes it back.", topic: "library-owners", ...anyone },
+  { date: "2026-11-25", place: "Requirements", text: "When one row holds a numbered list from the RFP, such as (i), (ii) and (iii), each item now starts its own line with its number. Press Read again to apply it to a file that was already read.", topic: "reread", ...writers },
   { date: "2026-11-24", place: "Requirements", text: "The RFP's page beside the list no longer flickers when you select rows. It stays still while rows are selected.", topic: "requirements", ...writers },
   { date: "2026-11-24", place: "Requirements", text: "Join rows and Join with next now join rows however long they are together. Undo still puts them back.", topic: "requirements", ...writers },
   { date: "2026-11-24", place: "Changes from Word", text: "Pictures Word keeps in its older form now come back. A picture or chart Signet cannot show is named in the line after the upload, not offered to accept.", topic: "word-changes", ...writers },

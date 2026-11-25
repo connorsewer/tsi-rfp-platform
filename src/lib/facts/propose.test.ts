@@ -5,7 +5,7 @@ import { openDb } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { registryFacts } from "@/lib/extract/gates";
-import { setGateCategory, unmarkGate } from "@/lib/extract/gate-mark";
+import { unmarkGate } from "@/lib/extract/gate-mark";
 import { decideFactRequest, FACT_HOME_ACTIONS, openFactRequests, requestPreview } from "./fact-home";
 import { openProposalsByGate, proposable, proposalOf, proposeFact, withdrawProposal } from "./propose";
 import { requirementsView } from "@/lib/extract/requirements-view";
@@ -35,18 +35,28 @@ describe("a fact proposed on a gate (D-194 3e)", () => {
   });
 
   it("is offered only on a held-evidence gate the system can't read as met and nobody has decided", () => {
-    const base = { gate_category: "certification", system_classification: "unresolved", final_disposition: "unresolved" } as const;
-    expect(proposable(base)).toBe(true);
-    expect(proposable({ ...base, system_classification: "likely_fail_candidate" })).toBe(true);
-    expect(proposable({ ...base, system_classification: "pass_candidate" })).toBe(false);
-    expect(proposable({ ...base, final_disposition: "fail" })).toBe(false);
-    expect(proposable({ ...base, gate_category: "geography" })).toBe(false);
+    const base = { system_classification: "unresolved", final_disposition: "unresolved" } as const;
+    expect(proposable(base, "certification")).toBe(true);
+    expect(proposable({ ...base, system_classification: "likely_fail_candidate" }, "certification")).toBe(true);
+    expect(proposable({ ...base, system_classification: "pass_candidate" }, "certification")).toBe(false);
+    expect(proposable({ ...base, final_disposition: "fail" }, "certification")).toBe(false);
+    expect(proposable(base, "geography")).toBe(false);
   });
 
-  it("never holds its gate: the category changes, and the gate is taken off, while the fact still waits and can be added (D-545)", async () => {
+  // D-578: held evidence is read from the row's category, so a person's Edit of the row counts, and the gate's own
+  // category (Signet's free text) never does.
+  it("reads the row's category, not the gate's: an Edit of the row's category changes it (D-578)", () => {
+    const s = setup({ gate_category: "geography" });
+    const view = () => requirementsView(s.db, s.rfp_id).rows.find((r) => r.gate?.gate_id === s.gate_id)!.gate!;
+    expect(view().proposable).toBe(true);
+    s.db.update(S.requirements).set({ category: "geography" }).run();
+    expect(view().proposable).toBe(false);
+  });
+
+  it("never holds its gate: the row's category changes, and the gate is taken off, while the fact still waits and can be added (D-545)", async () => {
     const s = setup();
     expect(await runAction(FACT_HOME_ACTIONS.fact_propose, writer, input(s), { db: s.db })).toMatchObject({ ok: true });
-    expect(setGateCategory(s.db, { rfp_id: s.rfp_id, gate_id: s.gate_id, gate_category: "security", actor_id: "nikki.parker" })).toMatchObject({ ok: true });
+    s.db.update(S.requirements).set({ category: "security" }).run();
     // A gate a person made comes off too; the proposal stays open on Facts.
     recordEvent(s.db, { rfp_id: s.rfp_id, correlation_id: "m", event_type: "requirement_gate.added", actor_type: "user", actor_id: "nikki.parker", related_object_type: "requirement_gate", related_object_id: s.gate_id, metadata: {} });
     s.db.update(S.requirement_gates).set({ ai_run_id: null }).run();
