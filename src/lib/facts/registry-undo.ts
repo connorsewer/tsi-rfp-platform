@@ -251,10 +251,14 @@ const standingChanges = (db: Db, fact_id: string): WorkflowEventRow[] =>
 
 /**
  * D-553, Design MUST 5: the last change to a fact that still stands, so its panel keeps an Undo after
- * the toast has gone (`undoFactValue` by its batch). Null when the value reads as nobody changed it in the app, or the last change was undone.
+ * the toast has gone (`undoFactValue` by its batch). Null when the value reads as nobody changed it in the app, the last
+ * change was undone, or the value has moved since (an import, say), so the panel never offers an Undo that cannot run.
  */
 export function lastFactChange(db: Db, fact_id: string): { batch: string; by: string; at: string; from: string } | null {
   const e = standingChanges(db, fact_id).at(-1);
-  const m = e && (meta(e) as { from?: string });
-  return e ? { batch: e.correlation_id, by: e.actor_id, at: e.event_at, from: m?.from ?? "" } : null;
+  if (!e) return null;
+  const m = meta(e) as { from?: string; to?: string };
+  const now = db.select({ value_text: facts_registry.value_text }).from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get();
+  if (m.to !== undefined && now?.value_text !== m.to) return null;
+  return { batch: e.correlation_id, by: e.actor_id, at: e.event_at, from: m.from ?? "" };
 }

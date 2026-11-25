@@ -224,6 +224,9 @@ describe("one fact per certification (D-553)", () => {
     // The change before it is the last standing one again, so the panel offers its Undo next.
     expect(lastFactChange(db, fact_id)?.batch).toBe(first.batch);
     expect(undoFactValue(db, principal, { batch: second.batch }).ok).toBe(false);
+    // The value moved since without an app change (an import, say): no Undo is offered that could not run.
+    db.update(S.facts_registry).set({ value_text: "PCI DSS 4.0.1. Held. Level 1." }).where(eq(S.facts_registry.fact_id, fact_id)).run();
+    expect(lastFactChange(db, fact_id)).toBeNull();
   });
 
   it("a deleted certification stays one press from Put back after its toast, until it is back", () => {
