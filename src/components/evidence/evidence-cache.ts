@@ -1,4 +1,5 @@
 import type { Evidence } from "@/lib/evidence/load";
+import { fitsShape } from "@/lib/evidence/shape";
 
 /**
  * The evidence the panel has fetched, by reference, for this tab. A write anywhere can change what a
@@ -9,6 +10,8 @@ import type { Evidence } from "@/lib/evidence/load";
  */
 /** The panel's one sentence for any read that fails, the first or one after a write. */
 export const EVIDENCE_NOT_LOADED = "The evidence did not load.";
+/** A read that came back in a shape this page's code does not read: the server runs a newer build (D-335 words). */
+export const EVIDENCE_NEEDS_RELOAD = "Signet was updated. Reload the page to continue.";
 
 let fresh = new Map<string, Evidence>();
 /** Read before the last write: shown only for the same reference, until its new read arrives. */
@@ -19,12 +22,16 @@ const listeners = new Set<() => void>();
 export const subscribeEvidence = (fn: () => void) => (listeners.add(fn), () => void listeners.delete(fn));
 export const evidenceGeneration = () => generation;
 
+/** Only evidence in the shape this code reads is ever handed out; anything else (read under another build) is read again. */
+const fitting = (data: Evidence | undefined): Evidence | undefined => (data && fitsShape(data) ? data : undefined);
+
 /** Read since the last write; the panel asks again for anything else. */
-export const freshEvidence = (ev: string): Evidence | undefined => fresh.get(ev);
+export const freshEvidence = (ev: string): Evidence | undefined => fitting(fresh.get(ev));
 /** What this reference showed before the last write, to keep on screen while it is read again. */
-export const keptEvidence = (ev: string): Evidence | undefined => kept.get(ev);
+export const keptEvidence = (ev: string): Evidence | undefined => fitting(kept.get(ev));
 
 export function storeEvidence(ev: string, data: Evidence): void {
+  if (!fitsShape(data)) return;
   fresh.set(ev, data);
   kept.delete(ev);
 }

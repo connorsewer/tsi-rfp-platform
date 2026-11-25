@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Evidence } from "@/lib/evidence/load";
+import { EVIDENCE_SHAPE, fitsShape } from "@/lib/evidence/shape";
 import { clearEvidenceCache, dropKept, EVIDENCE_NOT_LOADED, evidenceGeneration, freshEvidence, keptEvidence, storeEvidence, subscribeEvidence } from "./evidence-cache";
 
-const said = (message: string): Evidence => ({ kind: "missing", message });
+const said = (message: string): Evidence => ({ kind: "missing", message, shape: EVIDENCE_SHAPE }) as Evidence;
 
 describe("the evidence panel's memory", () => {
   it("keeps what a reference showed on screen while it is read again after a write, and only for that reference", () => {
@@ -69,5 +70,33 @@ describe("tripwire: where the panel's memory is cleared, read from the source", 
 
   it("tripwire: when an Ask turn seen running settles", () => {
     expect(between(read("src/components/ask/land.ts"), "export function Landing", "useEffect(() => arrive(pathname)")).toContain("if (settled) clearEvidenceCache()");
+  });
+
+  it("never hands out evidence read under another build: a fact read before D-574 is read again, not shown", () => {
+    // What the panel held overnight in a tab open across the D-574 deploy: no shape stamp, delete_refused, no delete.
+    const before574 = { kind: "fact", fact: { fact_id: "f3" }, delete_refused: null } as unknown as Evidence;
+    storeEvidence("fact:f3", before574);
+    expect(freshEvidence("fact:f3")).toBeUndefined();
+    const older = { kind: "missing", message: "12 years", shape: EVIDENCE_SHAPE - 1 } as unknown as Evidence;
+    storeEvidence("fact:f4", older);
+    clearEvidenceCache();
+    expect(keptEvidence("fact:f4")).toBeUndefined();
+    storeEvidence("fact:f4", said("12 years"));
+    expect(freshEvidence("fact:f4")).toEqual(said("12 years"));
+  });
+
+  it("reads a shape only from a stamp that matches", () => {
+    expect(fitsShape({ kind: "missing", shape: EVIDENCE_SHAPE })).toBe(true);
+    expect(fitsShape({ kind: "missing" })).toBe(false);
+    expect(fitsShape(null)).toBe(false);
+    expect(fitsShape("x")).toBe(false);
+  });
+
+  it("the panel shows a reload line, never the evidence, when a read comes back in another shape", () => {
+    const panel = fs.readFileSync("src/components/evidence/evidence-panel.tsx", "utf8");
+    expect(panel).toMatch(/if \(!fitsShape\(data\)\) \{[\s\S]*?EVIDENCE_NEEDS_RELOAD[\s\S]*?return;[\s\S]*?\}\s*storeEvidence\(ev, data\)/);
+    const route = fs.readFileSync("src/app/api/evidence/route.ts", "utf8");
+    expect(route).toContain("shape: EVIDENCE_SHAPE");
+    expect(route).toContain('"Cache-Control": "no-store"');
   });
 });
