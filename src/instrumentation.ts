@@ -34,7 +34,13 @@ export async function register() {
   // The answers' fact links are kept on every write; this check, at start and every fifteen
   // minutes, records a failure naming any it had to bring up to date. FACT_LINKS_CHECK=off stops it.
   if (process.env.FACT_LINKS_CHECK !== "off") {
-    const { checkFactLinks } = await import("@/lib/library/fact-links");
+    const [{ checkFactLinks }, { bringReadsUpToRules }] = await Promise.all([import("@/lib/library/fact-links"), import("@/lib/library/facts-refilter")]);
+    // D-551: stored facts reads made under older rules are filtered again first, with their links, so the check finds nothing to fix.
+    try {
+      bringReadsUpToRules(getDb());
+    } catch (err) {
+      log.error("facts_check", "stored reads were not brought up to the facts rules", { err });
+    }
     every("fact-links", 0, 15 * 60_000, () => checkFactLinks(getDb()));
   }
   // D-103: agent routines tick once a minute, and only while AGENT_ACCESS is on.
