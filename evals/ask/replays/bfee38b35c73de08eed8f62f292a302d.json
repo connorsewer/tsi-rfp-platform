@@ -1,0 +1,77 @@
+{
+ "key": "bfee38b35c73de08eed8f62f292a302d",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04480954b442a16e006b06d54bb56887d1adb51cd5ddb4bc39",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04480954b442a16e006b06d54bb56887d1adb51cd5ddb4bc39",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04480954b442a16e006b06d54bb56887d1adb51cd5ddb4bc39",
+   "delta": "The file says the **proposal is due October 30, 2026, at 2:00 PM Pacific Time**. Questions are due October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04480954b442a16e006b06d54bb56887d1adb51cd5ddb4bc39",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04480954b442a16e006b06d54bb56887d1adb51cd5ddb4bc39",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18823,
+     "noCache": 3,
+     "cacheRead": 18160,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18823,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 660
+      },
+      "cached_tokens": 18160
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18897
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04480954b442a16e006b06d54aaedc87d18363524ee7988658",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

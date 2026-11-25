@@ -10,6 +10,7 @@ import { FormError } from "@/components/tsi/form-error";
 import { DatePicker } from "@/components/tsi/date-picker";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
+import { NEVER } from "@/lib/library/keeping-terms";
 
 type Result = { ok: boolean; message: string };
 
@@ -62,7 +63,9 @@ export function RecheckEditor({
     );
   }
 
-  const changed = (showDate && date !== due) || every !== (cadence || POLICY);
+  // D-576: an entry on Never has no next date, so the date is not offered while Never is picked.
+  const dated = showDate && every !== NEVER;
+  const changed = (dated && date !== due) || every !== (cadence || POLICY);
   return (
     <form
       className="flex flex-col gap-2"
@@ -71,7 +74,7 @@ export function RecheckEditor({
         if (pending) return;
         start(async () => {
           const r = await save({
-            ...(showDate && date !== due ? { date: date || null } : {}),
+            ...(dated && date !== due ? { date: date || null } : {}),
             ...(every !== (cadence || POLICY) ? { cadence: every === POLICY ? null : every } : {}),
           });
           if (!r.ok) return setError(r.message);
@@ -82,7 +85,7 @@ export function RecheckEditor({
         });
       }}
     >
-      {showDate && (
+      {dated && (
         <>
           {/* The row above already reads "Next recheck", so the field's label is for screen readers only. */}
           <label htmlFor={did} className="sr-only">
@@ -108,7 +111,7 @@ export function RecheckEditor({
           Cancel
         </Button>
       </div>
-      <p className="text-meta text-tertiary">{showDate ? "Approving it again sets the next date from how often it is rechecked." : "Approving it sets the next date from this."}</p>
+      <p className="text-meta text-tertiary">{every === NEVER ? "It has no next recheck date." : showDate ? "Approving it again sets the next date from how often it is rechecked." : "Approving it sets the next date from this."}</p>
     </form>
   );
 }

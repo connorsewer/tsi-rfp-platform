@@ -1,0 +1,77 @@
+{
+ "key": "a2ac130994b12d9bc11c8f9212ca379c",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00ea1ec530438eea006b06d6d1deec87d1a1ff406e45c94430",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00ea1ec530438eea006b06d6d1deec87d1a1ff406e45c94430",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00ea1ec530438eea006b06d6d1deec87d1a1ff406e45c94430",
+   "delta": "Press the card to add your exact sentence to #12. It has no supporting source, so please check the six-year and no-cost commitment before you press it. You can also ask an expert to confirm those terms. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00ea1ec530438eea006b06d6d1deec87d1a1ff406e45c94430",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00ea1ec530438eea006b06d6d1deec87d1a1ff406e45c94430",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22267,
+     "noCache": 3,
+     "cacheRead": 22026,
+     "cacheWrite": 238
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22267,
+     "input_tokens_details": {
+      "cache_write_tokens": 238,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 238
+      },
+      "cached_tokens": 22026
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22344
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00ea1ec530438eea006b06d6d0d10c87d1818d19c85f4ee977",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
