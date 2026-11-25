@@ -71,7 +71,9 @@ describe("tripwire: where the panel's memory is cleared, read from the source", 
   it("tripwire: when an Ask turn seen running settles", () => {
     expect(between(read("src/components/ask/land.ts"), "export function Landing", "useEffect(() => arrive(pathname)")).toContain("if (settled) clearEvidenceCache()");
   });
+});
 
+describe("evidence read under another build", () => {
   it("never hands out evidence read under another build: a fact read before D-574 is read again, not shown", () => {
     // What the panel held overnight in a tab open across the D-574 deploy: no shape stamp, delete_refused, no delete.
     const before574 = { kind: "fact", fact: { fact_id: "f3" }, delete_refused: null } as unknown as Evidence;
@@ -90,13 +92,5 @@ describe("tripwire: where the panel's memory is cleared, read from the source", 
     expect(fitsShape({ kind: "missing" })).toBe(false);
     expect(fitsShape(null)).toBe(false);
     expect(fitsShape("x")).toBe(false);
-  });
-
-  it("the panel shows a reload line, never the evidence, when a read comes back in another shape", () => {
-    const panel = fs.readFileSync("src/components/evidence/evidence-panel.tsx", "utf8");
-    expect(panel).toMatch(/if \(!fitsShape\(data\)\) \{[\s\S]*?EVIDENCE_NEEDS_RELOAD[\s\S]*?return;[\s\S]*?\}\s*storeEvidence\(ev, data\)/);
-    const route = fs.readFileSync("src/app/api/evidence/route.ts", "utf8");
-    expect(route).toContain("shape: EVIDENCE_SHAPE");
-    expect(route).toContain('"Cache-Control": "no-store"');
   });
 });

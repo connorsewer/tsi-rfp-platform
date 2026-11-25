@@ -21,6 +21,7 @@ import { entryHref, titleParts } from "@/lib/library/reading";
 import { useListContext } from "@/lib/library/list-from";
 import type { Evidence, ItemEvidence, RunEvidence } from "@/lib/evidence/load";
 import { fitsShape } from "@/lib/evidence/shape";
+import { needsRead, shownFromMemory } from "./evidence-fit";
 import { CopyAnswerButton, PREVIEW_COPY_ID } from "@/components/library/copy-answer";
 import { CleanupFlags } from "@/components/library/cleanup-flags";
 import { FactSteward } from "@/components/write/fact-steward";
@@ -44,7 +45,8 @@ function useEvidence(ev: string | null) {
   // Retry bumps this so the same ref fetches again.
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!ev || freshEvidence(ev)) return;
+    // A memory hit in another shape is read again, never shown (evidence-fit.ts).
+    if (!ev || !needsRead(freshEvidence(ev))) return;
     const ctrl = new AbortController();
     fetch(`/api/evidence?ev=${encodeURIComponent(ev)}`, { signal: ctrl.signal })
       .then((r) => {
@@ -77,7 +79,7 @@ function useEvidence(ev: string | null) {
   // A read again that failed shows its failure and Retry, never the evidence from before the write.
   if (current && state.error) return { data: null, error: state.error, loading: false, retry };
   // A ref read since the last write renders straight from the cache; one read before it stays on screen while it is read again.
-  const hit = ev ? (freshEvidence(ev) ?? keptEvidence(ev)) : undefined;
+  const hit = ev ? shownFromMemory(freshEvidence(ev), keptEvidence(ev)) : undefined;
   if (hit) return { data: hit, error: null, loading: false, retry };
   return { data: current ? state.data : null, error: current ? state.error : null, loading: !!ev && !current, retry };
 }

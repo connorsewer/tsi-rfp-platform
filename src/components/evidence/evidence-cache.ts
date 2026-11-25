@@ -1,5 +1,6 @@
 import type { Evidence } from "@/lib/evidence/load";
 import { fitsShape } from "@/lib/evidence/shape";
+import { UPDATED_RELOAD } from "@/lib/log/stale-build";
 
 /**
  * The evidence the panel has fetched, by reference, for this tab. A write anywhere can change what a
@@ -11,7 +12,7 @@ import { fitsShape } from "@/lib/evidence/shape";
 /** The panel's one sentence for any read that fails, the first or one after a write. */
 export const EVIDENCE_NOT_LOADED = "The evidence did not load.";
 /** A read that came back in a shape this page's code does not read: the server runs a newer build (D-335 words). */
-export const EVIDENCE_NEEDS_RELOAD = "Signet was updated. Reload the page to continue.";
+export const EVIDENCE_NEEDS_RELOAD = UPDATED_RELOAD;
 
 let fresh = new Map<string, Evidence>();
 /** Read before the last write: shown only for the same reference, until its new read arrives. */

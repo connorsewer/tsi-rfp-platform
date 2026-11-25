@@ -5,8 +5,9 @@
  * 2026-11-25 a fact read before D-574 had `delete_refused`, not `delete`, and the fact pane fell to the
  * error screen. Evidence whose shape is not this one is read again, never shown.
  *
- * Raise it whenever an Evidence field is renamed, removed or changes type. load.test.ts holds the fact
- * shape's field names and fails until it is raised.
+ * Raise it whenever an Evidence field is renamed, removed or changes type, including the fields the
+ * route adds after loading (a fact's `can_edit`). load.test.ts holds the fact shape's field names and
+ * route.test.ts the route's, and they fail until it is raised.
  */
 export const EVIDENCE_SHAPE = 2;
 
