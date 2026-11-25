@@ -1,4 +1,3 @@
-import { CERTIFICATIONS_LABEL } from "@/lib/governance/certifications-fact";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
@@ -6,11 +5,12 @@ import { reverses, withoutReversed, type Reverser, type Reversing } from "@/lib/
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { fact_certifications, fact_links, fact_requests, fact_stewardship, fact_values, facts_registry, people, workflow_events } from "@/lib/domain/schema";
-import { standardFor } from "./certification";
 import { txDb } from "@/lib/domain/tx";
 import { count } from "@/lib/format/count";
+import { CERTIFICATIONS_LABEL } from "@/lib/governance/certifications-fact";
 import { effectiveFacts, extractNumbers } from "@/lib/governance/numbers";
 import { fanOutFactChanges, linkNewFact, statingAnswers } from "@/lib/library/fact-links";
+import { standardFor } from "./certification";
 
 /**
  * D-539. A fact nobody needs, deleted from Library › Facts or by Ask, with Undo.
