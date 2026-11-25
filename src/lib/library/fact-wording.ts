@@ -6,7 +6,8 @@ import { COMPANY_VALUE, effectiveFacts, FACT_COMPANIES, forSubject, isCompanyVal
 import { factStewardship } from "@/lib/facts/stewardship";
 import { actorName } from "@/lib/shell/people";
 import { certificationCheck } from "@/lib/governance/certifications";
-import { certificationsFact } from "@/lib/governance/certifications-fact";
+import { certificationSetOf, certificationsFact, readCertificationRows } from "@/lib/governance/certifications-fact";
+import { positionOf, type CertificationSet } from "@/lib/governance/certification-set";
 import { newBatchId } from "./bulk";
 import { editContentItem } from "./edit";
 import { fixFacts } from "./fact-fix";
@@ -150,10 +151,14 @@ interface RuleSet {
   run: (body: string, e: Entry) => { body: string; changes: WordingChange[]; left: string[] };
 }
 
-function certificationRules(fact: Fact): RuleSet {
-  const row = fact.value_text;
-  const namesIsoOrHitrust = /ISO[\s/-]*(?:IEC[\s-]*)?27001|HITRUST/i.test(row);
-  const namesPciDss = /PCI[\s-]?DSS/i.test(row);
+/**
+ * The certification rules that rest on `fact`: with the old list, all three rest on it; with one fact
+ * per standard (D-553), the SOC wording rests on the SOC 2 fact, the PCI DSS spelling on the PCI DSS
+ * fact, and taking out ISO 27001 and HITRUST claims on the ISO 27001 fact (with HITRUST's confirmed too).
+ */
+function certificationRules(fact: Fact, set: CertificationSet, on: { soc: boolean; pci: boolean; isoHitrust: boolean; left: boolean }): RuleSet {
+  const namesIsoOrHitrust = !on.isoHitrust;
+  const namesPciDss = on.pci;
   return {
     fact,
     applies: () => true,
@@ -162,9 +167,10 @@ function certificationRules(fact: Fact): RuleSet {
         body,
         (s) => {
           const soc = socReport(s);
+          const socNow = on.soc ? soc : s;
           return [
-            { rule: "soc_report" as const, after: soc },
-            { rule: "pci_dss" as const, after: namesPciDss ? pciDss(soc) : soc },
+            { rule: "soc_report" as const, after: socNow },
+            { rule: "pci_dss" as const, after: namesPciDss ? pciDss(socNow) : socNow },
           ];
         },
         () => false,
@@ -177,7 +183,7 @@ function certificationRules(fact: Fact): RuleSet {
         text = fixed.changes.length ? fixed.body : text;
         changes.push(...fixed.changes.map((c) => ({ rule: c.rule === "soc2_wording" ? ("soc_report" as const) : ("iso_hitrust_removed" as const), before: c.before, after: c.after })));
       }
-      const left = pieces(text).map((p) => p.trim()).filter((s) => s && certificationCheck(s, row).some((f) => f.verdict === "blocked"));
+      const left = on.left ? pieces(text).map((p) => p.trim()).filter((s) => s && certificationCheck(s, set).some((f) => f.verdict === "blocked")) : [];
       return { body: text, changes, left };
     },
   };
@@ -244,13 +250,45 @@ function ruleSets(db: Db): RuleSet[] {
   const steward = factStewardship(db);
   const all = db.select().from(facts_registry).all();
   const confirmed = (f: Fact) => !!steward.get(f.fact_id)?.checked_by;
-  // The certifications fact the check reads; it gives rules only once confirmed.
-  const cert = certificationsFact(all);
-  // D-547: a company that keeps its own certifications is not reworded to TSI's.
+  // The certification rules rest on TSI's facts. D-547: a company that keeps its own value for a certification fact is not reworded to TSI's.
   const registry = effectiveFacts(all);
-  const ownCerts = new Set(cert ? FACT_COMPANIES.filter((company) => isCompanyValue(forSubject(db, [{ label: cert.label, fact: cert, superseded: null }], { rfp_id: null, company, line: null })[0])) : []);
-  const certRules = cert && confirmed(cert) ? [{ ...certificationRules(cert), applies: (e: Entry) => { const c = subjectOfEntry(e.tags).company; return !c || !ownCerts.has(c); } }] : [];
+  const list = certificationsFact(all);
+  const certIds = new Set([...readCertificationRows(db).map((r) => r.fact_id), ...(list ? [list.fact_id] : [])]);
+  const certFacts = registry.filter((c) => certIds.has(c.fact.fact_id));
+  const ownCerts = new Set(FACT_COMPANIES.filter((company) => forSubject(db, certFacts, { rfp_id: null, company, line: null }).some(isCompanyValue)));
+  const tsiCerts = (e: Entry) => {
+    const c = subjectOfEntry(e.tags).company;
+    return !c || !ownCerts.has(c);
+  };
+  const certRules = certificationRuleSets(db, all, confirmed).map((s) => ({ ...s, applies: (e: Entry) => s.applies(e) && tsiCerts(e) }));
   return [...certRules, ...foundedRules([...canadaFounded(db, all, registry), ...all].filter(confirmed))];
+}
+
+/** Each certification rule rests on the fact the check reads for it, and only once a person confirmed that fact. */
+function certificationRuleSets(db: Db, all: Fact[], confirmed: (f: Fact) => boolean): RuleSet[] {
+  const rows = readCertificationRows(db);
+  const set = certificationSetOf(all, rows);
+  const notHeld = (key: string) => positionOf(set, key)?.status !== "held";
+  const isoHitrust = notHeld("iso_27001") && notHeld("hitrust");
+  const byId = new Map(all.map((f) => [f.fact_id, f] as const));
+  const perStandard = rows.filter((r) => byId.has(r.fact_id));
+  if (!perStandard.length) {
+    const list = certificationsFact(all);
+    return list && confirmed(list) ? [certificationRules(list, set, { soc: true, pci: positionOf(set, "pci_dss")?.status === "held", isoHitrust, left: true })] : [];
+  }
+  const factFor = (key: string) => {
+    const id = perStandard.find((r) => r.standard === key)?.fact_id;
+    const fact = id ? byId.get(id) : undefined;
+    return fact && confirmed(fact) ? fact : undefined;
+  };
+  const out: RuleSet[] = [];
+  const soc = factFor("soc_2");
+  if (soc) out.push(certificationRules(soc, set, { soc: true, pci: false, isoHitrust: false, left: false }));
+  const pci = factFor("pci_dss");
+  if (pci && positionOf(set, "pci_dss")?.status === "held") out.push(certificationRules(pci, set, { soc: false, pci: true, isoHitrust: false, left: false }));
+  const iso = factFor("iso_27001");
+  if (iso && factFor("hitrust") && isoHitrust) out.push(certificationRules(iso, set, { soc: false, pci: false, isoHitrust: true, left: true }));
+  return out;
 }
 
 function entries(db: Db, ids?: readonly string[]): Entry[] {

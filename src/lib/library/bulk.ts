@@ -130,18 +130,21 @@ function indexTags(db: Db, rows: Array<typeof content_items.$inferSelect>) {
 /** `YYYY-MM-DD` at noon UTC, so the day reads the same in every US time zone. */
 export const reviewDateIso = recheckDayIso;
 
-export function bulkSetReviewDate(db: Db, input: { ids: string[]; date: string | null; actor_id: string; reason?: string }): BulkResult {
+export function bulkSetReviewDate(db: Db, input: { ids: string[]; date: string | null; actor_id: string; reason?: string; batch_id?: string }): BulkResult {
   const refused = check(input.ids, input.actor_id);
   if (refused) return { ok: false, message: refused };
   if (input.date !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || Number.isNaN(new Date(reviewDateIso(input.date)).getTime()))) return { ok: false, message: "Choose a date." };
   const next = input.date ? reviewDateIso(input.date) : null;
-  const batch_id = newBatchId();
+  // A caller's own batch (a keeping batch, D-576) keeps the date with the rest of its Undo.
+  const batch_id = input.batch_id ?? newBatchId();
   const at = new Date().toISOString();
   const rows = load(db, input.ids);
   let changed = 0;
   db.transaction((tx) => {
     for (const item of rows) {
       if ((item.next_review_due_at ?? null) === next) continue;
+      // D-576: an entry on Never has no next date; a bulk date leaves it as it is.
+      if (next && item.review_cadence === "never") continue;
       const set_in_app = { ...((item.metadata.set_in_app as Record<string, SetInApp> | undefined) ?? {}), next_review_due_at: { at, by: input.actor_id } };
       tx.update(content_items).set({ next_review_due_at: next, metadata: { ...item.metadata, set_in_app } }).where(eq(content_items.content_item_id, item.content_item_id)).run();
       recordEvent(tx, {

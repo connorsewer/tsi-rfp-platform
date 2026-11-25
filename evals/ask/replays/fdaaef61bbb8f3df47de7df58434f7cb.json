@@ -1,0 +1,77 @@
+{
+ "key": "fdaaef61bbb8f3df47de7df58434f7cb",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00af10bef06c4b6b006b06c3b4b8d087d196b5ea9bf5f7138e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00af10bef06c4b6b006b06c3b4b8d087d196b5ea9bf5f7138e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00af10bef06c4b6b006b06c3b4b8d087d196b5ea9bf5f7138e",
+   "delta": "Press the card to update the flagged library answer as a new version using the Facts list wording rules. The entry currently calls its SOC 2 report a certification; the Facts list flags it for a SOC report wording change. No wording has changed yet. [[⟨id:3⟩]][[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00af10bef06c4b6b006b06c3b4b8d087d196b5ea9bf5f7138e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00af10bef06c4b6b006b06c3b4b8d087d196b5ea9bf5f7138e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14553,
+     "noCache": 3,
+     "cacheRead": 14301,
+     "cacheWrite": 249
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14553,
+     "input_tokens_details": {
+      "cache_write_tokens": 249,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 249
+      },
+      "cached_tokens": 14301
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14637
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00af10bef06c4b6b006b06c3b402bc87d1a69a4002f9245314",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

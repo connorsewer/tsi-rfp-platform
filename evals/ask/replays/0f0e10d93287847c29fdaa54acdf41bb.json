@@ -1,0 +1,77 @@
+{
+ "key": "0f0e10d93287847c29fdaa54acdf41bb",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0222ef9088f92e50006afdffe35bf487d189514396502c6624",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0222ef9088f92e50006afdffe35bf487d189514396502c6624",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0222ef9088f92e50006afdffe35bf487d189514396502c6624",
+   "delta": "Press the card to update the library answer that calls the SOC 2 report a certification. It will apply the Facts list wording rules as a new version. The change has not been made yet. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0222ef9088f92e50006afdffe35bf487d189514396502c6624",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0222ef9088f92e50006afdffe35bf487d189514396502c6624",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14288,
+     "noCache": 3,
+     "cacheRead": 14061,
+     "cacheWrite": 224
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14288,
+     "input_tokens_details": {
+      "cache_write_tokens": 224,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 224
+      },
+      "cached_tokens": 14061
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14356
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0222ef9088f92e50006afdffe2495087d1969d81c402d727b2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

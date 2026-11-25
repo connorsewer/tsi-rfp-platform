@@ -13,13 +13,15 @@ import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
 import { markSearch } from "@/components/tsi/search-marks";
 import { searchPattern, searchWords } from "@/lib/text/search-words";
 import { passageLeaf, useCitedPassage, useScrollToPassage } from "./cited-passage";
-import { clearEvidenceCache, dropKept, EVIDENCE_NOT_LOADED, evidenceGeneration, freshEvidence, keptEvidence, storeEvidence, subscribeEvidence } from "./evidence-cache";
+import { clearEvidenceCache, dropKept, EVIDENCE_NEEDS_RELOAD, EVIDENCE_NOT_LOADED, evidenceGeneration, freshEvidence, keptEvidence, storeEvidence, subscribeEvidence } from "./evidence-cache";
 import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
 import { lobLabel } from "@/lib/library/labels";
 import { entryHref, titleParts } from "@/lib/library/reading";
 import { useListContext } from "@/lib/library/list-from";
 import type { Evidence, ItemEvidence, RunEvidence } from "@/lib/evidence/load";
+import { fitsShape } from "@/lib/evidence/shape";
+import { needsRead, shownFromMemory } from "./evidence-fit";
 import { CopyAnswerButton, PREVIEW_COPY_ID } from "@/components/library/copy-answer";
 import { CleanupFlags } from "@/components/library/cleanup-flags";
 import { FactSteward } from "@/components/write/fact-steward";
@@ -44,7 +46,8 @@ function useEvidence(ev: string | null) {
   // Retry bumps this so the same ref fetches again.
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!ev || freshEvidence(ev)) return;
+    // A memory hit in another shape is read again, never shown (evidence-fit.ts).
+    if (!ev || !needsRead(freshEvidence(ev))) return;
     const ctrl = new AbortController();
     fetch(`/api/evidence?ev=${encodeURIComponent(ev)}`, { signal: ctrl.signal })
       .then((r) => {
@@ -53,6 +56,12 @@ function useEvidence(ev: string | null) {
         return r.json() as Promise<Evidence>;
       })
       .then((data) => {
+        // Read under another build: this page's code would misread it, so it is never shown, and only a reload helps.
+        if (!fitsShape(data)) {
+          dropKept(ev);
+          setState({ ev, gen, data: null, error: EVIDENCE_NEEDS_RELOAD });
+          return;
+        }
         storeEvidence(ev, data);
         setState({ ev, gen, data, error: null });
       })
@@ -71,7 +80,7 @@ function useEvidence(ev: string | null) {
   // A read again that failed shows its failure and Retry, never the evidence from before the write.
   if (current && state.error) return { data: null, error: state.error, loading: false, retry };
   // A ref read since the last write renders straight from the cache; one read before it stays on screen while it is read again.
-  const hit = ev ? (freshEvidence(ev) ?? keptEvidence(ev)) : undefined;
+  const hit = ev ? shownFromMemory(freshEvidence(ev), keptEvidence(ev)) : undefined;
   if (hit) return { data: hit, error: null, loading: false, retry };
   return { data: current ? state.data : null, error: current ? state.error : null, loading: !!ev && !current, retry };
 }
@@ -134,8 +143,8 @@ export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; on
           {error && (
             <FormError quiet className="p-4 text-body">
               {error}{" "}
-              <button type="button" onClick={retry} className={cn(LINK_INLINE, "rounded-sm")}>
-                Retry
+              <button type="button" onClick={error === EVIDENCE_NEEDS_RELOAD ? () => window.location.reload() : retry} className={cn(LINK_INLINE, "rounded-sm")}>
+                {error === EVIDENCE_NEEDS_RELOAD ? "Reload page" : "Retry"}
               </button>
             </FormError>
           )}
