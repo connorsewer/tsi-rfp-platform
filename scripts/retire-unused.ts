@@ -113,7 +113,8 @@ async function apply() {
 
 function undo() {
   if (!actor?.trim()) fail("--undo needs --actor <first.last>.");
-  const r = undoBulkChange(db, { batch_id: flag("undo")!, actor_id: actor! });
+  // Only the person running the script on the database can reach it, so they hold the editor's right.
+  const r = undoBulkChange(db, { batch_id: flag("undo")!, actor_id: actor!, may_edit: true });
   console.log(r.message);
   if (!r.ok) process.exit(1);
 }

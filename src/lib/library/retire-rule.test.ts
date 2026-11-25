@@ -86,7 +86,7 @@ describe("Retire by rule (D-546)", () => {
     expect(trust(db, ids.unused)).toBe("archived");
     expect(trust(db, second)).toBe("archived");
     expect(trust(db, ids.used)).toBe("imported_unreviewed");
-    const undo = undoBulkChange(db, { batch_id: r.ok ? r.batch_id : "", actor_id: "connor.laughlin" });
+    const undo = undoBulkChange(db, { batch_id: r.ok ? r.batch_id : "", actor_id: "connor.laughlin", may_edit: true });
     expect(undo.ok).toBe(true);
     expect(trust(db, ids.unused)).toBe("imported_unreviewed");
     expect(trust(db, second)).toBe("imported_unreviewed");
