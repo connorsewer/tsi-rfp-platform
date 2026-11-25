@@ -3631,3 +3631,11 @@ Nikki, Maryland toll RFP: she joined heading rows and moved text only so the dra
 - **Undo.** Changing a certification, adding one and deleting one all have Undo; a deleted certification can be put back.
 - **Seed.** `scripts/seed-certification-facts.ts`: Connor runs it, dry run first, then `--apply --actor`.
 - Never blocks a bid (D-545): a flag is a record, not a gate. Ask is recorded again for the flag wording.
+
+## D-547 · 2026-11-18 · Each fact keeps a value for each TSI company
+- **Why.** TSI Canada, DebtNext and VetVantage bid with their own figures. One registry value (TSI's) put TSI's figures into their answers.
+- **The rule.** A fact can keep its own value for TSI Canada, DebtNext or VetVantage (`fact_values`, scope `entity`). Every reader takes the value in one order (`facts/resolve.ts`): the RFP's own value, then the company's, then the line of business's (TSI's own bids only), then the registry's. A company with no value of its own reads TSI's, marked as borrowed: the check gives an amber note, never a red, and Fix wording never proposes TSI's figure to that company's answers.
+- **Which company.** An RFP: the bidder. A Library entry: the one company it is tagged for; no company tag, or several, means TSI.
+- **Certifications.** The certification check reads each certification fact's value for the subject (`rowsFor`). Known limit: a per-standard row's status, version and standard (D-553) stay TSI's for every company, so a company that holds a standard TSI does not is still flagged until those rows are kept per company. Before D-547 every company read TSI's, so this is no worse.
+- **Migration 0113** moves values kept for those companies' lines to the companies. UAS keeps reading TSI's values until the team says otherwise. `scripts/reread-company-facts.ts` re-reads company-tagged answers, with no model call, dry run first.
+- Never blocks a bid (D-545).
