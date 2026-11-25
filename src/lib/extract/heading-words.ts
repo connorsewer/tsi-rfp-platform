@@ -1,4 +1,5 @@
 import { printable } from "@/lib/text/printable";
+import { clipAtWord } from "@/lib/text/clip";
 
 /**
  * A heading as the response writes it: the RFP's number, then its words ("3.1 Scope of Work"),
@@ -39,4 +40,24 @@ export function printedHeading<H extends { requirement_text: string; source_labe
   const words = headingWords(h, label);
   const own = printable(h.requirement_text).trim();
   return withoutTrailingColon(own) === own ? words : words.replace(/\s*:+\s*$/, "");
+}
+
+/** D-578: a heading longer than this is clipped at a word in a path line. */
+const PATH_HEADING_MAX = 80;
+/** D-578: a path line longer than this drops its outer headings first, so the nearest ones stay. */
+export const PATH_LINE_MAX = 240;
+
+/**
+ * D-578. The headings a row sits under, outermost first, as one line an expert reads above a gate
+ * ("14 Confidentiality and Safeguarding of University Records › 14.1 Notice of Impermissible Use"),
+ * and the gates export's Section column. `path` is the row's `headingPaths` entry; a heading row's own
+ * entry ends with itself, which is left off. Each heading is clipped at a word; a line still too long
+ * drops headings from the outside and starts with "… ›". Null when the row sits under no heading.
+ */
+export function headingPathLine<H extends { requirement_id: string; requirement_text: string; source_label?: string | null }>(path: readonly H[], self?: string, max = PATH_LINE_MAX): string | null {
+  const parts = path.filter((h) => h.requirement_id !== self).map((h) => clipAtWord(headingWords(h), PATH_HEADING_MAX)).filter(Boolean);
+  if (!parts.length) return null;
+  let line = parts.join(" › ");
+  for (let from = 1; line.length > max && from < parts.length; from++) line = `… › ${parts.slice(from).join(" › ")}`;
+  return line.length > max ? clipAtWord(line, max) : line;
 }
