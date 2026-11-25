@@ -1,7 +1,7 @@
 import { openProposalsByGate, proposable } from "@/lib/facts/propose";
 import { removedRows, type RemovedRowView } from "./removed-rows";
 import { madeByPerson } from "./gate-mark";
-import { carriedKind, lessonsFor, taughtLines } from "./learned";
+import { carriedKind, lessonsHeld, taughtLines } from "./learned";
 import { readableLocator } from "@/lib/decide/decision-view";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
@@ -380,7 +380,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
 
   const proposals = s.part("proposals", () => openProposalsByGate(db, rfp_id));
   const made = s.part("made_by", () => madeByPerson(db, rfp_id));
-  const lessons = s.part("lessons", () => lessonsFor(db, rfp_id));
+  const lessons = s.part("lessons", () => lessonsHeld(db, rfp_id));
   const experts = s.part("row_experts", () => expertsByRow(db, rfp_id, roster));
   // D-271: on a gate, everyone asked about it, sections they confirm whole included, with what each said.
   const asked = s.part("asked", () => askedByGate(db, rfp_id));
