@@ -13,7 +13,7 @@ import { parseLibraryDoc } from "./library-doc";
 import { attachedFilesOf, dateOf, isOlderReferenceFile, readResponsiveDocs, responsiveDocFiles, retireMissing, segmentWords, statusOf, usedCountOf } from "./responsive-docs";
 import { readResponsive } from "./responsive";
 import { readKbWiki } from "./kb-wiki";
-import { readFactsRegistry } from "./facts-registry";
+import { readFactsRegistry, type FactRow } from "./facts-registry";
 import { readSmeRoster, type SmeRoster } from "./sme-list";
 import { tidyEntry } from "./tidy";
 import { imageTargets, storeAnswerImages } from "./answer-images";
@@ -24,6 +24,7 @@ import { keptFactFields } from "@/lib/facts/details";
 import { reapplyLibraryDeletes } from "@/lib/library/delete";
 import { libraryHealth, type LibraryHealth } from "../health";
 import { recordEvent } from "@/lib/domain/events";
+import { recheckDueIso } from "@/lib/library/recheck-day";
 
 export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
 
@@ -586,7 +587,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
         usage_count: Number.isFinite(usedCount) ? usedCount : null,
         last_used_at: later(existing?.last_used_at, m["Last Used Date"]),
         last_reviewed_at: later(existing?.last_reviewed_at, m["Last Reviewed Date"]),
-        next_review_due_at: m["Next Review Date"] || null,
+        next_review_due_at: recheckDueIso(m["Next Review Date"]),
         metadata: {
           ...previousMeta,
           collections,
@@ -651,20 +652,12 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
 
   say("facts registry");
   const facts = present(paths.factsRegistry) ? readFactsRegistry(paths.factsRegistry) : [];
-  const factsBefore = db.select().from(facts_registry).all();
-  // D-213: a name or unit a super admin set in the app stays.
-  const factsNow = new Map(factsBefore.map((f) => [f.fact_id, f] as const));
   // D-539: a fact a person deleted in the app stays deleted, though the registry file still lists it.
   const deleted = deletedFactIds(db);
   if (facts.some((f) => deleted.has(f.fact_id))) say(`left out ${facts.filter((f) => deleted.has(f.fact_id)).length} facts deleted in the app`);
-  for (const fact of facts) {
-    if (deleted.has(fact.fact_id)) continue;
-    const row = keptFactFields(fact, factsNow.get(fact.fact_id));
-    db.insert(facts_registry).values(row).onConflictDoUpdate({ target: facts_registry.fact_id, set: row }).run();
-  }
+  const { kept } = writeFactRows(db, facts, { actor_id: "retrieve.import", correlation_id });
+  for (const k of kept) say(`${k.label}: the registry file says ${k.file}; the value set in the app, ${k.app}, is kept`);
   counts.facts_rows = facts.length;
-  // D-085: a fact whose value changed is read again in every answer that states it.
-  if (factsBefore.length) fanOutFactChanges(db, factsBefore, { actor_id: "retrieve.import", correlation_id });
 
   say("sme list");
   if (present(paths.smeList)) await importSmeRoster(db, paths.smeList);
@@ -796,4 +789,26 @@ export function kbTrustStatus(governance: string, proofStatus: string): string {
   if (governance === "needs-verification") return "review_needed";
   if (governance === "internal-only") return "reference_only";
   return "imported_unreviewed";
+}
+
+/**
+ * Writes registry rows as the import reads them. A name or unit a super admin set in the app stays
+ * (D-213), and a fact whose value changed is read again in every answer that states it (D-085).
+ */
+export function writeFactRows(db: Db, facts: FactRow[], opts: { actor_id: string; correlation_id?: string }): { kept: Array<{ label: string; file: string; app: string }> } {
+  const factsBefore = db.select().from(facts_registry).all();
+  // D-213: a name or unit a super admin set in the app stays.
+  const factsNow = new Map(factsBefore.map((f) => [f.fact_id, f] as const));
+  // D-539: a fact a person deleted in the app stays deleted.
+  const deleted = deletedFactIds(db);
+  // D-574: values set in the app that the file now gives differently, for the import's report.
+  const kept: Array<{ label: string; file: string; app: string }> = [];
+  for (const fact of facts) {
+    if (deleted.has(fact.fact_id)) continue;
+    const row = keptFactFields(fact, factsNow.get(fact.fact_id));
+    if (row.value_text !== fact.value_text) kept.push({ label: row.label, file: fact.value_text, app: row.value_text });
+    db.insert(facts_registry).values(row).onConflictDoUpdate({ target: facts_registry.fact_id, set: row }).run();
+  }
+  if (factsBefore.length) fanOutFactChanges(db, factsBefore, opts);
+  return { kept };
 }

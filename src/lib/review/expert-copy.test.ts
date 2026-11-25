@@ -10,7 +10,7 @@ import { markArtifactProvided, clearArtifact } from "@/lib/library/artifacts";
 import { takeOffExhibit } from "@/lib/exhibits/work";
 import { sendDocument } from "./expert-document";
 import { addDocumentFile, removeDocumentFile } from "./expert-document-files";
-import { copyChoices, copyInBid, formCopies, undoExpertCopy, putExpertCopy } from "./expert-copy";
+import { copiesInBid, copyChoices, copyInBid, formCopies, undoExpertCopy, putExpertCopy } from "./expert-copy";
 
 // D-401: "Use this copy" puts the expert's file in the bid for the form a person chose: exhibit, the form's link to it, and provided.
 
@@ -89,6 +89,7 @@ describe("Use this copy (D-401)", () => {
     expect(events.map((x) => x.event_type).sort()).toEqual(["exhibit.added", "required_artifact.provided"]);
     expect(events.find((x) => x.event_type === "required_artifact.provided")?.metadata).toMatchObject({ source: "expert_file", expert_file_read_id: file.expert_file_read_id, exhibit_id: r.exhibit_id, expert: kelsey.person_id });
     expect(copyInBid(db, rfp.rfp_id, file.expert_file_read_id)).toMatchObject({ required_artifact_id: d.required_artifact_id, exhibit_id: r.exhibit_id, batch: r.batch });
+    expect(copiesInBid(db, rfp.rfp_id).has(file.expert_file_read_id)).toBe(true);
     expect(formCopies(db, rfp.rfp_id).get(d.required_artifact_id)).toEqual({ expert: "Kelsey Hart", file_name: "signed form.pdf", exhibit_id: r.exhibit_id, on_link: true });
   });
 
@@ -132,10 +133,10 @@ describe("taking it back (D-401)", () => {
     const { db, rfp, d, use, formRow } = seed();
     const r = use();
     if (!r.ok) throw new Error(r.message);
-    clearArtifact(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "joanna.neal" });
-    markArtifactProvided(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "joanna.neal" });
+    clearArtifact(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "joana.neal" });
+    markArtifactProvided(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "joana.neal" });
     expect(undoExpertCopy(db, nikki, { rfp_id: rfp.rfp_id, batch: r.batch }).ok).toBe(false);
-    expect(formRow(d.required_artifact_id)).toMatchObject({ provided: true, provided_by: "joanna.neal" });
+    expect(formRow(d.required_artifact_id)).toMatchObject({ provided: true, provided_by: "joana.neal" });
     expect(db.select().from(rfp_exhibits).where(eq(rfp_exhibits.exhibit_id, r.exhibit_id)).get()?.taken_off_at).toBeNull();
   });
 
@@ -143,11 +144,11 @@ describe("taking it back (D-401)", () => {
     const { db, rfp, d, use, formRow } = seed();
     const r = use();
     if (!r.ok) throw new Error(r.message);
-    expect(takeOffExhibit(db, { rfp_id: rfp.rfp_id, exhibit_id: r.exhibit_id, actor_id: "joanna.neal" })).toEqual({
+    expect(takeOffExhibit(db, { rfp_id: rfp.rfp_id, exhibit_id: r.exhibit_id, actor_id: "joana.neal" })).toEqual({
       ok: false,
       message: "signed form.pdf is in the bid as “Attachment D: Workforce and Equal Pay Declaration”. Press Remove copy on that form in Requirements first.",
     });
-    expect(markArtifactProvided(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "joanna.neal" })).toEqual({
+    expect(markArtifactProvided(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "joana.neal" })).toEqual({
       ok: false,
       message: "Attachment D: Workforce and Equal Pay Declaration is provided by an expert's copy. Press Remove copy on it first.",
     });
@@ -162,7 +163,7 @@ describe("taking it back (D-401)", () => {
     expect(markArtifactProvided(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "nikki.parker" }).ok).toBe(true);
     // A form marked provided another way that still names the exhibit is not the copy's: its acts and Exhibits go on.
     db.update(required_artifacts).set({ exhibit_id: r.exhibit_id }).where(eq(required_artifacts.required_artifact_id, d.required_artifact_id)).run();
-    expect(takeOffExhibit(db, { rfp_id: rfp.rfp_id, exhibit_id: r.exhibit_id, actor_id: "joanna.neal" }).ok).toBe(true);
+    expect(takeOffExhibit(db, { rfp_id: rfp.rfp_id, exhibit_id: r.exhibit_id, actor_id: "joana.neal" }).ok).toBe(true);
     expect(clearArtifact(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "nikki.parker" }).ok).toBe(true);
   });
 
@@ -174,6 +175,7 @@ describe("taking it back (D-401)", () => {
     expect(formRow(d.required_artifact_id)).toMatchObject({ provided: false, exhibit_id: null });
     expect(db.select().from(rfp_exhibits).where(eq(rfp_exhibits.exhibit_id, r.exhibit_id)).get()?.taken_off_at).toBeNull();
     expect(copyInBid(db, rfp.rfp_id, file.expert_file_read_id)).toBeNull();
+    expect(copiesInBid(db, rfp.rfp_id).has(file.expert_file_read_id)).toBe(false);
     expect(formCopies(db, rfp.rfp_id).size).toBe(0);
   });
 });

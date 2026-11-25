@@ -50,8 +50,8 @@ export function useTabStrip<T extends HTMLElement = HTMLElement>(scrollKey: stri
 
 /** The edge fades for a strip whose tabs run past one edge or both. */
 export function fadeMask(fade: { start: boolean; end: boolean }): string | false {
-  if (fade.end && !fade.start) return "[mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)]";
-  if (fade.start && !fade.end) return "[mask-image:linear-gradient(to_left,black_calc(100%-16px),transparent)]";
-  if (fade.start && fade.end) return "[mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]";
+  if (fade.end && !fade.start) return "[mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)]";
+  if (fade.start && !fade.end) return "[mask-image:linear-gradient(to_left,black_calc(100%-40px),transparent)]";
+  if (fade.start && fade.end) return "[mask-image:linear-gradient(to_right,transparent,black_40px,black_calc(100%-40px),transparent)]";
   return false;
 }

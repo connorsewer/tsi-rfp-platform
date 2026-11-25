@@ -7,7 +7,8 @@ import type { GovernanceFlag } from "@/lib/domain/schema";
  */
 
 /** Bumped when the rules below change, so a rerun re-filters without asking Jev again. */
-export const FACTS_CHECK_RULES = 3;
+/** Rule 4 (D-551): a figure states only a fact its words name, and a red links only when shown (facts-refilter.ts). */
+export const FACTS_CHECK_RULES = 4;
 /** The number a flag is about: the detail opens with it in quotes. */
 const mentionOf = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim() ?? "";
 /** "2020", "2023, TSI": a year is when something happened, never a count. */

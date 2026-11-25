@@ -95,7 +95,7 @@ export function AddFact({ people }: { people: Array<{ person_id: string; name: s
             <FormField label="Where it comes from" hint={error("where") ? undefined : "A document or a person."} error={error("where")}>
               <Input value={where} onChange={edit("where", setWhere)} />
             </FormField>
-            <FormField label="Owner" optional hint="Confirms it when it falls due.">
+            <FormField label="Expert" optional hint="Confirms it when it falls due.">
               <ChoiceSelect value={owner} onValueChange={setOwner} options={people.map((p) => ({ value: p.person_id, label: p.name }))} placeholder="Choose a person" />
             </FormField>
           </form>

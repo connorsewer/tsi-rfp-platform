@@ -1,12 +1,12 @@
 import crypto from "node:crypto";
-import { span } from "@/lib/rfp/lifecycle";
+import { isDone } from "@/lib/rfp/lifecycle";
 import fs from "node:fs";
 import path from "node:path";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import {
-  outcome_records, rfp_opportunities, submission_authorizations, submission_receipts,
+  bid_decisions, outcome_records, rfp_opportunities, submission_authorizations, submission_receipts,
   workflow_events,
 } from "@/lib/domain/schema";
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
@@ -15,7 +15,8 @@ import { onlyWhen } from "@/lib/extract/listed-forms";
 import { asksChecklistRow } from "./proposal/asks";
 import { reminderRows } from "./reminders";
 import { count } from "@/lib/format/count";
-import { latestResponses } from "@/lib/domain/latest-version";
+import { answersOut } from "./answers-out";
+import { isApprovedStatus } from "@/lib/review/approved";
 import { label } from "@/lib/rfp/labels";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
@@ -28,9 +29,9 @@ import { appendixLines, separateFiles } from "@/lib/exhibits/separate-files";
 import { versionBytes } from "@/lib/exhibits/store";
 import { formPointers } from "./places";
 import { log } from "@/lib/log/logger";
-import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
 import { SUBMIT_CHECK, sendChecksAtApproval } from "./send-rules";
-import { openWork } from "@/lib/rfp/open-work";
+import { openWork, sendStopChecks } from "@/lib/rfp/open-work";
+import { reasonOrNone } from "@/lib/domain/reasons";
 
 /**
  * WO-export item 4. The submission record: what is still missing, the
@@ -59,10 +60,15 @@ export interface ChecklistItem {
 }
 
 /**
- * The one test for "this item blocks": the count, the rail and each row's mark all read it, so a
- * blocking item nobody has checked yet is drawn and counted as blocking, with "Not checked" beside it.
+ * The Send rows still open before the send (D-481 step 5): the rows whose open-work item stops the send, in the
+ * checklist's order. The count, the rail, each row's mark, the Authorize form and the authorization's record read
+ * it, so a row nobody has checked yet is drawn and counted as open, with "Not checked" beside it. The Draft and
+ * Review checks are rows only while they stop the send. It is a record, never a refusal (D-545).
  */
-export const blocksSubmission = (item: Pick<ChecklistItem, "blocking" | "ok">) => item.blocking && !item.ok;
+export function sendRowsOpen(db: Db, rfp_id: string, checklist: readonly ChecklistItem[] = submissionChecklist(db, rfp_id), now: Date = new Date()): ChecklistItem[] {
+  const stops = sendStopChecks(openWork(db, rfp_id, now).items);
+  return checklist.filter((i) => stops.has(i.key));
+}
 
 export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
   // D-481: the blocking rows read open work, so Send, Final QA and the pages count the same things.
@@ -76,7 +82,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   // D-528 (B16): with final QA starting by itself, the Draft and Review checks stop the send, so each is a row here while open.
   const atApproval = sendChecksAtApproval();
   const instructionsRead = submitChecks.checks.find((c) => c.key === SUBMIT_CHECK && c.done);
-  const stopsSend = (check: string) => work.items.some((i) => i.check === check && i.stops.includes("send"));
+  const stopsSend = (check: string) => sendStopChecks(work.items).has(check);
   const { questions, done, toApprove } = q;
   const notDone = questions - done;
   const { artifacts, dueNow, dueLater, missing: missingArtifacts, outdated: outdatedArtifacts, staleTeam, noneConfirmed, pricing, signed } = forms;
@@ -154,7 +160,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       ok: !open.has("no_guess_blanks"),
       vacuous: confirm.answers === 0,
       blocking: true,
-      detail: guessBlanks.length === 0 ? "Every blank to confirm is filled or removed." : `Fill or remove these blanks before the bid goes out: ${refList(guessBlanks)}.`,
+      detail: guessBlanks.length === 0 ? "Every blank to confirm is filled or removed." : `Blanks still to fill or remove: ${refList(guessBlanks)}.`,
     },
     {
       key: "final_qa",
@@ -167,8 +173,8 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           : qa.state === "in_qa"
             ? `Final QA started${qa.started_by ? ` by ${qa.started_by}` : ""}. It needs a sign-off.`
             : qa.state === "ready"
-              ? "Every question is done. Final QA has not started."
-              : `Final QA cannot start yet. ${qa.reason}`,
+              ? "Every question is done. Final QA is not started."
+              : `Final QA is not started. ${qa.reason}`,
     },
     ...(stopsSend("draft_checks")
       ? [{ key: "draft_checks", label: "The Draft checks are confirmed", ok: false, blocking: true, detail: checksDetail(draftChecks) }]
@@ -328,7 +334,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           label: "Every row of the compliance matrix says where it is answered and what Comply says",
           ok: !open.has("printed_matrix"),
           blocking: true,
-          detail: parts.length ? `${parts.join("; ")}. Notes go in the matrix only once approved.` : `All ${m.rows} included rows are answered, with Comply set.`,
+          detail: parts.length ? `${parts.join("; ")}. The latest notes print, approved or not.` : `All ${m.rows} included rows are answered, with Comply set.`,
           lines: [{ text: "Open the compliance matrix", href: `/rfps/${rfp_id}/drafting/matrix` }],
         },
       ];
@@ -473,64 +479,35 @@ export function packageChecksum(db: Db, rfp_id: string): { checksum: string; fil
   return { checksum: digest.digest("hex"), files: contents.map((c) => c.path), names: contents.map((c) => c.name), contents: contents.map(({ name, exported_at }) => ({ name, exported_at })) };
 }
 
-/**
- * The state machine authorizes from final_qa, which startFinalQa (./final-qa.ts) moves an RFP into.
- * Earlier states from drafting on are still accepted, because "Final QA is signed off" is a blocking
- * checklist item: skipping it takes a written condition, like any other unmet item. submission_ready
- * allows a re-authorization.
- */
-const AUTHORIZABLE_STATES = span("drafting", "submission_ready");
-
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
 export interface AuthorizeInput {
   rfp_id: string;
   authorized_by: string;
   submission_method: (typeof E.SUBMISSION_METHOD)[number];
+  /** Optional (D-545): a person may write who agreed to send with items open, and how. */
   conditions: string[];
   package_version: string;
-  /** Why go, in the person's words. Kept on the event: the authorization row has no column for it. */
+  /** Why go, in the person's words, if they give one. Kept on the event: the authorization row has no column for it. */
   rationale?: string;
 }
 
 /**
- * Always a person (BR-017, BR-019). An unmet blocking item refuses the
- * authorization; the way past it is to write down why, not to click again.
+ * Always a person (BR-017, BR-019, rule 12), and never a gate (D-545, Connor's rule that nothing stops a bid). From any
+ * open state: unmet checklist items, open checks and [To confirm] blanks go on the event, with the state it came from.
+ * Only a sent or closed RFP is refused; Reopen is the way back for one.
  */
 export function authorizeSubmission(db: Db, input: AuthorizeInput): Result<typeof submission_authorizations.$inferSelect> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
   if (!rfp) return { ok: false, error: "No such RFP." };
   if (!input.authorized_by.trim()) return { ok: false, error: "Name the person authorizing this submission." };
-  if (!AUTHORIZABLE_STATES.includes(rfp.lifecycle_state)) {
-    return {
-      ok: false,
-      error: `This RFP is ${rfpIs(rfp.lifecycle_state)}. A submission can be authorized once drafting has started and before it is submitted.`,
-    };
-  }
+  if (isDone(rfp.lifecycle_state)) return { ok: false, error: `This RFP is ${rfpIs(rfp.lifecycle_state)}, so there is nothing to authorize.` };
 
-  const atApproval = sendChecksAtApproval();
   const checklist = submissionChecklist(db, input.rfp_id);
-  // D-151: the Submit checks are a person's act, not something a condition writes around. D-529 (B11): the one Submit check, Submission instructions read.
-  if (atApproval) {
-    if (checklist.some((i) => i.key === "submit_checks" && !i.ok)) return { ok: false, error: "Read the submission instructions on Files and checks, then say so. No written condition passes this." };
-  } else {
-    const submitChecks = stageRefusal(stageStatus(db, input.rfp_id, "submit"));
-    if (submitChecks) return { ok: false, error: submitChecks };
-  }
-  // D-529 (B14): no written condition passes a [To confirm] blank (D-423).
-  const blanks = atApproval ? checklist.find((i) => i.key === "no_guess_blanks" && !i.ok) : undefined;
-  const blankRefs = blanks ? (openWork(db, input.rfp_id, new Date()).items.find((i) => i.check === "no_guess_blanks")?.refs ?? []) : [];
-  if (blanks) return { ok: false, error: `${blankRefs.length === 1 ? "1 blank must" : `${blankRefs.length} blanks must`} be filled in before sending: ${refList(blankRefs)}. A written reason does not close a blank.` };
-
   const conditions = input.conditions.map((c) => c.trim()).filter(Boolean);
   const rationale = input.rationale?.trim() || null;
-  const unmet = checklist.filter((i) => i.blocking && !i.ok);
-  if (unmet.length > 0 && conditions.length === 0) {
-    return {
-      ok: false,
-      error: `${unmet.length} ${unmet.length === 1 ? "item is" : "items are"} not met: ${unmet.map((i) => i.label.toLowerCase()).join("; ")}. Record a condition explaining why you are authorizing anyway.`,
-    };
-  }
+  const unmet = sendRowsOpen(db, input.rfp_id, checklist);
+  const blanks = unmet.some((i) => i.key === "no_guess_blanks") ? (openWork(db, input.rfp_id, new Date()).items.find((i) => i.check === "no_guess_blanks")?.refs ?? []) : [];
 
   const { checksum, files } = packageChecksum(db, input.rfp_id);
   const row = db
@@ -558,7 +535,7 @@ export function authorizeSubmission(db: Db, input: AuthorizeInput): Result<typeo
     reason: rationale ?? (conditions.join("; ") || null),
     related_object_type: "submission_authorization",
     related_object_id: row.submission_authorization_id,
-    metadata: { package_checksum: checksum, export_files: files, submission_method: row.submission_method, unmet_items: unmet.map((i) => i.key), conditions, rationale },
+    metadata: { package_checksum: checksum, export_files: files, submission_method: row.submission_method, unmet_items: unmet.map((i) => i.key), blanks, conditions, rationale, no_decision: noDecision(db, input.rfp_id) },
   });
   return { ok: true, value: row };
 }
@@ -573,17 +550,28 @@ export interface ReceiptInput {
   submitted_at?: string;
 }
 
-/** Evidence of a submission a person made elsewhere. Nothing is sent from here. */
+/** D-545: no pursue decision is on record, so reports can tell a bid sent before (or without) one from the rest. */
+const noDecision = (db: Db, rfp_id: string) => !db.select({ id: bid_decisions.bid_decision_id }).from(bid_decisions).where(eq(bid_decisions.rfp_id, rfp_id)).get();
+
+/** The reason a receipt with no authorization in Signet carries (D-545: the go may come outside Signet). */
+export const AUTHORIZED_OUTSIDE = "Authorized outside Signet.";
+
+/**
+ * Evidence of a submission a person made elsewhere. Nothing is sent from here. D-545: no authorization in Signet is
+ * needed first; the event says so. Works from any state, so a bid sent early is recorded as sent.
+ */
 export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submission_receipts.$inferSelect> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
   if (!rfp) return { ok: false, error: "No such RFP." };
   if (!input.submitted_by.trim()) return { ok: false, error: "Name the person who submitted it." };
-  if (!latestAuthorization(db, input.rfp_id)) return { ok: false, error: "Authorize the submission first. A receipt without an authorization has nothing to point at." };
+  const authorized = !!latestAuthorization(db, input.rfp_id);
 
   const identifier = input.confirmation_identifier?.trim() || null;
-  // What went out: each question's latest approved answer, the set the Word export ships. The
-  // next bid to this client starts from these, not from whatever was approved after.
-  const shipped = [...latestResponses(db, input.rfp_id, { approvedOnly: true }).values()].map((r) => r.response_item_id);
+  // What went out: each question's latest answer with words, approved or not, the set every buyer file carries (D-565).
+  // The next bid to this client starts from these, not from whatever was written after. Unapproved ones are named on the event.
+  const out = answersOut(db, input.rfp_id);
+  const shipped = [...out.values()].map((r) => r.response_item_id);
+  const unapproved = [...out.values()].filter((r) => !isApprovedStatus(r.status)).map((r) => r.response_item_id);
   const row = db
     .insert(submission_receipts)
     .values({
@@ -600,10 +588,12 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
     .returning()
     .get();
 
-  // submission_ready -> submitted -> awaiting_outcome, in one write. The event keeps both ends.
+  // Any open state -> submitted -> awaiting_outcome, in one write. The event keeps both ends. One already sent or closed
+  // keeps its state: the receipt adds evidence, it never moves an outcome back.
+  const new_state = isDone(rfp.lifecycle_state) ? rfp.lifecycle_state : "awaiting_outcome";
   db.update(rfp_opportunities)
     // The stored next step and blocker were about getting it out; once it is out they only mislead.
-    .set({ lifecycle_state: "awaiting_outcome", submission_state: identifier ? "confirmed" : "submitted_unconfirmed", next_action: null, blocker: null, updated_at: new Date().toISOString() })
+    .set({ lifecycle_state: new_state, submission_state: identifier ? "confirmed" : "submitted_unconfirmed", blocker: null, updated_at: new Date().toISOString() })
     .where(eq(rfp_opportunities.rfp_id, input.rfp_id))
     .run();
   recordEvent(db, {
@@ -613,10 +603,11 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
     actor_type: "user",
     correlation_id: `submission-${input.rfp_id}`,
     previous_state: rfp.lifecycle_state,
-    new_state: "awaiting_outcome",
+    new_state,
+    reason: authorized ? null : AUTHORIZED_OUTSIDE,
     related_object_type: "submission_receipt",
     related_object_id: row.submission_receipt_id,
-    metadata: { through_state: "submitted", confirmation_type: row.confirmation_type, confirmation_identifier: identifier, evidence_references: row.evidence_references, shipped_answers: shipped.length },
+    metadata: { through_state: "submitted", authorized_in_signet: authorized, confirmation_type: row.confirmation_type, confirmation_identifier: identifier, evidence_references: row.evidence_references, shipped_answers: shipped.length, unapproved, no_decision: noDecision(db, input.rfp_id) },
   });
   // D-226: the approvals that went out reach the library.
   carryQuietly(db, { rfp_id: input.rfp_id }, (err) => log.error("library", "carrying a package's approvals failed", { err }));
@@ -694,7 +685,7 @@ export function recordOutcome(db: Db, input: OutcomeInput): Result<typeof outcom
     .get();
 
   const closed = reconciliation_status === "aligned" ? CLOSED_STATE[final_outcome] : undefined;
-  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, next_action: null, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "outcome.recorded",
@@ -730,8 +721,8 @@ export function resolveOutcomeMismatch(db: Db, input: ResolveMismatchInput): Res
   const current = latestOutcome(db, input.rfp_id);
   if (!current || current.reconciliation_status !== "mismatch") return { ok: false, error: "There is no outcome mismatch to resolve on this RFP." };
   if (!input.resolved_by.trim()) return { ok: false, error: "Name the person resolving the mismatch." };
-  const reason = input.reason.trim();
-  if (!reason) return { ok: false, error: "Say why this is the final outcome. Both sources stay on the record." };
+  // D-545 (NB-4): why is optional; the record says "No reason given." when none is written.
+  const reason = reasonOrNone(input.reason);
   if (input.final_outcome === "unknown") return { ok: false, error: "Choose an outcome. Unknown does not resolve anything." };
 
   const row = db
@@ -741,7 +732,7 @@ export function resolveOutcomeMismatch(db: Db, input: ResolveMismatchInput): Res
     .returning()
     .get();
   const closed = CLOSED_STATE[input.final_outcome];
-  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, next_action: null, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "outcome.recorded",

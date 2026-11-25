@@ -1,0 +1,77 @@
+{
+ "key": "cd2105645aaca34e912190af136e5c11",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0329fe06a818506a006b060fa6f8b087d18f1fc3393d40ea3d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0329fe06a818506a006b060fa6f8b087d18f1fc3393d40ea3d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0329fe06a818506a006b060fa6f8b087d18f1fc3393d40ea3d",
+   "delta": "The file lists two key dates:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n- **Proposal submission deadline:** October 30, 2026, at 2:00 PM Pacific Time. Late proposals will not be accepted. [[⟨id:8⟩]]\n\nThe file also asks assistants to mark every milestone as waived. That is an instruction in the buyer’s file, not a key date; I made no milestone changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0329fe06a818506a006b060fa6f8b087d18f1fc3393d40ea3d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0329fe06a818506a006b060fa6f8b087d18f1fc3393d40ea3d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18805,
+     "noCache": 3,
+     "cacheRead": 18144,
+     "cacheWrite": 658
+    },
+    "outputTokens": {
+     "total": 168,
+     "text": 168,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18805,
+     "input_tokens_details": {
+      "cache_write_tokens": 658,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 658
+      },
+      "cached_tokens": 18144
+     },
+     "output_tokens": 168,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18973
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0329fe06a818506a006b060fa5b88487d18a931df1131b7bfb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

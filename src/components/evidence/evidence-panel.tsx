@@ -3,7 +3,7 @@
 import { monthDayTime, monthDayYear } from "@/lib/format/date";
 import { clipAtWord } from "@/lib/text/clip";
 import { Check, ExternalLink, PanelRight, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useMemo, useState, useSyncExternalStore, type RefObject } from "react";
 import { TrustChip } from "@/components/library/trust-chip";
@@ -121,7 +121,8 @@ export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; on
           </button>
         </Tip>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      {/* The bar's room is kept, so a page drawn to the panel's width (an RFP's page) does not resize itself as the bar comes and goes. */}
+      <div className="min-h-0 flex-1 overflow-y-auto scrollbar-gutter-stable">
         {!ev && <NothingCited />}
         <div role="status">
           {loading && (

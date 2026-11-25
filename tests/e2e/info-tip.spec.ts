@@ -10,19 +10,20 @@ test.beforeAll(({ browser }) => signInJoanna(browser));
 test.use({ viewport: { width: 400, height: 900 }, hasTouch: true, storageState: JOANNA });
 
 test("an info tip opens and closes on a tap, and the act beside it still works", async ({ page }) => {
+  await page.clock.install();
   await page.goto("/rfps");
   const href = await page.locator("#main a", { hasText: "FAU College of Medicine" }).first().getAttribute("href");
   await page.goto(`/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/export`);
 
-  const icon = page.getByRole("button", { name: "More about Word document", exact: true });
-  const tip = page.locator("[data-slot=tooltip-content]", { hasText: "Anything still open is listed at the end" });
+  const icon = page.getByRole("button", { name: "More about Review copy in Word", exact: true });
+  const tip = page.locator("[data-slot=tooltip-content]", { hasText: "Questions with no answer yet are listed at the end" });
   await expect(icon).toHaveAttribute("aria-expanded", "false");
   await page.waitForLoadState("networkidle");
 
   await icon.tap();
   await expect(tip).toBeVisible();
-  // It stays open: the tap's own focus and emulated mouse events must not close it.
-  await page.waitForTimeout(500);
+  // It stays open: the tap's own focus and emulated mouse events must not close it, nor any close delay they start.
+  await page.clock.runFor(2_000);
   await expect(tip).toBeVisible();
   await expect(icon).toHaveAttribute("aria-expanded", "true");
   const box = await tip.boundingBox();
@@ -64,6 +65,6 @@ test("an info tip opens and closes on a tap, and the act beside it still works",
   await expect(tip).toBeHidden();
 
   const download = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Download the Word document" }).tap();
+  await page.getByRole("link", { name: "Download the review copy" }).tap();
   expect((await download).suggestedFilename()).toMatch(/\.docx$/);
 });

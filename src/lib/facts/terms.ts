@@ -5,8 +5,8 @@
 /** The source an in-app fact carries, so the import and the page can tell it from a KB row. */
 export const APP_SOURCE = "app";
 export const DEFAULT_REVIEW_DAYS = 365;
-/** D-534: the cycles the Facts table offers. Monthly is for a figure that moves often. */
-export const REVIEW_CHOICES = [30, 90, 180, 365] as const;
+/** D-534, D-554: the cycles the Facts table offers, the same list every Library item offers. Monthly is for a figure that moves often. */
+export const REVIEW_CHOICES = [30, 90, 180, 365, 730] as const;
 /** The shortest and longest wait between checks a person may set. */
 export const REVIEW_DAYS_MIN = 7;
 export const REVIEW_DAYS_MAX = 730;

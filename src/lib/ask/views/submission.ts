@@ -1,6 +1,8 @@
 import { REMINDERS } from "@/lib/export/reminders";
 import type { ChecklistItem } from "@/lib/export/submission";
 import { submissionPage } from "@/lib/export/submission-page";
+import { readinessLead } from "@/lib/rfp/open-work-cards";
+import { isClosed, isDone } from "@/lib/rfp/lifecycle";
 import { actorName } from "@/lib/shell/people";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
@@ -22,13 +24,16 @@ export const submissionView = defineView({
     const p = submissionPage(db, params.rfp_id);
     if (!p) return null;
     const name = (id: string | null | undefined) => (id ? actorName(id, p.roster) : null);
+    // Sent or closed: the checklist is a record, so its rows say only their own state.
+    const record = isClosed(p.rfp.lifecycle_state) || isDone(p.rfp.lifecycle_state);
     const check = (i: ChecklistItem) => ({
       key: i.key,
       label: i.label,
       // Met only because there is nothing to check yet reads "not yet".
       status: i.vacuous ? "not_yet" : i.ok ? "met" : i.unchecked ? "not_checked" : "not_met",
       blocking: i.blocking,
-      detail: NAMES_BUYER_FILES.has(i.key) ? outside("buyer_file", i.detail) : i.detail,
+      // D-481 step 4: an open row leads with open work's sentence, as Checklist shows it.
+      detail: NAMES_BUYER_FILES.has(i.key) ? outside("buyer_file", readinessLead(i, i.detail, p.lineWords, record)) : readinessLead(i, i.detail, p.lineWords, record),
       confirmed: i.confirmed ? { by: name(i.confirmed.by), at: i.confirmed.at, note: i.confirmed.note } : null,
       // Only on advisory rows, so a view with none reads as before.
       ...(i.advisory ? { advisory: true } : {}),

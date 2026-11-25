@@ -1,3 +1,4 @@
+import { readInstant } from "@/lib/time/zone";
 import { LateMark } from "@/components/tsi/deadline-chip";
 import { timeOfDay } from "@/lib/format/date";
 import { PageHeader } from "@/components/tsi/page-header";
@@ -95,7 +96,7 @@ function MetaLine({ text, full }: { text: string; full?: string | null }) {
 export function QueueItem({ act, href, selected, mine = false, picked = true }: { act: Act; href: string; selected: boolean; mine?: boolean; /** False when the first act is open only because nothing was picked: a pane too narrow to show it beside the list lights no row. */ picked?: boolean }) {
   const Icon = ACT_ICON[act.kind];
   const waiting = act.group === "waiting";
-  const dueTip = act.dueAt ? new Date(act.dueAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: shownZone() }) : undefined;
+  const dueTip = act.dueAt ? readInstant(act.dueAt)?.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: shownZone() }) : undefined;
   return (
     <li>
       <QueueRow

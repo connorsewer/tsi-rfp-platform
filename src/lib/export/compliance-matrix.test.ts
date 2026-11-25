@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { complianceMatrix, complianceWorkbook, confirmInstruction } from "./compliance-matrix";
-import { signOffFinalQa } from "./final-qa";
 import { submissionChecklist } from "./submission";
 
 afterEach(() => vi.unstubAllEnvs());
@@ -62,13 +61,8 @@ describe("compliance matrix", () => {
     expect(m.blocking.map((r) => r.ref)).toEqual(["1.02", "2.02"]);
   });
 
-  it("blocks final QA sign-off and the checklist until every mandatory row is met", () => {
-    // The old way (FINAL_QA_START=press): a person starts final QA, and the start and the sign-off check. D-528's way is in final-qa-start.test.ts.
-    vi.stubEnv("FINAL_QA_START", "press");
+  it("holds the checklist row open until every mandatory row is met, and a person confirms where an instruction is met", () => {
     const { db, rfp, q2, plain } = seed();
-    const signOff = () => signOffFinalQa(db, { rfp_id: rfp.rfp_id, signed_off_by: NIKKI, note: "Checked." });
-    const refused = signOff();
-    expect(refused).toEqual({ ok: false, error: "The list of mandatory requirements has 2 open rows (1.02, 2.02). Close them, then sign off." });
     expect(submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "compliance_matrix")).toMatchObject({ ok: false, blocking: true });
 
     db.update(S.response_items).set({ response_text: "Fits now." }).where(eq(S.response_items.requirement_id, q2.requirement_id)).run();
@@ -76,7 +70,7 @@ describe("compliance matrix", () => {
     expect(confirmInstruction(db, { rfp_id: rfp.rfp_id, requirement_id: plain.requirement_id, how: "Cover letter, page 2", actor_id: NIKKI }).ok).toBe(true);
     const row = complianceMatrix(db, rfp.rfp_id).rows.find((r) => r.ref === "2.02")!;
     expect(row).toMatchObject({ state: "met", where: "Cover letter, page 2", note: "Confirmed by Nikki Parker" });
-    expect(signOff().ok).toBe(true);
+    expect(submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "compliance_matrix")!.ok).toBe(true);
   });
 
   it("downloads as a one-sheet workbook", async () => {

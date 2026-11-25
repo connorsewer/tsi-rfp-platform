@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "@/components/ui/link";
 import { useId, useState } from "react";
 import { Optional } from "@/components/tsi/form-field";
 import { label } from "@/components/rfp/labels";
@@ -26,18 +27,22 @@ export function ConfirmTierPlanForm({
   assignedTier = null,
   held = false,
   submit,
+  undo,
   firstDrafts,
 }: {
   rfpId: string;
   actorName?: string;
-  recommendedTier: string;
-  /** The tier the plan on the page was drafted for. */
+  /** The suggested tier, or null when there is none (D-545: confirming does not wait for one). */
+  recommendedTier: string | null;
+  /** The tier the plan on the page was drafted for, or null when there is no plan yet. */
   plannedTier: string | null;
   /** A tier a person already recorded: shown chosen, since it is theirs. */
   assignedTier?: string | null;
   /** Kick-off answers are recorded, so there is no kick-off to waive. */
   held?: boolean;
   submit: (rfp_id: string, formData: FormData) => Promise<DecideActionResult>;
+  /** D-558: Undo on the toast, the way back act (plan_unconfirm). */
+  undo?: (rfp_id: string) => Promise<DecideActionResult>;
   /** What confirming starts: the first drafts, how many and what they cost (FirstDraftsNote). */
   firstDrafts?: React.ReactNode;
 }) {
@@ -48,6 +53,7 @@ export function ConfirmTierPlanForm({
   const ids = useId();
   // D-100: on Today the act is held for Undo, and Undo puts back what was chosen and written.
   const { pending, run } = useActSubmit(rfpId, submit, () => setOverride(""), {
+    undo,
     snapshot: () => ({ tier, override, waiver }),
     restore: (d) => {
       setTier(d.tier);
@@ -55,9 +61,9 @@ export function ConfirmTierPlanForm({
       setWaiver(d.waiver);
     },
   });
-  const differs = tier !== "" && tier !== recommendedTier && tier !== assignedTier;
+  const differs = tier !== "" && !!recommendedTier && tier !== recommendedTier && tier !== assignedTier;
   const redraw = tier !== "" && !!plannedTier && tier !== plannedTier;
-  const missing = !tier ? "Choose a tier." : differs && !override.trim() ? "Say why this differs from the suggestion." : null;
+  const missing = !tier ? "Choose a tier." : null;
 
   return (
     <form
@@ -90,10 +96,10 @@ export function ConfirmTierPlanForm({
       {differs && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-override`} className={FIELD_LABEL}>
-            Why this differs from the suggestion
+            Why this differs from the suggestion <Optional />
           </label>
           <p className={HELP}>
-            The suggested tier is {label(recommendedTier).toLowerCase()}. You are choosing {label(tier).toLowerCase()}. Both stay on the record.
+            The suggested tier is {label(recommendedTier!).toLowerCase()}. You are choosing {label(tier).toLowerCase()}. Both stay on the record.
           </p>
           <Textarea id={`${ids}-override`} value={override} onChange={(e) => setOverride(e.target.value)} className="min-h-14" placeholder="What about this pursuit the suggestion did not weigh" />
         </div>
@@ -118,7 +124,13 @@ export function ConfirmTierPlanForm({
             placeholder="Held offline with the team"
             className="h-8 w-full rounded-sm border border-input bg-surface px-2 text-table outline-offset-2 placeholder:text-tertiary focus-visible:focus-ring"
           />
-          <p className={HELP}>No kick-off answers are recorded, so confirming notes the kick-off as skipped. It moves the RFP into drafting. {firstDrafts ?? "First drafts start on what the library covers."}</p>
+          <p className={HELP}>
+            No kick-off answers are recorded, so the kick-off is noted as skipped. It moves the RFP into drafting.{" "}
+            {firstDrafts ?? "First drafts start on what the library covers."}{" "}
+            <Link href={`/rfps/${rfpId}/plan#kickoff-h`} className="underline underline-offset-2 hover:text-foreground focus-visible:focus-ring">
+              Open the kick-off questions.
+            </Link>
+          </p>
         </div>
       )}
 

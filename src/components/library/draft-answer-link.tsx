@@ -1,5 +1,5 @@
 import { MessageSquareText } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { buttonVariants } from "@/components/ui/button";
 
 /** Library › Entries: the way in to drafting an answer from the library (L-11, D-251), beside Add and not a tab. */

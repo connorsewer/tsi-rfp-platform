@@ -7,14 +7,14 @@ import { pageAct } from "@/lib/ask/page-act";
 import { actsViewer } from "@/lib/ask/views/acts";
 import { getDb } from "@/lib/domain/db";
 import { currentMe } from "@/lib/shell/me";
-import { openActs } from "@/lib/today/acts";
+import { railActs } from "@/lib/shell/counts";
 
 export const dynamic = "force-dynamic";
 
 /**
  * The ghost next move for the RFP the person is on (`rfp=`), or on Today across their RFPs
  * (`page=today`), read when a turn ends or the page changes. It reads this person's own open acts,
- * as Today does, and answers one of the app's sentences or nothing; an RFP they have no act on, or
+ * as the rail does (`railActs`), and answers one of the app's sentences or nothing; an RFP they have no act on, or
  * one that isn't theirs to see, answers nothing the same way. On an RFP page (`on=`, its path) it also
  * answers the page's own next act for the empty state (D3, `pageAct`), or nothing.
  */
@@ -28,7 +28,9 @@ export async function GET(request: NextRequest) {
   const principal: Principal = { person_id: me.personId, actor_id: me.actorId, role: me.role, via: "ask", correlation_id: `ask.${me.actorId}` };
   const viewer = actsViewer(principal);
   const db = getDb();
-  const acts = openActs(db, viewer);
+  // The rail's memo (D-555): this route is read on every page change and every turn's end, so it must
+  // not work out the whole Today list fresh each time. It trails the clock by up to a minute, as the rail does.
+  const { acts } = railActs(db, viewer);
   const next = today ? nextMove(acts, null, rfpNames(db, acts, me.actorId)) : nextMove(acts, rfp_id);
   const act = rfp_id && on ? await pageAct(db, principal, on, rfp_id) : null;
   return NextResponse.json({ ok: true, next, act }, { headers: { "Cache-Control": "no-store" } });

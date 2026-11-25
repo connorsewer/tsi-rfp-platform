@@ -21,12 +21,12 @@ import { labelFixer } from "@/lib/rfp/source-label";
 import { plainText } from "@/lib/text/rich";
 import { teamZone } from "@/lib/time/zone";
 import { recordEvent } from "../paths";
-import { buildProposal, proposalOpen, proposalSettings, summaryQuestion } from "./build";
+import { buildProposal, proposalSettings, summaryQuestion } from "./build";
 import { hasSectionBreak, splitBody, textOf } from "./ooxml";
 
 /**
  * D-269. What the RFP asks the proposal's letter and executive summary to say, beside the boxes on
- * Draft › Proposal, so a rewrite can't drop one unseen (Nikki, 10-21: Joanna pastes these words into
+ * Draft › Proposal, so a rewrite can't drop one unseen (Nikki, 10-21: Joana pastes these words into
  * Word as comments today). Everything here is advisory: nothing blocks, and nothing is a fact.
  *
  * - The asks are Signet's split of the RFP's own words (AI-TASK-041), read once per version of those
@@ -279,7 +279,6 @@ export function checkBlocked(db: Db, rfp_id: string, part: AskPart): string | nu
   const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return "That RFP does not exist.";
   if (isClosed(rfp.state)) return "This RFP is closed.";
-  if (!proposalOpen(rfp.state)) return "The proposal opens once the support tier is set on Plan & assign.";
   if (part === "summary" && proposalSettings(db, rfp_id).settings.summary?.on === false) return "A person said the proposal has no executive summary.";
   if (askSources(db, rfp_id).length === 0) return "The RFP says nothing about the letter or the summary.";
   return null;
@@ -489,7 +488,7 @@ function covers(db: Db, rfp_id: string, part: AskPart): UntrustedText[] {
  */
 export function asksChecklistRow(db: Db, rfp_id: string): { ok: boolean; unchecked: boolean; detail: string; lines: { text: string; href: string }[] } | null {
   const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  if (!rfp || !proposalOpen(rfp.state)) return null;
+  if (!rfp) return null;
   const parts: AskPart[] = proposalSettings(db, rfp_id).settings.summary?.on === false ? ["letter"] : ["letter", "summary"];
   const views = parts.map((p) => [p, asksView(db, rfp_id, p, (id) => id)] as const).filter((v): v is readonly [AskPart, AsksView] => v[1] !== null);
   if (views.length === 0) return null;

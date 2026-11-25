@@ -1,5 +1,6 @@
 "use client";
 
+import { scrollByCode } from "@/components/ui/scroll-by-code";
 import { ChevronDown } from "lucide-react";
 import { parseAsString, useQueryState } from "nuqs";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -220,7 +221,8 @@ export function SourcePane({
   useEffect(() => {
     if (!first) return;
     const el = scroller.current?.querySelector(`[data-passage="${CSS.escape(first)}"]`);
-    el?.scrollIntoView({ block: "center", behavior: "smooth" });
+    // By code, so the RFP header does not fold when the page turns itself (only a person's scroll folds it).
+    if (el) scrollByCode(scroller.current, () => el.scrollIntoView({ block: "center", behavior: "smooth" }));
   }, [first, page, drawn, src]);
 
   const hold = (next: { file?: string; page?: number }) => setHeld({ for: active?.id ?? null, only: only ?? null, file: next.file ?? fileId ?? "", page: next.page ?? (next.file ? 1 : page) });
@@ -257,7 +259,9 @@ export function SourcePane({
         </p>
       )}
       {form && <FormBand form={form} onForm={onForm} />}
-      <div ref={scroller} className="min-h-0 flex-1 overflow-auto p-3">
+      {/* The bar's room is kept whether the page runs past the pane or not: the page is drawn to the width left, and a
+          bar that came and went would change that width, draw the page again at the other size, and so on, flickering. */}
+      <div ref={scroller} className="min-h-0 flex-1 overflow-auto p-3 scrollbar-gutter-stable">
         <div ref={frame} className="w-full">
           {pdf.error ? (
             <p className="text-table text-muted-foreground">{pdf.error}</p>

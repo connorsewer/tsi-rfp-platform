@@ -18,8 +18,8 @@ function useCoverageRead(rfpId: string, read?: (rfp_id: string) => Promise<{ ok:
   const run = () =>
     start(async () => {
       const r = await read!(rfpId);
-      if (r.ok) toast(r.message);
-      else toast.error(r.message);
+      if (r.ok) return void toast(r.message);
+      toast.error(r.message);
       router.refresh();
     });
   return { pending, run };
@@ -37,9 +37,7 @@ export function CheckCoverageInMore({ rfpId, coverage, read }: { rfpId: string; 
         {unchecked > 0 && <span className="ml-auto pl-3 text-meta text-muted-foreground tabular-nums">{unchecked.toLocaleString()} not checked</span>}
       </DropdownMenuItem>
     ),
-    !!read && !coverage?.running,
-    unchecked > 0 ? { n: unchecked, words: "not checked" } : undefined,
-    true,
+    { shown: !!read && !coverage?.running, flag: unchecked > 0 ? { n: unchecked, words: "not checked" } : undefined, always: true },
   );
   return null;
 }

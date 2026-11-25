@@ -201,13 +201,13 @@ export const PLAYBOOKS: readonly PlaybookSpec[] = [
     ask: {
       slash: "/ready",
       label: "What's left before final QA",
-      says: "What still blocks final QA on this RFP? List open or failing compliance rows, checklist items not met, required documents missing, and buyer questions still waiting. Change nothing.",
+      says: "What is still open before final QA on this RFP? List open or failing compliance rows, checklist items not met, required documents missing, and buyer questions still waiting. Final QA can start or be signed off at any time. Change nothing.",
       where: "rfp",
       acts: false,
     },
     instructions:
-      "Every question on this RFP now has an approved answer. Read get_final_qa and get_compliance_matrix. List what still blocks sign-off: open or failing matrix rows, checklist items not met, required documents missing, and buyer questions still waiting (get_buyer_qa). " +
-      "Change nothing. Starting final QA, signing off and submitting stay with a person: if nothing blocks, file one ask_person with kind other saying final QA can start. " +
+      "Every question on this RFP now has an approved answer. Read get_final_qa and get_compliance_matrix. List what is still open before final QA: open or failing matrix rows, checklist items not met, required documents missing, and buyer questions still waiting (get_buyer_qa). " +
+      "Change nothing. Starting final QA, signing off and submitting stay with a person, and each can happen at any time (D-545): if nothing is open, file one ask_person with kind other saying nothing is open before final QA. " +
       CLOSE,
   },
   {

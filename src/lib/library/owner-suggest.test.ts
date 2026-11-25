@@ -107,7 +107,7 @@ describe("owner suggestions (D-042)", () => {
     const events = db.select().from(workflow_events).where(eq(workflow_events.event_type, "content.owner_assigned")).all();
     expect(events.every((e) => e.actor_id === "nikki.parker" && e.correlation_id === r.batch_id)).toBe(true);
     expect(acceptEveryOwnerSuggestion(db, { actor_id: "nikki.parker" }).ok).toBe(false);
-    expect(undoBulkChange(db, { batch_id: r.batch_id, actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: 4 });
+    expect(undoBulkChange(db, { batch_id: r.batch_id, actor_id: "nikki.parker", may_edit: true })).toMatchObject({ ok: true, changed: 4 });
     expect(owner(s.mfa.content_item_id)).toBeNull();
   });
 
@@ -119,7 +119,7 @@ describe("owner suggestions (D-042)", () => {
     expect(r.batch_id).toMatch(/^bulk-/);
     const events = db.select().from(workflow_events).where(eq(workflow_events.event_type, "content.owner_assigned")).all();
     expect(events.every((e) => e.correlation_id === r.batch_id)).toBe(true);
-    expect(undoBulkChange(db, { batch_id: r.batch_id, actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: 2 });
+    expect(undoBulkChange(db, { batch_id: r.batch_id, actor_id: "nikki.parker", may_edit: true })).toMatchObject({ ok: true, changed: 2 });
     expect(db.select().from(content_items).where(eq(content_items.content_item_id, s.soc.content_item_id)).get()!.owner_id).toBeNull();
   });
 

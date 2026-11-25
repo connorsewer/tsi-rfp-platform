@@ -4,7 +4,10 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { openWork, stopping } from "@/lib/rfp/open-work";
-import { authorizeSubmission, blocksSubmission, submissionChecklist } from "./submission";
+import { authorizeSubmission, submissionChecklist } from "./submission";
+
+/** A row's own flags: it can stop the send and is not met. Open work must say the same (D-481 step 5: sendRowsOpen). */
+const flagged = (i: { blocking: boolean; ok: boolean }) => i.blocking && !i.ok;
 
 // D-529 is pending Connor, so these tests turn it on; the last describe holds it off.
 beforeEach(() => vi.stubEnv("SEND_CHECKS", "at_approval"));
@@ -50,12 +53,12 @@ function seed(checks: Partial<typeof ALL_CHECKS> = {}, text = "Yes, TSI does thi
 
 const stops = (db: Db, rfp_id: string) =>
   submissionChecklist(db, rfp_id, NOW)
-    .filter(blocksSubmission)
+    .filter(flagged)
     .map((i) => `${i.key}: ${i.label}: ${i.detail}`);
 const sameAsOpenWork = (db: Db, rfp_id: string) =>
   expect(
     submissionChecklist(db, rfp_id, NOW)
-      .filter(blocksSubmission)
+      .filter(flagged)
       .map((i) => i.key),
   ).toEqual(stopping(openWork(db, rfp_id, NOW), "send").map((i) => i.check));
 
@@ -105,10 +108,11 @@ describe("D-529: the send reads the checks made at approval", () => {
     expect(stops(db, rfp_id)).toEqual(["answers_checked: Every approved answer was checked as written: The checks did not read the approved words of 1.02. Read it again."]);
   });
 
-  it("B14: no written condition passes a [To confirm] blank at authorization", () => {
+  it("B14, D-545: an authorization over a [To confirm] blank names the blank on its record", () => {
     const { db, rfp_id } = seed({}, "TSI keeps records for [To confirm: how many years] years.");
-    const r = authorizeSubmission(db, { rfp_id, authorized_by: NIKKI, submission_method: "portal", conditions: ["The buyer said a range is fine."], package_version: "1" });
-    expect(r).toEqual({ ok: false, error: "1 blank must be filled in before sending: 1.01 (1 blank). A written reason does not close a blank." });
+    expect(authorizeSubmission(db, { rfp_id, authorized_by: NIKKI, submission_method: "portal", conditions: [], package_version: "1" }).ok).toBe(true);
+    const e = db.select().from(S.workflow_events).all().filter((x) => x.event_type === "submission.authorized").at(-1)!;
+    expect(e.metadata).toMatchObject({ blanks: ["1.01 (1 blank)"] });
   });
 });
 

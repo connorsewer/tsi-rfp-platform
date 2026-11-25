@@ -40,7 +40,7 @@ function change(proposed_text = "We use role-based access control.") {
   const batch_id = propose(db, {
     rfp_id,
     source: "chat",
-    actor_id: "joanna.neal",
+    actor_id: "joana.neal",
     proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: "We use RBAC.", current_version: 1, proposed_text }],
   });
   return { rfp_id, card_id: batch(db, batch_id)[0].proposed_change_id };
@@ -110,7 +110,7 @@ describe("POST /api/ask/press", () => {
     const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Q", normalized_requirement: "q", category: "other", source_label: "5.2" }).returning().get();
     const base = `We recover 31% of placements in year one. [${entry.content_item_id}]`;
     db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: base }).run();
-    const card_id = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joanna.neal", batch_id: "turn-5", proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: base, current_version: 1, proposed_text: base.replace("31%", "34%") }] }))[0].proposed_change_id;
+    const card_id = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joana.neal", batch_id: "turn-5", proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: base, current_version: 1, proposed_text: base.replace("31%", "34%") }] }))[0].proposed_change_id;
 
     const r = await post({ card_id, decision: "accepted" });
     expect(r.status).toBe(200);
@@ -155,7 +155,7 @@ describe("POST /api/ask/press", () => {
 
   it("asks for the admin password before a press on a super admin's act (pressGate), and lets it through to the card with it", async () => {
     vi.stubEnv("ADMIN_PASSWORD", "correct horse battery");
-    const card = getDb().insert(S.proposed_changes).values({ source: "chat", batch_id: "ask.nikki.parker.t1", target_type: "action", target_id: "rfp_reopen", action: "rfp_reopen", action_input: { rfp_id: "r-none" }, base_version: 0, base_text: "", current_version: 0, proposed_text: "Change the kick-off questions", created_by: "nikki.parker" }).returning().get();
+    const card = getDb().insert(S.proposed_changes).values({ source: "chat", batch_id: "ask.nikki.parker.t1", target_type: "action", target_id: "bid_decision_revise", action: "bid_decision_revise", action_input: { rfp_id: "r-none" }, base_version: 0, base_text: "", current_version: 0, proposed_text: "Change the kick-off questions", created_by: "nikki.parker" }).returning().get();
     const locked = await post({ card_id: card.proposed_change_id, decision: "accepted" });
     expect(locked.status).toBe(403);
     expect(await locked.json()).toMatchObject({ ok: false, code: "super_admin", admin: true });
