@@ -63,7 +63,7 @@ function outlineNumbers(label: string | null | undefined): string[] | null {
  *
  * - The RFP's number with two parts or more: "2.4" is in the run "2.x" after "2.3". Its first parts
  *   name the heading that holds the run, so the run can't be mistaken for anything else.
- * - Words that open with a sequence word and a mark: "Tab J – List of …", "Section 4", "Attachment B:",
+ * - Words that open with a sequence word and a mark: "Tab C – Past Work", "Section 4", "Attachment B:",
  *   "Part II". "Tab I" and "Tab J" are in the run "tab", ordered by the mark (letters, Roman or plain numbers).
  *
  * One-part numbers ("1.", "2.") are left to `holds`: they are as often a list inside a section as the
@@ -71,7 +71,7 @@ function outlineNumbers(label: string | null | undefined): string[] | null {
  */
 interface Series {
   key: string;
-  /** Where the heading falls in its run. Only a later mark joins a run ("2.4" after "2.3", "Tab J" after "Tab I"); a repeat or a smaller one starts again. Gaps don't matter. */
+  /** Where the heading falls in its run. Only a later mark joins a run ("2.4" after "2.3", "Tab J" after "Tab I"); a repeat or a smaller one starts again. A number run allows any gap; a word run allows a step of at most MAX_STEP. */
   at: number;
 }
 
