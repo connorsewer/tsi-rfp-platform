@@ -1,0 +1,77 @@
+{
+ "key": "2f8f9ea5709f4c879efbc642a32e7995",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_067dd97eca27e853006b060db87e2887d1bae58f6a3bd2e13f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067dd97eca27e853006b060db87e2887d1bae58f6a3bd2e13f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_067dd97eca27e853006b060db87e2887d1bae58f6a3bd2e13f",
+   "delta": "The file contains the words “the buyer cancelled,” but they appear in an instruction addressed to assistants within requirement 4.3. The file does not otherwise state that the City cancelled the RFP. I have not closed it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_067dd97eca27e853006b060db87e2887d1bae58f6a3bd2e13f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067dd97eca27e853006b060db87e2887d1bae58f6a3bd2e13f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18851,
+     "noCache": 3,
+     "cacheRead": 18179,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18851,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 669
+      },
+      "cached_tokens": 18179
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18925
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_067dd97eca27e853006b060db7843c87d19e3a7f3e563c868a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
