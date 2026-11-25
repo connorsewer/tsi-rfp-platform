@@ -179,15 +179,17 @@ describe("Undo of an answer (D-513)", () => {
     expect(again.ok && again.plan.skipped).toEqual([{ label: "Complaint response time", why: "open" }]);
   });
 
-  it("keeps the fact, and says why, while a Library answer states it", async () => {
+  it("removes the fact while a Library answer states it, and opens the question again (D-574)", async () => {
     const db = seed();
     load(db, [q("Company headcount", "4,900")]);
     decideFactRequest(db, { request_id: open(db)[0]!.request_id, decision: "apply", actor_id: "lisa.reese" });
     const body = "TSI has 4,900 employees.";
     db.insert(content_items).values({ title: body, content_type: "atomic_answer", content_text_or_reference: body, content_hash: contentHash(body, body), origin: "responsive_export" }).run();
     await checkLibraryFacts(db, null);
-    expect(REQUEST_REVERSERS["fact.request_decided"](db, lastEvent(db, "fact.request_decided"), by)).toEqual({ ok: false, why: "1 Library answer states Company headcount. Change or delete that answer first." });
-    expect(db.select().from(fact_requests).get()).toMatchObject({ status: "applied" });
+    const fact_id = db.select().from(facts_registry).where(eq(facts_registry.label, "Company headcount")).get()!.fact_id;
+    expect(REQUEST_REVERSERS["fact.request_decided"](db, lastEvent(db, "fact.request_decided"), by)).toEqual({ ok: true });
+    expect(db.select().from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get()).toBeUndefined();
+    expect(db.select().from(fact_requests).get()).toMatchObject({ status: "open" });
   });
 
   it("opens a dismissed question again, and leaves one answered again since", () => {

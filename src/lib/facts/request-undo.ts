@@ -16,8 +16,9 @@ export const FACT_REQUEST_DECIDED = "fact.request_decided";
 
 /**
  * Undo of an answer to a fact request (D-513): the request opens again. When the answer added a fact (a question or a
- * proposed fact), the fact goes through D-539's delete and its guard, so while Library answers state it, the fact stays
- * and Undo says why. A value change comes back through its own event's reverse (`fact.value_changed`), in the same turn.
+ * proposed fact), the fact goes through D-539's delete: Library answers that state it read its figure as not in the
+ * registry (D-574), and that delete's own Undo links them again. Certifications is the one fact the delete refuses.
+ * A value change comes back through its own event's reverse (`fact.value_changed`), in the same turn.
  * Only while nobody has answered the request again since.
  */
 

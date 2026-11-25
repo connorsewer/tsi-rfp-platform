@@ -1,5 +1,5 @@
 {
- "key": "3940d5b3057635bc95de3afa512be58d",
+ "key": "fc4569924c08f529d679ea0bb3880203",
  "pages": "b2a455c8101af857",
  "chunks": [
   {
@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_r7EuFBnP4ZtIoXsvvjoStRpr",
+   "id": "call_Q9uDPfQdEzz3LghrI4IcTJYU",
    "toolName": "fact_set_owner"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_r7EuFBnP4ZtIoXsvvjoStRpr",
+   "id": "call_Q9uDPfQdEzz3LghrI4IcTJYU",
    "delta": "{\"fact_id\":\"partner-attorney-network\",\"owner_id\":\"⟨id:4⟩\",\"backup_id\":\"⟨id:8⟩\",\"review_every_days\":null}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_r7EuFBnP4ZtIoXsvvjoStRpr"
+   "id": "call_Q9uDPfQdEzz3LghrI4IcTJYU"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_r7EuFBnP4ZtIoXsvvjoStRpr",
+   "toolCallId": "call_Q9uDPfQdEzz3LghrI4IcTJYU",
    "toolName": "fact_set_owner",
    "input": "{\"fact_id\":\"partner-attorney-network\",\"owner_id\":\"⟨id:4⟩\",\"backup_id\":\"⟨id:8⟩\",\"review_every_days\":null}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0b9e443ab282e3f5006b0476ec558c87d1bc65595282eeb330"
+     "itemId": "fc_0a368504db014312006b066d009a1087d18def0c8bdf9980aa"
     }
    }
   },
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 14137,
+     "total": 14141,
      "noCache": 3,
-     "cacheRead": 13621,
-     "cacheWrite": 513
+     "cacheRead": 13616,
+     "cacheWrite": 522
     },
     "outputTokens": {
      "total": 85,
@@ -49,25 +49,25 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 14137,
+     "input_tokens": 14141,
      "input_tokens_details": {
-      "cache_write_tokens": 513,
+      "cache_write_tokens": 522,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 513
+       "ttl_30m_tokens": 522
       },
-      "cached_tokens": 13621
+      "cached_tokens": 13616
      },
      "output_tokens": 85,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 14222
+     "total_tokens": 14226
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0b9e443ab282e3f5006b0476eb5c8887d1a6396b7c80b24e99",
+     "responseId": "resp_0a368504db014312006b066cffb4f887d1ac6531a1d6268263",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

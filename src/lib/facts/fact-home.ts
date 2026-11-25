@@ -520,11 +520,11 @@ export const FACT_HOME_ACTIONS = {
     lasting: "The answer stands, and a fact it added reaches every draft, until someone takes it back with Undo.",
     run: (i, { db, principal }) => decideFactRequest(db, { ...i, actor_id: principal.actor_id, correlation_id: principal.correlation_id, via: principal.via }),
   }),
-  /** D-513. Undo of an answer: the request opens again, and a fact it added goes, unless Library answers state it (D-539's guard). */
+  /** D-513. Undo of an answer: the request opens again, and a fact it added goes, through D-539's delete. */
   fact_request_undo: defineAction({
     name: "fact_request_undo",
     title: "Take back an answer to a fact request",
-    describe: "Opens a fact request or question again, and removes the fact its answer added unless Library answers state it.",
+    describe: "Opens a fact request or question again, and removes the fact its answer added.",
     class: "do",
     who: "writer",
     undo: "none",
