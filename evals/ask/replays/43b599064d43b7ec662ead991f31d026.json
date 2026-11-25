@@ -1,0 +1,77 @@
+{
+ "key": "43b599064d43b7ec662ead991f31d026",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cd422328768e61c006b06ef30b59c87d29a3505c8aead9a84",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd422328768e61c006b06ef30b59c87d29a3505c8aead9a84",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cd422328768e61c006b06ef30b59c87d29a3505c8aead9a84",
+   "delta": "Press the card to change **Average speed to answer** from 28 seconds to 24 seconds. The card uses your Q3 contact-center report as the source and will check library answers that state the figure. The change has not been made yet. [[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cd422328768e61c006b06ef30b59c87d29a3505c8aead9a84",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd422328768e61c006b06ef30b59c87d29a3505c8aead9a84",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14854,
+     "noCache": 3,
+     "cacheRead": 14624,
+     "cacheWrite": 227
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14854,
+     "input_tokens_details": {
+      "cache_write_tokens": 227,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 227
+      },
+      "cached_tokens": 14624
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14914
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cd422328768e61c006b06ef2fafac87d2a24624b9c5796957",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
