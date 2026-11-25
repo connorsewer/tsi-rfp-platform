@@ -1,8 +1,13 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { runAction, type ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
+import { REGISTRY } from "@/lib/actions/registry";
+import { withoutReversed } from "@/lib/actions/reverse";
+import { endTurn, openConversation, startTurn } from "@/lib/ask/store";
+import { undoTurn } from "@/lib/ask/undo";
 import { openDb, type Db } from "@/lib/domain/db";
-import { content_items, fact_requests, fact_stewardship, fact_values, facts_registry, people } from "@/lib/domain/schema";
+import { content_items, fact_requests, fact_stewardship, fact_values, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { checkLibraryFacts } from "@/lib/library/facts-check";
 import { factLinkCounts } from "@/lib/library/fact-links";
 import { contentHash } from "@/lib/retrieve/import";
@@ -158,5 +163,59 @@ describe("deleting a fact (D-539)", () => {
     db.delete(people).where(eq(people.person_id, "p-walt")).run();
     expect(undoFactDelete(db, at(), { batch: r.batch })).toMatchObject({ ok: true });
     expect(db.select().from(fact_stewardship).get()).toMatchObject({ owner_id: null, review_every_days: 90 });
+  });
+});
+
+// D-580: Ask deletes a fact with the same act the page's button runs, and Undo this turn puts it back.
+describe("deleting a fact by Ask, with Undo this turn (D-580)", () => {
+  beforeEach(() => {
+    vi.stubEnv("ASK", "on");
+    vi.stubEnv("CSP", "enforce");
+    vi.stubEnv("ASK_ACTS", "on");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+  const base: Principal = { person_id: "p-nikki", actor_id: "nikki.lead", role: "writer", via: "ask", correlation_id: "ask.nikki" };
+  function turnOf(db: Db): Principal {
+    const opened = openConversation(db, base, { scope: "library", rfp_id: null, title: "Facts" });
+    if (!opened.ok) throw new Error(opened.message);
+    const started = startTurn(db, base, { conversation_id: opened.conversation.conversation_id, message: [{ type: "text", text: "Delete it." }], tier: "fast" });
+    if (!started.ok) throw new Error(started.message);
+    endTurn(db, started.turn_id, "done");
+    return { ...base, correlation_id: started.turn_id, turn_id: started.turn_id };
+  }
+  const del = REGISTRY.fact_delete as unknown as ActionDef;
+  const button: Principal = { ...base, via: "button", correlation_id: "b-1" };
+  const standing = (db: Db, turn_id: string) => withoutReversed(db.select().from(workflow_events).orderBy(workflow_events.sequence).all()).filter((e) => e.correlation_id === turn_id).filter((e) => e.event_type.startsWith("fact.") || e.event_type === "library.facts_changed").map((e) => e.event_type);
+
+  it("deletes a fact answers state, and Undo this turn links them again, leaving nothing of the turn standing", async () => {
+    const db = seed();
+    answer(db, "TSI has 4,900 employees.");
+    answer(db, "Our 4,900 employees serve clients.");
+    await checkLibraryFacts(db, null);
+    const turn = turnOf(db);
+    expect(await runAction(del, turn, { fact_id: "reg-headcount" }, { db })).toMatchObject({ ok: true, message: "Deleted Company headcount. Signet no longer checks it in 2 Library answers." });
+    expect(unregistered(db)).toEqual([1, 1]);
+    expect(undoTurn(db, button, turn.turn_id!)).toMatchObject({ ok: true, kept: [] });
+    expect(db.select().from(facts_registry).where(eq(facts_registry.fact_id, "reg-headcount")).get()).toBeDefined();
+    expect(unregistered(db)).toEqual([0, 0]);
+    expect(factLinkCounts(db).get("reg-headcount")?.answers).toBe(2);
+    expect(standing(db, turn.turn_id!)).toEqual([]);
+  });
+
+  it("reads the answers again against the overlay put back, when the delete had uncovered the registry row", async () => {
+    const db = seed();
+    answer(db, "We run 22 sites.");
+    await checkLibraryFacts(db, null);
+    const turn = turnOf(db);
+    expect(await runAction(del, turn, { fact_id: "overlay-sites" }, { db })).toMatchObject({ ok: true });
+    expect(verdicts(db)).not.toEqual([]);
+    expect(undoTurn(db, button, turn.turn_id!)).toMatchObject({ ok: true, kept: [] });
+    expect(verdicts(db)).toEqual([]);
+    expect(standing(db, turn.turn_id!)).toEqual([]);
+  });
+
+  it("never deletes Certifications from Ask either", async () => {
+    const db = seed();
+    expect(await runAction(del, turnOf(db), { fact_id: "certifications" }, { db })).toMatchObject({ ok: false, message: expect.stringContaining("compliance check") });
   });
 });
