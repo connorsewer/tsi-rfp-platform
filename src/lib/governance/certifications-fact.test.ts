@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { previewFactWording } from "@/lib/library/fact-wording";
+import type { FactRow } from "@/lib/facts/resolve";
 import { certificationCheck } from "./certifications";
 import { certificationsFact, CERTIFICATIONS_LABEL, readCertificationSet } from "./certifications-fact";
-import type { FactRow } from "./numbers";
 
 const row = (fact_id: string, source: string, value_text: string, label = CERTIFICATIONS_LABEL): FactRow =>
   ({ fact_id, label, value_text, value_number: null, unit: null, source, governance: "approved", as_of: null, note: null }) as FactRow;

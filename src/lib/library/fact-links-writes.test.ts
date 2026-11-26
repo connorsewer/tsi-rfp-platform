@@ -8,7 +8,7 @@ import { seedPeople } from "@/test/people";
 import { content_items, facts_registry, settings } from "@/lib/domain/schema";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { txDb } from "@/lib/domain/tx";
-import type { FactRow } from "@/lib/governance/numbers";
+import type { FactRow } from "@/lib/facts/resolve";
 import { rawClient } from "@/lib/retrieve/fts";
 import { createContentItem, editContentItem } from "./edit";
 import { checkFactLinks, factLinkCounts, refreshFactLinks } from "./fact-links";
