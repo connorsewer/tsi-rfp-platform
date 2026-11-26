@@ -11,7 +11,9 @@ import { txDb } from "@/lib/domain/tx";
 import type { FactRow } from "@/lib/facts/resolve";
 import { rawClient } from "@/lib/retrieve/fts";
 import { createContentItem, editContentItem } from "./edit";
-import { checkFactLinks, factLinkCounts, refreshFactLinks } from "./fact-links";
+import { checkFactLinks, factLinkCounts, LINK_RULES, refreshFactLinks } from "./fact-links";
+import { putSetting } from "@/lib/settings/put";
+import { textHash32 } from "@/lib/text/hash";
 
 /**
  * The Facts registry counts come from `fact_links`, and every write that changes an answer's words,
@@ -92,6 +94,61 @@ describe("fact links kept on every write", () => {
     expect(health.fact_links.failures).toBe(1);
     expect(health.fact_links.last_error).toBe("Signet brought the fact links for 1 answer up to date. A save did not do it. Answer: “Certifications”.");
     expect(health.fact_links.last_error).not.toContain(id);
+  });
+
+  it("backstop: a change to the link rules brings links up to date quietly, then a stale link is an error again", () => {
+    const db = seed();
+    const id = create(db);
+    expect(checkFactLinks(db).changed).toEqual([]);
+    expect(rulesStored(db)).toBe(LINK_RULES);
+    // The links as an older version of the link code made them, with the rules it stored.
+    rawClient(db).prepare(`DELETE FROM fact_links WHERE content_item_id = ?`).run(id);
+    putSetting(db, "fact_links_rules", LINK_RULES - 1, new Date().toISOString());
+    expect(checkFactLinks(db).changed).toEqual([id]);
+    expect(certs(db)).toBe(1);
+    expect(rulesStored(db)).toBe(LINK_RULES);
+    expect(health(db).fact_links.failures ?? 0).toBe(0);
+    // Same rules now: the same stale link is a missed write.
+    rawClient(db).prepare(`DELETE FROM fact_links WHERE content_item_id = ?`).run(id);
+    expect(checkFactLinks(db).changed).toEqual([id]);
+    expect(health(db).fact_links.failures).toBe(1);
+  });
+
+  it("backstop: a database with no stored link rules brings links up to date quietly once", () => {
+    const db = seed();
+    const id = create(db);
+    rawClient(db).prepare(`DELETE FROM fact_links WHERE content_item_id = ?`).run(id);
+    expect(rulesStored(db)).toBeUndefined();
+    expect(checkFactLinks(db).changed).toEqual([id]);
+    expect(health(db).fact_links.failures ?? 0).toBe(0);
+    expect(rulesStored(db)).toBe(LINK_RULES);
+  });
+
+  it("a full refresh outside the backstop (the sweep, a seed script) stores the link rules too", () => {
+    const db = seed();
+    create(db);
+    refreshFactLinks(db);
+    expect(rulesStored(db)).toBe(LINK_RULES);
+  });
+});
+
+const rulesStored = (db: Db) => db.select().from(settings).where(eq(settings.key, "fact_links_rules")).get()?.value;
+const health = (db: Db) => (db.select().from(settings).where(eq(settings.key, "background_health")).get()?.value ?? { fact_links: {} }) as { fact_links: { failures?: number } };
+
+/**
+ * Tripwire: the code that decides an answer's links, as text. When it changes, raise LINK_RULES in
+ * fact-links.ts (so the first check after the deploy brings links up to date without reporting a
+ * missed write), then copy the new hash here.
+ */
+describe("link rules tripwire", () => {
+  it("the link code matches the hash recorded for LINK_RULES", () => {
+    const src = fs.readFileSync(path.join(__dirname, "fact-links.ts"), "utf8");
+    const parts = ["export function linksFromFlags(", "export function certificationRead(", "export function certificationLinks(", "function linksFor("].map((start) => {
+      const at = src.indexOf(start);
+      expect(at, start).toBeGreaterThanOrEqual(0);
+      return src.slice(at, src.indexOf("\n}\n", at) + 2);
+    });
+    expect({ rules: LINK_RULES, code: textHash32(parts.join("\n")) }).toEqual({ rules: 1, code: "5e94dd623d68d004686c5d6f99657226" });
   });
 });
 

@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { textHash32 } from "@/lib/text/hash";
 import type { Db } from "@/lib/domain/db";
-import { facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
+import { facts_registry, settings, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { certificationSetOf, certificationsFact, readCertificationRows, type CertificationRow } from "@/lib/governance/certifications-fact";
 import type { CertificationSet } from "@/lib/governance/certification-set";
@@ -14,6 +15,7 @@ import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
 import { backgroundRunFailed, backgroundRunWorked } from "@/lib/shell/background-health";
 import { log } from "@/lib/log/logger";
+import { putSetting } from "@/lib/settings/put";
 
 /**
  * D-085. The registry as the single source of a fact. The facts check (facts-check.ts) already
@@ -181,18 +183,43 @@ function bringLinksUpToDate(db: Db, ids?: readonly string[]): { changed: string[
   return { changed };
 }
 
-/** Every answer's links, up to its current text. The sweep and `checkFactLinks` call it. */
+/**
+ * The version of the rules that decide an answer's links (`linksFromFlags`, `certificationRead`,
+ * `certificationLinks`, `linksFor`). Raise it in any PR that changes what those return for the same
+ * answer and registry; the tripwire in fact-links-writes.test.ts fails until you do. The first
+ * check after the deploy then brings every answer's links up to the new rules without reading that
+ * as a missed write. The same idea as FACTS_CHECK_RULES for stored facts reads.
+ */
+export const LINK_RULES = 1;
+const LINK_RULES_KEY = "fact_links_rules";
+
+/** The link rules the last full refresh used; undefined before the first one. */
+function storedLinkRules(db: Db): unknown {
+  return db.select().from(settings).where(eq(settings.key, LINK_RULES_KEY)).get()?.value;
+}
+
+/** Every answer's links, up to its current text and the current link rules. The sweep and `checkFactLinks` call it. */
 export function refreshFactLinks(db: Db): { changed: string[] } {
-  return bringLinksUpToDate(db);
+  const r = bringLinksUpToDate(db);
+  if (storedLinkRules(db) !== LINK_RULES) putSetting(db, LINK_RULES_KEY, LINK_RULES, new Date().toISOString());
+  return r;
 }
 
 /**
  * The backstop, at start-up and every fifteen minutes. Every write keeps its answer's links up to
  * date, so this should find nothing. When it does, a write missed its refresh: it brings those
- * links up to date and records a failure that names the entries, so the write gets fixed.
+ * links up to date and records a failure that names the entries, so the write gets fixed. The one
+ * exception is the first full refresh under new link rules (`LINK_RULES`): the links it changes
+ * are the rules' doing, not a write's, so it logs them and records the run as worked.
  */
 export function checkFactLinks(db: Db): { changed: string[] } {
+  const was = storedLinkRules(db);
   const r = refreshFactLinks(db);
+  if (was !== LINK_RULES) {
+    log.info("fact_links", "links brought up to the current link rules", { answers: r.changed.length, from: was ?? null, to: LINK_RULES });
+    backgroundRunWorked(db, "fact_links");
+    return r;
+  }
   const problem = r.changed.length ? new Error(factLinksFinding(db, r.changed)) : null;
   if (problem) log.error("fact_links", "a write left fact links out of date", { content_item_ids: r.changed });
   if (problem) backgroundRunFailed(db, "fact_links", problem);
