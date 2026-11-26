@@ -5,7 +5,8 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { seedPeople } from "@/test/people";
-import { content_items, facts_registry, settings } from "@/lib/domain/schema";
+import { content_items, fact_certifications, fact_links, facts_registry, people, settings } from "@/lib/domain/schema";
+import { seedCertifications } from "@/lib/facts/certification-acts";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { txDb } from "@/lib/domain/tx";
 import type { FactRow } from "@/lib/facts/resolve";
@@ -13,7 +14,6 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { createContentItem, editContentItem } from "./edit";
 import { checkFactLinks, factLinkCounts, LINK_RULES, refreshFactLinks } from "./fact-links";
 import { putSetting } from "@/lib/settings/put";
-import { textHash32 } from "@/lib/text/hash";
 
 /**
  * The Facts registry counts come from `fact_links`, and every write that changes an answer's words,
@@ -124,10 +124,19 @@ describe("fact links kept on every write", () => {
     expect(rulesStored(db)).toBe(LINK_RULES);
   });
 
-  it("a full refresh outside the backstop (the sweep, a seed script) stores the link rules too", () => {
+  it("a full refresh outside the backstop (the sweep, a seed script) leaves the stored rules to the backstop", () => {
     const db = seed();
     create(db);
     refreshFactLinks(db);
+    expect(rulesStored(db)).toBeUndefined();
+  });
+
+  it("backstop under new rules: still a failure for an answer whose words changed without a refresh", () => {
+    const db = seed();
+    const id = create(db);
+    db.update(content_items).set({ content_text_or_reference: `${CLAIM} Again.`, content_hash: "changed" }).where(eq(content_items.content_item_id, id)).run();
+    expect(checkFactLinks(db).changed).toEqual([id]);
+    expect(health(db).fact_links.failures).toBe(1);
     expect(rulesStored(db)).toBe(LINK_RULES);
   });
 });
@@ -136,19 +145,49 @@ const rulesStored = (db: Db) => db.select().from(settings).where(eq(settings.key
 const health = (db: Db) => (db.select().from(settings).where(eq(settings.key, "background_health")).get()?.value ?? { fact_links: {} }) as { fact_links: { failures?: number } };
 
 /**
- * Tripwire: the code that decides an answer's links, as text. When it changes, raise LINK_RULES in
- * fact-links.ts (so the first check after the deploy brings links up to date without reporting a
- * missed write), then copy the new hash here.
+ * The links a fixed set of answers gives under LINK_RULES. When a change to the link code, the
+ * certification check or the standards changes this list, raise LINK_RULES in fact-links.ts (so the
+ * first check after the deploy brings links up to date without reporting a missed write), then
+ * record the new list here.
  */
-describe("link rules tripwire", () => {
-  it("the link code matches the hash recorded for LINK_RULES", () => {
-    const src = fs.readFileSync(path.join(__dirname, "fact-links.ts"), "utf8");
-    const parts = ["export function linksFromFlags(", "export function certificationRead(", "export function certificationLinks(", "function linksFor("].map((start) => {
-      const at = src.indexOf(start);
-      expect(at, start).toBeGreaterThanOrEqual(0);
-      return src.slice(at, src.indexOf("\n}\n", at) + 2);
+describe("link rules", () => {
+  it("the links of a fixed set of answers are the ones recorded for LINK_RULES", () => {
+    const db = openDb(":memory:");
+    for (const person_id of ["neil", "approver.one"]) db.insert(people).values({ person_id, name: person_id }).onConflictDoNothing().run();
+    seedCertifications(db, { owner_id: null, actor_id: "approver.one", apply: true });
+    const bodies: Record<string, string> = {
+      soc: "TSI holds a SOC 2 Type II report and a SOC2 bridge letter.",
+      iso: "TSI is ISO/IEC 27001 certified.",
+      aligned: "Our controls are aligned with ISO 27001 and NIST CSF 2.0.",
+      hitrust: "TSI is HITRUST CSF r2 validated.",
+      pci: "TSI is PCI DSS 4.0 compliant and follows HIPAA.",
+      none: "We answer calls within 30 seconds.",
+    };
+    for (const [title, body] of Object.entries(bodies)) {
+      db.insert(content_items).values({ title, content_type: "atomic_answer", content_text_or_reference: body, content_hash: `h-${title}`, origin: "responsive_export" }).run();
+    }
+    refreshFactLinks(db);
+    const standardOf = new Map(db.select().from(fact_certifications).all().map((c) => [c.fact_id, c.standard] as const));
+    const titleOf = new Map(db.select().from(content_items).all().map((c) => [c.content_item_id, c.title] as const));
+    const links = db
+      .select()
+      .from(fact_links)
+      .all()
+      .map((l) => `${titleOf.get(l.content_item_id)} | ${standardOf.get(l.fact_id) ?? l.fact_id} | ${l.mention} | ${l.verdict}`)
+      .sort();
+    expect({ rules: LINK_RULES, links }).toEqual({
+      rules: 1,
+      links: [
+        "aligned | iso_27001 | ISO 27001 | amber",
+        "aligned | nist_csf | NIST CSF | green",
+        "hitrust | hitrust | HITRUST CSF r2 validated | blocked",
+        "iso | iso_27001 | ISO/IEC 27001 certified | blocked",
+        "pci | hipaa | HIPAA | green",
+        "pci | pci_dss | PCI DSS | green",
+        "soc | soc_2 | SOC 2 | green",
+        "soc | soc_2 | SOC2 | green",
+      ],
     });
-    expect({ rules: LINK_RULES, code: textHash32(parts.join("\n")) }).toEqual({ rules: 1, code: "5e94dd623d68d004686c5d6f99657226" });
   });
 });
 
