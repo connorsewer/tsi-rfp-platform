@@ -50,3 +50,42 @@ describe("correctPackageItem", () => {
     expect(get(db, package_item_id)).toMatchObject({ document_type: "attachment", version_status: "current", required_for_response: false });
   });
 });
+
+describe("Let Signet decide (item 4 S1)", () => {
+  it("puts the inventory's values back, leaves Read to Signet, and lets the next inventory type the file again", async () => {
+    const { db, rfp_id, package_item_id } = setup();
+    await runInventory(createStubGateway(), db, rfp_id, "c1");
+    expect(get(db, package_item_id)).toMatchObject({ document_type: "pricing_form", required_for_response: true, requirements_source: null });
+    correctPackageItem(db, { rfp_id, package_item_id, actor_id: "a.b", document_type: "attachment", version_status: "current", required_for_response: false, requirements_source: true });
+    correctPackageItem(db, { rfp_id, package_item_id, actor_id: "a.b", document_type: "terms", version_status: "current", required_for_response: false });
+    expect(corrections(db, rfp_id).get(package_item_id)!.fields.size).toBe(3);
+
+    const r = correctPackageItem(db, { rfp_id, package_item_id, actor_id: "a.b", document_type: "", version_status: "", required_for_response: false, to_signet: true });
+    expect(r).toEqual({ ok: true, message: "Signet decides Pricing Form.pdf again." });
+    expect(get(db, package_item_id)).toMatchObject({ document_type: "pricing_form", required_for_response: true, requirements_source: null });
+    expect(corrections(db, rfp_id).get(package_item_id)!.fields.size).toBe(0);
+    const handed = db.select().from(workflow_events).all().at(-1)!;
+    expect(handed.metadata).toMatchObject({ to_signet: true });
+
+    // The next inventory types it again: nothing a person set is kept.
+    db.update(package_items).set({ document_type: "attachment" }).where(eq(package_items.package_item_id, package_item_id)).run();
+    await runInventory(createStubGateway(), db, rfp_id, "c2");
+    expect(get(db, package_item_id).document_type).toBe("pricing_form");
+
+    // Asking again with nothing frozen changes nothing.
+    expect(correctPackageItem(db, { rfp_id, package_item_id, actor_id: "a.b", document_type: "", version_status: "", required_for_response: false, to_signet: true })).toEqual({ ok: true, message: "Signet already decides Pricing Form.pdf." });  });
+
+  it("hands back a file whose fields were frozen without a change, and its Undo freezes them again", async () => {
+    const { db, rfp_id, package_item_id } = setup();
+    correctPackageItem(db, { rfp_id, package_item_id, actor_id: "a.b", document_type: "terms", version_status: "current", required_for_response: true });
+    correctPackageItem(db, { rfp_id, package_item_id, actor_id: "a.b", document_type: "unknown", version_status: "current", required_for_response: true });
+    const frozen = [...corrections(db, rfp_id).get(package_item_id)!.fields];
+    expect(frozen).toContain("document_type");
+    expect(correctPackageItem(db, { rfp_id, package_item_id, actor_id: "a.b", document_type: "", version_status: "", required_for_response: false, to_signet: true }).ok).toBe(true);
+    expect(corrections(db, rfp_id).get(package_item_id)!.fields.size).toBe(0);
+    const handed = db.select().from(workflow_events).all().at(-1)!;
+    const { PACKAGE_REVERSERS } = await import("./package-undo");
+    expect(PACKAGE_REVERSERS["package_item.corrected"](db, handed, { principal: { person_id: "p", actor_id: "a.b", role: "writer", via: "button", correlation_id: "u1" }, undoes_turn: "t1" })).toEqual({ ok: true });
+    expect([...corrections(db, rfp_id).get(package_item_id)!.fields]).toEqual(frozen);
+  });
+});
