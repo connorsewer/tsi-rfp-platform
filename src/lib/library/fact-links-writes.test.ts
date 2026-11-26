@@ -113,7 +113,7 @@ const WRITES: Record<string, { writes: number; refreshes: boolean; why: string }
   "library/edit.ts": { writes: 2, refreshes: true, why: "an edit and a new entry" },
   "library/entry-acts.ts": { writes: 3, refreshes: true, why: "a new type refreshes; the cadence and replaced_by marks do not touch the links" },
   "library/expert-verdicts.ts": { writes: 1, refreshes: false, why: "an expert's verdict in metadata" },
-  "library/fact-links.ts": { writes: 3, refreshes: true, why: "a fact change's fan-out, and a deleted fact's (D-574), write the facts read and the links together" },
+  "library/fact-links.ts": { writes: 4, refreshes: true, why: "a fact change's fan-out, a deleted fact's (D-574) and a new certification fact's reread (D-553) write the facts read and the links together" },
   "library/facts-check.ts": { writes: 1, refreshes: true, why: "the facts check writes the facts read and the links together" },
   "library/facts-refilter.ts": { writes: 1, refreshes: true, why: "a stored facts read brought up to the rules, with its links (D-551)" },
   "library/families.ts": { writes: 1, refreshes: false, why: "family marks in metadata" },
