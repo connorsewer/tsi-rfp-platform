@@ -5,7 +5,8 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { certificationCheck } from "@/lib/governance/certifications";
-import { effectiveFacts, extractNumbers, numberCheck } from "@/lib/governance/numbers";
+import { extractNumbers, numberCheck } from "@/lib/governance/numbers";
+import { factsFor, REGISTRY_SUBJECT } from "@/lib/facts/resolve";
 import { rawClient } from "@/lib/retrieve/fts";
 import { certificationLinks, certificationRead, writeLinks, type FactLink } from "./fact-links";
 import { readCertificationRows } from "@/lib/governance/certifications-fact";
@@ -79,8 +80,9 @@ export async function checkLibraryFacts(
   const now = (opts.now ?? new Date()).toISOString();
   const maxJudge = opts.maxJudgeCalls ?? 3_000;
   const report: FactsCheckReport = { correlation_id, considered: 0, checked: 0, already: 0, refiltered: 0, flagged: 0, red: 0, blocked: 0, amber: 0, judge_calls: 0, stopped: null, fallback: false };
+  // The library is read against the registry: TSI's values (D-547 gives each entry its own subject next).
   const registry = db.select().from(facts_registry).all();
-  const keywords = factKeywords(effectiveFacts(registry));
+  const keywords = factKeywords(factsFor(db, REGISTRY_SUBJECT));
   const cert = certificationRead(registry, readCertificationRows(db));
   const rules = wordRules(registry);
   const row = cert.set;
@@ -138,7 +140,7 @@ export async function checkLibraryFacts(
         return;
       }
       const certs = certificationCheck(body, row);
-      const numbers = await numberCheck(db, (gateway ?? noJudge) as AiGateway, factSentences(body, keywords), correlation_id, null, "library_facts");
+      const numbers = await numberCheck(db, (gateway ?? noJudge) as AiGateway, factSentences(body, keywords), correlation_id, REGISTRY_SUBJECT, "library_facts");
       report.judge_calls += numbers.calls;
       if (numbers.fallback && gateway) {
         // Jev stopped answering (often the day's limit). Nothing is stamped, so the next

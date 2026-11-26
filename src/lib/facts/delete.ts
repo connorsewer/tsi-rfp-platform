@@ -7,8 +7,9 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import { fact_certifications, fact_links, fact_requests, fact_stewardship, fact_values, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
 import { count } from "@/lib/format/count";
+import { factsFor, REGISTRY_SUBJECT } from "@/lib/facts/resolve";
+import { extractNumbers } from "@/lib/governance/numbers";
 import { CERTIFICATIONS_LABEL } from "@/lib/governance/certifications-fact";
-import { effectiveFacts, extractNumbers } from "@/lib/governance/numbers";
 import { fanOutFactChanges, linkNewFact, statingAnswers } from "@/lib/library/fact-links";
 import { standardFor } from "./certification";
 
@@ -80,7 +81,7 @@ export function factDeletePreview(db: Db, fact_id: string): FactDeletePreview | 
   const fact = factOf(db, fact_id);
   if (!fact) return null;
   const s = snapshotOf(db, fact);
-  const named = effectiveFacts(db.select().from(facts_registry).all()).find((c) => c.label === fact.label);
+  const named = factsFor(db, REGISTRY_SUBJECT).find((c) => c.label === fact.label);
   const uncovers = named?.fact.fact_id === fact_id ? named.superseded : null;
   const goes = [
     { label: "who keeps it", count: s.stewardship && (s.stewardship.owner_id || s.stewardship.backup_id) ? 1 : 0 },

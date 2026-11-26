@@ -1,0 +1,77 @@
+{
+ "key": "26bd8689a2866c7f9900e963e063084c",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d4a6b4f08f490b6006b0861b1cd5087d194c146e5baaa9f1d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d4a6b4f08f490b6006b0861b1cd5087d194c146e5baaa9f1d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d4a6b4f08f490b6006b0861b1cd5087d194c146e5baaa9f1d",
+   "delta": "Press the card to make 4.1 and 4.2 one gate listing both choices. This has not changed the gates yet. [[⟨id:12⟩]][[⟨id:14⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d4a6b4f08f490b6006b0861b1cd5087d194c146e5baaa9f1d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d4a6b4f08f490b6006b0861b1cd5087d194c146e5baaa9f1d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20083,
+     "noCache": 3,
+     "cacheRead": 19786,
+     "cacheWrite": 294
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20083,
+     "input_tokens_details": {
+      "cache_write_tokens": 294,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 294
+      },
+      "cached_tokens": 19786
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20167
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d4a6b4f08f490b6006b0861b0d26487d19dbf5941863a8989",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

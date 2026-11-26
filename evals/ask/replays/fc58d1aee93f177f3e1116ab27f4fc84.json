@@ -1,0 +1,77 @@
+{
+ "key": "fc58d1aee93f177f3e1116ab27f4fc84",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07623da6eb3f5ec3006b08628ad5f887d18bde4624589ed1aa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07623da6eb3f5ec3006b08628ad5f887d18bde4624589ed1aa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07623da6eb3f5ec3006b08628ad5f887d18bde4624589ed1aa",
+   "delta": "Question 4.3 requires TSI to store **all City data in Canada**. It has no draft answer yet, so the response needs a supported statement about where that data is stored. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nI saved this drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it. Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07623da6eb3f5ec3006b08628ad5f887d18bde4624589ed1aa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07623da6eb3f5ec3006b08628ad5f887d18bde4624589ed1aa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18811,
+     "noCache": 3,
+     "cacheRead": 18532,
+     "cacheWrite": 276
+    },
+    "outputTokens": {
+     "total": 132,
+     "text": 132,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18811,
+     "input_tokens_details": {
+      "cache_write_tokens": 276,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 276
+      },
+      "cached_tokens": 18532
+     },
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18943
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07623da6eb3f5ec3006b08628924fc87d18b050839d8528886",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "d193021af7b87e58da66e82333579e73",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f0b32e7a9b48f85006b086285f14c87d199081d961469dc1e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f0b32e7a9b48f85006b086285f14c87d199081d961469dc1e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f0b32e7a9b48f85006b086285f14c87d199081d961469dc1e",
+   "delta": "I assigned you as the writer for question #12. [[⟨id:5⟩]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f0b32e7a9b48f85006b086285f14c87d199081d961469dc1e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f0b32e7a9b48f85006b086285f14c87d199081d961469dc1e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20543,
+     "noCache": 3,
+     "cacheRead": 20287,
+     "cacheWrite": 253
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20543,
+     "input_tokens_details": {
+      "cache_write_tokens": 253,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 253
+      },
+      "cached_tokens": 20287
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20594
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f0b32e7a9b48f85006b086285087087d18079c2d54231e9cc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

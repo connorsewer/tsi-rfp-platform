@@ -2,7 +2,7 @@ import type { Db } from "@/lib/domain/db";
 import { fact_certifications, facts_registry } from "@/lib/domain/schema";
 import { setFromFacts, setFromList, type CertificationSet } from "./certification-set";
 import { DEFAULT_CERTIFICATIONS } from "./certifications";
-import { effectiveFacts, type FactRow } from "./numbers";
+import { effectiveFacts, type FactRow } from "@/lib/facts/resolve";
 
 /**
  * The one place that says what the certification check reads (D-553). One fact per standard once
@@ -16,6 +16,7 @@ export const CERTIFICATIONS_LABEL = "Certifications";
 
 /** Pure: the old one-line list fact in force among `rows`, the overlay's when there is one (D-009). */
 export function certificationsFact<R extends FactRow>(rows: readonly R[]): R | undefined {
+  // effectiveFacts hands back one of the rows given, so the row keeps its own type.
   return effectiveFacts([...rows]).find((c) => c.label === CERTIFICATIONS_LABEL)?.fact as R | undefined;
 }
 

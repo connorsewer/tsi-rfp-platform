@@ -215,13 +215,15 @@ export function editRequirement(db: Db, input: RequirementInput & RequirementDet
   const moved = changedDetails(details.set, r);
   const detailNext = Object.fromEntries(moved.map((k) => [k, details.set[k]]));
   const detailBefore = Object.fromEntries(moved.map((k) => [k, detailsOf(r)[k]]));
-  const text = input.text.trim();
-  const label = cleanLabel(input.label);
+  // Words and a number sent back as the row holds them stay exactly so, as a change to its details alone sends them (D-563).
+  const text = input.text === r.requirement_text ? r.requirement_text : input.text.trim();
+  const label = input.label === r.source_label ? r.source_label : cleanLabel(input.label);
   const next = { requirement_text: text, source_label: label, mandatory_level: input.mandatory_level as MandatoryLevel, kind: input.kind as RequirementKind, heading_level: levelFor(input.kind, input.heading_level) ?? null };
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
   const changed: string[] = [...(Object.keys(next) as Array<keyof typeof next>).filter((k) => next[k] !== before[k]), ...moved];
-  // Parsing step 2: the two reads differed on this row; a person saving it decides, even unchanged.
-  if (r.second_read_kind) changed.push("second_read_kind");
+  // Parsing step 2: the two reads differed on this row; a person saving it decides, even unchanged. Taking a cell off the row (D-563) is not a look at its kind, so it leaves that open.
+  const second_read_kind = input.drop_field ? r.second_read_kind : null;
+  if (r.second_read_kind && !second_read_kind) changed.push("second_read_kind");
   if (changed.length === 0) return { ok: false, message: "Nothing changed: it already reads that way." };
   const correlation_id = randomUUID();
   let aside = false;
@@ -235,7 +237,7 @@ export function editRequirement(db: Db, input: RequirementInput & RequirementDet
   // One transaction: Signet's work is never set aside on a row that did not change.
   db.transaction((tx) => {
     if (aside) setAsideSignetWork(txDb(tx), r.requirement_id, asActor(input.actor_id, correlation_id, input.via));
-    tx.update(requirements).set({ ...next, ...detailNext, normalized_requirement, second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    tx.update(requirements).set({ ...next, ...detailNext, normalized_requirement, second_read_kind }).where(eq(requirements.requirement_id, r.requirement_id)).run();
     recordEvent(tx, {
       rfp_id: input.rfp_id,
       event_type: "requirement.edited",
@@ -248,11 +250,11 @@ export function editRequirement(db: Db, input: RequirementInput & RequirementDet
       metadata: {
         changed,
         before: { ...before, ...detailBefore, normalized_requirement: r.normalized_requirement, second_read_kind: r.second_read_kind },
-        after: { ...next, ...detailNext, normalized_requirement, second_read_kind: null },
+        after: { ...next, ...detailNext, normalized_requirement, second_read_kind },
       },
     });
   });
-  return { ok: true, message: `${label ?? itemWord(next.kind, next.heading_level)} saved.`, requirement_id: r.requirement_id };
+  return { ok: true, message: `${label ?? itemWord(next.kind, next.heading_level)} saved.`, requirement_id: r.requirement_id, batch: correlation_id };
 }
 
 export const KIND_WORDS: Record<RequirementKind, string> = { question: "Question to answer", instruction: "Instruction", lead_in: "Lead-in", boilerplate: "Boilerplate", heading: "Heading" };
