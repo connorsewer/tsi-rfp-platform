@@ -60,6 +60,7 @@ export const RETRIEVAL_METADATA_PATHS = [
   "$.facts_check.text_hash",
   "$.facts_check.at",
   "$.facts_check.flags",
+  "$.facts_check.rules",
 ] as const;
 
 /** Top-level keys the contract covers: a `'$.<key>…'` read under one of these must be listed above. */

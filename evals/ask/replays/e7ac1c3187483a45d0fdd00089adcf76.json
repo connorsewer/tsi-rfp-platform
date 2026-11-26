@@ -1,0 +1,77 @@
+{
+ "key": "e7ac1c3187483a45d0fdd00089adcf76",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0222c5d517b32ec9006b06ed5a92e487d2989f28f3b3e9f654",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0222c5d517b32ec9006b06ed5a92e487d2989f28f3b3e9f654",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0222c5d517b32ec9006b06ed5a92e487d2989f28f3b3e9f654",
+   "delta": "Under **Compliance**, the three rows are #40, #41 and #42. [[⟨id:17⟩]][[⟨id:18⟩]][[⟨id:19⟩]]\n\nOn **Requirements**, select those three rows. Use **More for # › Join rows**, then open the joined row and press **Make a gate**. [[/rfps/⟨id:1⟩/requirements]]\n\nBefore joining, note that #41 is set to go in the buyer’s spreadsheet, while #40 and #42 are set to go in the Word response. Check the joined item’s answer destination afterward. [[⟨id:18⟩]][[⟨id:17⟩]][[⟨id:19⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0222c5d517b32ec9006b06ed5a92e487d2989f28f3b3e9f654",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0222c5d517b32ec9006b06ed5a92e487d2989f28f3b3e9f654",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21984,
+     "noCache": 3,
+     "cacheRead": 21752,
+     "cacheWrite": 229
+    },
+    "outputTokens": {
+     "total": 265,
+     "text": 265,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21984,
+     "input_tokens_details": {
+      "cache_write_tokens": 229,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 229
+      },
+      "cached_tokens": 21752
+     },
+     "output_tokens": 265,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22249
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0222c5d517b32ec9006b06ed598c5887d2ad7ab5af6e67efb0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

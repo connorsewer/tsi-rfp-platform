@@ -4,6 +4,7 @@ import { PLAN_ACTIONS } from "@/lib/decide/plan-actions";
 import { REQUIREMENT_ACTIONS } from "@/lib/extract/requirement-actions";
 import { SUBMISSION_ACTIONS } from "@/lib/export/submission-actions";
 import { MATRIX_ACTIONS } from "@/lib/export/matrix-actions";
+import { RESPONSE_ACTIONS } from "@/lib/response/actions";
 import { SHEET_MARK_ACTIONS } from "@/lib/export/sheet-mark-actions";
 import { ANSWER_FIELD_ACTIONS } from "@/lib/write/answer-field-actions";
 import { SECTION_ACTIONS } from "@/lib/write/section-actions";
@@ -18,6 +19,7 @@ import { GO_NO_GO_ACTIONS } from "@/lib/go-no-go/actions";
 import { SME_ACTIONS } from "@/lib/review/sme-actions";
 import { LINK_ACTIONS } from "@/lib/review/link-actions";
 import { PROPOSAL_ACTIONS } from "@/lib/export/proposal/proposal-actions";
+import { FORMAT_ACTIONS } from "@/lib/response/format-actions";
 import { REGISTRY_ACTIONS } from "@/lib/facts/registry-actions";
 import { REVIEW_ANSWER_ACTIONS } from "@/lib/review/answer-actions";
 import { BUYER_ACTIONS } from "@/lib/rfp/buyer-actions";
@@ -60,6 +62,7 @@ export const REGISTRY = {
   ...REQUIREMENT_ACTIONS,
   ...SUBMISSION_ACTIONS,
   ...MATRIX_ACTIONS,
+  ...RESPONSE_ACTIONS,
   ...SHEET_MARK_ACTIONS,
   ...ANSWER_FIELD_ACTIONS,
   ...SECTION_ACTIONS,
@@ -76,6 +79,7 @@ export const REGISTRY = {
   ...SME_ACTIONS,
   ...LINK_ACTIONS,
   ...PROPOSAL_ACTIONS,
+  ...FORMAT_ACTIONS,
   ...REGISTRY_ACTIONS,
   ...REVIEW_ANSWER_ACTIONS,
   ...BUYER_ACTIONS,

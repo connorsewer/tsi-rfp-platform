@@ -248,8 +248,8 @@ test("a gate recorded Not a gate shows who took it off, not the gate form, and c
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);
   await page.locator("tbody tr", { hasText: "TAXES: FAU is a public body" }).click();
+  // D-578: one press, no dialog: the row is a gate at once.
   await page.getByRole("button", { name: "Make a gate", exact: true }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Make it a gate" }).click();
   const record = page.getByRole("button", { name: "Record gate decision" });
   await expect(record).toBeVisible();
   await page.getByRole("radio", { name: "Not a gate" }).check();
@@ -263,9 +263,7 @@ test("a gate recorded Not a gate shows who took it off, not the gate form, and c
   await expect(page.getByRole("button", { name: "Make a gate", exact: true })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Make it a gate again" }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText(/recorded as Not a gate\. Its gate opens again/)).toBeVisible();
-  await dialog.getByRole("button", { name: "Make it a gate" }).click();
+  await expect(page.getByText(/is a gate again, waiting on a decision\./)).toBeVisible();
   await expect(record).toBeVisible();
 
   // Back as it was: no gate on the row. The pane redraws with "Made a gate by …" first; on CI's runner the sticky
@@ -278,6 +276,40 @@ test("a gate recorded Not a gate shows who took it off, not the gate form, and c
   await confirm.getByRole("button", { name: "Remove as a gate" }).click();
   await expect(confirm).toBeHidden();
   await expect(page.getByRole("button", { name: "Make a gate", exact: true })).toBeVisible();
+});
+
+// D-578: a row that is a gate already says so on the bar, and a new gate is Open · Not sent until sent.
+test("Make a gate is one press; picked again, the bar says Already a gate and the row says Not sent (D-578)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const row = page.locator("tbody tr", { hasText: "TAXES: FAU is a public body" });
+  const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
+  await row.getByRole("checkbox").check();
+  await bar.getByRole("button", { name: "Make a gate", exact: true }).click();
+  await expect(page.getByText(/is a gate now, waiting on a decision\./)).toBeVisible();
+  await expect(row.getByText("Not sent", { exact: true }).filter({ visible: true })).toBeVisible();
+  await row.getByRole("checkbox").check();
+  await expect(bar.getByText("Already a gate", { exact: true })).toBeVisible();
+  await expect(bar.getByRole("button", { name: "Make a gate", exact: true })).toHaveCount(0);
+  // Undo leaves the list as the other tests expect it.
+  await bar.getByRole("button", { name: "Clear" }).click();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(row.getByText("Not sent", { exact: true }).filter({ visible: true })).toHaveCount(0);
+});
+
+// D-578: Mark as sets the category on many rows at once, with Undo.
+test("Mark as › Category sets the category on the selected rows, and Undo puts it back (D-578)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
+  await page.locator("tbody tr", { hasText: "TAXES: FAU is a public body" }).getByRole("checkbox").check();
+  await page.locator("tbody tr", { hasText: "MISTAKES: Proposers" }).getByRole("checkbox").check();
+  await bar.getByRole("button", { name: "Mark as" }).click();
+  await page.getByRole("menuitem", { name: "Category" }).click();
+  await page.getByRole("menuitem", { name: "Insurance", exact: true }).click();
+  await expect(page.getByText(/^Set 2 rows to Insurance\./)).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByText(/back as they were\./)).toBeVisible();
 });
 
 // D-282, Nikki's painter: passages picked on the RFP's page pick their rows in the list, for the bar.
@@ -339,9 +371,72 @@ test("picking passages on the page picks their rows in the list", async ({ page 
   await expect(bar.getByText(/^\d+ selected/)).toBeVisible();
 });
 
-// D-283, D-384: the ITN, read and listed before any of this, says so on Files from what that read wrote. Each added file
-// asks "What is this file?": Signet fills in a guess only from a clear cue in the name, and a file with none says Choose.
-test("Files says what Signet did, and each added file asks what it is", async ({ page }) => {
+// Selecting rows hides the hint over the page, and the pane grows. A page that then just fits must
+// not turn the pane's scroll bar on and off, each turn drawing the page again at the other width, which flickers until the
+// selection is cleared. The pane is set to that height here, from what it measures, and the page must hold still.
+test("a page that just fits the pane holds still while rows are selected", async ({ playwright }) => {
+  // Headless Chromium hides scroll bars; a Windows desk shows ones that take width, so this browser does too.
+  const browser = await playwright.chromium.launch({ executablePath: process.env.PW_CHROMIUM, ignoreDefaultArgs: ["--hide-scrollbars"] });
+  try {
+    const context = await browser.newContext({ storageState: E2E.storageState, baseURL: E2E.baseURL, reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await requirements(page);
+    const pane = page.getByRole("complementary", { name: "The RFP's pages" });
+    await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
+    await page.keyboard.press("Escape");
+    await expect(pane.getByRole("textbox", { name: "Page, 1 to 14" })).toHaveValue("4");
+    await page.locator("tbody tr").getByRole("checkbox").nth(1).check();
+    await expect(page.getByRole("toolbar", { name: "Change the selected requirements" }).getByText("1 selected")).toBeVisible();
+    await expect(pane.getByText(/^Drag a box over passages/)).toBeHidden();
+    const canvas = pane.locator("canvas");
+    await expect(canvas).toBeVisible();
+
+    // At this height the page runs past the pane, so its scroll bar shows and says how wide it is.
+    const at = await pane.locator("div.overflow-auto").evaluate((el: HTMLElement, c) => {
+      const pad = 24;
+      const drawn = c as HTMLCanvasElement;
+      return { bar: el.offsetWidth - el.clientWidth, inner: el.clientHeight, full: el.offsetWidth - pad, ratio: drawn.offsetHeight / drawn.offsetWidth, pad };
+    }, await canvas.elementHandle());
+    expect(at.bar, "the browser draws a scroll bar that takes width").toBeGreaterThan(0);
+    // Halfway between the page's height drawn at the full width (needs the bar) and at the width left beside a bar (fits without it).
+    const fits = at.ratio * at.full + at.pad - (at.ratio * at.bar) / 2;
+    // The pane need not grow one for one with the window, so the window is moved until the pane sits in the band where only
+    // the bar decides whether the page fits.
+    const scroller = pane.locator("div.overflow-auto");
+    const low = at.ratio * (at.full - at.bar) + at.pad;
+    const high = at.ratio * at.full + at.pad;
+    let height = 900;
+    let inner = at.inner;
+    for (let tries = 0; tries < 6 && !(inner > low && inner < high); tries++) {
+      height = Math.round(height + fits - inner);
+      await page.setViewportSize({ width: 1440, height });
+      await expect.poll(() => scroller.evaluate((el) => el.clientHeight)).not.toBe(inner);
+      inner = await scroller.evaluate((el) => el.clientHeight);
+    }
+    expect(inner).toBeGreaterThan(low);
+    expect(inner).toBeLessThan(high);
+
+    const frames = (n: number) => page.evaluate((count) => new Promise<void>((done) => {
+      const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : done());
+      step(count);
+    }), n);
+    await frames(20);
+    await canvas.evaluate((el) => {
+      const w = window as unknown as { e2eRedraws: number };
+      w.e2eRedraws = 0;
+      new MutationObserver((m) => (w.e2eRedraws += m.length)).observe(el, { attributes: true, attributeFilter: ["width", "height"] });
+    });
+    await frames(60);
+    expect(await page.evaluate(() => (window as unknown as { e2eRedraws: number }).e2eRedraws), "the page is drawn again and again").toBe(0);
+  } finally {
+    await browser.close();
+  }
+});
+
+// D-283, D-384: the ITN, read and listed before any of this, says so on Files from what that read wrote. Item 4 S1: each added
+// file shows a role a person presses to change. Signet's guess from the name shows, and a file with none says Signet sets it after
+// reading. Nothing is required before Add.
+test("Files says what Signet did, and each added file shows Signet's role to change", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);
   await page.goto(url.replace(/\/requirements$/, "/package"));
@@ -354,13 +449,12 @@ test("Files says what Signet did, and each added file asks what it is", async ({
     { name: "Business Associate Agreement.txt", mimeType: "text/plain", buffer: Buffer.from("Business associate agreement.") },
     { name: "Notes.txt", mimeType: "text/plain", buffer: Buffer.from("Notes.") },
   ]);
-  await expect(dialog.getByRole("combobox", { name: "What is Business Associate Agreement.txt?" })).toHaveText(/Contract or terms to review/);
-  await expect(dialog.getByRole("combobox", { name: "What is Notes.txt?" })).toHaveText(/Choose/);
-  // Never disabled: the press says what is missing, and nothing is added.
-  await dialog.getByRole("button", { name: "Add to package" }).click();
-  await expect(dialog.getByText("Choose what each file is.")).toBeVisible();
-  await expect(dialog.getByRole("combobox", { name: "What is Notes.txt?" })).toBeFocused();
-  await dialog.getByRole("combobox", { name: "What is Notes.txt?" }).click();
+  await expect(dialog.getByText("Press a role to change it.")).toBeVisible();
+  await expect(dialog.getByRole("combobox", { name: "What is Business Associate Agreement.txt? Change it" })).toHaveText(/Signet's guess: Contract or terms to review/);
+  await expect(dialog.getByRole("combobox", { name: "What is Notes.txt? Change it" })).toHaveText(/Signet sets this after reading/);
+  await expect(dialog.getByText("Choose what each file is.")).toHaveCount(0);
+  await dialog.getByRole("combobox", { name: "What is Notes.txt? Change it" }).click();
+  await expect(page.getByRole("option", { name: "Signet sets this after reading" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("option", { name: "Past bid" })).toBeVisible();
   await expect(page.getByRole("option", { name: /^Keep without reading/ })).toContainText("Never read, so Ask and drafting never see it.");
   await page.keyboard.press("Escape");

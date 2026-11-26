@@ -13,13 +13,13 @@ import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, chooseArtifactExhibit, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { undoExpertCopy, putExpertCopy } from "@/lib/review/expert-copy";
-import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementKindsEach, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
+import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementCategories, changeRequirementKindsEach, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
 import { putBackRow, unjoinRows, unmarkKinds, unsplitRow } from "./requirement-undo";
 import { takeOffList, undoTakeOff } from "./not-in-new-version";
 import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
 import { addPassageRow } from "./add-passage";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
-import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
+import { markGate, unmarkGate } from "./gate-mark";
 import { makeOneGate, separateGates } from "./gate-group";
 import { decideGate, type GateFinalDisposition } from "./gates";
 import { recordSuggestedGates, unrecordSuggestedGates } from "./gate-suggested";
@@ -113,7 +113,6 @@ export const REQUIREMENT_ACTIONS = {
     input: z.object({
       rfp_id,
       requirement_id,
-      gate_category: z.string().nullish().describe(`The gate's category, one of ${REQUIREMENT_CATEGORIES.join(", ")}, or null for the requirement's own category.`),
     }),
     preview: (i, { db }) => P.gateMarkPreview(db, i),
     refresh: rfpAndToday,
@@ -174,20 +173,6 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.separateGatesPreview(db, i),
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => separateGates(db, { ...i, actor_id: principal.actor_id }),
-  }),
-
-  /** D-209: a gate's category, the system's or a person's. */
-  gate_set_category: defineAction({
-    name: "gate_set_category",
-    title: "Change a gate's category",
-    describe: "Changes the category of a gate, such as insurance, licensing or security.",
-    class: "do",
-    who: "writer",
-    undo: "reversed",
-    input: z.object({ rfp_id, gate_id, gate_category: z.string().describe(`One of ${REQUIREMENT_CATEGORIES.join(", ")}.`) }),
-    preview: (i, { db }) => P.gateCategoryPreview(db, i),
-    refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => setGateCategory(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /** D-243: where a heading's questions, or one question's answer, go; null hands it back to its heading or the suggestion. */
@@ -582,6 +567,27 @@ export const REQUIREMENT_ACTIONS = {
   }),
 
   /**
+   * D-578: several rows' category at once, from Mark as. The category a gate on the row shows in the gates export,
+   * and the one its group comes from when nobody chose an expert.
+   */
+  requirement_set_categories: defineAction({
+    name: "requirement_set_categories",
+    title: "Set the category on requirements",
+    describe: "Sets the category on several requirements at once; a gate on the row shows it in the gates export, and it routes the gate when nobody chose an expert.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(z.string().min(1)).min(1).describe("Each requirement's id, from the RFP's Requirements page."),
+      category: z.enum(REQUIREMENT_CATEGORIES).describe(`Their category: one of ${REQUIREMENT_CATEGORIES.join(", ")}.`),
+    }),
+    preview: (i, { db }) => P.categoriesPreview(db, i),
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => changeRequirementCategories(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /**
    * "Read the RFP again", on Files and Requirements. The files, fields, requirements and forms
    * are read again with the current reader, keeping what a person confirmed (requirements as D-168).
    * D-182: charged to the person who starts it (fork 5).
@@ -729,7 +735,7 @@ export const REQUIREMENT_ACTIONS = {
   requirement_join_next: defineAction({
     name: "requirement_join_next",
     title: "Join with the next requirement",
-    describe: "Puts the next requirement's words on the end of this one and takes the next one off the list.",
+    describe: "Joins this row and the row just below it, of any kind, into one row; the other one comes off the list.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -739,17 +745,17 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => joinWithNext(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
   }),
 
-  /** D-282: a run of rows picked on the page, next to each other in one file, made one row. */
+  /** D-282, D-569: rows picked on the page, of any kind and anywhere in the RFP, made one row. */
   requirement_join: defineAction({
     name: "requirement_join",
     title: "Join rows into one",
-    describe: "Makes a run of rows next to each other in one file into the top row, which takes their words in order; the others come off the list.",
+    describe: "Makes any rows, of any kind and anywhere in the RFP, one row: the row with a draft or expert question, else a question, keeps its place and takes all the words.",
     class: "do",
     who: "writer",
     undo: "reversed",
     input: z.object({
       rfp_id,
-      requirement_ids: z.array(z.string().min(1)).min(2).max(JOIN_MOST).describe("Each row's id, from the RFP's Requirements page: two or more rows next to each other in the list, from one file."),
+      requirement_ids: z.array(z.string().min(1)).min(2).max(JOIN_MOST).describe("Each row's id, from the RFP's Requirements page: two or more rows, of any kind, anywhere in the list."),
     }),
     preview: (i, { db }) => P.joinRowsPreview(db, i),
     refresh: rfpAndToday,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerFields, answerOf, guessAnswer } from "./file-answer";
+import { answerFields, answerOf, guessAnswer, SIGNET, signetAnswer } from "./file-answer";
 
 describe("guessAnswer (D-384)", () => {
   it("guesses only from a clear cue in the name", () => {
@@ -38,5 +38,27 @@ describe("answerFields and answerOf", () => {
     expect(answerOf({ document_type: "addendum", version_status: "addendum", reads_requirements: false })).toBe("addendum");
     expect(answerOf({ document_type: "pricing_form", version_status: "current", reads_requirements: false })).toBe("form");
     expect(answerOf({ document_type: "tsi_prior_response", version_status: "reference", reads_requirements: false })).toBe("past_bid");
+  });
+});
+
+describe("signetAnswer (item 4 S1)", () => {
+  it("reads every file with no clear type, and leaves out only an addendum and a form that is not a workbook", () => {
+    expect(signetAnswer("solicitation", "RFP.pdf")).toBe("rfp");
+    expect(signetAnswer("questionnaire", "Questions.docx")).toBe("rfp");
+    expect(signetAnswer("attachment", "Exhibit B.pdf")).toBe("rfp");
+    expect(signetAnswer("unknown", "scan0001.pdf")).toBe("rfp");
+    expect(signetAnswer("statement of work", "SOW.pdf")).toBe("rfp");
+    expect(signetAnswer("terms", "scan0001.pdf")).toBe("terms");
+    expect(signetAnswer("terms", "Terms.xlsx")).toBe("terms");
+    expect(signetAnswer("addendum", "Addendum 2.pdf")).toBe("addendum");
+    expect(signetAnswer("pricing_form", "Price form.pdf")).toBe("form");
+    expect(signetAnswer("submission_form", "Signature page.docx")).toBe("form");
+    expect(signetAnswer("pricing_form", "Price sheet.xlsx")).toBe("rfp");
+    expect(signetAnswer("submission_form", "Vendor form.XLS")).toBe("rfp");
+    expect(signetAnswer("addendum", "Q&A.xlsx")).toBe("rfp");
+  });
+
+  it("leaves the fields to Signet when nobody pressed a choice", () => {
+    expect(answerFields(SIGNET)).toEqual({ kind: "", type: null, requirements: null });
   });
 });

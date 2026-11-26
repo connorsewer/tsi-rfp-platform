@@ -3,20 +3,20 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
+import { CERTIFICATIONS_LABEL } from "@/lib/governance/certifications-fact";
 import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
 
 /**
  * D-213. A registry fact's name and unit, corrected by a super admin. The number check reads a
  * figure against a fact only when their units agree, so a wrong unit makes it misfire; the name is
- * what every page and flag calls the fact. The value stays the KB's or its own act's
- * (`changeFactValue`). The KB import keeps a name or unit set here (`facts_registry.set_in_app`).
+ * what every page and flag calls the fact. The value changes by its own act (`changeFactValue`).
+ * The KB import keeps a name, unit or value set in the app (`facts_registry.set_in_app`).
  *
  * Some names stay as they are: the certifications row, which the certification check finds by name,
  * and any name an overlay row replaces by (the overlay's own names, and a name two rows share), so a
  * rename never leaves a KB row the overlay no longer finds.
  */
 
-const CERTIFICATIONS = "Certifications";
 
 export type FactMarks = Record<string, { by: string; at: string }>;
 
@@ -43,7 +43,7 @@ export function planFactDetails(db: Db, input: { fact_id: string; label?: string
   if (!changed.length) return { ok: false, message: "Nothing changed." };
   if (changed.includes("label")) {
     const rows = db.select({ fact_id: facts_registry.fact_id, label: facts_registry.label }).from(facts_registry).all();
-    if (fact.label === CERTIFICATIONS || label!.toLowerCase() === CERTIFICATIONS.toLowerCase()) return { ok: false, message: "The certification check finds the certifications fact by its name, so that name stays." };
+    if (fact.label === CERTIFICATIONS_LABEL || label!.toLowerCase() === CERTIFICATIONS_LABEL.toLowerCase()) return { ok: false, message: "The certification check finds the certifications fact by its name, so that name stays." };
     const overlaid = new Set(demoOverlayRows().map((r) => r.label));
     if (overlaid.has(fact.label) || overlaid.has(label!)) return { ok: false, message: "The overlay replaces this fact by its name, so that name stays." };
     if (rows.some((r) => r.fact_id !== fact.fact_id && r.label === fact.label)) return { ok: false, message: "Another row shares this name and replaces it by name, so the name stays." };
@@ -81,9 +81,20 @@ export function setFactDetails(db: Db, input: { fact_id: string; label?: string;
   return { ok: true, message: `${said.join(" ")}${changed.includes("unit") && after.unit ? " The number check reads figures against it in that unit from now on." : ""}` };
 }
 
-/** The name and unit a KB import writes, with the ones a person set in the app kept as they are. */
-export function keptFactFields<T extends { label: string; unit: string | null }>(incoming: T, current: { label: string; unit: string | null; set_in_app: FactMarks | null } | undefined): T {
+/** The fields of a fact's value, which a value set in the app (`set_in_app.value`) keeps together. */
+type ValueFields = { value_text: string; value_number: number | null; as_of: string | null; note: string | null };
+
+/**
+ * The row a KB import writes, with what a person set in the app kept as it is: the name, the unit, and
+ * (D-574) the value with its date and where it comes from. What a person set in the app wins over the file.
+ */
+export function keptFactFields<T extends { label: string; unit: string | null } & ValueFields>(incoming: T, current: ({ label: string; unit: string | null; set_in_app: FactMarks | null } & ValueFields) | undefined): T {
   const marks = current?.set_in_app;
   if (!current || !marks) return incoming;
-  return { ...incoming, ...(marks.label ? { label: current.label } : {}), ...(marks.unit ? { unit: current.unit } : {}) };
+  return {
+    ...incoming,
+    ...(marks.label ? { label: current.label } : {}),
+    ...(marks.unit ? { unit: current.unit } : {}),
+    ...(marks.value ? { value_text: current.value_text, value_number: current.value_number, as_of: current.as_of, note: current.note } : {}),
+  };
 }

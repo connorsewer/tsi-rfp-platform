@@ -45,6 +45,8 @@ export interface ProposalFormSettings {
 
 export interface ProposalFormProps {
   rfpId: string;
+  /** D-575. The RFP's document format choices, shown in "Template and look". */
+  format?: React.ReactNode;
   /** D-269. What the RFP asks the letter and the summary to say; acts only for someone who can write. */
   asks?: { letter?: RfpAsksView | null; summary?: RfpAsksView | null; acts?: RfpAsksActs };
   settings: ProposalFormSettings;
@@ -321,7 +323,7 @@ function SummaryLimit({
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, matrix, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, letterDraft, letterFrom, redraftLetter, confirmLetter, myName, closed = false, rfxWord = "RFP", people = [], asks }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, matrix, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, letterDraft, letterFrom, redraftLetter, confirmLetter, myName, closed = false, rfxWord = "RFP", people = [], asks, format }: ProposalFormProps) {
   const router = useRouter();
   const canWrite = useCanWrite();
   const [s, setS] = useState(settings);
@@ -607,6 +609,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                 ]}
               />
             </fieldset>
+            {format}
           </Section>
 
           <Section n={2} id="proposal-cover" title="Cover">

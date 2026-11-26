@@ -76,7 +76,7 @@ describe("the eval step in CI (D-116)", () => {
   });
 
   describe("drafting (D-187)", () => {
-    const d = (over: Partial<DraftScore> = {}): DraftScore => ({ questions: 13, drafted: 12, declined: 1, not_stored: 0, skipped: 0, claims: 30, cited: 24, citation_validity: 0.9, uncited_share: 0.2, blocked_claims: 1, uncaught_blocked_claims: 0, reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, fill_in_kept: true, fill_in_priced_cells: 0, part_headings: 3, bold_lead_ins: 0, stray_headings: 0, prompt_hash: "h", ...over });
+    const d = (over: Partial<DraftScore> = {}): DraftScore => ({ questions: 13, drafted: 12, declined: 1, not_stored: 0, skipped: 0, claims: 30, cited: 24, citation_validity: 0.9, uncited_share: 0.2, blocked_claims: 1, uncaught_blocked_claims: 0, reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, fill_in_kept: true, fill_in_priced_cells: 0, part_headings: 3, bold_lead_ins: 0, stray_headings: 0, covered_sent: 3, covered_addressed: 3, prompt_hash: "h", ...over });
 
     it("warns, never fails, when a question is not stored", () => {
       const r = gate(FloorsSchema.parse({ extraction: {}, judge: {}, draft: { citation_validity: 0.99 } }), [], null, [], d({ not_stored: 3, citation_validity: null }));

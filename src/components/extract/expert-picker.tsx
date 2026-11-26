@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useId, useState, useTransition, type RefObject } from "react";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
@@ -113,7 +112,6 @@ function ExpertChoices({ groups, onSave, onCancel, pending, error }: { groups: G
 function useSaveExpert(set: (expert: string) => Promise<Result>, done: () => void) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const router = useRouter();
   const save = (value: string) =>
     start(async () => {
       const r = await set(value);
@@ -121,7 +119,6 @@ function useSaveExpert(set: (expert: string) => Promise<Result>, done: () => voi
       toast(r.message);
       setError(null);
       done();
-      router.refresh();
     });
   return { save, pending, error, clear: () => setError(null) };
 }

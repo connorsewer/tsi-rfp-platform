@@ -219,7 +219,7 @@ describe("the tools a key is served (D-189)", () => {
     const writer = names(db, key(db, [...LANES]));
     const admin = names(db, { ...key(db, [...LANES]), on_behalf_of: "connor.laughlin" });
     expect(admin).toEqual(writer);
-    expect(admin).not.toContain("rfp_close");
+    expect(admin).not.toContain("bid_decision_revise");
   });
 
   it("promises no undo in any tool's words", () => {
@@ -570,6 +570,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       answer_field_set: { ...any, requirement_id: "q-1", version: 1, cell: "C4", value: "Second reference" },
       answer_choose_option: { ...any, requirement_id: "q-1", options: ["None"] },
       matrix_link: { ...any, requirement_id: "q-1", answered_by: "q-2" },
+      answer_cover: { ...any, answer_id: "q-2", requirement_ids: ["q-1"] },
       outcome_record: { ...any, deal_status: null, final_outcome: "won", outcome_reason: "", client_feedback: "" },
       outcome_resolve_mismatch: { ...any, final_outcome: "won", rationale: "The award letter says so." },
       extracted_field_confirm: { ...any, extracted_field_id: "f-1", human_value: "City of Regina" },
@@ -577,9 +578,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       extracted_field_not_stated: { ...any, extracted_field_id: "f-1" },
       // D-196: a file's requirements list, confirmed by a person on Requirements.
       rfp_requirements_confirm: { ...any, package_item_id: "f-1" },
-      // D-545: closing, reopening and settling a late RFP are any writer's word.
-      rfp_close: { ...any, reason: "withdrawn", note: "", keep_rfp_id: null },
-      rfp_reopen: { ...any },
+      // D-545: settling a late RFP is any writer's word (closing and reopening are do acts, D-568).
       rfp_settle_past_deadline: { ...any, choice: "sent", note: "" },
       // Rows read from a scanned page, checked against the page by a person.
       requirement_words_confirm: { ...any, requirement_ids: ["q-1"] },
