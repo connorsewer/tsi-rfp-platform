@@ -119,6 +119,7 @@ export function CheckedPick({ factId, label, steward, canEdit }: { factId: strin
       max={tsiDay()}
       required
       placeholder="—"
+      short
       onChange={(on) => on && on !== shown && check(on)}
       className={cn(QUIET, "gap-1.5 [&>svg:first-child]:hidden")}
     />
@@ -141,7 +142,8 @@ export function CyclePick({ factId, label, steward }: { factId: string; label: s
       }}
       // D-576: "Never" stands alone in its cell, on the row's first line at the row's size. A cycle under a date is a
       // second, smaller line, as the fact's source is under its name.
-      className={cn(QUIET, "text-muted-foreground", steward.review_every_days === null ? "max-w-none" : "-my-0.5 h-5 data-[size=default]:h-5 text-meta", pending && "opacity-60")}
+      // On a touch screen its 20 px box reaches 12 px further up and down, so the finger has a 44 px target.
+      className={cn(QUIET, "text-muted-foreground", steward.review_every_days === null ? "max-w-none" : "relative -my-0.5 h-5 data-[size=default]:h-5 text-meta pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3 pointer-coarse:after:content-['']", pending && "opacity-60")}
     />
   );
 }
