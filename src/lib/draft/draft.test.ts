@@ -280,6 +280,14 @@ describe("draftResponse", () => {
     expect(row.unsupported_inferences).toContain("The draft still has a blank to fill before it goes out: XXX");
   });
 
+  it("keeps the cells a person filled beside the answer on a redraft (D-563)", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    db.update(response_items).set({ fields: { C4: "Second reference" } }).where(eq(response_items.requirement_id, requirement_id)).run();
+    const second = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c2" });
+    expect([second.response_item!.version, second.response_item!.fields]).toEqual([2, { C4: "Second reference" }]);
+  });
+
   it("downgrades a claim that cites outside the frozen set and increments the version", async () => {
     const { db, rfp_id, requirement_id } = seed();
     await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
