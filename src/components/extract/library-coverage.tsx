@@ -18,8 +18,8 @@ function useCoverageRead(rfpId: string, read?: (rfp_id: string) => Promise<{ ok:
   const run = () =>
     start(async () => {
       const r = await read!(rfpId);
-      if (r.ok) toast(r.message);
-      else toast.error(r.message);
+      if (r.ok) return void toast(r.message);
+      toast.error(r.message);
       router.refresh();
     });
   return { pending, run };

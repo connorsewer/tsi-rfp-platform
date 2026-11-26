@@ -75,6 +75,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     addFactAction: ["writer"],
     deleteFactAction: ["writer"],
     undoFactDeleteAction: ["writer"],
+    undoFactValueAction: ["writer"],
   },
   "app/content/review/actions.ts": {
     recordReview: ["writer"],
@@ -188,6 +189,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     markSheetAction: ["writer"],
     clearSheetMarkAction: ["writer"],
     sheetCostAction: ["writer"],
+    setFieldAction: ["writer"],
+    takeFieldOffAction: ["writer"],
+    putFieldBackAction: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/governance-actions.ts": {
     runGovernanceChecks: ["writer"],
@@ -220,6 +224,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     redraftLetterAct: ["writer"],
     redraftSummaryAct: ["writer"],
     saveProposalAct: ["writer"],
+    setFormatAct: ["writer"],
     undoAsksEditAction: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/registry/actions.ts": {
@@ -232,6 +237,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     setFactDetailsAct: ["writer"],
     setFactOwnerAct: ["keeper"],
     setFactKeepingAct: ["keeper"],
+    undoFactAnswerAct: ["writer"],
     setFactWriterAct: ["keeper"],
   },
   "app/rfps/[rfp_id]/drafting/review-link-actions.ts": {
@@ -341,12 +347,12 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     readPlacesAction: ["writer"],
     undoReadPlacesAction: ["writer"],
     editRequirementAction: ["writer"],
-    gateCategoryAction: ["writer"],
     joinWithNextAction: ["writer"],
     splitRowAction: ["writer"],
     unsplitRowAction: ["writer"],
     joinRowsAction: ["writer"],
     setLevelsAction: ["writer"],
+    setCategoriesAction: ["writer"],
     unjoinRowsAction: ["writer"],
     makeOneGateAction: ["writer"],
     separateGatesAction: ["writer"],

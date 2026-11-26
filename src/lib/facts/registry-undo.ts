@@ -1,6 +1,9 @@
 import { and, desc, eq } from "drizzle-orm";
+import { certificationOf, sameCertification, writeCertification, type CertificationRowValue } from "./certification";
 import { appendEvent } from "@/lib/actions/events";
-import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
+import { reverses, UNDID, withoutReversed, type Reverser, type Reversing } from "@/lib/actions/reverse";
+import type { Principal } from "@/lib/actions/principal";
+import { txDb } from "@/lib/domain/tx";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { canonical } from "@/lib/actions/preview";
@@ -9,7 +12,7 @@ import { fanOutFactChanges } from "@/lib/library/fact-links";
 import { peopleNames } from "@/lib/people/roster";
 import { actorName } from "@/lib/shell/people";
 import { valueOf, type FactValue, type StewardWas } from "./stewardship";
-import type { FactSide } from "./details";
+import type { FactMarks, FactSide } from "./details";
 import { DEFAULT_REVIEW_DAYS } from "./terms";
 
 /**
@@ -33,7 +36,8 @@ const reverseFactOwner: Reverser = (db, e, by) => {
   const back = {
     owner_id: str(m.previous_owner_id),
     backup_id: str(m.previous_backup_id),
-    review_every_days: typeof m.previous_review_every_days === "number" ? m.previous_review_every_days : DEFAULT_REVIEW_DAYS,
+    // D-576: a null before is Never and goes back as null; an event without the field is the default year.
+    review_every_days: typeof m.previous_review_every_days === "number" || m.previous_review_every_days === null ? (m.previous_review_every_days as number | null) : DEFAULT_REVIEW_DAYS,
   };
   const madeIt = m.updated_at_before === null;
   // The row's last change goes back too while nothing else has changed it since.
@@ -83,15 +87,28 @@ const reverseFactWriter: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
-/** A name or unit set in the app goes back, marks included, while the row still reads as the act left it. */
+/**
+ * A name or unit set in the app goes back, with its own marks, while the row still reads as the act left
+ * it. D-574: only the fields and mark keys this act changed are compared and put back, so a value changed
+ * since (its own `value` mark) neither stops this Undo nor is undone by it.
+ */
 const reverseFactDetails: Reverser = (db, e, by) => {
   const m = meta(e) as { before?: FactSide; after?: FactSide; changed?: unknown };
   const row = e.related_object_id ? db.select().from(facts_registry).where(eq(facts_registry.fact_id, e.related_object_id)).get() : undefined;
   if (!row) return { ok: false, why: `${label(e)} is no longer in the registry, so there is nothing to put back.` };
   if (!m.before || !m.after) return { ok: false, why: `${label(e)} cannot be checked against what was changed, so it stays.` };
+  const keys = (Array.isArray(m.changed) ? m.changed : []).filter((k): k is "label" | "unit" => k === "label" || k === "unit");
+  const own = (side: FactSide) => keys.map((k) => [k, side[k] ?? null, side.set_in_app?.[k] ?? null]);
   const now: FactSide = { label: row.label, unit: row.unit ?? null, set_in_app: row.set_in_app ?? null };
-  if (canonical(now) !== canonical(m.after)) return { ok: false, why: `${label(e)} has changed since, so it stays as it is now.` };
-  db.update(facts_registry).set({ label: m.before.label, unit: m.before.unit, set_in_app: m.before.set_in_app }).where(eq(facts_registry.fact_id, row.fact_id)).run();
+  if (!keys.length || canonical(own(now)) !== canonical(own(m.after))) return { ok: false, why: `${label(e)} has changed since, so it stays as it is now.` };
+  const marks: FactMarks = { ...(row.set_in_app ?? {}) };
+  for (const k of keys) {
+    const was = m.before.set_in_app?.[k];
+    if (was) marks[k] = was;
+    else delete marks[k];
+  }
+  const back = { ...Object.fromEntries(keys.map((k) => [k, m.before![k]])), set_in_app: Object.keys(marks).length ? marks : null };
+  db.update(facts_registry).set(back).where(eq(facts_registry.fact_id, row.fact_id)).run();
   appendEvent(db, by.principal, {
     event_type: "fact.details_set",
     reason: UNDID,
@@ -130,8 +147,16 @@ function checkBack(db: Db, fact_id: string, e: WorkflowEventRow) {
  * still reads as the change left it. Every library answer that states it is read again, as the change
  * read them. A value changed since stays, and Undo says who changed it.
  */
+/** D-574: the value's mark as it was before the change; a name or unit marked since stays marked. */
+function valueMarkBack(now: FactMarks | null, was: FactMarks | null): FactMarks | null {
+  const { value: _drop, ...rest } = now ?? {};
+  const marks: FactMarks = { ...rest, ...(was?.value ? { value: was.value } : {}) };
+  return Object.keys(marks).length ? marks : null;
+}
+
 const reverseFactValue: Reverser = (db, e, by) => {
-  const m = meta(e) as unknown as Checked & { before?: FactValue; after?: FactValue };
+  // D-574: the app's marks as the change found them; older events have none, and leave the marks as they are.
+  const m = meta(e) as unknown as Checked & { before?: FactValue; after?: FactValue; marks_before?: FactMarks | null; certification_before?: CertificationRowValue; certification_after?: CertificationRowValue };
   const row = e.related_object_id ? db.select().from(facts_registry).where(eq(facts_registry.fact_id, e.related_object_id)).get() : undefined;
   if (!row) return { ok: false, why: `${label(e)} is no longer in the registry, so there is nothing to put back.` };
   if (!m.before || !m.after) return { ok: false, why: `${label(e)} cannot be checked against what was changed, so it stays.` };
@@ -140,15 +165,19 @@ const reverseFactValue: Reverser = (db, e, by) => {
     const who = last && last.actor_id !== e.actor_id ? ` ${actorName(last.actor_id, peopleNames(db))} changed it since,` : " It has changed since,";
     return { ok: false, why: `${label(e)} now reads ${row.value_text}.${who} so it stays as it is now.` };
   }
+  // D-553: a certification's status, version and day go back with its words, or the check and the words would disagree.
+  const certNow = certificationOf(db, row.fact_id);
+  if (m.certification_before && certNow && !sameCertification(certNow, m.certification_after)) return { ok: false, why: `${label(e)} has changed since, so it stays as it is now.` };
   const before = db.select().from(facts_registry).all();
-  db.update(facts_registry).set(m.before).where(eq(facts_registry.fact_id, row.fact_id)).run();
+  db.update(facts_registry).set({ ...m.before, ...("marks_before" in m ? { set_in_app: valueMarkBack(row.set_in_app ?? null, m.marks_before ?? null) } : {}) }).where(eq(facts_registry.fact_id, row.fact_id)).run();
+  if (m.certification_before) writeCertification(db, row.fact_id, m.certification_before);
   checkBack(db, row.fact_id, e);
   appendEvent(db, by.principal, {
     event_type: "fact.value_changed",
     reason: UNDID,
     related_object_type: "fact",
     related_object_id: row.fact_id,
-    metadata: { label: row.label, from: m.after.value_text, to: m.before.value_text, before: m.after, after: m.before, ...reverses(e, by) },
+    metadata: { label: row.label, from: m.after.value_text, to: m.before.value_text, before: m.after, after: m.before, ...(m.certification_before ? { certification_before: m.certification_after, certification_after: m.certification_before } : {}), ...reverses(e, by) },
   });
   // The answers are read again against the value put back; that reading reverses the change's first one.
   const read = db
@@ -198,3 +227,18 @@ export const REGISTRY_REVERSERS = {
   "fact.confirmed": reverseFactConfirmed,
   "library.facts_changed": reverseFactsRead,
 } satisfies Record<string, Reverser>;
+
+/**
+ * D-574. Undo on the page's toast after "Change value": the value that change replaced comes back, and
+ * the answers it read again are read against it, as Undo in Ask does (`reverseFactValue`).
+ */
+export function undoFactValue(db: Db, principal: Principal, input: { batch: string }): { ok: boolean; message: string } {
+  const changes = db.select().from(workflow_events).where(eq(workflow_events.event_type, "fact.value_changed")).all() as WorkflowEventRow[];
+  const e = changes.find((x) => x.correlation_id === input.batch);
+  if (!e) return { ok: false, message: "No value was changed, so there is nothing to put back." };
+  if (!withoutReversed(changes).some((x) => x.event_id === e.event_id)) return { ok: false, message: "That value is back already." };
+  const by: Reversing = { principal, undoes_turn: input.batch, reason: "Undo on Library › Facts put back a fact's value." };
+  const r = db.transaction((t) => reverseFactValue(txDb(t), e, by));
+  const m = meta(e) as { label?: string; from?: string };
+  return r.ok ? { ok: true, message: `${m.label ?? "The fact"} reads ${m.from ?? "its old value"} again.` } : { ok: false, message: r.why };
+}

@@ -66,6 +66,8 @@ const SOURCES: Record<string, Source[]> = {
     // D-352: a removed row, to put back.
     { file: `${VIEW}/requirements.ts`, returns: /removed: data\.removed\.map\(\(r\) => \(\{ id: r\.id,/ },
   ],
+  // D-567: an answer is a question row on Requirements.
+  answer_id: [{ file: `${VIEW}/requirements.ts`, returns: /function row\(r: RequirementView, lines: Lines\) \{[^]*?return \{\n    id: r\.id,/ }],
   // A file on Files and checks, and an addendum to check, by the id the page lists it under.
   package_item_id: [
     { file: `${VIEW}/package.ts`, returns: /files: p\.items\.map\(\(i\) => \{[^]*?return \{\n          id: i\.package_item_id,/ },
@@ -156,6 +158,7 @@ const SOURCES: Record<string, Source[]> = {
 
 /** Ids an act takes that no view or search returns, each with where it comes from instead. */
 const ELSEWHERE: Record<string, string> = {
+  keep_rfp_id: "An RFP's id from the RFP list (rfp_id); the close refuses one the header's Close form would not offer and names those it would, with their ids (D-568).",
   scope_id: "A fact value's scope is an RFP's id or a line of business, both read on Facts beside the value.",
   to: "Only a person picked with @ in the person's own message (S2d-3); a found or read id is refused.",
   crm_record_id: "The CRM sync preview on Settings › CRM sends it; Ask sends null and names the deleted RFP in deleted_rfp_name.",

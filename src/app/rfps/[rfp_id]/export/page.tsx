@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { getDb } from "@/lib/domain/db";
 import { exportPage } from "@/lib/export/export-page";
+import { wordCounts } from "@/lib/export/docx";
 import { cookies } from "next/headers";
 import { EXPORT_NOTICES, exportNotice, REFUSAL_COOKIE, refusalWords, WORKBOOK_MISSING } from "@/lib/export/source-stored";
 import { ExportNotice } from "@/components/export/export-notice";
@@ -80,6 +81,7 @@ function FileRow({ name, what, tip, line, children }: { name: React.ReactNode; w
 }
 
 const n = (v: unknown) => Number(v ?? 0);
+const wordLine = (c: { answers: number; approved: number; unanswered: number | null }) => [countLocale(c.answers, "answer"), `${c.approved.toLocaleString()} approved`, c.unanswered === null ? null : `${c.unanswered.toLocaleString()} with no answer`].filter(Boolean).join(", ");
 
 /**
  * docs/ui/pages/submit.md (WO-UI-26). Submit › Export: a pre-flight line, the response files
@@ -100,7 +102,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
 
   const page = exportPage(db, rfp_id);
   if (!page) notFound();
-  const { questionnaires, questions, open, marks, docx, filled, copyOut, csv, preview, uploads, approvedCount, places, separate } = page;
+  const { questionnaires, questions, undrafted, marks, emptyFields, docx, filled, copyOut, csv, preview, uploads, approvedCount, places, separate } = page;
   // The Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
   // D-419: the files that go apart from the Word response, each under the name the proposal lists it by.
@@ -118,7 +120,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
 
   // S5a: an open RFP's Export leads with what is still open, so it has no rail; the lines the open list does not say sit under it.
   const readyToSend = !!send && send.ready && !send.authorized;
-  const hasNotes = places.toConfirm > 0 || places.placedBySignet > 0 || marks.unmarked > 0 || marks.no_cost > 0;
+  const hasNotes = places.toConfirm > 0 || places.placedBySignet > 0 || marks.unmarked > 0 || marks.no_cost > 0 || emptyFields > 0;
   const sendNotes = (
     <>
       {/* D-250: a place nobody has confirmed still goes out where it was suggested; the Word documents only leave out a place a person set. */}
@@ -144,6 +146,12 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
       {marks.no_cost > 0 && (
         <Quiet>
           {countLocale(marks.no_cost, "row")} {marks.no_cost === 1 ? "has" : "have"} a mark but no additional cost answer. An empty answer leaves that cell empty.
+        </Quiet>
+      )}
+      {/* D-563: the cells beside an answer, such as a second reference. Never blocks the download. */}
+      {emptyFields > 0 && (
+        <Quiet>
+          {countLocale(emptyFields, "row")} in the buyer&apos;s spreadsheet {emptyFields === 1 ? "has" : "have"} a cell beside the answer with nothing in it. An empty cell goes out as the buyer sent it.
         </Quiet>
       )}
     </>
@@ -173,7 +181,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
         acts={
           word
             ? [
-                { key: "x", label: "Download the Word document", target: "#export-docx" },
+                { key: "x", label: "Download the review copy", target: "#export-docx" },
                 { key: "w", label: "Download a working copy to edit in Word", target: "#export-working" },
               ]
             : []
@@ -204,19 +212,20 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
           <Section id="s-docx" title="For the buyer" ev={docx ? `event:${docx.sequence}` : undefined}>
             <ul className="flex flex-col">
               <FileRow
-                name="Word document"
+                name="Review copy in Word"
                 what={
                   <>
-                    {open > 0 ? `${countLocale(open, "answer")} not yet approved are listed at the end.` : "Approved answers in requirement order, with sources and checks."}
+                    For the team, not the buyer. Every answer, approved or not, with sources and checks.
+                    {undrafted > 0 && <> {countLocale(undrafted, "question")} with no answer yet {undrafted === 1 ? "is" : "are"} listed at the end.</>}
                     {places.leftOut > 0 && <> {countLocale(places.leftOut, "answer")} that {places.leftOut === 1 ? "goes" : "go"} somewhere else {places.leftOut === 1 ? "is" : "are"} left out.</>}
                   </>
                 }
-                tip="Approved answers in requirement order, with sources and checks. Anything still open is listed at the end under “Not yet approved”."
-                line={docx && <FileLine event={docx} counts={`${n(docx.metadata.approved_count)} approved, ${n(docx.metadata.not_yet_approved_count)} not yet approved`} />}
+                tip="Each question’s latest answer in requirement order, with sources and checks. Each answer says if it is approved. Questions with no answer yet are listed at the end."
+                line={docx && <FileLine event={docx} counts={wordLine(wordCounts(docx.metadata))} />}
               >
                 {word && (
                   <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: readyToSend ? "outline" : "default", size: "sm" })}>
-                    Download the Word document
+                    Download the review copy
                   </a>
                 )}
               </FileRow>
@@ -324,7 +333,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                           event={f}
                           counts={[
                             countLocale(n(f.metadata.cells_written), "cell") + " filled",
-                            Array.isArray(f.metadata.unslotted) && f.metadata.unslotted.length > 0 ? `${f.metadata.unslotted.length} approved ${f.metadata.unslotted.length === 1 ? "answer has" : "answers have"} no cell and ${f.metadata.unslotted.length === 1 ? "is" : "are"} in the Word document` : null,
+                            Array.isArray(f.metadata.unslotted) && f.metadata.unslotted.length > 0 ? `${f.metadata.unslotted.length} ${f.metadata.unslotted.length === 1 ? "answer has" : "answers have"} no cell and ${f.metadata.unslotted.length === 1 ? "is" : "are"} in the Word document` : null,
                           ]
                             .filter(Boolean)
                             .join(", ")}

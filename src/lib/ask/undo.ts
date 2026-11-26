@@ -142,6 +142,8 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return e.new_state && (m.after as { next_action_set?: unknown } | undefined)?.next_action_set ? `Set the next step to ${quoted(e.new_state)}` : "Took the next step off";
     case "proposal.settings_saved":
       return "Saved the branded proposal's details";
+    case "response.format_set":
+      return "Set the document format";
     case "fact.details_set":
       return `Changed the name or unit of ${quoted((m.before as { label?: unknown } | undefined)?.label ?? m.label)}`;
     case "fact.owner_set":
