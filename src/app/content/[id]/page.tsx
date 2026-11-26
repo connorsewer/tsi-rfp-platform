@@ -46,7 +46,7 @@ import {
 } from "./actions";
 import { TAG_VALUES } from "@/lib/library/bulk-choices";
 import { SETTABLE_TYPES } from "@/lib/library/entry-acts";
-import { cadenceMonths, cadenceWords, ENTRY_CADENCE_MONTHS, ENTRY_CYCLE_CHOICES, isEntryCycleChoice } from "@/lib/library/review-cadence";
+import { cadenceMonths, cadenceWords, ENTRY_CADENCE_MONTHS, entryCycleOptions, isEntryCycleChoice } from "@/lib/library/review-cadence";
 import { NEVER } from "@/lib/library/keeping-terms";
 import { RecheckEditor } from "@/components/library/detail/recheck-editor";
 import { RestrictedEditor } from "@/components/library/detail/restricted-editor";
@@ -278,7 +278,7 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
                 <RecheckEditor
                   due={cadence.due?.slice(0, 10) ?? ""}
                   cadence={isEntryCycleChoice(item.review_cadence) ? item.review_cadence : ""}
-                  cadences={ENTRY_CYCLE_CHOICES.map((c) => ({ value: c, label: c === NEVER ? "Never" : cadenceWords(ENTRY_CADENCE_MONTHS[c]) }))}
+                  cadences={entryCycleOptions(item.domain_tags, item.review_cadence).map((c) => ({ value: c, label: c === NEVER ? "Never" : cadenceWords(ENTRY_CADENCE_MONTHS[c]) }))}
                   policyWords={cadenceWords(cadenceMonths(item.domain_tags))}
                   showDate={approved}
                   save={setEntryRecheckAction.bind(null, item.content_item_id)}

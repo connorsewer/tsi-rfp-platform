@@ -37,6 +37,7 @@ import { oneClientMark, oneClientRead, setOneClient } from "./one-client";
 import { DOCUMENT_ENTITIES, planDocumentDetails, setDocumentDetails, type DocumentEntity } from "./document-details";
 import { ENTRY_CYCLE_CHOICES, isEntryCycleChoice } from "./review-cadence";
 import { NEVER } from "./keeping-terms";
+import { undoKeeping } from "./keeping";
 
 import { isJobLive } from "@/lib/extract/jobs";
 import { reviewDateIso } from "./bulk";
@@ -744,7 +745,11 @@ export const LIBRARY_ACTIONS = {
     }),
     refresh: (i) => entryPages(i.content_item_id),
     preview: (i, { db }) => recheckPreview(db, i),
-    run: (i, { db, principal }) => said(setEntryRecheck(db, { content_item_id: i.content_item_id, date: keepOrClear(i.date), cadence: keepOrClear(i.cadence), actor_id: principal.actor_id })),
+    run: (i, { db, principal }) => {
+      // The act's own id ties the cycle and the date it moved into one change, which the toast's Undo takes back whole.
+      const r = setEntryRecheck(db, { content_item_id: i.content_item_id, date: keepOrClear(i.date), cadence: keepOrClear(i.cadence), actor_id: principal.actor_id, correlation_id: principal.correlation_id });
+      return r.ok ? { ...r, undoable: true } : nope(r.message);
+    },
   }),
 
   library_entry_set_restricted: defineAction({
@@ -1405,6 +1410,7 @@ export const LIBRARY_ACTIONS = {
     undo: "none",
     input: z.object({ batch_id: z.string().min(1) }),
     refresh: library,
-    run: (i, { db, principal }) => undoBulkChange(db, { batch_id: i.batch_id, actor_id: principal.actor_id, may_edit: mayEdit(principal.role) }),
+    // A bulk batch has its own Undo; any other id is one entry's keeping change (its recheck cycle and date), taken back through the reversers.
+    run: (i, { db, principal }) => (i.batch_id.startsWith("bulk-") ? undoBulkChange(db, { batch_id: i.batch_id, actor_id: principal.actor_id, may_edit: mayEdit(principal.role) }) : undoKeeping(db, principal, { batch_id: i.batch_id })),
   }),
 };
