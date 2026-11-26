@@ -6,7 +6,7 @@ import { getDb } from "@/lib/domain/db";
 import { AddFilesError, addedLine, addFilesToRfp, type AddFilesInput } from "@/lib/ingest/add-files";
 import { REPLACES_FIELD } from "@/lib/ingest/replaces";
 import { kindLine, ROUND_FIELD } from "@/lib/ingest/file-roles";
-import { ANSWER_FIELD, answerFields, isFileAnswer, NOT_CHOSEN } from "@/lib/ingest/file-answer";
+import { ANSWER_FIELD, answerFields, isFileChoice, SIGNET } from "@/lib/ingest/file-answer";
 import type { AddendumDate } from "@/lib/ingest/addendum-impact";
 import { parseChecklistForm } from "@/lib/ingest/portal-checklist-form";
 import { acting } from "@/lib/shell/me";
@@ -77,6 +77,8 @@ export const correctFile = serverAction("package_file_correct", (rfp_id: string,
   requirements_source: formData.has("requirements_source") ? formData.get("requirements_source") === "read" : null,
   // An earlier round's year; absent leaves it as it is.
   round: formData.has("round") ? Number(formData.get("round")) : null,
+  // Item 4 S1: "Let Signet decide".
+  to_signet: formData.get("to_signet") === "yes",
 }));
 
 /** D-524. A person says which earlier file this one replaces, or none (an empty value). */
@@ -139,8 +141,9 @@ export async function addFiles(rfp_id: string, formData: FormData): Promise<AddF
   const files: AddFilesInput["files"] = [];
   for (const [i, entry] of formData.getAll("files").entries()) {
     if (typeof entry === "string" || entry.size === 0) continue;
-    const answer = answers[i] ?? "";
-    if (!isFileAnswer(answer)) return { ok: false, message: NOT_CHOSEN };
+    // Item 4 S1: a file nobody pressed a choice for is Signet's to decide after reading.
+    const given = answers[i] ?? "";
+    const answer = isFileChoice(given) ? given : SIGNET;
     const f = answerFields(answer);
     files.push({ original_filename: entry.name, buffer: Buffer.from(await entry.arrayBuffer()), requirements_source: f.requirements, ...(f.kind ? { background: { kind: f.kind, round: f.kind === "earlier_round" ? round : null } } : {}), ...(f.type ? { document_type: f.type } : {}), ...(replaces[i] ? { replaces: replaces[i] } : {}) });
   }
