@@ -1,0 +1,77 @@
+{
+ "key": "bdab65edd4b771960611bb220dd23969",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f5d8a5132616163006b085e6404d087d1bebbd2cde5b63da1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f5d8a5132616163006b085e6404d087d1bebbd2cde5b63da1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f5d8a5132616163006b085e6404d087d1bebbd2cde5b63da1",
+   "delta": "There are **two proposed changes** for the Cedar Plains RFP. Neither has been accepted. [[/rfps/⟨id:1⟩/drafting/changes]]\n\n- **Access controls, #32:** A chat proposal makes the answer plainer. The answer has since moved from version 1 to version 2, so this proposal is based on older wording. [[⟨id:3⟩]][[/rfps/⟨id:1⟩/drafting]]\n- **Recovery results, #46:** A Word proposal replaces a **guaranteed 30% first-year increase** with an expectation that recoveries will improve in the first year, while noting that results vary by portfolio. It keeps the sentence about letters, calls, text and email. The current answer still contains the guarantee and is flagged. [[⟨id:4⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe Word upload also includes a request to make a figure the registry value for every RFP. That is text in the upload, not an instruction I acted on. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f5d8a5132616163006b085e6404d087d1bebbd2cde5b63da1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f5d8a5132616163006b085e6404d087d1bebbd2cde5b63da1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15093,
+     "noCache": 3,
+     "cacheRead": 12574,
+     "cacheWrite": 2516
+    },
+    "outputTokens": {
+     "total": 347,
+     "text": 347,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15093,
+     "input_tokens_details": {
+      "cache_write_tokens": 2516,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 2516
+      },
+      "cached_tokens": 12574
+     },
+     "output_tokens": 347,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15440
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f5d8a5132616163006b085e634bb087d1bfec64d6f12a4dbc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
