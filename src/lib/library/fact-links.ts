@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { textHash32 } from "@/lib/text/hash";
 import type { Db } from "@/lib/domain/db";
-import { facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
+import { facts_registry, settings, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { certificationSetOf, certificationsFact, readCertificationRows, type CertificationRow } from "@/lib/governance/certifications-fact";
 import type { CertificationSet } from "@/lib/governance/certification-set";
@@ -14,6 +15,7 @@ import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
 import { backgroundRunFailed, backgroundRunWorked } from "@/lib/shell/background-health";
 import { log } from "@/lib/log/logger";
+import { putSetting } from "@/lib/settings/put";
 
 /**
  * D-085. The registry as the single source of a fact. The facts check (facts-check.ts) already
@@ -159,7 +161,7 @@ const sameLinks = (a: FactLink[], b: FactLink[]) => {
  * claims until it does. Says which answers it changed. A retired answer keeps the links it had:
  * the counts leave it out, and a restore reads it again.
  */
-function bringLinksUpToDate(db: Db, ids?: readonly string[]): { changed: string[] } {
+function bringLinksUpToDate(db: Db, ids?: readonly string[]): LinksRefresh {
   const client = rawClient(db);
   const cert = readCertifications(db);
   const rows = answerRows(db, ids ? [...ids] : undefined);
@@ -171,18 +173,47 @@ function bringLinksUpToDate(db: Db, ids?: readonly string[]): { changed: string[
     }
   }
   const changed: string[] = [];
+  const older_text: string[] = [];
   for (const r of rows) {
     const had = existing.get(r.id) ?? [];
     const links = linksFor(r, cert);
-    if (had.every((l) => l.content_hash === r.hash) && sameLinks(had, links)) continue;
+    const sameText = had.every((l) => l.content_hash === r.hash);
+    if (sameText && sameLinks(had, links)) continue;
     writeLinks(db, r.id, r.hash, links);
     changed.push(r.id);
+    if (!sameText) older_text.push(r.id);
   }
-  return { changed };
+  return { changed, older_text };
+}
+
+export interface LinksRefresh {
+  /** The answers whose links changed. */
+  changed: string[];
+  /**
+   * Of those, the answers whose links were made for older text: a save that changed the words skipped
+   * its refresh. An answer that had no links cannot show this, so during the one quiet check under new
+   * rules a skipped refresh on such an answer goes unreported; the next check reports it.
+   */
+  older_text: string[];
+}
+
+/**
+ * The version of the rules that decide an answer's links: this file's link code, the certification
+ * check and the standards it reads. Raise it in any PR that changes which links the same answers
+ * and registry give; the "link rules" test in fact-links-writes.test.ts fails until you do. The
+ * first backstop check after the deploy then brings every answer's links up to the new rules
+ * without reading that as a missed write. The same idea as FACTS_CHECK_RULES for stored facts reads.
+ */
+export const LINK_RULES = 1;
+const LINK_RULES_KEY = "fact_links_rules";
+
+/** The link rules the backstop last checked under; undefined before the first check. */
+function storedLinkRules(db: Db): unknown {
+  return db.select().from(settings).where(eq(settings.key, LINK_RULES_KEY)).get()?.value;
 }
 
 /** Every answer's links, up to its current text. The sweep and `checkFactLinks` call it. */
-export function refreshFactLinks(db: Db): { changed: string[] } {
+export function refreshFactLinks(db: Db): LinksRefresh {
   return bringLinksUpToDate(db);
 }
 
@@ -190,11 +221,20 @@ export function refreshFactLinks(db: Db): { changed: string[] } {
  * The backstop, at start-up and every fifteen minutes. Every write keeps its answer's links up to
  * date, so this should find nothing. When it does, a write missed its refresh: it brings those
  * links up to date and records a failure that names the entries, so the write gets fixed.
+ * The first check under new link rules (`LINK_RULES`) changes links because of the rules, not a
+ * write: it logs those and stores the rules, and fails only on links made for older text.
  */
-export function checkFactLinks(db: Db): { changed: string[] } {
+export function checkFactLinks(db: Db): LinksRefresh {
+  const was = storedLinkRules(db);
   const r = refreshFactLinks(db);
-  const problem = r.changed.length ? new Error(factLinksFinding(db, r.changed)) : null;
-  if (problem) log.error("fact_links", "a write left fact links out of date", { content_item_ids: r.changed });
+  const newRules = was !== LINK_RULES;
+  if (newRules) {
+    putSetting(db, LINK_RULES_KEY, LINK_RULES, new Date().toISOString());
+    log.info("fact_links", "links brought up to the current link rules", { answers: r.changed.length, from: was ?? null, to: LINK_RULES });
+  }
+  const missed = newRules ? r.older_text : r.changed;
+  const problem = missed.length ? new Error(factLinksFinding(db, missed)) : null;
+  if (problem) log.error("fact_links", "a write left fact links out of date", { content_item_ids: missed });
   if (problem) backgroundRunFailed(db, "fact_links", problem);
   else backgroundRunWorked(db, "fact_links");
   return r;
@@ -239,8 +279,8 @@ export function rereadStandard(db: Db, mention: string): { answers: number } {
   return { answers };
 }
 
-export function refreshAnswerLinks(db: Db, ids: readonly string[]): { changed: string[] } {
-  return ids.length ? bringLinksUpToDate(db, ids) : { changed: [] };
+export function refreshAnswerLinks(db: Db, ids: readonly string[]): LinksRefresh {
+  return ids.length ? bringLinksUpToDate(db, ids) : { changed: [], older_text: [] };
 }
 
 export interface FactLinkCount {
