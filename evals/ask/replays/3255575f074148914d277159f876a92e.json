@@ -1,5 +1,5 @@
 {
- "key": "63c3d1dd4da3fdb86df30fa1dd154650",
+ "key": "3255575f074148914d277159f876a92e",
  "pages": "b2a455c8101af857",
  "chunks": [
   {
@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0e276ab231d13f0b006b06eb92f04487d28e6c69c4cd50d62d",
+   "id": "msg_0b35673b2e1daddf006b076dcad5b487d19cb90ce339321a50",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0e276ab231d13f0b006b06eb92f04487d28e6c69c4cd50d62d",
+     "itemId": "msg_0b35673b2e1daddf006b076dcad5b487d19cb90ce339321a50",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0e276ab231d13f0b006b06eb92f04487d28e6c69c4cd50d62d",
-   "delta": "Walt Brennan is now the owner of the Partner / attorney network fact, with Xena Patel as backup. [[partner-attorney-network]] Undo this turn reverses the change."
+   "id": "msg_0b35673b2e1daddf006b076dcad5b487d19cb90ce339321a50",
+   "delta": "Walt Brennan is now the owner of the Partner / attorney network fact, with Xena Patel as backup. [[/content/facts]] Undo this turn reverses the change."
   },
   {
    "type": "text-end",
-   "id": "msg_0e276ab231d13f0b006b06eb92f04487d28e6c69c4cd50d62d",
+   "id": "msg_0b35673b2e1daddf006b076dcad5b487d19cb90ce339321a50",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0e276ab231d13f0b006b06eb92f04487d28e6c69c4cd50d62d",
+     "itemId": "msg_0b35673b2e1daddf006b076dcad5b487d19cb90ce339321a50",
      "phase": "final_answer"
     }
    }
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 14494,
+     "total": 14688,
      "noCache": 3,
-     "cacheRead": 14313,
-     "cacheWrite": 178
+     "cacheRead": 14509,
+     "cacheWrite": 176
     },
     "outputTokens": {
      "total": 40,
@@ -49,25 +49,25 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 14494,
+     "input_tokens": 14688,
      "input_tokens_details": {
-      "cache_write_tokens": 178,
+      "cache_write_tokens": 176,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 178
+       "ttl_30m_tokens": 176
       },
-      "cached_tokens": 14313
+      "cached_tokens": 14509
      },
      "output_tokens": 40,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 14534
+     "total_tokens": 14728
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0e276ab231d13f0b006b06eb92173887d2a9d5d5bfe9e51b5c",
+     "responseId": "resp_0b35673b2e1daddf006b076dca0a4887d192088f1e41b737d7",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
