@@ -656,7 +656,8 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
   // D-539: a fact a person deleted in the app stays deleted, though the registry file still lists it.
   const deleted = deletedFactIds(db);
   if (facts.some((f) => deleted.has(f.fact_id))) say(`left out ${facts.filter((f) => deleted.has(f.fact_id)).length} facts deleted in the app`);
-  writeFactRows(db, facts, { actor_id: "retrieve.import", correlation_id });
+  const { kept } = writeFactRows(db, facts, { actor_id: "retrieve.import", correlation_id });
+  for (const k of kept) say(`${k.label}: the registry file says ${k.file}; the value set in the app, ${k.app}, is kept`);
   counts.facts_rows = facts.length;
 
   say("sme list");
@@ -795,16 +796,20 @@ export function kbTrustStatus(governance: string, proofStatus: string): string {
  * Writes registry rows as the import reads them. A name or unit a super admin set in the app stays
  * (D-213), and a fact whose value changed is read again in every answer that states it (D-085).
  */
-export function writeFactRows(db: Db, facts: FactRow[], opts: { actor_id: string; correlation_id?: string }): void {
+export function writeFactRows(db: Db, facts: FactRow[], opts: { actor_id: string; correlation_id?: string }): { kept: Array<{ label: string; file: string; app: string }> } {
   const factsBefore = db.select().from(facts_registry).all();
   // D-213: a name or unit a super admin set in the app stays.
   const factsNow = new Map(factsBefore.map((f) => [f.fact_id, f] as const));
   // D-539: a fact a person deleted in the app stays deleted.
   const deleted = deletedFactIds(db);
+  // D-574: values set in the app that the file now gives differently, for the import's report.
+  const kept: Array<{ label: string; file: string; app: string }> = [];
   for (const fact of facts) {
     if (deleted.has(fact.fact_id)) continue;
     const row = keptFactFields(fact, factsNow.get(fact.fact_id));
+    if (row.value_text !== fact.value_text) kept.push({ label: row.label, file: fact.value_text, app: row.value_text });
     db.insert(facts_registry).values(row).onConflictDoUpdate({ target: facts_registry.fact_id, set: row }).run();
   }
   if (factsBefore.length) fanOutFactChanges(db, factsBefore, opts);
+  return { kept };
 }

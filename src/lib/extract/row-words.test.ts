@@ -10,6 +10,32 @@ describe("a row's words (D-407)", () => {
     expect(rowWords([p("4.1 Describe your process.", "list_item", 4), p("Include timelines.")])).toBe("Describe your process. Include timelines.");
   });
 
+  it("starts each passage the file numbers or bullets on its own line, number kept (D-571)", () => {
+    const words = rowWords([
+      p("(a) Commercial Transactions. The following provisions apply:", "list_item", 4),
+      p("(i) FAR 52.203-13, Contractor Code of Business Ethics and Conduct;", "list_item", 4),
+      p("(ii) FAR 52.203-17, Contractor Employee Whistleblower Rights and Requirement to Inform", "list_item", 5),
+      p("Employees of Whistleblower Rights;"),
+    ]);
+    expect(words).toBe(
+      "Commercial Transactions. The following provisions apply:\n(i) FAR 52.203-13, Contractor Code of Business Ethics and Conduct;\n(ii) FAR 52.203-17, Contractor Employee Whistleblower Rights and Requirement to Inform Employees of Whistleblower Rights;",
+    );
+    // A row read before this, all on one line, is the same row to Read this file again.
+    expect(sameKey(words)).toBe(sameKey(words.replace(/\n/g, " ")));
+  });
+
+  it("matches a row read before the line breaks when a Word bullet sits before a numbered item", () => {
+    const words = rowWords([p("The following provisions apply: o"), p("(i) FAR 52.203-13, Contractor Code of Business Ethics and Conduct;", "list_item", 4)]);
+    expect(words).toBe("The following provisions apply: o\n(i) FAR 52.203-13, Contractor Code of Business Ethics and Conduct;");
+    expect(sameKey(words)).toBe(sameKey("The following provisions apply: o (i) FAR 52.203-13, Contractor Code of Business Ethics and Conduct;"));
+  });
+
+  it("still makes a fill-in table of numbered labels under their question", () => {
+    expect(rowWords([p("What percent will the Contractor charge?"), p("(a) New Accounts:", "list_item", 4), p("(b) Other:", "list_item", 4)])).toBe(
+      "What percent will the Contractor charge?\n| (a) New Accounts: |  |\n| (b) Other: |  |",
+    );
+  });
+
   it("keeps a buyer's fill-in table, with its Word bullets dropped", () => {
     const words = rowWords([p("o What percent will the Contractor charge for the services? New Accounts: Existing Accounts (to be transferred): Garnishing: Other: o")]);
     expect(words).toBe(

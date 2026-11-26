@@ -10,7 +10,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vites
 import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, document_passages, package_items, portal_checklists, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { exportApprovedDocx } from "./docx";
+import { exportBuyerDocx } from "./docx";
 import { fillQuestionnaire, READ_AGAIN, READ_AGAIN_ROW } from "./xlsx-fill";
 import { crmCsv, crmPreview } from "./crm";
 import { authorizeSubmission, confirmNoArtifacts, mismatchResolution, recordOutcome, recordReceipt, resolveOutcomeMismatch, submissionChecklist } from "./submission";
@@ -85,7 +85,7 @@ function signOff(db: Db, rfp_id: string) {
 
 interface SeedAnswer {
   text: string;
-  status?: "approved" | "needs_domain_review";
+  status?: "approved" | "needs_domain_review" | "not_started";
   slot?: { sheet: string; cell: string; checksum?: string } | null;
   /** The requirement's words; "Requirement <i>" when not given. */
   question?: string;
@@ -159,30 +159,47 @@ function seed(answers: SeedAnswer[], extra: { pricing?: boolean; signed?: boolea
   return { db, rfp, addItem };
 }
 
-describe("exportApprovedDocx", () => {
-  it("writes only the approved answers and lists the rest under Not yet approved", async () => {
+describe("exportBuyerDocx", () => {
+  it("writes every answer with words, approved or not, says which are approved, and lists only unanswered questions at the end (D-565)", async () => {
     const { db, rfp } = seed([
       { text: "Approved answer about access control." },
       { text: "Still in review.", status: "needs_domain_review" },
+      { text: "", status: "not_started" },
     ]);
-    const file = await exportApprovedDocx(db, rfp.rfp_id);
+    const file = await exportBuyerDocx(db, rfp.rfp_id);
     expect(fs.existsSync(file)).toBe(true);
 
     const xml = execFileSync("unzip", ["-p", file, "word/document.xml"], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
     expect(xml).toContain("Approved answer about access control.");
-    expect(xml).not.toContain("Still in review.");
-    expect(xml).toContain("Not yet approved");
-    // The unapproved requirement is named in the list, not answered.
-    expect(xml).toContain("Requirement 1");
+    // Approval never decides what is in the file: the answer in review goes in, and says it is not approved yet.
+    expect(xml).toContain("Still in review.");
+    expect(xml).toContain("Approved. Weakest check: high; checks: 1 green, 1 amber, 0 red.");
+    expect(xml).toContain("Not approved yet. Weakest check: high; checks: 1 green, 1 amber, 0 red.");
+    expect(xml).toContain("1 of 2 answers are approved.");
+    // Only the question with no words is listed at the end.
+    expect(xml).toContain("No answer yet");
+    expect(xml.slice(xml.indexOf("No answer yet"))).toContain("Requirement 2");
+    expect(xml.slice(xml.indexOf("No answer yet"))).not.toContain("Requirement 1");
     expect(xml).toContain("Access control policy (approved trusted)");
-    expect(xml).toContain("Weakest check: high; checks: 1 green, 1 amber, 0 red.");
     // The long company name appears once, in the footer, not in the body.
     expect(xml).not.toContain("Transworld Systems Inc.");
     expect(execFileSync("unzip", ["-p", file, "word/footer1.xml"], { encoding: "utf8" })).toContain("Transworld Systems Inc.");
     // The event names the answer versions the file carries, and only those.
-    const approved = db.select().from(response_items).all().find((r) => r.status === "approved")!;
+    const written = db.select().from(response_items).all().filter((r) => r.status !== "not_started").map((r) => r.response_item_id);
     const event = db.select().from(workflow_events).all().find((e) => e.event_type === "export.docx_created")!;
-    expect(event.metadata.response_item_ids).toEqual([approved.response_item_id]);
+    expect([...(event.metadata.response_item_ids as string[])].sort()).toEqual(written.sort());
+    expect(event.metadata).toMatchObject({ answer_count: 2, approved_count: 1, unanswered_count: 1 });
+  });
+
+  it("makes a new file when an answer is approved, since the file says which are", async () => {
+    const { db, rfp } = seed([{ text: "In review.", status: "needs_domain_review" }]);
+    const made = () => db.select().from(workflow_events).all().filter((e) => e.event_type === "export.docx_created").length;
+    await exportBuyerDocx(db, rfp.rfp_id, "t", { reuse: true });
+    await exportBuyerDocx(db, rfp.rfp_id, "t", { reuse: true });
+    expect(made()).toBe(1);
+    db.update(response_items).set({ status: "approved" }).run();
+    await exportBuyerDocx(db, rfp.rfp_id, "t", { reuse: true });
+    expect(made()).toBe(2);
   });
 });
 
@@ -195,7 +212,7 @@ describe("AI-drafted, unchanged answers in the Word export", () => {
   const xmlOf = (file: string) => execFileSync("unzip", ["-p", file, "word/document.xml"], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
   const count = (xml: string, s: string) => xml.split(s).length - 1;
 
-  it("puts the policy sentence under each untouched approved answer only, and the cover counts exactly those", async () => {
+  it("puts the policy sentence under each untouched answer, approved or not, and the cover counts exactly those", async () => {
     const { db, rfp } = seed([
       { text: "A0 drafted and approved." },
       { text: "A1 drafted and approved." },
@@ -208,13 +225,14 @@ describe("AI-drafted, unchanged answers in the Word export", () => {
     db.insert(response_items).values({ ...a1, response_item_id: undefined as unknown as string, version: 2, response_text: "A1 edited by Nikki.", edited_by: "nikki.parker" }).run();
 
     const line = policy.export.ai_unedited_line.value;
-    const xml = xmlOf(await exportApprovedDocx(db, rfp.rfp_id));
-    expect(count(xml, line)).toBe(1);
+    const xml = xmlOf(await exportBuyerDocx(db, rfp.rfp_id));
+    expect(count(xml, line)).toBe(2);
     expect(xml.indexOf(line)).toBeGreaterThan(xml.indexOf("A0 drafted and approved."));
     expect(xml.indexOf(line)).toBeLessThan(xml.indexOf("A1 edited by Nikki."));
-    expect(xml).toContain("1 of 3 answers are AI-drafted and unchanged.");
+    expect(xml.lastIndexOf(line)).toBeGreaterThan(xml.indexOf("A3 drafted, still in review."));
+    expect(xml).toContain("2 of 4 answers are AI-drafted and unchanged.");
     const event = db.select().from(workflow_events).all().find((e) => e.event_type === "export.docx_created")!;
-    expect(event.metadata.ai_unedited_count).toBe(1);
+    expect(event.metadata.ai_unedited_count).toBe(2);
   });
 
   it("follows the policy value, and leaves the cover line out when none are untouched", async () => {
@@ -224,7 +242,7 @@ describe("AI-drafted, unchanged answers in the Word export", () => {
     const before = entry.value;
     entry.value = "Words a model wrote; nobody changed them.";
     try {
-      const xml = xmlOf(await exportApprovedDocx(db, rfp.rfp_id));
+      const xml = xmlOf(await exportBuyerDocx(db, rfp.rfp_id));
       expect(count(xml, "Words a model wrote; nobody changed them.")).toBe(2);
       expect(xml).not.toContain(before);
       expect(xml).toContain("2 of 2 answers are AI-drafted and unchanged.");
@@ -233,7 +251,7 @@ describe("AI-drafted, unchanged answers in the Word export", () => {
     }
 
     const none = seed([{ text: "C0 written by a person." }]);
-    const xml = xmlOf(await exportApprovedDocx(none.db, none.rfp.rfp_id));
+    const xml = xmlOf(await exportBuyerDocx(none.db, none.rfp.rfp_id));
     expect(xml).not.toContain("AI-drafted and unchanged");
     expect(xml).not.toContain(before);
     const event = none.db.select().from(workflow_events).all().find((e) => e.event_type === "export.docx_created")!;
@@ -263,7 +281,7 @@ describe("a row marked Lead-in in the Word files (D-221)", () => {
 
   it("goes in word for word, once, above the first answer it introduces", async () => {
     const { db, rfp } = withLeadIn();
-    const approved = xmlOf(await exportApprovedDocx(db, rfp.rfp_id));
+    const approved = xmlOf(await exportBuyerDocx(db, rfp.rfp_id));
     expect(count(approved, "The Contractor shall:")).toBe(1);
     expect(approved.indexOf("The Contractor shall:")).toBeLessThan(approved.indexOf("Requirement 0"));
     const file = path.join(tmp, "lead-in.docx");
@@ -278,8 +296,8 @@ describe("repeat downloads", () => {
   it("serve the last file and record nothing while the answers are unchanged", async () => {
     const { db, rfp } = seed([{ text: "Approved answer." }]);
     const count = (type: string) => db.select().from(workflow_events).all().filter((e) => e.event_type === type).length;
-    const first = await exportApprovedDocx(db, rfp.rfp_id, "nikki.parker", { reuse: true });
-    const again = await exportApprovedDocx(db, rfp.rfp_id, "nikki.parker", { reuse: true });
+    const first = await exportBuyerDocx(db, rfp.rfp_id, "nikki.parker", { reuse: true });
+    const again = await exportBuyerDocx(db, rfp.rfp_id, "nikki.parker", { reuse: true });
     expect(again).toBe(first);
     expect(count("export.docx_created")).toBe(1);
 
@@ -290,7 +308,7 @@ describe("repeat downloads", () => {
     // A new approved version is a new export.
     const latest = [...latestResponses(db, rfp.rfp_id).values()][0];
     db.insert(response_items).values({ ...latest, response_item_id: undefined as unknown as string, version: latest.version + 1, response_text: "Approved answer, revised." }).run();
-    await exportApprovedDocx(db, rfp.rfp_id, "nikki.parker", { reuse: true });
+    await exportBuyerDocx(db, rfp.rfp_id, "nikki.parker", { reuse: true });
     expect(count("export.docx_created")).toBe(2);
   });
 });
@@ -303,14 +321,14 @@ describe("fillQuestionnaire", () => {
       { text: "Yes. TSI uses role based access control.", slot: { sheet: "Privacy & Security", cell: "D2", checksum }, response_type: "yes_no" },
       { text: "Multi factor authentication is enforced.", slot: { sheet: "Privacy & Security", cell: "D3", checksum } },
       { text: "An approved answer with nowhere to go.", slot: null },
-      { text: "Not approved, so not written.", slot: { sheet: "Privacy & Security", cell: "D4", checksum }, status: "needs_domain_review" },
+      { text: "Not approved, written all the same.", slot: { sheet: "Privacy & Security", cell: "D4", checksum }, status: "needs_domain_review" },
     ]);
     const item = addItem("questionnaire", "RFP-26-26 Appendix E - Response Form Final.xlsx", original);
 
     const result = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
     expect(path.basename(result.path)).toMatch(/^\d{8}-\d{4}-RFP-26-26 Appendix E - Response Form Final\.xlsx$/);
-    expect(result.written.map((w) => `${w.sheet}!${w.cell}`)).toEqual(["Privacy & Security!D2", "Privacy & Security!C2", "Privacy & Security!D3"]);
-    expect(result.written.map((w) => w.read_back)).toEqual(["Yes. TSI uses role based access control.", "Yes", "Multi factor authentication is enforced."]);
+    expect(result.written.map((w) => `${w.sheet}!${w.cell}`)).toEqual(["Privacy & Security!D2", "Privacy & Security!C2", "Privacy & Security!D3", "Privacy & Security!D4"]);
+    expect(result.written.map((w) => w.read_back)).toEqual(["Yes. TSI uses role based access control.", "Yes", "Multi factor authentication is enforced.", "Not approved, written all the same."]);
     expect(result.unslotted.map((u) => u.source_label)).toEqual(["Q2"]);
 
     const before = new ExcelJS.Workbook();
@@ -641,7 +659,7 @@ describe("submission", () => {
     const { db, rfp } = seed([{ text: "Approved." }, { text: "Open.", status: "needs_domain_review" }], { pricing: true, signed: true });
     const input = { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal" as const, package_version: "v1", conditions: [] as string[] };
 
-    await exportApprovedDocx(db, rfp.rfp_id);
+    await exportBuyerDocx(db, rfp.rfp_id);
     const accepted = authorizeSubmission(db, input);
     expect(accepted.ok).toBe(true);
     expect(accepted.ok === true && accepted.value.package_checksum).toMatch(/^[0-9a-f]{64}$/);
@@ -741,7 +759,7 @@ function addVersion(db: Db, rfp_id: string, source_label: string, version: numbe
 }
 
 describe("latest version per requirement (A10, E2)", () => {
-  it("ships only the latest version, and nothing when the latest is not approved", async () => {
+  it("ships only the latest version, approved or not, never an older approved one (D-565)", async () => {
     const original = await questionnaireFile("latest-version.xlsx");
     const checksum = sha(original);
     const { db, rfp, addItem } = seed([
@@ -754,15 +772,15 @@ describe("latest version per requirement (A10, E2)", () => {
     expect([...latestResponses(db, rfp.rfp_id).values()].map((r) => r.version)).toEqual([2, 2]);
     expect([...latestResponses(db, rfp.rfp_id, { approvedOnly: true }).values()].map((r) => r.response_text)).toEqual(["Approved v2."]);
 
-    const xml = execFileSync("unzip", ["-p", await exportApprovedDocx(db, rfp.rfp_id), "word/document.xml"], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
+    const xml = execFileSync("unzip", ["-p", await exportBuyerDocx(db, rfp.rfp_id), "word/document.xml"], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
     expect(xml).not.toContain("Approved v1, then edited.");
-    expect(xml).not.toContain("Edited v2");
+    expect(xml).toContain("Edited v2, not yet approved.");
     expect(xml).not.toContain("Approved v1, then approved again.");
     expect(xml.split("Approved v2.").length - 1).toBe(1);
-    expect(xml).toContain("Requirement 0"); // listed under Not yet approved
+    expect(xml).toContain("Every question has an answer.");
 
     const fill = await fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "latest-version.xlsx", original).package_item_id);
-    expect(fill.written.map((w) => `${w.cell}=${w.read_back}`)).toEqual(["D3=Approved v2."]);
+    expect(fill.written.map((w) => `${w.cell}=${w.read_back}`)).toEqual(["D2=Edited v2, not yet approved.", "D3=Approved v2."]);
 
     expect(submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "questions_approved")!.detail).toBe("1 question is not done yet. 1 written answer is not approved yet.");
   });
@@ -783,7 +801,7 @@ describe("authorizeSubmission scope", () => {
     const dir = exportDir(rfp.rfp_id);
     fs.writeFileSync(path.join(dir, "20000101-0000-responses.docx"), "an older export");
     crmCsv(db, rfp.rfp_id);
-    await exportApprovedDocx(db, rfp.rfp_id);
+    await exportBuyerDocx(db, rfp.rfp_id);
     const proposal = (await packageProposal(db, rfp.rfp_id, "nikki.parker"))!;
     // The same proposal again is the same file, so an authorization does not read it as changed.
     expect((await packageProposal(db, rfp.rfp_id, "nikki.parker"))!.file).toBe(proposal.file);

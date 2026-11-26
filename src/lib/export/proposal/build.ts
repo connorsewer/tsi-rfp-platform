@@ -3,12 +3,11 @@ import fs from "node:fs";
 import JSZip from "jszip";
 import { figureFiles } from "@/lib/exhibits/figure-files";
 import { figureIds } from "@/lib/exhibits/figures";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { withoutReversed } from "@/lib/actions/reverse";
-import { stageOfState } from "@/lib/rfp/stages";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { document_passages, people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { namesSummary, summaryKind } from "@/lib/draft/summary";
 import { headingPaths, headingsToWrite, printedHeading, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
@@ -23,8 +22,11 @@ import { personMatcher } from "@/lib/rfp/zoho-import";
 import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
 import { readInstant, zoneOr } from "@/lib/time/zone";
 import { printedMatrix } from "../matrix";
+import { bulletRows } from "./bullets";
 import { exportKey, lastEvent, recordEvent } from "../paths";
 import { formatTag, normalizeText, textForMode, type FieldTag } from "../word-tags";
+import { formatDocx } from "../format/apply";
+import { rfpFormat } from "@/lib/response/format";
 import { fillProposal, solicitationWord, type BodyItem, type ProposalFields, type ProposalAppendix, type ProposalInput } from "./fill";
 import { fieldTarget, isWordField, printedWords, wordsHash, WORD_FIELD_LABEL, type WordField } from "./word-fields";
 import { startLetter } from "./letter";
@@ -114,8 +116,8 @@ export const LETTER_MAX = 6_000;
 
 type Rfp = typeof rfp_opportunities.$inferSelect;
 
-/** Approved answers are the default once the RFP is ready to submit; before that, the latest. */
-export const defaultAnswers = (state: string): AnswerSource => (["submit", "debrief"].includes(stageOfState(state)) ? "approved" : "latest");
+/** D-565: each question's newest answer at every stage. "approved" is only ever a person's own choice, never the default. */
+export const DEFAULT_ANSWERS: AnswerSource = "latest";
 
 /** "RFP 26-26" reads "RFP No. RFP 26-26" in the template; the number alone reads right. */
 export function rfpNumber(solicitation: string | null): string {
@@ -317,7 +319,7 @@ export function proposalSettings(db: Db, rfp_id: string): { settings: ProposalSe
     template,
     cover: "editorial",
     lockup: TEMPLATES[template].lockups ? defaultLockup(rfp.line_of_business) : "tsi",
-    answers: defaultAnswers(rfp.lifecycle_state),
+    answers: DEFAULT_ANSWERS,
     fields: defaultFields(db, rfp, template),
   };
   const fields = { ...defaults.fields, ...saved.fields };
@@ -369,7 +371,7 @@ export function saveProposalSettings(db: Db, input: { rfp_id: string; actor_id: 
     template: defaultTemplate(rfp),
     cover: "editorial",
     lockup: TEMPLATES[template].lockups ? defaultLockup(rfp.line_of_business) : "tsi",
-    answers: defaultAnswers(rfp.lifecycle_state),
+    answers: DEFAULT_ANSWERS,
     fields: defaultFields(db, rfp, template),
   };
   // D-414: the body a person sees on the page is its start from the details as saved, so an untouched box is not saved as theirs.
@@ -622,19 +624,6 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
   return body;
 }
 
-/** The questions the RFP set as a bulleted item (a typed "•" or a Word bullet list), by their first passage. */
-function bulletRows(db: Db, rows: Array<{ requirement_id: string; kind: string; passage_ids: string[] }>): Set<string> {
-  const first = new Map(rows.filter((r) => r.kind === "question" && r.passage_ids.length).map((r) => [r.passage_ids[0], r.requirement_id] as const));
-  const out = new Set<string>();
-  const ids = [...first.keys()];
-  for (let i = 0; i < ids.length; i += 500) {
-    for (const p of db.select({ passage_id: document_passages.passage_id, style: document_passages.style }).from(document_passages).where(inArray(document_passages.passage_id, ids.slice(i, i + 500))).all()) {
-      if (p.style.bullet || (p.style.list && !p.style.list.ordered)) out.add(first.get(p.passage_id)!);
-    }
-  }
-  return out;
-}
-
 /**
  * Exhibits TSI provides with the bid (D-150), one appendix each. D-419: every buyer's exhibit and every
  * separate file, in the RFP's order and under the name the .zip uses. A separate file without its file
@@ -685,7 +674,10 @@ export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltPropos
   // After its first mention the client goes by the short name a person set in the RFP's details (D-219).
   // D-277: the lines a person writes go in tagged controls, so an edited copy brings them back.
   const input = { ...base, rfp_id, client_short: rfp.client_short_name ?? undefined, rfx_type: rfp.rfx_type, figures: figureFiles(db, rfp_id, [...new Set(shown)]) };
-  const { buffer, unfilled } = await fillProposal(fs.readFileSync(templatePath(settings.template)), input);
+  const filled = await fillProposal(fs.readFileSync(templatePath(settings.template)), input);
+  // D-575: the RFP's document format over the filled template; with none set the file stays as the template has it.
+  const buffer = await formatDocx(filled.buffer, rfpFormat(db, rfp_id).format, { coverSection: true });
+  const { unfilled } = filled;
   const questions = input.body.filter((b) => b.kind === "question");
   const name = rfp.solicitation_number ? `RFP ${rfpNumber(rfp.solicitation_number)}` : rfp.rfp_name;
   return {
@@ -701,7 +693,7 @@ export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltPropos
 
 /** Records a download once per distinct file (S-04): the same choices and answers again record nothing. */
 export function recordProposalDownload(db: Db, rfp_id: string, actor_id: string, built: BuiltProposal): void {
-  const key = exportKey([built.buffer.length.toString(), built.file_name, ...[...latestResponses(db, rfp_id)].map(([id, r]) => `${id}:${r.version}`).sort(), JSON.stringify(savedChoices(db, rfp_id))]);
+  const key = exportKey([built.buffer.length.toString(), built.file_name, ...[...latestResponses(db, rfp_id)].map(([id, r]) => `${id}:${r.version}`).sort(), JSON.stringify(savedChoices(db, rfp_id)), JSON.stringify(rfpFormat(db, rfp_id).format)]);
   if (lastEvent(db, rfp_id, "proposal.downloaded")?.metadata.key === key) return;
   recordEvent(db, {
     rfp_id,

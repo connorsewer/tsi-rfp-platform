@@ -13,7 +13,8 @@
     "min_part_headings": 3,
     "max_bold_lead_ins": 0,
     "max_stray_headings": 0,
-    "recorded": { "at": "2026-11-07", "prompt_hash": "bfaca1ca16f862747d73b3271b78213535b5864d4c2918144f57d045a486ea35" }
+    "min_covered_addressed": 3,
+    "recorded": { "at": "2026-11-23", "prompt_hash": "1132a22ce160f62d2e41ad95a3924352ba636d93153dbff420a2237cd9f6441c" }
   },
   "places": { "place_accuracy": 0.9, "max_false_places": 0, "max_quotes_dropped": 1 },
   "proposal_reader": { "answers_whole": 1, "max_prices_kept": 0, "max_junk_kept": 0 },

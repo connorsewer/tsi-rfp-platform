@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
-import { candidatesFor, effectiveFacts, extractNumbers, normalizeUnit, type FactCandidate, type NumberMention } from "@/lib/governance/numbers";
+import { candidatesFor, extractNumbers, normalizeUnit, type NumberMention } from "@/lib/governance/numbers";
+import { factsFor, REGISTRY_SUBJECT, type FactCandidate } from "@/lib/facts/resolve";
 import { linkNewFact } from "@/lib/library/fact-links";
 import { rawClient } from "@/lib/retrieve/fts";
 import { UNUSABLE_TRUST } from "@/lib/retrieve/search";
@@ -124,7 +125,7 @@ function scan(db: Db): Scan {
   const cached = scans.get(key);
   if (cached && Date.now() - cached.at < SCAN_TTL_MS) return cached;
 
-  const facts = effectiveFacts(db.select().from(facts_registry).all());
+  const facts = factsFor(db, REGISTRY_SUBJECT);
   const dismissed = dismissedKeys(db);
   const rows = rawClient(db)
     .prepare(

@@ -1,8 +1,10 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { facts_registry, requirements, response_items } from "@/lib/domain/schema";
+import { fact_certifications, facts_registry, requirements, response_items } from "@/lib/domain/schema";
+import { CERTIFICATIONS_LABEL } from "./certifications-fact";
 import { APP_SOURCE } from "@/lib/facts/terms";
-import { effectiveFacts, sourceLabel, type FactRow } from "./numbers";
+import { sourceLabel } from "./numbers";
+import { effectiveFacts, type FactRow } from "@/lib/facts/resolve";
 
 /**
  * WO-governance item 6. The facts table as the number check reads it: overlay
@@ -57,7 +59,9 @@ export function registryOverlayView(db: Db): RegistryViewRow[] {
  * replaced stays in the table, so the import and older links still find it, but no list shows it.
  */
 export function factsInForce(db: Db): RegistryViewRow[] {
-  return registryOverlayView(db).filter((r) => !r.superseded_by);
+  // D-553: once there is one fact per certification, the old one-line list (the overlay's and the KB's) is retired the same way.
+  const listRetired = !!db.select({ id: fact_certifications.fact_id }).from(fact_certifications).get();
+  return registryOverlayView(db).filter((r) => !r.superseded_by && !(listRetired && r.label === CERTIFICATIONS_LABEL));
 }
 
 export type ProofKind = "verified" | "external_safe" | "needs_verification" | "pending" | "other";

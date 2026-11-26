@@ -1,9 +1,11 @@
 import { appendixLines } from "@/lib/exhibits/separate-files";
+import { fieldGaps } from "@/lib/write/answer-fields";
 import { and, desc, eq, like, or } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { package_items, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { crmPreview } from "@/lib/export/crm";
+import { hasWords } from "@/lib/export/answers-out";
 import { lastEvent, type ExportEventRow } from "@/lib/export/paths";
 import { documentImportsFor } from "@/lib/export/upload";
 import { questionStates } from "@/lib/review/question-done";
@@ -40,7 +42,8 @@ export function exportPage(db: Db, rfp_id: string) {
     // D-431: a questionnaire whose buyer's file is gone from this site cannot be filled, so the row says it cannot be filled and offers no download.
     .map((q) => ({ ...q, stored: sourceStored(q.storage_reference) }));
 
-  // S-02: the pre-flight. Questions without an approved answer, and questionnaire cells that would go out empty.
+  // S-02: the pre-flight. Questions without an approved answer, and questionnaire cells that would go out empty
+  // (D-565: a cell goes out with any answer that has words, approved or not).
   const latest = latestResponses(db, rfp_id);
   const reqs = db.select({ id: requirements.requirement_id, kind: requirements.kind, slot: requirements.answer_slot, type: requirements.response_type, sheet_mark: requirements.sheet_mark, sheet_cost: requirements.sheet_cost, status: requirements.status }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
   const questions = reqs.filter((r) => r.kind === "question");
@@ -49,9 +52,12 @@ export function exportPage(db: Db, rfp_id: string) {
   const approved = (id: string) => done.has(id);
   const open = questions.filter((q) => !approved(q.id));
   const undrafted = open.filter((q) => !latest.get(q.id) || latest.get(q.id)!.status === "not_started").length;
-  const emptySlots = questionnaires.length > 0 ? reqs.filter((r) => r.slot && !approved(r.id)).length : 0;
+  const goesOut = (id: string) => { const a = latest.get(id); return !!a && hasWords(a); };
+  const emptySlots = questionnaires.length > 0 ? reqs.filter((r) => r.slot && !approved(r.id) && !goesOut(r.id)).length : 0;
   // D-451: rows of the buyer's spreadsheet with no X yet, and marked rows whose additional cost nobody answered. Neither blocks a download.
   const marks = questionnaires.length > 0 ? markGaps(reqs.map((q) => ({ answer_slot: q.slot, sheet_mark: q.sheet_mark, sheet_cost: q.sheet_cost, status: q.status }))) : { unmarked: 0, no_cost: 0 };
+  // D-563: rows with another cell to fill that the newest answer leaves empty. It never blocks a download either.
+  const emptyFields = questionnaires.length > 0 ? fieldGaps(reqs.filter((q) => q.kind === "question").map((q) => ({ requirement_id: q.id, answer_slot: q.slot, status: q.status })), latest) : 0;
 
   const docx = lastEvent(db, rfp_id, "export.docx_created");
   const fills = new Map(questionnaires.map((q) => [q.package_item_id, lastFill(db, rfp_id, q.package_item_id)] as const));
@@ -72,7 +78,7 @@ export function exportPage(db: Db, rfp_id: string) {
   const places = exportPlaces(db, rfp_id);
   // D-419: every file that goes apart from the Word response, named as the proposal lists it, with where it goes.
   const separate = appendixLines(db, rfp_id).filter((l) => l.place === "upload" && !l.same_file_as);
-  return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, marks, docx, filled: fills, copyOut, csv, preview, uploads, approvedCount, places, separate };
+  return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, marks, emptyFields, docx, filled: fills, copyOut, csv, preview, uploads, approvedCount, places, separate };
 }
 
 export type ExportPage = NonNullable<ReturnType<typeof exportPage>>;

@@ -64,3 +64,31 @@ describe("the Plan page's views", () => {
     expect(unsure({ reads_differ: null, scan: { source: "picture", confidence: 0.6, doubtful: [], open: false } })).toBe(false);
   });
 });
+
+/**
+ * D-578 day-one test: marking a gate and sending it are separate. A gate marked and not yet sent is
+ * "Not sent" and the Gate filter's "Not sent yet" lists exactly those; once an expert is asked it leaves the list, and a
+ * decided gate never shows as not sent.
+ */
+describe("Not sent yet", () => {
+  it("lists the open gates nobody has asked about, and only those", async () => {
+    const { notSent } = await import("./row-filter");
+    const { db, rfp_id } = sgi();
+    const rows = requirementsView(db, rfp_id).rows;
+    const gates = rows.filter((r) => r.gate && r.gate.disposition !== "not_a_gate");
+    expect(gates.length).toBeGreaterThan(1);
+    const shown = rows.filter((r) => rowMatches(r, { gate: "not_sent" }));
+    expect(shown.map((r) => r.id)).toEqual(rows.filter((r) => notSent(r.gate)).map((r) => r.id));
+    for (const r of shown) expect([r.gate!.disposition, r.gate!.decided_by, r.gate!.experts.length]).toEqual(["unresolved", null, 0]);
+  });
+
+  it("an asked gate and a decided gate are not 'not sent'; a withdrawn ask (not listed) is", async () => {
+    const { notSent } = await import("./row-filter");
+    const open = { disposition: "unresolved", decided_by: null, experts: [] };
+    expect(notSent(open)).toBe(true);
+    expect(notSent({ ...open, experts: [{ person_id: "p", name: "Dani", status: "out", due_at: null, answered_at: null, answer: null, verdict: null, via: "row" }] })).toBe(false);
+    expect(notSent({ ...open, disposition: "pass", decided_by: "Danielle" })).toBe(false);
+    expect(notSent({ ...open, disposition: "not_a_gate", decided_by: "Pat Doe" })).toBe(false);
+    expect(notSent(null)).toBe(false);
+  });
+});

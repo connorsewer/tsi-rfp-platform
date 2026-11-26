@@ -180,7 +180,7 @@ describe("D-481 step 2: open work changes no stop and no word (recorded on main 
     ["pricing", ["pricing_form: No package item is marked as a pricing form."]],
     ["signed", ["signed_forms: No package item is marked as a submission form."]],
     ["mandatory", ["compliance_matrix: 1 mandatory requirement still open: 2.01."]],
-    ["printed", ["printed_matrix: 1 row has no Comply. Notes go in the matrix only once approved."]],
+    ["printed", ["printed_matrix: 1 row has no Comply. The latest notes print, approved or not."]],
     ["final_qa", ["final_qa: Final QA started by nikki.parker. It needs a sign-off."]],
   ])("with only %s open, the send stops on exactly that row, in today's words", (open, expected) => {
     const { db, rfp_id } = seed(open);
