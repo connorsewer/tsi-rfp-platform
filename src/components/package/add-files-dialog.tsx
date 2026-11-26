@@ -18,7 +18,7 @@ import { FormError } from "@/components/tsi/form-error";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { ReadTheRfpAgain } from "@/components/extract/read-the-rfp-again";
 import { pickedBytes, pickedKey } from "@/lib/ingest/picked-files";
-import { ANSWER_FIELD, type FileAnswer, guessAnswer, listsRequirements, NOT_CHOSEN } from "@/lib/ingest/file-answer";
+import { ANSWER_FIELD, type FileAnswer, type FileChoice, guessAnswer, listsRequirements, SIGNET } from "@/lib/ingest/file-answer";
 import { ROUND_FIELD, ROUND_MAX, ROUND_MIN, validRound } from "@/lib/ingest/file-roles";
 import { FileAnswerSelect } from "./file-answer-select";
 import { NO_EARLIER, ReplacesSelect, type ReplaceCandidate } from "./replaces-select";
@@ -70,9 +70,9 @@ export function AddFilesDialog({
   const zone = useZone();
   const [open, setOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
-  // D-384: the person's answer to "What is this file?", by pickedKey; a file not in the map shows Signet's guess, or Choose.
-  const [answers, setAnswers] = useState<Record<string, FileAnswer>>({});
-  const [unchosen, setUnchosen] = useState(false);
+  // D-384: the person's answer to "What is this file?", by pickedKey. Item 4 S1: a file not in the map is Signet's to decide
+  // after reading (its name guess is shown, never sent), so nothing is required before Add.
+  const [answers, setAnswers] = useState<Record<string, FileChoice>>({});
   const [round, setRound] = useState("");
   // D-524: the person's "Replaces" by pickedKey; a file not in the map shows Signet's guess from the names.
   const [replacing, setReplacing] = useState<Record<string, string>>({});
@@ -81,10 +81,9 @@ export function AddFilesDialog({
   const router = useRouter();
   const bytes = pickedBytes(files);
   const tooBig = bytes > UPLOAD_LIMIT_BYTES;
-  const answerOf = (f: File): FileAnswer | "" => answers[pickedKey(f)] ?? guessAnswer(f.name, hasRequirements) ?? "";
-  const missingAnswer = files.some((f) => answerOf(f) === "");
-  const listed = files.filter((f) => { const a = answerOf(f); return a !== "" && listsRequirements(a); });
-  const help = answersHelp(files.length, listed.map(answerOf) as FileAnswer[], hasRequirements, missingAnswer);
+  const answerOf = (f: File): FileChoice => answers[pickedKey(f)] ?? SIGNET;
+  const pressed = files.map(answerOf).filter((a): a is FileAnswer => a !== SIGNET);
+  const help = answersHelp(files.length, pressed.filter(listsRequirements), hasRequirements, pressed.length < files.length);
   const needsYear = files.some((f) => answerOf(f) === "earlier_round");
   const yearOk = validRound(Number(round));
   const done = result?.ok === true;
@@ -96,15 +95,7 @@ export function AddFilesDialog({
     ) ?? NO_EARLIER;
   const replacesOf = (f: File, key: string) => {
     const a = answerOf(f);
-    return replacing[key] ?? guessOf(f, a !== "" && isKind(a));
-  };
-
-  // The line says Signet guessed only while a guess is on screen: an answer or a Replaces the person has not changed.
-  const showsGuess = (f: File) => {
-    const key = pickedKey(f);
-    if (answers[key] === undefined && guessAnswer(f.name, hasRequirements) !== null) return true;
-    const a = answerOf(f);
-    return earlier.length > 0 && a !== "" && replacing[key] === undefined && guessOf(f, isKind(a)) !== NO_EARLIER;
+    return replacing[key] ?? guessOf(f, a !== SIGNET && isKind(a));
   };
 
   function onOpenChange(next: boolean) {
@@ -114,7 +105,6 @@ export function AddFilesDialog({
       setFiles([]);
       setAnswers({});
       setReplacing({});
-      setUnchosen(false);
       setRound("");
     }
   }
@@ -132,7 +122,7 @@ export function AddFilesDialog({
       <DialogContent className="max-h-[85vh] sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{done ? "Added to the package" : "Add files to the package"}</DialogTitle>
-          {!done && files.some(showsGuess) && <DialogDescription>Signet guessed from the file names.</DialogDescription>}
+          {!done && files.length > 0 && <DialogDescription>Press a role to change it.</DialogDescription>}
         </DialogHeader>
 
         {done && result ? (
@@ -194,13 +184,6 @@ export function AddFilesDialog({
             onSubmit={(event) => {
               event.preventDefault();
               if (tooBig) return;
-              if (missingAnswer) {
-                setUnchosen(true);
-                const form = event.currentTarget;
-                // The first row that still says Choose takes focus, so the red line and the row are found together.
-                requestAnimationFrame(() => form.querySelector<HTMLElement>('[data-slot="select-trigger"][aria-invalid="true"]')?.focus());
-                return;
-              }
               const formData = new FormData(event.currentTarget);
               start(async () => {
                 const next = await submit(rfpId, formData);
@@ -225,22 +208,22 @@ export function AddFilesDialog({
                   return (
                     <div className="order-last grid basis-full gap-2 pb-1">
                       <input type="hidden" name={ANSWER_FIELD} value={answer} />
-                      <input type="hidden" name={REPLACES_FIELD} value={earlier.length && answer !== "" ? (replaces === NO_EARLIER ? "" : replaces) : ""} />
+                      <input type="hidden" name={REPLACES_FIELD} value={earlier.length ? (replaces === NO_EARLIER ? "" : replaces) : ""} />
+                      {/* Item 4 S1: a role a person presses to change, never a required Choose. */}
                       <FileAnswerSelect
                         value={answer}
                         keepUnread
-                        invalid={unchosen && answer === ""}
-                        aria-label={`What is ${file.name}?`}
-                        onChange={(a) => {
-                          setAnswers((prev) => ({ ...prev, [key]: a }));
-                          setUnchosen(false);
-                        }}
+                        signet="adding"
+                        guess={guessAnswer(file.name, hasRequirements)}
+                        look="link"
+                        aria-label={`What is ${file.name}? Change it`}
+                        onChange={(a) => setAnswers((prev) => ({ ...prev, [key]: a }))}
                       />
-                      {/* D-524: in view, since a wrong guess stops the earlier file being read. Shown once the RFP has files and this one is typed. */}
-                      {earlier.length > 0 && answer !== "" && (
+                      {/* D-524: in view, since a wrong guess stops the earlier file being read. Shown once the RFP has files. */}
+                      {earlier.length > 0 && (
                         <div className="grid gap-1">
                           <span className="text-meta text-muted-foreground">Replaces</span>
-                          <ReplacesSelect value={replaces} onChange={(v) => setReplacing((prev) => ({ ...prev, [key]: v }))} candidates={earlier} background={isKind(answer)} aria-label={`What ${file.name} replaces`} />
+                          <ReplacesSelect value={replaces} onChange={(v) => setReplacing((prev) => ({ ...prev, [key]: v }))} candidates={earlier} background={answer !== SIGNET && isKind(answer)} aria-label={`What ${file.name} replaces`} />
                         </div>
                       )}
                     </div>
@@ -256,7 +239,7 @@ export function AddFilesDialog({
                 {`Any type, up to ${UPLOAD_LIMIT_MB} MB together.`}
               </p>
               )}
-              {unchosen && missingAnswer ? <FormError className="text-meta">{NOT_CHOSEN}</FormError> : help && <p className="text-meta text-pretty text-muted-foreground">{help}</p>}
+              {help && <p className="text-meta text-pretty text-muted-foreground">{help}</p>}
             </div>
             {needsYear && (
               <div className="grid gap-1.5">
@@ -306,9 +289,12 @@ export function AddFilesDialog({
   );
 }
 
-/** The line under the files, only when it says something: what waits for Read the RFP again, or that nothing will be listed. */
-function answersHelp(picked: number, listed: FileAnswer[], hasRequirements: boolean, missing: boolean): string | null {
-  if (picked === 0 || missing) return null;
+/**
+ * The line under the files, only when it says something: what waits for Read the RFP again, or that nothing will be listed.
+ * `signets`: some file is Signet's to decide, so whether it is listed is known only after reading.
+ */
+function answersHelp(picked: number, listed: FileAnswer[], hasRequirements: boolean, signets: boolean): string | null {
+  if (picked === 0 || (signets && listed.length === 0)) return null;
   if (!hasRequirements) return listed.length === 0 ? "No file is the RFP itself, so no requirements will be listed." : null;
   if (listed.length === 0) return null;
   const what = listed.length > 1 ? "These files are" : listed[0] === "terms" ? "The contract is" : "The RFP is";

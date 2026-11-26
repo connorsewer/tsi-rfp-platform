@@ -11,7 +11,7 @@ import { smeView } from "@/lib/review/sme-view";
 import { asksLive, deadlineState } from "@/lib/rfp/deadline-state";
 import type { RfpFrame } from "@/lib/rfp/frame";
 import { closedHow } from "@/lib/rfp/state-words";
-import { TEAM_QUEUE } from "@/lib/shell/actor";
+import { teamViewer } from "@/lib/today/viewer";
 import { answerMarks, type AnswerMark } from "@/lib/write/answer-marks";
 import { count, plural } from "@/lib/format/count";
 import { isBackground } from "@/lib/ingest/file-roles";
@@ -139,7 +139,7 @@ export function startPage(db: Db, frame: RfpFrame, now: Date = new Date()): Star
   const rfp_id = rfp.rfp_id;
   const roster = new Map(frame.roster.map((p) => [p.person_id, p.name] as const));
   const owner = rfp.opportunity_owner_id ? (roster.get(rfp.opportunity_owner_id) ?? null) : null;
-  const status = chainStatus(db, rfp_id, TEAM_QUEUE, now);
+  const status = chainStatus(db, rfp_id, teamViewer(), now);
   const reading = status.running && ["inventory", "extraction", "reread"].includes(status.running.kind) ? status.running.message : null;
   // The buyer's current copy of each file: a replaced file is not listed (D-524).
   const all = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();

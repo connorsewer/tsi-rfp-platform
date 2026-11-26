@@ -12,9 +12,10 @@ import { railRfps } from "@/lib/shell/rail-rfps";
 import { daysLeft, isStoredInstant, readInstant, storedInstant } from "./zone";
 import { DUE_COLUMNS } from "./zoneless-count";
 import { recheckDueIso } from "@/lib/library/recheck-day";
+import { personId, actorId } from "@/lib/people/ids";
 
 /**
- * Primitive obsession PR 3: one stored due time, one moment, on every page. A bare-day deadline ("2026-11-17", an older row or
+ * One stored due time, one moment, on every page. A bare-day deadline ("2026-11-17", an older row or
  * a hand edit) reads as noon on the RFP's own clock (D-164) in the header; every other reader must say the same, whatever zone
  * the server runs in. And no new due time can be stored without its zone.
  */
@@ -70,7 +71,7 @@ describe("a bare-day deadline reads one moment on every reader", () => {
         header: deadlineState(BARE, ZONE, NOW)?.words,
         days: daysLeft(BARE, NOW, ZONE),
         past: pastDeadline(row, NOW),
-        rail: railRfps(db, { ids: ["p-nikki", LEAD], keeper: false }, [], NOW).map((x) => x.name),
+        rail: railRfps(db, { ids: [personId("p-nikki"), actorId(LEAD)], keeper: false }, [], NOW).map((x) => x.name),
         dueSoon: bidLoad(db, NOW).find((b) => b.name === "Nikki Parker")?.due_soon,
         letter: proposalDate(BARE, ZONE),
       };

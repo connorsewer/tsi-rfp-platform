@@ -179,10 +179,11 @@ export function restoreVersion(
 
 /**
  * Older words a turn brought back come off the same way, and so does a graphic it put in, took out
- * or moved (D-233). Only those: a person's own edit is never a turn's.
+ * or moved (D-233), and a field beside the answer it set (D-563). Only those: a person's own edit of the words is
+ * never a turn's.
  */
 export const withdrawRestored: Reverser = (db, e, by) => withdrawDraft(db, e, by);
 withdrawRestored.takes = (e) => {
-  const m = e.metadata as { restored_from?: unknown; figure?: unknown } | null;
-  return typeof m?.restored_from === "number" || typeof m?.figure === "string";
+  const m = e.metadata as { restored_from?: unknown; figure?: unknown; field?: unknown } | null;
+  return typeof m?.restored_from === "number" || typeof m?.figure === "string" || (typeof m?.field === "object" && m.field !== null);
 };

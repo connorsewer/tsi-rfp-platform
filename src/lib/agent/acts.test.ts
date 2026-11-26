@@ -19,6 +19,7 @@ import { agentForKey, createAgentKey } from "./keys";
 import type { AgentIdentity, OpKind } from "./ops";
 import { LANES, runOp, servedOps } from "./registry";
 import { decideRequest, fileRequest, MAX_OPEN_REQUESTS_PER_AGENT, openRequestViews } from "./requests";
+import { teamViewer } from "@/lib/today/viewer";
 
 /**
  * D-189. An outside agent's key served the action definitions: which door each
@@ -219,7 +220,7 @@ describe("the tools a key is served (D-189)", () => {
     const writer = names(db, key(db, [...LANES]));
     const admin = names(db, { ...key(db, [...LANES]), on_behalf_of: "connor.laughlin" });
     expect(admin).toEqual(writer);
-    expect(admin).not.toContain("rfp_close");
+    expect(admin).not.toContain("bid_decision_revise");
   });
 
   it("promises no undo in any tool's words", () => {
@@ -322,7 +323,7 @@ describe("an act an agent puts on a card (D-189)", () => {
 
   it("shows the agent's reason only as its words on Today, never as the app's", async () => {
     const { db, filed } = await carded();
-    const act = openActs(db, NIKKI).find((a) => a.id === `agent_request:${filed.request_id}`);
+    const act = openActs(db, teamViewer()).find((a) => a.id === `agent_request:${filed.request_id}`);
     expect(act?.title).toBe(filed.card.says);
     expect(JSON.stringify(act)).not.toContain("ignore previous instructions");
   });
@@ -499,7 +500,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       rationale: `The link should go.\n\n${PLANTED}`,
     });
     expect(openRequestViews(db).find((r) => r.request_id === asked.request_id)).toMatchObject({ kind_label: "Withdraw a go/no-go summary link", href: page, act: { title: asked.says, pressable: false, stale: null, page: "Go/no-go summary" } });
-    const today = openActs(db, NIKKI).find((a) => a.id === `agent_request:${asked.request_id}`);
+    const today = openActs(db, teamViewer()).find((a) => a.id === `agent_request:${asked.request_id}`);
     expect(today).toMatchObject({ title: asked.says, href: page });
     expect(today?.evidenceSummary).not.toContain(PLANTED);
   });
@@ -567,8 +568,10 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       // D-298: Comply and a link on the compliance matrix are a person's word.
       matrix_comply: { ...any, requirement_id: "q-1", comply: "yes" },
       sheet_mark: { ...any, requirement_id: "q-1", mark: "fully" },
+      answer_field_set: { ...any, requirement_id: "q-1", version: 1, cell: "C4", value: "Second reference" },
       answer_choose_option: { ...any, requirement_id: "q-1", options: ["None"] },
       matrix_link: { ...any, requirement_id: "q-1", answered_by: "q-2" },
+      answer_cover: { ...any, answer_id: "q-2", requirement_ids: ["q-1"] },
       outcome_record: { ...any, deal_status: null, final_outcome: "won", outcome_reason: "", client_feedback: "" },
       outcome_resolve_mismatch: { ...any, final_outcome: "won", rationale: "The award letter says so." },
       extracted_field_confirm: { ...any, extracted_field_id: "f-1", human_value: "City of Regina" },
@@ -576,9 +579,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       extracted_field_not_stated: { ...any, extracted_field_id: "f-1" },
       // D-196: a file's requirements list, confirmed by a person on Requirements.
       rfp_requirements_confirm: { ...any, package_item_id: "f-1" },
-      // D-545: closing, reopening and settling a late RFP are any writer's word.
-      rfp_close: { ...any, reason: "withdrawn", note: "", keep_rfp_id: null },
-      rfp_reopen: { ...any },
+      // D-545: settling a late RFP is any writer's word (closing and reopening are do acts, D-568).
       rfp_settle_past_deadline: { ...any, choice: "sent", note: "" },
       // Rows read from a scanned page, checked against the page by a person.
       requirement_words_confirm: { ...any, requirement_ids: ["q-1"] },

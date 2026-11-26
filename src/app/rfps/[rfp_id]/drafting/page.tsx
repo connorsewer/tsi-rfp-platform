@@ -10,6 +10,7 @@ import { plainText } from "@/lib/text/rich";
 import { Spinner } from "@/components/ui/spinner";
 import { monthDay, weekdayMonthDay } from "@/lib/format/date";
 import { SheetMarks, type SheetMarksView } from "@/components/write/sheet-marks";
+import { AnswerFields, SLOT_HEADER } from "@/components/write/answer-fields";
 import { usd } from "@/lib/format/money";
 import Link from "@/components/ui/link";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -81,7 +82,7 @@ import type { AnswerFilter } from "@/lib/write/answers";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { setPersonAway } from "@/app/today/directory-actions";
 import { putBackPreview, takeBackPreview } from "@/lib/draft/take-back";
-import { setDraftingSpeedAction, applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, takeBackFirstDrafts, putBackFirstDrafts, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction, markSheetAction, clearSheetMarkAction, sheetCostAction } from "./actions";
+import { setDraftingSpeedAction, applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, takeBackFirstDrafts, putBackFirstDrafts, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction, markSheetAction, clearSheetMarkAction, sheetCostAction, setFieldAction, takeFieldOffAction, putFieldBackAction } from "./actions";
 import { BestGuessBlock, LibraryGap, WriteBestGuess } from "@/components/write/best-guess";
 import { fromGuess, guessView } from "@/lib/write/best-guess-view";
 import { blanksOf } from "@/lib/draft/blanks";
@@ -674,6 +675,8 @@ export default async function WriteAnswersPage({
                       attrs={{ "aria-label": `Answer, version ${item.version}` }}
                       bodyClassName="px-6 pt-4 pb-6"
                     >
+                      {/* D-563: beside other cells to fill, the answer's own cell is named by the buyer's header. */}
+                      {r.answer_label && <p className={`mb-1 ${SLOT_HEADER}`}>{r.answer_label}</p>}
                       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-table text-muted-foreground">
                         <span className="tabular-nums">
                           Version {item.version} ·{" "}
@@ -741,6 +744,21 @@ export default async function WriteAnswersPage({
                         </AnswerFigures>
                       </EditableBody>
                     </Card>
+
+                    {/* D-563: the row's other cells in the buyer's spreadsheet, each under the buyer's header. */}
+                    {r.fields.length > 0 && (
+                      <AnswerFields
+                        key={`fields-${r.requirement_id}`}
+                        rfpId={rfp_id}
+                        requirementId={r.requirement_id}
+                        version={detail.latestVersion ?? item.version}
+                        canWrite={canWrite && isLatest}
+                        fields={r.fields.map((f) => ({ cell: f.cell, label: f.label, value: f.value, changed: f.by && f.at ? `${actorName(f.by, rosterNames)} changed this, ${monthDay(f.at)}` : null, changedBy: f.by ? (f.by === signed.actorId ? "you" : actorName(f.by, rosterNames)) : null }))}
+                        set={setFieldAction}
+                        takeOff={takeFieldOffAction}
+                        putBack={putFieldBackAction}
+                      />
+                    )}
 
                     {/* D-423: what the library does not cover, free on every draft; a best guess fills it, for a person to keep. */}
                     {/* Once a guess is written it holds those parts as blanks, so the list goes (D-423). */}
@@ -843,7 +861,7 @@ const answerLength = (text: string) => stripMarkers(plainText(text)).length;
 
 /** D-451: the Draft row's marks as the person sees them, with who chose last and when ("Neil chose this, Nov 10"). */
 function sheetMarksView(
-  m: { mark: SheetMarksView["mark"]; mark_by: string | null; mark_at: string | null; cost: boolean | null; cost_by: string | null; cost_at: string | null; cost_label: string | null },
+  m: { mark: SheetMarksView["mark"]; mark_by: string | null; mark_at: string | null; cost: boolean | null; cost_by: string | null; cost_at: string | null; cost_label: string | null; choices: SheetMarksView["choices"] },
   rosterNames: Parameters<typeof actorName>[1],
 ): SheetMarksView {
   const latest = [m.mark ? { by: m.mark_by, at: m.mark_at } : null, m.cost !== null ? { by: m.cost_by, at: m.cost_at } : null]
@@ -851,6 +869,7 @@ function sheetMarksView(
     .sort((a, b) => b.at!.localeCompare(a.at!))[0];
   return {
     mark: m.mark,
+    choices: m.choices,
     cost: m.cost,
     cost_label: m.cost_label,
     chose: latest ? `${latest.by ? actorName(latest.by, rosterNames) : "Someone"} chose this, ${monthDay(latest.at!)}` : null,

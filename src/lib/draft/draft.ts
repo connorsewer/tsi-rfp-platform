@@ -1,4 +1,5 @@
 import { bracketMarkers } from "@/lib/draft/sentences";
+import { carriedFields } from "@/lib/write/field-values";
 import { checkboxOptions, chosenIn } from "@/lib/write/checkbox-options";
 import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
@@ -44,6 +45,8 @@ import { sha256Hex } from "@/lib/text/hash";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { listHold } from "@/lib/extract/list-gate";
 import { speedFor } from "./speed";
+import { clipAtWord } from "@/lib/text/clip";
+import { COVERED_SEARCH_MOST, coveredRows, coveredWords } from "@/lib/response/covers";
 
 /**
  * WO-draft item 2. Two phases, in order (plan §5b rule 2):
@@ -338,6 +341,8 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const basis = summaryBasis(db, input.rfp_id, requirement);
   const kind = summaryKind(requirement);
   if (kind && !basis && !kept) return { status: "skipped", reason: summaryTooSoon(kind), ...empty };
+  // D-567: the RFP rows this answer covers are part of what it answers, for retrieval and for the drafter.
+  const covered = coveredWords(coveredRows(db, input.rfp_id, requirement));
   const snapshot =
     kept ??
     (basis ? summarySnapshot(db, input.rfp_id, requirement, basis) : null) ??
@@ -345,7 +350,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       await retrieveForRequirement(db, gateway, {
         rfp_id: input.rfp_id,
         requirement_id: input.requirement_id,
-        requirement_text: requirement.requirement_text,
+        requirement_text: covered.read ? clipAtWord([requirement.requirement_text, ...covered.texts.map((t) => t.text)].join("\n"), COVERED_SEARCH_MOST) : requirement.requirement_text,
         lob: scope.lob,
         excludeLob: scope.excludeLob,
         sharedIfNeutral: scope.sharedIfNeutral,
@@ -382,6 +387,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       requirement_id: requirement.requirement_id,
       requirement_text: requirement.requirement_text,
       parent_context: parent?.requirement_text ?? null,
+      ...(covered.read ? { covered_requirements: covered.texts } : {}),
       retrieved_sources: frozen.sources,
       format_constraints: formatConstraints(requirement),
       source_standing: sourceStanding(frozen.used, ownAnswerIds(db, requirement.requirement_id), sourceNotes(db, frozen.ids), { entity: scope.bidder, lob: rfp.line_of_business }),
@@ -510,6 +516,8 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         requirement_id: input.requirement_id,
         version: (previous?.version ?? 0) + 1,
         response_text,
+        // D-563: a redraft writes the words; the row's other cells keep what a person filled in.
+        ...carriedFields(previous),
         status: routing.status,
         source_content_item_ids: cited,
         source_reference_ids: refIds,
@@ -545,6 +553,8 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         ...(titled.made ? { bold_titles_made_headings: titled.made } : {}),
         ...(revising && input.revise ? { revised_from: revising.version, notes: input.revise.notes.map(noteRecord) } : {}),
         ...draftedCheck(db, input.requirement_id, response_text),
+        // D-567: how many covered rows the draft read, of how many the answer covers, so a cut shows.
+        ...(covered.of ? { covered_read: covered.read, covered_of: covered.of } : {}),
       },
     });
 

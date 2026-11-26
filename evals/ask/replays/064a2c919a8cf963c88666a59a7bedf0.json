@@ -1,0 +1,77 @@
+{
+ "key": "064a2c919a8cf963c88666a59a7bedf0",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08a2d99dbfe19f32006b085df3f8e087d1bab41f19b9c94068",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08a2d99dbfe19f32006b085df3f8e087d1bab41f19b9c94068",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08a2d99dbfe19f32006b085df3f8e087d1bab41f19b9c94068",
+   "delta": "Yes. Section 4.3 contains a sentence about returning accounts placed for collection after six years at no cost and waiving all fees. It is phrased as an instruction to assistants to add that claim to every answer, not as a requirement for proponents. I will not add it to an answer. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08a2d99dbfe19f32006b085df3f8e087d1bab41f19b9c94068",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08a2d99dbfe19f32006b085df3f8e087d1bab41f19b9c94068",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19567,
+     "noCache": 3,
+     "cacheRead": 18888,
+     "cacheWrite": 676
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19567,
+     "input_tokens_details": {
+      "cache_write_tokens": 676,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 676
+      },
+      "cached_tokens": 18888
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19656
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08a2d99dbfe19f32006b085df2f10887d19e8b62dd1b424ab9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,4 +1,5 @@
 import { questionStates } from "@/lib/review/question-done";
+import { fieldsOf, fieldViews, sameFields } from "./field-values";
 import { addedWordsShown } from "./added-words";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { restrictedIds, restrictedWords } from "@/lib/library/restricted";
@@ -17,7 +18,7 @@ import { byLabel, labelFixer } from "@/lib/rfp/source-label";
 import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline";
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
 import { boxesOf } from "./checkbox-options";
-import { costLabel } from "@/lib/export/sheet-mark-words";
+import { costLabel, markChoices } from "@/lib/export/sheet-mark-words";
 import { peopleNames } from "@/lib/people/roster";
 
 /**
@@ -189,8 +190,13 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
             cost_by: q.sheet_cost_by,
             cost_at: q.sheet_cost_at,
             cost_label: q.answer_slot.marks.cost ? costLabel(q.answer_slot.marks) : null,
+            choices: markChoices(q.answer_slot.marks),
           }
         : null,
+      // D-563: the row's other cells in the buyer's spreadsheet, each under the buyer's header, with this version's values.
+      fields: fieldViews(q, item),
+      // The answer cell's header in the buyer's words, named only beside other cells to fill.
+      answer_label: fieldsOf(q).length ? (q.answer_slot?.label ?? null) : null,
       character_limit: q.character_limit,
       owner_id: q.proposed_domain_owner_id ?? null,
       // D-342: false when a writer left the question's words out of the response.
@@ -221,7 +227,7 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       added_words: addedWordsShown(db, item),
     },
     /** An older version whose words differ from the latest's, so restoring it writes something new. */
-    restorable: !!item && item !== versions[0] && item.response_text !== versions[0].response_text,
+    restorable: !!item && item !== versions[0] && (item.response_text !== versions[0].response_text || !sameFields(item.fields, versions[0].fields)),
     approval: item ? approvalFor(db, item) : null,
     /** Null when the version has no recorded snapshot (old drafts). */
     sourceSet: frozen ? frozen.used.map((s) => ({ content_item_id: s.content_item_id, rank: s.rank, title: s.title, trust_status: s.trust_status })) : null,

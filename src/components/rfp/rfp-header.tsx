@@ -120,7 +120,7 @@ export function RfpHeader({
   const fold: HeaderFold = {
     facts: [rfp.support_tier ? label(rfp.support_tier) : "Tier not assigned", entity !== "TSI" ? label(entity) : null].filter(Boolean).join(" · "),
     confirmHref: !closed && rfp.submission_deadline && !frame.deadlineConfirmed ? `/rfps/${rfp.rfp_id}/extraction` : null,
-    exportOffer: showExport ? { approved: frame.facts.approved, word: canTakeWord } : null,
+    exportOffer: showExport ? { drafted: frame.facts.drafted, word: canTakeWord } : null,
   };
   return (
     // D-294: on every width the frame tucks on scroll. Once the work scrolls the whole header folds away and the
@@ -192,7 +192,7 @@ export function RfpHeader({
               otherView={otherView}
             />
             {/* D-178 (Nikki, 8 Oct): one Export, whatever page is open and however much is written. D-545: at every stage. */}
-            {showExport && <ExportMenu rfpId={rfp.rfp_id} approved={frame.facts.approved} word={canTakeWord} className="@max-5xl:hidden" />}
+            {showExport && <ExportMenu rfpId={rfp.rfp_id} drafted={frame.facts.drafted} word={canTakeWord} className="@max-5xl:hidden" />}
           </span>
         </div>
         {/* `?assign=1` (Who works on it, the More menu, Today, the Your move chip) opens who's on it in place. */}

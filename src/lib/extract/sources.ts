@@ -1,20 +1,23 @@
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { jobs, package_items, requirements, source_references, workflow_events } from "@/lib/domain/schema";
+import { jobs, package_items, requirement_reads, requirements, source_references, workflow_events } from "@/lib/domain/schema";
 import { isSpreadsheet } from "./context";
 import { REMOVED_STATUS } from "./outline";
 import { replacedIds } from "@/lib/ingest/replaces";
 import type { StepKind } from "@/lib/chain/steps";
+import { listsRequirements, signetAnswer } from "@/lib/ingest/file-answer";
 
 /**
  * Which files requirements are read from.
- * A person can say per file (`package_items.requirements_source`); a file nobody chose for is read
- * when the inventory typed it a questionnaire or solicitation, or it's a spreadsheet. When no file
- * qualifies, the files nobody chose for are read, never one a person marked Not read. A Reference
- * file and an earlier copy a later file replaced are never read. Read-only.
+ * A person can say per file (`package_items.requirements_source`). A file nobody chose for is Signet's to decide: after the
+ * inventory types it, `signetAnswer` (ingest/file-answer.ts, the same function the Files pencil shows) says whether it is read.
+ * Nothing may be missed, so only an addendum and a price or submission form that is not a workbook are left out. A file nobody
+ * chose for that a read already used stays read, so a bid in flight never loses rows to this rule (item 4 S1). With this rule
+ * the fallback (the files nobody chose for, read when nothing chosen has text) rarely fires; it stays for a package whose
+ * chosen files have no text. A Reference file and an earlier copy a later file replaced are never read. Read-only.
  */
 
-/** Types the app reads for requirements on its own. Everything else (pricing form, terms) is handled elsewhere. */
+/** Types the rule before item 4 S1 read on its own, kept for an RFP read before requirement_reads were recorded. */
 const DECOMPOSE_TYPES = ["questionnaire", "solicitation"];
 
 type FileRow = Pick<
@@ -23,7 +26,7 @@ type FileRow = Pick<
 >;
 
 export interface RequirementFiles {
-  /** Read first: chosen by a person, or typed as the RFP's questions. */
+  /** Read first: chosen by a person, or Signet's answer from the type. */
   chosen: string[];
   /** Read only when nothing chosen has text: the files nobody chose for. */
   fallback: string[];
@@ -31,22 +34,38 @@ export interface RequirementFiles {
   none_marked: boolean;
 }
 
-/** Whether a file nobody chose for is read on its type. */
-function readsByType(row: Pick<FileRow, "document_type" | "original_filename" | "normalized_display_name">): boolean {
-  return DECOMPOSE_TYPES.includes(row.document_type) || isSpreadsheet(row.original_filename ?? row.normalized_display_name);
+/**
+ * What reads already used, for files nobody chose for: the ids a requirements read recorded (`requirement_reads`), or
+ * "legacy" for an RFP with rows but no recorded read, which keeps the rule it was read under.
+ */
+export type ReadBefore = ReadonlySet<string> | "legacy";
+const NONE_READ: ReadBefore = new Set<string>();
+
+/** Whether a file nobody chose for is read: Signet's answer from its type, or a read already used it. */
+function readsByType(row: FileRow, before: ReadBefore): boolean {
+  const name = row.original_filename ?? row.normalized_display_name ?? "";
+  if (before === "legacy") return DECOMPOSE_TYPES.includes(row.document_type) || isSpreadsheet(name);
+  return before.has(row.package_item_id) || listsRequirements(signetAnswer(row.document_type, name));
 }
 
-/** Which of an RFP's files requirements are read from. */
-export function requirementFilesOf(rows: FileRow[]): RequirementFiles {
+/** Which of an RFP's files requirements are read from. `before`: what reads already used (`readBefore`). */
+export function requirementFilesOf(rows: FileRow[], before: ReadBefore = NONE_READ): RequirementFiles {
   const replaced = replacedIds(rows);
   const live = rows.filter((r) => !replaced.has(r.package_item_id) && r.version_status !== "reference");
-  const chosen = live.filter((r) => r.requirements_source === true || (r.requirements_source === null && readsByType(r))).map((r) => r.package_item_id);
+  const chosen = live.filter((r) => r.requirements_source === true || (r.requirements_source === null && readsByType(r, before))).map((r) => r.package_item_id);
   const fallback = live.filter((r) => r.requirements_source === null).map((r) => r.package_item_id);
   return { chosen, fallback, none_marked: live.length > 0 && live.every((r) => r.requirements_source === false) };
 }
 
+/** The files a requirements read already used on this RFP, for `requirementFilesOf`. One indexed read. */
+export function readBefore(db: Db, rfp_id: string): ReadBefore {
+  const ids = new Set(db.selectDistinct({ id: requirement_reads.package_item_id }).from(requirement_reads).where(eq(requirement_reads.rfp_id, rfp_id)).all().map((r) => r.id));
+  if (ids.size > 0) return ids;
+  return db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get() ? "legacy" : ids;
+}
+
 export function requirementFiles(db: Db, rfp_id: string): RequirementFiles {
-  return requirementFilesOf(db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all());
+  return requirementFilesOf(db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all(), readBefore(db, rfp_id));
 }
 
 /** The ids a read will use: the chosen files, or the fallback when no chosen file exists. */
@@ -63,7 +82,7 @@ export const NONE_MARKED = "No file is marked as the RFP itself. On Files, press
  */
 export function rowsFromUnreadFiles(db: Db, rfp_id: string): Map<string, number> {
   const rows = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
-  const read = new Set(filesToRead(requirementFilesOf(rows)));
+  const read = new Set(filesToRead(requirementFilesOf(rows, readBefore(db, rfp_id))));
   const unread = new Set(rows.filter((r) => !read.has(r.package_item_id)).map((r) => r.package_item_id));
   const out = new Map<string, number>();
   if (unread.size === 0) return out;
@@ -74,7 +93,7 @@ export function rowsFromUnreadFiles(db: Db, rfp_id: string): Map<string, number>
 /** D-524: each live requirement whose citations all point at one file that is not read now, with that file. */
 export function rowsOnlyFromUnreadFiles(db: Db, rfp_id: string): Array<{ id: string; file: string }> {
   const rows = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
-  const read = new Set(filesToRead(requirementFilesOf(rows)));
+  const read = new Set(filesToRead(requirementFilesOf(rows, readBefore(db, rfp_id))));
   return rowsByFile(db, rfp_id).filter((r) => !read.has(r.file));
 }
 
@@ -115,8 +134,8 @@ function rowsByFile(db: Db, rfp_id: string): Array<{ id: string; file: string }>
 /** What "Read this file" does for one file, or why it can't: an addendum gets the addendum read, a file read for requirements gets the requirements read. */
 export type FileRead = { kind: "addendum" | "requirements"; refusal?: undefined } | { kind?: undefined; refusal: string };
 
-export function fileReadOf(db: Db, rfp_id: string, package_item_id: string, loaded?: Array<typeof package_items.$inferSelect>): FileRead {
-  // A page asking about every file passes the rows once.
+export function fileReadOf(db: Db, rfp_id: string, package_item_id: string, loaded?: Array<typeof package_items.$inferSelect>, before?: ReadBefore): FileRead {
+  // A page asking about every file passes the rows, and what reads used, once.
   const rows = loaded ?? db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
   const item = rows.find((r) => r.package_item_id === package_item_id);
   if (!item) return { refusal: "No such file on this RFP." };
@@ -124,7 +143,7 @@ export function fileReadOf(db: Db, rfp_id: string, package_item_id: string, load
   if (item.version_status === "reference") return { refusal: "A reference file is not read for anything." };
   if (!item.text_extracted_at) return { refusal: "This file has no text yet. Read the files first." };
   if (item.document_type === "addendum") return { kind: "addendum" };
-  if (requirementFilesOf(rows).chosen.includes(package_item_id)) return { kind: "requirements" };
+  if (requirementFilesOf(rows, before ?? readBefore(db, rfp_id)).chosen.includes(package_item_id)) return { kind: "requirements" };
   return { refusal: "This file is not read for requirements. Mark it Read first (the pencil on its row)." };
 }
 

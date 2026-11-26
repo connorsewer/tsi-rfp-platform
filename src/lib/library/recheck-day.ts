@@ -4,7 +4,7 @@ import { isRealDay, storedInstant } from "@/lib/time/zone";
 export const recheckDayIso = (day: string): string => `${day}T12:00:00.000Z`;
 
 /**
- * A recheck date from a document, a filename year or an import, as the instant stored (primitive obsession PR 3): a bare day by
+ * A recheck date from a document, a filename year or an import, as the instant stored: a bare day by
  * `recheckDayIso`, anything else as `readInstant` reads it on TSI's clock. Null when it reads nothing, and for a day the
  * calendar does not have ("2025-02-30" in an import cell): the entry then has no recheck date, and the import or save goes on.
  */
