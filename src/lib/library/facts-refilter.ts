@@ -2,7 +2,7 @@ import type { Db } from "@/lib/domain/db";
 import { facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
 import type { CertificationSet } from "@/lib/governance/certification-set";
-import { effectiveFacts, type FactRow } from "@/lib/governance/numbers";
+import { effectiveFacts, type FactRow } from "@/lib/facts/resolve";
 import { rawClient } from "@/lib/retrieve/fts";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { textHash32 } from "@/lib/text/hash";
