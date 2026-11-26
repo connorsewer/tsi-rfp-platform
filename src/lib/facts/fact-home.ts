@@ -6,7 +6,7 @@ import { digest } from "@/lib/actions/preview";
 import { isActionRefusal, refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
-import { fact_requests, fact_stewardship, fact_values, facts_registry, proposed_changes, requirement_gates, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { accounts, fact_requests, fact_stewardship, fact_values, facts_registry, proposed_changes, requirement_gates, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { stripMarkers } from "@/lib/export/word-tags";
 import { candidatesFor, effectiveFacts, extractNumbers, factsForRfp, matchesFact, normalizeUnit, type FactRow, type NumberMention } from "@/lib/governance/numbers";
 import { editChanges } from "@/lib/library/edit-proposals";
@@ -14,6 +14,11 @@ import { lobLabel } from "@/lib/library/labels";
 import { actorName } from "@/lib/shell/people";
 import { addFact, changeFactValue } from "./stewardship";
 import { HELD_BY, HOLDER_WORDS, HOLDERS, newFactRow, proposalOf, proposeFact, proposeRefusal, SAID_BY_MAX, STATEMENT_MAX, type Holder } from "./propose";
+import { questionDetails, questionFlag, type QuestionDetails } from "./questions";
+import { answerUndoPreview, FACT_REQUEST_DECIDED, undoFactAnswer } from "./request-undo";
+import { appendEvent } from "@/lib/actions/events";
+import type { Principal } from "@/lib/actions/principal";
+import { txDb } from "@/lib/domain/tx";
 import { peopleNames } from "@/lib/people/roster";
 
 /**
@@ -117,7 +122,7 @@ export function touchedFacts(db: Db, change_id: string): TouchedFact[] {
   });
 }
 
-export type FactHomeResult = { ok: true; message: string } | { ok: false; message: string };
+export type FactHomeResult = { ok: true; message: string; /** D-513: the answer's correlation, for Undo on the page's toast. */ batch?: string } | { ok: false; message: string; /** D-513: the certification check flagged the value given; pressing again with `vouched` adds it. */ flagged?: string };
 
 function setValue(db: Db, input: { fact_id: string; scope: "rfp" | "line_of_business"; scope_id: string; value_text: string; value_number: number; reason: string; actor_id: string; rfp_id: string }) {
   const row = { value_text: input.value_text, value_number: input.value_number, reason: input.reason, set_by: input.actor_id, set_at: new Date().toISOString() };
@@ -179,6 +184,8 @@ export interface FactRequestRow {
   requested_at: string;
   /** D-194 3e: a fact nobody has registered yet, proposed on a gate, and what holds it. */
   proposed: { /** Null when the proposal's record doesn't say; it can only be closed then. */ holder: Holder | null; holder_words: string; /** "Held by TSI": the words the registry will keep. */ held_by: string; said_by: string | null } | null;
+  /** D-513: a fact read in sent bids, asked of a department. `asked` is the suggested value; `label` its name. */
+  question: (QuestionDetails & { department_id: string | null; department: string | null; /** The certification check on the suggested value. */ flag: string | null }) | null;
 }
 
 /** Requests waiting on the people who keep the facts, oldest first, for the Facts page. */
@@ -186,46 +193,103 @@ export function openFactRequests(db: Db): FactRequestRow[] {
   const rows = db.select().from(fact_requests).where(eq(fact_requests.status, "open")).orderBy(asc(fact_requests.requested_at)).all();
   if (!rows.length) return [];
   const facts = new Map(db.select().from(facts_registry).where(inArray(facts_registry.fact_id, rows.map((r) => r.fact_id))).all().map((f) => [f.fact_id, f]));
+  const details = questionDetails(db, rows.filter((r) => r.origin === "question").map((r) => r.fact_id));
   const names = roster(db);
   return rows.flatMap((r): FactRequestRow[] => {
     const f = facts.get(r.fact_id);
-    const row = { request_id: r.request_id, fact_id: r.fact_id, asked: r.value_text, reason: r.reason, requested_by: actorName(r.requested_by, names), requested_at: r.requested_at };
+    const row = { request_id: r.request_id, fact_id: r.fact_id, asked: r.value_text, reason: r.reason, requested_by: actorName(r.requested_by, names), requested_at: r.requested_at, question: null };
     if (!f) {
-      // A proposed fact has no registry row until a super admin adds it.
+      // A proposed fact or a question has no registry row until someone adds it.
       const p = proposalOf(db, r.fact_id);
       if (!p) return [];
+      if (!isActionRefusal(p) && p.kind === "question") {
+        const d = details.get(r.fact_id) ?? { bids: 0, differ: false, why: null, seen: [] };
+        return [{ ...row, label: p.label, value_text: "", proposed: null, question: { ...d, department_id: p.department_id, department: p.department, flag: r.value_text ? questionFlag(db, r.value_text) : null } }];
+      }
       // A proposal that doesn't say what holds it stays listed, so a super admin can close it; adding it refuses.
-      const proposed = isActionRefusal(p) ? { holder: null, holder_words: "Not recorded", held_by: "What holds it was not recorded", said_by: null } : { ...p, holder_words: HOLDER_WORDS[p.holder], held_by: HELD_BY[p.holder] };
+      const proposed = isActionRefusal(p) ? { holder: null, holder_words: "Not recorded", held_by: "What holds it was not recorded", said_by: null } : { holder: p.holder, said_by: p.said_by, holder_words: HOLDER_WORDS[p.holder], held_by: HELD_BY[p.holder] };
       return [{ ...row, label: "New fact", value_text: "", proposed }];
     }
     return [{ ...row, label: f.label, value_text: f.value_text, proposed: null }];
   });
 }
 
-/** The steward's answer: apply the value, or close it (not wanted). */
-export function decideFactRequest(db: Db, input: { request_id: string; decision: "apply" | "dismiss"; actor_id: string }): FactHomeResult {
+/** Who answers a question keeps the fact: the People row behind their sign-in, or nobody when they have none. */
+const personOfActor = (db: Db, actor_id: string) => db.select({ person_id: accounts.person_id }).from(accounts).where(eq(accounts.actor_id, actor_id)).get()?.person_id ?? null;
+
+export interface DecideInput {
+  request_id: string;
+  decision: "apply" | "dismiss";
+  /** D-513: the value a person gives when they answer a question; the suggested value when left out. Only a question takes one. */
+  value_text?: string | null;
+  /** D-513: the person has read the certification flag on their value and still vouches for it. */
+  vouched?: boolean | null;
+  actor_id: string;
+  /** The act's correlation and how it arrived, so Undo this turn finds the answer. */
+  correlation_id?: string;
+  via?: Principal["via"];
+}
+
+
+/**
+ * The answer to a request: apply it (a value change, a proposed fact, or a question's fact), or close it. The fact, the
+ * request's status and the event land in one transaction, so a refused add leaves the request open.
+ */
+export function decideFactRequest(db: Db, input: DecideInput): FactHomeResult {
   const r = db.select().from(fact_requests).where(eq(fact_requests.request_id, input.request_id)).get();
   if (!r || r.status !== "open") return { ok: false, message: "That request was already answered. Reload to see the answer." };
   const proposed = proposalOf(db, r.fact_id);
   if (input.decision === "apply" && proposed && isActionRefusal(proposed)) return proposed;
   const known = proposed && !isActionRefusal(proposed) ? proposed : null;
-  if (input.decision === "apply" && known) {
-    // D-194 3e: the person's words become the fact's name; what holds it, its value.
-    const row = newFactRow(r.value_text, known.holder);
-    const made = addFact(db, { ...row, where: r.reason ?? "Proposed on a gate", owner_id: null, actor_id: input.actor_id });
-    if (!made.ok) return made;
-  } else if (input.decision === "apply") {
-    const changed = changeFactValue(db, { fact_id: r.fact_id, value_text: r.value_text, where: r.reason ?? "Asked for from an answer edit", actor_id: input.actor_id });
-    if (!changed.ok) return changed;
-  }
-  db.transaction((tx) => {
+  const question = known?.kind === "question" ? known : null;
+  const given = input.value_text?.trim() ?? "";
+  if (given && !question) return { ok: false, message: "Only a question from sent bids takes a value of your own." };
+  const value = question && given ? given : r.value_text;
+  if (input.decision === "apply" && question && !value) return { ok: false, message: `Give the value for ${question.label} first.` };
+  const flag = input.decision === "apply" && question ? questionFlag(db, value) : null;
+  // A flagged claim is never added on one press: the person reads the flag, then vouches or changes the value. Never a
+  // refusal: "TSI does not hold HITRUST" is a true fact the check also flags.
+  if (flag && !input.vouched) return { ok: false, message: `The certification check flagged this value: ${flag} Change it, or add it anyway if you vouch for it.`, flagged: flag };
+  const by = { actor_id: input.actor_id, correlation_id: input.correlation_id ?? randomUUID(), via: input.via ?? "button" };
+
+  const out = db.transaction((t): FactHomeResult => {
+    const tx = txDb(t);
+    let added: string | null = null;
+    if (input.decision === "apply" && question) {
+      const bids = questionDetails(tx, [r.fact_id]).get(r.fact_id)?.bids ?? 0;
+      const where = `Answered by ${actorName(input.actor_id, roster(tx))}; seen in ${bids} sent ${bids === 1 ? "bid" : "bids"}`;
+      const made = addFact(tx, { label: question.label, value_text: value, where, owner_id: personOfActor(tx, input.actor_id), actor_id: input.actor_id });
+      if (!made.ok) return made;
+      added = made.fact_id ?? null;
+    } else if (input.decision === "apply" && known?.kind === "gate") {
+      // D-194 3e: the person's words become the fact's name; what holds it, its value.
+      const row = newFactRow(r.value_text, known.holder);
+      const made = addFact(tx, { ...row, where: r.reason ?? "Proposed on a gate", owner_id: null, actor_id: input.actor_id });
+      if (!made.ok) return made;
+      added = made.fact_id ?? null;
+    } else if (input.decision === "apply") {
+      const changed = changeFactValue(tx, { fact_id: r.fact_id, value_text: r.value_text, where: r.reason ?? "Asked for from an answer edit", actor_id: input.actor_id });
+      if (!changed.ok) return changed;
+    }
     tx.update(fact_requests)
       .set({ status: input.decision === "apply" ? "applied" : "dismissed", decided_by: input.actor_id, decided_at: new Date().toISOString() })
       .where(eq(fact_requests.request_id, r.request_id))
       .run();
-    recordEvent(tx, { correlation_id: randomUUID(), event_type: "fact.request_decided", actor_type: "user", actor_id: input.actor_id, rfp_id: r.rfp_id, related_object_type: "fact", related_object_id: r.fact_id, metadata: { request_id: r.request_id, decision: input.decision, value_text: r.value_text } });
+    appendEvent(tx, by, {
+      event_type: FACT_REQUEST_DECIDED,
+      rfp_id: r.rfp_id,
+      related_object_type: "fact",
+      related_object_id: r.fact_id,
+      metadata: { request_id: r.request_id, decision: input.decision, value_text: value, origin: r.origin ?? null, added_fact_id: added, flag },
+    });
+    return { ok: true, message: "" };
   });
-  if (proposed) return { ok: true, message: input.decision === "apply" && known ? `Added ${newFactRow(r.value_text, known.holder).label} to the registry. Gates read it the next time they are read.` : "Closed the proposal. Nothing was added." };
+  if (!out.ok) return out;
+  if (question) {
+    if (input.decision === "dismiss") return { ok: true, message: `Closed the question on ${question.label}. Nothing was added.`, batch: by.correlation_id };
+    return { ok: true, message: `Added ${question.label}: ${value}. You keep it, checked today.${flag ? ` The certification check flagged it: ${flag}` : ""}`, batch: by.correlation_id };
+  }
+  if (proposed) return { ok: true, message: input.decision === "apply" && known?.kind === "gate" ? `Added ${newFactRow(r.value_text, known.holder).label} to the registry. Gates read it the next time they are read.` : "Closed the proposal. Nothing was added." };
   return { ok: true, message: input.decision === "apply" ? `Changed to ${r.value_text}.` : "Closed the request. The fact keeps its value." };
 }
 
@@ -326,20 +390,35 @@ export function removeValuePreview(db: Db, input: { fact_id: string; scope: "rfp
   };
 }
 
-/** A card for the steward's answer to a request: apply its value, or close it. */
-export function requestPreview(db: Db, input: { request_id: string; decision: "apply" | "dismiss" }): Preview {
+/** A card for the answer to a request: apply its value, or close it. */
+export function requestPreview(db: Db, input: { request_id: string; decision: "apply" | "dismiss"; value_text?: string | null }): Preview {
   const r = db.select().from(fact_requests).where(eq(fact_requests.request_id, input.request_id)).get();
   if (!r || r.status !== "open") return nope("That request was already answered. Reload to see the answer.");
   const proposed = proposalOf(db, r.fact_id);
   if (proposed && isActionRefusal(proposed) && input.decision === "apply") return proposed;
-  if (proposed) {
-    const asker = actorName(r.requested_by, roster(db));
-    const known = isActionRefusal(proposed) ? null : proposed;
-    const label = known ? newFactRow(r.value_text, known.holder).label : r.value_text.replace(/\.$/, "");
+  const known = proposed && !isActionRefusal(proposed) ? proposed : null;
+  const given = input.value_text?.trim() ?? "";
+  if (given && known?.kind !== "question") return nope("Only a question from sent bids takes a value of your own.");
+  const versions = { [`fact_requests:${r.request_id}`]: digest(r.status, r.value_text) };
+  if (known?.kind === "question") {
+    const value = given || r.value_text;
+    if (input.decision === "apply" && !value) return nope(`Give the value for ${known.label} first.`);
+    const flag = input.decision === "apply" ? questionFlag(db, value) : null;
+    const bids = questionDetails(db, [r.fact_id]).get(r.fact_id)?.bids ?? 0;
     return {
-      says: input.decision === "apply" && known ? `Add “${label}” to the registry (${HELD_BY[known.holder].toLowerCase()}), as ${asker} proposed` : `Close ${asker}'s proposal of “${label}”, adding nothing`,
-      shows: { fact: label, holds_it: known ? HOLDER_WORDS[known.holder] : null, said_by: known?.said_by ?? null, proposed_by: asker, why: r.reason },
-      versions: { [`fact_requests:${r.request_id}`]: digest(r.status, r.value_text) },
+      says: input.decision === "apply" ? `Add ${known.label} as a fact, with the value on this card, kept by you and checked today` : `Close the question on ${known.label}, adding nothing`,
+      shows: { fact: known.label, value, department: known.department, seen_in_bids: bids, ...(flag ? { certification_check: flag } : {}) },
+      versions,
+    };
+  }
+  if (known || proposed) {
+    const asker = actorName(r.requested_by, roster(db));
+    const gate = known?.kind === "gate" ? known : null;
+    const label = gate ? newFactRow(r.value_text, gate.holder).label : r.value_text.replace(/\.$/, "");
+    return {
+      says: input.decision === "apply" && gate ? `Add “${label}” to the registry (${HELD_BY[gate.holder].toLowerCase()}), as ${asker} proposed` : `Close ${asker}'s proposal of “${label}”, adding nothing`,
+      shows: { fact: label, holds_it: gate ? HOLDER_WORDS[gate.holder] : null, said_by: gate?.said_by ?? null, proposed_by: asker, why: r.reason },
+      versions,
     };
   }
   const fact = db.select().from(facts_registry).where(eq(facts_registry.fact_id, r.fact_id)).get();
@@ -348,7 +427,7 @@ export function requestPreview(db: Db, input: { request_id: string; decision: "a
   return {
     says: input.decision === "apply" ? `Change ${fact.label} from ${fact.value_text} to ${r.value_text} in the registry, as ${asker} asked` : `Close ${asker}'s request to change ${fact.label} to ${r.value_text}, keeping ${fact.value_text}`,
     shows: { fact: fact.label, registry: fact.value_text, asked: r.value_text, asked_by: asker, why: r.reason },
-    versions: { [`fact_requests:${r.request_id}`]: digest(r.status, r.value_text), ...registryVersion(fact) },
+    versions: { ...versions, ...registryVersion(fact) },
   };
 }
 
@@ -421,15 +500,42 @@ export const FACT_HOME_ACTIONS = {
   }),
   fact_request_decide: defineAction({
     name: "fact_request_decide",
-    title: "Answer a request to update a fact",
-    describe: "Answers a request to update a fact the person keeps, applying it or dismissing it.",
+    title: "Answer a request or question about a fact",
+    describe: "Answers a request to update a fact, a proposed fact, or a question from sent bids, with the person's own value for a question.",
+    class: "do",
+    who: "writer",
+    // A person presses it, never Ask on its own: a fact is TSI's record on a person's word. Its way back is the next act.
+    undo: "none",
+    back: { act: "fact_request_undo" },
+    input: z.object({
+      request_id: z.string().min(1).describe("The request's id, from Facts."),
+      decision: z.enum(["apply", "dismiss"]),
+      value_text: z.string().trim().max(2000).nullish().describe("For a question only: the value the person gives, or null to keep the suggested value."),
+      vouched: z.boolean().nullish().describe("For a question only: true when the person has read the certification flag on the value and still adds it, or null when nothing was flagged."),
+    }),
+    // Both are the person's on Ask's card: their own value, and whether they add a flagged one anyway.
+    editable: ["value_text", "vouched"],
+    refresh: () => ["/content/facts"],
+    preview: (i, { db }) => requestPreview(db, i),
+    lasting: "The answer stands, and a fact it added reaches every draft, until someone takes it back with Undo.",
+    run: (i, { db, principal }) => decideFactRequest(db, { ...i, actor_id: principal.actor_id, correlation_id: principal.correlation_id, via: principal.via }),
+  }),
+  /** D-513. Undo of an answer: the request opens again, and a fact it added goes, through D-539's delete. */
+  fact_request_undo: defineAction({
+    name: "fact_request_undo",
+    title: "Take back an answer to a fact request",
+    describe: "Opens a fact request or question again, and removes the fact its answer added.",
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ request_id: z.string().min(1).describe("The request's id, from Facts."), decision: z.enum(["apply", "dismiss"]) }),
+    back: { act: "fact_request_decide" },
+    input: z.object({ batch: z.string().min(1).describe("The answer's batch, from fact_request_decide's result.") }),
     refresh: () => ["/content/facts"],
-    preview: (i, { db }) => requestPreview(db, i),
-    lasting: "The request is answered for good, and an applied value reaches every RFP.",
-    run: (i, { db, principal }) => decideFactRequest(db, { ...i, actor_id: principal.actor_id }),
+    preview: (i, { db }) => answerUndoPreview(db, i),
+    lasting: "The request is open again; answering it again puts the fact back.",
+    run: (i, { db, principal }) => {
+      const r = undoFactAnswer(db, principal, i);
+      return r.ok ? { ok: true as const, message: r.message } : nope(r.message);
+    },
   }),
 };

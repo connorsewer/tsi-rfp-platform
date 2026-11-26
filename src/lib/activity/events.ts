@@ -289,6 +289,8 @@ const EVENT_LABEL: Record<string, string> = {
   "fact.value_kept": "Fact value kept for one RFP",
   "fact.update_requested": "Fact update requested",
   "fact.request_decided": "Fact request decided",
+  "fact.request_reopened": "Fact request opened again",
+  "fact.question_loaded": "Fact question asked",
   "fact.new_proposed": "New fact proposed",
   "fact.new_withdrawn": "Proposed fact withdrawn",
   "document_import.uploaded": "Word copy uploaded",
