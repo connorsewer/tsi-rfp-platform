@@ -409,17 +409,16 @@ export function FactsRegistryView({
                   </TableCell>
                   {keeping ? (
                     <>
-                      {ownerColumn && <TableCell top hide="3xl" className="max-w-0 py-1.5"><keeping.pickers.OwnerPick factId={r.fact_id} label={r.label} steward={r.steward} people={people} /></TableCell>}
-                      {checkedColumn && <TableCell top hide="4xl" className="max-w-0 py-1.5"><keeping.pickers.CheckedPick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} /></TableCell>}
-                      {/* L-34: a date never wraps. The next check and its cycle share one line; the cycle gives up its room first. */}
+                      {ownerColumn && <TableCell top hide="3xl" className="max-w-0"><keeping.pickers.OwnerPick factId={r.fact_id} label={r.label} steward={r.steward} people={people} /></TableCell>}
+                      {checkedColumn && <TableCell top hide="4xl" className="max-w-0"><keeping.pickers.CheckedPick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} /></TableCell>}
+                      {/* L-34: a date never wraps. The cycle takes its own line under the date, as the fact's source does under its
+                          name, so the cell never cuts either one. */}
                       {nextColumn && (
-                        <TableCell top hide="2xl" className="max-w-0 py-1.5">
-                          <span className="flex h-7 min-w-0 items-center gap-1.5 whitespace-nowrap">
-                            {/* D-576: on Never the cycle picker alone says it, so "Never" is not said twice. */}
-                            {!(r.steward.review_every_days === null && r.steward.checked_at) && <span className="shrink-0"><NextCheck steward={r.steward} /></span>}
-                            <span className={cn("text-meta text-muted-foreground", r.steward.review_every_days === null ? "shrink-0" : "min-w-0")}>
-                              <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} />
-                            </span>
+                        <TableCell top hide="2xl" className="max-w-0">
+                          {/* D-576: on Never the cycle picker alone says it, so "Never" is not said twice. */}
+                          {!(r.steward.review_every_days === null && r.steward.checked_at) && <NextCheck steward={r.steward} />}
+                          <span className="block min-w-0 text-meta text-muted-foreground">
+                            <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} />
                           </span>
                         </TableCell>
                       )}
