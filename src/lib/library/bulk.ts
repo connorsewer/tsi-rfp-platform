@@ -32,6 +32,7 @@ export type BulkResult =
   | { ok: true; batch_id: string; changed: number; skipped: number; message: string }
   | { ok: false; message: string };
 
+/** The "bulk-" prefix is load-bearing: library_bulk_undo sends these ids to undoBulkChange and any other id to undoKeeping. Change both together. */
 export const newBatchId = () => `bulk-${randomUUID()}`;
 
 
