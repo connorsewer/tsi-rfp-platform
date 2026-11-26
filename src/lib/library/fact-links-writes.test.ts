@@ -153,7 +153,7 @@ const health = (db: Db) => (db.select().from(settings).where(eq(settings.key, "b
 describe("link rules", () => {
   it("the links of a fixed set of answers are the ones recorded for LINK_RULES", () => {
     const db = openDb(":memory:");
-    for (const person_id of ["neil", "approver.one"]) db.insert(people).values({ person_id, name: person_id }).onConflictDoNothing().run();
+    for (const person_id of ["writer.one", "approver.one"]) db.insert(people).values({ person_id, name: person_id }).onConflictDoNothing().run();
     seedCertifications(db, { owner_id: null, actor_id: "approver.one", apply: true });
     const bodies: Record<string, string> = {
       soc: "TSI holds a SOC 2 Type II report and a SOC2 bridge letter.",

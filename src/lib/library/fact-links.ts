@@ -189,7 +189,11 @@ function bringLinksUpToDate(db: Db, ids?: readonly string[]): LinksRefresh {
 export interface LinksRefresh {
   /** The answers whose links changed. */
   changed: string[];
-  /** Of those, the answers whose links were made for older text: a save that changed the words skipped its refresh. */
+  /**
+   * Of those, the answers whose links were made for older text: a save that changed the words skipped
+   * its refresh. An answer that had no links cannot show this, so during the one quiet check under new
+   * rules a skipped refresh on such an answer goes unreported; the next check reports it.
+   */
   older_text: string[];
 }
 
