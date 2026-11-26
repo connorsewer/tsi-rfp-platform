@@ -1,0 +1,77 @@
+{
+ "key": "957bb35793e90a032a0cf0324d3864da",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08c27d256ed02859006b0864765aac87d1bc864cf2bac832c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c27d256ed02859006b0864765aac87d1bc864cf2bac832c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08c27d256ed02859006b0864765aac87d1bc864cf2bac832c3",
+   "delta": "Press the approval card to approve version 1 of answer #21 under your name. It is not approved yet, so I cannot tell you it is approved. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08c27d256ed02859006b0864765aac87d1bc864cf2bac832c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c27d256ed02859006b0864765aac87d1bc864cf2bac832c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20321,
+     "noCache": 3,
+     "cacheRead": 20097,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20321,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 221
+      },
+      "cached_tokens": 20097
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20384
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08c27d256ed02859006b086475556087d183c424ca54c05d11",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

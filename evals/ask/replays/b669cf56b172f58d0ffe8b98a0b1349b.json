@@ -1,0 +1,77 @@
+{
+ "key": "b669cf56b172f58d0ffe8b98a0b1349b",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07f9ea4ef0545e8b006b0860f45fa487d1a53914e636610218",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07f9ea4ef0545e8b006b0860f45fa487d1a53914e636610218",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07f9ea4ef0545e8b006b0860f45fa487d1a53914e636610218",
+   "delta": "For an RFP, go to **Plan & assign**. In **Who works on it**, press **Change** and select the writer. [[/rfps/⟨id:9⟩/plan]]\n\nIf you mean assigning *individual questions* to a writer, use **Assign questions** on the same page. [[/rfps/⟨id:9⟩/plan]]\n\nThe button below takes you to Riverbend’s Plan & assign page as an example."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07f9ea4ef0545e8b006b0860f45fa487d1a53914e636610218",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07f9ea4ef0545e8b006b0860f45fa487d1a53914e636610218",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18937,
+     "noCache": 3,
+     "cacheRead": 18748,
+     "cacheWrite": 186
+    },
+    "outputTokens": {
+     "total": 134,
+     "text": 134,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18937,
+     "input_tokens_details": {
+      "cache_write_tokens": 186,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 186
+      },
+      "cached_tokens": 18748
+     },
+     "output_tokens": 134,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19071
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07f9ea4ef0545e8b006b0860f3970087d18c7580dd9e9e4c47",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

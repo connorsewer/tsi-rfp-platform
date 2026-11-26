@@ -237,6 +237,19 @@ const CASES: Record<
     input: (s) => ({ rfp_id: s.rfp_id, passage_id: "p-cover" }),
   },
   requirement_edit: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, text: "Name three client references.", label: "4.2", mandatory_level: "scored", kind: "question", heading_level: null }) },
+  answer_field_off: {
+    before: async (s) => {
+      s.db.update(S.requirements).set({ answer_slot: { sheet: "References", cell: "B4", label: "REFERENCE #1", fields: [{ cell: "C4", label: "REFERENCE #2" }, { cell: "D4", label: "REFERENCE #3" }] } }).where(eq(S.requirements.requirement_id, s.references.requirement_id)).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, cell: "D4" }),
+  },
+  // D-563: a field set on a pressed card saves the answer's next version, which Undo withdraws; the answer before is the answer again.
+  answer_field_set: {
+    before: async (s) => {
+      s.db.update(S.requirements).set({ answer_slot: { sheet: "Pricing", cell: "B4", label: "COMMENT", fields: [{ cell: "C4", label: "Fee Structure & Rate" }] } }).where(eq(S.requirements.requirement_id, s.collections.requirement_id)).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, version: 1, cell: "C4", value: "18% of what we collect" }),
+  },
   requirement_set_kinds: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.pricing.requirement_id], kind: "heading", heading_level: 2 }) },
   requirement_set_kinds_each: {
     input: (s) => ({ rfp_id: s.rfp_id, marks: [{ kind: "boilerplate", requirement_ids: [s.pricing.requirement_id] }, { kind: "instruction", requirement_ids: [s.phones.requirement_id] }] }),
