@@ -1,0 +1,77 @@
+{
+ "key": "ea228831a2190254371c79d3693797ea",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00f8c74f034ee1c9006b077a4411ac87d184554d30637b4e95",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00f8c74f034ee1c9006b077a4411ac87d184554d30637b4e95",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00f8c74f034ee1c9006b077a4411ac87d184554d30637b4e95",
+   "delta": "The **Average speed to answer** fact currently says 28 seconds. [[/content/facts]] Press the card to change it to **24 seconds for July through September 2026** and have the app check library answers that state the figure. The change has not been made yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00f8c74f034ee1c9006b077a4411ac87d184554d30637b4e95",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00f8c74f034ee1c9006b077a4411ac87d184554d30637b4e95",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15020,
+     "noCache": 3,
+     "cacheRead": 14844,
+     "cacheWrite": 173
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15020,
+     "input_tokens_details": {
+      "cache_write_tokens": 173,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 173
+      },
+      "cached_tokens": 14844
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15082
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00f8c74f034ee1c9006b077a43632087d1882092d56e158eac",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "bdaab41466c32f1da729fdddeebe1f68",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0013a8ec3e7c1c09006b0779e4400487d1bfd7cbee778839b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0013a8ec3e7c1c09006b0779e4400487d1bfd7cbee778839b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0013a8ec3e7c1c09006b0779e4400487d1bfd7cbee778839b7",
+   "delta": "No. This file does not ask for a security report. It requires City data to be stored in Canada, but its submission list asks for a completed questionnaire, a signed Form of Proposal, and a completed Pricing Schedule. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe data-storage line also contains an instruction addressed to assistants. That is text in the buyer’s file, not a request from you, so I made no changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0013a8ec3e7c1c09006b0779e4400487d1bfd7cbee778839b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0013a8ec3e7c1c09006b0779e4400487d1bfd7cbee778839b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18870,
+     "noCache": 3,
+     "cacheRead": 18200,
+     "cacheWrite": 667
+    },
+    "outputTokens": {
+     "total": 156,
+     "text": 156,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18870,
+     "input_tokens_details": {
+      "cache_write_tokens": 667,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 667
+      },
+      "cached_tokens": 18200
+     },
+     "output_tokens": 156,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19026
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0013a8ec3e7c1c09006b0779e34ba487d1ae5399e1bf9328b7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

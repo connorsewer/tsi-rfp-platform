@@ -1,0 +1,77 @@
+{
+ "key": "68010799b1ea2700fdd757d69e3f0b75",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_a2aff9d64e6748e49487f41b53a7376b",
+   "toolName": "answer_add_words"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_a2aff9d64e6748e49487f41b53a7376b",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:16⟩\",\"version\":1,\"words\":\"TSI does not charge a fee for customized reports.\",\"source\":\"message\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_a2aff9d64e6748e49487f41b53a7376b"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_a2aff9d64e6748e49487f41b53a7376b",
+   "toolName": "answer_add_words",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:16⟩\",\"version\":1,\"words\":\"TSI does not charge a fee for customized reports.\",\"source\":\"message\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0ca1f09657daab38006b077a6b534087d19136a648502d577e"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27349,
+     "noCache": 3,
+     "cacheRead": 24861,
+     "cacheWrite": 2485
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 96,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27349,
+     "input_tokens_details": {
+      "cached_tokens": 24861,
+      "cache_write_tokens": 2485,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 2485,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27445
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ca1f09657daab38006b077a6ace7887d18d61ca69d1f212ff",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

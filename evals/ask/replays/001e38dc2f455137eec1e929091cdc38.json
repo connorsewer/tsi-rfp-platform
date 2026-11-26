@@ -1,0 +1,77 @@
+{
+ "key": "001e38dc2f455137eec1e929091cdc38",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_196d6067782a4adca33192ed13239134",
+   "toolName": "page_open"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_196d6067782a4adca33192ed13239134",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/plan\",\"row\":\"\",\"card\":\"Who works on it\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_196d6067782a4adca33192ed13239134"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_196d6067782a4adca33192ed13239134",
+   "toolName": "page_open",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/plan\",\"row\":\"\",\"card\":\"Who works on it\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a9097fc1bddd679006b077a274f0c87d18385d67fb5174aea"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20454,
+     "noCache": 3,
+     "cacheRead": 19672,
+     "cacheWrite": 779
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20454,
+     "input_tokens_details": {
+      "cached_tokens": 19672,
+      "cache_write_tokens": 779,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 779,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20512
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a9097fc1bddd679006b077a26d75487d18fc20a8a5cb46a27",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

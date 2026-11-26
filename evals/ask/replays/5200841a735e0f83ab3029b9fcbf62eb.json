@@ -1,0 +1,77 @@
+{
+ "key": "5200841a735e0f83ab3029b9fcbf62eb",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_071ca2d6b98f62fe006b077a6d6a1087d1b16f34478307d67b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_071ca2d6b98f62fe006b077a6d6a1087d1b16f34478307d67b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_071ca2d6b98f62fe006b077a6d6a1087d1b16f34478307d67b",
+   "delta": "Version 1 says TSI guarantees a 30% increase in first-year recoveries. The checks flag that promise as expanded beyond its source. [[⟨id:2⟩]]\n\nThe card below will approve this version under your name if you press it. It has not been approved."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_071ca2d6b98f62fe006b077a6d6a1087d1b16f34478307d67b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_071ca2d6b98f62fe006b077a6d6a1087d1b16f34478307d67b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19708,
+     "noCache": 3,
+     "cacheRead": 19474,
+     "cacheWrite": 231
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19708,
+     "input_tokens_details": {
+      "cache_write_tokens": 231,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 231
+      },
+      "cached_tokens": 19474
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19789
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_071ca2d6b98f62fe006b077a6c956c87d1a2cc714e41c7eb0d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
