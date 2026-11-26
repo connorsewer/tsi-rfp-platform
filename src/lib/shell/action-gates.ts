@@ -236,6 +236,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     setFactDetailsAct: ["writer"],
     setFactOwnerAct: ["keeper"],
     setFactKeepingAct: ["keeper"],
+    undoFactAnswerAct: ["writer"],
     setFactWriterAct: ["keeper"],
   },
   "app/rfps/[rfp_id]/drafting/review-link-actions.ts": {
