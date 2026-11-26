@@ -24,6 +24,9 @@ import { monthDay, monthDayYear } from "@/lib/format/date";
 import { ROLE } from "@/lib/design/roles";
 import { registryFacts } from "@/lib/facts/registry-facts";
 import { FactProposals } from "./fact-proposals";
+import { ClosedQuestions, FactQuestions } from "./fact-questions";
+import type { ClosedQuestion } from "@/lib/facts/questions";
+import type { FactRequestRow } from "@/lib/facts/fact-home";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
@@ -101,7 +104,10 @@ export function FactsRegistryView({
   asks,
   add,
   keeping,
+  questions = [],
+  closed = [],
   summary = "line",
+  mine = [],
 }: {
   rfpId: string | null;
   rows: RegistryRow[];
@@ -117,9 +123,18 @@ export function FactsRegistryView({
   keeping?: { canEdit: boolean; pickers: KeepingPickers };
   /** "none" when the page's title row already says the count line. */
   summary?: "line" | "none";
+  /** D-513: Library › Facts's questions from sent bids, each for a department, and the departments the person is in. */
+  questions?: FactRequestRow[];
+  mine?: string[];
+  /** D-513: questions closed as "Not a fact we keep", each with Undo. */
+  closed?: ClosedQuestion[];
 }) {
   const [p, setP] = useQueryStates({ proof: parseAsString, check: parseAsString, owner: parseAsString, cycle: parseAsString, sort: parseAsString, q: parseAsString, used: parseAsString, view: parseAsString, ev: parseAsString }, { history: "replace" });
   const proposed = p.view === "proposed";
+  const asking = p.view === "questions" && questions.length > 0;
+  const closing = p.view === "closed" && closed.length > 0;
+  // Either list of questions hides the facts' own filters, sort and CSV.
+  const onQuestions = asking || closing;
   const [cursor, setCursor] = useState<string | null>(null);
   const findRef = useRef<HTMLInputElement>(null);
   const zone = useZone();
@@ -215,35 +230,39 @@ export function FactsRegistryView({
         {summary === "line" && <p className={ROLE.count}>{usedHere ? registryFacts(rows.filter((r) => r.used.length > 0), "used in this RFP") : registryFacts(rows)}</p>}
         <div className="flex flex-wrap items-center gap-2">
           {/* Rule 7: a facet with one value is not drawn, unless it is the one filtering. */}
-          {(proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
-          {(checks.length > 1 || p.check) && <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />}
-          {keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Expert" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} anyLabel="All experts" count={(v) => filterFacts(rows, { ...list, owner: v }).length} />}
-          {keeping && (cycles.length > 1 || p.cycle) && <FacetMenu name="Cycle" value={p.cycle} options={cycles} onChange={(v) => void setP({ cycle: v, view: null })} labelFor={cycleLabel} count={(v) => filterFacts(rows, { ...list, cycle: v }).length} />}
+          {!onQuestions && (proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
+          {!onQuestions && (checks.length > 1 || p.check) && <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />}
+          {!onQuestions && keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Expert" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} anyLabel="All experts" count={(v) => filterFacts(rows, { ...list, owner: v }).length} />}
+          {!onQuestions && keeping && (cycles.length > 1 || p.cycle) && <FacetMenu name="Cycle" value={p.cycle} options={cycles} onChange={(v) => void setP({ cycle: v, view: null })} labelFor={cycleLabel} count={(v) => filterFacts(rows, { ...list, cycle: v }).length} />}
           {/* Rule 16: the used-here and proposed toggles are items of one facet menu, not bordered buttons. */}
-          {(rfpId || proposals.length > 0 || proposed) && (
+          {(rfpId || proposals.length > 0 || proposed || questions.length > 0 || closed.length > 0) && (
             <FacetMenu
               name="Show"
-              value={proposed ? "proposed" : usedHere ? "used" : null}
-              options={[...(rfpId ? ["used"] : []), ...(proposals.length > 0 || proposed ? ["proposed"] : [])]}
+              value={asking ? "questions" : closing ? "closed" : proposed ? "proposed" : usedHere ? "used" : null}
+              options={[...(rfpId ? ["used"] : []), ...(proposals.length > 0 || proposed ? ["proposed"] : []), ...(questions.length > 0 ? ["questions"] : []), ...(closed.length > 0 ? ["closed"] : [])]}
               anyLabel="Every fact"
               tip="Facts this RFP uses, or every fact · U"
-              onChange={(v) => void setP(v === "proposed" ? { view: "proposed" } : { view: null, used: v === "used" ? null : "all" })}
-              labelFor={(k) => (k === "used" ? `Used in this RFP · ${usedCount}` : `Proposed from the library · ${proposals.length}`)}
+              onChange={(v) => void setP(v === "proposed" || v === "questions" || v === "closed" ? { view: v } : { view: null, used: v === "used" ? null : "all" })}
+              labelFor={(k) => (k === "used" ? `Used in this RFP · ${usedCount}` : k === "questions" ? `Questions from sent bids · ${questions.length}` : k === "closed" ? `Not a fact we keep · ${closed.length}` : `Proposed from the library · ${proposals.length}`)}
             />
           )}
           <FindField ref={findRef} value={p.q ?? ""} onChange={(q) => void setP({ q })} label="Find a fact" />
-          {keeping && !proposed && (
+          {keeping && !proposed && !onQuestions && (
             <div className="ml-auto flex items-center gap-2">
               <SortMenu value={sort} options={FACT_SORTS} labelFor={(v) => FACT_SORT_LABELS[v]} onChange={(v) => void setP({ sort: v === "fact" ? null : v })} />
               <ExportButton onClick={exportFile} shown={shown.length} noun="facts" />
               {add}
             </div>
           )}
-          {add && !(keeping && !proposed) && <div className="ml-auto">{add}</div>}
+          {add && !(keeping && !proposed && !onQuestions) && <div className="ml-auto">{add}</div>}
         </div>
         {asks}
       </div>
-      {proposed ? (
+      {asking ? (
+        <FactQuestions questions={questions} canAnswer={!!keeping?.canEdit} mine={mine} find={p.q ?? ""} />
+      ) : closing ? (
+        <ClosedQuestions closed={closed} canAnswer={!!keeping?.canEdit} find={p.q ?? ""} />
+      ) : proposed ? (
         <FactProposals proposals={proposals} people={people} />
       ) : (
       // On a phone each fact is a phone row (D-286): the fact, its value and source under it, and a Proof mark only on a row

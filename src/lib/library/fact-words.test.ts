@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, facts_registry } from "@/lib/domain/schema";
-import { effectiveFacts, type FactRow } from "@/lib/governance/numbers";
+import { effectiveFacts, type FactRow } from "@/lib/facts/resolve";
 import { contentHash } from "@/lib/retrieve/import";
 import { factLinkCounts } from "./fact-links";
 import { namesFact, ownWords } from "./fact-words";

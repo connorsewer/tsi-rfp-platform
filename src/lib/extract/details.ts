@@ -42,10 +42,12 @@ export interface RequirementDetails {
   /** The answer cell: both blank takes it off; a cell needs its sheet. */
   answer_sheet?: string | null;
   answer_cell?: string | null;
+  /** D-563: one of the row's other cells to fill (`answer_slot.fields`), by its cell, taken off the row so nothing is written there. */
+  drop_field?: string | null;
 }
 
 type Row = Pick<typeof requirements.$inferSelect, "category" | "response_type" | "character_limit" | "page_limit" | "evaluation_weight" | "answer_slot">;
-type Slot = { sheet: string; cell: string } | null;
+type Slot = NonNullable<Row["answer_slot"]> | null;
 
 /** The columns a details edit writes, as the row stores them. */
 export const DETAIL_FIELDS = ["category", "response_type", "character_limit", "page_limit", "evaluation_weight", "answer_slot"] as const;
@@ -93,6 +95,16 @@ export function detailColumns(d: RequirementDetails, row: Row): { ok: true; set:
     else if (!CELL.test(cell)) return { ok: false, message: "Write the cell as a column and row, like B12." };
     else if (sheet.length > 100) return { ok: false, message: "That sheet name is too long." };
     else set.answer_slot = { sheet, cell };
+  }
+  if (given(d.drop_field)) {
+    const slot = set.answer_slot === undefined ? row.answer_slot : set.answer_slot;
+    const left = slot?.fields?.filter((f) => f.cell !== d.drop_field) ?? [];
+    if (!slot?.fields || left.length === slot.fields.length) return { ok: false, message: "That cell is not one this row fills in the buyer's spreadsheet." };
+    // The answer column's header names it only beside other cells to fill (D-563).
+    const rest = { ...slot };
+    delete rest.fields;
+    delete rest.label;
+    set.answer_slot = left.length ? { ...rest, ...(slot.label ? { label: slot.label } : {}), fields: left } : rest;
   }
   return { ok: true, set };
 }

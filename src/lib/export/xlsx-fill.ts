@@ -17,6 +17,7 @@ import { checkZip, XLSX_LIMITS } from "@/lib/ingest/zip-guard";
 import { destinations, fillsSheet, placeInSentence } from "@/lib/extract/destinations";
 import { fileOfRows } from "@/lib/extract/list-confirm";
 import { marksOf, markWrites } from "./sheet-marks";
+import { fieldWrites } from "@/lib/write/answer-fields";
 import { isReplaced, replacedIds } from "@/lib/ingest/replaces";
 
 /**
@@ -137,7 +138,7 @@ export async function fillQuestionnaire(
   // D-451: the X marks are a person's word on every row of this file, answered or not.
   const marked = working ? [] : all.filter((r) => (r.sheet_mark || r.sheet_cost !== null) && marksOf(r) && !workbooks.has(fileOf.get(r.requirement_id) ?? ""));
   const event_type = working ? "export.xlsx_working_copy" : "export.xlsx_filled";
-  const key = exportKey([FILL_WRITER, ...(working ? [WORKING_WRITER] : []), item.storage_reference, bytesNow, ...marked.map((r) => `${r.requirement_id}:mark:${r.sheet_mark ?? ""}:${r.sheet_cost ?? ""}:${r.answer_slot?.checksum ?? ""}:${goes.get(r.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement_id)?.value ?? "")}`), ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${r.requirement.answer_slot ? `${r.requirement.answer_slot.sheet}!${r.requirement.answer_slot.cell}:${r.requirement.answer_slot.checksum ?? ""}` : ""}:${goes.get(r.requirement.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement.requirement_id)?.value ?? "")}`)]);
+  const key = exportKey([FILL_WRITER, ...(working ? [WORKING_WRITER] : []), item.storage_reference, bytesNow, ...marked.map((r) => `${r.requirement_id}:mark:${r.sheet_mark ?? ""}:${r.sheet_cost ?? ""}:${r.answer_slot?.checksum ?? ""}:${goes.get(r.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement_id)?.value ?? "")}`), ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${r.requirement.answer_slot ? `${r.requirement.answer_slot.sheet}!${r.requirement.answer_slot.cell}:${r.requirement.answer_slot.checksum ?? ""}:${(r.requirement.answer_slot.fields ?? []).map((f) => f.cell).join(",")}` : ""}:${goes.get(r.requirement.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement.requirement_id)?.value ?? "")}`)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, event_type, key, package_item_id);
     if (last) {
@@ -166,6 +167,8 @@ export async function fillQuestionnaire(
   const answersWritten: string[] = [];
   // D-505: which answer each cell of a working copy holds, so the copy can come back.
   const workingCells: WorkingCell[] = [];
+  // D-563: which row and header each field cell is, so one left out can be said.
+  const fieldCells = new Map<string, { requirement: (typeof rows)[number]["requirement"]; label: string }>();
   // One layout read per sheet, only to find the sheet's short-answer column.
   const yesNoColumn = new Map<string, number | null>();
 
@@ -206,6 +209,16 @@ export async function fillQuestionnaire(
       characters: shipped.length,
       read_back: "",
     });
+
+    // D-563: the row's other cells, each under the buyer's header, in the final file only: a working copy comes back by its
+    // answer cells alone. Merged or formula cells, and a cell that already holds the buyer's words, are left out and said;
+    // an empty value writes nothing.
+    if (!working)
+      for (const f of fieldWrites(requirement, answer)) {
+        writes.push({ sheet: slot.sheet, cell: f.cell, text: f.text, optional: true, only_empty: true });
+        fieldCells.set(`${slot.sheet}!${f.cell}`, { requirement, label: f.label });
+        written.push({ requirement_id: requirement.requirement_id, source_label: requirement.source_label, sheet: slot.sheet, cell: f.cell, characters: f.text.length, read_back: "" });
+      }
 
     if (requirement.response_type !== "yes_no") continue;
     if (!yesNoColumn.has(slot.sheet)) yesNoColumn.set(slot.sheet, sheetLayout(sheet)?.yes_no_column ?? null);
@@ -250,6 +263,10 @@ export async function fillQuestionnaire(
   fs.writeFileSync(file, copy_id ? await withCopyId(out.file, copy_id) : out.file);
   // A short Yes or No that could not go in (merged, or a formula) is not in the file, so it is not listed as written.
   const left = new Set(out.skipped.map((k) => `${k.sheet}!${k.cell}`));
+  for (const k of out.skipped) {
+    const f = fieldCells.get(`${k.sheet}!${k.cell}`);
+    if (f) unslotted.push({ requirement_id: f.requirement.requirement_id, source_label: f.requirement.source_label, requirement_text: rowsAsWords(f.requirement.requirement_text), reason: k.held ? `${f.label} (${k.cell}) holds the buyer's words, so Signet left it.` : `${f.label} (${k.cell}) is not in the file: ${k.reason} Type it into the buyer's spreadsheet by hand.` });
+  }
   for (let i = written.length - 1; i >= 0; i--) if (left.has(`${written[i].sheet}!${written[i].cell}`)) written.splice(i, 1);
   for (let i = workingCells.length - 1; i >= 0; i--) if (left.has(`${workingCells[i].sheet}!${workingCells[i].cell}`)) workingCells.splice(i, 1);
 

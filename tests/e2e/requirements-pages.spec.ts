@@ -433,9 +433,10 @@ test("a page that just fits the pane holds still while rows are selected", async
   }
 });
 
-// D-283, D-384: the ITN, read and listed before any of this, says so on Files from what that read wrote. Each added file
-// asks "What is this file?": Signet fills in a guess only from a clear cue in the name, and a file with none says Choose.
-test("Files says what Signet did, and each added file asks what it is", async ({ page }) => {
+// D-283, D-384: the ITN, read and listed before any of this, says so on Files from what that read wrote. Item 4 S1: each added
+// file shows a role a person presses to change. Signet's guess from the name shows, and a file with none says Signet sets it after
+// reading. Nothing is required before Add.
+test("Files says what Signet did, and each added file shows Signet's role to change", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);
   await page.goto(url.replace(/\/requirements$/, "/package"));
@@ -448,13 +449,12 @@ test("Files says what Signet did, and each added file asks what it is", async ({
     { name: "Business Associate Agreement.txt", mimeType: "text/plain", buffer: Buffer.from("Business associate agreement.") },
     { name: "Notes.txt", mimeType: "text/plain", buffer: Buffer.from("Notes.") },
   ]);
-  await expect(dialog.getByRole("combobox", { name: "What is Business Associate Agreement.txt?" })).toHaveText(/Contract or terms to review/);
-  await expect(dialog.getByRole("combobox", { name: "What is Notes.txt?" })).toHaveText(/Choose/);
-  // Never disabled: the press says what is missing, and nothing is added.
-  await dialog.getByRole("button", { name: "Add to package" }).click();
-  await expect(dialog.getByText("Choose what each file is.")).toBeVisible();
-  await expect(dialog.getByRole("combobox", { name: "What is Notes.txt?" })).toBeFocused();
-  await dialog.getByRole("combobox", { name: "What is Notes.txt?" }).click();
+  await expect(dialog.getByText("Press a role to change it.")).toBeVisible();
+  await expect(dialog.getByRole("combobox", { name: "What is Business Associate Agreement.txt? Change it" })).toHaveText(/Signet's guess: Contract or terms to review/);
+  await expect(dialog.getByRole("combobox", { name: "What is Notes.txt? Change it" })).toHaveText(/Signet sets this after reading/);
+  await expect(dialog.getByText("Choose what each file is.")).toHaveCount(0);
+  await dialog.getByRole("combobox", { name: "What is Notes.txt? Change it" }).click();
+  await expect(page.getByRole("option", { name: "Signet sets this after reading" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("option", { name: "Past bid" })).toBeVisible();
   await expect(page.getByRole("option", { name: /^Keep without reading/ })).toContainText("Never read, so Ask and drafting never see it.");
   await page.keyboard.press("Escape");

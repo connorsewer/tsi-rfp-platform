@@ -1,0 +1,77 @@
+{
+ "key": "2fefa60654a622c0427a40b507507d64",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_9ixgBqoNa0iJc7skFhA5Cfvu",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_9ixgBqoNa0iJc7skFhA5Cfvu",
+   "delta": "{\"query\":\"data stored in Canada Canadian data centres data residency\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_9ixgBqoNa0iJc7skFhA5Cfvu"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_9ixgBqoNa0iJc7skFhA5Cfvu",
+   "toolName": "library_search",
+   "input": "{\"query\":\"data stored in Canada Canadian data centres data residency\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_009f7453d4de52c1006b085f2e01ac87d18f47a1a2388988fb"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20126,
+     "noCache": 3,
+     "cacheRead": 18527,
+     "cacheWrite": 1596
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20126,
+     "input_tokens_details": {
+      "cache_write_tokens": 1596,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1596
+      },
+      "cached_tokens": 18527
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20156
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_009f7453d4de52c1006b085f2d129087d1a2daf05230cf5c8a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
