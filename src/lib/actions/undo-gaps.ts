@@ -43,7 +43,6 @@ export const UNDO_GAPS: readonly string[] = [
   "fact_adopt_proposal",
   "fact_dismiss_proposal",
   "fact_place_change",
-  "fact_request_decide",
   "fact_value_remove",
   "fact_wording_undo",
   "feedback_send",
