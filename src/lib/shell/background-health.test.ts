@@ -3,8 +3,8 @@ import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { openActs } from "@/lib/today/acts";
-import { TEAM_QUEUE } from "./actor";
 import { backgroundRunFailed, backgroundRunWorked, stalledTasks } from "./background-health";
+import { teamViewer } from "@/lib/today/viewer";
 
 describe("background task health (D-162)", () => {
   it("asks the keeper only after a task keeps failing, in words, and clears on the next run that works", () => {
@@ -17,11 +17,11 @@ describe("background task health (D-162)", () => {
     const [t] = stalledTasks(db);
     expect(t).toMatchObject({ task: "crm_sync", failures: 3, failing_since: at(0).toISOString(), href: "/settings/crm" });
     expect(t.reason).not.toMatch(/401|zohoapis/);
-    expect(openActs(db, TEAM_QUEUE).find((a) => a.kind === "background_stalled")).toMatchObject({ title: "Fix the CRM sync, which keeps failing", href: "/settings/crm" });
+    expect(openActs(db, teamViewer()).find((a) => a.kind === "background_stalled")).toMatchObject({ title: "Fix the CRM sync, which keeps failing", href: "/settings/crm" });
 
     backgroundRunWorked(db, "crm_sync", at(15));
     expect(stalledTasks(db)).toEqual([]);
-    expect(openActs(db, TEAM_QUEUE).some((a) => a.kind === "background_stalled")).toBe(false);
+    expect(openActs(db, teamViewer()).some((a) => a.kind === "background_stalled")).toBe(false);
   });
 
   it("counts one failed morning of the portal watch", () => {

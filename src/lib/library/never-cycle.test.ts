@@ -18,6 +18,7 @@ import { libraryNeeds } from "./needs";
 import { rechecksDue } from "./review-cadence";
 import { entryPage } from "./entry-page";
 import { neverSetOf } from "./never-set";
+import { teamViewer } from "@/lib/today/viewer";
 import { libraryFactRows } from "@/lib/facts/registry-rows";
 import { cycleOptions, filterFacts } from "@/lib/facts/registry-list";
 import { openActs } from "@/lib/today/acts";
@@ -166,7 +167,7 @@ describe("D-576 Never: an item that does not change leaves every due count, and 
     const due = () => ({
       facts: filterFacts(libraryFactRows(db, NOW.getTime()), { check: "due" }).map((r) => r.fact_id),
       page: entryPage(db, entry)!.cadence,
-      today: openActs(db, { ids: ["nikki.parker"], keeper: true }, NOW).filter((a) => a.kind === "recheck_library").length,
+      today: openActs(db, teamViewer(), NOW).filter((a) => a.kind === "recheck_library").length,
     });
     expect(due()).toMatchObject({ facts: ["f-debtnext"], page: { overdue: true }, today: 1 });
 
