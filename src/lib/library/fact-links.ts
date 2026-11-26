@@ -6,7 +6,8 @@ import { certificationCheck } from "@/lib/governance/certifications";
 import { certificationSetOf, certificationsFact, readCertificationRows, type CertificationRow } from "@/lib/governance/certifications-fact";
 import type { CertificationSet } from "@/lib/governance/certification-set";
 import { STANDARDS } from "@/lib/governance/standards";
-import { effectiveFacts, extractNumbers, flagFor, unregisteredFlag, type FactRow, type NumberMention } from "@/lib/governance/numbers";
+import { extractNumbers, flagFor, unregisteredFlag, type NumberMention } from "@/lib/governance/numbers";
+import { effectiveFacts, factsFor, REGISTRY_SUBJECT, type FactRow } from "@/lib/facts/resolve";
 import { rawClient } from "@/lib/retrieve/fts";
 import { keptFlags } from "./facts-flags";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
@@ -251,7 +252,7 @@ export interface FactLinkCount {
 /** Per fact id, the answers in use that state it, on their current text. A superseded row's links count toward the row that replaced it. */
 export function factLinkCounts(db: Db): Map<string, FactLinkCount> {
   const effective = new Map<string, string>();
-  for (const c of effectiveFacts(db.select().from(facts_registry).all())) {
+  for (const c of factsFor(db, REGISTRY_SUBJECT)) {
     effective.set(c.fact.fact_id, c.fact.fact_id);
     if (c.superseded) effective.set(c.superseded.fact_id, c.fact.fact_id);
   }
@@ -287,7 +288,7 @@ export function statingAnswers(db: Db): Map<string, Array<{ id: string; title: s
 
 function answersPerFact(db: Db, onlyDisagreeing: boolean): Map<string, Array<{ id: string; title: string }>> {
   const effective = new Map<string, string>();
-  for (const c of effectiveFacts(db.select().from(facts_registry).all())) {
+  for (const c of factsFor(db, REGISTRY_SUBJECT)) {
     effective.set(c.fact.fact_id, c.fact.fact_id);
     if (c.superseded) effective.set(c.superseded.fact_id, c.fact.fact_id);
   }
