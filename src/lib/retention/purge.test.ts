@@ -13,6 +13,7 @@ import { intakeDetailPage } from "@/lib/intake/detail-page";
 import { createIntakeEvent, intakeDetail, stagedFile } from "@/lib/intake/intake";
 import { maybeQueuePurge, noteFailedPurge, purge, purgeDue, purgeOn, retentionCategory, state, wouldRemove } from "./purge";
 import { retentionNotice } from "./notice";
+import { actorId } from "@/lib/people/ids";
 
 const NOW = new Date("2026-10-09T10:00:00.000Z");
 const ago = (days: number) => new Date(NOW.getTime() - days * 86_400_000).toISOString();
@@ -137,9 +138,9 @@ describe("the retention purge", () => {
     expect(retentionNotice(db, NOW)).toBeNull();
     purge(db, { now: NOW, dataDir });
     expect(retentionNotice(db, NOW)).toMatchObject({ title: "Old records are counted, not yet cleared", summary: expect.stringMatching(/would go once Retention on Policy is approved/) });
-    const act = openActs(db, { ids: ["nikki.parker"], keeper: true }, NOW).find((a) => a.id === "background_stalled:retention");
+    const act = openActs(db, { ids: [actorId("nikki.parker")], keeper: true }, NOW).find((a) => a.id === "background_stalled:retention");
     expect(act).toMatchObject({ href: "/policy", priority: "informational" });
-    expect(openActs(db, { ids: ["pat.one"], keeper: false }, NOW).some((a) => a.id === "background_stalled:retention")).toBe(false);
+    expect(openActs(db, { ids: [actorId("pat.one")], keeper: false }, NOW).some((a) => a.id === "background_stalled:retention")).toBe(false);
     expect(retentionNotice(db, new Date(NOW.getTime() + 4 * 86_400_000))).toBeNull();
   });
   it("never deletes an Intake notice's files, whatever is approved (D-255: keep every file)", () => {

@@ -85,7 +85,7 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
   if (!planned) return skipped("There is no support tier to plan for yet. The tier suggestion did not come back; run it again from Decision.", cost);
   const tier = planned.tier;
 
-  // The deadline as the one reader reads it, on the RFP's own clock (primitive obsession PR 3); every date the plan stores is an instant.
+  // The deadline as the one reader reads it, on the RFP's own clock; every date the plan stores is an instant.
   const zone = inputs.rfp.submission_timezone;
   const deadline = storedInstant(inputs.rfp.submission_deadline, zone);
   if (!deadline) {

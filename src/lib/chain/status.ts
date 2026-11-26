@@ -46,10 +46,10 @@ export interface ChainStatus {
 export type ChainProgress = Omit<ChainStatus, "waiting">;
 
 /** `acts`: this RFP's open acts when the caller already read them (the RFP layout does, for The RFP drawer). */
-export function chainStatus(db: Db, rfp_id: string, actor_id: string | Viewer, now: Date = new Date(), acts?: Act[]): ChainStatus {
+export function chainStatus(db: Db, rfp_id: string, viewer: Viewer, now: Date = new Date(), acts?: Act[]): ChainStatus {
   const progress = chainProgress(db, rfp_id);
   const busy = !!progress.running || !!progress.drafting || progress.checking > 0;
-  const act = busy ? null : (acts ?? openActs(db, actor_id, now)).filter((a) => a.rfpId === rfp_id && isMyMove(a) && !isReminder(a)).sort(compareActs)[0];
+  const act = busy ? null : (acts ?? openActs(db, viewer, now)).filter((a) => a.rfpId === rfp_id && isMyMove(a) && !isReminder(a)).sort(compareActs)[0];
   return { ...progress, waiting: act ? { title: act.title, href: act.href } : null };
 }
 

@@ -5,6 +5,7 @@ import { expert_documents, package_items, people, requirements, review_requests,
 import { openActs } from "@/lib/today/acts";
 import { sendDocument } from "./expert-document";
 import { closeDocument, documentPage, documentStatuses, finishDocument, saveDocumentAnswer } from "./expert-document-view";
+import { teamViewer } from "@/lib/today/viewer";
 
 // D-270: the expert's page for a document, their answers and "I'm done", and the sender's Close review.
 
@@ -75,7 +76,7 @@ describe("the expert's page for a document (D-270)", () => {
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "review_request.recorded")).all()).toHaveLength(1);
 
     // Today: one line for the document, not one per item, until Mike says he's done.
-    const line = () => openActs(db, "nikki.parker", NOW).filter((a) => a.kind === "waiting_sme");
+    const line = () => openActs(db, teamViewer(), NOW).filter((a) => a.kind === "waiting_sme");
     expect(line().map((a) => [a.title, a.objectLabel])).toEqual([["Mike Morris: Appendix - Data Security", "UCLA Health RFP · 1 of 2 answered"]]);
     expect(finishDocument(db, { token: s.token, expert_document_id: s.document.expert_document_id, note: "8.A is for Legal.", now: NOW })).toMatchObject({ ok: true });
     expect(line().map((a) => [a.title, a.waitingOn?.status])).toEqual([["Mike Morris finished Appendix - Data Security", "Finished"]]);
@@ -97,7 +98,7 @@ describe("the expert's page for a document (D-270)", () => {
     const page = documentPage(db, s.desk, s.token, s.document.expert_document_id)!;
     expect([page.closed, page.next]).toEqual([true, null]);
     // A closed review leaves Today; Lisa's stays.
-    expect(openActs(db, "nikki.parker", NOW).filter((a) => a.kind === "waiting_sme").map((a) => a.title)).toEqual(["Lisa Reese: Appendix - Data Security, ARTICLE 8 NOTIFICATION OF CORRESPONDENCE"]);
+    expect(openActs(db, teamViewer(), NOW).filter((a) => a.kind === "waiting_sme").map((a) => a.title)).toEqual(["Lisa Reese: Appendix - Data Security, ARTICLE 8 NOTIFICATION OF CORRESPONDENCE"]);
     expect(documentStatuses(db, s.document.rfp_id).map((d) => [d.person_name, d.total, d.open]).sort()).toEqual([
       ["Lisa Reese", 1, 1],
       ["Mike Morris", 0, 0],

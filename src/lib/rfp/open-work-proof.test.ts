@@ -10,6 +10,7 @@ import { portfolioRows } from "@/lib/rfp/portfolio";
 import { rfpOpenWork } from "./open-work-lines";
 import { rfpActs } from "@/lib/today/acts";
 import { OPEN_WORK_PLACES } from "./open-work-places";
+import { teamViewer } from "@/lib/today/viewer";
 
 // D-481 recorded these as main had them, before D-528: the old way (FINAL_QA_START=press).
 // The old way pinned: final QA by the press, and Send listing every check (D-528, D-529 off).
@@ -109,7 +110,7 @@ describe("D-481 step 1: where ready to send and the next step disagree today", (
     expect(mandatory.stops).toContain("sign_off");
 
     // Today (Connor, 18 Nov): the sign-off shows with the open lines as a warning; the line is in the RFP's one row for work nobody holds.
-    const today = rfpActs(db, NIKKI, rfp_id, NOW);
+    const today = rfpActs(db, teamViewer(), rfp_id, NOW);
     expect(today.find((a) => a.kind === "sign_off_final_qa")!.evidenceSummary).toMatch(/Still open on /);
     const team = today.find((a) => a.id === `open_line:${rfp_id}:team`)!;
     expect(team.lines).toContain(mandatory.key);
@@ -121,7 +122,7 @@ describe("D-481 step 1: where ready to send and the next step disagree today", (
 
     // Once the row is closed, the line goes from Today and the sign-off stays.
     db.update(S.requirements).set({ mandatory_level: "requested" }).where(eq(S.requirements.source_label, "2.01")).run();
-    const after = rfpActs(db, NIKKI, rfp_id, NOW);
+    const after = rfpActs(db, teamViewer(), rfp_id, NOW);
     expect(after.some((a) => a.kind === "sign_off_final_qa")).toBe(true);
     expect(after.flatMap((a) => a.lines ?? [])).not.toContain(mandatory.key);
   });
