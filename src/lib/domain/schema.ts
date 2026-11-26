@@ -1166,12 +1166,34 @@ export const fact_stewardship = sqliteTable("fact_stewardship", {
   backup_id: text().references(() => people.person_id),
   /** D-554. The Writer: who keeps the fact current. Null until someone is named. */
   writer_id: text().references(() => people.person_id),
-  /** Days between checks. A fact nobody has confirmed within this is due. */
-  review_every_days: integer().notNull().default(365),
+  /** Days between checks. A fact nobody has confirmed within this is due. Null: never checked again by date (D-576). */
+  review_every_days: integer().default(365),
   confirmed_at: text(),
   confirmed_by: text(),
   updated_at: now().notNull(),
 });
+
+/**
+ * D-553. One fact per certification: the standard it is about and where TSI stands on it. The
+ * certification check reads these; the fact's value is the sentence people read, written from them in
+ * the same act (`facts/certification.ts`), so the two never say different things. Kept apart from
+ * `facts_registry` like `fact_stewardship`, so the KB import cannot wipe it.
+ */
+export const fact_certifications = sqliteTable(
+  "fact_certifications",
+  {
+    fact_id: text().primaryKey(),
+    /** The catalogue key (`governance/standards.ts`), e.g. "pci_dss". One fact per standard. */
+    standard: text().notNull(),
+    status: text({ enum: E.CERTIFICATION_STATUS }).notNull(),
+    /** "4.0" for PCI DSS 4.0; null when no version is part of the claim. */
+    version: text(),
+    /** The day the report or certificate runs out, YYYY-MM-DD, when there is one. */
+    valid_through: text(),
+    updated_at: now().notNull(),
+  },
+  (t) => [uniqueIndex("fact_certifications_standard").on(t.standard)],
+);
 
 /**
  * D-085. Which registry fact a library answer states, and whether it agrees. Written by the facts
@@ -1236,8 +1258,14 @@ export const fact_requests = sqliteTable(
     status: text({ enum: E.FACT_REQUEST_STATUS }).notNull().default("open"),
     decided_by: text(),
     decided_at: text(),
+    /** D-513. `question`: a fact read in sent bids, asked of a department. Null for a gate proposal or a change request. */
+    origin: text({ enum: E.FACT_REQUEST_ORIGIN }),
+    /** D-513. The fact's name for a question; `value_text` holds the suggested value. Null on other requests. */
+    label: text(),
+    /** D-513. The department a question is for. Routing only: anyone who edits may answer it (D-536). */
+    department_id: text().references(() => departments.department_id),
   },
-  (t) => [index("fact_requests_open_idx").on(t.status, t.fact_id)],
+  (t) => [index("fact_requests_open_idx").on(t.status, t.fact_id), index("fact_requests_origin_idx").on(t.origin, t.status)],
 );
 
 export type GovernanceFlag = {

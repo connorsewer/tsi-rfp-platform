@@ -297,6 +297,21 @@ test("Make a gate is one press; picked again, the bar says Already a gate and th
   await expect(row.getByText("Not sent", { exact: true }).filter({ visible: true })).toHaveCount(0);
 });
 
+// D-578: Mark as sets the category on many rows at once, with Undo.
+test("Mark as › Category sets the category on the selected rows, and Undo puts it back (D-578)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
+  await page.locator("tbody tr", { hasText: "TAXES: FAU is a public body" }).getByRole("checkbox").check();
+  await page.locator("tbody tr", { hasText: "MISTAKES: Proposers" }).getByRole("checkbox").check();
+  await bar.getByRole("button", { name: "Mark as" }).click();
+  await page.getByRole("menuitem", { name: "Category" }).click();
+  await page.getByRole("menuitem", { name: "Insurance", exact: true }).click();
+  await expect(page.getByText(/^Set 2 rows to Insurance\./)).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByText(/back as they were\./)).toBeVisible();
+});
+
 // D-282, Nikki's painter: passages picked on the RFP's page pick their rows in the list, for the bar.
 test("Shift on a row's box in the list selects every row between, and Shift again clears the run", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
