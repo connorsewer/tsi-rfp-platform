@@ -55,9 +55,12 @@ function useKeep() {
   return { pending, run };
 }
 
-/** A picker drawn as the cell's words until it is pointed at (tables.md › Picker cells). */
+/**
+ * A picker drawn as the cell's words until it is pointed at (tables.md › Picker cells). Its box is taller than a line of
+ * text, so it reaches 4 px past the line above and below: its words then sit on the same line as the fact's name.
+ */
 const QUIET =
-  "h-7 w-fit max-w-full min-w-0 -mx-1 border-transparent bg-transparent px-1 text-table shadow-none hover:border-border dark:bg-transparent [&>svg:last-child]:opacity-0 group-hover/row:[&>svg:last-child]:opacity-100 focus-visible:[&>svg:last-child]:opacity-100 data-popup-open:[&>svg:last-child]:opacity-100";
+  "-my-1 h-7 data-[size=default]:h-7 w-fit max-w-full min-w-0 -mx-1 border-transparent bg-transparent px-1 text-table shadow-none hover:border-border dark:bg-transparent [&>svg:last-child]:opacity-0 group-hover/row:[&>svg:last-child]:opacity-100 focus-visible:[&>svg:last-child]:opacity-100 data-popup-open:[&>svg:last-child]:opacity-100";
 const NOBODY = "__none";
 
 /** The expert (stored as the owner). D-554: anyone signed in changes it, with Undo. */
@@ -136,8 +139,9 @@ export function CyclePick({ factId, label, steward }: { factId: string; label: s
         const days = cycleDays(v);
         if (days !== undefined) run(() => setFactKeepingAct({ fact_id: factId, review_every_days: days }), () => setFactKeepingAct({ fact_id: factId, review_every_days: steward.review_every_days }));
       }}
-      // D-576: "Never" stands alone in its cell, so it takes its full width rather than a share of the cell's.
-      className={cn(QUIET, "h-5 text-meta text-muted-foreground", steward.review_every_days === null && "max-w-none", pending && "opacity-60")}
+      // D-576: "Never" stands alone in its cell, on the row's first line at the row's size. A cycle under a date is a
+      // second, smaller line, as the fact's source is under its name.
+      className={cn(QUIET, "text-muted-foreground", steward.review_every_days === null ? "max-w-none" : "-my-0.5 h-5 data-[size=default]:h-5 text-meta", pending && "opacity-60")}
     />
   );
 }
