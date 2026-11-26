@@ -2,7 +2,7 @@
   "version": "6",
   "dialect": "sqlite",
   "id": "55161c51-3fbb-4138-9720-c79634cafd3c",
-  "prevId": "533934fe-a8a7-47a5-82cf-476d9b30e358",
+  "prevId": "ed99e154-00e3-487a-b959-526a5fb4762a",
   "tables": {
     "accounts": {
       "name": "accounts",
@@ -5113,6 +5113,27 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "department_id": {
+          "name": "department_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {
@@ -5123,9 +5144,31 @@
             "fact_id"
           ],
           "isUnique": false
+        },
+        "fact_requests_origin_idx": {
+          "name": "fact_requests_origin_idx",
+          "columns": [
+            "origin",
+            "status"
+          ],
+          "isUnique": false
         }
       },
-      "foreignKeys": {},
+      "foreignKeys": {
+        "fact_requests_department_id_departments_department_id_fk": {
+          "name": "fact_requests_department_id_departments_department_id_fk",
+          "tableFrom": "fact_requests",
+          "tableTo": "departments",
+          "columnsFrom": [
+            "department_id"
+          ],
+          "columnsTo": [
+            "department_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
