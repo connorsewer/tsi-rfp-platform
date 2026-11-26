@@ -136,6 +136,14 @@ describe("finding reworded questions", () => {
 });
 
 describe("using the same answer", () => {
+  it("keeps this question's own cells beside the answer when it copies the words (D-563)", () => {
+    const { db, rfp_id, checks, hours } = seed();
+    answer(db, rfp_id, checks.requirement_id, "TSI runs a seven-year criminal check on every hire.");
+    db.insert(S.response_items).values({ rfp_id, requirement_id: hours.requirement_id, version: 1, response_text: "Checks vary.", fields: { C9: "Seven years" } }).run();
+    const r = copySameAnswer(db, { rfp_id, requirement_id: hours.requirement_id, actor_id: NIKKI });
+    expect(r.ok && [r.response_item!.version, r.response_item!.fields]).toEqual([2, { C9: "Seven years" }]);
+  });
+
   it("copies the first question's answer as a new draft, and never its approval", () => {
     const { db, rfp_id, checks, hours } = seed();
     const first = answer(db, rfp_id, checks.requirement_id, "TSI runs a seven-year criminal check on every hire.", 1, "approved");

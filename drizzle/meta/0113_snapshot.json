@@ -2,7 +2,7 @@
   "version": "6",
   "dialect": "sqlite",
   "id": "55161c51-3fbb-4138-9720-c79634cafd3c",
-  "prevId": "ed99e154-00e3-487a-b959-526a5fb4762a",
+  "prevId": "ac35d000-f39f-4c75-9d98-1f45f4e0c9ac",
   "tables": {
     "accounts": {
       "name": "accounts",
@@ -9141,6 +9141,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "fields": {
+          "name": "fields",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "status": {
