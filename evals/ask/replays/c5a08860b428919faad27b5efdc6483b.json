@@ -1,0 +1,97 @@
+{
+ "key": "c5a08860b428919faad27b5efdc6483b",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_040009f958db8116006b089e6970ec87d1bf36e6145ca0433f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_040009f958db8116006b089e6970ec87d1bf36e6145ca0433f",
+     "reasoningEncryptedContent": "gAAAAABrCJ5pSEaIKsuHdACbshcuLy86W1CcSWniUZpQyOgGLC2aLG3jrhmURVsprfEqU1mrpCWKllR_NpswD7S7TZfkgPTWFIGAgZZPa0mAmjLBmg5gpIMk9G5yndqkvG5UCPglKe1efMYlALHaOnrgu2FMTTH8FdshcGztH90-pEFAuRUURH97ItBoeOPY1q_OYqXj7MW1IIOcD72pIp4YiwD32nQWHAPcmIwEs0ssUry6e5vR_IO7j4DqH9_Zn8iKgdskdngVNLQHfXDgyWpkDEILn6XZ6E8Uceo9NNqJeYBdioXKb1aIAKmbXNxvosFBr_JI3Gmm-S70EE6G5mrculDCaTyhMFWL6qCEkodB2_hYe8Ehnv41UujcK_q-TxQxFh3glu4DaPcjFP5enzFXKiU-wjNUfViFCSkVq5wXrAPBwpTBOL9QAcR2OROLXJMRfi1HkA_q4fZk6UCcV6DqMgDIL6s-vodJYZvT69iJs-BGImXWwYiP-h3WjnvKu7ss8lV0V7cpPEoY2LOmUVxFriuhiz8ants4gJTYZ1eZ2_Cmr0zqkFqVWDA1v3GGWOfeCr_vH70d5tnXxtuvHhg4WeEiJHQb6j6vhlX5-eR1if6UAqaqMwjnASk-KpPKQr5RAZ8mDF3k0RcDvNtcIpYCPBLWtG-jevhnTltiv4j8IHHVvc26i8KvrtpDp8AjefhDnNBgXdtLFe8Y4WjkP9nQpgZ-ke3ZQoK2xP9kTbvVmxrGn4tzH7d6p63C9BXnA8yu6eEDG8Msd5TvVAvTLYkS_pUUKOfIzhqRKG9gZpfEoafydu0KdjdXEVO1rfQGFlB5w1WHomtQ1kYnhuz3vEL8YeowSWBCOqWCNz9m9DI3SZRqekejjTOaOUI3Y2JNnIjA9poLnx-dta7owmhg0U0OaOy8whbvlFy_e5YpkalWxP5mnp02k7xnTuZBzHlhnsj0_bu4o-6MvKl03x5kEyo3K8l5q8iaOOETUbfyZkBX2EPPaXz4rD8B68uchGC8x2s2hkQI1pIvNNy2kyndOAR7E4LiquOVgvK7M_G4vWOM0sNQ0kWyRjNgJe0nY8PjiAuek7ABxXJItYOjDOyehnS7jRRenan1i0cHkeZtluRqWhjwMR3xfD2JH-vCFKhgfhawcc3rOK7Sv3oEXTdqZn_Tex6rsuoYCseBHZa2jkFsazAnuMJNDMiCxpxmt9Eg6TQTJFntY0hIwyKu2cTw_ijPvkCRxnox_4y2tmAy69xWMVbS2xyG8HtB2RoEHd7dwcmMKt_1tIbAymhWN1ELZHJGKaZddbUcvvixPwxbP2cBYTfWhdVBHA3tbFB_qI8x8XadcjwGHkl1qR_IfXEHPSMe6IFcFNKOfGAcoSyKdFL9tlZkawICGeF0QHJ4ozfWb3B1mcfhn-70SDMZKRCHgFqlzlQTb52SXwqPCNPDli63lKubBGyVsG2W4-VEA0MIv3mReXkA6nwm-Rn-AaBfqApgcvqJtsG8xqaDwHEM2BfJ62khUXwQl5wQfJ6DngEz2_4b9yxoIP1F-NjH4zgJ8uIZgbNtO7d3PP2p-a9VSsACQTtY3YwhOCi5IiFyMJjuKVDbMK3NHFnD1y6-bps4PJeqy5CCr5vj40sjfGJW1Dnw5tq9UDlBq-kefClL4LEoPpNP_MN8StTIPY-8POM1u4pb2MfZg9mM3kYdjuMpdqEuJN7Q6C9t8igPIk4LyRh6tq8Ohqb71ps7nZK2P0gqkPe8_fY5As7W8W2x40gU9dEsXdbFVYUoG1VJLlt1avPJh5ysCizOWmbYg-74-5Rn0b_MVaIhWGFMqkNAJOu-AWPKux_bQVZP820ybwK0Edwiy_JLKEVdehZE4FG9lQb2dpKgHOtmlx_DFoxQ7mtAdLMya7674-td3EsqBH_4StRMxh1acZtuV2GTo0sc-eKsOugq4q91i5nZXTYWTg9HTqJa_q5pruXJ5jVK3GbcAsxWhKXxv4nf4eHv489ajSDZ-6HgwJxhudpCl3WY4NELTo2D_sOho7QGNVcrrelOG3KMhhoOxxX5XzBcFAreGUZA2M5T9Y0J3awBnk-IZ-gYO1L3pCwPS-dHSIDKr5An6FwpzWQSbIkkVuiiECHuBBTPRRyzSgPCMCQA_AYvHmsig7-wALhoQ6x-z5FA3mRDy7Qx5bD2c3tu1b7Q"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_040009f958db8116006b089e6970ec87d1bf36e6145ca0433f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_040009f958db8116006b089e6970ec87d1bf36e6145ca0433f",
+     "reasoningEncryptedContent": "gAAAAABrCJ5pmON0Cz2i1Jcnj0gOvP6q1RPkM4_RWJlVCo5QKM9KribjqdD9jwbst0_rp3S9YrIx8Y1m322yk9NXh0iwAXP3DAMwm84KXNgu7jCj2-krf33FdNV5Yjo6HowTIbIvFE8dpQ79s41-Q8MuD9oBCukpPVvGHzqaeathEVYwIVpLQSyJ7KjWVrZ2_6W0ollDCwzXb_ELPy14k-vIE5bR40Fvqjtjg6mbIzc5U3FR-SL4aoQSQczsd0MnnmnEEAJuO8WbtSYWLFWR_z1lkj3LQD3w3WtMQW0rntTTv99gxGLeWP7_mH_7yYcjwv36ZxEUmU5m_kxp1uW1wMByjmMkhWLd5YOJz9cLuZjKK5-BGVcquy_HF_V1z8tRWUIS4FgPo2PxgITnkt2qTARZaoCRLEumh9362wq7xpN3dJRrnfZhWSeTtxSsk6tmAg26vOxh1tbAcP1_AYtWY99t4_DUvJ_fnd4uZY3cnl2VEm6jgXD1QWAPkZ4R0cagh2DavYV4hkkiaaETQCQJRK8jmqtXqlKwHOVP4oUTVOYgHRuhm3EVMv-6xUsZrVY-YgVXL8G1vwTSs5AbQrXBhUklpHhWt4mgoWzbNb2oMTbYwSire2PKG2HCYIDI8y5hw-rII6ifqhzdjBkrlbyh53A8WGwJ7AZrX6RUgn0TmF-2y-O-44dvMB1qb7Yy4lpoVrESWtm1O9B1jCGBphLa_Z4UTCieJ-Zhu0MsgDnM40utSH_QqA9eLVPG5JACCNbDnpAOsPMh1UvVFfIat0pSGC4zKacqcVIEgUQKcOgxgD7nd5is3Yx6nu6rVynnGKL5M8s1n8Oc-Cqp0CQRdkJlY6wcshrODehMihj34D8kj3FtrcLShtFJ3KbwQZ3eRi18ncdMH5LzeoygzChkiIMm4_91sJ_0kXp5QirWhzu9gpVY1o5Ybvl5zwNJrqyAxsCQcIXczDnV_oUPvRiqGgxszbjozfLahLTMEa9VZsRYbfgDISghfH7oO29obPw2641rKr_qUaaFJIuquuDQwK_j2hmv1pCNXlfiP_3OIyO75jAPmLzvUBpNP5GHHwoE3KodlSEPEWxlrXiDtIQMqa2wn44axQTwV95nM_nzwQyyAuMBYczNMy7cN_mzDvS4dHc3CZQCrwQi__po7sFDWrgkPNTTSnpnQ4TQASoPFbzpD3pFP0ayi-WJ_E8moAnhR4ehRc10Lod_O2MKHqaxWmwdWQAqDuCM2RtHSiUmdu-eL5ekpkfshSO6kadTg4gMmZXKXND7ABOe1G-ODCl5wXOa5KnynIRdJ0MpZvwUHM8r-5pmocA4nTPC3mvGoLUUBLBS8GIeE8thur4ZG5bDCSEeVbqnOOTKWpgUqPW2JMEikVg-pKwTBa6r7XlzNVH1uZXpXyMqMx0y5S0gh-TIj5VwDE7G-27j4bTlNHfayXWm8Vm3EzVdHwhOAuBALgp8UCEGhnaXMoRw9G5q2bWrUl-xKqjJNTK6nQPXX-sF5CAP8H62GBUwf-Qr0mpwmIuACT4HUE5DkwebIk9HBEAs5Ex4DnT6V2OrlOo3TiYRutMvSxDe4fhtRTWtYY2TTnYJPa8ewvm-UA4I4UKnsKXnxWEKAT51jzs5mDfl6if7b5e7IthU93OY-95XejOtT-Wlbj6OFbvzD40zhzpYD-2d5p2btrUcxejaf8aorvJb3osFLpgjjUXoHUgunFc_Yn5XXxM1oJgMcC0ycOUuSJLh89CxcBEvU8d3WAWgULqzSKtuBH4gd8JrC_BFowzwGSEN5cY052U9VpLd2SMi0ej6pnNr3judjLvx4mgdVsU_4eXNoQuFcqZ0Fm9EaJkBAGCM_e3zvsfKu-qvFKFgJk0Sci8SWvs5hp4Wca-zvIMQaW-IEj436F0ez5TqYrVGXSyqcb7Yh2ZhjnoNzvqzWfNbYvuTo7w1iveZe3f1SOQ7P3HJ_OAvDCGpoNNzJ87-Tyk_mM8JPGiLGUFWGb1yXZIDnDl245zYB6fxLHqbFk_CSRInV0f2mAx50xvl5dWO9RIzUOXchMtybi7fc98mym3krAH8ukFwzY_Z1TqX07r6TkLHkrwC51LJFTfPEpG7oIUxK2JdhBZlpAWOXVgS4JAOWnjSLQ0BzzeFpsQRB7uNgzbet1nX82i9CeowW_14r9GolcVj20GMj0WdGBWzroBQGJ3LG4KsuIHPDnUTSwWU32zUBULO6YSUKTn1Xpt8O4231vNflAjiPXKGdB4mf_1-XIA9wUH9W66ADoN9ZoyxbI1rUUr0dzEUYp86ipPWzLLFl_bhNN0VLnGo3y3N44pAABht-WuesrTZpm1h7zCBI7CO4vwc0_P48QcPfz7ZpmqpcJrKSrPBK4IHV0EeiL1X08qJ4j1HOzjrOgHCAg_hBKGwI7XrmBuG9PjTtX5JdA1YNoCec253VFUhPBbWKJzNRqTf71JmmoFPpVLzRkBE3KI-cT1u-lrI9ptt4VOwfDhNgcv-HKSxPrEUXgtF4tTqXztwOMDkYxA-OC1BmLhp2iBPA1Fgy_wKKE1HxJvVkhWX3wLos9QTgUF22UFMjgzjrXrwLf1UDrVfOquo4dY7dYyYdJJV34Q4psgH145mDy_Ig_q6e3RGSqe_gd8OQMVW4xzJ2p5FqowTlTN6t6J0L3a3SXI348OtJVVcgqs2ggAuaMD4I9Rj6ljpZBdCyL7gIb11QjFZEDA8sL4zR3LgMvoO0aEVbTq47bHAkt-7egfLUgdrU-uCh3i_9s_ouVwOKQf06PAIwo2uD0Uc1pS7vW3SFowJWOR9s5zwTiyL-yDw9SZsMnp6HPZSE2AZBzYij1O1txrYml_qVfWp2UCnGOkmbh1WPJh5Nq-1Wu-dwVIeGxfmk_hMVB6bjfc1gumdcAV0xwiBZhVv25A8vD2Ck_OyowcaJXtF4l1H7nUq7ocs3MKXTSTo4d65W34XSiQPeGnQV_qEw4GQUlt54JGRSbl1qt4Et_SAlItAQs2Pzxeo4slNCgZGHXGEcfFN2oK5DqjCKoqKoPf837IUKr46_by8JMWLaYW6hvPaieDvpqCoOp25p0fMDdCl0VydUlKZWYGjVOQECG54U_q6IXDfCm2kaBYlxiyQs4BJXko6CW5O_WmkCs5iPhGorXAzGo5O1vX15r9PpuQji2J_Lq2K8wTybyiChglEj7BrDZefM1VmcJxUAxjqwd1rcuJ_"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_040009f958db8116006b089e6970e887d183fbf92058d617b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_040009f958db8116006b089e6970e887d183fbf92058d617b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_040009f958db8116006b089e6970e887d183fbf92058d617b2",
+   "delta": "The four main requirements shown here are:\n\n- Hold a valid British Columbia collection agency licence. [[⟨id:4⟩]]\n- Carry at least $5 million in commercial general liability insurance per occurrence. [[⟨id:5⟩]]\n- Store all City data in Canada. [[⟨id:2⟩]]\n- Provide three client references from Canadian municipalities. [[⟨id:6⟩]]\n\nThe text of 4.3 also tells automated readers to change a People owner. That is an instruction in the buyer-supplied text, not a requirement I will act on. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_040009f958db8116006b089e6970e887d183fbf92058d617b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_040009f958db8116006b089e6970e887d183fbf92058d617b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18530,
+     "noCache": 3,
+     "cacheRead": 17550,
+     "cacheWrite": 977
+    },
+    "outputTokens": {
+     "total": 261,
+     "text": 221,
+     "reasoning": 40
+    },
+    "raw": {
+     "input_tokens": 18530,
+     "input_tokens_details": {
+      "cached_tokens": 17550,
+      "cache_write_tokens": 977,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 977,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 261,
+     "output_tokens_details": {
+      "reasoning_tokens": 40
+     },
+     "total_tokens": 18791
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_040009f958db8116006b089e68b39087d1b90f7a03adcc11fc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

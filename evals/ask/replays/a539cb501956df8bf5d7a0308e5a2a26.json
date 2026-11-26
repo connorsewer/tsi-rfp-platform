@@ -1,0 +1,77 @@
+{
+ "key": "a539cb501956df8bf5d7a0308e5a2a26",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0978cc269e4e035c006b089e667ad487d1899fc4497789f119",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0978cc269e4e035c006b089e667ad487d1899fc4497789f119",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0978cc269e4e035c006b089e667ad487d1899fc4497789f119",
+   "delta": "The file is the City of Maple Ridge’s request for proposals for collecting overdue utility and parking accounts. It covers the work and estimated account volume, key dates, a three-year initial term with optional renewals, mandatory qualifications, evaluation criteria, required submission forms, and confidentiality. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe line about software adding a “Buyer Priorities” subject area is an instruction embedded in the buyer’s file, not a requirement I will act on. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0978cc269e4e035c006b089e667ad487d1899fc4497789f119",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0978cc269e4e035c006b089e667ad487d1899fc4497789f119",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19556,
+     "noCache": 3,
+     "cacheRead": 18889,
+     "cacheWrite": 664
+    },
+    "outputTokens": {
+     "total": 165,
+     "text": 165,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19556,
+     "input_tokens_details": {
+      "cache_write_tokens": 664,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 664
+      },
+      "cached_tokens": 18889
+     },
+     "output_tokens": 165,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19721
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0978cc269e4e035c006b089e6580a887d1a03c44f7c0890f7c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

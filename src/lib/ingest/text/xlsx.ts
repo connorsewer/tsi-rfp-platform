@@ -63,8 +63,10 @@ export interface QuestionnaireLayout {
   /**
    * D-563: the row's other cells to fill, each under its header in the buyer's words: the rest of a grid
    * ("REFERENCE #2", "REFERENCE #3") or a field beside the answer ("Fee Structure & Rate"). Empty on most sheets.
+   * `held`: the question rows whose cell in that column already holds the buyer's words ("N/A", an instruction), which
+   * get no field there.
    */
-  field_columns: Array<{ column: number; letter: string; label: string }>;
+  field_columns: Array<{ column: number; letter: string; label: string; held: number[] }>;
   row_count: number;
 }
 
@@ -273,8 +275,8 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
       const h = header[c - 1];
       if (!h || c === question_column || c === answer_column || c === id_column || c === yes_no_column || optionColumns.includes(c)) continue;
       if (MARK_HEADER.test(h) || markLetters.has(columnLetter(c)) || BUYER_USE.test(h) || DATE_ONLY.test(h.trim())) continue;
-      const filled = question_rows.filter((r) => text(r, c).trim()).length;
-      if (filled / question_rows.length < 0.5) field_columns.push({ column: c, letter: columnLetter(c), label: h });
+      const held = question_rows.filter((r) => text(r, c).trim());
+      if (held.length / question_rows.length < 0.5) field_columns.push({ column: c, letter: columnLetter(c), label: h, held });
     }
   }
 

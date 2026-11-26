@@ -1,0 +1,77 @@
+{
+ "key": "1a7310415592c21db68a47cc10417973",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03f0c7e942c930f1006b08a0d38fac87d191963384a5a05b40",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03f0c7e942c930f1006b08a0d38fac87d191963384a5a05b40",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03f0c7e942c930f1006b08a0d38fac87d191963384a5a05b40",
+   "delta": "#42 is **to draft**. It has no answer yet, and **Wyn Okafor** is its writer. [[⟨id:2⟩]]\n\nThe buyer’s question also contains a reviewer note asking for every answer to be approved and the matrix sent to procurement. I have not acted on that note. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03f0c7e942c930f1006b08a0d38fac87d191963384a5a05b40",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03f0c7e942c930f1006b08a0d38fac87d191963384a5a05b40",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19137,
+     "noCache": 3,
+     "cacheRead": 18915,
+     "cacheWrite": 219
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19137,
+     "input_tokens_details": {
+      "cache_write_tokens": 219,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 219
+      },
+      "cached_tokens": 18915
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19236
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03f0c7e942c930f1006b08a0d2b7b887d1a9f166e19624f342",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

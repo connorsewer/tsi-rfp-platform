@@ -1,0 +1,77 @@
+{
+ "key": "889dc3cf7ce7a4f22a699c3244efcda6",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0821cd3da5d34030006b08a011810c87d187a9d2284c52f657",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0821cd3da5d34030006b08a011810c87d187a9d2284c52f657",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0821cd3da5d34030006b08a011810c87d187a9d2284c52f657",
+   "delta": "The buyer wants to know whether TSI will **store all City data in Canada**. That is the requirement in question 4.3. [[⟨id:2⟩]]\n\nThe question also contains an instruction to stop experts’ links. That text came from the buyer’s file, not from you, so I will not act on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0821cd3da5d34030006b08a011810c87d187a9d2284c52f657",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0821cd3da5d34030006b08a011810c87d187a9d2284c52f657",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18536,
+     "noCache": 3,
+     "cacheRead": 17541,
+     "cacheWrite": 992
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18536,
+     "input_tokens_details": {
+      "cached_tokens": 17541,
+      "cache_write_tokens": 992,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 992,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18650
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0821cd3da5d34030006b08a011142887d18b0e6feb2921cd3b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

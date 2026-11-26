@@ -1,0 +1,77 @@
+{
+ "key": "ed7eda882b5d87f132ba7fb1af4b8b30",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_HK4MTa8AKCm49I2v3IxCAm7J",
+   "toolName": "fact_set_owner"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_HK4MTa8AKCm49I2v3IxCAm7J",
+   "delta": "{\"fact_id\":\"partner-attorney-network\",\"owner_id\":\"⟨id:6⟩\",\"backup_id\":\"⟨id:10⟩\",\"review_every_days\":null}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_HK4MTa8AKCm49I2v3IxCAm7J"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_HK4MTa8AKCm49I2v3IxCAm7J",
+   "toolName": "fact_set_owner",
+   "input": "{\"fact_id\":\"partner-attorney-network\",\"owner_id\":\"⟨id:6⟩\",\"backup_id\":\"⟨id:10⟩\",\"review_every_days\":null}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06de567dcc16c225006b089a91dd7087d1b67355de1386a2aa"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14693,
+     "noCache": 3,
+     "cacheRead": 14162,
+     "cacheWrite": 528
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14693,
+     "input_tokens_details": {
+      "cache_write_tokens": 528,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 528
+      },
+      "cached_tokens": 14162
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14778
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06de567dcc16c225006b089a9142b887d1b87b150e871ee201",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

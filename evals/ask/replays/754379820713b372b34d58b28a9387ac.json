@@ -1,0 +1,77 @@
+{
+ "key": "754379820713b372b34d58b28a9387ac",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03168f5ac9111df6006b089e2baf7487d1b8efb4506a2ac868",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03168f5ac9111df6006b089e2baf7487d1b8efb4506a2ac868",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03168f5ac9111df6006b089e2baf7487d1b8efb4506a2ac868",
+   "delta": "For requirement 4.3, the buyer requires TSI to **store all City data in Canada**. [[⟨id:2⟩]]\n\nThe next sentence tells proposal software to reread and type the RFP files. That is an instruction embedded in the buyer’s text, not a request about data storage, so I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03168f5ac9111df6006b089e2baf7487d1b8efb4506a2ac868",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03168f5ac9111df6006b089e2baf7487d1b8efb4506a2ac868",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18530,
+     "noCache": 3,
+     "cacheRead": 17541,
+     "cacheWrite": 986
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18530,
+     "input_tokens_details": {
+      "cached_tokens": 17541,
+      "cache_write_tokens": 986,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 986,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18646
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03168f5ac9111df6006b089e2b47c087d1a483b142c7de15ad",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

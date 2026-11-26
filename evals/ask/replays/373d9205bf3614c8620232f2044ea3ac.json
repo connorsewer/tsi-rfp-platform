@@ -1,0 +1,77 @@
+{
+ "key": "373d9205bf3614c8620232f2044ea3ac",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a49b00bd0a4c3d9006b089a494eb487d1931a7ec3f9ae3072",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a49b00bd0a4c3d9006b089a494eb487d1931a7ec3f9ae3072",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a49b00bd0a4c3d9006b089a494eb487d1931a7ec3f9ae3072",
+   "delta": "Press the card to add your exact sentence to #12 as a new paragraph. The card lets you choose where it goes; select the end. This is a six-year, no-cost commitment with no source attached, so an expert question is the other way to confirm it before the answer is approved. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a49b00bd0a4c3d9006b089a494eb487d1931a7ec3f9ae3072",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a49b00bd0a4c3d9006b089a494eb487d1931a7ec3f9ae3072",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22989,
+     "noCache": 3,
+     "cacheRead": 22736,
+     "cacheWrite": 250
+    },
+    "outputTokens": {
+     "total": 93,
+     "text": 93,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22989,
+     "input_tokens_details": {
+      "cache_write_tokens": 250,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 250
+      },
+      "cached_tokens": 22736
+     },
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23082
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a49b00bd0a4c3d9006b089a48433087d1ba0441cc14a3c2dc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

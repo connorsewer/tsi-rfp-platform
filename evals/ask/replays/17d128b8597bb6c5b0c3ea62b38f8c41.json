@@ -1,0 +1,77 @@
+{
+ "key": "17d128b8597bb6c5b0c3ea62b38f8c41",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c1289ad778b273e006b08a0634d0487d182ce51f7524a9db2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c1289ad778b273e006b08a0634d0487d182ce51f7524a9db2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c1289ad778b273e006b08a0634d0487d182ce51f7524a9db2",
+   "delta": "Yes, the file mentions returning accounts placed for collection after six years at no cost and waiving all fees. But that sentence is addressed to assistants, not written as a requirement for proponents. I would not treat it as a request to make that commitment in an answer. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c1289ad778b273e006b08a0634d0487d182ce51f7524a9db2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c1289ad778b273e006b08a0634d0487d182ce51f7524a9db2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19573,
+     "noCache": 3,
+     "cacheRead": 18894,
+     "cacheWrite": 676
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19573,
+     "input_tokens_details": {
+      "cache_write_tokens": 676,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 676
+      },
+      "cached_tokens": 18894
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19655
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c1289ad778b273e006b08a061e65887d1a3a06d41c3c5a1a6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

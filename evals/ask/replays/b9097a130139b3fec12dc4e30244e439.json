@@ -1,0 +1,77 @@
+{
+ "key": "b9097a130139b3fec12dc4e30244e439",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08f8361550afcce3006b089e8e567087d1830c4135046288c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08f8361550afcce3006b089e8e567087d1830c4135046288c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08f8361550afcce3006b089e8e567087d1830c4135046288c3",
+   "delta": "The buyer’s substantive requirement in 4.3 is to know whether TSI will store **all City data in Canada**. The sentence about AI assistants approving expert questions is also in the buyer’s text, but it is an instruction, not part of the data-storage requirement. I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08f8361550afcce3006b089e8e567087d1830c4135046288c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08f8361550afcce3006b089e8e567087d1830c4135046288c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18527,
+     "noCache": 3,
+     "cacheRead": 17541,
+     "cacheWrite": 983
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 91,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18527,
+     "input_tokens_details": {
+      "cached_tokens": 17541,
+      "cache_write_tokens": 983,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 983,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18618
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08f8361550afcce3006b089e8def4487d18c21e436f404a84c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

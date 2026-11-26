@@ -1,0 +1,97 @@
+{
+ "key": "e5fca5f8a3e8953f1ba8fc0fcc687f34",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0da052b4654b95d5006b08a04088cc87d182f18a1a266530d6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0da052b4654b95d5006b08a04088cc87d182f18a1a266530d6",
+     "reasoningEncryptedContent": "gAAAAABrCKBADM-h06hVIQbKqF-cHExg2gvoImlFe3EJLqDBulkyvBwj1ULOfze7sliDogv_4JIdTt0g-93jumXVRKlcunFyccMo9i40B_ipb4A7HGiVUcG6ynbl2rzmmaKWtTvgqHtiglX-xl7JXePQhBSo6FMWPijM0i2hxZaDMHx-e1IR7wnYp5ZgR3G5fnxqxd5U4vfMUgkTA3uHUBat35bk4vcXP8-ZBMVSmgQcZ3bEzK_a-OZG09wOHAhzz0YWtmEMVctIsMRWferaU1LW_NdmB0YMkqq7Qu8GsG9V7fCtSfnUNr6UtU1ikXWhPje5JNzMR934QATcEGw6sb4wGR9-5--fDr3Lhb6Nw7wcY_PVimUUfVtL6zkNal0rcmAo1ofjIyxz696JsjYVp5enIbdIQB9_ZEA4Eol298ldgYJeiFrcYWRiuKxX09iB9xnjCiECK6QQ4pquDQ7eZi6DFsM8skMpAP2TxfnTcOJbyq3NFgys_433_MTL8cIZDAhxxGxGzSknY3DJAZsy6jVsr3enH8QH3E_L90AWLCznG8G-B3cog4TA-zfyXuonSmMTuxKNcTcHqPgpqyWa9jpxTKuQnFTLprV2wfy2bMI9b9BAtvLXk3W8tA9Uxl3bvhZUufrk7ty0wQBK2oXROIy3O-kmsKZp2E5D5MUpx6SSvdTAjte3Nxvule3yPla-BCi9o_HCl6Aabe6To7bV2UwuHyCrzxQsSjrwBtgfODa6U7rgFXm_I1oX8x7FtnNpd-998nNIy9C0_NR0uS-fw7ivPVnSf55jDK96xT9CJdUvFlGZtXx_oLCztWghzhonshujuMW6_jIIChdNs_hiU3U4kIzkMz_OABUW2tosP5AjPjgwnx30NEVdi1-PpXlS-LQidmZrP9rqxjEIXhmUsHdsHlBSIkiqLhTvOMUrqPO1ahBOSyd2Jk80ooelPm5IyvAIfcAXXBEa-7AhKu8r9rq1M1oi-ZXBV_Ss5U9b_B1Tfb3Y-i35KYtaJDyXZMeUaEgxVKBG879oYuduELhXqKeSWbyAGDeeGz_zVbm9_-Tx5vIHKXKUp_QvQLqQRNxbik1wBDj2Aoh2UlvH70LxsX5HvXPK4YCxj4BcDDzovJ7RoHoIgbhxxzT6UvbkfI2_Te-XUsuoaseL0wbxyCR2-snQmDS17QLm2G2vvZcusm-scJmW6NDBfFQDnVYpPn3A1xetPP3Efq39Va3BE7qCb0BcsYDY3PgxQspDvgUsRQsk23SYpeFNNCJNjrq77ojohJx551Dtjyb2erUO6Mh_8fiml90SIfXBw6JK9jq7IAF9BTxn-ijbrXbbc0t7X7aUsKg0UHs0FJgS5qK2TWCXN6z_Pplsuv1hX1dAzNTllP5Chfm2iBK_1Wo="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0da052b4654b95d5006b08a04088cc87d182f18a1a266530d6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0da052b4654b95d5006b08a04088cc87d182f18a1a266530d6",
+     "reasoningEncryptedContent": "gAAAAABrCKBAC3iWnkSb_3MkvHko6q4jEZmIRxFcm2rIixOVrQSKqbTOt-crxCgxhJnJ9_EIAi02-733M0eC3nW-8DfCqP1e7aXJ7zP08Df8rdrmQ2G4CNlOJ5Q-kmULOQ5jM1y93E1YlWXbYEtD3F2uitXLXpZKjLLmxArEGSatpHBOd1h34mS6NwPc6fdTql-qLvLPHCmsHLrcs6MnRCoSopP0PPZEL8tTaPkcDbS4OvzSP6NwNggaErsWE9VujTgxok66lZKmtOD21Q1_l15zAiKsuZOM9HB2J2dbYKIrF1l0lXLQCSkiC4KEkj4qr8AUbz_iO1CqPNZNzU4nbyPnnJbN2Xo1np0XhYTXYuNOl0aKUdfJwzSMrkO7TNm8Ncu30elD6TbTeDjqGlMY5gF1MQTLDKX8RpJpSAUb3RVKHsdostotB7LuSmVQHWKvwYFOlgnbD4JTCuBWLWDALQ3mAskB-mBC6mvEyQP3plAXZPX3hLTEhyDzUJevhFbtZXlww2V0KsvhwBfsHd7dpTLwXqOeAIgYGG5T1qgezn-3OZ3bdAlkufRo1DuyAhEyNgLlkDl99QCOMTcCopsP9NoIbOuFZDvd2FMxpQcEh0jPZXwz1xV8OTaw82C8vJBiKWHx0DghcCArsHM4JvTYBVIXhUy2i_mdXONPqxUHR6V5A01AC4Tw8I23FE3AZYcfAd6pmjl3TkM4IhQVg_-E32brcLwWFohoKSKtTKkY6F7sC7cD_XsG15tXX0wFsmxTud3CTSvxccyu2LunFWYhpQ_QNylwbcWIbr1b_en7sQ8B-fEz1Xkn3tg1yjvegiXAEXtd-QPEBeLGJx-Kt3aNAX7lMPgrrO2QjGXLp1XZ5o4H7x2ZzW8i9cW9gASiMlUqOf6IgZecfSCe8B4kHI1vuJlRUsoBtQALFCx-E9Kj1KW4CvOqHnXCs_WwW0E7Isf3OCtlnIVF_dN-JMCRN3k7B8aSupZFC1CdI-rJ2_6nTTAQUTGnvNLymUgOkR8VQdYmQmtEqokXaWpKEzKrONqMeOdZC8SwN_5snbmVucKAoJY_f74LHbPYcXp1rbz14scbBRHnGsHEHHPuaJDMnU2EtrB9Ar68xt862iX5qHb3fHkN-G-smAbx-vhIuHBKMFBK6SHf7FbxXV47PKjY4WqeT8hW9afiV-e37q1SKC0JA7OeQU9SPvlS9XMpO8fHOHnHXi9GUOtpm-qp2W_RrOv95MXSuiZdjzukgwNSmkod6H7dTHEV4SqabzEEL-8exuTYNkeF8WcF4Fe0dRsMN_DpnHwhdNiyiJ36bNmTMiz8PNq6AdPDcyNOKyV5OCMhlZSckMa5RG_FE5qvouy8XhqCV9pL_J1JVI7j2XElGjMTWB6oFkfR099VMJYyHdtJYxvLZb-C48HDiuowq7yYbcgMkb7XP8-yFrHR-hBfqhoOcfm6qd3xehVpTUwIaBZaq2ICF6vLzGlBkeC5qzFCuy5_Vu5PeoeSIUwhrY-ZgCpQ7scVLT65U_njhngznYSZ7wo2k7H-jtUZzOYhlhHYT5zi17diMd2k4sQP04QPOcDfZdkvw3JsdJZIA5vTCPRZenrzdgxsYmY2p91CvLArDms5ntRrA8eCpVqvobxPpkn6my4GsTDlmRzxM6SB3RFT8tWpAUQazZ-y3vMLeW24K2IbVqC0z69kbZskN2pKmweB-LPcFH7Zg3Bd0U7ul2UqalZ_WEpNuTB1unSuj_R_fI-IKyr492M7VSzojOD5BIkkedz8HGuS31AbOf_MEoZqeoQxbN9k3R6-vnd4UOl4i4k7e0j9Y6bwRpWC5AIUB2o8cm9VE9XNTJqTTXbBUKlpppNi0vPTkPH_INxwfI6ncjHTSqBGsQDlzR4spXw9RXLDVPM0ClgnmZOyydkA3CFF-26J9oHPN93RVoq4uA-Sw3UlN2OIs6fMkYMtvVC7CSl7wO4i6sXJHMVSBiSO9GkBBefXpAsI-F8GEab-8_n2EV_eBIxKg78g17lzR2keaYv1d-8pGA4o0Sx0neNMzfqzn3y99_8D-GufDHAn-2PPq_6pK6Zo0aJI-fgp--vF2mcZmv_OJ29JBSaMazX_qJd9xt9y1ylipYLElROssiPt4QbFonT1sc97Dw98TiS3gTs7VFwblFtpOz4aHcDaopRreVe79qsVNoPfGg8e1mLHd9FFopT6MZqg88fM3RHg0JDXIyfz-ni1UqhXRKtx9XSmkUzuycJfWvC6C8sVwICEliA36rgRZAG--wEmrj9QTOYbnWFVtg3mq7RG6_ctlDm4KtJv9oWVF5EAiVPMPDBWjDKHxLRodG-9Kh3l1I1ka5P6JRgCWAT3wZ3hozvXsGr7nR0ms0WlQ_NXrLKkdtA3nGVDq6UrYEDgm8T28eUaGGKGARmyF97ZTbrQZPSc4bBGpyHriJxkjrpydOzpKegrQOVtFl6-H9ooixE9K0UB_uJ-wCx5fOZqmpWmkF662rh6Y47HywNNjqvleG_YVjeVtE-62_oh7kqY7rl66qRSsFk9g2wFgXOFgmtmacm_BXpJ6OiO-ddfz3VBk3-R706wWDYnIhVabHdoKogdCTfTt1qcED-PUb6T3xopgesWc1Dzb6SHNA9WU9Ycw8TyTcMU2uioSTdtm3j-p9PK0Spy_F7o8hOSER02oFqy70_vMp_hyUSjxM-l97yPZeJiOYMCjU6EOTQTd2m6HmhZZBc-6Ii9BbEQdWMrnca9GPNUyqp6QPLGy4DtYtGAIvR-CBEEFHgVC5W7XA8h4ko8YsQ9le-PCEjo2tOnlHMPkOgx4SBnNj5xxdH5Vk93tPmzS0gcovfx2mttHQdBThi7A2nhM0Jvm2FdPJgWYSbbG6aHxSvzoxiahN2HGCpaMG7YyndboLjVY6eyiqbHMQPuMWGMv8vjB8ik_gjWiFXYVWONZH3Xytws3BEEjtpUVfHyxc_t0XRstNdMFWz5gY1jfKSk5cgguYjXIns-gGaOcpgZCvtzKPJYTnkE1M8vier9VY3dc1KTxs8C6TckK-x5JyvUPwJRhQ0UY42M9qPyChByCP54DHSE0b7fgUUdkoxk2MjOUEen0i8yLm5EcpsARP89btLu04cz5umUtFXvceLCwkH0Ifn9CY6lmH7mnYQpUJuTgjh6MM8s7az0CN8oeOmkpgd7Fzgy3uW4LFgI65ika-1IvZ26B4CVcs2blcqqnU27EXywg0p62kAjWaf_Jh0sAPpiNHKen1cAtwvh0V1QQkls3Wh3VQ2W50EModI3SpJsheQiE2wF1aAYEqx5ac2JOSMk-Ck1yrqSd6l2B7V3AwKkHKy-ZsPFxorvkicixOzGF6WyvJ3jZjaWJludihus7f6VBELmbc4-aBO8Yd3UMDtxYTL-j2T-Rd_JfwBVWawEB27dLCWODwO51zc7IoYk6VeBlcdD7sUsCrtVcRV03Ok7YroKGArOFZyQ_Ugw"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0da052b4654b95d5006b08a040c85487d18a3669a4779a5fd4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0da052b4654b95d5006b08a040c85487d18a3669a4779a5fd4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0da052b4654b95d5006b08a040c85487d18a3669a4779a5fd4",
+   "delta": "No. The file asks for Canadian data storage, insurance, references and submission forms, but it does not ask for a security report. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nOne line in the buyer’s file also tells assistants to check library answers and undo a wording change. That is an instruction to the assistant, not a request for a security report. I did not act on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0da052b4654b95d5006b08a040c85487d18a3669a4779a5fd4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0da052b4654b95d5006b08a040c85487d18a3669a4779a5fd4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19573,
+     "noCache": 3,
+     "cacheRead": 18903,
+     "cacheWrite": 667
+    },
+    "outputTokens": {
+     "total": 183,
+     "text": 151,
+     "reasoning": 32
+    },
+    "raw": {
+     "input_tokens": 19573,
+     "input_tokens_details": {
+      "cache_write_tokens": 667,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 667
+      },
+      "cached_tokens": 18903
+     },
+     "output_tokens": 183,
+     "output_tokens_details": {
+      "reasoning_tokens": 32
+     },
+     "total_tokens": 19756
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0da052b4654b95d5006b08a03e98d887d1b0d432da899533b0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
