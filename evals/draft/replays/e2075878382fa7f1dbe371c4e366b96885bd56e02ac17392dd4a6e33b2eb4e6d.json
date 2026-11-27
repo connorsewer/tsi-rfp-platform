@@ -1,0 +1,53 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.14.0",
+  "prompt_hash": "e2075878382fa7f1dbe371c4e366b96885bd56e02ac17392dd4a6e33b2eb4e6d",
+  "provider": "openai",
+  "recorded_at": "2026-11-24T12:53:01.724Z",
+  "cost_usd": 0.0141091,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI has established information security policies, standards and controls based on ISO 27001:2022, an industry-recognized information security standard. [073514df-e585-42ce-8397-425a0e40c578; 33912714-61d9-4051-b2b3-311ac912f63c] TSI brings its security controls under formal management for monitoring, review and improvement. [073514df-e585-42ce-8397-425a0e40c578] Its documented Authentication, Authorization, and IT Audit Policy governs how access to systems and data is controlled, verified and reviewed. [9281c018-9216-40bc-92c6-03d41211f61d]",
+      "claims": [
+        {
+          "claim_text": "TSI has established information security policies, standards and controls based on ISO 27001:2022, an industry-recognized information security standard.",
+          "source_ids": [
+            "073514df-e585-42ce-8397-425a0e40c578",
+            "33912714-61d9-4051-b2b3-311ac912f63c"
+          ],
+          "support_class": "normalized_source"
+        },
+        {
+          "claim_text": "TSI brings its security controls under formal management for monitoring, review and improvement.",
+          "source_ids": [
+            "073514df-e585-42ce-8397-425a0e40c578"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI's documented Authentication, Authorization, and IT Audit Policy governs how access to systems and data is controlled, verified and reviewed.",
+          "source_ids": [
+            "9281c018-9216-40bc-92c6-03d41211f61d"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.76,
+        "requirement_coverage": 0.58,
+        "freshness": 0.5,
+        "promise_risk": 0.15,
+        "overall": 0.59
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Information security review to verify alignment of TSI's policies, standards and specifications with ISO 27002:2022 or a comparable industry-recognized code of practice."
+      ],
+      "open_questions": [
+        "Can TSI provide a current mapping or other evidence showing that its information security policies, standards and specifications align with ISO 27002:2022 or an equivalent industry-recognized code of practice?"
+      ]
+    },
+    "failure": null
+  }
+}
