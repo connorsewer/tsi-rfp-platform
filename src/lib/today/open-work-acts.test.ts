@@ -5,6 +5,7 @@ import { OPEN_WORK_KINDS, type OpenWorkKind } from "@/lib/rfp/open-work";
 import { rfpOpenWork, type OpenLine } from "@/lib/rfp/open-work-lines";
 import { questionStates } from "@/lib/review/question-done";
 import { rfpActs, type Act } from "./acts";
+import { peopleViewer, teamViewer } from "./viewer";
 
 beforeEach(() => {
   vi.stubEnv("FINAL_QA_START", "itself");
@@ -38,7 +39,8 @@ function seed() {
 }
 
 type Seed = ReturnType<typeof seed>;
-const today = (s: Seed, who: string) => rfpActs(s.db, who, s.rfp_id, NOW);
+// The deal owner here is the team queue (keeper); anyone else reads only their own acts.
+const today = (s: Seed, who: string) => rfpActs(s.db, who === NIKKI ? teamViewer() : peopleViewer([who]), s.rfp_id, NOW);
 const count = (title: string) => Number(/(\d+)/.exec(title)?.[1] ?? 0);
 /** The rows on one Today that carry a line, by the line keys each row names. */
 const rowsFor = (acts: Act[], key: string) => acts.filter((a) => a.lines?.includes(key));
