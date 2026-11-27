@@ -1,5 +1,5 @@
 {
- "key": "750ad62410d5cad096832e3da9324d87",
+ "key": "a2eeb58cd97955dd0d0b8fd08da18a11",
  "pages": "b2a455c8101af857",
  "chunks": [
   {
@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_62fcc543d7924bdb8d693821206084f5",
+   "id": "call_f154d387bd0b430a8df10d1e14e3dd4a",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_62fcc543d7924bdb8d693821206084f5",
+   "id": "call_f154d387bd0b430a8df10d1e14e3dd4a",
    "delta": "{\"words\":\"change deal owner on RFP\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_62fcc543d7924bdb8d693821206084f5"
+   "id": "call_f154d387bd0b430a8df10d1e14e3dd4a"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_62fcc543d7924bdb8d693821206084f5",
+   "toolCallId": "call_f154d387bd0b430a8df10d1e14e3dd4a",
    "toolName": "app_help",
    "input": "{\"words\":\"change deal owner on RFP\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_00c77e98e0038233006b0714851ab487d18bd1ec52f5f1a7b8"
+     "itemId": "fc_0c27ad3428d017bb006b077346551c87d1934e5d8a6220b5e4"
     }
    }
   },
@@ -38,9 +38,9 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 19514,
+     "total": 19425,
      "noCache": 3,
-     "cacheRead": 16926,
+     "cacheRead": 16837,
      "cacheWrite": 2585
     },
     "outputTokens": {
@@ -49,9 +49,9 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 19514,
+     "input_tokens": 19425,
      "input_tokens_details": {
-      "cached_tokens": 16926,
+      "cached_tokens": 16837,
       "cache_write_tokens": 2585,
       "cache_write_tokens_details": {
        "ttl_30m_tokens": 2585,
@@ -62,12 +62,12 @@
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 19537
+     "total_tokens": 19448
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_00c77e98e0038233006b071484792c87d1a7877574175e53f9",
+     "responseId": "resp_0c27ad3428d017bb006b0773459fa487d1ab6740f44c8254d4",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

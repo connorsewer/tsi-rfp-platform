@@ -1835,6 +1835,9 @@ export const submission_receipts = sqliteTable("submission_receipts", {
   delivery_status: text({ enum: E.DELIVERY_STATUS }).notNull().default("unknown"),
   owner_notified_at: text(),
   zoho_updated_at: text(),
+  /** D-572: a receipt taken back reads as never recorded (`lib/export/receipts.ts`); the row and its events stay. */
+  withdrawn_at: text(),
+  withdrawn_by: text(),
 });
 
 export const outcome_records = sqliteTable("outcome_records", {

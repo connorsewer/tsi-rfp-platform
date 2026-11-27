@@ -659,6 +659,9 @@ const OWN_FILE: Record<string, string> = {
   answer_figure_insert: "../exhibits/figure-acts.test.ts",
   answer_figure_remove: "../exhibits/figure-acts.test.ts",
   answer_figure_move: "../exhibits/figure-acts.test.ts",
+  // D-572: a receipt taken back is kept and marked, and the Library entries it added are archived, not deleted.
+  submission_record_receipt: "../export/receipt-undo.test.ts",
+  submission_receipt_take_back: "../export/receipt-undo.test.ts",
 };
 
 describe("verified reverse: every reverse puts back exactly what its act changed", () => {

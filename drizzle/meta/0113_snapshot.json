@@ -2,7 +2,7 @@
   "version": "6",
   "dialect": "sqlite",
   "id": "55161c51-3fbb-4138-9720-c79634cafd3c",
-  "prevId": "ac35d000-f39f-4c75-9d98-1f45f4e0c9ac",
+  "prevId": "f7a01725-387a-44b2-81d3-d96e09e54985",
   "tables": {
     "accounts": {
       "name": "accounts",
@@ -10827,6 +10827,20 @@
         },
         "zoho_updated_at": {
           "name": "zoho_updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "withdrawn_at": {
+          "name": "withdrawn_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "withdrawn_by": {
+          "name": "withdrawn_by",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
