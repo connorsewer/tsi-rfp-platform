@@ -109,6 +109,8 @@ export const CONFIRM_REASON: Readonly<Record<string, HumanReason>> = {
   department_member_add: NO_WAY_BACK_YET,
   extracted_field_not_stated: NO_WAY_BACK_YET,
   library_document_set_valid_through: NO_WAY_BACK_YET,
+  // D-563 PR B: not a person's word (it writes a draft cell, as an answer edit does), and its saved version already has Undo; step F makes it `do`.
+  answer_field_set: NO_WAY_BACK_YET,
 };
 
 /** Whether a confirm act is a person's own word (rule 12 or D-181's line), and so never runs from an AI's call. */
