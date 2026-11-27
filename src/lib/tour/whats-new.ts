@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-27", place: "Requirements", text: "A decided gate now says who decided it, such as \"decided by Neil\". When every expert asked says We meet this, it names each expert. \"Made by\" shows only on an open gate.", topic: "gate-review", ...anyone },
   { date: "2026-11-26", place: "Answers", text: "When a row of the buyer's spreadsheet has more cells to fill, such as a second and third reference, each one shows under the answer with the buyer's heading. What you type there goes into that cell of the filled file.", topic: "answer-fields", ...writers },
   { date: "2026-11-25", place: "Library", text: "On a Library entry, when you change how often it is rechecked, its next recheck date now moves to match, and Undo puts both back. The list no longer shows two choices that both say Every year.", topic: "library-owners", ...anyone },
   { date: "2026-11-25", place: "Ask", text: "Ask can now delete a fact when you ask it to, as Delete fact does on Library › Facts. Undo this turn puts the fact back whole.", topic: "facts", ...writers },
