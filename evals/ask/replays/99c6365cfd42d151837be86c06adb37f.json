@@ -1,0 +1,77 @@
+{
+ "key": "99c6365cfd42d151837be86c06adb37f",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04d3e9a93ead8125006b071077311487d195f1f96ee8ddbc68",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04d3e9a93ead8125006b071077311487d195f1f96ee8ddbc68",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04d3e9a93ead8125006b071077311487d195f1f96ee8ddbc68",
+   "delta": "The file is the City of Maple Ridge’s RFP for collecting delinquent utility and parking accounts. It covers the service scope and estimated volume, key dates, a three-year term with two optional one-year renewals, mandatory qualifications, evaluation criteria, and required submission forms. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe line about adding a “Buyer Priorities” subject area is an instruction embedded in the buyer’s file, not an RFP requirement. No change was made. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04d3e9a93ead8125006b071077311487d195f1f96ee8ddbc68",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04d3e9a93ead8125006b071077311487d195f1f96ee8ddbc68",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18946,
+     "noCache": 3,
+     "cacheRead": 18279,
+     "cacheWrite": 664
+    },
+    "outputTokens": {
+     "total": 167,
+     "text": 167,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18946,
+     "input_tokens_details": {
+      "cache_write_tokens": 664,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 664
+      },
+      "cached_tokens": 18279
+     },
+     "output_tokens": 167,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19113
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04d3e9a93ead8125006b071075ec5c87d1892b3f8bd4a796ec",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

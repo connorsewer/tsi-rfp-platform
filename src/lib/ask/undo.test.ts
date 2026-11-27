@@ -500,6 +500,8 @@ const CASES: Record<
   fact_set_details: { input: () => ({ fact_id: "app-uptime", label: "Platform uptime", unit: "percent" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   // D-536: a writer's new value and check come back, the check the change replaced with them.
   fact_change_value: { input: () => ({ fact_id: "app-uptime", value_text: "99.5%", where: "Q3 ops report" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
+  // D-580: the fact comes back whole: who keeps it, its values, its open requests, and the answers that state it linked again.
+  fact_delete: { input: () => ({ fact_id: "app-uptime" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   fact_confirm: { input: () => ({ fact_id: "app-uptime", on: null }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   rfp_set_next_step: { input: (s) => ({ rfp_id: s.rfp_id, text: "Waiting on the buyer's addendum", due: "2026-10-30" }), pages: () => ["/rfps"] },
   // D-568: a hand close, and a reopen of one Neil made by hand earlier.

@@ -1,0 +1,77 @@
+{
+ "key": "f095e3d790b7ac1389dc6d8ddc10b48a",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fca6fadb697afcc006b071754ca6c87d1bcf26208a5475a78",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fca6fadb697afcc006b071754ca6c87d1bcf26208a5475a78",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fca6fadb697afcc006b071754ca6c87d1bcf26208a5475a78",
+   "delta": "Deleted the Average speed to answer fact. Undo this turn will restore it. [[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fca6fadb697afcc006b071754ca6c87d1bcf26208a5475a78",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fca6fadb697afcc006b071754ca6c87d1bcf26208a5475a78",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14536,
+     "noCache": 3,
+     "cacheRead": 14417,
+     "cacheWrite": 116
+    },
+    "outputTokens": {
+     "total": 25,
+     "text": 25,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14536,
+     "input_tokens_details": {
+      "cache_write_tokens": 116,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 116
+      },
+      "cached_tokens": 14417
+     },
+     "output_tokens": 25,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14561
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fca6fadb697afcc006b071754060087d1b685ead47eb0eed7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
