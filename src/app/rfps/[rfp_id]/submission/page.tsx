@@ -23,7 +23,8 @@ import { actorName } from "@/lib/shell/people";
 import { me as signedIn } from "@/lib/shell/me";
 import { confirmChecks, setMethodAction } from "../package/actions";
 import { StageChecks } from "@/components/package/stage-checks";
-import { confirmInstructionAction, markReminderAction, suggestPlacementsAction, submitAuthorization, submitNoArtifacts, submitReceipt } from "./actions";
+import { confirmInstructionAction, markReminderAction, putBackReceiptAction, suggestPlacementsAction, submitAuthorization, submitNoArtifacts, submitReceipt, takeBackReceiptAction } from "./actions";
+import { PutBackReceipt, TakeBackReceipt } from "@/components/submission/take-back-receipt";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
@@ -107,7 +108,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const canWrite = await seesRfpEdits(db, rfp_id);
   const page = submissionPage(db, rfp_id);
   if (!page) notFound();
-  const { rfp, roster, checklist, lineWords, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, contents, counted, met, added, copyOut } = page;
+  const { rfp, roster, checklist, lineWords, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, contents, counted, met, added, copyOut, takeBack, takenBack } = page;
   const closed = isClosed(rfp.lifecycle_state);
   // Submitted or closed (often by the CRM, for a bid sent outside Signet): authorizing is refused from here on, so no form offers it.
   const pastSubmission = isDone(rfp.lifecycle_state);
@@ -401,6 +402,21 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               ]}
             />
           )}
+          {/* D-572: one press takes it back, with Undo in the toast. */}
+          {receipt && canWrite && takeBack?.ok && (
+            <TakeBackReceipt rfpId={rfp_id} receiptId={receipt.submission_receipt_id} takeBack={takeBackReceiptAction} putBack={putBackReceiptAction} />
+          )}
+          {takenBack?.withdrawn_at && (
+            <Quiet>
+              Receipt taken back by {who(takenBack.withdrawn_by ?? "")}, {formatDateTime(takenBack.withdrawn_at)}.
+              {canWrite && (
+                <>
+                  {" "}
+                  <PutBackReceipt rfpId={rfp_id} receiptId={takenBack.submission_receipt_id} takeBack={takeBackReceiptAction} putBack={putBackReceiptAction} />
+                </>
+              )}
+            </Quiet>
+          )}
           {/* A bid sent outside Signet has no authorization; the final proposal added from the Library is its record of what went. */}
           {added.map((x) => (
             <Quiet key={`${x.sent_on}:${x.file}`}>
@@ -408,9 +424,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               {x.added_by ? `, added by ${who(x.added_by)}` : ""}. {count(x.answers, "answer")} read from it.
             </Quiet>
           ))}
-          {/* D-545: a receipt needs no authorization in Signet; one recorded without says "Authorized outside Signet". */}
+          {/* D-545: a receipt needs no authorization in Signet; one recorded without says "Authorized outside Signet". D-572: after a take back the form stays folded. */}
           {canWrite ? (
-            <Later open={!receipt} summary={receipt ? "Record another receipt" : "Record receipt"}>
+            <Later open={!receipt && !takenBack} summary={receipt ? "Record another receipt" : "Record receipt"}>
               {/* D-566: the library takes the words in Signet when the receipt is recorded. A note only: the receipt always records. */}
               {copyOut && (
                 <Quiet className="mb-3">
@@ -421,7 +437,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                   to Signet first.
                 </Quiet>
               )}
-              <ReceiptForm rfpId={rfp_id} primary={!overdue && !receipt} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} />
+              <ReceiptForm rfpId={rfp_id} primary={!overdue && !receipt} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} undo={takeBackReceiptAction} />
             </Later>
           ) : (
             !receipt && <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitReceipt" act="record the receipt" />

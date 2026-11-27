@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_19a2911816ce4480a0836976f2574458",
+   "id": "call_b976beeffcec4048b015bcb0a04165f8",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_19a2911816ce4480a0836976f2574458",
+   "id": "call_b976beeffcec4048b015bcb0a04165f8",
    "delta": "{\"words\":\"assign a writer to an RFP\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_19a2911816ce4480a0836976f2574458"
+   "id": "call_b976beeffcec4048b015bcb0a04165f8"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_19a2911816ce4480a0836976f2574458",
+   "toolCallId": "call_b976beeffcec4048b015bcb0a04165f8",
    "toolName": "app_help",
    "input": "{\"words\":\"assign a writer to an RFP\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0ec5eac7ebf17c70006b09a6f5d8d487d2bbd942ffd527f67b"
+     "itemId": "fc_0f3c1a5a59b79071006b09a41f3f4487d29ee7a1f6f93cac5c"
     }
    }
   },
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 15695,
+     "total": 15702,
      "noCache": 3,
      "cacheRead": 12037,
-     "cacheWrite": 3655
+     "cacheWrite": 3662
     },
     "outputTokens": {
      "total": 24,
@@ -49,12 +49,12 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 15695,
+     "input_tokens": 15702,
      "input_tokens_details": {
       "cached_tokens": 12037,
-      "cache_write_tokens": 3655,
+      "cache_write_tokens": 3662,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 3655,
+       "ttl_30m_tokens": 3662,
        "ttl_12h_tokens": 0
       }
      },
@@ -62,12 +62,12 @@
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 15719
+     "total_tokens": 15726
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0ec5eac7ebf17c70006b09a6f53cb087d2ad7e28e9b6f99e18",
+     "responseId": "resp_0f3c1a5a59b79071006b09a41e9b4487d281276d5763ca84ae",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

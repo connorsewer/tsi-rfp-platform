@@ -145,6 +145,7 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["source_references", "captured_by"],
   ["submission_authorizations", "authorized_by"],
   ["submission_receipts", "submitted_by"],
+  ["submission_receipts", "withdrawn_by"],
   ["support_tier_assignments", "assigned_by"],
   ["tasks", "owner_id"],
   ["tasks", "backup_owner_id"],

@@ -23,6 +23,7 @@ import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
 import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
 import { reverseNextStep } from "@/lib/rfp/next-step";
 import { LIBRARY_REVERSERS } from "@/lib/library/library-undo";
+import { RECEIPT_REVERSERS } from "@/lib/export/receipt-undo";
 import { withdrawDraftedQuestion } from "@/lib/review/sme";
 import { BUYER_REVERSERS } from "@/lib/rfp/buyer-undo";
 import { reverseOwners } from "@/lib/rfp/owner";
@@ -98,6 +99,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...EXPERT_DOCUMENT_REVERSERS,
   // D-524: Take off the list's withdrawn expert questions and department asks.
   ...NOT_IN_NEW_VERSION_REVERSERS,
+  // D-572: a receipt taken back, and put back.
+  ...RECEIPT_REVERSERS,
 };
 
 /** The reverser for one event, when Undo this turn takes it: one of a kind it reverses, and one its reverser takes. */
