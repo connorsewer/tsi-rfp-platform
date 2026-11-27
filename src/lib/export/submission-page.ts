@@ -10,6 +10,7 @@ import { peopleNames } from "@/lib/people/roster";
 import { addedProposalsFor } from "@/lib/library/proposal-upload";
 import { lineSentences, withLineNote } from "@/lib/rfp/open-work-cards";
 import { rfpOpenWork } from "@/lib/rfp/open-work-lines";
+import { copyOutSinceBack } from "@/lib/export/copy-out";
 
 /** The next act around submission, in order; null once the outcome is on the record. */
 export type SubmissionNext = "start_final_qa" | "sign_off_final_qa" | "clear_blocking" | "authorize" | "record_receipt" | "record_outcome";
@@ -55,7 +56,9 @@ export function submissionPage(db: Db, rfp_id: string) {
               : !outcome
                 ? "record_outcome"
                 : null;
-  return { rfp, roster, checklist, lineWords, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, files, names, contents, counted, met, next, added };
+  // D-566: a working copy out in Word or Excel since the last one came back; the Receipt notes it.
+  const copyOut = copyOutSinceBack(db, rfp_id);
+  return { rfp, roster, checklist, lineWords, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, files, names, contents, counted, met, next, added, copyOut };
 }
 
 export type SubmissionPage = NonNullable<ReturnType<typeof submissionPage>>;

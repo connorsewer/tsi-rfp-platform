@@ -1,7 +1,6 @@
 import { recordEvent } from "@/lib/domain/events";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { policy } from "@/config/policy";
 import { openDb, type Db } from "@/lib/domain/db";
 import { accounts, content_item_versions, content_items, domain_owners, people, practice_rfps, requirements, response_items, rfp_opportunities, submission_receipts, verification_ledger } from "@/lib/domain/schema";
 import { contentHash } from "@/lib/retrieve/import";
@@ -26,14 +25,12 @@ const DR = "TSI tests disaster recovery twice a year with a full failover to the
 const REVIEWED = "2026-03-01T00:00:00.000Z";
 const APPROVED_AT = "2026-10-20T15:00:00.000Z";
 
-const initial = policy.library.carry_rfp_approvals.value;
 beforeEach(() => {
   // After the start date and the approvals below, so restamped reviews read as newer.
   vi.useFakeTimers({ now: new Date("2026-10-22T09:00:00.000Z"), toFake: ["Date"] });
 });
 afterEach(() => {
   vi.useRealTimers();
-  policy.library.carry_rfp_approvals.value = initial;
 });
 
 function person(db: Db, name: string, actor_id: string, role: "super_admin" | "writer" = "writer") {
@@ -181,35 +178,31 @@ describe("carryApprovals: reuse counts as a recheck (D-226)", () => {
     expect(carryApprovals(db2).rechecked).toHaveLength(0);
   });
 
-  it("waits for the package by default, and takes approvals as they happen when the setting says so", () => {
+  it("takes an approval only once the package it went out in is recorded (D-566)", () => {
     const db = openDb(":memory:");
     const s = seed(db);
     const a = s.answer(MFA);
     expect(carryApprovals(db, { response_item_ids: [a.response_item_id] }).rechecked).toHaveLength(0);
-    policy.library.carry_rfp_approvals.value = "approved";
+    s.ship([a.response_item_id]);
     expect(carryApprovals(db, { response_item_ids: [a.response_item_id] }).rechecked).toHaveLength(1);
   });
 
-  it("leaves receipts and approvals from before the start date as they are", () => {
+  it("leaves receipts from before the start date as they are", () => {
     const db = openDb(":memory:");
     const s = seed(db);
     const a = s.answer(MFA);
     s.ship([a.response_item_id], "2026-10-01T12:00:00.000Z");
     expect(carryApprovals(db).rechecked).toHaveLength(0);
-    policy.library.carry_rfp_approvals.value = "approved";
-    const early = s.answer(MFA, { owner_approved_at: "2026-10-01T12:00:00.000Z" });
-    expect(carryApprovals(db, { response_item_ids: [early.response_item_id] }).rechecked).toHaveLength(0);
   });
 
-  it("an approval reaches the library the moment it is made when the setting says so", () => {
+  it("an approval while drafting never reaches the library; the receipt does (D-566)", () => {
     const db = openDb(":memory:");
     const s = seed(db);
     const a = s.answer(MFA, { status: "owner_review", owner_approved_by: null, owner_approved_at: null });
     approveResponse(db, { response_item_id: a.response_item_id, actor_id: "nikki.parker" });
     expect(entryOf(db, s.entry.content_item_id).last_reviewed_at).toBe(REVIEWED);
-    const b = s.answer(MFA, { status: "owner_review", owner_approved_by: null, owner_approved_at: null });
-    policy.library.carry_rfp_approvals.value = "approved";
-    approveResponse(db, { response_item_id: b.response_item_id, actor_id: "nikki.parker" });
+    s.ship([a.response_item_id]);
+    carryApprovals(db, { rfp_id: s.rfp.rfp_id });
     expect(entryOf(db, s.entry.content_item_id).last_reviewed_at! > REVIEWED).toBe(true);
   });
 
@@ -220,8 +213,8 @@ describe("carryApprovals: reuse counts as a recheck (D-226)", () => {
     ensureFts(db);
     reindexAll(db);
     const reused = s.answer(MFA, { owner_approved_by: "neil.writer" });
-    await readInboxMatches(db, storingJudge(db, 0.95), "t");
     s.ship([reused.response_item_id]);
+    await readInboxMatches(db, storingJudge(db, 0.95), "t");
     const [shown] = othersApprovals(db, "connor.admin");
     expect(shown.items.map((i) => i.response_item_id)).toEqual([reused.response_item_id]);
     // Neil approves another answer on the same RFP while the page is open.
@@ -251,12 +244,14 @@ const storingJudge =
     return { adapter: "typesafe", calibrated: true, ai_run_id: "r", usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 1 }, answers };
   };
 
-/** An improved answer drafted from the entry, approved and shipped, with Jev's read of the pair stored. */
+/** An improved answer drafted from the entry, approved and sent, with Jev's read of the pair stored. */
 async function improved(db: Db, opts: { p?: number; text?: string; by?: string; read?: boolean } = {}) {
   const s = seed(db);
   ensureFts(db);
   reindexAll(db);
   const a = s.answer(opts.text ?? MFA_NEWER, { owner_approved_by: opts.by ?? "nikki.parker", created_at: "2026-10-19T09:00:00.000Z" });
+  // D-566: only a sent answer is read and offered, so the package goes out first.
+  s.ship([a.response_item_id]);
   if (opts.read !== false) await readInboxMatches(db, storingJudge(db, opts.p ?? 0.95), "t");
   return { ...s, a };
 }
@@ -382,7 +377,7 @@ describe("carryLine", () => {
   it("says the library will take the words, then that it took them; a kept answer says so", async () => {
     const db = openDb(":memory:");
     const s = await improved(db);
-    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "will_take", content_item_id: s.entry.content_item_id, version: 2, when: "package_out" });
+    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "will_take", content_item_id: s.entry.content_item_id, version: 2, sent: true });
     s.ship([s.a.response_item_id]);
     carryApprovals(db);
     expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "took", version: 2 });
@@ -405,7 +400,7 @@ describe("carryLine", () => {
 });
 
 describe("carryApprovals: new answers become entries (D-226 step 4)", () => {
-  /** A new answer, with nothing close in the library, approved by a super admin and shipped. */
+  /** A new answer, with nothing close in the library, approved by a super admin and sent. */
   async function fresh(db: Db, opts: { text?: string; by?: string; question?: string } = {}) {
     const s = seed(db);
     person(db, "Connor Admin", "connor.admin", "super_admin");
@@ -413,6 +408,7 @@ describe("carryApprovals: new answers become entries (D-226 step 4)", () => {
     reindexAll(db);
     const a = s.answer(opts.text ?? DR, { owner_approved_by: opts.by ?? "connor.admin", created_at: "2026-10-19T09:00:00.000Z" });
     if (opts.question) db.update(requirements).set({ requirement_text: opts.question, normalized_requirement: opts.question.toLowerCase() }).where(eq(requirements.requirement_id, a.requirement_id)).run();
+    s.ship([a.response_item_id]);
     await readInboxMatches(db, storingJudge(db, 0.95), "t");
     return { ...s, a };
   }
@@ -420,7 +416,7 @@ describe("carryApprovals: new answers become entries (D-226 step 4)", () => {
   it("adds the words as a new entry, approved on the condition that it was first used for this RFP", async () => {
     const db = openDb(":memory:");
     const s = await fresh(db, { question: "How often do you test disaster recovery?" });
-    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "will_add", title: "How often do you test disaster recovery?", when: "package_out", client: null, condition: "First used for FAU collections. Check it fits before reusing it." });
+    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "will_add", title: "How often do you test disaster recovery?", sent: true, client: null, condition: "First used for FAU collections. Check it fits before reusing it." });
     s.ship([s.a.response_item_id]);
     const r = carryApprovals(db);
     expect(r.added).toHaveLength(1);
@@ -532,8 +528,8 @@ describe("an owner for an entry the library added (D-226)", () => {
     ensureFts(db);
     reindexAll(db);
     const a = s.answer(DR, { owner_approved_by: "connor.admin", created_at: "2026-10-19T09:00:00.000Z" });
-    await readInboxMatches(db, storingJudge(db, 0.95), "t");
     s.ship([a.response_item_id]);
+    await readInboxMatches(db, storingJudge(db, 0.95), "t");
     const [added] = carryApprovals(db).added;
     const entry = entryOf(db, added.content_item_id);
     const topic = entry.domain_tags![0];
@@ -571,10 +567,10 @@ describe("an owner for an entry the library added (D-226)", () => {
     ensureFts(db);
     reindexAll(db);
     const a = s.answer(DR, { owner_approved_by: "dana.expert", created_at: "2026-10-19T09:00:00.000Z" });
+    s.ship([a.response_item_id]);
     await readInboxMatches(db, storingJudge(db, 0.95), "t");
     const domain = libraryInbox(db).open.find((c) => c.id === `response_item:${a.response_item_id}`)!.domains[0];
     db.insert(domain_owners).values({ person_id: dana.person_id, domain, role_type: "approver" }).run();
-    s.ship([a.response_item_id]);
     const [added] = carryApprovals(db).added;
     expect(takenFromRfps(db).find((t) => t.content_item_id === added.content_item_id)!.unowned?.suggestion).toMatchObject({ name: "Dana Expert", basis: "rfp", rfp: { how: "approved" } });
   });
@@ -624,8 +620,8 @@ describe("othersApprovals and confirmApprovals: other people's approvals as one 
     reindexAll(db);
     const reused = s.answer(MFA, { owner_approved_by: "neil.writer" });
     const fresh = s.answer(DR, { owner_approved_by: "neil.writer", created_at: "2026-10-19T09:00:00.000Z" });
-    await readInboxMatches(db, storingJudge(db, 0.95), "t");
     s.ship([reused.response_item_id, fresh.response_item_id]);
+    await readInboxMatches(db, storingJudge(db, 0.95), "t");
     expect(carryApprovals(db)).toMatchObject({ rechecked: [], revised: [], added: [] });
     const [b] = othersApprovals(db, "connor.admin");
     expect(b.items.map((i) => i.kind).sort()).toEqual(["add", "recheck"]);
