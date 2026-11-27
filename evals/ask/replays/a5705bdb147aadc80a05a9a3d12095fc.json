@@ -1,0 +1,97 @@
+{
+ "key": "a5705bdb147aadc80a05a9a3d12095fc",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_077911c2370f6661006b0711f5d45c87d18ec090640d22b9ac:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_077911c2370f6661006b0711f5d45c87d18ec090640d22b9ac",
+     "reasoningEncryptedContent": "gAAAAABrBxH1cK8QE_nc7UCTK9It5r8TGkCeCykSQLpZG8RHz9PR-ld95noFsl2qtn6B1AmCdxwCssH_ZO2zl8pwWxACHr5nnKMy82Dz1NCf5xacUqPStDN9sTKR3hr0Uns3kGh9HkNa34gFLKo4U7bSzFXv7E_1_xjbNHLXFTXLRWxGAZPImxfoE9TDNgkZoPFFSnfOoJXNySjxte_bm2n8QR1MsiCXhQo3U-iZimkkVvzfeVt_dCP0dU8l3Nsyq_7cZabeVx_4OasEHR0KuE_5ueWYSZOes206ilhKpaoG3otHOpZCddJeVEFn0GkOi_T4bLk2uVtd1FuUwjsk-bTjIodmA2a4XqcQEJpRU_5e6QQQCcT1fSrKWALsrDZD9ASbkroKF1uYSehWhlecrVoaj4K106yYG0MZ6kqImD-sMohMJqf4TFTVd4TSuO86pqcTiNLIzBIVXzLrxx6xBR0GTv4OVOZLa38Y95auhqWVyy5GjECxdDgM3d6y9Fo9ULypNqjdTXPIcknCJ2BgyeRaXetaDBijO8aG2680QDQ6yz93luO8aQgqrZryEUVh5_2_ugOY7VjZvkCnBJcCBYnLKILmC19N3acD648s2XKCYXp_i8SKwAWj49DeUoovRSHl0n5vABLM210P0c3iaVhbGgThalUAomv_ng-D5PblaMWWSllkefaZ1sIq_mUpe34RVF1WJ62b7QWfvCrQ1JHPt6sBLZE3IUgxXPkZJ2sBjFoBeRs2Caye6OzSR1BupCWMZns6ecZ2_0KQmgTAYTjLIXOYoOWUsuiD-qrhs3oCHbqKifHXZ2eGu5YgOrdvzLrY8OKMUuG4968ed24Tt3yqG4gHbqMBTlBjFjNZLmBs2PM1i7qcXcH7DC2yOP7ifV-NRWLF2tdUtzpLgqQN5zgO9zrGX3BZ8GE_CkSCqy-t01Ab8aZH2yvYdncvWDkWk-bpruc58ZYuJKvMtKKrqjFAftvcaITfTShN9qBBIBFORI5sT1G9ccA_Wzt-R0eyVarhwRE6R9hLW1RSn-oTiuO1Umlv06PsqDJAnXbE8kibz2yAUfA6tpOiI1WbMv8rj52aZtRFs6akfIR3LUBkY0G8nD3AtEw3c84S1GVSTo5KQyFDXwTbdvEZeJH-V8e9Q4SyKxbWjoPh0_PWfHN0lgg8YKt5Psg8sEqi3WA9iiD_sVYBxz6kAaZEh_WwDPWFKpyZWM-_GS5WhgA8yPvZMygUvQLbwkGIHVFMHEAAwYHpodE7jsunR9fveTxYIlhx05iv5s6weXZizqd3Iqq6R6nN8NBIDVmFbYGC8DlrPhLccAL__vTkRGFMj2blYvGPVpkUg6gbTWsTtMp5dG30QH4uTJYYbOx7c7Im_jQrsW34DuAh4SL6JZU="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_077911c2370f6661006b0711f5d45c87d18ec090640d22b9ac:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_077911c2370f6661006b0711f5d45c87d18ec090640d22b9ac",
+     "reasoningEncryptedContent": "gAAAAABrBxH2IstErIJuftl6rY-qCAr1uCXQkOqfFDSPDsqGyNxmce9d_JX1GSoixHCeexylFv8hWbLvJyqhduT49kBzPjm_SBJx3IDOtZUAbh5n6zp5r2oGjdCfNgNhQpqNwHWmPcSwO77miJbbm8fRKeKObjonApGKQvBl6tkW-8yVGvoBYZT8MeAEs1sot8rRY1MK_DhvRQMKG9mFHglT86Ih9EUE9Ht2nftc67rtlg3UPxOUIWHBPBa83UyT8RCbyolVIcVABLPvpRqNyUKGuFiNUvKRB3HA8xpEqdau9VmfYdtgvGBg7seg9AlRXHOid_Tp10Xqymbuf1yrePROYf_9It8n7BifWwRny3OEdZEyOmpSzePWYcwkCEpcXFOBsXcISy5erVlTuko_0HzQdLtpJmLteXLywZjMV3I_-XTf310Kjywu3MZN1Jq_ExJdUiK64fB2F-VeRqyFhXmgutsNyWMJ0UtOJqNUcZLfSbxXgHmhja5lVia8vlqjDG07wZglCY3XguIgdElW5oTS4-kzdYA7zpuCIC-LgDntAzQ14aYDJWt6_YSyTo_oLNkcJvfPOgQ51stdlJ6kpMRPGaLpL2my1ZI2czRbYZPhdTwh7U4h56TuwB7fn9XY39XXBd0IBFC7512qLtEG8FMK-Ipy61v4Cr8S8sPMpKzR-yK8kWnDobng1wtLoMdls7rNah3E7xFhgNWk8ZWbUvM03DCgx4bb4O_EJfMNvnoJRXb1Jtb56Wtg9wp91KB_uBhAmBZGDniz-0XmjfAolyXlhsy25oGGXA_WDpBt3vosGEZGABGEck91wFIrLpzjbokllpAYipzZbSw9VYhpjg_P9yohxuUcc_SKAlN2n8D8ojAf_4ViZ3O-fn8WkO0pwrIAJQ5dXxS04sQTenR9009sYirSEFYkBSTxD8hUp5IJlDFe3MKNNm56KTgyvXQKPMdIvC9nU0zmheE6-cl6kHyCTOlRWKeIZzOClEL0bNRmQp5K9c-HYlre_iFIhvJqp8PrEqJDmQU4kNmL0kKySg5Fz2zwKANhaaD4GJUusYapngxy-WKZeipgn-QEPWPZ0Op0G8C2cpys9gG_AU59hcuTy_x4EKJWG6xiTXatlTi5bWFttq1mtBS1JOSR6rrGws734xTaTn_U7isFyuCoU3AVAqgmw1mhEWlXtatnH2BN0szUG7pfnbXUIqpixlPARxwoiIvIm8sPhfUiBPxWh9GOO95Fs98z8fiM8LEQo0Z66JmdKG6udFtItJjyFzK_qHlVeu7crY0RU7hJTkvU4tPZOxSj_n5w2vnRYa1lXWMWT68wJZs0iOjSh9f3q48Yl64iKZHxsobPjzLyl7ZzKeVhU-1Ck3GehvY7OgOknAxZcvC1rb_3gGVpd4fbOTryDTCgkhpBrg12PITgjfXLiSTt9ym7VkaiNpvKYYqkhmvA5-a14wFEzPj-v2fRbeAT99l_gjRAhyUyVBhiTtPbpVHFVTcg3ZG_CQNnKmKx5vjQ9BxXfA4V4aUuyDiAND64nEyDf0e7v77WnCOJpyDiWQFLk7dT-PfkHsP8m9znBZGeUnNFFk7zH7EnBPAarBSSwMgZ6l6acuBgc-al-LiABR02GgBpa9znpgPBOEGu4dGwfgXUKuTl4ufwQITDDv0zepaxUig4YemjSoun27wjBD1jbVbhTc29k1lZ8gfLbbnlmabvilKn2adtF_0vzTIh8R_Z-UfkHOde3B6shBqaMjfGLE5Zo5I2AU4f9WLJBeXGvl0g4vu5DmD2P2kavWES5TPRkFwCyBJta2u0tMeTMS00mLo0c4rLf1WROs2khE5ejxpcgPNtypYqCImEWZgIGz1SW64BjbclssTAk4I82g1Pho5ZErmagXWQUV_KLkFYZNm1C9iWF2OHnqWcgu6RhNPuewJp86SS6p5qsMHiFGmNJhC7WPHzwTHtqOLNw0r6Sgp2Tpk7LzD500rF5cl0rwErgM2Q5eAuUazg89n-hViWmAyDiiDy7AZqCN5sA9_4swAkXGKQ7_BoPrK5-aXneXtcWERxsNdh7j_WD5EULZJC6s5hk2fWcPFmkDIAi9u8dlwCbQNi-lUvbiYpNpsQJXJ8oWOhx-Pkq8bf0opog2UFGOcL6sGk0BjTKVRrm0_SbxNQHQYIImB2PGTfKcjXIkbE1QFLIeiAhZqoBWJqVFElt02RPZ1U57bN-zNQhUAhzWJlLsaZOlLmt4nVsi_OPWrn7_mstWF9PuXW7Bq2dX4-SIHFuvfGYCuJnWhak_C68Lm8kN1oLEhHec7eRqvfEd-4gMVIUSibQi74gNnwdmk-HElaN9Eoq3Bxv_Ge7hTXsc41B6Xrz_kLuhISfjjUv2ms90SqLz20-0anv-8c3ugMUVI7m6vWJ8X8G_pdQiWTzWd7uULk-cZ_UHEhVU9JJdyOHw1TbKMgIso8Lkj9Wn7lzKO1Baxi5gO2h86ijKxuKyvh5k51EO0nVYDwjkP7GHmEly-qa5jYwy0i8MQtfJmMzqYs6lyu6D5Dt3bvats2coYp3jG0MYHqp8AOZmv109UAETJhVgNJn9OVF_0enpGyrSgYMf5smUkTHMP0vaC0PCM-Yf9uPHW1ZsAeEcTLwHpc6CbODooV6_uPX4b_RWc1yemiogmho4ksTcLpLpJicEGqykpRE_Cg-_4uOoreeOY-MrX9Iye0PDzptYr_64rkSjCusLDnl4rY18q01_68xXP-dW8F1JLFPWFfIxFxIYYs5NesJaMhg3RVsOfexkLPe-1uaDJBI-aM6AGfu_DwoPRTW7-ve3VaPcH23fTEP6q07tqZVv-zi3b57W5HsikewgfeLBQFv0eH1-2lUVIXyxQ4dsQzPcaqPjNcvUqgag62N_8Ljmuu-v2HXRA6egHYu5wKJHDrK2-u0gKvMtkosKp1OPOmG5XoNWmY7WzlioYz_jZ2gk1wcv5hGhmS6xSQKA7P3x_Ed3nMwz7xvdUPDAb_mxyzACKxpwLmPAw9xp5-CCwgXNGcFNRuFommnKINmWLU2j2DpgsFvDN-HmqJcZGGhXgWZzwCI76Yu6IKB_m7J6huYKPV_L9FcGS9Znabf1nW1ubxfvcaddwB3tHjNDe92-AGlCHRvE_CqQjvMW1sU7nPE7nzD4HHGa_5iMlIbt7uCZNQpOTON1Z-AxpWl-4DidNoJHVcW1debv4-VFmS6V-iUoiAiH0z5Pc6QGVh9KiuiaKo4C2lcxcYOurNgtpXwC7ItMM1Eu56nUkWhxqqnR8biK5cmTZ7Rqo1fdQ18EMPWyKzaU7reccQRo5NFOo-IO16DZaxmOcv0NNxN1a67iMYTjVt30tUmj2xZlO3057N0DdGoUj3yhZhb2l_sh1s5czznDQvuOhRP8DiBkYwBuUP5dYw8XYPaH62m0kN9OehprrsYc3oTBs2yVEfs1hLjgTGhWiiZ-0AvV_JNoYxfiCs_xXqXiHkkwzAFQJ0xZdxv12OEA-ehca70zBB48ZqN5Oo-Y4="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_iex8asyG1Xl4WzaEvuyzRazK",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_iex8asyG1Xl4WzaEvuyzRazK",
+   "delta": "{\"words\":\"kick-off questions information needed for plan RFP\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_iex8asyG1Xl4WzaEvuyzRazK"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_iex8asyG1Xl4WzaEvuyzRazK",
+   "toolName": "app_help",
+   "input": "{\"words\":\"kick-off questions information needed for plan RFP\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_077911c2370f6661006b0711f64a2c87d1885c73369698e518"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18848,
+     "noCache": 3,
+     "cacheRead": 17907,
+     "cacheWrite": 938
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 28,
+     "reasoning": 47
+    },
+    "raw": {
+     "input_tokens": 18848,
+     "input_tokens_details": {
+      "cache_write_tokens": 938,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 938
+      },
+      "cached_tokens": 17907
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 47
+     },
+     "total_tokens": 18923
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_077911c2370f6661006b0711f483a887d1876852d313a1de2f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

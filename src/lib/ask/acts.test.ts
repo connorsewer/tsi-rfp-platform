@@ -276,6 +276,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // A fact's owner lands on its row in the registry.
   fact_set_owner: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   fact_set_writer: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
+  // D-580: a deleted fact leaves its row; Undo brings the row back where it was.
+  fact_delete: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   fact_set_details: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   // A question for the buyer lands on its row on Q&A; a dropped one leaves the list, so nothing lights.
   buyer_question_add: { row: "the new question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },

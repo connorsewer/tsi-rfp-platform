@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { inboxCount } from "@/lib/library/inbox";
 import { libraryReviewProgress } from "@/lib/library/review-progress";
-import { asViewer, openActs, type Act, type Viewer } from "@/lib/today/acts";
+import { openActs, type Act, type Viewer } from "@/lib/today/acts";
 import { DONE_STATES } from "@/lib/rfp/lifecycle";
 import { dataToFix } from "@/lib/insights/data-fix";
 import { SLOW_READ_MS, timed } from "@/lib/log/timed";
@@ -76,8 +76,7 @@ export type Defer = (work: () => void) => void;
  * the shell reads once more when its state says `held` (shell-state.tsx). Any other change (a job, a new
  * row) still works them out here. Only the root layout passes `defer`: Ask, /api/shell and Today read fresh.
  */
-export function railActs(db: Db, who: string | Viewer, now: Date = new Date(), defer?: Defer): { acts: Act[]; held: boolean } {
-  const viewer = asViewer(who);
+export function railActs(db: Db, viewer: Viewer, now: Date = new Date(), defer?: Defer): { acts: Act[]; held: boolean } {
   // The role is in the key: acts a role cannot complete are left out, and two callers build viewers on their own (D-555).
   const whoKey = `${viewer.keeper ? "keeper" : "-"}:${viewer.role ?? ""}:${viewer.ids.join(",")}`;
   const stamp = actsStamp(db);
@@ -124,18 +123,18 @@ export function fixCount(db: Db, now: Date = new Date()): number {
   return n;
 }
 
-export const todayCount = (db: Db, who: string | Viewer, now: Date = new Date()): number => dueCount(railActs(db, who, now).acts);
+export const todayCount = (db: Db, viewer: Viewer, now: Date = new Date()): number => dueCount(railActs(db, viewer, now).acts);
 
 /** `acts` is the request's own Today list when the caller already has it. */
 /** Runs one named part of a read: the shell's state read passes its own, to time each count. */
 type Part = <T>(name: string, f: () => T) => T;
 const untimed: Part = (_name, f) => f();
 
-export function railCounts(db: Db, actorId: string | Viewer, now: Date = new Date(), acts?: Act[], part: Part = untimed): RailCounts {
+export function railCounts(db: Db, viewer: Viewer, now: Date = new Date(), acts?: Act[], part: Part = untimed): RailCounts {
   const one = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   const notLive = sql.join(NOT_LIVE.map((s) => sql`${s}`), sql`, `);
   return {
-    today: acts ? dueCount(acts) : part("today", () => todayCount(db, actorId, now)),
+    today: acts ? dueCount(acts) : part("today", () => todayCount(db, viewer, now)),
     rfps: one(sql`select count(*) as n from rfp_opportunities where lifecycle_state not in (${notLive}) and ${sql.raw(notPracticeRaw("rfp_id"))}`),
     // The same rule as the Intake page's "waiting on a person": no outcome recorded yet.
     intake: one(sql`select count(*) as n from intake_events where review_outcome is null`),

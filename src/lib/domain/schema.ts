@@ -16,7 +16,7 @@ const uuid = () => text().$defaultFn(() => crypto.randomUUID());
 const now = () => text().$defaultFn(() => new Date().toISOString());
 const json = <T>() => text({ mode: "json" }).$type<T>();
 /**
- * A due time (D-164, primitive obsession PR 3): text in the database, but only an instant that carries its zone is written. A bare
+ * A due time (D-164): text in the database, but only an instant that carries its zone is written. A bare
  * day or a clock time with no zone is refused at the write, loudly, so no reader can read it on the wrong clock. Raw SQL is not
  * checked; `zoneless-count.ts` counts what is stored.
  */
