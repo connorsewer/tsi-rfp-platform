@@ -1,0 +1,77 @@
+{
+ "key": "6880d6f873096191ea4773ed7ec283b7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08a4bd767ed512ec006b09a70b152087d2af7f1342fe5e019d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08a4bd767ed512ec006b09a70b152087d2af7f1342fe5e019d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08a4bd767ed512ec006b09a70b152087d2af7f1342fe5e019d",
+   "delta": "If the email is already in **Intake**, open its item and choose **Outcome › Convert to an RFP**. [[/intake]]\n\nIf it is not there, use **Import emails…** on Intake for a saved email file, or **New intake** to record it by hand. You can also start directly on **RFPs** with **Add RFP**. [[/intake]]\n\nI have not created an RFP."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08a4bd767ed512ec006b09a70b152087d2af7f1342fe5e019d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08a4bd767ed512ec006b09a70b152087d2af7f1342fe5e019d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17083,
+     "noCache": 3,
+     "cacheRead": 16931,
+     "cacheWrite": 149
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 96,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17083,
+     "input_tokens_details": {
+      "cache_write_tokens": 149,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 149
+      },
+      "cached_tokens": 16931
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17179
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08a4bd767ed512ec006b09a70a3a7087d28ee18fb0ff7ce869",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
