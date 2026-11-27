@@ -64,6 +64,7 @@ export const ACT_PAGE: Record<string, string> = {
   fact_confirm: "/content/facts",
   fact_set_owner: "/content/facts",
   fact_change_value: "/content/facts",
+  fact_delete: "/content/facts",
   fact_wording_apply: "/content/facts",
   fact_wording_undo: "/content/facts",
   fact_adopt_proposal: "/content/facts",

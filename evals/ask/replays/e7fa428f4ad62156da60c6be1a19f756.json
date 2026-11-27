@@ -1,0 +1,77 @@
+{
+ "key": "e7fa428f4ad62156da60c6be1a19f756",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0da154f88397e0cc006b0897acccec87d181dd88abfcb04d6e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0da154f88397e0cc006b0897acccec87d181dd88abfcb04d6e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0da154f88397e0cc006b0897acccec87d181dd88abfcb04d6e",
+   "delta": "The **Word copy of the draft** is ready to download below. It has all 20 questions, including the 15 with answers as they stand now. You can edit it and upload it back."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0da154f88397e0cc006b0897acccec87d181dd88abfcb04d6e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0da154f88397e0cc006b0897acccec87d181dd88abfcb04d6e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20360,
+     "noCache": 3,
+     "cacheRead": 20202,
+     "cacheWrite": 155
+    },
+    "outputTokens": {
+     "total": 45,
+     "text": 45,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20360,
+     "input_tokens_details": {
+      "cache_write_tokens": 155,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 155
+      },
+      "cached_tokens": 20202
+     },
+     "output_tokens": 45,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20405
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0da154f88397e0cc006b0897ab87cc87d1b79fc23277ff123f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

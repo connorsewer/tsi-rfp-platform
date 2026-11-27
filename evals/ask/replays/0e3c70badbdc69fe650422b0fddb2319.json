@@ -1,0 +1,77 @@
+{
+ "key": "0e3c70badbdc69fe650422b0fddb2319",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0288d9404bbc0d8d006b089856f5e487d1a3aed65878606693",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0288d9404bbc0d8d006b089856f5e487d1a3aed65878606693",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0288d9404bbc0d8d006b089856f5e487d1a3aed65878606693",
+   "delta": "Press the approval card to approve version 1 of question #46 under your name. It has a **red “Expands promise” flag** on the guaranteed 30% recovery increase. The answer is not approved unless you press the card. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0288d9404bbc0d8d006b089856f5e487d1a3aed65878606693",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0288d9404bbc0d8d006b089856f5e487d1a3aed65878606693",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20495,
+     "noCache": 3,
+     "cacheRead": 20257,
+     "cacheWrite": 235
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20495,
+     "input_tokens_details": {
+      "cache_write_tokens": 235,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 235
+      },
+      "cached_tokens": 20257
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20575
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0288d9404bbc0d8d006b0898560fe087d19c71de6197c3465e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
