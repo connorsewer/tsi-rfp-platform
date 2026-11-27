@@ -231,6 +231,7 @@ const EVENT_LABEL: Record<string, string> = {
   "requirement.compliance_confirmed": "Where instructions are met confirmed",
   "requirement.matrix_link_confirmed": "Compliance matrix row linked",
   "requirement.matrix_link_removed": "Compliance matrix link removed",
+  "outline.changed": "Response outline changed",
   "requirement.matrix_print_set": "Compliance matrix row included or left out",
   "requirement.matrix_comply_set": "Compliance matrix Comply set",
   "requirement.sheet_mark_set": "Spreadsheet mark set",
