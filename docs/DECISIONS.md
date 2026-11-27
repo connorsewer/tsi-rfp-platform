@@ -3723,7 +3723,7 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
 - **Putting it back.** The same record comes back, with the carried words and the state, while nothing has changed them since. Version numbers go up, because history is never rewritten.
 - **Acts.**
   - `submission_record_receipt` is now `undo: "reversed"`: Undo this turn, and the toast's Undo after Record receipt.
-  - `submission_receipt_take_back` is a confirm act. In Ask the person presses it; the AI never takes a receipt back on its own.
+  - `submission_receipt_take_back` is a confirm act. In Ask the person presses it; the AI never takes a receipt back on its own. Its D-570 reason is `record_of_word`.
   - `submission_receipt_put_back` is its Undo.
   - Both are closedOk (D-181).
 - **Page.** The Receipt card has "Take back this receipt": one press, no confirm, and the toast says what came back, with Undo. A taken-back receipt leaves one quiet line: "Receipt taken back by <name>, <date>."
