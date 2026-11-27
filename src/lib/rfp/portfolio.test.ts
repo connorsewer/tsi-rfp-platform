@@ -5,6 +5,7 @@ import { openActs } from "@/lib/today/acts";
 import { portfolioRows } from "./portfolio";
 import { rfpOpenWork } from "./open-work-lines";
 import { inView, lifecycleFacts, matchesFilter, portfolioCsv } from "./portfolio-views";
+import { viewerOf } from "@/lib/today/viewer";
 
 const NOW = new Date("2026-09-23T12:00:00Z");
 
@@ -50,7 +51,7 @@ describe("RFPs portfolio", () => {
   it("before drafting, reads the next action from the RFP's top open act on Today, linked to where it's done", () => {
     const { db, soon } = seed();
     db.update(rfp_opportunities).set({ next_action: "Read the package" }).run();
-    const acts = openActs(db, "nobody", NOW);
+    const acts = openActs(db, viewerOf({ actor_id: "nobody" }), NOW);
     const rows = portfolioRows(db, NOW, acts);
     const top = acts.find((a) => a.rfpId === soon.rfp_id)!;
     expect(top).toBeDefined();
@@ -63,7 +64,7 @@ describe("RFPs portfolio", () => {
     const { db, sgi } = seed();
     db.update(rfp_opportunities).set({ next_action: "Draft the responses" }).run();
     const { lines, next } = rfpOpenWork(db, sgi.rfp_id, { now: NOW });
-    const row = portfolioRows(db, NOW, openActs(db, "nobody", NOW)).find((r) => r.rfp_id === sgi.rfp_id)!;
+    const row = portfolioRows(db, NOW, openActs(db, viewerOf({ actor_id: "nobody" }), NOW)).find((r) => r.rfp_id === sgi.rfp_id)!;
     expect(next).not.toBeNull();
     // The stored note and Today's acts give way: the list says what the RFP's own pages say.
     expect(row).toMatchObject({ next_action: next!.words, next_action_href: next!.place!.href, next_action_due_at: null, open_count: lines.length });
@@ -82,7 +83,7 @@ describe("RFPs portfolio", () => {
       .run();
     const quiet = db.insert(rfp_opportunities).values({ rfp_name: "No files yet", issuer_name: "Unity Health", lifecycle_state: "package_acquisition" }).returning().get();
     expect(portfolioRows(db, NOW).find((r) => r.rfp_id === late.rfp_id)?.schedule).toBeNull();
-    const rows = portfolioRows(db, NOW, openActs(db, "nobody", NOW));
+    const rows = portfolioRows(db, NOW, openActs(db, viewerOf({ actor_id: "nobody" }), NOW));
     expect(rows.find((r) => r.rfp_id === late.rfp_id)?.schedule).toBe("amber");
     const none = rows.find((r) => r.rfp_id === quiet.rfp_id)!;
     expect(none.schedule).toBeNull();

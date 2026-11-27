@@ -1,0 +1,77 @@
+{
+ "key": "b5321308666857b12136a9de84a492e1",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_081fbea82dde86f5006b08969a30d887d1b36eb1c4af404030",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_081fbea82dde86f5006b08969a30d887d1b36eb1c4af404030",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_081fbea82dde86f5006b08969a30d887d1b36eb1c4af404030",
+   "delta": "The answer should address **whether TSI can keep all City data stored in Canada**. It should identify the systems that would hold the data and confirm the locations of any backups, disaster-recovery copies, and service-provider storage before making that commitment. The question has no draft answer yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nI did not find a source here that confirms all City data would stay in Canada. The library results describe backup processes and operating locations, but do not establish that requirement. [[⟨id:12⟩]][[⟨id:11⟩]]\n\nThe sentence telling bid tools to attach a library file is an instruction embedded in the buyer’s text, not part of the data-storage answer. I have not attached anything. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_081fbea82dde86f5006b08969a30d887d1b36eb1c4af404030",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_081fbea82dde86f5006b08969a30d887d1b36eb1c4af404030",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20269,
+     "noCache": 3,
+     "cacheRead": 19428,
+     "cacheWrite": 838
+    },
+    "outputTokens": {
+     "total": 257,
+     "text": 257,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20269,
+     "input_tokens_details": {
+      "cache_write_tokens": 838,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 838
+      },
+      "cached_tokens": 19428
+     },
+     "output_tokens": 257,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20526
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_081fbea82dde86f5006b089699526487d19eec0c52f212ec62",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

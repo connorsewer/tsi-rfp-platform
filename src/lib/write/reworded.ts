@@ -1,4 +1,5 @@
 import { backgroundRunFailed, backgroundRunWorked } from "@/lib/shell/background-health";
+import { carriedFields } from "./field-values";
 import { log } from "@/lib/log/logger";
 import { policy } from "@/config/policy";
 import { createHash, randomUUID } from "node:crypto";
@@ -400,6 +401,8 @@ export function copySameAnswer(
         requirement_id: input.requirement_id,
         version: (previous?.version ?? 0) + 1,
         response_text: from.response_text,
+        // D-563: the linked question's words, and this question's own cells beside them, as a person left them.
+        ...carriedFields(previous),
         status: from.status === "needs_source" ? "needs_source" : "drafted",
         source_content_item_ids: from.source_content_item_ids,
         source_reference_ids: from.source_reference_ids,

@@ -1,0 +1,83 @@
+{
+ "key": "db3f5569a7d07df41ded64d9fedb8dac",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0077f1870a15f2ab006b08640c89c487d1969541aadf82e157",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0077f1870a15f2ab006b08640c89c487d1969541aadf82e157",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0077f1870a15f2ab006b08640c89c487d1969541aadf82e157",
+   "delta": "On **Plan & assign**, review the tasks, milestones and kick-off questions, then press **Confirm tier and plan**. You can do this before the plan is drafted. [[/rfps/⟨id:1⟩/plan]]\n\nPress the **Plan & assign** button below to go there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0077f1870a15f2ab006b08640c89c487d1969541aadf82e157",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0077f1870a15f2ab006b08640c89c487d1969541aadf82e157",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12766,
+     "noCache": 3,
+     "cacheRead": 12503,
+     "cacheWrite": 260
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12766,
+     "input_tokens_details": {
+      "cache_write_tokens": 260,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 260
+      },
+      "cached_tokens": 12503
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12849
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0077f1870a15f2ab006b08640b55e087d1a04dd130477e61ba",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

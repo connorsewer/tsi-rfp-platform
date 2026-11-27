@@ -15,6 +15,7 @@ import { rfpActs } from "@/lib/today/acts";
 import { filterOf } from "@/lib/write/answer-filters";
 import { answerRows } from "@/lib/write/answers";
 import { doneByOwner, doneCounts, questionStates } from "./question-done";
+import { teamViewer } from "@/lib/today/viewer";
 
 /**
  * D-480. One RFP, three finished questions, each done by a different rule: a written answer a person
@@ -62,7 +63,7 @@ function readers(db: Db, rfp_id: string) {
   const owners = rfpAssignments(db, rfp_id, NOW);
   const chart = rfpOverview(db, rfp_id, { now: NOW })!.run!;
   const leadership = leadershipInsights(db, NOW).due.find((d) => d.rfp_id === rfp_id)!;
-  const acts = rfpActs(db, "nikki.parker", rfp_id, NOW);
+  const acts = rfpActs(db, teamViewer(), rfp_id, NOW);
   return {
     send: qa.state === "ready" ? qa.questions : qa.state === "not_ready" ? qa.questions - qa.notDone : null,
     checklist: checklist.ok,

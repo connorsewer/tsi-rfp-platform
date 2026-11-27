@@ -87,6 +87,7 @@ export function entryMarkdown(r: Row, owner: string | null, exportedAt: string):
     ["as_of", meta.as_of ?? null],
     ["valid_until", meta.valid_until ?? null],
     ["last_reviewed", r.last_reviewed_at],
+    // D-576: an entry on Never has no next review, whatever date is stored on it.
     ["next_review_due", r.next_review_due_at],
     ["times_used", r.usage_count],
     ["last_used", r.last_used_at],
@@ -126,7 +127,7 @@ export async function libraryMarkdownZip(db: Db, opts: { includeRestricted?: boo
     .prepare(
       `SELECT c.content_item_id AS id, c.title, c.content_text_or_reference AS body, c.trust_status AS trust,
               c.line_of_business_tags AS lob, c.domain_tags AS topics, c.origin, c.origin_ref, c.version,
-              c.usage_count, c.last_used_at, c.last_reviewed_at, c.next_review_due_at, c.owner_id AS owner,
+              c.usage_count, c.last_used_at, c.last_reviewed_at, CASE WHEN c.review_cadence = 'never' THEN NULL ELSE c.next_review_due_at END AS next_review_due_at, c.owner_id AS owner,
               c.content_hash, c.created_at, c.metadata
        FROM content_items c WHERE ${where.join(" AND ")} ORDER BY c.title`,
     )

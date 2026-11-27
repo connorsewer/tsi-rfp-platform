@@ -13,6 +13,7 @@ import { expertLinkByToken } from "./expert-page";
 import { recordExpertAnswer } from "./review-links";
 import { readView } from "@/lib/ask/views";
 import { requirementsPageView } from "@/lib/ask/views/requirements";
+import { teamViewer } from "@/lib/today/viewer";
 
 // D-271: each expert asked about a gate says for themselves whether TSI meets it; the gate clears only when all of them do.
 
@@ -101,7 +102,7 @@ describe("each expert's verdict on a gate (D-271)", () => {
     const reopened = db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirement_gate.disposition_recorded")).all().at(-1)!;
     expect([reopened.new_state, reopened.reason]).toEqual(["unresolved", "Lisa Reese now says TSI cannot meet it as written."]);
     // It comes back to Nikki on Today, until she records a disposition.
-    const cant = () => openActs(db, "nikki.parker", NOW).filter((a) => a.id.startsWith("gate_cannot:"));
+    const cant = () => openActs(db, teamViewer(), NOW).filter((a) => a.id.startsWith("gate_cannot:"));
     expect(cant().map((a) => [a.title, a.objectLabel, a.mine])).toEqual([["Lisa Reese cannot meet 8.A as written", "UCLA Health RFP · 8.A", true]]);
     decideGate(db, { gate_id: gate(a8).gate_id, final_disposition: "exception_approved", decided_by: "nikki.parker", notes: "Legal agreed to 72 hours with UC." });
     expect(cant()).toEqual([]);
@@ -219,7 +220,7 @@ describe("an expert says a gate is not theirs (D-455)", () => {
     // Any later act re-reads every gate on the RFP: it still does not pass.
     settleRfp(db, rfp.rfp_id, "nikki.parker");
     expect(gate(c1)).toMatchObject({ final_disposition: "unresolved", decided_by: null });
-    expect(openActs(db, "nikki.parker", NOW).some((a) => a.id === `gate_not_ours:${rfp.rfp_id}`)).toBe(true);
+    expect(openActs(db, teamViewer(), NOW).some((a) => a.id === `gate_not_ours:${rfp.rfp_id}`)).toBe(true);
     // Ask reads it the way the row says it: who said not ours, and who they named.
     const view = await readView(db, { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "ask", correlation_id: "ask.t1" }, `/rfps/${rfp.rfp_id}/requirements?filter=gates&req=${c1.requirement_id}`, [requirementsPageView]);
     if (!view.ok) throw new Error(view.message);
@@ -232,7 +233,7 @@ describe("an expert says a gate is not theirs (D-455)", () => {
     const [entry] = deskEntries(db, { rfp_id: rfp.rfp_id, person_id: casey.person_id }, token, at(3));
     expect(recordExpertAnswer(db, { token: entry.token, answer_text: "", verdict: "meets", now: at(4) })).toMatchObject({ ok: true });
     expect(gate(c1)).toMatchObject({ final_disposition: "pass", decided_by: casey.person_id, decision_notes: "Every expert asked said TSI meets it: Mike Morris and Casey Lyons." });
-    expect(openActs(db, "nikki.parker", NOW).some((a) => a.id === `gate_not_ours:${rfp.rfp_id}`)).toBe(false);
+    expect(openActs(db, teamViewer(), NOW).some((a) => a.id === `gate_not_ours:${rfp.rfp_id}`)).toBe(false);
   });
 
   it("a not ours before the last meets does not hold the gate back", () => {

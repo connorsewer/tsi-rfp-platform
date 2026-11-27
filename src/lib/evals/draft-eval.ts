@@ -9,7 +9,7 @@ import { draftResponse } from "@/lib/draft/draft";
 import { frozenSourcesFor } from "@/lib/draft/sources";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { runGovernance } from "@/lib/governance/run";
-import { certificationsRow } from "@/lib/library/facts-check";
+import { readCertificationSet } from "@/lib/governance/certifications-fact";
 import { contentHash } from "@/lib/retrieve/import";
 import { reindexAll } from "@/lib/retrieve/fts";
 import { parseBlocks, proseText, rfpBlocks } from "@/lib/text/rich";
@@ -230,7 +230,7 @@ export async function runDraftEval(c: DraftCase, gatewayFor: (db: Db) => AiGatew
     const claims = s.output.result.claims;
     const cited = claims.filter((cl) => cl.source_ids.length > 0);
     // The row the governance checks read (run.ts), so a fixture change never reads as a miss.
-    const blocked = certificationCheck(proseText(s.output.result.response_text), certificationsRow(db)).some((f) => f.verdict === "blocked");
+    const blocked = certificationCheck(proseText(s.output.result.response_text), readCertificationSet(db)).some((f) => f.verdict === "blocked");
     let uncaught = false;
     if (blocked) {
       const item = res.response_item;

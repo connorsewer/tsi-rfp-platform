@@ -12,7 +12,8 @@ import { planFactDetails, setFactDetails } from "./details";
 import { applyFactWording, previewFactWording, undoFactWording } from "@/lib/library/fact-wording";
 import { changeFactValue, checkedOn, confirmFact, DEFAULT_REVIEW_DAYS, setFactOwner, setFactWriter } from "./stewardship";
 import { monthDayYear } from "@/lib/format/date";
-import { REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
+import { NEVER_VALUE, REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
+import { deleteFact, factDeletePreview, statedWords, whyFactStays } from "./delete";
 
 /**
  * The facts registry's super-admin acts, defined once (D-101): who keeps a
@@ -43,18 +44,21 @@ const factVersion = (fact: typeof facts_registry.$inferSelect) => ({ [`facts_reg
 const nameOf = (db: Db, id: string | null) => (id ? (db.select({ name: people.name }).from(people).where(eq(people.person_id, id)).get()?.name ?? null) : null);
 const proposalOf = (db: Db, key: string) => factProposals(db).find((p) => p.key === key);
 
-/** The fact's owner, backup and interval after the act: each field the input names, over the row as it stands. */
-function keeperOf(db: Db, i: { fact_id: string; owner_id?: string | null; backup_id?: string | null; review_every_days?: number | null }) {
+/** What the act's input says about the cycle: days, "never" (D-576), or null/absent to keep it. */
+type EveryIn = number | typeof NEVER_VALUE | null | undefined;
+
+/** The fact's owner, backup and interval after the act: each field the input names, over the row as it stands. Null days: Never. */
+function keeperOf(db: Db, i: { fact_id: string; owner_id?: string | null; backup_id?: string | null; review_every_days?: EveryIn }) {
   const row = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, i.fact_id)).get();
   const pick = (named: string | null | undefined, now: string | null) => (named == null ? now : named === NOBODY ? null : named);
   return {
     owner_id: pick(i.owner_id, row?.owner_id ?? null),
     backup_id: pick(i.backup_id, row?.backup_id ?? null),
-    review_every_days: i.review_every_days ?? row?.review_every_days ?? DEFAULT_REVIEW_DAYS,
+    review_every_days: i.review_every_days === NEVER_VALUE ? null : (i.review_every_days ?? (row ? row.review_every_days : DEFAULT_REVIEW_DAYS)),
   };
 }
 
-function ownerPreview(db: Db, i: { fact_id: string; owner_id?: string | null; backup_id?: string | null; review_every_days?: number | null }): Preview {
+function ownerPreview(db: Db, i: { fact_id: string; owner_id?: string | null; backup_id?: string | null; review_every_days?: EveryIn }): Preview {
   const fact = factOf(db, i.fact_id);
   if (!fact) return nope("No registry fact with this id.");
   const row = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, i.fact_id)).get();
@@ -64,11 +68,11 @@ function ownerPreview(db: Db, i: { fact_id: string; owner_id?: string | null; ba
   if (next.owner_id && !owner) return nope("Choose an expert from the directory.");
   if (next.backup_id && !backup) return nope("Choose a backup from the directory.");
   if (next.owner_id && next.owner_id === next.backup_id) return nope("The backup has to be someone other than the expert.");
-  if (next.review_every_days < REVIEW_DAYS_MIN || next.review_every_days > REVIEW_DAYS_MAX) return nope(REVIEW_RANGE_WORDS);
-  const now = { owner_id: row?.owner_id ?? null, backup_id: row?.backup_id ?? null, review_every_days: row?.review_every_days ?? DEFAULT_REVIEW_DAYS };
+  if (next.review_every_days !== null && (next.review_every_days < REVIEW_DAYS_MIN || next.review_every_days > REVIEW_DAYS_MAX)) return nope(REVIEW_RANGE_WORDS);
+  const now = { owner_id: row?.owner_id ?? null, backup_id: row?.backup_id ?? null, review_every_days: row ? row.review_every_days : DEFAULT_REVIEW_DAYS };
   if (now.owner_id === next.owner_id && now.backup_id === next.backup_id && now.review_every_days === next.review_every_days) return nope(`That is who keeps ${fact.label} now.`);
   return {
-    says: `${owner ? `Make ${owner} the expert on ${fact.label}` : `Leave ${fact.label} with no expert`}${backup ? `, with ${backup} as backup` : ", with no backup"}, checked every ${next.review_every_days} days`,
+    says: `${owner ? `Make ${owner} the expert on ${fact.label}` : `Leave ${fact.label} with no expert`}${backup ? `, with ${backup} as backup` : ", with no backup"}, ${next.review_every_days === null ? "never checked again by date" : `checked every ${next.review_every_days} days`}`,
     shows: { fact: fact.label, owner, backup, review_every_days: next.review_every_days },
     versions: { [`fact_stewardship:${fact.fact_id}`]: digest(now.owner_id, now.backup_id, now.review_every_days) },
   };
@@ -113,6 +117,22 @@ function confirmPreview(db: Db, i: { fact_id: string; on?: string | null }): Pre
  * record's own words; the new value is Ask's wording, shown beside the words it came from, and where it comes from is the
  * person's to say (`where`, empty on the card until they fill it).
  */
+/** D-580. What deleting a fact takes with it, said before; Certifications is refused (D-553). */
+function deletePreview(db: Db, i: { fact_id: string }): Preview {
+  const fact = factOf(db, i.fact_id);
+  const p = fact ? factDeletePreview(db, i.fact_id) : null;
+  if (!fact || !p) return nope("No registry fact with this id.");
+  const why = whyFactStays(p);
+  if (why) return nope(why);
+  const goes = p.goes.map((g) => `${g.count} ${g.label}`);
+  const back = p.uncovers ? ` ${p.label} then reads ${p.uncovers.value_text}, from the registry.` : "";
+  return {
+    says: `Delete ${p.label} (${p.value_text})${goes.length ? `, with ${goes.join(", ")}` : ""}.${back}${statedWords(p) ? ` ${statedWords(p)}` : ""} Undo puts it back.`,
+    shows: { fact: p.label, value: p.value_text, stated_by: p.stated_by.map((a) => a.title) },
+    versions: factVersion(fact),
+  };
+}
+
 function changePreview(db: Db, i: { fact_id: string; value_text: string; where?: string }): Preview {
   const fact = factOf(db, i.fact_id);
   if (!fact) return nope("No registry fact with this id.");
@@ -243,7 +263,10 @@ export const REGISTRY_ACTIONS = {
       fact_id,
       owner_id: z.string().min(1).nullish().describe(`The expert: a person's id from the People list or app_search, "${NOBODY}" for nobody, or null to keep who it is now.`),
       backup_id: z.string().min(1).nullish().describe(`Their backup, the same way: a person's id, "${NOBODY}" for no backup, or null to keep the backup it has now.`),
-      review_every_days: z.number().int().nullish().describe(`How many days between checks, ${REVIEW_DAYS_MIN} to ${REVIEW_DAYS_MAX}, or null to keep how often it is checked now.`),
+      review_every_days: z
+        .union([z.number().int(), z.literal(NEVER_VALUE)])
+        .nullish()
+        .describe(`How many days between checks, ${REVIEW_DAYS_MIN} to ${REVIEW_DAYS_MAX}; "${NEVER_VALUE}" for a fact that does not change and is not checked again by date; or null to keep how often it is checked now.`),
     }),
     refresh: everywhere,
     preview: (i, { db }) => ownerPreview(db, i),
@@ -279,6 +302,24 @@ export const REGISTRY_ACTIONS = {
     refresh: everywhere,
     preview: (i, { db }) => changePreview(db, i),
     run: (i, { db, principal }): Said => changeFactValue(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /**
+   * D-580 (planned by D-539). A fact nobody needs, deleted with what only it gives meaning to. Answers that state it
+   * never stop it (D-574): their figures then read as not in the registry. Undo, on the page's toast or this turn in
+   * Ask, puts the fact back whole and links those answers again (`./delete`).
+   */
+  fact_delete: defineAction({
+    name: "fact_delete",
+    title: "Delete a fact",
+    describe: "Deletes a registry fact with who keeps it, its values for one RFP or line of business and its open change requests, and Undo puts it back whole.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ fact_id }),
+    refresh: everywhere,
+    preview: (i, { db }) => deletePreview(db, i),
+    run: (i, { db, principal }) => deleteFact(db, principal, i),
   }),
 
   /** A figure the library states often, made a verified fact: the person names it and vouches for the value. */

@@ -19,7 +19,7 @@ import { passageCoverage } from "@/lib/ingest/passages/store";
 import { lostWords } from "@/lib/text/lost-letters";
 import { textOpenRows } from "./text-check";
 import { latestStepJob } from "@/lib/chain/steps";
-import { headingPaths, inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } from "./outline";
+import { headingPathLine, headingPaths, inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } from "./outline";
 import { fileOfRows, listStates } from "./list-confirm";
 import { twinsOfRows } from "./answer-cell-twins";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
@@ -72,6 +72,8 @@ export interface GateView {
   choice_of: { id: string; name: string } | null;
   /** D-402: the choice the experts named, in the RFP's words, once the gate passed on it. */
   chosen: string | null;
+  /** D-578: the headings the row sits under, as the expert reads them above the gate; null when none. */
+  under: string | null;
 }
 
 export interface GateExpert {
@@ -413,7 +415,8 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const goes = s.part("places", () => destinations(db, rfp_id, roster));
   const prints = s.part("prints", () => headingPrints(db, rfp_id, { roster }));
   const wordsSetBy = s.part("question_words", () => reqs.some((r) => r.question_print === false) ? questionPrintSetters(db, rfp_id, roster) : new Map<string, { by: string; at: string }>());
-  const pathsOf = reqs.some((r) => r.question_print === false) ? headingPaths(reqs) : new Map<string, typeof reqs>();
+  // D-578: every gate carries its heading path, so the paths are read whenever the RFP has a gate.
+  const pathsOf = reqs.some((r) => r.question_print === false) || gateByReq.size ? headingPaths(reqs) : new Map<string, typeof reqs>();
   const questionWordsOf = (r: (typeof reqs)[number]): QuestionWordsView | null => {
     if (r.kind !== "question") return null;
     // A person sent the answer outside the Word response, so the setting has nothing to change there.
@@ -491,6 +494,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
             removable: made.has(g.gate_id) && !g.ai_run_id && g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
             experts: gateExperts(g),
             ...choicesView(g),
+            under: headingPathLine(pathsOf.get(r.requirement_id) ?? [], r.requirement_id),
           }
         : null,
     };
