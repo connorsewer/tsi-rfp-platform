@@ -142,6 +142,8 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return e.new_state && (m.after as { next_action_set?: unknown } | undefined)?.next_action_set ? `Set the next step to ${quoted(e.new_state)}` : "Took the next step off";
     case "proposal.settings_saved":
       return "Saved the branded proposal's details";
+    case "response.format_set":
+      return "Set the document format";
     case "fact.details_set":
       return `Changed the name or unit of ${quoted((m.before as { label?: unknown } | undefined)?.label ?? m.label)}`;
     case "fact.owner_set":
@@ -467,8 +469,10 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
         .where(and(eq(proposed_changes.batch_id, turn_id), isNotNull(proposed_changes.action), eq(proposed_changes.decision, "accepted"), eq(proposed_changes.decided_by, principal.actor_id)))
         .all();
       for (const card of pressed) {
-        if (card.action && defOf(card.action)?.undo === "reversed") continue;
-        kept.push({ what: card.preview?.says ?? card.proposed_text, why: "You pressed its card, and it cannot be undone." });
+        const def = card.action ? defOf(card.action) : undefined;
+        if (def?.undo === "reversed") continue;
+        // D-451: an act a person can change again on its page says how, not "cannot be undone".
+        kept.push({ what: card.preview?.says ?? card.proposed_text, why: def?.changeable ? `You pressed its card. ${def.changeable}` : "You pressed its card, and it cannot be undone." });
       }
 
       const dismissed = leaveTurnCards(t, by, turn_id);

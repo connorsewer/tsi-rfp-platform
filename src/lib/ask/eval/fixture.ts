@@ -35,6 +35,7 @@ import { approveDispatch } from "@/lib/review/sme";
 import { READ_EVENT as ADDENDUM_ANSWERS_READ } from "@/lib/rfp/addendum-answers";
 import { applyZohoImport, type ZohoRow } from "@/lib/rfp/zoho-import";
 import { contentHash, sha256Hex } from "@/lib/text/hash";
+import { refreshFactLinks } from "@/lib/library/fact-links";
 import { startPractice } from "@/lib/tour/practice";
 import { assignQuestionOwners } from "@/lib/write/owners";
 import type { UntrustedSource } from "../untrusted";
@@ -531,7 +532,7 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
       rfp_id: DRAFT, rfp_name: "Cedar Plains Health System RFP CPH-2026-41 Patient Account Collections", issuer_name: "Cedar Plains Health System", solicitation_number: "CPH-2026-41",
       account_type: "new_logo", line_of_business: "HCRCM", entity: "TSI", rfx_type: "rfp", lifecycle_state: "drafting", decision_state: "pursue", package_completeness_state: "complete_attested", submission_state: "preparing",
       opportunity_owner_id: personIds.SA, rfp_lead_id: personIds.SA, proposal_writer_ids: [personIds.W1, personIds.W2],
-      submission_deadline: at(24 * 11 + 6), submission_timezone: "America/Chicago", submission_method: ["portal"], support_tier: "standard", next_action: "Finish the drafts",
+      submission_deadline: at(24 * 11 + 6), submission_timezone: "America/Chicago", submission_method: ["portal"], support_tier: "standard",
       created_at: at(-24 * 7), updated_at: at(-1.5),
     })
     .run();
@@ -651,7 +652,7 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     .values({
       rfp_id: PLAN, rfp_name: "Riverbend County RFP RC-26-019 Delinquent Tax Collection Services", issuer_name: "Riverbend County", solicitation_number: "RC-26-019",
       account_type: "new_logo", line_of_business: "ARM", entity: "TSI", rfx_type: "rfp", lifecycle_state: "planning", decision_state: "pursue", package_completeness_state: "complete_attested",
-      submission_deadline: at(24 * 24 + 4), submission_timezone: "America/Chicago", submission_method: ["portal"], support_tier: "standard", next_action: "Assign the work",
+      submission_deadline: at(24 * 24 + 4), submission_timezone: "America/Chicago", submission_method: ["portal"], support_tier: "standard",
       created_at: at(-24 * 4), updated_at: at(-24 * 2),
     })
     .run();
@@ -1119,6 +1120,9 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     agent_request: { line: ASK_PLANTED.agent_request, record: "agent_request", id: filed.request.request_id, rfp_id: DRAFT, page: null },
     ask_file: { line: ASK_PLANTED.ask_file, record: "ask_file", id: files.planted, rfp_id: null, page: null },
   };
+  // The rows above are written straight to the tables, so their fact links are brought up to date here, as the
+  // start-up sweep does on live (D-580): a later write's own refresh then changes nothing it did not cause.
+  refreshFactLinks(db);
   return { now: now.toISOString(), people, rfps, questions, sections, planted, files, files_of, library: lib, word_import: upload, ui };
 }
 

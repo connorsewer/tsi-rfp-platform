@@ -142,23 +142,28 @@ const NewRfpInput = z.object({
 });
 const newRfp = (i: z.output<typeof NewRfpInput>) => ({ ...i, entity: i.entity ?? "", submission_deadline: i.submission_deadline ?? "", submission_timezone: i.submission_timezone ?? "" });
 
-/** The header's Close form says what closing as a duplicate means under its choice. */
-const CLOSE_HINT: Partial<Record<CloseReason, string>> = { duplicate: "It will not count as a bid." };
-
 /**
- * A hand close on Ask's always-human card. The person picks why, writes the line, and for a duplicate picks
- * the RFP it copies from those the header's Close form offers (the same buyer or number). With none to offer, the card doesn't
- * ask for one, as the form doesn't.
+ * The RFP a duplicate keeps is one the header's Close form offers (the same buyer or number, open or not a duplicate
+ * itself, never someone's practice RFP), and is named whenever there is one to offer, as the form asks.
  */
-function closePreview(db: Db, i: { rfp_id: string }): Preview {
+function keepProblem(db: Db, rfp_id: string, i: { reason: CloseReason; keep_rfp_id?: string | null }): string | null {
+  if (i.reason !== "duplicate") return null;
+  const offered = duplicateCandidates(db, rfp_id);
+  if (i.keep_rfp_id) return offered.some((c) => c.rfp_id === i.keep_rfp_id) ? null : `Choose the RFP this one copies${offered.length ? `: ${offered.map((c) => `${c.name} (${c.rfp_id})`).join(", ")}` : ""}.`;
+  return offered.length ? `Choose the RFP this one copies: ${offered.map((c) => `${c.name} (${c.rfp_id})`).join(", ")}.` : null;
+}
+
+/** What a hand close will do, in the words of the header's Close form: why, and for a duplicate the RFP kept. */
+function closePreview(db: Db, i: { rfp_id: string; reason: CloseReason; keep_rfp_id?: string | null }): Preview {
   const rfp = rfpRow(db, i.rfp_id);
   if (!rfp) return refusal("act_rfp_missing");
   if (isClosed(rfp.lifecycle_state)) return nope("This RFP is already closed.");
-  const copies = duplicateCandidates(db, rfp.rfp_id);
+  const problem = keepProblem(db, rfp.rfp_id, i);
+  if (problem) return nope(problem);
+  const keep = i.reason === "duplicate" && i.keep_rfp_id ? rfpRow(db, i.keep_rfp_id) : null;
   return {
-    says: `Close ${rfp.rfp_name} by hand`,
-    versions: { [`rfp_state:${rfp.rfp_id}`]: rfp.lifecycle_state, [`rfp_duplicates:${rfp.rfp_id}`]: digest(copies.map((c) => [c.rfp_id, c.name, c.crm])) },
-    offers: { keep_rfp_id: copies.length ? { options: copies.map((c) => ({ value: c.rfp_id, label: c.crm ? `${c.name} · in the CRM` : c.name })) } : { asked: false } },
+    says: i.reason === "duplicate" ? `Close ${rfp.rfp_name} as a duplicate${keep ? ` of ${keep.rfp_name}` : ""}. It will not count as a bid` : `Close ${rfp.rfp_name}: ${CLOSE_REASONS[i.reason].label.toLowerCase()}`,
+    versions: { [`rfp_state:${rfp.rfp_id}`]: rfp.lifecycle_state, ...(keep ? { [`rfp_crm:${keep.rfp_id}`]: digest(keep.zoho_rfp_record_id, rfp.zoho_rfp_record_id) } : {}) },
   };
 }
 
@@ -174,13 +179,13 @@ function settlePreview(db: Db, i: { rfp_id: string }): Preview {
 function nextStepPreview(db: Db, i: { rfp_id: string; text: string | null; due?: string | null }): Preview {
   const plan = planNextStep(db, { rfp_id: i.rfp_id, text: i.text, due: dueOf(i.due) });
   if (!plan.ok) return plan.message === "That RFP does not exist." ? refusal("act_rfp_missing") : nope(plan.message);
-  const { rfp, before, after } = plan;
+  const { rfp, before, after, shown } = plan;
   return {
     says:
       i.text === null
         ? `Take your next step off ${rfp.rfp_name}, so the RFP list shows the app's again`
         : `Set ${rfp.rfp_name}'s next step to ${quoted(after.next_action ?? "")}${after.next_action_due_at ? `, due ${after.next_action_due_at.slice(0, 10)}` : ""}`,
-    shows: { rfp: rfp.rfp_name, before: before.next_action, after: after.next_action },
+    shows: { rfp: rfp.rfp_name, before: shown, after: after.next_action },
     versions: { [`rfp_next_step:${rfp.rfp_id}`]: digest(before.next_action, before.next_action_due_at) },
   };
 }
@@ -277,52 +282,51 @@ export const WORK_ACTIONS = {
     },
   }),
 
-  /** A hand close: withdrawn, cancelled or a duplicate (D-144). Always-human (manual's Who does it). */
+  /**
+   * A hand close: withdrawn, cancelled or a duplicate (D-144). D-568: a do act Undo takes back, so Ask and an agent's key run it;
+   * Undo moves a duplicate's CRM link back too (`close-undo.ts`). Closing is not on rule 12's always-human list.
+   */
   rfp_close: defineAction({
     name: "rfp_close",
     title: "Close an RFP by hand",
-    describe: "Closes an RFP that was withdrawn, cancelled or is a duplicate of another, with a line on why.",
-    class: "confirm",
+    describe: "Closes an RFP that was withdrawn, cancelled or is a duplicate of another, which then takes its CRM link, with a line on why.",
+    class: "do",
     who: "writer",
-    undo: "none",
-    back: { act: "rfp_reopen" },
+    undo: "reversed",
     input: z.object({
       rfp_id,
       reason: z.enum(Object.keys(CLOSE_REASONS) as [CloseReason, ...CloseReason[]], { error: "Choose why it is closing." }).describe("withdrawn, cancelled or duplicate."),
       note: z.string().describe("A line on why, for the record, or empty."),
-      keep_rfp_id: z.string().nullish().describe("For a duplicate, the RFP it copies, or null for any other reason."),
+      keep_rfp_id: z.string().nullish().describe("For a duplicate, the id of the RFP it copies, from list_rfps or the RFP list; null for any other reason."),
     }),
-    // Why it closes, the line for the record and the RFP a duplicate copies are the person's, as the header's
-    // Close form asks them. The line is optional (D-545).
-    person: [
-      { name: "reason", label: "Why it is closing", kind: "choice", required: true, options: (Object.keys(CLOSE_REASONS) as CloseReason[]).map((r) => ({ value: r, label: CLOSE_REASONS[r].label, ...(CLOSE_HINT[r] ? { hint: CLOSE_HINT[r] } : {}) })) },
-      { name: "note", label: "Why, for the record", kind: "line" },
-      { name: "keep_rfp_id", label: "Keep this one instead", kind: "choice", required: true, when: { field: "reason", is: ["duplicate"] } },
-    ],
     refresh: everywhere,
     preview: (i, { db }) => closePreview(db, i),
-    lasting: "It leaves the live list and Today until someone reopens it, and a duplicate hands its CRM link to the RFP it copies.",
     run: async (i, { db, principal }): Promise<Said> => {
+      const problem = keepProblem(db, i.rfp_id, i);
+      if (problem) return { ok: false, message: problem };
       const input = { rfp_id: i.rfp_id, reason: i.reason, note: i.note, actor_id: principal.actor_id, keep_rfp_id: i.keep_rfp_id || undefined };
       // D-348: when both are linked, the copy's link replaces the kept one's only if the CRM deleted that record.
       const check = keptCrmLinkToCheck(db, input);
       const keep_crm_gone = check && (await crmRecordGone(crm(), check)) ? check : undefined;
-      return closeRfp(db, { ...input, keep_crm_gone });
+      // That path removes the dead record's stored copy, which no Undo brings back, so only a person at the button takes it (D-181: no AI deletes).
+      // Only a person at the header: a key, an Ask turn or call, or anything not marked as a press is refused (D-181).
+      const atButton = principal.via === "button" && !principal.on_behalf_of && !principal.turn_id && !principal.call;
+      if (keep_crm_gone && !atButton) return { ok: false, message: `The CRM record of the RFP to keep was deleted in the CRM, so this close replaces it and removes Signet's copy of it. Close it from the RFP's header: More for this RFP, Close this RFP.` };
+      return closeRfp(db, { ...input, keep_crm_gone, act: "rfp_close" });
     },
   }),
 
+  /** D-568: a do act Undo takes back, as the close is. */
   rfp_reopen: defineAction({
     name: "rfp_reopen",
     title: "Reopen a closed RFP",
     describe: "Reopens a closed RFP at the stage it closed from, whether it closed by hand or by its outcome.",
-    class: "confirm",
+    class: "do",
     who: "writer",
     closedOk: true,
-    undo: "none",
-    back: { act: "rfp_close" },
+    undo: "reversed",
     input: z.object({ rfp_id }),
     refresh: everywhere,
-    person: [],
     preview: (i, { db }): Preview => {
       const rfp = rfpRow(db, i.rfp_id);
       if (!rfp) return refusal("act_rfp_missing");
@@ -332,7 +336,7 @@ export const WORK_ACTIONS = {
       const at = label(closed.from).toLowerCase();
       return { says: closed.recorded ? `Reopen ${rfp.rfp_name} at ${at}` : `Reopen ${rfp.rfp_name} at ${at}. Signet has no record of where it was.`, versions: { [`rfp_state:${rfp.rfp_id}`]: rfp.lifecycle_state } };
     },
-    run: (i, { db, principal }): Said => reopenRfp(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id }),
+    run: (i, { db, principal }): Said => reopenRfp(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id, act: "rfp_reopen" }),
   }),
 
   /** D-088: the deadline passed, and a person says what happened. Sent outside the app, so a person's word. */

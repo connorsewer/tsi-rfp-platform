@@ -12,6 +12,8 @@ export const ACT_PAGE: Record<string, string> = {
   // D-298: Comply and a link are confirm acts on the matrix; approving its notes is a line act there.
   matrix_comply: "/rfps/[rfp_id]/drafting/matrix",
   matrix_link: "/rfps/[rfp_id]/drafting/matrix",
+  // D-567: which rows an answer covers is a matrix link per row.
+  answer_cover: "/rfps/[rfp_id]/drafting/matrix",
   matrix_note_approve: "/rfps/[rfp_id]/drafting/matrix",
   go_no_go_link: "/rfps/[rfp_id]/decision/summary",
   go_no_go_unlink: "/rfps/[rfp_id]/decision/summary",
@@ -62,6 +64,7 @@ export const ACT_PAGE: Record<string, string> = {
   fact_confirm: "/content/facts",
   fact_set_owner: "/content/facts",
   fact_change_value: "/content/facts",
+  fact_delete: "/content/facts",
   fact_wording_apply: "/content/facts",
   fact_wording_undo: "/content/facts",
   fact_adopt_proposal: "/content/facts",
@@ -82,6 +85,10 @@ export const ACT_PAGE: Record<string, string> = {
   sheet_mark: "/rfps/[rfp_id]/drafting",
   sheet_mark_clear: "/rfps/[rfp_id]/drafting",
   sheet_cost: "/rfps/[rfp_id]/drafting",
+  // D-563: the row's other cells in the buyer's spreadsheet, under the answer on the Draft row.
+  answer_field_set: "/rfps/[rfp_id]/drafting",
+  answer_field_off: "/rfps/[rfp_id]/drafting",
+  answer_field_off_undo: "/rfps/[rfp_id]/drafting",
   // D-204: comments are a person's own words, written and settled in the Document's margin.
   comment_add: "/rfps/[rfp_id]/drafting/document",
   comment_reply: "/rfps/[rfp_id]/drafting/document",

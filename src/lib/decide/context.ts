@@ -91,8 +91,11 @@ export interface TransitionInput {
   actor_type?: (typeof E.ACTOR_TYPE)[number];
   reason: string;
   metadata?: Record<string, unknown>;
-  /** Written in the same statement as the state, e.g. next_action for the command center. */
-  patch?: Partial<typeof rfp_opportunities.$inferInsert>;
+  /**
+   * Written in the same statement as the state. Never the next step: only a person writes that (D-213), so a
+   * stage step cannot set it again (D-481 step 5).
+   */
+  patch?: Omit<Partial<typeof rfp_opportunities.$inferInsert>, "next_action" | "next_action_due_at" | "next_action_set">;
 }
 
 /**
@@ -103,7 +106,7 @@ export interface TransitionInput {
 export function transition(db: Db, input: TransitionInput): void {
   const { changes } = db
     .update(rfp_opportunities)
-    .set({ ...input.patch, lifecycle_state: input.to, updated_at: new Date().toISOString() })
+    .set({ ...input.patch, lifecycle_state: input.to, updated_at: input.patch?.updated_at ?? new Date().toISOString() })
     .where(and(eq(rfp_opportunities.rfp_id, input.rfp_id), eq(rfp_opportunities.lifecycle_state, input.from)))
     .run();
   if (changes === 0) {

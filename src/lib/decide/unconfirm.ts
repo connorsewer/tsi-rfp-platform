@@ -28,8 +28,9 @@ export interface ConfirmedRecord {
     support_tier: (typeof E.SUPPORT_TIER)[number] | null;
     /** The assignment in force before the confirm, or null when there was none. */
     assignment_id: string | null;
-    next_action: string | null;
-    next_action_due_at: string | null;
+    /** Only on confirms recorded before D-481 step 5, which wrote the stage's next step; nothing reads them now. */
+    next_action?: string | null;
+    next_action_due_at?: string | null;
   };
   /** The assignment the confirm made, or null when it kept the tier on record. */
   assignment_id: string | null;
@@ -99,7 +100,6 @@ export function unconfirmTierAndPlan(db: Db, input: { rfp_id: string; actor_id: 
   return db.transaction(() => {
     const back = record.before.lifecycle_state;
     const from = record.outcome === "approved" ? "drafting" : "tier_assigned";
-    const patch = { next_action: record.before.next_action, next_action_due_at: record.before.next_action_due_at };
     if (from !== back) {
       transition(db, {
         rfp_id: input.rfp_id,
@@ -109,10 +109,7 @@ export function unconfirmTierAndPlan(db: Db, input: { rfp_id: string; actor_id: 
         ...actor,
         reason: `${input.actor_id} undid Confirm tier and plan.`,
         metadata: { undoes: confirm.event_id },
-        patch,
       });
-    } else {
-      db.update(rfp_opportunities).set({ ...patch, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
     }
 
     // The tier goes back only while the confirm's assignment is still the one in force: a tier set since stays.

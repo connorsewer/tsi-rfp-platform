@@ -5,7 +5,7 @@ import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { Ellipsis, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { Fragment, memo, useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
+import { Fragment, memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -34,7 +34,7 @@ import { FindField, ListToolbar, MoreOnly } from "@/components/tsi/list-toolbar"
 import { MatrixInMore } from "@/components/matrix/matrix-in-more";
 import { RowTick } from "./row-tick";
 import { fadeMask, useTabStrip } from "@/components/rfp/use-tab-strip";
-import { byExpert, CHECKS, expertKey, GATE_ORIGINS, gateOrigin, NO_FILE, NO_OWNER, PLAN_VIEW_WORDS, PLAN_VIEWS, planCounts, planPreset, planViewOf, rowMatches, type GateOrigin, type PlanView } from "@/lib/extract/row-filter";
+import { byExpert, CHECKS, expertKey, GATE_FILTERS, gateOrigin, isGate, NO_FILE, notSent, NO_OWNER, PLAN_VIEW_WORDS, PLAN_VIEWS, planCounts, planPreset, planViewOf, rowMatches, type GateFilter, type PlanView } from "@/lib/extract/row-filter";
 import { Table, TableBody, TableCell, TableGroupRow, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
@@ -49,7 +49,7 @@ import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
 import { gateFormProps } from "@/lib/extract/gate-choices";
 import { formFields, type FormField } from "@/lib/extract/form-fields";
-import { AddArtifact, AssignPickedTo, GateCategory, JoinWithNext, MakeGate, MarkPicked, PickedMore, RemoveRequirement, RequirementDialog, SplitRow, TakeOffGate } from "./requirement-edit";
+import { AddArtifact, AssignPickedTo, JoinWithNext, MakeGate, MarkPicked, PickedMore, RemoveRequirement, RequirementDialog, SplitRow, TakeOffGate } from "./requirement-edit";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { Avatar } from "@/components/tsi/avatar";
 import { ConfirmPlaces, PlaceLine, PlaceMark, PlacePicked } from "./answer-place";
@@ -59,7 +59,7 @@ import { AnswerOnlyMark, QuestionPrintLine } from "./question-print";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { SendGatesToExperts, type AskableGate, type DepartmentSendAct, type GateAskAct } from "./gate-ask";
-import { expertGroup } from "@/lib/extract/expert-groups";
+import { gateGroup, gateRouteWords } from "@/lib/extract/expert-groups";
 import { FileLists } from "./file-lists";
 import { ExportGates, type GatesExportActs } from "./gates-export";
 import { LeftOffList, leftOffCount, RemovedRows, removedCount } from "./off-list-views";
@@ -103,6 +103,8 @@ export interface EditActs {
   kinds: Act;
   /** D-306: How required on the picked rows. */
   levels?: Act;
+  /** D-578: Category on the picked rows. */
+  categories?: Act;
   /** D-174: the row below joined into this one. */
   join: Act;
   /** D-262: one row cut in two at a word, in its own words. */
@@ -131,10 +133,9 @@ export interface EditActs {
   unplaceRows?: (rfp_id: string, batch: string) => Promise<GateActionResult>;
   /** D-523: rows ticked as worked through, or the tick taken off. */
   check?: Act;
-  /** D-209: a question or an instruction made a gate, a person-made gate taken off, a gate's category. */
+  /** D-209: a question or an instruction made a gate, and a person-made gate taken off. D-578: a gate's category is the row's; nothing changes it here. */
   markGate?: Act;
   unmarkGate?: Act;
-  gateCategory?: Act;
   /** D-235: open gates to the experts who own their rows, one link per person. */
   askExperts?: GateAskAct;
   /** D-409: open gates to a whole department. */
@@ -157,7 +158,7 @@ const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] a
  * (recorded Not a gate), and the rows with no gate at all. With Kind and How required, "No gate" lists the
  * likely gates nobody made.
  */
-const GATE_ORIGIN_WORDS: Record<GateOrigin, string> = { signet: "Signet suggested", person: "By a person", taken_off: "Removed as a gate", none: "No gate" };
+const GATE_FILTER_WORDS: Record<GateFilter, string> = { signet: "Signet suggested", person: "By a person", taken_off: "Removed as a gate", none: "No gate", not_sent: "Not sent yet" };
 
 /** "Heading 2" for a heading, the kind's own word otherwise. */
 const kindLabel = (r: Pick<RequirementView, "kind" | "heading_level">) => (r.kind === "heading" ? `Heading ${r.heading_level ?? 1}` : label(r.kind));
@@ -193,7 +194,7 @@ const PARAMS = {
   /** D-393: the rows whose words a person changed, or the rest. */
   words: parseAsStringLiteral(WORDS_VALUES),
   /** D-297: whose gate a row is, to check the calls both ways. */
-  gate: parseAsStringLiteral(GATE_ORIGINS),
+  gate: parseAsStringLiteral(GATE_FILTERS),
   req: parseAsString,
   /** D-270: "Send to an expert…" open: "pick", or what it sends ("file:<id>", "heading:<id>"). */
   send: parseAsString,
@@ -221,7 +222,7 @@ const sendTarget = (v: string | null): SendTarget | null =>
 
 /** D-240: a row with no gate, or one recorded Not a gate, which Make a gate opens again. */
 const canGate = (r: RequirementView) => !r.gate || r.gate.disposition === "not_a_gate";
-const gateRow = (r: RequirementView) => ({ id: r.id, name: r.label, category: r.gate?.category ?? r.category, kind: r.kind, again: !!r.gate });
+const gateRow = (r: RequirementView) => ({ id: r.id, name: r.label, kind: r.kind, again: !!r.gate });
 
 
 /**
@@ -232,7 +233,7 @@ export function askedLine(gate: Pick<NonNullable<RequirementView["gate"]>, "expe
   const all = gate.experts;
   if (!all.length) return null;
   const cannot = all.filter((e) => e.verdict === "cannot");
-  if (cannot.length) return { text: cannot.length === 1 ? `${cannot[0].name} cannot meet it as written` : `${cannot.length} cannot meet this as written`, cannot: true };
+  if (cannot.length) return { text: cannot.length === 1 ? `${cannot[0].name} says not as written` : `${cannot.length} say not as written`, cannot: true };
   // D-455: "not ours" comes back to the person who sent it, like a "cannot", with who the expert named.
   const notOurs = all.filter((e) => e.verdict === "not_ours");
   const meets = all.filter((e) => e.verdict === "meets").length;
@@ -260,17 +261,27 @@ const firstName = (name: string) => name.split(" ")[0] || name;
  * D-297: the one person a gate cell names: who made the gate, when a person did (a suggestion taken off names who
  * took it off, in GateCell). Never who settled it, since the experts asked decide a gate (D-271) and the detail says who.
  */
-function GateBy({ gate, className }: { gate: NonNullable<RequirementView["gate"]>; className?: string }) {
+function GateBy({ gate, className, dot = false }: { gate: NonNullable<RequirementView["gate"]>; className?: string; /** D-578: after "Not sent", a dot between the two. */ dot?: boolean }) {
   const who = gate.made_by?.name;
   if (!who) return null;
   return (
     <span className={cn("truncate text-meta text-tertiary", className)} title={`Made a gate by ${who}`}>
-      made by {firstName(who)}
+      {dot && <span aria-hidden>· </span>}made by {firstName(who)}
     </span>
   );
 }
 
-/** D-356: a gate that says only "Open": nobody decided or made it, no expert is out, and it carries the usual suggestion. */
+/** D-578: "· Not sent", quiet, after a gate's Open: nobody has been asked about it yet. */
+function NotSentWord() {
+  return (
+    <span className="flex shrink-0 items-baseline gap-1.5 text-meta text-tertiary">
+      <span aria-hidden>·</span>
+      <span>Not sent</span>
+    </span>
+  );
+}
+
+/** D-356: a gate that says only "Open · Not sent": nobody decided or made it, no expert is out, and it carries the usual suggestion. */
 function plainOpen(gate: NonNullable<RequirementView["gate"]>, usualClass?: string): boolean {
   return gate.disposition === "unresolved" && !gate.decided_by && !gate.made_by && !askedLine(gate) && gate.classification === usualClass;
 }
@@ -300,7 +311,8 @@ function GateCell({ gate, narrow = false, usualClass, quiet = false }: { gate: R
     return (
       <span className="flex min-w-0 items-baseline gap-1.5">
         <span className="shrink-0 text-meta text-muted-foreground">Open gate</span>
-        <GateBy gate={gate} />
+        {/* D-578 (Design): on a phone "Not sent" is never the part cut off; who made the gate is in the row's pane. */}
+        {notSent(gate) ? <NotSentWord /> : <GateBy gate={gate} />}
       </span>
     );
   // The usual suggestion is said once in the count line; only a row that differs, or has an expert out, says more.
@@ -312,8 +324,14 @@ function GateCell({ gate, narrow = false, usualClass, quiet = false }: { gate: R
   return (
     <span className="flex min-w-0 items-baseline gap-1.5">
       <span className="text-muted-foreground">Open</span>
+      {/* D-578: marking and sending are separate, so an open gate says when nobody has been asked yet, at every width. */}
+      {notSent(gate) && <NotSentWord />}
       {told ? (
-        <span className={cn("truncate text-meta @max-2xl:hidden", asked?.cannot ? "font-semibold text-attention" : "text-tertiary")}>{told}</span>
+        // D-578 (Design): an expert's "not as written" is their answer, said as quietly as "asked", never as a stop.
+        <span className="flex min-w-0 items-baseline gap-1.5 text-meta text-tertiary @max-2xl:hidden">
+          <span aria-hidden>·</span>
+          <span className={cn("truncate", asked?.cannot && "text-muted-foreground")}>{told}</span>
+        </span>
       ) : suggestion ? (
         <span className="flex min-w-0 items-center gap-1.5 self-center text-meta text-muted-foreground @max-2xl:hidden">
           <span aria-hidden className="text-tertiary">·</span>
@@ -321,7 +339,7 @@ function GateCell({ gate, narrow = false, usualClass, quiet = false }: { gate: R
           <SuggestedTag />
         </span>
       ) : (
-        <GateBy gate={gate} className="@max-2xl:hidden" />
+        <GateBy gate={gate} className="@max-2xl:hidden" dot={notSent(gate)} />
       )}
     </span>
   );
@@ -514,9 +532,13 @@ export function RequirementsView({
   // D-302: once a question is in the pick, only the writing team can take it.
   // D-209: of the rows picked, the ones that can become a gate, in list order. D-240: a row recorded Not a gate can become one again.
   const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE_KINDS.includes(r.kind) && canGate(r)).map(gateRow);
+  // D-578: picked rows that are gates already, so the bar and Make a gate's toast can say so.
+  const pickedAlready = data.rows.filter((r) => picked.has(r.id) && isGate(r)).length;
   // D-235, D-302: of the rows picked, the open gates, each with the expert its subject area suggests. A person picks who is asked.
   // D-455: an instruction's "Who confirms we can comply" goes with it and is pre-picked first; a question's Writer never is.
-  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert?.kind === "person" && r.expert.suggested ? { id: r.expert.id, name: r.expert.name, area: r.expert.area ?? "" } : null, confirms: r.expert?.kind === "person" && !r.expert.suggested ? { id: r.expert.id, name: r.expert.name } : null, out: r.gate.experts.filter((e) => e.status === "out").map((e) => e.person_id), department: r.expert?.kind === "department" ? r.expert.id : (departments?.find((d) => d.key === expertGroup(r.gate!.category, r.category))?.id ?? null) }] : []));
+  const departmentKey = useCallback((id: string) => departments?.find((d) => d.id === id)?.key, [departments]);
+  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert?.kind === "person" && r.expert.suggested ? { id: r.expert.id, name: r.expert.name, area: r.expert.area ?? "" } : null, confirms: r.expert?.kind === "person" && !r.expert.suggested ? { id: r.expert.id, name: r.expert.name } : null, out: r.gate.experts.filter((e) => e.status === "out").map((e) => e.person_id), department: r.expert?.kind === "department" ? r.expert.id : (departments?.find((d) => d.key === gateGroup(r, departmentKey))?.id ?? null) }] : []));
+  // D-578: a department's key, for the export's groups.
   // D-402: the picked open gates, in the list's order, that "Make one gate…" can take; the server checks the rest.
   const pickedOpenGates = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition !== "not_a_gate" ? [{ id: r.id, name: r.label, text: r.text }] : []));
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
@@ -647,8 +669,11 @@ export function RequirementsView({
   // D-375: the counts come from the server, the same numbers Ask reads.
   const gateCount = f.gates;
   const originCounts = useMemo(() => {
-    const n: Record<GateOrigin, number> = { signet: 0, person: 0, taken_off: 0, none: 0 };
-    for (const r of data.rows) n[gateOrigin(r)]++;
+    const n: Record<GateFilter, number> = { signet: 0, person: 0, taken_off: 0, none: 0, not_sent: 0 };
+    for (const r of data.rows) {
+      n[gateOrigin(r)]++;
+      if (notSent(r.gate)) n.not_sent++;
+    }
     return n;
   }, [data.rows]);
   const counts = { all: f.requirements, gates: gateCount, twice: data.rows.filter((r) => r.twin_of).length, artifacts: data.artifacts.length, removed: removedCount(data.removed), left_off: leftOffCount(data.reads) };
@@ -744,7 +769,7 @@ export function RequirementsView({
   );
   const norms = [
     ...(place !== "word" ? [{ column: "Goes in", usual: DESTINATION_WORDS[place], say: `Goes in ${placeInSentence(place)} unless the row shows a different place` }] : []),
-    ...(openQuiet ? [{ column: "Gate", usual: "Open", say: "Gate is open unless the row shows more" }] : suggests ? [{ column: "Gate", usual: suggestWord!, say: `Signet suggests ${suggestWord} for ${usualGate.n} of ${count(usualGate.of, "open gate")}` }] : []),
+    ...(openQuiet ? [{ column: "Gate", usual: "Open · Not sent", say: "Gate is open and not sent unless the row shows more" }] : suggests ? [{ column: "Gate", usual: suggestWord!, say: `Signet suggests ${suggestWord} for ${usualGate.n} of ${count(usualGate.of, "open gate")}` }] : []),
   ];
 
   return (
@@ -810,7 +835,7 @@ export function RequirementsView({
                     {/* Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
                     <FacetMenu name="Type" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
                     {/* D-297: whose gate a row is. Picking one puts the view back on All, so the two never contradict. */}
-                    <FacetMenu name="Gate" value={p.gate} options={GATE_ORIGINS} labelFor={(v) => GATE_ORIGIN_WORDS[v as GateOrigin]} count={(v) => originCounts[v as GateOrigin]} onChange={(v) => void setP({ gate: v as GateOrigin | null, filter: v ? null : p.filter })} />
+                    <FacetMenu name="Gate" value={p.gate} options={GATE_FILTERS} labelFor={(v) => GATE_FILTER_WORDS[v as GateFilter]} count={(v) => originCounts[v as GateFilter]} onChange={(v) => void setP({ gate: v as GateFilter | null, filter: v ? null : p.filter })} />
                     <FacetMenu name="Requirement level" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
                     {expertFacet.length > 0 && <FacetMenu name="Expert" value={p.expert} options={expertFacet.map(([k]) => k)} labelFor={(v) => expertFacet.find(([k]) => k === v)?.[1].label ?? "Someone else"} count={(v) => expertFacet.find(([k]) => k === v)?.[1].n ?? 0} onChange={(v) => void setP({ expert: v })} />}
                     {owners.length > 0 && <FacetMenu name="Writer" value={p.owner} options={[...owners.map(([id]) => id), NO_OWNER]} labelFor={ownerName} onChange={(v) => void setP({ owner: v })} />}
@@ -834,7 +859,7 @@ export function RequirementsView({
                 {/* Add question stays in a narrow pane; the acts after it wait in More there (list-toolbar.tsx). */}
                 {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
                 {/* D-395: one home, the Gates view; the File filter carries into the export. */}
-                {gatesExport && p.filter === "gates" && <ExportGates rfpId={rfpId} rows={data.rows} file={p.file} actorName={actorName} acts={gatesExport} />}
+                {gatesExport && p.filter === "gates" && <ExportGates rfpId={rfpId} rows={data.rows} file={p.file} actorName={actorName} acts={gatesExport} departmentKey={departmentKey} />}
                 {/* D-243: places nobody has confirmed that send an answer somewhere other than Word; any writer confirms them all at once, or reads the RFP's instructions for them (D-248). */}
                 {edit?.confirmPlaces && edit.place && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} suggested={f.places_suggested} said={f.places_said} instructions={f.instructions} confirm={edit.confirmPlaces} place={edit.place} read={edit.readPlaces} unread={edit.unreadPlaces} unconfirm={edit.unconfirmPlaces} />}
                 {/* D-376: the acts reached for less often wait in More at every width. */}
@@ -905,10 +930,12 @@ export function RequirementsView({
             {pickedPlaceable.length > 0 && edit.placeRows && <PlacePicked rfpId={rfpId} ids={pickedPlaceable.map((r) => r.id)} own={pickedPlaceable.filter((r) => r.goes?.from === "own").length} place={edit.placeRows} unplace={edit.unplaceRows} onDone={() => setPicked(new Set())} />}
             {pickedOwnable.length > 0 && edit.expert && <ExpertForPicked rfpId={rfpId} ids={pickedOwnable} people={people} departments={departments ?? []} set={edit.expert} onDone={() => setPicked(new Set())} />}
             {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} people={people} ask={edit.askExperts} departments={departments} sendDepartment={edit.sendDepartment} onDone={() => setPicked(new Set())} />}
-            {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} variant="outline" />}
+            {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} already={pickedAlready} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} variant="outline" />}
+            {/* D-578: when every row picked is a gate already, the bar says so where Make a gate would be, as a status in plain words. */}
+            {pickedGateable.length === 0 && pickedAlready > 0 && edit.markGate && <span className="shrink-0 px-1 text-foreground">{pickedAlready === 1 ? (picked.size === 1 ? "Already a gate" : "1 is already a gate") : pickedAlready === picked.size ? `All ${pickedAlready} are gates already` : `${pickedAlready} are gates already`}</span>}
             {/* D-535: one order at every width, the primary last. A narrow bar wraps rather than hiding an act. */}
             <PickedMore rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} gates={pickedOpenGates} move={edit.moveRows} unmove={edit.unmoveRows} join={edit.joinRows} unjoin={edit.unjoinRows} oneGate={edit.oneGate} separate={edit.separateGates} onDone={() => setPicked(new Set())} />
-            <MarkPicked rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level, mandatory: r.mandatory }))} change={edit.kinds} setLevels={edit.levels} onDone={() => setPicked(new Set())} />
+            <MarkPicked rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level, mandatory: r.mandatory, category: r.category }))} change={edit.kinds} setLevels={edit.levels} setCategories={edit.categories} onDone={() => setPicked(new Set())} />
           </span>
           )}
         </div>
@@ -963,7 +990,7 @@ export function RequirementsView({
               {/* D-297: the verdict drops last, so the Gate column stays beside the file too, narrower, and Answer type gives way first. */}
               {/* D-509: who each row goes to, beside its gate. */}
               <TableHead hide="2xl" className={cn("w-[200px]", paged && "@5xl/page:hidden")}>Expert</TableHead>
-              <TableHead hide="2xl" className={cn(gateWide ? "w-[236px]" : "w-[96px]", gateWide && paged && "@5xl/page:w-[178px]")} norm={gateCount > 0 ? gateNorm : undefined}>Gate</TableHead>
+              <TableHead hide="2xl" className={cn(gateWide ? "w-[236px]" : "w-[136px]", gateWide && paged && "@5xl/page:w-[178px]")} norm={gateCount > 0 ? gateNorm : undefined}>Gate</TableHead>
               {/* D-523: the tick, at every width: a person works down the list against the RFP. */}
               {/* The last column takes the page inset's 28 px from 36rem up, as the first does, or its button clips. */}
               <TableHead className={cn("w-[96px]", !edit && "@xl:w-[112px]")}>Checked</TableHead>
@@ -1278,7 +1305,7 @@ function Detail({
   people: OwnerPerson[];
   writers: OwnerPerson[];
   /** D-509: the departments a row's expert can be. */
-  departments?: Array<{ id: string; name: string; members: number }>;
+  departments?: Array<{ id: string; name: string; key?: string | null; members: number }>;
   /** How many rows are picked. Then Make a gate lives on the bar and aims at them, never at this open row, and Edit says it changes this row only. */
   picked: number;
   /** D-532: picked rows Goes in for N on the bar would set, or 0 when that is only this row; the place line points there. */
@@ -1348,6 +1375,11 @@ function Detail({
                 {expertLabel(row.expert)}
               </p>
             ))}
+          {/* D-578: on an open gate, where it goes and what decided that, in one quiet line. */}
+          {OWNABLE_KINDS.includes(row.kind) && row.gate && row.gate.disposition === "unresolved" && !row.gate.decided_by && (() => {
+            const why = gateRouteWords(row, (g) => departments?.find((d) => d.key === g)?.name);
+            return why ? <p className="max-w-measure text-meta text-muted-foreground text-pretty">{why}</p> : null;
+          })()}
           <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} picked={placePicked} />
           <PrintLine rfpId={rfpId} row={row} set={edit?.printHeading} />
           <QuestionPrintLine rfpId={rfpId} row={row} set={edit?.printQuestion} />
@@ -1417,7 +1449,9 @@ function Detail({
               {!g && edit.markGate && picked === 0 && GATEABLE_KINDS.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} />}
               {(() => {
                 const j = joinPair(row, above, below);
-                return j && <JoinWithNext label={j.heading ? joinName(j, row) : undefined} rfpId={rfpId} requirementId={j.first.id} name={j.heading ? j.first.text : j.first.label} next={{ id: j.next.id, name: j.next.label, text: j.next.text }} join={edit.join} startOpen={act === "join"} heading={j.heading ? j.first.text : undefined} from={row.id} unjoin={edit.unjoinRows} onDone={onActDone} />;
+                // D-564: two headings are named by their words, as the list shows them, and the button keeps its menu name.
+                const both = j && !j.heading && j.first.kind === "heading" && j.next.kind === "heading";
+                return j && <JoinWithNext label={j.heading || both ? joinName(j, row) : undefined} rfpId={rfpId} requirementId={j.first.id} name={j.heading ? j.first.text : both ? quotedWords(j.first.text) : j.first.label} next={{ id: j.next.id, name: both ? quotedWords(j.next.text) : j.next.label, text: j.next.text }} join={edit.join} startOpen={act === "join"} heading={j.heading ? j.first.text : undefined} from={row.id} unjoin={edit.unjoinRows} onDone={onActDone} />;
               })()}
               {edit.split && /\S\s+\S/.test(row.text) && <SplitRow rfpId={rfpId} row={{ id: row.id, name: row.label, text: row.text, kind: row.kind, heading_level: row.heading_level }} split={edit.split} unsplit={edit.unsplit} startOpen={act === "split"} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} words={row.text} remove={edit.remove} restore={edit.restore} onRemoved={onClose} />
@@ -1454,9 +1488,8 @@ function Detail({
           </div>
         ) : g && (
           <div className="flex min-w-0 flex-col gap-3">
-            {edit && ((edit.gateCategory && g.recategorizable) || (edit.unmarkGate && g.removable)) && (
+            {edit?.unmarkGate && g.removable && (
               <div className="-ml-2 flex flex-wrap items-center gap-1">
-                {edit.gateCategory && g.recategorizable && <GateCategory rfpId={rfpId} gateId={g.gate_id} category={g.category} change={edit.gateCategory} />}
                 {edit.unmarkGate && g.removable && <TakeOffGate rfpId={rfpId} gateId={g.gate_id} name={row.label} unmark={edit.unmarkGate} />}
               </div>
             )}
@@ -1670,17 +1703,23 @@ function Artifacts({ artifacts, rfpId, actorId, addArtifact, people, reminders =
  */
 /** On 83 rows a standing "…" is loud: it shows on the row under the pointer or the cursor, while its menu is open, and always on touch. */
 /**
- * The pair Join with next acts on for a row: the row and the row below, neither a heading; or (D-427) a heading and
- * the question cut from the same passage, from either row of the pair.
+ * The pair Join with next acts on for a row: the row and the row below, neither a heading or (D-564) both headings; or
+ * (D-427) a heading and the question cut from the same passage, from either row of the pair.
  */
 export function joinPair(row: RequirementView, above: RequirementView | null, below: RequirementView | null): { first: RequirementView; next: RequirementView; heading: boolean } | null {
   const pair = (h: RequirementView, q: RequirementView) => !h.sent_section && isTitlePair({ kind: h.kind, passage_ids: h.passages }, { kind: q.kind, passage_ids: q.passages });
   if (below && pair(row, below)) return { first: row, next: below, heading: true };
   // A question cut from the heading above joins back into it first; Join rows still joins it with the row below.
   if (above && pair(above, row)) return { first: above, next: row, heading: true };
-  if (row.kind !== "heading" && below && below.kind !== "heading") return { first: row, next: below, heading: false };
-  return null;
+  // D-564, D-569: any other row takes the row below it, of any kind; a section sent to an expert goes with it.
+  return below ? { first: row, next: below, heading: false } : null;
 }
+
+/** A heading's words as a dialog names it: in quotes, cut at a word past 60 characters. */
+const quotedWords = (text: string) => {
+  const t = text.trim();
+  return `“${t.length > 60 ? `${t.slice(0, 59).replace(/\s+\S*$/, "")}…` : t}”`;
+};
 
 /** The Join act's one name, the same in the row's menu and its detail. */
 export const joinName = (join: { next: RequirementView; heading: boolean }, row: RequirementView): string =>

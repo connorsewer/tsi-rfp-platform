@@ -1,9 +1,12 @@
+import { log } from "@/lib/log/logger";
 import { policy } from "@/config/policy";
 import { createHash } from "node:crypto";
 import { diffWords } from "diff";
 import { and, desc, eq, inArray, isNotNull, like, sql } from "drizzle-orm";
+import type { CertificationSet } from "@/lib/governance/certification-set";
+import { readCertificationSet } from "@/lib/governance/certifications-fact";
 import type { Db } from "@/lib/domain/db";
-import { content_items, facts_registry, people, requirements, response_items, rfp_opportunities, shipped_answers, sme_questions, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { content_items, people, requirements, response_items, rfp_opportunities, shipped_answers, sme_questions, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { isAnswerWords } from "@/lib/review/verdict-words";
 import { certificationCheck } from "@/lib/governance/certifications";
 import type { DiffPart } from "@/lib/export/changes-view";
@@ -29,6 +32,7 @@ import { isRetired } from "@/lib/domain/trust-sets";
 import { lastAppEdits, trueAsOf } from "./shipped";
 import { ADDED_BID_PREFIX, isAddedBid } from "./proposal-upload";
 import { libraryStamp } from "./fingerprint";
+import { heldMatches } from "./held-matches";
 import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
 import { tsiDay } from "@/lib/time/days";
@@ -139,7 +143,7 @@ const mentionOf = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim(
  * finds now (free), and each contradicted figure or expanded promise the answer was approved over,
  * while its words are still in the text. Editing them out clears them.
  */
-export function openClaimFlags(text: string, stored: GovernanceFlag[], certifications?: string): GovernanceFlag[] {
+export function openClaimFlags(text: string, stored: GovernanceFlag[], certifications?: CertificationSet): GovernanceFlag[] {
   const blocked = certificationCheck(text, certifications).filter((f) => f.verdict === "blocked");
   const held = stored.filter((f) => {
     if (f.verdict !== "red") return false;
@@ -150,11 +154,6 @@ export function openClaimFlags(text: string, stored: GovernanceFlag[], certifica
     return f.kind === "promise_expansion" && !!f.claim_text && text.includes(f.claim_text.trim());
   });
   return [...blocked, ...held];
-}
-
-function certificationsRow(db: Db): string | undefined {
-  const rows = db.select().from(facts_registry).where(eq(facts_registry.label, "Certifications")).all();
-  return (rows.find((r) => r.source === "demo_overlay") ?? rows[0])?.value_text;
 }
 
 /** The latest version of each requirement's answer, when that version is approved or final. */
@@ -352,27 +351,28 @@ function pairState(entry: Pick<InboxMatch, "title" | "body">, raw: Pick<Raw, "qu
   };
 }
 
-const matches = new WeakMap<Db, { stamp: string; byKey: Map<string, InboxMatch | null> }>();
+/**
+ * Each candidate's closest entry, worked out once per candidate (its words and sources). When the library changes, a
+ * request reads the match it holds and the held ones are worked out again in the background (`held-matches.ts`):
+ * one approval that reaches the library no longer makes the next page search the library once per candidate.
+ */
+const matches = heldMatches<Raw, InboxMatch | null>({
+  name: "inbox",
+  // Move this whenever closestNow, its thresholds or InboxMatch change, so a deploy never reads the older code's rows.
+  version: 1,
+  key: (raw) => createHash("sha1").update(JSON.stringify([raw.id, raw.question, raw.text, raw.cited])).digest("hex"),
+  matcher: (db) => {
+    let signals: Map<string, OutcomeSignal> | null = null;
+    return (raw) => closestNow(db, raw, (signals ??= outcomeSignals(db)));
+  },
+});
 
-/** Each candidate's closest entry, worked out once while neither the candidate nor the library changes. */
-function closestFor(db: Db): (raw: Raw) => InboxMatch | null {
-  const stamp = libraryStamp(db);
-  let memo = matches.get(db);
-  if (!memo || memo.stamp !== stamp) {
-    memo = { stamp, byKey: new Map() };
-    matches.set(db, memo);
-  }
-  const byKey = memo.byKey;
-  let signals: Map<string, OutcomeSignal> | null = null;
-  return (raw) => {
-    const key = createHash("sha1").update(JSON.stringify([raw.id, raw.question, raw.text, raw.cited])).digest("hex");
-    if (byKey.has(key)) return byKey.get(key)!;
-    signals ??= outcomeSignals(db);
-    const m = closestNow(db, raw, signals);
-    byKey.set(key, m);
-    return m;
-  };
-}
+/**
+ * `fresh` for a caller that acts on a match with no person looking at it: the carry into the library, a paid read, a
+ * bulk approval, and a decision, which acts on the one candidate it decides.
+ */
+type Fresh = boolean | ((raw: Raw) => boolean);
+const closestFor = (db: Db, fresh: Fresh = false): ((raw: Raw) => InboxMatch | null) => matches.reader(db, libraryStamp(db), { fresh });
 
 function diffParts(from: string, to: string): DiffPart[] {
   return diffWords(from, to).map((p) => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value }));
@@ -381,7 +381,7 @@ function diffParts(from: string, to: string): DiffPart[] {
 const pick = ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, question, text, by, at, lob }: Raw) => ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, question, text, by, at, lob });
 
 /** One answer as the Inbox offers it: the next version of its closest entry, or a new entry. */
-function asCandidate(raw: Raw, match: InboxMatch | null, certifications: string | undefined): InboxCandidate {
+function asCandidate(raw: Raw, match: InboxMatch | null, certifications: CertificationSet | undefined): InboxCandidate {
   // In the middle band Jev's read, when there is one, says whether it is the same answer.
   const revise = match !== null && match.similarity >= JUDGE_BAND_MIN && (match.same == null || match.same >= policy.library.fold_accept.value);
   return {
@@ -403,19 +403,40 @@ function asCandidate(raw: Raw, match: InboxMatch | null, certifications: string 
 export function approvedCandidate(db: Db, response_item_id: string): (InboxCandidate & { cited: string[] }) | null {
   const raw = approvedAnswers(db, [response_item_id])[0];
   if (!raw || qualityFlags(raw.text).length) return null;
-  return { ...asCandidate(raw, closestFor(db)(raw), certificationsRow(db)), cited: raw.cited };
+  return { ...asCandidate(raw, closestFor(db, true)(raw), readCertificationSet(db)), cited: raw.cited };
 }
 
-export function libraryInbox(db: Db): Inbox {
-  const decided = decidedIds(db);
+/** Every answer the Inbox could offer and nobody decided: approved, an expert's, and an added proposal's new ones. */
+function inboxRaws(db: Db, decided: Set<string>): Raw[] {
   const answers = approvedAnswers(db);
   const approvedReqs = new Set(answers.map((a) => a.requirement_id!));
-  const raws = [...answers, ...smeAnswers(db, approvedReqs), ...addedNewAnswers(db, decided)].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
+  return [...answers, ...smeAnswers(db, approvedReqs), ...addedNewAnswers(db, decided)].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
+}
+
+/**
+ * At the server's start: works out in the background the stored matches the Inbox's candidates lack, so the first
+ * pages after a deploy read them instead of working them all out inside a request.
+ */
+export function warmInboxMatches(db: Db): Promise<number> {
+  return matches.warm(db, () => libraryStamp(db), inboxRaws(db, decidedIds(db)));
+}
+
+/** The candidates the Inbox offers, with each one's closest entry, and its counts: everything but the words it shows. */
+interface Offered {
+  offered: Array<{ raw: Raw; match: InboxMatch | null }>;
+  /** D-156: shipped proposals' rewordings, each its entry's next version. */
+  rewordings: Array<{ raw: Raw; match: InboxMatch }>;
+  unread: number;
+  in_library: number;
+}
+
+function offered(db: Db, fresh: Fresh = false): Offered {
+  const decided = decidedIds(db);
+  const raws = inboxRaws(db, decided);
   let in_library = 0;
   let unread = 0;
-  const open: InboxCandidate[] = [];
-  const certifications = certificationsRow(db);
-  const closest = closestFor(db);
+  const out: Offered["offered"] = [];
+  const closest = closestFor(db, fresh);
   for (const raw of raws) {
     const match = closest(raw);
     if (match && match.similarity >= FOLD_LEXICAL && raw.source === "approved_answer") {
@@ -425,10 +446,17 @@ export function libraryInbox(db: Db): Inbox {
     // An added proposal's answer at the fold line is already an entry's words; it isn't offered.
     if (match && match.similarity >= FOLD_LEXICAL && raw.source === "shipped_answer") continue;
     if (match?.same === null) unread++;
-    open.push(asCandidate(raw, match, certifications));
+    out.push({ raw, match });
   }
-  for (const { raw, match } of shippedRewordings(db, decided)) {
-    if (qualityFlags(raw.text).length) continue;
+  const rewordings = shippedRewordings(db, decided).filter(({ raw }) => qualityFlags(raw.text).length === 0);
+  return { offered: out, rewordings, unread, in_library };
+}
+
+export function libraryInbox(db: Db, opts: { fresh?: Fresh } = {}): Inbox {
+  const { offered: found, rewordings, unread, in_library } = offered(db, opts.fresh);
+  const certifications = readCertificationSet(db);
+  const open: InboxCandidate[] = found.map(({ raw, match }) => asCandidate(raw, match, certifications));
+  for (const { raw, match } of rewordings) {
     open.push({
       ...pick(raw),
       kind: "revise",
@@ -453,11 +481,9 @@ export type InboxJudge = (state: Record<string, unknown>, questions: ReturnType<
  * paid for twice): the same answer stays an update, a different one becomes a new entry. The
  * Inbox reads the stored verdicts from then on.
  */
-function inboxReadTodo(db: Db) {
-  const decided = decidedIds(db);
-  const answers = approvedAnswers(db);
-  const raws = [...answers, ...smeAnswers(db, new Set(answers.map((a) => a.requirement_id!))), ...addedNewAnswers(db, decided)].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
-  const closest = closestFor(db);
+function inboxReadTodo(db: Db, fresh = false) {
+  const raws = inboxRaws(db, decidedIds(db));
+  const closest = closestFor(db, fresh);
   return raws.map((raw) => ({ raw, match: closest(raw) })).filter((x) => x.match?.same === null);
 }
 
@@ -476,7 +502,8 @@ export function inboxReadEstimate(db: Db): { calls: number; usd: number } {
 }
 
 export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id: string): Promise<{ read: number; failed: number; left: number }> {
-  const todo = inboxReadTodo(db);
+  // The reads are paid for and stored against the entry's words, so they pair each answer with its entry as it is now.
+  const todo = inboxReadTodo(db, true);
   let read = 0;
   let failed = 0;
   let next = 0;
@@ -494,12 +521,17 @@ export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id
     }
   };
   await Promise.all(Array.from({ length: Math.min(8, slice.length) }, worker));
-  // The stored reads change what each match says, so the next render works them out again.
-  matches.delete(db);
+  // The stored reads change what these matches say, so they are worked out again before the page reads them.
+  try {
+    matches.refreshNow(db, slice.map((x) => x.raw));
+  } catch (err) {
+    // The reads are stored; the background pass works these matches out at the next library change.
+    log.error("library", "inbox matches not worked out after the reads", { err });
+  }
   return { read, failed, left: Math.max(0, todo.length - slice.length) + failed };
 }
 
-const counted = new WeakMap<Db, { key: string; n: number }>();
+const counted = new WeakMap<Db, { key: string; n: number; generation: number }>();
 
 /**
  * The rail's Inbox count. Every write that can change the inbox (an approval, an expert answer,
@@ -509,11 +541,14 @@ const counted = new WeakMap<Db, { key: string; n: number }>();
  */
 export function inboxCount(db: Db, now: Date = new Date()): number {
   const sequence = db.select({ s: sql<number>`coalesce(max(${workflow_events.sequence}), 0)` }).from(workflow_events).get()?.s ?? 0;
+  // The held matches move without an event when the background pass works them out, so their generation is in the key.
   const key = `${sequence}:${lastEditSweep(db)?.job_id ?? ""}:${tsiDay(now)}`;
   const hit = counted.get(db);
-  if (hit && hit.key === key) return hit.n;
-  const n = libraryInbox(db).open.length + editProposals(db, now).proposals.length + factEditCount(db);
-  counted.set(db, { key, n });
+  if (hit && hit.key === key && hit.generation === matches.generation(db)) return hit.n;
+  // Only how many: the words each candidate shows (its diff, flags and subject areas) are the Inbox page's.
+  const o = offered(db);
+  const n = o.offered.length + o.rewordings.length + editProposals(db, now).proposals.length + factEditCount(db);
+  counted.set(db, { key, n, generation: matches.generation(db) });
   return n;
 }
 
@@ -527,7 +562,7 @@ export function decideCandidate(
   db: Db,
   input: { candidate_id: string; decision: InboxDecision; actor_id: string; text?: string; title?: string; /** D-380: the act's own way in, when the Inbox decides for an act on Ask. */ via?: "app" | "ask" },
 ): { ok: true; message: string; content_item_id?: string; demoted?: boolean } | { ok: false; message: string } {
-  const c = libraryInbox(db).open.find((x) => x.id === input.candidate_id);
+  const c = libraryInbox(db, { fresh: (raw) => raw.id === input.candidate_id }).open.find((x) => x.id === input.candidate_id);
   if (!c) return { ok: false, message: "That answer was already decided, or it is no longer approved." };
   const [type, source_id] = c.id.split(":");
   const from =

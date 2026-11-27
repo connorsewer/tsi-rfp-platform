@@ -4,6 +4,7 @@ import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { intakeDetail } from "@/lib/intake/intake";
+import { refreshFactLinks } from "@/lib/library/fact-links";
 import { outlineFor } from "@/lib/write/answers";
 import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { sourcesIn, UNTRUSTED_SOURCES, type UntrustedSource } from "../untrusted";
@@ -319,5 +320,12 @@ describe("two runs", () => {
       return Promise.all(pages.map((p) => readView(d, principalFor(f, "W1"), p)));
     };
     expect(slotted(await read(again, againDb))).toEqual(slotted(await read(fx, db)));
+  });
+});
+
+describe("the Library", () => {
+  // D-580: an act's own refresh of the links then changes only what the act caused, so Undo leaves every row as it was.
+  it("leaves every answer's fact links up to date, as the start-up sweep would", () => {
+    expect(refreshFactLinks(db).changed).toEqual([]);
   });
 });

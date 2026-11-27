@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Pencil, Plus, X } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Pencil, Plus, X } from "lucide-react";
 import { Avatar } from "@/components/tsi/avatar";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
@@ -300,11 +300,10 @@ export function RemoveRequirement({ rfpId, requirementId, name, words, remove, r
       const r = await remove(rfpId, fd);
       if (!r.ok) return setError(r.message);
       const message = `Removed: ${firstWords(words)}`;
-      if (restore) offer({ message, undo: async () => { const u = await restore(rfpId, requirementId); router.refresh(); return u; } });
+      if (restore) offer({ message, undo: async () => { const u = await restore(rfpId, requirementId); if (!u.ok) router.refresh(); return u; } });
       else toast(message);
       setOpen(false);
       onRemoved();
-      router.refresh();
     });
   };
   return (
@@ -392,7 +391,7 @@ export function JoinWithNext({ label, rfpId, requirementId, name, next, join, st
           )}
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <Button pending={pending} onClick={() => run(join, { requirement_id: requirementId, next_id: next.id }, () => { setOpen(false); onDone?.(); }, undefined, { undo: heading === undefined ? undefined : unjoin })}>
+            <Button pending={pending} onClick={() => run(join, { requirement_id: requirementId, next_id: next.id }, () => { setOpen(false); onDone?.(); }, undefined, { undo: unjoin })}>
               Join
             </Button>
           </AlertDialogFooter>
@@ -451,10 +450,9 @@ export function SplitRow({ rfpId, row, split, unsplit, startOpen = false }: { rf
       if (!r.ok) return setError(r.message);
       const batch = r.batch;
       // Rule 9: the toast takes it back, while nobody has worked on either row since.
-      if (unsplit && batch) offer({ message: r.message, undo: async () => { const u = await unsplit(rfpId, batch); router.refresh(); return u; } });
+      if (unsplit && batch) offer({ message: r.message, undo: async () => { const u = await unsplit(rfpId, batch); if (!u.ok) router.refresh(); return u; } });
       else toast(r.message);
       setOpen(false);
-      router.refresh();
     });
   };
   return (
@@ -566,25 +564,43 @@ async function levelsBack(rfpId: string, rows: ReadonlyArray<{ id: string; manda
   return { ok: true, message: rows.length === 1 ? "Put back as it was." : `Put ${rows.length} back as they were.` };
 }
 
-type PickedRow = { id: string; kind: string; heading_level: number | null; mandatory: string };
+/** D-578: the picked rows' category set back: one act per category they had before, since each act sets one. */
+async function categoriesBack(rfpId: string, rows: ReadonlyArray<{ id: string; category: string }>, set: Act): Promise<{ ok: boolean; message: string }> {
+  const groups = new Map<string, string[]>();
+  for (const r of rows) groups.set(r.category, [...(groups.get(r.category) ?? []), r.id]);
+  const failed: string[] = [];
+  for (const [category, ids] of groups) {
+    const fd = new FormData();
+    fd.set("requirement_ids", ids.join(","));
+    fd.set("category", category);
+    const r = await set(rfpId, fd);
+    if (!r.ok) failed.push(r.message);
+  }
+  if (failed.length) return { ok: false, message: failed.join(" ") };
+  return { ok: true, message: rows.length === 1 ? "Put back as it was." : `Put ${rows.length} back as they were.` };
+}
+
+type PickedRow = { id: string; kind: string; heading_level: number | null; mandatory: string; category: string };
 
 /**
  * The picked rows' kind and "How required", in one go: "Mark as" Question to answer, Instruction, Boilerplate or
  * Heading 1 to 4, and (D-306) "How required" Mandatory to Unknown. Each change offers Undo on its toast. A refusal or a
  * partial change comes back as a toast in a sentence. On a phone both lists share one bottom sheet (D-287).
  */
-export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: string; rows: PickedRow[]; change: Act; setLevels?: Act; onDone: () => void }) {
+export function MarkPicked({ rfpId, rows, change, setLevels, setCategories, onDone }: { rfpId: string; rows: PickedRow[]; change: Act; setLevels?: Act; setCategories?: Act; onDone: () => void }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const { offer } = useUndo();
   const phone = usePhone();
   const [open, setOpen] = useState(false);
+  // D-578 (Design): on a phone the categories are a page of their own in the sheet, with Back.
+  const [sheetPage, setSheetPage] = useState<"marks" | "category">("marks");
   const drag = useDragSheet({ onDown: () => setOpen(false) });
   const finish = (r: { ok: boolean; message: string }, undo: (() => Promise<{ ok: boolean; message: string }>) | null) => {
     if (r.ok && undo) offer({ message: r.message, undo });
     else toast(r.message);
     if (r.ok) onDone();
-    router.refresh();
+    else router.refresh();
   };
   // Rule 9: the triggers never grey out; a press while one runs does nothing.
   const mark = (kind: string, level: string) => {
@@ -608,6 +624,22 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
     const before = rows.filter((r) => r.kind !== "heading" && r.mandatory !== level);
     start(async () => finish(await setLevels(rfpId, fd), before.length ? () => levelsBack(rfpId, before, setLevels) : null));
   };
+  // D-578: the category a gate shows in the gates export, set on many rows at once. A heading keeps its own.
+  const setCategory = (category: string) => {
+    if (pending || !setCategories) return;
+    setOpen(false);
+    const fd = new FormData();
+    fd.set("requirement_ids", rows.map((r) => r.id).join(","));
+    fd.set("category", category);
+    const before = rows.filter((r) => r.kind !== "heading" && r.category !== category);
+    start(async () => finish(await setCategories(rfpId, fd), before.length ? () => categoriesBack(rfpId, before, setCategories) : null));
+  };
+  const categories = categoryOptions();
+  // D-578 (Design): what the picked rows have now, so a press says what it replaces: their one category, else Mixed.
+  const rowsOwn = rows.filter((r) => r.kind !== "heading");
+  const shared = rowsOwn.length && rowsOwn.every((r) => r.category === rowsOwn[0].category) ? rowsOwn[0].category : null;
+  const nowWords = shared ? (categories.find((o) => o.value === shared)?.label ?? shared) : rowsOwn.length ? "Mixed" : null;
+  const forRows = rows.length === 1 ? "the selected row" : `${rows.length} rows`;
 
   if (phone) {
     const row = "flex h-11 w-full items-center rounded-sm px-2 text-left text-body outline-none hover:bg-surface-hover focus-visible:focus-ring";
@@ -622,7 +654,13 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
       </div>
     );
     return (
-      <Sheet open={open} onOpenChange={setOpen}>
+      <Sheet
+        open={open}
+        onOpenChange={(o) => {
+          setOpen(o);
+          if (!o) setSheetPage("marks");
+        }}
+      >
         <SheetTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm" })}>
           Mark as
           <ChevronDown aria-hidden />
@@ -631,16 +669,43 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
           <div {...drag.handle} className="shrink-0 touch-none">
             <span aria-hidden className="mx-auto mt-2 block h-1 w-9 rounded-full bg-border-strong" />
             <div className="flex items-center gap-2 py-1 pr-1 pl-4">
-              <SheetTitle className="min-w-0 flex-1 truncate">{rows.length === 1 ? "Mark the selected row" : `Mark ${rows.length} selected rows`}</SheetTitle>
+              {sheetPage === "category" && (
+                <button type="button" aria-label="Back" onClick={() => setSheetPage("marks")} className="inline-grid size-11 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring">
+                  <ChevronLeft aria-hidden className="size-4" />
+                </button>
+              )}
+              <SheetTitle className="min-w-0 flex-1 truncate">
+                {sheetPage === "category" ? `Category for ${forRows}` : rows.length === 1 ? "Mark the selected row" : `Mark ${rows.length} selected rows`}
+              </SheetTitle>
               <SheetClose aria-label="Close" className="inline-grid size-11 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring">
                 <X aria-hidden className="size-4" />
               </SheetClose>
             </div>
           </div>
-          <div className="min-h-0 overflow-y-auto">
-            {group("Type", MARK_OPTIONS.map((o) => ({ key: o.label, label: o.label, run: () => mark(o.value, o.level) })))}
-            {setLevels && group("Requirement level", LEVEL_OPTIONS.map((o) => ({ key: o.value, label: o.label, run: () => setLevel(o.value) })))}
-          </div>
+          {sheetPage === "category" ? (
+            <div role="group" aria-label="Category" className="min-h-0 overflow-y-auto border-t border-border px-2 py-2">
+              {categories.map((o) => (
+                <button key={o.value} type="button" className={row} onClick={() => setCategory(o.value)}>
+                  <span className="flex-1">{o.label}</span>
+                  {o.value === shared && <Check aria-label="Now" className="size-4 text-muted-foreground" />}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="min-h-0 overflow-y-auto">
+              {group("Type", MARK_OPTIONS.map((o) => ({ key: o.label, label: o.label, run: () => mark(o.value, o.level) })))}
+              {setLevels && group("Requirement level", LEVEL_OPTIONS.map((o) => ({ key: o.value, label: o.label, run: () => setLevel(o.value) })))}
+              {setCategories && (
+                <div className="border-t border-border px-2 py-2">
+                  <button type="button" className={row} onClick={() => setSheetPage("category")}>
+                    <span className="flex-1">Category</span>
+                    {nowWords && <span className="text-meta text-muted-foreground">{nowWords}</span>}
+                    <ChevronRight aria-hidden className="ml-1 size-4 text-muted-foreground" />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </SheetContent>
       </Sheet>
     );
@@ -675,6 +740,25 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
             </DropdownMenuGroup>
           </>
         )}
+        {setCategories && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <span className="flex-1">Category</span>
+                {nowWords && <span className="text-meta text-muted-foreground">{nowWords}</span>}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="max-h-[min(22rem,60dvh)] overflow-y-auto">
+                {categories.map((o) => (
+                  <DropdownMenuItem key={o.value} onClick={() => setCategory(o.value)}>
+                    <span className="flex-1">{o.label}</span>
+                    {o.value === shared && <Check aria-label="Now" className="size-4 text-muted-foreground" />}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -686,7 +770,6 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
  */
 export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: string; ids: string[]; people: Array<{ id: string; name: string }>; assign: Act; onDone: () => void }) {
   const [pending, start] = useTransition();
-  const router = useRouter();
   const give = (owner_id: string) => {
     if (pending) return;
     const fd = new FormData();
@@ -697,7 +780,6 @@ export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: 
       if (!r.ok) return void toast.error(r.message);
       toast(r.message);
       onDone();
-      router.refresh();
     });
   };
   return (
@@ -718,32 +800,20 @@ export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: 
   );
 }
 
-/** "a", "a and b", "a, b and c". */
-const andList = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 /**
  * D-209: "Make this a gate", on a question, an instruction or (D-284) boilerplate, which keeps its kind: the open row from its pane, or the picked rows from
- * the bar. The dialog names every row it will make a gate. Each gate starts open, with no suggestion, and is
- * decided on its own form like any other. D-240: a row recorded Not a gate (`again`) opens that gate again,
- * with the decision kept on the record; Undo is offered only for the gates the press made new. D-309: `link` opens the
- * same dialog from a link with those words, under a taken-off gate's line.
+ * the bar. D-578: one press, no dialog and no category to choose. Who answers a gate is the row's
+ * Expert, the same for a gate Signet suggested and one a person made, so a category picked here only made the two
+ * disagree. Each gate starts open and not sent; sending stays its own act. The toast says what happened, with Undo for
+ * the gates the press made new. D-240: a row recorded Not a gate (`again`) opens that gate again, with the decision kept
+ * on the record. D-309: `link` draws the press as a link with those words, under a taken-off gate's line. `already`
+ * counts the picked rows that were gates before the press, so the toast can say so.
  */
-export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "ghost" }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string; again?: boolean }>; mark: Act; unmark?: Act; onDone?: () => void; link?: string; /** The selection bar draws its acts outlined, as Writer for N and More for N are (D-535). */ variant?: "ghost" | "outline" }) {
-  const first = rows[0]?.category ?? "other";
-  const [open, setOpen] = useState(false);
-  const [picked, setPicked] = useState(first);
-  const [error, setError] = useState<string | null>(null);
+export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "ghost", already = 0 }: { rfpId: string; rows: Array<{ id: string; name: string; kind: string; again?: boolean }>; mark: Act; unmark?: Act; onDone?: () => void; link?: string; /** The selection bar draws its acts outlined, as Writer for N and More for N are (D-535). */ variant?: "ghost" | "outline"; already?: number }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const { offer } = useUndo();
-  const names = rows.map((r) => r.name);
-  const few = names.length <= 3;
-  const named = few ? andList(names) : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`;
-  const title = rows.length === 1 ? `Make ${named} a gate` : few ? `Make ${named} gates` : `Turn ${rows.length} requirements into gates`;
-  // D-284: boilerplate keeps its kind; its gate is a review, not an answer.
-  const plain = rows.filter((r) => r.kind === "boilerplate");
-  // D-240: rows someone recorded as Not a gate; their gate opens again and the record keeps that decision.
-  const again = rows.filter((r) => r.again);
   /** Undo: the gates this press made come off. */
   const takeBack = async (unmark: Act, made: Array<{ id: string; gate_id: string }>) => {
     const off: string[] = [];
@@ -758,8 +828,8 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "g
     if (failed.length) return { ok: false, message: failed.join(" ") };
     return { ok: true, message: off.length === 1 ? `${rows.find((r) => r.id === off[0])?.name ?? "It"} is no longer a gate.` : `${off.length} rows removed as gates.` };
   };
-  const submit = () => {
-    setError(null);
+  const press = () => {
+    if (pending) return;
     start(async () => {
       const failed: string[] = [];
       const made: Array<{ id: string; gate_id: string }> = [];
@@ -768,7 +838,6 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "g
       for (const r of rows) {
         const fd = new FormData();
         fd.set("requirement_id", r.id);
-        fd.set("gate_category", picked);
         const res = await mark(rfpId, fd);
         if (res.ok) {
           if (res.gate_id && !res.reopened) made.push({ id: r.id, gate_id: res.gate_id });
@@ -776,107 +845,39 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "g
           last = res.message;
         } else failed.push(rows.length === 1 ? res.message : `${r.name}: ${res.message}`);
       }
-      router.refresh();
-      if (failed.length) return setError(failed.join(" "));
-      const message = done === 1 ? last : `${done} gates made.`;
-      if (unmark && made.length && made.length === done) offer({ message, undo: () => takeBack(unmark, made) });
+      if (!done) router.refresh();
+      if (failed.length && !done) return void toast.error(failed.join(" "));
+      const reopened = done - made.length;
+      const message = gatesMadeWords(done, last, already, rows.filter((r) => r.kind === "boilerplate").length, made.length ? reopened : 0) + (failed.length ? ` ${failed.join(" ")}` : "");
+      // Undo takes back the gates this press made new; a gate opened again stays open, and the toast says so (Design, D-578).
+      if (unmark && made.length) offer({ message, undo: () => takeBack(unmark, made) });
       else toast(message);
-      setOpen(false);
       onDone?.();
     });
   };
-  const opener = () => {
-    setPicked(first);
-    setError(null);
-    setOpen(true);
-  };
-  return (
-    <>
-      {link ? (
-        <button type="button" onClick={opener} className={cn(LINK_ALONE, "inline-flex min-h-6 w-fit items-center text-table max-sm:min-h-11")}>
-          {link}
-        </button>
-      ) : (
-        <Button type="button" size="sm" variant={variant} onClick={opener}>
-          {rows.length === 1 ? "Make a gate" : `Make ${rows.length} gates`}
-        </Button>
-      )}
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
-          <form
-            className="grid gap-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (pending) return;
-              submit();
-            }}
-          >
-            <DialogHeader>
-              <DialogTitle>{title}</DialogTitle>
-              <DialogDescription>
-                {!few && <>{named}. </>}{plain.length === rows.length ? "A term an expert should review." : "A requirement that can make TSI not eligible."} It stays open until someone records a decision before the pursue decision. Recorded under your name.
-              </DialogDescription>
-              {plain.length > 0 && (
-                <p className="text-table text-pretty">
-                  {rows.length === 1 ? "It stays" : plain.length <= 3 ? `${andList(plain.map((r) => r.name))} ${plain.length === 1 ? "stays" : "stay"}` : `${plain.length} of them stay`} Boilerplate. This is a review, not an answer: {plain.length === 1 ? "it gets" : "they get"} no draft and no matrix row.
-                </p>
-              )}
-              {again.length > 0 && (
-                <p className="text-table text-pretty">
-                  {rows.length === 1 ? "It was" : again.length <= 3 ? `${andList(again.map((r) => r.name))} ${again.length === 1 ? "was" : "were"}` : `${again.length} of them were`} recorded as Not a gate. {again.length === 1 ? "Its gate opens again" : "Their gates open again"}, and the RFP&rsquo;s Activity keeps that decision.
-                </p>
-              )}
-            </DialogHeader>
-            <FormField label="Category">
-              <ChoiceSelect value={picked} onValueChange={setPicked} options={categoryOptions(first)} />
-            </FormField>
-            {error && <FormError>{error}</FormError>}
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                Cancel
-              </Button>
-              <SubmitButton missing={null} pending={pending} keys={null} primary={false}>
-                {rows.length === 1 ? "Make it a gate" : `Make ${rows.length} gates`}
-              </SubmitButton>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-    </>
+  return link ? (
+    <button type="button" onClick={press} aria-busy={pending || undefined} className={cn(LINK_ALONE, "inline-flex min-h-6 w-fit items-center text-table max-sm:min-h-11")}>
+      {link}
+    </button>
+  ) : (
+    <Button type="button" size="sm" variant={variant} onClick={press} aria-busy={pending || undefined}>
+      {rows.length === 1 ? "Make a gate" : `Make ${rows.length} gates`}
+    </Button>
   );
 }
 
-/** D-209: a gate's category, changed from the gate's own panel. */
-export function GateCategory({ rfpId, gateId, category, change }: { rfpId: string; gateId: string; category: string; change: Act }) {
-  const [pending, start] = useTransition();
-  const router = useRouter();
-  const pick = (value: string) => {
-    if (pending || value === category) return;
-    const fd = new FormData();
-    fd.set("gate_id", gateId);
-    fd.set("gate_category", value);
-    start(async () => {
-      const r = await change(rfpId, fd);
-      if (!r.ok) return void toast.error(r.message);
-      toast(r.message);
-      router.refresh();
-    });
-  };
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger aria-busy={pending || undefined} aria-label={`Gate category: ${label(category)}. Change it`} className={buttonVariants({ size: "sm", variant: "ghost" })}>
-        {label(category)} gate
-        <ChevronDown aria-hidden />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="max-h-80 w-auto min-w-48 overflow-y-auto">
-        {categoryOptions(category).map((o) => (
-          <DropdownMenuItem key={o.value} onClick={() => pick(o.value)}>
-            {o.label}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
+/**
+ * D-578: what a Make a gate press says. One gate: the server's own sentence. Several: "2 gates made." Then, when some
+ * picked rows were gates already, "1 was already a gate.", and (D-284) when boilerplate became a gate, that it stays
+ * boilerplate, a review with no draft; and when the press also opened again a gate recorded Not a gate, that Undo leaves
+ * that one open. Words the dialog used to say before the press, said once after it.
+ */
+export function gatesMadeWords(done: number, one: string, already: number, boilerplate: number, reopened = 0): string {
+  const head = done === 1 ? one : `${done} gates made.`;
+  const again = reopened ? ` ${reopened} reopened ${reopened === 1 ? "gate stays" : "gates stay"} reopened after Undo.` : "";
+  const was = already ? ` ${already} ${already === 1 ? "was already a gate" : "were already gates"}.` : "";
+  const plain = boilerplate ? ` ${boilerplate === done ? (done === 1 ? "It stays" : "They stay") : boilerplate === 1 ? "1 stays" : `${boilerplate} stay`} Boilerplate: a review, with no draft.` : "";
+  return `${head}${was}${plain}${again}`;
 }
 
 /** D-209: a gate a person made, taken off while nobody has decided it. */
@@ -927,7 +928,7 @@ type GateRow = { id: string; name: string; text: string };
  * - Move under… (D-313, D-349): every heading in the document's order, indented by its level, or Top of the list. The
  *   rows go to the end of the one picked and keep their words, page link and gates.
  * - Make one gate from these… (D-402): two or more open gates become one, in a dialog.
- * - Join rows (D-282): rows next to each other in one file become one; the top row keeps its id.
+ * - Join rows (D-282, D-569): any rows picked become one; the row with work on it, else the first, keeps its id.
  * A refusal says why in a toast; a move or a join comes with Undo. On a touch screen it is a bottom sheet, never a
  * submenu inside a menu; both are drawn and CSS picks one, so the server and the browser agree. The menu and the sheet
  * are modal, and each press reads the pick from the current props, never a copy taken when they opened.

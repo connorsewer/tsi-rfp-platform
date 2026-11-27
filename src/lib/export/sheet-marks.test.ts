@@ -13,6 +13,9 @@ import { package_items, requirements, response_items, rfp_opportunities, workflo
 import { markColumns, sheetLayout } from "@/lib/ingest/text/xlsx";
 import { answerDetail } from "@/lib/write/answers";
 import { njngLikeWorkbook } from "./__fixtures__/njng-like";
+import { REQUIREMENT_TABS, requirementTabsWorkbook } from "@/lib/ingest/__fixtures__/requirement-tabs";
+import { markChoices } from "./sheet-mark-words";
+import { readView, VIEWS } from "@/lib/ask/views";
 import { exportPage } from "./export-page";
 import { exportDir } from "./paths";
 import { markGaps, markWrites, setSheetCost, setSheetMark } from "./sheet-marks";
@@ -230,7 +233,72 @@ describe("Export's check list and Draft's row (D-451)", () => {
     // The file is gone: Draft still shows the marks, from what the reader stored.
     fs.rmSync(item.storage_reference);
     expect(answerDetail(db, rfp.rfp_id, plain.requirement_id)!.requirement.sheet_marks).toBeNull();
-    expect(answerDetail(db, rfp.rfp_id, rows["T-1"])!.requirement.sheet_marks).toEqual({ mark: null, mark_by: null, mark_at: null, cost: null, cost_by: null, cost_at: null, cost_label: "ADDITIONAL COST" });
+    expect(answerDetail(db, rfp.rfp_id, rows["T-1"])!.requirement.sheet_marks).toEqual({
+      mark: null,
+      mark_by: null,
+      mark_at: null,
+      cost: null,
+      cost_by: null,
+      cost_at: null,
+      cost_label: "ADDITIONAL COST",
+      choices: [
+        { value: "partial", label: "Yes, partly" },
+        { value: "fully", label: "Yes, fully" },
+        { value: "no", label: "No" },
+      ],
+    });
     expect(answerDetail(db, rfp.rfp_id, rows["B-1"])!.requirement.sheet_marks?.cost_label).toBeNull();
+  });
+});
+
+describe("a sheet with two marks, Meets and Does Not Meet (D-562)", () => {
+  const MEETS = { fully: "D4", no: "C4", words: { fully: "Meets Qualification", no: "Does Not Meet Qualification" } };
+
+  it("finds the two columns in the buyer's words, on the criteria tab and on tabs whose question header names a section", async () => {
+    expect(markColumns(["Item No.", "Business Criteria", "Does Not Meet Qualification", "Meets Qualification", "Comment"])).toEqual({ fully: "D", no: "C", words: { fully: "Meets Qualification", no: "Does Not Meet Qualification" } });
+    // Two Meets columns, or a Meets column alone, are not a pair.
+    expect(markColumns(["Requirement", "Meets Requirement", "Meets Requirement", "Does Not Meet Requirement"])).toBeNull();
+    expect(markColumns(["Requirement", "Meets Requirement", "Comment"])).toBeNull();
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load((await requirementTabsWorkbook()) as unknown as ArrayBuffer);
+    expect(sheetLayout(wb.getWorksheet(REQUIREMENT_TABS.criteria)!)?.mark_columns).toMatchObject({ fully: "D", no: "C" });
+    expect(sheetLayout(wb.getWorksheet(REQUIREMENT_TABS.implementation)!)?.mark_columns).toEqual({ fully: "E", no: "D", words: { fully: "Meets Requirement", no: "Does Not Meet Requirement" } });
+  });
+
+  it("offers the two marks in the buyer's column order and words", () => {
+    expect(markChoices(MEETS)).toEqual([
+      { value: "no", label: "Does Not Meet Qualification" },
+      { value: "fully", label: "Meets Qualification" },
+    ]);
+  });
+
+  it("writes the X in Meets, refuses Yes, partly, and leaves every other cell as the buyer sent it", async () => {
+    const bytes = await requirementTabsWorkbook();
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sheet-marks-tabs-"));
+    dirs.push(dir);
+    const file = path.join(dir, "Requirement Tabs.xlsx");
+    fs.writeFileSync(file, bytes);
+    const checksum = sha(bytes);
+    const db: Db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Two marks", issuer_name: "Sample Buyer", lifecycle_state: "drafting", support_tier: "white_glove" }).returning().get();
+    dirs.push(exportDir(rfp.rfp_id));
+    const item = db.insert(package_items).values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename: "Requirement Tabs.xlsx", normalized_display_name: "Requirement Tabs", document_type: "questionnaire", captured_by: "test", storage_reference: file, checksum }).returning().get();
+    const r = db
+      .insert(requirements)
+      .values({ rfp_id: rfp.rfp_id, ordinal: 0, category: "general", requirement_text: "Tell us who owns your company.", normalized_requirement: "tell us who owns your company.", source_label: "1.0", answer_slot: { sheet: REQUIREMENT_TABS.criteria, cell: "E4", checksum, marks: MEETS } })
+      .returning()
+      .get();
+    expect(setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, mark: "partial" })).toEqual({ ok: false, message: "The buyer's spreadsheet has no Yes, partly column for 1.0." });
+    expect(SHEET_MARK_ACTIONS.sheet_mark.preview!({ rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, mark: "partial" }, { db } as never)).toMatchObject({ code: "invalid_input" });
+    expect(setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, mark: "fully" })).toEqual({ ok: true, message: "1.0 is marked Meets Qualification in the buyer's spreadsheet." });
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
+    const at = await cellsOf(fill.path);
+    expect(["C4", "D4", "E4"].map((c) => at(REQUIREMENT_TABS.criteria, c))).toEqual(["", "X", ""]);
+    expect(fill.written.map((w) => `${w.sheet}!${w.cell}`)).toEqual([`${REQUIREMENT_TABS.criteria}!D4`]);
+    // Ask reads the two marks under the buyer's headers, so it never offers Yes, partly here.
+    const read = await readView(db, NEIL, `/rfps/${rfp.rfp_id}/drafting?requirement=${r.requirement_id}`, VIEWS);
+    const said = JSON.stringify(read);
+    expect(said).toContain('"spreadsheet_mark":{"mark":"fully","choices":[{"mark":"no","column":');
+    expect(said).toContain("Meets Qualification");
   });
 });

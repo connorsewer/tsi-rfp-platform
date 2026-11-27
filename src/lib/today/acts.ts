@@ -2,9 +2,8 @@ import { expertQuestionText } from "@/lib/governance/expert-text";
 import { currentTierAssignment } from "@/lib/decide/tier";
 import { count } from "@/lib/format/count";
 import { monthDay, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
-import { dayInZone, daysLeft, startOfDayIn, teamZone } from "@/lib/time/zone";
+import { dayInZone, daysLeft, instantMs, startOfDayIn, teamZone } from "@/lib/time/zone";
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
-import { questionsInScope } from "@/lib/write/owners";
 import { openRequestViews, REQUEST_STAGE } from "@/lib/agent/requests";
 import { bandFor } from "@/lib/draft/confidence";
 import type { DRAFTING_KIND } from "@/lib/extract/jobs";
@@ -32,6 +31,7 @@ import {
   workflow_events,
 } from "@/lib/domain/schema";
 import type { Role } from "@/lib/auth/accounts";
+import { isViewerId, type Viewer } from "./viewer";
 import { TEAM_QUEUE } from "@/lib/shell/actor";
 import { expertReminders, remindersFor, type ExpertReminder } from "@/lib/review/reminders";
 import { departmentReminders, openItems } from "@/lib/people/department-asks";
@@ -40,9 +40,8 @@ import { actorName } from "@/lib/shell/people";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { label } from "@/lib/rfp/labels";
 import { countVerdicts, encode, encodeFlag } from "@/lib/tsi/governance-map";
-import { finalQaStatus } from "@/lib/export/final-qa";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
-import { pursueWaitsOnTriage, STAGE_GATE, STAGE_NAME, stageStatus, triageAttested, type CheckStage } from "@/lib/ingest/stage-checks";
+import { pursueWaitsOnTriage, stageStatus, triageAttested } from "@/lib/ingest/stage-checks";
 import { buyerQa } from "@/lib/rfp/buyer-questions";
 import { openSuggestions } from "@/lib/rfp/buyer-suggestions";
 import { documentsToRenew, EXPIRING_DAYS } from "@/lib/library/artifact-match";
@@ -55,7 +54,7 @@ import { VERDICT_WORDS, verdictsToConfirm } from "@/lib/library/expert-verdicts"
 import { policy } from "@/config/policy";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, dateToConfirm, fieldLabel } from "./fields";
-import { formatDeadlineTime } from "@/lib/rfp/dates";
+import { formatDeadlineTime, isPast } from "@/lib/rfp/dates";
 import { intakeDueAt, stepLateWords } from "@/lib/rfp/deadline-state";
 import { checkedVersions } from "@/lib/governance/run";
 import { trackedOnlyRfpIds } from "@/lib/rfp/crm-tracked";
@@ -76,6 +75,9 @@ import { ACCOUNT_LOCK, lockedAccounts } from "@/lib/auth/accounts";
 import { retentionNotice } from "@/lib/retention/notice";
 import { whoCan } from "@/lib/shell/who-can-words";
 import { pursued } from "@/lib/rfp/pursued";
+import { firstName as lineFirstName, lineNames, lineSub, listsOpenWork, openWorkMany, type OpenLine } from "@/lib/rfp/open-work-lines";
+import { stopsOnlyTheSend } from "@/lib/rfp/open-work";
+import { questionStates } from "@/lib/review/question-done";
 import { ROUTE_ANSWER_LABEL, ROUTE_ANSWER_SAYS, routeStatus } from "@/lib/intake/route-link";
 import { firstName } from "@/lib/text/first-name";
 import { outlineSections, sectionName, sectionStates } from "@/lib/write/sections";
@@ -96,9 +98,9 @@ import { DAY_MS } from "@/lib/time/day";
 
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_section", "review_answers",
-  "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "pre_bid_meeting", "buyer_answers_posted", "classify_intake", "routed_intake", "start_final_qa",
+  "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "open_line", "addendum_review", "send_buyer_questions", "pre_bid_meeting", "buyer_answers_posted", "classify_intake", "routed_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
-  "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered", "assign_writers", "remind_expert",
+  "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered", "remind_expert",
   "remind_department", "waiting_department", "record_outcome",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
@@ -120,7 +122,7 @@ export const ACT_GROUPS: ReadonlyArray<{ key: ActGroup; label: string }> = [
   { key: "overdue", label: "Late" },
   { key: "due_today", label: "Due today" },
   { key: "this_week", label: "This week" },
-  { key: "later", label: "Later" },
+  { key: "later", label: "After this week" },
   { key: "anytime", label: "Anytime" },
   { key: "waiting", label: "Waiting on others" },
 ];
@@ -153,7 +155,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
  * Which form the Today detail pane renders. `stage_form` is the act's own form from its
  * stage page, rendered in place; `link` opens the act in its stage.
  */
-export type ActFormKind = "remind_expert" | "remind_department" | "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "stage_checks" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "unlock_account" | "link" | "readonly";
+export type ActFormKind = "remind_expert" | "remind_department" | "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "unlock_account" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -181,6 +183,8 @@ export interface Act {
   dueNow: boolean;
   /** D-332: its due moment has gone by, so the row carries the one late mark (`LateMark`) with `dueText`. */
   late: boolean;
+  /** D-481 step 3: the open-work lines this row carries, by key (an `open_line` row only). Each line is on one row at most. */
+  lines?: readonly string[];
   /** Waiting items: who the act waits on, and their status in words. */
   waitingOn?: { name: string; status: string };
   /** Set when a running job owns the data behind this act ("Extraction running, 40%"). */
@@ -210,8 +214,6 @@ export interface DoneAct {
 
 /** Drafting is over once final QA starts. */
 const PAST_DRAFTING = new Set<string>(span("final_qa", "awaiting_outcome"));
-/** Where a final QA act can come from: the states it starts from, and final QA itself. */
-const QA_STATES = new Set<string>(span("drafting", "final_qa"));
 /** Before the bid decision: where the Triage checks are asked (D-151; a pursue waits on them only with D-520's switch turned back). */
 const TRIAGE_STATES = new Set<string>(BEFORE_DECISION);
 
@@ -233,25 +235,31 @@ const weekdayDate = weekdayMonthDay;
 
 function groupFor(dueAt: string | null, now: Date): ActGroup {
   if (!dueAt) return "anytime";
-  const days = daysLeft(new Date(dueAt), now, teamZone());
+  const days = daysLeft(dueAt, now, teamZone());
   if (days === null) return "anytime";
   // Late work is its own group, above today's; on the day itself once its moment has gone by (D-332), as its words say.
-  if (days < 0 || (days === 0 && Date.parse(dueAt) <= now.getTime())) return "overdue";
+  if (days < 0 || (days === 0 && isPast(dueAt, now))) return "overdue";
   if (days === 0) return "due_today";
   if (days <= 7) return "this_week";
   return "later";
 }
 
+/** A day after a stored due time, as an instant; null when there is none to read. */
+function oneDayPast(due: string | null, zone: string | null): string | null {
+  const at = instantMs(due, zone);
+  return Number.isNaN(at) ? null : new Date(at + DAY_MS).toISOString();
+}
+
 /** D-148: a "same RFP?" question is due a day after it was asked, or at the bid's deadline if sooner. */
 function matchDue(asked: string, ...deadlines: Array<string | null>): string {
-  const times = [new Date(asked).getTime() + DAY_MS, ...deadlines.map((d) => (d ? new Date(d).getTime() : NaN))].filter(Number.isFinite);
+  const times = [new Date(asked).getTime() + DAY_MS, ...deadlines.map((d) => instantMs(d))].filter(Number.isFinite);
   return new Date(Math.min(...times)).toISOString();
 }
 
 function dueTextFor(dueAt: string | null, dueLabel: string | null, now: Date): { dueText: string; dueNow: boolean; late: boolean } {
   if (dueLabel) return { dueText: dueLabel, dueNow: false, late: false };
   if (!dueAt) return { dueText: "No deadline", dueNow: false, late: false };
-  const days = daysLeft(new Date(dueAt), now, teamZone());
+  const days = daysLeft(dueAt, now, teamZone());
   if (days === null) return { dueText: weekdayDate(dueAt), dueNow: false, late: false };
   // D-332, D-355: late in the app's one way ("Late 7 days"), read by the one helper RFPs' Next action reads too.
   const late = stepLateWords(dueAt, now);
@@ -315,8 +323,8 @@ const PRIORITY_ORDER = new Map(PRIORITIES.map((p, i) => [p, i] as const));
 export function compareActs(a: Act, b: Act): number {
   const g = (GROUP_ORDER.get(a.group) ?? 0) - (GROUP_ORDER.get(b.group) ?? 0);
   if (g) return g;
-  const ta = a.dueAt ? new Date(a.dueAt).getTime() : Number.POSITIVE_INFINITY;
-  const tb = b.dueAt ? new Date(b.dueAt).getTime() : Number.POSITIVE_INFINITY;
+  const ta = a.dueAt ? instantMs(a.dueAt) : Number.POSITIVE_INFINITY;
+  const tb = b.dueAt ? instantMs(b.dueAt) : Number.POSITIVE_INFINITY;
   if (ta !== tb) return ta < tb ? -1 : 1;
   const p = (PRIORITY_ORDER.get(a.priority) ?? 0) - (PRIORITY_ORDER.get(b.priority) ?? 0);
   if (p) return p;
@@ -330,24 +338,13 @@ export function compareActs(a: Act, b: Act): number {
 
 type Draft = Omit<Act, "group" | "dueText" | "dueNow" | "late"> & { group?: ActGroup };
 
-/**
- * D-089. Whose queue this is: the ids a person goes by (their `first.last` actor id and their
- * People row), and whether they keep the library and directory (a super admin). A bare actor id
- * reads as before: the team queue keeps, anyone else doesn't.
- */
-export interface Viewer {
-  ids: string[];
-  keeper: boolean;
-  /** The person's role, signed in. Acts the role can't complete don't show; none when unset. */
-  role?: Role;
-}
-
 /** What each role can complete. A viewer only sees what waits on others; settling a past deadline is a super admin's. */
 const VIEWER_ACTS = new Set<ActKind>(["waiting_sme", "waiting_buyer", "feedback_answered", "waiting_department"]);
 const SUPER_ADMIN_ACTS = new Set<ActKind>(["confirm_sent"]);
 const roleCanDo = (kind: ActKind, role: Role | undefined): boolean =>
   !role || role === "super_admin" ? true : role === "viewer" ? VIEWER_ACTS.has(kind) : !SUPER_ADMIN_ACTS.has(kind);
-export const asViewer = (v: string | Viewer): Viewer => (typeof v === "string" ? { ids: [v], keeper: v === TEAM_QUEUE } : v);
+
+export type { Viewer } from "./viewer";
 
 /** The open RFPs a viewer's acts come from, and the practice RFPs left out of every act. */
 export interface OpenRfps {
@@ -365,30 +362,51 @@ export function openRfps(db: Db, viewer: Viewer): OpenRfps {
   return { rfps, hidden };
 }
 
-const isMeFor = (viewer: Viewer) => (id: string | null | undefined) => !!id && viewer.ids.includes(id);
+const isMeFor = (viewer: Viewer) => (id: string | null | undefined) => !!id && isViewerId(viewer, id);
 
-/** The person's open acts: every open RFP's, and the team-wide ones. Today and the rail read these. */
-export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): Act[] {
-  const viewer = asViewer(who);
+/** The person's open acts: every open RFP's, and the team-wide ones. Today and the rail read these; the rail passes `held` (openWorkHeld). */
+export function openActs(db: Db, viewer: Viewer, now: Date = new Date(), opts: { held?: boolean } = {}): Act[] {
   const open = openRfps(db, viewer);
-  return finishActs(db, viewer, open, [...rfpDrafts(db, viewer, open.rfps, now), ...teamDrafts(db, viewer, open.rfps, now)], now);
+  return finishActs(db, viewer, open, [...rfpDrafts(db, viewer, open.rfps, now, opts.held), ...teamDrafts(db, viewer, open.rfps, now)], now);
 }
 
 /**
  * D-469: one RFP's acts, exactly as `openActs` has them, without working out every other open RFP's.
- * The team-wide acts are still read whole, because some belong to an RFP and the Remind rows take the
- * place of acts across RFPs; only the per-RFP work is scoped.
+ * Of the team-wide acts it reads only the parts that can name an RFP (teamDrafts with whole false), because
+ * some belong to an RFP and the Remind rows take the place of acts across RFPs.
  */
-export function rfpActs(db: Db, who: string | Viewer, rfp_id: string, now: Date = new Date()): Act[] {
-  const viewer = asViewer(who);
+export function rfpActs(db: Db, viewer: Viewer, rfp_id: string, now: Date = new Date()): Act[] {
   const open = openRfps(db, viewer);
   const one = open.rfps.filter((r) => r.rfp_id === rfp_id);
-  const team = teamDrafts(db, viewer, open.rfps, now).filter((d) => d.rfpId === rfp_id);
+  const team = teamDrafts(db, viewer, open.rfps, now, false).filter((d) => d.rfpId === rfp_id);
   return finishActs(db, viewer, open, [...rfpDrafts(db, viewer, one, now), ...team], now).filter((a) => a.rfpId === rfp_id);
 }
 
 /** The acts that belong to each of these RFPs: their stages, asks and comments. */
-function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): Draft[] {
+/** What a kept act on one viewer's Today carries, so a line it covers never shows on Today beside it. */
+interface Kept {
+  isPursued: boolean;
+  isMe: (id: string | null | undefined) => boolean;
+  /** Final QA's act (start or sign-off) is on Today. */
+  qaAct: boolean;
+  /** Every answer the not-checked line names has its own recheck row. */
+  rechecked: boolean;
+}
+
+/**
+ * D-481 step 3 (plan rev 26, Code 18 Nov): the lines a kept act carries. A writer's questions are their draft_assigned
+ * (not drafted) and review_answers or review_section (drafted, waiting for approval); gates are decide_gates until a
+ * pursue is recorded; Final QA's line is start_final_qa or sign_off_final_qa while one shows; answers not checked are
+ * the recheck rows when those name every one.
+ */
+function carried(l: OpenLine, k: Kept): boolean {
+  if (l.check === "questions_approved") return typeof l.person === "string" && k.isMe(l.person);
+  if (l.check === "open_gates") return !k.isPursued;
+  if (l.check === "final_qa") return k.qaAct;
+  return l.check === "answers_checked" && k.rechecked;
+}
+
+function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, held = false): Draft[] {
   const isMe = isMeFor(viewer);
   const drafts: Draft[] = [];
   const today = startOfDay(now).getTime();
@@ -399,7 +417,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
     ? db.select().from(project_milestones).where(inArray(project_milestones.rfp_id, rfpIds)).orderBy(asc(project_milestones.planned_at)).all()
     : [];
   const openMilestones = milestones.filter((m) => m.status !== "complete");
-  const nextMilestone = (rfpId: string) => openMilestones.find((m) => m.rfp_id === rfpId && new Date(m.planned_at).getTime() >= today) ?? null;
+  const nextMilestone = (rfpId: string) => openMilestones.find((m) => m.rfp_id === rfpId && instantMs(m.planned_at) >= today) ?? null;
 
   const liveJobs = rfpIds.length
     ? db.select().from(jobs).where(and(inArray(jobs.rfp_id, rfpIds), inArray(jobs.status, ["queued", "running"]))).all()
@@ -412,6 +430,9 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
 
 
   const crm = crmSays(db, rfps);
+  // D-481 step 3: open work for the RFPs whose pages list it, read once for all of them.
+  const openFor = openWorkMany(db, rfps.filter((r) => listsOpenWork(r.lifecycle_state)).map((r) => r.rfp_id), { viewer: new Set(viewer.ids), now, held });
+  const lineNameMap = openFor.size ? lineNames(db) : new Map<string, string>();
 
   for (const rfp of rfps) {
     const short = rfpShortName(rfp);
@@ -443,7 +464,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
 
     // assign_owner: past package acquisition (the package act comes first), nobody accountable.
     if (!rfp.opportunity_owner_id && rfp.lifecycle_state !== "package_acquisition") {
-      const when = next ? (new Date(next.planned_at).getTime() < startOfDayIn(now, teamZone(), 1).getTime() ? "today" : shortDate(next.planned_at)) : null;
+      const when = next ? (instantMs(next.planned_at) < startOfDayIn(now, teamZone(), 1).getTime() ? "today" : shortDate(next.planned_at)) : null;
       drafts.push({
         ...base,
         id: `assign_owner:${rfp.rfp_id}`,
@@ -748,40 +769,21 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
       });
     }
 
-    // assign_writers (D-302): nothing fills Writers by itself, so questions with none wait for a person on Plan.
-    // Scoped as the pursue decision is: a writer sees it once the RFP is theirs.
-    if (rfp.lifecycle_state === "drafting" && (viewer.role !== "writer" || onIt)) {
-      const unwritten = questionsInScope(db, rfp.rfp_id, { kind: "unassigned" }).length;
-      if (unwritten > 0) {
-        drafts.push({
-          ...base,
-          id: `assign_writers:${rfp.rfp_id}`,
-          kind: "assign_writers",
-          title: `Assign a writer to ${count(unwritten, "question")}`,
-          objectLabel: `${short} · no writer yet`,
-          dueAt: next?.planned_at ?? null,
-          dueLabel: null,
-          evidenceSummary: `${count(unwritten, "question")} on ${short} ${unwritten === 1 ? "has" : "have"} no writer yet. Choose who writes them on Plan, a section or all at once.`,
-          href: `${root}/plan#who-h`,
-          stage: "Plan & assign",
-          formKind: "link",
-          priority: "milestone_delay",
-        });
-      }
-    }
+    // D-481 step 3: assign_writers (D-302) is open work's no-writer line now, an open_line act below.
 
     // draft_assigned: questions this actor owns that have no draft yet, until final QA starts.
+    // D-481 step 3: the viewer's questions that `questionStates` calls not drafted, the part of their open-work line this act carries.
     if (!PAST_DRAFTING.has(rfp.lifecycle_state)) {
-      const mine = db
-        .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
-        .from(requirements)
-        .where(and(eq(requirements.rfp_id, rfp.rfp_id), eq(requirements.kind, "question"), inArray(requirements.proposed_domain_owner_id, viewer.ids)))
-        .orderBy(asc(requirements.ordinal))
-        .all()
-        .filter((q) => {
-          const v = latestAnswer.get(q.id);
-          return !v || v.status === "not_started";
-        });
+      const notDrafted = new Set(questionStates(db, rfp.rfp_id).filter((q) => !q.drafted && q.owner !== null && isViewerId(viewer, q.owner)).map((q) => q.requirement_id));
+      const mine = notDrafted.size
+        ? db
+            .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
+            .from(requirements)
+            .where(and(eq(requirements.rfp_id, rfp.rfp_id), eq(requirements.kind, "question")))
+            .orderBy(asc(requirements.ordinal))
+            .all()
+            .filter((q) => notDrafted.has(q.id))
+        : [];
       if (mine.length > 0) {
         const labels = mine.map((q) => q.label ?? `#${q.ordinal + 1}`);
         const shown = labels.length > 4 ? `${labels.slice(0, 3).join(", ")} and ${labels.length - 3} more` : labels.join(", ");
@@ -811,6 +813,9 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
       .orderBy(desc(workflow_events.sequence))
       .all();
     const seenReq = new Set<string>();
+    // D-481 step 3 (Code, 18 Nov): the answers a recheck row names; open work's not-checked line for them is that row's.
+    const rechecked = new Set<string>();
+    let fixLabel: ReturnType<typeof labelFixer> | null = null;
     for (const ev of approvals) {
       const overridden = (ev.metadata.overridden_flags as unknown[] | undefined) ?? [];
       const item = versions.find((v) => v.response_item_id === ev.related_object_id);
@@ -822,11 +827,14 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
       // The event is the record of the override; the flags list says what's still on the answer now.
       const hard = item.governance_flags.filter((f) => f.verdict === "blocked" || f.verdict === "red");
       const req = db.select({ source_label: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, item.requirement_id)).get();
-      const ref = req?.source_label ?? "an answer";
+      // The label as open work and every page print it (a "1.60" the file's text lost to "1.6").
+      fixLabel ??= labelFixer(db, rfp.rfp_id);
+      const ref = fixLabel(req?.source_label ?? null) ?? "an answer";
       const counts = hard.length ? countVerdicts(hard) : null;
       const what = hard.length ? hard.map((f) => flagPhrase(f)).join(", ") : overridden.map(String).join(", ");
       const over = hard.length ? hard.map((f) => lowerFirst(encodeFlag(f).label)).join(" and ") : count(overridden.length, "flag");
       const reason = (ev.metadata.override_reason as string | undefined) ?? ev.reason;
+      rechecked.add(ref);
       drafts.push({
         ...base,
         id: `recheck_override:${item.response_item_id}`,
@@ -914,7 +922,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
     // due by the questions deadline; the sent ones wait on the buyer until an answer is recorded.
     const buyer = buyerQa(db, rfp.rfp_id);
     const due = buyer.questions_deadline;
-    const passed = !!due && new Date(due).getTime() < now.getTime();
+    const dueMs = instantMs(due, rfp.submission_timezone);
+    const passed = !!due && dueMs < now.getTime();
     // D-120: suggested questions count here too while the buyer still takes questions.
     const suggested = passed ? 0 : openSuggestions(db, rfp.rfp_id).length;
     if (buyer.drafts.length || suggested) {
@@ -941,12 +950,12 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         href: `${root}/qa`,
         stage: "Plan & assign › Buyer Q&A",
         formKind: "link",
-        priority: due && !passed && new Date(due).getTime() - now.getTime() < 3 * DAY_MS ? "deadline_risk" : "content",
+        priority: due && !passed && dueMs - now.getTime() < 3 * DAY_MS ? "deadline_risk" : "content",
       });
     }
     // D-259: with nothing written for the buyer, the questions deadline is still worth a reminder in its last days.
     const asked = buyer.drafts.length + buyer.sent.length + buyer.answered.length;
-    if (!suggested && !asked && due && !passed && new Date(due).getTime() - now.getTime() <= QUESTIONS_NOTICE * DAY_MS) {
+    if (!suggested && !asked && due && !passed && dueMs - now.getTime() <= QUESTIONS_NOTICE * DAY_MS) {
       drafts.push({
         ...base,
         id: `send_buyer_questions:${rfp.rfp_id}`,
@@ -961,7 +970,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         href: `${root}/qa`,
         stage: "Plan & assign › Buyer Q&A",
         formKind: "link",
-        priority: new Date(due).getTime() - now.getTime() < 3 * DAY_MS ? "deadline_risk" : "content",
+        priority: dueMs - now.getTime() < 3 * DAY_MS ? "deadline_risk" : "content",
       });
     }
     // pre_bid_meeting (D-259): a reminder in the week before the buyer's meeting, until it starts.
@@ -1036,30 +1045,85 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
       }
     }
 
-    // start_final_qa, sign_off_final_qa: every question approved, then a person checks the whole package.
-    const qa = QA_STATES.has(rfp.lifecycle_state) ? finalQaStatus(db, rfp.rfp_id) : null;
-    // D-151: when a stage's portal checks are what stands before its act, the checks are the act (one at a time).
-    const authorizable = (rfp.lifecycle_state === "final_qa" && qa?.state === "signed_off") || rfp.lifecycle_state === "submission_ready";
-    const checkStage: CheckStage | null = qa?.state === "ready" ? "draft" : qa?.state === "in_qa" ? "review" : authorizable ? "submit" : null;
-    const checks = checkStage ? stageStatus(db, rfp.rfp_id, checkStage) : null;
-    const checksOpen = !!checks && !checks.met && !(checkStage === "submit" && hasAuthorization(db, rfp.rfp_id));
-    if (checks && checksOpen) {
+    // D-481 step 3 (plan rev 26, Design 18 Nov): open work's lines reach Today once each. A kept act carries some; the
+    // viewer's own line is its own row; a line someone else holds is a Waiting row for the deal owner and the lead; and
+    // every line nobody holds is one row per RFP that opens the list. Which RFPs read open work is the pages' choice
+    // (`listsOpenWork`); inside it every act below reads facts on record, never the lifecycle state. Checks are records,
+    // not gates (Connor, 18 Nov): an open line never hides an act, it is a warning beside it.
+    const ow = openFor.get(rfp.rfp_id);
+    const lines = ow?.lines ?? [];
+    const qa = ow ? ow.work.facts.qa : null;
+    const leadsIt = isViewerId(viewer, TEAM_QUEUE) || isMe(rfp.opportunity_owner_id) || isMe(rfp.rfp_lead_id);
+    const notChecked = ow?.work.items.find((i) => i.check === "answers_checked")?.refs ?? [];
+    const kept: Kept = {
+      isPursued: lines.length > 0 && pursued(db, rfp.rfp_id),
+      isMe,
+      qaAct: qa?.state === "ready" || qa?.state === "in_qa",
+      rechecked: notChecked.length > 0 && notChecked.every((r) => rechecked.has(r)),
+    };
+    const qStates = lines.some((l) => l.check === "questions_approved" && typeof l.person === "string") ? questionStates(db, rfp.rfp_id) : [];
+    const lineRow = (l: OpenLine, title: string, extra: Partial<Draft>): Draft => ({
+      ...base,
+      id: `open_line:${rfp.rfp_id}:${l.key}`,
+      kind: "open_line",
+      title,
+      objectLabel: `${short} · ${l.group === "before_final_qa" ? "usually done before final QA" : "before the send"}`,
+      dueAt: rfp.submission_deadline,
+      dueLabel: null,
+      evidenceSummary: lineSub(l),
+      href: l.place?.href ?? root,
+      stage: l.place?.words.replace(/^Go to /, "") ?? "Overview",
+      formKind: "link",
+      priority: stopsOnlyTheSend(l) ? "package_blocker" : "milestone_delay",
+      lines: [l.key],
+      ...extra,
+    });
+    const team: OpenLine[] = [];
+    for (const l of lines) {
+      if (carried(l, kept)) continue;
+      if (typeof l.person !== "string") {
+        team.push(l);
+        continue;
+      }
+      if (isMe(l.person)) {
+        drafts.push(lineRow(l, l.words, { mine: true }));
+        continue;
+      }
+      if (!leadsIt) continue;
+      const name = lineFirstName(l.person, lineNameMap);
+      let words = l.words;
+      if (l.check === "questions_approved") {
+        // Code (18 Nov): their drafted questions are review_answers on this Today already, so the row counts the rest.
+        const k = qStates.filter((q) => q.owner === l.person && !q.drafted).length;
+        if (k === 0) continue;
+        words = `Waiting on ${name}: ${count(k, "question")} with no draft.`;
+      }
+      drafts.push(lineRow(l, words, { mine: false, group: "waiting", waitingOn: { name, status: words } }));
+    }
+    // D-302: the lines nobody holds are the team's, one row that opens the list; a writer sees it once the RFP is theirs.
+    if (team.length && (leadsIt || viewer.role !== "writer" || rfp.proposal_writer_ids.some(isMe))) {
       drafts.push({
         ...base,
-        id: `stage_checks:${rfp.rfp_id}`,
-        kind: "stage_checks",
-        title: `Confirm the ${STAGE_NAME[checks.stage]} checks`,
-        objectLabel: `${short} · ${count(checks.open.length, "check")} before ${STAGE_GATE[checks.stage]}`,
+        id: `open_line:${rfp.rfp_id}:team`,
+        kind: "open_line",
+        title: `${count(team.length, "thing")} to do before the send`,
+        objectLabel: `${short} · nobody is set for ${team.length === 1 ? "it" : "these"} yet`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `Before ${STAGE_GATE[checks.stage]}, confirm each of these with what you found: ${checks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.${checks.checks.some((c) => c.not_applicable) ? " The portal checks do not apply: this is not submitted through a portal." : ""}`,
-        href: checks.stage === "submit" ? `${root}/submission#s-ready` : `${root}/review/final-qa`,
-        stage: checks.stage === "submit" ? "Submit › Checklist" : "Review › Final QA",
-        formKind: "stage_checks",
-        priority: "authorization",
+        evidenceSummary: team.map((l) => l.words).join(" "),
+        href: `${root}/overview#ov-open`,
+        stage: "Overview",
+        formKind: "link",
+        priority: team.some(stopsOnlyTheSend) ? "package_blocker" : "milestone_delay",
+        lines: team.map((l) => l.key),
       });
     }
-    if (qa?.state === "ready" && !checksOpen) {
+    // What is still open beside Final QA's act: a warning, never a reason to hide it.
+    const besideQa = lines.filter((l) => l.check !== "final_qa");
+    const stillOpen = besideQa.length ? ` Still open on ${short}: ${count(besideQa.length, "thing")}. The record keeps ${besideQa.length === 1 ? "it" : "them"}, and the list on the Overview has ${besideQa.length === 1 ? "it" : "them"}.` : "";
+    // D-151: authorizing is the step the Submit checks hold back.
+    const authorizable = (rfp.lifecycle_state === "final_qa" && qa?.state === "signed_off") || rfp.lifecycle_state === "submission_ready";
+    if (qa?.state === "ready") {
       drafts.push({
         ...base,
         id: `start_final_qa:${rfp.rfp_id}`,
@@ -1068,14 +1132,14 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         objectLabel: `${short} · all ${count(qa.questions, "question")} approved`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `Every one of the ${count(qa.questions, "question")} on ${short} has an approved answer. Final QA is a person reading the whole package before anyone authorizes it.`,
+        evidenceSummary: `Every one of the ${count(qa.questions, "question")} on ${short} has an approved answer. Final QA is a person reading the whole package before anyone authorizes it.${stillOpen}`,
         href: `${root}/review/final-qa`,
         stage: "Review › Final QA",
         formKind: "stage_form",
         priority: "authorization",
       });
     }
-    if (qa?.state === "in_qa" && !checksOpen) {
+    if (qa?.state === "in_qa") {
       drafts.push({
         ...base,
         id: `sign_off_final_qa:${rfp.rfp_id}`,
@@ -1084,7 +1148,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         objectLabel: `${short} · ${qa.started_by ? `started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}` : "in final QA"}`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The sign-off records who read it and what was still open.`,
+        evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The sign-off records who read it and what was still open.${stillOpen}`,
         href: `${root}/review/final-qa`,
         stage: "Review › Final QA",
         formKind: "stage_form",
@@ -1103,7 +1167,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
           objectLabel: `${short} · ${label(rfp.lifecycle_state).toLowerCase()}`,
           dueAt: rfp.submission_deadline,
           dueLabel: null,
-          evidenceSummary: `${short} is at ${label(rfp.lifecycle_state).toLowerCase()}. The authorization records a named person. Nothing is sent from this app.${checks && checksOpen ? ` Still open: ${checks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}. The record keeps ${checks.open.length === 1 ? "it" : "them"}.` : ""}`,
+          evidenceSummary: `${short} is at ${label(rfp.lifecycle_state).toLowerCase()}. The authorization records a named person. Nothing is sent from this app.${stillOpen}`,
           href: `${root}/submission`,
           stage: "Submit › Checklist",
           formKind: "stage_form",
@@ -1218,10 +1282,120 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
   return drafts;
 }
 
-/** The acts read once for the whole team: intake, the library, upkeep, the CRM and agent asks. Some name an RFP. */
-function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): Draft[] {
+/** A team act that never names an RFP, so one RFP's page never reads it (D-469). */
+type TeamDraft = Draft & { rfpId: null };
+
+/**
+ * The acts read once for the whole team: intake, the library, upkeep, the CRM and agent asks. Some name an RFP.
+ * For one RFP's page (`whole` false) only the parts that can name an RFP are read; the rest are TeamDrafts.
+ */
+function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, whole = true): Draft[] {
   const isMe = isMeFor(viewer);
-  const drafts: Draft[] = [];
+  const drafts: Draft[] = whole ? intakeAndLibraryDrafts(db, viewer, now) : [];
+
+  // source_changed (D-029): open answers whose cited library text changed, in one act.
+  const changed = sourceChangedAct(db, viewer);
+  if (changed) drafts.push(changed);
+
+  if (whole) drafts.push(...upkeepDrafts(db, viewer, now));
+
+  // check_freshness (D-088): what other records say is out of date here, for the app's keeper.
+  const fresh = viewer.keeper ? freshnessChecks(db) : [];
+  if (fresh.length) {
+    const rfpCount = new Set(fresh.map((f) => f.rfp_id)).size;
+    drafts.push({
+      id: "check_freshness:app",
+      kind: "check_freshness",
+      title: `Check ${count(fresh.length, "thing")} that may be out of date`,
+      objectLabel: `${rfpCount === 1 ? fresh[0].rfp_name : `${rfpCount} RFPs`} · ${[...new Set(fresh.map((f) => FRESHNESS_WORDS[f.kind]))].join(", ")}`,
+      rfpId: rfpCount === 1 ? fresh[0].rfp_id : null,
+      rfpName: null,
+      dueAt: null,
+      dueLabel: null,
+      group: "anytime",
+      evidenceSummary: "Another record disagrees with what the app shows, or a summary was written before newer files came in. Nothing is changed for you; open each one and fix it where it lives.",
+      href: fresh[0].href,
+      stage: "RFP",
+      formKind: "freshness",
+      priority: "informational",
+    });
+  }
+
+  // crm_match (D-148): a CRM record that looks like an RFP started here waits for a person to say.
+  for (const m of openMatchSuggestions(db)) {
+    const rfp = rfps.find((r) => r.rfp_id === m.rfp_id);
+    if (!rfp) continue;
+    drafts.push({
+      id: `crm_match:${m.zoho_record_id}`,
+      kind: "crm_match",
+      title: "Say whether a CRM record is this RFP",
+      objectLabel: `${rfpShortName(rfp)} · CRM: ${m.crm_name}`,
+      rfpId: rfp.rfp_id,
+      rfpName: rfp.rfp_name,
+      // Until it's answered the RFP shows twice and its CRM dates can't sync, so it's due the day
+      // after the sync asked, or the bid's own deadline if that comes first.
+      dueAt: matchDue(m.suggested_at, rfp.submission_deadline, m.crm_due),
+      dueLabel: null,
+      evidenceSummary: "Someone added this bid to the CRM under another name. Until a person says whether it is the same RFP, the CRM sync holds it back rather than adding a second copy.",
+      // The RFP page asks the same question, in a line under its header.
+      href: `/rfps/${rfp.rfp_id}#crm-match`,
+      stage: "RFP",
+      formKind: "crm_match",
+      priority: "package_blocker",
+    });
+  }
+
+  // crm_create (D-180): an RFP converted from Intake that isn't in the CRM yet, for whoever converted it and its lead.
+  if (crm().configured() && !crmCreateBlocked(db)) {
+    for (const { rfp, converted_by, converted_at } of rfpsToAddToCrm(db)) {
+      if (!isMe(converted_by) && !isMe(rfp.rfp_lead_id)) continue;
+      drafts.push({
+        id: `crm_create:${rfp.rfp_id}`,
+        kind: "crm_create",
+        title: "Add this RFP to the CRM",
+        objectLabel: rfpShortName(rfp),
+        rfpId: rfp.rfp_id,
+        rfpName: rfp.rfp_name,
+        dueAt: converted_at ? new Date(new Date(converted_at).getTime() + DAY_MS).toISOString() : null,
+        dueLabel: null,
+        evidenceSummary: "It came in through Intake, so the CRM has no record of it. You see the record before anything is sent, and the CRM sync keeps it current after.",
+        href: `/rfps/${rfp.rfp_id}#crm-add`,
+        stage: "RFP",
+        formKind: "link",
+        priority: "milestone_delay",
+        mine: true,
+      });
+    }
+  }
+
+  // agent_request (D-079): each ask an agent filed for this person, for an act only a person may do.
+  for (const r of openRequestViews(db).filter((x) => isMe(x.on_behalf_of))) {
+    drafts.push({
+      id: `agent_request:${r.request_id}`,
+      kind: "agent_request",
+      title: r.summary,
+      objectLabel: `agent.${r.agent_name} asks · ${r.kind_label}`,
+      rfpId: r.rfp_id,
+      rfpName: r.rfp_name,
+      dueAt: null,
+      dueLabel: null,
+      // The agent's own reason is its words, so Today quotes it under the act, never as "Why this is here".
+      evidenceSummary: `agent.${r.agent_name} asks you to do this. Only a person can.`,
+      href: r.href,
+      stage: REQUEST_STAGE[r.kind],
+      formKind: "agent_request",
+      priority: r.kind === "approve_answers" || r.kind === "authorize_submission" ? "authorization" : "content",
+    });
+  }
+
+  if (whole) drafts.push(...feedbackDrafts(db, viewer));
+  return drafts;
+}
+
+/** Intake, the library and saved views: the team acts read before source_changed. None names an RFP. */
+function intakeAndLibraryDrafts(db: Db, viewer: Viewer, now: Date): TeamDraft[] {
+  const isMe = isMeFor(viewer);
+  const drafts: TeamDraft[] = [];
 
   // classify_intake: one act for the whole intake queue, read or not (I-01), until a person decides.
   const received = db.select().from(intake_events).where(isNull(intake_events.review_outcome)).orderBy(asc(intake_events.received_datetime)).all();
@@ -1283,7 +1457,7 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): 
         priority: "overdue_decision",
         mine: true,
       });
-    } else if (link?.state === "open" && (!link.due_at || new Date(link.due_at).getTime() > now.getTime())) {
+    } else if (link?.state === "open" && (!link.due_at || instantMs(link.due_at) > now.getTime())) {
       drafts.push({
         ...base,
         title: `${route.person}: ${subject}`,
@@ -1342,10 +1516,12 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): 
   // recheck_library (D-023): approved answers due for their periodic recheck, in one act.
   const recheck = recheckLibrary(db, viewer, now);
   if (recheck) drafts.push(recheck);
+  return drafts;
+}
 
-  // source_changed (D-029): open answers whose cited library text changed, in one act.
-  const changed = sourceChangedAct(db, viewer);
-  if (changed) drafts.push(changed);
+/** Expert verdicts, renewals, the directory and the app's upkeep, for the keeper. None names an RFP. */
+function upkeepDrafts(db: Db, viewer: Viewer, now: Date): TeamDraft[] {
+  const drafts: TeamDraft[] = [];
 
   // expert_verdicts (D-071): what experts said through review links, waiting for a trust decision.
   const verdicts = expertVerdictsAct(db, viewer);
@@ -1444,95 +1620,12 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): 
       priority: "informational",
     });
   }
+  return drafts;
+}
 
-  // check_freshness (D-088): what other records say is out of date here, for the app's keeper.
-  const fresh = viewer.keeper ? freshnessChecks(db) : [];
-  if (fresh.length) {
-    const rfpCount = new Set(fresh.map((f) => f.rfp_id)).size;
-    drafts.push({
-      id: "check_freshness:app",
-      kind: "check_freshness",
-      title: `Check ${count(fresh.length, "thing")} that may be out of date`,
-      objectLabel: `${rfpCount === 1 ? fresh[0].rfp_name : `${rfpCount} RFPs`} · ${[...new Set(fresh.map((f) => FRESHNESS_WORDS[f.kind]))].join(", ")}`,
-      rfpId: rfpCount === 1 ? fresh[0].rfp_id : null,
-      rfpName: null,
-      dueAt: null,
-      dueLabel: null,
-      group: "anytime",
-      evidenceSummary: "Another record disagrees with what the app shows, or a summary was written before newer files came in. Nothing is changed for you; open each one and fix it where it lives.",
-      href: fresh[0].href,
-      stage: "RFP",
-      formKind: "freshness",
-      priority: "informational",
-    });
-  }
-
-  // crm_match (D-148): a CRM record that looks like an RFP started here waits for a person to say.
-  for (const m of openMatchSuggestions(db)) {
-    const rfp = rfps.find((r) => r.rfp_id === m.rfp_id);
-    if (!rfp) continue;
-    drafts.push({
-      id: `crm_match:${m.zoho_record_id}`,
-      kind: "crm_match",
-      title: "Say whether a CRM record is this RFP",
-      objectLabel: `${rfpShortName(rfp)} · CRM: ${m.crm_name}`,
-      rfpId: rfp.rfp_id,
-      rfpName: rfp.rfp_name,
-      // Until it's answered the RFP shows twice and its CRM dates can't sync, so it's due the day
-      // after the sync asked, or the bid's own deadline if that comes first.
-      dueAt: matchDue(m.suggested_at, rfp.submission_deadline, m.crm_due),
-      dueLabel: null,
-      evidenceSummary: "Someone added this bid to the CRM under another name. Until a person says whether it is the same RFP, the CRM sync holds it back rather than adding a second copy.",
-      // The RFP page asks the same question, in a line under its header.
-      href: `/rfps/${rfp.rfp_id}#crm-match`,
-      stage: "RFP",
-      formKind: "crm_match",
-      priority: "package_blocker",
-    });
-  }
-
-  // crm_create (D-180): an RFP converted from Intake that isn't in the CRM yet, for whoever converted it and its lead.
-  if (crm().configured() && !crmCreateBlocked(db)) {
-    for (const { rfp, converted_by, converted_at } of rfpsToAddToCrm(db)) {
-      if (!isMe(converted_by) && !isMe(rfp.rfp_lead_id)) continue;
-      drafts.push({
-        id: `crm_create:${rfp.rfp_id}`,
-        kind: "crm_create",
-        title: "Add this RFP to the CRM",
-        objectLabel: rfpShortName(rfp),
-        rfpId: rfp.rfp_id,
-        rfpName: rfp.rfp_name,
-        dueAt: converted_at ? new Date(new Date(converted_at).getTime() + DAY_MS).toISOString() : null,
-        dueLabel: null,
-        evidenceSummary: "It came in through Intake, so the CRM has no record of it. You see the record before anything is sent, and the CRM sync keeps it current after.",
-        href: `/rfps/${rfp.rfp_id}#crm-add`,
-        stage: "RFP",
-        formKind: "link",
-        priority: "milestone_delay",
-        mine: true,
-      });
-    }
-  }
-
-  // agent_request (D-079): each ask an agent filed for this person, for an act only a person may do.
-  for (const r of openRequestViews(db).filter((x) => isMe(x.on_behalf_of))) {
-    drafts.push({
-      id: `agent_request:${r.request_id}`,
-      kind: "agent_request",
-      title: r.summary,
-      objectLabel: `agent.${r.agent_name} asks · ${r.kind_label}`,
-      rfpId: r.rfp_id,
-      rfpName: r.rfp_name,
-      dueAt: null,
-      dueLabel: null,
-      // The agent's own reason is its words, so Today quotes it under the act, never as "Why this is here".
-      evidenceSummary: `agent.${r.agent_name} asks you to do this. Only a person can.`,
-      href: r.href,
-      stage: REQUEST_STAGE[r.kind],
-      formKind: "agent_request",
-      priority: r.kind === "approve_answers" || r.kind === "authorize_submission" ? "authorization" : "content",
-    });
-  }
+/** The person's own feedback the team answered. It never names an RFP. */
+function feedbackDrafts(db: Db, viewer: Viewer): TeamDraft[] {
+  const drafts: TeamDraft[] = [];
 
   // feedback_answered (D-239): the team answered a note the person sent, or said where it stands, since they last looked.
   for (const f of unseenAnswers(db, viewer.ids)) {
@@ -1554,7 +1647,6 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): 
       mine: true,
     });
   }
-
   return drafts;
 }
 
@@ -1575,7 +1667,7 @@ function finishActs(db: Db, viewer: Viewer, { rfps, hidden }: OpenRfps, made: Dr
 
   // "Mine": the RFP's lead, owner or a writer on it, the person's own acts (marked where they're made), or the keeper's upkeep.
   // With sign-in off the viewer is the team queue, which is on every RFP, so its acts there are its own (local and demo runs).
-  const team = viewer.ids.includes(TEAM_QUEUE);
+  const team = isViewerId(viewer, TEAM_QUEUE);
   const leads = new Map(rfps.map((r) => [r.rfp_id, team || isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe)] as const));
   const personal = new Set<ActKind>(["draft_assigned", "agent_request", "routed_intake"]);
   return drafts
@@ -1594,7 +1686,7 @@ export const REMIND_ROWS = 5;
 
 /** D-304. The Remind rows for this person, and the "Waiting on others" rows they take the place of. */
 function reminderActs(db: Db, viewer: Viewer, now: Date): { acts: Draft[]; covered: Set<string> } {
-  const all = viewer.ids.includes(TEAM_QUEUE) ? expertReminders(db, now) : remindersFor(db, viewer.ids, now);
+  const all = isViewerId(viewer, TEAM_QUEUE) ? expertReminders(db, now) : remindersFor(db, viewer.ids, now);
   const covered = new Set(all.flatMap((r) => r.asks.map((a) => (a.expert_document_id ? `waiting_sme:doc:${a.expert_document_id}` : `waiting_sme:${a.sme_question_id}`))));
   const row = (r: ExpertReminder): Draft => {
     const rfps = new Set(r.asks.map((a) => a.rfp_id));
@@ -1661,10 +1753,10 @@ function reminderActs(db: Db, viewer: Viewer, now: Date): { acts: Draft[]; cover
  * others, which everyone who can see its RFPs sees; an item in a person's Remind line is not also in their Waiting line.
  */
 function departmentActs(db: Db, viewer: Viewer, now: Date): Draft[] {
-  const team = viewer.ids.includes(TEAM_QUEUE);
+  const team = isViewerId(viewer, TEAM_QUEUE);
   const hiddenFor = team ? null : viewer.ids[viewer.ids.length - 1];
   // The team queue (sign-in off) holds every sender's line, so it keeps one line per department, the earliest due.
-  const mine = departmentReminders(db, { viewer: hiddenFor, now }).filter((r, k, all) => (team ? all.findIndex((x) => x.department_id === r.department_id) === k : viewer.ids.includes(r.remind)));
+  const mine = departmentReminders(db, { viewer: hiddenFor, now }).filter((r, k, all) => (team ? all.findIndex((x) => x.department_id === r.department_id) === k : isViewerId(viewer, r.remind)));
   const covered = new Set(mine.flatMap((r) => r.items.map((i) => i.department_ask_id)));
   const out: Draft[] = mine.map((r) => {
     const late = r.items.filter((i) => i.late);
@@ -1778,7 +1870,7 @@ function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { 
     kind: "record_receipt",
     title: "Record the submission receipt",
     objectLabel: `${short} · submitted, no receipt yet`,
-    dueAt: rfp.submission_deadline ? new Date(new Date(rfp.submission_deadline).getTime() + DAY_MS).toISOString() : null,
+    dueAt: oneDayPast(rfp.submission_deadline, rfp.submission_timezone),
     dueLabel: null,
     evidenceSummary: `${short} is marked submitted, but no receipt is on the record. Capture the confirmation from wherever it was submitted.`,
     href: `${root}/submission`,
@@ -1820,7 +1912,7 @@ const ASSIGNED_VIEW_DAYS = 14;
  * X-2. A Library view someone else assigned this person (D-264): one row per view, opening Entries with the
  * view's filters on. It shows for two weeks after the view was given or changed; the View menu keeps it after.
  */
-function assignedViews(db: Db, viewer: Viewer, now: Date): Draft[] {
+function assignedViews(db: Db, viewer: Viewer, now: Date): TeamDraft[] {
   if (!viewer.ids.length) return [];
   const since = new Date(now.getTime() - ASSIGNED_VIEW_DAYS * DAY_MS).toISOString();
   return db
@@ -1828,8 +1920,8 @@ function assignedViews(db: Db, viewer: Viewer, now: Date): Draft[] {
     .from(library_views)
     .where(and(inArray(library_views.assignee_id, viewer.ids), isNull(library_views.archived_at), gte(library_views.updated_at, since)))
     .all()
-    .filter((v) => !viewer.ids.includes(v.created_by))
-    .map((v): Draft => {
+    .filter((v) => !isViewerId(viewer, v.created_by))
+    .map((v): TeamDraft => {
       const params = readParams(v.filters);
       const by = actorName(v.created_by);
       return {
@@ -1852,7 +1944,7 @@ function assignedViews(db: Db, viewer: Viewer, now: Date): Draft[] {
     });
 }
 
-function libraryReview(db: Db, viewer: Viewer, now: Date): Draft | null {
+function libraryReview(db: Db, viewer: Viewer, now: Date): TeamDraft | null {
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   // Library upkeep is a standing weekly batch; it never outranks an RFP blocker.
   const target = null;
@@ -1933,9 +2025,9 @@ function libraryReview(db: Db, viewer: Viewer, now: Date): Draft | null {
  * area's cadence. The library holder gets every one; anyone else gets the ones they own or
  * cover. It resolves in place with the library review form: approving again restamps the date.
  */
-function recheckLibrary(db: Db, viewer: Viewer, now: Date): Draft | null {
+function recheckLibrary(db: Db, viewer: Viewer, now: Date): TeamDraft | null {
   const all = rechecksDue(db, now);
-  const items = viewer.keeper ? all : all.filter((i) => !!i.owner_id && viewer.ids.includes(i.owner_id));
+  const items = viewer.keeper ? all : all.filter((i) => !!i.owner_id && isViewerId(viewer, i.owner_id));
   if (items.length === 0) return null;
   const flagged = items.filter((i) => i.why).length;
   const overdue = items.filter((i) => i.overdue && !i.why).length;
@@ -1972,7 +2064,7 @@ function shortNameOf(db: Db, rfp_id: string): string | null {
 
 function sourceChangedAct(db: Db, viewer: Viewer): Draft | null {
   const all = sourceChanges(db);
-  const items = viewer.keeper ? all : all.filter((c) => !!c.owner_id && viewer.ids.includes(c.owner_id));
+  const items = viewer.keeper ? all : all.filter((c) => !!c.owner_id && isViewerId(viewer, c.owner_id));
   if (items.length === 0) return null;
   const first = items[0];
   const rfps = new Set(items.map((c) => c.rfp_id)).size;
@@ -2003,9 +2095,9 @@ function sourceChangedAct(db: Db, viewer: Viewer): Draft | null {
  * One act for every verdict still waiting on that decision; it opens the oldest one's trust
  * sheet with the verdict filled in, and recording any decision on the entry closes it.
  */
-function expertVerdictsAct(db: Db, viewer: Viewer): Draft | null {
+function expertVerdictsAct(db: Db, viewer: Viewer): TeamDraft | null {
   const all = verdictsToConfirm(db);
-  const items = viewer.keeper ? all : all.filter((v) => !!v.owner_id && viewer.ids.includes(v.owner_id));
+  const items = viewer.keeper ? all : all.filter((v) => !!v.owner_id && isViewerId(viewer, v.owner_id));
   if (items.length === 0) return null;
   const first = items[0];
   const people = [...new Set(items.map((v) => v.reviewer))];
@@ -2032,9 +2124,9 @@ function expertVerdictsAct(db: Db, viewer: Viewer): Draft | null {
  * or within the Expiring window. The library holder gets all of them in one act; an owner
  * gets only theirs. Loading the renewed file supersedes the old one, which closes the act.
  */
-function renewDocuments(db: Db, viewer: Viewer, now: Date): Draft | null {
+function renewDocuments(db: Db, viewer: Viewer, now: Date): TeamDraft | null {
   const all = documentsToRenew(db, now);
-  const docs = viewer.keeper ? all : all.filter((d) => !!d.owner_id && viewer.ids.includes(d.owner_id));
+  const docs = viewer.keeper ? all : all.filter((d) => !!d.owner_id && isViewerId(viewer, d.owner_id));
   if (docs.length === 0) return null;
   const expired = docs.filter((d) => d.state === "expired").length;
   const first = docs[0];
@@ -2062,7 +2154,7 @@ function renewDocuments(db: Db, viewer: Viewer, now: Date): Draft | null {
  * and people who left with questions still in their name: one act, never one per area. A
  * leaver's open work is what can slip a deadline, so it ranks above the naming.
  */
-function directoryGapsAct(db: Db): Draft | null {
+function directoryGapsAct(db: Db): TeamDraft | null {
   const gaps = directoryGaps(db);
   const leavers = leaversWithWork(db);
   if (!gaps.length && !leavers.length) return null;

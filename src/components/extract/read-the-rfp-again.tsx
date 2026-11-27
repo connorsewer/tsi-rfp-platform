@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -36,7 +35,6 @@ export function ReadTheRfpAgain({
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [canAnyway, setCanAnyway] = useState(false);
-  const router = useRouter();
   const ask = () => {
     setError(null);
     setCanAnyway(false);
@@ -52,10 +50,9 @@ export function ReadTheRfpAgain({
       toast(r.message);
       setOpen(false);
       onDone?.();
-      router.refresh();
     });
   // In a list toolbar, below a tablet's width it waits in More.
-  const inMore = useToolbarAct(() => <DropdownMenuItem onClick={ask}>Read the RFP again…</DropdownMenuItem>, true, undefined, always);
+  const inMore = useToolbarAct(() => <DropdownMenuItem onClick={ask}>Read the RFP again…</DropdownMenuItem>, { always });
   return (
     <>
       <Button

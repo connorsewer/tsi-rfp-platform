@@ -703,7 +703,7 @@ export function ActionBar(props: ActionBarProps) {
                     <DropdownMenuItem render={<a href={extras.wordHref} download />}>Word copy</DropdownMenuItem>
                   )}
                   {extras?.questionWords && (
-                    <DropdownMenuItem onClick={() => setQuestionWords(rfpId, props.requirementId, !extras.questionWords!.print, extras.questionWords!.set, router)}>
+                    <DropdownMenuItem onClick={() => setQuestionWords(rfpId, props.requirementId, !extras.questionWords!.print, extras.questionWords!.set)}>
                       {extras.questionWords.print ? QUESTION_PRINT_ACTS.off : QUESTION_PRINT_ACTS.on}
                     </DropdownMenuItem>
                   )}

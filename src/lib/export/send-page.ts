@@ -18,6 +18,7 @@ export interface SendStop {
 export function sendPage(db: Db, rfp_id: string, now: Date = new Date()) {
   const { lines } = rfpOpenWork(db, rfp_id, { now });
   const stops: SendStop[] = linesStopping(lines, "send").map((l) => ({ key: l.key, problem: l.words, place: l.place }));
-  return { stops, authorized: !!latestAuthorization(db, rfp_id), received: !!latestReceipt(db, rfp_id) };
+  // Ready to send: nothing stops it (D-481 step 5: worked out here, never on a page).
+  return { stops, ready: stops.length === 0, authorized: !!latestAuthorization(db, rfp_id), received: !!latestReceipt(db, rfp_id) };
 }
 export type SendPage = ReturnType<typeof sendPage>;

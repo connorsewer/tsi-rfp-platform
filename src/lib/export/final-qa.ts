@@ -93,6 +93,19 @@ export function startRefusal(db: Db, rfp_id: string): string | null {
   return null;
 }
 
+/**
+ * Which final QA acts are offered (D-545), the same on the page and in Ask: Start wherever the server takes it, and Sign
+ * off in final QA, or before it when Start is not offered (a sign-off made outside Signet, recorded past the start).
+ * The page shows one press, so `sign_off` gives way to Start; `record_sign_off` is every sign-off the server takes, which
+ * Ask offers beside Start (a sign-off may happen outside Signet at any point).
+ */
+export function finalQaOffers(db: Db, rfp_id: string, state: FinalQaStatus["state"]): { start: boolean; sign_off: boolean; record_sign_off: boolean } {
+  const record_sign_off = signOffRefusal(db, rfp_id) === null;
+  const start = (state === "not_ready" || state === "ready") && startRefusal(db, rfp_id) === null;
+  const sign_off = (state === "in_qa" || (state === "not_ready" && !start)) && record_sign_off;
+  return { start, sign_off, record_sign_off };
+}
+
 /** Moves the RFP to final QA under this person's name, with what was still open then. */
 function recordStart(db: Db, rfp: { rfp_id: string; lifecycle_state: RfpLifecycleState }, started_by: string, reason: string | null): void {
   const { questions } = doneCounts(db, rfp.rfp_id);

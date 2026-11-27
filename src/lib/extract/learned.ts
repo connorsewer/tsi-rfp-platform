@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { withoutReversed } from "@/lib/actions/reverse";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { rawClient } from "@/lib/retrieve/fts";
 import { sameKey } from "./requirements";
 import { OWNER_CLEARED } from "./gate-mark";
 
@@ -144,6 +145,42 @@ export function lessonsFor(db: Db, rfp_id: string): Lessons {
     if (key) gates.set(key, { ...who, gate: how === "made" || how === "recorded", how });
   }
   return { kinds, gates };
+}
+
+/** The kinds of event lessonsFor reads: a new one on another RFP is the only way its lessons change, beyond the clock. */
+const LESSON_EVENTS: EventType[] = ["requirement.edited", ...GATE_EVENTS];
+const HELD_RFPS = 32;
+const held = new WeakMap<Db, Map<string, { seen: number; extra: string; lessons: Lessons }>>();
+
+/**
+ * lessonsFor for the Requirements list, held between reads: it is read again only when a lesson event lands on
+ * another RFP, the practice RFPs change, or the minute turns (a job's change that leaves no event shows then).
+ * The list is read after every act, and the lessons come from every other RFP, so most reads change none of them.
+ * The maps it returns are shared: a caller reads them and never changes them.
+ */
+export function lessonsHeld(db: Db, rfp_id: string, now: Date = new Date()): Lessons {
+  const client = rawClient(db);
+  const top = (client.prepare("SELECT coalesce(max(sequence), 0) AS top FROM workflow_events").get() as { top: number }).top;
+  const practice = client.prepare("SELECT count(*) AS n, coalesce(max(rowid), 0) AS last, coalesce(max(created_at), '') AS made FROM practice_rfps").get() as { n: number; last: number; made: string };
+  const extra = `${practice.n}.${practice.last}.${practice.made}|${Math.floor(now.getTime() / 60_000)}`;
+  let byRfp = held.get(db);
+  if (!byRfp) held.set(db, (byRfp = new Map()));
+  const hit = byRfp.get(rfp_id);
+  if (hit && hit.extra === extra) {
+    const marks = LESSON_EVENTS.map(() => "?").join(", ");
+    const moved = client
+      .prepare(`SELECT 1 FROM workflow_events WHERE sequence > ? AND event_type IN (${marks}) AND (rfp_id IS NULL OR rfp_id != ?) LIMIT 1`)
+      .get(hit.seen, ...LESSON_EVENTS, rfp_id);
+    if (!moved) {
+      hit.seen = top;
+      return hit.lessons;
+    }
+  }
+  const lessons = lessonsFor(db, rfp_id);
+  byRfp.delete(rfp_id);
+  byRfp.set(rfp_id, { seen: top, extra, lessons });
+  if (byRfp.size > HELD_RFPS) byRfp.delete(byRfp.keys().next().value!);
+  return lessons;
 }
 
 const A_KIND: Record<string, string> = { question: "a question", instruction: "an instruction", lead_in: "a lead-in", boilerplate: "boilerplate", heading: "a heading" };

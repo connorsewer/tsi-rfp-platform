@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { domain_owners, fact_stewardship, facts_registry, people } from "@/lib/domain/schema";
-import { factStewardship } from "@/lib/facts/stewardship";
+import { factCheckDue, factStewardship } from "@/lib/facts/stewardship";
 import { coverFor, isAway, whoLeft } from "@/lib/people/directory";
 import { teamDay } from "@/lib/time/days";
 import type { CleanupFlag } from "./cleanup";
@@ -187,8 +187,7 @@ function readNeeds(db: Db, now: Date): NeedItem[] {
   const facts = db.select({ fact_id: facts_registry.fact_id, label: facts_registry.label, value: facts_registry.value_text }).from(facts_registry).all();
   for (const f of facts) {
     const s = steward.get(f.fact_id);
-    // Due: never dated or confirmed, or its review period has run out (D-101). Owned or not.
-    if (!s || (s.due_at && Date.parse(s.due_at) > now.getTime())) continue;
+    if (!s || !factCheckDue(s, now.getTime())) continue;
     const k = kept.get(f.fact_id);
     const { owner, why } = waitsOn(who, "fact_due", k?.writer_id ?? null, () => factOwner(who, k?.owner_id ?? null, k?.backup_id ?? null));
     items.push({

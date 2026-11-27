@@ -24,7 +24,7 @@ const rows: WorkflowRow[] = [
   {
     slash: "/ready",
     label: "What's left before final QA",
-    says: "What still blocks final QA on this RFP?",
+    says: "What is still open before final QA on this RFP?",
   },
 ];
 

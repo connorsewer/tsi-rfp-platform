@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
-import { blob, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { blob, customType, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { isStoredInstant } from "../time/zone";
 import * as E from "./enums";
 
 /**
@@ -14,6 +15,18 @@ import * as E from "./enums";
 const uuid = () => text().$defaultFn(() => crypto.randomUUID());
 const now = () => text().$defaultFn(() => new Date().toISOString());
 const json = <T>() => text({ mode: "json" }).$type<T>();
+/**
+ * A due time (D-164): text in the database, but only an instant that carries its zone is written. A bare
+ * day or a clock time with no zone is refused at the write, loudly, so no reader can read it on the wrong clock. Raw SQL is not
+ * checked; `zoneless-count.ts` counts what is stored.
+ */
+const dueTime = customType<{ data: string; driverData: string }>({
+  dataType: () => "text",
+  toDriver(value) {
+    if (typeof value !== "string" || !isStoredInstant(value)) throw new Error(`A due time is stored as an instant with its zone, never "${String(value)}".`);
+    return value;
+  },
+});
 
 export const people = sqliteTable("people", {
   person_id: uuid().primaryKey(),
@@ -182,7 +195,7 @@ export const department_asks = sqliteTable(
     state: text({ enum: E.DEPARTMENT_ASK_STATE }).notNull().default("open"),
     sent_by: text().notNull(),
     sent_at: now().notNull(),
-    due_at: text(),
+    due_at: dueTime(),
     moved_to: text(),
     closed_by: text(),
     closed_at: text(),
@@ -250,13 +263,13 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   decision_state: text({ enum: E.DECISION_STATE }).notNull().default("not_started"),
   submission_state: text({ enum: E.SUBMISSION_STATE }).notNull().default("not_started"),
   release_datetime: text(),
-  questions_deadline: text(),
+  questions_deadline: dueTime(),
   q_and_a_release_datetime: text(),
   pre_bid_datetime: text(),
   /** D-259. When the buyer says it will announce the award; shown with the key dates, never reminded. */
   award_expected_datetime: text(),
   /** Normalized ISO. BR-021: the source text and timezone are kept in extracted_fields. */
-  submission_deadline: text(),
+  submission_deadline: dueTime(),
   submission_timezone: text(),
   submission_method: json<string[]>().notNull().default([]),
   estimated_annual_value_usd: real(),
@@ -273,13 +286,19 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   drafting_speed: text({ enum: E.DRAFTING_SPEED }),
   /** Command center fields (BR-020). */
   next_action: text(),
-  next_action_due_at: text(),
+  next_action_due_at: dueTime(),
   /**
-   * D-213. A person's next step, set on the handoff card: the words, who set them and when, and the
-   * stored line they replaced. It holds on the RFP list over Today's top act while `next_action`
-   * still reads these words; the next stage step writes its own and the person's goes.
+   * D-213. A person's next step, set on the handoff card: the words, who set them and when, and what they
+   * were written over (D-481 step 5: open work's lead check, or the stage). It holds while `next_action`
+   * still reads these words and that item is open (`personNextStep`). `was` is only on lines set before step 5.
    */
-  next_action_set: json<{ text: string; by: string; at: string; was: { next_action: string | null; next_action_due_at: string | null } }>(),
+  next_action_set: json<{
+    text: string;
+    by: string;
+    at: string;
+    over?: { check: string } | { stage: string };
+    was?: { next_action: string | null; next_action_due_at: string | null };
+  }>(),
   blocker: text(),
   /**
    * D-298. Whether the response carries a compliance matrix, a person's choice at Triage. Off on
@@ -585,8 +604,12 @@ export const requirements = sqliteTable(
       cell: string;
       /** D-451: the workbook's checksum when the reader set the slot. */
       checksum?: string;
-      /** D-451: the row's X cells, when the sheet has the buyer's mark columns; cost_label is that column's header, in the buyer's words. */
-      marks?: { partial: string; fully: string; no: string; cost?: string; cost_label?: string };
+      /** D-451: the row's X cells, when the sheet has the buyer's mark columns; cost_label is that column's header, in the buyer's words. A two-mark sheet (Meets / Does Not Meet) has no partial cell, and `words` holds its headers. */
+      marks?: { partial?: string; fully: string; no: string; cost?: string; cost_label?: string; words?: { fully: string; no: string } };
+      /** D-563: the answer cell's header, in the buyer's words ("REFERENCE #1"). */
+      label?: string;
+      /** D-563: the row's other cells to fill, each with its header in the buyer's words ("REFERENCE #2", "Fee Structure & Rate"). */
+      fields?: Array<{ cell: string; label: string }>;
     } | null>(),
     /**
      * D-243: where its answer goes, as a person set or confirmed it. Null: its heading's, or else the
@@ -890,7 +913,7 @@ export const triage_decision_packages = sqliteTable(
     dimension_scores: json<Record<string, number>>().notNull().default({}),
     material_assumptions: json<string[]>().notNull().default([]),
     required_decision_owner_id: text(),
-    decision_due_at: text(),
+    decision_due_at: dueTime(),
     source_reference_ids: json<string[]>().notNull().default([]),
     ai_run_id: text(),
     generated_at: now().notNull(),
@@ -922,7 +945,7 @@ export const pre_decision_work_authorizations = sqliteTable("pre_decision_work_a
   rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
   authorized_by: text().notNull(),
   authorized_at: now().notNull(),
-  decision_due_at: text().notNull(),
+  decision_due_at: dueTime().notNull(),
   permitted_task_types: json<string[]>().notNull().default([]),
   prohibited_task_types: json<string[]>().notNull().default([]),
   effort_cap_hours: real().notNull(),
@@ -957,7 +980,7 @@ export const project_milestones = sqliteTable(
     rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
     milestone_type: text().notNull(),
     title: text().notNull(),
-    planned_at: text().notNull(),
+    planned_at: dueTime().notNull(),
     actual_at: text(),
     status: text({ enum: E.MILESTONE_STATUS }).notNull().default("not_started"),
     owner_id: text(),
@@ -981,8 +1004,8 @@ export const tasks = sqliteTable(
     owner_id: text(),
     owner_role: text(),
     backup_owner_id: text(),
-    start_at: text().notNull(),
-    due_at: text().notNull(),
+    start_at: dueTime().notNull(),
+    due_at: dueTime().notNull(),
     completed_at: text(),
     status: text({ enum: E.TASK_STATUS }).notNull().default("not_started"),
     dependency_task_ids: json<string[]>().notNull().default([]),
@@ -1023,7 +1046,7 @@ export const content_items = sqliteTable(
     writer_id: text().references(() => people.person_id),
     approver_id: text(),
     last_reviewed_at: text(),
-    next_review_due_at: text(),
+    next_review_due_at: dueTime(),
     review_cadence: text({ enum: E.REVIEW_CADENCE }),
     usage_conditions: text(),
     /** KB front matter: governance, proof_status, article_type, keywords. */
@@ -1143,12 +1166,34 @@ export const fact_stewardship = sqliteTable("fact_stewardship", {
   backup_id: text().references(() => people.person_id),
   /** D-554. The Writer: who keeps the fact current. Null until someone is named. */
   writer_id: text().references(() => people.person_id),
-  /** Days between checks. A fact nobody has confirmed within this is due. */
-  review_every_days: integer().notNull().default(365),
+  /** Days between checks. A fact nobody has confirmed within this is due. Null: never checked again by date (D-576). */
+  review_every_days: integer().default(365),
   confirmed_at: text(),
   confirmed_by: text(),
   updated_at: now().notNull(),
 });
+
+/**
+ * D-553. One fact per certification: the standard it is about and where TSI stands on it. The
+ * certification check reads these; the fact's value is the sentence people read, written from them in
+ * the same act (`facts/certification.ts`), so the two never say different things. Kept apart from
+ * `facts_registry` like `fact_stewardship`, so the KB import cannot wipe it.
+ */
+export const fact_certifications = sqliteTable(
+  "fact_certifications",
+  {
+    fact_id: text().primaryKey(),
+    /** The catalogue key (`governance/standards.ts`), e.g. "pci_dss". One fact per standard. */
+    standard: text().notNull(),
+    status: text({ enum: E.CERTIFICATION_STATUS }).notNull(),
+    /** "4.0" for PCI DSS 4.0; null when no version is part of the claim. */
+    version: text(),
+    /** The day the report or certificate runs out, YYYY-MM-DD, when there is one. */
+    valid_through: text(),
+    updated_at: now().notNull(),
+  },
+  (t) => [uniqueIndex("fact_certifications_standard").on(t.standard)],
+);
 
 /**
  * D-085. Which registry fact a library answer states, and whether it agrees. Written by the facts
@@ -1213,8 +1258,14 @@ export const fact_requests = sqliteTable(
     status: text({ enum: E.FACT_REQUEST_STATUS }).notNull().default("open"),
     decided_by: text(),
     decided_at: text(),
+    /** D-513. `question`: a fact read in sent bids, asked of a department. Null for a gate proposal or a change request. */
+    origin: text({ enum: E.FACT_REQUEST_ORIGIN }),
+    /** D-513. The fact's name for a question; `value_text` holds the suggested value. Null on other requests. */
+    label: text(),
+    /** D-513. The department a question is for. Routing only: anyone who edits may answer it (D-536). */
+    department_id: text().references(() => departments.department_id),
   },
-  (t) => [index("fact_requests_open_idx").on(t.status, t.fact_id)],
+  (t) => [index("fact_requests_open_idx").on(t.status, t.fact_id), index("fact_requests_origin_idx").on(t.origin, t.status)],
 );
 
 export type GovernanceFlag = {
@@ -1236,6 +1287,11 @@ export const response_items = sqliteTable(
     requirement_id: text().notNull().references(() => requirements.requirement_id),
     version: integer().notNull().default(1),
     response_text: text().notNull(),
+    /**
+     * D-563: the row's other cells in the buyer's spreadsheet (`requirements.answer_slot.fields`), each value by its cell
+     * ("C4"). One list per version, so approval, history and Undo cover them as they cover the words. Null on a plain answer.
+     */
+    fields: json<Record<string, string>>(),
     status: text({ enum: E.RESPONSE_ITEM_STATUS }).notNull().default("drafted"),
     source_content_item_ids: json<string[]>().notNull().default([]),
     source_reference_ids: json<string[]>().notNull().default([]),
@@ -1287,7 +1343,7 @@ export const sme_questions = sqliteTable(
     status: text({ enum: E.SME_QUESTION_STATUS }).notNull().default("draft"),
     dispatch_approved_by: text(),
     dispatch_approved_at: text(),
-    due_at: text(),
+    due_at: dueTime(),
     answered_at: text(),
     answer_text: text(),
     ai_run_id: text(),
@@ -1481,7 +1537,7 @@ export const review_requests = sqliteTable(
     requested_action: text(),
     reviewer_person_id: text().notNull().references(() => people.person_id),
     requested_by: text().notNull(),
-    due_at: text(),
+    due_at: dueTime(),
     expires_at: text().notNull(),
     status: text({ enum: E.REVIEW_REQUEST_STATUS }).notNull().default("open"),
     created_at: now().notNull(),
@@ -2524,3 +2580,23 @@ export const library_views = sqliteTable(
   (t) => [index("library_views_assignee_idx").on(t.assignee_id, t.archived_at)],
 );
 export type LibraryViewRow = typeof library_views.$inferSelect;
+
+/**
+ * A slow match kept per item (lib/library/held-matches.ts): the Library Inbox's closest entry for each candidate. Kept in
+ * the database, not only in memory, so every part of the server reads the same matches and a deploy starts with them:
+ * the server never works every candidate out again inside a request. `name` carries the matcher's version, `stamp` is
+ * what the match was worked out against. Only the match is kept, never the item; erasing and deleting clear the table.
+ */
+export const held_matches = sqliteTable(
+  "held_matches",
+  {
+    name: text().notNull(),
+    key: text().notNull(),
+    stamp: text().notNull(),
+    /** JSON of the match (null for no match). */
+    match: text().notNull(),
+    /** Epoch milliseconds it was last worked out. */
+    put_at: integer().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.name, t.key] }), index("held_matches_put_idx").on(t.name, t.put_at)],
+);

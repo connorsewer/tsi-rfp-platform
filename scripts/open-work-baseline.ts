@@ -22,6 +22,7 @@ import { rfpFrame } from "@/lib/rfp/frame";
 import { rfpOpenWork } from "@/lib/rfp/open-work-lines";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { openActs } from "@/lib/today/acts";
+import { peopleViewer, teamViewer } from "@/lib/today/viewer";
 
 const file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite";
 if (rootOnLiveDb(file, process.getuid?.())) {
@@ -74,8 +75,8 @@ const perRfp = rfps.map(({ rfp_id }) => ({
 }));
 // The deal owners of open RFPs stand in for viewers: Today is read the way they read it.
 const owners = [...new Set(rfps.map((r) => r.owner).filter((o): o is string => !!o))].slice(0, 5);
-const viewers = owners.length ? owners : ["nikki.parker"];
-const today = viewers.map((id) => ms(() => openActs(db, id)));
+const viewers = owners.length ? owners.map((id) => peopleViewer([id])) : [teamViewer()];
+const today = viewers.map((v) => ms(() => openActs(db, v)));
 
 const result = {
   database: file,

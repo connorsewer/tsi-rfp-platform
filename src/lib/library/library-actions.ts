@@ -35,7 +35,9 @@ import { applyReplace, previewReplace } from "./replace";
 import { RESTRICTED_REASONS, restrictedOf, restrictedWords, setRestricted } from "./restricted";
 import { oneClientMark, oneClientRead, setOneClient } from "./one-client";
 import { DOCUMENT_ENTITIES, planDocumentDetails, setDocumentDetails, type DocumentEntity } from "./document-details";
-import { ENTRY_CADENCES, isEntryCadence } from "./review-cadence";
+import { ENTRY_CYCLE_CHOICES, isEntryCycleChoice } from "./review-cadence";
+import { NEVER } from "./keeping-terms";
+import { undoKeeping } from "./keeping";
 
 import { isJobLive } from "@/lib/extract/jobs";
 import { reviewDateIso } from "./bulk";
@@ -182,13 +184,14 @@ function recheckPreview(db: Db, i: { content_item_id: string; date?: string | nu
   if (item.content_type === "attachment") return nope("A document renews from its valid-through date.");
   const date = keepOrClear(i.date);
   const cadence = keepOrClear(i.cadence);
-  if (cadence && !isEntryCadence(cadence)) return nope("Pick how often it is rechecked.");
+  if (cadence && !isEntryCycleChoice(cadence)) return nope("Pick how often it is rechecked.");
+  if (cadence === NEVER && date) return nope("An entry on Never has no next recheck date.");
   if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(reviewDateIso(date)).getTime()))) return nope("Choose a date.");
   const next = date === undefined ? undefined : date ? reviewDateIso(date) : null;
   const dateChanges = next !== undefined && next !== (item.next_review_due_at ?? null);
   const cadenceChanges = cadence !== undefined && cadence !== (item.review_cadence ?? null);
   if (!dateChanges && !cadenceChanges) return nope("Nothing changed.");
-  const parts = [dateChanges ? (date ? `next recheck on ${date}` : "no next recheck date") : null, cadenceChanges ? (cadence ? `rechecked ${cadence.replace(/_/g, " ")}` : "checked again on its topics' schedule") : null];
+  const parts = [dateChanges ? (date ? `next recheck on ${date}` : "no next recheck date") : null, cadenceChanges ? (cadence === NEVER ? "not rechecked by date" : cadence ? `rechecked ${cadence.replace(/_/g, " ")}` : "checked again on its topics' schedule") : null];
   return {
     says: `Set ${titled(item)} to ${parts.filter(Boolean).join(", ")}`,
     shows: { entry: item.title, before: { date: item.next_review_due_at, cadence: item.review_cadence }, after: { date: next ?? item.next_review_due_at, cadence: cadence === undefined ? item.review_cadence : cadence } },
@@ -250,7 +253,10 @@ function restrictedPreview(db: Db, i: { content_item_id: string; restricted: boo
   };
 }
 
-function editPreview(db: Db, i: { content_item_id: string; title?: string | null; body: string; base_version?: number | null }, approving = false): Preview {
+/** Which of the two ways to save an entry's new words: saved alone, or saved and approved in one act. */
+type EditAct = "save" | "save_and_approve";
+
+function editPreview(db: Db, i: { content_item_id: string; title?: string | null; body: string; base_version?: number | null }, act: EditAct): Preview {
   const item = entryOf(db, i.content_item_id);
   if (!item) return nope(MISSING);
   if (i.base_version != null && i.base_version !== item.version) return nope(`Someone saved version ${item.version} while you were editing. Reload to see it, then edit again.`);
@@ -258,6 +264,7 @@ function editPreview(db: Db, i: { content_item_id: string; title?: string | null
   if (!body) return nope("An entry needs text.");
   const title = i.title?.trim() || item.title;
   if (title === item.title && body === item.content_text_or_reference) return nope("Nothing changed, so no version was written.");
+  const approving = act === "save_and_approve";
   if (approving && !isApproved(item.trust_status)) return nope("Only an approved entry can be saved and approved in one step.");
   const back = !approving && isApproved(item.trust_status) ? ", and send it back to review until someone approves the new words" : "";
   return {
@@ -731,11 +738,18 @@ export const LIBRARY_ACTIONS = {
     input: z.object({
       content_item_id,
       date: z.string().nullish().describe(`The next recheck date as YYYY-MM-DD, "${NONE}" to clear it, or null to keep it.`),
-      cadence: z.enum([NONE, ...ENTRY_CADENCES] as unknown as [string, ...string[]]).nullish().describe(`How often it is rechecked, "${NONE}" for its topics' schedule, or null to keep it.`),
+      cadence: z
+        .enum([NONE, ...ENTRY_CYCLE_CHOICES] as unknown as [string, ...string[]])
+        .nullish()
+        .describe(`How often it is rechecked, "${NEVER}" for an entry that does not change and is not rechecked by date, "${NONE}" for its topics' schedule, or null to keep it.`),
     }),
     refresh: (i) => entryPages(i.content_item_id),
     preview: (i, { db }) => recheckPreview(db, i),
-    run: (i, { db, principal }) => said(setEntryRecheck(db, { content_item_id: i.content_item_id, date: keepOrClear(i.date), cadence: keepOrClear(i.cadence), actor_id: principal.actor_id })),
+    run: (i, { db, principal }) => {
+      // The act's own id ties the cycle and the date it moved into one change, which the toast's Undo takes back whole.
+      const r = setEntryRecheck(db, { content_item_id: i.content_item_id, date: keepOrClear(i.date), cadence: keepOrClear(i.cadence), actor_id: principal.actor_id, correlation_id: principal.correlation_id });
+      return r.ok ? { ...r, undoable: true } : nope(r.message);
+    },
   }),
 
   library_entry_set_restricted: defineAction({
@@ -820,7 +834,7 @@ export const LIBRARY_ACTIONS = {
     undo: "reversed",
     input: z.object({ content_item_id, ...words }),
     refresh: (i) => entryPages(i.content_item_id),
-    preview: (i, { db }) => editPreview(db, i),
+    preview: (i, { db }) => editPreview(db, i, "save"),
     run: (i, { db, principal }) => {
       const r = editContentItem(db, { content_item_id: i.content_item_id, title: i.title ?? undefined, body: i.body, note: i.note ?? undefined, base_version: i.base_version ?? undefined, actor_id: principal.actor_id, entry_save: true });
       if (!r.ok) return nope(r.message);
@@ -1196,7 +1210,7 @@ export const LIBRARY_ACTIONS = {
       { name: "body", label: "The entry's words" },
     ],
     refresh: (i) => [...entryPages(i.content_item_id), "/content/review"],
-    preview: (i, { db }) => editPreview(db, i, true),
+    preview: (i, { db }) => editPreview(db, i, "save_and_approve"),
     run: (i, { db, principal }) => {
       const r = editAndApprove(db, {
         content_item_id: i.content_item_id,
@@ -1396,6 +1410,7 @@ export const LIBRARY_ACTIONS = {
     undo: "none",
     input: z.object({ batch_id: z.string().min(1) }),
     refresh: library,
-    run: (i, { db, principal }) => undoBulkChange(db, { batch_id: i.batch_id, actor_id: principal.actor_id, may_edit: mayEdit(principal.role) }),
+    // A bulk batch has its own Undo; any other id is one entry's keeping change (its recheck cycle and date), taken back through the reversers.
+    run: (i, { db, principal }) => (i.batch_id.startsWith("bulk-") ? undoBulkChange(db, { batch_id: i.batch_id, actor_id: principal.actor_id, may_edit: mayEdit(principal.role) }) : undoKeeping(db, principal, { batch_id: i.batch_id })),
   }),
 };

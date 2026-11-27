@@ -1,4 +1,4 @@
-import { locate } from "./stages";
+import { locate, type StageKey } from "./stages";
 
 /**
  * D-481 step 4 (S5): where a person does each open-work item, by its check key, so Send, Today and the
@@ -67,4 +67,17 @@ export function finalQaWords(state: "not_ready" | "ready" | "in_qa" | "signed_of
   if (state === "not_ready" || state === "signed_off") return "Go to Final QA";
   if (startsItself) return "Mark final QA done";
   return state === "ready" ? "Start final QA" : state === "in_qa" ? "Sign off final QA" : "Go to Final QA";
+}
+
+/**
+ * D-481 step 3: the stage a check's work is on, from its own place, so a line that cannot start yet still
+ * counts where it will be done. The no-writer questions are on Plan. Lite's tabs carry no open-work count
+ * (Design on #1120: Start's count only).
+ */
+export function whereDone(check: string, person?: string | null): StageKey | null {
+  const place = check === "questions_approved" && person === null ? ASSIGN_WRITERS_PLACE : (OPEN_WORK_PLACES as Record<string, OpenWorkPlace>)[check];
+  if (!place) return null;
+  const [route, query = ""] = place.path.split("#")[0].split("?");
+  const rest = route.split("/");
+  return locate(rest, query).stage?.key ?? null;
 }

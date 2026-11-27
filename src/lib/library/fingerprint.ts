@@ -1,21 +1,29 @@
+import { createHash } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
 import { rawClient } from "@/lib/retrieve/fts";
 
 /**
- * What the library looks like, cheaply: its entries, their versions and the trust
- * ledger, and the last library event (tags, folds, imports). Drafting and RFP events don't move it.
- * The Inbox keys its closest-entry memo on this (inbox.ts).
+ * What the Inbox's matches read from the library: each entry's title, version (every change of words is a new one),
+ * trust status, whether it is a file, and the marks that keep it out of a search (a fold, a quality mark, an
+ * expert's hold), plus the last edit or import event. The Inbox keys its held matches on this (inbox.ts). A recheck
+ * writes a ledger row and an event but changes nothing a match reads, so it does not move the stamp. The search's
+ * ranking inputs (use counts, outcome signals) are left out on purpose: they only reorder close entries, and the
+ * next change to the library works the matches out again.
  */
 export function libraryStamp(db: Db): string {
   const r = rawClient(db)
     .prepare(
-      `SELECT count(*) AS n, total(version) AS v,
-        (SELECT count(*) FROM verification_ledger) AS l,
-        (SELECT coalesce(max(sequence), 0) FROM workflow_events WHERE related_object_type = 'content_item' OR event_type LIKE 'content.%') AS e
+      `SELECT group_concat(
+          rowid || ':' || version || ':' || title || ':' || trust_status || ':' || content_type || ':' ||
+          coalesce(json_extract(metadata, '$.refine.duplicate_of'), '') || ':' ||
+          coalesce(json_extract(metadata, '$.refine.quality'), '') || ':' ||
+          (json_extract(metadata, '$.expert_hold') IS NOT NULL),
+          '|' ORDER BY rowid) AS rows,
+        (SELECT coalesce(max(sequence), 0) FROM workflow_events WHERE event_type IN ('content.edited', 'content.import_completed')) AS e
       FROM content_items`,
     )
-    .get() as Record<string, number>;
-  return `${r.n}:${r.v}:${r.l}:${r.e}`;
+    .get() as { rows: string | null; e: number };
+  return `${createHash("sha1").update(r.rows ?? "").digest("hex")}:${r.e}`;
 }
 
 /**

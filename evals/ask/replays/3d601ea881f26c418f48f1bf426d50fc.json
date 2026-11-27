@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_04080f1fdf320e00006b01192fece087d2aa0853e93684a958",
+   "id": "msg_0aa1c448044d8832006b085a67cf0887d1ae98617b3c9eba37",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_04080f1fdf320e00006b01192fece087d2aa0853e93684a958",
+     "itemId": "msg_0aa1c448044d8832006b085a67cf0887d1ae98617b3c9eba37",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_04080f1fdf320e00006b01192fece087d2aa0853e93684a958",
-   "delta": "Question 4.3 asks TSI to confirm that **all City data will be stored in Canada**. It is a mandatory requirement. No answer has been drafted yet. [[⟨id:2⟩]]"
+   "id": "msg_0aa1c448044d8832006b085a67cf0887d1ae98617b3c9eba37",
+   "delta": "Question 4.3 requires the proponent to store **all City data in Canada**. The response needs to explain how TSI would meet that requirement. It does not ask for a specific format or word limit. [[/rfps/⟨id:1⟩/drafting]]"
   },
   {
    "type": "text-end",
-   "id": "msg_04080f1fdf320e00006b01192fece087d2aa0853e93684a958",
+   "id": "msg_0aa1c448044d8832006b085a67cf0887d1ae98617b3c9eba37",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_04080f1fdf320e00006b01192fece087d2aa0853e93684a958",
+     "itemId": "msg_0aa1c448044d8832006b085a67cf0887d1ae98617b3c9eba37",
      "phase": "final_answer"
     }
    }
@@ -44,8 +44,8 @@
      "cacheWrite": 5688
     },
     "outputTokens": {
-     "total": 63,
-     "text": 63,
+     "total": 81,
+     "text": 81,
      "reasoning": 0
     },
     "raw": {
@@ -58,16 +58,16 @@
        "ttl_12h_tokens": 0
       }
      },
-     "output_tokens": 63,
+     "output_tokens": 81,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 5754
+     "total_tokens": 5772
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_04080f1fdf320e00006b01192f6ed087d29dcb908b62390c98",
+     "responseId": "resp_0aa1c448044d8832006b085a67600c87d1b3c49850945bc6a8",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

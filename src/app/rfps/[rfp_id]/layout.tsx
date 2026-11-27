@@ -36,6 +36,7 @@ import { createCrmRecordAction, crmAccountContactsAction, previewCrmCreateAction
 import { RecordFrame } from "@/components/rfp/record-frame";
 import { TitleHandoff } from "@/components/rfp/title-handoff";
 import { readInstant } from "@/lib/time/zone";
+import { groupedLines, linesByView, listsOpenWork, rfpOpenWork } from "@/lib/rfp/open-work-lines";
 
 export const dynamic = "force-dynamic";
 
@@ -78,6 +79,13 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   // A closed RFP runs no steps, so its bar carries no working line.
   const working = CLOSED_STATES.has(rfp.lifecycle_state) ? undefined : <ChainLine rfpId={rfp_id} status={status} act={stopAct} />;
   const view = await myRfpViewChoice();
+  // D-481 step 3: from drafting to the send, the header's chip, its drawer and the stage bar read the RFP's open work.
+  const lines = listsOpenWork(rfp.lifecycle_state) ? rfpOpenWork(db, rfp_id, { viewer: new Set([signed.actorId, ...(signed.personId ? [signed.personId] : [])]) }).lines : null;
+  const openWork = lines && {
+    count: lines.length,
+    groups: groupedLines(lines).map((g) => ({ key: g.key, words: g.words, lines: g.lines.map((l) => ({ key: l.key, words: l.words, can: l.can, when: l.when, place: l.place })) })),
+  };
+  const openBy = lines ? linesByView(lines) : null;
 
   return (
     // On phones the whole frame scrolls, so the header scrolls away and the stage bar sticks. That holds for
@@ -86,7 +94,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:scroll-pt-12 @max-xl:not-has-[[data-page-panes]]:overflow-y-auto">
       <CondenseOnScroll className="shrink-0 bg-surface">
         <TitleHandoff />
-        <RfpHeader frame={frame} actorId={signed.actorId} personId={signed.personId} remove={remove} canAdminister={canAdminister} canClose={!signInOn() || mayEdit(signed.role)} canWrite={mayEdit(signed.role) && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} move={move} ownAct={acts.some(isMyMove)} otherView={view === "lite" ? "full" : "lite"} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} record={record} move={move} />} />
+        <RfpHeader frame={frame} actorId={signed.actorId} personId={signed.personId} remove={remove} canAdminister={canAdminister} canClose={!signInOn() || mayEdit(signed.role)} canWrite={mayEdit(signed.role) && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} move={move} ownAct={acts.some(isMyMove)} otherView={view === "lite" ? "full" : "lite"} openWork={openWork} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} record={record} move={move} />} />
         {match && (
           <CrmMatchLine
             rfpId={rfp_id}
@@ -104,7 +112,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
         {view === "lite" ? (
           <LiteBar rfpId={rfp_id} has={{ matrix: frame.rfp.matrix_on }} status={working} startCount={startCount(db, rfp_id).total} />
         ) : (
-          <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} has={{ matrix: frame.rfp.matrix_on }} background={lensFor(signed.role, frame.facts).background} status={working} />
+          <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} has={{ matrix: frame.rfp.matrix_on }} background={lensFor(signed.role, frame.facts).background} status={working} open={openBy?.stages} />
         )}
       </div>
       {/* D-198: "Skip to content" lands here, on the stage's work, past the header and the stage bar. */}
