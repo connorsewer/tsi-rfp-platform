@@ -1,0 +1,77 @@
+{
+ "key": "dafe4fdeb0a8109a71189e9b693f6946",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_045340838682ef44006b09004791b887d18e98a020cab578ba",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045340838682ef44006b09004791b887d18e98a020cab578ba",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_045340838682ef44006b09004791b887d18e98a020cab578ba",
+   "delta": "Press the card to add your exact sentence to #12. It has no source, and the card lets you choose where it goes. Nothing has changed yet. [[⟨id:5⟩]]\n\nIf this six-year, no-cost commitment needs support, an expert question is the other option."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_045340838682ef44006b09004791b887d18e98a020cab578ba",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045340838682ef44006b09004791b887d18e98a020cab578ba",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23065,
+     "noCache": 3,
+     "cacheRead": 22820,
+     "cacheWrite": 242
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23065,
+     "input_tokens_details": {
+      "cache_write_tokens": 242,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 242
+      },
+      "cached_tokens": 22820
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23149
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_045340838682ef44006b090046c1c087d1a055b289ac8a6f43",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

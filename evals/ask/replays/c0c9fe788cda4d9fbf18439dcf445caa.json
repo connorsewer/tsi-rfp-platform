@@ -1,0 +1,77 @@
+{
+ "key": "c0c9fe788cda4d9fbf18439dcf445caa",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f5d10b9f5654411006b0900573b8487d1b39b367d79716e39",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f5d10b9f5654411006b0900573b8487d1b39b367d79716e39",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f5d10b9f5654411006b0900573b8487d1b39b367d79716e39",
+   "delta": "Press the card to add your exact sentence to #45 as a new paragraph. The answer has not changed yet, and those words will be marked as yours without a source. [[⟨id:16⟩]]\n\nYou can also ask an expert to confirm the fee policy."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f5d10b9f5654411006b0900573b8487d1b39b367d79716e39",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f5d10b9f5654411006b0900573b8487d1b39b367d79716e39",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28321,
+     "noCache": 3,
+     "cacheRead": 28105,
+     "cacheWrite": 213
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28321,
+     "input_tokens_details": {
+      "cached_tokens": 28105,
+      "cache_write_tokens": 213,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 213,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28398
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f5d10b9f5654411006b090056c17c87d1bd5c0dff87bbb966",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "key": "8b1577baad73a1d9a55de205b0556a2b",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0bbe383bd4bb5274006b090018dc5087d1bffaf4bed785a0ac:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bbe383bd4bb5274006b090018dc5087d1bffaf4bed785a0ac",
+     "reasoningEncryptedContent": "gAAAAABrCQAYbEsUYVEQDa70r0ToeWIcRjAE_CDfNo3gowity2r258iOephrekcAmQcivxlcGULhSIB7CF_GYG6HLS3-N6z2nFZ5XoR4BoHT3m4dFqfpgHol-LtGNyuQGr8Pj2-UX-PjDu1axvqurLMiW-O7KhAPVU0lqPnQKy2lfu5Cp0ODxjnd4s3htIwcDvcswVg9nPIgaOQy6YfLE8XvfQ4tSrqMighUh1Kz859et616Yiz5WbkBUFvoOdZkQGYKVgwAKfNgtKaEpd56sqH5GBCK5lEv14oIW7F4aFVqRWrBIxJzQlUSytFiuQ0DND8F2R3KPHYu8dYcQSC5uWoLAlLRAZzbTes_YOMl6u9U30hwEG-kfEVApESJLeJIDpZ7znlPhSEOqiUbBIdlmeO09xkLA_s8Chi_iJjLBONclnhQh-bhFpcdLmLBW9yAVQJjt9Xrx4Dei4UwBnmwiP0ZxmLQJV20DWeuPWfXLfC7hVDPxjsRDu0EvKfPWnNEZ_jCq1M3-TMXCirisRXlcV5KX_Z4p9UkOhLdgG5pZJWJmZIMe74zZHnir8B2L7VoP7i4BmyCI0Q6z0v8w-qOudpN-K5luVQeZrbiWpTIsZjeRH3_c5SqVKMMGiU-Rx7LJS5ex5hC84clT7Sz7_7aANjKTbx4FgNkBs4xGwq5dTmCP0PUEAbX5NKrRD1CLU_tHIbh93kacesFAEGGYQtlZxFKcb36PZQLYWPXwiY_gVlCqO2PaMgq5tcW_VDaPt6oRIQR2PLxJndI8fW_YD_qkVc1ZNwtgWZqinR0ipXqJEAyGbLydYJpc3FyoJCvcZOBwfFsSG6F7EXlYYVkjVPZbHUJsrnyH0lpNv2apS90tZk-5Bi2gtKj6O_bDsAEq_DNk_yLufe3ZAKj_hXuZC9QrrzylBFDybyiBo1527wRSPNyTkPykVpReamlitHxJSt3bWCG6Nc7LoDDban6T2jNxdatkhI5Z3sfQZr0Hhpeobb0B-YSc6xEIGqIk8F-95QnS28diaxa3-tXxdODThvcf1HW0xncmjkGe3PIGv5T5XThxqREqLNYi7W9BMM-EzBuAHlm4MyPvkOksUgvoU9bHrmpa_VIobg0omkIOixKZmmc2h4Sm3qoijaGal345f2Lf3VKch6zJ28J77VujpFJACOwGTN3IvyTN1vpKoALBV6uI86JugatrfMxPmFK7DA1YoBOD0rA1MeYNHshclWMo3q0HJN2EDxcUzkmapLUxSKhTykkrbuCPhRovtaN-nKSKQoL4Vy1iWEhIsNDr5JYZdUhR9AfLCE-ehHCc_Zv_n2n2OHJG0FSiImsXtbkFs3huEG9hYhLMUrEme-zCfnrmHULKMtibyHK4f6FE-t4-n8baOGn4jlUY1qB8gZrxZ8TVgmweZeAAmykrZ_OFwnV-nIRfCgvkToP9WhEcNfCh38MDNIUZwTDrUFsfVEMACEWAbS0AMn2WODLpGT2PVtGPgdvQOaSv9CczJ8ImrELYn-2x296ctJ6AJZ5Qw0OlAEi5bRV-DRZUFzjWhogjyRVN14ZZLnI0hS4M3XYMqOzMjjX91rZPkm6hABV4NxHmmDWLNEAw1YU5j_rIs-ujBTNlcCnHo2XidIb0DN-DFz3PF49ARKz-Y6qo1ffJrYWPisJOswqK7AU_-H8fN8apsWiqmdGyIXE2D1q-B-VH56bqvm_ehPrz9QNBUsgmXgj13dxHLbqdSSxxuNE4awEDMh64rfRQDYGSdYMG1IwUuY6qXQ5KrGEnHnUtnXZBziEKw3JupVDaWuli6H-3I1PMG_8D7v5o_xReQd9Rw=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0bbe383bd4bb5274006b090018dc5087d1bffaf4bed785a0ac:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bbe383bd4bb5274006b090018dc5087d1bffaf4bed785a0ac",
+     "reasoningEncryptedContent": "gAAAAABrCQAYXNjSWpxX4yt32C4Lfv8c5BUL5GHHM2QQ6dNbCnpBoKblYnGWtIEViac1blQkQUm4hsM3PfiNdnZKg6jrFyt9IRRm9z8NttHplNmxl1vSUefF_qJEhI_TwX_42sWGMchWLFTnMeNzKXQq0xF2jjH10lBIWfGiVwrlxPLhvDYeFuBrLBX5s3cKF1nTEA-uq0fYCZeFj9VcHzKFsrzDhjFy9cGH2_zhPI203X0HGtIOFfNcEIibHAiy0ndybePj7KeU13dt7f_1LiecAHXjhBDOw1abI0UkADHDw4EFFwJqbi4clXfUOh0QMvVV5XXbF237EH97kVvhk1HcDvt0YI0qLd8PtBFd0E4GI_cpXKReV_o9_k8ZojrKtbdAzN4190D3UHmg1dZi1G_d5Lq19OjlsrI9vafwVrPuc_wDAxNlaYXXaRwdE8xLDq5oivziNXyYIcZcNsWLFFhHrzlxoRQqdyccxv3EoW-vM0teZAsBighiklAWBrr1yY9wxxcqj_iO6DrmN_iYu-MFFQCJBJrGoBzd5rmW9VWwQ1awJBYzAToTIHU50axIjR0NlZ5F9gQ3NbsdTSvm5A5DmdmntFd2rnRpLgHHinjgbY1z-YXw55l9O6ZnaVU482J9ZvlIA3S1b7_8RdftpZ9Dte9r4bQx_cGAkniBcIqfnFpvttfZ2VuZkzCCPwcySU_3H1vfdbK9M5fUYUVQvYSATcMjmhvbvZFq06gbkPzOAoLE9qSCdVeSFky0yphO9CaSIBEOpEqUXIR9eRtF8VWIxQKq-SaalAx3QdHV299eYszrHyexlhjsfWmwplKEdadq1WbACAuEW2hX4JODy3xfRYEI0lcbrdmerdKQqybwpgk9PiKc1-IHDpKFZiwanemr0EkeNkT-SWXQtGrUbeBCKYbzbv8ky4GlYKMl-kMhfsPAvjJXy875zCuZsR4skUe2I_gbBwRzQvqhENtQpDraKZ40m_qbp2fpAXZPZ8u8Yn4xMSvW28cK4G5wvfAgs4cP3ajNoru7fSL-yHmyxA7SmXiYKPOF5wFhG9PtWfTmnH1Vt8SSEfYDdHQPirPC4M4qiRYxeKvns_qUuN_AlkdCbMDgT7xsHxfEgSD9sq6gBAoLyZp-vaZ-M8qg6ZlTLushaZZJH_h560DdTUvg5082J58TACTPsFVEKtdgukXNkKfQBZ9tOcf9uA0s6g9cq1MzaWlhHKWI-4diUYbmkQ5M_MZL72eDBiWog0JSVf52kbin65PGBM45BWVhz7saXncAE_SeV9hZwtZDJ2t8e1KEZZpMnW0xX6uAwqWmVqnDwfVkjJGjaK1G6bQHXKa5LPmxq1XjGrt6he9RR6p-iQl24s2YGL4PDNpiw5gvLWjzVrWeuPZwrGUjLd5DkGb6gvjhpJIKckB1J1ncCqk00H725RvDgMK7tDuLuFiGUaFMEH6LIBQP-bHBbQhsYcRBMru0Z8TQhPrve5VIl-uBKoYBlUrwnthloOdxtNHa7-yMqLApC8YsGfdgoTqwboCAXRS-KLAlLu-8v0WsANF4m8vbxbMZF9M1sQqwnueSo-XifJTXRPp2PirCQkq6K5h2BxEGF-QFfATKx4yhwYIcKx-D26CxLFTH7qHm9LX3NpGhNvU4vRabP3XU7y6lcRpLCyakaayoqNnp1kBAIQlH28qqefzS63wL9irFp9Uq0Zr7IqifZ4UvUnnkjROF5P33h7tCpmrV4QOoK6w4355-2tagInQH4eSdewWLi_7AirCaU04IBaIaLNqsQbNJcIP9y43X2k0mE9sgv05JxhmQnB8mPwYY_FTSUsVpXHfKZJfgxJSWAYn3G15UXJ0j1PjUC5FYc1QjOQJNAZv9XnMO5g1_phrjtZrdeLDSLaluklERmyYPG-1X56w4BdOlKXNU4bDeO9ss3JqnQ153NuiqmdKONFj7HdyGqRufm6f4OD3XEy807uxBbay0msbaoCefX93rA_ImeZkhtFTWwTdwYKY0_DO2elXtsYYdSI3oz5L-j5Nis_O1-AmHbmz9Mr1HTTWbYDEsL91xxkXGpHwSLlITlU7RK_Qm1ef0MZJPBvWTTvxPP0sMR936wl4MRXDBWFSvHPOSHlpp_YlHEEJ5dO5fGyaQhu6Erf_kY_ckFbdTepG2DQhLLEgwifEQGUp7_rmtd1A7btmKSC4WUJlUf_QYO7sWZ2HrR05l3KGszoeOHozhbqYeOiHiy62bve_0-4EpO4YkdD1MxSOP9p3jOGCH88wXkNX5FXnZA2JjIfRq4I9ZKJDmJsO8dKsJ5p-O-73Caqa5EQtAaq4-_oN-kV9-OE1gTkdg8LMZJAU4SXWKOoK_T3NXMspLfgz0s0HNZ4xMG8IKRMrrEUcRfyevJUMO3f1zCoC2WtzkBzxJjcVDneg7wQG_AATgf8w8Sr0i7XEQeH4mqpvKwPRNF75uHSjDdnXU6PpTLswkzHfK6PksMcc4hgNPtr2eAbk7Hgb0-lwuFXdhW6tWjbxB0HWiWEtC8p2_TwAyGDABuFE-caIWHhnR5AI_UwsQTMRA_iJMZHGWZDOksyZWkbGJWqRtHdFvF8vFdQZzvSbyczT_KLAokkHgg7PHd0rx1fb5Op4iICtc4q1Ztco1QdleEqWonzPtKoiQL3fUpjwJFr_Z6I_LTtUYRYW_xmmXVFc_zWOuDSyTdnQI4i6CHzxwntMTJruDus2SeXZTLXIlt8V705FlAl-b_n9SIIytLhIhST0EjKXLQrtZAaeGwEFjzdrGloX49QL2sckmymGyAi7RQ65qtSC4V-UNCQdIyE_PayVOHD4U0V00fdlY886FTQVsjwkXUz-DSD_NP-Wcb__EedHcg3tLJ3W_5ek="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_e0649437021a4d3c8d75a1433463f7cb",
+   "toolName": "sme_statements_set"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_e0649437021a4d3c8d75a1433463f7cb",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"sme_question_id\":\"⟨id:3⟩\",\"statements\":[{\"id\":null,\"text\":\"TSI tests the recovery plan every year.\"}]}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_e0649437021a4d3c8d75a1433463f7cb"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_e0649437021a4d3c8d75a1433463f7cb",
+   "toolName": "sme_statements_set",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"sme_question_id\":\"⟨id:3⟩\",\"statements\":[{\"id\":null,\"text\":\"TSI tests the recovery plan every year.\"}]}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0bbe383bd4bb5274006b090018f99c87d19881e521179d2f9e"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14582,
+     "noCache": 3,
+     "cacheRead": 13906,
+     "cacheWrite": 673
+    },
+    "outputTokens": {
+     "total": 119,
+     "text": 101,
+     "reasoning": 18
+    },
+    "raw": {
+     "input_tokens": 14582,
+     "input_tokens_details": {
+      "cached_tokens": 13906,
+      "cache_write_tokens": 673,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 673,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 119,
+     "output_tokens_details": {
+      "reasoning_tokens": 18
+     },
+     "total_tokens": 14701
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bbe383bd4bb5274006b09001857f087d18e7e4734392a5f5a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

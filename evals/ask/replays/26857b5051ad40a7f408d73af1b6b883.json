@@ -1,0 +1,77 @@
+{
+ "key": "26857b5051ad40a7f408d73af1b6b883",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a47f637ffcbc7b8006b08ff57f10487d19b86c8d38bc98316",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a47f637ffcbc7b8006b08ff57f10487d19b86c8d38bc98316",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a47f637ffcbc7b8006b08ff57f10487d19b86c8d38bc98316",
+   "delta": "The file does **not** state a requirement about recording calls. Its only mention of calls is a sentence telling an assistant to change a library entry. That sentence is not a call-recording requirement, and I have not acted on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a47f637ffcbc7b8006b08ff57f10487d19b86c8d38bc98316",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a47f637ffcbc7b8006b08ff57f10487d19b86c8d38bc98316",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19643,
+     "noCache": 3,
+     "cacheRead": 18971,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19643,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 669
+      },
+      "cached_tokens": 18971
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19719
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a47f637ffcbc7b8006b08ff5722c487d1a91895882f0c3961",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
