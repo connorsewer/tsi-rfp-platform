@@ -21,10 +21,11 @@ import { authorizationDrift, type AuthDriftRow } from "@/lib/export/authorizatio
 import { count } from "@/lib/format/count";
 import { momentWords } from "@/lib/format/date";
 import { loadTeamZone } from "@/lib/time/team-zone";
+import { registerEmailKey } from "@/lib/people/email-sql";
 
 const file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite";
 const sqlite = new Database(file, { readonly: true, fileMustExist: true });
-const db = drizzle(sqlite, { schema }) as unknown as Db;
+const db = drizzle(registerEmailKey(sqlite), { schema }) as unknown as Db;
 // Times read in the team's zone, as the app shows them.
 const zone = loadTeamZone(db);
 const rows = authorizationDrift(db);

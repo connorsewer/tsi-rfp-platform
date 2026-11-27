@@ -106,3 +106,10 @@ export const markSheetAction = serverAction("sheet_mark", (rfp_id: string, requi
 export const clearSheetMarkAction = serverAction("sheet_mark_clear", (rfp_id: string, requirement_id: string) => ({ rfp_id, requirement_id }));
 
 export const sheetCostAction = serverAction("sheet_cost", (rfp_id: string, requirement_id: string, cost: boolean | null) => ({ rfp_id, requirement_id, cost }));
+
+/** D-563: the row's other cells in the buyer's spreadsheet, under the answer; Take off's toast Undo puts a cell back. */
+export const setFieldAction = serverAction("answer_field_set", (rfp_id: string, requirement_id: string, version: number, cell: string, value: string) => ({ rfp_id, requirement_id, version, cell, value }));
+
+export const takeFieldOffAction = serverAction("answer_field_off", (rfp_id: string, requirement_id: string, cell: string) => ({ rfp_id, requirement_id, cell }));
+
+export const putFieldBackAction = serverAction("answer_field_off_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));

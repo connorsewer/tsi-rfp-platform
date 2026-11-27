@@ -334,6 +334,8 @@ export const REVIEW_CADENCE = [
   "semiannual",
   "annual",
   "biennial",
+  /** D-576: not rechecked by date (it does not change); unlike "none", which keeps the policy's cadence. */
+  "never",
   "event_driven",
   "none",
 ] as const;
@@ -375,7 +377,11 @@ export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat", "
 /** What a proposed change changes: an answer's or entry's words, or an act a person presses (a typed change). */
 /** Writer view W2: where a fact holds a value other than the registry's. A line of business's value outranks the registry; an RFP's outranks both. */
 export const FACT_VALUE_SCOPE = ["rfp", "line_of_business"] as const;
+/** D-553. Where TSI stands on a standard: one fact per certification. */
+export const CERTIFICATION_STATUS = ["held", "aligned", "not_held"] as const;
 export const FACT_REQUEST_STATUS = ["open", "applied", "dismissed"] as const;
+/** D-513. Where a new-fact request came from when it is not a gate proposal: `question`, a fact read in TSI's sent bids, asked of the department that keeps it. Null on every other request. */
+export const FACT_REQUEST_ORIGIN = ["question"] as const;
 /** D-277: `proposal_field`, a line of the branded proposal a person writes on Draft › Proposal (the summary, the letter's clauses). */
 export const PROPOSED_CHANGE_TARGET = [...REVIEW_TARGET_TYPE, "action", "proposal_field"] as const;
 export const REVIEW_REQUEST_STATUS = ["open", "completed", "revoked", "expired"] as const;
@@ -480,10 +486,10 @@ export const WORKFLOW_EVENT_TYPES = [
   "go_no_go.summary_made", "go_no_go.summary_exported", "crm.note_added",
   "content.import_completed", "content.trust_status_changed", "content.owner_assigned", "content.writer_assigned", "content.created", "content.edited", "content.candidate_dismissed", "content.rechecked",
   "content.retagged", "content.review_date_set", "content.review_cadence_set", "content.restricted_set", "content.one_client_set", "content.document_details_set", "content.deleted", "content.shipped_imported", "library.coverage_read", "library.facts_changed", "library.swept", "library.ai_reader_switched",
-  "fact.added", "fact.deleted", "fact.restored", "fact.value_changed", "fact.details_set", "fact.confirmed", "fact.owner_set", "fact.writer_set", "fact.proposal_dismissed", "fact.value_kept", "fact.update_requested", "fact.request_decided", "fact.new_proposed", "fact.new_withdrawn",
+  "fact.added", "fact.deleted", "fact.restored", "fact.value_changed", "fact.details_set", "fact.confirmed", "fact.owner_set", "fact.writer_set", "fact.proposal_dismissed", "fact.value_kept", "fact.update_requested", "fact.request_decided", "fact.request_reopened", "fact.question_loaded", "fact.new_proposed", "fact.new_withdrawn",
   "document_import.uploaded", "document_import.change_accepted", "document_import.change_rejected",
   "proposed_change.proposed", "proposed_change.accepted", "proposed_change.rejected", "proposed_change.put_back", "drafting.notes_saved", "drafting.speed_set", "drafting.stopped",
-  "submission.authorized", "submission.receipt_recorded", "submission.reminder_marked", "outcome.recorded",
+  "submission.authorized", "submission.receipt_recorded", "submission.receipt_withdrawn", "submission.receipt_restored", "submission.reminder_marked", "outcome.recorded",
   "outcome.debrief_recorded", "outcome.debrief_edited", "response_item.outcome_marked", "outcome.notes_read",
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned", "rfp.details_edited", "rfp.next_step_set", "rfp.deleted", "rfp.exported",
   "agent_key.created", "agent_key.revoked", "agent_key.changed", "agent_request.created", "agent_request.decided",

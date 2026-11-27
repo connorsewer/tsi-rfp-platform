@@ -30,6 +30,7 @@ import { ROOT_ON_LIVE_DB, rootOnLiveDb } from "@/lib/domain/db";
 import * as schema from "@/lib/domain/schema";
 import { orderFixReport } from "@/lib/extract/order-fix-report";
 import { applyOrderFix, planOrderFix, undoOrderFix } from "@/lib/extract/order-fix";
+import { registerEmailKey } from "@/lib/people/email-sql";
 
 const flags = (name: string): string[] => process.argv.flatMap((a, i) => (a === `--${name}` && process.argv[i + 1] ? [process.argv[i + 1]] : []));
 const apply = process.argv.includes("--apply");
@@ -46,7 +47,7 @@ async function main() {
   const sqlite = new Database(file, { fileMustExist: true });
   sqlite.pragma("foreign_keys = ON");
   sqlite.pragma("busy_timeout = 10000");
-  const db = drizzle(sqlite, { schema }) as unknown as Db;
+  const db = drizzle(registerEmailKey(sqlite), { schema }) as unknown as Db;
 
   if (undo) {
     const r = undoOrderFix(db, undo, actor);

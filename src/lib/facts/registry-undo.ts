@@ -1,4 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
+import { certificationOf, sameCertification, writeCertification, type CertificationRowValue } from "./certification";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, withoutReversed, type Reverser, type Reversing } from "@/lib/actions/reverse";
 import type { Principal } from "@/lib/actions/principal";
@@ -35,7 +36,8 @@ const reverseFactOwner: Reverser = (db, e, by) => {
   const back = {
     owner_id: str(m.previous_owner_id),
     backup_id: str(m.previous_backup_id),
-    review_every_days: typeof m.previous_review_every_days === "number" ? m.previous_review_every_days : DEFAULT_REVIEW_DAYS,
+    // D-576: a null before is Never and goes back as null; an event without the field is the default year.
+    review_every_days: typeof m.previous_review_every_days === "number" || m.previous_review_every_days === null ? (m.previous_review_every_days as number | null) : DEFAULT_REVIEW_DAYS,
   };
   const madeIt = m.updated_at_before === null;
   // The row's last change goes back too while nothing else has changed it since.
@@ -154,7 +156,7 @@ function valueMarkBack(now: FactMarks | null, was: FactMarks | null): FactMarks 
 
 const reverseFactValue: Reverser = (db, e, by) => {
   // D-574: the app's marks as the change found them; older events have none, and leave the marks as they are.
-  const m = meta(e) as unknown as Checked & { before?: FactValue; after?: FactValue; marks_before?: FactMarks | null };
+  const m = meta(e) as unknown as Checked & { before?: FactValue; after?: FactValue; marks_before?: FactMarks | null; certification_before?: CertificationRowValue; certification_after?: CertificationRowValue };
   const row = e.related_object_id ? db.select().from(facts_registry).where(eq(facts_registry.fact_id, e.related_object_id)).get() : undefined;
   if (!row) return { ok: false, why: `${label(e)} is no longer in the registry, so there is nothing to put back.` };
   if (!m.before || !m.after) return { ok: false, why: `${label(e)} cannot be checked against what was changed, so it stays.` };
@@ -163,15 +165,19 @@ const reverseFactValue: Reverser = (db, e, by) => {
     const who = last && last.actor_id !== e.actor_id ? ` ${actorName(last.actor_id, peopleNames(db))} changed it since,` : " It has changed since,";
     return { ok: false, why: `${label(e)} now reads ${row.value_text}.${who} so it stays as it is now.` };
   }
+  // D-553: a certification's status, version and day go back with its words, or the check and the words would disagree.
+  const certNow = certificationOf(db, row.fact_id);
+  if (m.certification_before && certNow && !sameCertification(certNow, m.certification_after)) return { ok: false, why: `${label(e)} has changed since, so it stays as it is now.` };
   const before = db.select().from(facts_registry).all();
   db.update(facts_registry).set({ ...m.before, ...("marks_before" in m ? { set_in_app: valueMarkBack(row.set_in_app ?? null, m.marks_before ?? null) } : {}) }).where(eq(facts_registry.fact_id, row.fact_id)).run();
+  if (m.certification_before) writeCertification(db, row.fact_id, m.certification_before);
   checkBack(db, row.fact_id, e);
   appendEvent(db, by.principal, {
     event_type: "fact.value_changed",
     reason: UNDID,
     related_object_type: "fact",
     related_object_id: row.fact_id,
-    metadata: { label: row.label, from: m.after.value_text, to: m.before.value_text, before: m.after, after: m.before, ...reverses(e, by) },
+    metadata: { label: row.label, from: m.after.value_text, to: m.before.value_text, before: m.after, after: m.before, ...(m.certification_before ? { certification_before: m.certification_after, certification_after: m.certification_before } : {}), ...reverses(e, by) },
   });
   // The answers are read again against the value put back; that reading reverses the change's first one.
   const read = db
@@ -202,14 +208,17 @@ const reverseFactConfirmed: Reverser = (db, e, by) => {
 
 /**
  * D-536. A value change's reading of the answers is one change with it: the value's reverse reads them
- * again and records that. Any other reading (an import, a later act) has no reverse here, so it refuses.
+ * again and records that. So is a delete's (D-580), whose reading may name the registry row the delete
+ * uncovered. Any other reading (an import, a later act) has no reverse here, so it refuses.
  */
 const reverseFactsRead: Reverser = (db, e) => {
-  const change = db
-    .select({ id: workflow_events.event_id })
-    .from(workflow_events)
-    .where(and(eq(workflow_events.correlation_id, e.correlation_id), eq(workflow_events.event_type, "fact.value_changed"), eq(workflow_events.related_object_id, e.related_object_id ?? "")))
-    .get();
+  const same = (type: "fact.value_changed" | "fact.deleted", fact: string | null) =>
+    db
+      .select({ id: workflow_events.event_id })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.correlation_id, e.correlation_id), eq(workflow_events.event_type, type), ...(fact === null ? [] : [eq(workflow_events.related_object_id, fact)])))
+      .get();
+  const change = same("fact.value_changed", e.related_object_id ?? "") ?? same("fact.deleted", null);
   return change ? { ok: true } : { ok: false, why: "Signet read the answers again after this change, and that reading has no Undo of its own." };
 };
 

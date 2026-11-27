@@ -2,12 +2,13 @@ import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { actorKinds, kindOf } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { deliverables, document_passages, outline_items, requirement_links, requirements } from "@/lib/domain/schema";
+import { deliverables, outline_items, requirement_links, requirements } from "@/lib/domain/schema";
 import { destinations, FORM_LINE, leavesWord, pointsToForm } from "@/lib/extract/destinations";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import { joinedRows } from "@/lib/extract/joined";
 import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf, printedHeading, printedOutline } from "@/lib/extract/outline";
 import { printedMatrix } from "@/lib/export/matrix";
+import { bulletRows } from "@/lib/export/proposal/bullets";
 import type { AnswerSource } from "@/lib/export/proposal/build";
 import type { BodyItem } from "@/lib/export/proposal/fill";
 import { formatTag, textForMode } from "@/lib/export/word-tags";
@@ -163,19 +164,6 @@ export function rowOutline(db: Db, rfp_id: string, matrix = printedMatrix(db, rf
     else push(item({ id: rowIds.answer(q.requirement_id), parent_id, kind: "answer", ...look }));
   }
   if (matrix && !placed) placeMatrix();
-  return out;
-}
-
-/** The questions the RFP set as a bulleted item (a typed "•" or a Word bullet list), by their first passage. */
-function bulletRows(db: Db, rows: Array<{ requirement_id: string; kind: string; passage_ids: string[] }>): Set<string> {
-  const first = new Map(rows.filter((r) => r.kind === "question" && r.passage_ids.length).map((r) => [r.passage_ids[0], r.requirement_id] as const));
-  const out = new Set<string>();
-  const ids = [...first.keys()];
-  for (let i = 0; i < ids.length; i += 500) {
-    for (const p of db.select({ passage_id: document_passages.passage_id, style: document_passages.style }).from(document_passages).where(inArray(document_passages.passage_id, ids.slice(i, i + 500))).all()) {
-      if (p.style.bullet || (p.style.list && !p.style.list.ordered)) out.add(first.get(p.passage_id)!);
-    }
-  }
   return out;
 }
 

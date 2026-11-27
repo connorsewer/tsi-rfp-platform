@@ -73,7 +73,8 @@ export function emit(db: Db, input: EmitInput): void {
     event_type: input.event_type,
     previous_state: input.previous_state ?? null,
     new_state: input.new_state ?? null,
-    actor_type: input.actor_type ?? "system",
+    // Left out, the rule gives it from the actor (D-447): a person, an agent's key or the system.
+    actor_type: input.actor_type,
     actor_id: input.actor_id,
     reason: input.reason ?? null,
     related_object_type: input.related_object_type ?? null,
@@ -106,7 +107,7 @@ export interface TransitionInput {
 export function transition(db: Db, input: TransitionInput): void {
   const { changes } = db
     .update(rfp_opportunities)
-    .set({ ...input.patch, lifecycle_state: input.to, updated_at: new Date().toISOString() })
+    .set({ ...input.patch, lifecycle_state: input.to, updated_at: input.patch?.updated_at ?? new Date().toISOString() })
     .where(and(eq(rfp_opportunities.rfp_id, input.rfp_id), eq(rfp_opportunities.lifecycle_state, input.from)))
     .run();
   if (changes === 0) {
@@ -119,7 +120,7 @@ export function transition(db: Db, input: TransitionInput): void {
     correlation_id: input.correlation_id,
     event_type: "rfp.state_changed",
     actor_id: input.actor_id,
-    actor_type: input.actor_type ?? "system",
+    actor_type: input.actor_type,
     previous_state: input.from,
     new_state: input.to,
     reason: input.reason,

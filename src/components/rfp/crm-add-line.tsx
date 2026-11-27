@@ -11,6 +11,7 @@ import type { CrmPick } from "@/lib/crm/adapter";
 import type { CrmCreateInput, CrmCreatePreview, Result } from "@/lib/crm/create";
 import { FormError } from "@/components/tsi/form-error";
 import { focusMissing } from "@/components/tsi/submit-button";
+import { sameEmail } from "@/lib/people/email";
 
 type Preview = (rfp_id: string) => Promise<Result<CrmCreatePreview>>;
 type Contacts = (account_id: string) => Promise<Result<CrmPick[]>>;
@@ -71,7 +72,7 @@ function CrmAddDialog({ rfpId, onClose, preview, contacts, create }: { rfpId: st
     void contacts(next).then((r) => {
       const list = r.ok ? r.value : [];
       setPeople(list);
-      const sender = v?.sender.email && list.find((c) => c.detail?.toLowerCase() === v.sender.email);
+      const sender = v?.sender.email && list.find((c) => sameEmail(c.detail, v.sender.email));
       setContact(sender ? sender.id : list.length ? "" : NEW);
     });
   };

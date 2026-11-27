@@ -295,9 +295,10 @@ export type PersonForm = (typeof PERSON_FORMS)[number];
  * D-181: Reopen, debrief and outcome are the acts that work on a closed RFP, and each says so with
  * `closedOk`. So do making the go/no-go summary and sharing or withdrawing its link: a no pursue closes the RFP, and
  * the summary of that call is still worth reading (D-181). Confirming approvals from an RFP into the library does too: D-226 carries
- * them after a receipt is recorded and in the weekly sweep, when the RFP may be closed.
+ * them after a receipt is recorded and in the weekly sweep, when the RFP may be closed. Taking a receipt back does too (D-572):
+ * the outcome stays.
  */
-export const closedOkAllowed = (name: string) => name === "rfp_reopen" || name === "library_carry_confirm" || name === "go_no_go_make" || name === "go_no_go_link" || name === "go_no_go_unlink" || name.startsWith("debrief_") || name.startsWith("outcome_");
+export const closedOkAllowed = (name: string) => name === "rfp_reopen" || name === "submission_receipt_take_back" || name === "submission_receipt_put_back" || name === "library_carry_confirm" || name === "go_no_go_make" || name === "go_no_go_link" || name === "go_no_go_unlink" || name.startsWith("debrief_") || name.startsWith("outcome_");
 
 export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): ActionDef<S, R> {
   if (!/^[a-z][a-z0-9_]*$/.test(def.name)) throw new Error(`An action's name is lower case, digits and underscores: "${def.name}".`);

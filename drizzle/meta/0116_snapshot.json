@@ -1,8 +1,8 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "e074a2d7-a984-4531-9900-54e59ffccbda",
-  "prevId": "241291b3-f72f-4757-b920-a221bdf9a0de",
+  "id": "bf8095e1-4d5d-4eb9-a61c-9cecda1f74e4",
+  "prevId": "533934fe-a8a7-47a5-82cf-476d9b30e358",
   "tables": {
     "accounts": {
       "name": "accounts",
@@ -5008,6 +5008,66 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "fact_certifications": {
+      "name": "fact_certifications",
+      "columns": {
+        "fact_id": {
+          "name": "fact_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "standard": {
+          "name": "standard",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "version": {
+          "name": "version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "valid_through": {
+          "name": "valid_through",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "fact_certifications_standard": {
+          "name": "fact_certifications_standard",
+          "columns": [
+            "standard"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "fact_links": {
       "name": "fact_links",
       "columns": {
@@ -5164,6 +5224,27 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "department_id": {
+          "name": "department_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {
@@ -5174,9 +5255,31 @@
             "fact_id"
           ],
           "isUnique": false
+        },
+        "fact_requests_origin_idx": {
+          "name": "fact_requests_origin_idx",
+          "columns": [
+            "origin",
+            "status"
+          ],
+          "isUnique": false
         }
       },
-      "foreignKeys": {},
+      "foreignKeys": {
+        "fact_requests_department_id_departments_department_id_fk": {
+          "name": "fact_requests_department_id_departments_department_id_fk",
+          "tableFrom": "fact_requests",
+          "tableTo": "departments",
+          "columnsFrom": [
+            "department_id"
+          ],
+          "columnsTo": [
+            "department_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
@@ -5216,7 +5319,7 @@
           "name": "review_every_days",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false,
           "default": 365
         },
@@ -9371,6 +9474,13 @@
           "notNull": true,
           "autoincrement": false
         },
+        "fields": {
+          "name": "fields",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "status": {
           "name": "status",
           "type": "text",
@@ -11048,6 +11158,20 @@
         },
         "zoho_updated_at": {
           "name": "zoho_updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "withdrawn_at": {
+          "name": "withdrawn_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "withdrawn_by": {
+          "name": "withdrawn_by",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
