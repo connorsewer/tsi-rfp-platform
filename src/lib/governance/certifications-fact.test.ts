@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { certificationsFact, CERTIFICATIONS_LABEL } from "./certifications-fact";
-import type { FactRow } from "./numbers";
+import type { FactRow } from "@/lib/facts/resolve";
 
 const row = (fact_id: string, source: string, value_text: string, label = CERTIFICATIONS_LABEL): FactRow =>
   ({ fact_id, label, value_text, value_number: null, unit: null, source, governance: "approved", as_of: null, note: null }) as FactRow;

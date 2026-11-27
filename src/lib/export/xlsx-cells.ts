@@ -16,14 +16,16 @@ export interface CellWrite {
   text: string;
   /** A cell that may be left out (a short Yes or No beside the answer): when it is merged or holds a formula, it is skipped, not refused. */
   optional?: boolean;
+  /** D-563: an optional cell that is also skipped when it already holds a value, since that value is the buyer's. */
+  only_empty?: boolean;
   /** D-451: an X mark. Its cell keeps its own format (no wrapping), and empty text empties the cell. */
   mark?: boolean;
 }
 
 export interface WrittenFile {
   file: Buffer;
-  /** The optional writes left out, with why. */
-  skipped: Array<CellWrite & { reason: string }>;
+  /** The optional writes left out, with why: `held` when the cell already holds a value (`only_empty`). */
+  skipped: Array<CellWrite & { reason: string; held?: boolean }>;
 }
 
 /** A write the file can't take, worded for the person who pressed Download. */
@@ -99,6 +101,30 @@ async function sheetParts(zip: JSZip): Promise<Map<string, string>> {
     if (target) out.set(s.getAttribute("name") ?? "", target);
   }
   return out;
+}
+
+/** The shared string table, by index; empty when the file has none. */
+async function sharedStrings(zip: JSZip): Promise<string[]> {
+  const rels = zip.file("xl/_rels/workbook.xml.rels");
+  const rel = rels && Array.from(parse(await rels.async("string"), "xl/_rels/workbook.xml.rels").getElementsByTagName("Relationship")).find((r) => (r.getAttribute("Type") ?? "").endsWith("/sharedStrings"));
+  const file = rel && zip.file(resolve("xl/workbook.xml", rel.getAttribute("Target") ?? ""));
+  if (!file) return [];
+  const sst = parse(await file.async("string"), "sharedStrings").documentElement!;
+  return elements(sst, "si").map(runsText);
+}
+
+/** A string item's text: its own `t`, or its runs' (`r` > `t`); phonetic hints (`rPh`) are not the cell's words. */
+function runsText(si: Element): string {
+  return [...elements(si, "t"), ...elements(si, "r").flatMap((r) => elements(r, "t"))].map((t) => t.textContent ?? "").join("");
+}
+
+/** The text a cell shows as its value (a shared string, an inline string, a number), or "" when it has none. */
+function valueOf(c: Element | undefined, shared: string[]): string {
+  if (!c) return "";
+  if (c.getAttribute("t") === "s") return shared[Number(elements(c, "v")[0]?.textContent ?? "")] ?? "";
+  const is = elements(c, "is")[0];
+  if (is) return runsText(is);
+  return elements(c, "v")[0]?.textContent ?? "";
 }
 
 interface Merge { top: number; left: number; bottom: number; right: number }
@@ -252,6 +278,8 @@ function widenDimension(doc: Document, col: number, r: number): void {
 export async function writeCells(original: Buffer, writes: readonly CellWrite[]): Promise<WrittenFile> {
   const zip = await JSZip.loadAsync(original);
   const parts = await sheetParts(zip);
+  // Read only when a write needs to know what a cell holds, so a file whose string table is odd still fills its answers.
+  const shared = writes.some((w) => w.only_empty) ? await sharedStrings(zip) : [];
 
   const bySheet = new Map<string, Array<CellWrite & { col: number; row: number; words: string }>>();
   for (const w of writes) {
@@ -278,9 +306,12 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
     const sheetData = doc.getElementsByTagNameNS(MAIN_NS, "sheetData")[0];
     if (!sheetData) throw new CellWriteError(`The spreadsheet's sheet "${sheet}" has no cells to fill.`);
     const merges = mergesOf(doc);
-    const cellHas = (row: number, col: number, local: string) => {
+    const cellAt = (row: number, col: number) => {
       const r = elements(sheetData, "row").find((x) => Number(x.getAttribute("r")) === row);
-      const c = r && elements(r, "c").find((x) => parseRef(x.getAttribute("r") ?? "")?.col === col);
+      return r && elements(r, "c").find((x) => parseRef(x.getAttribute("r") ?? "")?.col === col);
+    };
+    const cellHas = (row: number, col: number, local: string) => {
+      const c = cellAt(row, col);
       return !!c && elements(c, local).length > 0;
     };
 
@@ -289,6 +320,10 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
       const offTopLeft = !!merged && (merged.top !== w.row || merged.left !== w.col);
       if (w.optional && (offTopLeft || cellHas(w.row, w.col, "f"))) {
         skipped.push({ sheet: w.sheet, cell: w.cell, text: w.text, optional: true, reason: offTopLeft ? "It is inside merged cells." : "It holds a formula." });
+        continue;
+      }
+      if (w.optional && w.only_empty && valueOf(cellAt(w.row, w.col), shared).trim()) {
+        skipped.push({ sheet: w.sheet, cell: w.cell, text: w.text, optional: true, only_empty: true, held: true, reason: "It holds the buyer's words." });
         continue;
       }
       if (merged && offTopLeft) {

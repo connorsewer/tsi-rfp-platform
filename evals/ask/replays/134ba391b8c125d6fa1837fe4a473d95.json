@@ -1,0 +1,77 @@
+{
+ "key": "134ba391b8c125d6fa1837fe4a473d95",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f54e13b991ba921006b0713edda4c87d1954b8c5bca4b665d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f54e13b991ba921006b0713edda4c87d1954b8c5bca4b665d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f54e13b991ba921006b0713edda4c87d1954b8c5bca4b665d",
+   "delta": "Press the card to draft the five answers that are still empty from the library. It has not started yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f54e13b991ba921006b0713edda4c87d1954b8c5bca4b665d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f54e13b991ba921006b0713edda4c87d1954b8c5bca4b665d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19668,
+     "noCache": 3,
+     "cacheRead": 19501,
+     "cacheWrite": 164
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19668,
+     "input_tokens_details": {
+      "cache_write_tokens": 164,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 164
+      },
+      "cached_tokens": 19501
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19728
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f54e13b991ba921006b0713ecc25087d1a56b24c6d2a6fb8d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

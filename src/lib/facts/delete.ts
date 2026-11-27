@@ -1,14 +1,15 @@
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
-import { reverses, withoutReversed, type Reverser, type Reversing } from "@/lib/actions/reverse";
+import { reverses, UNDID, withoutReversed, type Reverser, type Reversing } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { fact_certifications, fact_links, fact_requests, fact_stewardship, fact_values, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
 import { count } from "@/lib/format/count";
+import { factsFor, REGISTRY_SUBJECT } from "@/lib/facts/resolve";
+import { extractNumbers } from "@/lib/governance/numbers";
 import { CERTIFICATIONS_LABEL } from "@/lib/governance/certifications-fact";
-import { effectiveFacts, extractNumbers } from "@/lib/governance/numbers";
 import { fanOutFactChanges, linkNewFact, statingAnswers } from "@/lib/library/fact-links";
 import { standardFor } from "./certification";
 
@@ -80,7 +81,7 @@ export function factDeletePreview(db: Db, fact_id: string): FactDeletePreview | 
   const fact = factOf(db, fact_id);
   if (!fact) return null;
   const s = snapshotOf(db, fact);
-  const named = effectiveFacts(db.select().from(facts_registry).all()).find((c) => c.label === fact.label);
+  const named = factsFor(db, REGISTRY_SUBJECT).find((c) => c.label === fact.label);
   const uncovers = named?.fact.fact_id === fact_id ? named.superseded : null;
   const goes = [
     { label: "who keeps it", count: s.stewardship && (s.stewardship.owner_id || s.stewardship.backup_id) ? 1 : 0 },
@@ -195,6 +196,7 @@ const reverseFactDelete: Reverser = (db, e, by) => {
   // A person erased since keeps nobody's name on the fact.
   const known = new Set(db.select({ id: people.person_id }).from(people).all().map((p) => p.id));
   const person = (id: string | null) => (id && known.has(id) ? id : null);
+  const before = db.select().from(facts_registry).all();
   db.insert(facts_registry).values(s.fact).run();
   if (s.stewardship) db.insert(fact_stewardship).values({ ...s.stewardship, owner_id: person(s.stewardship.owner_id), backup_id: person(s.stewardship.backup_id), writer_id: person(s.stewardship.writer_id ?? null) }).run();
   if (s.values.length) db.insert(fact_values).values(s.values).run();
@@ -215,6 +217,18 @@ const reverseFactDelete: Reverser = (db, e, by) => {
     related_object_id: s.fact.fact_id,
     metadata: { label: s.fact.label, ...(relinked ? { relinked } : {}), ...(standardTaken ? { certification_taken: true } : {}), ...reverses(e, by) },
   });
+  // The delete's reading of the answers (D-085) is read again against the fact put back, and that reading reverses it (D-580).
+  const read = db.select().from(workflow_events).where(and(eq(workflow_events.correlation_id, e.correlation_id), eq(workflow_events.event_type, "library.facts_changed"))).get() as WorkflowEventRow | undefined;
+  if (read && nameWasGone) {
+    // Its name was gone, so the reading unlinked the answers; linking them again above is that reading's reverse.
+    appendEvent(db, by.principal, {
+      event_type: "library.facts_changed",
+      reason: by.reason ?? UNDID,
+      related_object_type: "fact",
+      related_object_id: read.related_object_id,
+      metadata: { label: s.fact.label, ...(relinked ?? { answers: 0, changed: 0 }), ...reverses(read, by) },
+    });
+  } else if (read) fanOutFactChanges(db, before, { actor_id: by.principal.actor_id, undoes: reverses(read, by) });
   return { ok: true };
 };
 
@@ -231,9 +245,7 @@ export function undoFactDelete(db: Db, principal: Principal, input: { batch: str
   // A deletion still stands while no reversing event names it.
   if (!withoutReversed(eventsOf(db)).some((x) => x.event_id === e.event_id)) return { ok: false, message: "That fact is back already." };
   const by: Reversing = { principal, undoes_turn: input.batch, reason: "Undo on Library › Facts put back a deleted fact." };
-  const before = db.select().from(facts_registry).all();
   const r = db.transaction((t) => reverseFactDelete(txDb(t), e, by));
-  if (r.ok) fanOutFactChanges(db, before, { actor_id: principal.actor_id, correlation_id: principal.correlation_id });
   if (!r.ok) return { ok: false, message: r.why };
   const back = db.select().from(workflow_events).where(and(eq(workflow_events.event_type, FACT_RESTORED), eq(workflow_events.related_object_id, e.related_object_id ?? ""))).orderBy(desc(workflow_events.sequence)).get();
   const meta = back?.metadata as { relinked?: { answers: number; changed: number }; certification_taken?: boolean } | null;

@@ -237,6 +237,19 @@ const CASES: Record<
     input: (s) => ({ rfp_id: s.rfp_id, passage_id: "p-cover" }),
   },
   requirement_edit: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, text: "Name three client references.", label: "4.2", mandatory_level: "scored", kind: "question", heading_level: null }) },
+  answer_field_off: {
+    before: async (s) => {
+      s.db.update(S.requirements).set({ answer_slot: { sheet: "References", cell: "B4", label: "REFERENCE #1", fields: [{ cell: "C4", label: "REFERENCE #2" }, { cell: "D4", label: "REFERENCE #3" }] } }).where(eq(S.requirements.requirement_id, s.references.requirement_id)).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, cell: "D4" }),
+  },
+  // D-563: a field set on a pressed card saves the answer's next version, which Undo withdraws; the answer before is the answer again.
+  answer_field_set: {
+    before: async (s) => {
+      s.db.update(S.requirements).set({ answer_slot: { sheet: "Pricing", cell: "B4", label: "COMMENT", fields: [{ cell: "C4", label: "Fee Structure & Rate" }] } }).where(eq(S.requirements.requirement_id, s.collections.requirement_id)).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, version: 1, cell: "C4", value: "18% of what we collect" }),
+  },
   requirement_set_kinds: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.pricing.requirement_id], kind: "heading", heading_level: 2 }) },
   requirement_set_kinds_each: {
     input: (s) => ({ rfp_id: s.rfp_id, marks: [{ kind: "boilerplate", requirement_ids: [s.pricing.requirement_id] }, { kind: "instruction", requirement_ids: [s.phones.requirement_id] }] }),
@@ -470,7 +483,7 @@ const CASES: Record<
   library_entry_set_type: library({ content_item_id: "ci-policy", content_type: "policy_or_control" }),
   // Both suggestions, and a date with a cadence, are two changes each: Undo names the topic and the line of business, the date and the cadence.
   library_entry_accept_suggestions: library({ content_item_id: "ci-policy" }, { changes: 2 }),
-  library_entry_set_recheck: library({ content_item_id: "ci-policy", date: "2027-01-15", cadence: "quarterly" }, { changes: 2 }),
+  library_entry_set_recheck: library({ content_item_id: "ci-policy", date: "2027-01-15", cadence: "quarterly" }),
   library_entry_set_restricted: library({ content_item_id: "ci-policy", restricted: true, reasons: [RESTRICTED_REASONS[0]] }),
   library_bulk_set_owner: library({ content_item_ids: ["ci-policy", "ci-access"], owner_id: "p-neil", reason: "Neil has security." }, { changes: 2 }),
   library_bulk_set_tags: library({ content_item_ids: ["ci-policy", "ci-access"], field: "lob", add: ["ARM"], remove: null, reason: null }, { changes: 2 }),
@@ -487,6 +500,8 @@ const CASES: Record<
   fact_set_details: { input: () => ({ fact_id: "app-uptime", label: "Platform uptime", unit: "percent" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   // D-536: a writer's new value and check come back, the check the change replaced with them.
   fact_change_value: { input: () => ({ fact_id: "app-uptime", value_text: "99.5%", where: "Q3 ops report" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
+  // D-580: the fact comes back whole: who keeps it, its values, its open requests, and the answers that state it linked again.
+  fact_delete: { input: () => ({ fact_id: "app-uptime" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   fact_confirm: { input: () => ({ fact_id: "app-uptime", on: null }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   rfp_set_next_step: { input: (s) => ({ rfp_id: s.rfp_id, text: "Waiting on the buyer's addendum", due: "2026-10-30" }), pages: () => ["/rfps"] },
   // D-568: a hand close, and a reopen of one Neil made by hand earlier.

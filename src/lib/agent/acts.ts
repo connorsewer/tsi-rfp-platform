@@ -11,7 +11,7 @@ import { definitions } from "@/lib/actions/registry";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
 import { AGENT_REQUEST_KIND } from "@/lib/domain/enums";
-import { accounts, agent_requests, proposed_changes } from "@/lib/domain/schema";
+import { accounts, action_calls, agent_requests, proposed_changes } from "@/lib/domain/schema";
 import { signInOn } from "@/lib/shell/actor";
 import { practiceIds } from "@/lib/tour/practice-scope";
 import { untrusted, type AgentIdentity, type Op, type OpContext, type OpKind } from "./ops";
@@ -38,8 +38,8 @@ import { agentActsOn } from "./switch";
  * key whose person can't change anything reads only. Its runs are charged to it, inside its daily
  * cap (D-182); a press on its card is the person's own, charged to their week.
  *
- * An agent's run has no Ask turn, so Undo this turn never covers it, and no tool here promises an
- * undo. Every event it writes is an integration's and names the person (`on_behalf_of`).
+ * An agent's run has no Ask turn, so Undo this turn never covers it: each call is its own unit, and
+ * undo_call takes it back (D-568, `./undo-call.ts`). Every event it writes is an integration's and names the person (`on_behalf_of`).
  */
 
 /**
@@ -79,12 +79,15 @@ export function agentRole(db: Db, agent: Pick<AgentIdentity, "on_behalf_of">): "
   return a.off || a.role === "viewer" ? null : "writer";
 }
 
-/** Who an agent's act runs for: the agent itself, for its key's person, as a writer at most. Null when the person can't change anything. */
+/**
+ * Who an agent's act runs for: the agent itself, for its key's person, as a writer at most. Null when the person can't change anything.
+ * The call's id is its unit (D-568): every event the act writes carries it as `turn_id`, as an Ask turn's do, so undo_call finds them.
+ */
 export function agentPrincipal(db: Db, agent: AgentIdentity, correlation_id: string): Principal | null {
   const role = agentRole(db, agent);
   if (!role) return null;
   const person_id = db.select({ id: accounts.person_id }).from(accounts).where(eq(accounts.actor_id, agent.on_behalf_of)).get()?.id ?? agent.on_behalf_of;
-  return { person_id, actor_id: agent.actor_id, role, via: "mcp", correlation_id, on_behalf_of: agent.on_behalf_of };
+  return { person_id, actor_id: agent.actor_id, role, via: "mcp", correlation_id, turn_id: correlation_id, on_behalf_of: agent.on_behalf_of };
 }
 
 /**
@@ -94,6 +97,7 @@ export function agentPrincipal(db: Db, agent: AgentIdentity, correlation_id: str
 export const KEPT_OPS: Readonly<Record<string, string>> = {
   ask_library: "A library search that spends: Ask reads the library through a page view, and an agent keeps this read.",
   ask_person: "The request lane itself (D-079).",
+  undo_call: "Undo for one of the agent's own calls (D-568): a call is not an act on a record, and Ask's Undo this turn is a person's panel, not a definition.",
   feedback_reply: "Answers a person's feedback note as Signet (D-239): a note to the sender about the app, not an act on a record.",
 };
 
@@ -163,7 +167,7 @@ const why = z.string().max(2000).optional().describe("One or two lines on why th
 /** The names an act tool adds to the act's own input; no definition may use them. */
 export const ACT_TOOL_FIELDS = ["dry_run", "idempotency_key", "why"] as const;
 
-const RUNS = "It runs as soon as you call it, recorded as you, for the person you work for. There is no undo for you here: call it with dry_run first when unsure.";
+const RUNS = "It runs as soon as you call it, recorded as you, for the person you work for. It returns a call_id: undo_call with it takes the change back, unless someone has changed the record since. Call it with dry_run first when unsure.";
 const PROPOSES = "It changes nothing: the new words wait as a proposed change on Draft › Changes, where a writer accepts or rejects them. The drafter's call counts toward your daily cap.";
 const CARD = (def: Pick<ActionDef, "undo">) =>
   `It doesn't run: it puts a card on the Today of the person you work for, saying what it will do, and it runs only if they press it, as them${def.undo === "none" ? ". The card says it can't be undone" : ""}. Give your reason in why. Say it waits for them, never that it is done.`;
@@ -223,10 +227,21 @@ async function runAct(ctx: OpContext, def: ActionDef, door: AgentDoor, args: Rec
   if (door === "runs") {
     // runOp checks the cap before a work-lane run; words proposed spend the drafter's call inside the same cap.
     if (def.proposes) ensureAgentBudget(db, agent.name, agent.daily_cap_usd);
-    return runAction(def, principal, raw, { db, gateway: ctx.gateway, ...(idem ? { idempotency_key: idem } : {}) });
+    const ran = await runAction(def, principal, raw, { db, gateway: ctx.gateway, ...(idem ? { idempotency_key: idem } : {}) });
+    return withCallId(db, ran, idem, ctx.correlation_id);
   }
   const card = () => putOnCard(ctx, def, principal, raw, rfp_id ?? null, typeof reason === "string" && reason.trim() ? reason.trim() : null);
   return idem ? once(db, { key: idem, action: def.name, principal }, card) : card();
+}
+
+/**
+ * D-568: a run that went through says its call id, which undo_call takes. A retry with the same
+ * idempotency key ran nothing, so it names the first call, the one that wrote.
+ */
+function withCallId(db: Db, ran: unknown, idem: string | undefined, correlation_id: string): unknown {
+  if (!ran || typeof ran !== "object" || Array.isArray(ran) || isActionRefusal(ran) || (ran as { ok?: unknown }).ok === false) return ran;
+  const first = idem ? db.select({ id: action_calls.correlation_id }).from(action_calls).where(eq(action_calls.idempotency_key, idem)).get()?.id : undefined;
+  return { ...ran, call_id: first ?? correlation_id };
 }
 
 /** dry_run: the act checked and its preview drawn, as the card or the run would, and nothing written. */

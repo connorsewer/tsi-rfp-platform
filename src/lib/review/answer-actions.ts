@@ -18,6 +18,7 @@ import { eq } from "drizzle-orm";
 import { AT_END, addWordsPlan, addWordsPreview } from "@/lib/write/answer-add-words";
 import { approveRefusal, approveResponse, approveWithoutExpert, editResponse, openSentAsks, restoreVersion, sendBack, writeResponse } from "./states";
 import { reasonOrNone } from "@/lib/domain/reasons";
+import { sameFields } from "@/lib/write/field-values";
 
 /**
  * An answer's own acts on Answers and Today, defined once. The
@@ -62,9 +63,9 @@ function restorePreview(db: Db, i: { rfp_id: string; requirement_id: string; ver
   const { q, a } = found;
   const newest = currentResponse(db, q.requirement_id)!;
   if (newest.response_item_id === a.response_item_id) return refuse("invalid_input", `Version ${a.version} is already the newest of ${named(q)}.`);
-  if (newest.response_text === a.response_text) return refuse("invalid_input", `Version ${newest.version} of ${named(q)} already has version ${a.version}'s words.`);
+  if (newest.response_text === a.response_text && sameFields(newest.fields, a.fields)) return refuse("invalid_input", `Version ${newest.version} of ${named(q)} already has version ${a.version}'s words.`);
   return {
-    says: `Bring back version ${a.version}'s words for ${named(q)}, as version ${newest.version + 1}`,
+    says: `Bring back version ${a.version}'s ${newest.response_text === a.response_text ? "cells beside the answer" : "words"} for ${named(q)}, as version ${newest.version + 1}`,
     shows: { question: named(q), from_version: a.version, version: newest.version + 1 },
     versions: answerVersion(q, newest),
   };

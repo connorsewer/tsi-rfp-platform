@@ -16,7 +16,7 @@ const uuid = () => text().$defaultFn(() => crypto.randomUUID());
 const now = () => text().$defaultFn(() => new Date().toISOString());
 const json = <T>() => text({ mode: "json" }).$type<T>();
 /**
- * A due time (D-164, primitive obsession PR 3): text in the database, but only an instant that carries its zone is written. A bare
+ * A due time (D-164): text in the database, but only an instant that carries its zone is written. A bare
  * day or a clock time with no zone is refused at the write, loudly, so no reader can read it on the wrong clock. Raw SQL is not
  * checked; `zoneless-count.ts` counts what is stored.
  */
@@ -1258,8 +1258,14 @@ export const fact_requests = sqliteTable(
     status: text({ enum: E.FACT_REQUEST_STATUS }).notNull().default("open"),
     decided_by: text(),
     decided_at: text(),
+    /** D-513. `question`: a fact read in sent bids, asked of a department. Null for a gate proposal or a change request. */
+    origin: text({ enum: E.FACT_REQUEST_ORIGIN }),
+    /** D-513. The fact's name for a question; `value_text` holds the suggested value. Null on other requests. */
+    label: text(),
+    /** D-513. The department a question is for. Routing only: anyone who edits may answer it (D-536). */
+    department_id: text().references(() => departments.department_id),
   },
-  (t) => [index("fact_requests_open_idx").on(t.status, t.fact_id)],
+  (t) => [index("fact_requests_open_idx").on(t.status, t.fact_id), index("fact_requests_origin_idx").on(t.origin, t.status)],
 );
 
 export type GovernanceFlag = {
@@ -1281,6 +1287,11 @@ export const response_items = sqliteTable(
     requirement_id: text().notNull().references(() => requirements.requirement_id),
     version: integer().notNull().default(1),
     response_text: text().notNull(),
+    /**
+     * D-563: the row's other cells in the buyer's spreadsheet (`requirements.answer_slot.fields`), each value by its cell
+     * ("C4"). One list per version, so approval, history and Undo cover them as they cover the words. Null on a plain answer.
+     */
+    fields: json<Record<string, string>>(),
     status: text({ enum: E.RESPONSE_ITEM_STATUS }).notNull().default("drafted"),
     source_content_item_ids: json<string[]>().notNull().default([]),
     source_reference_ids: json<string[]>().notNull().default([]),

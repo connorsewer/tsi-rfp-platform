@@ -18,6 +18,7 @@ import { CHECKS_NOT_READ, isApprovedStatus } from "@/lib/review/approved";
 import type { AddedWords } from "@/lib/write/added-words";
 import { reopenWhenUndone, startWhenDone } from "@/lib/export/final-qa-start";
 import { reasonOrNone } from "@/lib/domain/reasons";
+import { carriedFields, sameFields } from "@/lib/write/field-values";
 
 /**
  * WO-review item 1. The only writers of `response_items.status` after drafting.
@@ -106,15 +107,36 @@ export function editResponse(db: Db, input: { response_item_id: string; response
 /**
  * An older version's words come back as the next version, under the name of the
  * person who restored them. History is never rewritten: every version stays. Like an edit, it
- * clears an approval, and the checks read it again.
+ * clears an approval, and the checks read it again. D-563: the newest version's fields stay; a version
+ * with the same words comes back for its fields alone.
  */
 export function restoreVersion(db: Db, input: { response_item_id: string; actor_id: string }): StateResult {
   const older = load(db, input.response_item_id);
   if (!older) return { ok: false, error: "No such answer." };
   const latest = currentVersion(db, older.requirement_id)!;
   if (latest.response_item_id === older.response_item_id) return { ok: false, error: "This is already the latest version." };
-  if (latest.response_text === older.response_text) return { ok: false, error: `Version ${latest.version} already has these words.` };
+  if (latest.response_text === older.response_text && sameFields(latest.fields, older.fields)) return { ok: false, error: `Version ${latest.version} already has these words.` };
   return nextVersion(db, { latest, from: older, response_text: older.response_text, actor_id: input.actor_id, restored: true });
+}
+
+/** D-563: one of the row's other cells in the buyer's spreadsheet, by its cell and the buyer's header, and its new value ("" empties it). */
+export interface FieldChange {
+  cell: string;
+  label: string;
+  value: string;
+}
+
+/**
+ * D-563. The answer's next version with one field's value changed, as a person's edit: the words stay as they are, so what
+ * the checks found on them stays, and an approval is cleared, since the buyer reads the new value too.
+ */
+export function changeField(db: Db, input: { response_item_id: string; actor_id: string; field: FieldChange } & EventActor): StateResult {
+  const previous = load(db, input.response_item_id);
+  if (!previous) return { ok: false, error: "No such answer." };
+  if ((previous.fields?.[input.field.cell] ?? "") === input.field.value) return { ok: false, error: "Nothing changed, so no version was written." };
+  const stale = staleVersion(db, previous);
+  if (stale) return stale;
+  return nextVersion(db, { latest: previous, from: previous, response_text: previous.response_text, actor_id: input.actor_id, field: input.field, by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
 }
 
 /** D-233: a graphic put in, taken out or moved, which Undo withdraws as it withdraws restored words. */
@@ -168,7 +190,7 @@ function carryChecks(db: Db, from: ResponseItemRow, row: ResponseItemRow) {
   });
 }
 
-/** What Undo checks before it takes a graphic's change back, on a page or in a turn: the text it left and the question's status. */
+/** What Undo checks before it takes a graphic's or a field's change back (D-233, D-563), on a page or in a turn: the text it left and the question's status. */
 function figureUndo(db: Db, row: ResponseItemRow) {
   const status = db.select({ status: requirements.status }).from(requirements).where(eq(requirements.requirement_id, row.requirement_id)).get()?.status;
   return { text_sha256: sha256Hex(row.response_text), requirement_status: status ?? null };
@@ -181,10 +203,15 @@ function figureUndo(db: Db, row: ResponseItemRow) {
 function nextVersion(
   db: Db,
   /** `added`: D-540, words a person added with no source. The edit's event records who added which words; no expert is asked. */
-  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean; figure?: FigureChange; added?: AddedWords; by?: EventActor },
+  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean; figure?: FigureChange; added?: AddedWords; field?: FieldChange; by?: EventActor },
 ): StateResult {
   const { latest, from } = input;
   const at = new Date().toISOString();
+  // The checks read the words: a graphic, a field beside them, or a version brought back for its fields alone (D-563) leaves what they found standing.
+  const sameWords = !!input.figure || !!input.field || (!!input.restored && input.response_text === latest.response_text);
+  // D-563: a restore of older words keeps the newest version's fields, so a value set since is never emptied; only a
+  // restore for the fields alone (the same words) brings back the older version's fields.
+  const fieldsFrom = input.restored && !sameWords ? latest : from;
   // Two saves in the same instant both pass the stale check; writeVersion gives the loser the same refusal.
   const written = writeVersion(db, { requirement_id: latest.requirement_id, open: latest.version }, () => {
     const row = db
@@ -192,12 +219,14 @@ function nextVersion(
       .values({
         // Sources and routing ride along; approval and every check belong to the old text.
         ...from,
+        // D-563: the row's other cells ride along as the words do, unless this version sets one.
+        ...carriedFields(fieldsFrom, input.field && { [input.field.cell]: input.field.value }),
         status: isApprovedStatus(latest.status) ? "needs_domain_review" : latest.status,
         owner_approved_by: null,
         owner_approved_at: null,
         final_approved_at: null,
         // D-233: a graphic put in, out or moved leaves the words as they were, so what the checks found on them stays.
-        ...(input.figure
+        ...(sameWords
           ? {}
           : {
               governance_flags: [],
@@ -213,7 +242,7 @@ function nextVersion(
         response_text: input.response_text,
         edited_by: input.actor_id,
         edited_at: at,
-        change_history: [...latest.change_history, { at, actor_id: input.actor_id, action: input.restored ? "restored" : "edited", from_version: from.version }],
+        change_history: [...latest.change_history, { at, actor_id: input.actor_id, action: input.restored ? "restored" : "edited", from_version: from.version, ...(input.field ? { field: input.field.cell } : {}) } as ResponseItemRow["change_history"][number]],
       })
       .returning()
       .get();
@@ -226,8 +255,9 @@ function nextVersion(
       ...(input.restored ? { restored_from: from.version, ...restoredInTurn(db, row) } : {}),
       ...(input.figure ? { ...input.figure, ...figureUndo(db, row) } : {}),
       ...(input.added ? { added_words: input.added } : {}),
+      ...(input.field ? { field: { cell: input.field.cell, label: input.field.label, before: from.fields?.[input.field.cell] ?? "", after: input.field.value }, ...figureUndo(db, row) } : {}),
     }, input.by);
-    if (input.figure && checkedVersions(db, [latest.response_item_id]).has(latest.response_item_id)) carryChecks(db, latest, row);
+    if (sameWords && checkedVersions(db, [latest.response_item_id]).has(latest.response_item_id)) carryChecks(db, latest, row);
     return row;
   });
   return written.ok ? { ok: true, response_item: written.value } : written;

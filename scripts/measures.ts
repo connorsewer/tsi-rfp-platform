@@ -19,6 +19,7 @@ import type { Db } from "@/lib/domain/db";
 import { ROOT_ON_LIVE_DB, rootOnLiveDb } from "@/lib/domain/db";
 import * as schema from "@/lib/domain/schema";
 import { calibration, measureAll, type RfpMeasures } from "@/lib/measures/measures";
+import { registerEmailKey } from "@/lib/people/email-sql";
 
 const file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite";
 if (rootOnLiveDb(file, process.getuid?.())) {
@@ -26,7 +27,7 @@ if (rootOnLiveDb(file, process.getuid?.())) {
   process.exit(1);
 }
 const sqlite = new Database(file, { readonly: true, fileMustExist: true });
-const db = drizzle(sqlite, { schema }) as unknown as Db;
+const db = drizzle(registerEmailKey(sqlite), { schema }) as unknown as Db;
 const rows = measureAll(db);
 const calib = calibration(db);
 sqlite.close();

@@ -273,7 +273,7 @@ export function toRecord(row: ZohoRow): ZohoRecord | null {
     disposition: c(COL.disposition) ?? null,
     reason_for_pass: c(COL.reason_for_pass) ?? null,
     release_datetime: zohoInstant(c(COL.release)),
-    // Due times are stored as instants (primitive obsession PR 3): a bare CRM day is read on the RFP's own clock, as every page reads it.
+    // Due times are stored as instants: a bare CRM day is read on the RFP's own clock, as every page reads it.
     questions_deadline: storedInstant(zohoInstant(c(COL.questions_due)), validZone(c(COL.time_zone))),
     q_and_a_release_datetime: zohoInstant(c(COL.answers_due)),
     pre_bid_datetime: zohoInstant(c(COL.pre_bid)),

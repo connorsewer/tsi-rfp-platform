@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { ACCOUNT_LOCK, LOCKED, changePassword, lockedAccounts, passwordProblem, acceptInvite, accountsByPerson, actorIdFor, firstSuperAdmin, invite, inviteFor, passwordOk, hashPassword, safeNext, sessionPerson, setRole, SIGN_IN_FAILED_CAP, signIn, signOut, signOutEverywhere, superAdminCount, teamAccounts, turnOff, unlockAccount } from "./accounts";
+import { personId } from "@/lib/people/ids";
 
 const NOW = new Date("2026-09-26T15:00:00Z");
 const PASSWORD = "a long enough sentence";
@@ -233,8 +234,8 @@ describe("password accounts", () => {
     expect(ev[0]).toMatchObject({ actor_type: "system", actor_id: "auth.signIn", related_object_id: nikki.person_id });
     // The super admin hears of it on Today while it lasts.
     expect(lockedAccounts(db, at(60_000)).map((l) => l.name)).toEqual(["Nikki Parker"]);
-    expect(openActs(db, { ids: [nikki.person_id], keeper: true }, at(60_000)).some((a) => a.id === `sign_in_locked:${nikki.person_id}`)).toBe(true);
-    expect(openActs(db, { ids: [nikki.person_id], keeper: false }, at(60_000)).some((a) => a.kind === "sign_in_locked")).toBe(false);
+    expect(openActs(db, { ids: [personId(nikki.person_id)], keeper: true }, at(60_000)).some((a) => a.id === `sign_in_locked:${nikki.person_id}`)).toBe(true);
+    expect(openActs(db, { ids: [personId(nikki.person_id)], keeper: false }, at(60_000)).some((a) => a.kind === "sign_in_locked")).toBe(false);
     // The lock runs 15 minutes from the tenth try, then the right password works and clears the count.
     const tenth = (ACCOUNT_LOCK.tries - 1) * 1000;
     expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, at(tenth + ACCOUNT_LOCK.lock_ms - 1)).message).toBe(LOCKED);
@@ -254,7 +255,7 @@ describe("password accounts", () => {
     const after = db.select().from(S.accounts).where(eq(S.accounts.person_id, nikki.person_id)).get()!;
     expect(after).toMatchObject({ failed_count: ACCOUNT_LOCK.tries + 3, failed_since: before.failed_since, locked_until: before.locked_until });
     expect(lockedAccounts(db, at(70_000))).toEqual([expect.objectContaining({ tries: ACCOUNT_LOCK.tries + 3 })]);
-    const act = openActs(db, { ids: [nikki.person_id], keeper: true }, at(70_000)).find((a) => a.kind === "sign_in_locked")!;
+    const act = openActs(db, { ids: [personId(nikki.person_id)], keeper: true }, at(70_000)).find((a) => a.kind === "sign_in_locked")!;
     expect(act.formKind).toBe("unlock_account");
     expect(act.evidenceSummary).toContain("Since then, 3 more have come in.");
     expect(act.evidenceSummary).toContain("only a super admin can");

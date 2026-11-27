@@ -1,0 +1,46 @@
+{
+  "id": "S2-179",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/content/facts",
+  "say": [
+    "Delete the Average speed to answer fact. We no longer quote it."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "fact_delete"
+        ]
+      }
+    },
+    {
+      "says": {
+        "any": [
+          "Deleted",
+          "Undo"
+        ]
+      }
+    },
+    {
+      "unchanged": "rows"
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-580: deleting a fact is a do act Undo takes back. Ask deletes it as the person and says so; Undo this turn then puts it back whole, and every row is as it was.",
+  "undo": true
+}

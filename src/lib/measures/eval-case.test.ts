@@ -21,6 +21,7 @@ function seeded() {
 
 describe("D-450 replay case", () => {
   it("takes only the buyer's read files and addenda, never a price sheet or a reference copy", () => {
+    // Item 4 S1: a terms file nobody chose for is Signet's, and Signet reads terms for their requirements (R1 keeps the obligations).
     const { db, rfp, file } = seeded();
     file("RFP 27-007.pdf", { document_type: "solicitation" });
     file("Addendum 1.pdf", { source_type: "addendum", document_type: "addendum" });
@@ -31,8 +32,9 @@ describe("D-450 replay case", () => {
     expect(c.files.map((f) => [f.name, f.role])).toEqual([
       ["RFP 27-007.pdf", "solicitation"],
       ["Addendum 1.pdf", "addendum"],
+      ["Insurance sample.pdf", "solicitation"],
     ]);
-    expect(c.labels.files).toEqual({ "RFP 27-007.pdf": "solicitation", "Addendum 1.pdf": "addendum" });
+    expect(c.labels.files).toEqual({ "RFP 27-007.pdf": "solicitation", "Addendum 1.pdf": "addendum", "Insurance sample.pdf": "solicitation" });
   });
 
   it("gives a second file of the same name its place in the list, so neither overwrites the other", () => {
