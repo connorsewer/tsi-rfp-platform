@@ -9,8 +9,9 @@ import type { WorkflowEventType } from "@/lib/domain/enums";
 import { deliverables, outline_items, requirement_links, requirements } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
 import { onMatrix } from "@/lib/export/matrix";
+import { DOCUMENT_FORMAT } from "@/lib/export/format/format";
 import { count } from "@/lib/format/count";
-import { DELIVERABLE_KINDS, FIXED_PART_TYPES, OUTLINE_ITEM_KINDS } from "./kinds";
+import { DELIVERABLE_KINDS, FIXED_PART_TYPES, FORMATTED_KINDS, OUTLINE_ITEM_KINDS } from "./kinds";
 import { NARRATIVE_NAME, outlineStored, ROWS_ACTOR, rowIds, rowOutline } from "./outline";
 
 /**
@@ -31,7 +32,9 @@ export type Ref = z.infer<typeof ref>;
 const rowIdList = z.array(z.string().min(1)).max(1000);
 
 export const OUTLINE_OP = z.discriminatedUnion("op", [
-  z.object({ op: z.literal("add_deliverable"), key: z.string().min(1), kind: z.enum(DELIVERABLE_KINDS), name: z.string().trim().min(1).max(200), source_package_item_id: z.string().min(1).nullish() }),
+  z.object({ op: z.literal("add_deliverable"), key: z.string().min(1), kind: z.enum(DELIVERABLE_KINDS), name: z.string().trim().min(1).max(200), source_package_item_id: z.string().min(1).nullish(), format: DOCUMENT_FORMAT.nullish() }),
+  /** D-575: a document's name, or its own format; a null format takes the RFP's again. */
+  z.object({ op: z.literal("set_deliverable"), deliverable: ref, name: z.string().trim().min(1).max(200).optional(), format: DOCUMENT_FORMAT.nullish() }),
   z.object({
     op: z.literal("add"),
     key: z.string().min(1),
@@ -78,7 +81,7 @@ type Requirement = typeof requirements.$inferSelect;
 
 /** What Undo puts back: every field a change can touch. */
 const ITEM_FIELDS = ["deliverable_id", "parent_item_id", "position", "kind", "words", "label", "print_words", "fixed_type", "requirement_id", "level", "inside", "bullet", "joined", "covers", "removed_at"] as const;
-const DELIVERABLE_FIELDS = ["kind", "name", "source_package_item_id", "position", "removed_at"] as const;
+const DELIVERABLE_FIELDS = ["kind", "name", "source_package_item_id", "format", "position", "removed_at"] as const;
 type ItemSnap = Pick<ItemRow, (typeof ITEM_FIELDS)[number]>;
 type DeliverableSnap = Pick<DeliverableRow, (typeof DELIVERABLE_FIELDS)[number]>;
 /** One record a step wrote: what it held before (null: the step made it) and its version after. */
@@ -125,7 +128,7 @@ function run(db: Db, principal: Principal, rfp_id: string, ops: OutlineOp[]): Ou
   const fromRows = !outlineStored(db, rfp_id);
   if (fromRows) {
     const d = rowIds.deliverable(rfp_id);
-    dels.set(d, { deliverable_id: d, rfp_id, kind: "narrative_word", name: NARRATIVE_NAME, source_package_item_id: null, position: 0, version: storedDels.get(d)?.version ?? 1, created_by: ROWS_ACTOR, updated_by: ROWS_ACTOR, removed_at: null, created_at: storedDels.get(d)?.created_at ?? at });
+    dels.set(d, { deliverable_id: d, rfp_id, kind: "narrative_word", name: NARRATIVE_NAME, source_package_item_id: null, format: storedDels.get(d)?.format ?? null, position: 0, version: storedDels.get(d)?.version ?? 1, created_by: ROWS_ACTOR, updated_by: ROWS_ACTOR, removed_at: null, created_at: storedDels.get(d)?.created_at ?? at });
     for (const i of rowOutline(db, rfp_id)) {
       const was = storedItems.get(i.id);
       items.set(i.id, { item_id: i.id, rfp_id, deliverable_id: d, parent_item_id: i.parent_id, position: i.position, kind: i.kind, words: i.words, label: i.label, print_words: i.print_words, fixed_type: i.fixed_type, requirement_id: i.requirement_id, level: i.level, inside: i.inside, bullet: i.bullet, joined: i.joined, covers: [], version: was?.version ?? 1, created_by: ROWS_ACTOR, updated_by: ROWS_ACTOR, removed_at: null, created_at: was?.created_at ?? at });
@@ -148,6 +151,9 @@ function run(db: Db, principal: Principal, rfp_id: string, ops: OutlineOp[]): Ou
   const idOf = (r: Ref) => ("key" in r ? (keys.get(r.key) ?? refuse(`No change before this one adds "${r.key}".`)) : r.id);
   const itemOf = (r: Ref) => live(items, idOf(r)) ?? refuse("That item is no longer in the outline. Read the outline again and try again.");
   const delOf = (r: Ref) => live(dels, idOf(r)) ?? refuse("That document is no longer in the outline. Read the outline again and try again.");
+  const formatFits = (d: DeliverableRow) => {
+    if (d.format && !FORMATTED_KINDS.includes(d.kind)) refuse("Only a Word file TSI writes takes a document format. A buyer's file keeps its own.");
+  };
   const keyed = (key: string, id: string) => {
     if (keys.has(key)) refuse(`Two changes add "${key}". Give each one its own key.`);
     keys.set(key, id);
@@ -238,7 +244,13 @@ function run(db: Db, principal: Principal, rfp_id: string, ops: OutlineOp[]): Ou
     if (op.op === "add_deliverable") {
       const id = randomUUID();
       keyed(op.key, id);
-      dels.set(id, { deliverable_id: id, rfp_id, kind: op.kind, name: op.name, source_package_item_id: op.source_package_item_id ?? null, position: [...dels.values()].filter((d) => !d.removed_at).length, version: 1, created_by: actor, updated_by: actor, removed_at: null, created_at: at });
+      dels.set(id, { deliverable_id: id, rfp_id, kind: op.kind, name: op.name, source_package_item_id: op.source_package_item_id ?? null, format: op.format ?? null, position: [...dels.values()].filter((d) => !d.removed_at).length, version: 1, created_by: actor, updated_by: actor, removed_at: null, created_at: at });
+      formatFits(dels.get(id)!);
+    } else if (op.op === "set_deliverable") {
+      const d = delOf(op.deliverable);
+      if (op.name !== undefined) d.name = op.name;
+      if (op.format !== undefined) d.format = op.format;
+      formatFits(d);
     } else if (op.op === "add") {
       const d = delOf(op.deliverable);
       const id = randomUUID();

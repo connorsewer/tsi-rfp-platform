@@ -7,6 +7,7 @@ import { destinations, FORM_LINE, leavesWord, pointsToForm } from "@/lib/extract
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import { joinedRows } from "@/lib/extract/joined";
 import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf, printedHeading, printedOutline } from "@/lib/extract/outline";
+import type { DocumentFormat } from "@/lib/export/format/format";
 import { printedMatrix } from "@/lib/export/matrix";
 import { bulletRows } from "@/lib/export/proposal/bullets";
 import type { AnswerSource } from "@/lib/export/proposal/build";
@@ -56,6 +57,8 @@ export interface OutlineDeliverable {
   kind: DeliverableKind;
   name: string;
   source_package_item_id: string | null;
+  /** D-575: its own document format; null takes the RFP's (`documentFormat`). */
+  format: DocumentFormat | null;
   /** Its items in tree order: each parent before its children, siblings by position. */
   items: OutlineItem[];
 }
@@ -213,7 +216,7 @@ export function outline(db: Db, rfp_id: string): Outline {
   const coversOf = (i: { requirement_id: string | null; covers?: string[] }) => (i.requirement_id ? (links.get(i.requirement_id) ?? []) : (i.covers ?? []));
   if (!outlineStored(db, rfp_id)) {
     const items = rowOutline(db, rfp_id).map((i) => ({ ...i, covers: coversOf(i), by: "rows" as const }));
-    return { rfp_id, stored: false, deliverables: [{ id: rowIds.deliverable(rfp_id), kind: "narrative_word", name: NARRATIVE_NAME, source_package_item_id: null, items }] };
+    return { rfp_id, stored: false, deliverables: [{ id: rowIds.deliverable(rfp_id), kind: "narrative_word", name: NARRATIVE_NAME, source_package_item_id: null, format: null, items }] };
   }
   const persons = actorKinds(db);
   const byOf = (actor: string): OutlineBy => (actor === ROWS_ACTOR ? "rows" : kindOf(actor, persons) === "person" ? "person" : "signet");
@@ -227,6 +230,7 @@ export function outline(db: Db, rfp_id: string): Outline {
       kind: d.kind,
       name: d.name,
       source_package_item_id: d.source_package_item_id,
+      format: d.format ?? null,
       items: inTreeOrder(
         all
           .filter((i) => i.deliverable_id === d.deliverable_id)

@@ -1,0 +1,50 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.14.0",
+  "prompt_hash": "24c7d762c051c9eec3ec4620a6deeab4072f0927b36624f019235f635f947ad0",
+  "provider": "openai",
+  "recorded_at": "2026-11-24T07:48:10.575Z",
+  "cost_usd": 0.0146766,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will use a collection approach tailored to the accounts SGI refers and SGI’s requirements. [450ee2d1-5902-411d-857e-193a5c8ec52f; 8ee19888-2b3e-4b2b-943e-f29acbd95d7f] TSI develops a work plan around each client’s requirements and portfolio characteristics; its collection methodology combines established practices with those requirements. [450ee2d1-5902-411d-857e-193a5c8ec52f; 8ee19888-2b3e-4b2b-943e-f29acbd95d7f] TSI accepts payments by mail, phone and online, including by cheque, money order, credit or debit card, wire and ACH. [5d79a59f-9549-499e-92e8-0c4681a5d0a6]",
+      "claims": [
+        {
+          "claim_text": "TSI uses a collection approach tailored to referred accounts and client requirements, developing a work plan around portfolio characteristics.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f",
+            "8ee19888-2b3e-4b2b-943e-f29acbd95d7f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI accepts payments by mail, phone and online, including by cheque, money order, credit or debit card, wire and ACH.",
+          "source_ids": [
+            "5d79a59f-9549-499e-92e8-0c4681a5d0a6"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.85,
+        "requirement_coverage": 0.35,
+        "freshness": 0.5,
+        "promise_risk": 0.25,
+        "overall": 0.48
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm SGI-relevant performance data and an expected recovery rate before adding either to the response."
+      ],
+      "open_questions": [
+        "Confirm TSI’s procedures and capability for locating accounts referred by SGI.",
+        "Confirm that TSI will treat all outstanding SGI accounts equally unless SGI specifies otherwise.",
+        "What debt types will SGI assign, and what standard recovery steps apply to them?",
+        "What SGI-relevant performance level and expected recovery rate can TSI substantiate?",
+        "The requirement ends at “Describe ho”; obtain the remainder to identify and answer that ask."
+      ]
+    },
+    "failure": null
+  }
+}

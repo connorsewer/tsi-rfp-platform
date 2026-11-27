@@ -1,0 +1,55 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.14.0",
+  "prompt_hash": "6bd0a3b5ae3d379a7d2f0a5c067be97387c1aa3570620327e760cd6b22d658b5",
+  "provider": "openai",
+  "recorded_at": "2026-11-24T07:48:30.942Z",
+  "cost_usd": 0.013526599999999998,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI can support SGI’s handling of collection-practice complaints with retained debtor correspondence and account documentation, but the complaint response and transfer process requires confirmation. TSI retains copies of debtor correspondence and other account-related documentation [993272ea-1d07-4022-9ba1-a603e8142e79]. TSI limits access to customer information to personnel who need it to perform their duties [bab5c30e-7767-41ed-9eea-0ed00a0f0b84]. TSI develops client-specific work plans based on each client’s requirements [450ee2d1-5902-411d-857e-193a5c8ec52f].",
+      "claims": [
+        {
+          "claim_text": "TSI retains copies of debtor correspondence and other account-related documentation.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI limits access to customer information to personnel who need it to perform their duties.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI develops client-specific work plans based on each client’s requirements.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.8,
+        "requirement_coverage": 0.2,
+        "freshness": 0.4,
+        "promise_risk": 0.1,
+        "overall": 0.35
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm the complaint-handling process with the operational owner before submission."
+      ],
+      "open_questions": [
+        "How does TSI receive, record, investigate and respond to verbal and written collection-practice complaints, and within what timeframes?",
+        "When and how does TSI notify SGI of a complaint?",
+        "Which complaint data elements will TSI provide to SGI?",
+        "How will complaints and tickets be transferred between TSI and SGI, including ownership and status updates?"
+      ]
+    },
+    "failure": null
+  }
+}

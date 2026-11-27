@@ -34,3 +34,6 @@ export type FixedPartType = (typeof FIXED_PART_TYPES)[number];
  */
 export const DELIVERABLE_KINDS = ["narrative_word", "buyer_spreadsheet", "supporting_document", "buyer_form", "portal", "library_file"] as const;
 export type DeliverableKind = (typeof DELIVERABLE_KINDS)[number];
+
+/** D-575: the documents TSI writes as Word files, so they print in a document format. A buyer's file keeps its own. */
+export const FORMATTED_KINDS: readonly DeliverableKind[] = ["narrative_word", "supporting_document"];

@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { blob, customType, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { isStoredInstant } from "../time/zone";
 import { DELIVERABLE_KINDS, FIXED_PART_TYPES, OUTLINE_ITEM_KINDS } from "../response/kinds";
+import type { DocumentFormat } from "../export/format/format";
 import * as E from "./enums";
 
 /**
@@ -717,6 +718,8 @@ export const deliverables = sqliteTable(
     name: text().notNull(),
     /** The buyer's file it fills or sends back, for a buyer spreadsheet or form. */
     source_package_item_id: text(),
+    /** D-575: its own document format; null takes the RFP's. */
+    format: json<DocumentFormat>(),
     position: integer().notNull().default(0),
     /** Counts every write, so Undo puts it back only while nobody changed it since. */
     version: integer().notNull().default(1),
