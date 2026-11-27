@@ -2,7 +2,7 @@
   "version": "6",
   "dialect": "sqlite",
   "id": "55161c51-3fbb-4138-9720-c79634cafd3c",
-  "prevId": "bf8095e1-4d5d-4eb9-a61c-9cecda1f74e4",
+  "prevId": "9f0c13ce-e05e-48d5-9f90-3d2334c7a5bf",
   "tables": {
     "accounts": {
       "name": "accounts",
@@ -2843,6 +2843,13 @@
         },
         "source_package_item_id": {
           "name": "source_package_item_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "format": {
+          "name": "format",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

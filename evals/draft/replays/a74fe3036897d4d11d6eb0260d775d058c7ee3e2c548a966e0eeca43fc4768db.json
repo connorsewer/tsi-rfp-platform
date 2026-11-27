@@ -1,0 +1,21 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.14.0",
+  "prompt_hash": "a74fe3036897d4d11d6eb0260d775d058c7ee3e2c548a966e0eeca43fc4768db",
+  "provider": "openai",
+  "recorded_at": "2026-11-24T07:35:49.859Z",
+  "cost_usd": 0.007851,
+  "output": {
+    "status": "cannot_complete_safely",
+    "result": null,
+    "failure": {
+      "reason_code": "missing_source",
+      "summary": "The supplied material does not establish which information security certifications TSI currently holds or identify the certifying body for each. One item explicitly says its certification claims are fictional; the remaining relevant item is unreviewed and does not establish current status [a34f2156-24b3-4006-885a-b6cbd0347b64].",
+      "missing_inputs": [
+        "A verified, current list of TSI's information security certifications",
+        "The certifying body and current status for each certification"
+      ],
+      "required_human_action": "Confirm the current certifications and certifying bodies against TSI's certification records before drafting the response."
+    }
+  }
+}
