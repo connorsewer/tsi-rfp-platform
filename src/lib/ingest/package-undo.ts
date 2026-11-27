@@ -49,13 +49,14 @@ const reverseMissing: Reverser = (db, e, by) => {
 
 /** A corrected file's type, version, Required, Read and year go back while each still holds what the correction left. */
 const reverseCorrected: Reverser = (db, e, by) => {
-  const m = meta(e) as { before?: Record<string, unknown>; after?: Record<string, unknown>; changed?: string[]; original_filename?: string; round?: number | null; round_before?: number | null };
+  const m = meta(e) as { before?: Record<string, unknown>; after?: Record<string, unknown>; changed?: string[]; original_filename?: string; round?: number | null; round_before?: number | null; to_signet?: boolean };
   const name = `“${m.original_filename ?? "That file"}”`;
   const row = e.related_object_id ? db.select().from(package_items).where(eq(package_items.package_item_id, e.related_object_id)).get() : undefined;
   if (!row) return { ok: false, why: `${name} is no longer in the files, so there is nothing to put back.` };
   const changed = (m.changed ?? []) as (keyof typeof row)[];
   const year = "round_before" in m;
-  if (!year && (!m.before || !m.after || !changed.length)) return { ok: false, why: `The record does not say what ${name} was before, so it stays as it is now.` };
+  // Item 4 S1: "Let Signet decide" may change no field (it only hands them back); its Undo hands them to the person again.
+  if (!year && !m.to_signet && (!m.before || !m.after || !changed.length)) return { ok: false, why: `The record does not say what ${name} was before, so it stays as it is now.` };
   if (changed.some((k) => canonical(row[k]) !== canonical(m.after![k]))) return { ok: false, why: `${name} has changed since, so it stays as it is now.` };
   if (year && (rounds(db, e.rfp_id ?? "").get(row.package_item_id) ?? null) !== (m.round ?? null)) return { ok: false, why: `${name} has a different year since, so it stays as it is now.` };
   // D-283: a file read since it stopped being kept without reading can't go back to it.

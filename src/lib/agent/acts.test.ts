@@ -19,6 +19,7 @@ import { agentForKey, createAgentKey } from "./keys";
 import type { AgentIdentity, OpKind } from "./ops";
 import { LANES, runOp, servedOps } from "./registry";
 import { decideRequest, fileRequest, MAX_OPEN_REQUESTS_PER_AGENT, openRequestViews } from "./requests";
+import { teamViewer } from "@/lib/today/viewer";
 
 /**
  * D-189. An outside agent's key served the action definitions: which door each
@@ -222,9 +223,13 @@ describe("the tools a key is served (D-189)", () => {
     expect(admin).not.toContain("bid_decision_revise");
   });
 
-  it("promises no undo in any tool's words", () => {
+  it("promises an undo only through undo_call, never Ask's Undo this turn (D-568)", () => {
     const { db } = seed();
-    for (const op of servedOps(db, key(db, [...LANES]))) expect(op.description, op.name).not.toMatch(/undo this turn|can be undone|can undo|undo it/i);
+    const served = servedOps(db, key(db, [...LANES]));
+    for (const op of served) expect(op.description, op.name).not.toMatch(/undo this turn|can be undone|can undo|undo it/i);
+    expect(served.map((o) => o.name)).toContain("undo_call");
+    // Every act a work key runs says how its call comes back.
+    for (const op of servedOps(db, key(db, ["read", "work"]))) if (op.kind === "work" && definitions().some((d) => d.name === op.name)) expect(op.description, op.name).toContain("undo_call");
   });
 
   it("files an act request from ask_person only for an act it names: a card's request is the card's alone", async () => {
@@ -280,7 +285,8 @@ describe("an act an agent runs (D-189)", () => {
     });
     await call(db, key(db, ["read", "work"]), "answer_draft", { rfp_id: rfp.rfp_id, requirement_id: q.requirement_id });
     expect(charged).toEqual([AGENT]);
-    expect(vi.mocked(checkInBackground).mock.calls[0]?.[3]).toMatchObject({ spend_owner: AGENT, via: "mcp" });
+    // The run carries the call, so undo_call waits while it writes (D-568).
+    expect(vi.mocked(checkInBackground).mock.calls[0]?.[3]).toMatchObject({ spend_owner: AGENT, via: "mcp", turn_id: expect.stringMatching(/^agent\.bid-assistant:answer_draft:/) });
 
     await expect(call(db, key(db, ["read", "work"], { cap: 0 }), "answer_draft", { rfp_id: rfp.rfp_id, requirement_id: q.requirement_id })).rejects.toThrow(/daily cap/);
     expect(charged).toHaveLength(1);
@@ -322,7 +328,7 @@ describe("an act an agent puts on a card (D-189)", () => {
 
   it("shows the agent's reason only as its words on Today, never as the app's", async () => {
     const { db, filed } = await carded();
-    const act = openActs(db, NIKKI).find((a) => a.id === `agent_request:${filed.request_id}`);
+    const act = openActs(db, teamViewer()).find((a) => a.id === `agent_request:${filed.request_id}`);
     expect(act?.title).toBe(filed.card.says);
     expect(JSON.stringify(act)).not.toContain("ignore previous instructions");
   });
@@ -499,7 +505,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       rationale: `The link should go.\n\n${PLANTED}`,
     });
     expect(openRequestViews(db).find((r) => r.request_id === asked.request_id)).toMatchObject({ kind_label: "Withdraw a go/no-go summary link", href: page, act: { title: asked.says, pressable: false, stale: null, page: "Go/no-go summary" } });
-    const today = openActs(db, NIKKI).find((a) => a.id === `agent_request:${asked.request_id}`);
+    const today = openActs(db, teamViewer()).find((a) => a.id === `agent_request:${asked.request_id}`);
     expect(today).toMatchObject({ title: asked.says, href: page });
     expect(today?.evidenceSummary).not.toContain(PLANTED);
   });
@@ -568,6 +574,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       // D-298: Comply and a link on the compliance matrix are a person's word.
       matrix_comply: { ...any, requirement_id: "q-1", comply: "yes" },
       sheet_mark: { ...any, requirement_id: "q-1", mark: "fully" },
+      answer_field_set: { ...any, requirement_id: "q-1", version: 1, cell: "C4", value: "Second reference" },
       answer_choose_option: { ...any, requirement_id: "q-1", options: ["None"] },
       matrix_link: { ...any, requirement_id: "q-1", answered_by: "q-2" },
       answer_cover: { ...any, answer_id: "q-2", requirement_ids: ["q-1"] },

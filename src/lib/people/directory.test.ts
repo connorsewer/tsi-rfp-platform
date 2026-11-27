@@ -6,10 +6,10 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { routeToOwner } from "@/lib/review/sme";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { openActs } from "@/lib/today/acts";
 import { questionCover } from "@/lib/write/owners";
 import { addPerson, addSubjectArea, coverFor, pickerRoster, directoryGaps, directoryView, leaversWithWork, markLeft, markRejoined, nameSubjectPerson, removeSubjectArea, renameSubjectArea, setAreaPerson, setAway, updatePerson, whoLeft } from "./directory";
+import { teamViewer, viewerOf } from "@/lib/today/viewer";
 
 const NOW = new Date("2026-09-23T15:00:00Z");
 const NIKKI = "nikki.parker";
@@ -110,10 +110,10 @@ describe("gaps and leavers", () => {
     const [l] = leaversWithWork(db);
     expect(l).toMatchObject({ name: "Lee Left", questions: [{ requirement_id: q.requirement_id }], sme_questions: 0, successor: { person_id: shivam.person_id } });
 
-    const acts = openActs(db, DEMO_ACTOR_ID, NOW).filter((a) => a.kind === "directory_gaps");
+    const acts = openActs(db, teamViewer(), NOW).filter((a) => a.kind === "directory_gaps");
     expect(acts).toHaveLength(1);
     expect(acts[0]).toMatchObject({ title: "Fill 1 gap in the expert directory", objectLabel: "People · 1 person left", priority: "milestone_delay", formKind: "directory_gaps" });
-    expect(openActs(db, "someone.else", NOW).some((a) => a.kind === "directory_gaps")).toBe(false);
+    expect(openActs(db, viewerOf({ actor_id: "someone.else" }), NOW).some((a) => a.kind === "directory_gaps")).toBe(false);
   });
 });
 

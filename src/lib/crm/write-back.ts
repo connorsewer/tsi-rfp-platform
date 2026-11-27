@@ -13,6 +13,7 @@ import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { PASS_REASONS } from "@/lib/crm/pass-reasons";
 import { momentWords } from "@/lib/format/date";
 import { storedInstant } from "@/lib/time/zone";
+import { emailKey } from "@/lib/people/email";
 
 /**
  * D-139 phase 2: the app writes its own fields back to the CRM, so nobody copies a stage, a date
@@ -411,7 +412,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
   const reasons = passReasons(db, ids);
   const persons = new Map(db.select({ id: people.person_id, name: people.name, email: people.email }).from(people).all().map((p) => [p.id, p]));
   const userById = new Map(users.map((u) => [u.id, u]));
-  const userByEmail = new Map(users.filter((u) => u.email).map((u) => [u.email!.toLowerCase(), u]));
+  const userByEmail = new Map(users.filter((u) => u.email).map((u) => [emailKey(u.email!), u]));
 
   const out: CrmWriteRow[] = [];
   for (const l of linked) {
@@ -483,7 +484,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
     const person = (f: Field, person_id: string | null | undefined) => {
       const p = person_id ? persons.get(person_id) : undefined;
       if (!p) return;
-      const u = p.email ? userByEmail.get(p.email.toLowerCase()) : undefined;
+      const u = p.email ? userByEmail.get(emailKey(p.email)) : undefined;
       if (u) wantOwned(f, u.id, u.name, { user: true });
       else wantOwned(f, "", p.name, { note: users.length ? `No CRM user has ${p.name}'s email, so it is not written` : "The CRM's users were not read, so it is not written" });
     };

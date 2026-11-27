@@ -85,7 +85,8 @@ import { departmentReminders, openItems, reminderText as departmentReminderText,
 import { copyDepartmentReminder } from "@/app/people/departments/actions";
 import { newExpertPageAction } from "@/app/settings/people/actions";
 import { signInOn, TEAM_QUEUE } from "@/lib/shell/actor";
-import { asViewer, doneToday, nextDueDate, type Act, type DoneAct, type Viewer } from "@/lib/today/acts";
+import { doneToday, nextDueDate, type Act, type DoneAct } from "@/lib/today/acts";
+import { isViewerId, type Viewer } from "@/lib/today/viewer";
 import { TODAY_VIEWS, facetKey, todayQueue } from "@/lib/today/queue";
 import { answersInReview, confirmFieldsDetail, gatesToDecide, intakeQueue, libraryReviewQueue } from "@/lib/today/detail";
 import { deadlineState } from "@/lib/rfp/deadline-state";
@@ -154,7 +155,7 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
 /** Acts that send a writer to write: the pane shows the RFP's brief beside them. */
 const WRITING_ACTS = new Set<Act["kind"]>(["draft_assigned", "section_returned"]);
 
-function ActDetail({ act, now, actor, actorId, personId, nextHref, canAddPeople = false, viewer, acts }: { act: Act; now: Date; actor: string; actorId: string; personId: string; nextHref: string; canAddPeople?: boolean; viewer: string | Viewer; acts: Act[] }) {
+function ActDetail({ act, now, actor, actorId, personId, nextHref, canAddPeople = false, viewer, acts }: { act: Act; now: Date; actor: string; actorId: string; personId: string; nextHref: string; canAddPeople?: boolean; viewer: Viewer; acts: Act[] }) {
   const db = getDb();
   const frame = act.rfpId ? rfpFrame(db, act.rfpId) : null;
   const head = <DetailHead act={act} frame={frame} now={now} />;
@@ -339,8 +340,7 @@ function ActDetail({ act, now, actor, actorId, personId, nextHref, canAddPeople 
   }
   if (act.formKind === "remind_expert") {
     // D-304: this person's reminders; the "more" row holds the ones past the first few.
-    const v = asViewer(viewer);
-    const mine = v.ids.includes(TEAM_QUEUE) ? expertReminders(db, now) : remindersFor(db, v.ids, now);
+    const mine = isViewerId(viewer, TEAM_QUEUE) ? expertReminders(db, now) : remindersFor(db, viewer.ids, now);
     const shownIds = new Set(acts.filter((a) => a.kind === "remind_expert" && a.id !== "remind_expert:more").map((a) => a.id));
     const picked = act.id === "remind_expert:more" ? mine.filter((r) => !shownIds.has(`remind_expert:${r.person_id}`)) : mine.filter((r) => `remind_expert:${r.person_id}` === act.id);
     const sender = senderName(db, { actor_id: actorId, person_id: personId });
@@ -358,10 +358,9 @@ function ActDetail({ act, now, actor, actorId, personId, nextHref, canAddPeople 
   }
   if (act.formKind === "remind_department") {
     // D-409: this person's late items with one department; the message covers every open item with it, as its page does.
-    const v = asViewer(viewer);
-    const team = v.ids.includes(TEAM_QUEUE);
+    const team = isViewerId(viewer, TEAM_QUEUE);
     const department_id = act.id.slice("remind_department:".length);
-    const r = departmentReminders(db, { viewer: team ? null : v.ids[v.ids.length - 1], now }).find((x) => x.department_id === department_id && (team || v.ids.includes(x.remind)));
+    const r = departmentReminders(db, { viewer: team ? null : viewer.ids[viewer.ids.length - 1], now }).find((x) => x.department_id === department_id && (team || isViewerId(viewer, x.remind)));
     if (r) {
       const all = openItems(db, { viewer: team ? null : actorId, department_id, now });
       const sender = senderName(db, { actor_id: actorId, person_id: personId });

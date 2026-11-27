@@ -1,0 +1,77 @@
+{
+ "key": "5c916774831402bb1f859a27911e303f",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_050150cf55010eba006b0897a16c9087d1918767a78235e5b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_050150cf55010eba006b0897a16c9087d1918767a78235e5b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_050150cf55010eba006b0897a16c9087d1918767a78235e5b2",
+   "delta": "I drafted the question for Xena Patel about whether TSI gets consent before recording calls in two-party consent states. It is waiting for approval on Expert questions. Undo this turn reverses the draft. [[⟨id:26⟩]]\n\nPress the card to approve sending it to Xena. It will be due Thursday, October 8. [[⟨id:26⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_050150cf55010eba006b0897a16c9087d1918767a78235e5b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_050150cf55010eba006b0897a16c9087d1918767a78235e5b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23701,
+     "noCache": 3,
+     "cacheRead": 23453,
+     "cacheWrite": 245
+    },
+    "outputTokens": {
+     "total": 107,
+     "text": 107,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23701,
+     "input_tokens_details": {
+      "cache_write_tokens": 245,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 245
+      },
+      "cached_tokens": 23453
+     },
+     "output_tokens": 107,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23808
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_050150cf55010eba006b0897a0679487d195420e62fe73bc26",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

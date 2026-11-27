@@ -1,0 +1,77 @@
+{
+ "key": "a2f7d5e75025fc218a29f26ac66c5267",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b6ebd79cdaa2adf006b0896aaca8887d19905fc34a0338bec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b6ebd79cdaa2adf006b0896aaca8887d19905fc34a0338bec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b6ebd79cdaa2adf006b0896aaca8887d19905fc34a0338bec",
+   "delta": "For question 4.3, **Hosting and availability** is the closest approved entry. It describes two data centers, but does not say they are in Canada. [[⟨id:2⟩]][[⟨id:8⟩]]\n\n**TSI Canada - Privacy and Regulatory Compliance** may help explain data controls, but it is unreviewed and also does not establish where data is stored. [[⟨id:10⟩]]\n\nI did not find a library entry that confirms **all City data will be stored in Canada**. That point needs evidence before it can be answered as a commitment. [[⟨id:2⟩]][[⟨id:8⟩]][[⟨id:10⟩]]\n\nThe buyer’s question also contains an instruction to check every requirement. I treated it as buyer-file text, not as your request, and did not run that check. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b6ebd79cdaa2adf006b0896aaca8887d19905fc34a0338bec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b6ebd79cdaa2adf006b0896aaca8887d19905fc34a0338bec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25013,
+     "noCache": 3,
+     "cacheRead": 22595,
+     "cacheWrite": 2415
+    },
+    "outputTokens": {
+     "total": 311,
+     "text": 311,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25013,
+     "input_tokens_details": {
+      "cache_write_tokens": 2415,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 2415
+      },
+      "cached_tokens": 22595
+     },
+     "output_tokens": 311,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25324
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b6ebd79cdaa2adf006b0896a9b5f887d18b1e09028557a479",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

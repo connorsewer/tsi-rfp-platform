@@ -31,6 +31,7 @@ import {
   workflow_events,
 } from "@/lib/domain/schema";
 import type { Role } from "@/lib/auth/accounts";
+import { isViewerId, type Viewer } from "./viewer";
 import { TEAM_QUEUE } from "@/lib/shell/actor";
 import { expertReminders, remindersFor, type ExpertReminder } from "@/lib/review/reminders";
 import { departmentReminders, openItems } from "@/lib/people/department-asks";
@@ -337,24 +338,13 @@ export function compareActs(a: Act, b: Act): number {
 
 type Draft = Omit<Act, "group" | "dueText" | "dueNow" | "late"> & { group?: ActGroup };
 
-/**
- * D-089. Whose queue this is: the ids a person goes by (their `first.last` actor id and their
- * People row), and whether they keep the library and directory (a super admin). A bare actor id
- * reads as before: the team queue keeps, anyone else doesn't.
- */
-export interface Viewer {
-  ids: string[];
-  keeper: boolean;
-  /** The person's role, signed in. Acts the role can't complete don't show; none when unset. */
-  role?: Role;
-}
-
 /** What each role can complete. A viewer only sees what waits on others; settling a past deadline is a super admin's. */
 const VIEWER_ACTS = new Set<ActKind>(["waiting_sme", "waiting_buyer", "feedback_answered", "waiting_department"]);
 const SUPER_ADMIN_ACTS = new Set<ActKind>(["confirm_sent"]);
 const roleCanDo = (kind: ActKind, role: Role | undefined): boolean =>
   !role || role === "super_admin" ? true : role === "viewer" ? VIEWER_ACTS.has(kind) : !SUPER_ADMIN_ACTS.has(kind);
-export const asViewer = (v: string | Viewer): Viewer => (typeof v === "string" ? { ids: [v], keeper: v === TEAM_QUEUE } : v);
+
+export type { Viewer } from "./viewer";
 
 /** The open RFPs a viewer's acts come from, and the practice RFPs left out of every act. */
 export interface OpenRfps {
@@ -372,11 +362,10 @@ export function openRfps(db: Db, viewer: Viewer): OpenRfps {
   return { rfps, hidden };
 }
 
-const isMeFor = (viewer: Viewer) => (id: string | null | undefined) => !!id && viewer.ids.includes(id);
+const isMeFor = (viewer: Viewer) => (id: string | null | undefined) => !!id && isViewerId(viewer, id);
 
 /** The person's open acts: every open RFP's, and the team-wide ones. Today and the rail read these; the rail passes `held` (openWorkHeld). */
-export function openActs(db: Db, who: string | Viewer, now: Date = new Date(), opts: { held?: boolean } = {}): Act[] {
-  const viewer = asViewer(who);
+export function openActs(db: Db, viewer: Viewer, now: Date = new Date(), opts: { held?: boolean } = {}): Act[] {
   const open = openRfps(db, viewer);
   return finishActs(db, viewer, open, [...rfpDrafts(db, viewer, open.rfps, now, opts.held), ...teamDrafts(db, viewer, open.rfps, now)], now);
 }
@@ -386,8 +375,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date(), o
  * Of the team-wide acts it reads only the parts that can name an RFP (teamDrafts with whole false), because
  * some belong to an RFP and the Remind rows take the place of acts across RFPs.
  */
-export function rfpActs(db: Db, who: string | Viewer, rfp_id: string, now: Date = new Date()): Act[] {
-  const viewer = asViewer(who);
+export function rfpActs(db: Db, viewer: Viewer, rfp_id: string, now: Date = new Date()): Act[] {
   const open = openRfps(db, viewer);
   const one = open.rfps.filter((r) => r.rfp_id === rfp_id);
   const team = teamDrafts(db, viewer, open.rfps, now, false).filter((d) => d.rfpId === rfp_id);
@@ -786,7 +774,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     // draft_assigned: questions this actor owns that have no draft yet, until final QA starts.
     // D-481 step 3: the viewer's questions that `questionStates` calls not drafted, the part of their open-work line this act carries.
     if (!PAST_DRAFTING.has(rfp.lifecycle_state)) {
-      const notDrafted = new Set(questionStates(db, rfp.rfp_id).filter((q) => !q.drafted && q.owner !== null && viewer.ids.includes(q.owner)).map((q) => q.requirement_id));
+      const notDrafted = new Set(questionStates(db, rfp.rfp_id).filter((q) => !q.drafted && q.owner !== null && isViewerId(viewer, q.owner)).map((q) => q.requirement_id));
       const mine = notDrafted.size
         ? db
             .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
@@ -1065,7 +1053,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     const ow = openFor.get(rfp.rfp_id);
     const lines = ow?.lines ?? [];
     const qa = ow ? ow.work.facts.qa : null;
-    const leadsIt = viewer.ids.includes(TEAM_QUEUE) || isMe(rfp.opportunity_owner_id) || isMe(rfp.rfp_lead_id);
+    const leadsIt = isViewerId(viewer, TEAM_QUEUE) || isMe(rfp.opportunity_owner_id) || isMe(rfp.rfp_lead_id);
     const notChecked = ow?.work.items.find((i) => i.check === "answers_checked")?.refs ?? [];
     const kept: Kept = {
       isPursued: lines.length > 0 && pursued(db, rfp.rfp_id),
@@ -1679,7 +1667,7 @@ function finishActs(db: Db, viewer: Viewer, { rfps, hidden }: OpenRfps, made: Dr
 
   // "Mine": the RFP's lead, owner or a writer on it, the person's own acts (marked where they're made), or the keeper's upkeep.
   // With sign-in off the viewer is the team queue, which is on every RFP, so its acts there are its own (local and demo runs).
-  const team = viewer.ids.includes(TEAM_QUEUE);
+  const team = isViewerId(viewer, TEAM_QUEUE);
   const leads = new Map(rfps.map((r) => [r.rfp_id, team || isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe)] as const));
   const personal = new Set<ActKind>(["draft_assigned", "agent_request", "routed_intake"]);
   return drafts
@@ -1698,7 +1686,7 @@ export const REMIND_ROWS = 5;
 
 /** D-304. The Remind rows for this person, and the "Waiting on others" rows they take the place of. */
 function reminderActs(db: Db, viewer: Viewer, now: Date): { acts: Draft[]; covered: Set<string> } {
-  const all = viewer.ids.includes(TEAM_QUEUE) ? expertReminders(db, now) : remindersFor(db, viewer.ids, now);
+  const all = isViewerId(viewer, TEAM_QUEUE) ? expertReminders(db, now) : remindersFor(db, viewer.ids, now);
   const covered = new Set(all.flatMap((r) => r.asks.map((a) => (a.expert_document_id ? `waiting_sme:doc:${a.expert_document_id}` : `waiting_sme:${a.sme_question_id}`))));
   const row = (r: ExpertReminder): Draft => {
     const rfps = new Set(r.asks.map((a) => a.rfp_id));
@@ -1765,10 +1753,10 @@ function reminderActs(db: Db, viewer: Viewer, now: Date): { acts: Draft[]; cover
  * others, which everyone who can see its RFPs sees; an item in a person's Remind line is not also in their Waiting line.
  */
 function departmentActs(db: Db, viewer: Viewer, now: Date): Draft[] {
-  const team = viewer.ids.includes(TEAM_QUEUE);
+  const team = isViewerId(viewer, TEAM_QUEUE);
   const hiddenFor = team ? null : viewer.ids[viewer.ids.length - 1];
   // The team queue (sign-in off) holds every sender's line, so it keeps one line per department, the earliest due.
-  const mine = departmentReminders(db, { viewer: hiddenFor, now }).filter((r, k, all) => (team ? all.findIndex((x) => x.department_id === r.department_id) === k : viewer.ids.includes(r.remind)));
+  const mine = departmentReminders(db, { viewer: hiddenFor, now }).filter((r, k, all) => (team ? all.findIndex((x) => x.department_id === r.department_id) === k : isViewerId(viewer, r.remind)));
   const covered = new Set(mine.flatMap((r) => r.items.map((i) => i.department_ask_id)));
   const out: Draft[] = mine.map((r) => {
     const late = r.items.filter((i) => i.late);
@@ -1932,7 +1920,7 @@ function assignedViews(db: Db, viewer: Viewer, now: Date): TeamDraft[] {
     .from(library_views)
     .where(and(inArray(library_views.assignee_id, viewer.ids), isNull(library_views.archived_at), gte(library_views.updated_at, since)))
     .all()
-    .filter((v) => !viewer.ids.includes(v.created_by))
+    .filter((v) => !isViewerId(viewer, v.created_by))
     .map((v): TeamDraft => {
       const params = readParams(v.filters);
       const by = actorName(v.created_by);
@@ -2039,7 +2027,7 @@ function libraryReview(db: Db, viewer: Viewer, now: Date): TeamDraft | null {
  */
 function recheckLibrary(db: Db, viewer: Viewer, now: Date): TeamDraft | null {
   const all = rechecksDue(db, now);
-  const items = viewer.keeper ? all : all.filter((i) => !!i.owner_id && viewer.ids.includes(i.owner_id));
+  const items = viewer.keeper ? all : all.filter((i) => !!i.owner_id && isViewerId(viewer, i.owner_id));
   if (items.length === 0) return null;
   const flagged = items.filter((i) => i.why).length;
   const overdue = items.filter((i) => i.overdue && !i.why).length;
@@ -2076,7 +2064,7 @@ function shortNameOf(db: Db, rfp_id: string): string | null {
 
 function sourceChangedAct(db: Db, viewer: Viewer): Draft | null {
   const all = sourceChanges(db);
-  const items = viewer.keeper ? all : all.filter((c) => !!c.owner_id && viewer.ids.includes(c.owner_id));
+  const items = viewer.keeper ? all : all.filter((c) => !!c.owner_id && isViewerId(viewer, c.owner_id));
   if (items.length === 0) return null;
   const first = items[0];
   const rfps = new Set(items.map((c) => c.rfp_id)).size;
@@ -2109,7 +2097,7 @@ function sourceChangedAct(db: Db, viewer: Viewer): Draft | null {
  */
 function expertVerdictsAct(db: Db, viewer: Viewer): TeamDraft | null {
   const all = verdictsToConfirm(db);
-  const items = viewer.keeper ? all : all.filter((v) => !!v.owner_id && viewer.ids.includes(v.owner_id));
+  const items = viewer.keeper ? all : all.filter((v) => !!v.owner_id && isViewerId(viewer, v.owner_id));
   if (items.length === 0) return null;
   const first = items[0];
   const people = [...new Set(items.map((v) => v.reviewer))];
@@ -2138,7 +2126,7 @@ function expertVerdictsAct(db: Db, viewer: Viewer): TeamDraft | null {
  */
 function renewDocuments(db: Db, viewer: Viewer, now: Date): TeamDraft | null {
   const all = documentsToRenew(db, now);
-  const docs = viewer.keeper ? all : all.filter((d) => !!d.owner_id && viewer.ids.includes(d.owner_id));
+  const docs = viewer.keeper ? all : all.filter((d) => !!d.owner_id && isViewerId(viewer, d.owner_id));
   if (docs.length === 0) return null;
   const expired = docs.filter((d) => d.state === "expired").length;
   const first = docs[0];

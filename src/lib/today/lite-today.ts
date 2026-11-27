@@ -6,8 +6,8 @@ import { deadlineState } from "@/lib/rfp/deadline-state";
 import { startCount } from "@/lib/rfp/tab-counts";
 import { readInstant } from "@/lib/time/zone";
 import { practiceIds } from "@/lib/tour/practice-scope";
-import { TEAM_QUEUE } from "@/lib/shell/actor";
-import { asViewer, isMyMove, isReminder, openRfps, type Act } from "./acts";
+import { peopleViewer, teamViewer } from "./viewer";
+import { isMyMove, isReminder, openRfps, type Act } from "./acts";
 
 /**
  * Signet Lite Today (overnight plan item 7). The open RFPs a person writes or owns, soonest due first, each with its
@@ -56,9 +56,11 @@ const due = (r: { submission_deadline: string | null; submission_timezone: strin
 export function liteToday(db: Db, person_ids: string[] | null, acts: Act[], now: Date = new Date()): LiteToday {
   const team = person_ids === null;
   const mineIds = new Set(person_ids ?? []);
+  // Keeper false on purpose: Lite lists a super admin's own RFPs and acts, not the library's upkeep.
+  const viewer = team ? teamViewer() : peopleViewer(person_ids);
   const practice = practiceIds(db);
   // The same open RFPs as Full Today: no CRM pipeline bids nobody has worked, and the person's own practice RFP kept.
-  const rfps = openRfps(db, team ? asViewer(TEAM_QUEUE) : { ids: person_ids, keeper: false })
+  const rfps = openRfps(db, viewer)
     // A practice RFP left in that list is the person's own (D-132), so it counts as one they own.
     .rfps.map((r) => ({ r, writes: r.proposal_writer_ids.some((id) => mineIds.has(id)), owns: practice.has(r.rfp_id) || [r.opportunity_owner_id, r.rfp_lead_id].some((id) => !!id && mineIds.has(id)) }))
     .filter((x) => team || x.writes || x.owns)
@@ -66,7 +68,7 @@ export function liteToday(db: Db, person_ids: string[] | null, acts: Act[], now:
     .sort((a, b) => due(a.r) - due(b.r));
   const rows = rfps.map(({ r }): LiteTodayRow => {
     const start = startCount(db, r.rfp_id).total;
-    const status = chainStatus(db, r.rfp_id, team ? "team" : { ids: person_ids, keeper: false }, now, acts);
+    const status = chainStatus(db, r.rfp_id, viewer, now, acts);
     const due = deadlineState(r.submission_deadline, r.submission_timezone, now);
     const left = due ? due.words : null;
     if (status.waiting) {

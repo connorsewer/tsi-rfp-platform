@@ -1,0 +1,77 @@
+{
+ "key": "77dad2d50d2db51517e2349671c45656",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03159551244d8ce1006b085c259b7887d1ade52c173b5a2276",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03159551244d8ce1006b085c259b7887d1ade52c173b5a2276",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03159551244d8ce1006b085c259b7887d1ade52c173b5a2276",
+   "delta": "The **Form of Proposal (Appendix B)** needs a signature and must go in with the bid. [[⟨id:15⟩]]\n\nThe successful proponent will also need to sign the City’s **non-disclosure agreement**. That is a later requirement, not a form listed for submission with the bid. [[⟨id:15⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03159551244d8ce1006b085c259b7887d1ade52c173b5a2276",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03159551244d8ce1006b085c259b7887d1ade52c173b5a2276",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20427,
+     "noCache": 3,
+     "cacheRead": 19740,
+     "cacheWrite": 684
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20427,
+     "input_tokens_details": {
+      "cache_write_tokens": 684,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 684
+      },
+      "cached_tokens": 19740
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20541
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03159551244d8ce1006b085c242abc87d1aa9f223647b00e48",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
