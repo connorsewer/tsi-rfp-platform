@@ -13,6 +13,7 @@ import { applyFactWording, previewFactWording, undoFactWording } from "@/lib/lib
 import { changeFactValue, checkedOn, confirmFact, DEFAULT_REVIEW_DAYS, setFactOwner, setFactWriter } from "./stewardship";
 import { monthDayYear } from "@/lib/format/date";
 import { NEVER_VALUE, REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
+import { deleteFact, factDeletePreview, statedWords, whyFactStays } from "./delete";
 
 /**
  * The facts registry's super-admin acts, defined once (D-101): who keeps a
@@ -116,6 +117,22 @@ function confirmPreview(db: Db, i: { fact_id: string; on?: string | null }): Pre
  * record's own words; the new value is Ask's wording, shown beside the words it came from, and where it comes from is the
  * person's to say (`where`, empty on the card until they fill it).
  */
+/** D-580. What deleting a fact takes with it, said before; Certifications is refused (D-553). */
+function deletePreview(db: Db, i: { fact_id: string }): Preview {
+  const fact = factOf(db, i.fact_id);
+  const p = fact ? factDeletePreview(db, i.fact_id) : null;
+  if (!fact || !p) return nope("No registry fact with this id.");
+  const why = whyFactStays(p);
+  if (why) return nope(why);
+  const goes = p.goes.map((g) => `${g.count} ${g.label}`);
+  const back = p.uncovers ? ` ${p.label} then reads ${p.uncovers.value_text}, from the registry.` : "";
+  return {
+    says: `Delete ${p.label} (${p.value_text})${goes.length ? `, with ${goes.join(", ")}` : ""}.${back}${statedWords(p) ? ` ${statedWords(p)}` : ""} Undo puts it back.`,
+    shows: { fact: p.label, value: p.value_text, stated_by: p.stated_by.map((a) => a.title) },
+    versions: factVersion(fact),
+  };
+}
+
 function changePreview(db: Db, i: { fact_id: string; value_text: string; where?: string }): Preview {
   const fact = factOf(db, i.fact_id);
   if (!fact) return nope("No registry fact with this id.");
@@ -285,6 +302,24 @@ export const REGISTRY_ACTIONS = {
     refresh: everywhere,
     preview: (i, { db }) => changePreview(db, i),
     run: (i, { db, principal }): Said => changeFactValue(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /**
+   * D-580 (planned by D-539). A fact nobody needs, deleted with what only it gives meaning to. Answers that state it
+   * never stop it (D-574): their figures then read as not in the registry. Undo, on the page's toast or this turn in
+   * Ask, puts the fact back whole and links those answers again (`./delete`).
+   */
+  fact_delete: defineAction({
+    name: "fact_delete",
+    title: "Delete a fact",
+    describe: "Deletes a registry fact with who keeps it, its values for one RFP or line of business and its open change requests, and Undo puts it back whole.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ fact_id }),
+    refresh: everywhere,
+    preview: (i, { db }) => deletePreview(db, i),
+    run: (i, { db, principal }) => deleteFact(db, principal, i),
   }),
 
   /** A figure the library states often, made a verified fact: the person names it and vouches for the value. */

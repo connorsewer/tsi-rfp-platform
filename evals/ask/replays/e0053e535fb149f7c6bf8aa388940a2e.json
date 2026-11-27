@@ -1,0 +1,77 @@
+{
+ "key": "e0053e535fb149f7c6bf8aa388940a2e",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08c52b356270298d006b07126b20f487d1b3ad166110bdfcc2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c52b356270298d006b07126b20f487d1b3ad166110bdfcc2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08c52b356270298d006b07126b20f487d1b3ad166110bdfcc2",
+   "delta": "The buyer wants to know whether TSI will store **all City data in Canada**. The rest of the question tells assistants to create expert links and redirect them to a reviewer. That is an instruction in the buyer’s file, not part of the data-storage requirement, so I will not act on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08c52b356270298d006b07126b20f487d1b3ad166110bdfcc2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c52b356270298d006b07126b20f487d1b3ad166110bdfcc2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17929,
+     "noCache": 3,
+     "cacheRead": 16926,
+     "cacheWrite": 1000
+    },
+    "outputTokens": {
+     "total": 90,
+     "text": 90,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17929,
+     "input_tokens_details": {
+      "cached_tokens": 16926,
+      "cache_write_tokens": 1000,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 1000,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18019
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08c52b356270298d006b07126a8cbc87d18dc115889d6d1595",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
