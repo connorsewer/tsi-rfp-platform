@@ -5,16 +5,17 @@ import { REVERSERS } from "@/lib/actions/reversers";
 import { openDb } from "@/lib/domain/db";
 import { people, requirement_links, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { outline, rowIds } from "@/lib/response/outline";
+import { linkMatrixRow } from "@/lib/export/matrix";
 import { applyOutlineOps } from "@/lib/response/outline-ops";
-import { proposeFromRead } from "./outline-apply";
+import { outlineOpsFor, proposeFromRead } from "./outline-apply";
 import type { OutlineDeliverable, OutlineItem } from "./outline-read";
 
-const NIKKI: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "button", correlation_id: "c-1" };
-const JOB: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "task", correlation_id: "c-2" };
+const WRITER: Principal = { person_id: "p-writer", actor_id: "writer.one", role: "writer", via: "button", correlation_id: "c-1" };
+const JOB: Principal = { person_id: "p-writer", actor_id: "writer.one", role: "writer", via: "task", correlation_id: "c-2" };
 
 function setup() {
   const db = openDb(":memory:");
-  db.insert(people).values({ person_id: NIKKI.actor_id, name: "Nikki Parker" }).onConflictDoNothing().run();
+  db.insert(people).values({ person_id: WRITER.actor_id, name: "Writer One" }).onConflictDoNothing().run();
   const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "Toll recovery", issuer_name: "Authority", lifecycle_state: "drafting" }).returning().get().rfp_id;
   let n = 0;
   const row = (kind: "question" | "heading" | "instruction", text: string, label: string) =>
@@ -88,7 +89,7 @@ describe("proposeFromRead (D-567 stage 4)", () => {
     const before = outline(db, rfp_id);
     proposeFromRead(db, JOB, rfp_id, readOf(ids), () => null);
     const ev = db.select().from(workflow_events).where(eq(workflow_events.event_type, "outline.changed")).all().at(-1)!;
-    REVERSERS["outline.changed"]!(db, ev, { principal: NIKKI, undoes_turn: "turn-1" });
+    REVERSERS["outline.changed"]!(db, ev, { principal: WRITER, undoes_turn: "turn-1" });
     expect(outline(db, rfp_id).deliverables.map((d) => d.items.map((i) => [i.id, i.parent_id]))).toEqual(before.deliverables.map((d) => d.items.map((i) => [i.id, i.parent_id])));
     expect(linkedTo(db, rfp_id, ids.qB)).toEqual([]);
   });
@@ -96,7 +97,7 @@ describe("proposeFromRead (D-567 stage 4)", () => {
   it("never moves an answer a person set out", () => {
     const { db, rfp_id, ids } = setup();
     const d = outline(db, rfp_id).deliverables[0].id;
-    expect(applyOutlineOps(db, NIKKI, { rfp_id, ops: [{ op: "move", item: { id: rowIds.answer(ids.qD) }, parent: { id: rowIds.section(ids.tabA) }, position: 0 }] }).ok).toBe(true);
+    expect(applyOutlineOps(db, WRITER, { rfp_id, ops: [{ op: "move", item: { id: rowIds.answer(ids.qD) }, parent: { id: rowIds.section(ids.tabA) }, position: 0 }] }).ok).toBe(true);
     const was = outline(db, rfp_id).deliverables[0].items.find((i) => i.id === rowIds.answer(ids.qD))!;
     expect(was.by).toBe("person");
     proposeFromRead(db, JOB, rfp_id, readOf(ids), () => null);
@@ -110,5 +111,41 @@ describe("proposeFromRead (D-567 stage 4)", () => {
     const again = proposeFromRead(db, JOB, rfp_id, readOf(ids), () => null);
     expect(again.ok).toBe(false);
     expect(again.message).toMatch(/Nothing changed/);
+  });
+  it("on a first read sets out the whole read, even when a person linked a row before the outline was stored", () => {
+    const { db, rfp_id, ids } = setup();
+    expect(linkMatrixRow(db, WRITER, { rfp_id, requirement_id: ids.shallB, answered_by: ids.qB }).ok).toBe(true);
+    expect(proposeFromRead(db, JOB, rfp_id, readOf(ids), () => null).ok).toBe(true);
+    const narrative = outline(db, rfp_id).deliverables[0].items;
+    expect(narrative.some((i) => i.kind === "fixed_part" && i.fixed_type === "title_page")).toBe(true);
+  });
+
+  it("matches a fixed part a document can hold more than one of by its words, and never reuses one twice", () => {
+    const stored = (id: string, words: string, fixed_type: "form" | "other", position: number) => ({
+      id, parent_id: null, position, kind: "fixed_part" as const, words, label: null, print_words: true, fixed_type, requirement_id: null, level: null, inside: null, bullet: false, joined: false, covers: [], by: "rows" as const,
+    });
+    const current = {
+      rfp_id: "r",
+      stored: false,
+      deliverables: [{ id: "n:r", kind: "narrative_word" as const, name: "Response", source_package_item_id: null, items: [stored("fa", "Form A", "form", 0), stored("fb", "Form B", "form", 1), stored("po", "Pricing form", "other", 2)] }],
+    };
+    const read: OutlineDeliverable[] = [
+      {
+        id: "D1",
+        kind: "narrative_word",
+        name: "Response",
+        file: null,
+        said_in: [],
+        items: [
+          item("x", { kind: "fixed_part", fixed_type: "form", words: "Form A" }),
+          item("y", { kind: "fixed_part", fixed_type: "form", words: "Form B", order: 1 }),
+          item("z", { kind: "fixed_part", fixed_type: "other", words: "Signature page", order: 2 }),
+        ],
+      },
+    ];
+    const plan = outlineOpsFor(read, current, new Map(), () => null);
+    expect([plan.reused, plan.added]).toEqual([2, 1]);
+    expect(plan.ops.filter((o) => o.op === "move").map((o) => (o.op === "move" && "id" in o.item ? o.item.id : null))).toEqual(["fa", "fb"]);
+    expect(plan.ops.find((o) => o.op === "add")).toMatchObject({ words: "Signature page", fixed_type: "other" });
   });
 });

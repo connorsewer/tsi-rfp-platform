@@ -4,7 +4,7 @@ import type { OutlineDeliverable, OutlineItem } from "./outline-read";
  * D-567 stage 4. What Signet proposes from a stored outline read, as plain data the outline's own
  * steps apply. A person's outline wins: rows a standing link already places with an answer are never
  * proposed again, so Read again proposes only answers for rows nothing covers yet, with the sections
- * that hold them. On a first read nothing is covered, so the whole read is proposed.
+ * that hold them. A first read (nothing stored yet) proposes the whole read, less the rows already placed.
  *
  * The result is a tree with unique ids per deliverable, and siblings numbered 0, 1, 2 in the order
  * the read gave, so each item is one add at one position.
@@ -21,10 +21,10 @@ export interface OutlineProposal {
 /** Items that place rows: an answer, or a grid the buyer's rows are filled in. */
 const places = (i: OutlineItem) => i.kind === "answer" || i.kind === "grid";
 
-export function proposeOutline(deliverables: OutlineDeliverable[], covered: ReadonlySet<string>): OutlineProposal {
+/** `firstRead`: the outline is not stored yet. Links a person made before then never make it a Read again. */
+export function proposeOutline(deliverables: OutlineDeliverable[], covered: ReadonlySet<string>, firstRead: boolean): OutlineProposal {
   let repeated = 0;
   const kept = new Set<string>();
-  const firstRead = covered.size === 0;
   const out: OutlineDeliverable[] = [];
 
   for (const d of deliverables) {

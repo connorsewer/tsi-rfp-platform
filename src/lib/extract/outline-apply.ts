@@ -13,7 +13,8 @@ import type { OutlineDeliverable, OutlineItem } from "./outline-read";
  * D-567 stage 4. Signet's outline proposal written into the RFP's outline as one change, all or
  * none, that one Undo takes back. It builds on the outline as it stands:
  * - an answer reuses the item that already holds its question's draft, and a section or fixed part
- *   reuses one of the same words or type in the same document, so nothing is set out twice;
+ *   reuses one of the same words in the same document, or a fixed part one of the same type when a
+ *   document holds only one of that type (a title page, a matrix), so nothing is set out twice;
  * - an item a person or Ask set out (`by: "person"`) is never moved, retyped or uncovered: Signet
  *   only adds rows to it;
  * - once the outline is stored, what is in it stays where it is, and new items go after the items
@@ -45,6 +46,9 @@ export function sameWords(a: string, b: string): boolean {
   const y = norm(b);
   return !!x && !!y && (x === y || x.endsWith(` ${y}`) || y.endsWith(` ${x}`));
 }
+
+/** Fixed part types a document can hold more than one of: these match only by their words. */
+const MANY = new Set<FixedPartType>(["other", "form", "exhibit", "attachment", "lead_in", "page_break"]);
 
 /** A position past the end: `applyOutlineOps` puts the item after its siblings. */
 const AFTER = 1_000_000;
@@ -102,7 +106,8 @@ export function outlineOpsFor(proposal: OutlineDeliverable[], current: Outline, 
           const found =
             kind === "answer" && question
               ? answerFor.get(question)
-              : here.find((x) => x.kind === kind && (kind === "fixed_part" ? x.fixed_type === fixed_type : sameWords(x.words, i.words)));
+              : here.find((x) => !usedItems.has(x.id) && x.kind === kind && sameWords(x.words, i.words)) ??
+                (kind === "fixed_part" && fixed_type && !MANY.has(fixed_type) ? here.find((x) => !usedItems.has(x.id) && x.kind === kind && x.fixed_type === fixed_type) : undefined);
           const match = found && !usedItems.has(found.id) ? found : undefined;
           const parentRef = up ? up.ref : null;
           // In a stored outline, new items go after the ones already beside them.
@@ -183,6 +188,7 @@ export function proposeFromRead(
   const proposal = proposeOutline(
     read.map((d) => ({ ...d, items: d.items.map((i) => ({ ...i, covers: i.covers.filter(onRows) })) })),
     placedRows(db, current),
+    !current.stored,
   );
   const plan = outlineOpsFor(proposal.deliverables, current, rows, packageItem);
   if (!plan.ops.length) return { ok: false, message: "Nothing changed: the outline already holds what the RFP asks for.", ids: {}, reused: plan.reused, added: 0 };
