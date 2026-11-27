@@ -1,8 +1,9 @@
-import { and, desc, eq, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
+import { liveReceipts } from "@/lib/export/receipts";
 import { typeByRule } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
-import { bid_decisions, outcome_records, people, rfp_opportunities, submission_receipts, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { bid_decisions, outcome_records, people, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { IMPORTED_DECISIONS, ZOHO_IMPORT_ACTOR, zohoInstant, type ZohoRow } from "@/lib/rfp/zoho-import";
 import { workedRfpIds } from "@/lib/rfp/worked";
 import { CRM_SYNC_ACTOR, type CrmAdapter, type CrmUpdate, type CrmUser } from "./adapter";
@@ -12,6 +13,7 @@ import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { PASS_REASONS } from "@/lib/crm/pass-reasons";
 import { momentWords } from "@/lib/format/date";
 import { storedInstant } from "@/lib/time/zone";
+import { emailKey } from "@/lib/people/email";
 
 /**
  * D-139 phase 2: the app writes its own fields back to the CRM, so nobody copies a stage, a date
@@ -399,12 +401,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
       .map((d) => d.rfp_id),
   );
   const submittedAt = new Map<string, string>();
-  for (const r of db
-    .select({ rfp_id: submission_receipts.rfp_id, submitted_at: submission_receipts.submitted_at })
-    .from(submission_receipts)
-    .where(inArray(submission_receipts.rfp_id, ids))
-    .orderBy(desc(submission_receipts.submitted_at))
-    .all()) {
+  for (const r of liveReceipts(db, { rfp_ids: ids })) {
     if (!submittedAt.has(r.rfp_id)) submittedAt.set(r.rfp_id, r.submitted_at);
   }
   const written = lastWritten(db);
@@ -415,7 +412,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
   const reasons = passReasons(db, ids);
   const persons = new Map(db.select({ id: people.person_id, name: people.name, email: people.email }).from(people).all().map((p) => [p.id, p]));
   const userById = new Map(users.map((u) => [u.id, u]));
-  const userByEmail = new Map(users.filter((u) => u.email).map((u) => [u.email!.toLowerCase(), u]));
+  const userByEmail = new Map(users.filter((u) => u.email).map((u) => [emailKey(u.email!), u]));
 
   const out: CrmWriteRow[] = [];
   for (const l of linked) {
@@ -487,7 +484,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
     const person = (f: Field, person_id: string | null | undefined) => {
       const p = person_id ? persons.get(person_id) : undefined;
       if (!p) return;
-      const u = p.email ? userByEmail.get(p.email.toLowerCase()) : undefined;
+      const u = p.email ? userByEmail.get(emailKey(p.email)) : undefined;
       if (u) wantOwned(f, u.id, u.name, { user: true });
       else wantOwned(f, "", p.name, { note: users.length ? `No CRM user has ${p.name}'s email, so it is not written` : "The CRM's users were not read, so it is not written" });
     };

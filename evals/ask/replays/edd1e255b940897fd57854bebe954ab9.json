@@ -1,0 +1,77 @@
+{
+ "key": "edd1e255b940897fd57854bebe954ab9",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_003a05d7101173cd006b09a74dff6087d2953c48c9bbc820af",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_003a05d7101173cd006b09a74dff6087d2953c48c9bbc820af",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_003a05d7101173cd006b09a74dff6087d2953c48c9bbc820af",
+   "delta": "I marked **Information security** ready for review. One answer in the section still needs a draft. [[⟨id:34⟩]][[/rfps/⟨id:6⟩/drafting/document]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_003a05d7101173cd006b09a74dff6087d2953c48c9bbc820af",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_003a05d7101173cd006b09a74dff6087d2953c48c9bbc820af",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22733,
+     "noCache": 3,
+     "cacheRead": 22512,
+     "cacheWrite": 218
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22733,
+     "input_tokens_details": {
+      "cache_write_tokens": 218,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 218
+      },
+      "cached_tokens": 22512
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22822
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_003a05d7101173cd006b09a74cff1087d2a7234465e27faad2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

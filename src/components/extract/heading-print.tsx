@@ -1,7 +1,6 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
@@ -34,7 +33,6 @@ export function PrintMark({ prints }: { prints: RequirementView["prints"] }) {
 /** The sheet's line: how it prints, a menu to change it, and why. */
 export function PrintLine({ rfpId, row, set }: { rfpId: string; row: RequirementView; set?: Act }) {
   const zone = useZone();
-  const router = useRouter();
   const [pending, start] = useTransition();
   const p = row.prints;
   if (!p) return null;
@@ -47,7 +45,6 @@ export function PrintLine({ rfpId, row, set }: { rfpId: string; row: Requirement
       const r = await set(rfpId, fd);
       if (!r.ok) return void toast.error(r.message);
       toast(r.message);
-      router.refresh();
     });
   };
   return (

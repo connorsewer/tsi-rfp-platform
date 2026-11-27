@@ -18,9 +18,10 @@ export function FactAsks({ requests: all, values, canAdd = false }: { requests: 
   const [busy, setBusy] = useState<string | null>(null);
   // A viewer reads the asks; deciding them is a writer's.
   const canWrite = useCanWrite();
-  const requests = all.filter((r) => !r.proposed);
+  // D-513: questions from sent bids have their own view (Show › Questions from sent bids).
+  const requests = all.filter((r) => !r.proposed && !r.question);
   const proposed = all.filter((r) => r.proposed);
-  if (!all.length && !values.length) return null;
+  if (!requests.length && !proposed.length && !values.length) return null;
   const run = (key: string, act: () => Promise<{ ok: boolean; message: string }>) => {
     setBusy(key);
     start(async () => {
@@ -45,15 +46,12 @@ export function FactAsks({ requests: all, values, canAdd = false }: { requests: 
                   {r.label}: {r.value_text} → {r.asked} <span className="text-muted-foreground">· {r.requested_by}{r.reason ? `, ${r.reason.charAt(0).toLowerCase()}${r.reason.slice(1)}` : ""}</span>
                 </span>
                 {canWrite && <div className="flex flex-wrap items-center gap-2">
-                  {!r.kb && (
-                    <Button size="sm" variant="outline" disabled={pending && !on(`${r.request_id}:apply`)} pending={on(`${r.request_id}:apply`)} onClick={() => run(`${r.request_id}:apply`, () => decideFactRequestAct(r.request_id, "apply"))}>
-                      Change to {r.asked}
-                    </Button>
-                  )}
-                  <Button size="sm" variant="ghost" disabled={pending && !on(`${r.request_id}:dismiss`)} pending={on(`${r.request_id}:dismiss`)} onClick={() => run(`${r.request_id}:dismiss`, () => decideFactRequestAct(r.request_id, "dismiss"))}>
-                    {r.kb ? "Close the request" : "Keep the value"}
+                  <Button size="sm" variant="outline" disabled={pending && !on(`${r.request_id}:apply`)} pending={on(`${r.request_id}:apply`)} onClick={() => run(`${r.request_id}:apply`, () => decideFactRequestAct(r.request_id, "apply"))}>
+                    Change to {r.asked}
                   </Button>
-                  {r.kb && <span className="text-meta text-muted-foreground">This fact comes from the registry file, so the new value goes in there; close the request once it has.</span>}
+                  <Button size="sm" variant="ghost" disabled={pending && !on(`${r.request_id}:dismiss`)} pending={on(`${r.request_id}:dismiss`)} onClick={() => run(`${r.request_id}:dismiss`, () => decideFactRequestAct(r.request_id, "dismiss"))}>
+                    Keep the value
+                  </Button>
                 </div>}
               </li>
             ))}

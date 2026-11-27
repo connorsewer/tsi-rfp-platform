@@ -410,7 +410,6 @@ export function decideProposed(
         correlation_id,
         rfp_id: change.rfp_id,
         event_type: input.decision === "accepted" ? "proposed_change.accepted" : "proposed_change.rejected",
-        actor_type: "user",
         actor_id: input.actor_id,
         previous_state: "pending",
         new_state: input.decision,

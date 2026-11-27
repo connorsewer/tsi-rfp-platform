@@ -14,8 +14,8 @@ export function practiceIds(db: Db): Set<string> {
 }
 
 /** The practice RFPs this person must not see: everyone else's, and their own retired ones. */
-export function hiddenPractice(db: Db, actorIds: string | string[] | null): Set<string> {
-  const mine = actorIds === null ? [] : Array.isArray(actorIds) ? actorIds : [actorIds];
+export function hiddenPractice(db: Db, actorIds: string | readonly string[] | null): Set<string> {
+  const mine: readonly string[] = actorIds === null ? [] : typeof actorIds === "string" ? [actorIds] : actorIds;
   const rows = db.all<{ id: string; actor: string; retired: string | null }>(sql`select rfp_id as id, actor_id as actor, retired_at as retired from practice_rfps`);
   return new Set(rows.filter((r) => r.retired || !mine.includes(r.actor)).map((r) => r.id));
 }

@@ -1,0 +1,77 @@
+{
+ "key": "39c005c72f9dee691b4e73c264aae3fe",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05dad1f8be2ba5f5006b09a498e51087d2924c3208e3f827cf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05dad1f8be2ba5f5006b09a498e51087d2924c3208e3f827cf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05dad1f8be2ba5f5006b09a498e51087d2924c3208e3f827cf",
+   "delta": "No recheck link was made for Neil Carter. The app reports that nothing of his is due for recheck, or that it is already out on a link. Check his recheck status on Today. [[⟨id:12⟩]][[/today]]\n\nNothing was sent. If a link is already out and you want to forward it, you send it yourself."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05dad1f8be2ba5f5006b09a498e51087d2924c3208e3f827cf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05dad1f8be2ba5f5006b09a498e51087d2924c3208e3f827cf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28359,
+     "noCache": 3,
+     "cacheRead": 28257,
+     "cacheWrite": 99
+    },
+    "outputTokens": {
+     "total": 97,
+     "text": 97,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28359,
+     "input_tokens_details": {
+      "cache_write_tokens": 99,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 99
+      },
+      "cached_tokens": 28257
+     },
+     "output_tokens": 97,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28456
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05dad1f8be2ba5f5006b09a497c84c87d2b6cd2d9d2a19d818",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

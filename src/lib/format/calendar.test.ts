@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, addMonths, clampDay, dayLabel, isIsoDay, monthGrid, monthTitle, outOfRange, parseTypedDay, todayIn } from "./calendar";
+import { addDays, addMonths, clampDay, dayLabel, isIsoDay, shortDayLabel, monthGrid, monthTitle, outOfRange, parseTypedDay, todayIn } from "./calendar";
 
 describe("calendar days", () => {
   it("validates real days only", () => {
@@ -40,6 +40,7 @@ describe("calendar days", () => {
 
   it("names days without a zone shifting them", () => {
     expect(dayLabel("2026-10-19")).toBe("Mon, Oct 19, 2026");
+    expect(shortDayLabel("2026-10-19")).toBe("Oct 19, 2026");
     expect(monthTitle("2026-10-19")).toBe("October 2026");
     expect(todayIn("America/Chicago", new Date("2026-10-10T03:00:00Z"))).toBe("2026-10-09");
   });

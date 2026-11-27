@@ -4,9 +4,9 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { submissionChecklist } from "@/lib/export/submission";
 import { openActs } from "@/lib/today/acts";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { artifactLibraryStates, docState, documentsToRenew, matchArtifact, type LibraryDoc } from "./artifact-match";
 import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "./artifacts";
+import { teamViewer, viewerOf } from "@/lib/today/viewer";
 
 const NOW = new Date("2026-09-23T15:00:00Z");
 const TODAY = "2026-09-23";
@@ -131,16 +131,16 @@ describe("renewals in Today", () => {
     doc(db, "SOC 2 - TSI - exp 2027-06-30", { doc_type: "soc_report", valid_through: "2027-06-30" });
 
     expect(documentsToRenew(db, NOW).map((d) => d.title)).toEqual(["COI - TSI - exp 2026-09-01", "PCI AOC - TSI - exp 2026-10-10"]);
-    const acts = openActs(db, DEMO_ACTOR_ID, NOW).filter((a) => a.kind === "renew_documents");
+    const acts = openActs(db, teamViewer(), NOW).filter((a) => a.kind === "renew_documents");
     expect(acts).toHaveLength(1);
     expect(acts[0]).toMatchObject({ title: "Renew 2 documents", objectLabel: "Library · 1 expired, 1 expiring", priority: "package_blocker", href: "/content?queue=expiring" });
   });
 
   it("gives an owner only their files, and nobody an act when nothing is due", () => {
     const { db } = seed();
-    expect(openActs(db, DEMO_ACTOR_ID, NOW).some((a) => a.kind === "renew_documents")).toBe(false);
+    expect(openActs(db, teamViewer(), NOW).some((a) => a.kind === "renew_documents")).toBe(false);
     doc(db, "W-9 - TSI - exp 2026-10-01", { doc_type: "w9", valid_through: "2026-10-01" }, "imported_unreviewed", "risk.owner");
-    expect(openActs(db, "risk.owner", NOW).find((a) => a.kind === "renew_documents")?.title).toBe("Renew 1 document");
-    expect(openActs(db, "someone.else", NOW).some((a) => a.kind === "renew_documents")).toBe(false);
+    expect(openActs(db, viewerOf({ actor_id: "risk.owner" }), NOW).find((a) => a.kind === "renew_documents")?.title).toBe("Renew 1 document");
+    expect(openActs(db, viewerOf({ actor_id: "someone.else" }), NOW).some((a) => a.kind === "renew_documents")).toBe(false);
   });
 });

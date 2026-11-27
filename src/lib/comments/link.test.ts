@@ -8,6 +8,7 @@ import { openActs } from "@/lib/today/acts";
 import { addComment, replyToThread, resolveThread, threadsByQuestion, threadsForYou, withdrawComment } from "./comments";
 import { commentsFromWord, wordKey } from "./word";
 import { LINK_REPLY_MAX, replyOnLink, threadsOnLink } from "./link";
+import { personId, actorId } from "@/lib/people/ids";
 
 const nikki: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "button", correlation_id: "c1" };
 const ryanSignedIn: Principal = { person_id: "p-ryan", actor_id: "ryan.hale", role: "writer", via: "button", correlation_id: "c2" };
@@ -84,7 +85,7 @@ describe("For on a comment (D-204, PR C)", () => {
   });
 
   it("puts one act on the person's Today, closed by their reply", () => {
-    const viewer = { ids: ["p-ryan", "ryan.hale"], keeper: false, role: "writer" as const };
+    const viewer = { ids: [personId("p-ryan"), actorId("ryan.hale")], keeper: false, role: "writer" as const };
     const t = comment(q1, "Ryan, is 30 days still right for this client? The MSA says 15.", "p-ryan");
     comment(q2, "Not for anyone.");
     const acts = openActs(db, viewer, T0).filter((a) => a.kind === "comment_for_you");
@@ -98,7 +99,7 @@ describe("For on a comment (D-204, PR C)", () => {
     });
     expect(acts[0].evidenceSummary).toContain("The MSA says 15.");
     expect(openActs(db, { ...viewer, role: "viewer" }, T0).some((a) => a.kind === "comment_for_you")).toBe(false);
-    expect(openActs(db, { ids: ["p-nikki", "nikki.parker"], keeper: false, role: "writer" }, T0).some((a) => a.kind === "comment_for_you")).toBe(false);
+    expect(openActs(db, { ids: [personId("p-nikki"), actorId("nikki.parker")], keeper: false, role: "writer" }, T0).some((a) => a.kind === "comment_for_you")).toBe(false);
     replyToThread(db, ryanSignedIn, { rfp_id, thread_id: t, body: "No, 15." });
     expect(openActs(db, viewer, T0).some((a) => a.kind === "comment_for_you")).toBe(false);
   });

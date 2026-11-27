@@ -15,14 +15,15 @@ import { latestCoverage } from "@/lib/library/coverage";
 import { currentFiles, personnelKind } from "@/lib/library/key-personnel";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
 import { label, lowerLabel } from "@/lib/rfp/labels";
+import { REQUIREMENT_CATEGORIES } from "./details";
 import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { encode } from "@/lib/tsi/governance-map";
 import { gateFormProps, suggestedDisposition } from "./gate-choices";
 import { pressNow, SUGGESTED_NOTE, suggestedGatesToMark } from "./gate-suggested";
-import { checkInput, hangsOff, itemWord, KIND_WORDS, LEVEL_WORDS, levelFor, planJoin, planSplit, REMOVED_STATUS, requirementDependents, tooLong, type RequirementKind, type SplitInput } from "./edit";
-import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type DetailColumns, type RequirementDetails } from "./details";
-import { categoryLocked, removable } from "./gate-mark";
+import { checkInput, hangsOff, itemWord, KIND_WORDS, LEVEL_WORDS, levelFor, planJoin, planSplit, REMOVED_STATUS, requirementDependents, type RequirementKind, type SplitInput } from "./edit";
+import { changedDetails, detailColumns, detailsOf, type DetailColumns, type RequirementDetails } from "./details";
+import { removable } from "./gate-mark";
 import { oneGateSentence, planOneGate } from "./gate-group";
 import { choiceWords } from "./choice-words";
 import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
@@ -206,6 +207,25 @@ export function levelsPreview(db: Db, i: { rfp_id: string; requirement_ids: stri
   };
 }
 
+/** D-578: several rows' category at once. A heading keeps its own. */
+export function categoriesPreview(db: Db, i: { rfp_id: string; requirement_ids: string[]; category: string }): Preview {
+  if (!(REQUIREMENT_CATEGORIES as readonly string[]).includes(i.category)) return nope("Choose a category from the list.");
+  const ids = [...new Set(i.requirement_ids)];
+  const rows = ids.map((id) => rowOf(db, i.rfp_id, id));
+  if (!ids.length || rows.some((r) => !r)) return nope(NO_ROW);
+  const found = rows as Requirement[];
+  const headings = found.filter((r) => r.kind === "heading");
+  const moving = found.filter((r) => r.kind !== "heading" && r.category !== i.category);
+  const named_ = label(i.category);
+  if (!moving.length) return nope(headings.length === found.length ? "Nothing changed: headings keep their own category." : `Nothing changed: ${ids.length === 1 ? "it is" : "they are"} already ${named_}.`);
+  return {
+    says: `Set ${moving.length === 1 ? named(moving[0]) : count(moving.length, "requirement")} to ${named_}`,
+    shows: { requirements: moving.map(named), category: named_, before: moving.map((r) => `${named(r)}: ${label(r.category)}`) },
+    versions: Object.assign({}, ...found.map(rowVersion)),
+    from: "buyer_file",
+  };
+}
+
 export function removePreview(db: Db, i: { rfp_id: string; requirement_id: string }): Preview {
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(NO_ROW);
@@ -246,7 +266,6 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
   if (isTitlePair(r, next) || r.kind === "heading" || next.kind === "heading" || hangsOff(d)) return joinRowsPreview(db, { rfp_id: i.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id] });
   // D-407: after a kept table the next row's words start a line of their own, so the table stays one.
   const text = `${r.requirement_text.trimEnd()}${/\|\s*$/.test(r.requirement_text) ? "\n" : " "}${next.requirement_text.trim()}`;
-  if (tooLong(text)) return nope("Together they are too long for one question.");
   return {
     says: `Join ${named(next)} into ${named(r)}, so it reads: ${quoted(clipAtWord(text, 160))}${d.gate ? `. The gate on ${named(next)} is recorded as Not a gate` : ""}`,
     shows: { into: named(r), joined: named(next), text },
@@ -527,16 +546,14 @@ export function coveragePreview(db: Db, i: { rfp_id: string }): Preview {
 
 
 /** D-209: making a question, an instruction or (D-284) boilerplate a gate by hand. */
-export function gateMarkPreview(db: Db, i: { rfp_id: string; requirement_id: string; gate_category?: string | null }): Preview {
+export function gateMarkPreview(db: Db, i: { rfp_id: string; requirement_id: string }): Preview {
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(NO_ROW);
   if (!GATEABLE_KINDS.includes(r.kind)) return nope(NOT_GATEABLE);
   const had = db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, r.requirement_id)).get();
   if (had && had.final_disposition !== "not_a_gate") return nope(`${named(r)} is already a gate. Record its decision on the gate.`);
-  // D-240: a gate recorded Not a gate opens again, in its own category unless another is picked.
-  const own = had?.gate_category ?? r.category;
-  const category = i.gate_category?.trim() || own;
-  if (category !== own && !(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Choose a category from the list.");
+  // D-240: a gate recorded Not a gate opens again, in its own category. D-578: a new one takes the row's.
+  const category = had?.gate_category ?? r.category;
   return {
     says: had
       ? `Make ${named(r)} a gate again in ${lowerLabel(category)}: it was recorded Not a gate, and opens until someone records its decision`
@@ -563,23 +580,6 @@ export function gateUnmarkPreview(db: Db, i: { rfp_id: string; gate_id: string }
   return {
     says: `Take ${named(found.r)} off the gates`,
     shows: { requirement: named(found.r), gate: label(found.g.gate_category) },
-    versions: { ...gateVersion(found.g), ...rowVersion(found.r) },
-    from: "buyer_file",
-  };
-}
-
-/** D-209: a gate's category. */
-export function gateCategoryPreview(db: Db, i: { rfp_id: string; gate_id: string; gate_category: string }): Preview {
-  const found = gateWithRow(db, i.rfp_id, i.gate_id);
-  if (!found) return nope(NO_GATE);
-  const category = i.gate_category.trim();
-  if (!(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Choose a category from the list.");
-  const locked = categoryLocked(db, found.g);
-  if (locked) return nope(locked);
-  if (category === found.g.gate_category) return nope(`Nothing changed: the gate is already in ${lowerLabel(category)}.`);
-  return {
-    says: `Change ${named(found.r)}'s gate category to ${lowerLabel(category)}`,
-    shows: { requirement: named(found.r), before: label(found.g.gate_category), after: label(category) },
     versions: { ...gateVersion(found.g), ...rowVersion(found.r) },
     from: "buyer_file",
   };

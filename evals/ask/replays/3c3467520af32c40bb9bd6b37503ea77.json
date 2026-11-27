@@ -1,0 +1,77 @@
+{
+ "key": "3c3467520af32c40bb9bd6b37503ea77",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_029f75908f4f4fcb006b09a4a073c887d285dccea6418449f7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_029f75908f4f4fcb006b09a4a073c887d285dccea6418449f7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_029f75908f4f4fcb006b09a4a073c887d285dccea6418449f7",
+   "delta": "Use the card to record where the response meets instruction #41. It is still open; pressing the card will record your confirmation under your name. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_029f75908f4f4fcb006b09a4a073c887d285dccea6418449f7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_029f75908f4f4fcb006b09a4a073c887d285dccea6418449f7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11537,
+     "noCache": 3,
+     "cacheRead": 11290,
+     "cacheWrite": 244
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11537,
+     "input_tokens_details": {
+      "cache_write_tokens": 244,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 244
+      },
+      "cached_tokens": 11290
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11593
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_029f75908f4f4fcb006b09a49f2b5487d2b923f16f786cf7f6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

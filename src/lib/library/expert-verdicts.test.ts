@@ -5,6 +5,7 @@ import { openActs } from "@/lib/today/acts";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { openVerdict, suggestionFor, verdictsFor, verdictsToConfirm } from "./expert-verdicts";
 import { RECHECK_ASK } from "./recheck-packets";
+import { teamViewer } from "@/lib/today/viewer";
 
 function seed() {
   const db = openDb(":memory:");
@@ -64,7 +65,7 @@ describe("expert verdicts from review links", () => {
     const b = item("Newer");
     verdict(a.content_item_id, "approve_accurate", "2026-09-19T00:00:00Z");
     verdict(b.content_item_id, "mark_unsupported", "2026-09-21T00:00:00Z");
-    const act = openActs(db, DEMO_ACTOR_ID).find((x) => x.kind === "expert_verdicts");
+    const act = openActs(db, teamViewer()).find((x) => x.kind === "expert_verdicts");
     expect(act).toMatchObject({ title: "Confirm 2 expert reviews", href: `/content/${a.content_item_id}?decide=1`, objectLabel: "Library · from Maya Chen", group: "anytime" });
   });
 });

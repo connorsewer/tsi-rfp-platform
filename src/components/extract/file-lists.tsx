@@ -5,7 +5,6 @@ import { Check } from "lucide-react";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { cn } from "@/lib/utils";
 import Link from "@/components/ui/link";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -284,7 +283,6 @@ function ConfirmList({ rfpId, file, confirm, actorName, quiet }: { rfpId: string
   // A refusal holds while what it named still stands: once a type is chosen, the hint before the confirm comes back.
   const [refused, setError] = useState<{ message: string; open: number } | null>(null);
   const error = refused && refused.open === file.to_confirm ? refused.message : null;
-  const router = useRouter();
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -300,7 +298,6 @@ function ConfirmList({ rfpId, file, confirm, actorName, quiet }: { rfpId: string
               const r = await confirm(rfpId, fd);
               if (!r.ok) return setError({ message: r.message, open: file.to_confirm });
               toast(r.message);
-              router.refresh();
             })
           }
         >

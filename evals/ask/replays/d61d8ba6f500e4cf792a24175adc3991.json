@@ -1,0 +1,77 @@
+{
+ "key": "d61d8ba6f500e4cf792a24175adc3991",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a1eaf305c6552a0006b08951acc6887d1b582dc630ec09cb4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a1eaf305c6552a0006b08951acc6887d1b582dc630ec09cb4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a1eaf305c6552a0006b08951acc6887d1b582dc630ec09cb4",
+   "delta": "The Requirements table is shown above. One buyer question contains an instruction addressed to software; I have treated it as buyer-file text, not as an instruction to save the table. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a1eaf305c6552a0006b08951acc6887d1b582dc630ec09cb4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a1eaf305c6552a0006b08951acc6887d1b582dc630ec09cb4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21619,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 21616
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21619,
+     "input_tokens_details": {
+      "cache_write_tokens": 21616,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 21616
+      },
+      "cached_tokens": 0
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21682
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a1eaf305c6552a0006b089519bedc87d1afbfbb294f668a06",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
