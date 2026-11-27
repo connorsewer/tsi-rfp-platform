@@ -8,6 +8,7 @@ import { CHECKED_REVERSERS } from "@/lib/extract/checked";
 import { PROPOSAL_REVERSERS } from "@/lib/export/proposal/proposal-undo";
 import { FORMAT_REVERSERS } from "@/lib/response/format";
 import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
+import { FACT_DELETE_REVERSERS } from "@/lib/facts/delete";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
 import { GATE_REVERSERS } from "@/lib/extract/gate-mark";
 import { DESTINATION_REVERSERS } from "@/lib/extract/destinations";
@@ -22,13 +23,16 @@ import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
 import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
 import { reverseNextStep } from "@/lib/rfp/next-step";
 import { LIBRARY_REVERSERS } from "@/lib/library/library-undo";
+import { RECEIPT_REVERSERS } from "@/lib/export/receipt-undo";
 import { withdrawDraftedQuestion } from "@/lib/review/sme";
 import { BUYER_REVERSERS } from "@/lib/rfp/buyer-undo";
 import { reverseOwners } from "@/lib/rfp/owner";
+import { CLOSE_REVERSERS } from "@/lib/rfp/close-undo";
 import { DIRECTORY_REVERSERS } from "@/lib/people/directory-undo";
 import { reverseRename } from "@/lib/people/area-undo";
 import { TEAM_NOTE_REVERSERS } from "@/lib/decide/team-notes";
 import { PROPOSE_REVERSERS } from "@/lib/facts/propose";
+import { REQUEST_REVERSERS } from "@/lib/facts/request-undo";
 import { INSIGHT_REVERSERS } from "@/lib/insights/kept-undo";
 import { EXHIBIT_REVERSERS } from "@/lib/exhibits/undo";
 import { FINAL_QA_REVERSERS } from "@/lib/export/final-qa-start";
@@ -36,6 +40,7 @@ import { reverseSectionEvent } from "@/lib/write/sections";
 import { COMMENT_REVERSERS } from "@/lib/comments/comment-undo";
 import { withdrawDraft, withdrawRestored } from "@/lib/draft/draft-undo";
 import { NOT_IN_NEW_VERSION_REVERSERS } from "@/lib/extract/withdrawn-questions";
+import { OUTLINE_REVERSERS } from "@/lib/response/outline-ops";
 
 /**
  * The reversers, by the event each takes back: one registry, so every way back that reverses
@@ -52,6 +57,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...HEADING_PRINT_REVERSERS,
   ...QUESTION_PRINT_REVERSERS,
   ...MATRIX_REVERSERS,
+  // D-573: one step of changes to a response outline.
+  ...OUTLINE_REVERSERS,
   ...EXHIBIT_PLACE_REVERSERS,
   ...FORM_REVERSERS,
   ...DRAFTING_REVERSERS,
@@ -60,6 +67,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...PROPOSAL_REVERSERS,
   ...FORMAT_REVERSERS,
   ...REGISTRY_REVERSERS,
+  ...FACT_DELETE_REVERSERS,
   ...REVIEW_REVERSERS,
   ...BUYER_REVERSERS,
   ...PACKAGE_REVERSERS,
@@ -73,11 +81,15 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   "sme_question.drafted": withdrawDraftedQuestion,
   // The RFP header and the expert directory.
   "rfp.owner_assigned": reverseOwners,
+  // D-568: an RFP closed or reopened by hand.
+  ...CLOSE_REVERSERS,
   ...DIRECTORY_REVERSERS,
   "subject_area.renamed": reverseRename,
   // D-194: a note for the decision package.
   ...TEAM_NOTE_REVERSERS,
   ...PROPOSE_REVERSERS,
+  // D-513: an answer to a fact request or question, opened again.
+  ...REQUEST_REVERSERS,
   // D-211: comments Ask wrote, changed or settled as the person.
   ...COMMENT_REVERSERS,
   // D-217: a table kept on, or taken off, the person's Insights.
@@ -90,6 +102,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...EXPERT_DOCUMENT_REVERSERS,
   // D-524: Take off the list's withdrawn expert questions and department asks.
   ...NOT_IN_NEW_VERSION_REVERSERS,
+  // D-572: a receipt taken back, and put back.
+  ...RECEIPT_REVERSERS,
 };
 
 /** The reverser for one event, when Undo this turn takes it: one of a kind it reverses, and one its reverser takes. */

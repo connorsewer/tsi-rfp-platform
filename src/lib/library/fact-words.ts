@@ -1,5 +1,5 @@
 import type { GovernanceFlag } from "@/lib/domain/schema";
-import type { FactCandidate, FactRow } from "@/lib/governance/numbers";
+import type { FactCandidate, FactRow } from "@/lib/facts/resolve";
 
 /**
  * D-051, D-551. The words a sentence uses when it states a registry fact. The Library facts check

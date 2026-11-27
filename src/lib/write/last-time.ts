@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, inArray, lte, ne } from "drizzle-orm";
+import { latestLiveReceipt, liveReceipts } from "@/lib/export/receipts";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import {
@@ -8,7 +9,6 @@ import {
   requirements,
   response_items,
   rfp_opportunities,
-  submission_receipts,
   workflow_events,
 } from "@/lib/domain/schema";
 import { writeVersion } from "@/lib/domain/latest-version";
@@ -70,7 +70,7 @@ function priorsOf(db: Db, rfp_id: string): { rfp: Rfp; priors: Dated[]; receipts
   const key = clientKey(rfp.issuer_name);
   if (!key) return null;
   const receipts = new Map(
-    db.select({ rfp_id: submission_receipts.rfp_id, at: submission_receipts.submitted_at }).from(submission_receipts).all().map((r) => [r.rfp_id, r.at] as const),
+    liveReceipts(db, { order: "oldest" }).map((r) => [r.rfp_id, r.submitted_at] as const),
   );
   const priors = db
     .select()
@@ -196,7 +196,7 @@ export const SAME_QUESTION = 0.8;
  * Null when neither recorded them: a bid sent outside the app, or exported before exports kept them.
  */
 export function shippedAnswers(db: Db, rfp_id: string): Set<string> | null {
-  const receipt = db.select().from(submission_receipts).where(eq(submission_receipts.rfp_id, rfp_id)).orderBy(desc(submission_receipts.submitted_at)).get();
+  const receipt = latestLiveReceipt(db, rfp_id);
   if (receipt?.shipped_response_item_ids.length) return new Set(receipt.shipped_response_item_ids);
   const authorized = db
     .select({ sequence: workflow_events.sequence })

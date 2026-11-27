@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { blob, customType, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { isStoredInstant } from "../time/zone";
+import { DELIVERABLE_KINDS, FIXED_PART_TYPES, OUTLINE_ITEM_KINDS } from "../response/kinds";
 import * as E from "./enums";
 
 /**
@@ -16,7 +17,7 @@ const uuid = () => text().$defaultFn(() => crypto.randomUUID());
 const now = () => text().$defaultFn(() => new Date().toISOString());
 const json = <T>() => text({ mode: "json" }).$type<T>();
 /**
- * A due time (D-164, primitive obsession PR 3): text in the database, but only an instant that carries its zone is written. A bare
+ * A due time (D-164): text in the database, but only an instant that carries its zone is written. A bare
  * day or a clock time with no zone is refused at the write, loudly, so no reader can read it on the wrong clock. Raw SQL is not
  * checked; `zoneless-count.ts` counts what is stored.
  */
@@ -703,6 +704,76 @@ export const requirement_links = sqliteTable(
 );
 
 /**
+ * D-573. A document the buyer asks TSI to send (`lib/response/kinds.ts`), as a person or Signet set it
+ * out. An RFP with none stored has one, the narrative read from its rows (`lib/response/outline.ts`).
+ * Never deleted: taking one off stamps `removed_at`, so Undo can put it back.
+ */
+export const deliverables = sqliteTable(
+  "deliverables",
+  {
+    deliverable_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    kind: text({ enum: DELIVERABLE_KINDS }).notNull(),
+    name: text().notNull(),
+    /** The buyer's file it fills or sends back, for a buyer spreadsheet or form. */
+    source_package_item_id: text(),
+    position: integer().notNull().default(0),
+    /** Counts every write, so Undo puts it back only while nobody changed it since. */
+    version: integer().notNull().default(1),
+    created_by: text().notNull(),
+    updated_by: text().notNull(),
+    removed_at: text(),
+    created_at: now().notNull(),
+  },
+  (t) => [index("deliverables_rfp_idx").on(t.rfp_id)],
+);
+
+/**
+ * D-573. One item of a deliverable's outline: a section, an answer, a fixed part or a grid, in a tree
+ * (`parent_item_id`, `position` among its siblings). The RFP's rows are never moved or joined for it.
+ * An answer keeps its draft on a question row (`requirement_id`), and the RFP rows it covers are that
+ * row's compliance matrix links (D-298); an item with no such row keeps its covers in `covers`.
+ * Never deleted: taking one off stamps `removed_at`.
+ */
+export const outline_items = sqliteTable(
+  "outline_items",
+  {
+    item_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    deliverable_id: text().notNull().references(() => deliverables.deliverable_id),
+    parent_item_id: text(),
+    position: integer().notNull().default(0),
+    kind: text({ enum: OUTLINE_ITEM_KINDS }).notNull(),
+    /** The words it prints: a heading's, a question's, a lead-in's, or a fixed part's name. */
+    words: text().notNull().default(""),
+    /** The label the RFP prints before the words ("A.", "3.2"). Null: none. */
+    label: text(),
+    /** On an answer: whether the question's words print above it. False: only the answer prints. */
+    print_words: integer({ mode: "boolean" }).notNull().default(true),
+    fixed_type: text({ enum: FIXED_PART_TYPES }),
+    /** The RFP row it stands for: an answer's question, which holds its draft; a section's heading; a form line's question. */
+    requirement_id: text().references(() => requirements.requirement_id),
+    /** A section's or a matrix's Word heading level. Null: one below its parent section. */
+    level: integer(),
+    /** D-261: on a section that prints inside the response only, its TSI Heading level. */
+    inside: integer(),
+    /** The RFP set it as a bulleted item. */
+    bullet: integer({ mode: "boolean" }).notNull().default(false),
+    /** D-452: rows a person joined, printed line by line. */
+    joined: integer({ mode: "boolean" }).notNull().default(false),
+    /** The RFP rows an item with no question row covers, such as a grid's rows. */
+    covers: json<string[]>().notNull().default([]),
+    /** Counts every write, so Undo puts it back only while nobody changed it since. */
+    version: integer().notNull().default(1),
+    created_by: text().notNull(),
+    updated_by: text().notNull(),
+    removed_at: text(),
+    created_at: now().notNull(),
+  },
+  (t) => [index("outline_items_rfp_idx").on(t.rfp_id, t.deliverable_id), index("outline_items_requirement_idx").on(t.requirement_id)],
+);
+
+/**
  * D-298. What a compliance matrix row says where no question answers it: content the buyer reads,
  * drafted from the library with citations and approved by a person like an answer. Its own table so
  * nothing that reads answers (Word, the buyer's spreadsheet, Submit's checks, the library) takes a
@@ -1174,6 +1245,28 @@ export const fact_stewardship = sqliteTable("fact_stewardship", {
 });
 
 /**
+ * D-553. One fact per certification: the standard it is about and where TSI stands on it. The
+ * certification check reads these; the fact's value is the sentence people read, written from them in
+ * the same act (`facts/certification.ts`), so the two never say different things. Kept apart from
+ * `facts_registry` like `fact_stewardship`, so the KB import cannot wipe it.
+ */
+export const fact_certifications = sqliteTable(
+  "fact_certifications",
+  {
+    fact_id: text().primaryKey(),
+    /** The catalogue key (`governance/standards.ts`), e.g. "pci_dss". One fact per standard. */
+    standard: text().notNull(),
+    status: text({ enum: E.CERTIFICATION_STATUS }).notNull(),
+    /** "4.0" for PCI DSS 4.0; null when no version is part of the claim. */
+    version: text(),
+    /** The day the report or certificate runs out, YYYY-MM-DD, when there is one. */
+    valid_through: text(),
+    updated_at: now().notNull(),
+  },
+  (t) => [uniqueIndex("fact_certifications_standard").on(t.standard)],
+);
+
+/**
  * D-085. Which registry fact a library answer states, and whether it agrees. Written by the facts
  * check from the same reads it flags with (the number check and the certification check), for the
  * answer text of `content_hash`. When a fact changes, every answer linked to it is read again
@@ -1236,8 +1329,14 @@ export const fact_requests = sqliteTable(
     status: text({ enum: E.FACT_REQUEST_STATUS }).notNull().default("open"),
     decided_by: text(),
     decided_at: text(),
+    /** D-513. `question`: a fact read in sent bids, asked of a department. Null for a gate proposal or a change request. */
+    origin: text({ enum: E.FACT_REQUEST_ORIGIN }),
+    /** D-513. The fact's name for a question; `value_text` holds the suggested value. Null on other requests. */
+    label: text(),
+    /** D-513. The department a question is for. Routing only: anyone who edits may answer it (D-536). */
+    department_id: text().references(() => departments.department_id),
   },
-  (t) => [index("fact_requests_open_idx").on(t.status, t.fact_id)],
+  (t) => [index("fact_requests_open_idx").on(t.status, t.fact_id), index("fact_requests_origin_idx").on(t.origin, t.status)],
 );
 
 export type GovernanceFlag = {
@@ -1259,6 +1358,11 @@ export const response_items = sqliteTable(
     requirement_id: text().notNull().references(() => requirements.requirement_id),
     version: integer().notNull().default(1),
     response_text: text().notNull(),
+    /**
+     * D-563: the row's other cells in the buyer's spreadsheet (`requirements.answer_slot.fields`), each value by its cell
+     * ("C4"). One list per version, so approval, history and Undo cover them as they cover the words. Null on a plain answer.
+     */
+    fields: json<Record<string, string>>(),
     status: text({ enum: E.RESPONSE_ITEM_STATUS }).notNull().default("drafted"),
     source_content_item_ids: json<string[]>().notNull().default([]),
     source_reference_ids: json<string[]>().notNull().default([]),
@@ -1800,6 +1904,9 @@ export const submission_receipts = sqliteTable("submission_receipts", {
   delivery_status: text({ enum: E.DELIVERY_STATUS }).notNull().default("unknown"),
   owner_notified_at: text(),
   zoho_updated_at: text(),
+  /** D-572: a receipt taken back reads as never recorded (`lib/export/receipts.ts`); the row and its events stay. */
+  withdrawn_at: text(),
+  withdrawn_by: text(),
 });
 
 export const outcome_records = sqliteTable("outcome_records", {

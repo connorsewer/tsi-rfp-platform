@@ -127,11 +127,12 @@ describe("which acts Ask may take", () => {
     expect(Object.keys(tools({ ...joana, role: "super_admin" }))).toContain("test_admin_rename");
   });
 
-  it("tells Ask that a closed RFP can be reopened, and keeps 'cannot be undone' for an always-human act with no way to change it (D-451)", () => {
+  it("tells Ask how an always-human act can be changed again, and keeps 'cannot be undone' for one with no way to change it (D-451)", () => {
     const { tools } = setup();
     const offered = tools(joana, definitions());
-    expect(offered.rfp_close.description).toContain("Undo this turn does not take it back, but you can reopen it on its page.");
-    expect(offered.rfp_close.description).not.toMatch(/cannot be undone/i);
+    expect(offered.sheet_mark.description).not.toMatch(/cannot be undone/i);
+    // D-568: closing an RFP runs, and Undo this turn takes it back.
+    expect(offered.rfp_close.description).toContain("Undo this turn reverses it.");
     expect(offered.sheet_mark.description).toContain("but you can change this mark on the row.");
     expect(Object.values(offered).some((t) => String(t.description).includes("recorded as theirs via Ask. It cannot be undone."))).toBe(true);
   });
@@ -217,6 +218,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   requirement_add: { row: "the new requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_add_passage: { row: "the new row", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_edit: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  answer_field_off: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   requirement_set_categories: { row: "the first requirement set", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_set_kinds: { row: "the first requirement marked", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_set_kinds_each: { row: "the first requirement marked", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
@@ -274,6 +276,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // A fact's owner lands on its row in the registry.
   fact_set_owner: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   fact_set_writer: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
+  // D-580: a deleted fact leaves its row; Undo brings the row back where it was.
+  fact_delete: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   fact_set_details: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   // A question for the buyer lands on its row on Q&A; a dropped one leaves the list, so nothing lights.
   buyer_question_add: { row: "the new question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
@@ -297,6 +301,9 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // The RFP's owners and details are its header's, not a row's, so nothing lights; the header shows them.
   rfp_assign_owner: null,
   rfp_save_details: null,
+  // D-568: a close or reopen is the whole RFP's; its header says where it stands.
+  rfp_close: null,
+  rfp_reopen: null,
   // The RFP list marks no row; the next step shows in its Next column and on the handoff card.
   rfp_set_next_step: null,
   set_document_format: null,

@@ -17,6 +17,8 @@ import { assignRfpOwners } from "./owner";
 import { updateRfpDetails, wallInput } from "./details";
 import { applyZohoImport, placeZohoRecord, planZohoImport, readZohoExport, zohoInstant } from "./zoho-import";
 import { trackedOnlyRfpIds } from "./crm-tracked";
+import { teamViewer } from "@/lib/today/viewer";
+import { actorId } from "@/lib/people/ids";
 
 const NOW = new Date("2026-09-24T12:00:00Z");
 
@@ -452,7 +454,7 @@ describe("Zoho import", () => {
     const { db, file } = await imported([sub]);
     const mine = db.insert(rfp_opportunities).values({ rfp_name: "Prairie Insurance RFP 26-26 Collections Services", issuer_name: "Prairie Insurance", solicitation_number: "26-26", lifecycle_state: "drafting", next_action: "Draft the answers", opportunity_owner_id: "nikki.parker" }).returning().get();
     db.insert(package_items).values({ rfp_id: mine.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "nikki.parker", storage_reference: "x" }).run();
-    const actsOn = () => openActs(db, "nikki.parker", NOW).filter((a) => a.rfpId === mine.rfp_id);
+    const actsOn = () => openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === mine.rfp_id);
     const before = actsOn().map((a) => a.id);
     // "RFP-26-26" in Zoho is the package's "26-26".
     expect(planZohoImport(db, file.rows, file.headers).rows[0]).toMatchObject({ action: "update", rfp_id: mine.rfp_id, app_owned: true });
@@ -467,7 +469,7 @@ describe("Zoho import", () => {
     // The CRM's own words are not passed on: Signet says it in its words.
     expect(asked.find((a) => a.kind === "confirm_sent")).toMatchObject({ objectLabel: expect.stringContaining("CRM: submitted"), evidenceSummary: expect.stringMatching(/^The CRM says it was submitted\./) });
     // A writer cannot say what happened (a super admin's act, D-088), and keeps every act the RFP had.
-    const writer = openActs(db, { ids: ["neil.carter"], keeper: false, role: "writer" }, NOW).filter((a) => a.rfpId === mine.rfp_id);
+    const writer = openActs(db, { ids: [actorId("neil.carter")], keeper: false, role: "writer" }, NOW).filter((a) => a.rfpId === mine.rfp_id);
     expect(writer.filter((a) => a.kind === "confirm_sent")).toEqual([]);
     expect(winRate(db)).toMatchObject({ won: 0 });
 
@@ -501,7 +503,7 @@ describe("Zoho import", () => {
     applyZohoImport(db, file.rows, "nikki.parker", file.headers);
     expect(db.select().from(rfp_opportunities).get()).toMatchObject({ lifecycle_state: "drafting" });
     expect(db.select().from(bid_decisions).all()).toEqual([]);
-    expect(openActs(db, "nikki.parker", NOW).filter((a) => a.kind === "confirm_sent")).toEqual([expect.objectContaining({ rfpId: mine.rfp_id, title: "The CRM says TSI passed" })]);
+    expect(openActs(db, teamViewer(), NOW).filter((a) => a.kind === "confirm_sent")).toEqual([expect.objectContaining({ rfpId: mine.rfp_id, title: "The CRM says TSI passed" })]);
     // "We withdrew" before the deadline says so, not that the deadline passed.
     expect(settlePastDeadline(db, { rfp_id: mine.rfp_id, choice: "withdrawn", note: "", actor_id: "nikki.parker" }, NOW).ok).toBe(true);
     expect(db.select().from(workflow_events).where(eq(workflow_events.rfp_id, mine.rfp_id)).all().map((e) => e.reason).join(" ")).toContain("Before the deadline.");
@@ -556,7 +558,7 @@ describe("Zoho import", () => {
     const { db, file } = await imported();
     applyZohoImport(db, file.rows, "nikki.parker", file.headers);
     expect(trackedOnlyRfpIds(db).size).toBe(7);
-    expect(openActs(db, "nikki.parker", NOW).filter((a) => a.rfpId)).toEqual([]);
+    expect(openActs(db, teamViewer(), NOW).filter((a) => a.rfpId)).toEqual([]);
 
     const rows = portfolioRows(db, NOW);
     expect(rows.filter((r) => inView(r, "all", NOW)).map((r) => r.rfp_name).sort()).toEqual(["Coastal Water Billing", "Valley Transit Fines"]);

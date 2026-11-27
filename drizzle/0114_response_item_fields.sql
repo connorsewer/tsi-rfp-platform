@@ -1,0 +1,1 @@
+ALTER TABLE `response_items` ADD `fields` text;

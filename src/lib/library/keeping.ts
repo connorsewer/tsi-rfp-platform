@@ -260,7 +260,7 @@ export function undoKeeping(db: Db, principal: Principal, input: { batch_id: str
   const changes = new Map<string, WorkflowEventRow[]>();
   for (const e of [...open].reverse()) changes.set(changeOf(e), [...(changes.get(changeOf(e)) ?? []), e]);
   const done = db.transaction((tx) =>
-    reverseChanges(tx, changes.values(), { principal, undoes_turn: input.batch_id, reason: "Undo on Library › Writers put this back." }, { what: (es) => String((es[0]?.metadata as { title?: string; label?: string } | null)?.title ?? (es[0]?.metadata as { label?: string } | null)?.label ?? "An item"), independent: true }),
+    reverseChanges(tx, changes.values(), { principal, undoes_turn: input.batch_id, reason: "Undo in the Library put this back." }, { what: (es) => String((es[0]?.metadata as { title?: string; label?: string } | null)?.title ?? (es[0]?.metadata as { label?: string } | null)?.label ?? "An item"), independent: true }),
   );
   if (!done.reversed.length) return { ok: false, message: done.kept[0]?.why ?? "Nothing to put back." };
   return { ok: true, message: `Put back ${items(done.reversed.length)}.${done.kept.length ? ` ${items(done.kept.length)} changed since and stay as they are.` : ""}` };

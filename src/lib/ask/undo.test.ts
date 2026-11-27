@@ -237,6 +237,19 @@ const CASES: Record<
     input: (s) => ({ rfp_id: s.rfp_id, passage_id: "p-cover" }),
   },
   requirement_edit: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, text: "Name three client references.", label: "4.2", mandatory_level: "scored", kind: "question", heading_level: null }) },
+  answer_field_off: {
+    before: async (s) => {
+      s.db.update(S.requirements).set({ answer_slot: { sheet: "References", cell: "B4", label: "REFERENCE #1", fields: [{ cell: "C4", label: "REFERENCE #2" }, { cell: "D4", label: "REFERENCE #3" }] } }).where(eq(S.requirements.requirement_id, s.references.requirement_id)).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, cell: "D4" }),
+  },
+  // D-563: a field set on a pressed card saves the answer's next version, which Undo withdraws; the answer before is the answer again.
+  answer_field_set: {
+    before: async (s) => {
+      s.db.update(S.requirements).set({ answer_slot: { sheet: "Pricing", cell: "B4", label: "COMMENT", fields: [{ cell: "C4", label: "Fee Structure & Rate" }] } }).where(eq(S.requirements.requirement_id, s.collections.requirement_id)).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, version: 1, cell: "C4", value: "18% of what we collect" }),
+  },
   requirement_set_kinds: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.pricing.requirement_id], kind: "heading", heading_level: 2 }) },
   requirement_set_kinds_each: {
     input: (s) => ({ rfp_id: s.rfp_id, marks: [{ kind: "boilerplate", requirement_ids: [s.pricing.requirement_id] }, { kind: "instruction", requirement_ids: [s.phones.requirement_id] }] }),
@@ -470,7 +483,7 @@ const CASES: Record<
   library_entry_set_type: library({ content_item_id: "ci-policy", content_type: "policy_or_control" }),
   // Both suggestions, and a date with a cadence, are two changes each: Undo names the topic and the line of business, the date and the cadence.
   library_entry_accept_suggestions: library({ content_item_id: "ci-policy" }, { changes: 2 }),
-  library_entry_set_recheck: library({ content_item_id: "ci-policy", date: "2027-01-15", cadence: "quarterly" }, { changes: 2 }),
+  library_entry_set_recheck: library({ content_item_id: "ci-policy", date: "2027-01-15", cadence: "quarterly" }),
   library_entry_set_restricted: library({ content_item_id: "ci-policy", restricted: true, reasons: [RESTRICTED_REASONS[0]] }),
   library_bulk_set_owner: library({ content_item_ids: ["ci-policy", "ci-access"], owner_id: "p-neil", reason: "Neil has security." }, { changes: 2 }),
   library_bulk_set_tags: library({ content_item_ids: ["ci-policy", "ci-access"], field: "lob", add: ["ARM"], remove: null, reason: null }, { changes: 2 }),
@@ -487,8 +500,17 @@ const CASES: Record<
   fact_set_details: { input: () => ({ fact_id: "app-uptime", label: "Platform uptime", unit: "percent" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   // D-536: a writer's new value and check come back, the check the change replaced with them.
   fact_change_value: { input: () => ({ fact_id: "app-uptime", value_text: "99.5%", where: "Q3 ops report" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
+  // D-580: the fact comes back whole: who keeps it, its values, its open requests, and the answers that state it linked again.
+  fact_delete: { input: () => ({ fact_id: "app-uptime" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   fact_confirm: { input: () => ({ fact_id: "app-uptime", on: null }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   rfp_set_next_step: { input: (s) => ({ rfp_id: s.rfp_id, text: "Waiting on the buyer's addendum", due: "2026-10-30" }), pages: () => ["/rfps"] },
+  // D-568: a hand close, and a reopen of one Neil made by hand earlier.
+  rfp_close: { input: (s) => ({ rfp_id: s.rfp_id, reason: "withdrawn", note: "Out of scope." }), pages: () => ["/rfps", "/today"] },
+  rfp_reopen: {
+    before: async (s) => run(s.db, "rfp_close", { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "button", correlation_id: "b-1" }, { rfp_id: s.rfp_id, reason: "cancelled", note: "" }),
+    input: (s) => ({ rfp_id: s.rfp_id }),
+    pages: () => ["/rfps", "/today"],
+  },
 };
 
 /** A certificate of insurance from the document library, dated by its file name. */
@@ -637,6 +659,9 @@ const OWN_FILE: Record<string, string> = {
   answer_figure_insert: "../exhibits/figure-acts.test.ts",
   answer_figure_remove: "../exhibits/figure-acts.test.ts",
   answer_figure_move: "../exhibits/figure-acts.test.ts",
+  // D-572: a receipt taken back is kept and marked, and the Library entries it added are archived, not deleted.
+  submission_record_receipt: "../export/receipt-undo.test.ts",
+  submission_receipt_take_back: "../export/receipt-undo.test.ts",
 };
 
 describe("verified reverse: every reverse puts back exactly what its act changed", () => {
@@ -1012,8 +1037,8 @@ describe("undoTurn", () => {
 
     const fixed = s.db.insert(S.proposed_changes).values({ source: "chat", target_type: "action", target_id: "plan_draw", action: "plan_draw", action_input: {}, preview: { says: "Draw the plan again", shows: null }, versions_read: {}, created_by: JOANA.actor_id, batch_id: turn_id, rfp_id: s.rfp_id, base_version: 0, base_text: "", current_version: 0, proposed_text: "Draw the plan again", decision: "accepted", decided_by: JOANA.actor_id, seal: "x" }).returning().get();
 
-    // D-451: a pressed close stays too, and says it can be reopened rather than that it cannot be undone.
-    s.db.insert(S.proposed_changes).values({ source: "chat", target_type: "action", target_id: "rfp_close", action: "rfp_close", action_input: {}, preview: { says: "Close the RFP", shows: null }, versions_read: {}, created_by: JOANA.actor_id, batch_id: turn_id, rfp_id: s.rfp_id, base_version: 0, base_text: "", current_version: 0, proposed_text: "Close the RFP", decision: "accepted", decided_by: JOANA.actor_id, seal: "x" }).run();
+    // D-451: a pressed mark stays too, and says how it can be changed rather than that it cannot be undone.
+    s.db.insert(S.proposed_changes).values({ source: "chat", target_type: "action", target_id: "sheet_mark", action: "sheet_mark", action_input: {}, preview: { says: "Mark the row", shows: null }, versions_read: {}, created_by: JOANA.actor_id, batch_id: turn_id, rfp_id: s.rfp_id, base_version: 0, base_text: "", current_version: 0, proposed_text: "Mark the row", decision: "accepted", decided_by: JOANA.actor_id, seal: "x" }).run();
 
     const undone = undoTurn(s.db, atButton(), turn_id);
     expect(undone).toMatchObject({
@@ -1021,7 +1046,7 @@ describe("undoTurn", () => {
       reversed: ["Renamed the milestone “Red team review” to “Pink team review”", "Assigned “Draft security answers”"],
       kept: [
         { what: "Draw the plan again", why: "You pressed its card, and it cannot be undone." },
-        { what: "Close the RFP", why: "You pressed its card. You can reopen it on its page." },
+        { what: "Mark the row", why: "You pressed its card. You can change this mark on the row." },
       ],
       message: "Undid 2 changes. 2 changes stay.",
     });

@@ -16,10 +16,11 @@ export type OutlineItemKind = (typeof OUTLINE_ITEM_KINDS)[number];
 
 /**
  * What a fixed part holds. A matrix is the compliance matrix; an attachment is a buyer's file sent back
- * as it is, such as a signed addendum acknowledgement; other is a part no type here names, such as a
- * claim of confidentiality.
+ * as it is, such as a signed addendum acknowledgement; a lead-in is the buyer's own paragraph printed
+ * above the answers it introduces; other is a part no type here names, such as a claim of
+ * confidentiality. A form, in a narrative, is the line that says an answer is on the buyer's form.
  */
-export const FIXED_PART_TYPES = ["cover_letter", "title_page", "table_of_contents", "executive_summary", "form", "exhibit", "matrix", "attachment", "page_break", "other"] as const;
+export const FIXED_PART_TYPES = ["cover_letter", "title_page", "table_of_contents", "executive_summary", "form", "exhibit", "matrix", "attachment", "lead_in", "page_break", "other"] as const;
 export type FixedPartType = (typeof FIXED_PART_TYPES)[number];
 
 /**
