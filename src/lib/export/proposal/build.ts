@@ -18,7 +18,7 @@ import { readInstant, zoneOr } from "@/lib/time/zone";
 import { exportKey, lastEvent, recordEvent } from "../paths";
 import { normalizeText, textForMode, type FieldTag } from "../word-tags";
 import { formatDocx } from "../format/apply";
-import { rfpFormat } from "@/lib/response/format";
+import { documentFormat } from "@/lib/response/format";
 import { fillProposal, solicitationWord, type BodyItem, type ProposalFields, type ProposalAppendix, type ProposalInput } from "./fill";
 import { fieldTarget, isWordField, printedWords, wordsHash, WORD_FIELD_LABEL, type WordField } from "./word-fields";
 import { startLetter } from "./letter";
@@ -605,7 +605,7 @@ export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltPropos
   const input = { ...base, rfp_id, client_short: rfp.client_short_name ?? undefined, rfx_type: rfp.rfx_type, figures: figureFiles(db, rfp_id, [...new Set(shown)]) };
   const filled = await fillProposal(fs.readFileSync(templatePath(settings.template)), input);
   // D-575: the RFP's document format over the filled template; with none set the file stays as the template has it.
-  const buffer = await formatDocx(filled.buffer, rfpFormat(db, rfp_id).format, { coverSection: true });
+  const buffer = await formatDocx(filled.buffer, documentFormat(db, rfp_id).format, { coverSection: true });
   const { unfilled } = filled;
   const questions = input.body.filter((b) => b.kind === "question");
   const name = rfp.solicitation_number ? `RFP ${rfpNumber(rfp.solicitation_number)}` : rfp.rfp_name;
@@ -622,7 +622,7 @@ export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltPropos
 
 /** Records a download once per distinct file (S-04): the same choices and answers again record nothing. */
 export function recordProposalDownload(db: Db, rfp_id: string, actor_id: string, built: BuiltProposal): void {
-  const key = exportKey([built.buffer.length.toString(), built.file_name, ...[...latestResponses(db, rfp_id)].map(([id, r]) => `${id}:${r.version}`).sort(), JSON.stringify(savedChoices(db, rfp_id)), JSON.stringify(rfpFormat(db, rfp_id).format)]);
+  const key = exportKey([built.buffer.length.toString(), built.file_name, ...[...latestResponses(db, rfp_id)].map(([id, r]) => `${id}:${r.version}`).sort(), JSON.stringify(savedChoices(db, rfp_id)), JSON.stringify(documentFormat(db, rfp_id).format)]);
   if (lastEvent(db, rfp_id, "proposal.downloaded")?.metadata.key === key) return;
   recordEvent(db, {
     rfp_id,

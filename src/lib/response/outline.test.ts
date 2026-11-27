@@ -9,6 +9,8 @@ import { linkMatrixRow, switchMatrix } from "@/lib/export/matrix";
 import { proposalBody } from "@/lib/export/proposal/build";
 import type { BodyItem } from "@/lib/export/proposal/fill";
 import { applyOutlineOps, releaseRows, rowSetOut, rowsSetOut, type OutlineOp } from "./outline-ops";
+import { TEMPLATE_FORMAT } from "@/lib/export/format/format";
+import { documentFormat, setRfpFormat } from "./format";
 import { outline, printOutline, rowBody, rowIds } from "./outline";
 
 /** D-573: the response outline, stored, and the Word body printed from it. */
@@ -185,6 +187,55 @@ describe("changing the outline (D-573)", () => {
       expect(outline(s.db, s.rfp_id).stored).toBe(false);
     }
     expect(s.db.select().from(requirement_links).all()).toHaveLength(0);
+  });
+
+  it("gives a document its own format, which the export prints in, and Undo takes it back to the RFP's (D-575)", () => {
+    const s = setup();
+    const arial = { font: "Arial", size_pt: 12, size_scope: "body_text", line_spacing: null, margins_in: null } as const;
+    const times = { ...arial, font: "Times New Roman" } as const;
+    setRfpFormat(s.db, NIKKI, { rfp_id: s.rfp_id, format: arial, by: "person" });
+    expect(documentFormat(s.db, s.rfp_id)).toEqual({ format: arial, from: "rfp" });
+
+    const r = applyOutlineOps(s.db, NIKKI, {
+      rfp_id: s.rfp_id,
+      ops: [
+        { op: "add_deliverable", key: "plan", kind: "supporting_document", name: "Security plan", format: times },
+        { op: "set_deliverable", deliverable: { id: rowIds.deliverable(s.rfp_id) }, name: "Technical response", format: times },
+      ],
+    });
+    expect(r).toMatchObject({ ok: true });
+    const o = outline(s.db, s.rfp_id);
+    expect(o.deliverables.map((d) => [d.name, d.format?.font])).toEqual([
+      ["Technical response", "Times New Roman"],
+      ["Security plan", "Times New Roman"],
+    ]);
+    expect(documentFormat(s.db, s.rfp_id)).toEqual({ format: times, from: "document" });
+    expect(documentFormat(s.db, s.rfp_id, r.ids.plan)).toEqual({ format: times, from: "document" });
+
+    // A null format takes the RFP's again, and Undo gives the document its own back.
+    expect(applyOutlineOps(s.db, NIKKI, { rfp_id: s.rfp_id, ops: [{ op: "set_deliverable", deliverable: { id: r.ids.plan }, format: null }] }).ok).toBe(true);
+    expect(documentFormat(s.db, s.rfp_id, r.ids.plan)).toEqual({ format: arial, from: "rfp" });
+    expect(undo(s.db)).toEqual({ ok: true });
+    expect(documentFormat(s.db, s.rfp_id, r.ids.plan)).toEqual({ format: times, from: "document" });
+  });
+
+  it("takes a document's format back with the step that set it, so the export prints in the RFP's again (D-575)", () => {
+    const s = setup();
+    const times = { font: "Times New Roman", size_pt: 12, size_scope: "body_text", line_spacing: null, margins_in: null } as const;
+    applyOutlineOps(s.db, NIKKI, { rfp_id: s.rfp_id, ops: [{ op: "set_deliverable", deliverable: { id: rowIds.deliverable(s.rfp_id) }, format: times }] });
+    expect(documentFormat(s.db, s.rfp_id).from).toBe("document");
+    expect(undo(s.db)).toEqual({ ok: true });
+    expect(outline(s.db, s.rfp_id).stored).toBe(false);
+    expect(documentFormat(s.db, s.rfp_id)).toEqual({ format: TEMPLATE_FORMAT, from: "rfp" });
+  });
+
+  it("refuses a format on a buyer's file, which keeps its own (D-575)", () => {
+    const s = setup();
+    const format = { font: "Arial", size_pt: 12, size_scope: "body_text", line_spacing: null, margins_in: null } as const;
+    const added = applyOutlineOps(s.db, NIKKI, { rfp_id: s.rfp_id, ops: [{ op: "add_deliverable", key: "sheet", kind: "buyer_spreadsheet", name: "Price sheet", format }] });
+    expect(added.ok).toBe(false);
+    const sheet = applyOutlineOps(s.db, NIKKI, { rfp_id: s.rfp_id, ops: [{ op: "add_deliverable", key: "sheet", kind: "buyer_spreadsheet", name: "Price sheet" }] });
+    expect(applyOutlineOps(s.db, NIKKI, { rfp_id: s.rfp_id, ops: [{ op: "set_deliverable", deliverable: { id: sheet.ids.sheet }, format }] })).toMatchObject({ ok: false, message: "Only a Word file TSI writes takes a document format. A buyer's file keeps its own." });
   });
 
   it("keeps the rows a person or Signet set out through Read again, and lets go of rows only read from the RFP", () => {

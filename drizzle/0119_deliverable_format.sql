@@ -1,0 +1,1 @@
+ALTER TABLE `deliverables` ADD `format` text;
