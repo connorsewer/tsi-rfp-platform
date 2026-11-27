@@ -36,6 +36,7 @@ import { bulkTrustDecision } from "@/lib/library/bulk";
 import { rawClient } from "@/lib/retrieve/fts";
 import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
 import { writeFactRows } from "@/lib/retrieve/import";
+import { registerEmailKey } from "@/lib/people/email-sql";
 
 const TEST_REF = /^row \d+$/;
 const TEST_PEOPLE = ["Danielle (Dani) Smathers", "Joanna Budish", "Neil Carter"];
@@ -55,7 +56,7 @@ if (rootOnLiveDb(file, process.getuid?.())) {
 const sqlite = new Database(file, { fileMustExist: true });
 sqlite.pragma("foreign_keys = ON");
 sqlite.pragma("busy_timeout = 10000");
-const db = drizzle(sqlite, { schema }) as unknown as Db;
+const db = drizzle(registerEmailKey(sqlite), { schema }) as unknown as Db;
 const raw = rawClient(db);
 const apply = process.argv.includes("--apply");
 const actor = flag("actor");

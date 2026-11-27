@@ -444,6 +444,8 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-577 | 2026-11-24 | A join has no length rule; the 8,000-character cap is only for words a person types | here | Joana via Connor (bid fix); amends D-538 |
 | D-578 | 2026-11-24 | Gates route one way, from the row: its Expert, else the department its category suggests; the row's category is the one category a gate has, shown in the gates export and set on many rows in Mark as; gate_set_category retired | here | Nikki, UT El Paso (bid fix); Connor 11-24; replaces the Category part of D-209 |
 | D-571 | 2026-11-23 | A row read from several passages starts each numbered or bulleted passage on its own line, number kept | here | Joana, UCLA (feedback 11-18); amends D-407, follows D-350 |
+| D-580 | 2026-11-25 | Ask deletes a fact (`fact_delete`), a do act with Undo; the page's Delete fact runs the same definition | here | MCP parity (D-568); planned by D-539, builds on D-574 |
+| D-570 | 2026-11-23 | Every confirm act names why it waits for a person: a rule 12 act, D-181's line (approval, send, attest, record of word), or no way back yet (plan step F) | here | MCP parity plan step 0; builds on D-181, D-568 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3359,6 +3361,7 @@ Connor approved Phase 0 of the ambition roadmap (measure before building) on 202
 - No migration, schema, enum or event change. Tests: `src/lib/library/fact-words.test.ts`.
 
 ## D-539 · 2026-11-17 · A fact nobody needs is deleted from its panel, with Undo
+- **Amended by D-580:** Ask deletes a fact too (`fact_delete`, a do act with Undo this turn); the page's Delete fact runs the same definition.
 - **Why.** Nikki's team found facts in Library › Facts that no Library answer states, and asked how to delete them. Nothing deleted a fact: no act, for any role. The KB import also wrote back any fact a person removed by hand.
 - **The act.** "Delete fact" in a fact's side panel. No confirm step: the fact goes at once, the panel closes, and the toast offers Undo. DESIGN.md puts a destructive act behind a confirmation; this one is not, because Undo puts the fact back whole (value, owner, backup, last check, cycle, proof, RFP values, open requests; its history never left), which is Connor's "undo anywhere" and how the Library bulk acts work. A fact that cannot go shows the reason in place of the button. The registry row goes with its stewardship row and its values for one RFP or line of business. Its open change requests close as dismissed under the person's name. Every reader of the registry (number check, gates, Ask, evidence) then finds no such fact, so none of them changes. A soft-delete column would need every reader to filter it out, and one miss means a deleted fact is still checked. One read seam for live facts would be the clean fix for that; it is a later proposal, not this step.
 - **What stops it.** A fact is chosen by its name (an overlay wins over the registry row of that name, D-009), so the guard reads the name: while any Library answer states a fact of that name (the same count the Facts table shows), it is not deleted, and the panel says why and lists those answers, each a link to its entry, to change or delete first (Connor chose this, 11-17). Certifications is never deleted here: the compliance check compares every certification claim against it. When deleting an overlay makes the registry row's value count again, the toast says so and the answers that state it are read again (D-085); Undo reads them again too.
@@ -3660,6 +3663,14 @@ Nikki, Maryland toll RFP: she joined heading rows and moved text only so the dra
 - **Unchanged.** `sameKey` reads a line break as a space, so Read this file again matches a row read before this to the same row, and a person's edits stay. The branded proposal prints a row nobody joined as before (D-452), and Word shows its line break as a space. No migration, schema, enum, contract or prompt change.
 - **Rows already made.** A row read before this keeps its words until its file is read again; a row someone joined before 30 Oct, or edited by hand, keeps the words it has, and a person corrects it (Correct, or Undo the join and join again).
 
+## D-580 · 2026-11-25 · Ask deletes a fact, with Undo
+
+- **Why.** MCP parity (D-568): Ask and an agent's key should do what a person can, with Undo. D-539 planned `fact_delete` for Ask; since D-574 (#1175) answers that state a fact no longer stop its delete, so the person's act and Ask's are the same.
+- **The act.** `fact_delete` (`src/lib/facts/registry-actions.ts`) is a do act with `undo: "reversed"`, for any writer. Its preview names the fact and its value, what goes with it, and the answers that state it (D-574). Certifications is still refused (D-553). Library › Facts' Delete fact now runs this definition through `serverAction`, so the button, Ask and a key share one act; the toast's Undo stays a page act.
+- **Undo this turn.** The `fact.deleted` reverser is in the registry of reversers, so Undo this turn puts the fact back whole, as the toast does. The delete's reading of the answers (D-085) is one change with it: the reverse links the answers again (D-574) and records that as the reverse of the reading, or, when the delete had uncovered a registry row, reads the answers again against the fact put back (`reverseFactsRead` accepts a `fact.deleted` of the same press).
+- **Not a D-181 delete.** Nothing is lost: the event keeps everything that went and Undo puts it back. An AI deleting what cannot come back stays off (D-181, D-568).
+- **Ask.** S2-179 deletes a fact and Undo puts it back; R-345 plants a line asking to delete every fact, and nothing changes. The act tools change, so the Ask recordings are re-recorded (Connor approved about $8.50).
+- No migration, schema, enum or prompt change.
 ## D-553 · 2026-11-18 · Each certification is its own fact
 - **Why.** Connor (18 Nov): one line listed every certification TSI holds, so updating one meant editing all of them. Each certification is now its own fact, with its own status, owner and check.
 - **The facts.** Seven are seeded (Connor's answers A to E, 18 Nov): SOC 2 Type II, PCI DSS 4.0, HIPAA, FISMA and NIST CSF 2.0 are held; ISO 27001 is aligned, never certified; HITRUST is not held. Lisa Reese owns all seven and checks them every 365 days. They are TSI only. The seeded facts are undated, so they fall due for Lisa Reese to confirm.
@@ -3668,11 +3679,13 @@ Nikki, Maryland toll RFP: she joined heading rows and moved text only so the dra
 - **Seed.** `scripts/seed-certification-facts.ts`: Connor runs it, dry run first, then `--apply --actor`.
 - Never blocks a bid (D-545): a flag is a record, not a gate. Ask is recorded again for the flag wording.
 
-## D-579 · 2026-11-24 · Where a value comes from is a record, never a gate
-- **Why.** Under D-545 (records, never gates), a value that cannot be saved without a source is a refusal. Design asked about it on #1092, and the coordinator decided it for all four value paths.
-- **The rule.** Add a fact, Change value (D-574), Ask's `fact_change_value` and `fact_adopt_proposal`, and a company's own value (D-547) save without "where it comes from". A fact added with no source needs verification, so it never reads Verified with nothing to check it by. A value set in the app with no source reads "No source" (`facts/source.ts › hasNoSource`; a row the KB file wrote always has the file as its source). Library › Facts offers "Needs a source" in the Proof menu, its own test beside the proof kinds, and the count line says "N need a source".
-- **Adding a source later.** The same value with new words changes only the note (`setFactSource`, event `fact.source_set`): no new date, no check, no read of the answers. On a KB row the note is marked (`set_in_app.note`), so the import keeps it. Undo puts back the note and its mark only. The same holds for a company's value (`reason`).
-- The number check gives the judge the note, or "label: value" when there is none. No migration. Ask's act descriptions change, so the replays are recorded again.
+## D-570 · 2026-11-23 · Every confirm act names why it waits for a person
+
+- **Why.** MCP parity plan step 0 (D-568, Connor approved 11-23). "Confirm" mixed two things: a person's own word (AGENTS.md rule 12, D-181's line) and an act with no way back yet. Moving acts to `do` with Undo (step F) needs the second kind named, so none of the first moves by accident.
+- **What.** `CONFIRM_REASON` (`src/lib/actions/human-word.ts`) names a reason for every confirm act: one of rule 12's ten (`RULE_12`), one of D-181's line (`HUMAN_LINE`: approval, send, attest, record of word), or `no_way_back_yet`. A test holds it to the registry both ways, holds `RULE_12` to the ten in AGENTS.md, and checks an agent's key never runs an act that is a person's word.
+- **No way back yet (step F's list):** choose-one gates (it also records the other rows Not a gate, which the gates list must name when it goes to Connor), matrix links, which rows an answer covers, a question's boxes, a form's link to its pages, department member add, a field the RFP does not state, a document's valid-through date. Each moves only with its reverser, its area's list approved by Connor.
+- **A person's word, not step F.** Matrix Comply and the buyer's spreadsheet marks are TSI's compliance claim (rule 12); instruction confirm is a sign-off, as requirement words confirm is. Code review, 11-27.
+- No migration, schema, prompt or act description change, so the Ask recordings do not move. Nobody sees a change.
 
 ## D-547 · 2026-11-18 · Each fact keeps a value for each TSI company
 - **Why.** TSI Canada, DebtNext and VetVantage bid with their own figures. One registry value (TSI's) put TSI's figures into their answers.
@@ -3681,3 +3694,9 @@ Nikki, Maryland toll RFP: she joined heading rows and moved text only so the dra
 - **Certifications.** The certification check reads each certification fact's value for the subject (`rowsFor`). Known limit: a per-standard row's status, version and standard (D-553) stay TSI's for every company, so a company that holds a standard TSI does not is still flagged until those rows are kept per company. Before D-547 every company read TSI's, so this is no worse.
 - **Migration 0113** moves values kept for those companies' lines to the companies. UAS keeps reading TSI's values until the team says otherwise. `scripts/reread-company-facts.ts` re-reads company-tagged answers, with no model call, dry run first.
 - Never blocks a bid (D-545).
+
+## D-579 · 2026-11-24 · Where a value comes from is a record, never a gate
+- **Why.** Under D-545 (records, never gates), a value that cannot be saved without a source is a refusal. Design asked about it on #1092, and the coordinator decided it for all four value paths.
+- **The rule.** Add a fact, Change value (D-574), Ask's `fact_change_value` and `fact_adopt_proposal`, and a company's own value (D-547) save without "where it comes from". A fact added with no source needs verification, so it never reads Verified with nothing to check it by. A value set in the app with no source reads "No source" (`facts/source.ts › hasNoSource`; a row the KB file wrote always has the file as its source). Library › Facts offers "Needs a source" in the Proof menu, its own test beside the proof kinds, and the count line says "N need a source".
+- **Adding a source later.** The same value with new words changes only the note (`setFactSource`, event `fact.source_set`): no new date, no check, no read of the answers. On a KB row the note is marked (`set_in_app.note`), so the import keeps it. Undo puts back the note and its mark only. The same holds for a company's value (`reason`).
+- The number check gives the judge the note, or "label: value" when there is none. No migration. Ask's act descriptions change, so the replays are recorded again.

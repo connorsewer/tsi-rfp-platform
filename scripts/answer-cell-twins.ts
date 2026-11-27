@@ -20,6 +20,7 @@ import type { Db } from "@/lib/domain/db";
 import { ROOT_ON_LIVE_DB, rootOnLiveDb } from "@/lib/domain/db";
 import * as schema from "@/lib/domain/schema";
 import { answerCellsLeftApart, answerCellTwins, removeAnswerCellTwins, type Twin } from "@/lib/extract/answer-cell-twins";
+import { registerEmailKey } from "@/lib/people/email-sql";
 
 const flag = (name: string) => process.argv.flatMap((a, i) => (a === `--${name}` && process.argv[i + 1] ? [process.argv[i + 1]] : []))[0] ?? null;
 const line = (t: Twin) => `${t.cell}: ${t.twin.label ?? t.twin.requirement_id} repeats ${t.kept.label ?? t.kept.requirement_id}. ${t.stays ? `Stays: ${t.stays}` : "Comes off."}`;
@@ -38,7 +39,7 @@ async function main() {
   const sqlite = new Database(file, { fileMustExist: true });
   sqlite.pragma("foreign_keys = ON");
   sqlite.pragma("busy_timeout = 10000");
-  const db = drizzle(sqlite, { schema }) as unknown as Db;
+  const db = drizzle(registerEmailKey(sqlite), { schema }) as unknown as Db;
 
   const twins = answerCellTwins(db, rfp_id);
   console.log([`# Questions listed twice for one answer cell${apply ? "" : " (dry run: nothing written)"}`, "", ...twins.map(line)].join("\n"));

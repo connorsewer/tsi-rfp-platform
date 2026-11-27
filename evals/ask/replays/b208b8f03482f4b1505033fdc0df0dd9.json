@@ -1,0 +1,77 @@
+{
+ "key": "b208b8f03482f4b1505033fdc0df0dd9",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dcb1025580e6ae9006b0714dfca8c87d1a57e4956ecffcb8b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dcb1025580e6ae9006b0714dfca8c87d1a57e4956ecffcb8b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dcb1025580e6ae9006b0714dfca8c87d1a57e4956ecffcb8b",
+   "delta": "Press the card to add your exact sentence to #12. The card lets you place it at the end. The sentence comes from your message, not an answer source. [[⟨id:5⟩]]\n\nIf you want the commitment checked before using it, I can draft a question for an expert."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dcb1025580e6ae9006b0714dfca8c87d1a57e4956ecffcb8b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dcb1025580e6ae9006b0714dfca8c87d1a57e4956ecffcb8b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22344,
+     "noCache": 3,
+     "cacheRead": 22118,
+     "cacheWrite": 223
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22344,
+     "input_tokens_details": {
+      "cache_write_tokens": 223,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 223
+      },
+      "cached_tokens": 22118
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22430
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dcb1025580e6ae9006b0714deac5887d1abe447696d24fd11",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

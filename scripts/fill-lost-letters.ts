@@ -28,6 +28,7 @@ import type { Db } from "@/lib/domain/db";
 import { ROOT_ON_LIVE_DB, rootOnLiveDb } from "@/lib/domain/db";
 import * as schema from "@/lib/domain/schema";
 import { applyLostLetters, planLostLetters, planRows, tableCounts, type LostLettersPlan } from "@/lib/text/lost-letters-fix";
+import { registerEmailKey } from "@/lib/people/email-sql";
 
 function flag(name: string): string | null {
   const i = process.argv.indexOf(`--${name}`);
@@ -83,7 +84,7 @@ async function main() {
   const sqlite = new Database(file, { fileMustExist: true, readonly: !apply });
   sqlite.pragma("foreign_keys = ON");
   sqlite.pragma("busy_timeout = 10000");
-  const db = drizzle(sqlite, { schema }) as unknown as Db;
+  const db = drizzle(registerEmailKey(sqlite), { schema }) as unknown as Db;
 
   const plan = planLostLetters(sqlite);
   console.log([`# Lost letters in RFP words${apply ? "" : " (count only: nothing written)"}`, "", ...report(sqlite, plan)].join("\n"));

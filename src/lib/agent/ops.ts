@@ -14,7 +14,9 @@ import { countPastBids, toldBuyer } from "@/lib/library/past-bids";
 import { previewFactWording, RULE_NAMES } from "@/lib/library/fact-wording";
 import { portfolioRows } from "@/lib/rfp/portfolio";
 import { rfpFrame } from "@/lib/rfp/frame";
-import { openActs, type Viewer } from "@/lib/today/acts";
+import { openActs } from "@/lib/today/acts";
+import { teamViewer, viewerOf, type Viewer } from "@/lib/today/viewer";
+import { TEAM_QUEUE } from "@/lib/shell/actor";
 import { confirmFieldsDetail } from "@/lib/today/detail";
 import { smeQuestionsFor } from "@/lib/review/sme";
 import { playbookSpec } from "./playbooks";
@@ -515,8 +517,12 @@ export const READ_OPS: Op[] = [
 ];
 
 
-/** Whose Today an agent reads: with an account, as that person sees it (role and all, like `myViewer`); else the bare id. */
-function todayOf(db: Db, actor_id: string): string | Viewer {
+/**
+ * Whose Today an agent reads: with an account, as that person sees it (role and all, like `myViewer`). With no account,
+ * the team queue for the RFP lead (the default `on_behalf_of`, as before), and any other id reads only its own acts.
+ */
+function todayOf(db: Db, actor_id: string): Viewer {
   const a = db.select({ person_id: accounts.person_id, role: accounts.role }).from(accounts).where(eq(accounts.actor_id, actor_id)).get();
-  return a ? { ids: [a.person_id, actor_id], keeper: a.role === "super_admin", role: a.role } : actor_id;
+  if (a) return viewerOf({ person_id: a.person_id, actor_id, role: a.role });
+  return actor_id === TEAM_QUEUE ? teamViewer() : viewerOf({ actor_id });
 }

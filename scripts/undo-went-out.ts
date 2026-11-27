@@ -37,6 +37,7 @@ import * as S from "@/lib/domain/schema";
 import { transition } from "@/lib/decide/context";
 import type { CrmAdapter } from "@/lib/crm/adapter";
 import { zohoAdapter } from "@/lib/crm/zoho";
+import { registerEmailKey } from "@/lib/people/email-sql";
 
 const AWAITING = "Awaiting Response from Client/Prospect";
 const DISPOSITION = "Disposition_Won_Lost";
@@ -68,7 +69,7 @@ async function main() {
   if (rootOnLiveDb(file, process.getuid?.())) stop(ROOT_ON_LIVE_DB);
   const sqlite = new Database(file, { fileMustExist: true, readonly: !apply });
   sqlite.pragma("busy_timeout = 10000");
-  const db = drizzle(sqlite, { schema: S }) as unknown as Db;
+  const db = drizzle(registerEmailKey(sqlite), { schema: S }) as unknown as Db;
 
   const rfp = db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, rfpId)).get();
   if (!rfp) stop(`No RFP ${rfpId}.`);
