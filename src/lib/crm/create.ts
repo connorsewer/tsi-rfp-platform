@@ -10,6 +10,7 @@ import { RFP_MODULE } from "./zoho";
 import { crmDates, crmStatusOf } from "./write-back";
 import { crmWriteSwitch } from "./write-switch";
 import { recordEvent } from "@/lib/domain/events";
+import { emailKeyOrNull, sameEmail } from "@/lib/people/email";
 
 /**
  * D-180. An RFP converted from Intake gets its CRM record from the app, so nobody types it in
@@ -166,7 +167,7 @@ function senderOf(db: Db, rfp: Rfp): { name: string | null; email: string | null
     .from(intake_events)
     .where(eq(intake_events.converted_rfp_id, rfp.rfp_id))
     .get();
-  return { name: row?.name?.trim() || null, email: row?.email?.trim().toLowerCase() || null };
+  return { name: row?.name?.trim() || null, email: emailKeyOrNull(row?.email) };
 }
 
 /** Accounts for a buyer: the whole name first, then its most distinctive word. */
@@ -198,7 +199,7 @@ export async function previewCrmCreate(db: Db, adapter: CrmAdapter, input: { rfp
       adapter.users ? adapter.users().catch(() => [] as CrmUser[]) : Promise.resolve([] as CrmUser[]),
       sender.email && adapter.findContacts ? adapter.findContacts(sender.email).catch(() => [] as CrmPick[]) : Promise.resolve([] as CrmPick[]),
     ]);
-    const byEmail = (email: string | null | undefined) => (email ? (users.find((u) => u.email === email.toLowerCase()) ?? null) : null);
+    const byEmail = (email: string | null | undefined) => (email ? (users.find((u) => sameEmail(u.email, email)) ?? null) : null);
     const leadPerson = rfp.rfp_lead_id ? db.select({ name: people.name, email: people.email }).from(people).where(eq(people.person_id, rfp.rfp_lead_id)).get() : undefined;
     const lead = byEmail(leadPerson?.email);
     return {
