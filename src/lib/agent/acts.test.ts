@@ -223,9 +223,13 @@ describe("the tools a key is served (D-189)", () => {
     expect(admin).not.toContain("bid_decision_revise");
   });
 
-  it("promises no undo in any tool's words", () => {
+  it("promises an undo only through undo_call, never Ask's Undo this turn (D-568)", () => {
     const { db } = seed();
-    for (const op of servedOps(db, key(db, [...LANES]))) expect(op.description, op.name).not.toMatch(/undo this turn|can be undone|can undo|undo it/i);
+    const served = servedOps(db, key(db, [...LANES]));
+    for (const op of served) expect(op.description, op.name).not.toMatch(/undo this turn|can be undone|can undo|undo it/i);
+    expect(served.map((o) => o.name)).toContain("undo_call");
+    // Every act a work key runs says how its call comes back.
+    for (const op of servedOps(db, key(db, ["read", "work"]))) if (op.kind === "work" && definitions().some((d) => d.name === op.name)) expect(op.description, op.name).toContain("undo_call");
   });
 
   it("files an act request from ask_person only for an act it names: a card's request is the card's alone", async () => {
@@ -281,7 +285,8 @@ describe("an act an agent runs (D-189)", () => {
     });
     await call(db, key(db, ["read", "work"]), "answer_draft", { rfp_id: rfp.rfp_id, requirement_id: q.requirement_id });
     expect(charged).toEqual([AGENT]);
-    expect(vi.mocked(checkInBackground).mock.calls[0]?.[3]).toMatchObject({ spend_owner: AGENT, via: "mcp" });
+    // The run carries the call, so undo_call waits while it writes (D-568).
+    expect(vi.mocked(checkInBackground).mock.calls[0]?.[3]).toMatchObject({ spend_owner: AGENT, via: "mcp", turn_id: expect.stringMatching(/^agent\.bid-assistant:answer_draft:/) });
 
     await expect(call(db, key(db, ["read", "work"], { cap: 0 }), "answer_draft", { rfp_id: rfp.rfp_id, requirement_id: q.requirement_id })).rejects.toThrow(/daily cap/);
     expect(charged).toHaveLength(1);
