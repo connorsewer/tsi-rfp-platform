@@ -45,6 +45,9 @@ export const CONFIRM_REASON: Readonly<Record<string, HumanReason>> = {
   gate_record_suggested: "compliance_claim",
   fact_change_value: "compliance_claim",
   fact_adopt_proposal: "compliance_claim",
+  // TSI's compliance word in the buyer's matrix and in the buyer's own sheet.
+  matrix_comply: "compliance_claim",
+  sheet_mark: "compliance_claim",
   library_entry_decide_trust: "trusted_promotion",
   library_bulk_decide_trust: "trusted_promotion",
   library_review_record: "trusted_promotion",
@@ -88,6 +91,7 @@ export const CONFIRM_REASON: Readonly<Record<string, HumanReason>> = {
   stage_checks_confirm: "attest",
   rfp_requirements_confirm: "attest",
   requirement_words_confirm: "attest",
+  instruction_confirm: "attest",
   requirement_check: "attest",
   extracted_field_confirm: "attest",
   artifact_mark_provided: "attest",
@@ -98,12 +102,10 @@ export const CONFIRM_REASON: Readonly<Record<string, HumanReason>> = {
   outcome_record: "record_of_word",
   rfp_settle_past_deadline: "record_of_word",
   // Plan step F, one area at a time, each area's list approved by Connor.
+  // It also records the other rows Not a gate, close to the rule that an AI never decides gates: name that when the gates list goes to Connor.
   gate_make_one_choice: NO_WAY_BACK_YET,
-  instruction_confirm: NO_WAY_BACK_YET,
-  matrix_comply: NO_WAY_BACK_YET,
   matrix_link: NO_WAY_BACK_YET,
   answer_cover: NO_WAY_BACK_YET,
-  sheet_mark: NO_WAY_BACK_YET,
   answer_choose_option: NO_WAY_BACK_YET,
   artifact_link: NO_WAY_BACK_YET,
   department_member_add: NO_WAY_BACK_YET,
