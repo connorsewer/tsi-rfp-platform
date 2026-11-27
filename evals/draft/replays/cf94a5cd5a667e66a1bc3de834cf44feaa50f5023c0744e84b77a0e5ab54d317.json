@@ -1,0 +1,52 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.14.0",
+  "prompt_hash": "cf94a5cd5a667e66a1bc3de834cf44feaa50f5023c0744e84b77a0e5ab54d317",
+  "provider": "openai",
+  "recorded_at": "2026-11-24T07:35:46.261Z",
+  "cost_usd": 0.013866,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI abides by applicable collection regulations through its procedures for administering and managing accounts. [993272ea-1d07-4022-9ba1-a603e8142e79] TSI Canada develops a work plan and collection process for each client’s requirements and portfolio. [450ee2d1-5902-411d-857e-193a5c8ec52f] TSI retains debtor correspondence, financial transactions and other account documentation. [993272ea-1d07-4022-9ba1-a603e8142e79]",
+      "claims": [
+        {
+          "claim_text": "TSI's collection procedures comply with applicable regulations for administering and managing accounts.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI Canada develops client-specific work plans and collection processes based on each client's requirements and portfolio.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI retains debtor correspondence, financial transactions and other pertinent account documentation.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.74,
+        "requirement_coverage": 0.55,
+        "freshness": 0.4,
+        "promise_risk": 0.2,
+        "overall": 0.55
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Canadian collection compliance review"
+      ],
+      "open_questions": [
+        "Confirm how TSI identifies and complies with applicable federal, provincial and local laws, ordinances, statutes and regulatory body decisions in each jurisdiction where it performs collection activities."
+      ]
+    },
+    "failure": null
+  }
+}
