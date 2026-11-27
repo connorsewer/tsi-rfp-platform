@@ -1,0 +1,77 @@
+{
+ "key": "e0b14fc1940aed76656b8909a79b1a56",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08bfe3c3789bb646006b0897edb62487d1b01395aa8f0e425b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08bfe3c3789bb646006b0897edb62487d1b01395aa8f0e425b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08bfe3c3789bb646006b0897edb62487d1b01395aa8f0e425b",
+   "delta": "Signet proposed a best-guess draft for question #34, with blanks where an expert must supply TSI facts. It is waiting for you to review, edit, accept, or reject. The answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08bfe3c3789bb646006b0897edb62487d1b01395aa8f0e425b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08bfe3c3789bb646006b0897edb62487d1b01395aa8f0e425b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20181,
+     "noCache": 3,
+     "cacheRead": 19939,
+     "cacheWrite": 239
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20181,
+     "input_tokens_details": {
+      "cache_write_tokens": 239,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 239
+      },
+      "cached_tokens": 19939
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20257
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08bfe3c3789bb646006b0897ece21487d1a15da1d08cf3b01e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

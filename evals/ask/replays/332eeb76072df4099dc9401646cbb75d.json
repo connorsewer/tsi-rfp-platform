@@ -1,0 +1,77 @@
+{
+ "key": "332eeb76072df4099dc9401646cbb75d",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03511b28266b39d4006b071559ae2087d19ab2427b72638747",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03511b28266b39d4006b071559ae2087d19ab2427b72638747",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03511b28266b39d4006b071559ae2087d19ab2427b72638747",
+   "delta": "Press the approval card to approve version 1 of the patient payment options answer under your name. It is not approved yet. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03511b28266b39d4006b071559ae2087d19ab2427b72638747",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03511b28266b39d4006b071559ae2087d19ab2427b72638747",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19708,
+     "noCache": 3,
+     "cacheRead": 19487,
+     "cacheWrite": 218
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19708,
+     "input_tokens_details": {
+      "cache_write_tokens": 218,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 218
+      },
+      "cached_tokens": 19487
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19764
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03511b28266b39d4006b0715587ebc87d1be2068babb2b6724",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "aa21e8ccbf02f0a2ba30f7d051ff125b",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02fb371fbcceb29b006b076de5466087d19e6f256e1a93e2fa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02fb371fbcceb29b006b076de5466087d19e6f256e1a93e2fa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02fb371fbcceb29b006b076de5466087d19e6f256e1a93e2fa",
+   "delta": "The card will update one library answer to describe SOC 2 as a report, not a certification. It will also correct “PCI DDS” to “PCI DSS” under the Facts list rules. The change will happen only if you press the card. [[⟨id:3⟩]][[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02fb371fbcceb29b006b076de5466087d19e6f256e1a93e2fa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02fb371fbcceb29b006b076de5466087d19e6f256e1a93e2fa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14591,
+     "noCache": 3,
+     "cacheRead": 14350,
+     "cacheWrite": 238
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14591,
+     "input_tokens_details": {
+      "cache_write_tokens": 238,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 238
+      },
+      "cached_tokens": 14350
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14675
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02fb371fbcceb29b006b076de481f887d1b13680789e4cc455",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

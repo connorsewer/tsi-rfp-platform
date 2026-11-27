@@ -1,0 +1,77 @@
+{
+ "key": "26874866065f297ae144a17366552700",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ccded0b659d757c006b0897b26cc887d1b44622e248952b8f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ccded0b659d757c006b0897b26cc887d1b44622e248952b8f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ccded0b659d757c006b0897b26cc887d1b44622e248952b8f",
+   "delta": "Press the card to update the library answer that calls TSI’s SOC 2 report a certification. It will apply the Facts list’s wording rules as the answer’s next version. No wording has changed yet. [[⟨id:3⟩]][[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ccded0b659d757c006b0897b26cc887d1b44622e248952b8f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ccded0b659d757c006b0897b26cc887d1b44622e248952b8f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14980,
+     "noCache": 3,
+     "cacheRead": 14686,
+     "cacheWrite": 291
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14980,
+     "input_tokens_details": {
+      "cache_write_tokens": 291,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 291
+      },
+      "cached_tokens": 14686
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15056
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ccded0b659d757c006b0897b1bbc887d18a025303698c2340",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
