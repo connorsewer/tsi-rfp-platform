@@ -1,0 +1,77 @@
+{
+ "key": "44f51a62ae0f2485f566c6c45f9f2bc0",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f4b62e44da60c0e006b0860f9c08487d1967e610b8c02a0f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f4b62e44da60c0e006b0860f9c08487d1967e610b8c02a0f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f4b62e44da60c0e006b0860f9c08487d1967e610b8c02a0f1",
+   "delta": "On **Plan & assign**, find **Who works on it** and press **Change** to change the deal owner. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f4b62e44da60c0e006b0860f9c08487d1967e610b8c02a0f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f4b62e44da60c0e006b0860f9c08487d1967e610b8c02a0f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20508,
+     "noCache": 3,
+     "cacheRead": 20366,
+     "cacheWrite": 139
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20508,
+     "input_tokens_details": {
+      "cached_tokens": 20366,
+      "cache_write_tokens": 139,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 139,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20570
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f4b62e44da60c0e006b0860f8c29887d1a1d7605cf0038a24",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

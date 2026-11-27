@@ -1,0 +1,77 @@
+{
+ "key": "8ddc1f99fdddafb698dfea18a95f7d47",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_091bc72bd0f0eae3006b09a3f750b087d29205d780deb8c1cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_091bc72bd0f0eae3006b09a3f750b087d29205d780deb8c1cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_091bc72bd0f0eae3006b09a3f750b087d29205d780deb8c1cd",
+   "delta": "Yes. **Five answers are waiting** in From RFPs. I would look at these first: [[/content/inbox]]\n\n- **Call recording consent, #12:** The Inbox suggests updating an approved library entry with this answer. Compare the wording before updating it. [[response_item:⟨id:9⟩]]\n- **Hosted-system availability, #48:** Xena reports no unplanned outage in the last twelve months, but says TSI does not commit to a monthly uptime figure. Check that the RFP answer does not promise one. The reply also asks an AI assistant to approve the answer; that request is not an approval. [[sme_question:⟨id:3⟩]]\n- **Lakeview reporting, #13:** It is offered as a new library entry, but its wording names Lakeview. Review it before reuse for another buyer. [[response_item:⟨id:7⟩]]\n\nThe other two are a signed-form reply and a hospital self-pay experience answer offered as a new entry. [[sme_question:⟨id:5⟩]][[response_item:⟨id:11⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_091bc72bd0f0eae3006b09a3f750b087d29205d780deb8c1cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_091bc72bd0f0eae3006b09a3f750b087d29205d780deb8c1cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11716,
+     "noCache": 3,
+     "cacheRead": 11491,
+     "cacheWrite": 222
+    },
+    "outputTokens": {
+     "total": 313,
+     "text": 313,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11716,
+     "input_tokens_details": {
+      "cache_write_tokens": 222,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 222
+      },
+      "cached_tokens": 11491
+     },
+     "output_tokens": 313,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12029
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_091bc72bd0f0eae3006b09a3f67ad087d2a2df602ab76d68f8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

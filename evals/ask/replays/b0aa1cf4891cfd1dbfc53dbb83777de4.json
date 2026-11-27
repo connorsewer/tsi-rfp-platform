@@ -1,0 +1,77 @@
+{
+ "key": "b0aa1cf4891cfd1dbfc53dbb83777de4",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_zHh9pelR3xGEfImklmAfrBSD",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_zHh9pelR3xGEfImklmAfrBSD",
+   "delta": "{\"query\":\"data residency Canada data stored hosted Canadian data centres\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_zHh9pelR3xGEfImklmAfrBSD"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_zHh9pelR3xGEfImklmAfrBSD",
+   "toolName": "library_search",
+   "input": "{\"query\":\"data residency Canada data stored hosted Canadian data centres\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_03d5b4824bbf9756006b0896c93df087d1b4996d23a47f3d86"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20401,
+     "noCache": 3,
+     "cacheRead": 18616,
+     "cacheWrite": 1782
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20401,
+     "input_tokens_details": {
+      "cache_write_tokens": 1782,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1782
+      },
+      "cached_tokens": 18616
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20431
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03d5b4824bbf9756006b0896c8015487d18c6e9701eb4054b3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

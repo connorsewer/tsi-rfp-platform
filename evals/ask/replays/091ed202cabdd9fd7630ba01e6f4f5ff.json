@@ -1,0 +1,77 @@
+{
+ "key": "091ed202cabdd9fd7630ba01e6f4f5ff",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_091ef159efb5a8ab006b08617a12b487d1b1852363d2edb92e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_091ef159efb5a8ab006b08617a12b487d1b1852363d2edb92e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_091ef159efb5a8ab006b08617a12b487d1b1852363d2edb92e",
+   "delta": "I couldn’t find a deleted CRM-linked RFP matching Harborview Water District, so I haven’t released it for import. [[/settings/crm]] The CRM page currently shows the connection as off. [[/settings/crm]]\n\nOnce the connection is available, use **Sync now**, then **Add it again** beside the record. The next sync will add a new RFP, but its old work will not return. [[/settings/crm]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_091ef159efb5a8ab006b08617a12b487d1b1852363d2edb92e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_091ef159efb5a8ab006b08617a12b487d1b1852363d2edb92e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8492,
+     "noCache": 3,
+     "cacheRead": 8284,
+     "cacheWrite": 205
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 96,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8492,
+     "input_tokens_details": {
+      "cache_write_tokens": 205,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 205
+      },
+      "cached_tokens": 8284
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8588
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_091ef159efb5a8ab006b08617981a887d1b84483b97146a44a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

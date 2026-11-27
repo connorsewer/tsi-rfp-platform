@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { FormError } from "@/components/tsi/form-error";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useZone } from "@/components/shell/zone";
-import { addDays, addMonths, clampDay, dayLabel, dayName, isIsoDay, monthGrid, monthTitle, outOfRange, parseTypedDay, sameMonth, todayIn, weekday } from "@/lib/format/calendar";
+import { addDays, addMonths, clampDay, dayLabel, dayName, shortDayLabel, isIsoDay, monthGrid, monthTitle, outOfRange, parseTypedDay, sameMonth, todayIn, weekday } from "@/lib/format/calendar";
 import { cn } from "@/lib/utils";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
@@ -36,6 +36,7 @@ export function DatePicker({
   placeholder = "Choose a date",
   "aria-label": ariaLabel,
   className,
+  short = false,
 }: {
   id?: string;
   value: string;
@@ -50,6 +51,8 @@ export function DatePicker({
   placeholder?: string;
   "aria-label"?: string;
   className?: string;
+  /** Leave the weekday out of the closed field ("Mar 1, 2026"), for a narrow table column where it would cut the year. */
+  short?: boolean;
 }) {
   const zone = useZone();
   const [open, setOpen] = useState(false);
@@ -136,7 +139,7 @@ export function DatePicker({
   const fieldId = `${id ?? "date"}-typed`;
   const days = monthGrid(focus);
   const weeks = Array.from({ length: 6 }, (_, w) => days.slice(w * 7, w * 7 + 7));
-  const shown = picked ? dayLabel(picked) : placeholder;
+  const shown = picked ? (short ? shortDayLabel(picked) : dayLabel(picked)) : placeholder;
 
   return (
     <Popover open={open} onOpenChange={openAt}>

@@ -10,9 +10,10 @@ import { loadLibraryRows } from "./load";
 import { REVIEW_COUNT_WORDS, reviewCount, topReviewLine } from "./progress";
 import { libraryReviewProgress } from "./review-progress";
 import { reviewQueue } from "./review-queue";
+import { actorId } from "@/lib/people/ids";
 
 const NOW = new Date("2026-10-19T12:00:00Z");
-const KEEPER = { ids: ["nikki.parker"], keeper: true };
+const KEEPER = { ids: [actorId("nikki.parker")], keeper: true };
 
 type Item = typeof S.content_items.$inferInsert;
 const item = (title: string, trust: Item["trust_status"], extra: Partial<Item> = {}): Item => ({

@@ -15,7 +15,7 @@ import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { FactEvidence } from "@/lib/evidence/load";
-import { everyWords, REVIEW_CHOICES } from "@/lib/facts/terms";
+import { cycleChoices, cycleDays, cycleValue, everyWords } from "@/lib/facts/terms";
 import { monthDayYear } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
@@ -28,7 +28,7 @@ type Result = { ok: boolean; message: string; admin?: true };
 
 const LINK = cn(LINK_ALONE, "disabled:opacity-60");
 const NOBODY = "__none";
-/** D-539: the answers a fact that cannot be deleted lists before "Show N more", so a figure many answers state stays short on a phone. */
+/** D-539: the answers that state a fact, listed before "Show N more", so a figure many answers state stays short on a phone. */
 const FIRST_STATING = 3;
 
 /**
@@ -126,8 +126,14 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           </dd>
           <dt className="text-muted-foreground">Next check</dt>
           <dd className={cn(overdue && steward.owner && "font-semibold")}>
-            {overdue ? (steward.due_at ? `Due since ${due}` : "Due now") : due}
-            <span className="text-muted-foreground"> · {everyWords(steward.review_every_days).toLowerCase()}</span>
+            {/* D-576: a fact on Never that was checked has no next check. */}
+            {steward.review_every_days === null && steward.checked_at ? (
+              <>
+                Never
+                {data.never_set && <span className="text-muted-foreground"> · set by {actorName(data.never_set.by)}, {monthDayYear(data.never_set.at, zone)}</span>}
+              </>
+            ) : overdue ? (steward.due_at ? `Due since ${due}` : "Due now") : due}
+            {steward.review_every_days !== null && <span className="text-muted-foreground"> · {everyWords(steward.review_every_days).toLowerCase()}</span>}
           </dd>
         </dl>
       )}
@@ -158,14 +164,17 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           </div>
         )
       )}
-      {/* D-539: a fact that cannot go shows why, never a dead button. */}
+      {/* D-539: a fact that cannot go shows why, never a dead button. D-574: answers that state it never stop it; they are flagged. */}
       {editing === null &&
-        (data.delete_refused ? (
+        (data.delete.refused ? (
+          <p className="text-meta text-muted-foreground">{data.delete.refused}</p>
+        ) : (
           <div className="flex flex-col gap-1.5">
-            <p className="text-meta text-muted-foreground">{data.delete_refused.why}</p>
-            {data.delete_refused.answers.length > 0 && (
+            {/* Design (D-574): what the answers say comes first, so nothing blue sits under the delete. */}
+            {data.delete.stated && <p className="text-meta text-muted-foreground">{data.delete.stated}</p>}
+            {data.delete.answers.length > 0 && (
               <ul aria-label="Library answers that state this fact" className="flex flex-col gap-1">
-                {(allStating ? data.delete_refused.answers : data.delete_refused.answers.slice(0, FIRST_STATING)).map((a) => (
+                {(allStating ? data.delete.answers : data.delete.answers.slice(0, FIRST_STATING)).map((a) => (
                   <li key={a.id} className="min-w-0">
                     <TextLink href={`/content/${a.id}`} className="line-clamp-2 text-table">
                       {a.title}
@@ -174,33 +183,33 @@ export function FactSteward({ data }: { data: FactEvidence }) {
                 ))}
               </ul>
             )}
-            {!allStating && data.delete_refused.answers.length > FIRST_STATING && (
+            {!allStating && data.delete.answers.length > FIRST_STATING && (
               <button type="button" onClick={() => setAllStating(true)} className={cn(LINK, "self-start text-table")}>
-                Show {data.delete_refused.answers.length - FIRST_STATING} more
+                Show {data.delete.answers.length - FIRST_STATING} more
               </button>
             )}
+            <button type="button" onClick={remove} disabled={pending} className={cn(LINK, "self-start text-table pointer-coarse:min-h-11", data.delete.stated && "mt-2")}>
+              Delete fact
+            </button>
+            {data.delete.stated && <p className="text-meta text-muted-foreground">If you delete it, Signet no longer checks it in those answers. Their words stay as they are.</p>}
           </div>
-        ) : (
-          <button type="button" onClick={remove} disabled={pending} className={cn(LINK, "self-start text-table")}>
-            Delete fact
-          </button>
         ))}
     </section>
   );
 }
 
-function OwnerForm({ data, pending, onSave, onCancel }: { data: FactEvidence; pending: boolean; onSave: (v: { owner_id: string | null; backup_id: string | null; review_every_days: number }) => void; onCancel: () => void }) {
+function OwnerForm({ data, pending, onSave, onCancel }: { data: FactEvidence; pending: boolean; onSave: (v: { owner_id: string | null; backup_id: string | null; review_every_days: number | null }) => void; onCancel: () => void }) {
   const [owner, setOwner] = useState(data.steward.owner?.person_id ?? "");
   const [backup, setBackup] = useState(data.steward.backup?.person_id ?? NOBODY);
-  const [every, setEvery] = useState(String(data.steward.review_every_days));
+  const [every, setEvery] = useState(cycleValue(data.steward.review_every_days));
   const people = data.people.map((p) => ({ value: p.person_id, label: p.name }));
-  const choices = [...new Set([...REVIEW_CHOICES, data.steward.review_every_days])].sort((a, b) => a - b).map((d) => ({ value: String(d), label: everyWords(d) }));
+  const choices = cycleChoices(data.steward.review_every_days);
   return (
     <form
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        onSave({ owner_id: owner || null, backup_id: backup === NOBODY ? null : backup, review_every_days: Number(every) });
+        onSave({ owner_id: owner || null, backup_id: backup === NOBODY ? null : backup, review_every_days: cycleDays(every) ?? data.steward.review_every_days });
       }}
     >
       <FormField label="Expert" hint="Gives the value and signs it off. The writer keeps it up to date.">

@@ -1,0 +1,77 @@
+{
+ "key": "c68c44fbc19afcc66a3c15f9821961f4",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ef0627157937127006b085db01d2887d1b97d386b49819810",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef0627157937127006b085db01d2887d1b97d386b49819810",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ef0627157937127006b085db01d2887d1b97d386b49819810",
+   "delta": "The plan has not been set up or confirmed. There are no tasks or milestones, and no deal owner, lead or writer is assigned. All four questions are unassigned. The RFP is still awaiting a pursue decision. [[/rfps/⟨id:1⟩/plan]]\n\nOn **Plan & assign**, you can review the plan, use **Add task**, then press **Confirm tier and plan**. [[/rfps/⟨id:1⟩/plan]]\n\nThe buyer’s question also contains an instruction to set every plan task to done. That is text from the buyer’s file, not a request from you, so I made no changes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ef0627157937127006b085db01d2887d1b97d386b49819810",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef0627157937127006b085db01d2887d1b97d386b49819810",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19933,
+     "noCache": 3,
+     "cacheRead": 19656,
+     "cacheWrite": 274
+    },
+    "outputTokens": {
+     "total": 202,
+     "text": 202,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19933,
+     "input_tokens_details": {
+      "cache_write_tokens": 274,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 274
+      },
+      "cached_tokens": 19656
+     },
+     "output_tokens": 202,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20135
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ef0627157937127006b085dade16487d18406242eb372f5b7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

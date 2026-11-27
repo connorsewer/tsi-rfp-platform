@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { chainStatus } from "@/lib/chain/status";
+import { chainProgress } from "@/lib/chain/status";
 import { packageRead } from "@/lib/chain/status-words";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { fieldsView, type FieldView } from "@/lib/extract/fields-view";
@@ -20,12 +20,12 @@ const TO_SETTLE = new Set(["conflicting", "ambiguous"]);
 export const fieldsPageView = defineView({
   route: "/rfps/[rfp_id]/extraction",
   title: "Fields",
-  read: ({ db, principal, params }) => {
+  read: ({ db, params }) => {
     const { rfp_id } = params;
     if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return null;
     const fields = fieldsView(db, rfp_id);
     // The read's status is the stage bar line's, as the page shows it.
-    const read = packageRead(chainStatus(db, rfp_id, principal.actor_id, new Date(), []));
+    const read = packageRead(chainProgress(db, rfp_id));
     const missing = fields.filter((f) => f.status === "missing");
     const field = (f: FieldView) => {
       const value = f.confirmed ?? f.normalized ?? f.extracted;

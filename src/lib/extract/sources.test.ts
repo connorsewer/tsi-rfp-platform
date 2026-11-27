@@ -62,14 +62,37 @@ const row = (name: string, over: Partial<Parameters<typeof requirementFilesOf>[0
 });
 
 describe("requirementFilesOf", () => {
-  it("reads what a person marked Read, and the RFP's questions by type when nobody chose", () => {
-    const files = requirementFilesOf([row("RFP.pdf", { document_type: "solicitation" }), row("Form.pdf", { requirements_source: true }), row("Terms.pdf", { document_type: "terms" })]);
-    expect(files.chosen).toEqual(["RFP.pdf", "Form.pdf"]);
+  it("reads what a person marked Read, and Signet's answer from the type when nobody chose (item 4 S1)", () => {
+    const files = requirementFilesOf([
+      row("RFP.pdf", { document_type: "solicitation" }),
+      row("Form.pdf", { requirements_source: true }),
+      row("Terms.pdf", { document_type: "terms" }),
+      row("Exhibit B.pdf", { document_type: "attachment" }),
+      row("scan0001.pdf"),
+      row("Addendum 1.pdf", { document_type: "addendum" }),
+      row("Price form.pdf", { document_type: "pricing_form" }),
+      row("Signature form.docx", { document_type: "submission_form" }),
+      row("Price sheet.xlsx", { document_type: "pricing_form" }),
+      row("Vendor form.xlsx", { document_type: "submission_form" }),
+      row("Declined.pdf", { document_type: "solicitation", requirements_source: false }),
+    ]);
+    expect(files.chosen).toEqual(["RFP.pdf", "Form.pdf", "Terms.pdf", "Exhibit B.pdf", "scan0001.pdf", "Price sheet.xlsx", "Vendor form.xlsx"]);
+  });
+
+  it("keeps reading a file nobody chose for that a read already used, so a bid in flight loses no rows", () => {
+    const rows = [row("RFP.pdf", { document_type: "solicitation" }), row("Price form.pdf", { document_type: "pricing_form" })];
+    expect(requirementFilesOf(rows).chosen).toEqual(["RFP.pdf"]);
+    expect(requirementFilesOf(rows, new Set(["Price form.pdf"])).chosen).toEqual(["RFP.pdf", "Price form.pdf"]);
+  });
+
+  it("keeps the rule an RFP was read under when it has rows but no recorded read", () => {
+    const rows = [row("RFP.pdf", { document_type: "solicitation" }), row("Terms.pdf", { document_type: "terms" }), row("Exhibit.pdf", { document_type: "attachment" }), row("Q.xlsx", { document_type: "pricing_form" })];
+    expect(requirementFilesOf(rows, "legacy").chosen).toEqual(["RFP.pdf", "Q.xlsx"]);
   });
 
   it("never reads a file marked Not read, even as the fallback (FAU: the Q&A was the only file)", () => {
     expect(requirementFilesOf([row("Q&A.pdf", { requirements_source: false })])).toEqual({ chosen: [], fallback: [], none_marked: true });
-    const typed = requirementFilesOf([row("Q&A.pdf", { document_type: "questionnaire", requirements_source: false }), row("Notes.pdf")]);
+    const typed = requirementFilesOf([row("Q&A.pdf", { document_type: "questionnaire", requirements_source: false }), row("Notes.pdf", { document_type: "addendum" })]);
     expect(typed.chosen).toEqual([]);
     expect(typed.fallback).toEqual(["Notes.pdf"]);
     expect(typed.none_marked).toBe(false);

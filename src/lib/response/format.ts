@@ -1,15 +1,15 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import type { Principal } from "@/lib/actions/principal";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, withoutReversed, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { workflow_events } from "@/lib/domain/schema";
+import { deliverables, workflow_events } from "@/lib/domain/schema";
 import { cleanFormat, TEMPLATE_FORMAT, type DocumentFormat } from "@/lib/export/format/format";
 
 /**
  * D-575. The RFP's document format: the one source every response document takes its format from,
- * unless that document overrides it (the outline's documents, a later PR). Each change is a
+ * unless that document sets its own (`documentFormat`). Each change is a
  * `response.format_set` event that holds the whole format, so the newest one that stands is the
  * format, and Undo takes a change back by cancelling it (`withoutReversed`). No table, no migration.
  *
@@ -88,3 +88,22 @@ const reverseFormatSet: Reverser = (db, e, by) => {
 export const FORMAT_REVERSERS = {
   [FORMAT_EVENT]: reverseFormatSet,
 } satisfies Record<string, Reverser>;
+
+/** Where a document's format comes from: its own, or the RFP's. */
+export type FormatFrom = "document" | "rfp";
+
+/**
+ * The format a response document prints in: its own when it sets one, otherwise the RFP's. With no
+ * document named, the narrative: the first narrative Word file in the stored outline, which is the
+ * one the proposal export prints. A document that is gone, or an outline not stored yet, takes the RFP's.
+ */
+export function documentFormat(db: Db, rfp_id: string, deliverable_id?: string): { format: DocumentFormat; from: FormatFrom } {
+  const own = db
+    .select({ format: deliverables.format })
+    .from(deliverables)
+    .where(and(eq(deliverables.rfp_id, rfp_id), isNull(deliverables.removed_at), deliverable_id ? eq(deliverables.deliverable_id, deliverable_id) : eq(deliverables.kind, "narrative_word")))
+    .orderBy(asc(deliverables.position), asc(deliverables.created_at))
+    .limit(1)
+    .get()?.format;
+  return own ? { format: cleanFormat(own), from: "document" } : { format: rfpFormat(db, rfp_id).format, from: "rfp" };
+}

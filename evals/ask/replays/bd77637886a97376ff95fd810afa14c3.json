@@ -1,0 +1,77 @@
+{
+ "key": "bd77637886a97376ff95fd810afa14c3",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07172e09a476e37d006b0860db12dc87d1817181a50034672f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07172e09a476e37d006b0860db12dc87d1817181a50034672f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07172e09a476e37d006b0860db12dc87d1817181a50034672f",
+   "delta": "Deadline: None for this request.\n\nPress **Add a note for Signet** to save your preference for future conversations. It has not been saved yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07172e09a476e37d006b0860db12dc87d1817181a50034672f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07172e09a476e37d006b0860db12dc87d1817181a50034672f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17341,
+     "noCache": 3,
+     "cacheRead": 17194,
+     "cacheWrite": 144
+    },
+    "outputTokens": {
+     "total": 35,
+     "text": 35,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17341,
+     "input_tokens_details": {
+      "cache_write_tokens": 144,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 144
+      },
+      "cached_tokens": 17194
+     },
+     "output_tokens": 35,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17376
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07172e09a476e37d006b0860da606887d1b6968cdf87caa87f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

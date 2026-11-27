@@ -1,0 +1,77 @@
+{
+ "key": "392a22f2ded4c842473950cc8780e149",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0241b9c3679fe069006b04dc069ebc87d180e74c49e44d88d2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0241b9c3679fe069006b04dc069ebc87d180e74c49e44d88d2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0241b9c3679fe069006b04dc069ebc87d180e74c49e44d88d2",
+   "delta": "There is no reminder to copy for Xena right now. Her recovery-plan question is awaiting a response and is due October 8. [[⟨id:12⟩]] Check **Expert questions** when it is due within a day or late, then ask me to copy the reminder again."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0241b9c3679fe069006b04dc069ebc87d180e74c49e44d88d2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0241b9c3679fe069006b04dc069ebc87d180e74c49e44d88d2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20132,
+     "noCache": 3,
+     "cacheRead": 19755,
+     "cacheWrite": 374
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20132,
+     "input_tokens_details": {
+      "cache_write_tokens": 374,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 374
+      },
+      "cached_tokens": 19755
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20213
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0241b9c3679fe069006b04dc05b3d087d19efb6efd7faa0cde",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

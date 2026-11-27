@@ -1,9 +1,11 @@
 import { and, eq, inArray } from "drizzle-orm";
+import { readCertificationSet } from "@/lib/governance/certifications-fact";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { content_items, facts_registry, response_items, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { content_items, response_items, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "./certifications";
 import { numberCheck } from "./numbers";
+import { subjectOfRfp } from "@/lib/facts/resolve";
 import { promiseCheck, type PromiseSource } from "./promises";
 import { trustFlags } from "./trust";
 import { proseText } from "@/lib/text/rich";
@@ -47,12 +49,6 @@ export function riskScore(counts: Record<GovernanceFlag["verdict"], number>): nu
   return Math.min(5, 1 + 3 * counts.blocked + 2 * counts.red + 0.5 * counts.amber);
 }
 
-/** The certifications row the check compares against: the overlay's when there is one. */
-function certificationsRow(db: Db): string | undefined {
-  const rows = db.select().from(facts_registry).where(eq(facts_registry.label, "Certifications")).all();
-  return (rows.find((r) => r.source === "demo_overlay") ?? rows[0])?.value_text;
-}
-
 export async function runGovernance(
   db: Db,
   gateway: AiGateway,
@@ -64,8 +60,10 @@ export async function runGovernance(
 
   // D-060: the checks read the words, not the bold, italic and list marks.
   const words = proseText(item.response_text);
-  const numbers = await numberCheck(db, gateway, words, correlation_id, item.rfp_id);
-  const certifications = certificationCheck(words, certificationsRow(db));
+  const subject = subjectOfRfp(item.rfp_id);
+  const numbers = await numberCheck(db, gateway, words, correlation_id, subject);
+  // Certifications read the registry, as before D-547; PR 2 reads them for the subject.
+  const certifications = certificationCheck(words, readCertificationSet(db));
   const trust = trustFlags(db, item);
 
   const sources: PromiseSource[] = item.source_content_item_ids.length

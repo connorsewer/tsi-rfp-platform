@@ -1,0 +1,43 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.14.0",
+  "prompt_hash": "4b34c22ac16e76e396d6d11a3854a7882474cb99d130d004060a1a64b64b21f7",
+  "provider": "openai",
+  "recorded_at": "2026-11-24T12:53:24.774Z",
+  "cost_usd": 0.011421599999999999,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI supports customer contact during debt recovery, with work-at-home associates helping maintain contact if an emergency disrupts a physical call centre. [feb55e0f-986f-4ab2-b50c-192a7f5d1058; bab5c30e-7767-41ed-9eea-0ed00a0f0b84]",
+      "claims": [
+        {
+          "claim_text": "TSI supports customer contact during debt recovery, with work-at-home associates helping maintain contact if an emergency disrupts a physical call centre.",
+          "source_ids": [
+            "feb55e0f-986f-4ab2-b50c-192a7f5d1058",
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "normalized_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.76,
+        "requirement_coverage": 0.15,
+        "freshness": 0.4,
+        "promise_risk": 0.12,
+        "overall": 0.32
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Customer support operations"
+      ],
+      "open_questions": [
+        "Which customer support channels are available to customers contacted for debt recovery, including whether TSI offers a toll-free telephone number, email or chat?",
+        "What are the hours of availability for each channel?",
+        "What are the support response times?",
+        "Can customers reach a live representative, and through which channel and during what hours?",
+        "Which languages are available for customer support?"
+      ]
+    },
+    "failure": null
+  }
+}

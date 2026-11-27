@@ -11,6 +11,7 @@ import { makeExpertRequest, type DeskRow } from "./expert-desk";
 import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme";
 import { dueRefusal } from "./due-choice";
 import { rowsAsWords } from "@/lib/text/rich";
+import { headingPathLine, headingPaths, inDocumentOrder } from "@/lib/extract/outline";
 
 /**
  * D-235. Open gates to an expert, from Triage (Nikki, 10-15 call). Each gate becomes an
@@ -49,7 +50,7 @@ export interface GateAskSkipped {
 
 export type GateAskResult = { ok: true; sent: GateAskSent[]; skipped: GateAskSkipped[] } | { ok: false; message: string };
 
-/** The subject area a person answers for on this RFP's line of business, or the gate's own category when they answer for none. */
+/** The subject area a person answers for on this RFP's line of business, or the row's category when they answer for none. */
 function domainFor(db: Db, person_id: string, lob: string | null, fallback: string): string {
   const rows = db
     .select({ domain: domain_owners.domain, lob: domain_owners.line_of_business })
@@ -59,12 +60,21 @@ function domainFor(db: Db, person_id: string, lob: string | null, fallback: stri
   return rows.filter((r) => r.lob === null || r.lob === lob).map((r) => r.domain).sort()[0] ?? fallback;
 }
 
-/** The question an expert reads for one gate. */
-export function gateQuestion(label: string, text: string): { subject: string; body: string } {
+/**
+ * The question an expert reads for one gate. D-578: `under` is the headings the row sits under
+ * (`headingPathLine`), first in the body, so the expert sees where in the RFP the words are.
+ * The subject stays the label and the question.
+ */
+export function gateQuestion(label: string, text: string, under?: string | null): { subject: string; body: string } {
+  // D-578: the Under line and the question always fit; a long gate gives up the end of the RFP's words instead.
+  const head = `${under ? `Under: ${under}\n\n` : ""}The RFP says:\n\n`;
+  const ask = "\n\nCan TSI meet this as written? If not, what would it take? Say what we would need to attach to show it, if anything.";
   const words = expertQuestionText(text);
+  const room = Math.max(0, QUESTION_BODY_MAX - head.length - ask.length);
+  const fits = words.length <= room ? words : `${words.slice(0, Math.max(0, room - 1)).trimEnd()}…`;
   return {
     subject: `${label} Can TSI meet this?`.slice(0, QUESTION_SUBJECT_MAX),
-    body: `The RFP says:\n\n${words}\n\nCan TSI meet this as written? If not, what would it take? Say what we would need to attach to show it, if anything.`.slice(0, QUESTION_BODY_MAX),
+    body: `${head}${fits}${ask}`.slice(0, QUESTION_BODY_MAX),
   };
 }
 
@@ -143,11 +153,13 @@ export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: str
   if (!plan.ok) return plan;
   const lob = rfpLob(db, input.rfp_id);
   const byPerson = new Map<string, GateAskSent>();
+  const paths = headingPaths(inDocumentOrder(db, input.rfp_id));
   try {
     db.transaction(() => {
       for (const { requirement: r, gate: g, person, label } of plan.items) {
-        const words = gateQuestion(label, rowsAsWords(r.requirement_text));
-        const domain = domainFor(db, person.person_id, lob, g.gate_category);
+        const words = gateQuestion(label, rowsAsWords(r.requirement_text), headingPathLine(paths.get(r.requirement_id) ?? [], r.requirement_id));
+        // D-578: the row's subject area, as the expert suggestion reads it, never the gate's own category.
+        const domain = domainFor(db, person.person_id, lob, r.category);
         const drafted = db
           .insert(sme_questions)
           .values({ rfp_id: input.rfp_id, requirement_id: r.requirement_id, response_item_id: null, domain, sme_person_id: person.person_id, subject: words.subject, body: words.body, status: "pending_dispatch_approval" })

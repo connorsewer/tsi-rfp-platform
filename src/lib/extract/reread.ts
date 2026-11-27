@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { releaseRows, rowsSetOut } from "@/lib/response/outline-ops";
 import { checkedRows } from "./checked";
 import { isPersonActor } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
@@ -148,6 +149,8 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   add(personGatedRows(db, rfp_id).map((id) => ({ id })));
   // D-243: a row someone placed.
   add(placedRows(db, rfp_id).map((id) => ({ id })));
+  // D-573: a row an item of the response outline stands for, as a person or Signet set it out.
+  add(rowsSetOut(db, rfp_id).map((id) => ({ id })));
   // D-261: a heading someone said how to print.
   add(db.select({ id: requirements.requirement_id, p: requirements.heading_print }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => r.p));
   // D-342: a question whose words someone left out of the response.
@@ -211,6 +214,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     // A suggested question for the buyer keeps its words; it just stops pointing at the old row.
     db.update(buyer_questions).set({ requirement_id: null }).where(inArray(buyer_questions.requirement_id, gone)).run();
     db.delete(requirement_gates).where(inArray(requirement_gates.requirement_id, gone)).run();
+    releaseRows(db, gone);
     db.delete(requirements).where(inArray(requirements.requirement_id, gone)).run();
   }
 

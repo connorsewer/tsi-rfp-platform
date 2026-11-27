@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { decideGate } from "./gates";
-import { GATE_REVERSERS, madeByPerson, markGate, PERSON_MADE_RATIONALE, personGatedRows, setGateCategory, unmarkGate } from "./gate-mark";
+import { GATE_REVERSERS, madeByPerson, markGate, PERSON_MADE_RATIONALE, personGatedRows, unmarkGate } from "./gate-mark";
 import { NOT_GATEABLE } from "./gateable";
 import { gateMarkPreview } from "./requirement-previews";
 import { requirementsView } from "./requirements-view";
@@ -41,11 +41,10 @@ describe("markGate (D-209)", () => {
     expect(view.gate).toMatchObject({ made_by: { via: "row" }, removable: true });
   });
 
-  it("takes a category picked from the list, and refuses one off it", () => {
+  it("takes the row's category: nothing is chosen when a gate is made (D-578)", () => {
     const { db, rfp_id, question } = setup();
-    expect(markGate(db, { rfp_id, requirement_id: question.requirement_id, gate_category: "made_up", actor_id: NIKKI })).toMatchObject({ ok: false, message: "Choose a category from the list." });
-    expect(markGate(db, { rfp_id, requirement_id: question.requirement_id, gate_category: "insurance", actor_id: NIKKI }).ok).toBe(true);
-    expect(gateOf(db, question.requirement_id)?.gate_category).toBe("insurance");
+    expect(markGate(db, { rfp_id, requirement_id: question.requirement_id, actor_id: NIKKI }).ok).toBe(true);
+    expect(gateOf(db, question.requirement_id)?.gate_category).toBe(question.category);
   });
 
   it("refuses a heading, a row that is already a gate, and no actor", () => {
@@ -113,32 +112,6 @@ describe("unmarkGate (D-209)", () => {
   });
 });
 
-describe("setGateCategory (D-209)", () => {
-  it("changes any gate's category to one on the list, and says when nothing changed", () => {
-    const { db, rfp_id, question } = setup();
-    const { gate_id } = markGate(db, { rfp_id, requirement_id: question.requirement_id, actor_id: NIKKI });
-    expect(setGateCategory(db, { rfp_id, gate_id: gate_id!, gate_category: "security", actor_id: NIKKI }).ok).toBe(true);
-    expect(gateOf(db, question.requirement_id)?.gate_category).toBe("security");
-    expect(setGateCategory(db, { rfp_id, gate_id: gate_id!, gate_category: "security", actor_id: NIKKI }).ok).toBe(false);
-    expect(setGateCategory(db, { rfp_id, gate_id: gate_id!, gate_category: "nonsense", actor_id: NIKKI }).ok).toBe(false);
-  });
-
-  it("names Staffing as HR and staffing, with HR in capitals (D-314)", () => {
-    const { db, rfp_id, question } = setup();
-    const { gate_id } = markGate(db, { rfp_id, requirement_id: question.requirement_id, gate_category: "security", actor_id: NIKKI });
-    expect(setGateCategory(db, { rfp_id, gate_id: gate_id!, gate_category: "staffing", actor_id: NIKKI }).message).toBe("The gate's category is now HR and staffing.");
-    expect(gateOf(db, question.requirement_id)?.gate_category).toBe("staffing");
-  });
-
-  it("keeps the category of a gate someone decided", () => {
-    const { db, rfp_id, question } = setup();
-    const { gate_id } = markGate(db, { rfp_id, requirement_id: question.requirement_id, actor_id: NIKKI });
-    decideGate(db, { gate_id: gate_id!, final_disposition: "pass", decided_by: NIKKI, notes: "Licensed." });
-    expect(setGateCategory(db, { rfp_id, gate_id: gate_id!, gate_category: "security", actor_id: NIKKI }).message).toMatch(/decided/);
-    expect(gateOf(db, question.requirement_id)?.gate_category).not.toBe("security");
-  });
-});
-
 describe("Make a gate on a row recorded Not a gate (D-240)", () => {
   const systemGate = (db: ReturnType<typeof openDb>, rfp_id: string, requirement_id: string) =>
     db
@@ -163,18 +136,17 @@ describe("Make a gate on a row recorded Not a gate (D-240)", () => {
     expect((added.metadata as { reopened: { decision_notes: string } }).reopened.decision_notes).toBe("Doesn't require SME input");
     // Still the system's gate: no "made by", it can't be taken off, and its category can change now it is open.
     const view = requirementsView(db, rfp_id).rows.find((x) => x.id === instruction.requirement_id)!;
-    expect(view.gate).toMatchObject({ made_by: null, removable: false, recategorizable: true, disposition: "unresolved" });
+    expect(view.gate).toMatchObject({ made_by: null, removable: false, disposition: "unresolved" });
     // It is a gate now, so a second press refuses.
     expect(markGate(db, { rfp_id, requirement_id: instruction.requirement_id, actor_id: NIKKI }).message).toMatch(/already a gate/);
   });
 
-  it("takes a picked category, and still refuses a gate decided any other way", () => {
+  it("keeps the gate's own category when it opens again, and still refuses a gate decided any other way", () => {
     const { db, rfp_id, question, instruction } = setup();
     const g = systemGate(db, rfp_id, instruction.requirement_id);
     decideGate(db, { gate_id: g.gate_id, final_disposition: "not_a_gate", decided_by: NIKKI, notes: "No." });
-    expect(markGate(db, { rfp_id, requirement_id: instruction.requirement_id, gate_category: "made_up", actor_id: NIKKI }).ok).toBe(false);
-    expect(markGate(db, { rfp_id, requirement_id: instruction.requirement_id, gate_category: "insurance", actor_id: NIKKI }).ok).toBe(true);
-    expect(gateOf(db, instruction.requirement_id)?.gate_category).toBe("insurance");
+    expect(markGate(db, { rfp_id, requirement_id: instruction.requirement_id, actor_id: NIKKI }).ok).toBe(true);
+    expect(gateOf(db, instruction.requirement_id)?.gate_category).toBe(g.gate_category);
 
     const { gate_id } = markGate(db, { rfp_id, requirement_id: question.requirement_id, actor_id: NIKKI });
     decideGate(db, { gate_id: gate_id!, final_disposition: "pass", decided_by: NIKKI, notes: "Licensed." });
