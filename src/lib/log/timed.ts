@@ -19,8 +19,11 @@ export function timed<T>(scope: string, message: string, f: () => T, fields: (re
   return result;
 }
 
-/** How long a read on every page may take before its time is logged: under this, it is not where a slow press goes. */
-export const SLOW_READ_MS = 20;
+/**
+ * How long a read on every page may take before its time is logged. Below this, a read is too quick to be the cause of
+ * a slow page. Above it, the read is worth a look.
+ */
+export const SLOW_READ_MS = 250;
 
 /**
  * Times the named parts of one read, then logs them on one line when the whole read took at least `atLeast` ms, so a
