@@ -127,7 +127,7 @@ describe("proposeFromRead (D-567 stage 4)", () => {
     const current = {
       rfp_id: "r",
       stored: false,
-      deliverables: [{ id: "n:r", kind: "narrative_word" as const, name: "Response", source_package_item_id: null, items: [stored("fa", "Form A", "form", 0), stored("fb", "Form B", "form", 1), stored("po", "Pricing form", "other", 2)] }],
+      deliverables: [{ id: "n:r", kind: "narrative_word" as const, name: "Response", source_package_item_id: null, format: null, items: [stored("fa", "Form A", "form", 0), stored("fb", "Form B", "form", 1), stored("po", "Pricing form", "other", 2)] }],
     };
     const read: OutlineDeliverable[] = [
       {
