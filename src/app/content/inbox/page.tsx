@@ -19,7 +19,7 @@ import { getDb } from "@/lib/domain/db";
 import { editProposals } from "@/lib/library/edit-proposals";
 import { factEdits } from "@/lib/facts/edits";
 import { approvalsAwaitReceipt, inboxReadEstimate, libraryInbox } from "@/lib/library/inbox";
-import { addProposal, compareEdits, confirmCarried, decideFactEditsAction, decideInboxCandidate, decideRepeatedEdit, readInboxWithJev, undoCarried } from "../actions";
+import { addProposal, skipSentBid, compareEdits, confirmCarried, decideFactEditsAction, decideInboxCandidate, decideRepeatedEdit, readInboxWithJev, undoCarried } from "../actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 import { WhoCan } from "@/components/shell/who-can";
@@ -79,7 +79,7 @@ export default async function LibraryInboxPage() {
       />
       {/* The empty state says the same, so the line shows only beside a list. */}
       {(waiting || taken.length > 0 || batches.length > 0) && approvalsAwaitReceipt(db) && <p className="text-table text-pretty text-muted-foreground">Answers from a bid join this list when its receipt is recorded.</p>}
-      <SentBidsToAdd bids={sent} since={LIBRARY_SEEDED_ON} add={canWrite ? addProposal : null} buyers={buyers} />
+      <SentBidsToAdd bids={sent} since={LIBRARY_SEEDED_ON} acts={canWrite ? { add: addProposal, skip: skipSentBid } : null} buyers={buyers} />
       <OthersApprovals batches={batches} summaries={batches.map((b) => batchSummary(b.items))} confirm={confirmCarried} />
       {waiting && !canWrite ? (
         <WhoCan action="app/content/actions.ts decideInboxCandidate" act="add these answers to the library, update entries with them or dismiss them" />

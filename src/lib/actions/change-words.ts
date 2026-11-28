@@ -73,6 +73,10 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return e.new_state ? "Saved the drafting notes" : "Cleared the drafting notes";
     case "drafting.speed_set":
       return e.new_state === "full" ? "Set answers on this RFP to Full" : e.new_state === "standard" ? "Set answers on this RFP to Standard" : "Put the drafting speed back to the deal owner's";
+    case "library.sent_bid_skipped":
+      return `Skipped ${quoted(m.rfp_name)} in Sent bids to add`;
+    case "library.sent_bid_put_back":
+      return `Put ${quoted(m.rfp_name)} back in Sent bids to add`;
     case "package.missing_handled":
       return `Marked ${quoted(m.item)} handled`;
     case "package.missing_reopened":

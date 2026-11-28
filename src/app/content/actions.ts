@@ -94,6 +94,8 @@ export const decideLibraryChange = serverAction("library_change_decide", (sent: 
 
 /** An approved answer or expert answer offered to the library (D-028): add, update the close entry, or dismiss (with why). */
 export const decideInboxCandidate = serverAction("library_inbox_decide", (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string; note?: string }) => ({ candidate_id: input.candidate_id, as: input.as, text: input.text ?? null, title: input.title ?? null, note: input.note ?? null }));
+/** D-566 PR B: skip a sent bid in Sent bids to add, or put it back (its Undo). */
+export const skipSentBid = serverAction("library_sent_bid_skip", (input: { rfp_id: string; skip: boolean; note?: string }) => ({ rfp_id: input.rfp_id, skip: input.skip, note: input.note ?? null }));
 
 /** A repeated edit offered to its library entry. Accepting writes the entry's next version. */
 export const decideRepeatedEdit = serverAction("library_repeated_edit_decide", (input: { proposal_id: string; as: "accept" | "dismiss"; note?: string }) => ({ proposal_id: input.proposal_id, as: input.as, note: input.note ?? null }));

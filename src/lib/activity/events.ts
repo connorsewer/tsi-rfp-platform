@@ -277,6 +277,8 @@ const EVENT_LABEL: Record<string, string> = {
   "content.review_cadence_set": "Recheck schedule set",
   "content.shipped_imported": "Sent answers imported",
   "library.coverage_read": "Library coverage read",
+  "library.sent_bid_skipped": "Sent bid skipped",
+  "library.sent_bid_put_back": "Sent bid listed again",
   "library.facts_changed": "Library answers reread for a changed fact",
   "library.swept": "Library tidied",
   "library.ai_reader_switched": "AI reader for proposals TSI sent turned on or off",

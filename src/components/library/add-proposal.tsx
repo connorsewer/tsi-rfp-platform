@@ -198,7 +198,7 @@ export function AddProposal({
             <FormField label="Final response" hint="The Word, Excel or PDF file TSI sent. Pricing is left out.">
               <FilePicker key={round} id={ids.file} name="file" accept={PROPOSAL_TYPES.join(",")} label="Choose the file" onFiles={(files) => setFile(files[0] ?? null)} />
             </FormField>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4">
               <FormField label="Buyer">
                 <Input value={buyer} onChange={(e) => setBuyer(e.target.value)} list={buyers.length ? ids.buyers : undefined} autoComplete="off" placeholder="Denver Health" />
               </FormField>

@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { rfp_opportunities, shipped_answers, submission_receipts, zoho_rfp_records } from "@/lib/domain/schema";
 import { libraryTable } from "./downloads";
-import { knownBuyers, sentBidsToAdd } from "./sent-bids";
+import { knownBuyers, sentBidsToAdd, setBidSkipped, SENT_BID_REVERSERS } from "./sent-bids";
+import { workflow_events } from "@/lib/domain/schema";
+import { desc } from "drizzle-orm";
 
 /** D-566 PR B: which sent bids the Library does not have yet. */
 
@@ -68,5 +70,24 @@ describe("sentBidsToAdd", () => {
     const rows = libraryTable(db, "inbox").rows.filter((r) => r.kind === "Sent bid to add");
     expect(rows).toMatchObject([{ question: "Northfield collections", from: "Northfield Authority", by: "Writer One", at: "2026-10-01" }]);
     expect(knownBuyers(db)).toEqual(["Northfield Authority"]);
+  });
+
+  it("skips a bid off the list, puts it back, and Undo takes a skip back", () => {
+    const db = openDb(":memory:");
+    const id = bid(db, "Northfield collections", "Northfield Authority", { sent: "2026-10-01" });
+    const who = { actor_id: "writer.one", correlation_id: "c-1", via: "button" as const };
+    expect(setBidSkipped(db, who, { rfp_id: id, skip: true, note: "Lost; nothing to reuse." })).toMatchObject({ ok: true });
+    expect(sentBidsToAdd(db)).toEqual([]);
+    expect(setBidSkipped(db, who, { rfp_id: id, skip: true })).toMatchObject({ ok: false, message: "“Northfield collections” is skipped already." });
+    expect(setBidSkipped(db, { ...who, correlation_id: "c-2" }, { rfp_id: id, skip: false })).toMatchObject({ ok: true });
+    expect(sentBidsToAdd(db).map((b) => b.rfp_id)).toEqual([id]);
+
+    // Undo this turn: the reverser writes the opposite event, naming the one it takes back.
+    setBidSkipped(db, { ...who, correlation_id: "c-3" }, { rfp_id: id, skip: true });
+    const skip = db.select().from(workflow_events).orderBy(desc(workflow_events.sequence)).get()!;
+    expect(SENT_BID_REVERSERS["library.sent_bid_skipped"](db, skip, { principal: { ...who, correlation_id: "c-4" } as never, undoes_turn: "c-3" })).toEqual({ ok: true });
+    expect(sentBidsToAdd(db).map((b) => b.rfp_id)).toEqual([id]);
+    // That skip is no longer the bid's newest, so a second way back does nothing.
+    expect(SENT_BID_REVERSERS["library.sent_bid_skipped"](db, skip, { principal: { ...who, correlation_id: "c-5" } as never, undoes_turn: "c-3" })).toMatchObject({ ok: false });
   });
 });
