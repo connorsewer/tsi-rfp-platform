@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_5c208f1b949f4cdeaef91248c91ac94d",
+   "id": "call_8bac5ac936be417caad4b10d92f5e2c3",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_5c208f1b949f4cdeaef91248c91ac94d",
+   "id": "call_8bac5ac936be417caad4b10d92f5e2c3",
    "delta": "{\"words\":\"what is new Signet expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_5c208f1b949f4cdeaef91248c91ac94d"
+   "id": "call_8bac5ac936be417caad4b10d92f5e2c3"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_5c208f1b949f4cdeaef91248c91ac94d",
+   "toolCallId": "call_8bac5ac936be417caad4b10d92f5e2c3",
    "toolName": "app_help",
    "input": "{\"words\":\"what is new Signet expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_036555831bf95642006b09a461462887d2bf353f6edacb7adf"
+     "itemId": "fc_0690d6939c9ef0d8006b0a24c74dc487d1996cc8d84948b32b"
     }
    }
   },
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 8373,
+     "total": 8375,
      "noCache": 3,
      "cacheRead": 0,
-     "cacheWrite": 8370
+     "cacheWrite": 8372
     },
     "outputTokens": {
      "total": 25,
@@ -49,12 +49,12 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 8373,
+     "input_tokens": 8375,
      "input_tokens_details": {
       "cached_tokens": 0,
-      "cache_write_tokens": 8370,
+      "cache_write_tokens": 8372,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 8370,
+       "ttl_30m_tokens": 8372,
        "ttl_12h_tokens": 0
       }
      },
@@ -62,12 +62,12 @@
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 8398
+     "total_tokens": 8400
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_036555831bf95642006b09a460981087d29b58bef25cf24eb6",
+     "responseId": "resp_0690d6939c9ef0d8006b0a24c69ec087d198ad84fb12ae824d",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

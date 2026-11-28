@@ -19,6 +19,7 @@ import { monthDay, monthDayYear } from "@/lib/format/date";
 import { FixWording, type FixGroup } from "@/components/write/fix-wording";
 import { inlineDiff, previewFactWording } from "@/lib/library/fact-wording";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
+import { FactsDownloadItems } from "@/components/library/library-downloads";
 
 export const metadata = { title: "Facts · Library · Signet" };
 export const dynamic = "force-dynamic";
@@ -64,7 +65,7 @@ export default async function LibraryFactsPage() {
   // The table fills the pane, as the Library table does, so fact names and values stop truncating early.
   return (
     <PageFrame width="full" className="gap-0">
-      <PageHeader title="Facts" meta={<FactsMeta registry={registryFacts(rows)} questions={questions.map((q) => ({ question: q.question && { department_id: q.question.department_id, department: q.question.department } }))} mine={mine} closed={closed.length} />} />
+      <PageHeader title="Facts" meta={<FactsMeta registry={registryFacts(rows)} questions={questions.map((q) => ({ question: q.question && { department_id: q.question.department_id, department: q.question.department } }))} mine={mine} closed={closed.length} />} more={<FactsDownloadItems />} />
       <FixWording groups={fix} actorName={me.name} />
       {/* The registry view brings its own 24 px gutter (it fills the RFP pane edge to edge), so it bleeds to the frame's edge here, as the RFP list does. The bleed is #main's own gutter (--page-gutter), so the page never scrolls sideways at any width. */}
       <div className="-mx-(--page-gutter) flex min-h-0 flex-1 flex-col">
