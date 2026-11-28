@@ -3652,6 +3652,12 @@ Connor, 11-23 20:25Z, after the Nikki call: "imported finals feed it and only a 
 - **Not in this decision.** Bulk Reject and Add in From RFPs (PR A) and the list of CRM bids sent with no imported final (PR B). Record receipt has no Undo today (`undo: "none"`); that is not changed here.
 - No migration, schema or enum change. The policy row goes; Ask reads From RFPs, so its recordings may move.
 
+### Amended (PR B, 2026-11-28): sent bids to add
+- **Which bids.** An RFP counts as sent when its submission is confirmed (the CRM's Submitted, Won or Lost, or submitted in Signet). Its day is the CRM's submission date, else its due date. Only bids sent on or after 2026-09-23, the day the Library was seeded from the Responsive export, count; the export holds the older ones. Practice and duplicate RFPs are left out.
+- **In the Library already.** A bid is left out when a sent proposal was added for that RFP, or when its receipt is recorded (its answers come to From RFPs that way).
+- **Maybe added.** A sent proposal added with no RFP, for a buyer that shares a distinctive word with the bid's buyer, within 7 days of the bid's day, may be the same bid. The bid still shows, with "Maybe added already" and that proposal's buyer and day. This is loose on purpose: it only says maybe.
+- **What people see.** At the top of From RFPs, a card "Sent bids to add" says "N bids sent since Sep 23 are not in the Library yet." Each row has the buyer, the RFP, the day sent and the CRM's proposal lead. "Add the proposal" opens Add a submitted proposal with the buyer and the day filled in; the answers it finds then wait in From RFPs as before. The card does not show at 0. The From RFPs download has one row per bid. Read only: nothing is written until a person adds a proposal, which has its own Undo.
+
 ## D-567 · 2026-11-23 · What an answer covers (response outline, stage 1)
 
 Nikki, Maryland toll RFP: she joined heading rows and moved text only so the drafter would see a whole section. Connor approved the response outline plan (two layers: the RFP rows as the buyer wrote them, and a response outline per deliverable, linked by "covers") on 11-23. This is its first stage. Builds on D-298 (compliance matrix links) and D-342 (a question's words left out).

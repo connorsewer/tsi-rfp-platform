@@ -33,11 +33,26 @@ type AddProposal = (fd: FormData) => Promise<AddProposalResult>;
  * the undecided entries it repeats, under their name; the checks still hold what they flag, and the
  * result names those entries. It offers one Undo for every approval it made.
  */
-export function AddProposal({ add, buyers, approver = null, open, onOpenChange }: { add: AddProposal; buyers: readonly string[]; approver?: string | null; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function AddProposal({
+  add,
+  buyers,
+  approver = null,
+  open,
+  onOpenChange,
+  initial,
+}: {
+  add: AddProposal;
+  buyers: readonly string[];
+  approver?: string | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** D-566: a sent bid the Library lacks fills in its buyer and the day it went. */
+  initial?: { buyer: string; sent_on: string };
+}) {
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
-  const [buyer, setBuyer] = useState("");
-  const [sentOn, setSentOn] = useState("");
+  const [buyer, setBuyer] = useState(initial?.buyer ?? "");
+  const [sentOn, setSentOn] = useState(initial?.sent_on ?? "");
   const [approved, setApproved] = useState(false);
   const [found, setFound] = useState<string | null>(null);
   const [lines, setLines] = useState<string[]>([]);
@@ -53,8 +68,8 @@ export function AddProposal({ add, buyers, approver = null, open, onOpenChange }
 
   const reset = () => {
     setFile(null);
-    setBuyer("");
-    setSentOn("");
+    setBuyer(initial?.buyer ?? "");
+    setSentOn(initial?.sent_on ?? "");
     setApproved(false);
     setFound(null);
     setLines([]);
