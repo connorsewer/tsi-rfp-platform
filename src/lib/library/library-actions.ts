@@ -1020,7 +1020,7 @@ export const LIBRARY_ACTIONS = {
     preview: (i, { db }) => inboxPreview(db, i),
     run: (i, { db, principal }) => {
       const decision = i.as === "dismiss" ? ({ as: "dismiss", note: i.note ?? undefined } as const) : i.as === "update" ? ({ as: "update" } as const) : ({ as: "new" } as const);
-      const r = decideCandidate(db, { candidate_id: i.candidate_id, decision, actor_id: principal.actor_id, text: i.text ?? undefined, title: i.title ?? undefined });
+      const r = decideCandidate(db, { candidate_id: i.candidate_id, decision, actor_id: principal.actor_id, text: i.text ?? undefined, title: i.title ?? undefined, via: principal.via === "ask" ? "ask" : "app" });
       return r.ok ? { ok: true as const, message: r.message, id: r.content_item_id, demoted: r.demoted, batch_id: r.batch_id } : nope(r.message);
     },
   }),
@@ -1044,7 +1044,7 @@ export const LIBRARY_ACTIONS = {
     run: async (i, { db, principal }) => {
       // A vouch is a person's word on a claim, so only a press on the page gives it.
       if (i.anyway && principal.via !== "button") return nope("Only a person can add an answer that waits for a look, from its row in From RFPs.");
-      const r = await decideCandidates(db, { ids: i.ids, as: i.as, note: i.note ?? undefined, anyway: i.anyway ?? false, actor_id: principal.actor_id });
+      const r = await decideCandidates(db, { ids: i.ids, as: i.as, note: i.note ?? undefined, anyway: i.anyway ?? false, actor_id: principal.actor_id, via: principal.via === "ask" ? "ask" : "app" });
       return r.ok ? { ok: true as const, message: r.message, id: r.batch_id, changed: r.changed, held: r.held } : nope(r.message);
     },
   }),

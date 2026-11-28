@@ -119,7 +119,6 @@ function Candidate({ c, decide, undo, onDone, batched, picking }: { c: InboxCand
     <li
       data-candidate={c.id}
       tabIndex={-1}
-      aria-selected={picking.picked}
       // Space picks the row that has focus, as on Entries.
       onKeyDown={(e) => {
         if (e.key === " " && e.target === e.currentTarget) {
@@ -436,7 +435,10 @@ export function InboxReview({
       const on = !was.has(id);
       const from = range && last.current ? order.findIndex((c) => c.id === last.current) : -1;
       const to = order.findIndex((c) => c.id === id);
-      if (from >= 0 && to >= 0) for (const c of order.slice(Math.min(from, to), Math.max(from, to) + 1)) on ? next.add(c.id) : next.delete(c.id);
+      if (from >= 0 && to >= 0) for (const c of order.slice(Math.min(from, to), Math.max(from, to) + 1)) {
+        if (on) next.add(c.id);
+        else next.delete(c.id);
+      }
       else if (on) next.add(id);
       else next.delete(id);
       return next;
@@ -447,7 +449,10 @@ export function InboxReview({
     setPicked((was) => {
       const all = items.every((c) => was.has(c.id));
       const next = new Set(was);
-      for (const c of items) all ? next.delete(c.id) : next.add(c.id);
+      for (const c of items) {
+        if (all) next.delete(c.id);
+        else next.add(c.id);
+      }
       return next;
     });
   const many = (key: string, input: Parameters<DecideMany>[0]) => {
@@ -574,7 +579,7 @@ function PickedBar({ count, addable, pending, running, add, reject, clear }: { c
   const n = (x: number) => x.toLocaleString("en-US");
   const look = count - addable;
   return (
-    <div role="toolbar" aria-label="Change the selected answers" className="sticky bottom-0 z-[3] flex flex-col gap-2 border-t border-border bg-surface py-2">
+    <div role="toolbar" aria-label="Change the selected answers" className="sticky bottom-0 z-[3] flex flex-col gap-2 border-t border-border bg-surface px-4 py-2">
       {why ? (
         <DismissWhy
           reasons={DISMISS_REASONS}
