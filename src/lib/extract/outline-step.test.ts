@@ -86,6 +86,21 @@ describe("the outline read at ingestion (D-567 stage 4)", () => {
     expect(ev.map((e) => [e.actor_id, e.actor_type, (e.metadata as { status: string }).status])).toEqual([["extract.outline", "system", "written"]]);
   });
 
+  it("names a second file of the same name apart, so a deliverable links to the file the read named", async () => {
+    const { db, rfp_id } = setup();
+    const again = db
+      .insert(package_items)
+      .values({ rfp_id, source_type: "email_attachment", original_filename: "RFP.pdf", normalized_display_name: "RFP.pdf", captured_by: "test", storage_reference: "RFP-2.pdf", document_type: "spreadsheet" })
+      .returning()
+      .get().package_item_id;
+    db.insert(document_passages).values({ passage_id: "p9", package_item_id: again, rfp_id, ordinal: 9, shape: "table_row", text: "Price sheet", page: 1, locator: "row 1", anchor: [], style: {}, char_count: 11 }).run();
+    const seen: string[] = [];
+    const sheet = { ...read, result: { deliverables: [{ id: "D2", kind: "buyer_spreadsheet", name: "Price sheet", file: "F2", said_in: [], items: [] }] } };
+    writeOutlineRead(db, rfp_id, "c-1", await startOutlineRead(db, gatewayOf(async () => sheet, seen), rfp_id, "c-1"));
+    expect(seen[0]).toContain("<P3|F2 p.1> Price sheet");
+    expect(outline(db, rfp_id).deliverables.find((d) => d.kind === "buyer_spreadsheet")?.source_package_item_id).toBe(again);
+  });
+
   it("on a second read with nothing new, changes nothing and says so", async () => {
     const { db, rfp_id } = setup();
     writeOutlineRead(db, rfp_id, "c-1", await startOutlineRead(db, gatewayOf(async () => read), rfp_id, "c-1"));

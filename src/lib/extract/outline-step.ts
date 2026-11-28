@@ -19,13 +19,25 @@ export const OUTLINE_READ_EVENT = "outline.read";
 /** Longer than any read of a large package so far; past it the rest of the job goes on without it. */
 export const OUTLINE_READ_MS = 150_000;
 
-const fileName = (f: { original_filename: string | null; normalized_display_name: string }) => f.original_filename ?? f.normalized_display_name;
+/** Each file's name as the read sees it: a second file of the same name is "Form.pdf (2)", so a deliverable names one file. */
+function fileNames(db: Db, rfp_id: string): Map<string, string> {
+  const out = new Map<string, string>();
+  const used = new Map<string, number>();
+  for (const f of db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).orderBy(sql`rowid`).all()) {
+    const name = f.original_filename ?? f.normalized_display_name;
+    const n = (used.get(name) ?? 0) + 1;
+    used.set(name, n);
+    out.set(f.package_item_id, n === 1 ? name : `${name} (${n})`);
+  }
+  return out;
+}
 
 /** Starts the read of every passage of every file but a superseded one. Never rejects. */
 export function startOutlineRead(db: Db, gateway: Pick<AiGateway, "generate">, rfp_id: string, correlation_id: string, limit_ms = OUTLINE_READ_MS): Promise<OutlineReadResult> {
   try {
     const files = db.select().from(package_items).where(and(eq(package_items.rfp_id, rfp_id), ne(package_items.version_status, "superseded"))).orderBy(sql`rowid`).all();
-    const name = new Map(files.map((f) => [f.package_item_id, fileName(f)]));
+    const all = fileNames(db, rfp_id);
+    const name = new Map(files.map((f) => [f.package_item_id, all.get(f.package_item_id)!]));
     const passages = db
       .select({ id: document_passages.passage_id, file: document_passages.package_item_id, page: document_passages.page, text: document_passages.text })
       .from(document_passages)
@@ -38,7 +50,7 @@ export function startOutlineRead(db: Db, gateway: Pick<AiGateway, "generate">, r
     const order = new Map(files.map((f, i) => [f.package_item_id, i]));
     passages.sort((a, b) => order.get(a.file)! - order.get(b.file)!);
     const pkg = {
-      files: files.map((f) => ({ name: fileName(f), type: f.document_type })),
+      files: files.map((f) => ({ name: name.get(f.package_item_id)!, type: f.document_type })),
       passages: passages.map((p) => ({ id: p.id, file: name.get(p.file)!, ...(p.page !== null ? { page: p.page } : {}), text: p.text })),
     };
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -89,8 +101,9 @@ export function writeOutlineRead(db: Db, rfp_id: string, correlation_id: string,
     const rowsOf = new Map<string, string[]>();
     for (const r of inDocumentOrder(db, rfp_id)) for (const p of r.passage_ids) rowsOf.set(p, [...(rowsOf.get(p) ?? []), r.requirement_id]);
     const deliverables: OutlineDeliverable[] = read.deliverables.map((d) => ({ ...d, items: d.items.map((i) => ({ ...i, covers: [...new Set(i.covers.flatMap((p) => rowsOf.get(p) ?? []))] })) }));
-    const items = new Map(db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all().map((f) => [fileName(f), f.package_item_id]));
-    const principal: Principal = { person_id: OUTLINE_ACTOR, actor_id: OUTLINE_ACTOR, role: "super_admin", via: "task", correlation_id };
+    const items = new Map([...fileNames(db, rfp_id)].map(([id, n]) => [n, id]));
+    // Signet's own write needs no more than a writer's role.
+    const principal: Principal = { person_id: OUTLINE_ACTOR, actor_id: OUTLINE_ACTOR, role: "writer", via: "task", correlation_id };
     const r = proposeFromRead(db, principal, rfp_id, deliverables, (f) => items.get(f) ?? null);
     const status = r.ok ? "written" : r.added === 0 && r.message.startsWith("Nothing changed") ? "unchanged" : "failed";
     return done({ status, message: r.message, ai_run_id: read.ai_run_id, added: r.added, reused: r.reused }, { refused: read.refused });
