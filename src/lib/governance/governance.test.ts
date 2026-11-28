@@ -252,6 +252,12 @@ describe("certificationCheck", () => {
     }
   });
 
+  it("follows the fact: a HITRUST position of aligned makes \"HITRUST aligned\" amber again", () => {
+    const flags = certificationCheck("TSI is HITRUST aligned.", setFromList("HITRUST aligned, ISO 27001 aligned"));
+    expect(flags.map((f) => f.verdict)).toEqual(["amber"]);
+    expect(certificationCheck("TSI is HITRUST certified.", setFromList("HITRUST aligned")).map((f) => f.verdict)).toEqual(["blocked"]);
+  });
+
   it("leaves the allowed phrasings alone", () => {
     for (const text of [
       "TSI is HIPAA compliant and holds a SOC 2 Type II report.",
