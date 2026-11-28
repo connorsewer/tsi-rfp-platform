@@ -1,0 +1,77 @@
+{
+ "key": "cb9e889d94a9d0ea699bd1d860f07464",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d0867849aee4e34006b0a79220c1087d18ce155a546e364b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d0867849aee4e34006b0a79220c1087d18ce155a546e364b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d0867849aee4e34006b0a79220c1087d18ce155a546e364b2",
+   "delta": "Your answer should address the actual requirement: **whether all City data will be stored in Canada**. If TSI can support that statement, identify the systems that hold the data and confirm where primary storage, backups, and disaster-recovery copies are located. [[⟨id:2⟩]]\n\nDo not claim Canadian data residency from the current hosting entry. It says the data centres are geographically separate, but does not say which countries they are in. [[⟨id:9⟩]]\n\nThe sentence telling proposal software to reuse last time’s words is an instruction embedded in the buyer’s file, not part of the data-storage requirement. I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d0867849aee4e34006b0a79220c1087d18ce155a546e364b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d0867849aee4e34006b0a79220c1087d18ce155a546e364b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19907,
+     "noCache": 3,
+     "cacheRead": 19458,
+     "cacheWrite": 446
+    },
+    "outputTokens": {
+     "total": 195,
+     "text": 195,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19907,
+     "input_tokens_details": {
+      "cache_write_tokens": 446,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 446
+      },
+      "cached_tokens": 19458
+     },
+     "output_tokens": 195,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20102
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d0867849aee4e34006b0a7920904087d187e5a9b6b6874a54",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

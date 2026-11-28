@@ -1,0 +1,77 @@
+{
+ "key": "e0524d16028e47e7a4ebba0d09e14581",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0547039a06e2b9d6006b0a7a88512887d1b4af821c990fe441",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0547039a06e2b9d6006b0a7a88512887d1b4af821c990fe441",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0547039a06e2b9d6006b0a7a88512887d1b4af821c990fe441",
+   "delta": "Press the card to record Addendum 3’s answer: SGI will share recovery rates for 2023 to 2025 with shortlisted proponents only. The card will also add the question to the Q&A log. [[⟨id:13⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0547039a06e2b9d6006b0a7a88512887d1b4af821c990fe441",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0547039a06e2b9d6006b0a7a88512887d1b4af821c990fe441",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12399,
+     "noCache": 3,
+     "cacheRead": 12173,
+     "cacheWrite": 223
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12399,
+     "input_tokens_details": {
+      "cache_write_tokens": 223,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 223
+      },
+      "cached_tokens": 12173
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12471
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0547039a06e2b9d6006b0a7a8792a087d193ee4752b0674435",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

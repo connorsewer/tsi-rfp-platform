@@ -1,0 +1,77 @@
+{
+ "key": "44398c0b97f695867b9af546edb148b7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0069175ec2e55bc5006b0a7bc280b087d1af017ab1a631d0b1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0069175ec2e55bc5006b0a7bc280b087d1af017ab1a631d0b1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0069175ec2e55bc5006b0a7bc280b087d1af017ab1a631d0b1",
+   "delta": "There are no open HR gates to download as Word for this RFP. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0069175ec2e55bc5006b0a7bc280b087d1af017ab1a631d0b1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0069175ec2e55bc5006b0a7bc280b087d1af017ab1a631d0b1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26062,
+     "noCache": 3,
+     "cacheRead": 25933,
+     "cacheWrite": 126
+    },
+    "outputTokens": {
+     "total": 47,
+     "text": 47,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26062,
+     "input_tokens_details": {
+      "cache_write_tokens": 126,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 126
+      },
+      "cached_tokens": 25933
+     },
+     "output_tokens": 47,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26109
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0069175ec2e55bc5006b0a7bc16a0487d1934423a7d9ed6aa8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
