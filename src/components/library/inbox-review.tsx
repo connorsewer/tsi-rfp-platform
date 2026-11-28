@@ -130,7 +130,10 @@ function Candidate({ c, decide, undo, onDone, batched, picking }: { c: InboxCand
       className={cn("flex gap-3 py-4 pr-4 pl-2 outline-none focus-visible:focus-ring focus-visible:-outline-offset-2", picking.picked && "bg-selection/40")}
     >
       {/* A 44 px target on a phone around the 16 px box; Shift picks the range from the last one picked. */}
-      <span className="grid size-11 shrink-0 place-items-center self-start -my-3 sm:size-8 sm:-my-1.5">
+      <span
+        className="grid size-11 shrink-0 cursor-pointer place-items-center self-start -my-3 sm:-my-2.5"
+        onClick={(e) => e.target === e.currentTarget && picking.onPick(c.id, e.shiftKey)}
+      >
         <Checkbox aria-label={`Select ${c.question}`} checked={picking.picked} onClick={(e) => picking.onPick(c.id, e.shiftKey)} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -301,12 +304,15 @@ function Candidate({ c, decide, undo, onDone, batched, picking }: { c: InboxCand
 /** Why something stays out, in one click, or in the person's own words. Shared by the Inbox's cards. */
 export function DismissWhy({
   reasons,
+  question = "Why?",
   pending,
   pendingOn = () => false,
   onDismiss,
   onCancel,
 }: {
   reasons: readonly string[];
+  /** What it asks, with the count when it applies to many: "Why reject 6?". */
+  question?: string;
   pending: boolean;
   /** D-100: whether this reason's own dismiss is the one running, so its button alone shows it. */
   pendingOn?: (note: string) => boolean;
@@ -316,14 +322,14 @@ export function DismissWhy({
   const [other, setOther] = useState<string | null>(null);
   return (
     <div role="group" aria-label="Why reject it" className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-meta text-muted-foreground">
-      <span>Why?</span>
+      <span>{question}</span>
       {reasons.map((r) => (
-        <Button key={r} size="sm" variant="outline" disabled={pending && !pendingOn(r)} pending={pendingOn(r)} onClick={() => onDismiss(r)}>
+        <Button key={r} size="sm" variant="outline" className="pointer-coarse:h-11" disabled={pending && !pendingOn(r)} pending={pendingOn(r)} onClick={() => onDismiss(r)}>
           {r}
         </Button>
       ))}
       {other === null ? (
-        <Button size="sm" variant="ghost" disabled={pending} onClick={() => setOther("")}>
+        <Button size="sm" variant="ghost" className="pointer-coarse:h-11" disabled={pending} onClick={() => setOther("")}>
           Something else
         </Button>
       ) : (
@@ -339,14 +345,14 @@ export function DismissWhy({
             autoFocus
             value={other}
             onChange={(e) => setOther(e.target.value)}
-            className="h-control w-56 rounded-sm border border-border-strong bg-surface px-2 text-table text-foreground focus-visible:focus-ring"
+            className="h-control w-56 rounded-sm border border-border-strong bg-surface px-2 text-table text-foreground focus-visible:focus-ring pointer-coarse:h-11"
           />
-          <SubmitButton missing={other.trim() ? null : "Say why it is rejected."} pending={pendingOn(other.trim())} keys={null} primary={false} variant="outline" className="h-7 px-2.5">
+          <SubmitButton missing={other.trim() ? null : "Say why it is rejected."} pending={pendingOn(other.trim())} keys={null} primary={false} variant="outline" className="h-7 px-2.5 pointer-coarse:h-11">
             Reject
           </SubmitButton>
         </form>
       )}
-      <Button size="sm" variant="ghost" disabled={pending} onClick={onCancel}>
+      <Button size="sm" variant="ghost" className="pointer-coarse:h-11" disabled={pending} onClick={onCancel}>
         Cancel
       </Button>
     </div>
@@ -536,7 +542,8 @@ export function InboxReview({
           addable={addable}
           pending={pending}
           running={running}
-          add={() => many("add", { ids: chosen.map((c) => c.id), as: "add" })}
+          // When every selected answer waits for a look, the primary adds them anyway, as each row's press does.
+          add={() => many("add", { ids: chosen.map((c) => c.id), as: "add", ...(addable ? {} : { anyway: true }) })}
           reject={(note) => many(`reject:${note}`, { ids: chosen.map((c) => c.id), as: "reject", note })}
           clear={() => setPicked(new Set())}
         />
@@ -571,6 +578,7 @@ function PickedBar({ count, addable, pending, running, add, reject, clear }: { c
       {why ? (
         <DismissWhy
           reasons={DISMISS_REASONS}
+          question={`Why reject ${n(count)}?`}
           pending={pending}
           pendingOn={(note) => pending && running === `reject:${note}`}
           onDismiss={(note) => reject(note)}
@@ -583,8 +591,8 @@ function PickedBar({ count, addable, pending, running, add, reject, clear }: { c
             {look > 0 && <span className="font-normal text-muted-foreground"> · {n(look)} {look === 1 ? "waits" : "wait"} for a look</span>}
           </p>
           <div className="grid w-full grid-cols-[1.5fr_1fr_auto] gap-2 sm:ml-auto sm:flex sm:w-auto">
-            <Button className="h-11 sm:h-control" disabled={!addable || pending} pending={pending && running === "add"} onClick={add}>
-              {pending && running === "add" ? `Adding ${n(addable)}…` : addable ? `Add ${n(addable)} to library` : "Add to library"}
+            <Button className="h-11 sm:h-control" disabled={pending} pending={pending && running === "add"} onClick={add}>
+              {pending && running === "add" ? `Adding ${n(addable || count)}…` : addable ? `Add ${n(addable)} to library` : `Add ${n(count)} anyway`}
             </Button>
             <Button className="h-11 sm:h-control" variant="outline" disabled={pending} onClick={() => setWhy(true)}>
               Reject {n(count)}
