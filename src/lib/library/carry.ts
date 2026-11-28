@@ -3,7 +3,7 @@ import { diffWords } from "diff";
 import { and, asc, desc, eq, gt, gte, inArray, isNull, like, or, sql } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
-import { accounts, ai_runs, content_item_versions, content_items, domain_owners, requirements, response_items, rfp_opportunities, submission_receipts, workflow_events } from "@/lib/domain/schema";
+import { accounts, ai_runs, content_item_versions, content_items, domain_owners, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { DiffPart } from "@/lib/export/changes-view";
 import { peopleNames } from "@/lib/people/roster";
 import { actorName } from "@/lib/shell/people";
@@ -23,8 +23,9 @@ import { clientNamedIn, splitClientLines } from "./client-lines";
 import { isOneClient } from "./one-client-read";
 import { CONDITIONS_PREFIX } from "./trust-decision";
 import { suggestOwner, type OwnerSuggestion } from "./owner-suggest";
+import { sentAnswerIds } from "./sent-answers";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
-import { APPROVED_STATUSES, isApprovedStatus } from "@/lib/review/approved";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-226. Approved once, approved. A person's approval of an answer on an RFP counts for the
@@ -44,14 +45,12 @@ import { APPROVED_STATUSES, isApprovedStatus } from "@/lib/review/approved";
  * Step 3: an answer that names the client carries its general changes; the client's lines stay on
  * the RFP. One written for the client throughout stays in the Inbox.
  *
- * When it happens is policy (`library.carry_rfp_approvals`): when the package goes out (the
- * versions the submission receipt names), or as soon as the answer is approved. Approvals and
- * receipts from before `CARRY_STARTS` are left as they are.
+ * When: once the package goes out, from the versions the submission receipt names (D-566,
+ * `sentAnswerIds`). An approval while the bid is drafted never reaches the library by itself.
+ * Receipts from before `CARRY_STARTS` are left as they are.
  */
 
 export const CARRY_STARTS = "2026-10-16";
-
-export type CarryWhen = "package_out" | "approved";
 
 /** At or above this word overlap an answer is the entry's own words (the refine pass's fold line, D-027). */
 const SAME_WORDS = 0.85;
@@ -63,8 +62,6 @@ export const TAKE_BACK_PREFIX = "library-takeback-";
 const takeBackCorrelation = (content_item_id: string, version: number) => `${TAKE_BACK_PREFIX}${content_item_id}-${version}`;
 
 const OWNER_ROLES = ["primary", "backup", "approver"] as const;
-
-export const carryWhen = (): CarryWhen => (policy.library.carry_rfp_approvals.value === "approved" ? "approved" : "package_out");
 
 type Entry = typeof content_items.$inferSelect;
 
@@ -103,30 +100,12 @@ export interface CarryReport {
 
 type Answer = { r: typeof response_items.$inferSelect; rfp_name: string; label: string };
 
-/** The answers whose approval is due to reach the library under the current setting. */
+/** The sent answers whose approval is due to reach the library. */
 function dueAnswers(db: Db, opts: { response_item_ids?: string[]; rfp_id?: string }): Answer[] {
-  let ids: string[];
-  const byReceipt = carryWhen() === "package_out" || !!opts.rfp_id;
-  if (byReceipt) {
-    const receipts = db
-      .select({ ids: submission_receipts.shipped_response_item_ids })
-      .from(submission_receipts)
-      .where(and(gte(submission_receipts.submitted_at, CARRY_STARTS), opts.rfp_id ? eq(submission_receipts.rfp_id, opts.rfp_id) : undefined))
-      .all();
-    ids = receipts.flatMap((x) => x.ids);
-    if (opts.response_item_ids) {
-      const wanted = new Set(opts.response_item_ids);
-      ids = ids.filter((id) => wanted.has(id));
-    }
-  } else {
-    ids =
-      opts.response_item_ids ??
-      db
-        .select({ id: response_items.response_item_id })
-        .from(response_items)
-        .where(and(inArray(response_items.status, [...APPROVED_STATUSES]), gte(response_items.owner_approved_at, CARRY_STARTS)))
-        .all()
-        .map((x) => x.id);
+  let ids = [...sentAnswerIds(db, { rfp_id: opts.rfp_id, since: CARRY_STARTS })];
+  if (opts.response_item_ids) {
+    const wanted = new Set(opts.response_item_ids);
+    ids = ids.filter((id) => wanted.has(id));
   }
   if (!ids.length) return [];
   return db
@@ -137,8 +116,7 @@ function dueAnswers(db: Db, opts: { response_item_ids?: string[]; rfp_id?: strin
     // D-132, D-145: a practice RFP's or a duplicate's approvals never reach the library.
     .where(and(inArray(response_items.response_item_id, [...new Set(ids)]), notPractice(response_items.rfp_id), notDuplicate(response_items.rfp_id)))
     .all()
-    // The receipt's date is the cut-off when the package going out is what counts; else the approval's.
-    .filter(({ r }) => isApprovedStatus(r.status) && !!r.owner_approved_by && !!r.owner_approved_at && (byReceipt || r.owner_approved_at >= CARRY_STARTS))
+    .filter(({ r }) => isApprovedStatus(r.status) && !!r.owner_approved_by && !!r.owner_approved_at)
     .map(({ r, rfp_name, source_label, ordinal }) => ({ r, rfp_name, label: source_label ?? `#${ordinal + 1}` }));
 }
 
@@ -512,11 +490,21 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
       .map((e) => e.c),
   );
   const roster = peopleNames(db);
+  // D-572: what a taken-back receipt gave back is no longer the library's to list.
+  const undone = undecidedEventIds(db);
+  // D-572: a put back writes the carried words again under the same answer. One row per answer and entry, the newest, named
+  // for the person the library first took the words under (the oldest write), not for who put the receipt back.
+  const keyOf = (e: (typeof edits)[number]) => `${(e.metadata as { candidate?: string }).candidate}:${e.related_object_id}`;
+  const firstBy = new Map<string, string>();
+  for (const e of edits) if (!undone.has(e.event_id)) firstBy.set(keyOf(e), e.actor_id);
+  const listed = new Set<string>();
   const out: TakenVersion[] = [];
   for (const e of edits) {
     const meta = (e.metadata ?? {}) as { candidate?: string; version?: number };
     const rid = meta.candidate!.slice("response_item:".length);
-    if (!carried.has(carryCorrelation(rid)) || !e.related_object_id || !meta.version) continue;
+    if (undone.has(e.event_id) || !carried.has(carryCorrelation(rid)) || !e.related_object_id || !meta.version || listed.has(keyOf(e))) continue;
+    listed.add(keyOf(e));
+    const actor_id = firstBy.get(keyOf(e)) ?? e.actor_id;
     const entry = db.select().from(content_items).where(eq(content_items.content_item_id, e.related_object_id)).get();
     const answer = db
       .select({ r: response_items, rfp_name: rfp_opportunities.rfp_name, issuer: rfp_opportunities.issuer_name, short: rfp_opportunities.client_short_name, source_label: requirements.source_label, ordinal: requirements.ordinal })
@@ -547,7 +535,7 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
       requirement_id: answer.r.requirement_id,
       label: answer.source_label ?? `#${answer.ordinal + 1}`,
       // Step 5: someone else's approval, confirmed by the person the library took it under.
-      by: answer.r.owner_approved_by && answer.r.owner_approved_by !== e.actor_id ? `${actorName(answer.r.owner_approved_by, roster)} and confirmed by ${actorName(e.actor_id, roster)}` : actorName(e.actor_id, roster),
+      by: answer.r.owner_approved_by && answer.r.owner_approved_by !== actor_id ? `${actorName(answer.r.owner_approved_by, roster)} and confirmed by ${actorName(actor_id, roster)}` : actorName(actor_id, roster),
       at: e.event_at,
       // A new entry someone has since retired is no longer the library's to take back.
       current: entry.version === meta.version && !isRetired(entry.trust_status),
@@ -601,8 +589,8 @@ export function undoCarry(db: Db, input: { content_item_id: string; version: num
 }
 
 export type CarryLine =
-  | { state: "will_take" | "took"; content_item_id: string; title: string; version: number; candidate_id: string; when: CarryWhen; changed?: boolean; archived?: boolean; client?: string | null }
-  | { state: "will_add"; title: string; candidate_id: string; when: CarryWhen; client: string | null; condition: string }
+  | { state: "will_take" | "took"; content_item_id: string; title: string; version: number; candidate_id: string; changed?: boolean; archived?: boolean; client?: string | null; sent?: boolean }
+  | { state: "will_add"; title: string; candidate_id: string; client: string | null; condition: string; sent: boolean }
   | { state: "kept"; candidate_id: string };
 
 /**
@@ -625,13 +613,138 @@ export function carryLine(db: Db, response_item_id: string): CarryLine | null {
     const e = decision.related_object_id ? db.select().from(content_items).where(eq(content_items.content_item_id, decision.related_object_id)).get() : undefined;
     // An Update writes the entry's next version; Add as a new entry writes its first.
     const version = decision.event_type === "content.created" ? 1 : (decision.metadata as { version?: number } | null)?.version;
-    return e && version ? { state: "took", content_item_id: e.content_item_id, title: e.title, version, candidate_id, when: carryWhen(), changed: e.version !== version, archived: isRetired(e.trust_status) } : null;
+    return e && version ? { state: "took", content_item_id: e.content_item_id, title: e.title, version, candidate_id, changed: e.version !== version, archived: isRetired(e.trust_status) } : null;
   }
+  // D-566: an unsent answer waits for its package; a sent one is taken at the next pass.
+  const sent = sentAnswerIds(db, { rfp_id: r.rfp_id }).has(response_item_id);
   const target = reviseTarget(db, r, new Set());
-  if (target) return { state: "will_take", content_item_id: target.e.content_item_id, title: target.e.title, version: target.e.version + 1, candidate_id, when: carryWhen(), client: target.client };
+  if (target) return { state: "will_take", content_item_id: target.e.content_item_id, title: target.e.title, version: target.e.version + 1, candidate_id, client: target.client, sent };
   const fresh = addTarget(db, r, new Set());
   if (!fresh) return null;
   const rfp_name = db.select({ n: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, r.rfp_id)).get()?.n ?? "";
-  return { state: "will_add", title: entryTitle(fresh.c.question), candidate_id, when: carryWhen(), client: fresh.client, condition: firstUsedFor(rfp_name) };
+  return { state: "will_add", title: entryTitle(fresh.c.question), candidate_id, client: fresh.client, condition: firstUsedFor(rfp_name), sent };
 }
 
+
+/**
+ * D-572: what the carry wrote for one answer, still standing. Its deciding event (`content.edited` or
+ * `content.created` with the answer as candidate, under a carry correlation) and the version it made.
+ */
+interface CarriedWrite {
+  event_id: string;
+  response_item_id: string;
+  content_item_id: string;
+  version: number;
+  added: boolean;
+}
+
+function carriedWrites(db: Db, response_item_ids: readonly string[]): CarriedWrite[] {
+  if (!response_item_ids.length) return [];
+  const undone = undecidedEventIds(db);
+  const candidates = response_item_ids.map((id) => `response_item:${id}`);
+  const carried = new Set(
+    db
+      .select({ c: workflow_events.correlation_id })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.event_type, "content.trust_status_changed"), inArray(workflow_events.correlation_id, response_item_ids.map(carryCorrelation))))
+      .all()
+      .map((e) => e.c),
+  );
+  const out: CarriedWrite[] = [];
+  const seen = new Set<string>();
+  for (const e of db
+    .select()
+    .from(workflow_events)
+    .where(and(inArray(workflow_events.event_type, ["content.edited", "content.created"]), inArray(sql`json_extract(${workflow_events.metadata}, '$.candidate')`, candidates)))
+    .orderBy(desc(workflow_events.sequence))
+    .all()) {
+    const meta = (e.metadata ?? {}) as { candidate?: string; version?: number };
+    const rid = meta.candidate!.slice("response_item:".length);
+    // The newest write per answer; a person's own Add from the Inbox is theirs, not the carry's.
+    if (seen.has(rid) || undone.has(e.event_id) || !carried.has(carryCorrelation(rid)) || !e.related_object_id || !meta.version) continue;
+    seen.add(rid);
+    out.push({ event_id: e.event_id, response_item_id: rid, content_item_id: e.related_object_id, version: meta.version, added: e.event_type === "content.created" });
+  }
+  return out;
+}
+
+/** D-572: the carry's decisions a taken-back receipt undid, while that take-back stands. Neither the Inbox nor the carry counts them as decided. */
+export function undecidedEventIds(db: Db): Set<string> {
+  const rows = db.all<{ id: string }>(sql`
+    select j.value as id from workflow_events w, json_each(w.metadata, '$.undecided') j
+    where w.event_type = 'submission.receipt_withdrawn'
+      and not exists (select 1 from workflow_events r where r.event_type = 'submission.receipt_restored' and json_extract(r.metadata, '$.reverses') = w.event_id)`);
+  return new Set(rows.map((r) => r.id));
+}
+
+/** One entry the library gave back, or put back again. */
+export interface CarriedBack {
+  /** The carry's deciding event, which the take-back undecides. */
+  event_id: string;
+  /** The answer the carry took the words from. A put back names it again, so a later take-back finds the words it put back. */
+  response_item_id: string;
+  content_item_id: string;
+  title: string;
+  added: boolean;
+  /** The version the carry made. */
+  carried: number;
+  /** The version the take-back made (an update), or the carried one (an added entry, archived). */
+  now: number;
+}
+
+/**
+ * D-572: a receipt taken back takes back what the carry wrote for the answers only it sent. An update gets its words before
+ * back as the next version, keeping its trust; an entry the carry added is archived. One changed since stays, by name. Run
+ * under the receipt's own Undo, so it does not ask who trusts the entry (the carry did not either).
+ */
+export function takeBackCarried(db: Db, input: { response_item_ids: readonly string[]; actor_id: string; why: string }): { back: CarriedBack[]; stays: string[] } {
+  const back: CarriedBack[] = [];
+  const stays: string[] = [];
+  for (const w of carriedWrites(db, input.response_item_ids)) {
+    const entry = db.select().from(content_items).where(eq(content_items.content_item_id, w.content_item_id)).get();
+    if (!entry) continue;
+    if (entry.version !== w.version || isRetired(entry.trust_status)) {
+      stays.push(`“${entry.title}” stays: it was ${entry.version !== w.version ? "edited" : "archived"} since.`);
+      continue;
+    }
+    const correlation_id = takeBackCorrelation(entry.content_item_id, w.version);
+    if (w.added) {
+      promoteContentItem(db, { content_item_id: entry.content_item_id, to: "archived", actor_id: input.actor_id, note: input.why, correlation_id });
+      back.push({ event_id: w.event_id, response_item_id: w.response_item_id, content_item_id: entry.content_item_id, title: entry.title, added: true, carried: w.version, now: w.version });
+      continue;
+    }
+    const before = db.select().from(content_item_versions).where(and(eq(content_item_versions.content_item_id, entry.content_item_id), eq(content_item_versions.version, w.version - 1))).get();
+    if (!before) {
+      stays.push(`“${entry.title}” stays: its words before are not on record.`);
+      continue;
+    }
+    const edited = editContentItem(db, { content_item_id: entry.content_item_id, title: before.title, body: before.body, actor_id: input.actor_id, via: "app", note: input.why, base_version: w.version, keep_trust: true });
+    if (!edited.ok) {
+      stays.push(`“${entry.title}” stays: ${edited.message}`);
+      continue;
+    }
+    back.push({ event_id: w.event_id, response_item_id: w.response_item_id, content_item_id: entry.content_item_id, title: entry.title, added: false, carried: w.version, now: edited.version });
+  }
+  return { back, stays };
+}
+
+/** D-572: the Redo of a take-back. Each entry gets the carried words (or its trust) back while it still holds what the take-back left. */
+export function putBackCarried(db: Db, input: { back: readonly CarriedBack[]; actor_id: string; why: string }): { stays: string[] } {
+  const stays: string[] = [];
+  for (const b of input.back) {
+    const entry = db.select().from(content_items).where(eq(content_items.content_item_id, b.content_item_id)).get();
+    if (!entry || entry.version !== b.now || (b.added && entry.trust_status !== "archived")) {
+      stays.push(`“${b.title}” stays as it is: it was changed since.`);
+      continue;
+    }
+    if (b.added) {
+      promoteContentItem(db, { content_item_id: entry.content_item_id, to: "approved_with_conditions", actor_id: input.actor_id, note: input.why });
+      continue;
+    }
+    const carried = db.select().from(content_item_versions).where(and(eq(content_item_versions.content_item_id, entry.content_item_id), eq(content_item_versions.version, b.carried))).get();
+    // The put-back version names the answer again, so it is the carry's write a later take-back finds.
+    const edited = carried && editContentItem(db, { content_item_id: entry.content_item_id, title: carried.title, body: carried.body, actor_id: input.actor_id, via: "app", note: input.why, base_version: b.now, keep_trust: true, candidate: `response_item:${b.response_item_id}` });
+    if (!edited || !edited.ok) stays.push(`“${b.title}” stays as it is: its carried words could not be put back.`);
+  }
+  return { stays };
+}

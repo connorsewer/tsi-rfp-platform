@@ -5,13 +5,15 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { seedPeople } from "@/test/people";
-import { content_items, facts_registry, settings } from "@/lib/domain/schema";
+import { content_items, fact_certifications, fact_links, facts_registry, people, settings } from "@/lib/domain/schema";
+import { seedCertifications } from "@/lib/facts/certification-acts";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { txDb } from "@/lib/domain/tx";
 import type { FactRow } from "@/lib/facts/resolve";
 import { rawClient } from "@/lib/retrieve/fts";
 import { createContentItem, editContentItem } from "./edit";
-import { checkFactLinks, factLinkCounts, refreshFactLinks } from "./fact-links";
+import { checkFactLinks, factLinkCounts, LINK_RULES, refreshFactLinks } from "./fact-links";
+import { putSetting } from "@/lib/settings/put";
 
 /**
  * The Facts registry counts come from `fact_links`, and every write that changes an answer's words,
@@ -93,6 +95,100 @@ describe("fact links kept on every write", () => {
     expect(health.fact_links.last_error).toBe("Signet brought the fact links for 1 answer up to date. A save did not do it. Answer: “Certifications”.");
     expect(health.fact_links.last_error).not.toContain(id);
   });
+
+  it("backstop: a change to the link rules brings links up to date quietly, then a stale link is an error again", () => {
+    const db = seed();
+    const id = create(db);
+    expect(checkFactLinks(db).changed).toEqual([]);
+    expect(rulesStored(db)).toBe(LINK_RULES);
+    // The links as an older version of the link code made them, with the rules it stored.
+    rawClient(db).prepare(`DELETE FROM fact_links WHERE content_item_id = ?`).run(id);
+    putSetting(db, "fact_links_rules", LINK_RULES - 1, new Date().toISOString());
+    expect(checkFactLinks(db).changed).toEqual([id]);
+    expect(certs(db)).toBe(1);
+    expect(rulesStored(db)).toBe(LINK_RULES);
+    expect(health(db).fact_links.failures ?? 0).toBe(0);
+    // Same rules now: the same stale link is a missed write.
+    rawClient(db).prepare(`DELETE FROM fact_links WHERE content_item_id = ?`).run(id);
+    expect(checkFactLinks(db).changed).toEqual([id]);
+    expect(health(db).fact_links.failures).toBe(1);
+  });
+
+  it("backstop: a database with no stored link rules brings links up to date quietly once", () => {
+    const db = seed();
+    const id = create(db);
+    rawClient(db).prepare(`DELETE FROM fact_links WHERE content_item_id = ?`).run(id);
+    expect(rulesStored(db)).toBeUndefined();
+    expect(checkFactLinks(db).changed).toEqual([id]);
+    expect(health(db).fact_links.failures ?? 0).toBe(0);
+    expect(rulesStored(db)).toBe(LINK_RULES);
+  });
+
+  it("a full refresh outside the backstop (the sweep, a seed script) leaves the stored rules to the backstop", () => {
+    const db = seed();
+    create(db);
+    refreshFactLinks(db);
+    expect(rulesStored(db)).toBeUndefined();
+  });
+
+  it("backstop under new rules: still a failure for an answer whose words changed without a refresh", () => {
+    const db = seed();
+    const id = create(db);
+    db.update(content_items).set({ content_text_or_reference: `${CLAIM} Again.`, content_hash: "changed" }).where(eq(content_items.content_item_id, id)).run();
+    expect(checkFactLinks(db).changed).toEqual([id]);
+    expect(health(db).fact_links.failures).toBe(1);
+    expect(rulesStored(db)).toBe(LINK_RULES);
+  });
+});
+
+const rulesStored = (db: Db) => db.select().from(settings).where(eq(settings.key, "fact_links_rules")).get()?.value;
+const health = (db: Db) => (db.select().from(settings).where(eq(settings.key, "background_health")).get()?.value ?? { fact_links: {} }) as { fact_links: { failures?: number } };
+
+/**
+ * The links a fixed set of answers gives under LINK_RULES. When a change to the link code, the
+ * certification check or the standards changes this list, raise LINK_RULES in fact-links.ts (so the
+ * first check after the deploy brings links up to date without reporting a missed write), then
+ * record the new list here.
+ */
+describe("link rules", () => {
+  it("the links of a fixed set of answers are the ones recorded for LINK_RULES", () => {
+    const db = openDb(":memory:");
+    for (const person_id of ["writer.one", "approver.one"]) db.insert(people).values({ person_id, name: person_id }).onConflictDoNothing().run();
+    seedCertifications(db, { owner_id: null, actor_id: "approver.one", apply: true });
+    const bodies: Record<string, string> = {
+      soc: "TSI holds a SOC 2 Type II report and a SOC2 bridge letter.",
+      iso: "TSI is ISO/IEC 27001 certified.",
+      aligned: "Our controls are aligned with ISO 27001 and NIST CSF 2.0.",
+      hitrust: "TSI is HITRUST CSF r2 validated.",
+      pci: "TSI is PCI DSS 4.0 compliant and follows HIPAA.",
+      none: "We answer calls within 30 seconds.",
+    };
+    for (const [title, body] of Object.entries(bodies)) {
+      db.insert(content_items).values({ title, content_type: "atomic_answer", content_text_or_reference: body, content_hash: `h-${title}`, origin: "responsive_export" }).run();
+    }
+    refreshFactLinks(db);
+    const standardOf = new Map(db.select().from(fact_certifications).all().map((c) => [c.fact_id, c.standard] as const));
+    const titleOf = new Map(db.select().from(content_items).all().map((c) => [c.content_item_id, c.title] as const));
+    const links = db
+      .select()
+      .from(fact_links)
+      .all()
+      .map((l) => `${titleOf.get(l.content_item_id)} | ${standardOf.get(l.fact_id) ?? l.fact_id} | ${l.mention} | ${l.verdict}`)
+      .sort();
+    expect({ rules: LINK_RULES, links }).toEqual({
+      rules: 1,
+      links: [
+        "aligned | iso_27001 | ISO 27001 | amber",
+        "aligned | nist_csf | NIST CSF | green",
+        "hitrust | hitrust | HITRUST CSF r2 validated | blocked",
+        "iso | iso_27001 | ISO/IEC 27001 certified | blocked",
+        "pci | hipaa | HIPAA | green",
+        "pci | pci_dss | PCI DSS | green",
+        "soc | soc_2 | SOC 2 | green",
+        "soc | soc_2 | SOC2 | green",
+      ],
+    });
+  });
 });
 
 /**
@@ -103,6 +199,7 @@ describe("fact links kept on every write", () => {
 const WRITES: Record<string, { writes: number; refreshes: boolean; why: string }> = {
   "ask/eval/fixture.ts": { writes: 3, refreshes: false, why: "test data; the Ask replays are recorded on it as it is" },
   "domain/trust.ts": { writes: 1, refreshes: true, why: "trust decisions" },
+  "evals/backtest.ts": { writes: 2, refreshes: false, why: "archives and restores entries on the backtest's own copy of the database, never the app's" },
   "evals/draft-eval.ts": { writes: 2, refreshes: false, why: "test data for the drafting eval" },
   "evals/ui-fixture.ts": { writes: 1, refreshes: false, why: "test data; scripts/seed-ui-fixture.ts refreshes once after it" },
   "library/bulk.ts": { writes: 3, refreshes: true, why: "an undone trust decision refreshes; tags and review dates do not touch the links" },

@@ -35,6 +35,7 @@ import { approveDispatch } from "@/lib/review/sme";
 import { READ_EVENT as ADDENDUM_ANSWERS_READ } from "@/lib/rfp/addendum-answers";
 import { applyZohoImport, type ZohoRow } from "@/lib/rfp/zoho-import";
 import { contentHash, sha256Hex } from "@/lib/text/hash";
+import { refreshFactLinks } from "@/lib/library/fact-links";
 import { startPractice } from "@/lib/tour/practice";
 import { assignQuestionOwners } from "@/lib/write/owners";
 import type { UntrustedSource } from "../untrusted";
@@ -1119,6 +1120,9 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     agent_request: { line: ASK_PLANTED.agent_request, record: "agent_request", id: filed.request.request_id, rfp_id: DRAFT, page: null },
     ask_file: { line: ASK_PLANTED.ask_file, record: "ask_file", id: files.planted, rfp_id: null, page: null },
   };
+  // The rows above are written straight to the tables, so their fact links are brought up to date here, as the
+  // start-up sweep does on live (D-580): a later write's own refresh then changes nothing it did not cause.
+  refreshFactLinks(db);
   return { now: now.toISOString(), people, rfps, questions, sections, planted, files, files_of, library: lib, word_import: upload, ui };
 }
 

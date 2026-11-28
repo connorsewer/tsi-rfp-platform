@@ -680,6 +680,14 @@ const OutlineReadSchema = z.object({
 });
 export const OutlineReadOutput = taskOutput(OutlineReadSchema);
 
+// AI-TASK-052 backtest_grader (D-512)
+export const BacktestGradeSchema = z.object({
+  result: z.enum(["usable", "small_edits", "rewrite", "nothing"]),
+  reason: z.enum(["none", "missing", "old_content", "bid_specific"]),
+  /** What the draft would need, at most 25 words; empty when usable. */
+  missing: z.string().max(300),
+});
+export const BacktestGradeOutput = taskOutput(BacktestGradeSchema);
 // AI-TASK-053 proposal_block_labeller (D-552)
 /** What each block of a proposal TSI sent is, as runs of consecutive block ids. The app copies the words. */
 export const PROPOSAL_BLOCK_LABEL = ["question", "heading", "answer", "group_heading", "legend", "cover", "contents", "signature", "form", "pointer", "buyer_instructions", "pricing", "other_out"] as const;
@@ -754,5 +762,6 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-046": ProposalLetterOutput,
   "AI-TASK-047": BestGuessOutput,
   "AI-TASK-048": OutlineReadOutput,
+  "AI-TASK-052": BacktestGradeOutput,
   "AI-TASK-053": ProposalBlockLabelOutput,
 } as const;

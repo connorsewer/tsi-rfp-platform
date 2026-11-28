@@ -208,14 +208,17 @@ const reverseFactConfirmed: Reverser = (db, e, by) => {
 
 /**
  * D-536. A value change's reading of the answers is one change with it: the value's reverse reads them
- * again and records that. Any other reading (an import, a later act) has no reverse here, so it refuses.
+ * again and records that. So is a delete's (D-580), whose reading may name the registry row the delete
+ * uncovered. Any other reading (an import, a later act) has no reverse here, so it refuses.
  */
 const reverseFactsRead: Reverser = (db, e) => {
-  const change = db
-    .select({ id: workflow_events.event_id })
-    .from(workflow_events)
-    .where(and(eq(workflow_events.correlation_id, e.correlation_id), eq(workflow_events.event_type, "fact.value_changed"), eq(workflow_events.related_object_id, e.related_object_id ?? "")))
-    .get();
+  const same = (type: "fact.value_changed" | "fact.deleted", fact: string | null) =>
+    db
+      .select({ id: workflow_events.event_id })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.correlation_id, e.correlation_id), eq(workflow_events.event_type, type), ...(fact === null ? [] : [eq(workflow_events.related_object_id, fact)])))
+      .get();
+  const change = same("fact.value_changed", e.related_object_id ?? "") ?? same("fact.deleted", null);
   return change ? { ok: true } : { ok: false, why: "Signet read the answers again after this change, and that reading has no Undo of its own." };
 };
 
