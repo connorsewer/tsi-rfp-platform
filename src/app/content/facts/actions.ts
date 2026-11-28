@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { randomUUID } from "node:crypto";
 import type { Principal } from "@/lib/actions/principal";
-import { deleteFact, undoFactDelete } from "@/lib/facts/delete";
+import { undoFactDelete } from "@/lib/facts/delete";
+import { serverAction } from "@/lib/actions/server";
+import { undoFactValue } from "@/lib/facts/registry-undo";
 import { addFact } from "@/lib/facts/stewardship";
 import { writer } from "@/lib/shell/me";
 
@@ -33,23 +35,23 @@ const at = (me: { personId: string; actorId: string; role: Principal["role"] }, 
   correlation_id: `${name}-${randomUUID()}`,
 });
 
-/**
- * D-539. Library › Facts: "Delete fact" in a fact's panel, with Undo on its toast (`batch`). A page act only
- * for now (parity `ASK_EXCLUDED`): Ask gets it with the next replay re-record. `lib/facts/delete.ts` says what goes and what stops it.
- */
-export async function deleteFactAction(fact_id: string): Promise<Result & { batch?: string }> {
-  const gate = await writer();
-  if (!gate.ok) return gate;
-  const r = deleteFact(getDb(), at(gate.me, "fact_delete"), { fact_id });
-  if (r.ok) revalidatePath("/", "layout");
-  return r;
-}
+/** D-539, D-580. Library › Facts: "Delete fact" in a fact's panel, the same act Ask runs; Undo on its toast reads `batch`. */
+export const deleteFactAction = serverAction("fact_delete", (fact_id: string) => ({ fact_id }));
 
 /** D-539. Undo on the delete's toast: the fact, who keeps it, its RFP values and its open requests come back. */
 export async function undoFactDeleteAction(batch: string): Promise<Result> {
   const gate = await writer();
   if (!gate.ok) return gate;
   const r = undoFactDelete(getDb(), at(gate.me, "fact_delete_undo"), { batch });
+  if (r.ok) revalidatePath("/", "layout");
+  return r;
+}
+
+/** D-574. Undo on the toast after "Change value" in a fact's panel (`batch` from the change). */
+export async function undoFactValueAction(batch: string): Promise<Result> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  const r = undoFactValue(getDb(), at(gate.me, "fact_change_value_undo"), { batch });
   if (r.ok) revalidatePath("/", "layout");
   return r;
 }

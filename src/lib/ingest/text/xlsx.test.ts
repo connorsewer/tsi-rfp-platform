@@ -157,14 +157,14 @@ describe("requirements tabs: a section name or no words over the question, and a
     const l = await tab(REQUIREMENT_TABS.references);
     expect([l.question_column_letter, l.answer_column_letter, l.answer_label, l.question_rows]).toEqual(["A", "B", "REFERENCE #1", [4, 5, 6, 7, 8, 9]]);
     expect(l.field_columns).toEqual([
-      { column: 3, letter: "C", label: "REFERENCE #2" },
-      { column: 4, letter: "D", label: "REFERENCE #3" },
+      { column: 3, letter: "C", label: "REFERENCE #2", held: [] },
+      { column: 4, letter: "D", label: "REFERENCE #3", held: [] },
     ]);
   });
 
-  it("reads Fee Structure & Rate as a second cell of each service row, beside the comment (D-563)", async () => {
+  it("reads Fee Structure & Rate as a second cell of each service row, beside the comment, and names the row where the buyer filled it (D-563)", async () => {
     const l = await tab(REQUIREMENT_TABS.pricing);
-    expect([l.answer_column_letter, l.answer_label, l.field_columns]).toEqual(["D", "COMMENT", [{ column: 3, letter: "C", label: "Fee Structure & Rate" }]]);
+    expect([l.answer_column_letter, l.answer_label, l.field_columns]).toEqual(["D", "COMMENT", [{ column: 3, letter: "C", label: "Fee Structure & Rate", held: [6] }]]);
   });
 
   it("finds no extra cells on a sheet with one answer per row, and never a mark column (D-563)", async () => {

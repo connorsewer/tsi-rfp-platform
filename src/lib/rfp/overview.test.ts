@@ -76,6 +76,15 @@ describe("rfpOverview", () => {
     expect(rfpOverview(openDb(":memory:"), "nope")).toBeNull();
   });
 
+  it("reads no one's own acts for an RFP with no lead, owner or writer, and still lists the team's", () => {
+    const { db, rfp } = setup("drafting");
+    const ov = rfpOverview(db, rfp.rfp_id, { yours: [] })!;
+    expect(ov).not.toBeNull();
+    // An empty list of people reads as no one, not as everyone: only the RFP's own team act is here.
+    expect(ov.next.items.map((i) => i.id.split(":")[0])).toEqual(["confirm_sent"]);
+    expect(ov.next.items.filter((i) => i.yours)).toEqual([]);
+  });
+
   it("C1: with nobody decided the figure is 'Not yet recorded' and the system's suggestion sits beside it, undecided", () => {
     const { db, rfp } = setup();
     pkg(db, rfp.rfp_id);

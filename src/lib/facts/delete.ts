@@ -1,14 +1,17 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
-import { reverses, withoutReversed, type Reverser, type Reversing } from "@/lib/actions/reverse";
+import { reverses, UNDID, withoutReversed, type Reverser, type Reversing } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { fact_requests, fact_stewardship, fact_values, facts_registry, people, workflow_events } from "@/lib/domain/schema";
+import { fact_certifications, fact_links, fact_requests, fact_stewardship, fact_values, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
 import { count } from "@/lib/format/count";
-import { effectiveFacts } from "@/lib/governance/numbers";
-import { fanOutFactChanges, statingAnswers } from "@/lib/library/fact-links";
+import { factsFor, REGISTRY_SUBJECT } from "@/lib/facts/resolve";
+import { extractNumbers } from "@/lib/governance/numbers";
+import { CERTIFICATIONS_LABEL } from "@/lib/governance/certifications-fact";
+import { fanOutFactChanges, linkNewFact, statingAnswers } from "@/lib/library/fact-links";
+import { standardFor } from "./certification";
 
 /**
  * D-539. A fact nobody needs, deleted from Library › Facts or by Ask, with Undo.
@@ -18,10 +21,10 @@ import { fanOutFactChanges, statingAnswers } from "@/lib/library/fact-links";
  * evidence) then simply no longer finds it, so none of them needs to know about deleting.
  *
  * A fact is chosen by its name: an overlay row wins over the registry row with the same name (D-009).
- * So the guards read the name, not only the row. While Library answers state any fact of that name,
- * it is not deleted: the number check would stop checking those figures, or check them against another
- * value, without anyone seeing it. The person changes or deletes those answers first. The Certifications
- * fact is what the compliance check compares claims against, so it is never deleted here.
+ * So the guards read the name, not only the row. D-574 (never block, D-545): Library answers that state
+ * a fact never stop its deletion. The pane lists them before, and the toast counts them after. Their
+ * figures then read as not in the registry, as any figure no fact states; Undo links them again. The
+ * Certifications fact is what the compliance check compares claims against, so it is not deleted here.
  * When the delete or its Undo changes the value a name counts at, the answers that state it are read
  * again (D-085), as a new value does. RFP answers keep their words and the flags recorded on them, as
  * they do for a deleted Library entry (D-145). Gate evidence already read, past events, and closed
@@ -36,6 +39,7 @@ type FactRow = typeof facts_registry.$inferSelect;
 type StewardRow = typeof fact_stewardship.$inferSelect;
 type ValueRow = typeof fact_values.$inferSelect;
 type RequestRow = typeof fact_requests.$inferSelect;
+type CertRow = typeof fact_certifications.$inferSelect;
 
 export const FACT_DELETED = "fact.deleted";
 export const FACT_RESTORED = "fact.restored";
@@ -46,18 +50,28 @@ interface Snapshot {
   stewardship: StewardRow | null;
   values: ValueRow[];
   requests: RequestRow[];
+  /** D-574: the answers' figures linked to its name, so Undo links them again. Missing on older events. */
+  links?: Array<{ content_item_id: string; mention: string; claim_text: string }>;
+  /** D-553: the standard and status of a certification fact. Older snapshots have none. */
+  certification?: CertRow | null;
 }
 
 export interface FactDeletePreview {
   fact_id: string;
   label: string;
   value_text: string;
-  /** Library answers that state a fact of its name, by id and title; while any do, it is not deleted. */
+  /** Library answers that state a fact of its name, by id and title; listed before a delete, never a stop (D-574). */
   stated_by: Array<{ id: string; title: string }>;
   /** What goes with it, each with how many, left out at nought. */
   goes: Array<{ label: string; count: number }>;
+  /** Whether another row of the same name stays, so the name still counts once this row goes. */
+  name_stays: boolean;
   /** The registry row this one replaced, whose value counts for the name once this one goes. */
   uncovers: { fact_id: string; value_text: string } | null;
+  /** D-553 M3: what the certification check does once a certification fact goes, in one plain line. */
+  check_after: string | null;
+  /** The old one-line Certifications list, while it is what the check reads. */
+  check_reads_it: boolean;
 }
 
 const factOf = (db: Db, id: string) => db.select().from(facts_registry).where(eq(facts_registry.fact_id, id)).get();
@@ -67,7 +81,7 @@ export function factDeletePreview(db: Db, fact_id: string): FactDeletePreview | 
   const fact = factOf(db, fact_id);
   if (!fact) return null;
   const s = snapshotOf(db, fact);
-  const named = effectiveFacts(db.select().from(facts_registry).all()).find((c) => c.label === fact.label);
+  const named = factsFor(db, REGISTRY_SUBJECT).find((c) => c.label === fact.label);
   const uncovers = named?.fact.fact_id === fact_id ? named.superseded : null;
   const goes = [
     { label: "who keeps it", count: s.stewardship && (s.stewardship.owner_id || s.stewardship.backup_id) ? 1 : 0 },
@@ -81,19 +95,43 @@ export function factDeletePreview(db: Db, fact_id: string): FactDeletePreview | 
     // Links count under the row that counts for the name, whichever row of that name goes.
     stated_by: named ? (statingAnswers(db).get(named.fact.fact_id) ?? []) : [],
     goes,
+    name_stays: db.select({ id: facts_registry.fact_id }).from(facts_registry).where(eq(facts_registry.label, fact.label)).all().some((r) => r.id !== fact_id),
     uncovers: uncovers ? { fact_id: uncovers.fact_id, value_text: uncovers.value_text } : null,
+    check_after: s.certification ? checkAfter(s.certification.standard, db.select({ id: fact_certifications.fact_id }).from(fact_certifications).all().length === 1) : null,
+    check_reads_it: fact.label.trim().toLowerCase() === CERTIFICATIONS_LABEL.toLowerCase() && !db.select({ id: fact_certifications.fact_id }).from(fact_certifications).get(),
   };
 }
 
-/** The fact the compliance check compares certification claims against (governance/run.ts). */
-const CERTIFICATIONS = "certifications";
+/** What the check does about a standard once its fact is gone: the catalogue's safe default, or ask Compliance. */
+function checkAfter(key: string, last: boolean): string {
+  const standard = standardFor(key);
+  const name = standard?.name ?? key;
+  const fallback = standard?.default_status;
+  // The last one gone: the check reads the old one-line Certifications list again.
+  const back = last ? " This is the last certification fact, so the old Certifications list counts again." : "";
+  if (fallback === "not_held") return `After this, Signet treats ${name} as not held, and flags any claim of it.${back}`;
+  if (fallback === "aligned") return `After this, Signet treats ${name} as aligned, not certified, and flags any claim that TSI holds it.${back}`;
+  return `After this, Signet flags any mention of ${name} for Compliance to confirm.${back}`;
+}
 
-/** Why the fact cannot be deleted now, or null when it can. */
+
+/** Why the fact cannot be deleted, or null when it can. Only the one-line Certifications list stays while no certification fact replaces it (D-553). */
 export function whyFactStays(p: FactDeletePreview): string | null {
-  if (p.label.trim().toLowerCase() === CERTIFICATIONS) return "The compliance check reads Certifications in every answer, so it cannot be deleted.";
+  return p.check_reads_it ? "The compliance check reads Certifications in every answer, so it cannot be deleted." : null;
+}
+
+/** D-574: what deleting does to the answers that state it, said before. Null when none do, or another row of the name still counts. */
+export function statedWords(p: Pick<FactDeletePreview, "stated_by" | "name_stays">): string | null {
   const n = p.stated_by.length;
-  if (n === 0) return null;
-  return `${count(n, "Library answer")} ${n === 1 ? "states" : "state"} ${p.label}. Change or delete ${n === 1 ? "that answer" : "those answers"} first.`;
+  if (!n || p.name_stays) return null;
+  return `Stated in ${count(n, "Library answer")}. Signet checks this figure in ${n === 1 ? "it" : "them"}.`;
+}
+
+/** The figures answers link to any fact of this name, as the number check read them. */
+function linksOfName(db: Db, label: string): NonNullable<Snapshot["links"]> {
+  const ids = db.select({ id: facts_registry.fact_id }).from(facts_registry).where(eq(facts_registry.label, label)).all().map((r) => r.id);
+  if (!ids.length) return [];
+  return db.select({ content_item_id: fact_links.content_item_id, mention: fact_links.mention, claim_text: fact_links.claim_text }).from(fact_links).where(inArray(fact_links.fact_id, ids)).all();
 }
 
 function snapshotOf(db: Db, fact: FactRow): Snapshot {
@@ -102,6 +140,7 @@ function snapshotOf(db: Db, fact: FactRow): Snapshot {
     stewardship: db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, fact.fact_id)).get() ?? null,
     values: db.select().from(fact_values).where(eq(fact_values.fact_id, fact.fact_id)).all(),
     requests: db.select().from(fact_requests).where(and(eq(fact_requests.fact_id, fact.fact_id), eq(fact_requests.status, "open"))).all(),
+    certification: db.select().from(fact_certifications).where(eq(fact_certifications.fact_id, fact.fact_id)).get() ?? null,
   };
 }
 
@@ -116,10 +155,13 @@ export function deleteFact(db: Db, principal: Principal, input: { fact_id: strin
   db.transaction((t) => {
     const tx = txDb(t);
     const s = snapshotOf(tx, factOf(tx, input.fact_id)!);
+    // The links go when the name does; Undo links them again. A row that uncovers another keeps its name, so its links are reread instead.
+    if (!p.name_stays) s.links = linksOfName(tx, s.fact.label);
     const ids = s.requests.map((r) => r.request_id);
     if (ids.length) tx.update(fact_requests).set({ status: "dismissed", decided_by: principal.actor_id, decided_at: new Date().toISOString() }).where(inArray(fact_requests.request_id, ids)).run();
     tx.delete(fact_values).where(eq(fact_values.fact_id, input.fact_id)).run();
     tx.delete(fact_stewardship).where(eq(fact_stewardship.fact_id, input.fact_id)).run();
+    tx.delete(fact_certifications).where(eq(fact_certifications.fact_id, input.fact_id)).run();
     tx.delete(facts_registry).where(eq(facts_registry.fact_id, input.fact_id)).run();
     appendEvent(tx, principal, {
       event_type: FACT_DELETED,
@@ -129,9 +171,11 @@ export function deleteFact(db: Db, principal: Principal, input: { fact_id: strin
       metadata: { label: s.fact.label, snapshot: s, closed_requests: ids },
     });
   });
-  fanOutFactChanges(db, before, { actor_id: principal.actor_id, correlation_id: principal.correlation_id });
+  const reports = fanOutFactChanges(db, before, { actor_id: principal.actor_id, correlation_id: principal.correlation_id });
   const back = p.uncovers ? ` ${p.label} reads ${p.uncovers.value_text} again, from the registry.` : "";
-  return { ok: true, message: `Deleted ${p.label}.${back}`, batch: principal.correlation_id };
+  const flagged = reports.find((r) => r.label === p.label && r.to === null)?.answers ?? 0;
+  const check = flagged ? ` Signet no longer checks it in ${count(flagged, "Library answer")}.` : "";
+  return { ok: true, message: `Deleted ${p.label}.${back}${check}`, batch: principal.correlation_id };
 }
 
 const snapshotIn = (e: WorkflowEventRow): Snapshot | null => {
@@ -147,12 +191,19 @@ const reverseFactDelete: Reverser = (db, e, by) => {
   const name = s.fact.label.toLowerCase();
   const clash = db.select({ label: facts_registry.label, source: facts_registry.source }).from(facts_registry).all().find((f) => f.label.toLowerCase() === name && (f.source === "demo_overlay") === (s.fact.source === "demo_overlay"));
   if (clash) return { ok: false, why: `The registry has a fact named ${clash.label} again, so the deleted one stays deleted.` };
+  // D-574: whether its name was gone, so the figures flagged when it went are linked again.
+  const nameWasGone = !db.select({ id: facts_registry.fact_id }).from(facts_registry).where(eq(facts_registry.label, s.fact.label)).get();
   // A person erased since keeps nobody's name on the fact.
   const known = new Set(db.select({ id: people.person_id }).from(people).all().map((p) => p.id));
   const person = (id: string | null) => (id && known.has(id) ? id : null);
+  const before = db.select().from(facts_registry).all();
   db.insert(facts_registry).values(s.fact).run();
   if (s.stewardship) db.insert(fact_stewardship).values({ ...s.stewardship, owner_id: person(s.stewardship.owner_id), backup_id: person(s.stewardship.backup_id), writer_id: person(s.stewardship.writer_id ?? null) }).run();
   if (s.values.length) db.insert(fact_values).values(s.values).run();
+  const relinked = nameWasGone && s.links?.length ? relinkFact(db, s.fact, s.links) : null;
+  // A certification comes back only while no other fact has taken its standard since.
+  const standardTaken = !!s.certification && !!db.select({ id: fact_certifications.fact_id }).from(fact_certifications).where(eq(fact_certifications.standard, s.certification.standard)).get();
+  if (s.certification && !standardTaken) db.insert(fact_certifications).values(s.certification).run();
   // Requests the deletion closed open again, while nobody has answered them since.
   for (const r of s.requests)
     db.update(fact_requests)
@@ -164,8 +215,20 @@ const reverseFactDelete: Reverser = (db, e, by) => {
     reason: by.reason ?? "Undo put back a deleted fact.",
     related_object_type: "fact",
     related_object_id: s.fact.fact_id,
-    metadata: { label: s.fact.label, ...reverses(e, by) },
+    metadata: { label: s.fact.label, ...(relinked ? { relinked } : {}), ...(standardTaken ? { certification_taken: true } : {}), ...reverses(e, by) },
   });
+  // The delete's reading of the answers (D-085) is read again against the fact put back, and that reading reverses it (D-580).
+  const read = db.select().from(workflow_events).where(and(eq(workflow_events.correlation_id, e.correlation_id), eq(workflow_events.event_type, "library.facts_changed"))).get() as WorkflowEventRow | undefined;
+  if (read && nameWasGone) {
+    // Its name was gone, so the reading unlinked the answers; linking them again above is that reading's reverse.
+    appendEvent(db, by.principal, {
+      event_type: "library.facts_changed",
+      reason: by.reason ?? UNDID,
+      related_object_type: "fact",
+      related_object_id: read.related_object_id,
+      metadata: { label: s.fact.label, ...(relinked ?? { answers: 0, changed: 0 }), ...reverses(read, by) },
+    });
+  } else if (read) fanOutFactChanges(db, before, { actor_id: by.principal.actor_id, undoes: reverses(read, by) });
   return { ok: true };
 };
 
@@ -182,10 +245,16 @@ export function undoFactDelete(db: Db, principal: Principal, input: { batch: str
   // A deletion still stands while no reversing event names it.
   if (!withoutReversed(eventsOf(db)).some((x) => x.event_id === e.event_id)) return { ok: false, message: "That fact is back already." };
   const by: Reversing = { principal, undoes_turn: input.batch, reason: "Undo on Library › Facts put back a deleted fact." };
-  const before = db.select().from(facts_registry).all();
   const r = db.transaction((t) => reverseFactDelete(txDb(t), e, by));
-  if (r.ok) fanOutFactChanges(db, before, { actor_id: principal.actor_id, correlation_id: principal.correlation_id });
-  return r.ok ? { ok: true, message: `${snapshotIn(e)?.fact.label ?? "The fact"} is back.` } : { ok: false, message: r.why };
+  if (!r.ok) return { ok: false, message: r.why };
+  const back = db.select().from(workflow_events).where(and(eq(workflow_events.event_type, FACT_RESTORED), eq(workflow_events.related_object_id, e.related_object_id ?? ""))).orderBy(desc(workflow_events.sequence)).get();
+  const meta = back?.metadata as { relinked?: { answers: number; changed: number }; certification_taken?: boolean } | null;
+  const relinked = meta?.relinked;
+  // D-574: an answer whose words changed since keeps its own read; the facts check reads it again later.
+  const changed = relinked?.changed ? ` ${count(relinked.changed, "answer")} changed since and ${relinked.changed === 1 ? "is" : "are"} checked at the next facts check.` : "";
+  // D-553: another fact took its standard while it was gone, so it comes back as an ordinary fact.
+  const taken = meta?.certification_taken ? " Another fact now holds that certification, so this one is back as a plain fact and the check reads the other." : "";
+  return { ok: true, message: `${snapshotIn(e)?.fact.label ?? "The fact"} is back.${taken}${changed}` };
 }
 
 /** The ids of facts whose deletion stands: deleted, and not put back since. The KB import leaves these out. */
@@ -198,4 +267,18 @@ export function deletedFactIds(db: Db): Set<string> {
     if (e.event_type === FACT_DELETED) gone.add(e.related_object_id);
   }
   return gone;
+}
+
+/**
+ * D-574: the figures a deletion stopped checking, linked again to the fact put back, with no model call.
+ * An answer whose words changed since is left to the next facts check (`changed`); one retired or deleted since is not counted.
+ */
+function relinkFact(db: Db, fact: FactRow, links: NonNullable<Snapshot["links"]>): { answers: number; changed: number } {
+  const mentions = links.flatMap((l) => {
+    const m = extractNumbers(l.mention)[0];
+    return m ? [{ content_item_id: l.content_item_id, mention: { ...m, context: l.claim_text } }] : [];
+  });
+  if (!mentions.length) return { answers: 0, changed: 0 };
+  const { answers, changed } = linkNewFact(db, fact, mentions);
+  return { answers, changed };
 }

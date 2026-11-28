@@ -1,0 +1,77 @@
+{
+ "key": "9ca1745f3a6e442ad33a0ebb6d42bd76",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d7485330224137f006b07155d96c487d1889d538ecc0a07e4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d7485330224137f006b07155d96c487d1889d538ecc0a07e4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d7485330224137f006b07155d96c487d1889d538ecc0a07e4",
+   "delta": "Press the approval card to approve version 1 of answer #46 under your name. It is **not approved yet**. The checks flag its 30% recovery guarantee as an expanded promise and a figure not in the registry, so review that sentence before pressing. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d7485330224137f006b07155d96c487d1889d538ecc0a07e4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d7485330224137f006b07155d96c487d1889d538ecc0a07e4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19783,
+     "noCache": 3,
+     "cacheRead": 19558,
+     "cacheWrite": 222
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 91,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19783,
+     "input_tokens_details": {
+      "cache_write_tokens": 222,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 222
+      },
+      "cached_tokens": 19558
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19874
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d7485330224137f006b07155c968887d1a3a086bdcdf45dd3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

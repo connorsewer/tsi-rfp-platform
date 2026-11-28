@@ -7,6 +7,7 @@ import { content_items, practice_rfps, rfp_opportunities } from "@/lib/domain/sc
 import { seedUiFixture } from "@/lib/evals/ui-fixture";
 import { askedPath, hiddenRfp, missingRecord, recordOf } from "./missing";
 import { shellState } from "./state";
+import { teamViewer, viewerOf } from "@/lib/today/viewer";
 
 const app = join(process.cwd(), "src/app");
 
@@ -102,9 +103,9 @@ describe("a record that was never there", () => {
     expect(askedPath(db, "/_missing", page, false, "dani.smathers")).toBe(null);
     // Naming a record this person can't see, it stands, and the shell still names nothing.
     expect(askedPath(db, "/_missing", page, false, "nikki.parker")).toBe(page);
-    const shell = shellState(db, page, "nikki.parker", [], { actorId: "nikki.parker", role: "writer" });
+    const shell = shellState(db, page, teamViewer(), [], { actorId: "nikki.parker", role: "writer" });
     expect([shell.rfpName, shell.rfpFullName]).toEqual([null, null]);
     expect(JSON.stringify(shell)).not.toContain("practice run");
-    expect(shellState(db, page, "dani.smathers", [], { actorId: "dani.smathers", role: "writer" }).rfpFullName).toBe("Dani's practice run");
+    expect(shellState(db, page, viewerOf({ actor_id: "dani.smathers" }), [], { actorId: "dani.smathers", role: "writer" }).rfpFullName).toBe("Dani's practice run");
   });
 });

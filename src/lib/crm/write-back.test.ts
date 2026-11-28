@@ -100,7 +100,7 @@ describe("CRM write-back (D-139)", () => {
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "crm.fields_written")).all().at(-1)).toMatchObject({ actor_type: "integration", actor_id: "crm.sync" });
   });
 
-  it("leaves a CRM due date with only a day alone: the app stores it as that day's moment, not a new time (primitive obsession PR 3)", async () => {
+  it("leaves a CRM due date with only a day alone: the app stores it as that day's moment, not a new time", async () => {
     const db = openDb(":memory:");
     const crm = fakeCrm([{ ...LIVE, "Due Date": "2026-10-02" }]);
     await runCrmSync(db, crm.adapter, "connor");

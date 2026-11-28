@@ -77,7 +77,6 @@ export function FormWork({
       const r = await act(rfpId, fd);
       if (!r.ok) return r.next === "take_back" || r.next === "link" ? setRefusal({ message: r.message, act: r.next }) : setError(r.message);
       toast(r.message);
-      router.refresh();
     });
   };
   const takeBack = () => run(takeBackFormAction);
@@ -87,7 +86,6 @@ export function FormWork({
       const r = await addExpertCopyAction(rfpId, id, formId);
       if (!r.ok) return setError(r.message);
       toast(r.message);
-      router.refresh();
     });
   const copyReminder = () =>
     start(async () => {
@@ -191,7 +189,6 @@ function Refused({ message, act, onAct, pending }: { message: string; act: strin
 
 /** Link to the RFP: the person chooses where the form is, closest first, and its first and last page. */
 function LinkForm({ rfpId, formId, name, work: w, onClose }: { rfpId: string; formId: string; name: string; work: FormWorkView; onClose: () => void }) {
-  const router = useRouter();
   const places = w.places;
   const key = (p: { package_item_id: string; requirement_id: string | null }) => `${p.package_item_id}:${p.requirement_id ?? ""}`;
   const start0 = w.place && !w.place.gone ? places.find((p) => key(p) === key(w.place!)) : places.find((p) => p.best);
@@ -222,7 +219,6 @@ function LinkForm({ rfpId, formId, name, work: w, onClose }: { rfpId: string; fo
       const r = await linkFormAction(rfpId, fd);
       if (!r.ok) return setError(r.message);
       toast(r.message);
-      router.refresh();
       onClose();
     });
   };
@@ -307,8 +303,8 @@ function SendForm({ rfpId, formId, name, work: w, people, onClose, onRefused }: 
     setError(null);
     start(async () => {
       const r = (await sendFormAction(rfpId, fd)) as { ok: boolean; message: string; next?: string; packets?: GateAskPacket[] };
-      router.refresh();
       if (!r.ok) {
+        router.refresh();
         if (r.next === "take_back" || r.next === "link") {
           onRefused({ message: r.message, act: r.next });
           return onClose();

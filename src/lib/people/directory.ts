@@ -7,6 +7,8 @@ import { DONE_STATES, states } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { dayInZone, teamZone } from "@/lib/time/zone";
 import { recordEvent } from "@/lib/domain/events";
+import { sameEmail } from "./email";
+import { emailIs } from "./email-sql";
 
 /**
  * D-022. The SME directory as the subject-area-first list reads it: subject area, then
@@ -345,7 +347,7 @@ export function addPerson(db: Db, input: PersonInput & { actor_id: string }): Di
   const c = cleanPerson(input);
   if (!c.ok) return c;
   const same = db.select().from(people).where(eq(people.name, c.value.name)).all();
-  if (same.some((p) => !c.value.email || !p.email || p.email.toLowerCase() === c.value.email.toLowerCase()))
+  if (same.some((p) => !c.value.email || !p.email || sameEmail(p.email, c.value.email)))
     return { ok: false, message: `${c.value.name} is already on the list.` };
   const row = db.insert(people).values(c.value).returning().get();
   logEvent(db, { event_type: "person.added", actor_id: input.actor_id, previous_state: null, new_state: row.name, related_object_type: "person", related_object_id: row.person_id, metadata: { ...c.value } });
@@ -358,7 +360,7 @@ function signsInWith(db: Db, email: string, person_id: string): boolean {
     .select({ id: people.person_id })
     .from(people)
     .innerJoin(accounts, eq(accounts.person_id, people.person_id))
-    .where(and(sql`lower(trim(${people.email})) = ${email.trim().toLowerCase()}`, sql`${people.person_id} <> ${person_id}`))
+    .where(and(emailIs(people.email, email), sql`${people.person_id} <> ${person_id}`))
     .get();
 }
 

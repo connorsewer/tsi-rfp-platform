@@ -1,7 +1,8 @@
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
+import { latestLiveReceipt } from "@/lib/export/receipts";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { answer_outcome_marks, outcome_records, response_items, submission_receipts, workflow_events } from "@/lib/domain/schema";
+import { answer_outcome_marks, outcome_records, response_items, workflow_events } from "@/lib/domain/schema";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
 
@@ -66,9 +67,9 @@ export function countedOutcomes(db: Db): Map<string, CountedRow> {
  * approved answers. Client-safe, unlike write/last-time's fuller read.
  */
 function shippedSources(db: Db, rfp_id: string): Set<string> {
-  const receipt = db.select({ ids: submission_receipts.shipped_response_item_ids }).from(submission_receipts).where(eq(submission_receipts.rfp_id, rfp_id)).orderBy(desc(submission_receipts.submitted_at)).get();
-  if (receipt?.ids.length) {
-    const rows = db.select({ sources: response_items.source_content_item_ids }).from(response_items).where(inArray(response_items.response_item_id, receipt.ids)).all();
+  const receipt = latestLiveReceipt(db, rfp_id);
+  if (receipt?.shipped_response_item_ids.length) {
+    const rows = db.select({ sources: response_items.source_content_item_ids }).from(response_items).where(inArray(response_items.response_item_id, receipt.shipped_response_item_ids)).all();
     return new Set(rows.flatMap((r) => r.sources));
   }
   return new Set([...latestResponses(db, rfp_id, { approvedOnly: true }).values()].flatMap((a) => a.source_content_item_ids));

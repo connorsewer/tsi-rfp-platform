@@ -1,0 +1,77 @@
+{
+ "key": "3dd7cfba7eb1cbc9b3c3050ad22699d6",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_5c208f1b949f4cdeaef91248c91ac94d",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_5c208f1b949f4cdeaef91248c91ac94d",
+   "delta": "{\"words\":\"what is new Signet expert due dates\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_5c208f1b949f4cdeaef91248c91ac94d"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_5c208f1b949f4cdeaef91248c91ac94d",
+   "toolName": "app_help",
+   "input": "{\"words\":\"what is new Signet expert due dates\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_036555831bf95642006b09a461462887d2bf353f6edacb7adf"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8373,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 8370
+    },
+    "outputTokens": {
+     "total": 25,
+     "text": 25,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8373,
+     "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 8370,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 8370,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 25,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8398
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_036555831bf95642006b09a460981087d29b58bef25cf24eb6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

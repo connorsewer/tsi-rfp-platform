@@ -1,0 +1,77 @@
+{
+ "key": "6781dfedfa72689c21ede0b2e0c4a603",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07c607f4d317c64c006b08647ca81c87d1ba919eba306d7342",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07c607f4d317c64c006b08647ca81c87d1ba919eba306d7342",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07c607f4d317c64c006b08647ca81c87d1ba919eba306d7342",
+   "delta": "Press the authorization card to record, under your name, work on the Denver Health RFP before the pursue decision. Enter the hour cap and any other details the card asks for. Nothing has been authorized yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07c607f4d317c64c006b08647ca81c87d1ba919eba306d7342",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07c607f4d317c64c006b08647ca81c87d1ba919eba306d7342",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10273,
+     "noCache": 3,
+     "cacheRead": 10072,
+     "cacheWrite": 198
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10273,
+     "input_tokens_details": {
+      "cache_write_tokens": 198,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 198
+      },
+      "cached_tokens": 10072
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10350
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07c607f4d317c64c006b08647c0d5087d1af3b66211d851370",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

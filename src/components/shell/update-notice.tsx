@@ -5,7 +5,7 @@ import { log } from "@/lib/log/logger";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
-import { RESEND_WAITS_MS, canResend, gapAnswer, isMissingAction, isServerAction, joinable, readBuild, sameAct, timed } from "@/lib/log/stale-build";
+import { RESEND_WAITS_MS, UPDATED_RELOAD, canResend, gapAnswer, isMissingAction, isServerAction, joinable, readBuild, sameAct, timed } from "@/lib/log/stale-build";
 
 /**
  * D-335. A page left open across a deploy runs the build before. It learns of the new one two
@@ -227,7 +227,7 @@ const WORDS: Record<Exclude<Notice, null>, string> = {
   held: "Signet was updated. Your last change was not saved. Copy any text you typed, then reload the page.",
   resending: "Signet is restarting. Your change is being sent again. Please wait.",
   unreached: "Signet could not be reached. Your last change was not saved. Copy any text you typed, then reload the page.",
-  found: "Signet was updated. Reload the page to continue.",
+  found: UPDATED_RELOAD,
 };
 
 function Line({ state, className }: { state: Exclude<Notice, null>; className: string }) {

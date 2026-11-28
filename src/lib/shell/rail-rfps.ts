@@ -3,7 +3,8 @@ import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { isLive } from "@/lib/rfp/lifecycle";
 import { rfpShortName } from "@/lib/rfp/short-name";
-import { asViewer, dueOf, isMyMove, type Act, type ActGroup, type Viewer } from "@/lib/today/acts";
+import { isViewerId } from "@/lib/today/viewer";
+import { dueOf, isMyMove, type Act, type ActGroup, type Viewer } from "@/lib/today/acts";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
 import { isPersonsOwn } from "@/lib/rfp/mine";
 
@@ -34,9 +35,8 @@ const RANK: Partial<Record<ActGroup, number>> = { overdue: 0, due_today: 1, this
 const NO_ACT = 5;
 
 /** `acts` is the person's Today list (`railActs`, or the request's own). */
-export function railRfps(db: Db, who: string | Viewer, acts: Act[], now: Date = new Date()): RailRfp[] {
-  const viewer = asViewer(who);
-  const isMe = (id: string | null | undefined) => !!id && viewer.ids.includes(id);
+export function railRfps(db: Db, viewer: Viewer, acts: Act[], now: Date = new Date()): RailRfp[] {
+  const isMe = (id: string | null | undefined) => !!id && isViewerId(viewer, id);
   // D-132: a person's own practice RFP shows to them while they're working it; nobody else's ever does.
   const hidden = hiddenPractice(db, viewer.ids);
   const rank = new Map<string, number>();

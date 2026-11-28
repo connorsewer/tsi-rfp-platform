@@ -1,0 +1,63 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.14.0",
+  "prompt_hash": "3d2ea64475bfbc6c0af077751968d94152633c92046f56b8997dd8cc3280097b",
+  "provider": "openai",
+  "recorded_at": "2026-11-24T07:48:22.500Z",
+  "cost_usd": 0.0137466,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI securely maintains records of its debt collection activities, with access to customer information limited to associates who need it. [bab5c30e-7767-41ed-9eea-0ed00a0f0b84] TSI retains debtor correspondence, financial transactions and other documentation pertinent to an account; its record-keeping systems are designed to protect confidential and personally identifiable information and provide an auditable history of debtor communications. [993272ea-1d07-4022-9ba1-a603e8142e79] TSI maintains payment transaction records for three years. [993272ea-1d07-4022-9ba1-a603e8142e79]",
+      "claims": [
+        {
+          "claim_text": "TSI limits access to customer information to associates who need it.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI retains debtor correspondence, financial transactions and other documentation pertinent to an account.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI's record-keeping systems are designed to protect confidential and personally identifiable information and provide an auditable history of debtor communications.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI maintains payment transaction records for three years.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.72,
+        "requirement_coverage": 0.4,
+        "freshness": 0.35,
+        "promise_risk": 0.22,
+        "overall": 0.42
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm that the cited record-keeping and retention practices apply to TSI Canada's proposed SGI service."
+      ],
+      "open_questions": [
+        "Which additional data elements are stored, including whether debtor contact information is stored?",
+        "What data does TSI require from SGI?",
+        "What experience and records can TSI provide to support evidence for court?",
+        "What are the retention periods for records other than payment transactions, and what are the applicable electronic storage and archiving policies?",
+        "The requirement ends with 'and ability'; what additional capability is being requested?"
+      ]
+    },
+    "failure": null
+  }
+}

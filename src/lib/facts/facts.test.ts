@@ -66,7 +66,7 @@ describe("fact stewardship (D-101)", () => {
     expect(setFactOwner(db, { fact_id: "headcount", owner_id: nikki.person_id, backup_id: nikki.person_id, actor_id: "neil.brooks" }).message).toMatch(/someone other/);
   });
 
-  it("adds a fact with where it comes from, and changes only facts added in the app", () => {
+  it("adds a fact with where it comes from, and changes any fact", () => {
     const { db, add } = seed();
     expect(addFact(db, { label: "employees", value_text: "11,000", where: "HR", owner_id: null, actor_id: "neil.brooks" }).message).toMatch(/already has/);
     expect(addFact(db, { label: "Sites", value_text: "20", where: "", owner_id: null, actor_id: "neil.brooks" }).ok).toBe(false);
@@ -76,7 +76,8 @@ describe("fact stewardship (D-101)", () => {
     expect(row).toMatchObject({ value_number: 20, unit: "sites", source: "app", governance: "verified", note: "Facilities list, Sep 2026" });
     expect(factStewardship(db).get("app-sites")?.checked_by).toBe("connor.laughlin");
 
-    expect(changeFactValue(db, { fact_id: "headcount", value_text: "12,000", where: "x", actor_id: "neil.brooks" }).message).toMatch(/the registry file/);
+    // D-574: a fact from the registry file changes here too (registry-undo.test.ts covers the import keeping it).
+    expect(changeFactValue(db, { fact_id: "headcount", value_text: "12,000", where: "x", actor_id: "neil.brooks" }).ok).toBe(true);
     // An answer linked to the fact is read again when its value changes.
     const body = "We operate 20 sites.";
     const a = add("Sites", body, { metadata: { facts_check: { text_hash: textHash(body), at: "t", flags: [], links: [{ fact_id: "app-sites", mention: "20 sites", claim_text: body, verdict: "green" }] } } });
