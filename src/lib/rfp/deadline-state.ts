@@ -24,9 +24,9 @@ export function lateWords(days: number): string {
  */
 export function stepLateWords(dueAt: string | null | undefined, now: Date): string | null {
   if (!dueAt) return null;
-  const days = daysLeft(new Date(dueAt), now, teamZone());
+  const days = daysLeft(dueAt, now, teamZone());
   if (days === null) return null;
-  return days < 0 || (days === 0 && Date.parse(dueAt) <= now.getTime()) ? lateWords(days) : null;
+  return days < 0 || (days === 0 && isPast(dueAt, now)) ? lateWords(days) : null;
 }
 
 /** D-355: intake work is due this many days after an item arrives (Today's "Decide 4 intake items" and Intake's count line). */

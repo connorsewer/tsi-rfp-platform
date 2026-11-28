@@ -8,6 +8,7 @@ import { outOfDateRead } from "./staleness";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { DAY_MS } from "@/lib/time/day";
 import { tsiDay, tsiDayOf } from "@/lib/time/days";
+import { dueAt, NEVER, NEVER_CYCLE, type Cycle } from "./keeping-terms";
 
 /**
  * D-023. The library keeps itself current: every approved answer comes round for a recheck on
@@ -30,15 +31,25 @@ const IN_USE = ["approved_trusted", "approved_with_conditions", "reference_only"
  * The cadences a person can set on one entry, in months. The entry's own cadence wins over
  * its subject areas'; the other stored values (per use, event driven, none) keep the policy's.
  */
-export const ENTRY_CADENCE_MONTHS = { monthly: 1, quarterly: 3, semiannual: 6, annual: 12 } as const satisfies Partial<Record<(typeof REVIEW_CADENCE)[number], number>>;
+export const ENTRY_CADENCE_MONTHS = { monthly: 1, quarterly: 3, semiannual: 6, annual: 12, biennial: 24 } as const satisfies Partial<Record<(typeof REVIEW_CADENCE)[number], number>>;
 export type EntryCadence = keyof typeof ENTRY_CADENCE_MONTHS;
 export const ENTRY_CADENCES = Object.keys(ENTRY_CADENCE_MONTHS) as EntryCadence[];
 export const isEntryCadence = (v: unknown): v is EntryCadence => typeof v === "string" && Object.hasOwn(ENTRY_CADENCE_MONTHS, v);
+/** D-576: what a person may set on one entry: a cadence from the list, or Never. */
+export type EntryCycleChoice = EntryCadence | typeof NEVER;
+export const ENTRY_CYCLE_CHOICES: readonly EntryCycleChoice[] = [...ENTRY_CADENCES, NEVER];
+export const isEntryCycleChoice = (v: unknown): v is EntryCycleChoice => v === NEVER || isEntryCadence(v);
 
-/** "Every month", "Every 6 months", "Every year". */
+/** The entry's cycle: Never when set so (D-576), else its months as `cadenceMonths` reads them. */
+export function entryCycle(domains: string[], entry?: string | null): Cycle {
+  return entry === NEVER ? NEVER_CYCLE : { months: cadenceMonths(domains, entry) };
+}
+
+/** "Every month", "Every 6 months", "Every year", "Every 2 years". */
 export function cadenceWords(months: number): string {
   if (months === 1) return "Every month";
   if (months === 12) return "Every year";
+  if (months % 12 === 0) return `Every ${months / 12} years`;
   return `Every ${months} months`;
 }
 
@@ -56,11 +67,15 @@ export function addMonths(iso: string, months: number): string {
   return d.toISOString();
 }
 
-/** When the item is next due: its own date, else its last review plus the cadence, else never. */
+/**
+ * When the item is next due: its own date, else its last review plus the cadence, else never. An entry
+ * on Never (D-576) has no next date: a stored one was set from the old cadence, and comes back with it.
+ */
 export function recheckDue(item: { next_review_due_at: string | null; last_reviewed_at: string | null; domain_tags: string[]; review_cadence?: string | null }): string | null {
+  if (item.review_cadence === NEVER) return null;
   if (item.next_review_due_at) return item.next_review_due_at;
-  if (item.last_reviewed_at) return addMonths(item.last_reviewed_at, cadenceMonths(item.domain_tags, item.review_cadence));
-  return null;
+  // D-554: the one due-date sum every Library item uses.
+  return dueAt(item.last_reviewed_at, entryCycle(item.domain_tags, item.review_cadence));
 }
 
 export interface RecheckItem {
@@ -130,7 +145,7 @@ export function rechecksDue(db: Db, now: Date = new Date()): RecheckItem[] {
 }
 
 /** Library items cited by an answer whose latest outcome mark is rework, newest mark first. */
-function earlyRechecks(db: Db): Map<string, Array<{ at: string; why: string }>> {
+export function earlyRechecks(db: Db): Map<string, Array<{ at: string; why: string }>> {
   const marks = db
     .select({ m: answer_outcome_marks, sources: response_items.source_content_item_ids, rfp_name: rfp_opportunities.rfp_name })
     .from(answer_outcome_marks)
@@ -152,7 +167,17 @@ function earlyRechecks(db: Db): Map<string, Array<{ at: string; why: string }>> 
   return out;
 }
 
-/** The date a recheck made at `at` sets: the cadence from then. */
-export function nextRecheckAfter(at: string, domains: string[], own?: string | null): string {
-  return addMonths(at, cadenceMonths(domains, own));
+/** The date a recheck made at `at` sets: the cadence from then; none for an entry on Never (D-576). */
+export function nextRecheckAfter(at: string, domains: string[], own?: string | null): string | null {
+  return own === NEVER ? null : addMonths(at, cadenceMonths(domains, own));
+}
+
+/**
+ * The cycles an entry's picker offers after its policy choice ("Every year, by policy"). A cycle that
+ * says the same as the policy is left out, so the list has no two lines that read alike; the entry's
+ * own cycle always stays, so its current value can be seen and kept.
+ */
+export function entryCycleOptions(domains: string[], current?: string | null): EntryCycleChoice[] {
+  const policyMonths = cadenceMonths(domains);
+  return ENTRY_CYCLE_CHOICES.filter((c) => c === current || c === NEVER || ENTRY_CADENCE_MONTHS[c] !== policyMonths);
 }

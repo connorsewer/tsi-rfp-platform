@@ -110,6 +110,22 @@ function spying(d: ActionDef) {
 
 const shapeOf = (d: ActionDef) => Object.keys((contextInput(d) as z.ZodObject).shape).sort();
 
+describe("new words for an entry: Save, or Save and approve (library_entry_edit, library_entry_edit_approve)", () => {
+  const EDIT = def("library_entry_edit");
+  const EDIT_APPROVE = def("library_entry_edit_approve");
+  const words = (content_item_id: string) => ({ content_item_id, body: "TSI reviews its security policy twice a year." });
+
+  it("each card says its own act, and only an approved entry is saved and approved in one step", async () => {
+    const { db } = setup();
+    expect(await EDIT.preview!(words("ci-policy"), { db, principal: joana })).toMatchObject({ says: 'Save new words for "Describe your information security policy." as version 2' });
+    expect(await EDIT.preview!(words("ci-new"), { db, principal: joana })).toMatchObject({
+      says: 'Save new words for "Security policy and standards" as version 2, and send it back to review until someone approves the new words',
+    });
+    expect(await EDIT_APPROVE.preview!(words("ci-new"), { db, principal: joana })).toMatchObject({ says: 'Save and approve new words for "Security policy and standards" as version 2, as worded on this card' });
+    expect(await EDIT_APPROVE.preview!(words("ci-policy"), { db, principal: joana })).toMatchObject({ ok: false, message: "Only an approved entry can be saved and approved in one step." });
+  });
+});
+
 describe("a trust decision on Ask's always-human card (library_entry_decide_trust, library_review_record)", () => {
   it("asks the form's own fields in its order and words, and Ask's tool takes only the entry", () => {
     for (const d of [DECIDE, REVIEW]) {

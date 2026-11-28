@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { parseAsString, useQueryState } from "nuqs";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { changeFactValueAct, confirmFactAct, setFactDetailsAct, setFactOwnerAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
-import { deleteFactAction, undoFactDeleteAction } from "@/app/content/facts/actions";
+import { changeFactValueAct, confirmFactAct, setFactDetailsAct, setFactOwnerAct, setFactWriterAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
+import { deleteFactAction, undoFactDeleteAction, undoFactValueAction } from "@/app/content/facts/actions";
 import { useUndo } from "@/components/shell/undo";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
@@ -15,19 +15,20 @@ import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { FactEvidence } from "@/lib/evidence/load";
-import { everyWords, REVIEW_CHOICES } from "@/lib/facts/terms";
+import { cycleChoices, cycleDays, cycleValue, everyWords } from "@/lib/facts/terms";
 import { monthDayYear } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { useZone } from "@/components/shell/zone";
 import { Tip } from "@/components/tsi/tip";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
+import { CheckedPick } from "@/components/write/fact-keeping";
 
 type Result = { ok: boolean; message: string; admin?: true };
 
 const LINK = cn(LINK_ALONE, "disabled:opacity-60");
 const NOBODY = "__none";
-/** D-539: the answers a fact that cannot be deleted lists before "Show N more", so a figure many answers state stays short on a phone. */
+/** D-539: the answers that state a fact, listed before "Show N more", so a figure many answers state stays short on a phone. */
 const FIRST_STATING = 3;
 
 /**
@@ -75,7 +76,26 @@ export function FactSteward({ data }: { data: FactEvidence }) {
       router.refresh();
     });
 
-  const checked = steward.checked_at ? `${monthDayYear(steward.checked_at, zone)}${steward.checked_by ? ` by ${actorName(steward.checked_by)}` : ""}` : "Never";
+  // D-574: a new value comes with Undo on its toast, as a delete does.
+  const changeValue = (v: { value_text: string; where: string }) =>
+    start(async () => {
+      const r = (await withAdmin(() => changeFactValueAct({ fact_id: fact.fact_id, ...v }))()) as Result & { batch?: string };
+      if (!r.ok) return void toast.error(r.message);
+      setEditing(null);
+      const batch = r.batch;
+      if (batch)
+        offer({
+          message: r.message,
+          undo: async () => {
+            const u = await withAdmin(() => undoFactValueAction(batch))();
+            done();
+            return u;
+          },
+        });
+      else toast(r.message);
+      done();
+    });
+
   const due = steward.due_at ? monthDayYear(steward.due_at, zone) : "Now";
   const overdue = steward.state === "due";
 
@@ -85,21 +105,35 @@ export function FactSteward({ data }: { data: FactEvidence }) {
         <OwnerForm data={data} pending={pending} onCancel={() => setEditing(null)} onSave={(v) => run(() => setFactOwnerAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))} />
       ) : (
         <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-table">
-          <dt className="text-muted-foreground">Owner</dt>
+          <dt className="text-muted-foreground">Writer</dt>
+          <dd className="min-w-0">
+            <WriterPick data={data} pending={pending} onPick={(writer_id) => run(() => setFactWriterAct(fact.fact_id, writer_id))} />
+          </dd>
+          <dt className="text-muted-foreground">Expert</dt>
           <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-            <span className={cn(!steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "No owner yet"}</span>
-            <button type="button" onClick={() => setEditing("owner")} className={LINK} aria-label="Change owner, backup and how often it is checked">
+            <span className={cn(!steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "Not set"}</span>
+            <button type="button" onClick={() => setEditing("owner")} className={LINK} aria-label="Change expert, backup and how often it is checked">
               Change
             </button>
           </dd>
           <dt className="text-muted-foreground">Backup</dt>
           <dd className={cn(!steward.backup && "text-tertiary")}>{steward.backup?.name ?? "None"}</dd>
           <dt className="text-muted-foreground">Checked</dt>
-          <dd>{checked}</dd>
+          {/* L-34: the row's Last checked picker, here too, so a past check can be recorded while the column is not drawn. */}
+          <dd className="flex min-w-0 flex-wrap items-baseline gap-x-1">
+            <CheckedPick factId={fact.fact_id} label={fact.label} steward={steward} canEdit={data.can_edit === true} />
+            {steward.checked_at && steward.checked_by && <span className="text-muted-foreground">by {actorName(steward.checked_by)}</span>}
+          </dd>
           <dt className="text-muted-foreground">Next check</dt>
           <dd className={cn(overdue && steward.owner && "font-semibold")}>
-            {overdue ? (steward.due_at ? `Due since ${due}` : "Due now") : due}
-            <span className="text-muted-foreground"> · {everyWords(steward.review_every_days).toLowerCase()}</span>
+            {/* D-576: a fact on Never that was checked has no next check. */}
+            {steward.review_every_days === null && steward.checked_at ? (
+              <>
+                Never
+                {data.never_set && <span className="text-muted-foreground"> · set by {actorName(data.never_set.by)}, {monthDayYear(data.never_set.at, zone)}</span>}
+              </>
+            ) : overdue ? (steward.due_at ? `Due since ${due}` : "Due now") : due}
+            {steward.review_every_days !== null && <span className="text-muted-foreground"> · {everyWords(steward.review_every_days).toLowerCase()}</span>}
           </dd>
         </dl>
       )}
@@ -113,18 +147,16 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           onSave={(v) => run(() => setFactDetailsAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))}
         />
       ) : editing === "value" ? (
-        <ValueForm value={fact.value_text} pending={pending} onCancel={() => setEditing(null)} onSave={(v) => run(() => changeFactValueAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))} />
+        <ValueForm value={fact.value_text} pending={pending} onCancel={() => setEditing(null)} onSave={changeValue} />
       ) : (
         editing === null && (
           <div className="flex flex-wrap items-center gap-2">
             <Tip text={"Say the value above is still true today"}><Button size="sm" variant={overdue ? "default" : "outline"} disabled={pending} onClick={() => run(() => confirmFactAct(fact.fact_id))}>
               Confirm still true
             </Button></Tip>
-            {data.value_editable && (
-              <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("value")}>
-                Change value
-              </Button>
-            )}
+            <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("value")}>
+              Change value
+            </Button>
             {/* D-213: the name and unit change on any fact; a KB re-import keeps them. */}
             <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("details")}>
               Rename or change unit
@@ -132,14 +164,17 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           </div>
         )
       )}
-      {/* D-539: a fact that cannot go shows why, never a dead button. */}
+      {/* D-539: a fact that cannot go shows why, never a dead button. D-574: answers that state it never stop it; they are flagged. */}
       {editing === null &&
-        (data.delete_refused ? (
+        (data.delete.refused ? (
+          <p className="text-meta text-muted-foreground">{data.delete.refused}</p>
+        ) : (
           <div className="flex flex-col gap-1.5">
-            <p className="text-meta text-muted-foreground">{data.delete_refused.why}</p>
-            {data.delete_refused.answers.length > 0 && (
+            {/* Design (D-574): what the answers say comes first, so nothing blue sits under the delete. */}
+            {data.delete.stated && <p className="text-meta text-muted-foreground">{data.delete.stated}</p>}
+            {data.delete.answers.length > 0 && (
               <ul aria-label="Library answers that state this fact" className="flex flex-col gap-1">
-                {(allStating ? data.delete_refused.answers : data.delete_refused.answers.slice(0, FIRST_STATING)).map((a) => (
+                {(allStating ? data.delete.answers : data.delete.answers.slice(0, FIRST_STATING)).map((a) => (
                   <li key={a.id} className="min-w-0">
                     <TextLink href={`/content/${a.id}`} className="line-clamp-2 text-table">
                       {a.title}
@@ -148,37 +183,36 @@ export function FactSteward({ data }: { data: FactEvidence }) {
                 ))}
               </ul>
             )}
-            {!allStating && data.delete_refused.answers.length > FIRST_STATING && (
+            {!allStating && data.delete.answers.length > FIRST_STATING && (
               <button type="button" onClick={() => setAllStating(true)} className={cn(LINK, "self-start text-table")}>
-                Show {data.delete_refused.answers.length - FIRST_STATING} more
+                Show {data.delete.answers.length - FIRST_STATING} more
               </button>
             )}
+            <button type="button" onClick={remove} disabled={pending} className={cn(LINK, "self-start text-table pointer-coarse:min-h-11", data.delete.stated && "mt-2")}>
+              Delete fact
+            </button>
+            {data.delete.stated && <p className="text-meta text-muted-foreground">If you delete it, Signet no longer checks it in those answers. Their words stay as they are.</p>}
           </div>
-        ) : (
-          <button type="button" onClick={remove} disabled={pending} className={cn(LINK, "self-start text-table")}>
-            Delete fact
-          </button>
         ))}
-      {!data.value_editable && <p className="text-meta text-muted-foreground">The value comes from the registry file. Change it there; the next import reads every answer that states it again.</p>}
     </section>
   );
 }
 
-function OwnerForm({ data, pending, onSave, onCancel }: { data: FactEvidence; pending: boolean; onSave: (v: { owner_id: string | null; backup_id: string | null; review_every_days: number }) => void; onCancel: () => void }) {
+function OwnerForm({ data, pending, onSave, onCancel }: { data: FactEvidence; pending: boolean; onSave: (v: { owner_id: string | null; backup_id: string | null; review_every_days: number | null }) => void; onCancel: () => void }) {
   const [owner, setOwner] = useState(data.steward.owner?.person_id ?? "");
   const [backup, setBackup] = useState(data.steward.backup?.person_id ?? NOBODY);
-  const [every, setEvery] = useState(String(data.steward.review_every_days));
+  const [every, setEvery] = useState(cycleValue(data.steward.review_every_days));
   const people = data.people.map((p) => ({ value: p.person_id, label: p.name }));
-  const choices = [...new Set([...REVIEW_CHOICES, data.steward.review_every_days])].sort((a, b) => a - b).map((d) => ({ value: String(d), label: everyWords(d) }));
+  const choices = cycleChoices(data.steward.review_every_days);
   return (
     <form
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        onSave({ owner_id: owner || null, backup_id: backup === NOBODY ? null : backup, review_every_days: Number(every) });
+        onSave({ owner_id: owner || null, backup_id: backup === NOBODY ? null : backup, review_every_days: cycleDays(every) ?? data.steward.review_every_days });
       }}
     >
-      <FormField label="Owner" hint="Keeps the value true and confirms it when it falls due.">
+      <FormField label="Expert" hint="Gives the value and signs it off. The writer keeps it up to date.">
         <ChoiceSelect value={owner} onValueChange={setOwner} options={people} placeholder="Choose a person" />
       </FormField>
       <FormField label="Backup">
@@ -189,7 +223,7 @@ function OwnerForm({ data, pending, onSave, onCancel }: { data: FactEvidence; pe
       </FormField>
       <div className="flex gap-2">
         <Button type="submit" size="sm" disabled={pending || !owner}>
-          Save owner
+          Save expert
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
           Cancel
@@ -261,5 +295,26 @@ function DetailsForm({ label, unit, pending, onSave, onCancel }: { label: string
         </Button>
       </div>
     </form>
+  );
+}
+
+/** D-554. The fact's writer, picked in place: anyone signed in may change it, with Undo on the record. */
+function WriterPick({ data, pending, onPick }: { data: FactEvidence; pending: boolean; onPick: (writer_id: string | null) => void }) {
+  const { steward, people } = data;
+  const known = !steward.writer || people.some((p) => p.person_id === steward.writer!.person_id);
+  const options = [
+    ...(steward.writer ? [{ value: NOBODY, label: "No writer" }] : []),
+    ...(!known ? [{ value: steward.writer!.person_id, label: steward.writer!.name }] : []),
+    ...people.map((p) => ({ value: p.person_id, label: p.name })),
+  ];
+  return (
+    <ChoiceSelect
+      aria-label={`Writer of ${data.fact.label}`}
+      value={steward.writer?.person_id ?? ""}
+      placeholder="Not set"
+      options={options}
+      onValueChange={(v) => !pending && onPick(v === NOBODY ? null : v)}
+      className={cn("h-7 w-fit max-w-full", !steward.writer && "text-muted-foreground", pending && "opacity-60")}
+    />
   );
 }

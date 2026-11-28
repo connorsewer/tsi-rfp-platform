@@ -10,6 +10,7 @@ import { liveChoiceIds } from "@/lib/extract/live-choices";
 import { rangeOf } from "./expert-document";
 import { departmentParties } from "@/lib/people/department-asks";
 import { askKind, askKindsWhere } from "./ask-kinds";
+import { joinNames } from "./verdict-words";
 
 /**
  * D-271. Each expert asked about a gate says, for themselves, whether TSI meets it. The gate's state is
@@ -145,10 +146,7 @@ export function choiceSplit(asked: AskedExpert[] | undefined): Array<{ choice: s
 
 const latest = (asked: AskedExpert[]) => asked.map((a) => a.verdict_at ?? "").sort().at(-1) ?? "";
 
-const names = (asked: AskedExpert[]) => {
-  const n = [...new Set(asked.map((a) => a.name))];
-  return n.length <= 1 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`;
-};
+const names = (asked: AskedExpert[]) => joinNames([...new Set(asked.map((a) => a.name))]);
 
 /** D-402: ", with <choice>" on a one-choice gate's pass, in the choice row's words. */
 function chosen(db: Db, live: readonly string[], list: AskedExpert[]): string {

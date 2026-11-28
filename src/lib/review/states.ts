@@ -12,13 +12,13 @@ import { checkedVersions, countVerdicts } from "@/lib/governance/run";
 import { recordEvent } from "@/lib/domain/events";
 import { turnPerson } from "@/lib/domain/charge";
 import { sha256Hex } from "@/lib/text/hash";
-import { carryQuietly, carryWhen } from "@/lib/library/carry";
 import { figuresRefusal } from "@/lib/exhibits/figure-rules";
-import { log } from "@/lib/log/logger";
 import { asksAboutGate } from "./gate-verdicts";
-import { isApprovedStatus } from "@/lib/review/approved";
+import { CHECKS_NOT_READ, isApprovedStatus } from "@/lib/review/approved";
 import type { AddedWords } from "@/lib/write/added-words";
 import { reopenWhenUndone, startWhenDone } from "@/lib/export/final-qa-start";
+import { reasonOrNone } from "@/lib/domain/reasons";
+import { carriedFields, sameFields } from "@/lib/write/field-values";
 
 /**
  * WO-review item 1. The only writers of `response_items.status` after drafting.
@@ -107,15 +107,36 @@ export function editResponse(db: Db, input: { response_item_id: string; response
 /**
  * An older version's words come back as the next version, under the name of the
  * person who restored them. History is never rewritten: every version stays. Like an edit, it
- * clears an approval, and the checks read it again.
+ * clears an approval, and the checks read it again. D-563: the newest version's fields stay; a version
+ * with the same words comes back for its fields alone.
  */
 export function restoreVersion(db: Db, input: { response_item_id: string; actor_id: string }): StateResult {
   const older = load(db, input.response_item_id);
   if (!older) return { ok: false, error: "No such answer." };
   const latest = currentVersion(db, older.requirement_id)!;
   if (latest.response_item_id === older.response_item_id) return { ok: false, error: "This is already the latest version." };
-  if (latest.response_text === older.response_text) return { ok: false, error: `Version ${latest.version} already has these words.` };
+  if (latest.response_text === older.response_text && sameFields(latest.fields, older.fields)) return { ok: false, error: `Version ${latest.version} already has these words.` };
   return nextVersion(db, { latest, from: older, response_text: older.response_text, actor_id: input.actor_id, restored: true });
+}
+
+/** D-563: one of the row's other cells in the buyer's spreadsheet, by its cell and the buyer's header, and its new value ("" empties it). */
+export interface FieldChange {
+  cell: string;
+  label: string;
+  value: string;
+}
+
+/**
+ * D-563. The answer's next version with one field's value changed, as a person's edit: the words stay as they are, so what
+ * the checks found on them stays, and an approval is cleared, since the buyer reads the new value too.
+ */
+export function changeField(db: Db, input: { response_item_id: string; actor_id: string; field: FieldChange } & EventActor): StateResult {
+  const previous = load(db, input.response_item_id);
+  if (!previous) return { ok: false, error: "No such answer." };
+  if ((previous.fields?.[input.field.cell] ?? "") === input.field.value) return { ok: false, error: "Nothing changed, so no version was written." };
+  const stale = staleVersion(db, previous);
+  if (stale) return stale;
+  return nextVersion(db, { latest: previous, from: previous, response_text: previous.response_text, actor_id: input.actor_id, field: input.field, by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
 }
 
 /** D-233: a graphic put in, taken out or moved, which Undo withdraws as it withdraws restored words. */
@@ -169,7 +190,7 @@ function carryChecks(db: Db, from: ResponseItemRow, row: ResponseItemRow) {
   });
 }
 
-/** What Undo checks before it takes a graphic's change back, on a page or in a turn: the text it left and the question's status. */
+/** What Undo checks before it takes a graphic's or a field's change back (D-233, D-563), on a page or in a turn: the text it left and the question's status. */
 function figureUndo(db: Db, row: ResponseItemRow) {
   const status = db.select({ status: requirements.status }).from(requirements).where(eq(requirements.requirement_id, row.requirement_id)).get()?.status;
   return { text_sha256: sha256Hex(row.response_text), requirement_status: status ?? null };
@@ -182,10 +203,15 @@ function figureUndo(db: Db, row: ResponseItemRow) {
 function nextVersion(
   db: Db,
   /** `added`: D-540, words a person added with no source. The edit's event records who added which words; no expert is asked. */
-  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean; figure?: FigureChange; added?: AddedWords; by?: EventActor },
+  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean; figure?: FigureChange; added?: AddedWords; field?: FieldChange; by?: EventActor },
 ): StateResult {
   const { latest, from } = input;
   const at = new Date().toISOString();
+  // The checks read the words: a graphic, a field beside them, or a version brought back for its fields alone (D-563) leaves what they found standing.
+  const sameWords = !!input.figure || !!input.field || (!!input.restored && input.response_text === latest.response_text);
+  // D-563: a restore of older words keeps the newest version's fields, so a value set since is never emptied; only a
+  // restore for the fields alone (the same words) brings back the older version's fields.
+  const fieldsFrom = input.restored && !sameWords ? latest : from;
   // Two saves in the same instant both pass the stale check; writeVersion gives the loser the same refusal.
   const written = writeVersion(db, { requirement_id: latest.requirement_id, open: latest.version }, () => {
     const row = db
@@ -193,12 +219,14 @@ function nextVersion(
       .values({
         // Sources and routing ride along; approval and every check belong to the old text.
         ...from,
+        // D-563: the row's other cells ride along as the words do, unless this version sets one.
+        ...carriedFields(fieldsFrom, input.field && { [input.field.cell]: input.field.value }),
         status: isApprovedStatus(latest.status) ? "needs_domain_review" : latest.status,
         owner_approved_by: null,
         owner_approved_at: null,
         final_approved_at: null,
         // D-233: a graphic put in, out or moved leaves the words as they were, so what the checks found on them stays.
-        ...(input.figure
+        ...(sameWords
           ? {}
           : {
               governance_flags: [],
@@ -214,7 +242,7 @@ function nextVersion(
         response_text: input.response_text,
         edited_by: input.actor_id,
         edited_at: at,
-        change_history: [...latest.change_history, { at, actor_id: input.actor_id, action: input.restored ? "restored" : "edited", from_version: from.version }],
+        change_history: [...latest.change_history, { at, actor_id: input.actor_id, action: input.restored ? "restored" : "edited", from_version: from.version, ...(input.field ? { field: input.field.cell } : {}) } as ResponseItemRow["change_history"][number]],
       })
       .returning()
       .get();
@@ -227,8 +255,9 @@ function nextVersion(
       ...(input.restored ? { restored_from: from.version, ...restoredInTurn(db, row) } : {}),
       ...(input.figure ? { ...input.figure, ...figureUndo(db, row) } : {}),
       ...(input.added ? { added_words: input.added } : {}),
+      ...(input.field ? { field: { cell: input.field.cell, label: input.field.label, before: from.fields?.[input.field.cell] ?? "", after: input.field.value }, ...figureUndo(db, row) } : {}),
     }, input.by);
-    if (input.figure && checkedVersions(db, [latest.response_item_id]).has(latest.response_item_id)) carryChecks(db, latest, row);
+    if (sameWords && checkedVersions(db, [latest.response_item_id]).has(latest.response_item_id)) carryChecks(db, latest, row);
     return row;
   });
   return written.ok ? { ok: true, response_item: written.value } : written;
@@ -289,7 +318,6 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
  * Why Approve refuses this version, in the words it refuses with, or null when it can be approved: already approved, a newer
  * version saved since, or a blocked claim in its words. Ask's always-human card reads it too, so it refuses as the button does.
  */
-export const RED_NEEDS_REASON = "A check found a statement in it that may not be correct, so approve it on Review with your reason.";
 
 export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
   if (isApprovedStatus(item.status)) return "This version is already approved.";
@@ -314,14 +342,26 @@ export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
  * the claim out and approve the new version. A written reason still rides along with an
  * approval over contradicted claims, and it lands in the event ledger.
  */
-export function approveResponse(db: Db, input: { response_item_id: string; actor_id: string; note?: string; override_reason?: string }): StateResult {
+/** What a batch or an agent's approval says when a check doubts a statement: a person approves that one on Review. */
+export const RED_ON_REVIEW = "A check found a statement in it that may not be correct, so approve it on Review.";
+
+/**
+ * `over_doubts` is a person's own Approve on this one answer, where the doubted statements were shown (Review and Ask's
+ * card): it approves over them, with their reason or "No reason given." (D-545, NB-4). A batch, a clean approve or an
+ * agent's request never sets it, so an answer a check doubts is left for a person to read.
+ */
+export function approveResponse(db: Db, input: { response_item_id: string; actor_id: string; note?: string; override_reason?: string; over_doubts?: boolean }): StateResult {
   const item = load(db, input.response_item_id);
   if (!item) return { ok: false, error: "No such answer." };
   const refused = approveRefusal(db, item);
   if (refused) return { ok: false, error: refused };
-  const override = input.override_reason?.trim();
-  // A contradicted statement ships only with the approving person's written reason, whoever calls this.
-  if (!override && item.governance_flags.some((f) => f.verdict === "red")) return { ok: false, error: RED_NEEDS_REASON };
+  // D-545 (NB-4): approving over a statement a check doubts is recorded as an override, with the person's reason or
+  // "No reason given." A blocked claim still refuses above (`approveRefusal`): it is a compliance stop, not a reason.
+  const red = item.governance_flags.some((f) => f.verdict === "red");
+  if (red && !input.over_doubts) return { ok: false, error: RED_ON_REVIEW };
+  const override = red ? reasonOrNone(input.override_reason) : input.override_reason?.trim() || undefined;
+  // D-560: approval never waits on the checks (D-545). The event records whether they had read these words.
+  const checks_read = checkedVersions(db, [item.response_item_id]).has(item.response_item_id);
 
   const at = new Date().toISOString();
   const row = db.transaction((tx) => {
@@ -337,13 +377,16 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
       .returning()
       .get();
 
-    writeEvent(tx, row, "response_item.approved", input.actor_id, item.status, "approved", override ?? input.note ?? null, {
+    // D-560: the Activity entry says so when the checks had not read these words.
+    const said = [override ?? input.note, checks_read ? null : CHECKS_NOT_READ].filter(Boolean).join(" ") || null;
+    writeEvent(tx, row, "response_item.approved", input.actor_id, item.status, "approved", said, {
       requirement_id: row.requirement_id,
       version: row.version,
       override_reason: override ?? null,
       // A blocked claim refuses above, so none is ever approved over; the field stays as older approvals wrote it.
       overridden_flags: [] as string[],
       note: input.note ?? null,
+      checks_read,
     });
     tx.update(requirements).set({ status: "reviewed" }).where(eq(requirements.requirement_id, row.requirement_id)).run();
     withdrawUnsentSignetQuestions(tx, row, input.actor_id);
@@ -351,8 +394,6 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
     startWhenDone(tx, { rfp_id: row.rfp_id, actor_id: input.actor_id, correlation_id: correlationFor(row.response_item_id), by: { response_item_id: row.response_item_id } });
     return row;
   });
-  // D-226: when the library takes approvals as they happen, this one reaches it now.
-  if (carryWhen() === "approved") carryQuietly(db, { response_item_ids: [row.response_item_id] }, (err) => log.error("library", "carrying an approval failed", { err }));
   return { ok: true, response_item: row };
 }
 
@@ -433,8 +474,7 @@ export function approveWithoutExpert(
   db: Db,
   input: { response_item_id: string; actor_id: string; reason: string; seen: string[]; override_reason?: string },
 ): { ok: true; response_item: ResponseItemRow; closed: Array<{ sme_question_id: string; name: string | null }> } | { ok: false; error: string } {
-  const reason = input.reason.trim();
-  if (!reason) return { ok: false, error: "Say why it can be approved without the expert. The record keeps your reason." };
+  const reason = reasonOrNone(input.reason);
   const item = load(db, input.response_item_id);
   if (!item) return { ok: false, error: "No such answer." };
   const seen = db.select().from(sme_questions).where(inArray(sme_questions.sme_question_id, input.seen.length ? input.seen : [""])).all();
@@ -449,7 +489,7 @@ export function approveWithoutExpert(
   const at = new Date().toISOString();
   try {
     return db.transaction((tx) => {
-      const approved = approveResponse(tx as unknown as Db, { response_item_id: input.response_item_id, actor_id: input.actor_id, note: reason, override_reason: input.override_reason });
+      const approved = approveResponse(tx as unknown as Db, { response_item_id: input.response_item_id, actor_id: input.actor_id, note: reason, override_reason: input.override_reason, over_doubts: true });
       if (!approved.ok) throw new Error(approved.error);
       const closed: Array<{ sme_question_id: string; name: string | null }> = [];
       for (const q of open) {

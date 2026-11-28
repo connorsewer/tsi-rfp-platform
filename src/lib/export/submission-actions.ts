@@ -28,11 +28,12 @@ import { finalQaStatus, signOffFinalQa, signOffRefusal, startFinalQa, startRefus
 import { doneCounts } from "@/lib/review/question-done";
 import { howFrom } from "./placement-words";
 import { responseRead, startResponseRead } from "./response-read";
+import { putBackReceipt, takeBackPreview, takeBackReceipt } from "./receipt-undo";
+import { latestLiveReceipt, receiptById, withdrawnReceipts } from "./receipts";
 import {
   authorizeSubmission,
   confirmNoArtifacts,
   latestOutcome,
-  latestReceipt,
   mismatchResolution,
   noArtifactsConfirmation,
   recordOutcome,
@@ -58,9 +59,11 @@ type Said = { ok: boolean; message: string };
 type Preview = ActionPreview | ActionRefusal;
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 // "Mine" counts and the Today queue read the submission, so Today refreshes with the RFP.
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
+
+/** D-572: the receipt named, else the RFP's newest live one. */
+const receiptOf = (db: Db, i: { rfp_id: string; receipt_id?: string | null }) => i.receipt_id ?? latestLiveReceipt(db, i.rfp_id)?.submission_receipt_id;
 
 const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
 const nope = (message: string) => refuse("invalid_input", message);
@@ -91,9 +94,9 @@ function startPreview(db: Db, id: string): ActionPreview | ActionRefusal {
 function readPreview(db: Db, id: string): ActionPreview | ActionRefusal {
   const r = responseRead(db, id);
   if (r.reading) return refusal("step_running", { step: "The read of the whole response" });
-  if (r.answers === 0) return nope("No answer is approved yet, so there is nothing to read.");
+  if (r.answers === 0) return nope("No question has an answer yet, so there is nothing to read.");
   return {
-    says: `Read the whole response again: ${count(r.answers, "approved answer")}, for conflicts`,
+    says: `Read the whole response again: ${count(r.answers, "answer")}, for conflicts`,
     shows: { answers: r.answers, last_read_at: r.read?.at ?? null, last_read_stale: r.read?.stale ?? null },
     versions: { [`final_qa_read:${id}`]: digest(r.read?.at ?? null) },
   };
@@ -175,14 +178,14 @@ const OUTCOME_OPTIONS: readonly PersonOption[] = FINAL_OUTCOME.filter((o) => o !
 const outcomeVersion = (o: ReturnType<typeof latestOutcome>) => digest(o?.outcome_record_id ?? null, o?.final_outcome ?? null, o?.rfp_disposition ?? null, o?.deal_status ?? null, o?.reconciliation_status ?? null, o?.confirmed_at ?? null);
 
 /**
- * BR-010: the outcome, offered as Debrief offers its form: once the receipt is in, and again once one is on the record. Before
- * one is, an award or regret notice read from pasted notes (D-118) suggests the outcome, as the form fills it in.
+ * BR-010: the outcome, offered as Debrief offers its form: on any RFP (D-545: a bid sent outside Signet has no receipt
+ * here), and again once one is on the record. Before one is, an award or regret notice read from pasted notes (D-118)
+ * suggests the outcome, as the form fills it in.
  */
 function outcomePreview(db: Db, id: string): Preview {
   const name = rfpName(db, id);
   if (!name) return refusal("act_rfp_missing");
   const o = latestOutcome(db, id);
-  if (!o && !latestReceipt(db, id)) return nope("No outcome yet: it is recorded on Debrief once the receipt is in. Record the receipt on Submit › Checklist first.");
   const crm = crmLine(db, id)?.disposition ?? null;
   const read = o ? null : pendingNotes(db, id);
   const suggested = read?.outcome && OUTCOME_OPTIONS.some((x) => x.value === read.proposal.final_outcome) ? read.proposal.final_outcome : null;
@@ -232,7 +235,6 @@ export const SUBMISSION_ACTIONS = {
       conditions: z.array(z.string()),
       package_version: z.string(),
     }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const r = authorizeSubmission(db, { ...i, package_version: i.package_version || "v1", authorized_by: principal.actor_id });
@@ -247,7 +249,8 @@ export const SUBMISSION_ACTIONS = {
     title: "Record the receipt",
     class: "line",
     who: "writer",
-    undo: "none",
+    // D-572: Undo takes the receipt back (lib/export/receipt-undo.ts).
+    undo: "reversed",
     input: z.object({
       rfp_id,
       submission_method: z.enum(SUBMISSION_METHOD, { error: "Pick how it was submitted." }),
@@ -255,7 +258,6 @@ export const SUBMISSION_ACTIONS = {
       confirmation_identifier: z.string(),
       evidence_references: z.array(z.string()),
     }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const r = recordReceipt(db, { ...i, submitted_by: principal.actor_id });
@@ -264,6 +266,59 @@ export const SUBMISSION_ACTIONS = {
         ok: true,
         message: r.value.confirmation_identifier ? `Receipt recorded: ${r.value.confirmation_identifier}.` : "Receipt recorded. Delivery reads unknown until there is a confirmation number.",
       };
+    },
+  }),
+
+  /**
+   * D-572: takes a recorded receipt back. The person presses it (a confirm card in Ask): the AI never takes a receipt back
+   * on its own. Its own Undo puts the receipt back.
+   */
+  submission_receipt_take_back: defineAction({
+    name: "submission_receipt_take_back",
+    title: "Take back the receipt",
+    describe: "Takes a recorded submission receipt back, so its answers leave From RFPs and what the library took from them goes back.",
+    class: "confirm",
+    who: "writer",
+    undo: "reversed",
+    closedOk: true,
+    // The press alone is the person's word.
+    person: [],
+    input: z.object({ rfp_id, receipt_id: z.string().min(1).nullish().describe("The receipt's id from the Checklist page's Receipt card, or null for the RFP's newest receipt.") }),
+    preview: (i, { db }) => {
+      const id = receiptOf(db, i);
+      const p = id ? takeBackPreview(db, id) : { ok: false as const, message: "This RFP has no receipt on record." };
+      if (!p.ok) return nope(p.message);
+      return { says: p.says, shows: { answers_leaving: p.leaving }, versions: { [`receipt:${id}`]: digest(receiptById(db, id!)?.withdrawn_at ?? null) } };
+    },
+    refresh: (i) => [...rfpAndToday(i), "/content/inbox"],
+    run: (i, { db, principal }): Said => {
+      const id = receiptOf(db, i);
+      return id ? takeBackReceipt(db, { receipt_id: id, actor_id: principal.actor_id }) : { ok: false, message: "This RFP has no receipt on record." };
+    },
+  }),
+
+  /** D-572: puts a taken-back receipt back, the same record: the Undo of Take back the receipt. */
+  submission_receipt_put_back: defineAction({
+    name: "submission_receipt_put_back",
+    title: "Put the receipt back",
+    describe: "Puts a receipt that was taken back on record again, with what the library took from its answers.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    back: { act: "submission_receipt_take_back" },
+    closedOk: true,
+    input: z.object({ rfp_id, receipt_id: z.string().min(1).nullish().describe("The receipt's id from the Checklist page's Receipt card, or null for the receipt taken back last.") }),
+    preview: (i, { db }) => {
+      const id = i.receipt_id ?? withdrawnReceipts(db, i.rfp_id)[0]?.submission_receipt_id;
+      const r = id ? receiptById(db, id) : undefined;
+      if (!r?.withdrawn_at) return nope("This RFP has no receipt that was taken back.");
+      return { says: `Put the receipt back: ${count(r.shipped_response_item_ids.length, "answer")} join From RFPs again`, shows: { answers: r.shipped_response_item_ids.length }, versions: { [`receipt:${r.submission_receipt_id}`]: digest(r.withdrawn_at) } };
+    },
+    lasting: "The receipt is on record again, and the library takes back the words it gave back while nobody has changed them.",
+    refresh: (i) => [...rfpAndToday(i), "/content/inbox"],
+    run: (i, { db, principal }): Said => {
+      const id = i.receipt_id ?? withdrawnReceipts(db, i.rfp_id)[0]?.submission_receipt_id;
+      return id ? putBackReceipt(db, { receipt_id: id, actor_id: principal.actor_id }) : { ok: false, message: "This RFP has no receipt that was taken back." };
     },
   }),
 
@@ -278,7 +333,6 @@ export const SUBMISSION_ACTIONS = {
     input: z.object({ rfp_id, note: z.string().describe("A note for the record, or an empty string.") }),
     preview: (i, { db }) => startPreview(db, i.rfp_id),
     lasting: "The RFP moves to Final QA, and the two background reads it starts run on the app's own allowance, not yours.",
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const r = startFinalQa(db, { rfp_id: i.rfp_id, started_by: principal.actor_id, note: i.note });
@@ -302,7 +356,6 @@ export const SUBMISSION_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => readPreview(db, i.rfp_id),
     lasting: "The read runs a model, charged to you, and its findings replace the last read's on Final QA.",
-    rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       startResponseRead(db, await gatewayOf(gateway), i.rfp_id, principal.actor_id, chargedToStarter(principal.actor_id));
@@ -321,7 +374,6 @@ export const SUBMISSION_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => placementsPreview(db, i.rfp_id),
     lasting: "The search runs a model, charged to you, and its suggestions replace the last ones on the Checklist.",
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/submission`],
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
@@ -342,7 +394,6 @@ export const SUBMISSION_ACTIONS = {
     // The note is the record of what was checked, the sign-off form's one field.
     person: [{ name: "note", label: "What you checked" }],
     preview: (i, { db }) => signOffPreview(db, i.rfp_id),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const r = signOffFinalQa(db, { rfp_id: i.rfp_id, signed_off_by: principal.actor_id, note: i.note });
@@ -366,7 +417,6 @@ export const SUBMISSION_ACTIONS = {
     // Where the response meets it is the person's words, the matrix's Confirm field.
     person: [{ name: "how", label: "Where the response meets it", kind: "line", required: true }],
     preview: (i, { db }) => instructionPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => confirmInstruction(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, how: i.how, actor_id: principal.actor_id }),
   }),
@@ -383,7 +433,6 @@ export const SUBMISSION_ACTIONS = {
     // What they checked is the record; confirmNoArtifacts refuses it empty.
     person: [{ name: "note", label: "What you checked", required: true }],
     preview: (i, { db }) => noArtifactsPreview(db, i.rfp_id),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => said(confirmNoArtifacts(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id, note: i.note }), () => "Recorded: no forms or exhibits are required."),
   }),
@@ -406,7 +455,6 @@ export const SUBMISSION_ACTIONS = {
       { name: "client_feedback", label: "Client feedback", kind: "words" },
     ],
     preview: (i, { db }) => outcomePreview(db, i.rfp_id),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const r = recordOutcome(db, { rfp_id: i.rfp_id, deal_status: i.deal_status || null, final_outcome: i.final_outcome, outcome_reason: i.outcome_reason, confirmed_by: principal.actor_id, client_feedback: i.client_feedback });
@@ -435,13 +483,12 @@ export const SUBMISSION_ACTIONS = {
     undo: "none",
     closedOk: true,
     input: z.object({ rfp_id, final_outcome: outcome, rationale: z.string() }),
-    // The pick and why, as the resolve form asks them; resolveOutcomeMismatch refuses an empty why.
+    // The pick and why, as the resolve form asks them; why is optional (D-545).
     person: [
       { name: "final_outcome", label: "Final outcome", kind: "choice", required: true, options: OUTCOME_OPTIONS },
-      { name: "rationale", label: "Why", required: true },
+      { name: "rationale", label: "Why" },
     ],
     preview: (i, { db }) => mismatchPreview(db, i.rfp_id),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const r = resolveOutcomeMismatch(db, { rfp_id: i.rfp_id, final_outcome: i.final_outcome, reason: i.rationale, resolved_by: principal.actor_id });

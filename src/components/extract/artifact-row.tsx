@@ -75,7 +75,6 @@ export function ArtifactRow({
       if (!r.ok) return setError(r.message);
       toast(said ?? r.message);
       setChoosing(false);
-      router.refresh();
     });
   };
 

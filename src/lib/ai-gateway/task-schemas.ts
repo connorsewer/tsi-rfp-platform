@@ -17,6 +17,7 @@ import {
   VERSION_STATUS,
 } from "@/lib/domain/enums";
 import { CitedClaimSchema, SourceLocatorSchema } from "@/lib/domain/source-reference";
+import { DELIVERABLE_KINDS, FIXED_PART_TYPES, OUTLINE_ITEM_KINDS } from "@/lib/response/kinds";
 
 /**
  * Task-output schemas: what a model may produce, and nothing else. No ids, no timestamps, no
@@ -639,6 +640,62 @@ const DestinationReadSchema = z.object({
 });
 export const DestinationReadOutput = taskOutput(DestinationReadSchema);
 
+// AI-TASK-048 outline_reader
+/**
+ * What the RFP asks TSI to send, read across the whole package: each deliverable and, in each, the response
+ * outline in output order. Passages and files by id only; an item's words are a short label (the buyer's
+ * heading words, or a label such as "Tab E Minimum Qualifications").
+ */
+const OutlineReadSchema = z.object({
+  deliverables: z
+    .array(
+      z.object({
+        id: z.string().max(12),
+        kind: z.enum(DELIVERABLE_KINDS),
+        /** The buyer's name for it, in their words. */
+        name: z.string().max(160),
+        /** The package file it is, by id ("F2"), when the buyer supplied it; null when TSI makes it or it is not in the files. */
+        file: z.string().max(12).nullable(),
+        /** The passages that say to send it, by id ("P30"). */
+        said_in: z.array(z.string().max(12)).max(20),
+        items: z
+          .array(
+            z.object({
+              id: z.string().max(12),
+              kind: z.enum(OUTLINE_ITEM_KINDS),
+              words: z.string().max(160),
+              /** True only where the RFP says to repeat the question or requirement words before the answer; false where it says not to, or says nothing. */
+              print_words: z.boolean(),
+              parent: z.string().max(12).nullable(),
+              order: z.number().int(),
+              /** For an answer or grid: the passages it must answer, by id. Empty for a section or fixed part. */
+              covers: z.array(z.string().max(12)).max(400),
+              fixed_type: z.enum(FIXED_PART_TYPES).nullable(),
+            }),
+          )
+          .max(300),
+      }),
+    )
+    .max(30),
+});
+export const OutlineReadOutput = taskOutput(OutlineReadSchema);
+
+// AI-TASK-052 backtest_grader (D-512)
+export const BacktestGradeSchema = z.object({
+  result: z.enum(["usable", "small_edits", "rewrite", "nothing"]),
+  reason: z.enum(["none", "missing", "old_content", "bid_specific"]),
+  /** What the draft would need, at most 25 words; empty when usable. */
+  missing: z.string().max(300),
+});
+export const BacktestGradeOutput = taskOutput(BacktestGradeSchema);
+// AI-TASK-053 proposal_block_labeller (D-552)
+/** What each block of a proposal TSI sent is, as runs of consecutive block ids. The app copies the words. */
+export const PROPOSAL_BLOCK_LABEL = ["question", "heading", "answer", "group_heading", "legend", "cover", "contents", "signature", "form", "pointer", "buyer_instructions", "pricing", "other_out"] as const;
+const ProposalBlockLabelSchema = z.object({
+  runs: z.array(z.object({ from: z.number().int(), to: z.number().int(), label: z.enum(PROPOSAL_BLOCK_LABEL) })),
+});
+export const ProposalBlockLabelOutput = taskOutput(ProposalBlockLabelSchema);
+
 // AI-TASK-047 best_guess_writer (D-423)
 const BestGuessSchema = z.object({
   /** The parts of the question the current answer does not answer, in the question's words; all of them when there is no answer. */
@@ -704,4 +761,7 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-045": UnclearSpotOutput,
   "AI-TASK-046": ProposalLetterOutput,
   "AI-TASK-047": BestGuessOutput,
+  "AI-TASK-048": OutlineReadOutput,
+  "AI-TASK-052": BacktestGradeOutput,
+  "AI-TASK-053": ProposalBlockLabelOutput,
 } as const;

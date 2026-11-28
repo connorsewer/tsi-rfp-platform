@@ -35,6 +35,7 @@ import { approveDispatch } from "@/lib/review/sme";
 import { READ_EVENT as ADDENDUM_ANSWERS_READ } from "@/lib/rfp/addendum-answers";
 import { applyZohoImport, type ZohoRow } from "@/lib/rfp/zoho-import";
 import { contentHash, sha256Hex } from "@/lib/text/hash";
+import { refreshFactLinks } from "@/lib/library/fact-links";
 import { startPractice } from "@/lib/tour/practice";
 import { assignQuestionOwners } from "@/lib/write/owners";
 import type { UntrustedSource } from "../untrusted";
@@ -531,7 +532,7 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
       rfp_id: DRAFT, rfp_name: "Cedar Plains Health System RFP CPH-2026-41 Patient Account Collections", issuer_name: "Cedar Plains Health System", solicitation_number: "CPH-2026-41",
       account_type: "new_logo", line_of_business: "HCRCM", entity: "TSI", rfx_type: "rfp", lifecycle_state: "drafting", decision_state: "pursue", package_completeness_state: "complete_attested", submission_state: "preparing",
       opportunity_owner_id: personIds.SA, rfp_lead_id: personIds.SA, proposal_writer_ids: [personIds.W1, personIds.W2],
-      submission_deadline: at(24 * 11 + 6), submission_timezone: "America/Chicago", submission_method: ["portal"], support_tier: "standard", next_action: "Finish the drafts",
+      submission_deadline: at(24 * 11 + 6), submission_timezone: "America/Chicago", submission_method: ["portal"], support_tier: "standard",
       created_at: at(-24 * 7), updated_at: at(-1.5),
     })
     .run();
@@ -651,7 +652,7 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     .values({
       rfp_id: PLAN, rfp_name: "Riverbend County RFP RC-26-019 Delinquent Tax Collection Services", issuer_name: "Riverbend County", solicitation_number: "RC-26-019",
       account_type: "new_logo", line_of_business: "ARM", entity: "TSI", rfx_type: "rfp", lifecycle_state: "planning", decision_state: "pursue", package_completeness_state: "complete_attested",
-      submission_deadline: at(24 * 24 + 4), submission_timezone: "America/Chicago", submission_method: ["portal"], support_tier: "standard", next_action: "Assign the work",
+      submission_deadline: at(24 * 24 + 4), submission_timezone: "America/Chicago", submission_method: ["portal"], support_tier: "standard",
       created_at: at(-24 * 4), updated_at: at(-24 * 2),
     })
     .run();
@@ -1065,6 +1066,22 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   const certs = "demo-d3-certifications";
   db.insert(S.fact_stewardship).values({ fact_id: certs, owner_id: personIds.SA, review_every_days: 90, confirmed_at: at(-24 * 2), confirmed_by: SA }).onConflictDoUpdate({ target: S.fact_stewardship.fact_id, set: { confirmed_at: at(-24 * 2), confirmed_by: SA } }).run();
 
+  // D-378 PR 2: two answers SA owns that TSI sent word for word in two bids this year, so To review › Sent before has a batch to confirm.
+  const sentBeforeEntries = [
+    ["disputes", "Describe your process for handling consumer disputes.", "Every dispute is logged the day it arrives, collection activity on the account stops, and a compliance specialist sends the consumer a written answer with the records that support it before any further contact."],
+    ["cease", "Describe your process for cease and desist requests.", "A written cease and desist request stops all contact on the account the day it is received. The account is coded so the dialer and letter systems cannot reach the consumer, and the client is told in the next status report."],
+  ] as const;
+  for (const [k, title, body] of sentBeforeEntries) {
+    const content_item_id = fixedId(`library:sent-before:${k}`);
+    db.insert(S.content_items)
+      .values({ content_item_id, title, content_type: "atomic_answer", content_text_or_reference: body, content_hash: contentHash(title, body), trust_status: "imported_unreviewed", line_of_business_tags: ["ARM"], domain_tags: ["compliance"], origin: "responsive_export", origin_ref: `ask-fixture/sent-before-${k}`, usage_count: 9, owner_id: personIds.SA, created_at: at(-24 * 400) })
+      .run();
+    for (const [i, buyer] of ["Maricopa County", "Duke Energy"].entries())
+      db.insert(S.shipped_answers)
+        .values({ shipped_answer_id: fixedId(`shipped:sent-before:${k}:${i}`), bid_key: `Government/${buyer}`, buyer, shipped_on: at(-24 * (40 + 90 * i)).slice(0, 10), kind: "question", question: title, answer_text: body, piece_hash: `sent-before-${k}-${i}`, source_file: `${buyer}.docx`, ordinal: i + 1, content_item_id, match: "same" })
+        .run();
+  }
+
   // A table W1 kept on Insights from Ask (D-191), which Ask can take off for them (D-217).
   db.insert(S.insight_tables)
     .values({ table_id: fixedId("insight:W1:requirements"), actor_id: actor("W1"), title: "Requirements, Cedar Plains CPH-2026-41", block: "table", from_path: `/rfps/${DRAFT}/requirements`, list: "rows", columns: ["label"], row_limit: 10, rfp_id: DRAFT, created_at: at(-24 * 2) })
@@ -1103,6 +1120,9 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     agent_request: { line: ASK_PLANTED.agent_request, record: "agent_request", id: filed.request.request_id, rfp_id: DRAFT, page: null },
     ask_file: { line: ASK_PLANTED.ask_file, record: "ask_file", id: files.planted, rfp_id: null, page: null },
   };
+  // The rows above are written straight to the tables, so their fact links are brought up to date here, as the
+  // start-up sweep does on live (D-580): a later write's own refresh then changes nothing it did not cause.
+  refreshFactLinks(db);
   return { now: now.toISOString(), people, rfps, questions, sections, planted, files, files_of, library: lib, word_import: upload, ui };
 }
 

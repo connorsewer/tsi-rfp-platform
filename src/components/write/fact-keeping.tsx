@@ -11,7 +11,7 @@ import { useZone } from "@/components/shell/zone";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { DatePicker } from "@/components/tsi/date-picker";
 import type { Stewardship } from "@/lib/facts/stewardship";
-import { everyWords, REVIEW_CHOICES } from "@/lib/facts/terms";
+import { cycleChoices, cycleDays, cycleValue } from "@/lib/facts/terms";
 import { monthDayYear } from "@/lib/format/date";
 import { tsiDay, tsiDayOf } from "@/lib/time/days";
 import { cn } from "@/lib/utils";
@@ -55,26 +55,29 @@ function useKeep() {
   return { pending, run };
 }
 
-/** A picker drawn as the cell's words until it is pointed at (tables.md › Picker cells). */
+/**
+ * A picker drawn as the cell's words until it is pointed at (tables.md › Picker cells). Its box is taller than a line of
+ * text, so it reaches 4 px past the line above and below: its words then sit on the same line as the fact's name.
+ */
 const QUIET =
-  "h-7 w-fit max-w-full min-w-0 -mx-1 border-transparent bg-transparent px-1 text-table shadow-none hover:border-border dark:bg-transparent [&>svg:last-child]:opacity-0 group-hover/row:[&>svg:last-child]:opacity-100 focus-visible:[&>svg:last-child]:opacity-100 data-popup-open:[&>svg:last-child]:opacity-100";
+  "-my-1 h-7 data-[size=default]:h-7 w-fit max-w-full min-w-0 -mx-1 border-transparent bg-transparent px-1 text-table shadow-none hover:border-border dark:bg-transparent [&>svg:last-child]:opacity-0 group-hover/row:[&>svg:last-child]:opacity-100 focus-visible:[&>svg:last-child]:opacity-100 data-popup-open:[&>svg:last-child]:opacity-100";
 const NOBODY = "__none";
 
-export function OwnerPick({ factId, label, steward, people, canEdit }: { factId: string; label: string; steward: Stewardship; people: Array<{ person_id: string; name: string }>; canEdit: boolean }) {
+/** The expert (stored as the owner). D-554: anyone signed in changes it, with Undo. */
+export function OwnerPick({ factId, label, steward, people }: { factId: string; label: string; steward: Stewardship; people: Array<{ person_id: string; name: string }> }) {
   const { pending, run } = useKeep();
-  if (!canEdit) return <span className={cn("block truncate", !steward.owner && "text-tertiary")}>{steward.owner?.name ?? "—"}</span>;
-  // An owner who has since left keeps their name on the row until someone else is chosen.
+  // An expert who has since left keeps their name on the row until someone else is chosen.
   const known = !steward.owner || people.some((p) => p.person_id === steward.owner!.person_id);
   const options = [
-    { value: NOBODY, label: "No owner" },
+    { value: NOBODY, label: "No expert" },
     ...(!known ? [{ value: steward.owner!.person_id, label: steward.owner!.name }] : []),
     ...people.filter((p) => p.person_id !== steward.backup?.person_id).map((p) => ({ value: p.person_id, label: p.name })),
   ];
   return (
     <ChoiceSelect
-      aria-label={`Owner of ${label}`}
+      aria-label={`Expert on ${label}`}
       value={steward.owner?.person_id ?? ""}
-      placeholder="Add owner"
+      placeholder="Not set"
       options={steward.owner ? options : options.slice(1)}
       onValueChange={(v) => run(() => setFactKeepingAct({ fact_id: factId, owner_id: v === NOBODY ? null : v }), () => setFactKeepingAct({ fact_id: factId, owner_id: steward.owner?.person_id ?? null }))}
       className={cn(QUIET, !steward.owner && "text-muted-foreground", pending && "opacity-60")}
@@ -116,24 +119,31 @@ export function CheckedPick({ factId, label, steward, canEdit }: { factId: strin
       max={tsiDay()}
       required
       placeholder="—"
+      short
       onChange={(on) => on && on !== shown && check(on)}
       className={cn(QUIET, "gap-1.5 [&>svg:first-child]:hidden")}
     />
   );
 }
 
-export function CyclePick({ factId, label, steward, canEdit }: { factId: string; label: string; steward: Stewardship; canEdit: boolean }) {
+/** D-554: anyone signed in changes how often a fact is checked, with Undo. */
+export function CyclePick({ factId, label, steward }: { factId: string; label: string; steward: Stewardship }) {
   const { pending, run } = useKeep();
-  const words = everyWords(steward.review_every_days);
-  if (!canEdit) return <span className="block truncate">{words}</span>;
-  const choices = [...new Set([...REVIEW_CHOICES, steward.review_every_days])].sort((a, b) => a - b).map((d) => ({ value: String(d), label: everyWords(d) }));
+  // D-576: Never comes last on the list.
+  const choices = cycleChoices(steward.review_every_days);
   return (
     <ChoiceSelect
       aria-label={`How often ${label} is checked`}
-      value={String(steward.review_every_days)}
+      value={cycleValue(steward.review_every_days)}
       options={choices}
-      onValueChange={(v) => run(() => setFactKeepingAct({ fact_id: factId, review_every_days: Number(v) }), () => setFactKeepingAct({ fact_id: factId, review_every_days: steward.review_every_days }))}
-      className={cn(QUIET, "h-5 text-meta text-muted-foreground", pending && "opacity-60")}
+      onValueChange={(v) => {
+        const days = cycleDays(v);
+        if (days !== undefined) run(() => setFactKeepingAct({ fact_id: factId, review_every_days: days }), () => setFactKeepingAct({ fact_id: factId, review_every_days: steward.review_every_days }));
+      }}
+      // D-576: "Never" stands alone in its cell, on the row's first line at the row's size. A cycle under a date is a
+      // second, smaller line, as the fact's source is under its name.
+      // On a touch screen its 20 px box reaches 12 px further up and down, so the finger has a 44 px target.
+      className={cn(QUIET, "text-muted-foreground", steward.review_every_days === null ? "max-w-none" : "relative -my-0.5 h-5 data-[size=default]:h-5 text-meta pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3 pointer-coarse:after:content-['']", pending && "opacity-60")}
     />
   );
 }

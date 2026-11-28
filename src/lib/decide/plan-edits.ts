@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { project_milestones, rfp_opportunities, tasks } from "@/lib/domain/schema";
 import { plannedDate as dayOf, plannedDay } from "@/lib/format/date";
-import { teamZone, dayInZone, readInstant, zoneOr } from "@/lib/time/zone";
+import { dayInZone, instantMs, readInstant, teamZone, zoneOr } from "@/lib/time/zone";
 import { emit } from "./context";
 import type { MilestoneRow, TaskRow } from "./plan";
 import { MILESTONE_STATUS_CHOICES, canRemoveTask, type MilestoneStatusChoice } from "./task-status";
@@ -88,7 +88,6 @@ export function addTask(
     rfp_id: input.rfp_id,
     correlation_id: correlation("task-add", task.task_id),
     event_type: "task.added",
-    actor_type: "user",
     actor_id,
     new_state: task.status,
     related_object_type: "task",
@@ -131,9 +130,9 @@ export function editTask(db: Db, input: { rfp_id: string; task_id: string; title
   const moved = due_at !== task.due_at;
   if (!renamed && !moved) return { ok: true, changed: false };
 
-  const start_at = moved && Date.parse(task.start_at) > Date.parse(due_at) ? due_at : task.start_at;
+  const start_at = moved && instantMs(task.start_at) > instantMs(due_at) ? due_at : task.start_at;
   db.update(tasks).set({ title, due_at, start_at }).where(eq(tasks.task_id, task.task_id)).run();
-  const base = { rfp_id: input.rfp_id, correlation_id: correlation("task-edit", task.task_id), actor_type: "user" as const, actor_id, related_object_type: "task", related_object_id: task.task_id };
+  const base = { rfp_id: input.rfp_id, correlation_id: correlation("task-edit", task.task_id), actor_id, related_object_type: "task", related_object_id: task.task_id };
   if (renamed) emit(db, { ...base, event_type: "task.renamed", previous_state: task.title, new_state: title, metadata: { previous_title: task.title, title } });
   if (moved) {
     emit(db, {
@@ -163,7 +162,6 @@ export function removeTask(db: Db, input: { rfp_id: string; task_id: string; act
     rfp_id: input.rfp_id,
     correlation_id: correlation("task-remove", task.task_id),
     event_type: "task.removed",
-    actor_type: "user",
     actor_id,
     previous_state: task.status,
     related_object_type: "task",
@@ -218,7 +216,6 @@ export function editMilestone(db: Db, input: { rfp_id: string; milestone_id: str
   const base = {
     rfp_id: input.rfp_id,
     correlation_id: correlation("milestone-edit", milestone.milestone_id),
-    actor_type: "user" as const,
     actor_id,
     related_object_type: "milestone",
     related_object_id: milestone.milestone_id,
@@ -245,7 +242,6 @@ export function setMilestoneStatus(db: Db, input: { rfp_id: string; milestone_id
     rfp_id: input.rfp_id,
     correlation_id: correlation("milestone-status", milestone.milestone_id),
     event_type: "milestone.status_changed",
-    actor_type: "user",
     actor_id,
     previous_state: milestone.status,
     new_state: status,

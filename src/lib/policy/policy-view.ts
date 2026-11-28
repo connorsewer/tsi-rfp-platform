@@ -32,6 +32,7 @@ export interface PolicyViewRow {
 }
 
 export const GROUP_LABEL: Record<string, string> = {
+  reading: "Reading",
   intake: "Intake",
   decision: "Decision",
   tiers: "Tiers",
@@ -58,6 +59,7 @@ interface Words {
   stricter?: "higher" | "lower";
 }
 const WORDS: Record<string, Words> = {
+  "reading.terms_scope": { name: "A terms file keeps only what TSI must act on", effect: "On: after reading, contract text in a terms file is set aside under Left off the list, one press to put back. Off: every row of a terms file is listed." },
   "intake.triage_accept": { name: "How confident Signet must be to label an Intake notice", effect: "Below this, the notice keeps no label and a person reads it.", stricter: "higher" },
   "decision.loss_theme_accept": { name: "How confident Signet must be to file a loss under a theme", effect: "Below this, the loss is not counted under any theme on Insights.", stricter: "higher" },
   "decision.gate_judge_accept": { name: "How confident Signet must be to judge a gate", effect: "Below this, the requirement is left for the person assessing the bid.", stricter: "higher" },
@@ -106,7 +108,6 @@ const WORDS: Record<string, Words> = {
   "library.review_cadence_months": { name: "How often an entry comes up for a recheck", effect: "After this many months, an entry shows on Today for its owner to confirm." },
   "library.review_due_window_days": { name: "Notice before a recheck is due", effect: "Entries due within this many days are gathered into one item on Today." },
   "library.bulk_approve_max": { name: "Most entries approved at once", effect: "One bulk approval covers up to this many entries. Each still gets its own record." },
-  "library.carry_rfp_approvals": { name: "When an approved answer joins the Library", effect: "Other RFPs can reuse an answer from this moment on." },
   "library.fold_accept": { name: "How alike two answers must be to fold together", effect: "Higher means fewer folds and more near-duplicates left for a person.", stricter: "higher" },
   "library.conflict_accept": { name: "How confident Signet must be that two answers disagree", effect: "At or above this, both are marked so a person picks the current one.", stricter: "lower" },
   "library.family_accept": { name: "How alike two answers must be to form a family", effect: "At or above this, two entries are grouped as versions of one answer.", stricter: "higher" },
@@ -137,6 +138,7 @@ const WORDS: Record<string, Words> = {
 const USED_ON: Record<string, string[]> = {
   "decision.loss_theme_accept": ["Triage"],
   "decision.gate_judge_accept": ["Triage", "Today"],
+  "reading.terms_scope": ["Plan"],
   "intake.triage_accept": ["Intake"],
   "decision.decision_sla_hours": ["Triage", "Today"],
   "decision.pre_decision_effort_cap_hours": ["Triage"],
@@ -175,7 +177,6 @@ const USED_ON: Record<string, string[]> = {
   "drafting.reworded_accept": ["Answers"],
   "drafting.addendum_change_accept": ["Answers"],
   "drafting.promise_red_below": ["Answers"],
-  "library.carry_rfp_approvals": ["Library", "Answers"],
   "library.fold_accept": ["Library", "From RFPs"],
   "library.conflict_accept": ["Library"],
   "library.family_accept": ["Library"],
@@ -224,8 +225,6 @@ const USED_ON_HREF: Record<string, string> = {
 };
 
 const PROVIDER: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", azure: "Azure", google: "Google" };
-/** Choice values read as what they do. */
-const CHOICE_WORDS: Record<string, string> = { package_out: "When the package goes out", approved: "As soon as it is approved" };
 
 const words = (s: string) => {
   const w = s.replace(/_/g, " ");
@@ -293,7 +292,7 @@ export function formatPolicyValue(path: string, value: unknown): { value: string
   }
   // The number check only flags: a "reject" saved before D-255 reads as what it does.
   if (key === "number_check_mode") return { value: "Flag", items: null };
-  if (typeof value === "string") return { value: CHOICE_WORDS[value] ?? words(value), items: null };
+  if (typeof value === "string") return { value: words(value), items: null };
   if (typeof value === "boolean") return { value: value ? "On" : "Off", items: null };
   return { value: String(value), items: null };
 }

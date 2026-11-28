@@ -1,5 +1,6 @@
 "use client";
 
+import { instantMs } from "@/lib/time/zone";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useRef, useState } from "react";
 import { useKeys } from "@/components/shell/keymap";
@@ -8,12 +9,12 @@ import { FacetMenu } from "@/components/tsi/facet-menu";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
+import { columnNorm, Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import type { FactUse, ProofKind } from "@/lib/governance/registry";
 import { cycleOptions, FACT_SORT_LABELS, FACT_SORTS, filterFacts, isFactSort, NO_OWNER, ownerOptions, sortFacts, type FactSort, type RegistryRow } from "@/lib/facts/registry-list";
-import { everyWords } from "@/lib/facts/terms";
+import { cycleLabel, everyWords } from "@/lib/facts/terms";
+import { nextCheckWords } from "@/lib/facts/next-check";
 import { SortMenu } from "@/components/tsi/sort-menu";
-import { ExportButton } from "@/components/tsi/export-button";
 import type { KeepingPickers } from "./fact-keeping";
 import { useZone } from "@/components/shell/zone";
 import type { FactProposal } from "@/lib/facts/proposals";
@@ -22,6 +23,9 @@ import { monthDay, monthDayYear } from "@/lib/format/date";
 import { ROLE } from "@/lib/design/roles";
 import { registryFacts } from "@/lib/facts/registry-facts";
 import { FactProposals } from "./fact-proposals";
+import { ClosedQuestions, FactQuestions } from "./fact-questions";
+import type { ClosedQuestion } from "@/lib/facts/questions";
+import type { FactRequestRow } from "@/lib/facts/fact-home";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
@@ -29,13 +33,13 @@ import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 
 export type { RegistryRow };
 
-const CHECK_WORD: Record<StewardState, string> = { due: "Due for a check", unowned: "No owner", current: "Checked" };
+const CHECK_WORD: Record<StewardState, string> = { due: "Due for a check", unowned: "No expert", current: "Checked" };
 
 /** D-101: when the owner last said it holds, or since when a check is due. */
 function checkLine(s: Stewardship): { text: string; due: boolean } {
   if (s.state === "current") return { text: `Checked ${monthDay(s.checked_at!)}`, due: false };
   if (!s.due_at) return { text: "Never checked", due: s.state === "due" };
-  const since = Date.parse(s.due_at) <= Date.now();
+  const since = instantMs(s.due_at) <= Date.now();
   return { text: since ? `Due since ${monthDay(s.due_at)}` : `Checked ${monthDay(s.checked_at!)}`, due: since && s.state === "due" };
 }
 
@@ -99,7 +103,10 @@ export function FactsRegistryView({
   asks,
   add,
   keeping,
+  questions = [],
+  closed = [],
   summary = "line",
+  mine = [],
 }: {
   rfpId: string | null;
   rows: RegistryRow[];
@@ -110,22 +117,32 @@ export function FactsRegistryView({
   add?: React.ReactNode;
   /**
    * D-534: Library › Facts's keeping columns (owner, last checked, next check with its cycle), its owner and cycle
-   * filters, its sort and its CSV. `canEdit`: anyone who edits changes the owner, the day and the cycle in place (D-536).
+   * filters and its sort (its Download CSV is in the page's More menu). `canEdit`: anyone who edits changes the owner, the day and the cycle in place (D-536).
    */
   keeping?: { canEdit: boolean; pickers: KeepingPickers };
   /** "none" when the page's title row already says the count line. */
   summary?: "line" | "none";
+  /** D-513: Library › Facts's questions from sent bids, each for a department, and the departments the person is in. */
+  questions?: FactRequestRow[];
+  mine?: string[];
+  /** D-513: questions closed as "Not a fact we keep", each with Undo. */
+  closed?: ClosedQuestion[];
 }) {
   const [p, setP] = useQueryStates({ proof: parseAsString, check: parseAsString, owner: parseAsString, cycle: parseAsString, sort: parseAsString, q: parseAsString, used: parseAsString, view: parseAsString, ev: parseAsString }, { history: "replace" });
   const proposed = p.view === "proposed";
+  const asking = p.view === "questions" && questions.length > 0;
+  const closing = p.view === "closed" && closed.length > 0;
+  // Either list of questions hides the facts' own filters, sort and CSV.
+  const onQuestions = asking || closing;
   const [cursor, setCursor] = useState<string | null>(null);
   const findRef = useRef<HTMLInputElement>(null);
+  const zone = useZone();
 
   const q = (p.q ?? "").toLowerCase().trim();
   // Inside an RFP the tab opens on the facts this RFP uses; "all" shows the whole registry.
   // D-101: a check filter asks about the whole registry, not only this RFP's facts.
   const usedHere = !!rfpId && p.used !== "all" && !p.check && rows.some((r) => r.used.length > 0);
-  // D-534: the owner, cycle and sort are Library › Facts's; its CSV reads the same params through the same helpers.
+  // D-534: the owner, cycle and sort are Library › Facts's; More › Download CSV reads the same params through the same helpers.
   const sort: FactSort = keeping && isFactSort(p.sort) ? p.sort : "fact";
   const list = { proof: p.proof, check: p.check, owner: keeping ? p.owner : null, cycle: keeping ? p.cycle : null, q: p.q };
   const shown = sortFacts(
@@ -134,14 +151,6 @@ export function FactsRegistryView({
   );
   const owners = keeping ? ownerOptions(rows) : [];
   const cycles = keeping ? cycleOptions(rows) : [];
-  const exportFile = () => {
-    const sp = new URLSearchParams(Object.entries({ ...list, sort: sort === "fact" ? null : sort }).filter((e): e is [string, string] => !!e[1]));
-    // The route answers with the file, so the page stays where it is.
-    const a = document.createElement("a");
-    a.href = `/content/facts/export${sp.size ? `?${sp}` : ""}`;
-    a.download = "";
-    a.click();
-  };
   const checkCount = (k: StewardState) => rows.filter((r) => r.steward.state === k).length;
   const checks = (["due", "unowned", "current"] as StewardState[]).filter((k) => checkCount(k) > 0);
   const count = (k: ProofKind) => rows.filter((r) => r.proof.kind === k).length;
@@ -151,10 +160,23 @@ export function FactsRegistryView({
   const norm = most === "verified" || most === "external_safe" ? most : null;
   // The norm line names the marks a row can show instead ("unless the row says Needs verification").
   const otherProofs = new Intl.ListFormat("en", { type: "disjunction" }).format(proofs.filter((k) => k !== norm).map((k) => PROOF_WORD[k]));
+  // L-34 (tables.md › Picker cells): a keeping column whose rows all hold one value is not drawn; the line over the
+  // rows says the value once, and the fact's panel keeps the same acts. Once any row differs, the column comes back.
+  // Read from every fact, not only the shown ones, so a filter or a find does not make a column come and go as the list narrows.
+  const same = keepingNorms(rows);
   // Connor 14 Oct: an Owner column with nobody in it is not drawn; the count line already says how many have no owner.
-  // On Library › Facts a super admin names owners in that column, so it is drawn for them (D-534).
-  const ownerColumn = rows.some((r) => r.steward.owner) || !!keeping?.canEdit;
-  const ownerName = (id: string) => owners.find((o) => o.id === id)?.name ?? (id === NO_OWNER ? "No owner" : (people.find((x) => x.person_id === id)?.name ?? id));
+  // On Library › Facts the expert is a picker anyone signed in can set, so it is drawn while the facts have different experts (D-534, D-554, L-34).
+  const ownerColumn = keeping ? !same.owner : rows.some((r) => r.steward.owner);
+  const checkedColumn = !!keeping && !same.checked;
+  const nextColumn = !!keeping && !same.next;
+  const keepingSay = keeping ? keepingLine(rows, same, zone) : null;
+  const proofSay = norm ? (otherProofs ? `Proof is ${PROOF_WORD[norm]} unless the row says ${otherProofs}` : `Proof is ${PROOF_WORD[norm]}`) : null;
+  // L-34: the keeping sentences end in full stops, so they follow the Proof norm as sentences, not after a separator.
+  const norms = [
+    ...(norm ? [{ column: "Proof", usual: PROOF_WORD[norm], say: keepingSay ? `${proofSay}. ${keepingSay}` : proofSay && otherProofs ? proofSay : undefined }] : []),
+    ...(keepingSay && !norm ? [{ column: "Keeping", usual: keepingSay, say: keepingSay }] : []),
+  ];
+  const ownerName = (id: string) => owners.find((o) => o.id === id)?.name ?? (id === NO_OWNER ? "Not set" : (people.find((x) => x.person_id === id)?.name ?? id));
 
   const openFact = (id: string) => {
     setCursor(id);
@@ -199,40 +221,43 @@ export function FactsRegistryView({
         {summary === "line" && <p className={ROLE.count}>{usedHere ? registryFacts(rows.filter((r) => r.used.length > 0), "used in this RFP") : registryFacts(rows)}</p>}
         <div className="flex flex-wrap items-center gap-2">
           {/* Rule 7: a facet with one value is not drawn, unless it is the one filtering. */}
-          {(proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
-          {(checks.length > 1 || p.check) && <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />}
-          {keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Owner" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} />}
-          {keeping && (cycles.length > 1 || p.cycle) && <FacetMenu name="Cycle" value={p.cycle} options={cycles} onChange={(v) => void setP({ cycle: v, view: null })} labelFor={(d) => everyWords(Number(d))} />}
+          {!onQuestions && (proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
+          {!onQuestions && (checks.length > 1 || p.check) && <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />}
+          {!onQuestions && keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Expert" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} anyLabel="All experts" count={(v) => filterFacts(rows, { ...list, owner: v }).length} />}
+          {!onQuestions && keeping && (cycles.length > 1 || p.cycle) && <FacetMenu name="Cycle" value={p.cycle} options={cycles} onChange={(v) => void setP({ cycle: v, view: null })} labelFor={cycleLabel} count={(v) => filterFacts(rows, { ...list, cycle: v }).length} />}
           {/* Rule 16: the used-here and proposed toggles are items of one facet menu, not bordered buttons. */}
-          {(rfpId || proposals.length > 0 || proposed) && (
+          {(rfpId || proposals.length > 0 || proposed || questions.length > 0 || closed.length > 0) && (
             <FacetMenu
               name="Show"
-              value={proposed ? "proposed" : usedHere ? "used" : null}
-              options={[...(rfpId ? ["used"] : []), ...(proposals.length > 0 || proposed ? ["proposed"] : [])]}
+              value={asking ? "questions" : closing ? "closed" : proposed ? "proposed" : usedHere ? "used" : null}
+              options={[...(rfpId ? ["used"] : []), ...(proposals.length > 0 || proposed ? ["proposed"] : []), ...(questions.length > 0 ? ["questions"] : []), ...(closed.length > 0 ? ["closed"] : [])]}
               anyLabel="Every fact"
               tip="Facts this RFP uses, or every fact · U"
-              onChange={(v) => void setP(v === "proposed" ? { view: "proposed" } : { view: null, used: v === "used" ? null : "all" })}
-              labelFor={(k) => (k === "used" ? `Used in this RFP · ${usedCount}` : `Proposed from the library · ${proposals.length}`)}
+              onChange={(v) => void setP(v === "proposed" || v === "questions" || v === "closed" ? { view: v } : { view: null, used: v === "used" ? null : "all" })}
+              labelFor={(k) => (k === "used" ? `Used in this RFP · ${usedCount}` : k === "questions" ? `Questions from sent bids · ${questions.length}` : k === "closed" ? `Not a fact we keep · ${closed.length}` : `Proposed from the library · ${proposals.length}`)}
             />
           )}
           <FindField ref={findRef} value={p.q ?? ""} onChange={(q) => void setP({ q })} label="Find a fact" />
-          {keeping && !proposed && (
+          {keeping && !proposed && !onQuestions && (
             <div className="ml-auto flex items-center gap-2">
               <SortMenu value={sort} options={FACT_SORTS} labelFor={(v) => FACT_SORT_LABELS[v]} onChange={(v) => void setP({ sort: v === "fact" ? null : v })} />
-              <ExportButton onClick={exportFile} shown={shown.length} noun="facts" />
               {add}
             </div>
           )}
-          {add && !(keeping && !proposed) && <div className="ml-auto">{add}</div>}
+          {add && !(keeping && !proposed && !onQuestions) && <div className="ml-auto">{add}</div>}
         </div>
         {asks}
       </div>
-      {proposed ? (
+      {asking ? (
+        <FactQuestions questions={questions} canAnswer={!!keeping?.canEdit} mine={mine} find={p.q ?? ""} />
+      ) : closing ? (
+        <ClosedQuestions closed={closed} canAnswer={!!keeping?.canEdit} find={p.q ?? ""} />
+      ) : proposed ? (
         <FactProposals proposals={proposals} people={people} />
       ) : (
       // On a phone each fact is a phone row (D-286): the fact, its value and source under it, and a Proof mark only on a row
       // that differs from the norm, which the caption over the rows says once.
-      <Table scroll="pane" fixed stack inset="page" frameClassName="border-t border-border" aria-label="Facts registry" norms={norm ? [{ column: "Proof", usual: PROOF_WORD[norm], say: otherProofs ? `Proof is ${PROOF_WORD[norm]} unless the row says ${otherProofs}` : undefined }] : undefined}>
+      <Table scroll="pane" fixed stack inset="page" frameClassName="border-t border-border" aria-label="Facts registry" norms={norms.length ? norms : undefined}>
         <TableHeader sticky>
           <TableRow>
               {/* Wide enough for the longest name on one line; the cap keeps a long one to two lines. */}
@@ -249,27 +274,31 @@ export function FactsRegistryView({
               </TableHead>
               {/* The verdict is the last thing a narrow pane drops. As wide as its longest chip, "Needs verification", and no wider:
                   most rows leave it blank (the norm line over the rows says why). */}
-              <TableHead className={keeping ? "w-[10.5rem]" : "w-[12rem]"} norm={norm ? PROOF_WORD[norm] : undefined}>
+              <TableHead contentWidth className="w-[9.5rem]" norm={norm ? PROOF_WORD[norm] : undefined}>
                 Proof
               </TableHead>
               {keeping ? (
                 <>
                   {ownerColumn && (
-                    <Tip describes text={"Who keeps the fact true"}><TableHead data-picker={keeping.canEdit || undefined} hide="3xl" className="w-[9.5rem]">
-                      Owner
+                    <Tip describes text={"Who gives the value and signs it off"}><TableHead data-picker hide="3xl" className="w-[9.5rem]">
+                      Expert
                     </TableHead></Tip>
                   )}
-                  <Tip describes text={"The day someone last said the value is still correct"}><TableHead data-picker={keeping.canEdit || undefined} hide="4xl" className="w-[10rem]">
-                    Last checked
-                  </TableHead></Tip>
-                  <Tip describes text={"When the next check falls due, and how often the fact is checked"}><TableHead data-picker={keeping.canEdit || undefined} hide="2xl" className="w-[10rem]">
-                    Next check
-                  </TableHead></Tip>
+                  {checkedColumn && (
+                    <Tip describes text={"The day someone last said the value is still correct"}><TableHead data-picker={keeping.canEdit || undefined} hide="4xl" className="w-[8.5rem]">
+                      Last checked
+                    </TableHead></Tip>
+                  )}
+                  {nextColumn && (
+                    <Tip describes text={"When the next check falls due, and how often the fact is checked"}><TableHead data-picker hide="2xl" className="w-[12.5rem]">
+                      Next check
+                    </TableHead></Tip>
+                  )}
                 </>
               ) : (
                 ownerColumn && (
                   <Tip describes text={"Who keeps the fact true, and when they last said it holds"}><TableHead hide="3xl" className="w-[200px]">
-                    Owner
+                    Expert
                   </TableHead></Tip>
                 )
               )}
@@ -282,7 +311,7 @@ export function FactsRegistryView({
         </TableHeader>
         <TableBody>
             {shown.length === 0 && (
-              <TableEmpty colSpan={4 + (ownerColumn ? 1 : 0) + (keeping ? 2 : 0) + (rfpId ? 1 : 0)}>
+              <TableEmpty colSpan={4 + (ownerColumn ? 1 : 0) + (checkedColumn ? 1 : 0) + (nextColumn ? 1 : 0) + (rfpId ? 1 : 0)}>
                   {usedHere && !p.proof && !q ? (
                     "No answer on this RFP cites a registry number yet."
                   ) : (
@@ -309,7 +338,13 @@ export function FactsRegistryView({
                       {r.value_text}
                       {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
                     </span>
-                    {keeping && <PhoneKeeping steward={r.steward} />}
+                    {keeping && (
+                      <PhoneKeeping
+                        steward={r.steward}
+                        owner={!same.owner}
+                        next={!same.next}
+                      />
+                    )}
                     {/* Below 4xl the Source column steps aside too: its word and note stay as a quiet line. */}
                     <span className={cn("hidden items-baseline gap-2 text-meta text-muted-foreground", keeping ? "@max-7xl:flex" : "@max-4xl:flex")}>
                       <span className="min-w-0 truncate" title={r.note || undefined}>
@@ -364,14 +399,19 @@ export function FactsRegistryView({
                   </TableCell>
                   {keeping ? (
                     <>
-                      {ownerColumn && <TableCell top hide="3xl" className="max-w-0 py-1.5"><keeping.pickers.OwnerPick factId={r.fact_id} label={r.label} steward={r.steward} people={people} canEdit={keeping.canEdit} /></TableCell>}
-                      <TableCell top hide="4xl" className="max-w-0 py-1.5"><keeping.pickers.CheckedPick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} /></TableCell>
-                      <TableCell top hide="2xl" className="max-w-0 py-1.5">
-                        <span className="flex h-7 items-center"><NextCheck steward={r.steward} /></span>
-                        <span className="-mt-0.5 block text-meta text-muted-foreground">
-                          <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} />
-                        </span>
-                      </TableCell>
+                      {ownerColumn && <TableCell top hide="3xl" className="max-w-0"><keeping.pickers.OwnerPick factId={r.fact_id} label={r.label} steward={r.steward} people={people} /></TableCell>}
+                      {checkedColumn && <TableCell top hide="4xl" className="max-w-0"><keeping.pickers.CheckedPick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} /></TableCell>}
+                      {/* L-34: a date never wraps. The cycle takes its own line under the date, as the fact's source does under its
+                          name, so the cell never cuts either one. */}
+                      {nextColumn && (
+                        <TableCell top hide="2xl" className="max-w-0">
+                          {/* D-576: on Never the cycle picker alone says it, so "Never" is not said twice. */}
+                          {!(r.steward.review_every_days === null && r.steward.checked_at) && <NextCheck steward={r.steward} />}
+                          <span className="block min-w-0 text-meta text-muted-foreground">
+                            <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} />
+                          </span>
+                        </TableCell>
+                      )}
                     </>
                   ) : (
                     ownerColumn && <TableCell top hide="3xl" className="max-w-0"><OwnerCell steward={r.steward} /></TableCell>
@@ -411,11 +451,44 @@ function UsedLinks({ rfpId, used }: { rfpId: string; used: FactUse[] }) {
   );
 }
 
+/**
+ * L-34 (tables.md › Picker cells): which keeping columns hold one value on every row. Each is compared the way its cell
+ * draws it: the owner, the day last checked, and the next check with its cycle.
+ */
+export function keepingNorms(rows: RegistryRow[]) {
+  const drop = (values: readonly (string | number | null)[]) => columnNorm(values, { quietWhenUsual: false }).drop;
+  return {
+    owner: drop(rows.map((r) => r.steward.owner?.person_id ?? null)),
+    checked: drop(rows.map((r) => r.steward.checked_at ?? null)),
+    next: drop(rows.map((r) => `${r.steward.due_at ?? ""}|${r.steward.state === "due"}|${r.steward.review_every_days}`)),
+  };
+}
+
+/**
+ * The line over the rows for the keeping columns that are not drawn: each value said once, in plain words. A column is
+ * dropped only when every row holds the same value (never "the same except the empty ones"), so each sentence is true
+ * of every fact. The check and cycle sentences stay in their shortest form: with their columns not drawn, this line is
+ * the only place on the page that says them.
+ */
+export function keepingLine(rows: RegistryRow[], same: ReturnType<typeof keepingNorms>, zone: string): string | null {
+  const first = rows[0]?.steward;
+  if (!first) return null;
+  const parts: string[] = [];
+  if (same.owner) parts.push(first.owner ? `Every fact has ${first.owner.name} as expert.` : "No fact has an expert yet.");
+  if (same.checked) parts.push(first.checked_at ? `Every fact was last checked on ${monthDayYear(first.checked_at, zone)}.` : "No fact is checked yet.");
+  if (same.next) {
+    const every = everyWords(first.review_every_days).toLowerCase();
+    // D-576: Never reads as its own sentence, not "checked never".
+    parts.push(first.review_every_days === null && first.checked_at ? "No fact is checked again by date." : first.due_at ? `Each fact is checked ${every}, next on ${monthDayYear(first.due_at, zone)}.` : `Each fact is checked ${every}.`);
+  }
+  return parts.length ? parts.join(" ") : null;
+}
+
 function OwnerCell({ steward }: { steward: Stewardship }) {
   const line = checkLine(steward);
   return (
     <>
-      <span className={cn("block truncate", !steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "No owner yet"}</span>
+      <span className={cn("block truncate", !steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "Not set"}</span>
       {/* An unowned fact has nobody to ask yet, so its check date says nothing new. */}
       {steward.owner && <span className={cn("block truncate text-meta", line.due ? "text-foreground" : "text-muted-foreground")}>{line.text}</span>}
     </>
@@ -448,8 +521,6 @@ function Disagreeing({ count, answers, label }: { count: number; answers: Array<
   );
 }
 
-const isPast = (iso: string) => Date.parse(iso) <= Date.now();
-
 /** D-534. When the next check falls due: from the last check and the cycle. A check that is due reads in full colour, and says so. */
 export function NextCheck({ steward }: { steward: Stewardship }) {
   const zone = useZone();
@@ -457,20 +528,25 @@ export function NextCheck({ steward }: { steward: Stewardship }) {
   return <span className={cn("block truncate tabular-nums", steward.state === "due" ? "font-semibold" : words === "—" ? "text-tertiary" : "text-muted-foreground")}>{words}</span>;
 }
 
-/** The next check in words: "Due now" or "Due since Oct 3, 2026" only while it is due (it has an owner to do it), a dash for a fact nobody keeps and nobody has checked. */
-function nextWords(s: Stewardship, zone: string): string {
-  if (!s.due_at) return s.state === "due" ? "Due now" : "—";
-  return isPast(s.due_at) ? `Due since ${monthDayYear(s.due_at, zone)}` : monthDayYear(s.due_at, zone);
+const nextWords = (s: Stewardship, zone: string) => nextCheckWords(s, zone);
+
+/**
+ * On a phone the keeping columns drop: who keeps the fact and its next check ride in one line under its name; the fact's
+ * panel has the rest. L-34: a part the line over the rows already says (the same on every row) is left out; once the
+ * facts differ, every row says its own expert and next check.
+ */
+function PhoneKeeping({ steward, owner, next: showNext }: { steward: Stewardship; owner: boolean; next: boolean }) {
+  const zone = useZone();
+  const words = nextWords(steward, zone);
+  const parts = [
+    owner ? <span key="owner">{steward.owner ? `Expert: ${steward.owner.name}` : "Expert not set"}</span> : null,
+    showNext && words !== "—" ? (
+      <span key="next" className={cn(steward.state === "due" && "font-semibold text-foreground")}>
+        {words === "Due now" ? "Check due now" : words === "Never" ? "No next check" : words.startsWith("Due") ? `Check ${words.toLowerCase()}` : `Next check ${words}`}
+      </span>
+    ) : null,
+  ].filter(Boolean);
+  if (!parts.length) return null;
+  return <span className="mt-0.5 hidden text-meta text-muted-foreground max-sm:block">{parts.flatMap((p, i) => (i ? [" · ", p] : [p]))}</span>;
 }
 
-/** On a phone the keeping columns drop: who keeps the fact and its next check ride in one line under its name; the fact's panel has the rest. */
-function PhoneKeeping({ steward }: { steward: Stewardship }) {
-  const zone = useZone();
-  const next = nextWords(steward, zone);
-  return (
-    <span className="mt-0.5 hidden text-meta text-muted-foreground max-sm:block">
-      {steward.owner?.name ?? "No owner"}
-      {next !== "—" && <> · <span className={cn(steward.state === "due" && "font-semibold text-foreground")}>{next === "Due now" ? "Check due now" : next.startsWith("Due") ? `Check ${next.toLowerCase()}` : `Next check ${next}`}</span></>}
-    </span>
-  );
-}

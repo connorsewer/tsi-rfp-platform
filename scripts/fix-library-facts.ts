@@ -17,8 +17,9 @@ import { RETIRED_TRUST } from "@/lib/library/cleanup";
 import { editContentItem } from "@/lib/library/edit";
 import { fixFacts } from "@/lib/library/fact-fix";
 import { refreshAnswerLinks } from "@/lib/library/fact-links";
+import { readCertificationSet } from "@/lib/governance/certifications-fact";
 import { APPROVED_TRUST } from "@/lib/retrieve/trust";
-import { certificationsRow, FACTS_CHECK_RULES, keptFlags, textHash, type FactsCheckMark } from "@/lib/library/facts-check";
+import { FACTS_CHECK_RULES, keptFlags, textHash, type FactsCheckMark } from "@/lib/library/facts-check";
 
 function flag(name: string): string | null {
   const i = process.argv.indexOf(`--${name}`);
@@ -62,7 +63,7 @@ function main() {
   let applied = 0;
   const failed: string[] = [];
   if (apply) {
-    const row = certificationsRow(db);
+    const row = readCertificationSet(db);
     for (const { row: item, fix } of changing) {
       const res = editContentItem(db, { content_item_id: item.content_item_id, body: fix.body, actor_id: actor, note: NOTE, base_version: item.version });
       if (!res.ok) {

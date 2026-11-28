@@ -84,6 +84,13 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   undo_run_going: [],
   undo_nothing_left: [],
   undo_all_kept: [],
+  call_missing: [],
+  call_was_undo: [],
+  call_reads_only: [],
+  call_drafting: [],
+  call_run_going: [],
+  call_nothing_left: [],
+  call_all_kept: [],
   ask_off: [],
   ask_acts_route_off: [],
   as_json: [{ what: "press" }],
@@ -178,9 +185,9 @@ describe("refusals: the copy table", () => {
     for (const [state, word] of Object.entries(CLOSED_AS)) {
       const r = closedRefusal(state);
       expect(r.code).toBe("rfp_closed");
-      expect(r.message).toBe(`Nothing on this RFP changes: it is closed (${word}). A super admin can reopen an RFP that was closed by hand, from its details.`);
+      expect(r.message).toBe(`Nothing on this RFP changes: it is closed (${word}). Any writer can reopen it from More for this RFP in its header.`);
     }
-    expect(closedRefusal(null).message).toBe("Nothing on this RFP changes: it is closed. A super admin can reopen an RFP that was closed by hand, from its details.");
+    expect(closedRefusal(null).message).toBe("Nothing on this RFP changes: it is closed. Any writer can reopen it from More for this RFP in its header.");
   });
 
   it("names what a card read that moved on, as the app names it", () => {

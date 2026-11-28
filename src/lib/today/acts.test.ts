@@ -3,8 +3,9 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { railCounts } from "@/lib/shell/counts";
+import { questionStates } from "@/lib/review/question-done";
 import { ACT_KINDS, compareActs, doneToday, openActs, REMIND_ROWS, rfpActs, type Act, type Viewer } from "./acts";
-import { TEAM_QUEUE } from "@/lib/shell/actor";
+import { rfpOpenWork } from "@/lib/rfp/open-work-lines";
 import { confirmFieldsDetail, intakeQueue } from "./detail";
 import { reviewIntake } from "@/lib/intake/intake";
 import { handClose } from "@/lib/rfp/close";
@@ -12,6 +13,8 @@ import { settlePastDeadline } from "@/lib/rfp/past-deadline";
 import { confirmStageChecks } from "@/lib/ingest/stage-checks";
 import { backgroundRunFailed } from "@/lib/shell/background-health";
 import { markSectionReady, reopenSection } from "@/lib/write/sections";
+import { teamViewer, viewerOf } from "@/lib/today/viewer";
+import { personId, actorId } from "@/lib/people/ids";
 
 const NIKKI = "nikki.parker";
 // Noon UTC keeps "today" the same calendar day in every zone from UTC-11 to UTC+11.
@@ -215,14 +218,14 @@ describe("openActs", () => {
     db.insert(S.zoho_rfp_records).values({ zoho_record_id: "z-won", rfp_id: sent.rfp_id, status: "Submitted", disposition: "Won" }).run();
     const keys = ["CRM_CLIENT_ID", "CRM_CLIENT_SECRET", "CRM_REFRESH_TOKEN"] as const;
     for (const k of keys) process.env[k] = "x";
-    const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));
+    const kinds = new Set(openActs(db, teamViewer(), NOW).map((a) => a.kind));
     for (const k of keys) delete process.env[k];
     for (const k of ACT_KINDS) expect(kinds, k).toContain(k);
   });
 
   it("tells the keeper once when backups aren't running on the live site", () => {
     const { db } = seed();
-    const ids = (keeper: boolean) => openActs(db, { ids: [NIKKI], keeper }, NOW).map((a) => a.id).filter((id) => id.startsWith("background_stalled"));
+    const ids = (keeper: boolean) => openActs(db, { ids: [actorId(NIKKI)], keeper }, NOW).map((a) => a.id).filter((id) => id.startsWith("background_stalled"));
     expect(ids(true)).toEqual([]);
     process.env.RAILWAY_ENVIRONMENT_NAME = "production";
     try {
@@ -238,26 +241,26 @@ describe("openActs", () => {
 
   it("asks nothing of a sent RFP but its receipt", () => {
     const { db, sgi } = seed();
-    const before = openActs(db, NIKKI, NOW).filter((a) => a.rfpId === sgi.rfp_id);
-    const liveBefore = railCounts(db, NIKKI, NOW).rfps;
+    const before = openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === sgi.rfp_id);
+    const liveBefore = railCounts(db, teamViewer(), NOW).rfps;
     expect(before.length).toBeGreaterThan(3);
     // Zoho or a person marks SGI submitted: the fields, gates, reviews and SME asks are moot.
     db.update(S.rfp_opportunities).set({ lifecycle_state: "submitted" }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
-    expect(openActs(db, NIKKI, NOW).filter((a) => a.rfpId === sgi.rfp_id).map((a) => a.kind)).toEqual(["record_receipt"]);
+    expect(openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === sgi.rfp_id).map((a) => a.kind)).toEqual(["record_receipt"]);
     db.insert(S.submission_receipts).values({ rfp_id: sgi.rfp_id, submitted_by: NIKKI, submitted_at: at(-1), submission_method: "email", confirmation_type: "portal_email" }).run();
     db.update(S.rfp_opportunities).set({ lifecycle_state: "awaiting_outcome" }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
-    expect(openActs(db, NIKKI, NOW).filter((a) => a.rfpId === sgi.rfp_id)).toEqual([]);
+    expect(openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === sgi.rfp_id)).toEqual([]);
     // The rail counts what the RFPs list opens on, so a sent bid leaves it too.
-    expect(railCounts(db, NIKKI, NOW).rfps).toBe(liveBefore - 1);
+    expect(railCounts(db, teamViewer(), NOW).rfps).toBe(liveBefore - 1);
   });
 
   it("asks one question of an RFP past its deadline, and settles it three ways (D-088)", () => {
     const { db, sgi } = seed();
     db.update(S.rfp_opportunities).set({ submission_deadline: at(-1) }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
-    expect(openActs(db, NIKKI, NOW).filter((a) => a.rfpId === sgi.rfp_id).map((a) => a.kind)).toEqual(["confirm_sent"]);
+    expect(openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === sgi.rfp_id).map((a) => a.kind)).toEqual(["confirm_sent"]);
     expect(settlePastDeadline(db, { rfp_id: sgi.rfp_id, choice: "sent", note: "", actor_id: NIKKI }).ok).toBe(true);
     expect(db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).get()).toMatchObject({ lifecycle_state: "awaiting_outcome", submission_state: "confirmed" });
-    expect(openActs(db, NIKKI, NOW).filter((a) => a.rfpId === sgi.rfp_id)).toEqual([]);
+    expect(openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === sgi.rfp_id)).toEqual([]);
 
     for (const [choice, state] of [["withdrawn", "withdrawn_closed"], ["no_bid", "no_pursue_closed"]] as const) {
       const r = db.insert(S.rfp_opportunities).values({ rfp_name: choice, issuer_name: "Issuer", lifecycle_state: "drafting", submission_deadline: at(-1) }).returning().get();
@@ -271,7 +274,7 @@ describe("openActs", () => {
   it("shows each role only the acts it can complete", () => {
     const { db, sgi } = seed();
     db.update(S.rfp_opportunities).set({ submission_deadline: at(-1) }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
-    const kinds = (role: "super_admin" | "writer" | "viewer") => new Set(openActs(db, { ids: [NIKKI], keeper: role === "super_admin", role }, NOW).map((a) => a.kind));
+    const kinds = (role: "super_admin" | "writer" | "viewer") => new Set(openActs(db, { ids: [actorId(NIKKI)], keeper: role === "super_admin", role }, NOW).map((a) => a.kind));
     // "Did this go out?" is settled by a super admin only.
     expect(kinds("super_admin")).toContain("confirm_sent");
     expect(kinds("writer")).not.toContain("confirm_sent");
@@ -282,14 +285,14 @@ describe("openActs", () => {
 
   it("drops undecided gates from Today once the RFP is pursued", () => {
     const { db } = seed();
-    const gate = openActs(db, NIKKI, NOW).find((a) => a.kind === "decide_gates")!;
+    const gate = openActs(db, teamViewer(), NOW).find((a) => a.kind === "decide_gates")!;
     db.insert(S.bid_decisions).values({ rfp_id: gate.rfpId!, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: NIKKI, rationale: "r", system_recommendation: "pursue", next_action: "n" }).run();
-    expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "decide_gates" && a.rfpId === gate.rfpId)).toBe(false);
+    expect(openActs(db, teamViewer(), NOW).some((a) => a.kind === "decide_gates" && a.rfpId === gate.rfpId)).toBe(false);
   });
 
   it("writes titles and object lines in plain words", () => {
     const { db } = seed();
-    const acts = openActs(db, NIKKI, NOW);
+    const acts = openActs(db, teamViewer(), NOW);
     const by = (id: string) => acts.find((a) => a.id.startsWith(id))!;
     expect(by("confirm_fields").title).toBe("Fill 2 missing fields");
     expect(by("confirm_fields").objectLabel).toBe("SGI RFP 26-26 · not stated in the package text");
@@ -318,11 +321,11 @@ describe("openActs", () => {
       { title: "Retired", content_type: "atomic_answer", content_text_or_reference: "x", content_hash: "x1", origin: "responsive_export", trust_status: "archived", usage_count: 999 },
       { title: "Folded", content_type: "atomic_answer", content_text_or_reference: "y", content_hash: "y1", origin: "responsive_export", usage_count: 998, metadata: { refine: { duplicate_of: "z" } } },
     ]).run();
-    const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "library_review")!;
+    const act = openActs(db, teamViewer(), NOW).find((a) => a.kind === "library_review")!;
     expect(act.objectLabel).toBe("Library · 1 of 2 reviewed · 1 to review");
   });
 
-  it("offers an owner the unreviewed entries TSI already sent in bids (D-155)", () => {
+  it("offers an owner the Sent before entries TSI already sent in bids (D-155, D-378)", () => {
     const { db } = seed();
     const [item] = db
       .insert(S.content_items)
@@ -330,7 +333,10 @@ describe("openActs", () => {
       .returning()
       .all();
     db.insert(S.shipped_answers).values({ bid_key: "Healthcare 1/Denver", buyer: "Denver", shipped_on: "2026-05-01", kind: "question", question: "q", answer_text: "a", piece_hash: "h", source_file: "f.docx", ordinal: 1, content_item_id: item.content_item_id, match: "same" }).run();
-    const act = openActs(db, { ids: ["p-owner"], keeper: false }, NOW).find((a) => a.kind === "library_review")!;
+    // One bid is not Sent before; a second one makes it so.
+    expect(openActs(db, { ids: [personId("p-owner")], keeper: false }, NOW).find((a) => a.kind === "library_review")?.href ?? "").not.toMatch(/v=sent/);
+    db.insert(S.shipped_answers).values({ bid_key: "Healthcare 1/Oakland", buyer: "Oakland", shipped_on: "2026-06-01", kind: "question", question: "q", answer_text: "a", piece_hash: "h2", source_file: "g.docx", ordinal: 2, content_item_id: item.content_item_id, match: "same" }).run();
+    const act = openActs(db, { ids: [personId("p-owner")], keeper: false }, NOW).find((a) => a.kind === "library_review")!;
     expect(act.title).toBe("Confirm 1 library item TSI already sent");
     expect(act.href).toBe("/content/review?v=sent&owner=p-owner");
   });
@@ -343,7 +349,7 @@ describe("openActs", () => {
     view("Stale pricing", NIKKI, at(-3));
     view("Old list", NIKKI, at(-20));
     view("My own", joana.person_id, at(-1));
-    const acts = openActs(db, { ids: [joana.person_id], keeper: false }, NOW).filter((a) => a.id.startsWith("library_review:view:"));
+    const acts = openActs(db, { ids: [personId(joana.person_id)], keeper: false }, NOW).filter((a) => a.id.startsWith("library_review:view:"));
     expect(acts.map((a) => a.title)).toEqual(["Work your list “Stale pricing”"]);
     expect(acts[0].href).toBe("/content?cleanup=facts&lob=ARM");
     expect(acts[0].objectLabel).toBe("Library · Nikki Parker assigned it to you");
@@ -352,17 +358,17 @@ describe("openActs", () => {
   it("keeps the unrouted intake queue and pursue decisions nobody on the RFP owns off a writer's Today (Connor 10-21)", () => {
     const { db, deciding } = seed();
     const kinds = (v: Parameters<typeof openActs>[1]) => openActs(db, v, NOW).map((a) => a.kind);
-    const writer = { ids: ["writer.one"], keeper: false, role: "writer" as const };
+    const writer = { ids: [actorId("writer.one")], keeper: false, role: "writer" as const };
     expect(kinds(writer)).not.toContain("classify_intake");
     expect(kinds(writer)).not.toContain("record_decision");
-    expect(kinds({ ids: [NIKKI], keeper: true, role: "super_admin" as const })).toEqual(expect.arrayContaining(["classify_intake", "record_decision"]));
+    expect(kinds({ ids: [actorId(NIKKI)], keeper: true, role: "super_admin" as const })).toEqual(expect.arrayContaining(["classify_intake", "record_decision"]));
     db.update(S.rfp_opportunities).set({ proposal_writer_ids: ["writer.one"] }).where(eq(S.rfp_opportunities.rfp_id, deciding.rfp_id)).run();
     expect(kinds(writer)).toContain("record_decision");
   });
 
   it("leaves out closed RFPs, settled gates and the owner act before the package is in", () => {
     const { db } = seed();
-    const acts = openActs(db, NIKKI, NOW);
+    const acts = openActs(db, teamViewer(), NOW);
     expect(acts.filter((a) => a.kind === "attest_package")).toHaveLength(1);
     expect(acts.filter((a) => a.kind === "assign_owner")).toHaveLength(1);
     expect(acts.some((a) => a.rfpName === "Closed")).toBe(false);
@@ -370,7 +376,7 @@ describe("openActs", () => {
 
   it("groups by due date: late and today, the next seven days, later, no date, waiting", () => {
     const { db } = seed();
-    const acts = openActs(db, NIKKI, NOW);
+    const acts = openActs(db, teamViewer(), NOW);
     const group = (kind: string) => acts.find((a) => a.kind === kind)!.group;
     expect(group("assign_owner")).toBe("due_today");
     expect(group("record_decision")).toBe("overdue"); // two days overdue
@@ -384,7 +390,7 @@ describe("openActs", () => {
 
   it("never ranks the weekly library batch above an RFP act", () => {
     const { db } = seed();
-    const acts = openActs(db, NIKKI, NOW);
+    const acts = openActs(db, teamViewer(), NOW);
     const lib = acts.findIndex((a) => a.kind === "library_review");
     expect(acts[lib].group).toBe("anytime");
     expect(acts[lib].dueText).toBe("Weekly");
@@ -394,7 +400,7 @@ describe("openActs", () => {
 
   it("orders groups, then due ascending, then the priority rule", () => {
     const { db } = seed();
-    const acts = openActs(db, NIKKI, NOW);
+    const acts = openActs(db, teamViewer(), NOW);
     const order = ["overdue", "due_today", "this_week", "later", "anytime", "waiting"];
     const groups = acts.map((a) => order.indexOf(a.group));
     expect(groups).toEqual([...groups].sort((a, b) => a - b));
@@ -421,21 +427,21 @@ describe("openActs", () => {
 
   it("gives a non-custodian only the library items they own", () => {
     const { db } = seed();
-    const acts = openActs(db, "writer.one", NOW).filter((a) => a.kind === "library_review");
+    const acts = openActs(db, viewerOf({ actor_id: "writer.one" }), NOW).filter((a) => a.kind === "library_review");
     expect(acts.map((a) => a.title)).toEqual(["Review 1 library item"]);
-    expect(openActs(db, "writer.two", NOW).some((a) => a.kind === "library_review")).toBe(false);
+    expect(openActs(db, viewerOf({ actor_id: "writer.two" }), NOW).some((a) => a.kind === "library_review")).toBe(false);
   });
 
   it("feeds the rail count with everything but the waiting items", () => {
     const { db } = seed();
-    const acts = openActs(db, NIKKI, NOW);
-    expect(railCounts(db, NIKKI, NOW).today).toBe(acts.filter((a) => a.group !== "waiting").length);
+    const acts = openActs(db, teamViewer(), NOW);
+    expect(railCounts(db, teamViewer(), NOW).today).toBe(acts.filter((a) => a.group !== "waiting").length);
   });
 
   it("drops an act once the row behind it changes", () => {
     const { db, sgi } = seed();
     db.update(S.rfp_opportunities).set({ opportunity_owner_id: NIKKI }).run();
-    const acts = openActs(db, NIKKI, NOW);
+    const acts = openActs(db, teamViewer(), NOW);
     expect(acts.some((a) => a.kind === "assign_owner")).toBe(false);
     expect(confirmFieldsDetail(db, sgi.rfp_id).open.map((f) => f.name)).toEqual(["questions_deadline", "page_limit"]);
     expect(confirmFieldsDetail(db, sgi.rfp_id).confirmedBy.get(NIKKI)).toBe(1);
@@ -445,34 +451,42 @@ describe("openActs", () => {
 describe("owners and final QA", () => {
   it("lists the actor's assigned questions that have no draft", () => {
     const { db } = seed();
-    const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "draft_assigned")!;
+    const act = openActs(db, teamViewer(), NOW).find((a) => a.kind === "draft_assigned")!;
     expect(act.title).toBe("Draft 1 question assigned to you");
     expect(act.objectLabel).toBe("SGI RFP 26-26 · 4.03");
     expect(act.href).toMatch(/\/drafting\/document#q-[0-9a-f-]+$/);
-    expect(openActs(db, "writer.two", NOW).some((a) => a.kind === "draft_assigned")).toBe(false);
+    expect(openActs(db, viewerOf({ actor_id: "writer.two" }), NOW).some((a) => a.kind === "draft_assigned")).toBe(false);
   });
 
-  it("asks for a writer while drafting questions have none, and nothing fills them by itself (D-302)", () => {
+  it("asks for a writer while drafting questions have none, in the RFP's one row for work nobody holds (D-302, D-481 step 3)", () => {
     const { db, sgi } = seed();
     db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
     db.update(S.requirements).set({ proposed_domain_owner_id: null }).where(eq(S.requirements.rfp_id, sgi.rfp_id)).run();
     const n = db.select().from(S.requirements).all().filter((r) => r.rfp_id === sgi.rfp_id && r.kind === "question").length;
-    const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)!;
-    expect(act.title).toBe(`Assign a writer to ${n === 1 ? "1 question" : `${n} questions`}`);
-    expect(act.href).toBe(`/rfps/${sgi.rfp_id}/plan#who-h`);
+    const noWriter = (a: Act) => a.kind === "open_line" && a.rfpId === sgi.rfp_id && !!a.lines?.includes("questions_approved:nobody");
+    const act = openActs(db, teamViewer(), NOW).find(noWriter)!;
+    expect(act.id).toBe(`open_line:${sgi.rfp_id}:team`);
+    const notDone = questionStates(db, sgi.rfp_id).filter((q) => !q.done).length;
+    expect(n).toBeGreaterThan(notDone - 1);
+    expect(act.evidenceSummary).toContain(`Assign someone: ${notDone === 1 ? "1 question has" : `${notDone} questions have`} no writer.`);
+    expect(act.title).toMatch(/^\d+ things? to do before the send$/);
+    expect(act.href).toBe(`/rfps/${sgi.rfp_id}/overview#ov-open`);
     // A writer not on the RFP doesn't see it; one named on it does.
-    const two = { ids: ["writer.two"], keeper: false, role: "writer" as const };
-    expect(openActs(db, two, NOW).some((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)).toBe(false);
+    const two = { ids: [actorId("writer.two")], keeper: false, role: "writer" as const };
+    expect(openActs(db, two, NOW).some(noWriter)).toBe(false);
     db.update(S.rfp_opportunities).set({ rfp_lead_id: "writer.two" }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
-    expect(openActs(db, two, NOW).some((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)).toBe(true);
+    expect(openActs(db, two, NOW).some(noWriter)).toBe(true);
     db.update(S.requirements).set({ proposed_domain_owner_id: NIKKI }).where(eq(S.requirements.rfp_id, sgi.rfp_id)).run();
-    expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)).toBe(false);
+    expect(openActs(db, teamViewer(), NOW).some(noWriter)).toBe(false);
   });
 
   it("offers Start when every question is approved and Sign off while in QA", () => {
-    const { db, qaReady, inQa } = seed();
-    const acts = openActs(db, NIKKI, NOW);
-    expect(acts.filter((a) => a.kind === "start_final_qa").map((a) => a.rfpId)).toEqual([qaReady.rfp_id]);
+    const { db, qaReady, checksDue, inQa } = seed();
+    const acts = openActs(db, teamViewer(), NOW);
+    // Checks are records, not gates (Connor, 18 Nov): open Draft checks are a warning on Start, never a reason to hide it.
+    const start = acts.filter((a) => a.kind === "start_final_qa");
+    expect(start.map((a) => a.rfpId).sort()).toEqual([qaReady.rfp_id, checksDue.rfp_id].sort());
+    expect(start.find((a) => a.rfpId === checksDue.rfp_id)!.evidenceSummary).toMatch(/Still open on .*: \d+ things?\. The record keeps (it|them), and the list on the Overview has (it|them)\./);
     const signOff = acts.find((a) => a.kind === "sign_off_final_qa")!;
     expect(signOff).toMatchObject({ rfpId: inQa.rfp_id, title: "Sign off final QA", objectLabel: "In QA · started by you" });
     expect(signOff.href).toMatch(/\/review\/final-qa$/);
@@ -485,32 +499,33 @@ describe("owners and final QA", () => {
     expect(doneToday(db, NIKKI, NOW).map((d) => d.title)).toEqual(["Assigned a question's writer", "Assigned writers to 3 questions"]);
   });
 
-  it("makes a stage's checks the act when they are what stands next, one per RFP (D-151)", () => {
+  it("puts the portal-check lines in the RFP's one row for work nobody holds, never a row each (D-151, D-481 step 3, Design 18 Nov)", () => {
+    // Every portal check on, as before D-529, so the Draft checks are a line here.
+    vi.stubEnv("SEND_CHECKS", "all");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
     const { db, checksDue } = seed();
-    const mine = () => openActs(db, NIKKI, NOW).filter((a) => a.rfpId === checksDue.rfp_id);
-    const act = mine().find((a) => a.kind === "stage_checks")!;
-    expect(act).toMatchObject({ title: "Confirm the Draft checks", objectLabel: "Checks due · 2 checks before starting final QA", formKind: "stage_checks" });
-    expect(act.href).toMatch(/\/review\/final-qa$/);
-    expect(mine().some((a) => a.kind === "start_final_qa")).toBe(false);
+    const mine = () => openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === checksDue.rfp_id);
+    const portal = () => rfpOpenWork(db, checksDue.rfp_id, { now: NOW }).lines.filter((l) => ["draft_checks", "review_checks", "addenda_read", "submit_checks"].includes(l.check));
+    const team = () => mine().find((a) => a.id === `open_line:${checksDue.rfp_id}:team`);
+    expect(portal().some((l) => l.check === "draft_checks")).toBe(true);
+    for (const l of portal()) expect(team()!.lines).toContain(l.key);
+    expect(mine().filter((a) => portal().some((l) => a.title === l.words))).toEqual([]);
+    expect(portal().find((l) => l.check === "draft_checks")!.words).toBe("2 Draft checks to confirm.");
 
     confirmStageChecks(db, { rfp_id: checksDue.rfp_id, stage: "draft", keys: ["questionnaire_sections_checked", "upload_sections_checked"], actor_id: NIKKI });
-    expect(mine().some((a) => a.kind === "stage_checks")).toBe(false);
-    expect(mine().some((a) => a.kind === "start_final_qa")).toBe(true);
-
-    db.update(S.rfp_opportunities).set({ lifecycle_state: "final_qa" }).where(eq(S.rfp_opportunities.rfp_id, checksDue.rfp_id)).run();
-    db.insert(S.workflow_events).values({ correlation_id: "c", rfp_id: checksDue.rfp_id, event_type: "final_qa.started", actor_type: "user", actor_id: NIKKI, event_at: at(0, 1) }).run();
-    expect(mine().filter((a) => a.kind === "stage_checks").map((a) => a.title)).toEqual(["Confirm the Review checks"]);
-    expect(mine().some((a) => a.kind === "sign_off_final_qa")).toBe(false);
+    expect(team()?.lines ?? []).not.toContain("draft_checks");
   });
 
   it("asks for the Triage checks before the decision only, and says when there is no portal (D-151)", () => {
     const { db } = seed();
     const fresh = db.insert(S.rfp_opportunities).values({ rfp_name: "By email", issuer_name: "Issuer", lifecycle_state: "decision_pending", submission_method: ["email"] }).returning().get();
     // With no files the act asks for them first.
-    expect(openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!.title).toBe("Add the RFP's files");
+    expect(openActs(db, teamViewer(), NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!.title).toBe("Add the RFP's files");
     db.insert(S.package_items).values({ rfp_id: fresh.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "t", storage_reference: "x" }).run();
     // D-520: by default the checks are a question to check, below the blockers, and nothing waits on them.
-    const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!;
+    const act = openActs(db, teamViewer(), NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!;
     expect(act).toMatchObject({ title: "Check the downloadable files", objectLabel: "By email · downloadable files", priority: "content" });
     expect(act.evidenceSummary).toMatch(/submitted by email, so there are no portal checks/);
     expect(act.evidenceSummary).not.toMatch(/waits/);
@@ -519,29 +534,29 @@ describe("owners and final QA", () => {
     onTestFinished(() => {
       vi.unstubAllEnvs();
     });
-    const blocking = openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!;
+    const blocking = openActs(db, teamViewer(), NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!;
     expect(blocking).toMatchObject({ title: "Confirm the Triage checks", priority: "package_blocker" });
     expect(blocking.evidenceSummary).toMatch(/A pursue decision waits on it\./);
     db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(S.rfp_opportunities.rfp_id, fresh.rfp_id)).run();
-    expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)).toBe(false);
+    expect(openActs(db, teamViewer(), NOW).some((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)).toBe(false);
   });
 
   it("holds the authorize act in final QA until the sign-off", () => {
     const { db, inQa } = seed();
-    const authorizeIn = () => openActs(db, NIKKI, NOW).some((a) => a.kind === "authorize_submission" && a.rfpId === inQa.rfp_id);
+    const authorizeIn = () => openActs(db, teamViewer(), NOW).some((a) => a.kind === "authorize_submission" && a.rfpId === inQa.rfp_id);
     expect(authorizeIn()).toBe(false);
     db.insert(S.workflow_events).values({ correlation_id: "c", rfp_id: inQa.rfp_id, event_type: "final_qa.signed_off", actor_type: "user", actor_id: NIKKI, reason: "Checked.", event_at: at(0, 1) }).run();
     expect(authorizeIn()).toBe(true);
-    expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "sign_off_final_qa")).toBe(false);
+    expect(openActs(db, teamViewer(), NOW).some((a) => a.kind === "sign_off_final_qa")).toBe(false);
   });
 
-  it("shows Authorize beside open Submit checks, naming them, never in their place (D-545)", () => {
+  it("shows Authorize beside open Submit checks, never in their place, with what is open as a warning (D-545, D-481 step 3)", () => {
     const { db } = seed();
     const ready = db.insert(S.rfp_opportunities).values({ rfp_name: "Ready", issuer_name: "Issuer", lifecycle_state: "submission_ready", opportunity_owner_id: NIKKI, submission_method: ["portal"] }).returning().get();
-    const acts = openActs(db, NIKKI, NOW).filter((a) => a.rfpId === ready.rfp_id);
-    expect(acts.some((a) => a.kind === "stage_checks")).toBe(true);
+    const acts = openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === ready.rfp_id);
+    expect(acts.find((a) => a.id === `open_line:${ready.rfp_id}:team`)!.lines).toContain("submit_checks");
     const authorize = acts.find((a) => a.kind === "authorize_submission")!;
-    expect(authorize.evidenceSummary).toMatch(/Still open: .+\. The record keeps (it|them)\./);
+    expect(authorize.evidenceSummary).toMatch(/Still open on .+: \d+ things?\. The record keeps (it|them)/);
   });
 });
 
@@ -554,7 +569,7 @@ describe("recheck_override", () => {
       correlation_id: "c", rfp_id: sgi.rfp_id, event_type: "response_item.approved", actor_type: "user", actor_id: NIKKI, event_at: at(0, 1),
       related_object_type: "response_item", related_object_id: v3.response_item_id, metadata: { overridden_flags: ["HITRUST certified"] },
     }).run();
-    const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "recheck_override")!;
+    const act = openActs(db, teamViewer(), NOW).find((a) => a.kind === "recheck_override")!;
     expect(act.id).toBe(`recheck_override:${v3.response_item_id}`);
     expect(act.objectLabel).toBe("SGI RFP 26-26 · HITRUST certified");
     expect(act.counts).toBeUndefined();
@@ -565,7 +580,7 @@ describe("recheck_override", () => {
     const req = db.select().from(S.requirements).all().find((r) => r.source_label === "4.01")!;
     const v3 = db.insert(S.response_items).values({ rfp_id: sgi.rfp_id, requirement_id: req.requirement_id, version: 3, response_text: "t", status: "approved" }).returning().get();
     db.insert(S.workflow_events).values({ correlation_id: "c", rfp_id: sgi.rfp_id, event_type: "response_item.approved", actor_type: "user", actor_id: NIKKI, related_object_type: "response_item", related_object_id: v3.response_item_id }).run();
-    expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "recheck_override")).toBe(false);
+    expect(openActs(db, teamViewer(), NOW).some((a) => a.kind === "recheck_override")).toBe(false);
   });
 });
 
@@ -586,7 +601,7 @@ describe("doneToday", () => {
   it("narrows to a signed-in person's own acts with Mine, and keeps the upkeep for keepers (D-089)", () => {
     const { db, sgi } = seed();
     const maya = db.insert(S.people).values({ name: "Maya Chen" }).returning().get();
-    const viewer = { ids: [maya.person_id, "maya.chen"], keeper: false };
+    const viewer = { ids: [personId(maya.person_id), actorId("maya.chen")], keeper: false };
     // Nothing is Maya's until she leads an RFP or owns a question.
     expect(openActs(db, viewer, NOW).filter((a) => a.mine)).toEqual([]);
     db.update(S.rfp_opportunities).set({ rfp_lead_id: maya.person_id }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
@@ -599,13 +614,13 @@ describe("doneToday", () => {
     // The keeper's upkeep (directory gaps, freshness) is a keeper's alone.
     expect(acts.some((a) => a.kind === "directory_gaps")).toBe(false);
     // The team queue reads as before.
-    expect(openActs(db, NIKKI, NOW).map((a) => a.id)).toEqual(openActs(db, { ids: [NIKKI], keeper: true }, NOW).map((a) => a.id));
+    expect(openActs(db, teamViewer(), NOW).map((a) => a.id)).toEqual(openActs(db, { ids: [actorId(NIKKI)], keeper: true }, NOW).map((a) => a.id));
   });
 
   it("counts an RFP's writers as theirs on Today, like its lead and owner", () => {
     const { db, sgi } = seed();
     const joana = db.insert(S.people).values({ name: "Joana Neal" }).returning().get();
-    const viewer = { ids: [joana.person_id, "joana.neal"], keeper: false };
+    const viewer = { ids: [personId(joana.person_id), actorId("joana.neal")], keeper: false };
     expect(openActs(db, viewer, NOW).some((a) => a.mine)).toBe(false);
     db.update(S.rfp_opportunities).set({ proposal_writer_ids: [joana.person_id] }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
     const mine = openActs(db, viewer, NOW).filter((a) => a.mine);
@@ -616,7 +631,7 @@ describe("doneToday", () => {
   it("puts an intake item routed to someone on their Today alone, until they decide it (D-175)", () => {
     const { db } = seed();
     const lucien = db.insert(S.people).values({ name: "Lucien Shnayderman" }).returning().get();
-    const viewer = { ids: [lucien.person_id, "lucien.shnayderman"], keeper: false };
+    const viewer = { ids: [personId(lucien.person_id), actorId("lucien.shnayderman")], keeper: false };
     const item = db.select().from(S.intake_events).all()[0];
     reviewIntake(db, { intake_event_id: item.intake_event_id, review_outcome: "routed", reviewed_by: NIKKI, routed_to: lucien.person_id });
     const routed = openActs(db, viewer, NOW).find((a) => a.kind === "routed_intake");
@@ -625,8 +640,8 @@ describe("doneToday", () => {
     expect(routed?.formKind).toBe("classify_intake");
     expect(routed?.evidenceSummary).toContain("routed this to you");
     // The router keeps it too (D-176), as theirs to send on, and it left the shared queue.
-    expect(openActs(db, NIKKI, NOW).find((a) => a.kind === "routed_intake")?.title).toMatch(/^Send Lucien the link/);
-    expect(openActs(db, NIKKI, NOW).find((a) => a.kind === "classify_intake")?.title).toBe("Decide 2 intake items");
+    expect(openActs(db, teamViewer(), NOW).find((a) => a.kind === "routed_intake")?.title).toMatch(/^Send Lucien the link/);
+    expect(openActs(db, teamViewer(), NOW).find((a) => a.kind === "classify_intake")?.title).toBe("Decide 2 intake items");
     // The person it went to walks just that item, with no suggestion carried over.
     const [only] = intakeQueue(db, [item.intake_event_id]);
     expect(only.id).toBe(item.intake_event_id);
@@ -669,7 +684,7 @@ describe("rfpActs (D-469)", () => {
   it("gives each RFP exactly the acts Today has for it, for every viewer", () => {
     const { db } = seedWide();
     const ids = db.select({ id: S.rfp_opportunities.rfp_id }).from(S.rfp_opportunities).all().map((r) => r.id);
-    const viewers: Array<string | Viewer> = [TEAM_QUEUE, NIKKI, "someone", "someone.else", { ids: [NIKKI], keeper: false, role: "writer" }, { ids: [NIKKI], keeper: false, role: "viewer" }];
+    const viewers: Viewer[] = [teamViewer(), viewerOf({ actor_id: "someone" }), viewerOf({ actor_id: "someone.else" }), { ids: [actorId(NIKKI)], keeper: false, role: "writer" }, { ids: [actorId(NIKKI)], keeper: false, role: "viewer" }];
     let compared = 0;
     for (const v of viewers) {
       const all = openActs(db, v, NOW);
@@ -680,7 +695,7 @@ describe("rfpActs (D-469)", () => {
       }
     }
     // The seed must reach the hard cases, or the equality above proves little.
-    const team = openActs(db, TEAM_QUEUE, NOW);
+    const team = openActs(db, teamViewer(), NOW);
     expect(team.some((a) => a.id === "remind_expert:more")).toBe(true);
     expect(compared).toBeGreaterThan(20);
   });
@@ -692,7 +707,7 @@ describe("rfpActs (D-469)", () => {
       const prepare = client.prepare.bind(client);
       let n = 0;
       client.prepare = (q: string) => (n++, prepare(q));
-      rfpActs(db, TEAM_QUEUE, sgi.rfp_id, NOW);
+      rfpActs(db, teamViewer(), sgi.rfp_id, NOW);
       client.prepare = prepare;
       return n;
     };

@@ -1,12 +1,13 @@
 import { deadlineState } from "@/lib/rfp/deadline-state";
+import { liveReceipts } from "@/lib/export/receipts";
 import { and, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
-import { bid_decisions, intake_events, rfp_opportunities, submission_receipts } from "@/lib/domain/schema";
+import { bid_decisions, intake_events, rfp_opportunities } from "@/lib/domain/schema";
 import { countedOutcomes } from "@/lib/outcomes/signals";
 import { winRate, type WinRate } from "@/lib/outcomes/outcomes";
 import { portfolioRows } from "@/lib/rfp/portfolio";
-import { calendarDaysBetween, readInstant, teamZone, zoneOr } from "@/lib/time/zone";
+import { calendarDaysBetween, instantMs, readInstant, teamZone, zoneOr } from "@/lib/time/zone";
 import type { RiskLevel } from "@/lib/shell/prioritize";
 import { AWAITING_STATES, BEFORE_DECISION, span, states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 import { stageLabel, stageOfState } from "@/lib/rfp/stages";
@@ -154,7 +155,7 @@ function cycleTime(db: Db, now: Date, ids: Set<string> | null = null, range: Ran
     .where(and(notPractice(rfp_opportunities.rfp_id), notDuplicate(rfp_opportunities.rfp_id)))
     .all();
   const firstReceipt = new Map<string, string>();
-  for (const r of db.select({ rfp_id: submission_receipts.rfp_id, at: submission_receipts.submitted_at }).from(submission_receipts).all()) {
+  for (const r of liveReceipts(db).map((x) => ({ rfp_id: x.rfp_id, at: x.submitted_at }))) {
     const prev = firstReceipt.get(r.rfp_id);
     if (!prev || r.at < prev) firstReceipt.set(r.rfp_id, r.at);
   }
@@ -267,7 +268,7 @@ export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter =
 
   const stages = STAGE_GROUPS.map((g) => {
     const inStage = rows.filter((r) => (g.states as readonly string[]).includes(r.lifecycle_state));
-    for (const r of inStage) keep(m, `stage:${g.key}`, { rfp_id: r.rfp_id, note: dueNote(r, now), weight: -(r.submission_deadline ? new Date(r.submission_deadline).getTime() || Infinity : Infinity) });
+    for (const r of inStage) keep(m, `stage:${g.key}`, { rfp_id: r.rfp_id, note: dueNote(r, now), weight: -(instantMs(r.submission_deadline, r.submission_timezone) || Infinity) });
     const vals = inStage.map((r) => values.get(r.rfp_id)).filter((v): v is number => typeof v === "number");
     return { key: g.key, label: g.label, count: inStage.length, value_usd: vals.reduce((a, b) => a + b, 0), valued: vals.length };
   });

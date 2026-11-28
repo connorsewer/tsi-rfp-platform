@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { currentResponse } from "@/lib/domain/latest-version";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { exportApprovedDocx } from "@/lib/export/docx";
+import { exportBuyerDocx } from "@/lib/export/docx";
 import { importEditedDocument, readTaggedDocx } from "@/lib/export/upload";
 import { answersWorkingCopy } from "@/lib/export/word";
 import { figureAlt } from "./figure-files";
@@ -91,7 +91,7 @@ describe("a graphic in the Word copy", () => {
   it("is in the approved answers' file", async () => {
     const s = seed();
     s.db.update(S.response_items).set({ status: "approved" }).where(eq(S.response_items.requirement_id, s.q.requirement_id)).run();
-    const file = await exportApprovedDocx(s.db, s.rfp_id, "joana.neal");
+    const file = await exportBuyerDocx(s.db, s.rfp_id, "joana.neal");
     uploads.push(file);
     expect(await mediaOf(fs.readFileSync(file))).toHaveLength(1);
   });

@@ -119,7 +119,7 @@ export const REFUSALS = {
     did: "Nothing on this RFP changes",
     // How it closed, in the stage bar's words (`rfpIs`): "closed (lost)".
     why: `it is ${a.state?.endsWith("_closed") ? rfpIs(a.state) : "closed"}`,
-    next: "A super admin can reopen an RFP that was closed by hand, from its details.",
+    next: "Any writer can reopen it from More for this RFP in its header.",
   }),
   outside_no_card: () => ({
     code: "not_allowed",
@@ -279,6 +279,14 @@ export const REFUSALS = {
   undo_run_going: () => ({ code: "invalid_input", did: "Nothing was undone", why: "a run this turn started is still going", next: "Undo it once that finishes." }),
   undo_nothing_left: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing from this turn is left to undo", next: "What it changed is already back as it was." }),
   undo_all_kept: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing this turn changed can be undone from here", next: "Each change below says why. Change it on its page instead." }),
+  // D-568: an agent's undo_call, Undo for one of its own calls.
+  call_missing: () => ({ code: "not_allowed", did: "Nothing was undone", why: "that call is not one of this agent's, or it changed nothing", next: "Use the id the act returned." }),
+  call_was_undo: () => ({ code: "invalid_input", did: "Nothing was undone", why: "that call was an Undo", next: "Run the act again to make the change again." }),
+  call_reads_only: () => ({ code: "not_allowed", did: "Nothing was undone", why: "the person this key works for cannot change anything now", next: "A writer can change it on its page." }),
+  call_drafting: () => ({ code: "invalid_input", did: "Nothing was undone", why: "the drafting this call started is still running", next: "Stop it first, then undo it." }),
+  call_run_going: () => ({ code: "invalid_input", did: "Nothing was undone", why: "a run this call started is still going", next: "Undo it once that finishes." }),
+  call_nothing_left: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing from this call is left to undo", next: "What it changed is already back as it was." }),
+  call_all_kept: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing this call changed can be undone from here", next: "Each change below says why. A writer can change it on its page." }),
 
   // Slice C (Package, Submission, Decision): an act that would change nothing, and a background step's state.
   act_no_change: (a: { what: string }) => ({ code: "invalid_input", did: "Nothing was changed", why: `${a.what.replace(/^./, (c) => c.toLowerCase())} already reads that way`, next: "Say what should be different." }),

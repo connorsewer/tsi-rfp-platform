@@ -1,8 +1,8 @@
 import type BetterSqlite3 from "better-sqlite3";
-import { readInstant, TSI_ZONE, zonedWallToUtc } from "./zone";
+import { INSTANT_TEXT, readInstant, TSI_ZONE, zonedWallToUtc } from "./zone";
 
 /**
- * Before deadline reads go through `readInstant` (primitive obsession PR 3), a read-only count of the stored due times
+ * Before deadline reads go through `readInstant`, a read-only count of the stored due times
  * that reading would move: a bare day ("2026-11-17", read today as midnight UTC, after as noon on the RFP's clock) and a
  * wall clock with no offset ("2026-11-17T14:00", read today on the server's clock, after on the RFP's). An instant with
  * an offset or Z reads the same both ways, so it is only counted.
@@ -27,13 +27,12 @@ export const DUE_COLUMNS: ReadonlyArray<{ table: string; column: string; id: str
 
 export type DueShape = "instant" | "wall_clock" | "bare_day" | "unreadable";
 
-const INSTANT = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?\s*(?:Z|[+-]\d{2}:?\d{2})$/i;
 const WALL = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export function dueShape(value: string): DueShape {
   const v = value.trim();
-  if (INSTANT.test(v)) return "instant";
+  if (INSTANT_TEXT.test(v)) return "instant";
   if (WALL.test(v)) return "wall_clock";
   if (DAY.test(v)) return "bare_day";
   return "unreadable";

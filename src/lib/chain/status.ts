@@ -42,8 +42,18 @@ export interface ChainStatus {
   jobs: ChainJob[];
 }
 
+/** The line's running, drafting, checking and stopped parts: jobs only, no acts. What the stage bar polls while a step runs (D-557). */
+export type ChainProgress = Omit<ChainStatus, "waiting">;
+
 /** `acts`: this RFP's open acts when the caller already read them (the RFP layout does, for The RFP drawer). */
-export function chainStatus(db: Db, rfp_id: string, actor_id: string | Viewer, now: Date = new Date(), acts?: Act[]): ChainStatus {
+export function chainStatus(db: Db, rfp_id: string, viewer: Viewer, now: Date = new Date(), acts?: Act[]): ChainStatus {
+  const progress = chainProgress(db, rfp_id);
+  const busy = !!progress.running || !!progress.drafting || progress.checking > 0;
+  const act = busy ? null : (acts ?? openActs(db, viewer, now)).filter((a) => a.rfpId === rfp_id && isMyMove(a) && !isReminder(a)).sort(compareActs)[0];
+  return { ...progress, waiting: act ? { title: act.title, href: act.href } : null };
+}
+
+export function chainProgress(db: Db, rfp_id: string): ChainProgress {
   const jobs: ChainJob[] = stepJobs(db, rfp_id).map((j) => {
     const kind = j.kind as StepKind;
     const live = isJobLive(j);
@@ -73,9 +83,7 @@ export function chainStatus(db: Db, rfp_id: string, actor_id: string | Viewer, n
   const failed = jobs.find((j) => j.status === "failed" && raw.get(j.job_id)?.status !== "cancelled" && !raw.get(j.job_id)?.payload.dismissed_at && !reread(j)) ?? null;
   const drafting = draftingLine(db, rfp_id);
   const checking = checkingCount(db, rfp_id);
-  const busy = !!running || !!drafting || checking > 0;
-  const act = busy ? null : (acts ?? openActs(db, actor_id, now)).filter((a) => a.rfpId === rfp_id && isMyMove(a) && !isReminder(a)).sort(compareActs)[0];
-  return { running, drafting, checking, failed, waiting: act ? { title: act.title, href: act.href } : null, jobs };
+  return { running, drafting, checking, failed, jobs };
 }
 
 /** "Drafting 12 answers, 3 done", from the drafting run's own row; null when none is live. */

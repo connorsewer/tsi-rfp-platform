@@ -1,35 +1,29 @@
-import { questionWords } from "@/lib/write/checkbox-options";
 import fs from "node:fs";
 import JSZip from "jszip";
 import { figureFiles } from "@/lib/exhibits/figure-files";
 import { figureIds } from "@/lib/exhibits/figures";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { withoutReversed } from "@/lib/actions/reverse";
-import { stageOfState } from "@/lib/rfp/stages";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { document_passages, people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { namesSummary, summaryKind } from "@/lib/draft/summary";
-import { headingPaths, headingsToWrite, printedHeading, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
-import { headingPrints, printOf } from "@/lib/extract/heading-print";
-import { joinedRows } from "@/lib/extract/joined";
-import { destinations, FORM_LINE, leavesWord, pointsToForm } from "@/lib/extract/destinations";
+import { inDocumentOrder, isHeading } from "@/lib/extract/outline";
 import { appendixLines } from "@/lib/exhibits/separate-files";
-import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
-import { printable } from "@/lib/text/printable";
+import { labelFixer } from "@/lib/rfp/source-label";
 import { crmBuyerContact, crmDealOwner } from "@/lib/rfp/crm-tracked";
 import { foundField } from "@/lib/decide/kickoff";
 import { personMatcher } from "@/lib/rfp/zoho-import";
-import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
-import { zoneOr } from "@/lib/time/zone";
-import { printedMatrix } from "../matrix";
+import { readInstant, zoneOr } from "@/lib/time/zone";
 import { exportKey, lastEvent, recordEvent } from "../paths";
-import { formatTag, normalizeText, textForMode, type FieldTag } from "../word-tags";
+import { normalizeText, textForMode, type FieldTag } from "../word-tags";
+import { formatDocx } from "../format/apply";
+import { documentFormat } from "@/lib/response/format";
 import { fillProposal, solicitationWord, type BodyItem, type ProposalFields, type ProposalAppendix, type ProposalInput } from "./fill";
 import { fieldTarget, isWordField, printedWords, wordsHash, WORD_FIELD_LABEL, type WordField } from "./word-fields";
 import { startLetter } from "./letter";
 import { COVERS, LOCKUPS, TEMPLATE_IDS, TEMPLATES, defaultLockup, defaultTemplate, lockupPath, signersFor, templatePath, type Cover, type Lockup, type TemplateId } from "./templates";
-import { isApprovedStatus } from "@/lib/review/approved";
+import { rowBody } from "@/lib/response/outline";
 
 /**
  * D-177. An RFP's branded proposal: what goes into Nikki's template, from where, and what a
@@ -114,34 +108,8 @@ export const LETTER_MAX = 6_000;
 
 type Rfp = typeof rfp_opportunities.$inferSelect;
 
-/** The proposal opens once Plan & assign is done: from Draft on. */
-export function proposalOpen(state: string): boolean {
-  return !["triage", "plan"].includes(stageOfState(state));
-}
-
-/**
- * D-220. Why the proposal isn't open yet, naming the step that opens it. An RFP planning with its plan
- * approved (one the CRM brought in) waits only on its tier.
- */
-export function proposalClosed(state: string): string {
-  return state === "planning"
-    ? "The proposal opens once the support tier is set on Plan & assign."
-    : "The proposal opens once the tier and plan are confirmed on Plan & assign.";
-}
-
-/**
- * D-225. A super admin may take the proposal before it opens, so a held-up RFP can still go out for a
- * read. The file says so on the response's first line and in every running header; nothing is saved,
- * approved or moved by taking it.
- */
-export const EARLY_DRAFT_NOTE =
-  "DRAFT. Not ready to submit: taken before the tier and plan were confirmed on Plan & assign. A question with no answer yet is left empty.";
-
-/** Whether this person may take the proposal now: anyone the routes serve once it opens, a super admin at any stage. */
-export const proposalTakeable = (state: string, role: string): boolean => proposalOpen(state) || role === "super_admin";
-
-/** Approved answers are the default once the RFP is ready to submit; before that, the latest. */
-export const defaultAnswers = (state: string): AnswerSource => (["submit", "debrief"].includes(stageOfState(state)) ? "approved" : "latest");
+/** D-565: each question's newest answer at every stage. "approved" is only ever a person's own choice, never the default. */
+export const DEFAULT_ANSWERS: AnswerSource = "latest";
 
 /** "RFP 26-26" reads "RFP No. RFP 26-26" in the template; the number alone reads right. */
 export function rfpNumber(solicitation: string | null): string {
@@ -173,8 +141,8 @@ export const NO_PERSON_SALUTATION = "Evaluation Committee";
 /** "October 19, 2026", the date in the RFP's own zone. */
 export function proposalDate(deadline: string | null, zone: string | null): string {
   if (!deadline) return "";
-  const at = new Date(deadline);
-  if (Number.isNaN(at.getTime())) return "";
+  const at = readInstant(deadline, zone);
+  if (!at) return "";
   return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: zoneOr(zone) }).format(at);
 }
 
@@ -343,7 +311,7 @@ export function proposalSettings(db: Db, rfp_id: string): { settings: ProposalSe
     template,
     cover: "editorial",
     lockup: TEMPLATES[template].lockups ? defaultLockup(rfp.line_of_business) : "tsi",
-    answers: defaultAnswers(rfp.lifecycle_state),
+    answers: DEFAULT_ANSWERS,
     fields: defaultFields(db, rfp, template),
   };
   const fields = { ...defaults.fields, ...saved.fields };
@@ -389,14 +357,13 @@ export function summarySaidBy(db: Db, rfp_id: string): { actor_id: string; at: s
 /** Keeps a person's choices: only those that differ from the defaults. */
 export function saveProposalSettings(db: Db, input: { rfp_id: string; actor_id: string; choices: SavedChoices }): { ok: boolean; message: string } {
   const rfp = rfpOf(db, input.rfp_id);
-  if (!proposalOpen(rfp.lifecycle_state)) return { ok: false, message: proposalClosed(rfp.lifecycle_state) };
   const choices = cleanChoices(input.choices);
   const template = choices.template ?? defaultTemplate(rfp);
   const base: ProposalSettings = {
     template: defaultTemplate(rfp),
     cover: "editorial",
     lockup: TEMPLATES[template].lockups ? defaultLockup(rfp.line_of_business) : "tsi",
-    answers: defaultAnswers(rfp.lifecycle_state),
+    answers: DEFAULT_ANSWERS,
     fields: defaultFields(db, rfp, template),
   };
   // D-414: the body a person sees on the page is its start from the details as saved, so an untouched box is not saved as theirs.
@@ -568,8 +535,8 @@ export function confirmLetterWords(db: Db, input: { rfp_id: string; actor_id: st
 }
 
 /**
- * D-265. Whether the proposal has an executive summary, and its page limit, said at any stage: Triage ›
- * Fields shows it before the proposal opens. Every other choice stays as it was saved.
+ * D-265. Whether the proposal has an executive summary, and its page limit, said at any stage, also on
+ * Triage › Fields. Every other choice stays as it was saved.
  */
 export function saveSummaryChoice(db: Db, input: { rfp_id: string; actor_id: string; summary: SummaryChoice }): { ok: boolean; message: string } {
   rfpOf(db, input.rfp_id);
@@ -578,88 +545,12 @@ export function saveSummaryChoice(db: Db, input: { rfp_id: string; actor_id: str
   return recordChoices(db, input.rfp_id, input.actor_id, { ...savedChoices(db, input.rfp_id), summary });
 }
 
-/** The response in the RFP's order: its headings and marked lead-ins (D-221), each once, above the questions under them. */
+/**
+ * The response in the RFP's order: the narrative outline read from its rows (D-573), printed. Its
+ * headings and marked lead-ins (D-221) each once, above the questions under them.
+ */
 export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): BodyItem[] {
-  const rows = inDocumentOrder(db, rfp_id);
-  const latest = latestResponses(db, rfp_id);
-  const fix = labelFixer(db, rfp_id);
-  const printed = printedLabels(db, rfp_id);
-  // D-261: a heading that doesn't print is left out, and one inside the response only takes a TSI Heading.
-  const { paths, levels, inside } = printedOutline(rows, printOf(headingPrints(db, rfp_id, { rows })));
-  const bullets = bulletRows(db, rows);
-  // D-452: a row a person joined prints line by line, as the RFP laid the rows out.
-  const joined = joinedRows(db, rfp_id);
-  const written = new Set<string>();
-  const leads = leadIns(rows, fix);
-  const leadsWritten = new Set<string>();
-  const body: BodyItem[] = [];
-  // D-250: a question a person sent somewhere other than Word isn't in it, nor a heading with nothing left under it.
-  const places = destinations(db, rfp_id);
-  // D-298: the compliance matrix goes after everything under the heading the team chose, or at the end.
-  const matrix = printedMatrix(db, rfp_id);
-  // The chosen heading's section ends at the first heading outside it, as the outline nests it ("3" holds "3.1" at one level).
-  const under = matrix ? headingPaths(rows) : null;
-  let inChosen = false;
-  let placed = false;
-  let matrixLevel = 1;
-  const placeMatrix = () => {
-    placed = true;
-    // With every row left out there is nothing to show the buyer: no heading over an empty table.
-    if (matrix?.rows.length) body.push({ kind: "matrix", level: matrixLevel, rows: matrix.rows });
-  };
-  for (const q of rows) {
-    if (matrix && !placed && isHeading(q)) {
-      if (q.requirement_id === matrix.after_requirement_id) {
-        inChosen = true;
-        matrixLevel = levels.get(q.requirement_id) ?? levelOf(q);
-      } else if (inChosen && !under?.get(q.requirement_id)?.some((h) => h.requirement_id === matrix.after_requirement_id)) placeMatrix();
-    }
-    if (isHeading(q) || q.kind !== "question") continue;
-    const form = pointsToForm(places.get(q.requirement_id));
-    if (!form && leavesWord(places.get(q.requirement_id))) continue;
-    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", id: h.requirement_id, level: levels.get(h.requirement_id) ?? levelOf(h), text: printedHeading(h, printed), ...(inside.has(h.requirement_id) ? { inside: inside.get(h.requirement_id) } : {}) });
-    const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
-    if (lead) body.push({ kind: "lead_in", label: lead.label, text: printable(lead.text) });
-    // D-426: a question a person sent to the buyer's form keeps its place, with a pointer and no answer box.
-    if (form) {
-      body.push({ kind: "form", id: q.requirement_id, label: printed(q), text: questionWords(q), line: FORM_LINE, ...(bullets.has(q.requirement_id) ? { bullet: true } : {}), ...(joined.has(q.requirement_id) ? { joined: true } : {}), ...(q.question_print === false ? { answer_only: true } : {}) });
-      continue;
-    }
-    const found = latest.get(q.requirement_id);
-    const answer = found && (answers === "latest" || isApprovedStatus(found.status)) ? found : undefined;
-    const label = fix(q.source_label);
-    body.push({
-      kind: "question",
-      id: q.requirement_id,
-      // "A." as the RFP prints it, before the question's words (Nikki, RIHCA 2026-10-21).
-      label: printed(q),
-      text: questionWords(q),
-      ...(bullets.has(q.requirement_id) ? { bullet: true } : {}),
-      ...(joined.has(q.requirement_id) ? { joined: true } : {}),
-      // D-342: a writer left the question's words out, so only its answer prints, in its place.
-      ...(q.question_print === false ? { answer_only: true } : {}),
-      answer: {
-        tag: formatTag({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "s" }),
-        alias: `Answer ${label ?? `#${q.ordinal + 1}`}`,
-        text: answer ? textForMode(answer.response_text, "s") : "",
-      },
-    });
-  }
-  if (matrix && !placed) placeMatrix();
-  return body;
-}
-
-/** The questions the RFP set as a bulleted item (a typed "•" or a Word bullet list), by their first passage. */
-function bulletRows(db: Db, rows: Array<{ requirement_id: string; kind: string; passage_ids: string[] }>): Set<string> {
-  const first = new Map(rows.filter((r) => r.kind === "question" && r.passage_ids.length).map((r) => [r.passage_ids[0], r.requirement_id] as const));
-  const out = new Set<string>();
-  const ids = [...first.keys()];
-  for (let i = 0; i < ids.length; i += 500) {
-    for (const p of db.select({ passage_id: document_passages.passage_id, style: document_passages.style }).from(document_passages).where(inArray(document_passages.passage_id, ids.slice(i, i + 500))).all()) {
-      if (p.style.bullet || (p.style.list && !p.style.list.ordered)) out.add(first.get(p.passage_id)!);
-    }
-  }
-  return out;
+  return rowBody(db, rfp_id, answers);
 }
 
 /**
@@ -698,41 +589,40 @@ export interface BuiltProposal {
   questions: number;
   answered: number;
   appendices: number;
-  /** Taken before the proposal opened (D-225). */
-  draft: boolean;
   /** D-417: the cover the file has, so the checklist knows whether it shows the client's logo. */
   cover: Cover;
 }
 
-/** The filled template for one RFP, as it stands. Before the proposal opens it is marked as a draft (D-225). */
+/** The filled template for one RFP, as it stands. D-545: it opens at every stage, so nothing marks it as early. */
 export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltProposal> {
   const rfp = rfpOf(db, rfp_id);
   const { settings } = proposalSettings(db, rfp_id);
-  const draft = !proposalOpen(rfp.lifecycle_state);
   const base = proposalInput(db, rfp_id, settings);
   // D-233: the pictures its answers show go into the file at their spots.
   const shown = base.body.flatMap((b) => (b.kind === "question" ? figureIds(b.answer.text) : []));
   // After its first mention the client goes by the short name a person set in the RFP's details (D-219).
   // D-277: the lines a person writes go in tagged controls, so an edited copy brings them back.
-  const input = { ...base, rfp_id, client_short: rfp.client_short_name ?? undefined, rfx_type: rfp.rfx_type, figures: figureFiles(db, rfp_id, [...new Set(shown)]), ...(draft ? { draft: EARLY_DRAFT_NOTE } : {}) };
-  const { buffer, unfilled } = await fillProposal(fs.readFileSync(templatePath(settings.template)), input);
+  const input = { ...base, rfp_id, client_short: rfp.client_short_name ?? undefined, rfx_type: rfp.rfx_type, figures: figureFiles(db, rfp_id, [...new Set(shown)]) };
+  const filled = await fillProposal(fs.readFileSync(templatePath(settings.template)), input);
+  // D-575: the RFP's document format over the filled template; with none set the file stays as the template has it.
+  const buffer = await formatDocx(filled.buffer, documentFormat(db, rfp_id).format, { coverSection: true });
+  const { unfilled } = filled;
   const questions = input.body.filter((b) => b.kind === "question");
   const name = rfp.solicitation_number ? `RFP ${rfpNumber(rfp.solicitation_number)}` : rfp.rfp_name;
   return {
     buffer,
-    file_name: `${safeName(settings.fields.client || rfp.issuer_name)} - ${safeName(name)} - proposal${draft ? " DRAFT" : ""}.docx`,
+    file_name: `${safeName(settings.fields.client || rfp.issuer_name)} - ${safeName(name)} - proposal.docx`,
     unfilled,
     questions: questions.length,
     answered: questions.filter((q) => q.kind === "question" && q.answer.text.trim()).length,
     appendices: input.appendices.length,
-    draft,
     cover: settings.cover,
   };
 }
 
 /** Records a download once per distinct file (S-04): the same choices and answers again record nothing. */
 export function recordProposalDownload(db: Db, rfp_id: string, actor_id: string, built: BuiltProposal): void {
-  const key = exportKey([built.buffer.length.toString(), built.file_name, ...[...latestResponses(db, rfp_id)].map(([id, r]) => `${id}:${r.version}`).sort(), JSON.stringify(savedChoices(db, rfp_id))]);
+  const key = exportKey([built.buffer.length.toString(), built.file_name, ...[...latestResponses(db, rfp_id)].map(([id, r]) => `${id}:${r.version}`).sort(), JSON.stringify(savedChoices(db, rfp_id)), JSON.stringify(documentFormat(db, rfp_id).format)]);
   if (lastEvent(db, rfp_id, "proposal.downloaded")?.metadata.key === key) return;
   recordEvent(db, {
     rfp_id,
@@ -741,7 +631,7 @@ export function recordProposalDownload(db: Db, rfp_id: string, actor_id: string,
     actor_type: "user",
     correlation_id: `proposal-${rfp_id}`,
     related_object_type: "proposal",
-    metadata: { file_name: built.file_name, questions: built.questions, answered: built.answered, appendices: built.appendices, unfilled: built.unfilled, cover: built.cover, key, ...(built.draft ? { draft: true } : {}) },
+    metadata: { file_name: built.file_name, questions: built.questions, answered: built.answered, appendices: built.appendices, unfilled: built.unfilled, cover: built.cover, key },
   });
 }
 
@@ -869,8 +759,7 @@ export function acceptLineWords(
   db: Db,
   input: { rfp_id: string; field: WordField; words: string; actor_id: string; seen?: number },
 ): { ok: true; already: boolean } | { ok: false; message: string; code?: "moved_on" } {
-  const rfp = rfpOf(db, input.rfp_id);
-  if (!proposalOpen(rfp.lifecycle_state)) return { ok: false, message: proposalClosed(rfp.lifecycle_state) };
+  rfpOf(db, input.rfp_id);
   if (input.seen !== undefined && fieldMark(db, input.rfp_id, input.field) > input.seen)
     return { ok: false, message: `${WORD_FIELD_LABEL[input.field]} changed since you opened this. Read it again before accepting.`, code: "moved_on" };
   if (normalizeText(printedNow(db, input.rfp_id, input.field)) === normalizeText(input.words)) return { ok: true, already: true };

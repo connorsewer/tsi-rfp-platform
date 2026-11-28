@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Tx } from "@/lib/domain/tx";
 import { erase as eraseEntries, refDigest, removeFiles } from "@/lib/library/delete";
+import { clearHeldMatches } from "@/lib/library/held-matches";
 import { libraryDocuments } from "@/lib/library/artifact-match";
 import { sameName } from "@/lib/library/key-personnel";
 import { membershipsOf } from "./departments";
@@ -117,6 +118,10 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["requirement_confirmations", "confirmed_by"],
   ["requirement_links", "confirmed_by"],
   ["requirement_links", "removed_by"],
+  ["deliverables", "created_by"],
+  ["deliverables", "updated_by"],
+  ["outline_items", "created_by"],
+  ["outline_items", "updated_by"],
   ["requirement_gates", "decided_by"],
   ["requirements", "proposed_domain_owner_id"],
   ["requirements", "expert_set_by"],
@@ -144,6 +149,7 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["source_references", "captured_by"],
   ["submission_authorizations", "authorized_by"],
   ["submission_receipts", "submitted_by"],
+  ["submission_receipts", "withdrawn_by"],
   ["support_tier_assignments", "assigned_by"],
   ["tasks", "owner_id"],
   ["tasks", "backup_owner_id"],
@@ -372,6 +378,8 @@ export function erasePerson(
   const placeholder = db.transaction((tx) => {
     // The outer handle: library delete reads its search index through the connection, and on one connection its own transaction nests as a savepoint of this one.
     files = eraseEntries(db, papers);
+    // The Inbox's stored matches hold entries' words, which can name the person.
+    clearHeldMatches(db);
     const { actor: former, suffix } = formerId(tx, p.person_id);
     const placeholder = `${FORMER_COLLEAGUE} ${suffix}`;
     const swaps: Swap[] = [

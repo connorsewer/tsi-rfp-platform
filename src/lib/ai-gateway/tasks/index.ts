@@ -25,12 +25,16 @@ import { pictureReaderTask } from "./picture-reader";
 import { proposalSummaryWriterTask } from "./proposal-summary-writer";
 import { proposalLetterWriterTask } from "./proposal-letter-writer";
 import { bestGuessWriterTask } from "./best-guess-writer";
+import { outlineReaderTask } from "./outline-reader";
+import { backtestGraderTask } from "./backtest-grader";
 import { proposalAsksReaderTask } from "./proposal-asks-reader";
 import { expertFileReaderTask } from "./expert-file-reader";
 import { statementSplitterTask } from "./statement-splitter";
 import { unclearSpotReaderTask } from "./unclear-spot-reader";
+import { proposalBlockLabellerTask } from "./proposal-block-labeller";
 
 export {
+  proposalBlockLabellerTask,
   pictureReaderTask,
   requirementClassifierTask,
   questionCheckerTask,
@@ -58,6 +62,7 @@ export {
   proposalSummaryWriterTask,
   proposalLetterWriterTask,
   bestGuessWriterTask,
+  outlineReaderTask,
   proposalAsksReaderTask,
 };
 
@@ -113,4 +118,7 @@ export const TASKS = {
   "AI-TASK-045": unclearSpotReaderTask,
   "AI-TASK-046": proposalLetterWriterTask,
   "AI-TASK-047": bestGuessWriterTask,
+  "AI-TASK-048": outlineReaderTask,
+  "AI-TASK-052": backtestGraderTask,
+  "AI-TASK-053": proposalBlockLabellerTask,
 } as const;

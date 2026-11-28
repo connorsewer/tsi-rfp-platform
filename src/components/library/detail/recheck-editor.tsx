@@ -10,8 +10,11 @@ import { FormError } from "@/components/tsi/form-error";
 import { DatePicker } from "@/components/tsi/date-picker";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
+import { NEVER } from "@/lib/library/keeping-terms";
+import { useUndo } from "@/components/shell/undo";
+import { undoBulk } from "@/app/content/bulk-actions";
 
-type Result = { ok: boolean; message: string };
+type Result = { ok: boolean; message: string; batch_id?: string };
 
 /** Choice value for "follow the policy for the entry's topics". */
 const POLICY = "policy";
@@ -44,6 +47,7 @@ export function RecheckEditor({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
+  const { offer } = useUndo();
   const did = useId();
   const cid = useId();
 
@@ -62,7 +66,9 @@ export function RecheckEditor({
     );
   }
 
-  const changed = (showDate && date !== due) || every !== (cadence || POLICY);
+  // D-576: an entry on Never has no next date, so the date is not offered while Never is picked.
+  const dated = showDate && every !== NEVER;
+  const changed = (dated && date !== due) || every !== (cadence || POLICY);
   return (
     <form
       className="flex flex-col gap-2"
@@ -71,24 +77,35 @@ export function RecheckEditor({
         if (pending) return;
         start(async () => {
           const r = await save({
-            ...(showDate && date !== due ? { date: date || null } : {}),
+            ...(dated && date !== due ? { date: date || null } : {}),
             ...(every !== (cadence || POLICY) ? { cadence: every === POLICY ? null : every } : {}),
           });
           if (!r.ok) return setError(r.message);
-          toast(r.message);
+          // The cycle and the date it moved are one change, and Undo takes both back.
+          const batch = r.batch_id;
+          if (batch)
+            offer({
+              message: r.message,
+              undo: async () => {
+                const u = await undoBulk(batch);
+                router.refresh();
+                return u;
+              },
+            });
+          else toast(r.message);
           setOpen(false);
           setError(null);
           router.refresh();
         });
       }}
     >
-      {showDate && (
+      {dated && (
         <>
           {/* The row above already reads "Next recheck", so the field's label is for screen readers only. */}
           <label htmlFor={did} className="sr-only">
             Next recheck
           </label>
-          <DatePicker id={did} value={date} onChange={setDate} />
+          <DatePicker id={did} value={date} onChange={setDate} className="w-full max-w-44" />
         </>
       )}
       <label htmlFor={cid} className="text-meta text-muted-foreground">
@@ -108,7 +125,7 @@ export function RecheckEditor({
           Cancel
         </Button>
       </div>
-      <p className="text-meta text-tertiary">{showDate ? "Approving it again sets the next date from how often it is rechecked." : "Approving it sets the next date from this."}</p>
+      <p className="text-meta text-tertiary">{every === NEVER ? "It has no next recheck date." : showDate ? "Approving it again sets the next date from how often it is rechecked." : "Approving it sets the next date from this."}</p>
     </form>
   );
 }

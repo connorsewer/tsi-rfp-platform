@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { setFromList } from "./certification-set";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
@@ -7,6 +8,7 @@ import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
 import { policy } from "@/config/policy";
 import { applyPolicyValues, resetPolicy } from "@/lib/policy/values";
 import { extractNumbers, numberCheck } from "./numbers";
+import { subjectOfRfp } from "@/lib/facts/resolve";
 import { certificationCheck, versionCheck } from "./certifications";
 import { trustFlags } from "./trust";
 import { promiseCheck } from "./promises";
@@ -102,7 +104,7 @@ describe("numberCheck", () => {
   it("is green when the number matches the fact the judge picked", async () => {
     const { db, rfp_id } = seed();
     const gateway = stubGateway({ choices: ["Managed receivables"] });
-    const { flags } = await numberCheck(db, gateway, "TSI manages $60B+ in receivables.", "test", rfp_id);
+    const { flags } = await numberCheck(db, gateway, "TSI manages $60B+ in receivables.", "test", subjectOfRfp(rfp_id));
     expect(flags).toHaveLength(1);
     expect(flags[0]).toMatchObject({ kind: "number_check", verdict: "green", fact_id: "managed-receivables" });
   });
@@ -206,7 +208,7 @@ describe("certificationCheck", () => {
       expect(blocked(text), text).toHaveLength(1);
     }
     expect(blocked("TSI's controls are aligned with ISO 27001.")).toEqual([]);
-    // Connor (2026-11-13): TSI has no HITRUST, so "aligned" no longer excuses a HITRUST mention.
+    // TSI has no HITRUST, so "aligned" never excuses a HITRUST mention.
     expect(blocked("TSI's controls are HITRUST aligned.")).toHaveLength(1);
     expect(blocked("TSI is HITRUST certified and aligned.")).toHaveLength(1);
     expect(blocked("Our program shows alignment with ISO/IEC 27001. We are ISO 27001 certified.")).toHaveLength(1);
@@ -242,7 +244,7 @@ describe("certificationCheck", () => {
     }
   });
 
-  it("blocks HITRUST even when called aligned: TSI has no HITRUST (Connor, 2026-11-13)", () => {
+  it("blocks HITRUST even when called aligned: TSI has no HITRUST", () => {
     for (const text of ["TSI is HITRUST aligned.", "Our controls are aligned with HITRUST CSF.", "TSI follows HITRUST."]) {
       const flags = certificationCheck(text);
       expect(flags.map((f) => f.verdict), text).toEqual(["blocked"]);
@@ -257,11 +259,11 @@ describe("certificationCheck", () => {
     ]) {
       expect(certificationCheck(text), text).toEqual([]);
     }
-    expect(certificationCheck("TSI is PCI DSS Level 1.", "PCI DSS 4.0 Level 1")).toEqual([]);
+    expect(certificationCheck("TSI is PCI DSS Level 1.", setFromList("PCI DSS 4.0 Level 1"))).toEqual([]);
   });
 
   it("is amber for a certification the registry row does not list", () => {
-    const flags = certificationCheck("TSI maintains SOC 2 Type II and HIPAA controls.", "FISMA, NIST CSF 2.0, HIPAA");
+    const flags = certificationCheck("TSI maintains SOC 2 Type II and HIPAA controls.", setFromList("FISMA, NIST CSF 2.0, HIPAA"));
     const soc = flags.find((f) => /SOC/i.test(f.claim_text));
     expect(soc).toMatchObject({ verdict: "amber" });
     expect(soc!.detail).toContain("needs Compliance confirmation");
@@ -365,10 +367,10 @@ describe("registryOverlayView", () => {
 
 describe("versionCheck (D-051)", () => {
   it("flags a standard cited at a version the certifications row doesn't hold", () => {
-    const flags = versionCheck("TSI is PCI DSS 3.2.1 compliant and maps controls to NIST CSF v1.1. It holds PCI DSS 4.0.", "SOC 2 Type II, NIST CSF 2.0, PCI DSS 4.0");
+    const flags = versionCheck("TSI is PCI DSS 3.2.1 compliant and maps controls to NIST CSF v1.1. It holds PCI DSS 4.0.", setFromList("SOC 2 Type II, NIST CSF 2.0, PCI DSS 4.0"));
     expect(flags.map((f) => f.claim_text)).toEqual(["PCI DSS 3.2.1", "NIST CSF v1.1"]);
-    expect(flags.every((f) => f.verdict === "amber" && f.detail.includes("certifications row"))).toBe(true);
-    expect(versionCheck("PCI DSS 4.0.1 and PCI compliance", "PCI DSS 4.0")).toEqual([]);
-    expect(certificationCheck("We follow PCI DSS 3.2.", "PCI DSS 4.0").some((f) => f.claim_text === "PCI DSS 3.2")).toBe(true);
+    expect(flags.every((f) => f.verdict === "amber" && f.detail.includes("not the version TSI holds"))).toBe(true);
+    expect(versionCheck("PCI DSS 4.0.1 and PCI compliance", setFromList("PCI DSS 4.0"))).toEqual([]);
+    expect(certificationCheck("We follow PCI DSS 3.2.", setFromList("PCI DSS 4.0")).some((f) => f.claim_text === "PCI DSS 3.2")).toBe(true);
   });
 });

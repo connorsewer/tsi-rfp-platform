@@ -3,7 +3,7 @@
 import { monthDayTime, timeOfDay, zoneWords } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
 import { ArrowDown, ArrowUp, ChevronRight, Cpu, History, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { parseAsString, useQueryStates } from "nuqs";
 import { Fragment, useRef, useState } from "react";
 import { typingIn } from "@/components/library/keys";

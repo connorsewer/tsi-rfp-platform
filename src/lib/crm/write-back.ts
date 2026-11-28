@@ -1,8 +1,9 @@
-import { and, desc, eq, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
+import { liveReceipts } from "@/lib/export/receipts";
 import { typeByRule } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
-import { bid_decisions, outcome_records, people, rfp_opportunities, submission_receipts, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { bid_decisions, outcome_records, people, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { IMPORTED_DECISIONS, ZOHO_IMPORT_ACTOR, zohoInstant, type ZohoRow } from "@/lib/rfp/zoho-import";
 import { workedRfpIds } from "@/lib/rfp/worked";
 import { CRM_SYNC_ACTOR, type CrmAdapter, type CrmUpdate, type CrmUser } from "./adapter";
@@ -11,6 +12,8 @@ import { recordEvent } from "@/lib/domain/events";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { PASS_REASONS } from "@/lib/crm/pass-reasons";
 import { momentWords } from "@/lib/format/date";
+import { storedInstant } from "@/lib/time/zone";
+import { emailKey } from "@/lib/people/email";
 
 /**
  * D-139 phase 2: the app writes its own fields back to the CRM, so nobody copies a stage, a date
@@ -228,9 +231,14 @@ function shown(kind: Kind, value: string | null, zone: string): string | null {
 }
 
 /** Whether the CRM's text and the app's value are the same thing. */
-function same(kind: Kind, crm: string | null, value: string): boolean {
+function same(kind: Kind, crm: string | null, value: string, zone: string | null): boolean {
   if (!crm) return false;
-  if (kind === "datetime") return zohoInstant(crm) === new Date(value).toISOString();
+  if (kind === "datetime") {
+    const theirs = zohoInstant(crm);
+    // A CRM cell with only a day is stored as its moment on the RFP's clock (zoho-import.ts): that moment is the same date, not a new one.
+    if (theirs && /^\d{4}-\d{2}-\d{2}$/.test(theirs)) return storedInstant(theirs, zone) === storedInstant(value, zone);
+    return theirs === new Date(value).toISOString();
+  }
   return crm.trim() === value;
 }
 
@@ -267,7 +275,7 @@ export function linkDisagreements(rfp: DateFields, cells: Record<string, string>
   const out: Record<string, string> = {};
   for (const [f, value] of appDates(rfp)) {
     const crm = cells[f.label]?.trim() || null;
-    if (value && crm && !same(f.kind, crm, value)) out[f.api] = value;
+    if (value && crm && !same(f.kind, crm, value, rfp.submission_timezone)) out[f.api] = value;
   }
   return out;
 }
@@ -393,12 +401,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
       .map((d) => d.rfp_id),
   );
   const submittedAt = new Map<string, string>();
-  for (const r of db
-    .select({ rfp_id: submission_receipts.rfp_id, submitted_at: submission_receipts.submitted_at })
-    .from(submission_receipts)
-    .where(inArray(submission_receipts.rfp_id, ids))
-    .orderBy(desc(submission_receipts.submitted_at))
-    .all()) {
+  for (const r of liveReceipts(db, { rfp_ids: ids })) {
     if (!submittedAt.has(r.rfp_id)) submittedAt.set(r.rfp_id, r.submitted_at);
   }
   const written = lastWritten(db);
@@ -409,7 +412,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
   const reasons = passReasons(db, ids);
   const persons = new Map(db.select({ id: people.person_id, name: people.name, email: people.email }).from(people).all().map((p) => [p.id, p]));
   const userById = new Map(users.map((u) => [u.id, u]));
-  const userByEmail = new Map(users.filter((u) => u.email).map((u) => [u.email!.toLowerCase(), u]));
+  const userByEmail = new Map(users.filter((u) => u.email).map((u) => [emailKey(u.email!), u]));
 
   const out: CrmWriteRow[] = [];
   for (const l of linked) {
@@ -442,7 +445,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
     const want = (f: Field, value: string | null, heldReason?: string) => {
       if (!value) return;
       const crm = crmOf(f);
-      if (same(f.kind, crm, value)) return;
+      if (same(f.kind, crm, value, zone)) return;
       const change: CrmWriteChange = {
         api: f.api,
         label: f.label === "Disposition (Won / Lost)" ? "Disposition" : f.label,
@@ -455,7 +458,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
       const atLinkValue = disagreed[f.api];
       if (heldReason) row.held.push({ ...change, reason: heldReason });
       else if (Object.hasOwn(blocked, f.api) && blocked[f.api] === (crm ?? "")) row.held.push({ ...change, reason: BLUEPRINT_HELD });
-      else if (last !== undefined && !same(f.kind, crm, last)) row.held.push({ ...change, reason: "Changed in the CRM since the app wrote it" });
+      else if (last !== undefined && !same(f.kind, crm, last, zone)) row.held.push({ ...change, reason: "Changed in the CRM since the app wrote it" });
       else if (last === undefined && atLinkValue !== undefined && atLinkValue === value)
         row.held.push({ ...change, reason: "The CRM had its own date when this RFP was tied to it; a person decides which is right" });
       else row.changes.push(change);
@@ -481,7 +484,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
     const person = (f: Field, person_id: string | null | undefined) => {
       const p = person_id ? persons.get(person_id) : undefined;
       if (!p) return;
-      const u = p.email ? userByEmail.get(p.email.toLowerCase()) : undefined;
+      const u = p.email ? userByEmail.get(emailKey(p.email)) : undefined;
       if (u) wantOwned(f, u.id, u.name, { user: true });
       else wantOwned(f, "", p.name, { note: users.length ? `No CRM user has ${p.name}'s email, so it is not written` : "The CRM's users were not read, so it is not written" });
     };

@@ -1,4 +1,5 @@
 import { and, count, desc, eq, inArray, isNotNull, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { sentBefore } from "./sent-before";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST, neverUsed, type CleanupFlag } from "./cleanup";
@@ -58,8 +59,10 @@ function readLibraryRows(db: Db): LibraryRow[] {
       lastUsed: content_items.last_used_at,
       lastReviewed: content_items.last_reviewed_at,
       content_hash: content_items.content_hash,
-      nextReview: content_items.next_review_due_at,
+      // D-576: an entry on Never has no next review, whatever date an import or a bulk act left on it.
+      nextReview: sql<string | null>`CASE WHEN ${content_items.review_cadence} = 'never' THEN NULL ELSE ${content_items.next_review_due_at} END`,
       owner: content_items.owner_id,
+      writer: content_items.writer_id,
       origin: content_items.origin,
       type: content_items.content_type,
       length: sql<number>`length(${content_items.content_text_or_reference})`,
@@ -124,6 +127,12 @@ function readLibraryRows(db: Db): LibraryRow[] {
     });
   const titles = new Map(rows.map((r) => [r.id, r.title]));
   for (const { row, flag, metadata } of reasons) row.reason = cleanupReason(flag, metadata, (id) => titles.get(id));
+  // D-378 PR 2: the Sent before label and its Trust filter value.
+  const proven = sentBefore(db);
+  for (const row of rows) {
+    const p = proven.get(row.id);
+    if (p) row.sent = p;
+  }
   return rows;
 }
 
@@ -167,7 +176,7 @@ export function libraryHealth(db: Db, now = new Date()): LibraryHealth {
       stale: tally(sql`${content_items.trust_status} = 'stale'`),
       withReviewDates: tally(sql`${content_items.next_review_due_at} IS NOT NULL`),
       reviewNeeded: tally(sql`${content_items.trust_status} = 'review_needed'`),
-      expiring: tally(sql`${content_items.next_review_due_at} IS NOT NULL AND ${content_items.next_review_due_at} <= ${horizon}`),
+      expiring: tally(sql`${content_items.next_review_due_at} IS NOT NULL AND ${content_items.next_review_due_at} <= ${horizon} AND ${content_items.review_cadence} IS NOT 'never'`),
     })
     .from(content_items)
     .where(IN_CIRCULATION)

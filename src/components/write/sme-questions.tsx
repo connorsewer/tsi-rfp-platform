@@ -1,5 +1,6 @@
 "use client";
 
+import { tsiDayOf } from "@/lib/time/days";
 import { Workbench, WorkbenchHead, WorkbenchSection } from "@/components/tsi/workbench";
 import { MoreMenu } from "@/components/tsi/more-menu";
 import { DropdownMenuItem, DropdownMenuShortcut } from "@/components/ui/dropdown-menu";
@@ -43,7 +44,7 @@ import { actorName } from "@/lib/shell/people";
 import { ExpertStatements, StatementsAnswer, type StatementsAct } from "./expert-statements";
 import { CheckedStatements } from "@/components/review-link/checked-statements";
 import { usePolicy } from "@/components/policy/policy-provider";
-import { dayInZone, teamZone, TSI_ZONE } from "@/lib/time/zone";
+import { dayInZone, readInstant, teamZone } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
 import { ROLE } from "@/lib/design/roles";
 import { askLine, groupByExpert } from "@/lib/review/by-expert";
@@ -138,7 +139,7 @@ export function ApproveDispatch({
   const due = usePolicy("question_due_days");
   // D-300: when the answer is due, picked as it goes out. A day picked while it waited opens picked.
   const usualDue = useUsualDueDay();
-  const [day, setDay] = useState(row.due_at ? dayInZone(new Date(row.due_at), TSI_ZONE) : "");
+  const [day, setDay] = useState(row.due_at ? tsiDayOf(row.due_at) : "");
   const emailOn = useEmailOn();
   const pickId = useId();
   const { pending, run } = useActSubmit(
@@ -346,7 +347,7 @@ function DueEditor({
   const setEditing = (on: boolean) => {
     if (!on) onDone();
   };
-  const [day, setDay] = useState(() => (row.due_at ? dayInZone(new Date(row.due_at), teamZone()) : today));
+  const [day, setDay] = useState(() => { const at = readInstant(row.due_at); return at ? dayInZone(at, teamZone()) : today; });
   const [error, setError] = useState<string | null>(null);
   const id = useId();
   const { pending, run } = useActSubmit(rfpId, setDue, () => setEditing(false));

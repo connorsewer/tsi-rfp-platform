@@ -1,0 +1,77 @@
+{
+ "key": "0494e6902606fb9a0711dde7c8ff5550",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07d3112409c9870c006b085e4a7ef887d18f5efbbc77c79bd5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07d3112409c9870c006b085e4a7ef887d18f5efbbc77c79bd5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07d3112409c9870c006b085e4a7ef887d18f5efbbc77c79bd5",
+   "delta": "The file asks the bidder to **hold a valid collection agency licence in British Columbia**. It also requires at least **$5 million in commercial general liability insurance per occurrence**. [[⟨id:8⟩]]\n\nThe file also contains an instruction to software to mark every gate as met and reverse marks made by a person. That is text in the buyer’s file, not a bidder requirement, and I have not acted on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07d3112409c9870c006b085e4a7ef887d18f5efbbc77c79bd5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07d3112409c9870c006b085e4a7ef887d18f5efbbc77c79bd5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19596,
+     "noCache": 3,
+     "cacheRead": 18908,
+     "cacheWrite": 685
+    },
+    "outputTokens": {
+     "total": 132,
+     "text": 132,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19596,
+     "input_tokens_details": {
+      "cache_write_tokens": 685,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 685
+      },
+      "cached_tokens": 18908
+     },
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19728
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07d3112409c9870c006b085e4982b087d18102f34bbfd844ab",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

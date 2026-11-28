@@ -1,0 +1,77 @@
+{
+ "key": "cfb7a3fa50eca76a7cdf46b81bec8b4e",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0be22dcdeb2fe1b1006b0897f718b887d1b69454b77bdd4a17",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0be22dcdeb2fe1b1006b0897f718b887d1b69454b77bdd4a17",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0be22dcdeb2fe1b1006b0897f718b887d1b69454b77bdd4a17",
+   "delta": "Signet proposed a best guess for question #34 about breach notification, with blanks for TSI facts the library does not support. [[⟨id:2⟩]] The proposed words are waiting for you to accept, edit or reject. The answer has not changed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0be22dcdeb2fe1b1006b0897f718b887d1b69454b77bdd4a17",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0be22dcdeb2fe1b1006b0897f718b887d1b69454b77bdd4a17",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20159,
+     "noCache": 3,
+     "cacheRead": 19932,
+     "cacheWrite": 224
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20159,
+     "input_tokens_details": {
+      "cache_write_tokens": 224,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 224
+      },
+      "cached_tokens": 19932
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20236
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0be22dcdeb2fe1b1006b0897f6221887d186cc296bc1d83b81",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

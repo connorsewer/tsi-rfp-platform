@@ -1,9 +1,12 @@
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import * as acts from "@/lib/today/acts";
-import { railCounts, todayCount } from "./counts";
+import { railActs, railCounts, todayCount } from "./counts";
+import { shellState } from "./state";
+import { teamViewer } from "@/lib/today/viewer";
+import { actorId } from "@/lib/people/ids";
 
 vi.mock("@/lib/today/acts", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/lib/today/acts")>();
@@ -46,62 +49,140 @@ describe("todayCount", () => {
 
   it("counts what openActs counts, and works it out once while nothing changes", () => {
     const { db } = seed();
-    const n = todayCount(db, NIKKI, NOW);
-    expect(n).toBe(acts.openActs(db, NIKKI, NOW).filter((a) => a.group !== "waiting").length);
+    const n = todayCount(db, teamViewer(), NOW);
+    expect(n).toBe(acts.openActs(db, teamViewer(), NOW).filter((a) => a.group !== "waiting").length);
     expect(n).toBeGreaterThan(0);
     base = calls();
-    expect(todayCount(db, NIKKI, later(20_000))).toBe(n);
-    expect(railCounts(db, NIKKI, later(30_000)).today).toBe(n);
+    expect(todayCount(db, teamViewer(), later(20_000))).toBe(n);
+    expect(railCounts(db, teamViewer(), later(30_000)).today).toBe(n);
     expect(runs()).toBe(0);
   });
 
   it("works it out again after a person's write, and shows the write", () => {
     const { db, rfp } = seed();
-    const before = todayCount(db, NIKKI, NOW);
+    const before = todayCount(db, teamViewer(), NOW);
     assignOwner(db, rfp.rfp_id);
-    const after = todayCount(db, NIKKI, NOW);
+    const after = todayCount(db, teamViewer(), NOW);
     expect(runs()).toBe(2);
     expect(after).toBe(before - 1);
   });
 
   it("works it out again when the minute turns", () => {
     const { db, rfp } = seed();
-    const before = todayCount(db, NIKKI, NOW);
+    const before = todayCount(db, teamViewer(), NOW);
     // A write with no event (none should exist) trails by at most the rest of the minute.
     db.update(S.rfp_opportunities).set({ opportunity_owner_id: NIKKI }).where(eq(S.rfp_opportunities.rfp_id, rfp.rfp_id)).run();
-    expect(todayCount(db, NIKKI, later(40_000))).toBe(before);
-    expect(todayCount(db, NIKKI, later(60_000))).toBe(before - 1);
+    expect(todayCount(db, teamViewer(), later(40_000))).toBe(before);
+    expect(todayCount(db, teamViewer(), later(60_000))).toBe(before - 1);
     expect(runs()).toBe(2);
   });
 
   it("follows jobs starting and finishing, not their progress ticks", () => {
     const { db, rfp } = seed();
-    todayCount(db, NIKKI, NOW);
+    todayCount(db, teamViewer(), NOW);
     const job = db.insert(S.jobs).values({ kind: "extraction", rfp_id: rfp.rfp_id, status: "running", correlation_id: "c" }).returning().get();
-    todayCount(db, NIKKI, NOW);
+    todayCount(db, teamViewer(), NOW);
     expect(runs()).toBe(2);
     db.update(S.jobs).set({ progress: 0.5, progress_message: "Reading page 4" }).where(eq(S.jobs.job_id, job.job_id)).run();
-    todayCount(db, NIKKI, NOW);
+    todayCount(db, teamViewer(), NOW);
     expect(runs()).toBe(2);
     db.update(S.jobs).set({ status: "succeeded", finished_at: later(1000).toISOString() }).where(eq(S.jobs.job_id, job.job_id)).run();
-    todayCount(db, NIKKI, NOW);
+    todayCount(db, teamViewer(), NOW);
     expect(runs()).toBe(3);
   });
 
   it("keeps each viewer's count apart", () => {
     const { db } = seed();
-    todayCount(db, NIKKI, NOW);
-    todayCount(db, { ids: ["someone.else"], keeper: false }, NOW);
-    todayCount(db, NIKKI, NOW);
-    todayCount(db, { ids: ["someone.else"], keeper: false }, NOW);
+    todayCount(db, teamViewer(), NOW);
+    todayCount(db, { ids: [actorId("someone.else")], keeper: false }, NOW);
+    todayCount(db, teamViewer(), NOW);
+    todayCount(db, { ids: [actorId("someone.else")], keeper: false }, NOW);
     expect(runs()).toBe(2);
   });
 
   it("uses the request's own acts when the caller has them", () => {
     const { db } = seed();
-    const list = acts.openActs(db, NIKKI, NOW);
+    const list = acts.openActs(db, teamViewer(), NOW);
     base = calls();
-    expect(railCounts(db, NIKKI, NOW, list).today).toBe(list.filter((a) => a.group !== "waiting").length);
+    expect(railCounts(db, teamViewer(), NOW, list).today).toBe(list.filter((a) => a.group !== "waiting").length);
     expect(runs()).toBe(0);
+  });
+});
+
+describe("railActs with defer (the root layout)", () => {
+  let base = 0;
+  const runs = () => openActs.mock.calls.length - base;
+  beforeEach(() => {
+    base = openActs.mock.calls.length;
+    // The work after the response reads the clock it runs at; hold it at NOW.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => vi.useRealTimers());
+  /** A stand-in for next/server's after(): holds the work until the test runs it. */
+  function deferred() {
+    const queue: (() => void)[] = [];
+    const defer = vi.fn((work: () => void) => void queue.push(work));
+    return { defer, flush: () => queue.splice(0).forEach((w) => w()) };
+  }
+
+  it("works the acts out in the request when nothing is held yet", () => {
+    const { db } = seed();
+    const { defer } = deferred();
+    const r = railActs(db, teamViewer(), NOW, defer);
+    expect(r.held).toBe(false);
+    expect(r.acts).toEqual(acts.openActs(db, teamViewer(), NOW));
+    expect(defer).not.toHaveBeenCalled();
+  });
+
+  it("after a person's write, hands back the held acts and works them out once after the response", () => {
+    const { db, rfp } = seed();
+    const { defer, flush } = deferred();
+    const before = railActs(db, teamViewer(), NOW, defer).acts;
+    base = openActs.mock.calls.length;
+    assignOwner(db, rfp.rfp_id);
+    const first = railActs(db, teamViewer(), NOW, defer);
+    expect(first).toEqual({ acts: before, held: true });
+    // Presses in a row before the work runs queue one run, not one each.
+    assignOwner(db, rfp.rfp_id);
+    expect(railActs(db, teamViewer(), NOW, defer).held).toBe(true);
+    expect(defer).toHaveBeenCalledTimes(1);
+    expect(runs()).toBe(0);
+    flush();
+    expect(runs()).toBe(1);
+    const fresh = railActs(db, teamViewer(), NOW, defer);
+    expect(fresh.held).toBe(false);
+    expect(fresh.acts.filter((a) => a.group !== "waiting").length).toBe(before.filter((a) => a.group !== "waiting").length - 1);
+    expect(runs()).toBe(1);
+  });
+
+  it("works the acts out in the request when a job or a row changed, not only events", () => {
+    const { db, rfp } = seed();
+    const { defer } = deferred();
+    railActs(db, teamViewer(), NOW, defer);
+    db.insert(S.jobs).values({ kind: "extraction", rfp_id: rfp.rfp_id, status: "running", correlation_id: "c" }).run();
+    expect(railActs(db, teamViewer(), NOW, defer).held).toBe(false);
+    expect(defer).not.toHaveBeenCalled();
+  });
+
+  it("without defer (Ask, /api/shell, the Today count) always reads fresh", () => {
+    const { db, rfp } = seed();
+    const before = todayCount(db, teamViewer(), NOW);
+    assignOwner(db, rfp.rfp_id);
+    expect(railActs(db, teamViewer(), NOW).held).toBe(false);
+    expect(todayCount(db, teamViewer(), NOW)).toBe(before - 1);
+  });
+
+  it("the shell on Today reads fresh even with defer, so its count matches the page's list", () => {
+    const { db, rfp } = seed();
+    const { defer } = deferred();
+    const me = { actorId: NIKKI, role: "writer" as const };
+    shellState(db, "/rfps/x/requirements", teamViewer(), undefined, me, null, "full", defer);
+    assignOwner(db, rfp.rfp_id);
+    const onRfp = shellState(db, "/rfps/x/requirements", teamViewer(), undefined, me, null, "full", defer);
+    expect(onRfp.railHeld).toBe(true);
+    const onToday = shellState(db, "/today", teamViewer(), undefined, me, null, "full", defer);
+    expect(onToday.railHeld).toBe(false);
+    expect(onToday.counts.today).toBe(acts.openActs(db, teamViewer(), NOW).filter((a) => a.group !== "waiting").length);
   });
 });

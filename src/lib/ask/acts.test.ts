@@ -127,6 +127,16 @@ describe("which acts Ask may take", () => {
     expect(Object.keys(tools({ ...joana, role: "super_admin" }))).toContain("test_admin_rename");
   });
 
+  it("tells Ask how an always-human act can be changed again, and keeps 'cannot be undone' for one with no way to change it (D-451)", () => {
+    const { tools } = setup();
+    const offered = tools(joana, definitions());
+    expect(offered.sheet_mark.description).not.toMatch(/cannot be undone/i);
+    // D-568: closing an RFP runs, and Undo this turn takes it back.
+    expect(offered.rfp_close.description).toContain("Undo this turn reverses it.");
+    expect(offered.sheet_mark.description).toContain("but you can change this mark on the row.");
+    expect(Object.values(offered).some((t) => String(t.description).includes("recorded as theirs via Ask. It cannot be undone."))).toBe(true);
+  });
+
   it("offers nothing to a viewer, nor while Ask's acts are off", () => {
     const { tools } = setup();
     expect(tools({ ...joana, role: "viewer" })).toEqual({});
@@ -146,6 +156,11 @@ describe("which acts Ask may take", () => {
 
   // The model fills every field a tool has (a live run once sent `to: "none"`), so null is how it
   // leaves one out: a field it may leave out takes null too, and its describe says what null means.
+  // D-181 rule 12: AI never decides a gate. Marking many gates met is a card the person presses, as one gate's record is.
+  it("never runs a gate decision itself, one gate or many", () => {
+    for (const name of ["gate_record", "gate_record_suggested"]) expect(actWay(definitions().find((d) => d.name === name)!), name).not.toBe("runs");
+  });
+
   it("lets the model leave out a field with null wherever it may leave it out", () => {
     // What null means, not a bare mention: "or null for the newest", "null when it is", "Null only with `to`".
     const saysNull = /\b(?:or\s+)?null\s+(?:for|to|when|if|only|means)\b/i;
@@ -203,7 +218,10 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   requirement_add: { row: "the new requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_add_passage: { row: "the new row", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_edit: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  answer_field_off: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
+  requirement_set_categories: { row: "the first requirement set", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_set_kinds: { row: "the first requirement marked", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  requirement_set_kinds_each: { row: "the first requirement marked", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // Its row is gone from the list once it runs, so nothing lights.
   requirement_remove: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_restore: { row: "the requirement put back", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
@@ -232,7 +250,6 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // D-209: a gate made, taken off or recategorised lands on its requirement's row.
   gate_add: { row: "the requirement made a gate", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   gate_remove: { row: "the requirement taken off the gates", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
-  gate_set_category: { row: "the gate's requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-243: a place set lands on its heading's or question's row; a confirm on the first row it placed.
   destination_set: { row: "the heading or question", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   destination_set_rows: { row: "the first row placed", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
@@ -245,6 +262,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   matrix_print: { row: "the matrix row", file: "src/components/matrix/matrix-view.tsx", mark: "data-row={r.id}" },
   matrix_unlink: { row: "the matrix row", file: "src/components/matrix/matrix-view.tsx", mark: "data-row={r.id}" },
   matrix_switch: null,
+  // D-567: rows taken off an answer land on their matrix rows, as a link taken off does.
+  answer_uncover: { row: "the matrix row", file: "src/components/matrix/matrix-view.tsx", mark: "data-row={r.id}" },
   // D-248: a read suggests places across the RFP, not on one row, so nothing lights; the rows show what it suggests.
   destinations_read: null,
   // The drafting notes are the RFP's, not a row's, so nothing lights; the Draft page shows them above the list.
@@ -256,6 +275,9 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   insights_remove_table: null,
   // A fact's owner lands on its row in the registry.
   fact_set_owner: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
+  fact_set_writer: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
+  // D-580: a deleted fact leaves its row; Undo brings the row back where it was.
+  fact_delete: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   fact_set_details: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   // A question for the buyer lands on its row on Q&A; a dropped one leaves the list, so nothing lights.
   buyer_question_add: { row: "the new question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
@@ -279,8 +301,12 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // The RFP's owners and details are its header's, not a row's, so nothing lights; the header shows them.
   rfp_assign_owner: null,
   rfp_save_details: null,
+  // D-568: a close or reopen is the whole RFP's; its header says where it stands.
+  rfp_close: null,
+  rfp_reopen: null,
   // The RFP list marks no row; the next step shows in its Next column and on the handoff card.
   rfp_set_next_step: null,
+  set_document_format: null,
   // No page marks a person's or a subject area's row yet, so these light nothing; Today and People show the change.
   person_set_away: null,
   directory_name_person: null,
@@ -296,6 +322,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   area_rename: null,
   // A library act lands on the Library, on the entry's row.
   library_entry_set_owner: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  library_entry_set_writer: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_set_tags: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_set_type: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_accept_suggestions: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },

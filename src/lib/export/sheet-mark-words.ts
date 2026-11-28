@@ -22,6 +22,25 @@ export type SheetMark = (typeof SHEET_MARK)[number];
 export const MARK_WORDS: Record<SheetMark, string> = { partial: "Yes, partly", fully: "Yes, fully", no: "No" };
 export const SHEET_MARKS: SheetMark[] = ["partial", "fully", "no"];
 
+/** The marks this row's sheet has, in the buyer's column order, each in the buyer's words when the reader kept them. */
+export function markChoices(m: SlotMarks): Array<{ value: SheetMark; label: string }> {
+  const col = (cell: string) => {
+    const letters = /^[A-Z]+/i.exec(cell)?.[0].toUpperCase() ?? "";
+    return [...letters].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
+  };
+  return SHEET_MARKS.flatMap((value) => {
+    const cell = m[value];
+    return cell ? [{ value, label: markWord(m, value), at: col(cell) }] : [];
+  })
+    .sort((a, b) => a.at - b.at)
+    .map(({ value, label }) => ({ value, label }));
+}
+
+/** One mark's words for this row: the buyer's header for a two-mark sheet, else Signet's words. */
+export function markWord(m: SlotMarks | null, mark: SheetMark): string {
+  return (mark !== "partial" ? m?.words?.[mark] : undefined) ?? MARK_WORDS[mark];
+}
+
 /** The words for an Additional cost answer; null is no answer yet. */
 export function costWords(c: boolean | null): string {
   return c === null ? "Not answered" : c ? "Yes" : "No";

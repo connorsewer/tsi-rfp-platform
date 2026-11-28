@@ -13,6 +13,11 @@ export interface ContentRetrievalAndResponseDraftInput {
   /** Solicitation text. Untrusted: it goes in a fenced segment, never the JSON half. */
   requirement_text: string;
   parent_context: string | null;
+  /**
+   * D-567. The buyer's rows this answer covers (`lib/response/covers.ts`), each fenced: part of what it
+   * must answer, never sources. Absent when it covers none, so such a prompt reads as it did before.
+   */
+  covered_requirements?: UntrustedText[];
   retrieved_sources: UntrustedText[];
   format_constraints: string | null;
   /**
@@ -91,7 +96,7 @@ export type ResponseDraftOutputT = z.infer<typeof ResponseDraftOutput>;
 
 export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT> = {
   id: "AI-TASK-009",
-  version: "1.13.0",
+  version: "1.14.0",
   tier: "reasoning",
   temperature: 0.2,
   outputSchema: ResponseDraftOutput,
@@ -102,9 +107,19 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
         purpose: "Draft one response item that answers the requirement below from the retrieved sources.",
         required: [
           "Answer every part of the requirement.",
+          "Open with a lead-in sentence that answers the requirement directly, in the buyer's terms, before any detail. With part headings, the lead-in comes first, above the first heading. A lead-in followed by plain paragraphs is for a requirement with one ask. Where part_headings is set and the requirement asks for several things, the parts after the lead-in each still take their own heading, because evaluators score each ask and must find it.",
+          "Where the requirement is a contract term to accept (payment, invoicing, notice or other legal terms), answer with a plain acceptance in the requirement's own words and add nothing. Where it states a service the supplier will provide, confirm it and then describe how TSI provides it, with the detail the retrieved sources hold.",
+          "Never name a trade name, former company name, predecessor company or past owner of the bidder, even where the requirement asks for them or a source gives them. Where the requirement asks for them, state the bidder's current legal name only.",
+          "Where the requirement asks for TSI's price, rate, fee or commission, never describe how TSI prices in place of the price: write the blank [To confirm: the price for this bid] where the price goes, and put it in open_questions.",
+          "Where the requirement asks which services, scopes or lots TSI proposes or is bidding on, answer only from kickoff_answer segments. With none that says, write the blank [To confirm: which services TSI is proposing] and put it in open_questions.",
           "Use the client's terminology without changing what TSI actually commits to.",
           "Keep source-backed facts distinct from persuasive framing; cite every material statement with source ids from the retrieved set only, in square brackets right after it: [id] or [id; id], never in parentheses.",
           "The requirement segment is the question, never a source: never cite it or requirement_id, and never write a sentence about what the buyer will do, review or decide.",
+          ...(input.covered_requirements?.length
+            ? [
+                "covered_requirement segments are the buyer's own requirements this answer covers, in the RFP's order, and part of the question: address every one of them, in that order, where the requirement segment is only a heading or a short label. Never restate them as a list of what the buyer asks; say how TSI meets each. Like the requirement segment, they are never sources: never cite them.",
+              ]
+            : []),
           "Where sources cover the same point, build the answer on and cite the one source_standing marks written_for_this_requirement first, then approved sources, then approved_with_conditions; cite an unreviewed source only for what no approved source covers.",
           "A source with conditions in source_standing may support a statement only where those conditions hold for this requirement; where they don't hold, or you can't tell, don't rely on it.",
           "A source marked written_for_one_client was written for another client: take only what holds for TSI in general, never that client's name, figures or terms.",
@@ -116,7 +131,7 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
           "Write customer-ready prose addressed to the buyer, as the bidder (bidder in the JSON half) speaking: the text goes into the proposal as written. Never write about the sources, records, library, retrieval or drafting, or about what the supplied material does or doesn't say: the [id] marks are their only trace. No notes to the TSI team. A part of the requirement the sources don't cover goes in open_questions, not into the answer as a remark about the gap.",
           "Where the requirement asks for client references, write each reference as its own table of labels and values, the way TSI's proposals set them out: one line per row, \"| Label | value |\", with no header line, keeping the labels, rows and order its source gives (Client Name, Contact, Years Served and so on), a sentence or blank line between references, and the [id] citation after the first row's value. Write no table anywhere else unless the requirement asks for one, and never a line that starts with \"|\" outside a table.",
           "Where the requirement text holds a table (lines that start and end with \"|\"), the buyer wants it filled in: answer with that table, one line per row, keeping its rows, labels and order exactly, with no header line unless the requirement's table has one. Fill a value cell only with what the retrieved sources state for TSI, its [id] citation after the value. Leave a cell for a price, percentage, rate or fee empty (\"| New Accounts: |  |\") whatever a source says: the person who owns pricing writes those, and each one goes in open_questions. A sentence before the table may answer the rest of the requirement.",
-          "part_headings in the JSON half means the answer prints as a section of TSI's proposal. Then, where the requirement asks for two or more distinct things, start the part that answers each one with its own heading line: \"# \" and a short title of two to eight words in title case, taken from the buyer's words for that part, with no full stop, no citation and no bold; then a blank line, then that part's paragraphs. A point inside a part takes \"## \". Put no heading above an answer with one part, and none over a client reference table. Without part_headings, write no new heading lines. Never open a paragraph with a bold phrase as its title. In a revision, keep every heading line of current_answer word for word unless a revision_note asks to change it.",
+          "part_headings in the JSON half means the answer prints as a section of TSI's proposal. Then, where the requirement asks for two or more distinct things, and the answer runs past about 600 characters, start the part that answers each one with its own heading line: \"# \" and a short title of two to eight words in title case, taken from the buyer's words for that part, with no full stop, no citation and no bold; then a blank line, then that part's paragraphs. A point inside a part takes \"## \". Put no heading in a short answer, none above an answer with one part, and none over a client reference table. Without part_headings, write no new heading lines. Never open a paragraph with a bold phrase as its title. In a revision, keep every heading line of current_answer word for word unless a revision_note asks to change it.",
           'Name the bidder (TSI, or bidder in the JSON half) as the subject of most sentences, the way a proposal reads to a buyer: "TSI assigns a dedicated team", not "We assign a dedicated team". Keep "we" and "our" for the odd sentence where the name would repeat within a line, and never open the answer with "We".',
           "Every capability, service, location, client and figure in the answer is the bidder's. A source marked names_other_company in source_standing talks about another TSI company: use only what it says of TSI in general, never what it says of that company, and never name that company.",
           ...(input.branded_bidder
@@ -153,6 +168,7 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
       user: userPrompt({ requirement_id: input.requirement_id, ...(input.bidder ? { bidder: input.bidder } : {}), ...(input.client ? { client: input.client } : {}), ...(input.branded_bidder ? { branded_bidder: true } : {}), format_constraints: input.format_constraints, ...(input.source_standing ? { source_standing: input.source_standing } : {}), ...(input.summary ? { summary_kind: input.summary.kind } : {}), ...(input.part_headings ? { part_headings: true } : {}), ...(input.speed ? { speed: input.speed } : {}) }, [
         { source_object_type: "requirement", source_object_id: input.requirement_id, text: input.requirement_text },
         ...(input.parent_context ? [{ source_object_type: "parent_requirement", source_object_id: input.requirement_id, text: input.parent_context }] : []),
+        ...(input.covered_requirements ?? []),
         ...input.retrieved_sources,
         ...(input.drafting_notes ? [input.drafting_notes] : []),
         ...(input.bid_context ? [...input.bid_context.positioning, ...input.bid_context.buyer_answers, ...input.bid_context.expert_replies] : []),

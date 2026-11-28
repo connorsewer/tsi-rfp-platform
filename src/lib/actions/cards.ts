@@ -655,6 +655,8 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   plan_sort_forms: (r) => r && `/rfps/${r}/plan`,
   plan_move_form: (r) => r && `/rfps/${r}/plan`,
   plan_save_kickoff_answers: (r) => r && `/rfps/${r}/plan`,
+  // D-558: Undo of Confirm tier and plan lands where the tier and plan are confirmed again.
+  plan_unconfirm: (r) => r && `/rfps/${r}/plan`,
   // Every plan asks them, so they land on the list of RFPs, as the act refreshes.
   plan_set_kickoff_questions: () => "/rfps",
   // D-304: the reminder rests on Today, where its row is.
@@ -663,6 +665,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   fact_place_change: () => "/content/facts",
   fact_value_remove: () => "/content/facts",
   fact_request_decide: () => "/content/facts",
+  fact_request_undo: () => "/content/facts",
   fact_dismiss_proposal: () => "/content/facts",
   fact_wording_undo: () => "/content/facts",
   proposal_save_choices: (r) => r && `/rfps/${r}/drafting/proposal`,
@@ -697,6 +700,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   requirement_read_coverage: (r) => r && `/rfps/${r}/requirements`,
   requirement_set_levels: (r) => r && `/rfps/${r}/requirements`,
   gate_make_one_choice_undo: (r) => r && `/rfps/${r}/requirements`,
+  gate_record_suggested_undo: (r) => r && `/rfps/${r}/requirements`,
   answer_send_back: (r) => r && `/rfps/${r}/drafting`,
   buyer_questions_suggest: (r) => r && `/rfps/${r}/qa`,
   rfp_create: () => "/rfps",
@@ -739,6 +743,8 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   final_qa_start: (r) => r && `/rfps/${r}/review/final-qa`,
   response_read_again: (r) => r && `/rfps/${r}/review/final-qa`,
   placements_suggest: (r) => r && `/rfps/${r}/submission`,
+  // D-572: a receipt put back shows on the Checklist's Receipt card.
+  submission_receipt_put_back: (r) => r && `/rfps/${r}/submission`,
   debrief_record: (r) => r && `/rfps/${r}/submission/debrief`,
   debrief_edit: (r) => r && `/rfps/${r}/submission/debrief`,
   debrief_mark_answer: (r) => r && `/rfps/${r}/submission/debrief`,

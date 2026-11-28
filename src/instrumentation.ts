@@ -34,7 +34,13 @@ export async function register() {
   // The answers' fact links are kept on every write; this check, at start and every fifteen
   // minutes, records a failure naming any it had to bring up to date. FACT_LINKS_CHECK=off stops it.
   if (process.env.FACT_LINKS_CHECK !== "off") {
-    const { checkFactLinks } = await import("@/lib/library/fact-links");
+    const [{ checkFactLinks }, { bringReadsUpToRules }] = await Promise.all([import("@/lib/library/fact-links"), import("@/lib/library/facts-refilter")]);
+    // D-551: stored facts reads made under older rules are filtered again first, with their links, so the check finds nothing to fix.
+    try {
+      bringReadsUpToRules(getDb());
+    } catch (err) {
+      log.error("facts_check", "stored reads were not brought up to the facts rules", { err });
+    }
     every("fact-links", 0, 15 * 60_000, () => checkFactLinks(getDb()));
   }
   // D-103: agent routines tick once a minute, and only while AGENT_ACCESS is on.
@@ -57,6 +63,14 @@ export async function register() {
   // The nightly retention purge, queued after 4 a.m. on the team's clock. Imported here,
   // inside the Node-only branch, so the edge build never traces better-sqlite3.
   scheduleRetention(await import("@/lib/retention/purge"), getDb);
+  // The Library Inbox's matches are kept in the database; work out the ones it lacks in the background, so the first
+  // pages after a deploy read them instead of working out every candidate inside a request.
+  setTimeout(() => {
+    void import("@/lib/library/inbox")
+      .then(({ warmInboxMatches }) => warmInboxMatches(getDb()))
+      .then((n) => n && log.info("library", "inbox matches worked out at start", { items: n }))
+      .catch((err) => log.error("library", "inbox matches warm-up failed", { err }));
+  }, 2_000).unref();
   // D-386: a program the app starts that the image lacks fails only when someone uses that feature, so say it at start.
   setTimeout(() => {
     void import("@/lib/shell/outside-programs").then(({ missingPrograms }) => {

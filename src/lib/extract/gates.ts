@@ -204,10 +204,17 @@ export interface DecideGateInput {
   notes?: string;
   /** Ties several dispositions recorded in one act together (Today's "record the likely passes"). Defaults to the RFP id. */
   correlation_id?: string;
-  /** D-271: recorded because every expert asked said TSI meets it, not on the gate form. */
-  source?: "experts";
+  /**
+   * D-271: "experts", recorded because every expert asked said TSI meets it, not on the gate form. Upload-to-draft P2b:
+   * "start_suggested", a person's one press on Start that marks the gates Signet suggested as met (gate-suggested.ts).
+   */
+  source?: "experts" | "start_suggested";
   /** D-402: on a one-choice gate the experts passed, the choice row id they named. */
   choice?: string;
+  /** D-545: recorded because its row came off the list (Remove, join); the row's id, so Undo of the removal finds it. */
+  with_row?: string;
+  /** D-545: Undo of that removal puts back the decision the gate had, under its own decider and time. */
+  restore?: { decided_by: string | null; decided_at: string | null; decision_notes: string | null };
 }
 
 export interface DecideGateResult {
@@ -226,8 +233,9 @@ export function decideGate(db: Db, input: DecideGateInput): DecideGateResult {
   if (!gate) return { ok: false, error: "That gate is gone." };
 
   const now = new Date().toISOString();
+  const set = input.restore ?? { decided_by, decided_at: now, decision_notes: input.notes?.trim() || null };
   db.update(requirement_gates)
-    .set({ final_disposition: input.final_disposition, decided_by, decided_at: now, decision_notes: input.notes?.trim() || null })
+    .set({ final_disposition: input.final_disposition, ...set })
     .where(eq(requirement_gates.gate_id, gate.gate_id))
     .run();
 
@@ -242,7 +250,16 @@ export function decideGate(db: Db, input: DecideGateInput): DecideGateResult {
     previous_state: gate.final_disposition,
     new_state: input.final_disposition,
     reason: input.notes?.trim() || null,
-    metadata: { gate_category: gate.gate_category, system_classification: gate.system_classification, ...(input.source ? { source: input.source } : {}), ...(input.choice ? { choice: input.choice } : {}) },
+    metadata: {
+      gate_category: gate.gate_category,
+      system_classification: gate.system_classification,
+      ...(input.source ? { source: input.source } : {}),
+      ...(input.choice ? { choice: input.choice } : {}),
+      ...(input.with_row ? { with_row: input.with_row } : {}),
+      // What the gate had before, so an Undo puts back its decider, time and notes too (D-545 removal; Start's press).
+      ...(input.with_row || input.source === "start_suggested" ? { was: { decided_by: gate.decided_by, decided_at: gate.decided_at, decision_notes: gate.decision_notes }, decided_at: set.decided_at } : {}),
+      ...(input.restore ? { restored: true } : {}),
+    },
   });
 
   return { ok: true, previous: gate.final_disposition };

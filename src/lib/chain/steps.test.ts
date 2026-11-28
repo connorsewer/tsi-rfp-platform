@@ -6,7 +6,7 @@ import { generateDecisionPackage } from "@/lib/decide/package";
 import { recordBidDecision } from "@/lib/decide/decision";
 import { assignTier } from "@/lib/decide/tier";
 import { createDecideStubGateway, stubPackage } from "@/lib/decide/stub-gateway";
-import { chainStatus } from "./status";
+import { chainProgress, chainStatus } from "./status";
 import { interruptStale, STALE_MS } from "./queue";
 import { continueChain, dismissStep, latestStepJob, readLibraryAgainIfOnFile, readyToStart, retryStep, startStep } from "./steps";
 import { recordEvent } from "@/lib/domain/events";
@@ -14,6 +14,7 @@ import { workingWords } from "./status-words";
 import { createExtractStubGateway } from "@/lib/extract/stub-gateway";
 import { markPackageReady } from "@/lib/extract/run";
 import { chargeTo } from "@/lib/domain/charge";
+import { teamViewer } from "@/lib/today/viewer";
 
 const DEADLINE = "2026-11-20T17:00:00.000Z";
 
@@ -56,7 +57,10 @@ describe("the AI chain (D-067)", () => {
     const first = startStep(db, gateway, rfp_id, "decision_package");
     expect(first.ok).toBe(true);
     expect(startStep(db, gateway, rfp_id, "decision_package")).toEqual({ ok: false, message: "The decision package is already running." });
-    expect(chainStatus(db, rfp_id, "nikki.parker").running?.kind).toBe("decision_package");
+    expect(chainStatus(db, rfp_id, teamViewer()).running?.kind).toBe("decision_package");
+    // D-557: the stage bar's poll reads the same line without the acts.
+    const { waiting: _waiting, ...line } = chainStatus(db, rfp_id, teamViewer());
+    expect(chainProgress(db, rfp_id)).toEqual(line);
     await settle(db, rfp_id);
     const job = latestStepJob(db, rfp_id, "decision_package")!;
     expect(job.status).toBe("succeeded");
@@ -128,7 +132,7 @@ describe("the AI chain (D-067)", () => {
     // Tier suggestion runs from pursue approved; here it can't, so its job fails with the reason.
     startStep(db, gateway, rfp_id, "tier_recommendation");
     await settle(db, rfp_id);
-    const status = chainStatus(db, rfp_id, "nikki.parker");
+    const status = chainStatus(db, rfp_id, teamViewer());
     expect(status.failed?.kind).toBe("tier_recommendation");
     expect(status.failed?.message).toMatch(/tier recommendation/i);
   });
@@ -140,7 +144,7 @@ describe("the AI chain (D-067)", () => {
     await settle(db, rfp_id);
     const failed = latestStepJob(db, rfp_id, "tier_recommendation")!;
     // A day later it is still there.
-    expect(chainStatus(db, rfp_id, "nikki.parker", new Date(Date.now() + 86_400_000)).failed?.job_id).toBe(failed.job_id);
+    expect(chainStatus(db, rfp_id, teamViewer(), new Date(Date.now() + 86_400_000)).failed?.job_id).toBe(failed.job_id);
 
     // Retry runs it again; it fails again, so the newer failure is the one on the line.
     expect(retryStep(db, gateway, rfp_id, failed.job_id, "nikki.parker").ok).toBe(true);
@@ -153,7 +157,7 @@ describe("the AI chain (D-067)", () => {
     expect(retryStep(db, gateway, rfp_id, failed.job_id, "nikki.parker").ok).toBe(false);
 
     expect(dismissStep(db, rfp_id, again.job_id, "nikki.parker").ok).toBe(true);
-    expect(chainStatus(db, rfp_id, "nikki.parker").failed).toBeNull();
+    expect(chainStatus(db, rfp_id, teamViewer()).failed).toBeNull();
     expect(latestStepJob(db, rfp_id, "tier_recommendation")!.payload).toMatchObject({ dismissed_by: "nikki.parker" });
   });
 
@@ -173,26 +177,26 @@ describe("the AI chain (D-067)", () => {
 
     // Had it been closed, Retry runs it rather than saying it already ran.
     db.update(jobs).set({ status: "failed", error: "The site restarted while this ran. Run it again.", finished_at: new Date().toISOString() }).where(eq(jobs.job_id, stopped.job_id)).run();
-    expect(chainStatus(db, rfp_id, "nikki.parker").failed?.job_id).toBe(stopped.job_id);
+    expect(chainStatus(db, rfp_id, teamViewer()).failed?.job_id).toBe(stopped.job_id);
     expect(retryStep(db, gateway, rfp_id, stopped.job_id, "nikki.parker")).toMatchObject({ ok: true });
     await settle(db, rfp_id);
     expect(latestStepJob(db, rfp_id, "extraction")!.status).toBe("succeeded");
-    expect(chainStatus(db, rfp_id, "nikki.parker").failed?.kind).not.toBe("extraction");
+    expect(chainStatus(db, rfp_id, teamViewer()).failed?.kind).not.toBe("extraction");
   });
 
   it("a stopped extraction leaves the line once Read the RFP again has finished since", () => {
     const { db, rfp_id } = setup();
     const at = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
     const stopped = db.insert(jobs).values({ kind: "extraction", rfp_id, correlation_id: "e", status: "failed", error: "The site restarted while this ran. Run it again.", created_at: at(30), finished_at: at(29) }).returning().get();
-    expect(chainStatus(db, rfp_id, "nikki.parker").failed?.job_id).toBe(stopped.job_id);
+    expect(chainStatus(db, rfp_id, teamViewer()).failed?.job_id).toBe(stopped.job_id);
     // Read this file read one file only: the stopped read still says so.
     db.insert(jobs).values({ kind: "reread", rfp_id, correlation_id: "f", status: "succeeded", payload: { package_item_id: "one-file" }, created_at: at(20), finished_at: at(15) }).run();
-    expect(chainStatus(db, rfp_id, "nikki.parker").failed?.job_id).toBe(stopped.job_id);
+    expect(chainStatus(db, rfp_id, teamViewer()).failed?.job_id).toBe(stopped.job_id);
     db.insert(jobs).values({ kind: "reread", rfp_id, correlation_id: "r", status: "succeeded", created_at: at(10), finished_at: at(5) }).run();
-    expect(chainStatus(db, rfp_id, "nikki.parker").failed).toBeNull();
+    expect(chainStatus(db, rfp_id, teamViewer()).failed).toBeNull();
     // A later Read this file doesn't bring it back.
     db.insert(jobs).values({ kind: "reread", rfp_id, correlation_id: "g", status: "succeeded", payload: { package_item_id: "one-file" }, created_at: at(4), finished_at: at(3) }).run();
-    expect(chainStatus(db, rfp_id, "nikki.parker").failed).toBeNull();
+    expect(chainStatus(db, rfp_id, teamViewer()).failed).toBeNull();
   });
 
   it("drafting runs and answer checks are on the same line", () => {
@@ -200,7 +204,7 @@ describe("the AI chain (D-067)", () => {
     const at = new Date().toISOString();
     db.insert(jobs).values({ kind: "drafting", rfp_id, correlation_id: "d", status: "running", progress: 0.25, progress_message: "3 of 12 drafted", payload: { queued: 12 }, started_at: at, heartbeat_at: at }).run();
     for (const id of ["a", "b"]) db.insert(jobs).values({ kind: "checks", rfp_id, correlation_id: id, status: "queued", payload: { response_item_id: id } }).run();
-    const status = chainStatus(db, rfp_id, "nikki.parker");
+    const status = chainStatus(db, rfp_id, teamViewer());
     expect(status.drafting).toBe("Drafting 12 answers, 3 done");
     expect(status.checking).toBe(2);
     expect(workingWords(status)).toBe("Drafting 12 answers, 3 done · Checking 2 answers");

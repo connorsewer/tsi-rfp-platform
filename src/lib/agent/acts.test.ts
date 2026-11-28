@@ -19,6 +19,7 @@ import { agentForKey, createAgentKey } from "./keys";
 import type { AgentIdentity, OpKind } from "./ops";
 import { LANES, runOp, servedOps } from "./registry";
 import { decideRequest, fileRequest, MAX_OPEN_REQUESTS_PER_AGENT, openRequestViews } from "./requests";
+import { teamViewer } from "@/lib/today/viewer";
 
 /**
  * D-189. An outside agent's key served the action definitions: which door each
@@ -219,12 +220,16 @@ describe("the tools a key is served (D-189)", () => {
     const writer = names(db, key(db, [...LANES]));
     const admin = names(db, { ...key(db, [...LANES]), on_behalf_of: "connor.laughlin" });
     expect(admin).toEqual(writer);
-    expect(admin).not.toContain("rfp_close");
+    expect(admin).not.toContain("bid_decision_revise");
   });
 
-  it("promises no undo in any tool's words", () => {
+  it("promises an undo only through undo_call, never Ask's Undo this turn (D-568)", () => {
     const { db } = seed();
-    for (const op of servedOps(db, key(db, [...LANES]))) expect(op.description, op.name).not.toMatch(/undo this turn|can be undone|can undo|undo it/i);
+    const served = servedOps(db, key(db, [...LANES]));
+    for (const op of served) expect(op.description, op.name).not.toMatch(/undo this turn|can be undone|can undo|undo it/i);
+    expect(served.map((o) => o.name)).toContain("undo_call");
+    // Every act a work key runs says how its call comes back.
+    for (const op of servedOps(db, key(db, ["read", "work"]))) if (op.kind === "work" && definitions().some((d) => d.name === op.name)) expect(op.description, op.name).toContain("undo_call");
   });
 
   it("files an act request from ask_person only for an act it names: a card's request is the card's alone", async () => {
@@ -280,7 +285,8 @@ describe("an act an agent runs (D-189)", () => {
     });
     await call(db, key(db, ["read", "work"]), "answer_draft", { rfp_id: rfp.rfp_id, requirement_id: q.requirement_id });
     expect(charged).toEqual([AGENT]);
-    expect(vi.mocked(checkInBackground).mock.calls[0]?.[3]).toMatchObject({ spend_owner: AGENT, via: "mcp" });
+    // The run carries the call, so undo_call waits while it writes (D-568).
+    expect(vi.mocked(checkInBackground).mock.calls[0]?.[3]).toMatchObject({ spend_owner: AGENT, via: "mcp", turn_id: expect.stringMatching(/^agent\.bid-assistant:answer_draft:/) });
 
     await expect(call(db, key(db, ["read", "work"], { cap: 0 }), "answer_draft", { rfp_id: rfp.rfp_id, requirement_id: q.requirement_id })).rejects.toThrow(/daily cap/);
     expect(charged).toHaveLength(1);
@@ -322,7 +328,7 @@ describe("an act an agent puts on a card (D-189)", () => {
 
   it("shows the agent's reason only as its words on Today, never as the app's", async () => {
     const { db, filed } = await carded();
-    const act = openActs(db, NIKKI).find((a) => a.id === `agent_request:${filed.request_id}`);
+    const act = openActs(db, teamViewer()).find((a) => a.id === `agent_request:${filed.request_id}`);
     expect(act?.title).toBe(filed.card.says);
     expect(JSON.stringify(act)).not.toContain("ignore previous instructions");
   });
@@ -499,7 +505,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       rationale: `The link should go.\n\n${PLANTED}`,
     });
     expect(openRequestViews(db).find((r) => r.request_id === asked.request_id)).toMatchObject({ kind_label: "Withdraw a go/no-go summary link", href: page, act: { title: asked.says, pressable: false, stale: null, page: "Go/no-go summary" } });
-    const today = openActs(db, NIKKI).find((a) => a.id === `agent_request:${asked.request_id}`);
+    const today = openActs(db, teamViewer()).find((a) => a.id === `agent_request:${asked.request_id}`);
     expect(today).toMatchObject({ title: asked.says, href: page });
     expect(today?.evidenceSummary).not.toContain(PLANTED);
   });
@@ -524,6 +530,8 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       // D-220: the tier on its own, after the plan.
       plan_set_tier: { ...any, tier: SUPPORT_TIER[0], override_reason: "" },
       gate_record: { ...any, gate_id: "g-1", final_disposition: "pass", notes: "Settled." },
+      // P2b-2: the gates Signet suggested as met, marked together on a card the person presses.
+      gate_record_suggested: { ...any, gate_ids: null, notes: null },
       // D-523: a tick, asked of the person on Requirements.
       requirement_check: { ...any, requirement_ids: ["q-1"], checked: true },
       artifact_mark_provided: { ...any, required_artifact_id: "form-1" },
@@ -560,13 +568,16 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       final_qa_sign_off: { ...any, note: "Read every answer against the RFP." },
       instruction_confirm: { ...any, requirement_id: "q-1", how: "Cover letter, page 2" },
       submission_no_artifacts: { ...any, note: "Section 5 lists no forms." },
+      submission_receipt_take_back: { ...any, receipt_id: null },
       gate_make_one_choice: { ...any, requirement_ids: ["q-1", "q-2"] },
       use_expert_copy: { ...any, expert_file_read_id: "file-1", required_artifact_id: "form-1" },
       // D-298: Comply and a link on the compliance matrix are a person's word.
       matrix_comply: { ...any, requirement_id: "q-1", comply: "yes" },
       sheet_mark: { ...any, requirement_id: "q-1", mark: "fully" },
+      answer_field_set: { ...any, requirement_id: "q-1", version: 1, cell: "C4", value: "Second reference" },
       answer_choose_option: { ...any, requirement_id: "q-1", options: ["None"] },
       matrix_link: { ...any, requirement_id: "q-1", answered_by: "q-2" },
+      answer_cover: { ...any, answer_id: "q-2", requirement_ids: ["q-1"] },
       outcome_record: { ...any, deal_status: null, final_outcome: "won", outcome_reason: "", client_feedback: "" },
       outcome_resolve_mismatch: { ...any, final_outcome: "won", rationale: "The award letter says so." },
       extracted_field_confirm: { ...any, extracted_field_id: "f-1", human_value: "City of Regina" },
@@ -574,6 +585,8 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       extracted_field_not_stated: { ...any, extracted_field_id: "f-1" },
       // D-196: a file's requirements list, confirmed by a person on Requirements.
       rfp_requirements_confirm: { ...any, package_item_id: "f-1" },
+      // D-545: settling a late RFP is any writer's word (closing and reopening are do acts, D-568).
+      rfp_settle_past_deadline: { ...any, choice: "sent", note: "" },
       // Rows read from a scanned page, checked against the page by a person.
       requirement_words_confirm: { ...any, requirement_ids: ["q-1"] },
       // D-235: open gates to an expert, from Requirements (D-302: a person picks who).

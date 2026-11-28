@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { defineAction } from "@/lib/actions/define";
 import { refusal } from "@/lib/actions/refusals";
@@ -6,21 +6,23 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { allowanceUsedUp } from "@/lib/ask/spend";
 import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import { startStep } from "@/lib/chain/steps";
+import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { GATE_FINAL_DISPOSITION, MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
 import { REQUIREMENT_CATEGORIES } from "./details";
 import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, chooseArtifactExhibit, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { undoExpertCopy, putExpertCopy } from "@/lib/review/expert-copy";
-import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
-import { putBackRow, unjoinRows, unsplitRow } from "./requirement-undo";
+import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementCategories, changeRequirementKindsEach, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
+import { putBackRow, unjoinRows, unmarkKinds, unsplitRow } from "./requirement-undo";
 import { takeOffList, undoTakeOff } from "./not-in-new-version";
 import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
 import { addPassageRow } from "./add-passage";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
-import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
+import { markGate, unmarkGate } from "./gate-mark";
 import { makeOneGate, separateGates } from "./gate-group";
-import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
+import { decideGate, type GateFinalDisposition } from "./gates";
+import { recordSuggestedGates, unrecordSuggestedGates } from "./gate-suggested";
 import { confirmList } from "./list-confirm";
 import { confirmDestinations, undoConfirm, DESTINATION_WORDS, readPlaces, setDestination, setDestinations, undoPlacesRead, undoSetDestinations } from "./destinations";
 import { ANSWER_DESTINATION, HEADING_PRINT } from "@/lib/domain/enums";
@@ -44,7 +46,6 @@ const rfp_id = z.string().min(1).describe("The RFP's id.");
 const requirement_id = z.string().min(1).describe("The requirement's id, from the RFP's Requirements page.");
 const required_artifact_id = z.string().min(1).describe("The form or exhibit's id, from the RFP's Requirements page on ?filter=artifacts.");
 const gate_id = z.string().min(1).describe("The gate's id, from its row's gate on the RFP's Requirements page (?filter=gates lists every gate).");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 /** The RFP's pages and Today, which lists the questions and gates waiting on someone. */
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 
@@ -88,7 +89,6 @@ export const REQUIREMENT_ACTIONS = {
     ],
     form: "gate",
     preview: (i, { db }) => P.gatePreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       if (!GATE_FINAL_DISPOSITION.includes(i.final_disposition as GateFinalDisposition)) return { ok: false, message: "Choose a decision." };
@@ -113,10 +113,8 @@ export const REQUIREMENT_ACTIONS = {
     input: z.object({
       rfp_id,
       requirement_id,
-      gate_category: z.string().nullish().describe(`The gate's category, one of ${REQUIREMENT_CATEGORIES.join(", ")}, or null for the requirement's own category.`),
     }),
     preview: (i, { db }) => P.gateMarkPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => markGate(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -131,7 +129,6 @@ export const REQUIREMENT_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, gate_id }),
     preview: (i, { db }) => P.gateUnmarkPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => unmarkGate(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -158,7 +155,6 @@ export const REQUIREMENT_ACTIONS = {
     }),
     preview: (i, { db }) => P.oneGatePreview(db, i),
     person: [],
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }) => makeOneGate(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -175,24 +171,8 @@ export const REQUIREMENT_ACTIONS = {
     back: { act: "gate_make_one_choice" },
     input: z.object({ rfp_id, gate_id }),
     preview: (i, { db }) => P.separateGatesPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => separateGates(db, { ...i, actor_id: principal.actor_id }),
-  }),
-
-  /** D-209: a gate's category, the system's or a person's. */
-  gate_set_category: defineAction({
-    name: "gate_set_category",
-    title: "Change a gate's category",
-    describe: "Changes the category of a gate, such as insurance, licensing or security.",
-    class: "do",
-    who: "writer",
-    undo: "reversed",
-    input: z.object({ rfp_id, gate_id, gate_category: z.string().describe(`One of ${REQUIREMENT_CATEGORIES.join(", ")}.`) }),
-    preview: (i, { db }) => P.gateCategoryPreview(db, i),
-    rfp: onRfp,
-    refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => setGateCategory(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /** D-243: where a heading's questions, or one question's answer, go; null hands it back to its heading or the suggestion. */
@@ -212,7 +192,6 @@ export const REQUIREMENT_ACTIONS = {
         .describe(`One of ${ANSWER_DESTINATION.map((d) => `${d} (${DESTINATION_WORDS[d]})`).join(", ")}; null hands the row back to its heading's place or the suggestion.`),
     }),
     preview: (i, { db }) => P.destinationPreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => setDestination(db, principal, i),
   }),
 
@@ -233,7 +212,6 @@ export const REQUIREMENT_ACTIONS = {
         .describe(`One of ${ANSWER_DESTINATION.map((d) => `${d} (${DESTINATION_WORDS[d]})`).join(", ")}; null hands each row back to its heading's place or the suggestion.`),
     }),
     preview: (i, { db }) => P.destinationRowsPreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }) => setDestinations(db, principal, i),
   }),
 
@@ -246,7 +224,6 @@ export const REQUIREMENT_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, batch: z.string().min(1) }),
-    rfp: onRfp,
     run: (i, { db, principal }) => undoSetDestinations(db, principal, i),
   }),
 
@@ -267,7 +244,6 @@ export const REQUIREMENT_ACTIONS = {
         .describe(`One of ${HEADING_PRINT.map((p) => `${p} (${PRINT_WORDS[p]})`).join(", ")}; null hands the heading back to the suggestion.`),
     }),
     preview: (i, { db }) => P.headingPrintPreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => setHeadingPrint(db, principal, i),
   }),
 
@@ -285,7 +261,6 @@ export const REQUIREMENT_ACTIONS = {
       print: z.boolean().describe("True includes the question's words above its answer (the usual); false leaves them out, and writers still see them in Signet."),
     }),
     preview: (i, { db }) => P.questionPrintPreview(db, i),
-    rfp: onRfp,
     // Its card lands on Requirements, where the question's row is; the RFP's layout refreshes Draft and Writing too.
     refresh: (i) => [`/rfps/${i.rfp_id}/requirements`, `/rfps/${i.rfp_id}`],
     run: (i, { db, principal }): Said => setQuestionPrint(db, principal, i),
@@ -304,7 +279,6 @@ export const REQUIREMENT_ACTIONS = {
       requirement_ids: z.array(z.string()).nullish().describe("Headings or questions to confirm, each heading with the rows under it, or null for every row on the RFP."),
     }),
     preview: (i, { db }) => P.destinationsConfirmPreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }) => confirmDestinations(db, principal, i),
   }),
 
@@ -316,7 +290,6 @@ export const REQUIREMENT_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, requirement_ids: z.array(z.string()).max(5000) }),
-    rfp: onRfp,
     run: (i, { db, principal }) => undoConfirm(db, principal, i),
   }),
 
@@ -333,7 +306,6 @@ export const REQUIREMENT_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id }),
     preview: (i, { db }) => P.destinationsReadPreview(db, i),
-    rfp: onRfp,
     run: async (i, { db, principal, gateway }) => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       const r = await readPlaces(db, await gatewayOf(gateway), i.rfp_id, principal.correlation_id, principal);
@@ -349,42 +321,48 @@ export const REQUIREMENT_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, ai_run_id: z.string().min(1) }),
-    rfp: onRfp,
     run: (i, { db, principal }) => undoPlacesRead(db, principal, i),
   }),
 
   /**
-   * Accept the system's pass suggestion for several gates at once, with one rationale the person
-   * wrote for all of them. Each gate is still decided through `decideGate`, so each gets its own
-   * disposition and its own event under the person's name. Only gates the system suggested as pass
-   * qualify: anything else needs its own reason.
+   * Upload-to-draft P2b-2: the gates Signet suggested as met, marked in one press under the person's name (Start's gates
+   * card, Today and the Gates filter). Notes are optional (D-545: a record, never a stop). Undo goes gate by gate.
    */
-  gate_record_passes: defineAction({
-    name: "gate_record_passes",
-    title: "Record the suggested passes",
-    class: "line",
+  gate_record_suggested: defineAction({
+    name: "gate_record_suggested",
+    title: "Mark the gates Signet suggested as met",
+    describe: "Marks the gates Signet suggested as met on an RFP, or the ones named, as met under the person's name; each gate is its own record.",
+    // D-181 rule 12: AI never decides a gate. Ask puts the press on a card the person presses, as Start's gates card is.
+    class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, gate_ids: z.array(z.string()), notes: z.string() }),
-    rfp: onRfp,
+    back: { act: "gate_record_suggested_undo" },
+    input: z.object({
+      rfp_id,
+      gate_ids: z.array(z.string().min(1)).nullish().describe("Only these gates, by id from the RFP's Requirements page on ?filter=gates, or null for every open gate Signet suggested as met."),
+      notes: z.string().nullish().describe("The person's own words on how they checked, or null when they gave none; each gate then says Signet suggested it."),
+    }),
+    preview: (i, { db }) => P.suggestedGatesPreview(db, { rfp_id: i.rfp_id, gate_ids: i.gate_ids ?? undefined, notes: i.notes ?? undefined }),
+    // The notes are the person's own words, written on the card if they write any.
+    person: [{ name: "notes", label: "Notes (optional)" }],
     refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => {
-      const gate_ids = [...new Set(i.gate_ids.filter(Boolean))];
-      if (gate_ids.length === 0) return { ok: false, message: "Choose at least one gate." };
-      if (!i.notes.trim()) return { ok: false, message: "Say how they were decided. The reason stays on every gate with your name." };
-      const rows = db.select().from(requirement_gates).where(inArray(requirement_gates.gate_id, gate_ids)).all();
-      if (rows.length !== gate_ids.length || rows.some((g) => g.rfp_id !== i.rfp_id)) return { ok: false, message: "One of those gates is gone. Reload and try again." };
-      if (rows.some((g) => g.system_classification !== "pass_candidate")) return { ok: false, message: "Only gates suggested as pass can be recorded together. Decide the others one at a time." };
-      if (rows.some((g) => g.final_disposition !== "unresolved")) return { ok: false, message: "Someone already decided one of those gates. Reload and try again." };
-      let recorded = 0;
-      const correlation_id = `${GATE_BATCH_PREFIX}${i.rfp_id}-${Date.now()}`;
-      for (const gate_id of gate_ids) {
-        const result = decideGate(db, { gate_id, final_disposition: "pass", decided_by: principal.actor_id, notes: i.notes, correlation_id });
-        if (!result.ok) return { ok: false, message: `${recorded} recorded, then: ${result.error ?? "a decision failed."}` };
-        recorded += 1;
-      }
-      return { ok: true, message: `${recorded} ${recorded === 1 ? "gate" : "gates"} recorded as pass.` };
-    },
+    run: (i, { db, principal }): Said => recordSuggestedGates(db, { rfp_id: i.rfp_id, gate_ids: i.gate_ids ?? undefined, notes: i.notes ?? undefined, actor_id: principal.actor_id }),
+  }),
+
+  /** Upload-to-draft P2b-2: that press taken back from its Undo on a page, gate by gate; a gate changed since stays. */
+  gate_record_suggested_undo: defineAction({
+    name: "gate_record_suggested_undo",
+    title: "Undo marking the suggested gates",
+    describe: "Puts back the gates one press marked met together, each as it was; a gate someone changed since stays as it is.",
+    lasting: "The gates stay as they are now until someone marks them again.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    back: { act: "gate_record_suggested" },
+    input: z.object({ rfp_id, batch: z.string().min(1).describe("The press's batch, from the result of gate_record_suggested in this conversation or the gates card's Undo; never guess it.") }),
+    preview: (i, { db }) => P.suggestedGatesUndoPreview(db, i),
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => unrecordSuggestedGates(db, principal, i),
   }),
 
   /** D-021: the library's current file for a required form. Refuses expired or replaced files. */
@@ -397,7 +375,6 @@ export const REQUIREMENT_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, required_artifact_id, content_item_id: z.string().min(1).describe("The library file's id, from the form's line on Requirements (library_has).") }),
     preview: (i, { db }) => P.attachFilePreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => attachLibraryDocument(db, { ...i, actor_id: principal.actor_id }),
   }),
 
@@ -418,7 +395,6 @@ export const REQUIREMENT_ACTIONS = {
       exhibit_id: z.string().min(1).describe("The RFP exhibit file the person named, by its id from Exhibits. When they named none, ask which file first; never choose one by its name."),
     }),
     preview: (i, { db }) => P.chooseFilePreview(db, i),
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/plan`, `/rfps/${i.rfp_id}/requirements`, `/rfps/${i.rfp_id}/export`],
     run: (i, { db, principal }): Said => chooseArtifactExhibit(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -436,7 +412,6 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.markProvidedPreview(db, i),
     // The press is the person's word; there is nothing else for them to fill.
     person: [],
-    rfp: onRfp,
     run: (i, { db, principal }): Said => markArtifactProvided(db, { ...i, actor_id: principal.actor_id }),
   }),
 
@@ -449,7 +424,6 @@ export const REQUIREMENT_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, required_artifact_id }),
     preview: (i, { db }) => P.clearPreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => clearArtifact(db, { ...i, actor_id: principal.actor_id }),
   }),
 
@@ -473,7 +447,6 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.expertCopyPreview(db, i),
     // The press is the person's word that this is the form; there is nothing else for them to fill.
     person: [],
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/requirements`, `/rfps/${i.rfp_id}/exhibits`, `/rfps/${i.rfp_id}/content/review`],
     run: (i, { db, principal }) => putExpertCopy(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -487,7 +460,6 @@ export const REQUIREMENT_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, batch: z.string().min(1) }),
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/requirements`, `/rfps/${i.rfp_id}/exhibits`, `/rfps/${i.rfp_id}/content/review`],
     run: (i, { db, principal }): Said => undoExpertCopy(db, principal, i),
   }),
@@ -506,7 +478,6 @@ export const REQUIREMENT_ACTIONS = {
       content_item_ids: z.array(z.string().min(1)).min(1).describe("Each person's file id, from the form's line on Requirements (people_files.on_file)."),
     }),
     preview: (i, { db }) => P.attachPeoplePreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => attachKeyPersonnel(db, { ...i, actor_id: principal.actor_id }),
   }),
 
@@ -524,7 +495,6 @@ export const REQUIREMENT_ACTIONS = {
       question_print: z.boolean().nullish().describe("For a question: false leaves its words out of the Word response, so only its answer is included (a place for text under a heading); true, or null for the usual, includes them."),
     }),
     preview: (i, { db }) => P.addPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => addRequirement(db, { ...i, actor_id: principal.actor_id, after: i.after ?? null }),
   }),
@@ -539,7 +509,6 @@ export const REQUIREMENT_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, passage_id: z.string().min(1).describe("The passage's id, from the RFP's Requirements page (not_listed).") }),
     preview: (i, { db }) => P.addPassagePreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => addPassageRow(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -554,7 +523,6 @@ export const REQUIREMENT_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, requirement_id, ...fields, ...details }),
     preview: (i, { db }) => P.editPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => editRequirement(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
   }),
@@ -573,7 +541,6 @@ export const REQUIREMENT_ACTIONS = {
       heading_level: fields.heading_level,
     }),
     preview: (i, { db }) => P.kindsPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => changeRequirementKinds(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
   }),
@@ -595,9 +562,29 @@ export const REQUIREMENT_ACTIONS = {
       mandatory_level: z.enum(MANDATORY_LEVEL).describe(`Their requirement level: one of ${MANDATORY_LEVEL.join(", ")}.`),
     }),
     preview: (i, { db }) => P.levelsPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => changeRequirementLevels(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /**
+   * D-578: several rows' category at once, from Mark as. The category a gate on the row shows in the gates export,
+   * and the one its group comes from when nobody chose an expert.
+   */
+  requirement_set_categories: defineAction({
+    name: "requirement_set_categories",
+    title: "Set the category on requirements",
+    describe: "Sets the category on several requirements at once; a gate on the row shows it in the gates export, and it routes the gate when nobody chose an expert.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(z.string().min(1)).min(1).describe("Each requirement's id, from the RFP's Requirements page."),
+      category: z.enum(REQUIREMENT_CATEGORIES).describe(`Their category: one of ${REQUIREMENT_CATEGORIES.join(", ")}.`),
+    }),
+    preview: (i, { db }) => P.categoriesPreview(db, i),
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => changeRequirementCategories(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /**
@@ -612,13 +599,15 @@ export const REQUIREMENT_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id }),
+    input: z.object({ rfp_id, anyway: z.boolean().nullish().describe("True only when the person says to read now without waiting for scanned pages still being read; their requirements are read when they finish. Null when they did not say so."), }),
     preview: (i, { db }) => P.rereadPreview(db, i),
     lasting: "Reading again runs a model, charged to you, and requirements nobody worked on are replaced by what the reader finds now.",
-    rfp: onRfp,
-    run: async (i, { db, principal, gateway }): Promise<Said> => {
+    run: async (i, { db, principal, gateway }): Promise<Said & { anyway?: true }> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
-      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id });
+      // D-545: a wait on scanned pages is offered as a choice, never a stop: the page shows Read now.
+      const scanning = i.anyway ? null : scanReadWaiting(db, i.rfp_id);
+      if (scanning) return { ok: false, message: scanning, anyway: true };
+      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id, anyway: !!i.anyway });
       return { ok: r.ok, message: r.message };
     },
   }),
@@ -635,13 +624,14 @@ export const REQUIREMENT_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, package_item_id: z.string().min(1).describe("The file's id, from the RFP's Files page.") }),
+    input: z.object({ rfp_id, package_item_id: z.string().min(1).describe("The file's id, from the RFP's Files page."), anyway: z.boolean().nullish().describe("True only when the person says to read now without waiting for scanned pages still being read; their requirements are read when they finish. Null when they did not say so."), }),
     preview: (i, { db }) => P.readFilePreview(db, i),
     lasting: "Reading the file runs a model, charged to you, and requirements from that file nobody worked on are replaced by what the reader finds now.",
-    rfp: onRfp,
-    run: async (i, { db, principal, gateway }): Promise<Said> => {
+    run: async (i, { db, principal, gateway }): Promise<Said & { anyway?: true }> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
-      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id, file: i.package_item_id });
+      const scanning = i.anyway ? null : scanReadWaiting(db, i.rfp_id, i.package_item_id);
+      if (scanning) return { ok: false, message: scanning, anyway: true };
+      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id, file: i.package_item_id, anyway: !!i.anyway });
       return { ok: r.ok, message: r.message };
     },
   }),
@@ -659,7 +649,6 @@ export const REQUIREMENT_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, package_item_id: z.string().min(1).describe("The file's id, from the RFP's Requirements page.") }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }) => confirmList(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -677,7 +666,6 @@ export const REQUIREMENT_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, requirement_ids: z.array(z.string().min(1)).min(1).describe("Each requirement's id, from the RFP's Requirements page.") }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => confirmWords(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -692,7 +680,6 @@ export const REQUIREMENT_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, requirement_id }),
     preview: (i, { db }) => P.removePreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => removeRequirement(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
   }),
@@ -707,7 +694,6 @@ export const REQUIREMENT_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, requirement_id: requirement_id.describe("The removed row's id, from `removed` in the RFP's Requirements view.") }),
     preview: (i, { db }) => P.restorePreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => putBackRow(db, principal, i),
   }),
@@ -719,7 +705,7 @@ export const REQUIREMENT_ACTIONS = {
   requirement_take_off_dropped: defineAction({
     name: "requirement_take_off_dropped",
     title: "Remove questions the new version dropped",
-    describe: "Removes the questions that come only from replaced or unread files, with their open expert questions, while none has a gate; their drafts stay.",
+    describe: "Removes the questions that come only from replaced or unread files, with their open expert questions; a gate on one becomes Not a gate, and drafts stay.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -728,7 +714,6 @@ export const REQUIREMENT_ACTIONS = {
       requirement_ids: z.array(requirement_id).min(1).max(1000).describe("The rows to remove, from `dropped` on Files and checks: each must come only from a file Signet no longer reads and have no gate."),
     }),
     preview: (i, { db }) => P.takeOffDroppedPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => takeOffList(db, principal, i),
   }),
@@ -742,7 +727,6 @@ export const REQUIREMENT_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, batch: z.string().min(1) }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => undoTakeOff(db, principal, i),
   }),
@@ -751,33 +735,65 @@ export const REQUIREMENT_ACTIONS = {
   requirement_join_next: defineAction({
     name: "requirement_join_next",
     title: "Join with the next requirement",
-    describe: "Puts the next requirement's words on the end of this one and takes the next one off the list.",
+    describe: "Joins this row and the row just below it, of any kind, into one row; the other one comes off the list.",
     class: "do",
     who: "writer",
     undo: "reversed",
     input: z.object({ rfp_id, requirement_id, next_id: z.string().min(1).describe("The id of the row just below it, from the RFP's Requirements page.") }),
     preview: (i, { db }) => P.joinPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => joinWithNext(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
   }),
 
-  /** D-282: a run of rows picked on the page, next to each other in one file, made one row. */
+  /** D-282, D-569: rows picked on the page, of any kind and anywhere in the RFP, made one row. */
   requirement_join: defineAction({
     name: "requirement_join",
     title: "Join rows into one",
-    describe: "Makes a run of rows next to each other in one file into the top row, which takes their words in order; the others come off the list.",
+    describe: "Makes any rows, of any kind and anywhere in the RFP, one row: the row with a draft or expert question, else a question, keeps its place and takes all the words.",
     class: "do",
     who: "writer",
     undo: "reversed",
     input: z.object({
       rfp_id,
-      requirement_ids: z.array(z.string().min(1)).min(2).max(JOIN_MOST).describe("Each row's id, from the RFP's Requirements page: two or more rows next to each other in the list, from one file."),
+      requirement_ids: z.array(z.string().min(1)).min(2).max(JOIN_MOST).describe("Each row's id, from the RFP's Requirements page: two or more rows, of any kind, anywhere in the list."),
     }),
     preview: (i, { db }) => P.joinRowsPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => joinRows(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
+  }),
+
+  /** Upload-to-draft P2: Start's "not questions" card in one press, each row marked as its own guess, one Undo for all. */
+  requirement_set_kinds_each: defineAction({
+    name: "requirement_set_kinds_each",
+    title: "Mark groups of requirements, each group as its own kind",
+    describe: "Marks several groups of requirements, each as its own kind, in one change; a question with a draft or an expert question stays a question.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      marks: z
+        .array(z.object({ kind: fields.kind, requirement_ids: z.array(z.string().min(1)).min(1).describe("Each requirement's id, from the RFP's Requirements page.") }))
+        .min(1)
+        .max(5)
+        .describe("Each group: the kind to mark it, and its rows."),
+    }),
+    preview: (i, { db }) => P.kindsEachPreview(db, i),
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => changeRequirementKindsEach(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
+  }),
+
+  /** Upload-to-draft P2: a Mark as press (one row, or a group on Start) taken back from its Undo: each row is as it was, unsure again where it was. */
+  requirement_set_kinds_undo: defineAction({
+    name: "requirement_set_kinds_undo",
+    title: "Undo a change of kind",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => unmarkKinds(db, principal, i),
   }),
 
   /** D-282: a join taken back from its toast on the page: the rows are separate again. */
@@ -789,7 +805,6 @@ export const REQUIREMENT_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, batch: z.string().min(1) }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => unjoinRows(db, principal, i),
   }),
@@ -813,7 +828,6 @@ export const REQUIREMENT_ACTIONS = {
       second_level: z.number().int().nullish().describe("The second part's heading level, 1 to 4, when it is a heading, or null for any other kind."),
     }),
     preview: (i, { db }) => P.splitPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => splitRow(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -827,7 +841,6 @@ export const REQUIREMENT_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, batch: z.string().min(1) }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => unsplitRow(db, principal, i),
   }),
@@ -846,7 +859,6 @@ export const REQUIREMENT_ACTIONS = {
       under: z.string().min(1).describe(`The id of the heading to move them under, from the RFP's Requirements page, or "${TOP_OF_LIST}" to put them at the top of the list, before the first row.`),
     }),
     preview: (i, { db }) => P.movePreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => moveRequirements(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -860,7 +872,6 @@ export const REQUIREMENT_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, batch: z.string().min(1) }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => unmoveRequirements(db, principal, i),
   }),
@@ -875,7 +886,6 @@ export const REQUIREMENT_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, name: z.string().describe("The form or exhibit's name, as the RFP gives it.") }),
     preview: (i, { db }) => P.formAddPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => addRequiredArtifact(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -890,7 +900,6 @@ export const REQUIREMENT_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, required_artifact_id }),
     preview: (i, { db }) => P.formRemovePreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => removeRequiredArtifact(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -906,7 +915,6 @@ export const REQUIREMENT_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => P.coveragePreview(db, i),
     lasting: "The read replaces the RFP's last library read, and each question it reads counts toward the day's library reads.",
-    rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       // Jev's reads have their own daily count, apart from anyone's week, so nothing is checked against the allowance first.
       const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "coverage", { actor_id: principal.actor_id });

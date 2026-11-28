@@ -1,5 +1,5 @@
 import { ChartColumn, ChevronRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Figure } from "@/components/tsi/figure";
 import type { Format } from "@number-flow/react";
 import { cn } from "@/lib/utils";

@@ -4,6 +4,7 @@ import * as S from "@/lib/domain/schema";
 import { confirmField, markNotStated, undoNotStated } from "@/lib/extract/confirm";
 import { openActs } from "@/lib/today/acts";
 import { awardValue, awardWords } from "./award-date";
+import { teamViewer } from "@/lib/today/viewer";
 
 describe("the award date is a day or a month (D-382)", () => {
   it("reads the ways a buyer or a person writes one", () => {
@@ -54,7 +55,7 @@ describe("confirming the award date and fields the RFP does not state (D-382)", 
     const { db, rfp, field } = seed();
     const pre = field("pre_bid_datetime");
     const award = field("award_expected_datetime");
-    const open = () => openActs(db, "nikki.parker", new Date()).find((a) => a.rfpId === rfp.rfp_id && a.kind === "confirm_fields");
+    const open = () => openActs(db, teamViewer(), new Date()).find((a) => a.rfpId === rfp.rfp_id && a.kind === "confirm_fields");
     expect(open()?.title).toBe("Fill 2 missing fields");
     expect(markNotStated(db, { extracted_field_id: pre.extracted_field_id, confirmed_by: "nikki.parker" })).toMatchObject({ ok: true });
     expect(markNotStated(db, { extracted_field_id: award.extracted_field_id, confirmed_by: "nikki.parker" })).toMatchObject({ ok: true });
@@ -68,7 +69,7 @@ describe("confirming the award date and fields the RFP does not state (D-382)", 
   it("takes back Not stated: the field returns to what the read left, Today asks again, and both events stay", () => {
     const { db, rfp, field } = seed();
     const pre = field("pre_bid_datetime", "ambiguous", "TBD");
-    const open = () => openActs(db, "nikki.parker", new Date()).find((a) => a.rfpId === rfp.rfp_id && a.kind === "confirm_fields");
+    const open = () => openActs(db, teamViewer(), new Date()).find((a) => a.rfpId === rfp.rfp_id && a.kind === "confirm_fields");
     expect(undoNotStated(db, { extracted_field_id: pre.extracted_field_id, confirmed_by: "nikki.parker" })).toMatchObject({ ok: false });
     markNotStated(db, { extracted_field_id: pre.extracted_field_id, confirmed_by: "nikki.parker" });
     expect(open()).toBeUndefined();

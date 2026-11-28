@@ -81,6 +81,10 @@ export const policy = {
     /** Complexity levels that push a candidate up a tier. */
     white_glove_complexity: pending(["high", "exceptional"] as const, "CRO", "Proposed trigger from interviews."),
   },
+  reading: {
+    /** Lite gap review R1. After both reads, a file typed terms keeps only what TSI must act on; contract text is set aside, one press to put back. */
+    terms_scope: pending(true, "Connor Laughlin", "Lite gap review: Connor approved the reading rules on 18 Nov (20:43 UTC). A terms file gave 1,665 of 2,382 rows on the PECO walk copy. Rows with a gate, a question, an instruction or a duty on the bidder always stay."),
+  },
   drafting: {
     source_support_min: pending(0.8, "Nikki Parker", "Below this: domain review required."),
     freshness_min: pending(0.75, "Nikki Parker", "Below this: content-owner review required."),
@@ -164,12 +168,6 @@ export const policy = {
      * Entries a check flags (out of date, in conflict, folded, no usable answer) never go in bulk.
      */
     bulk_approve_max: pending(100, "Connor Laughlin", "Connor chose bulk with a note (2026-09-24). Each entry still gets its own ledger row under the person who approved it, with their note."),
-    /**
-     * D-226. When a person's approval of an RFP answer reaches the library: "package_out" when the
-     * submission receipt names the version, "approved" as soon as it is approved, for a team that
-     * answers the same questions on several RFPs at once.
-     */
-    carry_rfp_approvals: approved<"package_out" | "approved">("package_out", "Connor Laughlin", "2026-10-15", "Connor chose 'When the package goes out'. Nikki may switch to 'As soon as it is approved', since Nikki's RFPs often share questions."),
     /** D-027. Jev's read that one library answer can stand in for another folds them at or above this. The Inbox uses it too. */
     fold_accept: pending(0.85, "Nikki Parker", "Set with the refine pass (D-027); no labelled reads yet."),
     /** D-027. Jev's read that two answers to one question state different facts marks a conflict at or above this. */

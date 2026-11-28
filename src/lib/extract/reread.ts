@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { releaseRows, rowsSetOut } from "@/lib/response/outline-ops";
 import { checkedRows } from "./checked";
 import { isPersonActor } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
@@ -21,6 +22,7 @@ import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { readNote } from "./run";
 import { byReread } from "./words-changed";
 import { readPlaces } from "./destinations";
+import { applyReadingRules } from "./reading-rules";
 import { rowsFromFile, rowsFromUnreadFiles } from "./sources";
 
 /**
@@ -48,12 +50,13 @@ export interface RereadResult {
 export const REREAD_DROPPED = "Read again did not find this question, so Signet's draft went with it.";
 
 /** Why the requirements can't be read again now, or null. */
-export function rereadRefusal(db: Db, rfp_id: string, file?: string): string | null {
+export function rereadRefusal(db: Db, rfp_id: string, file?: string, opts: { anyway?: boolean } = {}): string | null {
   const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return "No such RFP.";
   if (isClosed(rfp.s)) return "This RFP is closed, so its package is not read again.";
   // Scanned pages not read yet (parsing step 4): a read now would write rows from the passages as they stand. One file's read waits for that file's pages only.
-  const scanning = scanReadWaiting(db, rfp_id, file);
+  // D-545: a person can read now anyway; the scanned pages' rows are read when they finish (readScansThatWaited).
+  const scanning = opts.anyway ? null : scanReadWaiting(db, rfp_id, file);
   if (scanning) return scanning;
   if (!db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get()) return "Nothing has been read yet. Read the files on Files first.";
   return null;
@@ -94,7 +97,7 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
         .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["requirement.added", "requirement.edited", "requirement.removed"])))
         .orderBy(asc(workflow_events.sequence))
         .all(),
-    ).filter((e) => !byReread(e.metadata)),
+    ).filter((e) => !byReread(e.metadata) && !(e.metadata as { cut_title?: boolean } | null)?.cut_title), // D-427: the read's own title row is not a person's.
   );
   // D-521: drafting work holds a row only once a person worked on it. Signet's untouched drafts and waiting best guesses
   // move to the new row on a re-read (`carryUntouched`), so nothing is left behind and nothing is paid for twice (D-506).
@@ -146,6 +149,8 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   add(personGatedRows(db, rfp_id).map((id) => ({ id })));
   // D-243: a row someone placed.
   add(placedRows(db, rfp_id).map((id) => ({ id })));
+  // D-573: a row an item of the response outline stands for, as a person or Signet set it out.
+  add(rowsSetOut(db, rfp_id).map((id) => ({ id })));
   // D-261: a heading someone said how to print.
   add(db.select({ id: requirements.requirement_id, p: requirements.heading_print }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => r.p));
   // D-342: a question whose words someone left out of the response.
@@ -157,8 +162,8 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
  * `file`: Read this file. Only that file is read, and only the untouched rows that came only from it
  * are replaced; every other row, from other files or worked on, stays as it is.
  */
-export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, actor_id: string, opts: { file?: string; via?: Via; onProgress?: (done: number, total: number) => void } = {}): Promise<RereadResult> {
-  const refusal = rereadRefusal(db, rfp_id, opts.file);
+export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, actor_id: string, opts: { file?: string; via?: Via; onProgress?: (done: number, total: number) => void; anyway?: boolean } = {}): Promise<RereadResult> {
+  const refusal = rereadRefusal(db, rfp_id, opts.file, { anyway: opts.anyway });
   if (refusal) throw new Error(refusal);
 
   // The files' text first, so the reader sees what the current text readers make of them.
@@ -169,7 +174,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     .all();
   for (const f of files) await extractText(db, f.id, { correlation_id, actor_type: "system" });
   // The text read may have put scanned pages in line (their words weren't kept): the rows wait for them, never read from the passages as they stand.
-  const scanning = scanReadWaiting(db, rfp_id, opts.file);
+  const scanning = opts.anyway ? null : scanReadWaiting(db, rfp_id, opts.file);
   if (scanning) throw new Error(scanning);
 
   const touched = touchedRequirementIds(db, rfp_id);
@@ -178,7 +183,10 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   const old = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal), sql`rowid`).all();
   const before = old.map((r) => r.requirement_id);
   const ofFile = opts.file ? new Set(rowsFromFile(db, rfp_id, opts.file)) : null;
-  const replacing = new Set(before.filter((id) => !touched.has(id) && (!ofFile || ofFile.has(id))));
+  // D-427: a row that shares its passage with a row a person touched stays too, so a heading and the question cut
+  // from one passage stay or go together (the person's Split, or the read's title row).
+  const touchedPassages = new Set(old.filter((r) => touched.has(r.requirement_id)).flatMap((r) => r.passage_ids));
+  const replacing = new Set(old.filter((r) => !touched.has(r.requirement_id) && !r.passage_ids.some((p) => touchedPassages.has(p)) && (!ofFile || ofFile.has(r.requirement_id))).map((r) => r.requirement_id));
 
   let written: number;
   let seenAgain: Map<string, number>;
@@ -206,6 +214,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     // A suggested question for the buyer keeps its words; it just stops pointing at the old row.
     db.update(buyer_questions).set({ requirement_id: null }).where(inArray(buyer_questions.requirement_id, gone)).run();
     db.delete(requirement_gates).where(inArray(requirement_gates.requirement_id, gone)).run();
+    releaseRows(db, gone);
     db.delete(requirements).where(inArray(requirements.requirement_id, gone)).run();
   }
 
@@ -224,6 +233,8 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   await assessGates(db, gateway, rfp_id, correlation_id);
   // D-248: the rows are new, so read again where the RFP's instructions say their answers go. Never throws.
   await readPlaces(db, gateway, rfp_id, correlation_id, { type: isPersonActor(db, actor_id) ? "user" : "system", id: actor_id });
+  // The new rows get the same reading rules a first read gives them (R1, R2a).
+  applyReadingRules(db, { rfp_id, correlation_id });
 
   const questions = rows.filter((r) => r.kind === "question").length;
   const from_unread = [...rowsFromUnreadFiles(db, rfp_id).values()].reduce((n, c) => n + c, 0);

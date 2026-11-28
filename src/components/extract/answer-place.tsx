@@ -44,14 +44,13 @@ function useRun(rfpId: string, place?: Act, unread?: Act, unconfirm?: Act) {
     // D-250: one press hands every row back at once, and keeps a row someone placed since.
     if (unconfirm) {
       const r = await unconfirm(rfpId, form({ requirement_ids: ids.join(",") }));
-      router.refresh();
+      if (!r.ok) router.refresh();
       return r;
     }
     for (const id of ids) {
       const r = await place!(rfpId, form({ requirement_id: id, destination: "" }));
       if (!r.ok) return r;
     }
-    router.refresh();
     return { ok: true, message: "Back to the suggestions." };
   };
   const run = (act: Act, fields: Record<string, string>, busy?: string) => {
@@ -63,9 +62,8 @@ function useRun(rfpId: string, place?: Act, unread?: Act, unconfirm?: Act) {
       if (!r.ok) return void toast.error(r.message);
       if (place && r.placed?.length) offer({ message: r.message, undo: () => back(r.placed!) });
       // D-248: a read replaces the last read's suggestions, so its toast offers them back.
-      else if (unread && r.read) offer({ message: r.message, undo: async () => { const u = await unread(rfpId, form({ ai_run_id: r.read! })); router.refresh(); return u; } });
+      else if (unread && r.read) offer({ message: r.message, undo: async () => { const u = await unread(rfpId, form({ ai_run_id: r.read! })); if (!u.ok) router.refresh(); return u; } });
       else toast(r.message);
-      router.refresh();
     });
   };
   return { pending, run };
@@ -173,10 +171,12 @@ export function ConfirmPlaces({ rfpId, waiting, suggested, said, instructions, c
         <DropdownMenuSubContent className="w-72">{body}</DropdownMenuSubContent>
       </DropdownMenuSub>
     ),
-    !!waiting || canRead,
-    waiting ? { n: waiting, words: "to confirm" } : undefined,
-    // D-376: with nothing to confirm it is a less used act, so it waits in More at every width.
-    !waiting,
+    {
+      shown: !!waiting || canRead,
+      flag: waiting ? { n: waiting, words: "to confirm" } : undefined,
+      // D-376: with nothing to confirm it is a less used act, so it waits in More at every width.
+      always: !waiting,
+    },
   );
   if (!waiting && !canRead) return null;
   return (
@@ -207,11 +207,11 @@ export function PlacePicked({ rfpId, ids, own, place, unplace, onDone }: { rfpId
     start(async () => {
       const r = (await place(rfpId, form({ requirement_ids: ids.join(","), destination }))) as Awaited<ReturnType<Act>> & { batch?: string };
       const batch = r.batch;
-      if (r.ok && unplace && batch) offer({ message: r.message, undo: async () => { const u = await unplace(rfpId, batch); router.refresh(); return u; } });
+      if (r.ok && unplace && batch) offer({ message: r.message, undo: async () => { const u = await unplace(rfpId, batch); if (!u.ok) router.refresh(); return u; } });
       else if (r.ok) toast(r.message);
       else toast.error(r.message);
       if (r.ok) onDone();
-      router.refresh();
+      else router.refresh();
     });
   };
   return (

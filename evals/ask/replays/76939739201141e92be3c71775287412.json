@@ -1,0 +1,77 @@
+{
+ "key": "76939739201141e92be3c71775287412",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fa18998665f89dc006b071351e56087d1982afaaf213a3c5f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fa18998665f89dc006b071351e56087d1982afaaf213a3c5f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fa18998665f89dc006b071351e56087d1982afaaf213a3c5f",
+   "delta": "I drafted a question for Xena Patel to confirm how hosted-system availability is measured, the reporting period, and whether planned maintenance is excluded. It is waiting on Review for a person to approve sending it. Undo this turn reverses the draft. [[⟨id:28⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fa18998665f89dc006b071351e56087d1982afaaf213a3c5f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fa18998665f89dc006b071351e56087d1982afaaf213a3c5f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20411,
+     "noCache": 3,
+     "cacheRead": 20052,
+     "cacheWrite": 356
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20411,
+     "input_tokens_details": {
+      "cache_write_tokens": 356,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 356
+      },
+      "cached_tokens": 20052
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20486
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fa18998665f89dc006b071350ab2887d1b9b550a8e7b669e7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

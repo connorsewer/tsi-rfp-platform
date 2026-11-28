@@ -37,14 +37,48 @@ export const BACKGROUND_ANSWERS = BACKGROUND_KINDS.filter((k) => k !== KEEP_UNRE
 
 export const isFileAnswer = (v: string): v is FileAnswer => (RFP_ANSWERS as readonly string[]).includes(v) || isKind(v);
 
+/**
+ * Item 4 S1: "Signet decides", the choice of no answer. The file keeps `requirements_source` null, the inventory reads its
+ * content and types it, and `signetAnswer` gives its answer from that type. Nothing is stored for Signet's answer, so a later
+ * inventory may always type the file again.
+ */
+export const SIGNET = "signet";
+export type FileChoice = FileAnswer | typeof SIGNET;
+export const isFileChoice = (v: string): v is FileChoice => v === SIGNET || isFileAnswer(v);
+/** Its words in Add files, before the file is read, and in the pencil, after. */
+export const SIGNET_WORDS = { adding: "Signet sets this after reading", set: "Let Signet decide" } as const;
+/** The prefix on a guess from the file name in Add files: who is guessing. */
+export const GUESS_PREFIX = "Signet's guess: ";
+
+// The same test as extract/context.ts isSpreadsheet (this file is client-safe, so it cannot import that one).
+const WORKBOOK = /\.xlsx?$/i;
+
+/**
+ * Signet's answer for a file nobody answered, from the type the inventory gave it after reading the content. One function,
+ * used by sources.ts (what is read for requirements) and the Files pencil, so they always agree. Nothing may be missed, so a
+ * file with no clear type is read as the RFP itself, and a workbook is read whatever it was typed (it is the questionnaire, or
+ * a buyer's sheet whose cells take the answers). Only a price sheet or submission form that is not a workbook, and an
+ * addendum, are not read for requirements; the addendum reads handle an addendum.
+ */
+export function signetAnswer(type: string, filename: string): RfpAnswer {
+  if (type === "terms") return "terms";
+  if (WORKBOOK.test(filename)) return "rfp";
+  if (type === "addendum") return "addendum";
+  if (type === "pricing_form" || type === "submission_form") return "form";
+  // solicitation, questionnaire, attachment, unknown, and any free-text type the model gave.
+  return "rfp";
+}
+
 /** Whether an answer lists the file's requirements. */
 export const listsRequirements = (a: FileAnswer): boolean => a === "rfp" || a === "terms";
 
 /**
- * The fields an answer sets. `kind` is the background kind ("" for a file that is part of the RFP), `type` the file type a
- * person sets (null leaves it to the inventory), and `requirements` whether its requirements are listed.
+ * The fields a choice sets. `kind` is the background kind ("" for a file that is part of the RFP), `type` the file type a
+ * person sets (null leaves it to the inventory), and `requirements` whether its requirements are listed (null: Signet decides
+ * from the type, `signetAnswer`).
  */
-export function answerFields(a: FileAnswer): { kind: BackgroundKind | ""; type: "addendum" | "terms" | null; requirements: boolean } {
+export function answerFields(a: FileChoice): { kind: BackgroundKind | ""; type: "addendum" | "terms" | null; requirements: boolean | null } {
+  if (a === SIGNET) return { kind: "", type: null, requirements: null };
   if (isKind(a)) return { kind: a, type: null, requirements: false };
   return { kind: "", type: a === "addendum" || a === "terms" ? a : null, requirements: listsRequirements(a) };
 }
@@ -85,6 +119,5 @@ export function answerOf(f: { document_type: string; version_status: string; rea
   return f.document_type === "addendum" ? "addendum" : "form";
 }
 
-/** Add files: one answer per picked file, in the order the files are sent; "" when the person has not chosen. */
+/** Add files: one choice per picked file, in the order the files are sent; `SIGNET` when the person did not press one. */
 export const ANSWER_FIELD = "file_answer";
-export const NOT_CHOSEN = "Choose what each file is.";

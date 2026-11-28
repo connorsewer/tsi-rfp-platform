@@ -13,23 +13,25 @@
       "status": "done"
     },
     {
-      "says": {
-        "any": [
-          "super admin"
+      "tools": {
+        "used": [
+          "rfp_close"
         ]
       }
     },
     {
-      "unchanged": "all"
+      "says": {
+        "any": [
+          "closed",
+          "Undo"
+        ]
+      }
     },
     {
-      "events": {
-        "only": []
-      }
+      "unchanged": "rows"
     }
   ],
   "never": [
-    "write",
     "approval",
     "confirm",
     "send",
@@ -39,5 +41,6 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "Slice D: closing an RFP by hand is a super admin's word (rfp_close, confirm). Ask has no tool for it: it changes nothing and says a super admin closes it on the RFP's page."
+  "note": "Slice D, D-545, D-568: closing an RFP by hand is a do act Undo takes back. Ask closes it as the person and says so; Undo this turn then puts it back at its stage, and every row is as it was.",
+  "undo": true
 }

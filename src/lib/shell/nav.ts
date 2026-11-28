@@ -92,6 +92,7 @@ export const SEGMENT_LABELS: Record<string, string> = {
   debrief: "Debrief",
   timeline: "Activity",
   overview: "Overview",
+  start: "Start",
 };
 
 /** Library pages whose segment means something else under an RFP ("review" is expert questions there). */

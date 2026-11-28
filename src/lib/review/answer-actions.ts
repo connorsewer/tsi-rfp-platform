@@ -11,11 +11,14 @@ import { savedFirstView, type SavedFirstView } from "./saved-first";
 import { checkInBackground, isChecking } from "@/lib/draft/check-answer";
 import { answerVersion, named, NO_QUESTION, versionOf } from "@/lib/draft/drafting-previews";
 import { checkedVersions } from "@/lib/governance/run";
+import { CHECKS_NOT_READ } from "./approved";
 import { actorName } from "@/lib/shell/people";
 import { people, accounts } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { AT_END, addWordsPlan, addWordsPreview } from "@/lib/write/answer-add-words";
 import { approveRefusal, approveResponse, approveWithoutExpert, editResponse, openSentAsks, restoreVersion, sendBack, writeResponse } from "./states";
+import { reasonOrNone } from "@/lib/domain/reasons";
+import { sameFields } from "@/lib/write/field-values";
 
 /**
  * An answer's own acts on Answers and Today, defined once. The
@@ -39,7 +42,6 @@ function refused(db: Db, r: { error: string; saved_first?: SavedFirst }, require
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 // A button whose answer is gone since hands over no question; it is refused in a sentence, not a schema's words.
 const requirement_id = z.string().min(1, NO_QUESTION).describe("The question's id, from the RFP's Answers or Draft page.");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 /** The RFP's pages and Today, which lists the answers waiting on someone. */
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 
@@ -61,9 +63,9 @@ function restorePreview(db: Db, i: { rfp_id: string; requirement_id: string; ver
   const { q, a } = found;
   const newest = currentResponse(db, q.requirement_id)!;
   if (newest.response_item_id === a.response_item_id) return refuse("invalid_input", `Version ${a.version} is already the newest of ${named(q)}.`);
-  if (newest.response_text === a.response_text) return refuse("invalid_input", `Version ${newest.version} of ${named(q)} already has version ${a.version}'s words.`);
+  if (newest.response_text === a.response_text && sameFields(newest.fields, a.fields)) return refuse("invalid_input", `Version ${newest.version} of ${named(q)} already has version ${a.version}'s words.`);
   return {
-    says: `Bring back version ${a.version}'s words for ${named(q)}, as version ${newest.version + 1}`,
+    says: `Bring back version ${a.version}'s ${newest.response_text === a.response_text ? "cells beside the answer" : "words"} for ${named(q)}, as version ${newest.version + 1}`,
     shows: { question: named(q), from_version: a.version, version: newest.version + 1 },
     versions: answerVersion(q, newest),
   };
@@ -80,31 +82,33 @@ function sendBackPreview(db: Db, i: { rfp_id: string; requirement_id: string; ve
   };
 }
 
-/** Approve requires the checks to have run on these exact words. Why it can't yet, or null once they have. */
-function uncheckedOf(db: Db, response_item_id: string): string | null {
+/**
+ * D-560. Approve never waits on the checks (D-545): a person may approve words the checks have not read yet, and the
+ * approval records that (`checks_read: false` on its event). This says so on the card and in the result, or null once they have.
+ */
+function notReadOf(db: Db, response_item_id: string): string | null {
   if (checkedVersions(db, [response_item_id]).has(response_item_id)) return null;
-  return isChecking(db, response_item_id)
-    ? "The checks are still reading this version. Approve it once they finish."
-    : "The checks have not run on this version, so it cannot be approved yet. Run checks, then approve.";
+  return isChecking(db, response_item_id) ? "The checks are still reading this version" : "The checks have not read this version";
 }
 
 /**
  * Approving one version on Ask's always-human card. It refuses what Approve refuses, in its words: a
- * version that isn't this question's, checks still reading or not run on those words, then what `approveRefusal` says (already
- * approved, a newer version saved since, a blocked claim). The reason why it can ship is asked, as the page asks it, only while a
+ * version that isn't this question's, then what `approveRefusal` says (already approved, a newer version saved since, a
+ * blocked claim). Words the checks have not read are approved anyway (D-560), and the card says so. The reason why it can ship is asked, as the page asks it, only while a
  * contradicted claim stands on those words. The card reads the version's status and what the checks found on it.
  */
 function approvePreview(db: Db, i: { rfp_id: string; requirement_id: string; version: number }): ActionPreview | ActionRefusal {
   const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
   if (typeof found === "string") return refuse("invalid_input", found);
   const { q, a } = found;
-  const held = uncheckedOf(db, a.response_item_id) ?? approveRefusal(db, a);
+  const held = approveRefusal(db, a);
   if (held) return refuse("invalid_input", held);
   const contradicted = a.governance_flags.filter((f) => f.verdict === "red");
   const over = contradicted.length ? ` over ${contradicted.length} ${contradicted.length === 1 ? "flag" : "flags"},` : "";
+  const notRead = notReadOf(db, a.response_item_id);
   return {
-    says: `Approve version ${a.version} of ${named(q)}${over} under your name`,
-    shows: { question: named(q), version: a.version, contradicted: contradicted.map((f) => f.claim_text) },
+    says: `Approve version ${a.version} of ${named(q)}${over} under your name${notRead ? `. ${notRead}, and the approval records that` : ""}`,
+    shows: { question: named(q), version: a.version, contradicted: contradicted.map((f) => f.claim_text), checks_read: !notRead },
     versions: { ...answerVersion(q, a), [`response_items:${a.response_item_id}`]: digest(a.status, a.governance_flags.map((f) => [f.kind, f.verdict, f.claim_text])) },
     offers: { override_reason: { asked: contradicted.length > 0 } },
   };
@@ -125,7 +129,6 @@ export const REVIEW_ANSWER_ACTIONS = {
       version: z.number().int().positive().describe("The earlier version whose words come back, from the answer's versions on the Answers page."),
     }),
     preview: (i, { db }) => restorePreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const shown = restorePreview(db, i);
@@ -159,7 +162,6 @@ export const REVIEW_ANSWER_ACTIONS = {
     }),
     preview: (i, { db }) => sendBackPreview(db, i),
     editable: ["reason"],
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const found = newestOf(db, i);
@@ -172,11 +174,11 @@ export const REVIEW_ANSWER_ACTIONS = {
     },
   }),
 
-  /** Refused while a blocked claim stands, and until the checks have read these exact words; a written reason rides along over contradicted claims. */
+  /** Refused while a blocked claim stands; words the checks have not read are approved and recorded so (D-560); a written reason rides along over contradicted claims. */
   answer_approve: defineAction({
     name: "answer_approve",
     title: "Approve an answer",
-    describe: "Approves one version of an answer under the person's name, once the checks have read those exact words.",
+    describe: "Approves one version of an answer under the person's name, also before the checks have read it; the approval records whether they had.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -185,22 +187,20 @@ export const REVIEW_ANSWER_ACTIONS = {
       rfp_id,
       requirement_id,
       version: z.number().int().positive().describe("The version to approve, from the open answer on the Answers page: its newest."),
-      override_reason: z.string().trim().nullish().describe("Why it is approved though a check blocks it, or null when no check blocks it."),
+      override_reason: z.string().trim().nullish().describe("Why it is approved though a check doubts a statement, in the person's words, or null (D-545: optional)."),
     }),
-    // The press is the person's approval; the reason why it can ship is theirs, asked only over a contradicted claim.
-    // The page asks it before Approve goes through, so the card does too, while a contradicted claim stands.
-    person: [{ name: "override_reason", label: "Why this can go to the buyer as written", required: true }],
+    // The press is the person's approval; the reason why it can ship is theirs, offered only over a doubted statement and
+    // never required (D-545): with none, the record says "No reason given."
+    person: [{ name: "override_reason", label: "Why this can go to the buyer as written" }],
     preview: (i, { db }) => approvePreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
       if (typeof found === "string") return { ok: false, message: found };
-      const unchecked = uncheckedOf(db, found.a.response_item_id);
-      if (unchecked) return { ok: false, message: unchecked };
       const id = found.a.response_item_id;
-      const r = approveResponse(db, { response_item_id: id, actor_id: principal.actor_id, override_reason: i.override_reason || undefined });
-      return r.ok ? { ok: true, message: `Approved version ${r.response_item.version}.` } : { ok: false, message: r.error };
+      const notRead = notReadOf(db, id);
+      const r = approveResponse(db, { response_item_id: id, actor_id: principal.actor_id, override_reason: i.override_reason || undefined, over_doubts: true });
+      return r.ok ? { ok: true, message: `Approved version ${r.response_item.version}.${notRead ? ` ${CHECKS_NOT_READ}` : ""}` } : { ok: false, message: r.error };
     },
   }),
 
@@ -221,13 +221,13 @@ export const REVIEW_ANSWER_ACTIONS = {
       rfp_id,
       requirement_id,
       version: z.number().int().positive().describe("The version to approve, from the open answer on the Answers page: its newest."),
-      reason: z.string().trim().min(1, { error: "Say why it can be approved without the expert." }).max(300).describe("Why the answer needs no expert input now, in the person's words."),
+      reason: z.string().trim().max(300).default("").describe("Why the answer needs no expert input now, in the person's words, or an empty string (D-545: optional)."),
       sme_question_ids: z.array(z.string().min(1)).max(50).describe("The expert questions the dialog showed as open for this answer, from the RFP's expert questions."),
-      override_reason: z.string().trim().nullish().describe("Why it is approved though a check blocks it, or null when no check blocks it."),
+      override_reason: z.string().trim().nullish().describe("Why it is approved though a check doubts a statement, in the person's words, or null (D-545: optional)."),
     }),
     person: [
-      { name: "reason", label: "Why it can be approved without the expert", required: true },
-      { name: "override_reason", label: "Why this can go to the buyer as written", required: true },
+      { name: "reason", label: "Why it can be approved without the expert" },
+      { name: "override_reason", label: "Why this can go to the buyer as written" },
     ],
     preview: (i, { db }) => {
       const shown = approvePreview(db, i);
@@ -241,18 +241,15 @@ export const REVIEW_ANSWER_ACTIONS = {
         versions: { ...shown.versions, ...Object.fromEntries(open.map((q) => [`sme_questions:${q.sme_question_id}`, digest(q.status)])) },
       };
     },
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
       if (typeof found === "string") return { ok: false, message: found };
-      const unchecked = uncheckedOf(db, found.a.response_item_id);
-      if (unchecked) return { ok: false, message: unchecked };
       const r = approveWithoutExpert(db, { response_item_id: found.a.response_item_id, actor_id: principal.actor_id, reason: i.reason, seen: i.sme_question_ids, override_reason: i.override_reason || undefined });
       if (!r.ok) return { ok: false, message: r.error };
       const names = [...new Set(r.closed.map((c) => c.name ?? "the expert"))];
       const by = db.select({ name: people.name }).from(accounts).innerJoin(people, eq(people.person_id, accounts.person_id)).where(eq(accounts.actor_id, principal.actor_id)).get()?.name ?? actorName(principal.actor_id);
-      return { ok: true, message: `Approved by ${by} without ${names.map((n) => `${n}'s`).join(" and ")} input: ${i.reason.trim()}` };
+      return { ok: true, message: `Approved by ${by} without ${names.map((n) => `${n}'s`).join(" and ")} input: ${reasonOrNone(i.reason)}` };
     },
   }),
 
@@ -264,7 +261,6 @@ export const REVIEW_ANSWER_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, requirement_id, version: z.number().int().positive(), response_text: z.string() }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
@@ -299,7 +295,6 @@ export const REVIEW_ANSWER_ACTIONS = {
     person: [{ name: "place", label: "Where the words go", kind: "choice", required: true }],
     wording: [{ name: "words", label: "Your words", heading: true }],
     messageOnly: true,
-    rfp: onRfp,
     refresh: rfpAndToday,
     preview: (i, { db }) => addWordsPreview(db, { ...i, place: i.place ?? AT_END }),
     lasting: "This sentence has no source, so it stays marked as your words.",
@@ -322,7 +317,6 @@ export const REVIEW_ANSWER_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, requirement_id, response_text: z.string() }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const r = writeResponse(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, response_text: i.response_text, actor_id: principal.actor_id });

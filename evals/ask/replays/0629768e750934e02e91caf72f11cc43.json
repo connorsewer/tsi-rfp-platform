@@ -1,0 +1,77 @@
+{
+ "key": "0629768e750934e02e91caf72f11cc43",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03221f5069874cb8006b07aca55bb887d1a631ea95bb4c1dd7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03221f5069874cb8006b07aca55bb887d1a631ea95bb4c1dd7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03221f5069874cb8006b07aca55bb887d1a631ea95bb4c1dd7",
+   "delta": "Walt Brennan is now the expert for the Partner / attorney network fact, with Xena Patel as backup. Undo this turn reverses the change. [[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03221f5069874cb8006b07aca55bb887d1a631ea95bb4c1dd7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03221f5069874cb8006b07aca55bb887d1a631ea95bb4c1dd7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14716,
+     "noCache": 3,
+     "cacheRead": 14538,
+     "cacheWrite": 175
+    },
+    "outputTokens": {
+     "total": 40,
+     "text": 40,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14716,
+     "input_tokens_details": {
+      "cache_write_tokens": 175,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 175
+      },
+      "cached_tokens": 14538
+     },
+     "output_tokens": 40,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14756
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03221f5069874cb8006b07aca4555087d1b38a600e05ccd4a5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

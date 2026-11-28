@@ -5,12 +5,13 @@ import { package_items } from "@/lib/domain/schema";
 import { firstDraftsTakenBack } from "@/lib/draft/take-back";
 import { draftingRefusal } from "@/lib/draft/draft";
 import { listStates, type FileListState } from "@/lib/extract/list-confirm";
+import { unsureOf } from "@/lib/extract/read-scope";
 import { askLine, groupByExpert } from "@/lib/review/by-expert";
 import { smeView } from "@/lib/review/sme-view";
 import { asksLive, deadlineState } from "@/lib/rfp/deadline-state";
 import type { RfpFrame } from "@/lib/rfp/frame";
 import { closedHow } from "@/lib/rfp/state-words";
-import { TEAM_QUEUE } from "@/lib/shell/actor";
+import { teamViewer } from "@/lib/today/viewer";
 import { answerMarks, type AnswerMark } from "@/lib/write/answer-marks";
 import { count, plural } from "@/lib/format/count";
 import { isBackground } from "@/lib/ingest/file-roles";
@@ -98,7 +99,7 @@ export function startLead(rfp_id: string, f: LeadFacts): StartLead {
 export function readWords(s: FileListState | undefined, reading: boolean): string {
   if (!s) return reading ? "Reading" : "Not read for questions";
   if (!s.complete || s.read_once > 0) return "Read once";
-  const unsure = s.to_confirm + s.text_open;
+  const unsure = unsureOf(s);
   return unsure > 0 ? `Read twice, ${count(unsure, "row")} unsure` : "Read twice, agrees";
 }
 
@@ -138,7 +139,7 @@ export function startPage(db: Db, frame: RfpFrame, now: Date = new Date()): Star
   const rfp_id = rfp.rfp_id;
   const roster = new Map(frame.roster.map((p) => [p.person_id, p.name] as const));
   const owner = rfp.opportunity_owner_id ? (roster.get(rfp.opportunity_owner_id) ?? null) : null;
-  const status = chainStatus(db, rfp_id, TEAM_QUEUE, now);
+  const status = chainStatus(db, rfp_id, teamViewer(), now);
   const reading = status.running && ["inventory", "extraction", "reread"].includes(status.running.kind) ? status.running.message : null;
   // The buyer's current copy of each file: a replaced file is not listed (D-524).
   const all = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
@@ -168,7 +169,7 @@ export function startPage(db: Db, frame: RfpFrame, now: Date = new Date()): Star
       drafted: frame.facts.drafted,
     }),
     answers: answerLine(tally),
-    unsure: [...states.values()].reduce((s, f) => s + f.to_confirm + f.text_open, 0),
+    unsure: [...states.values()].reduce((s, f) => s + unsureOf(f), 0),
     tiles: {
       approved: { done: tally.approved, total: marks.size, clean },
       signoff: asks ? { line: askLine(groups), asks, answered: groups.reduce((s, g) => s + g.answered, 0) } : null,
