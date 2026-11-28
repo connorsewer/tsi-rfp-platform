@@ -33,12 +33,17 @@ import { isRetired } from "@/lib/domain/trust-sets";
 import { lastAppEdits, trueAsOf } from "./shipped";
 import { ADDED_BID_PREFIX, isAddedBid } from "./proposal-upload";
 import { libraryStamp } from "./fingerprint";
-import { heldMatches } from "./held-matches";
+import { heldMatches, inSlices } from "./held-matches";
+import { flagNames, mentionOf } from "./inbox-hold";
 import { recordEvent } from "@/lib/domain/events";
+import { txDb } from "@/lib/domain/tx";
 import { peopleNames } from "@/lib/people/roster";
 import { tsiDay } from "@/lib/time/days";
 import { APPROVED_STATUSES } from "@/lib/review/approved";
 import { sentAnswerIds } from "./sent-answers";
+import { undoneDecisionIds } from "./inbox-undo";
+import { newBatchId } from "./bulk";
+import type { FromRfps } from "./edit";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -129,7 +134,7 @@ export function issuerNamedIn(issuer: string, text: string): string | null {
 export function decidedIds(db: Db): Set<string> {
   // D-572: a carry decision a taken-back receipt undid does not count, so the answer comes back with a new receipt.
   const rows = db
-    .select({ c: sql<string>`json_extract(${workflow_events.metadata}, '$.candidate')` })
+    .select({ id: workflow_events.event_id, c: sql<string>`json_extract(${workflow_events.metadata}, '$.candidate')` })
     .from(workflow_events)
     .where(
       and(
@@ -139,13 +144,13 @@ export function decidedIds(db: Db): Set<string> {
       ),
     )
     .all();
-  return new Set(rows.map((r) => r.c));
+  // D-566: a decision an Undo took back does not count, so its answer is offered again.
+  const undone = undoneDecisionIds(db);
+  return new Set(rows.filter((r) => !undone.has(r.id)).map((r) => r.c));
 }
 
 type Raw = Omit<InboxCandidate, "kind" | "match" | "parts" | "names_client" | "domains" | "flags"> & { cited: string[]; issuer: string; stored: GovernanceFlag[] };
 
-/** The number a stored figure flag is about: its detail opens with it in quotes. */
-const mentionOf = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim() ?? "";
 
 /**
  * The flags that still hold for these words: every blocked certification the check
@@ -437,6 +442,22 @@ export function warmInboxMatches(db: Db): Promise<number> {
   return matches.warm(db, () => libraryStamp(db), inboxRaws(db, decidedIds(db)));
 }
 
+/** How many picked answers a bulk Add works out fresh between two yields to waiting requests. */
+const FRESH_SLICE = 25;
+
+/**
+ * Works out fresh the closest entry of each picked answer, a slice at a time, so the decision that follows reads every
+ * one at the library as it stands without holding the server for the whole pick (D-566).
+ */
+export function freshenCandidates(db: Db, ids: readonly string[]): Promise<void> {
+  const picked = new Set(ids);
+  const raws = inboxRaws(db, decidedIds(db)).filter((r) => picked.has(r.id));
+  return inSlices(raws, FRESH_SLICE, (slice) => {
+    const read = closestFor(db, true);
+    for (const raw of slice) read(raw);
+  });
+}
+
 /** The candidates the Inbox offers, with each one's closest entry, and its counts: everything but the words it shows. */
 interface Offered {
   offered: Array<{ raw: Raw; match: InboxMatch | null }>;
@@ -590,16 +611,22 @@ export function inboxCount(db: Db, now: Date = new Date()): number {
 
 export type InboxDecision = { as: "new" } | { as: "update" } | { as: "dismiss"; note?: string };
 
+/** What one decision wrote, or why it wrote nothing. */
+export type Decided = { ok: true; message: string; content_item_id?: string; demoted?: boolean } | { ok: false; message: string };
+
+
 /**
- * A person's decision on one candidate. `text` and `title` are the words as they edited them
- * before accepting (for instance with the client's name taken out); by default the candidate's.
+ * One From RFPs decision on one candidate, written under the batch it belongs to (D-566), so the batch's Undo takes it
+ * back. `text` and `title` are the words as a person edited them; by default the candidate's. A flagged claim stops
+ * the words unless a person vouched for them over the flags (`vouched`, the bulk list's Add anyway), which the event
+ * records. The caller owns the transaction.
  */
-export function decideCandidate(
+export function writeDecision(
   db: Db,
-  input: { candidate_id: string; decision: InboxDecision; actor_id: string; text?: string; title?: string; /** D-380: the act's own way in, when the Inbox decides for an act on Ask. */ via?: "app" | "ask" },
-): { ok: true; message: string; content_item_id?: string; demoted?: boolean } | { ok: false; message: string } {
-  const c = libraryInbox(db, { fresh: (raw) => raw.id === input.candidate_id }).open.find((x) => x.id === input.candidate_id);
-  if (!c) return { ok: false, message: "That answer was already decided, or it is no longer approved." };
+  c: InboxCandidate,
+  decision: InboxDecision,
+  ctx: { batch_id: string; actor_id: string; via?: "app" | "ask"; text?: string; title?: string; vouched?: boolean },
+): Decided {
   const [type, source_id] = c.id.split(":");
   const from =
     c.source === "approved_answer"
@@ -608,41 +635,50 @@ export function decideCandidate(
         ? `the proposal sent to ${c.rfp_name} (${c.at})`
         : `${c.by ?? "an expert"}'s answer for ${c.rfp_name}`;
 
-  if (input.decision.as === "dismiss") {
+  if (decision.as === "dismiss") {
     recordEvent(db, {
-      correlation_id: `library-inbox-${source_id}`,
-      rfp_id: c.rfp_id,
+      correlation_id: ctx.batch_id,
+      // The decision is the Library's, so the RFP's own state (closed after the bid) never holds its Undo.
+      rfp_id: null,
       event_type: "content.candidate_dismissed",
       actor_type: "user",
-      actor_id: input.actor_id,
-      reason: input.decision.note?.trim() || null,
+      actor_id: ctx.actor_id,
+      reason: decision.note?.trim() || null,
       related_object_type: type,
       related_object_id: source_id,
-      metadata: { candidate: c.id, kind: c.kind, match: c.match?.content_item_id ?? null },
+      metadata: { candidate: c.id, kind: c.kind, match: c.match?.content_item_id ?? null, rfp_id: c.rfp_id, from_rfps: ctx.batch_id },
     });
     return { ok: true, message: "Rejected. The library is unchanged." };
   }
 
-  const body = (input.text ?? c.text).trim();
-  // A flagged claim is taken out before the words reach the library, where drafting reuses them.
+  const body = (ctx.text ?? c.text).trim();
+  // A flagged claim is taken out before the words reach the library, where drafting reuses them, unless a person vouches for it.
   const still = openClaimFlags(body, c.flags);
-  if (still.length) {
-    const what = still.map((f) => (f.kind === "number_check" ? `"${mentionOf(f)}"` : `"${f.claim_text}"`)).join(", ");
-    return { ok: false, message: `Take out ${what} first. ${still.length === 1 ? "It is" : "They are"} flagged on this answer. Edit the words, then add them.` };
+  if (still.length && !ctx.vouched) {
+    return { ok: false, message: `Take out ${flagNames(still).join(", ")} first. ${still.length === 1 ? "It is" : "They are"} flagged on this answer. Edit the words, then add them.` };
   }
-  if (input.decision.as === "update") {
+  const shipped = c.source === "shipped_answer" ? db.select().from(shipped_answers).where(eq(shipped_answers.shipped_answer_id, source_id)).get() : undefined;
+  const from_rfps: FromRfps = {
+    batch_id: ctx.batch_id,
+    ...(shipped ? { shipped_before: { content_item_id: shipped.content_item_id, match: shipped.match, match_score: shipped.match_score } } : {}),
+    ...(still.length ? { vouched: flagNames(still) } : {}),
+  };
+  if (decision.as === "update") {
     if (!c.match) return { ok: false, message: "There is no close entry to update. Add it as a new entry." };
     const r = editContentItem(db, {
       content_item_id: c.match.content_item_id,
       body,
-      actor_id: input.actor_id,
-      via: input.via ?? "app",
+      actor_id: ctx.actor_id,
+      via: ctx.via ?? "app",
       note: `From ${from}.`,
       related_object_id: source_id,
       candidate: c.id,
+      // Its Undo puts back the words and the trust before it, as a Save's does.
+      entry_save: true,
+      from_rfps,
     });
     if (!r.ok) return r;
-    if (c.source === "shipped_answer") nowTheEntrys(db, source_id, r.item.content_item_id);
+    if (shipped) nowTheEntrys(db, source_id, r.item.content_item_id);
     return {
       ok: true,
       message: `Saved as version ${r.version} of "${r.item.title}".${r.demoted ? " It is back in To review until someone approves these words." : ""}`,
@@ -652,19 +688,35 @@ export function decideCandidate(
   }
 
   const r = createContentItem(db, {
-    title: input.title?.trim() || c.question,
+    title: ctx.title?.trim() || c.question,
     body,
     domain_tags: c.domains,
     line_of_business_tags: c.lob && c.lob !== "OTHER" ? [c.lob] : [],
-    actor_id: input.actor_id,
+    actor_id: ctx.actor_id,
     note: `From ${from}.`,
     origin: c.source === "approved_answer" ? "rfp_answer" : c.source === "shipped_answer" ? "shipped_proposal" : "sme_answer",
     origin_ref: source_id,
     candidate: c.id,
+    from_rfps,
   });
   if (!r.ok) return r;
-  if (c.source === "shipped_answer") nowTheEntrys(db, source_id, r.item.content_item_id);
+  if (shipped) nowTheEntrys(db, source_id, r.item.content_item_id);
   return { ok: true, message: "Added to the library. It is unreviewed until its owner records trust.", content_item_id: r.item.content_item_id };
+}
+
+/**
+ * A person's decision on one candidate: a batch of one, so it has Undo too. `text` and `title` are the words as they
+ * edited them before accepting (for instance with the client's name taken out); by default the candidate's.
+ */
+export function decideCandidate(
+  db: Db,
+  input: { candidate_id: string; decision: InboxDecision; actor_id: string; text?: string; title?: string; /** D-380: the act's own way in, when the Inbox decides for an act on Ask. */ via?: "app" | "ask" },
+): (Extract<Decided, { ok: true }> & { batch_id: string }) | { ok: false; message: string } {
+  const c = libraryInbox(db, { fresh: (raw) => raw.id === input.candidate_id }).open.find((x) => x.id === input.candidate_id);
+  if (!c) return { ok: false, message: "That answer was already decided, or it is no longer approved." };
+  const batch_id = newBatchId();
+  const r = db.transaction((tx) => writeDecision(txDb(tx), c, input.decision, { batch_id, actor_id: input.actor_id, via: input.via, text: input.text, title: input.title }));
+  return r.ok ? { ...r, batch_id } : r;
 }
 
 /** A shipped piece a person took into an entry is now that entry's words, so its bid counts toward the entry's bids sent (D-152). */

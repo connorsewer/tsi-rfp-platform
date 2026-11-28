@@ -271,6 +271,7 @@ const EVENT_LABEL: Record<string, string> = {
   "content.created": "Library entry added",
   "content.edited": "Library entry edited",
   "content.candidate_dismissed": "Suggested entry dismissed",
+  "content.candidate_reopened": "Back in From RFPs",
   "content.rechecked": "Library entry rechecked",
   "content.retagged": "Library entry retagged",
   "content.review_date_set": "Review date set",

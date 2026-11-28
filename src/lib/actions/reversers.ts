@@ -23,6 +23,7 @@ import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
 import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
 import { reverseNextStep } from "@/lib/rfp/next-step";
 import { LIBRARY_REVERSERS } from "@/lib/library/library-undo";
+import { INBOX_REVERSERS } from "@/lib/library/inbox-undo";
 import { RECEIPT_REVERSERS } from "@/lib/export/receipt-undo";
 import { withdrawDraftedQuestion } from "@/lib/review/sme";
 import { BUYER_REVERSERS } from "@/lib/rfp/buyer-undo";
@@ -74,6 +75,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   "rfp.details_edited": reverseDetailsEdited,
   "rfp.next_step_set": reverseNextStep,
   ...LIBRARY_REVERSERS,
+  // D-566: a From RFPs decision, a rejection or an add (an update is a Save above).
+  ...INBOX_REVERSERS,
   "section.marked_ready": reverseSectionEvent,
   "section.reopened": reverseSectionEvent,
   "response_item.drafted": withdrawDraft,
