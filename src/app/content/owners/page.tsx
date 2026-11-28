@@ -12,6 +12,7 @@ import { getDb } from "@/lib/domain/db";
 import { anyoneOnMap, ownerSuggestions } from "@/lib/library/owner-suggest";
 import { acceptEverySuggestedOwner, acceptSuggestedOwners, suggestedEntriesFor } from "../actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { LibraryDownloadItems } from "@/components/library/library-downloads";
 
 export const metadata = { title: "Suggested experts · Library · Signet" };
 export const dynamic = "force-dynamic";
@@ -32,6 +33,7 @@ export default async function SuggestedOwnersPage() {
     <PageFrame width="full">
       <PageHeader
         title="Suggested experts"
+        more={<LibraryDownloadItems tab="owners" />}
         meta={
           [
             s.groups.length
