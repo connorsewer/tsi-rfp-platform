@@ -438,7 +438,7 @@ describe("an act on a card", () => {
   it("makes a card saying what pressing does, and runs nothing", async () => {
     const { call, db, rfp_id } = setup();
     const r = await call("test_retitle", { rfp_id, task_id: "t1", title: "Call SGI's buyer" });
-    expect(r).toMatchObject({ ok: true, card: { says: 'Rename "Call the buyer" to "Call SGI\'s buyer"', undo: "none" }, waits: "The person presses the card to run it. Say what it will do; do not say it is done." });
+    expect(r).toMatchObject({ ok: true, card: { says: 'Rename "Call the buyer" to "Call SGI\'s buyer"', undo: "none" }, waits: "The person presses the card to run it. Say what it will do once they press it. You are not told when they press it, so never say it is done or sent, and never offer to confirm it later: the card shows what happened." });
     expect(runs).toBe(0);
     expect(db.select().from(S.proposed_changes).all()).toMatchObject([{ action: "test_retitle", batch_id: "turn-7", created_by: "joana.neal", decision: "pending" }]);
     // The card the tool returned is kept with its call, for a Retry after the step is lost.

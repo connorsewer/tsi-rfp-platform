@@ -1,0 +1,77 @@
+{
+ "key": "d94901dab1304d8fbc24d9755c859e09",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0649b3221794ff93006b0a86a9fd1c87d18e2413f5fa8dc517",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0649b3221794ff93006b0a86a9fd1c87d18e2413f5fa8dc517",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0649b3221794ff93006b0a86a9fd1c87d18e2413f5fa8dc517",
+   "delta": "Press the card to save your date-format preference for future conversations. It will tell Signet to write dates like Oct 14, not 10/14."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0649b3221794ff93006b0a86a9fd1c87d18e2413f5fa8dc517",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0649b3221794ff93006b0a86a9fd1c87d18e2413f5fa8dc517",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8640,
+     "noCache": 3,
+     "cacheRead": 8460,
+     "cacheWrite": 177
+    },
+    "outputTokens": {
+     "total": 36,
+     "text": 36,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8640,
+     "input_tokens_details": {
+      "cache_write_tokens": 177,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 177
+      },
+      "cached_tokens": 8460
+     },
+     "output_tokens": 36,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8676
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0649b3221794ff93006b0a86a9252c87d1b2f4394fdbac7619",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
