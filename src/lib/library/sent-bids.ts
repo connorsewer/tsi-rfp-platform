@@ -75,7 +75,7 @@ export type SkipResult = { ok: true; message: string } | { ok: false; message: s
 
 /** Skip a sent bid, or put a skipped one back. The RFP's id rides on the event's object, so a closed bid's Undo is never refused. */
 export function setBidSkipped(db: Db, principal: Pick<Principal, "actor_id" | "correlation_id" | "via">, input: { rfp_id: string; skip: boolean; note?: string | null }): SkipResult {
-  const rfp = db.select({ name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
+  const rfp = db.select({ name: rfp_opportunities.rfp_name, buyer: rfp_opportunities.issuer_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
   if (!rfp) return { ok: false, message: "That RFP does not exist." };
   if (skippedBids(db).has(input.rfp_id) === input.skip) return { ok: false, message: input.skip ? `“${rfp.name}” is skipped already.` : `“${rfp.name}” is not skipped.` };
   appendEvent(db, principal, {
@@ -85,7 +85,9 @@ export function setBidSkipped(db: Db, principal: Pick<Principal, "actor_id" | "c
     reason: input.note?.trim().slice(0, 300) || null,
     metadata: { rfp_name: rfp.name },
   });
-  return { ok: true, message: input.skip ? `Skipped “${rfp.name}”. It is no longer in Sent bids to add.` : `“${rfp.name}” is back in Sent bids to add.` };
+  // Short, for a toast: the buyer names the bid, and the toast's Undo puts it back.
+  const bid = `the ${rfp.buyer.trim() || rfp.name} bid`;
+  return { ok: true, message: input.skip ? `Skipped ${bid}.` : `Put ${bid} back.` };
 }
 
 /** Skipped goes back to listed, and put back to skipped, while that event is still the bid's newest. */
