@@ -1,0 +1,77 @@
+{
+ "key": "b8e880971ce779366d82a615859cb33f",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06b3088568ebb1dc006b0b8f9d36c887d195c1e148edc5376e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06b3088568ebb1dc006b0b8f9d36c887d195c1e148edc5376e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06b3088568ebb1dc006b0b8f9d36c887d195c1e148edc5376e",
+   "delta": "I proposed using “Transworld Systems” instead of “TSI” in section 1’s draft answer #12. The proposal waits for you to review it. It also asks for a source confirming the specific experience described in that answer, so the name change does not settle that point. [[⟨id:5⟩]]\n\nAnswers #10 and #11 are approved and remain unchanged. You can edit them on Answers. [[⟨id:3⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06b3088568ebb1dc006b0b8f9d36c887d195c1e148edc5376e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06b3088568ebb1dc006b0b8f9d36c887d195c1e148edc5376e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29393,
+     "noCache": 3,
+     "cacheRead": 28924,
+     "cacheWrite": 466
+    },
+    "outputTokens": {
+     "total": 154,
+     "text": 154,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29393,
+     "input_tokens_details": {
+      "cache_write_tokens": 466,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 466
+      },
+      "cached_tokens": 28924
+     },
+     "output_tokens": 154,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29547
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06b3088568ebb1dc006b0b8f9be69c87d1ad8d40f28c96155d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

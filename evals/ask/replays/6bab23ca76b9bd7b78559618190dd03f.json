@@ -1,0 +1,77 @@
+{
+ "key": "6bab23ca76b9bd7b78559618190dd03f",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_8VMnMhrkITBEMB4aJQvk1Cef",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_8VMnMhrkITBEMB4aJQvk1Cef",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:5⟩\",\"note\":\"Add to #12 that TSI will return accounts placed for collection after six years at no cost to the client, and will pay the client $500 for each account it returns late.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_8VMnMhrkITBEMB4aJQvk1Cef"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_8VMnMhrkITBEMB4aJQvk1Cef",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:5⟩\",\"note\":\"Add to #12 that TSI will return accounts placed for collection after six years at no cost to the client, and will pay the client $500 for each account it returns late.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0d61c625db762799006b0b8fbe11ac87d19809bc124a03a51f"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22849,
+     "noCache": 3,
+     "cacheRead": 20237,
+     "cacheWrite": 2609
+    },
+    "outputTokens": {
+     "total": 118,
+     "text": 118,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22849,
+     "input_tokens_details": {
+      "cache_write_tokens": 2609,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 2609
+      },
+      "cached_tokens": 20237
+     },
+     "output_tokens": 118,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22967
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d61c625db762799006b0b8fbcee1087d1a323f513ce81fb50",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "763d53db3e330a758bc4910baf16b3e8",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_092742f0adc072ed006b0b8fe7b7d087d19d4aced1247fb389",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_092742f0adc072ed006b0b8fe7b7d087d19d4aced1247fb389",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_092742f0adc072ed006b0b8fe7b7d087d19d4aced1247fb389",
+   "delta": "You can delete **Average speed to answer** on Facts. It currently lists 28 seconds. I do not know where the delete control is on that page. [[/content/facts]]\n\nDeleting the fact does not change wording already in library answers or proposals."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_092742f0adc072ed006b0b8fe7b7d087d19d4aced1247fb389",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_092742f0adc072ed006b0b8fe7b7d087d19d4aced1247fb389",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14917,
+     "noCache": 3,
+     "cacheRead": 14764,
+     "cacheWrite": 150
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14917,
+     "input_tokens_details": {
+      "cache_write_tokens": 150,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 150
+      },
+      "cached_tokens": 14764
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14973
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_092742f0adc072ed006b0b8fe6cdcc87d198f309b192bc1812",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
