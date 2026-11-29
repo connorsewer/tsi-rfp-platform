@@ -19,7 +19,8 @@ import { conditionsForUse } from "@/lib/library/entry-acts";
 import { entryCleanup, type CleanupLine } from "@/lib/library/cleanup-record";
 import type { CleanupFlag } from "@/lib/library/cleanup";
 import { cleanupReason } from "@/lib/library/cleanup-reason";
-import { factsFor, subjectOfRfp } from "@/lib/facts/resolve";
+import { companyName, FACT_COMPANIES, factsFor, subjectOfRfp } from "@/lib/facts/resolve";
+import { companyValues } from "@/lib/facts/company-value";
 import { factStewardship, type Stewardship } from "@/lib/facts/stewardship";
 import { neverSetOf, type NeverSet } from "@/lib/library/never-set";
 import { peopleWhoLeft } from "@/lib/people/directory";
@@ -162,6 +163,8 @@ export interface FactEvidence {
     stated: string | null;
     answers: Array<{ id: string; title: string }>;
   };
+  /** D-547: each TSI company that may keep its own value, with that value, or null when it reads TSI's. */
+  companies: Array<{ company: string; name: string; value_text: string | null; reason: string | null }>;
   /** D-553: a certification fact's standard and status, which its panel changes instead of free words. */
   certification: CertificationShown | null;
   /** D-553: what the compliance check does once this certification fact is deleted, said beside Delete. */
@@ -306,6 +309,15 @@ function loadPage(db: Db, package_item_id: string, page: string | undefined): Pa
   return { kind: "page", rfp_id: f.rfp_id, package_item_id, file_name: f.name ?? f.display, page: Number.isInteger(n) && n >= 1 ? n : 1 };
 }
 
+/** D-547: every company that may keep its own value, in their order, with its value when it keeps one. */
+function companiesOf(db: Db, fact_id: string): FactEvidence["companies"] {
+  const kept = new Map(companyValues(db, fact_id).map((v) => [v.company, v] as const));
+  return FACT_COMPANIES.map((company) => {
+    const v = kept.get(company);
+    return { company, name: companyName(company), value_text: v?.value_text ?? null, reason: v?.reason ?? null };
+  });
+}
+
 function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
   const f = db.select().from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get();
   if (!f) return missing("No registry fact with this id.");
@@ -327,6 +339,7 @@ function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
       .all()
       .filter((p) => !left.has(p.person_id)),
     delete: deleteOf(db, f.fact_id),
+    companies: companiesOf(db, f.fact_id),
     certification: certificationsShown(db).get(f.fact_id) ?? null,
     check_after: factDeletePreview(db, f.fact_id)?.check_after ?? null,
     last_change: lastFactChange(db, f.fact_id),
