@@ -22,6 +22,7 @@ import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { readNote } from "./run";
 import { byReread } from "./words-changed";
 import { readPlaces } from "./destinations";
+import { startOutlineRead, writeOutlineRead } from "./outline-step";
 import { applyReadingRules } from "./reading-rules";
 import { rowsFromFile, rowsFromUnreadFiles } from "./sources";
 
@@ -176,6 +177,8 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   // The text read may have put scanned pages in line (their words weren't kept): the rows wait for them, never read from the passages as they stand.
   const scanning = opts.anyway ? null : scanReadWaiting(db, rfp_id, opts.file);
   if (scanning) throw new Error(scanning);
+  // D-567: the response outline is read again from the passages while the rows are read. Never rejects.
+  const outlineRead = startOutlineRead(db, gateway, rfp_id, correlation_id);
 
   const touched = touchedRequirementIds(db, rfp_id);
   const moved = movedRequirementIds(db, rfp_id);
@@ -235,6 +238,8 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   await readPlaces(db, gateway, rfp_id, correlation_id, { type: isPersonActor(db, actor_id) ? "user" : "system", id: actor_id });
   // The new rows get the same reading rules a first read gives them (R1, R2a).
   applyReadingRules(db, { rfp_id, correlation_id });
+  // Read again proposes only answers for rows nothing places yet (proposeFromRead). Never throws.
+  writeOutlineRead(db, rfp_id, correlation_id, await outlineRead);
 
   const questions = rows.filter((r) => r.kind === "question").length;
   const from_unread = [...rowsFromUnreadFiles(db, rfp_id).values()].reduce((n, c) => n + c, 0);
