@@ -58,7 +58,7 @@ describe("lessonsHeld", () => {
     expect(lessonsHeld(db, next, NOW).kinds.size).toBe(0);
   });
 
-  it("shows a change that leaves no event when the minute turns", () => {
+  it("shows a change that leaves no event once five minutes have passed since the lessons were read", () => {
     const db = openDb(":memory:");
     const fau = rfp(db, "FAU");
     const next = rfp(db, "Next");
@@ -66,6 +66,17 @@ describe("lessonsHeld", () => {
     const kept = lessonsHeld(db, next, NOW);
     db.update(rfp_opportunities).set({ rfp_name: "FAU renamed" }).run();
     expect(lessonsHeld(db, next, NOW)).toBe(kept);
-    same(db, next, new Date(NOW.getTime() + 60_000));
+    expect(lessonsHeld(db, next, new Date(NOW.getTime() + 60_000))).toBe(kept);
+    expect(lessonsHeld(db, next, new Date(NOW.getTime() + 5 * 60_000 - 1))).toBe(kept);
+    same(db, next, new Date(NOW.getTime() + 5 * 60_000));
+  });
+
+  it("reads again when the clock goes back", () => {
+    const db = openDb(":memory:");
+    const fau = rfp(db, "FAU");
+    const next = rfp(db, "Next");
+    changeRequirementKinds(db, { rfp_id: fau, requirement_ids: [row(db, fau, VISIT)], kind: "instruction", actor_id: NIKKI });
+    const kept = lessonsHeld(db, next, NOW);
+    expect(lessonsHeld(db, next, new Date(NOW.getTime() - 1))).not.toBe(kept);
   });
 });
