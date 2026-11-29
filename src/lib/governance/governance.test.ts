@@ -104,7 +104,7 @@ describe("numberCheck", () => {
   it("is green when the number matches the fact the judge picked", async () => {
     const { db, rfp_id } = seed();
     const gateway = stubGateway({ choices: ["Managed receivables"] });
-    const { flags } = await numberCheck(db, gateway, "TSI manages $60B+ in receivables.", "test", subjectOfRfp(rfp_id));
+    const { flags } = await numberCheck(db, gateway, "TSI manages $60B+ in receivables.", "test", subjectOfRfp(db, rfp_id));
     expect(flags).toHaveLength(1);
     expect(flags[0]).toMatchObject({ kind: "number_check", verdict: "green", fact_id: "managed-receivables" });
   });

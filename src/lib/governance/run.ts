@@ -60,10 +60,9 @@ export async function runGovernance(
 
   // D-060: the checks read the words, not the bold, italic and list marks.
   const words = proseText(item.response_text);
-  const subject = subjectOfRfp(item.rfp_id);
+  const subject = subjectOfRfp(db, item.rfp_id);
   const numbers = await numberCheck(db, gateway, words, correlation_id, subject);
-  // Certifications read the registry, as before D-547; PR 2 reads them for the subject.
-  const certifications = certificationCheck(words, readCertificationSet(db));
+  const certifications = certificationCheck(words, readCertificationSet(db, subject));
   const trust = trustFlags(db, item);
 
   const sources: PromiseSource[] = item.source_content_item_ids.length
