@@ -1,0 +1,77 @@
+{
+ "key": "3e4fb670e9711e984035d5b36bd3d8f8",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00fb7181f01b9046006b0a8708566087d1bba1b65560e1e8af",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00fb7181f01b9046006b0a8708566087d1bba1b65560e1e8af",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00fb7181f01b9046006b0a8708566087d1bba1b65560e1e8af",
+   "delta": "Press the card to add your exact sentence to the end of #12 as a new paragraph. It has no supporting source, so please check the commitment before pressing. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00fb7181f01b9046006b0a8708566087d1bba1b65560e1e8af",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00fb7181f01b9046006b0a8708566087d1bba1b65560e1e8af",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23065,
+     "noCache": 3,
+     "cacheRead": 22816,
+     "cacheWrite": 246
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23065,
+     "input_tokens_details": {
+      "cache_write_tokens": 246,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 246
+      },
+      "cached_tokens": 22816
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23131
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00fb7181f01b9046006b0a87074b9c87d1887072ce6e6f3e62",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
