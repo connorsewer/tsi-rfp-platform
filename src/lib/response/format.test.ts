@@ -6,6 +6,7 @@ import * as S from "@/lib/domain/schema";
 import { TEMPLATE_FORMAT } from "@/lib/export/format/format";
 import { FORMAT_REVERSERS, formatFromRfp, formatFromRule, rfpFormat, setRfpFormat, undoFormatSet } from "./format";
 import { FORMAT_ACTIONS } from "./format-actions";
+import { whatOfChange } from "@/lib/actions/change-words";
 
 const JOANA: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "button", correlation_id: "b-1" };
 const SIGNET = { actor_id: "signet.reader", correlation_id: "read-1", via: undefined } as unknown as Principal;
@@ -87,6 +88,15 @@ describe("the RFP's document format (D-575)", () => {
       passage(db, rfp_id);
       setRfpFormat(db, SIGNET, { rfp_id, format: arial12, by: "signet", said_in: ["p-12"], unsure: true });
       expect(formatFromRfp(db, rfp_id)).toEqual({ passages: [{ passage_id: "p-12", text: "Proposals shall use Arial, no smaller than 12 point.", where: "RFP.pdf, page 4" }], unsure: true });
+    });
+
+    it("Undo's list says Signet set it from the RFP, and a person's change as before", () => {
+      const { db, rfp_id } = setup();
+      setRfpFormat(db, SIGNET, { rfp_id, format: arial12, by: "signet", said_in: ["p-12"] });
+      setRfpFormat(db, JOANA, { rfp_id, format: { ...arial12, font: "Calibri" }, by: "person" });
+      const [signet, person] = formatEvents(db);
+      expect(whatOfChange([signet as never], String)).toBe("Set the document format from the RFP");
+      expect(whatOfChange([person as never], String)).toBe("Set the document format");
     });
 
     it("once a person undoes Signet's format, Read again leaves the template", () => {
