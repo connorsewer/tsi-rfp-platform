@@ -1,0 +1,77 @@
+{
+ "key": "0d1f79c7a87891d0e07ca2e946f0cba9",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e4404fe494852d8006b0a24c4298887d1a58bfe87827a7236",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e4404fe494852d8006b0a24c4298887d1a58bfe87827a7236",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e4404fe494852d8006b0a24c4298887d1a58bfe87827a7236",
+   "delta": "Yes. **From RFPs has five items waiting for library review:** three approved answers from Lakeview and two expert replies, one each from Cedar Plains and Maple Ridge. None is marked as held by you specifically. [[/content/inbox]]\n\nThe Lakeview call-recording answer is suggested as an update to an existing library entry. The other four are suggested as new entries. [[response_item:⟨id:9⟩]][[response_item:⟨id:7⟩]][[response_item:⟨id:11⟩]][[sme_question:⟨id:3⟩]][[sme_question:⟨id:5⟩]]\n\nUse **From RFPs** to review them before adding or updating library entries. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e4404fe494852d8006b0a24c4298887d1a58bfe87827a7236",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e4404fe494852d8006b0a24c4298887d1a58bfe87827a7236",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23943,
+     "noCache": 3,
+     "cacheRead": 23725,
+     "cacheWrite": 215
+    },
+    "outputTokens": {
+     "total": 239,
+     "text": 239,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23943,
+     "input_tokens_details": {
+      "cache_write_tokens": 215,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 215
+      },
+      "cached_tokens": 23725
+     },
+     "output_tokens": 239,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24182
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e4404fe494852d8006b0a24c3208087d19393fa03ac42e45e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

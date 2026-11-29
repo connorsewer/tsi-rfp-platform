@@ -1,0 +1,20 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.14.0",
+  "prompt_hash": "6042c61a540cc339aaf7db4894fa3628c83c02b59cc982de02e82c974470cf2a",
+  "provider": "openai",
+  "recorded_at": "2026-11-24T07:47:46.598Z",
+  "cost_usd": 0.007604099999999999,
+  "output": {
+    "status": "cannot_complete_safely",
+    "result": null,
+    "failure": {
+      "reason_code": "missing_source",
+      "summary": "The supplied sources do not establish that TSI is licensed for debt collection in all jurisdictions in Canada. The licensing statements provided concern the United States.",
+      "missing_inputs": [
+        "Current evidence of TSI's debt-collection licences or authorizations in every applicable Canadian jurisdiction."
+      ],
+      "required_human_action": "Verify jurisdiction-by-jurisdiction Canadian licensing and provide current supporting documentation before confirming compliance."
+    }
+  }
+}

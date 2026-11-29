@@ -1,0 +1,77 @@
+{
+ "key": "60f5d93ff92568872434a071cbe511ef",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0808a48851213057006b0a87a9eb8c87d1bf3127cb8841f5f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0808a48851213057006b0a87a9eb8c87d1bf3127cb8841f5f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0808a48851213057006b0a87a9eb8c87d1bf3127cb8841f5f1",
+   "delta": "Fill in the card with where the response meets portal instruction #41, then press it to record your confirmation. The Checklist currently shows no location confirmed for this instruction. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0808a48851213057006b0a87a9eb8c87d1bf3127cb8841f5f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0808a48851213057006b0a87a9eb8c87d1bf3127cb8841f5f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11568,
+     "noCache": 3,
+     "cacheRead": 11290,
+     "cacheWrite": 275
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11568,
+     "input_tokens_details": {
+      "cache_write_tokens": 275,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 275
+      },
+      "cached_tokens": 11290
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11628
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0808a48851213057006b0a87a927ac87d1bfc7b7317825e87d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

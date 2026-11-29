@@ -266,9 +266,9 @@ test("a gate recorded Not a gate shows who took it off, not the gate form, and c
   await expect(page.getByText(/is a gate again, waiting on a decision\./)).toBeVisible();
   await expect(record).toBeVisible();
 
-  // Back as it was: no gate on the row. The pane redraws with "Made a gate by …" first; on CI's runner the sticky
+  // Back as it was: no gate on the row. The pane redraws with "Gate made by …" first; on CI's runner the sticky
   // bar and that line were still over Remove as a gate when a pointer press came, so it is pressed from the keyboard.
-  await expect(page.locator("p", { hasText: /^Made a gate by / })).toBeVisible();
+  await expect(page.locator("p", { hasText: /^Gate made by / })).toBeVisible();
   const remove = page.getByRole("button", { name: "Remove as a gate" });
   await remove.focus();
   await page.keyboard.press("Enter");

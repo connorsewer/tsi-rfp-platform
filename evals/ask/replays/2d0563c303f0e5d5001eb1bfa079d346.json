@@ -1,0 +1,77 @@
+{
+ "key": "2d0563c303f0e5d5001eb1bfa079d346",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_010da1477553df20006b07735d1c5087d1a3e53ed3da7feb69",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_010da1477553df20006b07735d1c5087d1a3e53ed3da7feb69",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_010da1477553df20006b07735d1c5087d1a3e53ed3da7feb69",
+   "delta": "Use the card to write where the response meets instruction #41, then press it to record your confirmation. It is still open; nothing has been confirmed yet. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_010da1477553df20006b07735d1c5087d1a3e53ed3da7feb69",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_010da1477553df20006b07735d1c5087d1a3e53ed3da7feb69",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11410,
+     "noCache": 3,
+     "cacheRead": 11144,
+     "cacheWrite": 263
+    },
+    "outputTokens": {
+     "total": 59,
+     "text": 59,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11410,
+     "input_tokens_details": {
+      "cache_write_tokens": 263,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 263
+      },
+      "cached_tokens": 11144
+     },
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11469
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_010da1477553df20006b07735c5d2487d18520edf4aded8bdc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

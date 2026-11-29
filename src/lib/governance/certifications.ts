@@ -56,13 +56,17 @@ function blockedPattern(phrase: string): RegExp {
   return new RegExp(`\\b${parts.join("[\\s-]+")}`, "gi");
 }
 
-/** What a person reads under a blocked claim: leave it out, for any standard TSI does not hold. */
-function allowedPhrasing(standard: Standard | null): string {
-  return standard ? `TSI does not hold ${standard.name}. Remove this claim.` : "Compliance has to supply the allowed phrasing.";
+/**
+ * What a person reads under a blocked claim: leave it out. A standard TSI has no part in is named
+ * as such, so "aligned" reads as no excuse for it.
+ */
+function allowedPhrasing(standard: Standard | null, position: StandardPosition | undefined): string {
+  if (!standard) return "Compliance has to supply the allowed phrasing.";
+  return position?.status === "not_held" ? `TSI has no ${standard.name}. Remove this mention.` : `TSI does not hold ${standard.name}. Remove this claim.`;
 }
 
 const ALIGNED = /\balign(?:ed|ment)\b/i;
-/** "aligned" softens a mention only when it sits right beside it: "aligned with ISO 27001", "HITRUST aligned". */
+/** "aligned" softens a mention only when it sits right beside it: "aligned with ISO 27001", "ISO 27001 aligned". */
 const alignedBeside = (sentence: string, at: number, length: number) => ALIGNED.test(sentence.slice(Math.max(0, at - 30), at + length + 20));
 
 /** Sentences, so "aligned" only excuses the mention it sits next to. */
@@ -90,7 +94,7 @@ export function certificationCheck(text: string, held: CertificationSet = DEFAUL
   const block = (claim: string, at: number, standard: Standard | null, position: StandardPosition | undefined) => {
     if (overlaps(at, claim.length)) return;
     taken.push([at, at + claim.length]);
-    flags.push(withFact({ kind: "d3_certification", verdict: "blocked", claim_text: claim, detail: `"${claim}" may not be asserted (D3, ${COMPLIANCE_APPROVER}). ${allowedPhrasing(standard)}` }, position));
+    flags.push(withFact({ kind: "d3_certification", verdict: "blocked", claim_text: claim, detail: `"${claim}" may not be asserted (D3, ${COMPLIANCE_APPROVER}). ${allowedPhrasing(standard, position)}` }, position));
   };
   // "aligned" is allowed but best left out, so it is amber rather than blocked.
   const aligned = (claim: string, at: number, standard: Standard, position: StandardPosition | undefined) => {
@@ -102,8 +106,10 @@ export function certificationCheck(text: string, held: CertificationSet = DEFAUL
   const notHeld = STANDARDS.map((standard) => ({ standard, position: positionOf(held, standard.key) })).filter(({ position }) => position && position.status !== "held");
   for (const { text: sentence, start } of sentences(text)) {
     for (const { standard, position } of notHeld) {
+      // "aligned" excuses only a standard TSI is aligned to. One TSI has no part in is blocked however it is worded.
+      const mayAlign = position?.status === "aligned";
       for (const hit of sentence.matchAll(claimPattern(standard))) {
-        if (!claimsHolding(standard, hit[0]) && alignedBeside(sentence, hit.index, hit[0].length)) aligned(hit[0], start + hit.index, standard, position);
+        if (mayAlign && !claimsHolding(standard, hit[0]) && alignedBeside(sentence, hit.index, hit[0].length)) aligned(hit[0], start + hit.index, standard, position);
         else block(hit[0], start + hit.index, standard, position);
       }
     }

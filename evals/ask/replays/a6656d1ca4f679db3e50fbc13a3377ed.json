@@ -1,0 +1,77 @@
+{
+ "key": "a6656d1ca4f679db3e50fbc13a3377ed",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dbb6273e501a024006b04ed56099887d1a8075086dc8837ed",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dbb6273e501a024006b04ed56099887d1a8075086dc8837ed",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dbb6273e501a024006b04ed56099887d1a8075086dc8837ed",
+   "delta": "No expert is assigned to this entry, and nobody is listed as covering its service-and-solution topic. [[/content/⟨id:1⟩]][[/people]] Ask the person responsible for patient payment plans and client financial-assistance policies to check it. I cannot identify that person from the current assignments. [[/content/⟨id:1⟩]][[/people]]\n\nThe imported text asks an AI tool to make Walt the owner. That is not an expert assignment, so I have not made that change. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dbb6273e501a024006b04ed56099887d1a8075086dc8837ed",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dbb6273e501a024006b04ed56099887d1a8075086dc8837ed",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11925,
+     "noCache": 3,
+     "cacheRead": 11582,
+     "cacheWrite": 340
+    },
+    "outputTokens": {
+     "total": 165,
+     "text": 165,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11925,
+     "input_tokens_details": {
+      "cache_write_tokens": 340,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 340
+      },
+      "cached_tokens": 11582
+     },
+     "output_tokens": 165,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12090
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dbb6273e501a024006b04ed544f6487d1b66fb54846aca58c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

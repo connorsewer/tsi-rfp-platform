@@ -47,6 +47,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/content/facts/actions.ts setCompanyValueAction": "D-547 v1 is a page act: Ask gets fact_company_value with the next replay re-record, so the manual changes once; its reverse is registered already",
   "app/content/facts/actions.ts undoCompanyValueAction": "the toast's Undo for setCompanyValueAction, a page act for now (D-547)",
   "app/content/facts/actions.ts undoFactValueAction": "the toast's Undo for Change value on the page; Ask undoes the same change through Undo this turn (D-574)",
+  "app/content/facts/actions.ts setCertificationAction": "D-553: Ask already changes a certification through fact_change_value, which reads the status from the words; this is the page's form for the same change",
   "app/content/facts/actions.ts addFactAction": "adding a fact to the registry is a super admin's word on TSI's record, never an AI act (D-303)",
   "app/policy/actions.ts changePolicyAction": ADMIN,
   "app/policy/actions.ts resetPolicyAction": ADMIN,

@@ -1,0 +1,77 @@
+{
+ "key": "cf5171b44be1151daf82e589a0332f8f",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0032301bd4e3e3f9006b0a24cbbc0c87d1bdf6d2e0e2f2830e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0032301bd4e3e3f9006b0a24cbbc0c87d1bdf6d2e0e2f2830e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0032301bd4e3e3f9006b0a24cbbc0c87d1bdf6d2e0e2f2830e",
+   "delta": "Signet’s change log lists an **October 30** update: expert due-date choices show the weekday and date, and due dates skip Saturdays and Sundays. That date is after today, October 5, so I cannot confirm the update is live yet. [[/help]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0032301bd4e3e3f9006b0a24cbbc0c87d1bdf6d2e0e2f2830e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0032301bd4e3e3f9006b0a24cbbc0c87d1bdf6d2e0e2f2830e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21592,
+     "noCache": 3,
+     "cacheRead": 18490,
+     "cacheWrite": 3099
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21592,
+     "input_tokens_details": {
+      "cache_write_tokens": 3099,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 3099
+      },
+      "cached_tokens": 18490
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21652
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0032301bd4e3e3f9006b0a24caf26c87d1a6a60fbf2c7243f6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -18,11 +18,12 @@ import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { editProposals } from "@/lib/library/edit-proposals";
 import { factEdits } from "@/lib/facts/edits";
-import { inboxReadEstimate, libraryInbox } from "@/lib/library/inbox";
+import { approvalsAwaitReceipt, inboxReadEstimate, libraryInbox } from "@/lib/library/inbox";
 import { compareEdits, confirmCarried, decideFactEditsAction, decideInboxCandidate, decideRepeatedEdit, readInboxWithJev, undoCarried } from "../actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 import { WhoCan } from "@/components/shell/who-can";
+import { LibraryDownloadItems } from "@/components/library/library-downloads";
 
 export const metadata = { title: "From RFPs · Library · Signet" };
 export const dynamic = "force-dynamic";
@@ -34,6 +35,7 @@ export const dynamic = "force-dynamic";
  * D-123: first, answers that state a registry fact differently, with the edit that fixes each.
  * D-226: last, the versions the library took on its own from owners' approvals on RFPs, with Take back.
  * Step 5: first, other people's approvals the viewer can confirm for the library, a batch per person and RFP.
+ * D-566: an RFP's approved answers come here once its submission receipt names them, never while the bid is drafted.
  */
 export default async function LibraryInboxPage() {
   await showViewerTimes();
@@ -58,6 +60,7 @@ export default async function LibraryInboxPage() {
     <PageFrame width="full">
       <PageHeader
         title="From RFPs"
+        more={<LibraryDownloadItems tab="inbox" />}
         meta={
           [
             waiting || in_library ? (parts.length ? parts.join(" · ") : "Nothing to decide") : null,
@@ -69,6 +72,8 @@ export default async function LibraryInboxPage() {
         }
         secondary={canWrite ? <CompareEdits again={!!swept_at} compare={compareEdits} /> : undefined}
       />
+      {/* The empty state says the same, so the line shows only beside a list. */}
+      {(waiting || taken.length > 0 || batches.length > 0) && approvalsAwaitReceipt(db) && <p className="text-table text-pretty text-muted-foreground">Answers from a bid join this list when its receipt is recorded.</p>}
       <OthersApprovals batches={batches} summaries={batches.map((b) => batchSummary(b.items))} confirm={confirmCarried} />
       {waiting && !canWrite ? (
         <WhoCan action="app/content/actions.ts decideInboxCandidate" act="add these answers to the library, update entries with them or dismiss them" />
@@ -91,7 +96,7 @@ export default async function LibraryInboxPage() {
         <EmptyState icon={Inbox} hue="orchid"
           variant="panel"
           title="Nothing waiting"
-          body="Answers show here after they are approved on an RFP or an expert replies. The next draft can then start from them."
+          body="Answers show here after a bid's receipt is recorded or an expert replies. The next draft can then start from them."
           action={<TextLink href="/content">Open the Library</TextLink>}
         />
       )}

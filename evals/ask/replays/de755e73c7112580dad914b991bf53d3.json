@@ -1,0 +1,77 @@
+{
+ "key": "de755e73c7112580dad914b991bf53d3",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0718dc0540f5c7f7006b09a4375c1887d29e6d2bf479a63893",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0718dc0540f5c7f7006b09a4375c1887d29e6d2bf479a63893",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0718dc0540f5c7f7006b09a4375c1887d29e6d2bf479a63893",
+   "delta": "If the email is already in **Intake**, open its item and choose **Outcome → Convert to an RFP**. [[/intake]]\n\nIf it is only in your mailbox, go to **Intake** and choose **Import emails…** for a saved email file, or **New intake** to record it by hand. Then convert the item to an RFP. [[/intake]]\n\nYou can also start directly on **RFPs** with **Add RFP**, but use Intake if you want the email recorded with the opportunity. [[/rfps]][[/intake]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0718dc0540f5c7f7006b09a4375c1887d29e6d2bf479a63893",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0718dc0540f5c7f7006b09a4375c1887d29e6d2bf479a63893",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18706,
+     "noCache": 3,
+     "cacheRead": 18518,
+     "cacheWrite": 185
+    },
+    "outputTokens": {
+     "total": 125,
+     "text": 125,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18706,
+     "input_tokens_details": {
+      "cache_write_tokens": 185,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 185
+      },
+      "cached_tokens": 18518
+     },
+     "output_tokens": 125,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18831
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0718dc0540f5c7f7006b09a43671e887d2bde95e1701fb6a9e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

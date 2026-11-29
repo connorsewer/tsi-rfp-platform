@@ -175,6 +175,8 @@ const ELSEWHERE: Record<string, string> = {
   file_id: "A file the person attached to their own message, named there by its file_id (D-218).",
   file_ids: "Files the person attached to their own message, each named there by its file_id (D-218).",
   // D-226 step 5: the batch card sends the answers it showed; Ask's card holds its batch by the preview's digest.
+  // D-572: the Receipt card sends it; Ask takes the RFP's newest receipt.
+  receipt_id: "The Checklist page's Receipt card sends it; Ask sends null and the act takes the RFP's newest receipt, or the one taken back last.",
   response_item_ids: "Only From RFPs' batch card sends the answers it showed; Ask sends null and its card's preview holds the batch.",
   // D-379: an Apply's result hands it back, and the toast's Undo sends it.
   batch_id: "fact_wording_apply's result returns it, and the page's Undo sends it; Ask takes it only from an Apply in the same conversation.",
