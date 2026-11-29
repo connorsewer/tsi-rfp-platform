@@ -5,7 +5,8 @@ import { parseAsString, useQueryState } from "nuqs";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { changeFactValueAct, confirmFactAct, setFactDetailsAct, setFactOwnerAct, setFactWriterAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
-import { deleteFactAction, undoFactDeleteAction, undoFactValueAction } from "@/app/content/facts/actions";
+import { deleteFactAction, setCertificationAction, undoFactDeleteAction, undoFactValueAction } from "@/app/content/facts/actions";
+import { CertificationForm, type CertificationInput } from "./certification-form";
 import { useUndo } from "@/components/shell/undo";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
@@ -38,7 +39,8 @@ const FIRST_STATING = 3;
 export function FactSteward({ data }: { data: FactEvidence }) {
   const zone = useZone();
   const { steward, fact } = data;
-  const [editing, setEditing] = useState<"owner" | "value" | "details" | null>(null);
+  const [editing, setEditing] = useState<"owner" | "value" | "details" | "certification" | null>(null);
+  const cert = data.certification;
   const [allStating, setAllStating] = useState(false);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -96,6 +98,27 @@ export function FactSteward({ data }: { data: FactEvidence }) {
       done();
     });
 
+  // D-553: a certification's status saves the same way, with Undo on its toast; the panel keeps Undo after the toast goes (MUST 5).
+  const saveCertification = (v: CertificationInput) =>
+    start(async () => {
+      const r = await withAdmin(() => setCertificationAction(v))();
+      if (!r.ok) return void toast.error(r.message);
+      setEditing(null);
+      const batch = "batch" in r ? r.batch : undefined;
+      if (batch)
+        offer({
+          message: r.message,
+          undo: async () => {
+            const u = await withAdmin(() => undoFactValueAction(batch))();
+            done();
+            return u;
+          },
+        });
+      else toast(r.message);
+      done();
+    });
+  const lastChange = data.last_change;
+
   const due = steward.due_at ? monthDayYear(steward.due_at, zone) : "Now";
   const overdue = steward.state === "due";
 
@@ -146,6 +169,8 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           onCancel={() => setEditing(null)}
           onSave={(v) => run(() => setFactDetailsAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))}
         />
+      ) : editing === "certification" && cert ? (
+        <CertificationForm current={cert} pending={pending} onCancel={() => setEditing(null)} onSave={saveCertification} />
       ) : editing === "value" ? (
         <ValueForm value={fact.value_text} pending={pending} onCancel={() => setEditing(null)} onSave={changeValue} />
       ) : (
@@ -154,16 +179,35 @@ export function FactSteward({ data }: { data: FactEvidence }) {
             <Tip text={"Say the value above is still true today"}><Button size="sm" variant={overdue ? "default" : "outline"} disabled={pending} onClick={() => run(() => confirmFactAct(fact.fact_id))}>
               Confirm still true
             </Button></Tip>
-            <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("value")}>
-              Change value
-            </Button>
-            {/* D-213: the name and unit change on any fact; a KB re-import keeps them. */}
-            <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("details")}>
-              Rename or change unit
-            </Button>
+            {cert ? (
+              <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("certification")}>
+                Change status
+              </Button>
+            ) : (
+              <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("value")}>
+                Change value
+              </Button>
+            )}
+            {/* D-213: the name and unit change on any fact; a KB re-import keeps them. A certification's name is its standard's. */}
+            {!cert && (
+              <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("details")}>
+                Rename or change unit
+              </Button>
+            )}
           </div>
         )
       )}
+      {/* D-553, Design MUST 5: the last change keeps its Undo after the toast has gone. */}
+      {editing === null && cert && lastChange && (
+        <p className="text-meta text-muted-foreground">
+          Changed by {actorName(lastChange.by)}, {monthDayYear(lastChange.at, zone)}. It read: {lastChange.from}{" "}
+          <button type="button" disabled={pending} className={LINK} onClick={() => run(() => undoFactValueAction(lastChange.batch))}>
+            Undo
+          </button>
+        </p>
+      )}
+      {/* D-553: what the compliance check does once this certification is gone, said before Delete, not after. */}
+      {editing === null && !data.delete.refused && data.check_after && <p className="text-meta text-muted-foreground">{data.check_after}</p>}
       {/* D-539: a fact that cannot go shows why, never a dead button. D-574: answers that state it never stop it; they are flagged. */}
       {editing === null &&
         (data.delete.refused ? (

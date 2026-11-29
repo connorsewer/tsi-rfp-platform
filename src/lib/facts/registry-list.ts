@@ -1,4 +1,5 @@
 import type { FactUse, Proof, RegistryViewRow } from "@/lib/governance/registry";
+import type { CertificationShown } from "./certification-text";
 import type { FactLinkCount } from "@/lib/library/fact-links";
 import type { Stewardship } from "./stewardship";
 import { cycleDays, cycleValue } from "./terms";
@@ -12,7 +13,7 @@ import { cycleDays, cycleValue } from "./terms";
  * `library`: D-085, the library answers that state the fact, and how many of them disagree; `disagreeing` names
  * those answers so the count opens them. `steward`: D-101, who keeps it true.
  */
-export type RegistryRow = RegistryViewRow & { proof: Proof; used: FactUse[]; library?: FactLinkCount; disagreeing?: Array<{ id: string; title: string }>; steward: Stewardship };
+export type RegistryRow = RegistryViewRow & { proof: Proof; used: FactUse[]; library?: FactLinkCount; disagreeing?: Array<{ id: string; title: string }>; steward: Stewardship; /** D-553: set on a certification fact. */ certification?: CertificationShown };
 
 /** The owner filter's value for a fact nobody keeps. */
 export const NO_OWNER = "none";
@@ -85,3 +86,8 @@ export function ownerOptions(rows: RegistryRow[]): Array<{ id: string; name: str
 /** The cycles in use, shortest first and Never last (D-576), as the cycle filter's values. */
 export const cycleOptions = (rows: RegistryRow[]): string[] =>
   [...new Set(rows.filter((r) => !r.superseded_by).map((r) => r.steward.review_every_days))].sort((a, b) => (a ?? Infinity) - (b ?? Infinity)).map(cycleValue);
+
+/** D-553: the certification facts first, each part in the order it came in. */
+export function certificationsFirst<R extends RegistryRow>(rows: R[]): R[] {
+  return [...rows.filter((r) => r.certification), ...rows.filter((r) => !r.certification)];
+}
