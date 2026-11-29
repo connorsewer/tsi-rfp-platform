@@ -1,0 +1,77 @@
+{
+ "key": "54778285efb8602cd882292bd88ed231",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08b3a6746663b29d006b04ed688ca887d1a851ababdc6c5a2e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08b3a6746663b29d006b04ed688ca887d1a851ababdc6c5a2e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08b3a6746663b29d006b04ed688ca887d1a851ababdc6c5a2e",
+   "delta": "From RFPs shows **2 items already in the library** and **8 answers waiting**. It does not identify the two added items in this view. [[/content/inbox]]\n\nThe newest waiting items are an October 5 expert reply about hosted-system availability and a signed-form reply. An October 2 answer about patient disputes is suggested as an update to the existing *Handling disputes* entry. These are **not shown as added yet**. [[sme_question:⟨id:3⟩]][[sme_question:⟨id:5⟩]][[response_item:⟨id:7⟩]]\n\nUse the **From RFPs** button below to see the waiting answers."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08b3a6746663b29d006b04ed688ca887d1a851ababdc6c5a2e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08b3a6746663b29d006b04ed688ca887d1a851ababdc6c5a2e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19121,
+     "noCache": 3,
+     "cacheRead": 18909,
+     "cacheWrite": 209
+    },
+    "outputTokens": {
+     "total": 194,
+     "text": 194,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19121,
+     "input_tokens_details": {
+      "cache_write_tokens": 209,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 209
+      },
+      "cached_tokens": 18909
+     },
+     "output_tokens": 194,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19315
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08b3a6746663b29d006b04ed6749a087d1838f32be5a76adf5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 import { asc, eq } from "drizzle-orm";
+import { liveReceipts } from "@/lib/export/receipts";
 import type { Db } from "@/lib/domain/db";
-import { practice_rfps, rfp_opportunities, submission_authorizations, submission_receipts, workflow_events } from "@/lib/domain/schema";
+import { practice_rfps, rfp_opportunities, submission_authorizations, workflow_events } from "@/lib/domain/schema";
 import { isPerson } from "@/lib/domain/charge";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { latestAuthorization, packageChecksum } from "./submission";
@@ -66,7 +67,7 @@ export interface AuthDriftRow {
 export function authorizationDrift(db: Db): AuthDriftRow[] {
   const practice = new Set(db.select({ id: practice_rfps.rfp_id }).from(practice_rfps).all().map((r) => r.id));
   const auths = db.select().from(submission_authorizations).orderBy(asc(submission_authorizations.authorized_at)).all();
-  const receipts = db.select().from(submission_receipts).all();
+  const receipts = liveReceipts(db);
   const out: AuthDriftRow[] = [];
   const byRfp = new Map<string, Authorization[]>();
   for (const a of auths) byRfp.set(a.rfp_id, [...(byRfp.get(a.rfp_id) ?? []), a]);

@@ -743,6 +743,8 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   final_qa_start: (r) => r && `/rfps/${r}/review/final-qa`,
   response_read_again: (r) => r && `/rfps/${r}/review/final-qa`,
   placements_suggest: (r) => r && `/rfps/${r}/submission`,
+  // D-572: a receipt put back shows on the Checklist's Receipt card.
+  submission_receipt_put_back: (r) => r && `/rfps/${r}/submission`,
   debrief_record: (r) => r && `/rfps/${r}/submission/debrief`,
   debrief_edit: (r) => r && `/rfps/${r}/submission/debrief`,
   debrief_mark_answer: (r) => r && `/rfps/${r}/submission/debrief`,

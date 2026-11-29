@@ -90,8 +90,8 @@ describe("loadEvidence", () => {
     const ev = loadEvidence(db, { kind: "fact", id: "f1" });
     if (ev.kind !== "fact") throw new Error(ev.kind);
     // If this fails, the fields changed: raise EVIDENCE_SHAPE in shape.ts and the number here, then update the list.
-    expect(EVIDENCE_SHAPE).toBe(3);
-    expect(Object.keys(ev).sort()).toEqual(["companies", "delete", "fact", "kind", "never_set", "people", "proof", "source_label", "steward", "superseded_by", "supersedes"]);
+    expect(EVIDENCE_SHAPE).toBe(4);
+    expect(Object.keys(ev).sort()).toEqual(["certification", "check_after", "companies", "delete", "fact", "kind", "last_change", "never_set", "people", "proof", "source_label", "steward", "superseded_by", "supersedes"]);
     expect(Object.keys(ev.delete).sort()).toEqual(["answers", "refused", "stated"]);
   });
 

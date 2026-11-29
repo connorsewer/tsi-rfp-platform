@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { certificationOf, sameCertification, writeCertification, type CertificationRowValue } from "./certification";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, withoutReversed, type Reverser, type Reversing } from "@/lib/actions/reverse";
@@ -174,7 +174,7 @@ const reverseFactValue: Reverser = (db, e, by) => {
   checkBack(db, row.fact_id, e);
   appendEvent(db, by.principal, {
     event_type: "fact.value_changed",
-    reason: UNDID,
+    reason: by.reason ?? UNDID,
     related_object_type: "fact",
     related_object_id: row.fact_id,
     metadata: { label: row.label, from: m.after.value_text, to: m.before.value_text, before: m.after, after: m.before, ...(m.certification_before ? { certification_before: m.certification_after, certification_after: m.certification_before } : {}), ...reverses(e, by) },
@@ -244,4 +244,24 @@ export function undoFactValue(db: Db, principal: Principal, input: { batch: stri
   const r = db.transaction((t) => reverseFactValue(txDb(t), e, by));
   const m = meta(e) as { label?: string; from?: string };
   return r.ok ? { ok: true, message: `${m.label ?? "The fact"} reads ${m.from ?? "its old value"} again.` } : { ok: false, message: r.why };
+}
+
+/** The fact's value changes that still stand: changed, and not put back by an Undo since. */
+const standingChanges = (db: Db, fact_id: string): WorkflowEventRow[] =>
+  withoutReversed(
+    db.select().from(workflow_events).where(and(eq(workflow_events.related_object_id, fact_id), eq(workflow_events.event_type, "fact.value_changed"))).orderBy(asc(workflow_events.sequence)).all() as WorkflowEventRow[],
+  );
+
+/**
+ * D-553, Design MUST 5: the last change to a fact that still stands, so its panel keeps an Undo after
+ * the toast has gone (`undoFactValue` by its batch). Null when the value reads as nobody changed it in the app, the last
+ * change was undone, or the value has moved since (an import, say), so the panel never offers an Undo that cannot run.
+ */
+export function lastFactChange(db: Db, fact_id: string): { batch: string; by: string; at: string; from: string } | null {
+  const e = standingChanges(db, fact_id).at(-1);
+  if (!e) return null;
+  const m = meta(e) as { from?: string; to?: string };
+  const now = db.select({ value_text: facts_registry.value_text }).from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get();
+  if (m.to !== undefined && now?.value_text !== m.to) return null;
+  return { batch: e.correlation_id, by: e.actor_id, at: e.event_at, from: m.from ?? "" };
 }

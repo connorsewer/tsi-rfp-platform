@@ -677,7 +677,28 @@
     {
       "idx": 96,
       "version": "6",
-      "when": 1795700100000,
+      "when": 1795710000000,
+      "tag": "0115_receipt_withdrawn",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "6",
+      "when": 1795720000000,
+      "tag": "0116_response_outline",
+      "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "6",
+      "when": 1795730000000,
+      "tag": "0119_deliverable_format",
+      "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "6",
+      "when": 1795730100000,
       "tag": "0113_fact_company_values",
       "breakpoints": true
     }

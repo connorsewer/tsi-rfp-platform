@@ -1,0 +1,77 @@
+{
+ "key": "33416d750c1eb9f01808eac1e2081b60",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02c1ffc2d8e5e930006b09a721fd7087d282dd2b88360b23ab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02c1ffc2d8e5e930006b09a721fd7087d282dd2b88360b23ab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02c1ffc2d8e5e930006b09a721fd7087d282dd2b88360b23ab",
+   "delta": "You can see the question you sent Xena on Expert questions and follow up with her yourself. [[⟨id:12⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02c1ffc2d8e5e930006b09a721fd7087d282dd2b88360b23ab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02c1ffc2d8e5e930006b09a721fd7087d282dd2b88360b23ab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18246,
+     "noCache": 3,
+     "cacheRead": 17962,
+     "cacheWrite": 281
+    },
+    "outputTokens": {
+     "total": 49,
+     "text": 49,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18246,
+     "input_tokens_details": {
+      "cache_write_tokens": 281,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 281
+      },
+      "cached_tokens": 17962
+     },
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18295
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02c1ffc2d8e5e930006b09a721108c87d2b640c028d116a4f3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

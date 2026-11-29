@@ -9,6 +9,8 @@ import { serverAction } from "@/lib/actions/server";
 import { setCompanyValue, undoCompanyValue } from "@/lib/facts/company-value";
 import { undoFactValue } from "@/lib/facts/registry-undo";
 import { addFact } from "@/lib/facts/stewardship";
+import { setCertification } from "@/lib/facts/certification-acts";
+import type { CertificationFields } from "@/lib/facts/certification-text";
 import { writer } from "@/lib/shell/me";
 
 type Result = { ok: boolean; message: string; admin?: true };
@@ -68,6 +70,18 @@ export async function undoCompanyValueAction(batch: string): Promise<Result> {
   const r = undoCompanyValue(getDb(), at(gate.me, "fact_company_value_undo"), { batch });
   if (r.ok) revalidatePath("/", "layout");
   return r;
+ * D-553. Library › Facts: a certification's status, version, last day and note, from its panel or the
+ * Certifications group's "Add a certification". The note is also where the change comes from, so the
+ * form has one text box (Design MUST 3). Undo is on the toast and stays on the panel (`undoFactValueAction`, D-574).
+ */
+export async function setCertificationAction(input: CertificationFields & { standard: string; note: string }): Promise<Result & { fact_id?: string; batch?: string }> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  const r = setCertification(getDb(), { ...input, where: input.note.trim(), actor_id: gate.me.actorId });
+  if (!r.ok) return r;
+  revalidatePath("/", "layout");
+  // A change carries its batch, for Undo on the toast (`undoFactValueAction`); a first add's Undo is the delete (`fact_id`).
+  return { ok: true, message: r.message, fact_id: r.fact_id, batch: r.batch };
 }
 
 /** D-574. Undo on the toast after "Change value" in a fact's panel (`batch` from the change). */

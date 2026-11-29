@@ -101,6 +101,7 @@ export const CONFIRM_REASON: Readonly<Record<string, HumanReason>> = {
   addendum_answer_record: "record_of_word",
   outcome_record: "record_of_word",
   rfp_settle_past_deadline: "record_of_word",
+  submission_receipt_take_back: "record_of_word",
   // Plan step F, one area at a time, each area's list approved by Connor.
   // It also records the other rows Not a gate, close to the rule that an AI never decides gates: name that when the gates list goes to Connor.
   gate_make_one_choice: NO_WAY_BACK_YET,
