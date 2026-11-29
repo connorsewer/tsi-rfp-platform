@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { facts_registry, people } from "@/lib/domain/schema";
+import { fact_values, facts_registry, people } from "@/lib/domain/schema";
 import { filterFacts, sortFacts } from "@/lib/facts/registry-list";
 import { libraryFactRows } from "@/lib/facts/registry-rows";
 import { confirmFact, setFactOwner } from "@/lib/facts/stewardship";
@@ -43,13 +43,15 @@ describe("libraryTable: each file holds what its tab shows", () => {
     setFactOwner(fdb, { fact_id: "sites", owner_id: neil.person_id, backup_id: null, review_every_days: 30, actor_id: "nikki.parker" });
     setFactOwner(fdb, { fact_id: "staff", owner_id: neil.person_id, backup_id: null, review_every_days: 365, actor_id: "nikki.parker" });
     confirmFact(fdb, { fact_id: "staff", on: "2026-02-01", actor_id: "nikki.parker" });
+    // D-547: a company's own value sits in its column; a company that reads TSI's value has an empty cell.
+    fdb.insert(fact_values).values({ fact_id: "sites", scope: "entity", scope_id: "TSI_CANADA", value_text: "2", value_number: 2, set_by: "nikki.parker" }).run();
 
     const t = libraryTable(fdb, "facts", new URLSearchParams({ owner: neil.person_id, sort: "next" }), now);
     const page = sortFacts(filterFacts(libraryFactRows(fdb), { owner: neil.person_id }), "next");
     expect(t.rows.map((r) => r.id)).toEqual(page.map((r) => r.fact_id));
     const lines = tableCsv(t).replace(/^\uFEFF/, "").trim().split("\r\n");
-    expect(lines[0]).toBe("Fact,Value,Unit,Source,Note,Proof,Expert,Backup,Last checked,Checked by,Cycle,Next check,State,Id");
-    expect(lines[1]).toBe("Sites,20+,,registry,,Verified,Neil Brooks,,2026-01-01,,Every month,2026-01-31,Due for a check,sites");
+    expect(lines[0]).toBe("Fact,Value,Unit,TSI Canada,DebtNext,VetVantage,Source,Note,Proof,Expert,Backup,Last checked,Checked by,Cycle,Next check,State,Id");
+    expect(lines[1]).toBe("Sites,20+,,2,,,registry,,Verified,Neil Brooks,,2026-01-01,,Every month,2026-01-31,Due for a check,sites");
     expect(lines[2]).toMatch(/^Employees,"10,000\+",.*,Neil Brooks,,2026-02-01,Nikki Parker,Every year,2027-02-01,Checked,staff$/);
     // A label that would run as a formula in Excel is kept as text.
     expect(tableCsv(libraryTable(fdb, "facts", new URLSearchParams({ owner: "none" }), now))).toContain("'=HYPERLINK(1)");

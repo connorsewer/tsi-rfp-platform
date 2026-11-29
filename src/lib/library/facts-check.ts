@@ -6,9 +6,9 @@ import { content_items, facts_registry, type GovernanceFlag } from "@/lib/domain
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { extractNumbers, numberCheck } from "@/lib/governance/numbers";
-import { factsFor, REGISTRY_SUBJECT } from "@/lib/facts/resolve";
+import { factsFor, REGISTRY_SUBJECT, rowsFor, subjectOfEntry, type FactSubject } from "@/lib/facts/resolve";
 import { rawClient } from "@/lib/retrieve/fts";
-import { certificationLinks, certificationRead, writeLinks, type FactLink } from "./fact-links";
+import { certificationLinks, certificationRead, writeLinks, type CertificationRead, type FactLink } from "./fact-links";
 import { readCertificationRows } from "@/lib/governance/certifications-fact";
 import { factKeywords } from "./fact-words";
 import { readOf, refiltered, wordRules } from "./facts-refilter";
@@ -80,15 +80,20 @@ export async function checkLibraryFacts(
   const now = (opts.now ?? new Date()).toISOString();
   const maxJudge = opts.maxJudgeCalls ?? 3_000;
   const report: FactsCheckReport = { correlation_id, considered: 0, checked: 0, already: 0, refiltered: 0, flagged: 0, red: 0, blocked: 0, amber: 0, judge_calls: 0, stopped: null, fallback: false };
-  // The library is read against the registry: TSI's values (D-547 gives each entry its own subject next).
+  // Which sentences are worth a read comes from the facts' words, the same for every company.
   const registry = db.select().from(facts_registry).all();
   const keywords = factKeywords(factsFor(db, REGISTRY_SUBJECT));
-  const cert = certificationRead(registry, readCertificationRows(db));
+  // D-547: each entry is read for its own subject (TSI, or the one company it is about); the certifications per company.
+  const certRows = readCertificationRows(db);
+  const certs = new Map<string | null, CertificationRead>();
+  const certFor = (subject: FactSubject) => {
+    if (!certs.has(subject.company)) certs.set(subject.company, certificationRead(rowsFor(db, registry, subject), certRows));
+    return certs.get(subject.company)!;
+  };
   const rules = wordRules(registry);
-  const row = cert.set;
 
   const rows = db
-    .select({ id: content_items.content_item_id, body: content_items.content_text_or_reference, hash: content_items.content_hash, trust: content_items.trust_status, usage: content_items.usage_count, meta: content_items.metadata })
+    .select({ id: content_items.content_item_id, body: content_items.content_text_or_reference, hash: content_items.content_hash, trust: content_items.trust_status, usage: content_items.usage_count, meta: content_items.metadata, tags: content_items.line_of_business_tags })
     .from(content_items)
     .where(inArray(content_items.content_type, [...ANSWER_TYPES]))
     .all()
@@ -121,6 +126,9 @@ export async function checkLibraryFacts(
       const meta = (parse(r.meta) ?? {}) as Record<string, unknown>;
       const body = r.body ?? "";
       const hash = textHash(body);
+      const subject = subjectOfEntry(r.tags);
+      const cert = certFor(subject);
+      const row = cert.set;
       const prev = meta.facts_check as FactsCheckMark | undefined;
       if (prev?.text_hash === hash && prev.rules === FACTS_CHECK_RULES) {
         report.already++;
@@ -139,8 +147,8 @@ export async function checkLibraryFacts(
         report.stopped = "judge_cap";
         return;
       }
-      const certs = certificationCheck(body, row);
-      const numbers = await numberCheck(db, (gateway ?? noJudge) as AiGateway, factSentences(body, keywords), correlation_id, REGISTRY_SUBJECT, "library_facts");
+      const certClaims = certificationCheck(body, row);
+      const numbers = await numberCheck(db, (gateway ?? noJudge) as AiGateway, factSentences(body, keywords), correlation_id, subject, "library_facts");
       report.judge_calls += numbers.calls;
       if (numbers.fallback && gateway) {
         // Jev stopped answering (often the day's limit). Nothing is stamped, so the next
@@ -150,7 +158,7 @@ export async function checkLibraryFacts(
         return;
       }
       // D-551: a figure states only a fact its words name, and a disagreement counts only when the answer shows it.
-      const { flags, links } = readOf(certs, numbers.flags, rules);
+      const { flags, links } = readOf(certClaims, numbers.flags, rules);
       const mark: FactsCheckMark = {
         text_hash: hash,
         at: now,
@@ -160,7 +168,7 @@ export async function checkLibraryFacts(
         links,
       };
       record(r.id, meta, mark);
-      writeLinks(db, r.id, r.hash, [...links, ...certificationLinks(body, cert, certs)]);
+      writeLinks(db, r.id, r.hash, [...links, ...certificationLinks(body, cert, certClaims)]);
       report.checked++;
       if (report.checked % 200 === 0) opts.onProgress?.(`${report.checked} checked, ${report.flagged} flagged, ${report.judge_calls} the fact checker calls`);
     }

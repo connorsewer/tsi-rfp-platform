@@ -2,6 +2,7 @@ import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, content_item_versions, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
+import { COMPANY_VALUE, effectiveFacts, FACT_COMPANIES, forSubject, isCompanyValue, subjectOfEntry, type FactCandidate } from "@/lib/facts/resolve";
 import { factStewardship } from "@/lib/facts/stewardship";
 import { actorName } from "@/lib/shell/people";
 import { certificationCheck } from "@/lib/governance/certifications";
@@ -74,7 +75,7 @@ export interface WordingPreview {
 }
 
 type Fact = typeof facts_registry.$inferSelect;
-type Entry = { id: string; title: string; body: string; version: number; trust_status: string; usage_count: number | null };
+type Entry = { id: string; title: string; body: string; version: number; trust_status: string; usage_count: number | null; tags?: string[] };
 
 const YEAR = /\b(1[89]\d\d|20\d\d)\b/;
 const FOUNDED = /\b(?:founded|founding|established|in business since)\b/i;
@@ -217,7 +218,8 @@ function foundedRules(facts: Fact[]): RuleSet[] {
   return [
     {
       fact: founded.find((f) => !CANADA.test(f.label)) ?? founded[0],
-      applies: () => true,
+      // D-547: the years are TSI's and TSI Canada's. A DebtNext or VetVantage answer is not given either.
+      applies: (e) => { const c = subjectOfEntry(e.tags).company; return !c || c === "TSI_CANADA"; },
       run: (body, e) =>
         bySentence(
           body,
@@ -232,12 +234,34 @@ function foundedRules(facts: Fact[]): RuleSet[] {
   ];
 }
 
+/**
+ * D-547: TSI Canada's own founding year, kept as the company's value of a founding fact, reads to the rules as a
+ * row whose label names TSI Canada, so it comes before a year written into TSI's row ("1970 (TSI) · 1964 (TSI Canada)").
+ */
+function canadaFounded(db: Db, all: Fact[], registry: FactCandidate[]): Fact[] {
+  const founding = new Set(all.filter((f) => FOUNDED.test(f.label)).map((f) => f.fact_id));
+  return forSubject(db, registry.filter((c) => founding.has(c.fact.fact_id)), { rfp_id: null, company: "TSI_CANADA", line: null })
+    .filter((c) => founding.has(c.fact.fact_id) && c.fact.source === `${COMPANY_VALUE}TSI_CANADA`)
+    .map((c) => ({ ...all.find((f) => f.fact_id === c.fact.fact_id)!, label: `${c.label} (TSI Canada)`, value_text: c.fact.value_text }));
+}
+
 /** Only a fact a person has confirmed on Facts gives its rules: the new words rest on it. */
 function ruleSets(db: Db): RuleSet[] {
   const steward = factStewardship(db);
   const all = db.select().from(facts_registry).all();
   const confirmed = (f: Fact) => !!steward.get(f.fact_id)?.checked_by;
-  return [...certificationRuleSets(db, all, confirmed), ...foundedRules(all.filter(confirmed))];
+  // The certification rules rest on TSI's facts. D-547: a company that keeps its own value for a certification fact is not reworded to TSI's.
+  const registry = effectiveFacts(all);
+  const list = certificationsFact(all);
+  const certIds = new Set([...readCertificationRows(db).map((r) => r.fact_id), ...(list ? [list.fact_id] : [])]);
+  const certFacts = registry.filter((c) => certIds.has(c.fact.fact_id));
+  const ownCerts = new Set(FACT_COMPANIES.filter((company) => forSubject(db, certFacts, { rfp_id: null, company, line: null }).some(isCompanyValue)));
+  const tsiCerts = (e: Entry) => {
+    const c = subjectOfEntry(e.tags).company;
+    return !c || !ownCerts.has(c);
+  };
+  const certRules = certificationRuleSets(db, all, confirmed).map((s) => ({ ...s, applies: (e: Entry) => s.applies(e) && tsiCerts(e) }));
+  return [...certRules, ...foundedRules([...canadaFounded(db, all, registry), ...all].filter(confirmed))];
 }
 
 /** Each certification rule rests on the fact the check reads for it, and only once a person confirmed that fact. */
@@ -269,7 +293,7 @@ function certificationRuleSets(db: Db, all: Fact[], confirmed: (f: Fact) => bool
 
 function entries(db: Db, ids?: readonly string[]): Entry[] {
   return db
-    .select({ id: content_items.content_item_id, title: content_items.title, body: content_items.content_text_or_reference, version: content_items.version, trust_status: content_items.trust_status, usage_count: content_items.usage_count })
+    .select({ id: content_items.content_item_id, title: content_items.title, body: content_items.content_text_or_reference, version: content_items.version, trust_status: content_items.trust_status, usage_count: content_items.usage_count, tags: content_items.line_of_business_tags })
     .from(content_items)
     .where(and(notInArray(content_items.trust_status, [...RETIRED_TRUST]), sql`${content_items.origin} <> 'document_library'`, ids ? inArray(content_items.content_item_id, [...ids]) : undefined))
     .all();

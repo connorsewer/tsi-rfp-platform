@@ -69,7 +69,6 @@ describe("fact stewardship (D-101)", () => {
   it("adds a fact with where it comes from, and changes any fact", () => {
     const { db, add } = seed();
     expect(addFact(db, { label: "employees", value_text: "11,000", where: "HR", owner_id: null, actor_id: "neil.brooks" }).message).toMatch(/already has/);
-    expect(addFact(db, { label: "Sites", value_text: "20", where: "", owner_id: null, actor_id: "neil.brooks" }).ok).toBe(false);
     const r = addFact(db, { label: "Sites", value_text: "20", unit: "sites", where: "Facilities list, Sep 2026", owner_id: null, actor_id: "connor.laughlin" });
     expect(r).toMatchObject({ ok: true, fact_id: "app-sites" });
     const row = db.select().from(facts_registry).where(eq(facts_registry.fact_id, "app-sites")).get()!;

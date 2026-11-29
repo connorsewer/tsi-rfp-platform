@@ -3746,6 +3746,7 @@ Stage 3 of the response outline Connor approved on 11-23 (D-567). Signet's propo
 - **Undo.** Changing a certification, adding one and deleting one all have Undo; a deleted certification can be put back.
 - **Seed.** `scripts/seed-certification-facts.ts`: Connor runs it, dry run first, then `--apply --actor`.
 - Never blocks a bid (D-545): a flag is a record, not a gate. Ask is recorded again for the flag wording.
+
 ## D-570 · 2026-11-23 · Every confirm act names why it waits for a person
 
 - **Why.** MCP parity plan step 0 (D-568, Connor approved 11-23). "Confirm" mixed two things: a person's own word (AGENTS.md rule 12, D-181's line) and an act with no way back yet. Moving acts to `do` with Undo (step F) needs the second kind named, so none of the first moves by accident.
@@ -3772,3 +3773,17 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
   - Both are closedOk (D-181).
 - **Page.** The Receipt card has "Take back this receipt": one press, no confirm, and the toast says what came back, with Undo. A taken-back receipt leaves one quiet line: "Receipt taken back by <name>, <date>."
 - **The carry and the Undo cannot interleave.** Both run synchronously on the one database connection, so each reads and writes in one go.
+
+## D-547 · 2026-11-18 · Each fact keeps a value for each TSI company
+- **Why.** TSI Canada, DebtNext and VetVantage bid with their own figures. One registry value (TSI's) put TSI's figures into their answers.
+- **The rule.** A fact can keep its own value for TSI Canada, DebtNext or VetVantage (`fact_values`, scope `entity`). Every reader takes the value in one order (`facts/resolve.ts`): the RFP's own value, then the company's, then the line of business's (TSI's own bids only), then the registry's. A company with no value of its own reads TSI's, marked as borrowed: the check gives an amber note, never a red, and Fix wording never proposes TSI's figure to that company's answers.
+- **Which company.** An RFP: the bidder. A Library entry: the one company it is tagged for; no company tag, or several, means TSI.
+- **Certifications.** The certification check reads each certification fact's value for the subject (`rowsFor`). Known limit: a per-standard row's status, version and standard (D-553) stay TSI's for every company, so a company that holds a standard TSI does not is still flagged until those rows are kept per company. Before D-547 every company read TSI's, so this is no worse.
+- **Migration 0113** moves values kept for those companies' lines to the companies. UAS keeps reading TSI's values until the team says otherwise. `scripts/reread-company-facts.ts` re-reads company-tagged answers, with no model call, dry run first.
+- Never blocks a bid (D-545).
+
+## D-579 · 2026-11-24 · Where a value comes from is a record, never a gate
+- **Why.** Under D-545 (records, never gates), a value that cannot be saved without a source is a refusal. Design asked about it on #1092, and the coordinator decided it for all four value paths.
+- **The rule.** Add a fact, Change value (D-574), Ask's `fact_change_value` and `fact_adopt_proposal`, and a company's own value (D-547) save without "where it comes from". A fact added with no source needs verification, so it never reads Verified with nothing to check it by. A value set in the app with no source reads "No source" (`facts/source.ts › hasNoSource`; a row the KB file wrote always has the file as its source). Library › Facts offers "Needs a source" in the Proof menu, its own test beside the proof kinds, and the count line says "N need a source".
+- **Adding a source later.** The same value with new words changes only the note (`setFactSource`, event `fact.source_set`): no new date, no check, no read of the answers. On a KB row the note is marked (`set_in_app.note`), so the import keeps it. Undo puts back the note and its mark only. The same holds for a company's value (`reason`).
+- The number check gives the judge the note, or "label: value" when there is none. No migration. Ask's act descriptions change, so the replays are recorded again.

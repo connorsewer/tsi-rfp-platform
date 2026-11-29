@@ -1,0 +1,77 @@
+{
+ "key": "367fb44af6c12693a4ac09711417262d",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_095a71d8cd9b78a3006b0a86843c4887d1bea1ecbb0d2f7023",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_095a71d8cd9b78a3006b0a86843c4887d1bea1ecbb0d2f7023",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_095a71d8cd9b78a3006b0a86843c4887d1bea1ecbb0d2f7023",
+   "delta": "Press the card to check and confirm the submission method under your name. The extracted value is “The buyer’s supplier portal.” [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_095a71d8cd9b78a3006b0a86843c4887d1bea1ecbb0d2f7023",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_095a71d8cd9b78a3006b0a86843c4887d1bea1ecbb0d2f7023",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10680,
+     "noCache": 3,
+     "cacheRead": 10364,
+     "cacheWrite": 313
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10680,
+     "input_tokens_details": {
+      "cache_write_tokens": 313,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 313
+      },
+      "cached_tokens": 10364
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10733
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_095a71d8cd9b78a3006b0a8683737887d196524be02df415fa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
