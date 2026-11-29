@@ -138,8 +138,12 @@ function changePreview(db: Db, i: { fact_id: string; value_text: string; where?:
   if (!fact) return nope("No registry fact with this id.");
   const to = i.value_text.trim();
   if (!to) return nope("Give the new value.");
-  if (to === fact.value_text) return nope("That is the value it already has.");
-  if (i.where !== undefined && !i.where.trim()) return nope("Say where the new value comes from.");
+  // D-579: the same value with other words changes only where it comes from.
+  if (to === fact.value_text) {
+    const note = i.where?.trim() || null;
+    if (i.where !== undefined && (!note || note === (fact.note?.trim() || null))) return nope("Change the value or the source to save.");
+    return { says: fact.note?.trim() ? `Change where ${fact.label} comes from, to the words on this card` : `Add where ${fact.label} comes from, in the words on this card`, shows: { fact: fact.label, value: fact.value_text }, versions: factVersion(fact) };
+  }
   return {
     says: `Change ${fact.label} from ${fact.value_text} to the new value on this card, and read every library answer that states it again`,
     shows: { fact: fact.label, from: fact.value_text },
@@ -162,7 +166,6 @@ function adoptPreview(db: Db, i: { key: string; label: string; value_text: strin
   const label = i.label.trim();
   const value = i.value_text.trim();
   if (!label || !value) return nope("A fact needs a name and a value.");
-  if (i.where !== undefined && !i.where.trim()) return nope("Say where the value comes from, so the next person can check it.");
   const owner = nameOf(db, i.owner_id);
   return {
     says: `Add the figure that ${count(p.answers, "library answer")} ${p.answers === 1 ? "states" : "state"} as a verified fact, named and valued as on this card${owner ? `, kept by ${owner}` : ""}, and link the answers that state it`,
@@ -291,13 +294,13 @@ export const REGISTRY_ACTIONS = {
   fact_change_value: defineAction({
     name: "fact_change_value",
     title: "Change a fact's value",
-    describe: "Gives any registry fact a new value and its source; it stays through registry file imports, and library answers that state it are read again.",
+    describe: "Gives any registry fact a new value, or new words on its source; it stays through registry file imports, and answers that state a new value are read again.",
     class: "confirm",
     who: "writer",
     undo: "reversed",
-    input: z.object({ fact_id, value_text: z.string().describe("The new value, as it should read."), where: z.string().describe("Where the new value comes from: a document or a person.") }),
+    input: z.object({ fact_id, value_text: z.string().describe("The new value, as it should read."), where: z.string().describe("Where the new value comes from: a document or a person. Empty when nobody knows yet.") }),
     // The value is TSI's record. Ask words it from a record it read; where it comes from is the person's.
-    person: [{ name: "where", label: "Where the new value comes from", kind: "line", required: true, fromSource: true }],
+    person: [{ name: "where", label: "Where the new value comes from", kind: "line", fromSource: true }],
     wording: [{ name: "value_text", label: "New value", kind: "line" }],
     refresh: everywhere,
     preview: (i, { db }) => changePreview(db, i),
@@ -326,7 +329,7 @@ export const REGISTRY_ACTIONS = {
   fact_adopt_proposal: defineAction({
     name: "fact_adopt_proposal",
     title: "Add a proposed figure as a fact",
-    describe: "Adds a figure the library states often as a verified registry fact, with its name, value and source, and links the answers that state it.",
+    describe: "Adds a figure the library states often as a registry fact, with its name, value and any source, and links the answers that state it.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -334,11 +337,11 @@ export const REGISTRY_ACTIONS = {
       key: z.string().min(1).describe("The proposed figure's key, from Facts (library_proposes[].key)."),
       label: z.string().describe("The fact's name."),
       value_text: z.string().describe("The value the person vouches for."),
-      where: z.string().describe("Where the value comes from: a document or a person."),
+      where: z.string().describe("Where the value comes from: a document or a person. Empty when nobody knows yet."),
       owner_id: z.string().min(1).nullable().describe("Who keeps it, from the People list, or null for nobody yet."),
     }),
     // The name and value are TSI's record, worded beside the answers the proposal read; where is the person's.
-    person: [{ name: "where", label: "Where the value comes from", kind: "line", required: true, fromSource: true }],
+    person: [{ name: "where", label: "Where the value comes from", kind: "line", fromSource: true }],
     wording: [
       { name: "label", label: "Name", kind: "line" },
       { name: "value_text", label: "Value", kind: "line" },
@@ -346,7 +349,7 @@ export const REGISTRY_ACTIONS = {
     ownSource: true,
     refresh: everywhere,
     preview: (i, { db }) => adoptPreview(db, i),
-    lasting: "The figure is a verified fact, and the library answers that state it are linked to it; those links are not put back.",
+    lasting: "The figure is a fact, and the library answers that state it are linked to it; those links are not put back.",
     run: (i, { db, principal }): Said => adoptProposal(db, { ...i, actor_id: principal.actor_id }),
   }),
 
