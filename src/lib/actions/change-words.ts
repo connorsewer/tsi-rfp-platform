@@ -88,7 +88,7 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     case "proposal.settings_saved":
       return "Saved the branded proposal's details";
     case "response.format_set":
-      return "Set the document format";
+      return m.by === "signet" ? "Set the document format from the RFP" : "Set the document format";
     case "fact.details_set":
       return `Changed the name or unit of ${quoted((m.before as { label?: unknown } | undefined)?.label ?? m.label)}`;
     case "fact.source_set":
