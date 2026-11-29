@@ -6,7 +6,7 @@ import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { document_passages, package_items } from "@/lib/domain/schema";
 import { OUTLINE_ACTOR, proposeFromRead } from "./outline-apply";
-import { isTemplateFormat } from "@/lib/export/format/format";
+import { isTemplateFormat, sameFormat } from "@/lib/export/format/format";
 import { clearSignetFormat, formatFromRule, formatStale, rfpFormat, setRfpFormat } from "@/lib/response/format";
 import type { DocumentFormat } from "@/lib/export/format/format";
 import { readOutline, type OutlineDeliverable, type OutlineReadResult } from "./outline-read";
@@ -133,14 +133,14 @@ export type FormatStep =
 function formatStep(db: Db, rfp_id: string, correlation_id: string, deliverables: readonly OutlineDeliverable[]): FormatStep {
   const principal = { actor_id: OUTLINE_ACTOR, correlation_id, via: "task" as const };
   try {
-    // In the read's own order, the order the RFP names its documents in (temperature 0), so two reads of the same files pick the same first.
+    // "First" is outline document order: the order readOutline gives the documents in, so two reads of the same files pick the same first.
     const narratives = deliverables.filter((d) => d.kind === "narrative_word" && d.format);
     const rule = narratives[0]?.format;
     const read = rule ? formatFromRule(rule) : null;
     const others = read
       ? narratives.slice(1).flatMap((d) => {
           const f = formatFromRule(d.format!).format;
-          return isTemplateFormat(f) || JSON.stringify(f) === JSON.stringify(read.format) ? [] : [{ name: d.name, format: f }];
+          return isTemplateFormat(f) || sameFormat(f, read.format) ? [] : [{ name: d.name, format: f }];
         })
       : [];
     const extra = { ...(read?.dropped.length ? { dropped: read.dropped } : {}), ...(others.length ? { others } : {}) };
