@@ -229,6 +229,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     saveProposalAct: ["writer"],
     setFormatAct: ["writer"],
     undoAsksEditAction: ["writer"],
+    undoFormatAct: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/registry/actions.ts": {
     decideFactRequestAct: ["writer"],
@@ -562,37 +563,61 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
 
 /** Keyed `"<file> <action>"`, the way the scan names an action. */
 export const ACTION_GATES: Record<string, GateSet> = Object.fromEntries(
-  Object.entries(BY_FILE).flatMap(([file, acts]) => Object.entries(acts).map(([name, gates]) => [`${file} ${name}`, gates] as const)),
+  Object.entries(BY_FILE).flatMap(([file, acts]) =>
+    Object.entries(acts).map(
+      ([name, gates]) => [`${file} ${name}`, gates] as const,
+    ),
+  ),
 );
 
 /** The actions that are deliberately open, with the reason. */
 export const OPEN: Record<string, string> = {
   "app/admin-actions.ts unlockAdmin": "checks the admin password itself",
   "app/sign-in/actions.ts signInAction": "signing in",
-  "app/sign-in/actions.ts firstAdminAction": "first super admin; refuses once one exists",
-  "app/sign-in/actions.ts acceptInviteAction": "authenticated by the invite token",
+  "app/sign-in/actions.ts firstAdminAction":
+    "first super admin; refuses once one exists",
+  "app/sign-in/actions.ts acceptInviteAction":
+    "authenticated by the invite token",
   "app/sign-in/actions.ts signOutAction": "signing out",
-  "app/r/[token]/actions.ts recordReviewAction": "authenticated by the review link's token (D-046)",
-  "app/r/[token]/actions.ts recordExpertAnswerAction": "authenticated by the review link's token (D-046)",
-  "app/r/[token]/actions.ts recordRouteAnswerAction": "authenticated by the review link's token (D-046, D-176)",
-  "app/r/[token]/actions.ts replyOnLinkAction": "authenticated by the review link's token, and scoped to the open threads on its own question (D-046, D-204)",
-  "app/r/[token]/actions.ts saveDocumentAnswerAction": "authenticated by the expert link's token, and scoped to the items of a document sent to that person (D-212, D-270)",
-  "app/r/[token]/actions.ts finishDocumentAction": "authenticated by the expert link's token, and scoped to a document sent to that person (D-212, D-270)",
-  "app/r/[token]/actions.ts sendFileAction": "authenticated by the expert link's token, and scoped to a file that person sent on it (D-337)",
-  "app/r/[token]/actions.ts sendGateFilesAction": "authenticated by the gate question's own link token, and scoped to files that person sent on it, kept and never read (D-337b1)",
-  "app/r/[token]/actions.ts removeDocumentFileAction": "authenticated by the expert link's token, and scoped to files that person kept with an open \"only confirm\" send (D-399)",
-  "app/settings/zone-actions.ts saveMyZoneAction": "a person's own time zone, for them alone (D-164)",
-  "app/settings/rfp-view-actions.ts saveMyRfpViewAction": "a person's own choice of Lite or Full, for them alone (D-516)",
+  "app/r/[token]/actions.ts recordReviewAction":
+    "authenticated by the review link's token (D-046)",
+  "app/r/[token]/actions.ts recordExpertAnswerAction":
+    "authenticated by the review link's token (D-046)",
+  "app/r/[token]/actions.ts recordRouteAnswerAction":
+    "authenticated by the review link's token (D-046, D-176)",
+  "app/r/[token]/actions.ts replyOnLinkAction":
+    "authenticated by the review link's token, and scoped to the open threads on its own question (D-046, D-204)",
+  "app/r/[token]/actions.ts saveDocumentAnswerAction":
+    "authenticated by the expert link's token, and scoped to the items of a document sent to that person (D-212, D-270)",
+  "app/r/[token]/actions.ts finishDocumentAction":
+    "authenticated by the expert link's token, and scoped to a document sent to that person (D-212, D-270)",
+  "app/r/[token]/actions.ts sendFileAction":
+    "authenticated by the expert link's token, and scoped to a file that person sent on it (D-337)",
+  "app/r/[token]/actions.ts sendGateFilesAction":
+    "authenticated by the gate question's own link token, and scoped to files that person sent on it, kept and never read (D-337b1)",
+  "app/r/[token]/actions.ts removeDocumentFileAction":
+    'authenticated by the expert link\'s token, and scoped to files that person kept with an open "only confirm" send (D-399)',
+  "app/settings/zone-actions.ts saveMyZoneAction":
+    "a person's own time zone, for them alone (D-164)",
+  "app/settings/rfp-view-actions.ts saveMyRfpViewAction":
+    "a person's own choice of Lite or Full, for them alone (D-516)",
 };
 
 /** Files whose every action is open, with the reason. D-131: getting started records only where each person is in it (who() checks site access). */
-export const OPEN_FILES: Record<string, string> = { "app/onboarding-actions.ts": "per-person onboarding state (D-131)" };
+export const OPEN_FILES: Record<string, string> = {
+  "app/onboarding-actions.ts": "per-person onboarding state (D-131)",
+};
 
 /**
  * D-536: why an act stays a super admin's when every writer may edit. Editing is every writer's; an
  * act is a super admin's only for one of these reasons.
  */
-export type AdminReason = "cannot_undo" | "trust" | "always_human" | "people" | "platform";
+export type AdminReason =
+  | "cannot_undo"
+  | "trust"
+  | "always_human"
+  | "people"
+  | "platform";
 
 /**
  * D-536: every act only a super admin may run, with its reason. Keyed by the act's name when the
