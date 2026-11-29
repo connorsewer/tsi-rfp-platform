@@ -1,10 +1,10 @@
 {
   "task_id": "AI-TASK-048",
-  "task_version": "1.0.0",
-  "prompt_hash": "1250815a3f49cf01652eb1996a3d9fbbf081a66f808369e334054ca72d29a755",
+  "task_version": "1.1.0",
+  "prompt_hash": "6873ad910f464a5d17cb0b08bc54935d33694fb1235cb12cab69c92a060c7e5a",
   "provider": "openai",
-  "recorded_at": "2026-11-24T00:31:47.590Z",
-  "cost_usd": 0.0065433999999999996,
+  "recorded_at": "2026-11-29T05:43:53.950Z",
+  "cost_usd": 0.0081716,
   "output": {
     "status": "ok",
     "result": {
@@ -17,23 +17,14 @@
           "said_in": [
             "P6"
           ],
+          "format": null,
           "items": [
             {
               "id": "I1",
-              "kind": "section",
-              "words": "3 Information Requested",
+              "kind": "answer",
+              "words": "3.1 Number of utility clients",
               "print_words": false,
               "parent": null,
-              "order": 0,
-              "covers": [],
-              "fixed_type": null
-            },
-            {
-              "id": "I2",
-              "kind": "answer",
-              "words": "3.1 Number of utility clients served today",
-              "print_words": false,
-              "parent": "I1",
               "order": 0,
               "covers": [
                 "P2"
@@ -41,11 +32,11 @@
               "fixed_type": null
             },
             {
-              "id": "I3",
+              "id": "I2",
               "kind": "answer",
-              "words": "3.2 Approach to customers on a medical certificate",
+              "words": "3.2 Customers on a medical certificate",
               "print_words": false,
-              "parent": "I1",
+              "parent": null,
               "order": 1,
               "covers": [
                 "P3"
@@ -53,11 +44,11 @@
               "fixed_type": null
             },
             {
-              "id": "I4",
+              "id": "I3",
               "kind": "answer",
-              "words": "3.3 Average residential recovery rate for the last two years",
+              "words": "3.3 Average residential recovery rate",
               "print_words": false,
-              "parent": "I1",
+              "parent": null,
               "order": 2,
               "covers": [
                 "P4"
@@ -74,11 +65,12 @@
           "said_in": [
             "P7"
           ],
+          "format": null,
           "items": [
             {
-              "id": "I5",
+              "id": "I4",
               "kind": "answer",
-              "words": "Company overview, no more than two pages",
+              "words": "Company overview (no more than two pages)",
               "print_words": false,
               "parent": null,
               "order": 0,

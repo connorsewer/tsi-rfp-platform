@@ -4,7 +4,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { TEMPLATE_FORMAT } from "@/lib/export/format/format";
-import { FORMAT_REVERSERS, rfpFormat, setRfpFormat } from "./format";
+import { FORMAT_REVERSERS, formatFromRfp, formatFromRule, rfpFormat, setRfpFormat, undoFormatSet } from "./format";
 import { FORMAT_ACTIONS } from "./format-actions";
 
 const JOANA: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "button", correlation_id: "b-1" };
@@ -23,7 +23,7 @@ const formatEvents = (db: Db) => db.select().from(S.workflow_events).all().filte
 describe("the RFP's document format (D-575)", () => {
   it("is the template's until someone sets it", () => {
     const { db, rfp_id } = setup();
-    expect(rfpFormat(db, rfp_id)).toEqual({ format: TEMPLATE_FORMAT, by: null, at: null });
+    expect(rfpFormat(db, rfp_id)).toEqual({ format: TEMPLATE_FORMAT, by: null, at: null, said_in: [], unsure: false });
   });
 
   it("keeps what a change leaves out, and says the new format", async () => {
@@ -62,5 +62,54 @@ describe("the RFP's document format (D-575)", () => {
     const { db, rfp_id } = setup();
     expect(await runAction(SET, JOANA, { rfp_id, font: "Comic Sans MS" }, { db })).toMatchObject({ ok: false });
     expect(formatEvents(db)).toEqual([]);
+  });
+
+  describe("Signet's format, from the RFP (D-575 PR C)", () => {
+    const arial12 = { ...TEMPLATE_FORMAT, font: "Arial" as const, size_pt: 12 };
+    const passage = (db: Db, rfp_id: string) => {
+      const file = db.insert(S.package_items).values({ rfp_id, source_type: "email_attachment", original_filename: "RFP.pdf", normalized_display_name: "RFP.pdf", captured_by: "test", storage_reference: "RFP.pdf", document_type: "rfp" }).returning().get().package_item_id;
+      db.insert(S.document_passages).values({ passage_id: "p-12", package_item_id: file, rfp_id, ordinal: 1, shape: "paragraph", text: "Proposals shall use Arial, no smaller than 12 point.", page: 4, locator: "page 4", anchor: [], style: {}, char_count: 52 }).run();
+    };
+
+    it("keeps each field a format takes, rounds a size to the half point, and names the rest", () => {
+      expect(formatFromRule({ font: "ARIAL ", min_size_pt: 11.25, line_spacing: 1.15, margins_in: 4 })).toEqual({
+        format: { font: "Arial", size_pt: 11.5, size_scope: "body_text", line_spacing: 1.15, margins_in: null },
+        dropped: ["margins 4 in"],
+      });
+      expect(formatFromRule({ font: "Comic Sans", min_size_pt: 12, line_spacing: 7, margins_in: 1, all_text: true })).toEqual({
+        format: { font: null, size_pt: 12, size_scope: "all_text", line_spacing: null, margins_in: { top: 1, right: 1, bottom: 1, left: 1 } },
+        dropped: ["font Comic Sans", "line spacing 7"],
+      });
+    });
+
+    it("shows the passages it read, whole, while its format stands", () => {
+      const { db, rfp_id } = setup();
+      passage(db, rfp_id);
+      setRfpFormat(db, SIGNET, { rfp_id, format: arial12, by: "signet", said_in: ["p-12"], unsure: true });
+      expect(formatFromRfp(db, rfp_id)).toEqual({ passages: [{ passage_id: "p-12", text: "Proposals shall use Arial, no smaller than 12 point.", where: "RFP.pdf, page 4" }], unsure: true });
+    });
+
+    it("once a person undoes Signet's format, Read again leaves the template", () => {
+      const { db, rfp_id } = setup();
+      setRfpFormat(db, SIGNET, { rfp_id, format: arial12, by: "signet", said_in: ["p-12"] });
+      const [signet] = formatEvents(db);
+      expect(FORMAT_REVERSERS["response.format_set"](db, signet as never, { principal: JOANA, undoes_turn: "t-1" })).toEqual({ ok: true });
+      expect(setRfpFormat(db, SIGNET, { rfp_id, format: arial12, by: "signet", said_in: ["p-12"] })).toMatchObject({ changed: false });
+      expect(rfpFormat(db, rfp_id)).toMatchObject({ format: TEMPLATE_FORMAT, by: null });
+      expect(formatFromRfp(db, rfp_id)).toBeNull();
+    });
+
+    it("Undo on the page of a person's change puts Signet's format and its line back", async () => {
+      const { db, rfp_id } = setup();
+      passage(db, rfp_id);
+      setRfpFormat(db, SIGNET, { rfp_id, format: arial12, by: "signet", said_in: ["p-12"] });
+      const r = (await runAction(SET, { ...JOANA, correlation_id: "b-7" }, { rfp_id, font: "Calibri" }, { db })) as { ok: boolean; batch?: string };
+      expect(r).toMatchObject({ ok: true, batch: "b-7" });
+      expect(formatFromRfp(db, rfp_id)).toBeNull();
+      expect(undoFormatSet(db, { ...JOANA, correlation_id: "b-8" }, { rfp_id, batch: "b-7" })).toEqual({ ok: true, message: "The document format is back as it was." });
+      expect(rfpFormat(db, rfp_id)).toMatchObject({ format: arial12, by: "signet", said_in: ["p-12"] });
+      expect(formatFromRfp(db, rfp_id)?.passages).toHaveLength(1);
+      expect(undoFormatSet(db, { ...JOANA, correlation_id: "b-9" }, { rfp_id, batch: "b-7" })).toMatchObject({ ok: false, message: "That change is already undone." });
+    });
   });
 });

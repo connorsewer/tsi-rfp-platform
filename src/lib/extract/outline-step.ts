@@ -6,6 +6,8 @@ import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { document_passages, package_items } from "@/lib/domain/schema";
 import { OUTLINE_ACTOR, proposeFromRead } from "./outline-apply";
+import { isTemplateFormat } from "@/lib/export/format/format";
+import { formatFromRule, rfpFormat, setRfpFormat } from "@/lib/response/format";
 import { readOutline, type OutlineDeliverable, type OutlineReadResult } from "./outline-read";
 import { inDocumentOrder } from "./outline";
 
@@ -106,8 +108,30 @@ export function writeOutlineRead(db: Db, rfp_id: string, correlation_id: string,
     const principal: Principal = { person_id: OUTLINE_ACTOR, actor_id: OUTLINE_ACTOR, role: "writer", via: "task", correlation_id };
     const r = proposeFromRead(db, principal, rfp_id, deliverables, (f) => items.get(f) ?? null);
     const status = r.ok ? "written" : r.added === 0 && r.message.startsWith("Nothing changed") ? "unchanged" : "failed";
-    return done({ status, message: r.message, ai_run_id: read.ai_run_id, added: r.added, reused: r.reused }, { refused: read.refused });
+    return done({ status, message: r.message, ai_run_id: read.ai_run_id, added: r.added, reused: r.reused }, { refused: read.refused, format: formatStep(db, rfp_id, correlation_id, read.deliverables) });
   } catch (e) {
-    return done({ status: "failed", message: `The response outline was read but not written: ${plainError(e)}.`, ai_run_id: read.ai_run_id, added: 0, reused: 0 });
+    return done({ status: "failed", message: `The response outline was read but not written: ${plainError(e)}.`, ai_run_id: read.ai_run_id, added: 0, reused: 0 }, { format: formatStep(db, rfp_id, correlation_id, read.deliverables) });
+  }
+}
+
+/** What the format step did, for the outline.read record: set, unchanged, kept (a person's), declined (a person took Signet's back), none (no rule), failed. */
+export type FormatStep = { status: "set" | "unchanged" | "kept" | "declined" | "none"; dropped?: string[] } | { status: "failed"; why: string };
+
+/**
+ * D-575 PR C. The RFP's format, from the rule the read found for TSI's narrative response, set as Signet:
+ * never over a person's choice, and never in the way of the outline, so it runs on its own and never throws.
+ */
+function formatStep(db: Db, rfp_id: string, correlation_id: string, deliverables: readonly OutlineDeliverable[]): FormatStep {
+  try {
+    const rule = deliverables.find((d) => d.kind === "narrative_word" && d.format)?.format;
+    const read = rule ? formatFromRule(rule) : null;
+    if (!rule || !read || isTemplateFormat(read.format)) return { status: "none", ...(read?.dropped.length ? { dropped: read.dropped } : {}) };
+    const dropped = read.dropped.length ? { dropped: read.dropped } : {};
+    if (rfpFormat(db, rfp_id).by === "person") return { status: "kept", ...dropped };
+    const r = setRfpFormat(db, { actor_id: OUTLINE_ACTOR, correlation_id, via: "task" }, { rfp_id, format: read.format, by: "signet", said_in: rule.said_in, unsure: rule.unsure });
+    if (!r.changed && rfpFormat(db, rfp_id).by === null) return { status: "declined", ...dropped };
+    return { status: r.changed ? "set" : "unchanged", ...dropped };
+  } catch (e) {
+    return { status: "failed", why: plainError(e) };
   }
 }
