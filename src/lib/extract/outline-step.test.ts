@@ -179,20 +179,67 @@ describe("the outline read at ingestion (D-567 stage 4)", () => {
       expect((events(db).at(-1)!.metadata as { format: { status: string } }).format.status).toBe("declined");
     });
 
+    const superseded = (db: ReturnType<typeof setup>["db"], rfp_id: string) => {
+      db.update(package_items).set({ version_status: "superseded" }).where(eq(package_items.original_filename, "RFP.pdf")).run();
+      const v2 = db.insert(package_items).values({ rfp_id, source_type: "email_attachment", original_filename: "RFP v2.pdf", normalized_display_name: "RFP v2.pdf", captured_by: "test", storage_reference: "RFP v2.pdf", document_type: "rfp" }).returning().get().package_item_id;
+      db.insert(document_passages).values({ passage_id: "p-v2", package_item_id: v2, rfp_id, ordinal: 20, shape: "paragraph", text: "B.1 Describe your recovery process.", page: 2, locator: "page 2", anchor: [], style: {}, char_count: 35 }).run();
+    };
+    const formatEventsOf = (db: ReturnType<typeof setup>["db"]) => db.select().from(workflow_events).where(eq(workflow_events.event_type, "response.format_set")).all();
+    const nikki = { person_id: "p-1", actor_id: "nikki.parker", role: "writer" as const, via: "ask" as const, correlation_id: "c-9" };
+
     it("takes back a rule read from a file since replaced, when the new files state none (PR D)", async () => {
       const { db, rfp_id } = setup();
       matrixRow(db, rfp_id);
       writeOutlineRead(db, rfp_id, "c-1", await startOutlineRead(db, gatewayOf(async () => withRule({ font: "arial", min_size_pt: 12 })), rfp_id, "c-1"));
       expect(rfpFormat(db, rfp_id).format.font).toBe("Arial");
-      db.update(package_items).set({ version_status: "superseded" }).where(eq(package_items.original_filename, "RFP.pdf")).run();
-      const v2 = db.insert(package_items).values({ rfp_id, source_type: "email_attachment", original_filename: "RFP v2.pdf", normalized_display_name: "RFP v2.pdf", captured_by: "test", storage_reference: "RFP v2.pdf", document_type: "rfp" }).returning().get().package_item_id;
-      db.insert(document_passages).values({ passage_id: "p-v2", package_item_id: v2, rfp_id, ordinal: 20, shape: "paragraph", text: "B.1 Describe your recovery process.", page: 2, locator: "page 2", anchor: [], style: {}, char_count: 35 }).run();
+      superseded(db, rfp_id);
       writeOutlineRead(db, rfp_id, "c-2", await startOutlineRead(db, gatewayOf(async () => read), rfp_id, "c-2"));
       expect(rfpFormat(db, rfp_id)).toMatchObject({ format: { font: null, size_pt: null }, by: null });
       expect((events(db).at(-1)!.metadata as { format: { status: string } }).format.status).toBe("cleared");
       const cleared = db.select().from(workflow_events).where(eq(workflow_events.event_type, "response.format_set")).all().at(-1)!;
       expect(FORMAT_REVERSERS["response.format_set"](db, cleared as never, { principal: { person_id: "p-1", actor_id: "nikki.parker", role: "writer", via: "ask", correlation_id: "c-9" }, undoes_turn: "t-1" })).toEqual({ ok: true });
       expect(rfpFormat(db, rfp_id)).toMatchObject({ format: { font: "Arial" }, by: "signet" });
+    });
+
+    it("after a person undoes the take-back, Read again leaves Signet's old format and writes nothing (PR D)", async () => {
+      const { db, rfp_id } = setup();
+      matrixRow(db, rfp_id);
+      writeOutlineRead(db, rfp_id, "c-1", await startOutlineRead(db, gatewayOf(async () => withRule({ font: "arial", min_size_pt: 12 })), rfp_id, "c-1"));
+      superseded(db, rfp_id);
+      writeOutlineRead(db, rfp_id, "c-2", await startOutlineRead(db, gatewayOf(async () => read), rfp_id, "c-2"));
+      FORMAT_REVERSERS["response.format_set"](db, formatEventsOf(db).at(-1)! as never, { principal: nikki, undoes_turn: "t-1" });
+      const before = formatEventsOf(db).length;
+      writeOutlineRead(db, rfp_id, "c-3", await startOutlineRead(db, gatewayOf(async () => read), rfp_id, "c-3"));
+      expect(formatEventsOf(db)).toHaveLength(before);
+      expect(rfpFormat(db, rfp_id)).toMatchObject({ format: { font: "Arial" }, by: "signet" });
+    });
+
+    it("never takes back a rule whose passages are gone while their file is current (PR D)", async () => {
+      const { db, rfp_id } = setup();
+      matrixRow(db, rfp_id);
+      writeOutlineRead(db, rfp_id, "c-1", await startOutlineRead(db, gatewayOf(async () => withRule({ font: "arial", min_size_pt: 12 })), rfp_id, "c-1"));
+      db.delete(document_passages).where(eq(document_passages.passage_id, "p-matrix")).run();
+      writeOutlineRead(db, rfp_id, "c-2", await startOutlineRead(db, gatewayOf(async () => read), rfp_id, "c-2"));
+      expect(rfpFormat(db, rfp_id)).toMatchObject({ format: { font: "Arial" }, by: "signet" });
+    });
+
+    it("never takes back a Signet format that names no passage (PR D)", async () => {
+      const { db, rfp_id } = setup();
+      setRfpFormat(db, { actor_id: "extract.outline", correlation_id: "c-0", via: "task" }, { rfp_id, format: { ...rfpFormat(db, rfp_id).format, font: "Arial" }, by: "signet" });
+      superseded(db, rfp_id);
+      writeOutlineRead(db, rfp_id, "c-2", await startOutlineRead(db, gatewayOf(async () => read), rfp_id, "c-2"));
+      expect(rfpFormat(db, rfp_id)).toMatchObject({ format: { font: "Arial" }, by: "signet" });
+    });
+
+    it("never takes back a person's format, and says it kept it (PR D)", async () => {
+      const { db, rfp_id } = setup();
+      matrixRow(db, rfp_id);
+      setRfpFormat(db, { actor_id: "nikki.parker", correlation_id: "c-0", via: "button" }, { rfp_id, format: { ...rfpFormat(db, rfp_id).format, font: "Calibri" }, by: "person" });
+      superseded(db, rfp_id);
+      const before = formatEventsOf(db).length;
+      writeOutlineRead(db, rfp_id, "c-2", await startOutlineRead(db, gatewayOf(async () => withRule({ font: "arial", min_size_pt: 12 })), rfp_id, "c-2"));
+      expect(formatEventsOf(db)).toHaveLength(before);
+      expect((events(db).at(-1)!.metadata as { format: { status: string } }).format.status).toBe("kept");
     });
 
     it("keeps a rule from a file still current when a read misses it (PR D)", async () => {

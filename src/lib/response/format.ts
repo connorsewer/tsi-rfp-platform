@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Principal } from "@/lib/actions/principal";
 import { appendEvent } from "@/lib/actions/events";
 import { alreadyReversed, reverses, UNDID, withoutReversed, type Reverser } from "@/lib/actions/reverse";
@@ -98,30 +98,33 @@ export function setRfpFormat(
 }
 
 /**
- * D-575 PR D. Whether Signet's format came only from files that are no longer current: none of the
- * passages it read is still in a file that was not replaced. False while a person's format stands,
- * nobody set one, or Signet named no passage, since then nothing says the rule is gone.
+ * D-575 PR D. Why Signet's format is stale, or null: "superseded" when every passage it read the rule
+ * from is still on record and every one is in a file since replaced. Keyed on the file's version, never
+ * on a missing passage: a passage row that is gone (a file read again) says nothing, so it is not stale.
+ * Null while a person's format stands, nobody set one, or Signet named no passage.
  */
-export function formatStale(db: Db, rfp_id: string): boolean {
+export function formatStale(db: Db, rfp_id: string): "superseded" | null {
   const now = rfpFormat(db, rfp_id);
-  if (now.by !== "signet" || now.said_in.length === 0) return false;
-  const current = db
-    .select({ id: document_passages.passage_id })
+  if (now.by !== "signet" || now.said_in.length === 0) return null;
+  const rows = db
+    .select({ id: document_passages.passage_id, version: package_items.version_status })
     .from(document_passages)
     .innerJoin(package_items, eq(package_items.package_item_id, document_passages.package_item_id))
-    .where(and(eq(document_passages.rfp_id, rfp_id), inArray(document_passages.passage_id, now.said_in), ne(package_items.version_status, "superseded")))
+    .where(and(eq(document_passages.rfp_id, rfp_id), inArray(document_passages.passage_id, now.said_in)))
     .all();
-  return current.length === 0;
+  const found = new Set(rows.map((r) => r.id));
+  return now.said_in.every((id) => found.has(id)) && rows.every((r) => r.version === "superseded") ? "superseded" : null;
 }
 
 /**
  * D-575 PR D. Signet takes back its own format when the file it read the rule from was replaced and
  * the new files state none: one event, so the template stands again and Undo puts the rule back.
- * Never over a person's format.
+ * Never over a person's format, and never after a person undid a format Signet wrote.
  */
 export function clearSignetFormat(db: Db, principal: Pick<Principal, "actor_id" | "correlation_id" | "via">, rfp_id: string): boolean {
   const now = rfpFormat(db, rfp_id);
-  if (now.by !== "signet") return false;
+  // After a person's Undo of any format Signet wrote (a take-back included), Signet leaves it, so it never flaps.
+  if (now.by !== "signet" || signetTakenBack(formatEvents(db, rfp_id))) return false;
   appendEvent(db, principal, {
     rfp_id,
     event_type: FORMAT_EVENT,

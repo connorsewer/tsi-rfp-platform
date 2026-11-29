@@ -133,6 +133,7 @@ export type FormatStep =
 function formatStep(db: Db, rfp_id: string, correlation_id: string, deliverables: readonly OutlineDeliverable[]): FormatStep {
   const principal = { actor_id: OUTLINE_ACTOR, correlation_id, via: "task" as const };
   try {
+    // In the read's own order, the order the RFP names its documents in (temperature 0), so two reads of the same files pick the same first.
     const narratives = deliverables.filter((d) => d.kind === "narrative_word" && d.format);
     const rule = narratives[0]?.format;
     const read = rule ? formatFromRule(rule) : null;
@@ -143,7 +144,7 @@ function formatStep(db: Db, rfp_id: string, correlation_id: string, deliverables
         })
       : [];
     const extra = { ...(read?.dropped.length ? { dropped: read.dropped } : {}), ...(others.length ? { others } : {}) };
-    if (!rule || !read || isTemplateFormat(read.format)) return { status: formatStale(db, rfp_id) && clearSignetFormat(db, principal, rfp_id) ? "cleared" : "none", ...extra };
+    if (!rule || !read || isTemplateFormat(read.format)) return { status: formatStale(db, rfp_id) !== null && clearSignetFormat(db, principal, rfp_id) ? "cleared" : "none", ...extra };
     if (rfpFormat(db, rfp_id).by === "person") return { status: "kept", ...extra };
     const r = setRfpFormat(db, principal, { rfp_id, format: read.format, by: "signet", said_in: rule.said_in, unsure: rule.unsure });
     if (!r.changed && rfpFormat(db, rfp_id).by === null) return { status: "declined", ...extra };
