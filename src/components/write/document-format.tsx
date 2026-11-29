@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { LINK_INLINE } from "@/components/tsi/text-link";
+import { HIT_Y } from "@/components/ui/hit-area";
 import { FORMAT_FONTS, formatLine, type DocumentFormat, type FormatFont } from "@/lib/export/format/format";
 
 /** What the page sends: a font or size, or `reset` to put the template's back first. */
@@ -86,7 +87,7 @@ export function DocumentFormatChoice({ rfpId, format, set, undo, fromRfp }: { rf
           <p>
             Signet set this from the RFP: {formatLine(format)}.{fromRfp.unsure && " The RFP names more than one. Check this."}{" "}
             {fromRfp.passages.length > 0 && (
-              <button type="button" className={`${LINK_INLINE} pointer-coarse:py-3`} aria-expanded={shown} aria-controls={ids.passage} onClick={() => setShown((v) => !v)}>
+              <button type="button" className={`${LINK_INLINE} ${HIT_Y}`} aria-expanded={shown} aria-controls={ids.passage} onClick={() => setShown((v) => !v)}>
                 {shown ? "Hide the passage" : fromRfp.passages.length > 1 ? "Show the passages" : "Show the passage"}
               </button>
             )}
