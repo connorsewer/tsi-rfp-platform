@@ -6,9 +6,10 @@ import { extractNumbers } from "@/lib/governance/numbers";
 import type { FactRow } from "@/lib/facts/resolve";
 import { fanOutFactChanges } from "@/lib/library/fact-links";
 import { factEdits } from "./edits";
-import { certificationOf, certificationProblem, fieldsFromWords, writeCertification, type CertificationFields, type CertificationRowValue } from "./certification";
+import { certificationOf, certificationProblem, fieldsFromWords, sameCertification, writeCertification, type CertificationFields, type CertificationRowValue } from "./certification";
 import { APP_SOURCE, DEFAULT_REVIEW_DAYS, REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
 import { recordEvent } from "@/lib/domain/events";
+import { txDb } from "@/lib/domain/tx";
 import { tsiDay } from "@/lib/time/days";
 import { monthDayYear } from "@/lib/format/date";
 import { dueAt, factCycle, instant, isNever } from "@/lib/library/keeping-terms";
@@ -106,7 +107,7 @@ export function stewardCounts(db: Db, now = Date.now()): StewardCounts {
   return { facts: all.length, due: all.filter((s) => s.state === "due").length, unowned: all.filter((s) => s.state === "unowned").length };
 }
 
-function event(db: Db, event_type: "fact.added" | "fact.value_changed" | "fact.confirmed" | "fact.owner_set" | "fact.writer_set", actor_id: string, fact_id: string, metadata: Record<string, unknown>, reason?: string, correlation_id: string = randomUUID()) {
+function event(db: Db, event_type: "fact.added" | "fact.value_changed" | "fact.source_set" | "fact.confirmed" | "fact.owner_set" | "fact.writer_set", actor_id: string, fact_id: string, metadata: Record<string, unknown>, reason?: string, correlation_id: string = randomUUID()) {
   recordEvent(db, { correlation_id, event_type, actor_type: "user", actor_id, related_object_type: "fact", related_object_id: fact_id, metadata, reason });
 }
 
@@ -231,7 +232,8 @@ const slug = (s: string) =>
 
 /**
  * A new fact, added by a named person, confirmed as of today. `where` says where the value comes
- * from (a document, a person); it is kept as the fact's note.
+ * from (a document, a person); it is kept as the fact's note. D-579: it may be empty. The fact then
+ * reads "No source" and needs verification, so it never reads Verified with nothing to check it by.
  */
 export function addFact(db: Db, input: { label: string; value_text: string; unit?: string | null; where: string; owner_id: string | null; actor_id: string; certification?: CertificationRowValue; confirm?: boolean }): FactActResult {
   const label = input.label.trim();
@@ -239,7 +241,6 @@ export function addFact(db: Db, input: { label: string; value_text: string; unit
   const where = input.where.trim();
   if (!input.actor_id.trim()) return { ok: false, message: "A named person adds a fact." };
   if (!label || !value_text) return { ok: false, message: "A fact needs a name and a value." };
-  if (!where) return { ok: false, message: "Say where the value comes from, so the next person can check it." };
   if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an expert from the directory." };
   const clash = db.select({ label: facts_registry.label }).from(facts_registry).all().find((f) => f.label.toLowerCase() === label.toLowerCase());
   if (clash) return { ok: false, message: `The registry already has "${clash.label}". Change that one instead.` };
@@ -250,13 +251,13 @@ export function addFact(db: Db, input: { label: string; value_text: string; unit
   for (let n = 2; factRow(db, fact_id); n++) fact_id = `${APP_SOURCE}-${slug(label)}-${n}`;
   const today = tsiDay();
   db.insert(facts_registry)
-    .values({ fact_id, label, value_text, value_number: parsed.value, unit: input.unit?.trim() || parsed.unit, source: APP_SOURCE, governance: "verified", as_of: input.confirm === false ? null : today, note: where })
+    .values({ fact_id, label, value_text, value_number: parsed.value, unit: input.unit?.trim() || parsed.unit, source: APP_SOURCE, governance: where ? "verified" : "needs-verification", as_of: input.confirm === false ? null : today, note: where || null })
     .run();
   if (input.certification) writeCertification(db, fact_id, input.certification);
   // `confirm: false` for a fact a script adds on someone else's word: the keeper confirms it on Facts.
   const confirmed = input.confirm === false ? { confirmed_at: null, confirmed_by: null } : { confirmed_at: new Date().toISOString(), confirmed_by: input.actor_id };
   upsertSteward(db, fact_id, { owner_id: input.owner_id, ...confirmed });
-  event(db, "fact.added", input.actor_id, fact_id, { label, value_text, owner_id: input.owner_id, ...(input.certification ? { certification: input.certification } : {}) }, where);
+  event(db, "fact.added", input.actor_id, fact_id, { label, value_text, owner_id: input.owner_id, ...(input.certification ? { certification: input.certification } : {}) }, where || undefined);
   return { ok: true, message: `Added ${label}.`, fact_id };
 }
 
@@ -275,15 +276,17 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
   if (!input.actor_id.trim()) return { ok: false, message: "A named person changes a fact." };
   if (!fact) return { ok: false, message: "No registry fact with this id." };
   if (!value_text) return { ok: false, message: "Give the new value." };
-  if (value_text === fact.value_text) return { ok: false, message: "That is the value it already has." };
-  if (!input.where.trim()) return { ok: false, message: "Say where the new value comes from." };
   const certBefore = certificationOf(db, fact.fact_id);
   const certAfter: CertificationRowValue | undefined = certBefore && { standard: certBefore.standard, ...(input.certification ?? fieldsFromWords(certBefore, value_text)) };
+  // D-579: the same value with other words is a source added or corrected, which changes the note only. A
+  // certification whose fields change keeps the same words when only an unshown field moves (a valid-through
+  // day on a standard not held), so that is a value change.
+  if (value_text === fact.value_text && (!certBefore || sameCertification(certBefore, certAfter))) return setFactSource(db, { fact_id: fact.fact_id, where: input.where, actor_id: input.actor_id });
   const refused = certAfter && certificationProblem(certAfter);
   if (refused) return { ok: false, message: refused };
   const before = db.select().from(facts_registry).all();
   const parsed = certAfter ? { value: null, unit: null } : numericValue(value_text);
-  const after: FactValue = { value_text, value_number: parsed.value, unit: fact.unit ?? parsed.unit, as_of: tsiDay(), note: input.where.trim() };
+  const after: FactValue = { value_text, value_number: parsed.value, unit: fact.unit ?? parsed.unit, as_of: tsiDay(), note: input.where.trim() || null };
   const was = stewardWas(db, fact.fact_id);
   const confirmed_at = new Date().toISOString();
   // The value and the answers it reads again are one change, so Undo takes them back together.
@@ -301,7 +304,7 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
     input.actor_id,
     fact.fact_id,
     { label: fact.label, from: fact.value_text, to: value_text, before: valueOf(fact), after, marks_before, confirmed_at, ...was, updated_at, ...(certBefore ? { certification_before: certBefore, certification_after: certAfter } : {}) },
-    input.where.trim(),
+    input.where.trim() || undefined,
     correlation_id,
   );
   const [report] = fanOutFactChanges(db, before, { actor_id: input.actor_id, correlation_id });
@@ -310,4 +313,28 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
   const edits = factEdits(db).find((g) => g.fact_id === fact.fact_id)?.edits.length ?? 0;
   const inbox = edits ? ` ${edits === 1 ? "Its edit is" : "Their edits are"} in the Library Inbox.` : "";
   return { ok: true, message: `Changed to ${value_text}.${reread}${inbox}`, fact_id: fact.fact_id, batch: correlation_id };
+}
+
+/**
+ * D-579. Where a fact's value comes from, added or corrected without touching the value: only the note
+ * changes. No new date, no check, no read of the answers (the value they state is the same). On a KB row the
+ * note is marked as set in the app (`set_in_app.note`), so the next import keeps it. Undo puts back the note
+ * and its mark only (`reverseFactSource`).
+ */
+export function setFactSource(db: Db, input: { fact_id: string; where: string; actor_id: string }): FactActResult {
+  const fact = factRow(db, input.fact_id);
+  if (!input.actor_id.trim()) return { ok: false, message: "A named person changes a fact." };
+  if (!fact) return { ok: false, message: "No registry fact with this id." };
+  const note = input.where.trim() || null;
+  // Only new words save: an empty source on the same value would take one away, which nobody asks for here.
+  if (!note || note === (fact.note?.trim() || null)) return { ok: false, message: "Change the value or the source to save." };
+  const marks_before = fact.set_in_app ?? null;
+  const marks_after = fact.source === APP_SOURCE ? marks_before : { ...(marks_before ?? {}), note: { by: input.actor_id, at: new Date().toISOString() } };
+  const correlation_id = randomUUID();
+  db.transaction((tx) => {
+    tx.update(facts_registry).set({ note, set_in_app: marks_after }).where(eq(facts_registry.fact_id, fact.fact_id)).run();
+    event(txDb(tx), "fact.source_set", input.actor_id, fact.fact_id, { label: fact.label, changed: ["note"], before: { note: fact.note ?? null, mark: marks_before?.note ?? null }, after: { note, mark: marks_after?.note ?? null } }, note, correlation_id);
+  });
+  const message = fact.note?.trim() ? "Source changed." : "Source added.";
+  return { ok: true, message, fact_id: fact.fact_id, batch: correlation_id };
 }

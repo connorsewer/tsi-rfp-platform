@@ -95,6 +95,8 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return "Set the document format";
     case "fact.details_set":
       return `Changed the name or unit of ${quoted((m.before as { label?: unknown } | undefined)?.label ?? m.label)}`;
+    case "fact.source_set":
+      return `Set where ${quoted(m.label)} comes from`;
     case "fact.owner_set":
       return m.owner_id ? `Set the expert on ${quoted(m.label)}` : `Cleared the expert on ${quoted(m.label)}`;
     case "fact.writer_set":

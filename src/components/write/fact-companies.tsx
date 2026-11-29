@@ -15,6 +15,7 @@ import { LINK_ALONE } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { FactEvidence } from "@/lib/evidence/load";
+import { NO_SOURCE } from "@/lib/facts/source";
 import { cn } from "@/lib/utils";
 
 const LINK = cn(LINK_ALONE, "disabled:opacity-60");
@@ -65,7 +66,7 @@ export function FactCompanies({ data }: { data: FactEvidence }) {
               <dt className="text-muted-foreground">{c.name}</dt>
               <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                 <span className="tabular-nums">{c.value_text}</span>
-                {c.reason && <InfoTip label={`Where the ${c.name} value comes from`} text={c.reason} />}
+                {c.reason ? <InfoTip label={`Where the ${c.name} value comes from`} text={c.reason} /> : <span className="text-muted-foreground">{NO_SOURCE}</span>}
                 <button type="button" onClick={() => setEditing(c.company)} disabled={pending} className={LINK} aria-label={`Change the ${c.name} value`}>
                   Change
                 </button>
@@ -78,6 +79,7 @@ export function FactCompanies({ data }: { data: FactEvidence }) {
         <CompanyValueForm
           companies={companies.filter((c) => c.company === editing)}
           value={kept.find((c) => c.company === editing)?.value_text ?? ""}
+          source={kept.find((c) => c.company === editing)?.reason ?? ""}
           pending={pending}
           onCancel={() => setEditing(null)}
           onSave={(v) => save(v.company, v.value_text, v.where)}
@@ -99,6 +101,7 @@ export function FactCompanies({ data }: { data: FactEvidence }) {
 function CompanyValueForm({
   companies,
   value,
+  source = "",
   pending,
   onSave,
   onCancel,
@@ -106,6 +109,8 @@ function CompanyValueForm({
 }: {
   companies: FactEvidence["companies"];
   value: string;
+  /** The source the company's value has now; the same value saves only with other words (D-579). */
+  source?: string;
   pending: boolean;
   onSave: (v: { company: string; value_text: string; where: string }) => void;
   onCancel: () => void;
@@ -117,7 +122,9 @@ function CompanyValueForm({
   const [where, setWhere] = useState("");
   const one = companies.length === 1 ? companies[0] : null;
   // Design: the act never looks disabled; pressing with something missing says what, under the button.
-  const missing = !company ? "Choose a company." : !next.trim() ? "Type a value." : next.trim() === value ? "Change the value to save." : !where.trim() ? "Say where it comes from." : null;
+  // D-579: where it comes from is optional; the same value saves only with new source words.
+  const same = next.trim() === value && (!where.trim() || where.trim() === source.trim());
+  const missing = !company ? "Choose a company." : !next.trim() ? "Type a value." : same ? "Change the value or the source to save." : null;
   return (
     <form
       className="flex flex-col gap-3"
@@ -137,7 +144,7 @@ function CompanyValueForm({
       <FormField label="Value" hint="Library answers for this company are read again against it.">
         <Input value={next} onChange={(e) => setNext(e.target.value)} className="tabular-nums" autoFocus={!!one} />
       </FormField>
-      <FormField label="Where it comes from" hint="A document or a person.">
+      <FormField label="Where it comes from" optional hint="A document or a person.">
         <Input value={where} onChange={(e) => setWhere(e.target.value)} />
       </FormField>
       <div className="flex flex-wrap items-center gap-2">

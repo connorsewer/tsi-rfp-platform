@@ -1,0 +1,83 @@
+{
+ "key": "0b6dba096e191d9709aff79c2908b2af",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09c1d913fe1013ea006b090076cf6087d1b4d72ceef41f37a7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09c1d913fe1013ea006b090076cf6087d1b4d72ceef41f37a7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09c1d913fe1013ea006b090076cf6087d1b4d72ceef41f37a7",
+   "delta": "The best guess is still waiting for your decision; I have not kept it or changed the answer. [[⟨id:2⟩]] I did not fill the blank with **24 hours** because the breach-notification deadline needs a source, not just confirmation in chat. An information security expert can supply it, or you can put your own words in the answer."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09c1d913fe1013ea006b090076cf6087d1b4d72ceef41f37a7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09c1d913fe1013ea006b090076cf6087d1b4d72ceef41f37a7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25183,
+     "noCache": 3,
+     "cacheRead": 24651,
+     "cacheWrite": 529
+    },
+    "outputTokens": {
+     "total": 97,
+     "text": 97,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25183,
+     "input_tokens_details": {
+      "cache_write_tokens": 529,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 529
+      },
+      "cached_tokens": 24651
+     },
+     "output_tokens": 97,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25280
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09c1d913fe1013ea006b0900752c3887d1a7418df7b92c42b7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

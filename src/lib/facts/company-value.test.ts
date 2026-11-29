@@ -71,9 +71,9 @@ describe("D-547 a company's own value, set and taken back from the fact's panel"
     expect(set("TSI", "3")).toMatchObject({ ok: false });
     expect(set("TSI_CANADA", null)).toMatchObject({ ok: false, message: "TSI Canada has no value of its own for Number of sites." });
     expect(set("TSI_CANADA", " ")).toMatchObject({ ok: false, message: "Give the value." });
-    expect(set("TSI_CANADA", "2", " ")).toMatchObject({ ok: false, message: "Say where the value comes from." });
     set("TSI_CANADA", "2");
-    expect(set("TSI_CANADA", "2")).toMatchObject({ ok: false, message: "That is the value TSI Canada already has." });
+    expect(set("TSI_CANADA", "2")).toMatchObject({ ok: false, message: "Change the value or the source to save." });
+    expect(set("TSI_CANADA", "2", " ")).toMatchObject({ ok: false, message: "Change the value or the source to save." });
     expect(setCompanyValue(db, as("neil.ortiz"), { fact_id: "nope", company: "TSI_CANADA", value_text: "2", where: "x" })).toMatchObject({ ok: false, message: "No registry fact with this id." });
   });
 

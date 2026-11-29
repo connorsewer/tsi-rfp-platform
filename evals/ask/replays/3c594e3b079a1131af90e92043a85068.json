@@ -1,0 +1,77 @@
+{
+ "key": "3c594e3b079a1131af90e92043a85068",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e050d9ee2005485006b0b8fddbb1087d1b20359bffe589ece",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e050d9ee2005485006b0b8fddbb1087d1b20359bffe589ece",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e050d9ee2005485006b0b8fddbb1087d1b20359bffe589ece",
+   "delta": "The card will add your exact sentence to #45 as a new version when you press it. It has no source attached. [[⟨id:16⟩]]\n\nIf you want the fee claim supported before it goes into the answer, I can draft a question for an expert."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e050d9ee2005485006b0b8fddbb1087d1b20359bffe589ece",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e050d9ee2005485006b0b8fddbb1087d1b20359bffe589ece",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28345,
+     "noCache": 3,
+     "cacheRead": 28102,
+     "cacheWrite": 240
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28345,
+     "input_tokens_details": {
+      "cached_tokens": 28102,
+      "cache_write_tokens": 240,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 240,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28423
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e050d9ee2005485006b0b8fdd386087d1a5927509098f81c3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { certificationOf, sameCertification, writeCertification, type CertificationRowValue } from "./certification";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, withoutReversed, type Reverser, type Reversing } from "@/lib/actions/reverse";
@@ -222,7 +222,32 @@ const reverseFactsRead: Reverser = (db, e) => {
   return change ? { ok: true } : { ok: false, why: "Signet read the answers again after this change, and that reading has no Undo of its own." };
 };
 
+/**
+ * D-579. A source added or corrected goes back to the note it replaced, with the note's mark as it was, while
+ * the note still reads as the change left it. The value was not changed, so no answer is read again.
+ */
+type SourceSide = { note: string | null; mark: { by: string; at: string } | null };
+const reverseFactSource: Reverser = (db, e, by) => {
+  const m = meta(e) as { before?: SourceSide; after?: SourceSide };
+  const row = e.related_object_id ? db.select().from(facts_registry).where(eq(facts_registry.fact_id, e.related_object_id)).get() : undefined;
+  if (!row) return { ok: false, why: `${label(e)} is no longer in the registry, so there is nothing to put back.` };
+  if (!m.before || !m.after) return { ok: false, why: `${label(e)} cannot be checked against what was changed, so it stays.` };
+  if ((row.note ?? null) !== m.after.note) return { ok: false, why: `The source of ${label(e)} has changed since, so it stays as it is now.` };
+  const { note: _drop, ...rest } = row.set_in_app ?? {};
+  const marks: FactMarks = { ...rest, ...(m.before.mark ? { note: m.before.mark } : {}) };
+  db.update(facts_registry).set({ note: m.before.note, set_in_app: Object.keys(marks).length ? marks : null }).where(eq(facts_registry.fact_id, row.fact_id)).run();
+  appendEvent(db, by.principal, {
+    event_type: "fact.source_set",
+    reason: UNDID,
+    related_object_type: "fact",
+    related_object_id: row.fact_id,
+    metadata: { label: row.label, changed: ["note"], before: m.after, after: m.before, ...reverses(e, by) },
+  });
+  return { ok: true };
+};
+
 export const REGISTRY_REVERSERS = {
+  "fact.source_set": reverseFactSource,
   "fact.owner_set": reverseFactOwner,
   "fact.writer_set": reverseFactWriter,
   "fact.details_set": reverseFactDetails,
@@ -236,14 +261,17 @@ export const REGISTRY_REVERSERS = {
  * the answers it read again are read against it, as Undo in Ask does (`reverseFactValue`).
  */
 export function undoFactValue(db: Db, principal: Principal, input: { batch: string }): { ok: boolean; message: string } {
-  const changes = db.select().from(workflow_events).where(eq(workflow_events.event_type, "fact.value_changed")).all() as WorkflowEventRow[];
+  // D-579: Change value with the same value changes the source only, under its own event.
+  const changes = db.select().from(workflow_events).where(inArray(workflow_events.event_type, ["fact.value_changed", "fact.source_set"])).all() as WorkflowEventRow[];
   const e = changes.find((x) => x.correlation_id === input.batch);
   if (!e) return { ok: false, message: "No value was changed, so there is nothing to put back." };
-  if (!withoutReversed(changes).some((x) => x.event_id === e.event_id)) return { ok: false, message: "That value is back already." };
-  const by: Reversing = { principal, undoes_turn: input.batch, reason: "Undo on Library › Facts put back a fact's value." };
-  const r = db.transaction((t) => reverseFactValue(txDb(t), e, by));
+  const source = e.event_type === "fact.source_set";
+  if (!withoutReversed(changes).some((x) => x.event_id === e.event_id)) return { ok: false, message: source ? "That source is back already." : "That value is back already." };
+  const by: Reversing = { principal, undoes_turn: input.batch, reason: source ? "Undo on Library › Facts put back a fact's source." : "Undo on Library › Facts put back a fact's value." };
+  const r = db.transaction((t) => (source ? reverseFactSource : reverseFactValue)(txDb(t), e, by));
   const m = meta(e) as { label?: string; from?: string };
-  return r.ok ? { ok: true, message: `${m.label ?? "The fact"} reads ${m.from ?? "its old value"} again.` } : { ok: false, message: r.why };
+  if (!r.ok) return { ok: false, message: r.why };
+  return { ok: true, message: source ? `The source of ${m.label ?? "the fact"} is back as it was.` : `${m.label ?? "The fact"} reads ${m.from ?? "its old value"} again.` };
 }
 
 /** The fact's value changes that still stand: changed, and not put back by an Undo since. */

@@ -15,6 +15,7 @@ import type { FactUse, ProofKind } from "@/lib/governance/registry";
 import { certificationsFirst, cycleOptions, FACT_SORT_LABELS, FACT_SORTS, filterFacts, isFactSort, NO_OWNER, ownerOptions, sortFacts, type FactSort, type RegistryRow } from "@/lib/facts/registry-list";
 import { cycleLabel, everyWords } from "@/lib/facts/terms";
 import { nextCheckWords } from "@/lib/facts/next-check";
+import { NEEDS_SOURCE, NO_SOURCE } from "@/lib/facts/source";
 import { SortMenu } from "@/components/tsi/sort-menu";
 import type { KeepingPickers } from "./fact-keeping";
 import { useZone } from "@/components/shell/zone";
@@ -167,6 +168,8 @@ export function FactsRegistryView({
   const count = (k: ProofKind) => rows.filter((r) => r.proof.kind === k).length;
   const usedCount = rows.filter((r) => r.used.length > 0).length;
   const proofs = (Object.keys(PROOF_WORD) as ProofKind[]).filter((k) => count(k) > 0);
+  // D-579: offered after the proof kinds, and only while some fact needs a source.
+  const proofChoices = [...proofs, ...(rows.some((r) => r.no_source) || p.proof === NEEDS_SOURCE ? [NEEDS_SOURCE] : [])];
   const most = [...proofs].sort((a, b) => count(b) - count(a))[0];
   const norm = most === "verified" || most === "external_safe" ? most : null;
   // The norm line names the marks a row can show instead ("unless the row says Needs verification").
@@ -234,7 +237,7 @@ export function FactsRegistryView({
         {summary === "line" && <p className={ROLE.count}>{usedHere ? registryFacts(rows.filter((r) => r.used.length > 0), "used in this RFP") : registryFacts(rows)}</p>}
         <div className="flex flex-wrap items-center gap-2">
           {/* Rule 7: a facet with one value is not drawn, unless it is the one filtering. */}
-          {!onQuestions && (proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
+          {!onQuestions && (proofChoices.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofChoices} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => (k === NEEDS_SOURCE ? "Needs a source" : (PROOF_WORD[k as ProofKind] ?? k))} />}
           {!onQuestions && (checks.length > 1 || p.check) && <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />}
           {!onQuestions && keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Expert" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} anyLabel="All experts" count={(v) => filterFacts(rows, { ...list, owner: v }).length} />}
           {!onQuestions && keeping && (cycles.length > 1 || p.cycle) && <FacetMenu name="Cycle" value={p.cycle} options={cycles} onChange={(v) => void setP({ cycle: v, view: null })} labelFor={cycleLabel} count={(v) => filterFacts(rows, { ...list, cycle: v }).length} />}
@@ -388,7 +391,7 @@ export function FactsRegistryView({
                     <span className={cn("hidden items-baseline gap-2 text-meta text-muted-foreground", keeping ? "@max-7xl:flex" : "@max-4xl:flex", r.certification && "@2xl:hidden")}>
                       {!r.certification && (
                         <span className="min-w-0 truncate" title={r.note || undefined}>
-                          {sourceWord(r.source)}
+                          {r.no_source ? NO_SOURCE : sourceWord(r.source)}
                           {r.note && !r.supersedes ? ` · ${r.note}` : ""}
                         </span>
                       )}
@@ -431,7 +434,8 @@ export function FactsRegistryView({
                     </span>
                   </TableCell>
                   <TableCell top hide={keeping ? "7xl" : "4xl"} className="max-w-0">
-                    {sourceWord(r.source)}
+                    {/* D-579: a value set with nothing said on where it comes from; quiet, since it is a record, not a fault. */}
+                    {r.no_source ? <span className="text-muted-foreground">{NO_SOURCE}</span> : sourceWord(r.source)}
                     {r.certification ? null : r.supersedes ? (
                       <span className="block truncate text-meta text-muted-foreground" title={r.supersedes.value_text}>
                         Replaces registry {r.supersedes.value_text}

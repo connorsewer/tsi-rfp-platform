@@ -86,7 +86,7 @@ type ValueFields = { value_text: string; value_number: number | null; as_of: str
 
 /**
  * The row a KB import writes, with what a person set in the app kept as it is: the name, the unit, and
- * (D-574) the value with its date and where it comes from. What a person set in the app wins over the file.
+ * (D-574) the value with its date and where it comes from, and (D-579) a source set on its own. What a person set in the app wins over the file.
  */
 export function keptFactFields<T extends { label: string; unit: string | null } & ValueFields>(incoming: T, current: ({ label: string; unit: string | null; set_in_app: FactMarks | null } & ValueFields) | undefined): T {
   const marks = current?.set_in_app;
@@ -96,5 +96,7 @@ export function keptFactFields<T extends { label: string; unit: string | null } 
     ...(marks.label ? { label: current.label } : {}),
     ...(marks.unit ? { unit: current.unit } : {}),
     ...(marks.value ? { value_text: current.value_text, value_number: current.value_number, as_of: current.as_of, note: current.note } : {}),
+    // D-579: a source added or corrected in the app, on a value the file still gives.
+    ...(marks.note ? { note: current.note } : {}),
   };
 }

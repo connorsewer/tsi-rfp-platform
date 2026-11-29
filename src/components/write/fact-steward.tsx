@@ -172,7 +172,7 @@ export function FactSteward({ data }: { data: FactEvidence }) {
       ) : editing === "certification" && cert ? (
         <CertificationForm current={cert} pending={pending} onCancel={() => setEditing(null)} onSave={saveCertification} />
       ) : editing === "value" ? (
-        <ValueForm value={fact.value_text} pending={pending} onCancel={() => setEditing(null)} onSave={changeValue} />
+        <ValueForm value={fact.value_text} source={fact.note ?? ""} pending={pending} onCancel={() => setEditing(null)} onSave={changeValue} />
       ) : (
         editing === null && (
           <div className="flex flex-wrap items-center gap-2">
@@ -277,27 +277,33 @@ function OwnerForm({ data, pending, onSave, onCancel }: { data: FactEvidence; pe
   );
 }
 
-function ValueForm({ value, pending, onSave, onCancel }: { value: string; pending: boolean; onSave: (v: { value_text: string; where: string }) => void; onCancel: () => void }) {
+/** D-579: the source is optional; the same value with other words changes only where it comes from. */
+function ValueForm({ value, source, pending, onSave, onCancel }: { value: string; source: string; pending: boolean; onSave: (v: { value_text: string; where: string }) => void; onCancel: () => void }) {
   const [next, setNext] = useState(value);
   const [where, setWhere] = useState("");
+  // The same value saves only with new source words; it never clears a source.
+  const same = next.trim() === value && (!where.trim() || where.trim() === source.trim());
+  // Design: the act never looks disabled; pressing with nothing to save says what, under the button.
+  const missing = !next.trim() ? "Give the new value." : same ? "Change the value or the source to save." : null;
   return (
     <form
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
+        if (pending || missing) return;
         onSave({ value_text: next, where });
       }}
     >
       <FormField label="New value" hint="Every library answer that states this fact is read again against it.">
         <Input value={next} onChange={(e) => setNext(e.target.value)} className="tabular-nums" autoFocus />
       </FormField>
-      <FormField label="Where it comes from" hint="A document or a person.">
+      <FormField label="Where it comes from" optional hint="A document or a person.">
         <Input value={where} onChange={(e) => setWhere(e.target.value)} />
       </FormField>
-      <div className="flex gap-2">
-        <Button type="submit" size="sm" disabled={pending || !next.trim() || next.trim() === value || !where.trim()}>
+      <div className="flex flex-wrap items-center gap-2">
+        <SubmitButton missing={missing} pending={pending} keys={null} primary={false} className="h-7 gap-1" hintClassName="order-last basis-full">
           Save value
-        </Button>
+        </SubmitButton>
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
           Cancel
         </Button>
