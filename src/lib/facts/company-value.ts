@@ -81,7 +81,8 @@ const said = (label: string, name: string, registry: string, after: Kept) =>
 
 /**
  * Sets a company's own value for a fact, or takes it back (`value_text: null`). Anyone who edits
- * (D-536). The person says where the value comes from; a take-back needs no source.
+ * (D-536). Where the value comes from is optional (D-579): without it the value reads "No source". The same
+ * value with other words changes the source only, and reads no answer again.
  */
 export function setCompanyValue(db: Db, principal: Pick<Principal, "actor_id" | "correlation_id" | "via">, input: { fact_id: string; company: string; value_text: string | null; where: string }): CompanyValueResult {
   if (!isFactCompany(input.company)) return { ok: false, message: "Only TSI Canada, DebtNext and VetVantage keep their own values." };
@@ -92,12 +93,14 @@ export function setCompanyValue(db: Db, principal: Pick<Principal, "actor_id" | 
   const before = keptOf(db, input.fact_id, company);
   const value_text = input.value_text?.trim() ?? null;
   if (value_text === null && !before) return { ok: false, message: `${name} has no value of its own for ${fact.label}.` };
+  const reason = input.where.trim() || null;
+  // D-579: the same value with other words changes where it comes from only; nothing is read again.
+  const sourceOnly = value_text !== null && value_text === before?.value_text;
   if (value_text !== null) {
     if (!value_text) return { ok: false, message: "Give the value." };
-    if (value_text === before?.value_text) return { ok: false, message: `That is the value ${name} already has.` };
-    if (!input.where.trim()) return { ok: false, message: "Say where the value comes from." };
+    if (sourceOnly && (!reason || reason === (before?.reason?.trim() || null))) return { ok: false, message: "Change the value or the source to save." };
   }
-  const after: Kept = value_text === null ? null : { value_text, value_number: numericValue(value_text).value, reason: input.where.trim(), set_by: principal.actor_id, set_at: new Date().toISOString() };
+  const after: Kept = value_text === null ? null : { value_text, value_number: numericValue(value_text).value, reason, set_by: principal.actor_id, set_at: new Date().toISOString() };
   db.transaction((t) => {
     const tx = txDb(t);
     write(tx, input.fact_id, company, after);
@@ -109,6 +112,7 @@ export function setCompanyValue(db: Db, principal: Pick<Principal, "actor_id" | 
       reason: after?.reason ?? null,
     });
   });
+  if (sourceOnly) return { ok: true, message: before?.reason?.trim() ? `${name}'s source for ${fact.label} changed.` : `${name}'s source for ${fact.label} added.`, batch: principal.correlation_id };
   const report = fanOutCompanyValue(db, { fact_id: input.fact_id, company, from: before?.value_text ?? fact.value_text, actor_id: principal.actor_id, correlation_id: principal.correlation_id });
   return { ok: true, message: `${said(fact.label, name, fact.value_text, after)}${reread(report)}`, batch: principal.correlation_id };
 }
@@ -139,7 +143,8 @@ export const reverseCompanyValue: Reverser = (db, e, by) => {
   });
   // That company's answers are read again against what they read now, as the change read them.
   const registry = db.select({ value_text: facts_registry.value_text }).from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get();
-  if (registry) fanOutCompanyValue(db, { fact_id, company, from: m.after?.value_text ?? registry.value_text, actor_id: by.principal.actor_id, correlation_id: by.principal.correlation_id });
+  // D-579: a change to the source alone read nothing, so its Undo reads nothing either.
+  if (registry && m.before?.value_text !== m.after?.value_text) fanOutCompanyValue(db, { fact_id, company, from: m.after?.value_text ?? registry.value_text, actor_id: by.principal.actor_id, correlation_id: by.principal.correlation_id });
   return { ok: true };
 };
 
@@ -156,5 +161,6 @@ export function undoCompanyValue(db: Db, principal: Principal, input: { batch: s
   const r = db.transaction((t) => reverseCompanyValue(txDb(t), e, by));
   if (!r.ok) return { ok: false, message: r.why };
   const fact = db.select({ value_text: facts_registry.value_text }).from(facts_registry).where(eq(facts_registry.fact_id, e.related_object_id ?? "")).get();
-  return { ok: true, message: said(m.label ?? "the fact", companyName(m.company as FactCompany), fact?.value_text ?? "", m.before ?? null) };
+  const back = m.before && m.after && m.before.value_text === m.after.value_text ? `${companyName(m.company as FactCompany)}'s source for ${m.label ?? "the fact"} is back as it was.` : said(m.label ?? "the fact", companyName(m.company as FactCompany), fact?.value_text ?? "", m.before ?? null);
+  return { ok: true, message: back };
 }

@@ -285,6 +285,7 @@ const EVENT_LABEL: Record<string, string> = {
   "fact.restored": "Deleted fact put back",
   "fact.value_changed": "Fact changed",
   "fact.details_set": "Fact name or unit changed",
+  "fact.source_set": "Fact source set",
   "fact.confirmed": "Fact confirmed",
   "fact.owner_set": "Fact expert or check cycle set",
   "fact.writer_set": "Fact writer set",

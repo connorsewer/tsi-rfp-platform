@@ -211,7 +211,7 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           <Tag>Facts registry</Tag>
           <p className="text-body font-semibold">{data.fact.label}</p>
           <p className="text-figure leading-7 font-semibold tabular-nums">{data.fact.value_text}{data.fact.unit && !data.fact.value_text.toLowerCase().includes(data.fact.unit.toLowerCase()) ? <span className="ml-1 text-body font-normal text-muted-foreground">{data.fact.unit}</span> : null}</p>
-          <Facts rows={[["Source", data.fact.source === "app" ? "Added in the app" : data.source_label[0].toUpperCase() + data.source_label.slice(1)], ["Proof", data.proof], ["As of", date(data.fact.as_of) ?? "Not dated"]]} />
+          <Facts rows={[["Source", data.no_source ? "No source recorded" : data.fact.source === "app" ? "Added in the app" : data.source_label[0].toUpperCase() + data.source_label.slice(1)], ["Proof", data.proof], ["As of", date(data.fact.as_of) ?? "Not dated"]]} />
           {data.fact.note && <p className="text-table text-muted-foreground">{data.fact.note}</p>}
           {data.supersedes && (
             <p className="text-table">

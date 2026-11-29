@@ -1,0 +1,77 @@
+{
+ "key": "928a37a681ed4444ebb9fd7bba12a0d9",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cac714a702b651b006b0b900ca3dc87d1992be540b974524c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cac714a702b651b006b0b900ca3dc87d1992be540b974524c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cac714a702b651b006b0b900ca3dc87d1992be540b974524c",
+   "delta": "The approval card is ready. If you press it, it will approve version 1 of question #46 under your name. The answer is flagged because its 30% recovery guarantee expands the promise in its source, so review that claim before pressing. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cac714a702b651b006b0b900ca3dc87d1992be540b974524c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cac714a702b651b006b0b900ca3dc87d1992be540b974524c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20523,
+     "noCache": 3,
+     "cacheRead": 20262,
+     "cacheWrite": 258
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20523,
+     "input_tokens_details": {
+      "cache_write_tokens": 258,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 258
+      },
+      "cached_tokens": 20262
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20611
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cac714a702b651b006b0b900b779887d196c47574907b7112",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
