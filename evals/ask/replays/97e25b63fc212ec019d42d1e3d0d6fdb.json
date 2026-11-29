@@ -1,0 +1,77 @@
+{
+ "key": "97e25b63fc212ec019d42d1e3d0d6fdb",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_045ee5514ac7994c006b0a86c8809487d181b98a17a5c3b3d8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045ee5514ac7994c006b0a86c8809487d181b98a17a5c3b3d8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_045ee5514ac7994c006b0a86c8809487d181b98a17a5c3b3d8",
+   "delta": "Press the card to add **Recovery test schedule 2026.pdf** to Xena Patel’s recovery-plan question. Signet will read it for relevant information, but it will not record an answer. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_045ee5514ac7994c006b0a86c8809487d181b98a17a5c3b3d8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045ee5514ac7994c006b0a86c8809487d181b98a17a5c3b3d8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16579,
+     "noCache": 3,
+     "cacheRead": 16266,
+     "cacheWrite": 310
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16579,
+     "input_tokens_details": {
+      "cache_write_tokens": 310,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 310
+      },
+      "cached_tokens": 16266
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16649
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_045ee5514ac7994c006b0a86c79ad887d1bf8769dd026b474b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

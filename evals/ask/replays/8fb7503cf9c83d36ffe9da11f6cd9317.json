@@ -1,0 +1,77 @@
+{
+ "key": "8fb7503cf9c83d36ffe9da11f6cd9317",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fa8ce069a2ce1e3006b0a87436cc087d1bca80243f89b5b9e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fa8ce069a2ce1e3006b0a87436cc087d1bca80243f89b5b9e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fa8ce069a2ce1e3006b0a87436cc087d1bca80243f89b5b9e",
+   "delta": "The card below lets you record the pursue decision under your name. Fill in its required fields and press it to record the decision. It has not been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fa8ce069a2ce1e3006b0a87436cc087d1bca80243f89b5b9e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fa8ce069a2ce1e3006b0a87436cc087d1bca80243f89b5b9e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10036,
+     "noCache": 3,
+     "cacheRead": 9793,
+     "cacheWrite": 240
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10036,
+     "input_tokens_details": {
+      "cache_write_tokens": 240,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 240
+      },
+      "cached_tokens": 9793
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10106
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fa8ce069a2ce1e3006b0a8742b29c87d1ad8673fcf52b98bf",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
