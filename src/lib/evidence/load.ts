@@ -1,5 +1,8 @@
 import { clipAtWord } from "@/lib/text/clip";
 import { factDeletePreview, statedWords, whyFactStays } from "@/lib/facts/delete";
+import { certificationsShown } from "@/lib/facts/certification";
+import type { CertificationShown } from "@/lib/facts/certification-text";
+import { lastFactChange } from "@/lib/facts/registry-undo";
 import { actorLabel, KIND_TYPE, whoActedOn } from "@/lib/activity/actor-kind";
 import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
 import { expertReply, isExpertReplyId, EXPERT_REPLY_ORIGIN } from "@/lib/retrieve/expert-replies";
@@ -159,6 +162,12 @@ export interface FactEvidence {
     stated: string | null;
     answers: Array<{ id: string; title: string }>;
   };
+  /** D-553: a certification fact's standard and status, which its panel changes instead of free words. */
+  certification: CertificationShown | null;
+  /** D-553: what the compliance check does once this certification fact is deleted, said beside Delete. */
+  check_after: string | null;
+  /** D-553, Design MUST 5: the last change that still stands, so Undo outlasts its toast. */
+  last_change: { batch: string; by: string; at: string; from: string } | null;
 }
 
 export interface RunEvidence {
@@ -318,6 +327,9 @@ function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
       .all()
       .filter((p) => !left.has(p.person_id)),
     delete: deleteOf(db, f.fact_id),
+    certification: certificationsShown(db).get(f.fact_id) ?? null,
+    check_after: factDeletePreview(db, f.fact_id)?.check_after ?? null,
+    last_change: lastFactChange(db, f.fact_id),
   };
 }
 

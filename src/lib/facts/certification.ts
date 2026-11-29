@@ -3,7 +3,9 @@ import type { Db } from "@/lib/domain/db";
 import { fact_certifications, facts_registry } from "@/lib/domain/schema";
 import { VERSIONED } from "@/lib/governance/certification-set";
 import { standardByKey, standardOf, type CertificationStatus, type Standard } from "@/lib/governance/standards";
-import { monthDayYear } from "@/lib/format/date";
+import { certificationExtras, certificationNote, type CertificationFields, type CertificationShown } from "./certification-text";
+
+export { certificationProblem, certificationText, type CertificationFields } from "./certification-text";
 
 /**
  * D-553. One fact per certification. The status, version and valid-through day are the source; the
@@ -12,7 +14,6 @@ import { monthDayYear } from "@/lib/format/date";
  * certification fact changes through one act and one Undo, whichever page or Ask starts it.
  */
 
-export type CertificationFields = { status: CertificationStatus; version: string | null; valid_through: string | null };
 export type CertificationRowValue = CertificationFields & { standard: string };
 
 export const certificationOf = (db: Db, fact_id: string): CertificationRowValue | undefined =>
@@ -20,28 +21,6 @@ export const certificationOf = (db: Db, fact_id: string): CertificationRowValue 
 
 /** A catalogue standard, or another ISO standard by its number. */
 export const standardFor = (key: string): Standard | null => standardByKey(key) ?? standardOf(key.replace(/^iso_/, "ISO "));
-
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-/** Refusal in plain words, or null when the fields can be written. */
-export function certificationProblem(f: Partial<CertificationFields>): string | null {
-  if (f.status && !["held", "aligned", "not_held"].includes(f.status)) return "Choose Held, Aligned or Not held.";
-  if (f.version && !/^\d+(?:\.\d+)*$/.test(f.version.trim())) return 'Give the version as numbers, for example "4.0".';
-  if (f.valid_through && !DAY.test(f.valid_through)) return "Give the valid-through day as a date.";
-  return null;
-}
-
-/**
- * The sentence the fact reads: "PCI DSS 4.0. Held.", "ISO 27001 aligned. Not certified.", "HITRUST.
- * Not held." A held report's last day follows; `note` adds words (a PCI level) and never a second status.
- */
-export function certificationText(standard: Standard, f: CertificationFields, note?: string | null): string {
-  const named = f.version ? `${standard.name} ${f.version}` : standard.name;
-  const head = f.status === "held" ? `${named}. Held.` : f.status === "aligned" ? `${named} aligned. Not certified.` : `${named}. Not held.`;
-  const through = f.status === "held" && f.valid_through ? ` Valid through ${monthDayYear(f.valid_through)}.` : "";
-  const extra = note?.trim() ? ` ${note.trim().replace(/([^.!?])$/, "$1.")}` : "";
-  return `${head}${through}${extra}`;
-}
 
 /**
  * A value typed as free text for a certification fact (the general change form, Ask's fact_change_value):
@@ -70,3 +49,19 @@ export function writeCertification(db: Db, fact_id: string, row: CertificationRo
 /** The certification fact already kept for `standard`, if any. */
 export const factForStandard = (db: Db, standard: string): string | undefined =>
   db.select({ fact_id: fact_certifications.fact_id }).from(fact_certifications).innerJoin(facts_registry, eq(facts_registry.fact_id, fact_certifications.fact_id)).where(eq(fact_certifications.standard, standard)).get()?.fact_id;
+
+/** D-553. Every certification fact as the Facts page shows it, by fact id. */
+export function certificationsShown(db: Db): Map<string, CertificationShown> {
+  const rows = db
+    .select({ fact_id: fact_certifications.fact_id, standard: fact_certifications.standard, status: fact_certifications.status, version: fact_certifications.version, valid_through: fact_certifications.valid_through, value_text: facts_registry.value_text, label: facts_registry.label })
+    .from(fact_certifications)
+    .innerJoin(facts_registry, eq(facts_registry.fact_id, fact_certifications.fact_id))
+    .all();
+  return new Map(
+    rows.map((r) => {
+      const s = standardFor(r.standard) ?? { name: r.label, versioned: false };
+      const f: CertificationFields = { status: r.status, version: r.version, valid_through: r.valid_through };
+      return [r.fact_id, { standard: r.standard, name: s.name, versioned: !!s.versioned, ...f, extras: certificationExtras(s, f, r.value_text), note: certificationNote(s, f, r.value_text) }] as const;
+    }),
+  );
+}
