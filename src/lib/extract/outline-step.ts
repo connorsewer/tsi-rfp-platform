@@ -6,8 +6,9 @@ import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { document_passages, package_items } from "@/lib/domain/schema";
 import { OUTLINE_ACTOR, proposeFromRead } from "./outline-apply";
-import { isTemplateFormat } from "@/lib/export/format/format";
-import { formatFromRule, rfpFormat, setRfpFormat } from "@/lib/response/format";
+import { isTemplateFormat, sameFormat } from "@/lib/export/format/format";
+import { clearSignetFormat, formatFromRule, formatStale, rfpFormat, setRfpFormat } from "@/lib/response/format";
+import type { DocumentFormat } from "@/lib/export/format/format";
 import { readOutline, type OutlineDeliverable, type OutlineReadResult } from "./outline-read";
 import { inDocumentOrder } from "./outline";
 
@@ -114,23 +115,40 @@ export function writeOutlineRead(db: Db, rfp_id: string, correlation_id: string,
   }
 }
 
-/** What the format step did, for the outline.read record: set, unchanged, kept (a person's), declined (a person took Signet's back), none (no rule), failed. */
-export type FormatStep = { status: "set" | "unchanged" | "kept" | "declined" | "none"; dropped?: string[] } | { status: "failed"; why: string };
+/**
+ * What the format step did, for the outline.read record: set, unchanged, kept (a person's), declined
+ * (a person took Signet's back), cleared (Signet took back a rule from a replaced file), none (no rule),
+ * failed. `others`: the other narratives whose rule asks for a different format, which the RFP's does not take.
+ */
+export type FormatStep =
+  | { status: "set" | "unchanged" | "kept" | "declined" | "cleared" | "none"; dropped?: string[]; others?: { name: string; format: DocumentFormat }[] }
+  | { status: "failed"; why: string };
 
 /**
  * D-575 PR C. The RFP's format, from the rule the read found for TSI's narrative response, set as Signet:
  * never over a person's choice, and never in the way of the outline, so it runs on its own and never throws.
+ * PR D: with several narratives the first with a rule sets it and the others are recorded; with no rule,
+ * a format Signet read from a file since replaced is taken back, and one from a current file stays.
  */
 function formatStep(db: Db, rfp_id: string, correlation_id: string, deliverables: readonly OutlineDeliverable[]): FormatStep {
+  const principal = { actor_id: OUTLINE_ACTOR, correlation_id, via: "task" as const };
   try {
-    const rule = deliverables.find((d) => d.kind === "narrative_word" && d.format)?.format;
+    // "First" is outline document order: the order readOutline gives the documents in, so two reads of the same files pick the same first.
+    const narratives = deliverables.filter((d) => d.kind === "narrative_word" && d.format);
+    const rule = narratives[0]?.format;
     const read = rule ? formatFromRule(rule) : null;
-    if (!rule || !read || isTemplateFormat(read.format)) return { status: "none", ...(read?.dropped.length ? { dropped: read.dropped } : {}) };
-    const dropped = read.dropped.length ? { dropped: read.dropped } : {};
-    if (rfpFormat(db, rfp_id).by === "person") return { status: "kept", ...dropped };
-    const r = setRfpFormat(db, { actor_id: OUTLINE_ACTOR, correlation_id, via: "task" }, { rfp_id, format: read.format, by: "signet", said_in: rule.said_in, unsure: rule.unsure });
-    if (!r.changed && rfpFormat(db, rfp_id).by === null) return { status: "declined", ...dropped };
-    return { status: r.changed ? "set" : "unchanged", ...dropped };
+    const others = read
+      ? narratives.slice(1).flatMap((d) => {
+          const f = formatFromRule(d.format!).format;
+          return isTemplateFormat(f) || sameFormat(f, read.format) ? [] : [{ name: d.name, format: f }];
+        })
+      : [];
+    const extra = { ...(read?.dropped.length ? { dropped: read.dropped } : {}), ...(others.length ? { others } : {}) };
+    if (!rule || !read || isTemplateFormat(read.format)) return { status: formatStale(db, rfp_id) !== null && clearSignetFormat(db, principal, rfp_id) ? "cleared" : "none", ...extra };
+    if (rfpFormat(db, rfp_id).by === "person") return { status: "kept", ...extra };
+    const r = setRfpFormat(db, principal, { rfp_id, format: read.format, by: "signet", said_in: rule.said_in, unsure: rule.unsure });
+    if (!r.changed && rfpFormat(db, rfp_id).by === null) return { status: "declined", ...extra };
+    return { status: r.changed ? "set" : "unchanged", ...extra };
   } catch (e) {
     return { status: "failed", why: plainError(e) };
   }

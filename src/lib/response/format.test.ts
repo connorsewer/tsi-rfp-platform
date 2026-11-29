@@ -97,6 +97,7 @@ describe("the RFP's document format (D-575)", () => {
       const [signet, person] = formatEvents(db);
       expect(whatOfChange([signet as never], String)).toBe("Set the document format from the RFP");
       expect(whatOfChange([person as never], String)).toBe("Set the document format");
+      expect(whatOfChange([{ ...signet, metadata: { ...(signet.metadata as object), cleared: true } } as never], String)).toBe("Took back the document format from a replaced file");
     });
 
     it("once a person undoes Signet's format, Read again leaves the template", () => {
