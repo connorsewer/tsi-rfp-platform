@@ -19,6 +19,9 @@ import { monthDay, monthDayYear } from "@/lib/format/date";
 import { FixWording, type FixGroup } from "@/components/write/fix-wording";
 import { inlineDiff, previewFactWording } from "@/lib/library/fact-wording";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
+import { AddCertification, DeletedCertifications } from "@/components/write/certification-tools";
+import { deletedCertifications } from "@/lib/facts/delete";
+import { STANDARDS } from "@/lib/governance/standards";
 import { FactsDownloadItems } from "@/components/library/library-downloads";
 
 export const metadata = { title: "Facts · Library · Signet" };
@@ -57,6 +60,14 @@ export default async function LibraryFactsPage() {
         left: g.left,
       }))
     : [];
+  // D-553: the standards with no fact yet, for "Add a certification"; deleted ones keep Put back after the toast.
+  const kept = new Set(rows.flatMap((r) => (r.certification ? [r.certification.standard] : [])));
+  const addable = STANDARDS.filter((s) => !kept.has(s.key)).map((s) => ({ key: s.key, name: s.name, versioned: !!s.versioned }));
+  const deleted = edits ? deletedCertifications(db).filter((d) => !rows.some((r) => r.label === d.name)) : [];
+  const certifications = {
+    add: edits ? <AddCertification standards={addable} /> : undefined,
+    foot: deleted.length ? <DeletedCertifications deleted={deleted} /> : undefined,
+  };
   // D-513: questions from sent bids, and the departments this person is in, so the list opens on theirs.
   const requests = openFactRequests(db);
   const questions = requests.filter((r) => r.question);
@@ -69,7 +80,7 @@ export default async function LibraryFactsPage() {
       <FixWording groups={fix} actorName={me.name} />
       {/* The registry view brings its own 24 px gutter (it fills the RFP pane edge to edge), so it bleeds to the frame's edge here, as the RFP list does. The bleed is #main's own gutter (--page-gutter), so the page never scrolls sideways at any width. */}
       <div className="-mx-(--page-gutter) flex min-h-0 flex-1 flex-col">
-        <LibraryFactsView summary="none" canEdit={edits} rows={rows} proposals={factProposals(db)} people={roster} add={edits && <AddFact people={roster} />} questions={questions} mine={mine} closed={closed} asks={<FactAsks key="asks" canAdd={edits} requests={requests} values={factValues(db, null)} />} />
+        <LibraryFactsView summary="none" canEdit={edits} certifications={certifications} rows={rows} proposals={factProposals(db)} people={roster} add={edits && <AddFact people={roster} />} questions={questions} mine={mine} closed={closed} asks={<FactAsks key="asks" canAdd={edits} requests={requests} values={factValues(db, null)} />} />
       </div>
     </PageFrame>
   );
