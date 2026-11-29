@@ -179,6 +179,45 @@ describe("the outline read at ingestion (D-567 stage 4)", () => {
       expect((events(db).at(-1)!.metadata as { format: { status: string } }).format.status).toBe("declined");
     });
 
+    it("takes back a rule read from a file since replaced, when the new files state none (PR D)", async () => {
+      const { db, rfp_id } = setup();
+      matrixRow(db, rfp_id);
+      writeOutlineRead(db, rfp_id, "c-1", await startOutlineRead(db, gatewayOf(async () => withRule({ font: "arial", min_size_pt: 12 })), rfp_id, "c-1"));
+      expect(rfpFormat(db, rfp_id).format.font).toBe("Arial");
+      db.update(package_items).set({ version_status: "superseded" }).where(eq(package_items.original_filename, "RFP.pdf")).run();
+      const v2 = db.insert(package_items).values({ rfp_id, source_type: "email_attachment", original_filename: "RFP v2.pdf", normalized_display_name: "RFP v2.pdf", captured_by: "test", storage_reference: "RFP v2.pdf", document_type: "rfp" }).returning().get().package_item_id;
+      db.insert(document_passages).values({ passage_id: "p-v2", package_item_id: v2, rfp_id, ordinal: 20, shape: "paragraph", text: "B.1 Describe your recovery process.", page: 2, locator: "page 2", anchor: [], style: {}, char_count: 35 }).run();
+      writeOutlineRead(db, rfp_id, "c-2", await startOutlineRead(db, gatewayOf(async () => read), rfp_id, "c-2"));
+      expect(rfpFormat(db, rfp_id)).toMatchObject({ format: { font: null, size_pt: null }, by: null });
+      expect((events(db).at(-1)!.metadata as { format: { status: string } }).format.status).toBe("cleared");
+      const cleared = db.select().from(workflow_events).where(eq(workflow_events.event_type, "response.format_set")).all().at(-1)!;
+      expect(FORMAT_REVERSERS["response.format_set"](db, cleared as never, { principal: { person_id: "p-1", actor_id: "nikki.parker", role: "writer", via: "ask", correlation_id: "c-9" }, undoes_turn: "t-1" })).toEqual({ ok: true });
+      expect(rfpFormat(db, rfp_id)).toMatchObject({ format: { font: "Arial" }, by: "signet" });
+    });
+
+    it("keeps a rule from a file still current when a read misses it (PR D)", async () => {
+      const { db, rfp_id } = setup();
+      matrixRow(db, rfp_id);
+      writeOutlineRead(db, rfp_id, "c-1", await startOutlineRead(db, gatewayOf(async () => withRule({ font: "arial", min_size_pt: 12 })), rfp_id, "c-1"));
+      writeOutlineRead(db, rfp_id, "c-2", await startOutlineRead(db, gatewayOf(async () => read), rfp_id, "c-2"));
+      expect(rfpFormat(db, rfp_id)).toMatchObject({ format: { font: "Arial", size_pt: 12 }, by: "signet" });
+      expect((events(db).at(-1)!.metadata as { format: { status: string } }).format.status).toBe("none");
+    });
+
+    it("with several narratives, sets the first one's rule and records the others that differ (PR D)", async () => {
+      const { db, rfp_id } = setup();
+      matrixRow(db, rfp_id);
+      const first = withRule({ font: "arial", min_size_pt: 12 }).result.deliverables[0];
+      const second = { ...first, id: "D2", name: "Cost narrative", items: [], format: { ...first.format, font: "Calibri", min_size_pt: 11 } };
+      const same = { ...first, id: "D3", name: "Transition plan", items: [] };
+      const both = { ...read, result: { deliverables: [first, second, same] } };
+      writeOutlineRead(db, rfp_id, "c-1", await startOutlineRead(db, gatewayOf(async () => both), rfp_id, "c-1"));
+      expect(rfpFormat(db, rfp_id).format).toMatchObject({ font: "Arial", size_pt: 12 });
+      const f = (events(db).at(-1)!.metadata as { format: { status: string; others: { name: string; format: { font: string; size_pt: number } }[] } }).format;
+      expect(f.status).toBe("set");
+      expect(f.others.map((o) => [o.name, o.format.font, o.format.size_pt])).toEqual([["Cost narrative", "Calibri", 11]]);
+    });
+
     it("leaves the format alone when the RFP sets no rule", async () => {
       const { db, rfp_id } = setup();
       writeOutlineRead(db, rfp_id, "c-1", await startOutlineRead(db, gatewayOf(async () => read), rfp_id, "c-1"));

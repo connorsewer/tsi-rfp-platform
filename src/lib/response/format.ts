@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import type { Principal } from "@/lib/actions/principal";
 import { appendEvent } from "@/lib/actions/events";
 import { alreadyReversed, reverses, UNDID, withoutReversed, type Reverser } from "@/lib/actions/reverse";
@@ -41,13 +41,15 @@ const formatEvents = (db: Db, rfp_id: string): WorkflowEventRow[] =>
     .orderBy(asc(workflow_events.sequence))
     .all() as WorkflowEventRow[];
 
-type FormatMeta = { format?: unknown; by?: unknown; said_in?: unknown; unsure?: unknown; reverses?: unknown };
+type FormatMeta = { format?: unknown; by?: unknown; said_in?: unknown; unsure?: unknown; cleared?: unknown; reverses?: unknown };
 
 /** The RFP's format as it stands. */
 export function rfpFormat(db: Db, rfp_id: string): RfpFormat {
   const standing = withoutReversed(formatEvents(db, rfp_id)).at(-1);
   if (!standing) return { format: TEMPLATE_FORMAT, by: null, at: null, said_in: [], unsure: false };
   const m = (standing.metadata ?? {}) as FormatMeta;
+  // Signet took back a rule whose file was replaced: the format reads as never set (PR D).
+  if (m.by === "signet" && m.cleared === true) return { format: TEMPLATE_FORMAT, by: null, at: standing.event_at, said_in: [], unsure: false };
   const by = m.by === "signet" ? "signet" : "person";
   const said_in = by === "signet" && Array.isArray(m.said_in) ? m.said_in.filter((x): x is string => typeof x === "string") : [];
   return { format: cleanFormat(m.format), by, at: standing.event_at, said_in, unsure: by === "signet" && m.unsure === true };
@@ -93,6 +95,42 @@ export function setRfpFormat(
     },
   });
   return { ok: true, changed: true, message: "Saved the document format." };
+}
+
+/**
+ * D-575 PR D. Whether Signet's format came only from files that are no longer current: none of the
+ * passages it read is still in a file that was not replaced. False while a person's format stands,
+ * nobody set one, or Signet named no passage, since then nothing says the rule is gone.
+ */
+export function formatStale(db: Db, rfp_id: string): boolean {
+  const now = rfpFormat(db, rfp_id);
+  if (now.by !== "signet" || now.said_in.length === 0) return false;
+  const current = db
+    .select({ id: document_passages.passage_id })
+    .from(document_passages)
+    .innerJoin(package_items, eq(package_items.package_item_id, document_passages.package_item_id))
+    .where(and(eq(document_passages.rfp_id, rfp_id), inArray(document_passages.passage_id, now.said_in), ne(package_items.version_status, "superseded")))
+    .all();
+  return current.length === 0;
+}
+
+/**
+ * D-575 PR D. Signet takes back its own format when the file it read the rule from was replaced and
+ * the new files state none: one event, so the template stands again and Undo puts the rule back.
+ * Never over a person's format.
+ */
+export function clearSignetFormat(db: Db, principal: Pick<Principal, "actor_id" | "correlation_id" | "via">, rfp_id: string): boolean {
+  const now = rfpFormat(db, rfp_id);
+  if (now.by !== "signet") return false;
+  appendEvent(db, principal, {
+    rfp_id,
+    event_type: FORMAT_EVENT,
+    reason: "The file Signet read the format from was replaced, and the new files state no format.",
+    related_object_type: "rfp",
+    related_object_id: rfp_id,
+    metadata: { format: TEMPLATE_FORMAT, before: now.format, by: "signet", cleared: true },
+  });
+  return true;
 }
 
 /**
