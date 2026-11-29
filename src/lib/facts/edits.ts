@@ -4,7 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, facts_registry, rfp_opportunities, shipped_answers } from "@/lib/domain/schema";
 import { countGrouped } from "@/lib/format/count";
 import { extractNumbers, normalizeUnit } from "@/lib/governance/numbers";
-import { effectiveFacts, type FactRow } from "@/lib/facts/resolve";
+import { COMPANY_VALUE, companyName, effectiveFacts, forSubject, isCompanyValue, isFactCompany, subjectOfEntry, type FactCandidate, type FactRow } from "@/lib/facts/resolve";
 import { editContentItem } from "@/lib/library/edit";
 import { decidedIds } from "@/lib/library/inbox";
 import { rawClient } from "@/lib/retrieve/fts";
@@ -43,8 +43,11 @@ export interface FactEdit {
 
 export interface FactEditGroup {
   fact_id: string;
+  /** The fact's label; "Number of sites (TSI Canada)" for a company's own value (D-547). */
   label: string;
   value_text: string;
+  /** The company whose own value the edits bring answers in line with; null for the registry's (TSI's). */
+  company: string | null;
   /** The figures the answers state instead, most common first. */
   stated: string[];
   edits: FactEdit[];
@@ -180,18 +183,35 @@ interface LinkRow {
   version: number;
   trust_status: string;
   body: string;
+  tags: string;
+}
+
+/** "TSI Canada", from a company value's source. */
+function companyNameOf(source: string): string {
+  const id = source.slice(COMPANY_VALUE.length);
+  return isFactCompany(id) ? companyName(id) : id;
 }
 
 /** Every registry fact a usable library answer states differently, with the edit that brings it in line. */
 export function factEdits(db: Db): FactEditGroup[] {
   const rows = db.select().from(facts_registry).all();
   // A superseded row's links point at the value that won (D1: 4,900 read against 10,000+).
-  const current = new Map<string, FactRow>();
-  for (const c of effectiveFacts(rows)) for (const r of rows.filter((x) => x.label === c.label)) current.set(r.fact_id, c.fact);
+  const registry = effectiveFacts(rows);
+  const labelOf = new Map<string, string>();
+  for (const c of registry) for (const r of rows.filter((x) => x.label === c.label)) labelOf.set(r.fact_id, c.label);
+  // D-547: each answer's figure is brought in line with the value its subject reads: TSI's, or its company's own.
+  // TSI's value read for a company with none of its own is never proposed (that read is amber, so it has no red link).
+  const read = new Map<string | null, Map<string, FactCandidate>>();
+  const currentFor = (tags: string, fact_id: string): FactCandidate | undefined => {
+    const subject = subjectOfEntry(JSON.parse(tags || "[]") as string[]);
+    if (!read.has(subject.company)) read.set(subject.company, new Map(forSubject(db, registry, subject).map((c) => [c.label, c] as const)));
+    const label = labelOf.get(fact_id);
+    return label === undefined ? undefined : read.get(subject.company)!.get(label);
+  };
 
   const links = rawClient(db)
     .prepare(
-      `SELECT l.content_item_id, l.fact_id, l.mention, c.title, c.version, c.trust_status, coalesce(c.content_text_or_reference, '') AS body
+      `SELECT l.content_item_id, l.fact_id, l.mention, c.title, c.version, c.trust_status, coalesce(c.content_text_or_reference, '') AS body, coalesce(c.line_of_business_tags, '[]') AS tags
          FROM fact_links l JOIN content_items c ON c.content_item_id = l.content_item_id AND c.content_hash = l.content_hash
         WHERE l.verdict = 'red' AND c.trust_status NOT IN (${UNUSABLE_TRUST.map(() => "?").join(", ")})
         ORDER BY c.title`,
@@ -203,8 +223,10 @@ export function factEdits(db: Db): FactEditGroup[] {
   const groups = new Map<string, FactEditGroup & { counts: Map<string, number> }>();
   const seen = new Set<string>();
   for (const l of links) {
-    const fact = current.get(l.fact_id);
-    if (!fact) continue;
+    const candidate = currentFor(l.tags, l.fact_id);
+    if (!candidate || candidate.borrowed_for) continue;
+    const { fact } = candidate;
+    const company = isCompanyValue(candidate) ? companyNameOf(fact.source) : null;
     const to = replacementFor(l.mention, fact.value_text);
     if (!to || !statesSameThing(l.body, l.title, l.mention, fact, clients)) continue;
     const id = editId(l.content_item_id, fact.fact_id, l.mention, to);
@@ -212,10 +234,11 @@ export function factEdits(db: Db): FactEditGroup[] {
     const after = applyFactEdit(l.body, l.mention, to);
     if (after === l.body) continue;
     seen.add(id);
-    const g = groups.get(fact.fact_id) ?? { fact_id: fact.fact_id, label: fact.label, value_text: fact.value_text, stated: [], edits: [], counts: new Map<string, number>() };
+    const key = `${fact.fact_id}\u0000${company ?? ""}`;
+    const g = groups.get(key) ?? { fact_id: fact.fact_id, label: company ? `${fact.label} (${company})` : fact.label, value_text: fact.value_text, company, stated: [], edits: [], counts: new Map<string, number>() };
     g.counts.set(l.mention, (g.counts.get(l.mention) ?? 0) + 1);
     g.edits.push({ id, content_item_id: l.content_item_id, title: l.title, version: l.version, trust_status: l.trust_status, from: l.mention, to, parts: factEditParts(l.body, l.mention, to) });
-    groups.set(fact.fact_id, g);
+    groups.set(key, g);
   }
   return [...groups.values()]
     .map(({ counts, ...g }) => ({ ...g, stated: [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([m]) => m) }))
@@ -225,9 +248,10 @@ export function factEdits(db: Db): FactEditGroup[] {
 export const factEditCount = (db: Db) => factEdits(db).reduce((n, g) => n + g.edits.length, 0);
 
 /** "Company headcount: 12 answers say 4,900. The registry says 10,000+." */
-export function factEditSummary(g: Pick<FactEditGroup, "label" | "value_text" | "stated" | "edits">): string {
+export function factEditSummary(g: Pick<FactEditGroup, "label" | "value_text" | "stated" | "edits"> & { company?: string | null }): string {
   const said = g.stated.length === 1 ? g.stated[0] : `${g.stated.slice(0, -1).join(", ")} or ${g.stated.at(-1)}`;
-  return `${countGrouped(g.edits.length, "answer")} ${g.edits.length === 1 ? "says" : "say"} ${said}. The registry says ${g.value_text}.`;
+  const source = g.company ? `The ${g.company} value is ${g.value_text}.` : `The registry says ${g.value_text}.`;
+  return `${countGrouped(g.edits.length, "answer")} ${g.edits.length === 1 ? "says" : "say"} ${said}. ${source}`;
 }
 
 export type FactEditDecision = { as: "accept" } | { as: "dismiss"; note?: string };
@@ -277,7 +301,7 @@ export function decideFactEdits(db: Db, input: { ids: string[]; decision: FactEd
       actor_id: input.actor_id,
       via: "app",
       base_version: e.version,
-      note: `The registry says ${g.value_text} for ${g.label}; the answer said ${e.from}.`,
+      note: `${g.company ? `The ${g.company} value is` : "The registry says"} ${g.value_text} for ${g.label}; the answer said ${e.from}.`,
       candidate: e.id,
     });
     if (!r.ok) {

@@ -19,6 +19,7 @@ import { conditionsForUse } from "@/lib/library/entry-acts";
 import { entryCleanup, type CleanupLine } from "@/lib/library/cleanup-record";
 import type { CleanupFlag } from "@/lib/library/cleanup";
 import { cleanupReason } from "@/lib/library/cleanup-reason";
+import { factsFor, subjectOfRfp } from "@/lib/facts/resolve";
 import { factStewardship, type Stewardship } from "@/lib/facts/stewardship";
 import { neverSetOf, type NeverSet } from "@/lib/library/never-set";
 import { peopleWhoLeft } from "@/lib/people/directory";
@@ -445,7 +446,12 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
     : undefined;
   const entry = snap?.source_set.find((s) => s.content_item_id === content_item_id);
   const factIds = [...new Set(ri.governance_flags.map((f) => f.fact_id).filter((x): x is string => !!x))];
-  const facts = factIds.length ? db.select().from(facts_registry).where(inArray(facts_registry.fact_id, factIds)).all() : [];
+  // D-547: each fact as this answer's RFP reads it (its own, its company's or its line's value), the value its flags were read against.
+  const ids = new Set(factIds);
+  const read = factIds.length ? factsFor(db, subjectOfRfp(db, ri.rfp_id)).flatMap((c) => (ids.has(c.fact.fact_id) ? [c.fact] : c.superseded && ids.has(c.superseded.fact_id) ? [c.superseded] : [])) : [];
+  // A flag that names a row the read no longer chooses still shows that row, as the registry holds it.
+  const left = factIds.filter((id) => !read.some((f) => f.fact_id === id));
+  const facts = [...read, ...(left.length ? db.select().from(facts_registry).where(inArray(facts_registry.fact_id, left)).all() : [])];
   const run = ri.ai_run_id ? db.select().from(ai_runs).where(eq(ai_runs.ai_run_id, ri.ai_run_id)).get() : undefined;
   out.answer = {
     response_item_id: ri.response_item_id,

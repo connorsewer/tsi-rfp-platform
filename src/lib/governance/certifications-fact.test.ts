@@ -43,4 +43,18 @@ describe("the one reader, read from a database", () => {
     db.insert(S.fact_stewardship).values({ fact_id: "kb-certs", confirmed_at: "2026-11-04T12:00:00Z", confirmed_by: "writer.one" }).run();
     expect(previewFactWording(db).answers).toBe(0);
   });
+
+  it("reads a company's own certifications for that company's subject, and TSI's for everyone else (D-547)", async () => {
+    const { openDb } = await import("@/lib/domain/db");
+    const S = await import("@/lib/domain/schema");
+    const { readCertificationSet } = await import("./certifications-fact");
+    const db = openDb(":memory:");
+    db.insert(S.facts_registry).values({ fact_id: "kb-certs", label: CERTIFICATIONS_LABEL, value_text: "SOC 2 Type II", source: "registry", governance: "verified" }).run();
+    db.insert(S.fact_values).values({ fact_id: "kb-certs", scope: "entity", scope_id: "TSI_CANADA", value_text: "SOC 2 Type II, PCI DSS 4.0", set_by: "test" }).run();
+    const canada = readCertificationSet(db, { rfp_id: null, company: "TSI_CANADA", line: null });
+    const tsi = readCertificationSet(db);
+    expect(canada.positions.get("pci_dss")?.status).toBe("held");
+    expect(tsi.positions.get("pci_dss")?.status).not.toBe("held");
+    expect(readCertificationSet(db, { rfp_id: null, company: "DEBTNEXT", line: null })).toEqual(tsi);
+  });
 });
