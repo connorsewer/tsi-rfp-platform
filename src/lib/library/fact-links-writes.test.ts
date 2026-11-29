@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { seedPeople } from "@/test/people";
-import { content_items, fact_certifications, fact_links, facts_registry, people, settings } from "@/lib/domain/schema";
+import { content_items, fact_certifications, fact_links, fact_values, facts_registry, people, settings } from "@/lib/domain/schema";
 import { seedCertifications } from "@/lib/facts/certification-acts";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { txDb } from "@/lib/domain/tx";
@@ -176,7 +176,7 @@ describe("link rules", () => {
       .map((l) => `${titleOf.get(l.content_item_id)} | ${standardOf.get(l.fact_id) ?? l.fact_id} | ${l.mention} | ${l.verdict}`)
       .sort();
     expect({ rules: LINK_RULES, links }).toEqual({
-      rules: 1,
+      rules: 2,
       links: [
         "aligned | iso_27001 | ISO 27001 | amber",
         "aligned | nist_csf | NIST CSF | green",
@@ -187,6 +187,23 @@ describe("link rules", () => {
         "soc | soc_2 | SOC 2 | green",
         "soc | soc_2 | SOC2 | green",
       ],
+    });
+  });
+
+  it("a company answer's links read that company's own certifications (D-547)", () => {
+    const db = openDb(":memory:");
+    db.insert(facts_registry).values({ ...CERTS, value_text: "SOC 2 Type II" }).run();
+    db.insert(fact_values).values({ fact_id: "reg-certs", scope: "entity", scope_id: "TSI_CANADA", value_text: "SOC 2 Type II, PCI DSS 4.0", set_by: "test" }).run();
+    const body = "We are PCI DSS 4.0 compliant and hold a SOC 2 Type II report.";
+    for (const [title, tags] of [["tsi", []], ["canada", ["TSI_CANADA"]]] as const) {
+      db.insert(content_items).values({ title, content_type: "atomic_answer", content_text_or_reference: body, content_hash: `h-${title}`, origin: "responsive_export", line_of_business_tags: [...tags] }).run();
+    }
+    refreshFactLinks(db);
+    const titleOf = new Map(db.select().from(content_items).all().map((c) => [c.content_item_id, c.title] as const));
+    const links = db.select().from(fact_links).all().map((l) => `${titleOf.get(l.content_item_id)} | ${l.fact_id} | ${l.mention} | ${l.verdict}`).sort();
+    expect({ rules: LINK_RULES, links }).toEqual({
+      rules: 2,
+      links: ["canada | reg-certs | PCI DSS | green", "canada | reg-certs | SOC 2 | green", "tsi | reg-certs | PCI DSS | amber", "tsi | reg-certs | SOC 2 | green"],
     });
   });
 });

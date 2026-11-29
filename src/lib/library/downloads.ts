@@ -1,10 +1,12 @@
 import type { Db } from "@/lib/domain/db";
-import { content_items } from "@/lib/domain/schema";
+import { eq } from "drizzle-orm";
+import { content_items, fact_values } from "@/lib/domain/schema";
 import type { ExportTable, TableColumn, TableValue } from "@/lib/export/table";
 import { filterFacts, isFactSort, sortFacts } from "@/lib/facts/registry-list";
 import { libraryFactRows } from "@/lib/facts/registry-rows";
 import { everyWords } from "@/lib/facts/terms";
 import { factEdits } from "@/lib/facts/edits";
+import { companyName, FACT_COMPANIES } from "@/lib/facts/resolve";
 import { peopleNames } from "@/lib/people/roster";
 import { actorName } from "@/lib/shell/people";
 import { plainText } from "@/lib/text/rich";
@@ -163,13 +165,16 @@ const CHECK_WORDS: Record<string, string> = { current: "Checked", due: "Due for 
 
 /**
  * Facts (D-534's CSV, now under More): the rows the page shows for the same address (proof, check, owner, cycle,
- * find, sort), with who keeps each fact and when it is checked, so a fact's owner can work from Excel.
+ * find, sort), with each company's own value (D-547) and who keeps each fact and when it is checked, so a fact's owner
+ * can work from Excel.
  */
 function facts(db: Db, query: DownloadQuery, now: Date): ExportTable {
   const sort = query.get("sort");
   const list = filterFacts(libraryFactRows(db), { proof: query.get("proof"), check: query.get("check"), owner: query.get("owner"), cycle: query.get("cycle"), q: query.get("q") });
   const roster = peopleNames(db);
   const day = (iso: string | null) => (iso ? tsiDayOf(iso) : "");
+  // D-547: each company's own value beside TSI's; empty where the company reads TSI's.
+  const own = new Map(db.select().from(fact_values).where(eq(fact_values.scope, "entity")).all().map((v) => [`${v.fact_id}:${v.scope_id}`, v.value_text] as const));
   const rows = sortFacts(list, isFactSort(sort) ? sort : null).map((r) => {
     // A replaced registry row is kept by the row that replaced it, so its keeping cells stay empty.
     const s = r.superseded_by ? null : r.steward;
@@ -177,6 +182,7 @@ function facts(db: Db, query: DownloadQuery, now: Date): ExportTable {
       label: r.label,
       value: r.value_text,
       unit: r.unit ?? "",
+      ...Object.fromEntries(FACT_COMPANIES.map((c) => [`company_${c}`, own.get(`${r.fact_id}:${c}`) ?? ""])),
       source: r.source,
       note: r.note ?? "",
       proof: PROOF_WORDS[r.proof.kind] ?? r.proof.label,
@@ -194,6 +200,7 @@ function facts(db: Db, query: DownloadQuery, now: Date): ExportTable {
     { key: "label", label: "Fact" },
     { key: "value", label: "Value" },
     { key: "unit", label: "Unit" },
+    ...FACT_COMPANIES.map((c) => ({ key: `company_${c}`, label: companyName(c) })),
     { key: "source", label: "Source" },
     { key: "note", label: "Note" },
     { key: "proof", label: "Proof" },

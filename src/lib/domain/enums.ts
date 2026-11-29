@@ -375,8 +375,13 @@ export const DOCUMENT_CHANGE_DECISION = ["pending", "accepted", "rejected"] as c
 /** D-178. Where a proposed change came from: a Word copy back, the RFP's drafting notes, the consistency pass, or chat. D-423: `best_guess`, a best guess for the parts the library does not cover. D-505: `excel`, an Excel working copy back. */
 export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat", "writer", "best_guess", "excel"] as const;
 /** What a proposed change changes: an answer's or entry's words, or an act a person presses (a typed change). */
-/** Writer view W2: where a fact holds a value other than the registry's. A line of business's value outranks the registry; an RFP's outranks both. */
-export const FACT_VALUE_SCOPE = ["rfp", "line_of_business"] as const;
+/**
+ * Writer view W2: where a fact holds a value other than the registry's. An RFP's value outranks all others.
+ * D-547: `entity` is a value for one TSI company other than TSI (TSI Canada, DebtNext, VetVantage), with the
+ * company as `scope_id`; it outranks the registry on that company's bids and entries. A line of business's
+ * value counts on TSI's own bids. The registry value is TSI's.
+ */
+export const FACT_VALUE_SCOPE = ["rfp", "line_of_business", "entity"] as const;
 /** D-553. Where TSI stands on a standard: one fact per certification. */
 export const CERTIFICATION_STATUS = ["held", "aligned", "not_held"] as const;
 export const FACT_REQUEST_STATUS = ["open", "applied", "dismissed"] as const;
@@ -486,7 +491,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "go_no_go.summary_made", "go_no_go.summary_exported", "crm.note_added",
   "content.import_completed", "content.trust_status_changed", "content.owner_assigned", "content.writer_assigned", "content.created", "content.edited", "content.candidate_dismissed", "content.rechecked",
   "content.retagged", "content.review_date_set", "content.review_cadence_set", "content.restricted_set", "content.one_client_set", "content.document_details_set", "content.deleted", "content.shipped_imported", "library.coverage_read", "library.facts_changed", "library.swept", "library.ai_reader_switched", "library.sent_bid_skipped", "library.sent_bid_put_back",
-  "fact.added", "fact.deleted", "fact.restored", "fact.value_changed", "fact.details_set", "fact.confirmed", "fact.owner_set", "fact.writer_set", "fact.proposal_dismissed", "fact.value_kept", "fact.update_requested", "fact.request_decided", "fact.request_reopened", "fact.question_loaded", "fact.new_proposed", "fact.new_withdrawn",
+  "fact.added", "fact.deleted", "fact.restored", "fact.value_changed", "fact.details_set", "fact.confirmed", "fact.owner_set", "fact.writer_set", "fact.proposal_dismissed", "fact.value_kept", "fact.company_value_set", "fact.update_requested", "fact.request_decided", "fact.request_reopened", "fact.question_loaded", "fact.new_proposed", "fact.new_withdrawn",
   "document_import.uploaded", "document_import.change_accepted", "document_import.change_rejected",
   "proposed_change.proposed", "proposed_change.accepted", "proposed_change.rejected", "proposed_change.put_back", "drafting.notes_saved", "drafting.speed_set", "drafting.stopped",
   "submission.authorized", "submission.receipt_recorded", "submission.receipt_withdrawn", "submission.receipt_restored", "submission.reminder_marked", "outcome.recorded",

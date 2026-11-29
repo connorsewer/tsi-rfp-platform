@@ -1,0 +1,77 @@
+{
+ "key": "80d0aece4ce1f003c52e95dbb02fc22d",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ec03804a5a416d2006b0b6f8ca2f487d1a8e68b3ae8f53707",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ec03804a5a416d2006b0b6f8ca2f487d1a8e68b3ae8f53707",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ec03804a5a416d2006b0b6f8ca2f487d1a8e68b3ae8f53707",
+   "delta": "Deleted the **Average speed to answer** fact. [[/content/facts]] Undo this turn will restore it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ec03804a5a416d2006b0b6f8ca2f487d1a8e68b3ae8f53707",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ec03804a5a416d2006b0b6f8ca2f487d1a8e68b3ae8f53707",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14486,
+     "noCache": 3,
+     "cacheRead": 14342,
+     "cacheWrite": 141
+    },
+    "outputTokens": {
+     "total": 27,
+     "text": 27,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14486,
+     "input_tokens_details": {
+      "cache_write_tokens": 141,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 141
+      },
+      "cached_tokens": 14342
+     },
+     "output_tokens": 27,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14513
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ec03804a5a416d2006b0b6f8b436087d1ac4226c0475a9b93",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
