@@ -14,7 +14,9 @@ import { AgentCapError, agentOwner, correlationPrefix, keyNames } from "./spend"
  * fast loop of calls whose drafts land later is counted at once. Read from the tables, so it holds
  * across restarts and instances. Every name the key has gone by counts (D-113), so a rename never
  * resets it. Reads, dry runs, refusals and cards write nothing under a unit, so they never count;
- * undo_call's own events carry no unit, and it is never checked.
+ * undo_call's own events carry no unit, and it is never checked. Two calls that start at the same
+ * moment can both pass at one under the cap; the per-minute call rate bounds that, so the cap is
+ * close, not exact. The job count scans the hour's jobs: add an index on jobs.created_at if they grow.
  */
 
 const HOUR_MS = 60 * 60 * 1000;
