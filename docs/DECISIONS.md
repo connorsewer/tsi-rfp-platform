@@ -451,6 +451,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-571 | 2026-11-23 | A row read from several passages starts each numbered or bulleted passage on its own line, number kept | here | Joana, UCLA (feedback 11-18); amends D-407, follows D-350 |
 | D-580 | 2026-11-25 | Ask deletes a fact (`fact_delete`), a do act with Undo; the page's Delete fact runs the same definition | here | MCP parity (D-568); planned by D-539, builds on D-574 |
 | D-570 | 2026-11-23 | Every confirm act names why it waits for a person: a rule 12 act, D-181's line (approval, send, attest, record of word), or no way back yet (plan step F) | here | MCP parity plan step 0; builds on D-181, D-568 |
+| D-583 | 2026-11-30 | The cover says the RFP's type (CSP added), chosen on Draft › Proposal's Cover with Undo | here | Bid fix (Joana, UCLA); builds on D-241 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3820,3 +3821,11 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
 - **Reading.** A list names its rows with one read (`rowNamer`, `rowNamesFor`, `nameRows`), never one read per row. The Requirements page's number column still shows a heading's number (or H2); every other place shows the name.
 - **Nothing matches on a name.** A stored name is for people to read. The one place that matched a stored reason by its words (Separate gates) now matches on its prefix.
 - `row-name.test.ts` scans `src` so no other file builds a name from a row's place. Ask's replays are recorded again, since tool results now name headings by their title.
+
+## D-583 · 2026-11-30 · The cover says the RFP's type, chosen on the Cover
+- **Why.** Joana (30 Nov, UCLA bid): the cover's "RFP No." must say CSP or RFI on other solicitations. Since D-241 the cover and the letter already print the RFP's type ("RFQ No."), but CSP was not a type, and the Cover section always said "RFP number", with the type changed only in the RFP's details, on another page.
+- **CSP.** `csp` (competitive sealed proposal) joins `RFX_TYPE`; the cover prints "CSP No.". Zoho's RFP Type picklist has no CSP (checked 30 Nov), so the CRM gets Other for it: `crmRfxWord` gives the create and the CRM preview the same word. Setting the type makes the RFP worked (D-497), so a re-import from the CRM only fills blanks and keeps CSP. The intake read does not offer CSP yet: a person sets it. Teaching the read needs its own eval case, so it is a follow-up.
+- **On the Cover.** Draft › Proposal's Cover shows Type beside the number, and the number's label follows it ("CSP number"; "Solicitation number" for Sources Sought and Other). A choice saves at once through `rfp_save_details` with only the type, so the RFP keeps one type that the cover, letter, Go/No-Go words and CRM read. The toast's Undo runs `rfp_save_details_undo`, which takes the save back by the one reverser Undo this turn uses (`details-undo.ts`). Only a press gets the save's id back; Ask's and an agent's results do not change.
+- **Words.** The open list gives each type's full name under its short form ("Competitive sealed proposal"), in Details and Intake too. The number shows what the cover prints ("Reads: CSP No. #7149") in place of the two-sentence hint. Activity and Undo say "Set the RFP type".
+- **Closed.** As in Details, a closed RFP's type cannot change: the Cover shows it as words, not a greyed picker. Export still works (D-545).
+- No migration (the column is text), schema or prompt change.

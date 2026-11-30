@@ -27,6 +27,7 @@ import { asClause } from "./clause";
 import { continuesLetter, opensLetter } from "./letter";
 import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates";
 import { CLIENT_TOKEN, WORD_FIELD_LABEL, wordsHash, type WordField } from "./word-fields";
+import { solicitationWord } from "@/lib/rfp/rfx-type";
 
 /**
  * D-177. Fills one of Nikki's proposal templates with an RFP's response. Pure: template bytes and
@@ -208,12 +209,6 @@ function fills(f: ProposalFields): Array<[string | RegExp, string, WordField?]> 
     [/\[One closing line[^\]]*\]/, f.closing_line, "closing_line"],
     ["[Closing headline]", f.closing_headline, "closing_headline"],
   ];
-}
-
-/** D-241. What the template's "RFP No." says for the RFP's type: "RFQ No.", "ITB No."; "Solicitation No." for a type with no short form. */
-export function solicitationWord(rfx: string | null | undefined): string {
-  if (!rfx || rfx === "rfp") return "RFP";
-  return ["rfi", "rfq", "ifb", "itb", "itn"].includes(rfx) ? rfx.toUpperCase() : "Solicitation";
 }
 
 /** D-277. The body's lines a person writes, each put in a tagged control the first time the body prints it. */
