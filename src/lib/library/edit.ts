@@ -39,6 +39,16 @@ const reindex = (db: Db, item: ContentItemRow) => {
 };
 
 /**
+ * D-566. A From RFPs decision on an entry: the batch the decision was made in, which its Undo reads, what a sent
+ * proposal's piece pointed at before it became this entry's words, and the flags a person added the words over.
+ */
+export interface FromRfps {
+  batch_id: string;
+  shipped_before?: { content_item_id: string | null; match: string | null; match_score: number | null };
+  vouched?: string[];
+}
+
+/**
  * Writes version n+1 of a library item. `via` says how the words arrived: typed in the app,
  * through a review link, or accepted from an uploaded document.
  */
@@ -57,6 +67,7 @@ export function editContentItem(
     batch_id?: string;
     /** A person's own Save on the entry's page (WO-ask slice B): the one edit Undo this turn takes back, so its event keeps what to put back. */
     entry_save?: true;
+    from_rfps?: FromRfps;
     /** D-226: the new words come with their approval (an owner's on an RFP), which the caller records, so the entry keeps its trust. */
     keep_trust?: true;
   },
@@ -156,6 +167,7 @@ export function editContentItem(
         related_object_id: input.related_object_id ?? null,
         ...(input.candidate ? { candidate: input.candidate } : {}),
         ...(input.batch_id ? { batch_id: input.batch_id } : {}),
+        ...(input.from_rfps ? { from_rfps: input.from_rfps.batch_id, shipped_before: input.from_rfps.shipped_before ?? null, vouched: input.from_rfps.vouched ?? [] } : {}),
         ...(input.entry_save ? { entry_save: { title: item.title, trust_before: item.trust_status, metadata_before: { refine: refine ?? null, refine_before_edit: kept.refine_before_edit ?? null, edited_in_app: kept.edited_in_app ?? null } } } : {}),
       },
     });
@@ -210,6 +222,7 @@ export function createContentItem(
     origin_ref?: string;
     /** The inbox candidate this entry accepts, so the inbox knows it was decided. */
     candidate?: string;
+    from_rfps?: FromRfps;
   },
 ): CreateContentResult {
   const actor = input.actor_id.trim();
@@ -251,7 +264,13 @@ export function createContentItem(
       actor_id: actor,
       related_object_type: "content_item",
       related_object_id: item.content_item_id,
-      metadata: { version: 1, content_type: item.content_type, characters: body.length, ...(input.candidate ? { candidate: input.candidate } : {}) },
+      metadata: {
+        version: 1,
+        content_type: item.content_type,
+        characters: body.length,
+        ...(input.candidate ? { candidate: input.candidate } : {}),
+        ...(input.from_rfps ? { from_rfps: input.from_rfps.batch_id, shipped_before: input.from_rfps.shipped_before ?? null, vouched: input.from_rfps.vouched ?? [] } : {}),
+      },
     });
     return { ok: true, item } as const;
   });

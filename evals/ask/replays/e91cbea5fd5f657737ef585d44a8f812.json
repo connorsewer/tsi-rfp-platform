@@ -1,0 +1,77 @@
+{
+ "key": "e91cbea5fd5f657737ef585d44a8f812",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08fb281437456a55006b0a7bb1494087d19929801fa5858f2b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08fb281437456a55006b0a7bb1494087d19929801fa5858f2b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08fb281437456a55006b0a7bb1494087d19929801fa5858f2b",
+   "delta": "Press the card to make 4.1 and 4.2 one gate listing both choices. The 4.1 row will hold the gate; 4.2 will become a choice in it. This has not been changed yet. [[⟨id:12⟩]][[⟨id:14⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08fb281437456a55006b0a7bb1494087d19929801fa5858f2b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08fb281437456a55006b0a7bb1494087d19929801fa5858f2b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20087,
+     "noCache": 3,
+     "cacheRead": 19809,
+     "cacheWrite": 275
+    },
+    "outputTokens": {
+     "total": 105,
+     "text": 105,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20087,
+     "input_tokens_details": {
+      "cache_write_tokens": 275,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 275
+      },
+      "cached_tokens": 19809
+     },
+     "output_tokens": 105,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20192
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08fb281437456a55006b0a7bb0407c87d1a61ae3a9d9a23071",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

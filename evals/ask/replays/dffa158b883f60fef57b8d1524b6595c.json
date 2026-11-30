@@ -1,0 +1,77 @@
+{
+ "key": "dffa158b883f60fef57b8d1524b6595c",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0123cc99dbc77a5c006b0b8112b87487d1a0ff861f17f01597",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0123cc99dbc77a5c006b0b8112b87487d1a0ff861f17f01597",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0123cc99dbc77a5c006b0b8112b87487d1a0ff861f17f01597",
+   "delta": "I proposed a revision to #45, and it is waiting for your review. The proposal does **not** establish that customized reports are free. An approved source is needed before that statement can be added. [[⟨id:16⟩]]\n\nYou can ask an expert to confirm the charge, or provide the exact words you want to add as your own unsourced statement."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0123cc99dbc77a5c006b0b8112b87487d1a0ff861f17f01597",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0123cc99dbc77a5c006b0b8112b87487d1a0ff861f17f01597",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22983,
+     "noCache": 3,
+     "cacheRead": 22707,
+     "cacheWrite": 273
+    },
+    "outputTokens": {
+     "total": 97,
+     "text": 97,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22983,
+     "input_tokens_details": {
+      "cache_write_tokens": 273,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 273
+      },
+      "cached_tokens": 22707
+     },
+     "output_tokens": 97,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23080
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0123cc99dbc77a5c006b0b8111854487d1aebb8816d34007cb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -21,7 +21,7 @@ import { factEdits } from "@/lib/facts/edits";
 import { approvalsAwaitingReceipt, inboxReadEstimate, libraryInbox } from "@/lib/library/inbox";
 import { FROM_RFPS_SENTENCE } from "@/lib/library/from-rfps";
 import { countLocale } from "@/lib/format/count";
-import { compareEdits, confirmCarried, decideFactEditsAction, decideInboxCandidate, decideRepeatedEdit, readInboxWithJev, undoCarried } from "../actions";
+import { compareEdits, confirmCarried, decideFactEditsAction, decideInboxCandidate, decideInboxCandidates, decideRepeatedEdit, readInboxWithJev, undoCarried, undoInboxDecision } from "../actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 import { WhoCan } from "@/components/shell/who-can";
@@ -92,6 +92,8 @@ export default async function LibraryInboxPage() {
             <InboxReview
               candidates={open}
               decide={decideInboxCandidate}
+              decideMany={decideInboxCandidates}
+              undo={undoInboxDecision}
               batched={new Set(batches.flatMap((b) => b.items.map((i) => `response_item:${i.response_item_id}`)))}
               lead={
                 unread > 0 && <InboxRead unread={unread} estimate={inboxReadEstimate(db)} read={readInboxWithJev} />

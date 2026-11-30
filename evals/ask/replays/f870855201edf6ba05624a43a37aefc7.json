@@ -1,0 +1,77 @@
+{
+ "key": "f870855201edf6ba05624a43a37aefc7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_030eedec5a82f804006b0a7cce9b7487d19f6bb739171aaa0c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_030eedec5a82f804006b0a7cce9b7487d19f6bb739171aaa0c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_030eedec5a82f804006b0a7cce9b7487d19f6bb739171aaa0c",
+   "delta": "Press the card to record your pursue decision for the City of Maple Ridge RFP under your name. You will enter your rationale and what happens next. The decision has not been recorded yet, and there is no decision package. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_030eedec5a82f804006b0a7cce9b7487d19f6bb739171aaa0c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_030eedec5a82f804006b0a7cce9b7487d19f6bb739171aaa0c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10022,
+     "noCache": 3,
+     "cacheRead": 9816,
+     "cacheWrite": 203
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10022,
+     "input_tokens_details": {
+      "cache_write_tokens": 203,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 203
+      },
+      "cached_tokens": 9816
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10104
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_030eedec5a82f804006b0a7ccdd70087d1865c1ea43fa86013",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
