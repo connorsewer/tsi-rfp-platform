@@ -1409,7 +1409,7 @@ function Detail({
       title={
         <>
           <span className={cn(!(heading && !row.source_label) && "font-mono")}>{heading && !row.source_label ? kindLabel(row) : row.label}</span>
-          {g && !off && <span className="font-normal text-muted-foreground"> · {label(g.category)} gate</span>}
+          {g && !off && <span className="font-normal text-muted-foreground"> · Gate</span>}
         </>
       }
     >

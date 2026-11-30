@@ -131,14 +131,14 @@ export function GatesFor({ rfpId, gateable, gated, groups, mark, unmark, setGrou
         {label ?? `Gates for ${n}`}
         <ChevronDown aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="max-h-[min(36rem,80dvh)] w-auto min-w-64 overflow-y-auto">
+      <DropdownMenuContent align="end" className="max-h-[min(36rem,80dvh)] w-auto max-w-[calc(100vw-2rem)] min-w-64 overflow-y-auto">
         {gateable.length > 0 && (
           <DropdownMenuGroup>
             <DropdownMenuLabel className="font-normal text-muted-foreground">{gateable.length === 1 ? "Make a gate. Which group answers it?" : `Make ${gateable.length} gates. Which group answers them?`}</DropdownMenuLabel>
             {gateable.length > 1 && !oneSuggestion ? (
               <>
-                <DropdownMenuItem className={ITEM} onClick={() => make("each")}>
-                  <span className="flex-1">Signet&rsquo;s suggestion for each</span>
+                <DropdownMenuItem className={cn(ITEM, "flex-wrap gap-x-3 gap-y-0.5")} onClick={() => make("each")}>
+                  <span className="flex-1 whitespace-nowrap">Signet&rsquo;s suggestion for each</span>
                   <span className="text-meta text-muted-foreground">{groupTally(suggestions)}</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
