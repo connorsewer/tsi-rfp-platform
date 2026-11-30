@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRfxType, rfxTypeLabel, RFX_TYPE_OPTIONS } from "./rfx-type";
+import { crmRfxWord, readRfxType, rfxTypeLabel, RFX_TYPE_OPTIONS } from "./rfx-type";
 
 describe("RFP type", () => {
   it("reads Zoho's picklist words and the app's values", () => {
@@ -15,5 +15,11 @@ describe("RFP type", () => {
     expect(rfxTypeLabel("sources_sought")).toBe("Sources Sought");
     expect(rfxTypeLabel("unknown")).toBeNull();
     expect(RFX_TYPE_OPTIONS.map((o) => o.label)).toEqual(["IFB", "ITB", "ITN", "RFI", "RFP", "CSP", "RFQ", "Sources Sought", "Other"]);
+  });
+
+  it("gives the CRM a word its picklist has: Other for a CSP (D-583)", () => {
+    expect(crmRfxWord("csp")).toBe("Other");
+    expect(crmRfxWord("sources_sought")).toBe("Sources Sought");
+    expect(crmRfxWord(null)).toBeNull();
   });
 });

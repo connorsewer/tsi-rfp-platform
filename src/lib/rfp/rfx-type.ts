@@ -26,6 +26,12 @@ export const RFX_TYPE_NAME: Record<RfxType, string> = {
   other: "Any other kind of request",
 };
 
+/**
+ * D-583. The word the CRM's RFP Type picklist takes for a type: its own word, and Other for CSP, which the
+ * picklist lacks (read 30 Nov). The CRM create and the CRM preview both say it, so they never disagree.
+ */
+export const crmRfxWord = (t: string | null | undefined): string | null => (t === "csp" ? RFX_TYPE_CRM.other : rfxTypeLabel(t));
+
 /** The picker's options, in the CRM's order, each with its full name. */
 export const RFX_TYPE_OPTIONS = (Object.keys(RFX_TYPE_CRM) as RfxType[]).map((value) => ({ value, label: RFX_TYPE_CRM[value], hint: RFX_TYPE_NAME[value] }));
 

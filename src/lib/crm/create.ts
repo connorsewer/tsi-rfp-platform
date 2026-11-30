@@ -2,6 +2,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { intake_events, people, rfp_opportunities } from "@/lib/domain/schema";
 import { isLive } from "@/lib/rfp/lifecycle";
+import { crmRfxWord } from "@/lib/rfp/rfx-type";
 import { recordCrmLink } from "@/lib/rfp/zoho-import";
 import { notPractice } from "@/lib/tour/practice-scope";
 import type { CrmAdapter, CrmPick, CrmUser } from "./adapter";
@@ -52,7 +53,6 @@ export interface CrmCreateField {
 
 const ENTITY: Record<string, string> = { TSI: "TSI", TSI_CANADA: "TSI Canada", DEBTNEXT: "DebtNext", UAS: "UAS", VETVANTAGE: "VetVantage" };
 const SEGMENT: Record<string, string> = { ARM: "ARM", HCRCM: "Healthcare", CXBPO: "BPO", DEBTNEXT: "Debt Next", LOAN_SERVICING: "UAS" };
-const RFX: Record<string, string> = { rfp: "RFP", rfi: "RFI", rfq: "RFQ", ifb: "IFB", itb: "ITB", itn: "ITN", csp: "Other", sources_sought: "Sources Sought", other: "Other" };
 const ACCOUNT: Record<string, string> = { new_logo: "New", existing_client: "Existing", renewal: "Existing", expansion: "Existing", mixed: "New/Existing" };
 const COMPLEXITY: Record<string, string> = { low: "Low", moderate: "Medium", high: "High", exceptional: "High" };
 /** The CRM's Submission Method picklist, keyed by the app's methods in a fixed order. */
@@ -104,7 +104,7 @@ export function crmCreateFields(rfp: Rfp): CrmCreateField[] {
   text("Subsidiary", "Entity", rfp.entity ? ENTITY[rfp.entity] : null);
   text("Account_Type_New_Existing", "Account Type (New / Existing)", ACCOUNT[rfp.account_type] ?? null);
   text("BU_Segment", "BU/Segment", SEGMENT[rfp.line_of_business] ?? null);
-  text("RFP_Type", "RFP Type", rfp.rfx_type ? RFX[rfp.rfx_type] : null);
+  text("RFP_Type", "RFP Type", crmRfxWord(rfp.rfx_type));
   text("Complexity_Level_of_Effort", "Complexity", COMPLEXITY[rfp.complexity_candidate] ?? null);
   text("Submission_Method", "Submission Method", method(rfp.submission_method));
   text("Time_Zone", "Time Zone", crmTimeZone(rfp.submission_timezone));
