@@ -53,6 +53,7 @@ export const ACT_PAGE: Record<string, string> = {
   requirement_move_undo: "/rfps/[rfp_id]/requirements",
   // D-575: Undo on the toast after a format change, on Draft › Proposal (Ask has no view of that page, so Draft's).
   set_document_format_undo: "/rfps/[rfp_id]/drafting",
+  rfp_save_details_undo: "/rfps/[rfp_id]/drafting",
   destinations_confirm_undo: "/rfps/[rfp_id]/requirements",
   destination_set_rows_undo: "/rfps/[rfp_id]/requirements",
   // D-524: Undo on the toast after Take off the list, on Files and checks.

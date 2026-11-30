@@ -452,6 +452,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-571 | 2026-11-23 | A row read from several passages starts each numbered or bulleted passage on its own line, number kept | here | Joana, UCLA (feedback 11-18); amends D-407, follows D-350 |
 | D-580 | 2026-11-25 | Ask deletes a fact (`fact_delete`), a do act with Undo; the page's Delete fact runs the same definition | here | MCP parity (D-568); planned by D-539, builds on D-574 |
 | D-570 | 2026-11-23 | Every confirm act names why it waits for a person: a rule 12 act, D-181's line (approval, send, attest, record of word), or no way back yet (plan step F) | here | MCP parity plan step 0; builds on D-181, D-568 |
+| D-583 | 2026-11-30 | The cover says the RFP's type (CSP added), chosen on Draft › Proposal's Cover with Undo | here | Bid fix (Joana, UCLA); builds on D-241 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3663,6 +3664,14 @@ Connor, 11-23 20:25Z, after the Nikki call: "imported finals feed it and only a 
 - **Acts.** `library_inbox_decide` and the new `library_inbox_decide_many` are `undo: "reversed"`, so Ask runs them without a card; `library_inbox_undo` is a line act on From RFPs.
 - **Speed** (6,000 entries, 1,500 sent answers, server-style scheduling): Reject 300 in 0.3 s; Add 68 in 0.7 s; Add 300 in about 8 s, of which no slice holds the server longer than 0.5 s.
 
+### Amended (PR B, 2026-11-28): sent bids to add
+- **Which bids.** An RFP counts as sent when its submission is confirmed (the CRM's Submitted, Won or Lost, or submitted in Signet). Its day is the CRM's submission date, else its due date. Only bids sent on or after 2026-09-23, the day the Library was seeded from the Responsive export, count; the export holds the older ones. Practice and duplicate RFPs are left out.
+- **In the Library already.** A bid is left out when a sent proposal was added for that RFP, or when its receipt is recorded (its answers come to From RFPs that way).
+- **Maybe added.** A sent proposal added with no RFP, for a buyer that shares a distinctive word with the bid's buyer, within 7 days of the bid's day, may be the same bid. The bid still shows, with "Maybe added already" and that proposal's buyer and day. This is loose on purpose: it only says maybe.
+- **What people see.** At the top of From RFPs, a card "Sent bids to add" says "N bids sent since Sep 23 are not in the Library yet." Each row has the buyer, the RFP, the day sent and the CRM's proposal lead. "Add the proposal" opens Add a submitted proposal with the buyer and the day filled in; the answers it finds then wait in From RFPs as before. Each row's title is the RFP's name, and the line under it gives the buyer once. The card does not show at 0. The From RFPs download has one row per bid.
+- **Skip.** A row's Skip takes a bid off the card when its proposal does not belong in the Library (lost, not worth reusing, or added under another name). It is a record, never a gate (D-545): the bid itself does not change. It writes `library.sent_bid_skipped`, shown in Activity, with a toast Undo for 12 seconds; Undo this turn in Ask also takes it back. Undo writes `library.sent_bid_put_back`, and the bid is listed again. The events name the RFP as their object and carry no RFP id, so the Undo of a closed bid is never refused. Act `library_sent_bid_skip` (writer, reversed). No migration: the event type list is text.
+- **Later, not here.** Filling in the file Signet sent. A bid with a recorded receipt is not on this card, so Signet holds no file for these bids today.
+
 ## D-567 · 2026-11-23 · What an answer covers (response outline, stage 1)
 
 Nikki, Maryland toll RFP: she joined heading rows and moved text only so the drafter would see a whole section. Connor approved the response outline plan (two layers: the RFP rows as the buyer wrote them, and a response outline per deliverable, linked by "covers") on 11-23. This is its first stage. Builds on D-298 (compliance matrix links) and D-342 (a question's words left out).
@@ -3808,6 +3817,14 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
 - **A person always wins.** Signet never writes over a person's format. Once a person undoes Signet's format, Read again leaves the template: the cancelled pair stays on the record, and Signet reads it as a person's no. Undo of a person's change puts Signet's format back, with its line.
 - **On the page.** Draft › Proposal says "Signet set this from the RFP: Arial, at least 12 pt." with Show the passage, which opens each passage whole. An unsure read adds "The RFP names more than one. Check this." Any person's change removes the line.
 - **Several narratives and replaced files (PR D).** With more than one narrative, the first with a rule sets the RFP's format; each other narrative whose rule asks for a different format is named in the `outline.read` record (`format.others`), and a person can give that document its own format. When the files Signet read its rule from are all replaced and the new files state none, Signet takes its format back with one event (`cleared: true`), so the template stands and the line goes; Undo puts the rule back. A read that misses a rule in a file still current changes nothing, so the format never flaps between reads. A person's Undo of that take-back counts as a person's no, like any Undo of Signet's format.
+
+## D-583 · 2026-11-30 · The cover says the RFP's type, chosen on the Cover
+- **Why.** Joana (30 Nov, UCLA bid): the cover's "RFP No." must say CSP or RFI on other solicitations. Since D-241 the cover and the letter already print the RFP's type ("RFQ No."), but CSP was not a type, and the Cover section always said "RFP number", with the type changed only in the RFP's details, on another page.
+- **CSP.** `csp` (competitive sealed proposal) joins `RFX_TYPE`; the cover prints "CSP No.". Zoho's RFP Type picklist has no CSP (checked 30 Nov), so the CRM gets Other for it: `crmRfxWord` gives the create and the CRM preview the same word. Setting the type makes the RFP worked (D-497), so a re-import from the CRM only fills blanks and keeps CSP. The intake read does not offer CSP yet: a person sets it. Teaching the read needs its own eval case, so it is a follow-up.
+- **On the Cover.** Draft › Proposal's Cover shows Type beside the number, and the number's label follows it ("CSP number"; "Solicitation number" for Sources Sought and Other). A choice saves at once through `rfp_save_details` with only the type, so the RFP keeps one type that the cover, letter, Go/No-Go words and CRM read. The toast's Undo runs `rfp_save_details_undo`, which takes the save back by the one reverser Undo this turn uses (`details-undo.ts`). Only a press gets the save's id back; Ask's and an agent's results do not change.
+- **Words.** The open list gives each type's full name under its short form ("Competitive sealed proposal"), in Details and Intake too. The number shows what the cover prints ("Reads: CSP No. #7149") in place of the two-sentence hint. Activity and Undo say "Set the RFP type".
+- **Closed.** As in Details, a closed RFP's type cannot change: the Cover shows it as words, not a greyed picker. Export still works (D-545).
+- No migration (the column is text), schema or prompt change.
 
 ## D-584 · 2026-11-30 · A gate has one group, chosen by a person
 

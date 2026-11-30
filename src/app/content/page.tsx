@@ -5,7 +5,8 @@ import { addDocument, addProposal, archiveLibraryView, assignLibraryView, create
 import { CleanupLine } from "@/components/library/cleanup-line";
 import { cleanupStatus } from "@/lib/library/cleanup-run";
 import { getDb } from "@/lib/domain/db";
-import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { people } from "@/lib/domain/schema";
+import { knownBuyers } from "@/lib/library/sent-bids";
 import { parseLibraryParams } from "@/lib/library/facets";
 import { libraryHealth, loadLibraryRows } from "@/lib/library/load";
 import { librarySearch } from "@/lib/library/search";
@@ -13,7 +14,6 @@ import { libraryReviewProgress } from "@/lib/library/review-progress";
 import { PREF_COOKIES } from "@/lib/shell/prefs";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
-import { notPractice } from "@/lib/tour/practice-scope";
 import { assignablePeople, listViews } from "@/lib/library/views";
 import { shownMe } from "@/lib/shell/me";
 
@@ -34,7 +34,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
   const rows = loadLibraryRows(db);
   const pending = documentImportsFor(db, null).filter((u) => u.pending > 0);
   const cleanup = await cleanupStatus(db);
-  const buyers = canWrite ? [...new Set(db.selectDistinct({ name: rfp_opportunities.issuer_name }).from(rfp_opportunities).where(notPractice(rfp_opportunities.rfp_id)).all().map((r) => r.name.trim()).filter(Boolean))].sort() : [];
+  const buyers = canWrite ? knownBuyers(db) : [];
   // D-258: the layout this person last chose, so the first paint is the right one.
   const layout = (await cookies()).get(PREF_COOKIES.libraryLayout)?.value === "table" ? "table" : "list";
   // D-264: the saved views, and who is looking, for "Assigned to me" and who may change which.
