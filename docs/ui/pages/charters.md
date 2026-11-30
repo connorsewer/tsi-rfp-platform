@@ -178,7 +178,6 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Primary act:** Edit to add. When a claim blocks it, the blocker is shown first and the press explains; Reject is a ghost act.
 - **Regions, in order:**
   - Title row: From RFPs, "1 answer to decide", and when edits were last compared, in the facts line. Acts: More (downloads) only while the page lists something; "Compare edits" always, since it is the act that can fill the page (D-581).
-  - While a bid's approved answers wait on its receipt and the page lists something: one line, "Answers from a bid join this list when its receipt is recorded."
   - Sent bids to add: bids sent since the Library was seeded with no proposal added and no receipt, each with Add the proposal and Skip (D-566).
   - Other people's approvals to confirm, facts to update, repeated edits, then one card per RFP or added proposal ("Proposal sent to Denver Health, Oct 1"): band with the name and count, the buyer's question, the checks that block (directly under the question), then the answer in a bounded block, then the acts.
   - What the Library took from RFPs, with Take back; then the loop's health.
