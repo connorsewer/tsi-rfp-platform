@@ -116,11 +116,14 @@ export const PACKAGE_COMPLETENESS_STATE = [
   "complete_attested",
 ] as const;
 export const STRATEGIC_VALUE = ["unknown", "low", "moderate", "high", "critical"] as const;
-/** D-041: the CRM's RFP Type picklist, kept on the RFP for the CRM export. */
-export const RFX_TYPE = ["rfp", "rfi", "rfq", "ifb", "itb", "itn", "sources_sought", "other"] as const;
+/**
+ * D-041: the CRM's RFP Type picklist, kept on the RFP for the CRM export. D-583: and CSP (competitive sealed
+ * proposal), which the CRM's picklist does not have, so the CRM record says Other (`crm/create.ts`).
+ */
+export const RFX_TYPE = ["rfp", "rfi", "rfq", "ifb", "itb", "itn", "csp", "sources_sought", "other"] as const;
 export type RfxType = (typeof RFX_TYPE)[number];
-/** The CRM's own words for each, in its picklist's order. */
-export const RFX_TYPE_CRM: Record<RfxType, string> = { ifb: "IFB", itb: "ITB", itn: "ITN", rfi: "RFI", rfp: "RFP", rfq: "RFQ", sources_sought: "Sources Sought", other: "Other" };
+/** Each type's short label, the CRM's own words in its picklist's order; CSP, which the CRM lacks, after RFP (the CRM gets `crmRfxWord`). */
+export const RFX_TYPE_CRM: Record<RfxType, string> = { ifb: "IFB", itb: "ITB", itn: "ITN", rfi: "RFI", rfp: "RFP", csp: "CSP", rfq: "RFQ", sources_sought: "Sources Sought", other: "Other" };
 /** D-515. How fully a first draft answers: Standard is short and direct, Full answers every part in depth. */
 export const DRAFTING_SPEED = ["standard", "full"] as const;
 export type DraftingSpeed = (typeof DRAFTING_SPEED)[number];

@@ -47,7 +47,8 @@ export interface RfpDetailsInput {
   actor_id: string;
 }
 
-export type RfpDetailsResult = { ok: true; message: string; changed: string[] } | { ok: false; message: string };
+/** `event_id`: the save's event, which a page's Undo takes back (D-583); absent when nothing changed. */
+export type RfpDetailsResult = { ok: true; message: string; changed: string[]; event_id?: string } | { ok: false; message: string };
 
 const clean = (v: string) => v.trim().replace(/\s+/g, " ");
 
@@ -164,7 +165,7 @@ export function updateRfpDetails(db: Db, input: RfpDetailsInput, now: Date = new
   const changed = Object.keys(after);
   if (!changed.length) return { ok: true, message: "Nothing changed.", changed };
   db.update(rfp_opportunities).set({ ...after, updated_at: now.toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
-  recordEvent(db, {
+  const event = recordEvent(db, {
     correlation_id: rfp.rfp_id,
     rfp_id: rfp.rfp_id,
     event_type: "rfp.details_edited",
@@ -176,5 +177,5 @@ export function updateRfpDetails(db: Db, input: RfpDetailsInput, now: Date = new
     // WO-ask (slice D): the row's stamp before the save, so Undo this turn leaves the row exactly as it was.
     metadata: { before: plan.before, after, updated_at_before: rfp.updated_at, updated_at: now.toISOString() },
   });
-  return { ok: true, message: "Saved the RFP details.", changed };
+  return { ok: true, message: "Saved the RFP details.", changed, event_id: event.event_id };
 }

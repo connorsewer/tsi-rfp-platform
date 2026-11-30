@@ -3,7 +3,7 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { people, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
-import { readRfxType, rfxTypeLabel } from "@/lib/rfp/rfx-type";
+import { crmRfxWord, readRfxType } from "@/lib/rfp/rfx-type";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
 import { label } from "@/lib/rfp/labels";
 import { csvCell } from "./csv";
@@ -70,7 +70,7 @@ export function crmPreview(db: Db, rfp_id: string): CrmPreview {
     { field: "Issuer", app_field: "issuer_name", app_value: rfp.issuer_name },
     { field: "Entity", app_field: "entity", app_value: rfp.entity ? label(rfp.entity) : "not set" },
     { field: "Line of business", app_field: "line_of_business", app_value: rfp.line_of_business },
-    { field: "RFP type", app_field: "rfx_type", app_value: rfxTypeLabel(rfxType) ?? "not set" },
+    { field: "RFP type", app_field: "rfx_type", app_value: crmRfxWord(rfxType) ?? "not set" },
     { field: "Deadline", app_field: "submission_deadline", app_value: rfp.submission_deadline ? formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone) : "not set" },
     { field: "State", app_field: null, app_value: rfp.lifecycle_state },
     { field: "Decision", app_field: "decision_status", app_value: rfp.decision_state },
