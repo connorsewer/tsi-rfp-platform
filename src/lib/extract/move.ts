@@ -282,7 +282,14 @@ export function moveWords(plan: MovePlan, input: Pick<MoveInput, "with_rows"> = 
   const top = plan.moved.find(isHeading);
   const level = (id: string) => plan.levels.find((c) => c[0] === id)?.[2];
   if (plan.under && plan.place === "after" && top) out.push(`${headingName(top)} ${level(top.requirement_id) ? "becomes" : "stays"} a level ${level(top.requirement_id) ?? levelOf(top)} heading, like ${headingName(plan.under)}.`);
-  else if (plan.levels.length) out.push(`${plan.levels.length === 1 ? "1 heading among them becomes" : `${plan.levels.length} headings among them become`} level ${[...new Set(plan.levels.map((c) => c[2]))].join(" and ")}, so ${plan.levels.length === 1 ? "it nests" : "they nest"} under it.`);
+  // Every other heading whose level changes, by name when it is one, so a heading set at the wrong level shows.
+  const changed = plan.levels.filter((c) => !(plan.place === "after" && c[0] === top?.requirement_id));
+  if (plan.under && changed.length) {
+    const one = changed.length === 1 ? plan.moved.find((r) => r.requirement_id === changed[0][0]) : undefined;
+    const who = one ? `${headingName(one)} becomes` : `${changed.length} headings among them become`;
+    const where = plan.place === "under" ? `, so ${one ? "it sits" : "they sit"} under ${headingName(plan.under)}` : "";
+    out.push(`${who} level ${[...new Set(changed.map((c) => c[2]))].join(" and ")}${where}.`);
+  }
   out.push(`${plan.moved.length === 1 ? "It keeps its" : "They keep their"} words, page links and gates.`);
   return out.join(" ");
 }

@@ -164,7 +164,10 @@ describe("putting a section back together (D-582)", () => {
       // Set one level too high, as a heading read from a file can be.
       const s26 = row("2.6", "Insurance", 1);
       row(null, "Give your insurance.");
-      const said = moveRequirements(db, { rfp_id: rfp.rfp_id, requirement_ids: [s24, s25, s26].map((h) => h.requirement_id), under: (place === "under" ? tabF : s23).requirement_id, place, actor_id: "joana.writer" });
+      const input = { rfp_id: rfp.rfp_id, requirement_ids: [s24, s25, s26].map((h) => h.requirement_id), under: (place === "under" ? tabF : s23).requirement_id, place };
+      // The preview names the heading set at the wrong level, and where it lands.
+      expect(movePreview(db, input).says).toContain(place === "under" ? "2.6 Insurance becomes level 2, so it sits under Tab F Technical Response." : "2.4 Information Technology stays a level 2 heading, like 2.3 Contractor Duties. 2.6 Insurance becomes level 2.");
+      const said = moveRequirements(db, { ...input, actor_id: "joana.writer" });
       expect(said.ok, said.message).toBe(true);
       expect([s24, s241, s2411, s25, s26].map((h) => level(db, h))).toEqual([2, 3, 4, 2, 2]);
       expect(order(db, rfp.rfp_id).slice(3, 13)).toEqual(["2.3", "Describe your duties.", "2.4", "2.4.1", "2.4.1.1", "Describe the detail.", "2.5", "Describe your experience.", "2.6", "Give your insurance."]);
