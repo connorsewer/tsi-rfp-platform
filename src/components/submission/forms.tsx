@@ -474,7 +474,7 @@ export function StartFinalQaForm({ rfpId, actorName = "Nikki Parker", questions,
       }}
     >
       <p className="rounded-sm bg-surface-subtle px-3 py-2 text-table text-pretty">
-        {notDone === 0 ? `All ${questions} questions are approved.` : `${questions - notDone} of ${questions} questions are done. You can start now: the record keeps what is still open.`}
+        {notDone === 0 ? `All ${questions} questions are approved.` : `${questions - notDone} of ${questions} questions ${questions - notDone === 1 ? "is" : "are"} done. You can start now: the record keeps what is still open.`}
       </p>
       <Text id={`${ids}-note`} name="note" title={<>What final QA covers <Optional /></>} value={note} onChange={setNote} placeholder="Read the whole package against the questionnaire and the pricing appendix." />
       <p className={HELP}>Moves the RFP to final QA. Editing an answer during QA takes its approval away until someone approves it again.</p>

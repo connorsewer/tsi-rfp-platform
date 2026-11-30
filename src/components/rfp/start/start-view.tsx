@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
 import { count, plural } from "@/lib/format/count";
 import type { StartPage } from "@/lib/rfp/start";
-import type { StartCount } from "@/lib/rfp/tab-counts";
+import { needsHeading, type StartCount } from "@/lib/rfp/tab-counts";
 import { cn } from "@/lib/utils";
 
 /**
@@ -43,7 +43,7 @@ export function StartView({
       <Link href={href} className="flex h-full min-h-11 flex-col gap-1 p-4 outline-none transition-colors duration-(--dur-1) hover:bg-surface-hover focus-visible:focus-ring">
         <span className="text-meta text-muted-foreground">{label}</span>
         <span className="text-figure-sm font-semibold text-foreground tabular-nums">{value}</span>
-        <span className="text-meta text-pretty text-muted-foreground">{line}</span>
+        {line && <span className="text-meta text-pretty text-muted-foreground">{line}</span>}
       </Link>
     </li>
   );
@@ -69,7 +69,7 @@ export function StartView({
         <section aria-labelledby="needs-title" className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
             <h2 id="needs-title" className="text-title-sm font-semibold text-balance">
-              {needs.total === 0 ? "Nothing on Start needs you now." : plural(needs.total, "1 thing needs you.", `${needs.total.toLocaleString()} things need you.`)}
+              {needsHeading(needs)}
             </h2>
             <p className="text-body text-pretty text-muted-foreground">The draft does not wait for any of this. Each press is one Undo.</p>
           </div>
@@ -80,7 +80,7 @@ export function StartView({
       )}
       <Card bodyClassName="p-0">
         <ul className="grid grid-cols-1 divide-y divide-border @lg:grid-cols-3 @lg:divide-x @lg:divide-y-0">
-        {tile("Answers approved", `${tiles.approved.done} of ${tiles.approved.total}`, tiles.approved.clean > 0 ? `${count(tiles.approved.clean, "clean answer")} ready to approve` : "Open the draft", `/rfps/${id}/drafting/document`)}
+        {tile("Answers approved", `${tiles.approved.done} of ${tiles.approved.total}`, tiles.approved.clean > 0 ? `${count(tiles.approved.clean, "clean answer")} ready to approve` : null, `/rfps/${id}/drafting/document`)}
         {tile("Sign-off", tiles.signoff ? `${tiles.signoff.answered} of ${tiles.signoff.asks}` : "No asks", tiles.signoff ? "answered by experts" : "Nothing is asked of an expert yet.", `/rfps/${id}/review`)}
         {tile("Go or no-go", tiles.decision.word, tiles.decision.owner ? `Summary for ${tiles.decision.owner}` : "Open the summary", `/rfps/${id}/decision`)}
         </ul>

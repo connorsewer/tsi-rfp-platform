@@ -4,7 +4,6 @@ import { tsiDayOf } from "@/lib/time/days";
 import { Workbench, WorkbenchHead, WorkbenchSection } from "@/components/tsi/workbench";
 import { MoreMenu } from "@/components/tsi/more-menu";
 import { DropdownMenuItem, DropdownMenuShortcut } from "@/components/ui/dropdown-menu";
-import { countGrouped } from "@/lib/format/count";
 import { ListToolbar } from "@/components/tsi/list-toolbar";
 import { monthDay } from "@/lib/format/date";
 import { Segmented } from "@/components/tsi/sub-nav";
@@ -985,7 +984,8 @@ export function SmeQuestions({
                       }))}
                     />
                   ) : (
-                    <span className={ROLE.count}>{countGrouped(rows.length, "question")}</span>
+                    // D-581: with no track, the page line is the toolbar's count, said once.
+                    <span className={ROLE.count}>{line}</span>
                   )
                 }
                 acts={toolbar}
@@ -993,7 +993,7 @@ export function SmeQuestions({
             )}
             {/* D-527: the page line, and how the list is drawn: by person (the default) or in the RFP's order. */}
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border px-(--gutter) py-1.5">
-              <p className="text-meta text-muted-foreground">{line}</p>
+              {(tracks.length > 1 || !toolbar) && <p className="text-meta text-muted-foreground">{line}</p>}
               {/* D-373: this row can grow, so on a touch screen the choice is 44 px tall itself (layout.md › Hit areas). */}
               <div className="pointer-coarse:[&_button]:h-11">
                 <Segmented
@@ -1037,7 +1037,8 @@ export function SmeQuestions({
                           {g.name}
                           {g.department && <span className="font-normal text-muted-foreground"> · {g.department}</span>}
                         </span>
-                        {g.id && (
+                        {/* D-581: with one person, the page line already says their count. */}
+                        {g.id && groups.length > 1 && (
                           <span className="shrink-0 text-meta text-muted-foreground tabular-nums">
                             {g.answered} of {g.asks} answered
                           </span>

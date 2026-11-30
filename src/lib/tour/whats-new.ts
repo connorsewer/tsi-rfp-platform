@@ -30,6 +30,8 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-30", place: "Draft › Proposal", text: "Font and Smallest text size now say that they change every Word file Signet makes for this RFP, and that they save at once.", topic: "proposal", ...writers },
+  { date: "2026-11-30", place: "Start", text: "Start's heading now says what it counts, such as 33 requirements to check, so it does not read like the open count in the header.", href: "/rfps", ...writers },
   { date: "2026-11-27", place: "Answers", text: "An answer that names HITRUST in any way, \"HITRUST aligned\" included, is now flagged for a person to remove the mention. TSI has no HITRUST.", topic: "facts", ...writers },
   { date: "2026-11-27", place: "Requirements", text: "A decided gate now says who decided it, such as \"decided by Neil\". When every expert asked says We meet this, it names each expert. \"Made by\" shows only on an open gate.", topic: "gate-review", ...anyone },
   { date: "2026-11-26", place: "Answers", text: "When a row of the buyer's spreadsheet has more cells to fill, such as a second and third reference, each one shows under the answer with the buyer's heading. What you type there goes into that cell of the filled file.", topic: "answer-fields", ...writers },

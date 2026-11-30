@@ -72,7 +72,7 @@ test("in Lite, on a phone, each group's press stays a 44 px button within two li
     // P2b: one number, on the Start tab and in Start's title.
     const startTab = page.locator('[data-lite-tab="start"]');
     await expect(startTab).toHaveText("Start11");
-    await expect(page.getByRole("heading", { name: "11 things need you." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "11 to check: 10 unsure rows, 1 buyer question." })).toBeVisible();
     // The buyer card links to Buyer Q&A and never sends from Start.
     const buyer = page.getByRole("region", { name: "1 question for the buyer is ready to send" });
     await expect(buyer).toBeVisible();
@@ -106,7 +106,7 @@ test("in Lite, on a phone, each group's press stays a 44 px button within two li
     await expect(page.getByText(/^6 marked Instruction\. By /)).toBeVisible();
     await expect(page.getByRole("heading", { name: "Signet is unsure of 4 rows." })).toBeVisible();
     await expect(startTab).toHaveText("Start5");
-    await expect(page.getByRole("heading", { name: "5 things need you." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "5 to check: 4 unsure rows, 1 buyer question." })).toBeVisible();
     await expect(page.locator("#main").getByRole("link", { name: "Show the 6" })).toBeVisible();
     await expect(lite.getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).not.toContainText("Start Start");
