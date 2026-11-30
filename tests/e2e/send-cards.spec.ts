@@ -21,5 +21,5 @@ test("the review copy is the team's, under one name, never in the buyer's card",
   await expect(buyer.getByText(/review copy/i)).toHaveCount(0);
 
   await page.locator("[data-export]").click();
-  await expect(page.getByRole("menuitem", { name: "Review copy", exact: true })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Review copy (Word)", exact: true })).toBeVisible();
 });

@@ -19,8 +19,8 @@ export function ExportItems({ rfpId, drafted, word, separate = true }: ExportOff
   const base = `/rfps/${rfpId}`;
   return (
     <>
-      {word && <DropdownMenuItem render={<a href={`${base}/export/word`} download />}>{WORKING_COPY.name}</DropdownMenuItem>}
-      {word && drafted > 0 && <DropdownMenuItem render={<a href={`${base}/export/word?copy=approved`} download />}>{REVIEW_COPY.name}</DropdownMenuItem>}
+      {word && <DropdownMenuItem render={<a href={`${base}/export/word`} download />}>{WORKING_COPY.menu}</DropdownMenuItem>}
+      {word && drafted > 0 && <DropdownMenuItem render={<a href={`${base}/export/word?copy=approved`} download />}>{REVIEW_COPY.menu}</DropdownMenuItem>}
       <DropdownMenuItem render={<Link href={`${base}/drafting/proposal`} />}>Branded proposal</DropdownMenuItem>
       {separate && <DropdownMenuSeparator />}
       <DropdownMenuItem render={<Link href={`${base}/export`} />}>Everything else</DropdownMenuItem>
