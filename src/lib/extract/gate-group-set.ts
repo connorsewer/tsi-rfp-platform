@@ -141,9 +141,9 @@ export function undoGateGroups(db: Db, principal: Principal, input: { rfp_id: st
   if (!events.length) return { ok: false, message: "Those groups are already back as they were." };
   let back = 0;
   let why = "";
-  db.transaction(() => {
+  db.transaction((tx) => {
     for (const e of events) {
-      const r = reverseGateGroup(db, e, { principal, undoes_turn: input.batch, reason: "Undo on the Change group press put this back." });
+      const r = reverseGateGroup(txDb(tx), e, { principal, undoes_turn: input.batch, reason: "Undo on the Change group press put this back." });
       if (r.ok) back++;
       else why ||= r.why;
     }

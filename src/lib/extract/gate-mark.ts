@@ -181,7 +181,8 @@ function reopenGate(db: Db, r: Requirement, g: Gate, actor_id: string, departmen
   });
   // D-584: a group chosen as the gate opens again is its own event, so Undo puts the old group back first.
   if (department_id && department_id !== g.department_id) writeGateGroup(db, { ...g, final_disposition: "unresolved" }, department_id, { actor_id, correlation_id: correlation });
-  return { ok: true, message: `${named(r)} is a gate again, waiting on a decision.`, gate_id: g.gate_id, reopened: true };
+  const group = department_id ? db.select({ name: departments.name }).from(departments).where(eq(departments.department_id, department_id)).get()?.name : null;
+  return { ok: true, message: `${named(r)} is a gate again${group ? `, group ${group}` : ""}, waiting on a decision.`, gate_id: g.gate_id, reopened: true };
 }
 
 /** Takes a gate a person made off again, while nobody has decided it. The record keeps both events. */
