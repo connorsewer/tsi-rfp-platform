@@ -2,7 +2,7 @@ import { mayEdit } from "@/lib/auth/may";
 import { asc, eq } from "drizzle-orm";
 import { PageFrame } from "@/components/tsi/page-header";
 import { DocumentFormatChoice } from "@/components/write/document-format";
-import { rfpFormat } from "@/lib/response/format";
+import { formatFromRfp, rfpFormat } from "@/lib/response/format";
 import { ProposalForm } from "@/components/write/proposal-form";
 import { getDb } from "@/lib/domain/db";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
@@ -18,7 +18,7 @@ import { takesWord } from "@/lib/export/takes-word";
 import { me } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { signInOn } from "@/lib/shell/actor";
-import { checkAsksAction, confirmLetterWordsAction, confirmSummaryWordsAction, editAsksAction, markAskAction, redraftLetterAct, redraftSummaryAct, saveProposalAct, setFormatAct, undoAsksEditAction } from "./actions";
+import { checkAsksAction, confirmLetterWordsAction, confirmSummaryWordsAction, editAsksAction, markAskAction, redraftLetterAct, redraftSummaryAct, saveProposalAct, setFormatAct, undoAsksEditAction, undoFormatAct } from "./actions";
 import { asksView } from "@/lib/export/proposal/asks";
 import { matrixSettings, printedMatrix } from "@/lib/export/matrix";
 import { TextLink } from "@/components/tsi/text-link";
@@ -98,7 +98,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         myName={canDraft ? viewer.name : null}
         closed={isClosed(rfp.lifecycle_state)}
         rfxWord={solicitationWord(rfp.rfx_type)}
-        format={<DocumentFormatChoice rfpId={rfp_id} format={rfpFormat(db, rfp_id).format} set={canDraft && !isClosed(rfp.lifecycle_state) ? (setFormatAct as never) : undefined} />}
+        format={<DocumentFormatChoice rfpId={rfp_id} format={rfpFormat(db, rfp_id).format} fromRfp={formatFromRfp(db, rfp_id)} set={canDraft && !isClosed(rfp.lifecycle_state) ? (setFormatAct as never) : undefined} undo={canDraft && !isClosed(rfp.lifecycle_state) ? (undoFormatAct as never) : undefined} />}
         people={db.select({ name: people.name, title: people.title, email: people.email, phone: people.phone }).from(people).orderBy(asc(people.name)).all()}
       />
     </PageFrame>

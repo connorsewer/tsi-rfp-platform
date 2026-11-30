@@ -1,10 +1,10 @@
 {
   "task_id": "AI-TASK-048",
-  "task_version": "1.0.0",
-  "prompt_hash": "8f231aad9e9770385a8ab24974f862e79dad70b3c14a623779fa8f86836634ee",
+  "task_version": "1.1.0",
+  "prompt_hash": "b35653ec7c001c8ea8ca8968d732857e4e0b1f8562b6b0b810ff7943972707b5",
   "provider": "openai",
-  "recorded_at": "2026-11-24T00:31:42.777Z",
-  "cost_usd": 0.0203619,
+  "recorded_at": "2026-11-29T05:43:48.770Z",
+  "cost_usd": 0.0326085,
   "output": {
     "status": "ok",
     "result": {
@@ -16,9 +16,21 @@
           "file": null,
           "said_in": [
             "P18",
-            "P19",
-            "P22"
+            "P20",
+            "P22",
+            "P23"
           ],
+          "format": {
+            "font": "Arial",
+            "min_size_pt": 12,
+            "line_spacing": null,
+            "margins_in": null,
+            "all_text": true,
+            "unsure": false,
+            "said_in": [
+              "P19"
+            ]
+          },
           "items": [
             {
               "id": "I1",
@@ -52,13 +64,13 @@
             },
             {
               "id": "I4",
-              "kind": "answer",
+              "kind": "fixed_part",
               "words": "Tab B Claim of Confidentiality",
               "print_words": false,
               "parent": null,
               "order": 1,
               "covers": [],
-              "fixed_type": null
+              "fixed_type": "other"
             },
             {
               "id": "I5",
@@ -83,7 +95,7 @@
             {
               "id": "I7",
               "kind": "answer",
-              "words": "1.1 Public Agency Toll Collection Experience",
+              "words": "1.1 Public-agency toll collection experience",
               "print_words": false,
               "parent": "I6",
               "order": 0,
@@ -95,7 +107,7 @@
             {
               "id": "I8",
               "kind": "answer",
-              "words": "1.2 Collection Agency License",
+              "words": "1.2 State collection agency license",
               "print_words": false,
               "parent": "I6",
               "order": 1,
@@ -107,7 +119,7 @@
             {
               "id": "I9",
               "kind": "answer",
-              "words": "1.3 Account Portfolio",
+              "words": "1.3 Portfolio of at least 100,000 accounts",
               "print_words": false,
               "parent": "I6",
               "order": 2,
@@ -140,10 +152,20 @@
             },
             {
               "id": "I12",
-              "kind": "answer",
+              "kind": "section",
               "words": "2.3.12 Account Placement and Recall",
               "print_words": false,
               "parent": "I11",
+              "order": 0,
+              "covers": [],
+              "fixed_type": null
+            },
+            {
+              "id": "I13",
+              "kind": "answer",
+              "words": "2.3.12 Account Placement and Recall response",
+              "print_words": false,
+              "parent": "I12",
               "order": 0,
               "covers": [
                 "P9",
@@ -155,12 +177,22 @@
               "fixed_type": null
             },
             {
-              "id": "I13",
-              "kind": "answer",
+              "id": "I14",
+              "kind": "section",
               "words": "2.3.13 Reporting",
               "print_words": false,
               "parent": "I11",
               "order": 1,
+              "covers": [],
+              "fixed_type": null
+            },
+            {
+              "id": "I15",
+              "kind": "answer",
+              "words": "2.3.13 Reporting response",
+              "print_words": false,
+              "parent": "I14",
+              "order": 0,
               "covers": [
                 "P15",
                 "P16"
@@ -168,34 +200,31 @@
               "fixed_type": null
             },
             {
-              "id": "I14",
-              "kind": "answer",
+              "id": "I16",
+              "kind": "fixed_part",
+              "words": "Sample monthly report",
+              "print_words": false,
+              "parent": "I14",
+              "order": 1,
+              "covers": [],
+              "fixed_type": "exhibit"
+            },
+            {
+              "id": "I17",
+              "kind": "section",
               "words": "Tab G Subcontractor Participation",
               "print_words": false,
               "parent": null,
               "order": 5,
-              "covers": [
-                "P22"
-              ],
+              "covers": [],
               "fixed_type": null
-            }
-          ]
-        },
-        {
-          "id": "D2",
-          "kind": "buyer_spreadsheet",
-          "name": "Attachment F, Financial Proposal Form",
-          "file": "F3",
-          "said_in": [
-            "P20"
-          ],
-          "items": [
+            },
             {
-              "id": "I15",
-              "kind": "grid",
-              "words": "Contingency fee by contract year",
+              "id": "I18",
+              "kind": "answer",
+              "words": "Subcontractors and shares of the work",
               "print_words": false,
-              "parent": null,
+              "parent": "I17",
               "order": 0,
               "covers": [
                 "P23"
@@ -205,18 +234,19 @@
           ]
         },
         {
-          "id": "D3",
+          "id": "D2",
           "kind": "buyer_spreadsheet",
-          "name": "Attachment H, Information Security Questionnaire",
-          "file": "F4",
+          "name": "Attachment F Financial Proposal Form",
+          "file": "F3",
           "said_in": [
             "P21"
           ],
+          "format": null,
           "items": [
             {
-              "id": "I16",
-              "kind": "answer",
-              "words": "Q1. Encryption of Authority data at rest",
+              "id": "I19",
+              "kind": "grid",
+              "words": "Contingency fee for each contract year",
               "print_words": false,
               "parent": null,
               "order": 0,
@@ -224,39 +254,42 @@
                 "P24"
               ],
               "fixed_type": null
+            }
+          ]
+        },
+        {
+          "id": "D3",
+          "kind": "buyer_spreadsheet",
+          "name": "Attachment H Information Security Questionnaire",
+          "file": "F4",
+          "said_in": [
+            "P22"
+          ],
+          "format": null,
+          "items": [
+            {
+              "id": "I20",
+              "kind": "answer",
+              "words": "Q1. Encryption of Authority data at rest",
+              "print_words": false,
+              "parent": null,
+              "order": 0,
+              "covers": [
+                "P25"
+              ],
+              "fixed_type": null
             },
             {
-              "id": "I17",
+              "id": "I21",
               "kind": "answer",
               "words": "Q2. Data breach in the last three years",
               "print_words": false,
               "parent": null,
               "order": 1,
               "covers": [
-                "P25"
+                "P26"
               ],
               "fixed_type": null
-            }
-          ]
-        },
-        {
-          "id": "D4",
-          "kind": "supporting_document",
-          "name": "Sample of the monthly report",
-          "file": null,
-          "said_in": [
-            "P16"
-          ],
-          "items": [
-            {
-              "id": "I18",
-              "kind": "fixed_part",
-              "words": "Sample of the monthly report",
-              "print_words": false,
-              "parent": null,
-              "order": 0,
-              "covers": [],
-              "fixed_type": "exhibit"
             }
           ]
         }

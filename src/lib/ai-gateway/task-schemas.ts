@@ -658,6 +658,24 @@ const OutlineReadSchema = z.object({
         file: z.string().max(12).nullable(),
         /** The passages that say to send it, by id ("P30"). */
         said_in: z.array(z.string().max(12)).max(20),
+        /**
+         * D-575: the format rule the RFP states for it, or null when it states none: the font in the
+         * RFP's words, the smallest text size in points, the line spacing (1 single, 2 double), the
+         * margin on every side in inches, whether the size holds for every word (headers and footers
+         * too), whether the RFP leaves the rule open (more than one font or size, "or similar"), and
+         * the passages that say so.
+         */
+        format: z
+          .object({
+            font: z.string().max(60).nullable(),
+            min_size_pt: z.number().nullable(),
+            line_spacing: z.number().nullable(),
+            margins_in: z.number().nullable(),
+            all_text: z.boolean(),
+            unsure: z.boolean(),
+            said_in: z.array(z.string().max(12)).max(10),
+          })
+          .nullable(),
         items: z
           .array(
             z.object({
