@@ -197,12 +197,12 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Not here:** The RFP's Draft › Facts registry reads this registry for one RFP ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). Disagreeing library answers are shown by a mark with a link, not stacked inside Value.
 - **Budget at 1280:** Six columns: Source steps aside below 80rem and its word and note go under the fact's name. Value gets the width left after the fixed ones; Proof, Expert, Last checked and Next check are narrow fixed ones. Two lines per row (the name and its source); a date never wraps. "No expert" is not in the count line while it is true of every fact: the line over the rows says it.
 
-### Library: Suggested owners · `/content/owners`
+### Library: Experts · `/content/owners`
 - **Job:** Match entries with no owner to the expert whose topics cover them, and let a writer assign them.
 - **Who, how often:** Nikki, when the library grows or new experts are added.
 - **Primary act:** Assign, per expert group. "Assign all" sits in the By expert band only when there is more than one group. Viewers see the suggestions and one "Only writers" line.
 - **Regions, in order:**
-  - Title row: Suggested owners (the tab says the same), "N entries matched to M experts by topic and line of business".
+  - Title row: "Suggested experts" (the tab says "Experts"), "N entries matched to M experts by topic and line of business".
   - Card "By expert": one line on where matches come from, then a group per expert with its entries and Assign. Empty: the band says why and links to the Library or the expert list.
   - Card "Topics with no expert", only when topics have none: the topic count in the band, each topic a row (link, "N entries"), and "Open the expert list" as a secondary button in the band. Entries with no topic are in the facts line. With no groups and topics listed, the empty "By expert" card is left out.
 - **Not here:** The expert list and subject areas are People's. Each entry's owner is shown on the entry.
