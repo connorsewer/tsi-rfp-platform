@@ -12,6 +12,7 @@ Offer each answer the Library does not have yet, so a person adds it, updates th
 |---|---|---|
 | Title row | "From RFPs", the count line ("2 answers to decide · 1 figure to update"), More (downloads) only while the page lists something, and "Compare edits" | `libraryInbox`, `editProposals`, `factEdits` |
 | Receipt line | "Answers from a bid join this list when its receipt is recorded.", while a bid's approved answers wait and the page lists something | `approvalsAwaitingReceipt` |
+| Sent bids to add | Bids sent since the Library was seeded with no proposal added and no receipt; Add the proposal, Skip (D-566) | `sentBidsToAdd` |
 | Other people's approvals | A batch per person and RFP the viewer can confirm | `othersApprovals` |
 | Facts to update | Answers that state a registry fact differently, with the edit that fixes each (D-123) | `factEdits` |
 | Repeated edits | Edits people made to an entry's words on more than one RFP | `editProposals` |

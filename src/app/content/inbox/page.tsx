@@ -21,11 +21,13 @@ import { factEdits } from "@/lib/facts/edits";
 import { approvalsAwaitingReceipt, inboxReadEstimate, libraryInbox } from "@/lib/library/inbox";
 import { FROM_RFPS_SENTENCE } from "@/lib/library/from-rfps";
 import { countLocale } from "@/lib/format/count";
-import { compareEdits, confirmCarried, decideFactEditsAction, decideInboxCandidate, decideInboxCandidates, decideRepeatedEdit, readInboxWithJev, undoCarried, undoInboxDecision } from "../actions";
+import { addProposal, compareEdits, confirmCarried, decideFactEditsAction, decideInboxCandidate, decideInboxCandidates, decideRepeatedEdit, readInboxWithJev, skipSentBid, undoCarried, undoInboxDecision } from "../actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 import { WhoCan } from "@/components/shell/who-can";
 import { LibraryDownloadItems } from "@/components/library/library-downloads";
+import { SentBidsToAdd } from "@/components/library/sent-bids-to-add";
+import { knownBuyers, LIBRARY_SEEDED_ON, sentBidsToAdd } from "@/lib/library/sent-bids";
 
 export const metadata = { title: "From RFPs · Library · Signet" };
 export const dynamic = "force-dynamic";
@@ -38,6 +40,7 @@ export const dynamic = "force-dynamic";
  * D-226: last, the versions the library took on its own from owners' approvals on RFPs, with Take back.
  * Step 5: first, other people's approvals the viewer can confirm for the library, a batch per person and RFP.
  * D-566: an RFP's approved answers come here once its submission receipt names them, never while the bid is drafted.
+ * D-566 PR B: first, the bids sent since the Library was seeded that it does not have, each with Add the proposal.
  */
 export default async function LibraryInboxPage() {
   await showViewerTimes();
@@ -51,12 +54,14 @@ export default async function LibraryInboxPage() {
   const taken = takenFromRfps(db);
   const batches = canWrite ? othersApprovals(db, await actorId()) : [];
   const sweep = lastSweep(db);
+  const sent = sentBidsToAdd(db);
+  const buyers = canWrite && sent.length ? knownBuyers(db) : [];
   const lastRead = sweep?.report.contradictions ? { at: sweep.at, read: sweep.report.contradictions } : null;
   const waiting = open.length + proposals.length + factCount;
   const awaiting = approvalsAwaitingReceipt(db);
   // D-581: empty, the page names the bid whose receipt would fill it (latest due first); with none, it links nowhere.
   const [next, ...moreNext] = awaiting.filter((b) => b.receipt_next);
-  const lists = waiting > 0 || taken.length > 0 || batches.length > 0;
+  const lists = waiting > 0 || taken.length > 0 || batches.length > 0 || sent.length > 0;
   const parts = [
     open.length ? `${countGrouped(open.length, "answer")} to decide` : null,
     factCount ? countGrouped(factCount, "figure") + " to update" : null,
@@ -81,6 +86,7 @@ export default async function LibraryInboxPage() {
       />
       {/* The empty state says the same, so the line shows only beside a list. */}
       {lists && awaiting.length > 0 && <p className="text-table text-pretty text-muted-foreground">Answers from a bid join this list when its receipt is recorded.</p>}
+      <SentBidsToAdd bids={sent} since={LIBRARY_SEEDED_ON} acts={canWrite ? { add: addProposal, skip: skipSentBid } : null} buyers={buyers} />
       <OthersApprovals batches={batches} summaries={batches.map((b) => batchSummary(b.items))} confirm={confirmCarried} />
       {waiting && !canWrite ? (
         <WhoCan action="app/content/actions.ts decideInboxCandidate" act="add these answers to the library, update entries with them or dismiss them" />
@@ -101,7 +107,7 @@ export default async function LibraryInboxPage() {
             />
           )}
         </>
-      ) : taken.length || batches.length ? null : (
+      ) : taken.length || batches.length || sent.length ? null : (
         <EmptyState icon={Inbox} hue="orchid"
           variant="panel"
           title="Nothing waiting"

@@ -14,6 +14,7 @@ import { teamDay, tsiDayOf } from "@/lib/time/days";
 import { editProposals } from "./edit-proposals";
 import { filterRows, parseLibraryParams, sortRows, type LibraryRow } from "./facets";
 import { libraryInbox, type CandidateSource } from "./inbox";
+import { sentBidsToAdd } from "./sent-bids";
 import { lobText, originLabel, topicLabel, trustLabel, typeLabel } from "./labels";
 import { loadLibraryRows } from "./load";
 import { suggestedOwnerRows } from "./owner-suggest";
@@ -133,7 +134,7 @@ function review(db: Db, query: DownloadQuery, now: Date): ExportTable {
 
 const SOURCE_WORDS: Record<CandidateSource, string> = { approved_answer: "Approved on an RFP", sme_answer: "Expert's answer", shipped_answer: "Sent proposal" };
 
-/** From RFPs: everything waiting for a person there, one row each: answers to add, figures to update, repeated edits. */
+/** From RFPs: everything waiting for a person there, one row each: answers to add, figures to update, repeated edits, sent bids to add. */
 function inbox(db: Db, _query: DownloadQuery, now: Date): ExportTable {
   const rows: Row[] = [];
   for (const g of factEdits(db))
@@ -142,6 +143,9 @@ function inbox(db: Db, _query: DownloadQuery, now: Date): ExportTable {
     rows.push({ question: p.title, kind: "Repeated edit", text: p.to, entry_text: p.from, from: p.examples.map((x) => x.rfp_name).join("; "), by: p.by.join("; "), at: dayOf(p.last_edit_at), entry: p.title, id: p.id });
   for (const c of libraryInbox(db).open)
     rows.push({ question: c.question, kind: c.kind === "revise" ? "Update to an entry" : "New answer", text: c.text, entry_text: c.match?.body ?? "", from: `${SOURCE_WORDS[c.source]}: ${c.rfp_name}`, by: c.by ?? "", at: dayOf(c.at), entry: c.match?.title ?? "", id: c.id });
+  // D-566: a sent bid the Library does not have yet waits for its proposal to be added.
+  for (const b of sentBidsToAdd(db))
+    rows.push({ question: b.rfp_name, kind: b.maybe ? "Sent bid, maybe added" : "Sent bid to add", text: "", entry_text: "", from: b.maybe ? `${b.buyer}. Maybe the proposal added for ${b.maybe.buyer} on ${b.maybe.sent_on}` : b.buyer, by: b.lead ?? "", at: b.sent_on, entry: "", id: b.rfp_id });
   const columns: TableColumn[] = [
     { key: "question", label: "Question" },
     { key: "kind", label: "Kind" },
