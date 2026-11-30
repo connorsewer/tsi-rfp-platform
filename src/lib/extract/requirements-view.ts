@@ -84,6 +84,8 @@ export interface GateView {
    * nobody chose, and every screen then shows Signet's suggestion (`suggestedGroup`), marked suggested.
    */
   group: { department_id: string; key: string | null; name: string; archived: boolean; by: string | null; at: string | null } | null;
+  /** D-584: Signet's own words for why it suggested the gate ("insurance coverage obligation"), shown as a reason, never as a category; null on a gate a person made. */
+  signet_reason: string | null;
 }
 
 export interface GateExpert {
@@ -524,6 +526,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
             experts: gateExperts(g),
             ...choicesView(g),
             under: headingPathLine(pathsOf.get(r.requirement_id) ?? [], r.requirement_id),
+            signet_reason: g.ai_run_id || !made.has(g.gate_id) ? g.gate_category.replace(/[_/]+/g, " ").replace(/\s+/g, " ").trim() || null : null,
             group: (() => {
               const d = g.department_id ? groupDepts.get(g.department_id) : undefined;
               return d ? { department_id: d.department_id, key: d.key, name: d.name, archived: !!d.archived_at, by: g.department_set_by ? actorName(g.department_set_by, roster) : null, at: g.department_set_at } : null;

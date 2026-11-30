@@ -37,21 +37,6 @@ export function expertGroup(category: string | null | undefined): ExpertGroup {
   return "other";
 }
 
-/**
- * D-578 (Design): one quiet line that says where a gate goes and which input decided it, so nobody has to guess: the
- * expert a person chose, else Signet's suggestion from the row's subject or category, else the department the row's
- * category suggests. Null when nothing decides it yet. Names, never pronouns.
- */
-export function gateRouteWords(row: Pick<RequirementView, "category" | "expert">, groupDepartment: (g: ExpertGroup) => string | null | undefined): string | null {
-  const e = row.expert;
-  if (e?.kind === "none") return "Goes to nobody yet: the row is set to No expert.";
-  if (e && !e.suggested) return `Goes to ${e.kind === "department" ? `${e.name} department` : e.name}, the expert chosen for this row.`;
-  const why = e?.area ? `the row is about ${e.area}` : `the row's category is ${label(row.category)}`;
-  if (e) return `Goes to ${e.name} because ${why}.`;
-  const dept = groupDepartment(expertGroup(row.category));
-  return dept ? `Goes to ${dept} department because the row's category is ${label(row.category)}.` : null;
-}
-
 const isGroup = (k: string | null | undefined): k is ExpertGroup => !!k && (EXPERT_GROUPS as readonly string[]).includes(k);
 
 /**
@@ -191,3 +176,27 @@ export function groupCounts(gates: ExportGate[], choice: Omit<ExportChoice, "gro
   return counts;
 }
 
+
+/** "IT 12, Finance 3, Other 8": how many of each group, most first, then by name. */
+export function groupTally(names: readonly string[]): string {
+  const n = new Map<string, number>();
+  for (const x of names) n.set(x, (n.get(x) ?? 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, v]) => `${k} ${v}`).join(", ");
+}
+
+/**
+ * D-584 (Design): the one toast form for Make a gate. "Made 1 gate on 2.5.1, group Finance." or "Made 23 gates: IT 12,
+ * Finance 3, Other 8." and, when some picked rows were gates already, "The other 4 were gates already."
+ */
+export function madeGatesWords(made: ReadonlyArray<{ name: string; group: string | null }>, already = 0): string {
+  const groups = made.map((m) => m.group ?? "no group");
+  const one = made.length === 1 ? made[0]! : null;
+  const head = one ? `Made 1 gate on ${one.name}${one.group ? `, group ${one.group}` : ""}.` : new Set(groups).size === 1 ? `Made ${made.length} gates, group ${groups[0]}.` : `Made ${made.length} gates: ${groupTally(groups)}.`;
+  const rest = already ? ` The other ${already} ${already === 1 ? "was a gate" : "were gates"} already.` : "";
+  return `${head}${rest}`;
+}
+
+/** Each group's name as People shows it now, from the departments the page has; the seeded name where none has the key. */
+export function groupWordsFrom(departments: ReadonlyArray<{ key?: string | null; name: string }>): GroupWords {
+  return Object.fromEntries(EXPERT_GROUPS.map((k) => [k, departments.find((d) => d.key === k)?.name ?? GROUP_WORDS[k]])) as GroupWords;
+}

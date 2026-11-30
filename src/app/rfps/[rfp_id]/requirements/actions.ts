@@ -68,7 +68,10 @@ export const addRequirementAction = serverAction("requirement_add", (rfp_id: str
 export const editRequirementAction = serverAction("requirement_edit", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), ...requirementFields(formData), ...detailFields(formData) }));
 
 /** D-209: a question or an instruction made a gate by hand. */
-export const markGateAction = serverAction("gate_add", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id") }));
+export const markGateAction = serverAction("gate_add", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), department_id: field(formData, "department_id") || null }));
+
+/** D-584: the group that answers the picked gates; an empty department puts Signet's suggestion back. */
+export const setGateGroupAction = serverAction("gate_set_group", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_ids: field(formData, "gate_ids").split(",").filter(Boolean), department_id: field(formData, "department_id") || null }));
 
 /** D-235, D-302: open gates to the person picked, on their one link. The ids come comma-separated in `requirement_ids`. */
 export const askGateExpertsAction = serverAction("gate_ask_experts", (rfp_id: string, formData: FormData) => ({

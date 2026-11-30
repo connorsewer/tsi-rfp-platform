@@ -125,7 +125,7 @@ export const REQUIREMENT_ACTIONS = {
   gate_set_group: defineAction({
     name: "gate_set_group",
     title: "Set the group that answers gates",
-    describe: "Sets the group (a department on People) that answers one or many gates, as the person chose it. The gates export, the Gate column and the send screen show that group.",
+    describe: "Sets the group, a department on People, that answers one or many gates, as the person chose it.",
     class: "do",
     who: "writer",
     undo: "reversed",
