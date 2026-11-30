@@ -20,13 +20,13 @@ export function PageFrame({ width = "full", className, children }: { width?: Pag
 }
 
 /**
- * The page's name at 24 px (the crumb carries the place's icon), one line of facts under it, its acts
- * on the right and, when the page has views, the view switcher under the title. No intro paragraph and no guidance strip (D-360): a rule the
+ * The page's name at 24 px (the crumb carries the place's icon), its acts on the same row, one line of facts
+ * under both and, when the page has views, the view switcher under that. No intro paragraph and no guidance strip (D-360): a rule the
  * reader needs sits beside the control it governs.
  *
  * The acts follow rule 10 by shape: one `primary`, at most one `secondary`, and everything else as `more`,
- * the items of one More menu. There is no slot for a third button. Wide, the row reads More, secondary,
- * primary; narrow, the primary stays beside the title and the others wrap under it.
+ * the items of one More menu. There is no slot for a third button. The row reads More, secondary, primary,
+ * and wraps under the title as one group when it does not fit beside it.
  */
 export function PageHeader({
   title,
@@ -44,7 +44,7 @@ export function PageHeader({
   title: React.ReactNode;
   /** One line of facts: counts, the owner, a date. Not a sentence about the page. */
   meta?: React.ReactNode;
-  /** The page's one primary act (an ink button), when the charter names one. Narrow, it stays beside the title. */
+  /** The page's one primary act (an ink button), when the charter names one. */
   primary?: React.ReactNode;
   /** The one secondary act (a bordered button, or a menu trigger drawn as one). */
   secondary?: React.ReactNode;
