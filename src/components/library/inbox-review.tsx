@@ -21,6 +21,7 @@ import { RichBlocks } from "@/components/tsi/rich-text";
 import type { InboxCandidate } from "@/lib/library/inbox";
 import { holdOf } from "@/lib/library/inbox-hold";
 import { Checkbox } from "@/components/ui/checkbox";
+import { HIT_AREA } from "@/components/ui/hit-area";
 import { useUndo } from "@/components/shell/undo";
 import { Card } from "@/components/tsi/card";
 import { cn } from "@/lib/utils";
@@ -133,7 +134,7 @@ function Candidate({ c, decide, undo, onDone, batched, picking }: { c: InboxCand
         className="grid size-11 shrink-0 cursor-pointer place-items-center self-start -my-3 sm:-my-2.5"
         onClick={(e) => e.target === e.currentTarget && picking.onPick(c.id, e.shiftKey)}
       >
-        <Checkbox aria-label={`Select ${c.question}`} checked={picking.picked} onClick={(e) => picking.onPick(c.id, e.shiftKey)} />
+        <Checkbox aria-label={`Select ${c.question}`} className={HIT_AREA} checked={picking.picked} onClick={(e) => picking.onPick(c.id, e.shiftKey)} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
       <div className="flex flex-col gap-0.5">
@@ -564,7 +565,7 @@ function PickAll({ items, picked, name, onPick }: { items: InboxCandidate[]; pic
   const label = all ? "Clear" : `Select all ${items.length.toLocaleString("en-US")}${name ? ` from ${name}` : ""}`;
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-2 text-meta text-muted-foreground sm:min-h-0">
-      <Checkbox checked={all} indeterminate={n > 0 && !all} onCheckedChange={onPick} />
+      <Checkbox className={HIT_AREA} checked={all} indeterminate={n > 0 && !all} onCheckedChange={onPick} />
       <span className="max-w-64 truncate">{label}</span>
     </label>
   );
