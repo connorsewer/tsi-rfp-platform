@@ -82,8 +82,9 @@ export function DocumentFormatChoice({ rfpId, format, set, undo, fromRfp }: { rf
           options={[{ value: TEMPLATE, label: "As the template sets it" }, ...SIZES.map((n) => ({ value: String(n), label: `At least ${n} pt` }))]}
         />
       </div>
-      {/* D-581: the two choices reach past the proposal, and save as they change, unlike the form around them. */}
-      <p className="text-meta text-pretty text-muted-foreground">Used in every Word file Signet makes for this RFP, and saved at once.</p>
+      {/* D-581: one line under the two choices. When the RFP set the format it says so; else it says the choices reach past
+          the proposal and save as they change, unlike the form around them. */}
+      {!fromRfp && <p className="text-meta text-pretty text-muted-foreground">Used in every Word file Signet makes for this RFP, and saved at once.</p>}
       {fromRfp && (
         <div className="flex flex-col gap-1.5 text-meta text-muted-foreground">
           <p>
