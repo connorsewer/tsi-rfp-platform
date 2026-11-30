@@ -4,7 +4,6 @@ import { useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useUndo } from "@/components/shell/undo";
-import { FormError } from "@/components/tsi/form-error";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -21,17 +20,14 @@ export type MovePreviewAct = (rfp_id: string, formData: FormData) => Promise<{ o
 export type MoveHeading = { id: string; source_label: string | null; text: string; heading_level: number | null };
 type Place = "under" | "after";
 
-/** The words a refusal uses to point at the other place (lib/extract/move.ts). */
-const AFTER_HINT = '"After the section"';
-
 /**
  * D-582. Move…, from the selection bar's More: one heading list with a switch above it, Under the heading (the end of
  * its section, one level deeper) or After the section (right after it, at its level), and Top of the list. A picked
  * heading brings its section unless "Move only the heading" is ticked. The line under the list says, before the press,
- * which rows move, where they land and their new levels; a refusal says the next move, as a button when it is the
- * other place. The move comes with Undo.
+ * which rows move, where they land and their new levels; a refusal under a heading is a note with "Use After the
+ * section" beside it (D-545: never a block). The move comes with Undo.
  */
-export function MoveDialog({ rfpId, ids, headings, pickedHeading, move, unmove, preview, open, onOpenChange, onDone }: { rfpId: string; ids: string[]; headings: MoveHeading[]; pickedHeading: boolean; move: MoveAct; unmove?: MoveUndo; preview: MovePreviewAct; open: boolean; onOpenChange: (open: boolean) => void; onDone: () => void }) {
+export function MoveDialog({ rfpId, ids, title, headings, pickedHeading, move, unmove, preview, open, onOpenChange, onDone }: { rfpId: string; ids: string[]; /** What moves, as the title names it: a heading's words, or "the row" / "3 rows". */ title: string; headings: MoveHeading[]; pickedHeading: boolean; move: MoveAct; unmove?: MoveUndo; preview: MovePreviewAct; open: boolean; onOpenChange: (open: boolean) => void; onDone: () => void }) {
   const [place, setPlace] = useState<Place>("under");
   const [target, setTarget] = useState<string | null>(null);
   const [alone, setAlone] = useState(false);
@@ -108,7 +104,7 @@ export function MoveDialog({ rfpId, ids, headings, pickedHeading, move, unmove, 
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="flex max-h-[85dvh] flex-col sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Move {ids.length === 1 ? "the row" : `${ids.length} rows`}</DialogTitle>
+          <DialogTitle className="truncate">Move {title}</DialogTitle>
           <DialogDescription className="sr-only">Choose where the rows go, then Move.</DialogDescription>
         </DialogHeader>
 
@@ -156,8 +152,8 @@ export function MoveDialog({ rfpId, ids, headings, pickedHeading, move, unmove, 
             <p>{said.message}</p>
           ) : said ? (
             <div className="flex flex-col items-start gap-1">
-              <FormError>{said.message}</FormError>
-              {place === "under" && !top && said.message.includes(AFTER_HINT) && (
+              <p className="text-attention">{said.message}</p>
+              {place === "under" && !top && (
                 <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={() => choose({ place: "after" })}>
                   Use After the section
                 </Button>

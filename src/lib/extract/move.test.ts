@@ -81,11 +81,11 @@ describe("moveRequirements", () => {
     expect(move(ids(s.trainingQ), s.training.requirement_id)).toBe("C is already at the end of 3.0 Training and Implementation.");
     expect(move(["nope"], s.answers.requirement_id)).toBe("One of those rows is gone. Reload the page and try again.");
     s.db.update(requirements).set({ heading_level: 4 }).where(eq(requirements.requirement_id, s.training.requirement_id)).run();
-    expect(move(ids(s.intro), s.training.requirement_id)).toBe("3.0 Training and Implementation is a level 4 heading, the deepest there is, so a heading cannot go under it. Choose \"After the section\" to keep the level, or choose a heading at level 1, 2 or 3.");
+    expect(move(ids(s.intro), s.training.requirement_id)).toBe("3.0 Training and Implementation is a level 4 heading, the deepest there is. Under it a heading would be level 5.");
     // 5.0 holds 1 Agency Qualifications at level 3: under a level 3 heading the pair would need levels 4 and 6.
     expect(move(ids(s.specs, s.quals), s.method.requirement_id)).toBe('2 Collection Methodology is in the section of 5.0 Project Specifications, which moves with it. Choose a heading outside it, or choose "Move only the heading".');
     s.db.update(requirements).set({ heading_level: 3 }).where(eq(requirements.requirement_id, s.answers.requirement_id)).run();
-    expect(move(ids(s.specs, s.quals), s.answers.requirement_id)).toBe('1 Agency Qualifications would be level 6, and Signet has 4 heading levels. Choose "After the section" to keep the levels, or choose a heading at a higher level.')
+    expect(move(ids(s.specs, s.quals), s.answers.requirement_id)).toBe("1 Agency Qualifications would be level 6, and Signet has 4 heading levels.")
     // Moving the headings alone (D-313's move) still refuses a heading under one it holds.
     expect(moveRequirements(s.db, { rfp_id: s.rfp_id, requirement_ids: ids(s.specs, s.quals), under: s.method.requirement_id, with_rows: false, actor_id: "nikki.parker" }).message).toBe("2 Collection Methodology sits under 5.0 Project Specifications, which you picked. A heading cannot move under its own rows. Choose a heading outside it.");
     expect(s.db.select().from(workflow_events).all()).toHaveLength(0);

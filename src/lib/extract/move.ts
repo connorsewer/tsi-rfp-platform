@@ -139,8 +139,6 @@ export function withSections(all: readonly Row[], live: readonly Row[], ids: rea
   return { ids: out, brings };
 }
 
-const AFTER_WORD = '"After the section"';
-
 /** What a move would change, or why it can't be made, in a sentence. */
 export function planMove(db: Db, input: MoveInput): string | MovePlan {
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
@@ -169,16 +167,27 @@ export function planMove(db: Db, input: MoveInput): string | MovePlan {
   if (inside) return `${headingName(under)} sits under ${headingName(inside)}, which you picked. A heading cannot move under its own rows. Choose a heading outside it.`;
   if (place === "after" && !isHeading(moved[0])) return `Only a section goes after a section, and ${named(moved[0])} is not a heading. To move these rows, choose "Under the heading".`;
 
-  // Under: one level under the heading. After: the top moved heading takes the heading's level. The moved headings keep their levels among themselves.
+  // Each section a picked heading brings moves as one block: its heading takes the place's level (under: one level
+  // under the heading; after: the heading's level) and its rows keep their depth below it, so picked sections set at
+  // different levels land side by side. Headings moved without a section keep their levels among themselves.
   const movedHeadings = moved.filter(isHeading);
-  const top = Math.min(...movedHeadings.map(levelOf));
-  const shift = !movedHeadings.length ? 0 : place === "after" ? levelOf(under) - top : Math.max(levelOf(under) + 1 - top, 0);
   const deepest = HEADING_LEVELS[HEADING_LEVELS.length - 1];
-  if (place === "under" && movedHeadings.length && levelOf(under) >= deepest) return `${headingName(under)} is a level ${deepest} heading, the deepest there is, so a heading cannot go under it. Choose ${AFTER_WORD} to keep the level, or choose a heading at level 1, 2 or 3.`;
-  // Headings nested among the moved rows keep their nesting, so they can't sink past the deepest level.
-  const sunk = movedHeadings.find((h) => levelOf(h) + shift > deepest);
-  if (sunk) return `${headingName(sunk)} would be level ${levelOf(sunk) + shift}, and Signet has ${deepest} heading levels. Choose ${AFTER_WORD} to keep the levels, or choose a heading at a higher level.`;
-  const levelAfter = new Map(movedHeadings.map((h) => [h.requirement_id, levelOf(h) + shift] as const));
+  if (place === "under" && movedHeadings.length && levelOf(under) >= deepest) return `${headingName(under)} is a level ${deepest} heading, the deepest there is. Under it a heading would be level ${deepest + 1}.`;
+  const lands = place === "after" ? levelOf(under) : levelOf(under) + 1;
+  const levelAfter = new Map<string, number>();
+  for (const b of brings) {
+    const shift = lands - levelOf(b.heading);
+    for (const h of [b.heading, ...b.rows.filter(isHeading)]) levelAfter.set(h.requirement_id, levelOf(h) + shift);
+  }
+  const loose = movedHeadings.filter((h) => !levelAfter.has(h.requirement_id));
+  if (loose.length) {
+    const top = Math.min(...loose.map(levelOf));
+    const shift = place === "after" ? lands - top : Math.max(lands - top, 0);
+    for (const h of loose) levelAfter.set(h.requirement_id, levelOf(h) + shift);
+  }
+  // Headings nested in a section keep their nesting, so they can't sink past the deepest level.
+  const sunk = movedHeadings.find((h) => levelAfter.get(h.requirement_id)! > deepest);
+  if (sunk) return `${headingName(sunk)} would be level ${levelAfter.get(sunk.requirement_id)}, and Signet has ${deepest} heading levels.`;
   const levels: LevelChange[] = movedHeadings.flatMap((h) => (levelAfter.get(h.requirement_id) === levelOf(h) ? [] : [[h.requirement_id, h.heading_level, levelAfter.get(h.requirement_id)!] as LevelChange]));
 
   // The heading's section without the moved rows: the rows go after its last row, under it or after it by their levels.
@@ -284,8 +293,8 @@ function apply(db: Db, ordinals: readonly Change[], levels: readonly LevelChange
   for (const c of levels) db.update(requirements).set({ heading_level: c[side] }).where(eq(requirements.requirement_id, c[0])).run();
 }
 
-/** The toast, Undo this turn and Activity: "2.3 and its 41 rows moved after 2.2 … and its rows, before 2.4 …". */
-export const moveSentence = (plan: MovePlan) => `${blockName(plan)} moved ${landing(plan)}.`;
+/** The toast, Undo this turn and Activity: "Moved 2.3 … and its 41 rows, after 2.2 … and its rows, before 2.4 …", or "C moved under 5.0 …". */
+export const moveSentence = (plan: MovePlan) => (plan.picked.length === 1 && plan.moved.length > 1 ? `Moved ${blockName(plan)}, ${landing(plan)}.` : `${blockName(plan)} moved ${landing(plan)}.`);
 
 /** D-313. The picked rows moved under the heading, in one event the page's Undo and Ask's Undo this turn take back. */
 export function moveRequirements(db: Db, input: MoveInput & { actor_id: string }): EditResult {

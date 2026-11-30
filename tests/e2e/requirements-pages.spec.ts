@@ -551,12 +551,12 @@ test("Move… says what moves before the press, puts picked rows at the end of a
   const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
   await bar.getByRole("button", { name: "More for 1" }).click();
   await page.getByRole("menuitem", { name: "Move…" }).click();
-  const dialog = page.getByRole("dialog", { name: "Move the row" });
+  const dialog = page.getByRole("dialog", { name: /^Move / });
   await expect(dialog.getByRole("button", { name: "Under the heading", pressed: true })).toBeVisible();
   await dialog.getByRole("listbox", { name: "Headings" }).getByRole("option").last().click();
   await expect(dialog.getByText(/^Move .+ under .+\./)).toBeVisible();
   await dialog.getByRole("button", { name: "Move", exact: true }).click();
-  await expect(page.getByText(/ moved under /)).toBeVisible();
+  await expect(page.getByText(/[Mm]oved .*under /)).toBeVisible();
   await expect.poll(() => rows.allInnerTexts()).not.toEqual(before);
   await expect(rows).toHaveCount(before.length);
   await page.getByRole("button", { name: "Undo" }).click();

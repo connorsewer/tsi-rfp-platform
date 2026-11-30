@@ -19,6 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
 import { REQUIREMENT_CATEGORIES } from "@/lib/extract/details";
 import { FormError } from "@/components/tsi/form-error";
+import { headingWords } from "@/lib/extract/heading-words";
 import { useDragSheet } from "@/components/tsi/drag-sheet";
 import { usePhone } from "@/components/tsi/use-phone";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -959,6 +960,8 @@ export function PickedMore({ rfpId, ids, headings, gates, move, unmove, previewM
     requestAnimationFrame(() => setGateOpen(true));
   };
   const title = `More for ${ids.length}`;
+  const one = ids.length === 1 ? headings.find((h) => h.id === ids[0]) : undefined;
+  const moveTitle = one ? headingWords({ requirement_text: one.text, source_label: one.source_label }) : ids.length === 1 ? "the row" : `${ids.length} rows`;
   const sheetRow = "flex min-h-11 w-full items-center rounded-sm px-2 text-left text-body outline-none hover:bg-surface-hover focus-visible:focus-ring";
 
   return (
@@ -1016,7 +1019,7 @@ export function PickedMore({ rfpId, ids, headings, gates, move, unmove, previewM
         </SheetContent>
       </Sheet>
 
-      {canMove && <MoveDialog rfpId={rfpId} ids={ids} headings={headings} pickedHeading={headings.some((h) => picked.has(h.id))} move={move!} unmove={unmove} preview={previewMove!} open={moveOpen} onOpenChange={setMoveOpen} onDone={onDone} />}
+      {canMove && <MoveDialog rfpId={rfpId} ids={ids} title={moveTitle} headings={headings} pickedHeading={headings.some((h) => picked.has(h.id))} move={move!} unmove={unmove} preview={previewMove!} open={moveOpen} onOpenChange={setMoveOpen} onDone={onDone} />}
       {oneGate && <MakeOneGate key={gateKey} rfpId={rfpId} rows={gates} make={oneGate} separate={separate} onDone={onDone} open={gateOpen} onOpenChange={setGateOpen} />}
     </>
   );

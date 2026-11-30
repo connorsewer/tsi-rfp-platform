@@ -75,7 +75,7 @@ describe("putting a section back together (D-582)", () => {
     const move = (rows: Row[], under: Row, place: MoveInput["place"] = "under") => moveRequirements(db, { rfp_id, requirement_ids: rows.map((x) => x.requirement_id), under: under.requirement_id, place, actor_id: "joana.writer" });
 
     // 1. 2.3.1 brings 2.3.1.1 and its question; 2.3 has nothing under it, so they land right after it.
-    expect(move([r.s231], r.s23)).toMatchObject({ ok: true, message: "2.3.1 Placement and Operations and its 2 rows moved under 2.3 Contractor Duties." });
+    expect(move([r.s231], r.s23)).toMatchObject({ ok: true, message: "Moved 2.3.1 Placement and Operations and its 2 rows, under 2.3 Contractor Duties." });
     expect(order(db, rfp_id).slice(-6)).toEqual(["2.3", "2.3.1", "2.3.1.1", "Describe project management.", "Tab H Pricing", "Give the price."]);
     // 2 and 3. Its row A, then its question, so A reads first, as in the RFP.
     expect(move([r.a2311], r.s2311).ok).toBe(true);
@@ -93,7 +93,7 @@ describe("putting a section back together (D-582)", () => {
     expect(preview.says).toBe(
       "Move 2.3 Contractor Duties and its 15 rows after 2.2 Background and its rows, before 2.4 Information Technology. 2.3 Contractor Duties brings 15 rows: 2.3.1 Placement and Operations, 2.3.1.1 General, A and 12 more. 2.3 Contractor Duties stays a level 2 heading, like 2.2 Background. They keep their words, page links and gates.",
     );
-    expect(move([r.s23], r.s22, "after").message).toBe("2.3 Contractor Duties and its 15 rows moved after 2.2 Background and its rows, before 2.4 Information Technology.");
+    expect(move([r.s23], r.s22, "after").message).toBe("Moved 2.3 Contractor Duties and its 15 rows, after 2.2 Background and its rows, before 2.4 Information Technology.");
 
     expect(response(db, rfp_id)).toEqual([
       "Tab F Technical Response (1)",
@@ -124,6 +124,51 @@ describe("putting a section back together (D-582)", () => {
       "Tab H Pricing (1)",
       "Give the price.",
     ]);
+  });
+
+  it("puts 2.3 back after 2.2 from the end of the top heading, its level 4 headings staying at level 4", () => {
+    const { db, rfp_id, r } = setup();
+    const move = (rows: Row[], under: Row, place: MoveInput["place"] = "under") => moveRequirements(db, { rfp_id, requirement_ids: rows.map((x) => x.requirement_id), under: under.requirement_id, place, actor_id: "joana.writer" });
+    // As on 11-30: 2.3 moved under the top heading lands at its end, after 2.4, and 2.3.1 follows it there.
+    expect(move([r.s23], r.tab).ok).toBe(true);
+    expect(move([r.s231], r.s23).ok).toBe(true);
+    expect(order(db, rfp_id).slice(order(db, rfp_id).indexOf("2.4"), order(db, rfp_id).indexOf("2.4") + 6)).toEqual(["2.4", "Describe hosting.", "2.3", "2.3.1", "2.3.1.1", "Describe project management."]);
+    expect(move([r.s2312, r.s2313], r.s231).ok).toBe(true);
+    expect(move([r.s232, r.s233, r.s2312b], r.s23).ok).toBe(true);
+    expect(move([r.s23], r.s22, "after").ok).toBe(true);
+    expect([r.s23, r.s231, r.s2311, r.s2312, r.s232].map((h) => level(db, h))).toEqual([2, 3, 4, 4, 3]);
+    const printed = response(db, rfp_id);
+    expect(printed.indexOf("2.3 Contractor Duties (2)")).toBe(printed.indexOf("2.2.6 Other Agency Duties (3)") + 2);
+    expect(printed.indexOf("2.4 Information Technology (2)")).toBeGreaterThan(printed.indexOf("2.3.12 Payment to the Agency (3)"));
+  });
+
+  it("moves sections set at different levels side by side, so one heading set a level too high does not sink the rest", () => {
+    for (const place of ["under", "after"] as const) {
+      const db = openDb(":memory:");
+      const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Toll Debt Services", issuer_name: "Riverbend Toll Agency", lifecycle_state: "decision_pending" }).returning().get();
+      let n = 0;
+      const row = (label: string | null, text: string, level: number | null = null) =>
+        db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: n++, requirement_text: text, normalized_requirement: text, category: "general", kind: level ? "heading" : "question", heading_level: level, mandatory_level: "mandatory", source_label: label, source_reference_ids: [`ref-${n}`] }).returning().get();
+      const tabF = row(null, "Tab F Technical Response", 1);
+      row("2.1", "Summary", 2);
+      row(null, "Summarize the service.");
+      const s23 = row("2.3", "Contractor Duties", 2);
+      row(null, "Describe your duties.");
+      row(null, "Tab G Staffing", 1);
+      const s24 = row("2.4", "Information Technology", 2);
+      const s241 = row("2.4.1", "Hosting", 3);
+      const s2411 = row("2.4.1.1", "Detail", 4);
+      row(null, "Describe the detail.");
+      const s25 = row("2.5", "Experience", 2);
+      row(null, "Describe your experience.");
+      // Set one level too high, as a heading read from a file can be.
+      const s26 = row("2.6", "Insurance", 1);
+      row(null, "Give your insurance.");
+      const said = moveRequirements(db, { rfp_id: rfp.rfp_id, requirement_ids: [s24, s25, s26].map((h) => h.requirement_id), under: (place === "under" ? tabF : s23).requirement_id, place, actor_id: "joana.writer" });
+      expect(said.ok, said.message).toBe(true);
+      expect([s24, s241, s2411, s25, s26].map((h) => level(db, h))).toEqual([2, 3, 4, 2, 2]);
+      expect(order(db, rfp.rfp_id).slice(3, 13)).toEqual(["2.3", "Describe your duties.", "2.4", "2.4.1", "2.4.1.1", "Describe the detail.", "2.5", "Describe your experience.", "2.6", "Give your insurance."]);
+    }
   });
 
   it("puts a section after another at that heading's level, its sub-headings keeping their nesting", () => {
