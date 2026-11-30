@@ -14,6 +14,6 @@ describe("RFP type", () => {
   it("labels in Zoho's words, in Zoho's order", () => {
     expect(rfxTypeLabel("sources_sought")).toBe("Sources Sought");
     expect(rfxTypeLabel("unknown")).toBeNull();
-    expect(RFX_TYPE_OPTIONS.map((o) => o.label)).toEqual(["IFB", "ITB", "ITN", "RFI", "RFP", "RFQ", "Sources Sought", "Other"]);
+    expect(RFX_TYPE_OPTIONS.map((o) => o.label)).toEqual(["IFB", "ITB", "ITN", "RFI", "RFP", "CSP", "RFQ", "Sources Sought", "Other"]);
   });
 });

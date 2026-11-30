@@ -231,3 +231,28 @@ describe("a CRM match (crm_match_decide)", () => {
     expect(openMatchSuggestions(db).map((s) => s.zoho_record_id)).toEqual(["z1", "z2"].filter((z) => z !== shown[0]));
   });
 });
+
+describe("the Cover's type on Draft › Proposal (D-583)", () => {
+  const PRESS: Principal = { ...JOANA, via: "button", correlation_id: "b-2" };
+
+  it("sets only the type, and its toast's Undo puts the type back", async () => {
+    const { db, rfp_id, rfpOf } = setup({ rfx_type: "rfp", line_of_business: "ARM" });
+    const r = (await runAction(def("rfp_save_details"), PRESS, { rfp_id, rfx_type: "csp" }, { db })) as { ok: boolean; undo_id?: string };
+    expect(r).toMatchObject({ ok: true });
+    expect(rfpOf()).toMatchObject({ rfx_type: "csp", rfp_name: "WR Berkley RFP", issuer_name: "WR Berkley" });
+    const { whatOfChange } = await import("@/lib/actions/change-words");
+    const edited = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "rfp.details_edited")).get()!;
+    expect(whatOfChange([edited], () => "")).toBe("Set the RFP type");
+    expect(r.undo_id).toBe(edited.event_id);
+    expect(await runAction(def("rfp_save_details_undo"), PRESS, { rfp_id, undo_id: r.undo_id! }, { db })).toMatchObject({ ok: true });
+    expect(rfpOf()?.rfx_type).toBe("rfp");
+    expect(await runAction(def("rfp_save_details_undo"), PRESS, { rfp_id, undo_id: r.undo_id! }, { db })).toMatchObject({ ok: false, message: "That change is already undone." });
+  });
+
+  it("keeps Ask's result as it was: Undo this turn covers Ask", async () => {
+    const { db, rfp_id } = setup({ rfx_type: "rfp", line_of_business: "ARM" });
+    const r = await runAction(def("rfp_save_details"), JOANA, { rfp_id, rfx_type: "rfi" }, { db });
+    expect(r).toMatchObject({ ok: true });
+    expect(r).not.toHaveProperty("undo_id");
+  });
+});

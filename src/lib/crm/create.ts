@@ -52,7 +52,7 @@ export interface CrmCreateField {
 
 const ENTITY: Record<string, string> = { TSI: "TSI", TSI_CANADA: "TSI Canada", DEBTNEXT: "DebtNext", UAS: "UAS", VETVANTAGE: "VetVantage" };
 const SEGMENT: Record<string, string> = { ARM: "ARM", HCRCM: "Healthcare", CXBPO: "BPO", DEBTNEXT: "Debt Next", LOAN_SERVICING: "UAS" };
-const RFX: Record<string, string> = { rfp: "RFP", rfi: "RFI", rfq: "RFQ", ifb: "IFB", itb: "ITB", itn: "ITN", sources_sought: "Sources Sought", other: "Other" };
+const RFX: Record<string, string> = { rfp: "RFP", rfi: "RFI", rfq: "RFQ", ifb: "IFB", itb: "ITB", itn: "ITN", csp: "Other", sources_sought: "Sources Sought", other: "Other" };
 const ACCOUNT: Record<string, string> = { new_logo: "New", existing_client: "Existing", renewal: "Existing", expansion: "Existing", mixed: "New/Existing" };
 const COMPLEXITY: Record<string, string> = { low: "Low", moderate: "Medium", high: "High", exceptional: "High" };
 /** The CRM's Submission Method picklist, keyed by the app's methods in a fixed order. */
