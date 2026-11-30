@@ -26,6 +26,8 @@ import { createContentItem, editContentItem } from "./edit";
 import { decideEditProposal, editProposals, lastEditSweep, runEditProposalSweep } from "./edit-proposals";
 import { acceptSuggestions, editAndApprove, openSuggestions, replaceEntry, setEntryRecheck, setEntryTags, setEntryType, SETTABLE_TYPES } from "./entry-acts";
 import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches } from "./inbox";
+import { decideCandidates, undoCandidateBatch } from "./inbox-decide";
+import { holdOf } from "./inbox-hold";
 import { batchSummary, confirmApprovals, othersApprovals, takenFromRfps, undoCarry } from "./carry";
 import { assignContentOwner, assignContentWriter } from "./owner";
 import { archiveView, assignView, checkArchive, checkAssign, checkView, cleanParams, listViews, saveView, VIEW_NAME_MAX, type ViewActor } from "./views";
@@ -375,6 +377,23 @@ function keepSeparatePreview(db: Db, i: { content_item_id: string }): Preview {
 }
 
 const SOURCE_WORDS = { approved_answer: "approved answer", shipped_answer: "answer from a sent proposal", sme_answer: "expert's answer" } as const;
+
+function inboxManyPreview(db: Db, i: { ids: string[]; as: "add" | "reject"; anyway?: boolean | null }): Preview {
+  const picked = new Set(i.ids);
+  const cs = libraryInbox(db).open.filter((c) => picked.has(c.id));
+  if (!cs.length) return nope("Those answers were already decided, or they are no longer offered.");
+  const look = i.as === "add" && !i.anyway ? cs.filter((c) => holdOf(c)).length : 0;
+  const n = (x: number) => `${x.toLocaleString("en-US")} ${x === 1 ? "answer" : "answers"}`;
+  const says =
+    i.as === "reject"
+      ? `Reject ${n(cs.length)} from From RFPs; the library stays as it is`
+      : `Add ${n(cs.length - look)} to the library, in review${look ? `; ${look.toLocaleString("en-US")} wait for a look first` : ""}`;
+  return {
+    says,
+    shows: { answers: cs.slice(0, 20).map((c) => c.question) },
+    versions: { "inbox:many": digest(...cs.map((c) => `${c.id}:${c.match?.content_item_id ?? ""}:${c.match?.version ?? ""}`)) },
+  };
+}
 
 function inboxPreview(db: Db, i: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string | null; title?: string | null }): Preview {
   const c = libraryInbox(db).open.find((x) => x.id === i.candidate_id);
@@ -988,7 +1007,7 @@ export const LIBRARY_ACTIONS = {
     describe: "Adds an approved answer waiting in the library's Inbox as a new entry, saves it as the next version of the close entry, or rejects it.",
     class: "do",
     who: "writer",
-    undo: "none",
+    undo: "reversed",
     input: z.object({
       candidate_id: z.string().min(1).describe("The answer's id, from the library's Inbox."),
       as: z.enum(["new", "update", "dismiss"]).describe("new to add it, update to save it as the close entry's next version, dismiss to reject it."),
@@ -999,11 +1018,49 @@ export const LIBRARY_ACTIONS = {
     editable: ["text", "title", "note"],
     refresh: () => ["/content", "/content/inbox"],
     preview: (i, { db }) => inboxPreview(db, i),
-    lasting: "An added entry or a new version stays in the library, in review, and a rejected answer stays rejected.",
     run: (i, { db, principal }) => {
       const decision = i.as === "dismiss" ? ({ as: "dismiss", note: i.note ?? undefined } as const) : i.as === "update" ? ({ as: "update" } as const) : ({ as: "new" } as const);
-      const r = decideCandidate(db, { candidate_id: i.candidate_id, decision, actor_id: principal.actor_id, text: i.text ?? undefined, title: i.title ?? undefined });
-      return r.ok ? { ok: true as const, message: r.message, id: r.content_item_id, demoted: r.demoted } : nope(r.message);
+      const r = decideCandidate(db, { candidate_id: i.candidate_id, decision, actor_id: principal.actor_id, text: i.text ?? undefined, title: i.title ?? undefined, via: principal.via === "ask" ? "ask" : "app" });
+      return r.ok ? { ok: true as const, message: r.message, id: r.content_item_id, demoted: r.demoted, batch_id: r.batch_id } : nope(r.message);
+    },
+  }),
+
+  library_inbox_decide_many: defineAction({
+    name: "library_inbox_decide_many",
+    title: "Add or reject many answers offered to the library",
+    describe: "Adds many answers waiting in From RFPs to the library, or rejects them all; an answer a person should look at first waits unless anyway is true.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      ids: z.array(z.string().min(1)).min(1).describe("The answers' ids, from From RFPs."),
+      as: z.enum(["add", "reject"]).describe("add to put them in the library, reject to leave the library as it is."),
+      note: z.string().nullish().describe("Why they were rejected, or null for none."),
+      anyway: z.boolean().nullish().describe("true to add the answers that would wait for a look, which records that a person vouched for them; only a person on the page may, so null for no."),
+    }),
+    editable: ["note"],
+    refresh: () => ["/content", "/content/inbox"],
+    preview: (i, { db }) => inboxManyPreview(db, i),
+    run: async (i, { db, principal }) => {
+      // A vouch is a person's word on a claim, so only a press on the page gives it.
+      if (i.anyway && principal.via !== "button") return nope("Only a person can add an answer that waits for a look, from its row in From RFPs.");
+      const r = await decideCandidates(db, { ids: i.ids, as: i.as, note: i.note ?? undefined, anyway: i.anyway ?? false, actor_id: principal.actor_id, via: principal.via === "ask" ? "ask" : "app" });
+      return r.ok ? { ok: true as const, message: r.message, id: r.batch_id, changed: r.changed, held: r.held } : nope(r.message);
+    },
+  }),
+
+  library_inbox_undo: defineAction({
+    name: "library_inbox_undo",
+    title: "Undo a decision in From RFPs",
+    describe: "Takes back one decision in From RFPs, alone or in a batch: a rejected answer is offered again, an added entry leaves the library, and an updated entry gets its words back. An entry that someone built on since stays, with why.",
+    class: "line",
+    who: "writer",
+    undo: "none",
+    input: z.object({ batch_id: z.string().min(1).describe("The decision's id, from the line that said what it did.") }),
+    refresh: () => ["/content", "/content/inbox"],
+    run: (i, { db, principal }) => {
+      const r = undoCandidateBatch(db, principal, { batch_id: i.batch_id });
+      return r.ok ? { ok: true as const, message: r.message } : nope(r.message);
     },
   }),
 

@@ -1,0 +1,77 @@
+{
+ "key": "ce5f3415c8d30977edfedaf353a8694c",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03235debc929fddc006b0a7cdeda0487d19b44791469ac2cfb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03235debc929fddc006b0a7cdeda0487d19b44791469ac2cfb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03235debc929fddc006b0a7cdeda0487d19b44791469ac2cfb",
+   "delta": "The outcome is still recorded as **lost**, and the CRM also says Lost. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nThe card lets you record the outcome again under your name. Choose **Won** on the card and press it to record your decision. It has not been changed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03235debc929fddc006b0a7cdeda0487d19b44791469ac2cfb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03235debc929fddc006b0a7cdeda0487d19b44791469ac2cfb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12951,
+     "noCache": 3,
+     "cacheRead": 12756,
+     "cacheWrite": 192
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12951,
+     "input_tokens_details": {
+      "cache_write_tokens": 192,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 192
+      },
+      "cached_tokens": 12756
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13037
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03235debc929fddc006b0a7cddfcd487d192829a7b93f7ff0e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

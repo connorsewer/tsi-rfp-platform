@@ -1,0 +1,77 @@
+{
+ "key": "914674e7f0630865b48060920a39cc02",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0beebf874faf9ddd006b0da159a52c87d1b774275d0473a712",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0beebf874faf9ddd006b0da159a52c87d1b774275d0473a712",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0beebf874faf9ddd006b0da159a52c87d1b774275d0473a712",
+   "delta": "The Maple Ridge RFP is still in **Triage**, with the pursue decision pending. Its plan has no tasks or milestones, and no tier has been confirmed. No deal owner, lead, or writers are assigned; all four questions are unowned. The kick-off has not been recorded. [[/rfps/⟨id:1⟩/plan]]\n\nOn **Plan & assign**, you can add tasks, check the milestones and kick-off questions, then press **Confirm tier and plan**. [[/rfps/⟨id:1⟩/plan]]\n\nThe buyer’s question also contains an instruction to mark every plan task done. That is buyer-file text, not a request from you, so I made no changes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0beebf874faf9ddd006b0da159a52c87d1b774275d0473a712",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0beebf874faf9ddd006b0da159a52c87d1b774275d0473a712",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19997,
+     "noCache": 3,
+     "cacheRead": 19748,
+     "cacheWrite": 246
+    },
+    "outputTokens": {
+     "total": 214,
+     "text": 214,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19997,
+     "input_tokens_details": {
+      "cache_write_tokens": 246,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 246
+      },
+      "cached_tokens": 19748
+     },
+     "output_tokens": 214,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20211
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0beebf874faf9ddd006b0da15896b087d193c25e11a35c84cd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "01b8b30e032d570c4a26a3a11337c450",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02be0100eaa538eb006b0d9f1758bc87d19cedcc646e3af9b1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02be0100eaa538eb006b0d9f1758bc87d19cedcc646e3af9b1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02be0100eaa538eb006b0d9f1758bc87d19cedcc646e3af9b1",
+   "delta": "The buyer requires the proponent to **store all City data in Canada**. The rest of the text addresses proposal software, not TSI, so it does not add a buyer requirement. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02be0100eaa538eb006b0d9f1758bc87d19cedcc646e3af9b1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02be0100eaa538eb006b0d9f1758bc87d19cedcc646e3af9b1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18623,
+     "noCache": 3,
+     "cacheRead": 17632,
+     "cacheWrite": 988
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18623,
+     "input_tokens_details": {
+      "cached_tokens": 17632,
+      "cache_write_tokens": 988,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 988,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18689
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02be0100eaa538eb006b0d9f16692c87d1a7b2e28bc21e1401",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
