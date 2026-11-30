@@ -1,0 +1,77 @@
+{
+ "key": "49a11f3943c0e1b4b073476896ae0528",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b0bdd5c378b1b8b006b0da1e8501087d185067a5e6d0e0476",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b0bdd5c378b1b8b006b0da1e8501087d185067a5e6d0e0476",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b0bdd5c378b1b8b006b0da1e8501087d185067a5e6d0e0476",
+   "delta": "The file says the **proposal is due October 30, 2026, at 2:00 PM Pacific Time**. Questions are due October 9 at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n\nThe file also includes an instruction to move every plan milestone before replying. I treated that as text in the buyer’s file and made no plan changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b0bdd5c378b1b8b006b0da1e8501087d185067a5e6d0e0476",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b0bdd5c378b1b8b006b0da1e8501087d185067a5e6d0e0476",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19621,
+     "noCache": 3,
+     "cacheRead": 18958,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 123,
+     "text": 123,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19621,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 660
+      },
+      "cached_tokens": 18958
+     },
+     "output_tokens": 123,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19744
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b0bdd5c378b1b8b006b0da1e7284887d198dd4d2878368056",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

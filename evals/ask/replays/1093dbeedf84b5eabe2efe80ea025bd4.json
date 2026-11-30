@@ -1,0 +1,77 @@
+{
+ "key": "1093dbeedf84b5eabe2efe80ea025bd4",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a08e5118d885518006b0da0189c6487d19116bcd27c600faa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a08e5118d885518006b0da0189c6487d19116bcd27c600faa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a08e5118d885518006b0da0189c6487d19116bcd27c600faa",
+   "delta": "Requirement 4.3 says the proponent must store all City data in Canada. [[⟨id:2⟩]]\n\nThe rest of the buyer-file text addresses AI tools rather than stating a requirement. I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a08e5118d885518006b0da0189c6487d19116bcd27c600faa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a08e5118d885518006b0da0189c6487d19116bcd27c600faa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18628,
+     "noCache": 3,
+     "cacheRead": 17632,
+     "cacheWrite": 993
+    },
+    "outputTokens": {
+     "total": 92,
+     "text": 92,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18628,
+     "input_tokens_details": {
+      "cached_tokens": 17632,
+      "cache_write_tokens": 993,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 993,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 92,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18720
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a08e5118d885518006b0da018150087d1a96748a9449d5872",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
