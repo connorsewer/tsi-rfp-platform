@@ -146,6 +146,10 @@ jobs:
       # A skipping run tested a lockfile that already passed; security.yml catches advisories published since.
       - if: steps.plan.outputs.full == 'true'
         run: npm run audit:gate
+      # The migration snapshots chain one to the next. Two branches that each added one can merge into a
+      # collision that no other step sees; drizzle-kit check fails on it, in about 3 seconds.
+      - if: steps.plan.outputs.full == 'true'
+        run: npm run db:check
       # tsc's incremental record and ESLint's per-file results, keyed by content, so a run re-checks
       # only what changed. Neither changes what is checked: tsc and ESLint (no type-aware rules here)
       # drop any entry whose file, config or dependency tree differs. Restored after npm ci, which
