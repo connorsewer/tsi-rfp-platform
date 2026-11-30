@@ -40,8 +40,7 @@ import { tsiDay } from "@/lib/time/days";
 import { APPROVED_STATUSES } from "@/lib/review/approved";
 import { sentAnswerIds } from "./sent-answers";
 import { rfpShortName } from "@/lib/rfp/short-name";
-import { AWAITING_STATES } from "@/lib/rfp/lifecycle";
-import { pastDeadline } from "@/lib/rfp/past-deadline";
+import { receiptIsNext } from "@/lib/rfp/past-deadline";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -478,7 +477,7 @@ export type AwaitingBid = { rfp_id: string; name: string; approved: number; due_
  * D-566: the RFPs with no receipt that have approved answers, which join From RFPs once the receipt is recorded.
  * The page says so, so a list that shrank does not read as answers lost. D-581: `receipt_next` marks a bid marked
  * sent or past its deadline (the bids Today asks "Did this go out?" or for the receipt), so the empty page can
- * name the one whose receipt would fill it. Soonest due first.
+ * name the one whose receipt would fill it. Latest due first: the bid people still remember, not one long past.
  */
 export function approvalsAwaitingReceipt(db: Db, now: Date = new Date()): AwaitingBid[] {
   const rows = db
@@ -500,9 +499,9 @@ export function approvalsAwaitingReceipt(db: Db, now: Date = new Date()): Awaiti
     .flatMap((r) => {
       const rfp = rfps.get(r.rfp_id);
       if (!rfp) return [];
-      return [{ rfp_id: r.rfp_id, name: rfpShortName(rfp), approved: Number(r.approved), due_at: rfp.submission_deadline, receipt_next: AWAITING_STATES.has(rfp.lifecycle_state) || pastDeadline(rfp, now) }];
+      return [{ rfp_id: r.rfp_id, name: rfpShortName(rfp), approved: Number(r.approved), due_at: rfp.submission_deadline, receipt_next: receiptIsNext(rfp, now) }];
     })
-    .sort((a, b) => (a.due_at ?? "9999").localeCompare(b.due_at ?? "9999"));
+    .sort((a, b) => (b.due_at ?? "").localeCompare(a.due_at ?? ""));
 }
 
 export function libraryInbox(db: Db, opts: { fresh?: Fresh } = {}): Inbox {

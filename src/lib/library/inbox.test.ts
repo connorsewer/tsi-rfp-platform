@@ -123,12 +123,12 @@ describe("libraryInbox", () => {
     expect(libraryInbox(db).open.some((c) => c.id === `sme_question:${s.smeQ.sme_question_id}`)).toBe(true);
   });
 
-  it("D-581: names the bid whose receipt is the next step, soonest due first, and only that kind", () => {
+  it("D-581: names the bid whose receipt is Today's next step, latest due first, and keeps every waiting bid for the line", () => {
     const db = openDb(":memory:");
     seed(db);
     const now = new Date("2026-10-10T12:00:00Z");
-    const bid = (name: string, due: string, approved: boolean) => {
-      const rfp = db.insert(rfp_opportunities).values({ rfp_name: `${name} RFP 7-01`, issuer_name: name, line_of_business: "ARM", submission_deadline: due, lifecycle_state: "drafting" }).returning().get();
+    const bid = (name: string, due: string | null, approved: boolean, lifecycle_state = "drafting") => {
+      const rfp = db.insert(rfp_opportunities).values({ rfp_name: `${name} RFP 7-01`, issuer_name: name, line_of_business: "ARM", submission_deadline: due, lifecycle_state } as never).returning().get();
       const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: "Describe your hours.", normalized_requirement: "describe your hours.", category: "service" }).returning().get();
       const a = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Agents answer calls six days a week.", status: approved ? "approved" : "drafted" }).returning().get();
       return { rfp, a };
@@ -137,14 +137,16 @@ describe("libraryInbox", () => {
     const sooner = bid("Ashgrove Transit", "2026-09-28T17:00:00Z", true);
     const ahead = bid("Cedar Ridge Power", "2026-11-20T17:00:00Z", true);
     bid("Dunmore Library", "2026-09-01T17:00:00Z", false);
+    // Passed on, and with no deadline: neither went out, so neither is ever named.
+    const passed = bid("Elmhurst Gas", "2026-09-15T17:00:00Z", true, "no_pursue_closed");
+    const undated = bid("Fairview Rail", null, true);
     const waiting = approvalsAwaitingReceipt(db, now);
-    expect(waiting.map((w) => [w.rfp_id, w.receipt_next])).toEqual([
-      [sooner.rfp.rfp_id, true],
-      [later.rfp.rfp_id, true],
-      [ahead.rfp.rfp_id, false],
-    ]);
-    ship(db, sooner.rfp.rfp_id, [sooner.a.response_item_id]);
-    expect(approvalsAwaitingReceipt(db, now).filter((w) => w.receipt_next).map((w) => w.rfp_id)).toEqual([later.rfp.rfp_id]);
+    const next = (w: typeof waiting) => w.filter((b) => b.receipt_next).map((b) => b.rfp_id);
+    expect(next(waiting)).toEqual([later.rfp.rfp_id, sooner.rfp.rfp_id]);
+    // The line over a list still counts a bid before its deadline, and the others.
+    expect(waiting.map((w) => w.rfp_id)).toEqual(expect.arrayContaining([ahead.rfp.rfp_id, passed.rfp.rfp_id, undated.rfp.rfp_id]));
+    ship(db, later.rfp.rfp_id, [later.a.response_item_id]);
+    expect(next(approvalsAwaitingReceipt(db, now))).toEqual([sooner.rfp.rfp_id]);
   });
 
   it("D-566: a version made after the receipt does not hide the version that was sent", () => {

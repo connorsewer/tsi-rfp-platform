@@ -54,7 +54,7 @@ export default async function LibraryInboxPage() {
   const lastRead = sweep?.report.contradictions ? { at: sweep.at, read: sweep.report.contradictions } : null;
   const waiting = open.length + proposals.length + factCount;
   const awaiting = approvalsAwaitingReceipt(db);
-  // D-581: empty, the page names the bid whose receipt would fill it; with none past due, it links nowhere.
+  // D-581: empty, the page names the bid whose receipt would fill it (latest due first); with none, it links nowhere.
   const [next, ...moreNext] = awaiting.filter((b) => b.receipt_next);
   const lists = waiting > 0 || taken.length > 0 || batches.length > 0;
   const parts = [
@@ -103,17 +103,16 @@ export default async function LibraryInboxPage() {
         <EmptyState icon={Inbox} hue="orchid"
           variant="panel"
           title="Nothing waiting"
+          // With a bid to name, its line and link are the useful part; the sentence of who reaches the page stays in Help.
           body={
-            <>
-              {FROM_RFPS_SENTENCE}
-              {next && (
-                <>
-                  {" "}
-                  {next.name} has {countLocale(next.approved, "approved answer")} that {next.approved === 1 ? "joins" : "join"} when its receipt is recorded
-                  {moreNext.length > 0 ? `, and ${countLocale(moreNext.length, "more bid")} ${moreNext.length === 1 ? "waits" : "wait"} the same way.` : "."}
-                </>
-              )}
-            </>
+            next ? (
+              <>
+                {next.name} has {countLocale(next.approved, "approved answer")} that {next.approved === 1 ? "joins" : "join"} when its receipt is recorded
+                {moreNext.length > 0 ? `, and ${countLocale(moreNext.length, "more bid")} ${moreNext.length === 1 ? "waits" : "wait"} the same way.` : "."}
+              </>
+            ) : (
+              FROM_RFPS_SENTENCE
+            )
           }
           action={next && canWrite ? <TextLink href={`/rfps/${next.rfp_id}/submission`}>Record the receipt</TextLink> : undefined}
         />
