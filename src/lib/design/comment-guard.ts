@@ -71,7 +71,7 @@ const DATE = new RegExp(
     // range such as "pages 10-12" passes.
     /(?<=\((?:[A-Z][a-z]+,? )?|, |\bretro |\bon )(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?![\w-]|\.\d)|(?<=\b[A-Z][a-z]+ )(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?=:)/
       .source,
-    // A month and day that closes an aside: "(Connor, Nov 4)" or "(Nov 11: ...".
+    // A month and day that closes an aside: "(Zelda, Nov 4)" or "(Nov 11: ...".
     `\\b${MONTH} \\d{1,2}(?:, 20\\d\\d)?(?=[):])`,
   ].join("|"),
   "g",
