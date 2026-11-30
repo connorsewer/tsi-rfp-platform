@@ -328,6 +328,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     recordGatesCopy: ["writer"],
   },
   "app/rfps/[rfp_id]/requirements/actions.ts": {
+    movePreviewAction: ["writer"],
     askGateExpertsAction: ["writer"],
     sendToDepartmentAction: ["writer"],
     assignRowOwnersAction: ["writer"],
