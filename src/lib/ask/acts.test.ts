@@ -320,6 +320,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   requirement_take_off_dropped: null,
   // People lists areas without a row mark; the rename shows in the area's own name.
   area_rename: null,
+  // D-566 PR B: a skipped bid leaves Sent bids to add, so no row is left to light.
+  library_sent_bid_skip: null,
   // A library act lands on the Library, on the entry's row.
   library_entry_set_owner: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_set_writer: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
