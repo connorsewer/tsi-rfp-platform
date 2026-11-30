@@ -56,7 +56,7 @@ const SOURCES: Record<string, Source[]> = {
     { file: `${VIEW}/fields.ts`, returns: /const field = \(f: FieldView\) => \{\n      const value = f\.confirmed \?\? f\.normalized \?\? f\.extracted;\n      return \{\n        id: f\.id,/ },
     { file: "src/lib/extract/fields-view.ts", returns: /id: f\.extracted_field_id,/ },
   ],
-  // The library's Inbox and Suggested owners.
+  // The library's Inbox and Experts tab.
   candidate_id: [{ file: `${VIEW}/library-inbox.ts`, returns: /answers: open\.slice\(0, LIST_MAX\)\.map\(\(c\) => \{\n        const w = wordsOf\(c\);\n        return \{\n          id: c\.id,/ }],
   proposal_id: [{ file: `${VIEW}/library-inbox.ts`, returns: /edits: proposals\.map\(\(p\) => \(\{\n          id: p\.id,/ }],
   request_id: [{ file: `${VIEW}/agents.ts`, returns: /id: r\.request_id,/ }],
@@ -106,7 +106,7 @@ const SOURCES: Record<string, Source[]> = {
   proposal_writer_ids: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   person_id: [
     { file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ },
-    // The expert map's suggested owners, on Suggested owners.
+    // The expert map's suggested owners, on Library › Experts.
     { file: `${VIEW}/library-owners.ts`, returns: /experts: s\.groups\.map\(\(g\) => \(\{ person_id: g\.person_id,/ },
   ],
   // D-409. A department's open items, on its page.

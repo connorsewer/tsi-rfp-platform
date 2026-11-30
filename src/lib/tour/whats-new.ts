@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-30", place: "Library", text: "From RFPs says in one sentence what it lists: answers from bids whose receipt is recorded, and answers experts sent. When it is empty, it names the bid whose receipt is waiting.", topic: "library-from-rfps", ...writers },
   { date: "2026-11-27", place: "Answers", text: "An answer that names HITRUST in any way, \"HITRUST aligned\" included, is now flagged for a person to remove the mention. TSI has no HITRUST.", topic: "facts", ...writers },
   { date: "2026-11-27", place: "Requirements", text: "A decided gate now says who decided it, such as \"decided by Neil\". When every expert asked says We meet this, it names each expert. \"Made by\" shows only on an open gate.", topic: "gate-review", ...anyone },
   { date: "2026-11-26", place: "Answers", text: "When a row of the buyer's spreadsheet has more cells to fill, such as a second and third reference, each one shows under the answer with the buyer's heading. What you type there goes into that cell of the filled file.", topic: "answer-fields", ...writers },
@@ -69,7 +70,7 @@ export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-18", place: "Settings", text: "A super admin can turn on the AI reader for PDF and Excel proposals added to the Library. It finds more answers and keeps each one whole. A block with a price figure is never sent to the AI.", href: "/settings/system#ai-reader", ...admins },
   { date: "2026-11-18", place: "Library", text: "The cleanup list in the View menu now spells Joana's name correctly.", topic: "assign-view", ...admins },
   { date: "2026-11-18", place: "Final QA", text: "Final QA starts by itself when the last question is approved or its file is tied. You can still start it, sign it off, authorize and record the receipt at any time, with no note needed.", topic: "final-qa", ...writers },
-  { date: "2026-11-18", place: "Library", text: "Every Library tab can now be downloaded. Open More on Entries, To review, From RFPs, Facts or Owners and press Download CSV for Excel or Download Markdown. The file holds what the tab shows.", topic: "library-download", ...anyone },
+  { date: "2026-11-18", place: "Library", text: "Every Library tab can now be downloaded. Open More on Entries, To review, From RFPs, Facts or Experts and press Download CSV for Excel or Download Markdown. The file holds what the tab shows.", topic: "library-download", ...anyone },
   { date: "2026-11-18", place: "Answers", text: "First drafts now open with a lead-in sentence, keep headings for long answers only, and leave a blank for a price or for which services you propose, for a person to fill.", topic: "draft", ...writers },
   { date: "2026-11-18", place: "Facts", text: "Facts from TSI's sent bids now wait as questions for each department, under Show › Questions from sent bids. Add one as a fact with the value you vouch for, or close it, with Undo.", topic: "facts", ...writers },
   { date: "2026-11-18", place: "Answers", text: "Words you add to an answer through Ask no longer go to an expert by themselves. They stay marked as your words with no source, and Approve clean leaves the answer for you to read and approve.", topic: "add-words", ...writers },

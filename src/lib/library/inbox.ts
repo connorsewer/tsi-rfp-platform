@@ -39,6 +39,9 @@ import { peopleNames } from "@/lib/people/roster";
 import { tsiDay } from "@/lib/time/days";
 import { APPROVED_STATUSES } from "@/lib/review/approved";
 import { sentAnswerIds } from "./sent-answers";
+import { rfpShortName } from "@/lib/rfp/short-name";
+import { AWAITING_STATES } from "@/lib/rfp/lifecycle";
+import { pastDeadline } from "@/lib/rfp/past-deadline";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -468,13 +471,18 @@ function offered(db: Db, fresh: Fresh = false): Offered {
   return { offered: out, rewordings, unread, in_library };
 }
 
+/** A bid whose approved answers wait on its receipt, and whether the receipt is the bid's next step. */
+export type AwaitingBid = { rfp_id: string; name: string; approved: number; due_at: string | null; receipt_next: boolean };
+
 /**
- * D-566: whether an RFP with no receipt has approved answers, which join From RFPs once its receipt is recorded. The page
- * says so, so a list that shrank does not read as answers lost.
+ * D-566: the RFPs with no receipt that have approved answers, which join From RFPs once the receipt is recorded.
+ * The page says so, so a list that shrank does not read as answers lost. D-581: `receipt_next` marks a bid marked
+ * sent or past its deadline (the bids Today asks "Did this go out?" or for the receipt), so the empty page can
+ * name the one whose receipt would fill it. Soonest due first.
  */
-export function approvalsAwaitReceipt(db: Db): boolean {
-  return !!db
-    .select({ id: response_items.response_item_id })
+export function approvalsAwaitingReceipt(db: Db, now: Date = new Date()): AwaitingBid[] {
+  const rows = db
+    .select({ rfp_id: response_items.rfp_id, approved: sql<number>`count(*)` })
     .from(response_items)
     .where(
       and(
@@ -484,8 +492,17 @@ export function approvalsAwaitReceipt(db: Db): boolean {
         notDuplicate(response_items.rfp_id),
       ),
     )
-    .limit(1)
-    .get();
+    .groupBy(response_items.rfp_id)
+    .all();
+  if (!rows.length) return [];
+  const rfps = new Map(db.select().from(rfp_opportunities).where(inArray(rfp_opportunities.rfp_id, rows.map((r) => r.rfp_id))).all().map((r) => [r.rfp_id, r]));
+  return rows
+    .flatMap((r) => {
+      const rfp = rfps.get(r.rfp_id);
+      if (!rfp) return [];
+      return [{ rfp_id: r.rfp_id, name: rfpShortName(rfp), approved: Number(r.approved), due_at: rfp.submission_deadline, receipt_next: AWAITING_STATES.has(rfp.lifecycle_state) || pastDeadline(rfp, now) }];
+    })
+    .sort((a, b) => (a.due_at ?? "9999").localeCompare(b.due_at ?? "9999"));
 }
 
 export function libraryInbox(db: Db, opts: { fresh?: Fresh } = {}): Inbox {

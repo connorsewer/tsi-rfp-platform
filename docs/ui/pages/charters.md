@@ -173,12 +173,15 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Budget at 1280:** List about 320 px, one filter control. The decision form is compact: choices with a description on the selected one only, a Why field, "Records as", the button. One primary. Empty filters (a count of 0) are not drawn.
 
 ### Library: From RFPs · `/content/inbox`
-- **Job:** Decide whether answers written in an RFP, or in a proposal added from the Library (D-254), join the library.
-- **Who, how often:** Nikki, after an RFP is submitted; the person who added a proposal, after adding it.
+- **Job:** Decide whether answers the Library does not have yet join it: answers from bids whose receipt is recorded (D-566), answers experts sent, and answers from a proposal added from the Library (D-254). The page, Help and What is new say who reaches it in one sentence, `FROM_RFPS_SENTENCE` (D-581).
+- **Who, how often:** Nikki, after a bid's receipt is recorded; the person who added a proposal, after adding it.
 - **Primary act:** Edit to add. When a claim blocks it, the blocker is shown first and the press explains; Reject is a ghost act.
 - **Regions, in order:**
-  - Title row: From RFPs, "1 answer to decide", "Compare edits" as the title row's act, and when edits were last compared in the facts line.
-  - One card per RFP or added proposal ("Proposal sent to Denver Health, Oct 1"): band with the name and count, the buyer's question, the checks that block (directly under the question), then the answer in a bounded block, then the acts.
+  - Title row: From RFPs, "1 answer to decide", and when edits were last compared, in the facts line. Acts: More (downloads) only while the page lists something; "Compare edits" always, since it is the act that can fill the page (D-581).
+  - While a bid's approved answers wait on its receipt and the page lists something: one line, "Answers from a bid join this list when its receipt is recorded."
+  - Other people's approvals to confirm, facts to update, repeated edits, then one card per RFP or added proposal ("Proposal sent to Denver Health, Oct 1"): band with the name and count, the buyer's question, the checks that block (directly under the question), then the answer in a bounded block, then the acts.
+  - What the Library took from RFPs, with Take back; then the loop's health.
+- **Empty:** "Nothing waiting." and the one sentence. When a bid is marked sent or past its due date with approved answers and no receipt, the line names the soonest due ("… has 2 approved answers that join when its receipt is recorded") and the one act is "Record the receipt", to that bid's Submit page; with several, it counts the rest. With none, there is no act (D-581).
 - **Not here:** The trust decision on an entry already in the library is To review. The explainer for the page is one line, or a Tip.
 - **Budget at 1280:** One card per RFP, content width equal to the other tabs. Blockers above the answer, not under it. One secondary and one ghost act per card; no loose line under the card.
 

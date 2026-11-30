@@ -18,7 +18,9 @@ import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { editProposals } from "@/lib/library/edit-proposals";
 import { factEdits } from "@/lib/facts/edits";
-import { approvalsAwaitReceipt, inboxReadEstimate, libraryInbox } from "@/lib/library/inbox";
+import { approvalsAwaitingReceipt, inboxReadEstimate, libraryInbox } from "@/lib/library/inbox";
+import { FROM_RFPS_SENTENCE } from "@/lib/library/from-rfps";
+import { countLocale } from "@/lib/format/count";
 import { compareEdits, confirmCarried, decideFactEditsAction, decideInboxCandidate, decideRepeatedEdit, readInboxWithJev, undoCarried } from "../actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
@@ -51,6 +53,10 @@ export default async function LibraryInboxPage() {
   const sweep = lastSweep(db);
   const lastRead = sweep?.report.contradictions ? { at: sweep.at, read: sweep.report.contradictions } : null;
   const waiting = open.length + proposals.length + factCount;
+  const awaiting = approvalsAwaitingReceipt(db);
+  // D-581: empty, the page names the bid whose receipt would fill it; with none past due, it links nowhere.
+  const [next, ...moreNext] = awaiting.filter((b) => b.receipt_next);
+  const lists = waiting > 0 || taken.length > 0 || batches.length > 0;
   const parts = [
     open.length ? `${countGrouped(open.length, "answer")} to decide` : null,
     factCount ? countGrouped(factCount, "figure") + " to update" : null,
@@ -60,7 +66,8 @@ export default async function LibraryInboxPage() {
     <PageFrame width="full">
       <PageHeader
         title="From RFPs"
-        more={<LibraryDownloadItems tab="inbox" />}
+        // D-581: nothing to download from an empty list, so More shows only beside one. Compare edits stays: it can fill the page.
+        more={lists ? <LibraryDownloadItems tab="inbox" /> : undefined}
         meta={
           [
             waiting || in_library ? (parts.length ? parts.join(" · ") : "Nothing to decide") : null,
@@ -73,7 +80,7 @@ export default async function LibraryInboxPage() {
         secondary={canWrite ? <CompareEdits again={!!swept_at} compare={compareEdits} /> : undefined}
       />
       {/* The empty state says the same, so the line shows only beside a list. */}
-      {(waiting || taken.length > 0 || batches.length > 0) && approvalsAwaitReceipt(db) && <p className="text-table text-pretty text-muted-foreground">Answers from a bid join this list when its receipt is recorded.</p>}
+      {lists && awaiting.length > 0 && <p className="text-table text-pretty text-muted-foreground">Answers from a bid join this list when its receipt is recorded.</p>}
       <OthersApprovals batches={batches} summaries={batches.map((b) => batchSummary(b.items))} confirm={confirmCarried} />
       {waiting && !canWrite ? (
         <WhoCan action="app/content/actions.ts decideInboxCandidate" act="add these answers to the library, update entries with them or dismiss them" />
@@ -96,8 +103,19 @@ export default async function LibraryInboxPage() {
         <EmptyState icon={Inbox} hue="orchid"
           variant="panel"
           title="Nothing waiting"
-          body="Answers show here after a bid's receipt is recorded or an expert replies. The next draft can then start from them."
-          action={<TextLink href="/content">Open the Library</TextLink>}
+          body={
+            <>
+              {FROM_RFPS_SENTENCE}
+              {next && (
+                <>
+                  {" "}
+                  {next.name} has {countLocale(next.approved, "approved answer")} that {next.approved === 1 ? "joins" : "join"} when its receipt is recorded
+                  {moreNext.length > 0 ? `, and ${countLocale(moreNext.length, "more bid")} ${moreNext.length === 1 ? "waits" : "wait"} the same way.` : "."}
+                </>
+              )}
+            </>
+          }
+          action={next && canWrite ? <TextLink href={`/rfps/${next.rfp_id}/submission`}>Record the receipt</TextLink> : undefined}
         />
       )}
       <TakenFromRfps taken={taken} undo={undoCarried} setOwner={assignOwner} canWrite={canWrite} />

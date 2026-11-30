@@ -7,7 +7,7 @@ import { contentHash } from "@/lib/retrieve/import";
 import { railCounts } from "@/lib/shell/counts";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";
-import { approvalsAwaitReceipt, approvedCandidate, decideCandidate, issuerNamedIn, libraryInbox, openClaimFlags, readInboxMatches, type InboxJudge } from "./inbox";
+import { approvalsAwaitingReceipt, approvedCandidate, decideCandidate, issuerNamedIn, libraryInbox, openClaimFlags, readInboxMatches, type InboxJudge } from "./inbox";
 import { libraryStamp } from "./fingerprint";
 import { setRefreshScheduler, type Step } from "./held-matches";
 import { promoteContentItem } from "@/lib/domain/trust";
@@ -109,18 +109,42 @@ describe("libraryInbox", () => {
   it("D-566: an answer approved while the bid is drafted waits for the receipt, and the page says so", () => {
     const db = openDb(":memory:");
     const s = seed(db);
-    expect(approvalsAwaitReceipt(db)).toBe(false);
+    expect(approvalsAwaitingReceipt(db)).toEqual([]);
     const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Pima County collections", issuer_name: "Pima County", line_of_business: "ARM" }).returning().get();
     const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: "Describe your call center hours.", normalized_requirement: "describe your call center hours.", category: "service" }).returning().get();
     const hours = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Agents answer calls from eight in the morning to eight at night, Monday through Saturday, all year.", status: "approved", owner_approved_by: "nikki.parker", owner_approved_at: "2026-09-24T15:00:00Z" }).returning().get();
     const id = `response_item:${hours.response_item_id}`;
     expect(libraryInbox(db).open.some((c) => c.id === id)).toBe(false);
-    expect(approvalsAwaitReceipt(db)).toBe(true);
+    expect(approvalsAwaitingReceipt(db)).toMatchObject([{ rfp_id: rfp.rfp_id, approved: 1, receipt_next: false }]);
     ship(db, rfp.rfp_id, [hours.response_item_id]);
     expect(libraryInbox(db).open.some((c) => c.id === id)).toBe(true);
-    expect(approvalsAwaitReceipt(db)).toBe(false);
+    expect(approvalsAwaitingReceipt(db)).toEqual([]);
     // An expert's answer is not a drafting approval: it is still offered without a receipt.
     expect(libraryInbox(db).open.some((c) => c.id === `sme_question:${s.smeQ.sme_question_id}`)).toBe(true);
+  });
+
+  it("D-581: names the bid whose receipt is the next step, soonest due first, and only that kind", () => {
+    const db = openDb(":memory:");
+    seed(db);
+    const now = new Date("2026-10-10T12:00:00Z");
+    const bid = (name: string, due: string, approved: boolean) => {
+      const rfp = db.insert(rfp_opportunities).values({ rfp_name: `${name} RFP 7-01`, issuer_name: name, line_of_business: "ARM", submission_deadline: due, lifecycle_state: "drafting" }).returning().get();
+      const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: "Describe your hours.", normalized_requirement: "describe your hours.", category: "service" }).returning().get();
+      const a = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Agents answer calls six days a week.", status: approved ? "approved" : "drafted" }).returning().get();
+      return { rfp, a };
+    };
+    const later = bid("Brookfield Water", "2026-10-01T17:00:00Z", true);
+    const sooner = bid("Ashgrove Transit", "2026-09-28T17:00:00Z", true);
+    const ahead = bid("Cedar Ridge Power", "2026-11-20T17:00:00Z", true);
+    bid("Dunmore Library", "2026-09-01T17:00:00Z", false);
+    const waiting = approvalsAwaitingReceipt(db, now);
+    expect(waiting.map((w) => [w.rfp_id, w.receipt_next])).toEqual([
+      [sooner.rfp.rfp_id, true],
+      [later.rfp.rfp_id, true],
+      [ahead.rfp.rfp_id, false],
+    ]);
+    ship(db, sooner.rfp.rfp_id, [sooner.a.response_item_id]);
+    expect(approvalsAwaitingReceipt(db, now).filter((w) => w.receipt_next).map((w) => w.rfp_id)).toEqual([later.rfp.rfp_id]);
   });
 
   it("D-566: a version made after the receipt does not hide the version that was sent", () => {
