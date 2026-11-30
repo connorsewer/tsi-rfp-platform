@@ -16,7 +16,7 @@ import { headingPaths, inDocumentOrder } from "@/lib/extract/outline";
 import { fileOfRows } from "@/lib/extract/list-confirm";
 import { sectionGates } from "@/lib/review/section-gate";
 import { isApprovedStatus } from "@/lib/review/approved";
-import { rowNamer } from "@/lib/extract/row-name";
+import { rowName, rowNamer } from "@/lib/extract/row-name";
 
 /**
  * D-030. The compliance matrix: every mandatory requirement and required document, where it
@@ -203,7 +203,7 @@ export function confirmInstruction(db: Db, input: { rfp_id: string; requirement_
     metadata: { label: r.source_label },
   });
   db.update(requirements).set({ status: "complete" }).where(eq(requirements.requirement_id, r.requirement_id)).run();
-  return { ok: true, message: `${r.source_label ?? "Requirement"} confirmed.` };
+  return { ok: true, message: `${rowName(db, r.requirement_id) ?? "That row"} confirmed.` };
 }
 
 /** The matrix as a workbook: one sheet, the columns a solicitation's own matrix usually has. */

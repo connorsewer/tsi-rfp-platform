@@ -1,6 +1,7 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { document_passages, requirements } from "@/lib/domain/schema";
+import { REMOVED_STATUS } from "@/lib/extract/outline";
 
 /**
  * A questionnaire's "1.10" read as the number 1.1 (an older import, or a sheet stored it as a
@@ -23,10 +24,11 @@ export function restoreLabels(labels: string[]): Map<string, string> {
 
 /** The restored label for any requirement of one RFP; null stays null. */
 export function labelFixer(db: Db, rfp_id: string): <T extends string | null>(label: T) => T {
+  // Live rows only, as the Requirements page and row-name.ts restore them (D-585), so a label reads one way everywhere.
   const labels = db
     .select({ label: requirements.source_label })
     .from(requirements)
-    .where(eq(requirements.rfp_id, rfp_id))
+    .where(and(eq(requirements.rfp_id, rfp_id), ne(requirements.status, REMOVED_STATUS)))
     .all()
     .map((r) => r.label)
     .filter((l): l is string => !!l);

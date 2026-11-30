@@ -33,7 +33,8 @@ type Form = typeof required_artifacts.$inferSelect;
 const meta = (e: WorkflowEventRow) => (e.metadata ?? {}) as Record<string, unknown>;
 
 /** D-585: a requirement as the page names it. Read only when an undo says no, so a batch that goes back names nothing. */
-const named = (db: Db, r: Pick<Requirement, "requirement_id"> | undefined) => (r && rowName(db, r.requirement_id)) ?? "That requirement";
+// A row deleted since is named by the label the event kept, as the other Undo paths do.
+const named = (db: Db, r: Pick<Requirement, "requirement_id" | "source_label"> | undefined) => (r && (rowName(db, r.requirement_id) ?? r.source_label)) || "That requirement";
 const formNamed = (e: WorkflowEventRow, a?: Pick<Form, "name">) => `“${a?.name ?? (typeof meta(e).artifact === "string" ? meta(e).artifact : "That form")}”`;
 
 const stays = (name: string): Reversal => ({ ok: false, why: `${name} has changed since, so it stays as it is now.` });

@@ -117,6 +117,21 @@ export function rowName(db: Reader, requirement_id: string): RowName | null {
 }
 
 /**
+ * D-585. A namer for rows read one at a time across a run, such as an Undo over many answers: each RFP's rows
+ * are read once, the first time one of its rows is named. Null for a row that isn't there.
+ */
+export function rowNamers(db: Reader): (requirement_id: string) => RowName | null {
+  const byRfp = new Map<string, (row: string) => RowName>();
+  return (requirement_id) => {
+    const r = db.select({ rfp_id: requirements.rfp_id }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get();
+    if (!r) return null;
+    let named = byRfp.get(r.rfp_id);
+    if (!named) byRfp.set(r.rfp_id, (named = rowNamer(db, r.rfp_id)));
+    return named(requirement_id);
+  };
+}
+
+/**
  * D-585. The names of rows that may come from several RFPs (the Library inbox, carry, Insights):
  * one read of the ids' RFPs and one of their rows, however many ids there are.
  */

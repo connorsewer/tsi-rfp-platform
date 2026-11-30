@@ -500,7 +500,7 @@ export function removeRequirement(db: Db, input: Via & { rfp_id: string; require
     });
     return gate;
   });
-  return { ok: true, message: `${r.source_label ?? "Question"} removed.${gate ? GATE_WENT : ""}` };
+  return { ok: true, message: `${rowName(db, r.requirement_id) ?? "That row"} removed.${gate ? GATE_WENT : ""}` };
 }
 
 /**
