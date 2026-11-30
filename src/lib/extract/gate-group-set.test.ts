@@ -5,7 +5,7 @@ import * as S from "@/lib/domain/schema";
 import { activeDepartments } from "@/lib/people/departments";
 import { changeRequirementCategories } from "./edit";
 import { markGate, personGatedRows } from "./gate-mark";
-import { reverseGateGroup, setGateGroups } from "./gate-group-set";
+import { reverseGateGroup, setGateGroups, undoGateGroups } from "./gate-group-set";
 import { exportGates } from "./gates-export";
 import { gateGroupPreview } from "./requirement-previews";
 
@@ -57,6 +57,33 @@ describe("one group per gate (D-584)", () => {
     const back = reverseGateGroup(db, events[0]!, { principal: { actor_id: "writer.one", correlation_id: "undo", via: "page" } as never, undoes_turn: "t" });
     expect(back.ok).toBe(true);
     expect(cell(db, rfp_id, "2")).toBe("IT (suggested)");
+  });
+
+  it("Undo on the toast puts back who chose the group before, and leaves a gate changed since as it is now", () => {
+    const { db, rfp_id, a, b, dept } = setup();
+    db.insert(S.people).values([{ person_id: "writer.two", name: "Writer Two" }]).run();
+    markGate(db, { rfp_id, requirement_id: a.requirement_id, actor_id: "writer.one", department_id: dept("finance").department_id });
+    markGate(db, { rfp_id, requirement_id: b.requirement_id, actor_id: "writer.one", department_id: dept("finance").department_id });
+    const before = gate(db, a.requirement_id);
+    const ids = [before.gate_id, gate(db, b.requirement_id).gate_id];
+    const r = setGateGroups(db, { rfp_id, gate_ids: ids, department_id: dept("it").department_id, actor_id: "writer.two" });
+    if (!r.ok) throw new Error(r.message);
+    // Someone else moves gate b again before Undo: that choice stays.
+    setGateGroups(db, { rfp_id, gate_ids: [ids[1]!], department_id: dept("hr").department_id, actor_id: "writer.one" });
+    const principal = { actor_id: "writer.two", correlation_id: "undo", via: "page" } as never;
+    expect(undoGateGroups(db, principal, { rfp_id, batch: r.batch })).toMatchObject({ ok: true, message: "1 gate has its group back. 1 gate changed since, so it stays as it is now." });
+    expect(gate(db, a.requirement_id)).toMatchObject({ department_id: dept("finance").department_id, department_set_by: "writer.one", department_set_at: before.department_set_at });
+    expect(gate(db, b.requirement_id).department_id).toBe(dept("hr").department_id);
+    expect(undoGateGroups(db, principal, { rfp_id, batch: "someone-else" })).toMatchObject({ ok: false });
+  });
+
+  it("does not count a gate recorded Not a gate as already in the group", () => {
+    const { db, rfp_id, a, b, dept } = setup();
+    markGate(db, { rfp_id, requirement_id: a.requirement_id, actor_id: "writer.one" });
+    markGate(db, { rfp_id, requirement_id: b.requirement_id, actor_id: "writer.one" });
+    db.update(S.requirement_gates).set({ final_disposition: "not_a_gate" }).where(eq(S.requirement_gates.requirement_id, b.requirement_id)).run();
+    const r = setGateGroups(db, { rfp_id, gate_ids: [gate(db, a.requirement_id).gate_id, gate(db, b.requirement_id).gate_id], department_id: dept("it").department_id, actor_id: "writer.one" });
+    expect(r.ok && r.message).toBe("Group IT for 1 gate. 1 was left as it was: removed, or recorded Not a gate.");
   });
 
   it("keeps an archived group by name and refuses it as a new choice", () => {

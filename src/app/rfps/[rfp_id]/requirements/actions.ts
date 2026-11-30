@@ -72,6 +72,7 @@ export const markGateAction = serverAction("gate_add", (rfp_id: string, formData
 
 /** D-584: the group that answers the picked gates; an empty department puts Signet's suggestion back. */
 export const setGateGroupAction = serverAction("gate_set_group", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_ids: field(formData, "gate_ids").split(",").filter(Boolean), department_id: field(formData, "department_id") || null }));
+export const undoGateGroupAction = serverAction("gate_set_group_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 
 /** D-235, D-302: open gates to the person picked, on their one link. The ids come comma-separated in `requirement_ids`. */
 export const askGateExpertsAction = serverAction("gate_ask_experts", (rfp_id: string, formData: FormData) => ({

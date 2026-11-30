@@ -49,6 +49,7 @@ export const ACT_PAGE: Record<string, string> = {
   // Upload-to-draft P2b-2: Undo of marking the suggested gates, on Start, Today or the Gates filter.
   gate_record_suggested: "/rfps/[rfp_id]/requirements",
   gate_record_suggested_undo: "/rfps/[rfp_id]/requirements",
+  gate_set_group_undo: "/rfps/[rfp_id]/requirements",
   requirement_move_undo: "/rfps/[rfp_id]/requirements",
   // D-575: Undo on the toast after a format change, on Draft › Proposal (Ask has no view of that page, so Draft's).
   set_document_format_undo: "/rfps/[rfp_id]/drafting",

@@ -32,8 +32,8 @@ const gatesWord = (n: number, open: boolean, group: ExpertGroup | null, words: G
  * not a send, so nothing here marks a gate as asked.
  */
 export function ExportGates({ rfpId, rows, file, actorName, acts, departmentKey }: { rfpId: string; rows: readonly RequirementView[]; file: string | null; actorName: string; acts: GatesExportActs; /** D-578: a department's key, so a department chosen as a row's Expert decides its gate's group. */ departmentKey?: (department_id: string) => string | null | undefined }) {
-  const gates = useMemo(() => gatesOf(rows, departmentKey), [rows, departmentKey]);
   const words = acts.words ?? GROUP_WORDS;
+  const gates = useMemo(() => gatesOf(rows, departmentKey, words), [rows, departmentKey, words]);
   const [open, setOpen] = useState(false);
   const [group, setGroup] = useState<ExpertGroup | "all">("all");
   const [onlyOpen, setOnlyOpen] = useState(true);

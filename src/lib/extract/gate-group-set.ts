@@ -1,12 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
-import { reverses, type Reverser } from "@/lib/actions/reverse";
+import type { Principal } from "@/lib/actions/principal";
+import { alreadyReversed, reverses, type Reverser } from "@/lib/actions/reverse";
 import { closedRefusal } from "@/lib/draft/draft";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent, type WorkflowEventRow } from "@/lib/domain/events";
-import { departments, requirement_gates, requirements } from "@/lib/domain/schema";
+import { departments, requirement_gates, requirements, workflow_events } from "@/lib/domain/schema";
 import { txDb, type Tx } from "@/lib/domain/tx";
+import { REMOVED_STATUS } from "./outline";
 
 /**
  * D-584. A gate's group: one department on People, chosen by a person. Only a person's choice is stored
@@ -17,6 +19,9 @@ import { txDb, type Tx } from "@/lib/domain/tx";
 
 type Writer = Db | Tx;
 type Gate = typeof requirement_gates.$inferSelect;
+/** The prefix of a Change group press's batch id, so the toast's Undo takes back only such a press. */
+const GROUP_BATCH = "gate-group";
+
 export type GroupSetResult = { ok: true; message: string; changed: number; batch: string } | { ok: false; message: string };
 
 /** An active department a person can choose, or why not. */
@@ -65,47 +70,36 @@ export function setGateGroups(db: Db, input: { rfp_id: string; gate_ids: readonl
   if (typeof dept === "string") return { ok: false, message: dept };
   const gates = db.select().from(requirement_gates).where(and(eq(requirement_gates.rfp_id, input.rfp_id), inArray(requirement_gates.gate_id, ids))).all();
   if (gates.length !== ids.length) return { ok: false, message: "A selected gate is no longer on this RFP. Reload and try again." };
+  // A gate on a removed row, or one recorded Not a gate, is left alone; only a gate already in the group counts as "already".
   const live = new Set(
     db
-      .select({ id: requirements.requirement_id })
+      .select({ id: requirements.requirement_id, status: requirements.status })
       .from(requirements)
       .where(inArray(requirements.requirement_id, gates.map((g) => g.requirement_id)))
       .all()
+      .filter((r) => r.status !== REMOVED_STATUS)
       .map((r) => r.id),
   );
-  const change = gates.filter((g) => live.has(g.requirement_id) && g.final_disposition !== "not_a_gate" && (g.department_id ?? null) !== (dept?.department_id ?? null));
-  const batch = randomUUID();
+  const open = gates.filter((g) => live.has(g.requirement_id) && g.final_disposition !== "not_a_gate");
+  const change = open.filter((g) => (g.department_id ?? null) !== (dept?.department_id ?? null));
+  const batch = `${GROUP_BATCH}-${randomUUID()}`;
   if (change.length)
     db.transaction((tx) => {
       for (const g of change) writeGateGroup(txDb(tx), g, dept?.department_id ?? null, { actor_id: input.actor_id, correlation_id: batch });
     });
   const n = change.length;
   const gatesWord = (k: number) => `${k} ${k === 1 ? "gate" : "gates"}`;
-  const same = ids.length - n;
+  const same = open.length - n;
+  const skipped = ids.length - open.length;
+  const skippedWords = skipped ? ` ${skipped} ${skipped === 1 ? "was" : "were"} left as ${skipped === 1 ? "it was" : "they were"}: removed, or recorded Not a gate.` : "";
   const message = !dept
     ? `${gatesWord(n)} back to Signet's suggestion.`
     : n === 0
-      ? `${ids.length === 1 ? "The gate is" : `All ${ids.length} gates are`} in ${dept.name} already.`
+      ? same
+        ? `${same === 1 ? "The gate is" : `All ${same} gates are`} in ${dept.name} already.`
+        : "No gate changed."
       : `Group ${dept.name} for ${gatesWord(n)}.${same ? ` ${same} ${same === 1 ? "was" : "were"} in ${dept.name} already.` : ""}`;
-  return { ok: true, message, changed: n, batch };
-}
-
-/** Gates whose group a person chose, for Read again: a row someone chose a group on is a row someone worked on. */
-export function groupChosenRows(db: Db, rfp_id: string): string[] {
-  return db
-    .select({ req: requirement_gates.requirement_id, by: requirement_gates.department_set_by })
-    .from(requirement_gates)
-    .where(eq(requirement_gates.rfp_id, rfp_id))
-    .all()
-    .filter((g) => !!g.by)
-    .map((g) => g.req);
-}
-
-/** Active departments a gate's group can be, in People's order. */
-export function groupChoices(db: Db): Array<{ department_id: string; key: string | null; name: string }> {
-  return db.select({ department_id: departments.department_id, key: departments.key, name: departments.name, sort: departments.sort }).from(departments).where(isNull(departments.archived_at)).all()
-    .sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name))
-    .map(({ sort: _s, ...d }) => d);
+  return { ok: true, message: message + skippedWords, changed: n, batch };
 }
 
 type Side = { department_id: string | null; department_set_by: string | null; department_set_at: string | null };
@@ -130,3 +124,33 @@ export const reverseGateGroup: Reverser = (db, e, by) => {
   });
   return { ok: true };
 };
+
+/**
+ * The page's Undo on Change group's toast: each gate of the press goes back through its own event, so who chose the
+ * group before, and when, comes back too. A gate whose group changed since stays as it is now; the rest still go back.
+ */
+export function undoGateGroups(db: Db, principal: Principal, input: { rfp_id: string; batch: string }): { ok: true; message: string } | { ok: false; message: string } {
+  if (!input.batch.startsWith(`${GROUP_BATCH}-`)) return { ok: false, message: "That is not a Change group press. Undo it where it was made." };
+  const events = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.correlation_id, input.batch), eq(workflow_events.event_type, "requirement_gate.group_set")))
+    .orderBy(sql`${workflow_events.sequence} desc`)
+    .all()
+    .filter((e) => !alreadyReversed(db, input.rfp_id, e.event_id));
+  if (!events.length) return { ok: false, message: "Those groups are already back as they were." };
+  let back = 0;
+  let why = "";
+  db.transaction(() => {
+    for (const e of events) {
+      const r = reverseGateGroup(db, e, { principal, undoes_turn: input.batch, reason: "Undo on the Change group press put this back." });
+      if (r.ok) back++;
+      else why ||= r.why;
+    }
+  });
+  if (!back) return { ok: false, message: why || "Those groups were changed since, so they stay as they are now." };
+  const kept = events.length - back;
+  const got = (k: number) => (k === 1 ? "1 gate has its group back." : `${k} gates have their groups back.`);
+  const stay = (k: number) => (k === 1 ? "1 gate changed since, so it stays as it is now." : `${k} gates changed since, so they stay as they are now.`);
+  return { ok: true, message: kept ? `${got(back)} ${stay(kept)}` : back === 1 ? "The gate's group is back." : got(back) };
+}

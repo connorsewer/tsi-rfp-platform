@@ -582,7 +582,7 @@ export function gateGroupPreview(db: Db, i: { rfp_id: string; gate_ids: string[]
   const found = [...new Set(i.gate_ids)].map((id) => gateWithRow(db, i.rfp_id, id));
   if (!found.length || found.some((f) => !f)) return nope("A selected gate is no longer on this RFP. Reload and try again.");
   const all = found as Array<{ g: typeof requirement_gates.$inferSelect; r: Requirement }>;
-  const moving = all.filter(({ g }) => g.final_disposition !== "not_a_gate" && (g.department_id ?? null) !== (dept?.department_id ?? null));
+  const moving = all.filter(({ g, r }) => r.status !== REMOVED_STATUS && g.final_disposition !== "not_a_gate" && (g.department_id ?? null) !== (dept?.department_id ?? null));
   if (!moving.length) return nope(dept ? `Nothing changed: ${all.length === 1 ? "it is" : "they are"} in ${dept.name} already.` : "Nothing changed: nobody chose a group for these gates.");
   const who = moving.length === 1 ? `the gate on ${named(moving[0]!.r)}` : count(moving.length, "gate");
   return {

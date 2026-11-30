@@ -140,6 +140,8 @@ export interface EditActs {
   unmarkGate?: Act;
   /** D-584: the group that answers the picked gates. */
   setGroup?: Act;
+  /** D-584: the Undo on Change group's toast, the whole press at once. */
+  unsetGroup?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>;
   /** D-235: open gates to the experts who own their rows, one link per person. */
   askExperts?: GateAskAct;
   /** D-409: open gates to a whole department. */
@@ -309,12 +311,12 @@ type GroupWordsOf = { name: string; state: "chosen" | "archived" | "suggested" }
  * D-584 (Design): the gate's group in the row's pane. "Group: Finance · chosen by Nikki Parker, Nov 30 · Change", or
  * "Group: IT, suggested by Signet · Choose", with Signet's reason under it once.
  */
-function GroupLine({ rfpId, row, departments, zone, mark, setGroup }: { rfpId: string; row: RequirementView; departments: ReadonlyArray<{ id: string; name: string; key?: string | null }>; zone: string; mark?: Act; setGroup?: Act }) {
+function GroupLine({ rfpId, row, departments, zone, mark, setGroup, unsetGroup }: { rfpId: string; row: RequirementView; departments: ReadonlyArray<{ id: string; name: string; key?: string | null }>; zone: string; mark?: Act; setGroup?: Act; unsetGroup?: EditActs["unsetGroup"] }) {
   const gate = row.gate!;
   const keyOf = (id: string) => departments.find((d) => d.id === id)?.key;
   const g = gateGroupWords(row, groupWordsFrom(departments), keyOf);
   const choose = setGroup && mark ? (
-    <GatesFor rfpId={rfpId} label={g.state === "suggested" ? "Choose" : "Change"} variant="ghost" gateable={[]} gated={[{ id: row.id, name: row.label, gate_id: gate.gate_id, group_id: gate.group?.department_id ?? null, removable: false }]} groups={departments.map((d) => ({ id: d.id, name: d.name }))} mark={mark} setGroup={setGroup} />
+    <GatesFor rfpId={rfpId} label={g.state === "suggested" ? "Choose" : "Change"} variant="ghost" gateable={[]} gated={[{ id: row.id, name: row.label, gate_id: gate.gate_id, group_id: gate.group?.department_id ?? null, removable: false }]} groups={departments.map((d) => ({ id: d.id, name: d.name }))} mark={mark} setGroup={setGroup} unsetGroup={unsetGroup} />
   ) : null;
   return (
     <div className="flex flex-col gap-0.5">
@@ -1011,7 +1013,7 @@ export function RequirementsView({
             {pickedOwnable.length > 0 && edit.expert && <ExpertForPicked rfpId={rfpId} ids={pickedOwnable} people={people} departments={departments ?? []} set={edit.expert} onDone={() => setPicked(new Set())} />}
             {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} people={people} ask={edit.askExperts} departments={departments} sendDepartment={edit.sendDepartment} onDone={() => setPicked(new Set())} />}
             {/* D-584: every gate act for the picked rows in one menu; Make gates asks which group answers them. */}
-            {edit.markGate && (gateableForMenu.length > 0 || gatedForMenu.length > 0) && <GatesFor rfpId={rfpId} gateable={gateableForMenu} gated={gatedForMenu} groups={groupChoices} mark={edit.markGate} unmark={edit.unmarkGate} setGroup={edit.setGroup} onDone={() => setPicked(new Set())} />}
+            {edit.markGate && (gateableForMenu.length > 0 || gatedForMenu.length > 0) && <GatesFor rfpId={rfpId} gateable={gateableForMenu} gated={gatedForMenu} groups={groupChoices} mark={edit.markGate} unmark={edit.unmarkGate} setGroup={edit.setGroup} unsetGroup={edit.unsetGroup} onDone={() => setPicked(new Set())} />}
             {/* D-535: one order at every width, the primary last. A narrow bar wraps rather than hiding an act. */}
             <PickedMore rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} gates={pickedOpenGates} move={edit.moveRows} unmove={edit.unmoveRows} join={edit.joinRows} unjoin={edit.unjoinRows} oneGate={edit.oneGate} separate={edit.separateGates} onDone={() => setPicked(new Set())} />
             <MarkPicked rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level, mandatory: r.mandatory, category: r.category }))} change={edit.kinds} setLevels={edit.levels} setCategories={edit.categories} onDone={() => setPicked(new Set())} />
@@ -1457,7 +1459,7 @@ function Detail({
               </p>
             ))}
           {/* D-584: a gate's group, who chose it, and Change; or Signet's suggestion and Choose. */}
-          {row.gate && row.gate.disposition !== "not_a_gate" && <GroupLine rfpId={rfpId} row={row} departments={departments ?? []} zone={zone} mark={edit?.markGate} setGroup={edit?.setGroup} />}
+          {row.gate && row.gate.disposition !== "not_a_gate" && <GroupLine rfpId={rfpId} row={row} departments={departments ?? []} zone={zone} mark={edit?.markGate} setGroup={edit?.setGroup} unsetGroup={edit?.unsetGroup} />}
           <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} picked={placePicked} />
           <PrintLine rfpId={rfpId} row={row} set={edit?.printHeading} />
           <QuestionPrintLine rfpId={rfpId} row={row} set={edit?.printQuestion} />

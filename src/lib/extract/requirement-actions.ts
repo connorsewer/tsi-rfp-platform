@@ -20,7 +20,7 @@ import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./
 import { addPassageRow } from "./add-passage";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, unmarkGate } from "./gate-mark";
-import { setGateGroups } from "./gate-group-set";
+import { setGateGroups, undoGateGroups } from "./gate-group-set";
 import { makeOneGate, separateGates } from "./gate-group";
 import { decideGate, type GateFinalDisposition } from "./gates";
 import { recordSuggestedGates, unrecordSuggestedGates } from "./gate-suggested";
@@ -245,6 +245,18 @@ export const REQUIREMENT_ACTIONS = {
     undo: "none",
     input: z.object({ rfp_id, batch: z.string().min(1) }),
     run: (i, { db, principal }) => undoSetDestinations(db, principal, i),
+  }),
+
+  /** D-584: the page's Undo on Change group's toast, the whole press at once; Ask's Undo this turn reverses each gate through its event. */
+  gate_set_group_undo: defineAction({
+    name: "gate_set_group_undo",
+    title: "Undo a Change group on several gates",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    run: (i, { db, principal }) => undoGateGroups(db, principal, i),
   }),
 
   /** D-261: how a heading prints in the Word response; null hands it back to the suggestion. */

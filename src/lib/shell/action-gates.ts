@@ -347,6 +347,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     undoConfirmPlacesAction: ["writer"],
     setDestinationAction: ["writer"],
     setGateGroupAction: ["writer"],
+    undoGateGroupAction: ["writer"],
     setRowDestinationsAction: ["writer"],
     undoRowDestinationsAction: ["writer"],
     setHeadingPrintAction: ["writer"],

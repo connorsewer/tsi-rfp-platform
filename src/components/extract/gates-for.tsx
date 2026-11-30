@@ -10,7 +10,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 import { groupTally, madeGatesWords } from "@/lib/extract/expert-groups";
 import { cn } from "@/lib/utils";
 
-type Act = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; gate_id?: string; reopened?: boolean }>;
+type Act = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; gate_id?: string; reopened?: boolean; batch?: string; changed?: number }>;
+type Unset = (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>;
 
 export type GroupChoice = { id: string; name: string };
 /** A picked row that is not a gate yet, with the group Signet suggests for it. */
@@ -25,7 +26,7 @@ const ITEM = "min-h-9 pointer-coarse:min-h-11";
  * them, Signet's suggestion first; one press on a group makes the gates in that group, under the person's name, with one
  * Undo. Rows that are gates already: Change group and Remove gates. Never a dialog: Nikki makes gates all day.
  */
-export function GatesFor({ rfpId, gateable, gated, groups, mark, unmark, setGroup, onDone, label, variant = "outline" }: { rfpId: string; gateable: GateableRow[]; gated: GatedRow[]; groups: GroupChoice[]; mark: Act; unmark?: Act; setGroup?: Act; onDone?: () => void; /** The trigger's words; "Gates for N" on the bar. */ label?: string; variant?: "outline" | "ghost" }) {
+export function GatesFor({ rfpId, gateable, gated, groups, mark, unmark, setGroup, unsetGroup, onDone, label, variant = "outline" }: { rfpId: string; gateable: GateableRow[]; gated: GatedRow[]; groups: GroupChoice[]; mark: Act; unmark?: Act; setGroup?: Act; /** The Undo on Change group's toast: the server puts each gate back through its own event. */ unsetGroup?: Unset; onDone?: () => void; /** The trigger's words; "Gates for N" on the bar. */ label?: string; variant?: "outline" | "ghost" }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const { offer } = useUndo();
@@ -73,28 +74,17 @@ export function GatesFor({ rfpId, gateable, gated, groups, mark, unmark, setGrou
     });
   };
 
-  /** Change the group of the gates already made; Undo puts each back to what it had. */
+  /** Change the group of the gates already made; Undo puts each back, with who chose it before, through the server. */
   const change = (to: GroupChoice) => {
     if (pending || !setGroup) return;
-    const moving = gated.filter((g) => g.group_id !== to.id);
     start(async () => {
       const fd = new FormData();
       fd.set("gate_ids", gated.map((g) => g.gate_id).join(","));
       fd.set("department_id", to.id);
       const res = await setGroup(rfpId, fd);
       if (!res.ok) return void toast.error(res.message);
-      const back = async () => {
-        const byWas = Map.groupBy(moving, (g) => g.group_id ?? "");
-        for (const [was, list] of byWas) {
-          const b = new FormData();
-          b.set("gate_ids", list.map((g) => g.gate_id).join(","));
-          b.set("department_id", was);
-          const r = await setGroup(rfpId, b);
-          if (!r.ok) return { ok: false, message: r.message };
-        }
-        return { ok: true, message: moving.length === 1 ? "The gate's group is back." : `${moving.length} gates have their groups back.` };
-      };
-      if (moving.length) offer({ message: res.message, undo: back });
+      const batch = res.batch;
+      if (unsetGroup && batch && res.changed) offer({ message: res.message, undo: () => unsetGroup(rfpId, batch) });
       else toast(res.message);
       onDone?.();
     });
