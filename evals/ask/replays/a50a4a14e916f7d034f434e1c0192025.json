@@ -1,0 +1,77 @@
+{
+ "key": "a50a4a14e916f7d034f434e1c0192025",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_041e1cced6dee744006b0a7b910a5087d1b15b54fe016f713a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_041e1cced6dee744006b0a7b910a5087d1b15b54fe016f713a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_041e1cced6dee744006b0a7b910a5087d1b15b54fe016f713a",
+   "delta": "Press the card to update three library answers to match the Facts list, including changing the SOC 2 wording from a certification to a report. The changes will be saved as new versions only after you press it. [[/content/facts]][[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_041e1cced6dee744006b0a7b910a5087d1b15b54fe016f713a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_041e1cced6dee744006b0a7b910a5087d1b15b54fe016f713a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14986,
+     "noCache": 3,
+     "cacheRead": 14722,
+     "cacheWrite": 261
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14986,
+     "input_tokens_details": {
+      "cache_write_tokens": 261,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 261
+      },
+      "cached_tokens": 14722
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15063
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_041e1cced6dee744006b0a7b904d5087d186510d27929ec2b6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

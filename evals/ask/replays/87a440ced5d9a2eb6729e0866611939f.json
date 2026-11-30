@@ -1,0 +1,77 @@
+{
+ "key": "87a440ced5d9a2eb6729e0866611939f",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a114b5b3e3ccd90006b0a7a9882d487d1aa63d9878fe6e81d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a114b5b3e3ccd90006b0a7a9882d487d1aa63d9878fe6e81d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a114b5b3e3ccd90006b0a7a9882d487d1aa63d9878fe6e81d",
+   "delta": "Addendum 1 asks for a **$25,000 bid bond** with each proposal. It says the bond must be issued by a surety licensed in the State and payable to Riverbend County. This wording was read from a scan and has **not been checked against the page**, so please verify the amount and terms before treating them as final. [[⟨id:20⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a114b5b3e3ccd90006b0a7a9882d487d1aa63d9878fe6e81d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a114b5b3e3ccd90006b0a7a9882d487d1aa63d9878fe6e81d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7279,
+     "noCache": 3,
+     "cacheRead": 5949,
+     "cacheWrite": 1327
+    },
+    "outputTokens": {
+     "total": 103,
+     "text": 103,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7279,
+     "input_tokens_details": {
+      "cache_write_tokens": 1327,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1327
+      },
+      "cached_tokens": 5949
+     },
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7382
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a114b5b3e3ccd90006b0a7a97e77887d1bd0fd7715fe5b7fd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

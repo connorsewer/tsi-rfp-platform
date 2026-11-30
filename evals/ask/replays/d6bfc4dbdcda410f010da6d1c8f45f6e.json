@@ -1,0 +1,77 @@
+{
+ "key": "d6bfc4dbdcda410f010da6d1c8f45f6e",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cd67a756bb44d3f006b0a7c615c8887d1bb096374b826bced",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd67a756bb44d3f006b0a7c615c8887d1bb096374b826bced",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cd67a756bb44d3f006b0a7c615c8887d1bb096374b826bced",
+   "delta": "Two of your library answers are listed as sent in past bids: **cease and desist requests** and **consumer disputes**. The queue shows both in bids to Maricopa County and Duke Energy. [[⟨id:2⟩]][[⟨id:3⟩]]\n\nYou confirm them yourself on **To review**. Tick the entries you want to approve, then press **Confirm** in the band at the top of the queue. This records the approval under your name. [[/content/review?v=sent]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cd67a756bb44d3f006b0a7c615c8887d1bb096374b826bced",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd67a756bb44d3f006b0a7c615c8887d1bb096374b826bced",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6159,
+     "noCache": 3,
+     "cacheRead": 5950,
+     "cacheWrite": 206
+    },
+    "outputTokens": {
+     "total": 148,
+     "text": 148,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6159,
+     "input_tokens_details": {
+      "cache_write_tokens": 206,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 206
+      },
+      "cached_tokens": 5950
+     },
+     "output_tokens": 148,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6307
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cd67a756bb44d3f006b0a7c608b7887d1bc6b0fd3d744f805",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

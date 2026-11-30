@@ -1,0 +1,77 @@
+{
+ "key": "422a8532470568b4100ca962a98f2f2d",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04e21627987098ef006b0a7b2762a887d1966827e962f6866c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04e21627987098ef006b0a7b2762a887d1966827e962f6866c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04e21627987098ef006b0a7b2762a887d1966827e962f6866c",
+   "delta": "Go to **Export** and press **Download branded .docx**. It downloads the proposal in Word, including the cover, letter, executive summary and answers. [[/rfps/⟨id:1⟩/export]]\n\nThis RFP is still in Draft, with five questions not drafted. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04e21627987098ef006b0a7b2762a887d1966827e962f6866c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04e21627987098ef006b0a7b2762a887d1966827e962f6866c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21612,
+     "noCache": 3,
+     "cacheRead": 21378,
+     "cacheWrite": 231
+    },
+    "outputTokens": {
+     "total": 117,
+     "text": 117,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21612,
+     "input_tokens_details": {
+      "cache_write_tokens": 231,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 231
+      },
+      "cached_tokens": 21378
+     },
+     "output_tokens": 117,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21729
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04e21627987098ef006b0a7b26462c87d1848ff19dc86615f6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "4601846456dde143c6c7711016b4fc99",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0593096fedc82a98006b0b81d8456887d182abcb5994270d78",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0593096fedc82a98006b0b81d8456887d182abcb5994270d78",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0593096fedc82a98006b0b81d8456887d182abcb5994270d78",
+   "delta": "The card will let you approve version 1 of answer #46 under your name. Approval has **not** been recorded. The answer is flagged because its 30% recovery guarantee expands a promise, so please review that claim before pressing the card. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0593096fedc82a98006b0b81d8456887d182abcb5994270d78",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0593096fedc82a98006b0b81d8456887d182abcb5994270d78",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20511,
+     "noCache": 3,
+     "cacheRead": 20259,
+     "cacheWrite": 249
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20511,
+     "input_tokens_details": {
+      "cache_write_tokens": 249,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 249
+      },
+      "cached_tokens": 20259
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20599
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0593096fedc82a98006b0b81d7356887d1b5e8468fdcca3dc2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "5394bba184988d68566524a7b5a7dff4",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04b9dc37f0acc50c006b0b8205170c87d1af64bfbf3eebb452",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04b9dc37f0acc50c006b0b8205170c87d1af64bfbf3eebb452",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04b9dc37f0acc50c006b0b8205170c87d1af64bfbf3eebb452",
+   "delta": "Press the card to make 4.1 and 4.2 one gate, with 4.1 as the gate row. This has not changed yet. [[⟨id:12⟩]][[⟨id:14⟩]]\n\nThe listed wording describes a licence and insurance as separate requirements, so check that they really are choices of one “Select one” item before pressing. [[⟨id:12⟩]][[⟨id:14⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04b9dc37f0acc50c006b0b8205170c87d1af64bfbf3eebb452",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04b9dc37f0acc50c006b0b8205170c87d1af64bfbf3eebb452",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20137,
+     "noCache": 3,
+     "cacheRead": 19809,
+     "cacheWrite": 325
+    },
+    "outputTokens": {
+     "total": 170,
+     "text": 170,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20137,
+     "input_tokens_details": {
+      "cache_write_tokens": 325,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 325
+      },
+      "cached_tokens": 19809
+     },
+     "output_tokens": 170,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20307
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04b9dc37f0acc50c006b0b8204051887d183e3cd462346037b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

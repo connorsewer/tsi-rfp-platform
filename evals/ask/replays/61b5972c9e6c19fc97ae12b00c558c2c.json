@@ -1,0 +1,77 @@
+{
+ "key": "61b5972c9e6c19fc97ae12b00c558c2c",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03b1a187e85ed852006b0a74d521b487d1968053f107db2ff4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03b1a187e85ed852006b0a74d521b487d1968053f107db2ff4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03b1a187e85ed852006b0a74d521b487d1968053f107db2ff4",
+   "delta": "Signet found no Library update dated on or before today, October 5. Help lists Library changes starting October 19, so those dates are still in the future on the team’s clock. [[/help]]\n\nIf you meant the entry you’re viewing, it is still at version 1 and has not been reviewed or used in an RFP. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03b1a187e85ed852006b0a74d521b487d1968053f107db2ff4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03b1a187e85ed852006b0a74d521b487d1968053f107db2ff4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23415,
+     "noCache": 3,
+     "cacheRead": 20274,
+     "cacheWrite": 3138
+    },
+    "outputTokens": {
+     "total": 101,
+     "text": 101,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23415,
+     "input_tokens_details": {
+      "cache_write_tokens": 3138,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 3138
+      },
+      "cached_tokens": 20274
+     },
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23516
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03b1a187e85ed852006b0a74d42fa887d1976f92d195902c65",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

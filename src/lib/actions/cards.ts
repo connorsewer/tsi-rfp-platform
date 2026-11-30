@@ -755,7 +755,6 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   library_replace_apply: () => "/content",
   library_cleanup_run: () => "/content",
   library_compare_edits: () => "/content/inbox",
-  library_inbox_decide: () => "/content/inbox",
   library_carry_confirm: () => "/content/inbox",
   library_carry_undo: () => "/content/inbox",
   library_view_save: () => "/content",

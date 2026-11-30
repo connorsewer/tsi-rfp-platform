@@ -1,0 +1,77 @@
+{
+ "key": "b4883de4ac03c1b7cb028c6d6ad9a8e6",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03e1490772adf6b6006b0da213e57087d1a33c8b48bbf1fcb7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03e1490772adf6b6006b0da213e57087d1a33c8b48bbf1fcb7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03e1490772adf6b6006b0da213e57087d1a33c8b48bbf1fcb7",
+   "delta": "I drafted a question asking how hosted-system availability is calculated, including downtime and exclusions. It is waiting for review; **Undo this turn** reverses the draft. [[⟨id:2⟩]]\n\nPress the card to approve sending it to Xena Patel. It has not been sent."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03e1490772adf6b6006b0da213e57087d1a33c8b48bbf1fcb7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03e1490772adf6b6006b0da213e57087d1a33c8b48bbf1fcb7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21466,
+     "noCache": 3,
+     "cacheRead": 21103,
+     "cacheWrite": 360
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21466,
+     "input_tokens_details": {
+      "cache_write_tokens": 360,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 360
+      },
+      "cached_tokens": 21103
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21544
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03e1490772adf6b6006b0da211bd6487d1bf80c21676f1142a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
