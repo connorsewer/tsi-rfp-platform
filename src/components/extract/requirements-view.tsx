@@ -318,14 +318,16 @@ function GroupLine({ rfpId, row, departments, zone, mark, setGroup, unsetGroup }
   const choose = setGroup && mark ? (
     <GatesFor rfpId={rfpId} label={g.state === "suggested" ? "Choose" : "Change"} variant="ghost" gateable={[]} gated={[{ id: row.id, name: row.label, gate_id: gate.gate_id, group_id: gate.group?.department_id ?? null, removable: false }]} groups={departments.map((d) => ({ id: d.id, name: d.name }))} mark={mark} setGroup={setGroup} unsetGroup={unsetGroup} />
   ) : null;
+  // D-584 (Design): "chosen by" sits on its own line, never after a separator dot, and says the date only (Activity has the time).
+  const day = gate.group?.at ? new Date(gate.group.at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: zone }) : null;
   return (
     <div className="flex flex-col gap-0.5">
       <p className="flex max-w-measure flex-wrap items-baseline gap-x-1.5 text-table text-pretty">
         <span className="text-muted-foreground">Group:</span>
         {g.state === "suggested" ? <span className="text-muted-foreground">{g.name}, suggested by Signet</span> : <b className="font-semibold">{g.state === "archived" ? `${g.name} (archived)` : g.name}</b>}
-        {gate.group?.by && <span className="text-meta text-muted-foreground">· chosen by {gate.group.by}{gate.group.at ? `, ${formatDateTime(gate.group.at, zone)}` : ""}</span>}
         {choose}
       </p>
+      {gate.group?.by && <p className="text-meta text-muted-foreground">Chosen by {gate.group.by}{day ? `, ${day}` : ""}</p>}
       {/* D-584: Signet's own words for a gate are a reason, never a category. */}
       {gate.signet_reason && <p className="max-w-measure text-meta text-muted-foreground text-pretty">Why Signet suggests it: {gate.signet_reason}.</p>}
     </div>
@@ -360,8 +362,16 @@ function plainOpen(gate: NonNullable<RequirementView["gate"]>, usualClass?: stri
 /** A settled gate carries its verdict hue. An open one is the column's normal, so it reads quiet and the suggestion carries the row. */
 export function GateCell({ gate, narrow = false, usualClass, quiet = false, group = null }: { gate: RequirementView["gate"]; narrow?: boolean; usualClass?: string; /** D-356: the norm line says "open", so a plain open gate draws blank (the word stays for a screen reader). */ quiet?: boolean; /** D-584: the gate's group, or Signet's suggestion, marked so. */ group?: GroupWordsOf | null }) {
   if (!gate) return null;
-  // D-584: a chosen group always shows; a suggestion is said in the row's pane when the list is quiet.
-  if (quiet && plainOpen(gate, usualClass) && group?.state !== "chosen" && group?.state !== "archived") return <span className="sr-only">Open gate</span>;
+  // D-584 (Design): quiet means muted, not missing. A plain open gate in a quiet list says only its group.
+  if (quiet && plainOpen(gate, usualClass))
+    return group ? (
+      <span className="flex min-w-0 items-baseline">
+        <span className="sr-only">Open gate</span>
+        <span className={cn("truncate text-meta", group.state === "chosen" ? "text-foreground" : "text-muted-foreground")}>{group.state === "suggested" ? `Suggested: ${group.name}` : group.state === "archived" ? `${group.name} (archived)` : group.name}</span>
+      </span>
+    ) : (
+      <span className="sr-only">Open gate</span>
+    );
   // A suggestion a person took off is no longer a gate, so it carries no verdict chip: the words say what happened and who.
   if (gate.disposition === "not_a_gate")
     return (
@@ -395,8 +405,9 @@ export function GateCell({ gate, narrow = false, usualClass, quiet = false, grou
   const told = asked?.cannot || !gate.made_by ? asked?.text : undefined;
   // The system's read is a suggestion, so it reads as one: the class, then the dashed "suggested" tag (DESIGN rule 2).
   const suggestion = !told && !gate.made_by && gate.classification !== usualClass ? encode("gate_classification", gate.classification).label : null;
+  // D-584: the group and Signet's read can both be there; they wrap to a second line rather than cut each other off.
   return (
-    <span className="flex min-w-0 items-baseline gap-1.5">
+    <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
       <span className="text-muted-foreground">Open</span>
       {group && <GroupWord group={group} />}
       {/* D-578: marking and sending are separate, so an open gate says when nobody has been asked yet, at every width. */}
@@ -1221,7 +1232,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, above, below, acti
         {/* On a phone the gate reads beside the label ("1.04 · Open gate"), with the kind where it isn't the usual one.
             Between a phone and @2xl it sits under the requirement (D-297), where it has the width to say who. */}
         {/* D-356: a plain open gate in the Gates view says nothing here, not even the dot (the norm line says it). */}
-        {r.gate && openQuiet && plainOpen(r.gate, usualGate.classification ?? undefined) ? (
+        {r.gate && openQuiet && !groupOfRow && plainOpen(r.gate, usualGate.classification ?? undefined) ? (
           <span className="hidden max-sm:inline max-sm:sr-only">Open gate</span>
         ) : r.gate && (
           <span className="hidden overflow-hidden font-sans max-sm:inline-flex max-sm:items-center max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">

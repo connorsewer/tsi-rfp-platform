@@ -185,13 +185,13 @@ export function groupTally(names: readonly string[]): string {
 }
 
 /**
- * D-584 (Design): the one toast form for Make a gate. "Made 1 gate on 2.5.1, group Finance." or "Made 23 gates: IT 12,
+ * D-584 (Design): the one toast form for Make a gate. "Made 1 gate, group Finance." or "Made 23 gates: IT 12,
  * Finance 3, Other 8." and, when some picked rows were gates already, "The other 4 were gates already."
  */
 export function madeGatesWords(made: ReadonlyArray<{ name: string; group: string | null }>, already = 0): string {
   const groups = made.map((m) => m.group ?? "no group");
   const one = made.length === 1 ? made[0]! : null;
-  const head = one ? `Made 1 gate on ${one.name}${one.group ? `, group ${one.group}` : ""}.` : new Set(groups).size === 1 ? `Made ${made.length} gates, group ${groups[0]}.` : `Made ${made.length} gates: ${groupTally(groups)}.`;
+  const head = one ? `Made 1 gate${one.group ? `, group ${one.group}` : ""}.` : new Set(groups).size === 1 ? `Made ${made.length} gates, group ${groups[0]}.` : `Made ${made.length} gates: ${groupTally(groups)}.`;
   const rest = already ? ` The other ${already} ${already === 1 ? "was a gate" : "were gates"} already.` : "";
   return `${head}${rest}`;
 }

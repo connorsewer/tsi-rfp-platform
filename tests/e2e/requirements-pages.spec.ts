@@ -291,7 +291,7 @@ test("Make a gate asks which group answers it, and the group chosen stays when t
   await expect(menu.getByText("Make a gate. Which group answers it?")).toBeVisible();
   await expect(menu.getByRole("menuitem").first()).toContainText("Signet suggests");
   await menu.getByRole("menuitem", { name: /^Finance/ }).click();
-  await expect(page.getByText(/^Made 1 gate on .+, group Finance\.$/)).toBeVisible();
+  await expect(page.getByText(/^Made 1 gate, group Finance\.$/)).toBeVisible();
   await expect(row.getByText("Finance", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(row.getByText("Not sent", { exact: true }).filter({ visible: true })).toBeVisible();
 
@@ -315,7 +315,7 @@ test("Make a gate asks which group answers it, and the group chosen stays when t
 
   // The row's pane says who chose it.
   await row.getByText("TAXES: FAU is a public body").click();
-  await expect(page.getByText(/^chosen by /).or(page.getByText(/· chosen by /))).toBeVisible();
+  await expect(page.getByText(/^Chosen by .+, [A-Z][a-z]{2} \d{1,2}$/)).toBeVisible();
 
   // Leave the list as the other tests expect it: the gate comes off and the category goes back.
   await page.getByRole("button", { name: "Remove as a gate" }).focus();
