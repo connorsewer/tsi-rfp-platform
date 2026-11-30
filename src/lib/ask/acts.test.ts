@@ -249,6 +249,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   requirement_expert_set: { row: "the first requirement given an expert", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-209: a gate made, taken off or recategorised lands on its requirement's row.
   gate_add: { row: "the requirement made a gate", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  // D-584: a group chosen lands on the first gate's row.
+  gate_set_group: { row: "the first gate given a group", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   gate_remove: { row: "the requirement taken off the gates", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-243: a place set lands on its heading's or question's row; a confirm on the first row it placed.
   destination_set: { row: "the heading or question", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },

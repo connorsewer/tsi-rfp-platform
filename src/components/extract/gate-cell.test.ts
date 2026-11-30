@@ -31,7 +31,7 @@ const madeByNikki: GateView = {
   split: [],
   choice_of: null,
   chosen: null,
-  under: null,
+  under: null, group: null,
 };
 const passedByExperts: GateView = {
   ...madeByNikki,

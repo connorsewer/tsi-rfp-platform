@@ -11,6 +11,7 @@ import type { Tx } from "@/lib/domain/tx";
 import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
 import { REMOVED_STATUS } from "./outline";
 import { reverseSuggestedGate } from "./gate-suggested";
+import { choosableDepartment, reverseGateGroup, writeGateGroup } from "./gate-group-set";
 
 /**
  * D-209. A gate a person makes. The system's gate check (`./gates`) only reads mandatory rows in a few
@@ -107,7 +108,9 @@ export function removable(db: Writer, g: Gate): string | null {
 }
 
 /** Writes the gate row and its event. The caller has checked the row can take one. */
-function insertGate(db: Writer, r: Requirement, gate_category: string, ctx: { actor_id: string; correlation_id: string; via: MadeVia; actor_type?: "user" | "integration" }): Gate {
+function insertGate(db: Writer, r: Requirement, gate_category: string, ctx: { actor_id: string; correlation_id: string; via: MadeVia; actor_type?: "user" | "integration"; department_id?: string | null }): Gate {
+  // D-584: the group the person chose as they made the gate, stored under their name with the gate itself.
+  const group = ctx.department_id ? { department_id: ctx.department_id, department_set_by: ctx.actor_id, department_set_at: new Date().toISOString() } : {};
   const gate = db
     .insert(requirement_gates)
     .values({
@@ -118,6 +121,7 @@ function insertGate(db: Writer, r: Requirement, gate_category: string, ctx: { ac
       system_rationale: PERSON_MADE_RATIONALE,
       confidence: 0,
       final_disposition: "unresolved",
+      ...group,
     })
     .returning()
     .get();
@@ -136,8 +140,10 @@ function insertGate(db: Writer, r: Requirement, gate_category: string, ctx: { ac
 }
 
 /** "Make this a gate", on a question, an instruction or boilerplate (D-284), keeping the row's kind. */
-export function markGate(db: Db, input: { rfp_id: string; requirement_id: string; actor_id: string }): GateMarkResult {
+export function markGate(db: Db, input: { rfp_id: string; requirement_id: string; actor_id: string; department_id?: string | null; correlation_id?: string }): GateMarkResult {
   if (!input.actor_id) return { ok: false, message: "Making a gate needs a named person." };
+  const dept = input.department_id ? choosableDepartment(db, input.department_id) : null;
+  if (typeof dept === "string") return { ok: false, message: dept };
   const closed = closedRefusal(db, input.rfp_id, "changed");
   if (closed) return { ok: false, message: closed };
   const r = rowOn(db, input.rfp_id, input.requirement_id);
@@ -145,33 +151,36 @@ export function markGate(db: Db, input: { rfp_id: string; requirement_id: string
   if (!GATEABLE_KINDS.includes(r.kind)) return { ok: false, message: NOT_GATEABLE };
   const had = gateOf(db, r.requirement_id);
   if (had) {
-    if (had.final_disposition === "not_a_gate") return reopenGate(db, r, had, input.actor_id);
+    if (had.final_disposition === "not_a_gate") return reopenGate(db, r, had, input.actor_id, dept?.department_id ?? null, input.correlation_id);
     return { ok: false, message: `${named(r)} is already a gate. Record its decision on the gate.` };
   }
-  // D-578: a gate takes the row's category; who answers it is the row's Expert, so nothing is chosen here.
-  const gate = insertGate(db, r, r.category, { actor_id: input.actor_id, correlation_id: randomUUID(), via: "row" });
-  return { ok: true, message: `${named(r)} is a gate now, waiting on a decision.`, gate_id: gate.gate_id };
+  // D-584: the gate keeps the row's category as data; the group the person chose is stored on the gate.
+  const gate = insertGate(db, r, r.category, { actor_id: input.actor_id, correlation_id: input.correlation_id ?? randomUUID(), via: "row", department_id: dept?.department_id ?? null });
+  return { ok: true, message: `${named(r)} is a gate now${dept ? `, group ${dept.name}` : ""}, waiting on a decision.`, gate_id: gate.gate_id };
 }
 
 /**
  * D-240: a gate recorded Not a gate, open again. The decision is cleared so the gate waits on a disposition
  * (and can go to an expert) as a new one would; the event keeps the gate as it was, for the record and for Undo.
  */
-function reopenGate(db: Db, r: Requirement, g: Gate, actor_id: string): GateMarkResult {
+function reopenGate(db: Db, r: Requirement, g: Gate, actor_id: string, department_id: string | null, correlation_id?: string): GateMarkResult {
   const category = g.gate_category;
+  const correlation = correlation_id ?? randomUUID();
   db.update(requirement_gates).set({ final_disposition: "unresolved", decided_by: null, decided_at: null, decision_notes: null }).where(eq(requirement_gates.gate_id, g.gate_id)).run();
   recordEvent(db, {
     rfp_id: r.rfp_id,
     event_type: "requirement_gate.added",
     actor_type: "user",
     actor_id,
-    correlation_id: randomUUID(),
+    correlation_id: correlation,
     previous_state: g.final_disposition,
     new_state: "unresolved",
     related_object_type: "requirement_gate",
     related_object_id: g.gate_id,
     metadata: { requirement_id: r.requirement_id, source_label: r.source_label, gate_category: category, via_gate: "row", reopened: g },
   });
+  // D-584: a group chosen as the gate opens again is its own event, so Undo puts the old group back first.
+  if (department_id && department_id !== g.department_id) writeGateGroup(db, { ...g, final_disposition: "unresolved" }, department_id, { actor_id, correlation_id: correlation });
   return { ok: true, message: `${named(r)} is a gate again, waiting on a decision.`, gate_id: g.gate_id, reopened: true };
 }
 
@@ -225,7 +234,7 @@ export function gateFollowsOwner(db: Writer, row: Pick<Requirement, "requirement
 
 /** Person-made gates on rows, for Read again: a row someone made a gate is a row someone worked on. */
 export function personGatedRows(db: Db, rfp_id: string): string[] {
-  const gates = db.select({ id: requirement_gates.gate_id, req: requirement_gates.requirement_id }).from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all();
+  const gates = db.select({ id: requirement_gates.gate_id, req: requirement_gates.requirement_id, by: requirement_gates.department_set_by }).from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all();
   if (!gates.length) return [];
   const made = new Set(
     db
@@ -235,7 +244,8 @@ export function personGatedRows(db: Db, rfp_id: string): string[] {
       .all()
       .map((e) => e.id),
   );
-  return gates.filter((g) => made.has(g.id)).map((g) => g.req);
+  // D-584: a gate whose group a person chose counts too, so Read again never drops that choice.
+  return gates.filter((g) => made.has(g.id) || !!g.by).map((g) => g.req);
 }
 
 const meta = (e: WorkflowEventRow) => (e.metadata ?? {}) as Record<string, unknown>;
@@ -322,6 +332,7 @@ export const GATE_REVERSERS = {
   "requirement_gate.added": reverseGateAdded,
   "requirement_gate.removed": reverseGateRemoved,
   "requirement_gate.category_changed": reverseGateCategory,
+  "requirement_gate.group_set": reverseGateGroup,
   // Only Start's press of Signet's suggestions (`takes`); every other disposition stays Undo-less here.
   "requirement_gate.disposition_recorded": reverseSuggestedGate,
 } satisfies Partial<Record<WorkflowEventType, Reverser>>;

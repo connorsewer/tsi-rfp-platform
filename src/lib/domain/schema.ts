@@ -962,6 +962,13 @@ export const requirement_gates = sqliteTable(
      * gate with no choices. The other rows' gates are recorded Not a gate. The expert names which choice is true.
      */
     choice_requirement_ids: json<string[]>(),
+    /**
+     * D-584: the gate's group, a department on People, as a person chose it. Only a person's choice is stored; with
+     * none, every screen shows Signet's suggestion (`suggestedGroup`), marked suggested. Signet never writes it.
+     */
+    department_id: text().references(() => departments.department_id),
+    department_set_by: text(),
+    department_set_at: text(),
   },
   // D-555: Today and the RFP pages join gates to their requirement; without this SQLite built a throwaway index on every read.
   (t) => [index("requirement_gates_rfp_idx").on(t.rfp_id), index("requirement_gates_requirement_idx").on(t.requirement_id)],

@@ -1,6 +1,6 @@
 import { label } from "@/lib/rfp/labels";
 import { listedGate } from "./gateable";
-import type { RequirementView } from "./requirements-view";
+import type { GateView, RequirementView } from "./requirements-view";
 
 /**
  * D-395. The five groups experts are asked in (Nikki, 11-05), and the pure checks the gate export uses. Safe in the browser.
@@ -55,11 +55,11 @@ export function gateRouteWords(row: Pick<RequirementView, "category" | "expert">
 const isGroup = (k: string | null | undefined): k is ExpertGroup => !!k && (EXPERT_GROUPS as readonly string[]).includes(k);
 
 /**
- * D-578, the one routing rule for a gate's group: the department that is the row's Expert (chosen, else suggested; by its stable key),
- * else the group the row's category suggests. A chosen person keeps the category's group, since the export groups by
- * department. `keyOf` names a department's key; without it a chosen department counts as unknown and the category decides.
+ * D-584: Signet's suggested group for a gate nobody chose a group for, and the only reader of the row's category for
+ * routing (guard test). The department a person chose as the row's Expert (by its stable key), else the group the
+ * row's category suggests. A chosen person keeps the category's group.
  */
-export function gateGroup(row: Pick<RequirementView, "category" | "expert">, keyOf?: (department_id: string) => string | null | undefined): ExpertGroup {
+export function suggestedGroup(row: Pick<RequirementView, "category" | "expert">, keyOf?: (department_id: string) => string | null | undefined): ExpertGroup {
   const e = row.expert;
   if (e?.kind === "department") {
     const key = keyOf?.(e.id);
@@ -67,6 +67,26 @@ export function gateGroup(row: Pick<RequirementView, "category" | "expert">, key
   }
   return expertGroup(row.category);
 }
+
+/**
+ * D-584, a gate's group key for the export's filter: the group a person chose, else Signet's suggestion. A chosen
+ * department with no group key counts as Other in the filter until the filter lists every department on People.
+ */
+export function gateGroup(row: Pick<RequirementView, "category" | "expert"> & { gate?: Pick<GateView, "group"> | null }, keyOf?: (department_id: string) => string | null | undefined): ExpertGroup {
+  const chosen = row.gate?.group;
+  if (chosen) return isGroup(chosen.key) ? chosen.key : "other";
+  return suggestedGroup(row, keyOf);
+}
+
+/** D-584: a gate's group in words, as the Gate column, the panel and the export say it. */
+export function gateGroupWords(row: Pick<RequirementView, "category" | "expert"> & { gate?: Pick<GateView, "group"> | null }, words: GroupWords, keyOf?: (department_id: string) => string | null | undefined): { name: string; state: "chosen" | "archived" | "suggested" } {
+  const chosen = row.gate?.group;
+  if (chosen) return { name: chosen.name, state: chosen.archived ? "archived" : "chosen" };
+  return { name: words[suggestedGroup(row, keyOf)], state: "suggested" };
+}
+
+/** "IT", "IT (suggested)", "Legal review (archived)": the export's Group cell. */
+export const groupCell = (g: { name: string; state: "chosen" | "archived" | "suggested" }) => (g.state === "chosen" ? g.name : `${g.name} (${g.state})`);
 
 const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
@@ -87,6 +107,8 @@ export interface ExportGate {
   /** Signet's row ("Row 12"), so the person who sends the file can find each gate again. */
   label: string;
   group: ExpertGroup;
+  /** D-584: the Group cell: the group a person chose, else Signet's suggestion, marked so. */
+  group_words: string;
   /** D-578: the row's category in words ("Other", "Security"), as a person chose it on the row or in Mark as. */
   category: string;
   open: boolean;
@@ -107,7 +129,7 @@ export interface ExportGate {
 }
 
 /** Every gate the Gates view lists, in the view's order, with what the export needs. */
-export function gatesOf(rows: readonly RequirementView[], keyOf?: (department_id: string) => string | null | undefined): ExportGate[] {
+export function gatesOf(rows: readonly RequirementView[], keyOf?: (department_id: string) => string | null | undefined, words: GroupWords = GROUP_WORDS): ExportGate[] {
   const out: ExportGate[] = [];
   for (const r of rows) {
     if (r.kind === "heading" || !r.gate || !listedGate(r.gate.disposition)) continue;
@@ -118,6 +140,7 @@ export function gatesOf(rows: readonly RequirementView[], keyOf?: (department_id
       reference: r.source_label ? r.label : null,
       label: `Row ${r.label.replace(/^#/, "")}`,
       group: gateGroup(r, keyOf),
+      group_words: groupCell(gateGroupWords(r, words, keyOf)),
       category: label(r.category),
       open: r.gate.disposition === "unresolved",
       section,

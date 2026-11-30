@@ -20,6 +20,7 @@ import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./
 import { addPassageRow } from "./add-passage";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, unmarkGate } from "./gate-mark";
+import { setGateGroups } from "./gate-group-set";
 import { makeOneGate, separateGates } from "./gate-group";
 import { decideGate, type GateFinalDisposition } from "./gates";
 import { recordSuggestedGates, unrecordSuggestedGates } from "./gate-suggested";
@@ -113,10 +114,29 @@ export const REQUIREMENT_ACTIONS = {
     input: z.object({
       rfp_id,
       requirement_id,
+      department_id: z.string().nullish().describe("D-584: the gate's group, a department id from People, as the person chose it. Null when the person did not name one: the gate then shows Signet's suggested group. Never guess a group for the person."),
     }),
     preview: (i, { db }) => P.gateMarkPreview(db, i),
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => markGate(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-584: the group that answers one or many gates, as a person chose it; null puts Signet's suggestion back. */
+  gate_set_group: defineAction({
+    name: "gate_set_group",
+    title: "Set the group that answers gates",
+    describe: "Sets the group (a department on People) that answers one or many gates, as the person chose it. The gates export, the Gate column and the send screen show that group.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      gate_ids: z.array(z.string().min(1)).min(1).describe("Each gate's id, from the RFP's Requirements page."),
+      department_id: z.string().nullable().describe("The department id from People that the person named, or null to go back to Signet's suggestion."),
+    }),
+    preview: (i, { db }) => P.gateGroupPreview(db, i),
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => setGateGroups(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /** D-209: a gate a person made, taken off while nobody has decided it. A gate the system suggested is recorded as not a gate instead. */
