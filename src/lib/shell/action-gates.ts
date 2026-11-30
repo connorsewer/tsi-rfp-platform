@@ -48,6 +48,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     createEntry: ["writer"],
     decideFactEditsAction: ["writer"],
     decideInboxCandidate: ["writer"],
+    decideInboxCandidates: ["writer"],
     skipSentBid: ["writer"],
     decideLibraryChange: ["writer"],
     decideRepeatedEdit: ["writer"],
@@ -56,6 +57,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     saveLibraryView: ["writer"],
     suggestedEntriesFor: ["reader"],
     undoCarried: ["writer"],
+    undoInboxDecision: ["writer"],
     uploadLibraryCopy: ["acting"],
   },
   "app/content/bulk-actions.ts": {

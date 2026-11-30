@@ -489,7 +489,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "export.docx_created", "export.word_downloaded", "export.xlsx_filled", "export.xlsx_working_copy", "export.zoho_csv_created", "export.gates_exported",
   "proposal.settings_saved", "proposal.downloaded", "response.format_set", "proposal.asks_read", "proposal.asks_checked", "proposal.ask_marked",
   "go_no_go.summary_made", "go_no_go.summary_exported", "crm.note_added",
-  "content.import_completed", "content.trust_status_changed", "content.owner_assigned", "content.writer_assigned", "content.created", "content.edited", "content.candidate_dismissed", "content.rechecked",
+  "content.import_completed", "content.trust_status_changed", "content.owner_assigned", "content.writer_assigned", "content.created", "content.edited", "content.candidate_dismissed", "content.candidate_reopened", "content.rechecked",
   "content.retagged", "content.review_date_set", "content.review_cadence_set", "content.restricted_set", "content.one_client_set", "content.document_details_set", "content.deleted", "content.shipped_imported", "library.coverage_read", "library.facts_changed", "library.swept", "library.ai_reader_switched", "library.sent_bid_skipped", "library.sent_bid_put_back",
   "fact.added", "fact.deleted", "fact.restored", "fact.value_changed", "fact.details_set", "fact.source_set", "fact.confirmed", "fact.owner_set", "fact.writer_set", "fact.proposal_dismissed", "fact.value_kept", "fact.company_value_set", "fact.update_requested", "fact.request_decided", "fact.request_reopened", "fact.question_loaded", "fact.new_proposed", "fact.new_withdrawn",
   "document_import.uploaded", "document_import.change_accepted", "document_import.change_rejected",

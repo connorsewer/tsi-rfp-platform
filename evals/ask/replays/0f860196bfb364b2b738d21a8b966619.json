@@ -1,0 +1,77 @@
+{
+ "key": "0f860196bfb364b2b738d21a8b966619",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d0c078d8a43680d006b0a7d42719087d18903da690e3cfb0a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d0c078d8a43680d006b0a7d42719087d18903da690e3cfb0a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d0c078d8a43680d006b0a7d42719087d18903da690e3cfb0a",
+   "delta": "The approval card is ready. If you press it, it will approve version 1 of answer #46 under your name. It is **not approved yet**. The answer is flagged because its 30% recovery guarantee expands a promise. Please review that flag before pressing the card. [[/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d0c078d8a43680d006b0a7d42719087d18903da690e3cfb0a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d0c078d8a43680d006b0a7d42719087d18903da690e3cfb0a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20500,
+     "noCache": 3,
+     "cacheRead": 20259,
+     "cacheWrite": 238
+    },
+    "outputTokens": {
+     "total": 124,
+     "text": 124,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20500,
+     "input_tokens_details": {
+      "cache_write_tokens": 238,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 238
+      },
+      "cached_tokens": 20259
+     },
+     "output_tokens": 124,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20624
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d0c078d8a43680d006b0a7d4169b887d195b77b6d839c6126",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

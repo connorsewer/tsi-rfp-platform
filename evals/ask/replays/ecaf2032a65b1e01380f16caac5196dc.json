@@ -1,0 +1,77 @@
+{
+ "key": "ecaf2032a65b1e01380f16caac5196dc",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_090441afc3bb18d0006b0a7d54dfbc87d1b26429e6c354825b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_090441afc3bb18d0006b0a7d54dfbc87d1b26429e6c354825b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_090441afc3bb18d0006b0a7d54dfbc87d1b26429e6c354825b",
+   "delta": "The card lets you record where the response meets portal instruction #41. It is still open; enter what you checked and press the card to confirm it under your name. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_090441afc3bb18d0006b0a7d54dfbc87d1b26429e6c354825b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_090441afc3bb18d0006b0a7d54dfbc87d1b26429e6c354825b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11559,
+     "noCache": 3,
+     "cacheRead": 11313,
+     "cacheWrite": 243
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11559,
+     "input_tokens_details": {
+      "cache_write_tokens": 243,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 243
+      },
+      "cached_tokens": 11313
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11628
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_090441afc3bb18d0006b0a7d53cbac87d1959c7b92fef4e962",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

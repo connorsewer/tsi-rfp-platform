@@ -97,6 +97,12 @@ export const decideInboxCandidate = serverAction("library_inbox_decide", (input:
 /** D-566 PR B: skip a sent bid in Sent bids to add, or put it back (its Undo). */
 export const skipSentBid = serverAction("library_sent_bid_skip", (input: { rfp_id: string; skip: boolean; note?: string }) => ({ rfp_id: input.rfp_id, skip: input.skip, note: input.note ?? null }));
 
+/** D-566: many answers in From RFPs added or rejected at once, as one batch with one Undo. */
+export const decideInboxCandidates = serverAction("library_inbox_decide_many", (input: { ids: string[]; as: "add" | "reject"; note?: string; anyway?: boolean }) => ({ ids: input.ids, as: input.as, note: input.note ?? null, anyway: input.anyway ?? null }));
+
+/** D-566: a From RFPs decision taken back, alone or a whole batch. */
+export const undoInboxDecision = serverAction("library_inbox_undo", (input: { batch_id: string }) => ({ batch_id: input.batch_id }));
+
 /** A repeated edit offered to its library entry. Accepting writes the entry's next version. */
 export const decideRepeatedEdit = serverAction("library_repeated_edit_decide", (input: { proposal_id: string; as: "accept" | "dismiss"; note?: string }) => ({ proposal_id: input.proposal_id, as: input.as, note: input.note ?? null }));
 

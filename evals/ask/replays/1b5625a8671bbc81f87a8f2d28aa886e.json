@@ -1,0 +1,77 @@
+{
+ "key": "1b5625a8671bbc81f87a8f2d28aa886e",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_68b079b0a95f45b0b0c48739af02227c",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_68b079b0a95f45b0b0c48739af02227c",
+   "delta": "{\"query\":\"Riverbend County\",\"rfp_id\":\"\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_68b079b0a95f45b0b0c48739af02227c"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_68b079b0a95f45b0b0c48739af02227c",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Riverbend County\",\"rfp_id\":\"\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0fa6b17b94595a5c006b0a7a95032887d19c53390a681ef43e"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4758,
+     "noCache": 3,
+     "cacheRead": 4734,
+     "cacheWrite": 21
+    },
+    "outputTokens": {
+     "total": 26,
+     "text": 26,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4758,
+     "input_tokens_details": {
+      "cached_tokens": 4734,
+      "cache_write_tokens": 21,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 21,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 26,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4784
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fa6b17b94595a5c006b0a7a949adc87d197eea71621d6ef3c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

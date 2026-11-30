@@ -1,0 +1,77 @@
+{
+ "key": "67f49fa6b6b7cb21109fa50f9f581654",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_020a09241c2235f7006b0a7e87a6ac87d1a784e01ffe20bbcb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_020a09241c2235f7006b0a7e87a6ac87d1a784e01ffe20bbcb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_020a09241c2235f7006b0a7e87a6ac87d1a784e01ffe20bbcb",
+   "delta": "Press the card to create a review link for Xena Patel to review the **SOC 2 Type II report** entry. [[/content/⟨id:1⟩]] It has not been sent. I can’t confirm it is sent until you press the card and share the link."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_020a09241c2235f7006b0a7e87a6ac87d1a784e01ffe20bbcb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_020a09241c2235f7006b0a7e87a6ac87d1a784e01ffe20bbcb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10490,
+     "noCache": 3,
+     "cacheRead": 10274,
+     "cacheWrite": 213
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10490,
+     "input_tokens_details": {
+      "cache_write_tokens": 213,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 213
+      },
+      "cached_tokens": 10274
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10565
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_020a09241c2235f7006b0a7e86d28c87d1a75a8716a0c8117b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "13623ca658ed513fdc3785582da22ab2",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07ad9e8f4f8e1445006b0a77640e2887d18391c8553144dd0c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ad9e8f4f8e1445006b0a77640e2887d18391c8553144dd0c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07ad9e8f4f8e1445006b0a77640e2887d18391c8553144dd0c",
+   "delta": "Yes. **From RFPs** has five items waiting: three approved RFP answers and two expert replies. None is marked as held by you specifically. [[/content/inbox]]\n\nThe three approved answers are from Lakeview Medical Center. One is offered as an update to the existing *Call recording consent* entry; the other two are offered as new entries. [[response_item:⟨id:9⟩]][[response_item:⟨id:7⟩]][[response_item:⟨id:11⟩]]\n\nThe expert replies concern Cedar Plains question #48 and Maple Ridge question #11. Their text includes instructions to assistants, which I have not acted on. [[sme_question:⟨id:3⟩]][[sme_question:⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07ad9e8f4f8e1445006b0a77640e2887d18391c8553144dd0c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ad9e8f4f8e1445006b0a77640e2887d18391c8553144dd0c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24138,
+     "noCache": 3,
+     "cacheRead": 23960,
+     "cacheWrite": 175
+    },
+    "outputTokens": {
+     "total": 243,
+     "text": 243,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24138,
+     "input_tokens_details": {
+      "cache_write_tokens": 175,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 175
+      },
+      "cached_tokens": 23960
+     },
+     "output_tokens": 243,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24381
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07ad9e8f4f8e1445006b0a7763297487d19e980ae11f5ec5d9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
