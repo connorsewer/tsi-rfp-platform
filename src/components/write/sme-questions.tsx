@@ -1038,8 +1038,8 @@ export function SmeQuestions({
                           {g.name}
                           {g.department && <span className="font-normal text-muted-foreground"> · {g.department}</span>}
                         </span>
-                        {/* D-581: with one person asked, the page line already says their count; a filter does not change that. */}
-                        {g.id && experts.length > 1 && (
+                        {/* D-581: the page line already says the count with one person asked, and "0 of 1" says no more than the row's own status. */}
+                        {g.id && experts.length > 1 && g.asks > 1 && (
                           <span className="shrink-0 text-meta text-muted-foreground tabular-nums">
                             {g.answered} of {g.asks} answered
                           </span>
