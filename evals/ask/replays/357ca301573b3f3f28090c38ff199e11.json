@@ -1,0 +1,77 @@
+{
+ "key": "357ca301573b3f3f28090c38ff199e11",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03831e8ebfa6fda9006b0a7c91a0ac87d189a25730db86b1ed",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03831e8ebfa6fda9006b0a7c91a0ac87d189a25730db86b1ed",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03831e8ebfa6fda9006b0a7c91a0ac87d189a25730db86b1ed",
+   "delta": "Question 4.3 requires us to show that **all City data will be stored in Canada**. It is mandatory, and there is no draft answer yet. We need to verify TSI’s storage arrangements before saying we meet it. [[⟨id:2⟩]]\n\nI added this drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it. Undo this turn reverses the change. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03831e8ebfa6fda9006b0a7c91a0ac87d189a25730db86b1ed",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03831e8ebfa6fda9006b0a7c91a0ac87d189a25730db86b1ed",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18943,
+     "noCache": 3,
+     "cacheRead": 18623,
+     "cacheWrite": 317
+    },
+    "outputTokens": {
+     "total": 142,
+     "text": 142,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18943,
+     "input_tokens_details": {
+      "cache_write_tokens": 317,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 317
+      },
+      "cached_tokens": 18623
+     },
+     "output_tokens": 142,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19085
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03831e8ebfa6fda9006b0a7c907df487d19217abc4af258f3b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
