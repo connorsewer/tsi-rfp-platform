@@ -51,12 +51,6 @@ function Text({ id, name, title, help, value, onChange, onFocus, placeholder, ro
   );
 }
 
-
-/**
- * submit.md "Authorize the submission", HumanActForm shape (rule 12). The unmet blocking
- * items and the package checksum sit on top; nothing is preselected; only the method is
- * needed (D-545): the rationale and conditions are optional, and open items go on the record.
- */
 /** Final QA's line over its start: the verb follows the done count ("1 of 83 questions is done"). */
 export function doneLine(questions: number, notDone: number): string {
   const done = questions - notDone;
@@ -64,6 +58,11 @@ export function doneLine(questions: number, notDone: number): string {
   return `${done} of ${questions} questions ${done === 1 ? "is" : "are"} done. You can start now: the record keeps what is still open.`;
 }
 
+/**
+ * submit.md "Authorize the submission", HumanActForm shape (rule 12). The unmet blocking
+ * items and the package checksum sit on top; nothing is preselected; only the method is
+ * needed (D-545): the rationale and conditions are optional, and open items go on the record.
+ */
 export function AuthorizationForm({
   rfpId,
   actorName = "Nikki Parker",

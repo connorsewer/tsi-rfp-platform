@@ -777,14 +777,15 @@ export function SmeQuestions({
   const filtered = rows.filter((r) => inFilter(r, p.status as SmeFilter, now, live));
   // D-527: a group's head counts every ask of that expert; its rows follow the status filter, and a group with none is not drawn.
   const byPerson = p.by === "person";
+  const experts = groupByExpert(rows, now, live);
   const groups = byPerson
-    ? groupByExpert(rows, now, live)
+    ? experts
         .map((g) => ({ ...g, rows: g.rows.filter((r) => filtered.includes(r)) }))
         .filter((g) => g.rows.length > 0)
     : [];
   // j and k walk the rows in the order they are drawn.
   const shown = byPerson ? groups.flatMap((g) => g.rows) : filtered;
-  const line = askLine(groupByExpert(rows, now, live));
+  const line = askLine(experts);
   // Signet Lite B6: every question waiting for approval for one person, as the list orders them.
   const waitingFor = (person_id: string) => rows.filter((r) => r.status === "pending_dispatch_approval" && r.person?.id === person_id).map((r) => ({ id: r.id, subject: r.subject, due_at: r.due_at }));
   const open = shown.find((r) => r.id === p.q) ?? shown[0] ?? null;
@@ -1037,8 +1038,8 @@ export function SmeQuestions({
                           {g.name}
                           {g.department && <span className="font-normal text-muted-foreground"> · {g.department}</span>}
                         </span>
-                        {/* D-581: with one person, the page line already says their count. */}
-                        {g.id && groups.length > 1 && (
+                        {/* D-581: with one person asked, the page line already says their count; a filter does not change that. */}
+                        {g.id && experts.length > 1 && (
                           <span className="shrink-0 text-meta text-muted-foreground tabular-nums">
                             {g.answered} of {g.asks} answered
                           </span>

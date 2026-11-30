@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { needsHeading } from "./tab-counts";
 
-describe("needsHeading (D-581, E-43)", () => {
+describe("needsHeading (D-581)", () => {
   it("names what Start counts, never 'things need you'", () => {
     expect(needsHeading({ unsure: 0, gates: 33, buyer: 0, total: 33 })).toBe("33 requirements to check.");
     expect(needsHeading({ unsure: 1, gates: 0, buyer: 0, total: 1 })).toBe("1 unsure row to check.");
