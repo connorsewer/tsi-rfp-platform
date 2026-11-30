@@ -21,6 +21,7 @@ import { FORM_REVERSERS } from "@/lib/extract/form-edit";
 import { REVIEW_REVERSERS } from "@/lib/review/review-undo";
 import { EXPERT_DOCUMENT_REVERSERS } from "@/lib/review/expert-document-view";
 import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
+import { SENT_BID_REVERSERS } from "@/lib/library/sent-bids";
 import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
 import { reverseNextStep } from "@/lib/rfp/next-step";
 import { LIBRARY_REVERSERS } from "@/lib/library/library-undo";
@@ -75,6 +76,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...REVIEW_REVERSERS,
   ...BUYER_REVERSERS,
   ...PACKAGE_REVERSERS,
+  ...SENT_BID_REVERSERS,
   "rfp.details_edited": reverseDetailsEdited,
   "rfp.next_step_set": reverseNextStep,
   ...LIBRARY_REVERSERS,
