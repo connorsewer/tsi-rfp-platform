@@ -14,8 +14,8 @@ test("the review copy is the team's, under one name, never in the buyer's card",
   const href = await page.locator("#main a", { hasText: "FAU College of Medicine" }).first().getAttribute("href");
   await page.goto(`/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/export`);
 
-  const buyer = page.locator("#s-docx-h");
-  const team = page.locator("#s-word-h");
+  const buyer = page.locator("#s-docx");
+  const team = page.locator("#s-word");
   await expect(team.getByRole("link", { name: "Download the review copy" })).toBeVisible();
   await expect(team.getByRole("link", { name: "Download the working copy" })).toBeVisible();
   await expect(buyer.getByText(/review copy/i)).toHaveCount(0);

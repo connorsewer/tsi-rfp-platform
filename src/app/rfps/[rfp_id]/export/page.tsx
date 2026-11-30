@@ -183,7 +183,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
           word
             ? [
                 { key: "x", label: REVIEW_COPY.download, target: "#export-docx" },
-                { key: "w", label: "Download a working copy to edit in Word", target: "#export-working" },
+                { key: "w", label: WORKING_COPY.download, target: "#export-working" },
               ]
             : []
         }
@@ -210,7 +210,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
               )}
             </Section>
           )}
-          <Section id="s-docx" title="For the buyer" ev={docx ? `event:${docx.sequence}` : undefined}>
+          <Section id="s-docx" title="For the buyer">
             <ul className="flex flex-col">
               {frame && (
                 <FileRow
@@ -367,8 +367,8 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
             </Section>
           )}
 
-          {/* S5a, D-581: the team's copies (to review and to edit) and the CRM file come after the send, out of its way. */}
-          <Section id="s-word" title={TEAM_CARD}>
+          {/* D-581: the team's copies (to review and to edit) and the CRM file come after the send, out of its way. */}
+          <Section id="s-word" title={TEAM_CARD} ev={docx ? `event:${docx.sequence}` : undefined}>
             <ul className="flex flex-col">
               <FileRow
                 name={REVIEW_COPY.name}
