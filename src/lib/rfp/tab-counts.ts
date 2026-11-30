@@ -77,7 +77,8 @@ export function needsHeading(n: StartCount): string {
     n.buyer ? count(n.buyer, "buyer question") : null,
   ].filter((p): p is string => !!p);
   const total = n.total.toLocaleString("en-US");
-  if (parts.length > 1) return `${total} to check: ${parts.join(", ")}.`;
+  // Buyer questions are sent, not checked, so a mix that holds them says both.
+  if (parts.length > 1) return `${total} to ${n.buyer ? "check or send" : "check"}: ${parts.join(", ")}.`;
   if (n.gates) return `${parts[0]} to check.`;
   if (n.unsure) return `${parts[0]} to check.`;
   return `${parts[0]} to send.`;
