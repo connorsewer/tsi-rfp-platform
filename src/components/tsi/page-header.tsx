@@ -1,4 +1,3 @@
-import { PlaceTile } from "@/components/shell/place-tile";
 import { MoreMenu } from "@/components/tsi/more-menu";
 import { cn } from "@/lib/utils";
 import { ROLE } from "@/lib/design/roles";
@@ -37,7 +36,6 @@ export function PageHeader({
   moreLabel,
   morePending = false,
   nav,
-  tile = false,
   small = false,
   className,
 }: {
@@ -55,8 +53,6 @@ export function PageHeader({
   /** An act started from the More menu is running. */
   morePending?: boolean;
   nav?: React.ReactNode;
-  /** Off by default: the breadcrumb carries the place's icon on every page (DESIGN.md rules 1 and 16). */
-  tile?: boolean;
   /** A detail page's title at `title-sm`, as its charter says (an intake item), not the 24 px page title. */
   small?: boolean;
   className?: string;
@@ -74,8 +70,7 @@ export function PageHeader({
           row; acts that do not fit in the rest wrap as one group under it, still above the facts line. */}
       <div className="flex flex-col gap-0.5">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <div className={cn("flex min-w-0 items-center gap-3", (primary || rest) && "grow basis-3/5")}>
-            {tile && <PlaceTile />}
+          <div className={cn("min-w-0", (primary || rest) && "grow basis-3/5")}>
             <h1 className={cn("min-w-0 font-semibold text-balance", small ? "text-title-sm" : "text-page-title")}>{title}</h1>
           </div>
           {primary && rest ? (
@@ -91,7 +86,7 @@ export function PageHeader({
             rest && <div className="flex shrink-0 flex-wrap items-center gap-2">{rest}</div>
           )}
         </div>
-        {meta && <p className={ROLE.count}>{meta}</p>}
+        {meta && <p data-slot="page-facts" className={ROLE.count}>{meta}</p>}
       </div>
       {nav}
     </header>
