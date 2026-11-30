@@ -1,0 +1,77 @@
+{
+ "key": "73041aabedb4976fa108f203449f4a35",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a2e40d634b1198a006b04e6b0840887d1b45d0f2d9c88f5e2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a2e40d634b1198a006b04e6b0840887d1b45d0f2d9c88f5e2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a2e40d634b1198a006b04e6b0840887d1b45d0f2d9c88f5e2",
+   "delta": "If the email is already in **Intake**, open its item and choose **Outcome › Convert to an RFP**. That creates the RFP from the intake item. [[/intake]]\n\nIf you have a saved email file, go to **Intake** and press **Import emails…** first. You can also press **New intake** to record it by hand. [[/intake]]\n\nTo start without an intake item, go to **RFPs** and press **Add RFP**. [[/rfps]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a2e40d634b1198a006b04e6b0840887d1b45d0f2d9c88f5e2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a2e40d634b1198a006b04e6b0840887d1b45d0f2d9c88f5e2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18633,
+     "noCache": 3,
+     "cacheRead": 18389,
+     "cacheWrite": 241
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18633,
+     "input_tokens_details": {
+      "cache_write_tokens": 241,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 241
+      },
+      "cached_tokens": 18389
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18746
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a2e40d634b1198a006b04e6ad7bcc87d198778d2d1c283fff",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

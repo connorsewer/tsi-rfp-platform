@@ -1,6 +1,8 @@
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry, requirement_gates, requirements, workflow_events } from "@/lib/domain/schema";
+import { COMPANY_VALUE, companyName, factsFor, LOB_VALUE, RFP_VALUE, subjectOfRfp, type FactCompany, type FactRow } from "@/lib/facts/resolve";
+import { sourceLabel } from "@/lib/governance/numbers";
 import type { AiGateway, UntrustedText } from "@/lib/ai-gateway/contracts";
 import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
 import { gateAssessorTask } from "@/lib/ai-gateway/tasks/gate-assessor";
@@ -109,7 +111,7 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
     gateAssessorTask,
     {
       requirements: candidates.map((r) => ({ source_object_type: "requirement", source_object_id: r.requirement_id, text: `[${r.category}] ${r.requirement_text}` })),
-      tsi_facts: registryFacts(db).map((f) => ({ fact_id: f.source_object_id, text: f.text })),
+      tsi_facts: registryFacts(db, rfp_id).map((f) => ({ fact_id: f.source_object_id, text: f.text })),
     },
     { rfp_id, correlation_id },
   );
@@ -140,7 +142,7 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
   const reads = await judgeGates(
     gateway,
     assessed.map((g) => ({ requirement_id: g.requirement_id, text: known.get(g.requirement_id)!.requirement_text })),
-    registryFacts(db).map((f) => f.text),
+    registryFacts(db, rfp_id).map((f) => f.text),
     { rfp_id, correlation_id },
   );
   const accept = policy.decision.gate_judge_accept.value;
@@ -182,16 +184,29 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
  * reusable facts come from the registry alone). A demo-overlay row supersedes
  * the registry row with the same label (D-009), and says so.
  */
-export function registryFacts(db: Db): UntrustedText[] {
-  const rows = db.select().from(facts_registry).all();
-  const overlayLabels = new Set(rows.filter((r) => r.source === "demo_overlay").map((r) => r.label));
-  return rows
-    .filter((r) => r.source === "demo_overlay" || !overlayLabels.has(r.label))
-    .map((r) => ({
+export function registryFacts(db: Db, rfp_id: string | null = null): UntrustedText[] {
+  // D-547: the values that count for the RFP (its own, its company's or its line's), in the registry's own order.
+  const counted = new Map(factsFor(db, subjectOfRfp(db, rfp_id)).map((c) => [c.fact.fact_id, c] as const));
+  return db
+    .select()
+    .from(facts_registry)
+    .all()
+    .flatMap((row) => {
+      const c = counted.get(row.fact_id);
+      return c ? [c] : [];
+    })
+    .map(({ fact: r, borrowed_for }) => ({
       source_object_type: "facts_registry",
       source_object_id: r.fact_id,
-      text: `${r.label}: ${r.value_text}${r.source === "demo_overlay" ? ` (${/pending/i.test(r.governance) ? "demo overlay, pending sign-off" : "overlay"}; supersedes the registry row)` : ""}${r.note ? `. ${r.note}` : ""}`,
+      text: `${r.label}: ${r.value_text}${valueNote(r, borrowed_for)}${r.note ? `. ${r.note}` : ""}`,
     }));
+}
+
+/** What the assessor is told about where a value comes from, when it is not the registry row as is. */
+function valueNote(r: FactRow, borrowed_for: FactCompany | undefined): string {
+  if (borrowed_for) return ` (TSI's value; no ${companyName(borrowed_for)} value yet)`;
+  if (r.source === "demo_overlay") return ` (${/pending/i.test(r.governance) ? "demo overlay, pending sign-off" : "overlay"}; supersedes the registry row)`;
+  return [RFP_VALUE, COMPANY_VALUE, LOB_VALUE].some((p) => r.source.startsWith(p)) ? ` (${sourceLabel(r)})` : "";
 }
 
 /** Correlation ids of gate dispositions recorded together start with this; Done today shows them as one act. */

@@ -2,7 +2,7 @@ import type { Db } from "@/lib/domain/db";
 import { fact_certifications, facts_registry } from "@/lib/domain/schema";
 import { setFromFacts, setFromList, type CertificationSet } from "./certification-set";
 import { DEFAULT_CERTIFICATIONS } from "./certifications";
-import { effectiveFacts, type FactRow } from "@/lib/facts/resolve";
+import { effectiveFacts, REGISTRY_SUBJECT, rowsFor, type FactRow, type FactSubject } from "@/lib/facts/resolve";
 
 /**
  * The one place that says what the certification check reads (D-553). One fact per standard once
@@ -41,7 +41,7 @@ export function readCertificationRows(db: Db): CertificationRow[] {
   return db.select({ fact_id: fact_certifications.fact_id, standard: fact_certifications.standard, status: fact_certifications.status, version: fact_certifications.version }).from(fact_certifications).all();
 }
 
-/** The set the check reads, from the database. */
-export function readCertificationSet(db: Db): CertificationSet {
-  return certificationSetOf(db.select().from(facts_registry).all(), readCertificationRows(db));
+/** The set the check reads for the subject, from the database: a company's own values in place of TSI's (D-547). */
+export function readCertificationSet(db: Db, subject: FactSubject = REGISTRY_SUBJECT): CertificationSet {
+  return certificationSetOf(rowsFor(db, db.select().from(facts_registry).all(), subject), readCertificationRows(db));
 }

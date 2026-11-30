@@ -1,0 +1,77 @@
+{
+ "key": "3590b81bf3f0f79815ac709b48f4c5c6",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_009bab52758ca0e7006b0b8f59df8c87d1b39b1d75a88e9e32",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_009bab52758ca0e7006b0b8f59df8c87d1b39b1d75a88e9e32",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_009bab52758ca0e7006b0b8f59df8c87d1b39b1d75a88e9e32",
+   "delta": "Press **Draft the 5 answers** to start one run that drafts the unanswered questions from the library. It has not started yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_009bab52758ca0e7006b0b8f59df8c87d1b39b1d75a88e9e32",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_009bab52758ca0e7006b0b8f59df8c87d1b39b1d75a88e9e32",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20403,
+     "noCache": 3,
+     "cacheRead": 20205,
+     "cacheWrite": 195
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20403,
+     "input_tokens_details": {
+      "cache_write_tokens": 195,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 195
+      },
+      "cached_tokens": 20205
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20468
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_009bab52758ca0e7006b0b8f58f47087d1b96432e833596dcd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

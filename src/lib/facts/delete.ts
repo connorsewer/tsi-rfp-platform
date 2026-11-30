@@ -85,7 +85,7 @@ export function factDeletePreview(db: Db, fact_id: string): FactDeletePreview | 
   const uncovers = named?.fact.fact_id === fact_id ? named.superseded : null;
   const goes = [
     { label: "who keeps it", count: s.stewardship && (s.stewardship.owner_id || s.stewardship.backup_id) ? 1 : 0 },
-    { label: s.values.length === 1 ? "value kept for one RFP or line of business" : "values kept for one RFP or line of business", count: s.values.length },
+    { label: s.values.length === 1 ? "value kept for one RFP, line of business or company" : "values kept for one RFP, line of business or company", count: s.values.length },
     { label: s.requests.length === 1 ? "open request to change it (it closes)" : "open requests to change it (they close)", count: s.requests.length },
   ].filter((g) => g.count > 0);
   return {
@@ -281,4 +281,18 @@ function relinkFact(db: Db, fact: FactRow, links: NonNullable<Snapshot["links"]>
   if (!mentions.length) return { answers: 0, changed: 0 };
   const { answers, changed } = linkNewFact(db, fact, mentions);
   return { answers, changed };
+}
+
+/**
+ * D-553, Design MUST 5: a deleted certification stays one press from coming back after its toast has
+ * gone. The Certifications group lists each whose deletion stands, newest first, with Put back.
+ */
+export function deletedCertifications(db: Db): Array<{ batch: string; name: string; at: string; by: string }> {
+  return withoutReversed(eventsOf(db))
+    .filter((e) => e.event_type === FACT_DELETED)
+    .flatMap((e) => {
+      const s = snapshotIn(e as WorkflowEventRow);
+      return s?.certification ? [{ batch: e.correlation_id, name: s.fact.label, at: e.event_at, by: e.actor_id }] : [];
+    })
+    .reverse();
 }

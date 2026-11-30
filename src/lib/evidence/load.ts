@@ -1,5 +1,8 @@
 import { clipAtWord } from "@/lib/text/clip";
 import { factDeletePreview, statedWords, whyFactStays } from "@/lib/facts/delete";
+import { certificationsShown } from "@/lib/facts/certification";
+import type { CertificationShown } from "@/lib/facts/certification-text";
+import { lastFactChange } from "@/lib/facts/registry-undo";
 import { actorLabel, KIND_TYPE, whoActedOn } from "@/lib/activity/actor-kind";
 import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
 import { expertReply, isExpertReplyId, EXPERT_REPLY_ORIGIN } from "@/lib/retrieve/expert-replies";
@@ -16,6 +19,8 @@ import { conditionsForUse } from "@/lib/library/entry-acts";
 import { entryCleanup, type CleanupLine } from "@/lib/library/cleanup-record";
 import type { CleanupFlag } from "@/lib/library/cleanup";
 import { cleanupReason } from "@/lib/library/cleanup-reason";
+import { companyName, FACT_COMPANIES, factsFor, subjectOfRfp } from "@/lib/facts/resolve";
+import { companyValues } from "@/lib/facts/company-value";
 import { factStewardship, type Stewardship } from "@/lib/facts/stewardship";
 import { neverSetOf, type NeverSet } from "@/lib/library/never-set";
 import { peopleWhoLeft } from "@/lib/people/directory";
@@ -158,6 +163,16 @@ export interface FactEvidence {
     stated: string | null;
     answers: Array<{ id: string; title: string }>;
   };
+  /** D-547: each TSI company that may keep its own value, with that value, or null when it reads TSI's. */
+  companies: Array<{ company: string; name: string; value_text: string | null; reason: string | null }>;
+  /** D-579: the value was set in the app with no word on where it comes from (`hasNoSource`). */
+  no_source: boolean;
+  /** D-553: a certification fact's standard and status, which its panel changes instead of free words. */
+  certification: CertificationShown | null;
+  /** D-553: what the compliance check does once this certification fact is deleted, said beside Delete. */
+  check_after: string | null;
+  /** D-553, Design MUST 5: the last change that still stands, so Undo outlasts its toast. */
+  last_change: { batch: string; by: string; at: string; from: string } | null;
 }
 
 export interface RunEvidence {
@@ -296,6 +311,15 @@ function loadPage(db: Db, package_item_id: string, page: string | undefined): Pa
   return { kind: "page", rfp_id: f.rfp_id, package_item_id, file_name: f.name ?? f.display, page: Number.isInteger(n) && n >= 1 ? n : 1 };
 }
 
+/** D-547: every company that may keep its own value, in their order, with its value when it keeps one. */
+function companiesOf(db: Db, fact_id: string): FactEvidence["companies"] {
+  const kept = new Map(companyValues(db, fact_id).map((v) => [v.company, v] as const));
+  return FACT_COMPANIES.map((company) => {
+    const v = kept.get(company);
+    return { company, name: companyName(company), value_text: v?.value_text ?? null, reason: v?.reason ?? null };
+  });
+}
+
 function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
   const f = db.select().from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get();
   if (!f) return missing("No registry fact with this id.");
@@ -306,6 +330,7 @@ function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
     fact: { fact_id: f.fact_id, label: f.label, value_text: f.value_text, unit: f.unit, source: f.source, governance: f.governance, as_of: f.as_of, note: f.note },
     proof: proofOf(v).label,
     source_label: v.source,
+    no_source: v.no_source,
     supersedes: v.supersedes,
     superseded_by: v.superseded_by,
     steward: factStewardship(db).get(fact_id)!,
@@ -317,6 +342,10 @@ function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
       .all()
       .filter((p) => !left.has(p.person_id)),
     delete: deleteOf(db, f.fact_id),
+    companies: companiesOf(db, f.fact_id),
+    certification: certificationsShown(db).get(f.fact_id) ?? null,
+    check_after: factDeletePreview(db, f.fact_id)?.check_after ?? null,
+    last_change: lastFactChange(db, f.fact_id),
   };
 }
 
@@ -433,7 +462,12 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
     : undefined;
   const entry = snap?.source_set.find((s) => s.content_item_id === content_item_id);
   const factIds = [...new Set(ri.governance_flags.map((f) => f.fact_id).filter((x): x is string => !!x))];
-  const facts = factIds.length ? db.select().from(facts_registry).where(inArray(facts_registry.fact_id, factIds)).all() : [];
+  // D-547: each fact as this answer's RFP reads it (its own, its company's or its line's value), the value its flags were read against.
+  const ids = new Set(factIds);
+  const read = factIds.length ? factsFor(db, subjectOfRfp(db, ri.rfp_id)).flatMap((c) => (ids.has(c.fact.fact_id) ? [c.fact] : c.superseded && ids.has(c.superseded.fact_id) ? [c.superseded] : [])) : [];
+  // A flag that names a row the read no longer chooses still shows that row, as the registry holds it.
+  const left = factIds.filter((id) => !read.some((f) => f.fact_id === id));
+  const facts = [...read, ...(left.length ? db.select().from(facts_registry).where(inArray(facts_registry.fact_id, left)).all() : [])];
   const run = ri.ai_run_id ? db.select().from(ai_runs).where(eq(ai_runs.ai_run_id, ri.ai_run_id)).get() : undefined;
   out.answer = {
     response_item_id: ri.response_item_id,

@@ -1,0 +1,41 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.14.0",
+  "prompt_hash": "182b26fda35785b6ee198a14465248ef20224e2794d8f974a723beafb8d3efa0",
+  "provider": "openai",
+  "recorded_at": "2026-11-24T07:35:16.226Z",
+  "cost_usd": 0.011161,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI’s work-at-home arrangement allows customer contact to continue when emergencies affect physical call centres.[feb55e0f-986f-4ab2-b50c-192a7f5d1058]",
+      "claims": [
+        {
+          "claim_text": "TSI’s work-at-home arrangement allows customer contact to continue when emergencies affect physical call centres.",
+          "source_ids": [
+            "feb55e0f-986f-4ab2-b50c-192a7f5d1058"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.9,
+        "requirement_coverage": 0.1,
+        "freshness": 0.4,
+        "promise_risk": 0.15,
+        "overall": 0.25
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Customer support operations"
+      ],
+      "open_questions": [
+        "Confirm the support services available to customers contacted for debt recovery, including whether toll-free telephone, email and chat are offered.",
+        "Confirm support hours and response times for each available channel.",
+        "Confirm whether and when a live representative can be reached.",
+        "Confirm the languages available for customer support."
+      ]
+    },
+    "failure": null
+  }
+}

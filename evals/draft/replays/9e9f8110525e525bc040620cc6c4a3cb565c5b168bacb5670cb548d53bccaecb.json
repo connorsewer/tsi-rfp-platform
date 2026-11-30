@@ -1,0 +1,47 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.14.0",
+  "prompt_hash": "9e9f8110525e525bc040620cc6c4a3cb565c5b168bacb5670cb548d53bccaecb",
+  "provider": "openai",
+  "recorded_at": "2026-11-24T07:35:36.154Z",
+  "cost_usd": 0.014916,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI retains copies of debtor correspondence and other documentation pertinent to an account and limits access to customer information to associates who need to know. [993272ea-1d07-4022-9ba1-a603e8142e79; bab5c30e-7767-41ed-9eea-0ed00a0f0b84]",
+      "claims": [
+        {
+          "claim_text": "TSI retains copies of debtor correspondence and other documentation pertinent to an account.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI limits access to customer information to associates who need to know.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.9,
+        "requirement_coverage": 0.2,
+        "freshness": 0.4,
+        "promise_risk": 0.1,
+        "overall": 0.3
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Operations review of complaint-handling and SGI notification procedures"
+      ],
+      "open_questions": [
+        "Confirm how TSI receives, records, investigates and responds to verbal and written collection practice complaints, including response timelines.",
+        "Confirm when and how TSI notifies SGI of complaints and which data elements it provides.",
+        "Confirm how complaints or tickets are transferred between TSI and SGI, including ownership and status updates."
+      ]
+    },
+    "failure": null
+  }
+}

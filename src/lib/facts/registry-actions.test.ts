@@ -93,7 +93,11 @@ describe("the attestations' previews", () => {
     });
     // D-574: a fact from the registry file changes on Ask's card too.
     expect(await preview("fact_change_value", db, { fact_id: "headcount", value_text: "12,000", where: "HR" })).toMatchObject({ says: expect.stringMatching(/^Change Employees from 10,000\+ to the new value/) });
-    expect(await preview("fact_change_value", db, { fact_id: app, value_text: "99.9%", where: "x" })).toMatchObject({ message: "That is the value it already has." });
+    // D-579: the same value with other words changes only where it comes from; the same words change nothing.
+    expect(await preview("fact_change_value", db, { fact_id: app, value_text: "99.9%", where: "x" })).toMatchObject({ says: "Change where Uptime comes from, to the words on this card" });
+    const note = db.select().from(facts_registry).where(eq(facts_registry.fact_id, app)).get()!.note ?? "";
+    expect(await preview("fact_change_value", db, { fact_id: app, value_text: "99.9%", where: note })).toMatchObject({ message: "Change the value or the source to save." });
+    expect(await preview("fact_change_value", db, { fact_id: app, value_text: "99.95%", where: "" })).toMatchObject({ says: expect.stringMatching(/^Change Uptime from/) });
   });
 
   it("add or dismiss a proposed figure only while it is still proposed", async () => {

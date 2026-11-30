@@ -74,8 +74,11 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/content/facts/actions.ts": {
     addFactAction: ["writer"],
     deleteFactAction: ["writer"],
+    setCompanyValueAction: ["writer"],
+    undoCompanyValueAction: ["writer"],
     undoFactDeleteAction: ["writer"],
     undoFactValueAction: ["writer"],
+    setCertificationAction: ["writer"],
   },
   "app/content/review/actions.ts": {
     recordReview: ["writer"],
@@ -226,6 +229,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     saveProposalAct: ["writer"],
     setFormatAct: ["writer"],
     undoAsksEditAction: ["writer"],
+    undoFormatAct: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/registry/actions.ts": {
     decideFactRequestAct: ["writer"],
@@ -406,6 +410,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     submitNoArtifacts: ["writer"],
     submitOutcome: ["writer"],
     submitReceipt: ["writer"],
+    takeBackReceiptAction: ["writer"],
+    putBackReceiptAction: ["writer"],
     submitSignOffFinalQa: ["writer"],
     submitStartFinalQa: ["writer"],
     suggestPlacementsAction: ["writer"],

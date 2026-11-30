@@ -1,5 +1,7 @@
 import type { FactUse, Proof, RegistryViewRow } from "@/lib/governance/registry";
+import type { CertificationShown } from "./certification-text";
 import type { FactLinkCount } from "@/lib/library/fact-links";
+import { NEEDS_SOURCE } from "./source";
 import type { Stewardship } from "./stewardship";
 import { cycleDays, cycleValue } from "./terms";
 
@@ -12,7 +14,7 @@ import { cycleDays, cycleValue } from "./terms";
  * `library`: D-085, the library answers that state the fact, and how many of them disagree; `disagreeing` names
  * those answers so the count opens them. `steward`: D-101, who keeps it true.
  */
-export type RegistryRow = RegistryViewRow & { proof: Proof; used: FactUse[]; library?: FactLinkCount; disagreeing?: Array<{ id: string; title: string }>; steward: Stewardship };
+export type RegistryRow = RegistryViewRow & { proof: Proof; used: FactUse[]; library?: FactLinkCount; disagreeing?: Array<{ id: string; title: string }>; steward: Stewardship; /** D-553: set on a certification fact. */ certification?: CertificationShown };
 
 /** The owner filter's value for a fact nobody keeps. */
 export const NO_OWNER = "none";
@@ -38,7 +40,8 @@ export function filterFacts<R extends RegistryRow>(rows: R[], p: FactListParams)
   const cycle = p.cycle ? cycleDays(p.cycle) : undefined;
   return rows.filter(
     (r) =>
-      (!p.proof || r.proof.kind === p.proof) &&
+      // D-579: "Needs a source" is its own test, not a proof kind: a Verified fact may still need one.
+      (!p.proof || (p.proof === NEEDS_SOURCE ? r.no_source : r.proof.kind === p.proof)) &&
       (!p.check || r.steward.state === p.check) &&
       (!p.owner || (!r.superseded_by && (p.owner === NO_OWNER ? !r.steward.owner : r.steward.owner?.person_id === p.owner))) &&
       (cycle === undefined || (!r.superseded_by && r.steward.review_every_days === cycle)) &&
@@ -85,3 +88,8 @@ export function ownerOptions(rows: RegistryRow[]): Array<{ id: string; name: str
 /** The cycles in use, shortest first and Never last (D-576), as the cycle filter's values. */
 export const cycleOptions = (rows: RegistryRow[]): string[] =>
   [...new Set(rows.filter((r) => !r.superseded_by).map((r) => r.steward.review_every_days))].sort((a, b) => (a ?? Infinity) - (b ?? Infinity)).map(cycleValue);
+
+/** D-553: the certification facts first, each part in the order it came in. */
+export function certificationsFirst<R extends RegistryRow>(rows: R[]): R[] {
+  return [...rows.filter((r) => r.certification), ...rows.filter((r) => !r.certification)];
+}
