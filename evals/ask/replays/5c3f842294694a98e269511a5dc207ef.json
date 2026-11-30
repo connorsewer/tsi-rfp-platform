@@ -1,0 +1,77 @@
+{
+ "key": "5c3f842294694a98e269511a5dc207ef",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07d1f35caca803fc006b0a7b48023887d1ac9359a67b32636d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07d1f35caca803fc006b0a7b48023887d1ac9359a67b32636d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07d1f35caca803fc006b0a7b48023887d1ac9359a67b32636d",
+   "delta": "Xena Patel has no expert work waiting, so a new link is not needed now. [[/people/⟨id:13⟩/expert-page]] When new work is waiting for her, you can request a new link."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07d1f35caca803fc006b0a7b48023887d1ac9359a67b32636d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07d1f35caca803fc006b0a7b48023887d1ac9359a67b32636d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17907,
+     "noCache": 3,
+     "cacheRead": 17771,
+     "cacheWrite": 133
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17907,
+     "input_tokens_details": {
+      "cache_write_tokens": 133,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 133
+      },
+      "cached_tokens": 17771
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17976
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07d1f35caca803fc006b0a7b474a3887d1ad754f90cd218c37",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

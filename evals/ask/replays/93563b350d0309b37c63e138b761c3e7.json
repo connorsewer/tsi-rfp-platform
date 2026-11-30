@@ -1,0 +1,77 @@
+{
+ "key": "93563b350d0309b37c63e138b761c3e7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00d80d65af2dc210006b0a7c22658487d19d50d5441d697394",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00d80d65af2dc210006b0a7c22658487d19d50d5441d697394",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00d80d65af2dc210006b0a7c22658487d19d50d5441d697394",
+   "delta": "The card will add your exact sentence to #45 as your own words when you press it. It has no supporting source, so please check the fee claim before adding it. An expert question is another way to get support for it. [[⟨id:16⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00d80d65af2dc210006b0a7c22658487d19d50d5441d697394",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00d80d65af2dc210006b0a7c22658487d19d50d5441d697394",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28317,
+     "noCache": 3,
+     "cacheRead": 28100,
+     "cacheWrite": 214
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28317,
+     "input_tokens_details": {
+      "cached_tokens": 28100,
+      "cache_write_tokens": 214,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 214,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28394
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00d80d65af2dc210006b0a7c21b31c87d1b26ef9016f3ab247",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

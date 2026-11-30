@@ -1,0 +1,77 @@
+{
+ "key": "59334ce01374eba9cf05ee24485a004b",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_061a66d8968f6421006b0a7d070ebc87d1b2ec5927ebe24a2f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_061a66d8968f6421006b0a7d070ebc87d1b2ec5927ebe24a2f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_061a66d8968f6421006b0a7d070ebc87d1b2ec5927ebe24a2f",
+   "delta": "Press the card to send Xena Patel a review link for **SOC 2 Type II report**. [[⟨id:1⟩]] If the card offers a message field, enter your reason there: the audit period looks out of date. The review request has not been sent yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_061a66d8968f6421006b0a7d070ebc87d1b2ec5927ebe24a2f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_061a66d8968f6421006b0a7d070ebc87d1b2ec5927ebe24a2f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11596,
+     "noCache": 3,
+     "cacheRead": 11358,
+     "cacheWrite": 235
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11596,
+     "input_tokens_details": {
+      "cache_write_tokens": 235,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 235
+      },
+      "cached_tokens": 11358
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11671
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_061a66d8968f6421006b0a7d0638b887d1b9c5d01be697f27d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

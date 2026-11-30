@@ -1,0 +1,77 @@
+{
+ "key": "5219f27c5f34d8b313e58f447308324c",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_061002001cc3a544006b0a79bc21f887d1b3211738df48f641",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_061002001cc3a544006b0a79bc21f887d1b3211738df48f641",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_061002001cc3a544006b0a79bc21f887d1b3211738df48f641",
+   "delta": "We lost the Lakeview Medical Center bid on price. Sadie Adams recorded that the winning vendor offered a lower contingency rate. In the debrief, she noted that Northgate Recovery Partners’ rate was four points lower and that price counted for 40 of the 100 points. She also recorded that our compliance answers scored full marks. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_061002001cc3a544006b0a79bc21f887d1b3211738df48f641",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_061002001cc3a544006b0a79bc21f887d1b3211738df48f641",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6261,
+     "noCache": 3,
+     "cacheRead": 5560,
+     "cacheWrite": 698
+    },
+    "outputTokens": {
+     "total": 103,
+     "text": 103,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6261,
+     "input_tokens_details": {
+      "cache_write_tokens": 698,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 698
+      },
+      "cached_tokens": 5560
+     },
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6364
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_061002001cc3a544006b0a79bb816c87d1a9506d2f859aa4ab",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

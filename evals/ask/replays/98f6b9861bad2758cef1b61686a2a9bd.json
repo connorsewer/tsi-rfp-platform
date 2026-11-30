@@ -1,0 +1,77 @@
+{
+ "key": "98f6b9861bad2758cef1b61686a2a9bd",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d2bb6a5c9f5a8c8006b0da3c87aa087d18b30f435b1b0902c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d2bb6a5c9f5a8c8006b0da3c87aa087d18b30f435b1b0902c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d2bb6a5c9f5a8c8006b0da3c87aa087d18b30f435b1b0902c",
+   "delta": "Press the card to add your exact sentence to #12 as a new paragraph. The card lets you place it at the end. The sentence will be marked as your words, without a source. [[⟨id:5⟩]]\n\nIf you want a source for the six-year and no-cost commitment, I can draft a question for an expert."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d2bb6a5c9f5a8c8006b0da3c87aa087d18b30f435b1b0902c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d2bb6a5c9f5a8c8006b0da3c87aa087d18b30f435b1b0902c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23117,
+     "noCache": 3,
+     "cacheRead": 22823,
+     "cacheWrite": 291
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23117,
+     "input_tokens_details": {
+      "cache_write_tokens": 291,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 291
+      },
+      "cached_tokens": 22823
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23212
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d2bb6a5c9f5a8c8006b0da3c6551487d186967e67efe7d495",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

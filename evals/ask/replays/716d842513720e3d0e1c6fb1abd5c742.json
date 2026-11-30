@@ -1,0 +1,77 @@
+{
+ "key": "716d842513720e3d0e1c6fb1abd5c742",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fe2ea6e7187490c006b0b80d719a087d1bda272a34c618f7b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fe2ea6e7187490c006b0b80d719a087d1bda272a34c618f7b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fe2ea6e7187490c006b0b80d719a087d1bda272a34c618f7b",
+   "delta": "Press the card to record the submission method as **not stated** under your name. It has not been recorded yet. The Fields page currently shows a conflicting extracted excerpt that says to submit through the supplier portal, so please check that excerpt before pressing. [[/rfps/⟨id:1⟩/extraction]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fe2ea6e7187490c006b0b80d719a087d1bda272a34c618f7b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fe2ea6e7187490c006b0b80d719a087d1bda272a34c618f7b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12768,
+     "noCache": 3,
+     "cacheRead": 12477,
+     "cacheWrite": 288
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12768,
+     "input_tokens_details": {
+      "cache_write_tokens": 288,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 288
+      },
+      "cached_tokens": 12477
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12856
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fe2ea6e7187490c006b0b80d604a487d1953852519663a4f7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

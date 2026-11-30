@@ -167,6 +167,8 @@ export const ACT_PAGE: Record<string, string> = {
   library_review_packet_send: "/content",
   library_change_decide: "/content",
   library_bulk_undo: "/content",
+  // D-566: a From RFPs decision's Undo is a line on From RFPs.
+  library_inbox_undo: "/content/inbox",
 };
 
 /**
@@ -198,6 +200,7 @@ const PAGE_NAME: Record<string, string> = {
   "/rfps/[rfp_id]/submission/debrief": "Debrief",
   "/rfps/[rfp_id]/extraction": "Fields",
   "/content": "Library",
+  "/content/inbox": "From RFPs",
   "/content/review": "To review",
   "/content/[id]": "Library entry",
   "/rfps/[rfp_id]/export/changes/[import_id]": "Changes from Word",
