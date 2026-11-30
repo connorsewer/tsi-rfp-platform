@@ -88,7 +88,7 @@ function row(r: RequirementView, lines: Lines, groupOf: GroupOf) {
       ? r.gate.made_by
         ? // D-209: a gate a person made carries no suggestion.
           { id: r.gate.gate_id, group: groupOf(r), made_by: r.gate.made_by.name, decided: r.gate.disposition, by: r.gate.decided_by }
-        : { id: r.gate.gate_id, group: groupOf(r), signet_reason: r.gate.signet_reason, suggested: r.gate.classification, decided: r.gate.disposition, by: r.gate.decided_by }
+        : { id: r.gate.gate_id, group: groupOf(r), signet_reason: r.gate.signet_reason && outside("buyer_file", r.gate.signet_reason), suggested: r.gate.classification, decided: r.gate.disposition, by: r.gate.decided_by }
       : null,
     library: r.library?.level ?? null,
     // D-205: who writes a question (owner_assign_rows).
@@ -147,7 +147,7 @@ function opened(r: RequirementView, lines: Lines, groupOf: GroupOf) {
           id: g.gate_id,
           // D-584: the group that answers the gate; Signet's own words for it are a reason, never a category.
           group: groupOf(r),
-          ...(g.signet_reason && { signet_reason: g.signet_reason }),
+          ...(g.signet_reason && { signet_reason: outside("buyer_file", g.signet_reason) }),
           // D-209: a gate a person made carries who made it, and no suggestion; one nobody has decided can come off (gate_remove).
           ...(g.made_by
             ? { made_by: g.made_by.name, made_at: g.made_by.at, made_by_routing: g.made_by.via === "owner", can_be_taken_off: g.removable }

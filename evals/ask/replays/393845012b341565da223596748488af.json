@@ -1,0 +1,77 @@
+{
+ "key": "393845012b341565da223596748488af",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02633bad43409771006b0e0a2f9f8087d1bffbf52a629524f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02633bad43409771006b0e0a2f9f8087d1bffbf52a629524f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02633bad43409771006b0e0a2f9f8087d1bffbf52a629524f1",
+   "delta": "The table includes only rows marked both mandatory and question. The remaining 58 are on [Requirements](/rfps/⟨id:1⟩/requirements?kind=question&mandatory=mandatory). [[/rfps/⟨id:1⟩/requirements?kind=question&mandatory=mandatory]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02633bad43409771006b0e0a2f9f8087d1bffbf52a629524f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02633bad43409771006b0e0a2f9f8087d1bffbf52a629524f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21188,
+     "noCache": 3,
+     "cacheRead": 20949,
+     "cacheWrite": 236
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21188,
+     "input_tokens_details": {
+      "cache_write_tokens": 236,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 236
+      },
+      "cached_tokens": 20949
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21283
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02633bad43409771006b0e0a2eb07487d1929fd30f172057b1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
