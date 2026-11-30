@@ -23,6 +23,7 @@ import { figureOf } from "@/lib/exhibits/figures";
 import { figureAlt, figureFiles, shownSize, type FigureFile } from "@/lib/exhibits/figure-files";
 import { teamDay } from "@/lib/time/days";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * Branded Word documents whose answers can come back. Brand tokens and the logo rule come
@@ -339,6 +340,7 @@ export async function answersWorkingCopy(
 
   const body: BodyPart[] = [];
   const fix = labelFixer(db, rfp_id);
+  const named = rowNamer(db, rfp_id);
   const printed = printedLabels(db, rfp_id);
   // D-174: the RFP's own headings go above the questions under them, each once.
   const ordered = inDocumentOrder(db, rfp_id);
@@ -359,7 +361,7 @@ export async function answersWorkingCopy(
   const places = destinations(db, rfp_id);
   for (const q of questions) {
     const answer = latest.get(q.requirement_id);
-    const label = fix(q.source_label) ?? `#${q.ordinal + 1}`;
+    const label = named(q);
     const path = paths.get(q.requirement_id) ?? [];
     for (const h of headingsToWrite(path, written)) body.push(sectionHeading(printedHeading(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);

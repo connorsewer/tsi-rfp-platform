@@ -6,7 +6,6 @@ import { recordEvent } from "@/lib/domain/events";
 import { accounts, department_asks, departments, people, requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { expertGroup } from "@/lib/extract/expert-groups";
 import { AWAITING_STATES, CLOSED_STATES } from "@/lib/rfp/lifecycle";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { dueAtFor, dueRefusal, usualDueAt } from "@/lib/review/due-choice";
 import { reminderOwner, REMIND_WITHIN_MS, REST_MS } from "@/lib/review/reminders";
 import { policy } from "@/config/policy";
@@ -17,6 +16,7 @@ import { weekdayMonthDay } from "@/lib/format/date";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { TSI_ZONE, readInstant, zoneLabel } from "@/lib/time/zone";
 import { activeDepartments, departmentRow } from "./departments";
+import { rowNamer, rowNamesFor } from "@/lib/extract/row-name";
 
 /**
  * D-409. Gates sent to a department as a whole (Finance, HR, Compliance and legal, IT, Other). Each gate is its own item,
@@ -85,11 +85,11 @@ export function planDepartmentSend(
       .all()
       .map((r) => r.id),
   );
-  const fix = labelFixer(db, input.rfp_id);
+  const named = rowNamer(db, input.rfp_id);
   const items: Planned[] = [];
   const skipped: DepartmentSkip[] = [];
   for (const r of rows) {
-    const label = fix(r.source_label) ?? `#${r.ordinal + 1}`;
+    const label = named(r);
     const g = gates.get(r.requirement_id);
     if (!g || g.final_disposition === "not_a_gate") skipped.push({ label, why: "not_a_gate" });
     else if (!openGate(g)) skipped.push({ label, why: "decided" });
@@ -337,8 +337,7 @@ export function openItems(db: Db, input: { viewer: string | null; department_id?
     .filter((x) => openGate(x.g) && !CLOSED_STATES.has(x.rfp.lifecycle_state) && !AWAITING_STATES.has(x.rfp.lifecycle_state) && !pastDeadline(x.rfp, now) && !hiddenRfp(db, x.rfp.rfp_id, input.viewer));
   if (!rows.length) return [];
   const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
-  const fixers = new Map<string, ReturnType<typeof labelFixer>>();
-  const fix = (rfp_id: string) => fixers.get(rfp_id) ?? fixers.set(rfp_id, labelFixer(db, rfp_id)).get(rfp_id)!;
+  const rowNames = rowNamesFor(db, rows.map(({ r }) => r.requirement_id));
   return rows
     .map(({ a, d, r, g, rfp }) => ({
       department_ask_id: a.department_ask_id,
@@ -349,7 +348,7 @@ export function openItems(db: Db, input: { viewer: string | null; department_id?
       rfp_short: rfpShortName(rfp),
       requirement_id: r.requirement_id,
       gate_id: g.gate_id,
-      label: fix(rfp.rfp_id)(r.source_label) ?? `#${r.ordinal + 1}`,
+      label: rowNames.get(r.requirement_id)!,
       text: r.requirement_text,
       due_at: a.due_at,
       late: !!a.due_at && a.due_at < now.toISOString(),

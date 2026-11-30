@@ -16,6 +16,7 @@ import { REQUIREMENT_REVERSERS } from "./requirement-undo";
 import { rowsOnlyFromUnreadFiles } from "./sources";
 import { settleGateWithRow } from "./row-gate";
 import { NOT_IN_NEW_VERSION, NOT_IN_NEW_VERSION_REVERSERS, OPEN_QUESTION, ours, TAKEN_OFF, withdrawOpenQuestions } from "./withdrawn-questions";
+import { rowNamer } from "./row-name";
 
 /**
  * D-524 PR 2. Questions the buyer's new version no longer asks. After a read again, a row whose
@@ -71,13 +72,14 @@ export function droppedRows(db: Db, rfp_id: string): DroppedRow[] {
   const questions = countBy(chunked(ids, (part) => db.select({ r: sme_questions.requirement_id }).from(sme_questions).where(and(inArray(sme_questions.requirement_id, part), inArray(sme_questions.status, [...OPEN_QUESTION]))).all()).flatMap((q) => (q.r ? [q.r] : [])));
   // As requirementDependents reads a gate: any gate not recorded as not a gate.
   const gated = new Set(chunked(ids, (part) => db.select({ r: requirement_gates.requirement_id }).from(requirement_gates).where(and(inArray(requirement_gates.requirement_id, part), ne(requirement_gates.final_disposition, "not_a_gate"))).all()).map((g) => g.r));
+  const named = rowNamer(db, rfp_id);
   return rows
     .sort((a, b) => a.ordinal - b.ordinal)
     .map((r) => {
       const a = answers.get(r.requirement_id);
       return {
         id: r.requirement_id,
-        label: r.source_label ?? `#${r.ordinal + 1}`,
+        label: named(r),
         text: r.requirement_text,
         file: names.get(fileOf.get(r.requirement_id)!) ?? "",
         answer: a ? label(a.status) : null,

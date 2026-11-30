@@ -2,12 +2,12 @@ import path from "node:path";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { ExhibitPlace } from "@/lib/domain/enums";
-import { content_items, exhibit_versions, package_items, required_artifacts, requirements, rfp_exhibits, source_references } from "@/lib/domain/schema";
+import { content_items, exhibit_versions, package_items, required_artifacts, rfp_exhibits, source_references } from "@/lib/domain/schema";
 import { destinations, type Destination } from "@/lib/extract/destinations";
 import { DOCUMENT_ORIGIN, LIBRARY_FILE_DIR, type StoredFile } from "@/lib/retrieve/import/documents";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { exhibitPlaces, type ExhibitPlaceView } from "./exhibit-place";
 import { exhibitsOf, kindOf, type ExhibitKind } from "./read";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * D-419. Every file that goes to the buyer apart from the Word response, under one name the proposal,
@@ -184,14 +184,11 @@ export function appendixLines(db: Db, rfp_id: string, opts: { places?: Map<strin
   const labelled = buyer.map((a) => ({ a, own: buyerLabel(a.name) }));
   const taken = new Set(labelled.flatMap((l) => (l.own ? [letterOf(l.own.label)].filter((x): x is string => !!x) : [])));
   const next = letters(taken);
-  const fix = labelFixer(db, rfp_id);
-  const reqLabel = new Map(
-    db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.id, fix(r.label) ?? `#${r.ordinal + 1}`] as const),
-  );
+  const named = rowNamer(db, rfp_id);
   const slotsOf = (exhibit_id: string | null): FileSlot[] =>
     (exhibit_id ? (liveById.get(exhibit_id)?.ties ?? []) : []).flatMap((t) => {
       const d = map.get(t.requirement_id)?.value;
-      return d === "portal" || d === "upload" ? [{ requirement_id: t.requirement_id, label: reqLabel.get(t.requirement_id) ?? t.label, how: d }] : [];
+      return d === "portal" || d === "upload" ? [{ requirement_id: t.requirement_id, label: named(t.requirement_id), how: d }] : [];
     });
 
   const out: AppendixLine[] = [];

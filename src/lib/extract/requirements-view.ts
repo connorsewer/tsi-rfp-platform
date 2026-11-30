@@ -299,6 +299,7 @@ import { passedByExperts } from "./gates";
 import { listedGate } from "./gateable";
 import { formCopies, type FormCopy } from "@/lib/review/expert-copy";
 import { formWorkViews, type FormWorkView } from "@/lib/forms/form-work";
+import { nameRows } from "./row-name";
 
 /**
  * Loads the source references behind `ids` (and their files) once, and returns a lookup that
@@ -371,19 +372,10 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
   const coverageJob = latestStepJob(db, rfp_id, "coverage");
   const restored = restoreLabels(reqs.map((r) => r.source_label ?? ""));
-  // D-174: a heading carries no number of its own, so an inserted one doesn't repeat the row above's.
-  // A row a person adds below another shares its ordinal, so it reads "#69a" rather than a second "#69".
-  const repeats = new Map<number, number>();
-  const unlabeled = new Map(
-    reqs
-      .filter((r) => !r.source_label && !isHeading(r))
-      .map((r) => {
-        const n = repeats.get(r.ordinal) ?? 0;
-        repeats.set(r.ordinal, n + 1);
-        return [r.requirement_id, `#${r.ordinal + 1}${n ? String.fromCharCode(96 + Math.min(n, 26)) : ""}`] as const;
-      }),
-  );
-  const labelOf = (r: (typeof reqs)[number]) => (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : isHeading(r) ? `H${levelOf(r)}` : (unlabeled.get(r.requirement_id) ?? `#${r.ordinal + 1}`));
+  // D-585: a row's name is the one every page uses ("#69a" for a row a person added below #69). The number
+  // column is that name, except a heading's: its label, or its level ("H2"), since its words sit beside it.
+  const names = nameRows(reqs);
+  const labelOf = (r: (typeof reqs)[number]) => (isHeading(r) ? (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : `H${levelOf(r)}`) : names.get(r.requirement_id)!);
   const labelById = new Map(reqs.map((r) => [r.requirement_id, labelOf(r)] as const));
 
   const proposals = s.part("proposals", () => openProposalsByGate(db, rfp_id));
@@ -419,9 +411,9 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
     return {
       // D-455: read with the gate's choices, as the settle reads it.
       redirected: verdictState(list, live) === "redirected",
-      choices: live.length ? live.map((id) => ({ name: labelById.get(id) ?? "", text: textById.get(id) ?? "" })) : null,
+      choices: live.length ? live.map((id) => ({ name: names.get(id) ?? "", text: textById.get(id) ?? "" })) : null,
       split: live.length ? choiceSplit(list).map((c) => ({ choice: textById.get(c.choice) ?? "", names: c.names })) : [],
-      choice_of: g.final_disposition === "not_a_gate" && kept && g.decision_notes?.startsWith("A choice in the gate on") ? { id: kept, name: labelById.get(kept) ?? "" } : null,
+      choice_of: g.final_disposition === "not_a_gate" && kept && g.decision_notes?.startsWith("A choice in the gate on") ? { id: kept, name: names.get(kept) ?? "" } : null,
       chosen: named ? (textById.get(named) ?? null) : null,
     };
   };

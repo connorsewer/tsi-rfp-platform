@@ -16,6 +16,7 @@ import { headingPaths, inDocumentOrder } from "@/lib/extract/outline";
 import { fileOfRows } from "@/lib/extract/list-confirm";
 import { sectionGates } from "@/lib/review/section-gate";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * D-030. The compliance matrix: every mandatory requirement and required document, where it
@@ -74,9 +75,10 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
   const confirmed = confirmations(db, rfp_id);
 
   const fix = labelFixer(db, rfp_id);
+  const named = rowNamer(db, rfp_id);
   const cover = sectionCover(db, rfp_id, (x) => fix(x.source_label));
   const rows: MatrixRow[] = reqs.map((r) => {
-    const ref = fix(r.source_label) ?? `#${r.ordinal + 1}`;
+    const ref = named(r);
     const base = { id: r.requirement_id, ref, requirement: rowsAsWords(r.requirement_text), limit: limitOf(r) };
     if (r.kind === "question") {
       const a = latest.get(r.requirement_id);

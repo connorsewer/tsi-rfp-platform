@@ -8,10 +8,10 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import { requirements, workflow_events } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
 import { recordEvent } from "@/lib/export/paths";
-import { clipAtWord } from "@/lib/text/clip";
 import type { EditResult } from "./edit";
 import { TOP_OF_LIST } from "./top-of-list";
-import { HEADING_LEVELS, headingPaths, headingWords, isHeading, levelOf, REMOVED_STATUS } from "./outline";
+import { HEADING_LEVELS, headingPaths, isHeading, levelOf, REMOVED_STATUS } from "./outline";
+import { nameRows, type RowName } from "./row-name";
 
 /**
  * D-313. Rows picked on Requirements moved under a heading anywhere in the list, earlier or later
@@ -50,12 +50,10 @@ export interface MovePlan {
   moved: Requirement[];
   ordinals: Change[];
   levels: LevelChange[];
+  /** D-585: each row's name as the page shows it, read before the move, for the toast and the preview. */
+  names: ReadonlyMap<string, RowName>;
 }
 
-/** A heading as the menu and the toast name it: its number and words, clipped. */
-export const headingName = (h: Pick<Requirement, "requirement_text" | "source_label">) => clipAtWord(headingWords(h), 60);
-/** A row as the toast names it: a heading by its words, any other row by its label or "#N". */
-const named = (r: Pick<Requirement, "source_label" | "ordinal" | "kind" | "requirement_text">) => (isHeading(r) ? headingName(r) : (r.source_label ?? `#${r.ordinal + 1}`));
 
 /** Every row of the RFP, removed ones too, in the order the list reads, with the order they were written. */
 function allRows(db: Db, rfp_id: string): Row[] {
@@ -79,8 +77,10 @@ export function planMove(db: Db, input: { rfp_id: string; requirement_ids: reado
   if (!ids.length) return "Choose the rows to move first.";
   if (ids.length > MOVE_MOST) return `Move up to ${MOVE_MOST} rows at a time.`;
   const all = allRows(db, input.rfp_id);
+  const names = nameRows(all);
+  const named = (r: { requirement_id: string }) => names.get(r.requirement_id)!;
   const live = all.filter((r) => r.status !== REMOVED_STATUS);
-  if (input.under === TOP_OF_LIST) return planTop(all, live, ids);
+  if (input.under === TOP_OF_LIST) return planTop(all, live, ids, names);
   const under = live.find((r) => r.requirement_id === input.under);
   if (!under) return "That heading is gone. Reload the page and try again.";
   if (!isHeading(under)) return "Rows move under a heading. Choose a heading.";
@@ -89,16 +89,16 @@ export function planMove(db: Db, input: { rfp_id: string; requirement_ids: reado
   const moved = live.filter((r) => picked.has(r.requirement_id));
   if (moved.length !== ids.length) return "One of those rows is gone. Reload the page and try again.";
   const inside = headingPaths(live).get(under.requirement_id)?.find((h) => picked.has(h.requirement_id));
-  if (inside) return `${headingName(under)} sits under ${headingName(inside)}, which you picked. A heading cannot move under its own rows. Choose a heading outside it.`;
+  if (inside) return `${named(under)} sits under ${named(inside)}, which you picked. A heading cannot move under its own rows. Choose a heading outside it.`;
 
   // A heading moved with the rows goes one level under the heading, the moved headings keeping their levels among themselves.
   const movedHeadings = moved.filter(isHeading);
   const top = Math.min(...movedHeadings.map(levelOf));
   const shift = movedHeadings.length ? Math.max(levelOf(under) + 1 - top, 0) : 0;
   const deepest = HEADING_LEVELS[HEADING_LEVELS.length - 1];
-  if (movedHeadings.length && levelOf(under) >= deepest) return `${headingName(under)} is a level ${deepest} heading, the deepest there is, so a heading cannot go under it. Clear the ticks on the headings, or choose a heading at level 1, 2 or 3.`;
+  if (movedHeadings.length && levelOf(under) >= deepest) return `${named(under)} is a level ${deepest} heading, the deepest there is, so a heading cannot go under it. Clear the ticks on the headings, or choose a heading at level 1, 2 or 3.`;
   // Headings nested among the moved rows keep their nesting, so they can't sink past the deepest level.
-  if (Math.max(...movedHeadings.map(levelOf)) + shift > deepest) return `The headings you picked nest too deep to go under ${headingName(under)}: Signet has ${deepest} heading levels. Choose a heading at a higher level, or move fewer levels of headings.`;
+  if (Math.max(...movedHeadings.map(levelOf)) + shift > deepest) return `The headings you picked nest too deep to go under ${named(under)}: Signet has ${deepest} heading levels. Choose a heading at a higher level, or move fewer levels of headings.`;
   const levelAfter = new Map(movedHeadings.map((h) => [h.requirement_id, levelOf(h) + shift] as const));
   const levels: LevelChange[] = movedHeadings.flatMap((h) => (levelAfter.get(h.requirement_id) === levelOf(h) ? [] : [[h.requirement_id, h.heading_level, levelAfter.get(h.requirement_id)!] as LevelChange]));
 
@@ -129,13 +129,14 @@ export function planMove(db: Db, input: { rfp_id: string; requirement_ids: reado
     .map((r) => ({ ...r, ordinal: ordinalAfter.get(r.requirement_id) ?? r.ordinal, heading_level: levelAfter.get(r.requirement_id) ?? r.heading_level }));
   const placed = headingPaths(after);
   const outside = moved.find((r) => !placed.get(r.requirement_id)?.some((h) => h.requirement_id === under.requirement_id));
-  if (outside) return `${named(outside)} would not sit under ${headingName(under)} there, so nothing moved. Choose the rows again without it.`;
-  if (!ordinals.length && !levels.length) return `${moved.length === 1 ? `${named(moved[0])} is` : "They are"} already at the end of ${headingName(under)}.`;
-  return { under, moved, ordinals, levels };
+  if (outside) return `${named(outside)} would not sit under ${named(under)} there, so nothing moved. Choose the rows again without it.`;
+  if (!ordinals.length && !levels.length) return `${moved.length === 1 ? `${named(moved[0])} is` : "They are"} already at the end of ${named(under)}.`;
+  return { under, moved, ordinals, levels, names };
 }
 
 /** D-349: the picked rows at the top of the list, in the order they read, before every other row. */
-function planTop(all: Row[], live: Row[], ids: string[]): string | MovePlan {
+function planTop(all: Row[], live: Row[], ids: string[], names: ReadonlyMap<string, RowName>): string | MovePlan {
+  const named = (r: { requirement_id: string }) => names.get(r.requirement_id)!;
   const picked = new Set(ids);
   const moved = live.filter((r) => picked.has(r.requirement_id));
   if (moved.length !== ids.length) return "One of those rows is gone. Reload the page and try again.";
@@ -153,11 +154,11 @@ function planTop(all: Row[], live: Row[], ids: string[]): string | MovePlan {
     if (ordinal !== r.ordinal) ordinals.push([r.requirement_id, r.ordinal, ordinal]);
     prev = { ordinal, rowid: r.rowid };
   }
-  return { under: null, moved, ordinals, levels: [] };
+  return { under: null, moved, ordinals, levels: [], names };
 }
 
 /** Where a move puts the rows, as the toast and the preview say it. */
-export const placeName = (plan: Pick<MovePlan, "under">) => (plan.under ? headingName(plan.under) : "the top of the list");
+export const placeName = (plan: Pick<MovePlan, "under" | "names">) => (plan.under ? plan.names.get(plan.under.requirement_id)! : "the top of the list");
 
 /** Sets each row's ordinal and level to one side of the changes: `to` for the move, `from` for its undo. */
 function apply(db: Db, ordinals: readonly Change[], levels: readonly LevelChange[], side: 1 | 2) {
@@ -165,7 +166,7 @@ function apply(db: Db, ordinals: readonly Change[], levels: readonly LevelChange
   for (const c of levels) db.update(requirements).set({ heading_level: c[side] }).where(eq(requirements.requirement_id, c[0])).run();
 }
 
-const sentence = (plan: MovePlan) => `${plan.moved.length === 1 ? named(plan.moved[0]) : `${plan.moved.length} rows`} moved ${plan.under ? "under" : "to"} ${placeName(plan)}.`;
+const sentence = (plan: MovePlan) => `${plan.moved.length === 1 ? plan.names.get(plan.moved[0].requirement_id)! : `${plan.moved.length} rows`} moved ${plan.under ? "under" : "to"} ${placeName(plan)}.`;
 
 /** D-313. The picked rows moved under the heading, in one event the page's Undo and Ask's Undo this turn take back. */
 export function moveRequirements(db: Db, input: { rfp_id: string; requirement_ids: readonly string[]; under: string; actor_id: string }): EditResult {

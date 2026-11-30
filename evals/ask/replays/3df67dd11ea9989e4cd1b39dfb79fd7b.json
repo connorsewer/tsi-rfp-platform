@@ -1,0 +1,77 @@
+{
+ "key": "3df67dd11ea9989e4cd1b39dfb79fd7b",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e3c1c5581929ca7006b0df203a64c87d1b0decd901227aefb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e3c1c5581929ca7006b0df203a64c87d1b0decd901227aefb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e3c1c5581929ca7006b0df203a64c87d1b0decd901227aefb",
+   "delta": "Xena Patel’s Cedar Plains question is awaiting a reply and is due Thursday, October 8. [[⟨id:12⟩]] You can check it on Expert questions; Today will offer a reminder copy when it is due within a day or late."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e3c1c5581929ca7006b0df203a64c87d1b0decd901227aefb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e3c1c5581929ca7006b0df203a64c87d1b0decd901227aefb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19813,
+     "noCache": 3,
+     "cacheRead": 19548,
+     "cacheWrite": 262
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19813,
+     "input_tokens_details": {
+      "cache_write_tokens": 262,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 262
+      },
+      "cached_tokens": 19548
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19887
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e3c1c5581929ca7006b0df2029b0887d1b2473dc8947530d8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

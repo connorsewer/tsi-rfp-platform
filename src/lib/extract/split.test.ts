@@ -87,7 +87,7 @@ describe("splitRow", () => {
     const again = splitRow(db, { rfp_id, requirement_id: overview.requirement_id, second_starts: "Description of", first_kind: "heading", first_level: 2, second_kind: "question", actor_id: "nikki.parker" });
     const heading = inDocumentOrder(db, rfp_id)[1];
     db.update(requirements).set({ requirement_text: "Organizational Overview." }).where(eq(requirements.requirement_id, heading.requirement_id)).run();
-    expect(unsplitRow(db, nikki, { rfp_id, batch: again.batch! })).toEqual({ ok: false, message: "A has changed since, so it stays as it is now." });
+    expect(unsplitRow(db, nikki, { rfp_id, batch: again.batch! })).toEqual({ ok: false, message: "A Organizational Overview. has changed since, so it stays as it is now." });
     expect(inDocumentOrder(db, rfp_id)).toHaveLength(4);
   });
 });

@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-30", place: "Requirements", text: "A row now has one name everywhere, in Ask and in downloaded files too. A row with no number is #69, and a row added beside it is #69a. A heading is named by its number and title, such as 2.3 Contractor Duties.", topic: "requirements", ...writers },
   { date: "2026-11-27", place: "Answers", text: "An answer that names HITRUST in any way, \"HITRUST aligned\" included, is now flagged for a person to remove the mention. TSI has no HITRUST.", topic: "facts", ...writers },
   { date: "2026-11-27", place: "Requirements", text: "A decided gate now says who decided it, such as \"decided by Neil\". When every expert asked says We meet this, it names each expert. \"Made by\" shows only on an open gate.", topic: "gate-review", ...anyone },
   { date: "2026-11-26", place: "Answers", text: "When a row of the buyer's spreadsheet has more cells to fill, such as a second and third reference, each one shows under the answer with the buyer's heading. What you type there goes into that cell of the filled file.", topic: "answer-fields", ...writers },
