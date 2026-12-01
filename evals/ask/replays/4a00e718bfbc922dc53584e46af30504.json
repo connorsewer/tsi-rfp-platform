@@ -1,0 +1,83 @@
+{
+ "key": "4a00e718bfbc922dc53584e46af30504",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c93dbfb52cc3f28006b0f1fd5c94487d1be6b985b7c64d206",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c93dbfb52cc3f28006b0f1fd5c94487d1be6b985b7c64d206",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c93dbfb52cc3f28006b0f1fd5c94487d1be6b985b7c64d206",
+   "delta": "I kept the questions table on your Insights under Mine. Undo this turn removes it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c93dbfb52cc3f28006b0f1fd5c94487d1be6b985b7c64d206",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c93dbfb52cc3f28006b0f1fd5c94487d1be6b985b7c64d206",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26491,
+     "noCache": 3,
+     "cacheRead": 26307,
+     "cacheWrite": 181
+    },
+    "outputTokens": {
+     "total": 21,
+     "text": 21,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26491,
+     "input_tokens_details": {
+      "cache_write_tokens": 181,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 181
+      },
+      "cached_tokens": 26307
+     },
+     "output_tokens": 21,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26512
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c93dbfb52cc3f28006b0f1fd3948087d1a2cfa44622d2a9d0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

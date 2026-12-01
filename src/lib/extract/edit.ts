@@ -218,9 +218,15 @@ export function editRequirement(db: Db, input: RequirementInput & RequirementDet
   // Words and a number sent back as the row holds them stay exactly so, as a change to its details alone sends them (D-563).
   const text = input.text === r.requirement_text ? r.requirement_text : input.text.trim();
   const label = input.label === r.source_label ? r.source_label : cleanLabel(input.label);
-  const next = { requirement_text: text, source_label: label, mandatory_level: input.mandatory_level as MandatoryLevel, kind: input.kind as RequirementKind, heading_level: levelFor(input.kind, input.heading_level) ?? null };
-  const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
-  const changed: string[] = [...(Object.keys(next) as Array<keyof typeof next>).filter((k) => next[k] !== before[k]), ...moved];
+  const fields = { requirement_text: text, source_label: label, mandatory_level: input.mandatory_level as MandatoryLevel, kind: input.kind as RequirementKind, heading_level: levelFor(input.kind, input.heading_level) ?? null };
+  const unmarked = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
+  const changedFields = (Object.keys(fields) as Array<keyof typeof fields>).filter((k) => fields[k] !== unmarked[k]);
+  // D-587: a heading saved with nothing else changed confirms its level.
+  const confirms = changedFields.length === 0 && moved.length === 0 && !input.drop_field;
+  const mark = levelMark(r, fields, { ...input, chosen: true, confirms });
+  const next = { ...fields, ...mark };
+  const before = { ...unmarked, heading_level_by: r.heading_level_by, heading_level_at: r.heading_level_at };
+  const changed: string[] = [...(Object.keys(next) as Array<keyof typeof next>).filter((k) => next[k] !== before[k] && k !== "heading_level_at"), ...moved];
   // Parsing step 2: the two reads differed on this row; a person saving it decides, even unchanged. Taking a cell off the row (D-563) is not a look at its kind, so it leaves that open.
   const second_read_kind = input.drop_field ? r.second_read_kind : null;
   if (r.second_read_kind && !second_read_kind) changed.push("second_read_kind");
@@ -254,7 +260,27 @@ export function editRequirement(db: Db, input: RequirementInput & RequirementDet
       },
     });
   });
-  return { ok: true, message: `${label ?? itemWord(next.kind, next.heading_level)} saved.`, requirement_id: r.requirement_id, batch: correlation_id };
+  // D-587: a save that sets the level says so, since a save with nothing else changed did only that.
+  const kept = mark.heading_level_by ? ` Heading ${next.heading_level} is now its level in the Word files.` : "";
+  return { ok: true, message: `${label ?? itemWord(next.kind, next.heading_level)} saved.${kept}`, requirement_id: r.requirement_id, batch: correlation_id };
+}
+
+/**
+ * D-587: the heading-level mark an edit writes. Only a level a person chose marks (`chosen`): the Edit form's
+ * level, or Mark as with a level picked, by a press or by Ask on a person's turn. It marks a heading whose level
+ * it sets or changes, or (`confirms`) one saved as it is. A task, a routine, an outside agent, a default level
+ * (a heading a press makes starts at 1) and a kind settled from the two reads never mark. A row that stops being
+ * a heading loses its mark; anything else keeps the mark it has.
+ */
+function levelMark(
+  r: Pick<typeof requirements.$inferSelect, "kind" | "heading_level" | "heading_level_by">,
+  next: { kind: RequirementKind; heading_level: number | null },
+  by: { actor_id: string; via?: Actor["via"]; chosen: boolean; confirms: boolean },
+): { heading_level_by?: string | null; heading_level_at?: string | null } {
+  if (next.kind !== "heading") return r.heading_level_by ? { heading_level_by: null, heading_level_at: null } : {};
+  const person = by.via === "button" || by.via === "ask";
+  const sets = r.kind !== "heading" || r.heading_level !== next.heading_level || (by.confirms && r.heading_level_by !== by.actor_id);
+  return by.chosen && person && sets ? { heading_level_by: by.actor_id, heading_level_at: new Date().toISOString() } : {};
 }
 
 export const KIND_WORDS: Record<RequirementKind, string> = { question: "Question to answer", instruction: "Instruction", lead_in: "Lead-in", boilerplate: "Boilerplate", heading: "Heading" };
@@ -276,6 +302,8 @@ export function changeRequirementKinds(
     as_signet?: { correlation_id: string };
     /** A person's press that marks several kinds at once (`changeRequirementKindsEach`) writes them all under one id, for one Undo. */
     batch?: string;
+    /** D-587: the person picked this heading level (Mark as, or Ask on their turn), so it is the level the Word files use. */
+    level_chosen?: boolean | null;
   },
 ): EditResult {
   if (!input.actor_id) return { ok: false, message: "Changing the kind needs a named person." };
@@ -296,7 +324,9 @@ export function changeRequirementKinds(
       continue;
     }
     // A row the two reads differed on is settled by a person marking it, even as what it already is.
-    if (r.kind === kind && r.heading_level === heading_level && !r.second_read_kind) continue;
+    // D-587: so is a heading whose level no person has set yet.
+    const mark = levelMark(r, { kind, heading_level }, { ...input, chosen: !!input.level_chosen && !input.as_signet, confirms: true });
+    if (r.kind === kind && r.heading_level === heading_level && !r.second_read_kind && !("heading_level_by" in mark)) continue;
     let aside = false;
     if (r.kind === "question" && kind !== "question") {
       const d = requirementDependents(db, r.requirement_id);
@@ -306,11 +336,11 @@ export function changeRequirementKinds(
       }
       aside = d.signet;
     }
-    const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
+    const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level, heading_level_by: r.heading_level_by, heading_level_at: r.heading_level_at };
     // One transaction per row: Signet's work is never set aside on a row that did not change.
     db.transaction((tx) => {
       if (aside) setAsideSignetWork(txDb(tx), r.requirement_id, asActor(input.actor_id, correlation_id, input.via));
-      tx.update(requirements).set({ kind, heading_level, second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+      tx.update(requirements).set({ kind, heading_level, ...mark, second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
       recordEvent(tx, {
         rfp_id: input.rfp_id,
         event_type: "requirement.edited",
@@ -322,7 +352,7 @@ export function changeRequirementKinds(
         metadata: {
           changed: r.second_read_kind ? ["kind", "second_read_kind"] : ["kind"],
           before: { ...before, normalized_requirement: r.normalized_requirement, second_read_kind: r.second_read_kind },
-          after: { ...before, kind, heading_level, normalized_requirement: r.normalized_requirement, second_read_kind: null },
+          after: { ...before, kind, heading_level, ...mark, normalized_requirement: r.normalized_requirement, second_read_kind: null },
         },
       });
     });
