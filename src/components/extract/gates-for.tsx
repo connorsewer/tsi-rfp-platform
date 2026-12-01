@@ -24,7 +24,7 @@ const ITEM = "min-h-9 pointer-coarse:min-h-11";
 /**
  * D-584 (Design): every gate act for the picked rows in one menu, "Gates for N". Make gates asks which group answers
  * them, Signet's suggestion first; one press on a group makes the gates in that group, under the person's name, with one
- * Undo. Rows that are gates already: Change group and Remove gates. Never a dialog: Nikki makes gates all day.
+ * Undo. Rows that are gates already: Change group and Remove gates. Never a dialog: a lead makes gates all day.
  */
 export function GatesFor({ rfpId, gateable, gated, groups, mark, unmark, setGroup, unsetGroup, onDone, label, variant = "outline" }: { rfpId: string; gateable: GateableRow[]; gated: GatedRow[]; groups: GroupChoice[]; mark: Act; unmark?: Act; setGroup?: Act; /** The Undo on Change group's toast: the server puts each gate back through its own event. */ unsetGroup?: Unset; onDone?: () => void; /** The trigger's words; "Gates for N" on the bar. */ label?: string; variant?: "outline" | "ghost" }) {
   const [pending, start] = useTransition();

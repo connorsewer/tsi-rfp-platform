@@ -314,7 +314,7 @@ test("Make a gate asks which group answers it, and the group chosen stays when t
   await bar.getByRole("button", { name: "Clear" }).click();
 
   // The row's pane says who chose it.
-  await row.getByText("TAXES: FAU is a public body").click();
+  await row.getByText(/^TAXES: /).click();
   await expect(page.getByText(/^Chosen by .+, [A-Z][a-z]{2} \d{1,2}$/)).toBeVisible();
 
   // Leave the list as the other tests expect it: the gate comes off and the category goes back.

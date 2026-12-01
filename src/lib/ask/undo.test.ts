@@ -384,9 +384,7 @@ const CASES: Record<
   },
   // D-584: a group Ask chose for gates goes back to what each had.
   gate_set_group: {
-    before: async (s) => {
-      await run(s.db, "gate_add", NEIL, { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id });
-    },
+    before: (s, asAsk) => CASES.gate_remove!.before!(s, asAsk),
     input: (s) => ({ rfp_id: s.rfp_id, gate_ids: [s.db.select().from(S.requirement_gates).all()[0].gate_id], department_id: s.db.select().from(S.departments).all().find((d) => d.key === "finance")!.department_id }),
     pages: (s) => [`/rfps/${s.rfp_id}/requirements`],
   },

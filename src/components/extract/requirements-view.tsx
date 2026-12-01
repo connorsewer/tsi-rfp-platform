@@ -310,7 +310,7 @@ export function MadeGateLine({ gate, zone }: { gate: NonNullable<RequirementView
 type GroupWordsOf = { name: string; state: "chosen" | "archived" | "suggested" };
 
 /**
- * D-584 (Design): the gate's group in the row's pane. "Group: Finance · chosen by Nikki Parker, Nov 30 · Change", or
+ * D-584 (Design): the gate's group in the row's pane. "Group: Finance · chosen by a person, with the date · Change", or
  * "Group: IT, suggested by Signet · Choose", with Signet's reason under it once.
  */
 function GroupLine({ rfpId, row, departments, zone, mark, setGroup, unsetGroup }: { rfpId: string; row: RequirementView; departments: ReadonlyArray<{ id: string; name: string; key?: string | null }>; zone: string; mark?: Act; setGroup?: Act; unsetGroup?: EditActs["unsetGroup"] }) {
