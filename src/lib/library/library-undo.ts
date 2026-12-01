@@ -11,6 +11,7 @@ import type { SetInApp } from "./bulk";
 import type { EntryCadence } from "./review-cadence";
 import { documentRowFor, sideNow, type DocumentSide } from "./document-details";
 import { refreshAnswerLinks } from "@/lib/library/fact-links";
+import { restoreShipped } from "./inbox-undo";
 
 /**
  * The reverses of a library entry's field changes, for Undo this turn
@@ -21,8 +22,8 @@ import { refreshAnswerLinks } from "@/lib/library/fact-links";
  * holds what the act left; otherwise the change stays, and says so.
  *
  * Every writer of these events but the Save is a run Undo may reverse, so those reversers take every
- * event of their type. Of the edits, only a Save on the entry's own page is (`entry_save`): a merge, an
- * inbox update, a find and replace or a fact edit is a card Ask never runs, and stays.
+ * event of their type. Of the edits, only a Save on the entry's own page and an update from From RFPs (D-566) are
+ * (`entry_save`): a merge, a find and replace or a fact edit is a card Ask never runs, and stays.
  */
 
 type Meta = Record<string, unknown>;
@@ -302,6 +303,8 @@ const reverseSave: Reverser = (db, e, by) => {
     .where(eq(content_items.content_item_id, item.content_item_id))
     .run();
   refreshAnswerLinks(db, [item.content_item_id]);
+  // D-566: a sent proposal's piece the update made these words points back where it did.
+  restoreShipped(db, e);
   appendEvent(db, by.principal, {
     event_type: "content.edited",
     previous_state: String(item.version),

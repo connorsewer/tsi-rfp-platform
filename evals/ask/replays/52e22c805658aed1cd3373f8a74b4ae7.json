@@ -1,0 +1,77 @@
+{
+ "key": "52e22c805658aed1cd3373f8a74b4ae7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cc4696d7a96982a006b0a74605e8887d1bc3e6fc6ffc4dd82",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cc4696d7a96982a006b0a74605e8887d1bc3e6fc6ffc4dd82",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cc4696d7a96982a006b0a74605e8887d1bc3e6fc6ffc4dd82",
+   "delta": "The other 58 mandatory questions are not shown here. [[/rfps/⟨id:1⟩/requirements?mandatory=mandatory&kind=question]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cc4696d7a96982a006b0a74605e8887d1bc3e6fc6ffc4dd82",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cc4696d7a96982a006b0a74605e8887d1bc3e6fc6ffc4dd82",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19885,
+     "noCache": 3,
+     "cacheRead": 19643,
+     "cacheWrite": 239
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19885,
+     "input_tokens_details": {
+      "cache_write_tokens": 239,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 239
+      },
+      "cached_tokens": 19643
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19936
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cc4696d7a96982a006b0a745f9ba887d194042de104f61408",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
