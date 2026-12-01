@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { policy } from "@/config/policy";
 import { CARDS, MCP_INSTRUCTIONS } from "@/lib/agent/mcp-server";
 import { instructionsOf, PLAYBOOKS } from "@/lib/agent/playbooks";
-import { loadTeamRules, pluginSkills, SKILL_KEYS, skillFile, type TeamRules } from "./skills";
+import { loadTeamRules, pluginSkills, SKILL_KEYS, skillFile, type TeamRules } from "./plugin-skills";
 
 /** D-586: the plugins' skills are built from the app's own sources, so they cannot say something the app no longer does. */
 

@@ -7,7 +7,7 @@ Signet has plugins for Claude and ChatGPT (D-586). The Signet MCP server at `/ap
 | What | Where |
 |---|---|
 | The server, its tools and prompts | `src/lib/agent/` (this repo) |
-| The skills' sources | `src/lib/plugins/skills.ts`, `docs/plugins/rules/` (this repo) |
+| The skills' sources | `src/lib/agent/plugin-skills.ts`, `docs/plugins/rules/` (this repo) |
 | Plugin manifests, the built skills, install steps | the `signet-plugins` repo |
 
 ## The skills

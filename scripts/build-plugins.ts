@@ -2,7 +2,7 @@
  * `npm run plugins:build -- <plugin-dir> --acts-on|--acts-off`
  *
  * D-586. Writes the skills the Signet plugins carry into <plugin-dir>/skills/<name>/SKILL.md, from
- * the app's own sources and `docs/plugins/rules/` (`src/lib/plugins/skills.ts`). <plugin-dir> is a
+ * the app's own sources and `docs/plugins/rules/` (`src/lib/agent/plugin-skills.ts`). <plugin-dir> is a
  * plugin folder in the signet-plugins repo: it must already hold a plugin manifest, so the build
  * never empties the skills of a folder that is not a Signet plugin.
  *
@@ -12,7 +12,7 @@
  */
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { loadTeamRules, pluginSkills, skillFile } from "@/lib/plugins/skills";
+import { loadTeamRules, pluginSkills, skillFile } from "@/lib/agent/plugin-skills";
 
 const MANIFESTS = [".claude-plugin/plugin.json", "plugin.json", ".codex-plugin/plugin.json"];
 
