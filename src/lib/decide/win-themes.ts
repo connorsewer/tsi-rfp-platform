@@ -5,6 +5,7 @@ import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import { pickedThemes } from "@/lib/outcomes/lessons";
 import { trackRecord } from "@/lib/outcomes/outcomes";
 import { clip } from "@/lib/text/clip";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * Win themes drafted into the plan: two to four lines the response should keep
@@ -60,15 +61,16 @@ export function winThemeInputs(db: Db, rfp_id: string): WinThemeInputs {
     .slice(0, WIN_THEME_BIDS_MAX);
 
   const rows = db
-    .select({ label: requirements.source_label, text: requirements.requirement_text, weight: requirements.evaluation_weight, ordinal: requirements.ordinal })
+    .select({ id: requirements.requirement_id, text: requirements.requirement_text, weight: requirements.evaluation_weight, ordinal: requirements.ordinal })
     .from(requirements)
     .where(eq(requirements.rfp_id, rfp_id))
     .all();
+  const named = rowNamer(db, rfp_id);
   const weights = rows
     .filter((r): r is typeof r & { weight: number } => typeof r.weight === "number" && r.weight > 0)
     .sort((a, b) => b.weight - a.weight || a.ordinal - b.ordinal)
     .slice(0, WIN_THEME_WEIGHTS_MAX)
-    .map((r) => ({ label: r.label?.trim() || `#${r.ordinal + 1}`, weight: r.weight, text: clip(r.text.replace(/\s+/g, " ").trim(), 200) }));
+    .map((r) => ({ label: named(r.id), weight: r.weight, text: clip(r.text.replace(/\s+/g, " ").trim(), 200) }));
   const criteria = weights.length
     ? []
     : rows
