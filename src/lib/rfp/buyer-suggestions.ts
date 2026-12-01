@@ -11,9 +11,9 @@ import type { Db } from "@/lib/domain/db";
 import { buyer_questions, extracted_fields, jobs, requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { isJobLive, withExpiry } from "@/lib/extract/jobs";
 import { count } from "@/lib/format/count";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { numberSpots, readFileSpots, spotSegments, type FileSpotsOfFile, type FileSpotsRead } from "./file-spots";
 import { askBuyer } from "./buyer-questions";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * D-120. Questions for the buyer, suggested while there is still time to ask. Once the
@@ -106,7 +106,7 @@ export function suggestionsState(db: Db, rfp_id: string, now = new Date()): Sugg
 export async function suggestBuyerQuestions(db: Db, gateway: Pick<AiGateway, "generate">, rfp_id: string, correlation_id: string): Promise<BuyerSuggestion[]> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) throw new Error("No such RFP.");
-  const fix = labelFixer(db, rfp_id);
+  const named = rowNamer(db, rfp_id);
   const reqs = db
     .select()
     .from(requirements)
@@ -114,7 +114,7 @@ export async function suggestBuyerQuestions(db: Db, gateway: Pick<AiGateway, "ge
     .orderBy(asc(requirements.ordinal))
     .limit(MAX_REQUIREMENTS)
     .all()
-    .map((r) => ({ ...r, label: fix(r.source_label) ?? `#${r.ordinal + 1}` }));
+    .map((r) => ({ ...r, label: named(r) }));
   const byId = new Map(reqs.map((r) => [r.requirement_id, r]));
   const open_fields = db
     .select()

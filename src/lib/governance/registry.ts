@@ -6,6 +6,7 @@ import { APP_SOURCE } from "@/lib/facts/terms";
 import { hasNoSource } from "@/lib/facts/source";
 import { sourceLabel } from "./numbers";
 import { effectiveFacts, type FactRow } from "@/lib/facts/resolve";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * WO-governance item 6. The facts table as the number check reads it: overlay
@@ -126,7 +127,7 @@ const RANK = { green: 0, amber: 1, red: 2, blocked: 3 } as const;
 /** Facts the RFP's current answers' number checks resolved to, with the answers that cite each. */
 export function factUsage(db: Db, rfp_id: string): Map<string, FactUse[]> {
   const all = db
-    .select({ requirement_id: response_items.requirement_id, version: response_items.version, flags: response_items.governance_flags, label: requirements.source_label, ordinal: requirements.ordinal })
+    .select({ requirement_id: response_items.requirement_id, version: response_items.version, flags: response_items.governance_flags })
     .from(response_items)
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .where(eq(response_items.rfp_id, rfp_id))
@@ -135,6 +136,7 @@ export function factUsage(db: Db, rfp_id: string): Map<string, FactUse[]> {
   for (const r of all) if ((current.get(r.requirement_id)?.version ?? 0) < r.version) current.set(r.requirement_id, r);
 
   const out = new Map<string, FactUse[]>();
+  const named = rowNamer(db, rfp_id);
   for (const a of current.values()) {
     const worst = new Map<string, FactUse["verdict"]>();
     for (const f of a.flags) {
@@ -144,7 +146,7 @@ export function factUsage(db: Db, rfp_id: string): Map<string, FactUse[]> {
     }
     for (const [fact_id, verdict] of worst) {
       const list = out.get(fact_id) ?? out.set(fact_id, []).get(fact_id)!;
-      list.push({ requirement_id: a.requirement_id, label: a.label ?? `Requirement ${a.ordinal + 1}`, verdict });
+      list.push({ requirement_id: a.requirement_id, label: named(a.requirement_id), verdict });
     }
   }
   for (const list of out.values()) list.sort((x, y) => x.label.localeCompare(y.label, undefined, { numeric: true }));
