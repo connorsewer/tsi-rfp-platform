@@ -43,12 +43,15 @@ export interface FileListState {
   earlier: { by: string; at: string } | null;
 }
 
+/** What finding a row's file reads: its first passage, else its citations. */
+type FileRow = { requirement_id: string; passage_ids: string[] | null; source_reference_ids: string[] };
+
 /**
  * The file each live row came from: the file of its first passage, or for a row read before
  * passages (or added with a citation) the one file all its citations name. Hand-added rows without
  * a citation, and rows citing several files, belong to no file.
  */
-export function fileOfRows(db: Db, rfp_id: string, rows = inDocumentOrder(db, rfp_id)): Map<string, string | null> {
+export function fileOfRows(db: Db, rfp_id: string, rows: readonly FileRow[] = inDocumentOrder(db, rfp_id)): Map<string, string | null> {
   const firstPassage = new Map(rows.filter((r) => r.passage_ids?.length).map((r) => [r.requirement_id, r.passage_ids![0]] as const));
   const passageIds = [...new Set(firstPassage.values())];
   const passageFile = new Map(

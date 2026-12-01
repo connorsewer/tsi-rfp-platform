@@ -13,6 +13,7 @@ import { package_items, requirements, workflow_events } from "@/lib/domain/schem
 import { count } from "@/lib/format/count";
 import { typeByRule } from "@/lib/domain/actor-kind";
 import { actorName } from "@/lib/shell/people";
+import { isSpreadsheet } from "./context";
 import { fileOfRows } from "./list-confirm";
 import { headingPaths, inDocumentOrder, isHeading } from "./outline";
 
@@ -54,6 +55,8 @@ export interface Destination {
   isHeading?: boolean;
   /** Item 4 S2: Signet set it (placeFirm), on `own` or `section`. */
   bySignet?: boolean;
+  /** D-587: a File upload question read from the buyer's spreadsheet. Its words stay in that sheet and the file goes up, so it is not in our Word. */
+  inSheet?: boolean;
 }
 
 type Row = typeof requirements.$inferSelect;
@@ -94,6 +97,8 @@ interface Worked {
   rows: Row[];
   paths: Map<string, Row[]>;
   suggestion: Map<string, Suggestion>;
+  /** D-587: the rows read from the buyer's spreadsheet: an answer cell there, or a workbook file. */
+  inSheet: Set<string>;
 }
 
 /** What a suggestion rests on. `firmSuggestion` says which of these Signet sets by itself (item 4 S2). */
@@ -135,6 +140,14 @@ function work(db: Db, rfp_id: string): Worked {
       : [],
   );
   const suggestion = new Map<string, Suggestion>();
+  const inSheet = new Set(
+    rows
+      .filter((r) => {
+        const f = fileOf.get(r.requirement_id);
+        return !!r.answer_slot || (!!f && isSpreadsheet(files.get(f)?.name));
+      })
+      .map((r) => r.requirement_id),
+  );
   rows.forEach((r) => {
     if (r.kind === "question") {
       const f = fileOf.get(r.requirement_id);
@@ -160,7 +173,7 @@ function work(db: Db, rfp_id: string): Worked {
     const every = n === asked.length;
     suggestion.set(r.requirement_id, { value, reason: every ? `Every question under it goes there.` : `${n} of ${count(asked.length, "question")} under it go there.`, basis: every ? "heading_all" : "heading_some" });
   });
-  return { rows, paths, suggestion };
+  return { rows, paths, suggestion, inSheet };
 }
 
 function resolve(w: Worked, roster?: Map<string, string>): Map<string, Destination> {
@@ -171,7 +184,7 @@ function resolve(w: Worked, roster?: Map<string, string>): Map<string, Destinati
     const s = w.suggestion.get(r.requirement_id)!;
     const base = { suggested: s.value, reason: s.reason, said: !!s.said, by: null, at: null, heading: null, ...(isHeading(r) && { isHeading: true }) };
     if (takesFile(r)) {
-      out.set(r.requirement_id, { ...base, value: "upload", from: "file" });
+      out.set(r.requirement_id, { ...base, value: "upload", from: "file", ...(w.inSheet.has(r.requirement_id) && { inSheet: true }) });
       continue;
     }
     if (r.destination) {
@@ -201,9 +214,10 @@ export const fillsSheet = (d: Destination | undefined) => d?.value === "spreadsh
 /**
  * D-250: whether the Word documents for the buyer leave a question out, its answer going somewhere else.
  * Only where a person (on the row or its heading) set a place other than Word, never on a suggestion alone,
- * the rule the spreadsheet fill already follows. A File upload question stays in, as before.
+ * the rule the spreadsheet fill already follows. A File upload question stays in, as before, unless the
+ * buyer's spreadsheet holds its words (D-587): then the sheet asks it and the file answers it.
  */
-export const leavesWord = (d: Destination | undefined) => !!d && (d.from === "own" || d.from === "section") && d.value !== "word";
+export const leavesWord = (d: Destination | undefined) => !!d && (((d.from === "own" || d.from === "section") && d.value !== "word") || (d.from === "file" && !!d.inSheet));
 
 /**
  * D-426: a question a person sent to the buyer's form. Its answer leaves Word, but the Word files for the buyer
