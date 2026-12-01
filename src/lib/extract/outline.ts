@@ -24,9 +24,14 @@ export interface OutlineRow {
   requirement_text: string;
   /** The RFP's own number: "3.1" under "3" holds even when both read as the same level. */
   source_label?: string | null;
+  /** D-587: who set the heading's level. A person's level beats every guess below. */
+  heading_level_by?: string | null;
 }
 
 export const isHeading = (r: { kind: string }) => r.kind === "heading";
+
+/** D-587: a heading whose level a person set or confirmed. */
+const levelSetByPerson = (r: OutlineRow) => isHeading(r) && !!r.heading_level_by;
 
 /** A stored level, kept to 1-4; a heading with none reads as level 1. */
 export const levelOf = (r: { heading_level: number | null }): HeadingLevel => ((HEADING_LEVELS as readonly number[]).includes(r.heading_level ?? 0) ? (r.heading_level as HeadingLevel) : 1);
@@ -147,6 +152,10 @@ const ROOT = "";
  * sibling's from then on, so the headings under it nest as they would under the sibling.
  *
  * Every other heading closes the open headings at its level or deeper, unless one holds it (`holds`).
+ *
+ * D-587: a heading whose level a person set is placed by that level before anything else: no run, no
+ * number and no "beside" guess holds it, so a "3.2" a person set to level 1 never prints at level 2 under
+ * an empty "3".
  */
 function walk<T extends OutlineRow>(rows: T[]) {
   const open: T[] = [];
@@ -164,8 +173,9 @@ function walk<T extends OutlineRow>(rows: T[]) {
   for (const r of rows) {
     if (isHeading(r)) {
       const series = seriesOf(r);
+      const set = levelSetByPerson(r);
       let sibling: T | undefined;
-      for (const run of series) {
+      for (const run of set ? [] : series) {
         // A number names its own holder, so the nearest run wins ("3.2" beside "3.1" under "3", not an
         // earlier "3.1" elsewhere). A word run is searched from the outside in, so "Tab G" closes the
         // lists and sub-sections inside Tab F.
@@ -194,7 +204,7 @@ function walk<T extends OutlineRow>(rows: T[]) {
         while (open.length) {
           const top = open[open.length - 1];
           if (level(top) < level(r)) break;
-          const why = holds(top, r, prev === top, heldBeside, listNumbered, level);
+          const why = set ? null : holds(top, r, prev === top, heldBeside, listNumbered, level);
           if (why === "beside") heldBeside.add(r.requirement_id);
           if (why) break;
           open.pop();
