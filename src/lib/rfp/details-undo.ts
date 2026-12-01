@@ -1,9 +1,12 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
+import type { Principal } from "@/lib/actions/principal";
 import { canonical } from "@/lib/actions/preview";
-import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
+import { alreadyReversed, reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
+import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { rfp_opportunities } from "@/lib/domain/schema";
+import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { txDb } from "@/lib/domain/tx";
 
 /**
  * The one reverse of `rfp.details_edited`, for Undo this turn (`@/lib/actions/reverse`).
@@ -62,7 +65,7 @@ export const reverseDetailsEdited: Reverser = Object.assign(
     appendEvent(db, by.principal, {
       rfp_id: rfp.rfp_id,
       event_type: "rfp.details_edited",
-      reason: UNDID,
+      reason: by.reason ?? UNDID,
       related_object_type: "rfp_opportunity",
       related_object_id: rfp.rfp_id,
       metadata: { before: after, after: before, ...reverses(e, by) },
@@ -76,3 +79,19 @@ export const reverseDetailsEdited: Reverser = Object.assign(
     },
   },
 );
+
+/** The reason a details save taken back on a page carries, which Activity shows beside it. */
+export const DETAILS_UNDONE = "Undo on the page put the RFP's details back.";
+
+/** D-583. A details save taken back from its toast (the Cover's type), by the reverser Undo this turn uses. */
+export function undoDetailsSave(db: Db, principal: Principal, input: { rfp_id: string; event_id: string }): { ok: boolean; message: string } {
+  const e = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.event_id, input.event_id), eq(workflow_events.event_type, "rfp.details_edited")))
+    .get() as WorkflowEventRow | undefined;
+  if (!e) return { ok: false, message: "There is no change to undo." };
+  if (alreadyReversed(db, input.rfp_id, e.event_id)) return { ok: false, message: "That change is already undone." };
+  const done = db.transaction((tx) => reverseDetailsEdited(txDb(tx), e, { principal, undoes_turn: e.event_id, reason: DETAILS_UNDONE }));
+  return done.ok ? { ok: true, message: "The RFP's details are back as they were." } : { ok: false, message: done.why };
+}

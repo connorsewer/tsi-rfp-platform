@@ -204,13 +204,18 @@ describe("filling Nikki's templates (D-177)", () => {
     expect(uas).toContain("On behalf of University Accounting Service, LLC (UAS), thank you");
   });
 
-  it("says the RFP's type where the template says RFP No.", async () => {
-    const filled = await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { rfx_type: "rfq" }));
+  // D-583: a CSP (Texas's competitive sealed proposal) says so too.
+  it.each([
+    ["rfq", "RFQ"],
+    ["csp", "CSP"],
+    ["sources_sought", "Solicitation"],
+  ])("says the RFP's type where the template says RFP No. (%s)", async (rfx_type, word) => {
+    const filled = await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { rfx_type }));
     const { zip, xml } = await docOf(filled.buffer);
     const header = (await Promise.all(Object.keys(zip.files).filter((n) => /^word\/header\d+\.xml$/.test(n)).map((n) => zip.file(n)!.async("string")))).join("");
-    expect(xml.replace(/<[^>]+>/g, "")).toContain("RFQ No. 2026-117");
+    expect(xml.replace(/<[^>]+>/g, "")).toContain(`${word} No. 2026-117`);
     expect(xml.replace(/<[^>]+>/g, "")).not.toContain("RFP No.");
-    expect(header.replace(/<[^>]+>/g, "")).toContain("RFQ No. 2026-117");
+    expect(header.replace(/<[^>]+>/g, "")).toContain(`${word} No. 2026-117`);
   });
 
   it("reads what a person typed as the end of the letter's sentences: no doubled stop, no capital mid-sentence", async () => {

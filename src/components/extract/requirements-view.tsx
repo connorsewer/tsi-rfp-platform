@@ -118,6 +118,8 @@ export interface EditActs {
   oneGate?: OneGateAct;
   separateGates?: SeparateAct;
   moveRows?: Act;
+  /** D-582: the Move dialog's line before the press. */
+  previewMove?: (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }>;
   /** D-349: a passage left off the list as a page number or header, put on it as a boilerplate row. */
   addPassage?: Act;
   unmoveRows?: (rfp_id: string, batch: string) => Promise<GateActionResult>;
@@ -963,7 +965,7 @@ export function RequirementsView({
             {/* D-578: when every row picked is a gate already, the bar says so where Make a gate would be, as a status in plain words. */}
             {pickedGateable.length === 0 && pickedAlready > 0 && edit.markGate && <span className="shrink-0 px-1 text-foreground">{pickedAlready === 1 ? (picked.size === 1 ? "Already a gate" : "1 is already a gate") : pickedAlready === picked.size ? `All ${pickedAlready} are gates already` : `${pickedAlready} are gates already`}</span>}
             {/* D-535: one order at every width, the primary last. A narrow bar wraps rather than hiding an act. */}
-            <PickedMore rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} gates={pickedOpenGates} move={edit.moveRows} unmove={edit.unmoveRows} join={edit.joinRows} unjoin={edit.unjoinRows} oneGate={edit.oneGate} separate={edit.separateGates} onDone={() => setPicked(new Set())} />
+            <PickedMore rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} gates={pickedOpenGates} move={edit.moveRows} unmove={edit.unmoveRows} previewMove={edit.previewMove} join={edit.joinRows} unjoin={edit.unjoinRows} oneGate={edit.oneGate} separate={edit.separateGates} onDone={() => setPicked(new Set())} />
             <MarkPicked rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level, mandatory: r.mandatory, category: r.category }))} change={edit.kinds} setLevels={edit.levels} setCategories={edit.categories} onDone={() => setPicked(new Set())} />
           </span>
           )}

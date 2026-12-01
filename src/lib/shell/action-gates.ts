@@ -49,6 +49,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     decideFactEditsAction: ["writer"],
     decideInboxCandidate: ["writer"],
     decideInboxCandidates: ["writer"],
+    skipSentBid: ["writer"],
     decideLibraryChange: ["writer"],
     decideRepeatedEdit: ["writer"],
     readInboxWithJev: ["writer"],
@@ -230,8 +231,10 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     redraftSummaryAct: ["writer"],
     saveProposalAct: ["writer"],
     setFormatAct: ["writer"],
+    setRfxTypeAct: ["writer"],
     undoAsksEditAction: ["writer"],
     undoFormatAct: ["writer"],
+    undoRfxTypeAct: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/registry/actions.ts": {
     decideFactRequestAct: ["writer"],
@@ -328,6 +331,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     recordGatesCopy: ["writer"],
   },
   "app/rfps/[rfp_id]/requirements/actions.ts": {
+    movePreviewAction: ["writer"],
     askGateExpertsAction: ["writer"],
     sendToDepartmentAction: ["writer"],
     assignRowOwnersAction: ["writer"],
