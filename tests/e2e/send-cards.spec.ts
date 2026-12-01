@@ -11,8 +11,10 @@ test.use({ storageState: JOANNA });
 
 test("the review copy is the team's, under one name, never in the buyer's card", async ({ page }) => {
   await page.goto("/rfps");
-  const href = await page.locator("#main a", { hasText: "FAU College of Medicine" }).first().getAttribute("href");
-  await page.goto(`/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/export`);
+  // Any bid's Send page has both cards; the first row's bid is enough.
+  const hrefs = await page.locator("#main a[href^='/rfps/']").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
+  const id = hrefs.map((h) => /^\/rfps\/([0-9a-f-]{36})/.exec(h)?.[1]).find(Boolean);
+  await page.goto(`/rfps/${id}/export`);
 
   const buyer = page.locator("#s-docx");
   const team = page.locator("#s-word");
