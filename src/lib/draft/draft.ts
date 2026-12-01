@@ -176,6 +176,7 @@ const SOLICITATION: Partial<Record<RfxType, string>> = {
   ifb: "Invitation for Bid (IFB)",
   itb: "Invitation to Bid (ITB)",
   itn: "Invitation to Negotiate (ITN)",
+  csp: "Competitive Sealed Proposal (CSP)",
   sources_sought: "Sources Sought notice",
 };
 

@@ -28,6 +28,7 @@ import { acceptSuggestions, editAndApprove, openSuggestions, replaceEntry, setEn
 import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches } from "./inbox";
 import { decideCandidates, undoCandidateBatch } from "./inbox-decide";
 import { holdOf } from "./inbox-hold";
+import { sentBidsToAdd, setBidSkipped, skippedBids } from "./sent-bids";
 import { batchSummary, confirmApprovals, othersApprovals, takenFromRfps, undoCarry } from "./carry";
 import { assignContentOwner, assignContentWriter } from "./owner";
 import { archiveView, assignView, checkArchive, checkAssign, checkView, cleanParams, listViews, saveView, VIEW_NAME_MAX, type ViewActor } from "./views";
@@ -1061,6 +1062,33 @@ export const LIBRARY_ACTIONS = {
     run: (i, { db, principal }) => {
       const r = undoCandidateBatch(db, principal, { batch_id: i.batch_id });
       return r.ok ? { ok: true as const, message: r.message } : nope(r.message);
+    },
+  }),
+
+  /** D-566 PR B. A sent bid that does not belong in the Library leaves Sent bids to add, or comes back. A record, never a gate: the bid is untouched. */
+  library_sent_bid_skip: defineAction({
+    name: "library_sent_bid_skip",
+    title: "Skip a sent bid, or list it again",
+    describe: "Takes a sent bid off Sent bids to add when its proposal does not belong in the Library, or puts a skipped bid back.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id: z.string().min(1).describe("The bid's RFP id, from Sent bids to add."),
+      skip: z.boolean().describe("true to skip it, false to put a skipped bid back."),
+      note: z.string().nullish().describe("Why it is skipped, or null for no note."),
+    }),
+    refresh: () => ["/content/inbox"],
+    preview: (i, { db }) => {
+      const skipped = skippedBids(db).has(i.rfp_id);
+      const bid = i.skip ? sentBidsToAdd(db).find((b) => b.rfp_id === i.rfp_id) : null;
+      if (i.skip && !bid) return refuse("moved_on", skipped ? "That bid is skipped already." : "That bid is not in Sent bids to add.");
+      if (!i.skip && !skipped) return refuse("moved_on", "That bid is not skipped.");
+      return { says: i.skip ? `Skip ${quoted(bid!.rfp_name)} in Sent bids to add` : "Put the bid back in Sent bids to add", shows: { rfp_id: i.rfp_id, skip: i.skip, note: i.note ?? null }, versions: { [`sent_bid:${i.rfp_id}`]: digest(skipped) } };
+    },
+    run: (i, { db, principal }) => {
+      const r = setBidSkipped(db, principal, { rfp_id: i.rfp_id, skip: i.skip, note: i.note });
+      return r.ok ? ({ ok: true, message: r.message } satisfies Said) : nope(r.message);
     },
   }),
 

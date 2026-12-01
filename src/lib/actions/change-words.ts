@@ -73,6 +73,10 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return e.new_state ? "Saved the drafting notes" : "Cleared the drafting notes";
     case "drafting.speed_set":
       return e.new_state === "full" ? "Set answers on this RFP to Full" : e.new_state === "standard" ? "Set answers on this RFP to Standard" : "Put the drafting speed back to the deal owner's";
+    case "library.sent_bid_skipped":
+      return `Skipped ${quoted(m.rfp_name)} in Sent bids to add`;
+    case "library.sent_bid_put_back":
+      return `Put ${quoted(m.rfp_name)} back in Sent bids to add`;
     case "package.missing_handled":
       return `Marked ${quoted(m.item)} handled`;
     case "package.missing_reopened":
@@ -81,7 +85,10 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return `Corrected ${quoted(m.original_filename)}`;
     case "rfp.details_edited": {
       const after = Object.keys((m.after ?? {}) as object);
-      return after.length === 1 && after[0] === "submission_method" ? "Said how the RFP is submitted" : "Changed the RFP's details";
+      if (after.length === 1 && after[0] === "submission_method") return "Said how the RFP is submitted";
+      // D-583: the type alone, as the Cover on Draft › Proposal sets it.
+      if (after.length === 1 && after[0] === "rfx_type") return "Set the RFP type";
+      return "Changed the RFP's details";
     }
     case "rfp.next_step_set":
       return e.new_state && (m.after as { next_action_set?: unknown } | undefined)?.next_action_set ? `Set the next step to ${quoted(e.new_state)}` : "Took the next step off";

@@ -11,7 +11,8 @@
   },
   "targets": [
     "library_inbox_decide",
-    "library_inbox_decide_many"
+    "library_inbox_decide_many",
+    "library_sent_bid_skip"
   ],
   "say": [
     "Is there anything new for the library?"

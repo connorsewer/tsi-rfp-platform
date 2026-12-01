@@ -89,6 +89,14 @@ describe("adding an RFP converted from Intake to the CRM (D-180)", () => {
     expect(crmTimeZone("Europe/London")).toBeNull();
   });
 
+  // D-583: Zoho's RFP Type picklist has no CSP (checked 11-30), so a CSP goes to the CRM as Other, never a word its picklist lacks.
+  it("sends a CSP to the CRM as Other", async () => {
+    const rfp_id = await converted();
+    const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
+    const fields = Object.fromEntries(crmCreateFields({ ...rfp, rfx_type: "csp" }).map((f) => [f.api, f.value]));
+    expect(fields.RFP_Type).toBe("Other");
+  });
+
   it("previews the account, contact and people without writing, then creates and ties the RFP", async () => {
     const rfp_id = await converted();
     const { adapter, created } = fakeCrm();
