@@ -303,7 +303,7 @@ export function changeRequirementKinds(
     /** A person's press that marks several kinds at once (`changeRequirementKindsEach`) writes them all under one id, for one Undo. */
     batch?: string;
     /** D-587: the person picked this heading level (Mark as, or Ask on their turn), so it is the level the Word files use. */
-    level_chosen?: boolean;
+    level_chosen?: boolean | null;
   },
 ): EditResult {
   if (!input.actor_id) return { ok: false, message: "Changing the kind needs a named person." };

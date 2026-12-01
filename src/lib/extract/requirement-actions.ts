@@ -539,7 +539,7 @@ export const REQUIREMENT_ACTIONS = {
       requirement_ids: z.array(z.string().min(1)).min(1).describe("Each requirement's id, from the RFP's Requirements page."),
       kind: fields.kind,
       heading_level: fields.heading_level,
-      level_chosen: z.boolean().optional().describe("True only when the person chose this heading level themselves. A chosen level is the level the Word files use."),
+      level_chosen: z.boolean().nullish().describe("True only when the person chose this heading level themselves; a chosen level is the level the Word files use. Null when nobody chose it."),
     }),
     preview: (i, { db }) => P.kindsPreview(db, i),
     refresh: rfpAndToday,

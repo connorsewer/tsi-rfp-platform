@@ -168,7 +168,7 @@ export function editPreview(db: Db, i: Fields & RequirementDetails & { rfp_id: s
   };
 }
 
-export function kindsPreview(db: Db, i: { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: number | null; level_chosen?: boolean }): Preview {
+export function kindsPreview(db: Db, i: { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: number | null; level_chosen?: boolean | null }): Preview {
   if (!(Object.keys(KIND_WORDS) as string[]).includes(i.kind)) return nope("Choose what type of item they are.");
   const level = levelFor(i.kind, i.heading_level);
   if (level === undefined) return nope("Choose the heading's level: 1 to 4.");
