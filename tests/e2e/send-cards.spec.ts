@@ -14,6 +14,7 @@ test("the review copy is the team's, under one name, never in the buyer's card",
   // Any bid's Send page has both cards; the first row's bid is enough.
   const hrefs = await page.locator("#main a[href^='/rfps/']").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
   const id = hrefs.map((h) => /^\/rfps\/([0-9a-f-]{36})/.exec(h)?.[1]).find(Boolean);
+  expect(id, "a bid on /rfps").toBeTruthy();
   await page.goto(`/rfps/${id}/export`);
 
   const buyer = page.locator("#s-docx");
