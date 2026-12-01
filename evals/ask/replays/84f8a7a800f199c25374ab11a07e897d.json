@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_d4b83b2b87ce4a4780cbce22f8180efe",
+   "id": "call_4f5d7fad74b34a28a2db1ba7adc8deaf",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_d4b83b2b87ce4a4780cbce22f8180efe",
-   "delta": "{\"words\":\"what is new in Signet expert due dates\"}"
+   "id": "call_4f5d7fad74b34a28a2db1ba7adc8deaf",
+   "delta": "{\"words\":\"what is new Signet expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_d4b83b2b87ce4a4780cbce22f8180efe"
+   "id": "call_4f5d7fad74b34a28a2db1ba7adc8deaf"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_d4b83b2b87ce4a4780cbce22f8180efe",
+   "toolCallId": "call_4f5d7fad74b34a28a2db1ba7adc8deaf",
    "toolName": "app_help",
-   "input": "{\"words\":\"what is new in Signet expert due dates\"}",
+   "input": "{\"words\":\"what is new Signet expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0caff13b8c110fc5006b0a7b8401ac87d1b7d788d7789174fc"
+     "itemId": "fc_016e992a6c3bf574006b0de09c68d887d1bf2abda7f3acddf7"
     }
    }
   },
@@ -38,36 +38,36 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 8405,
+     "total": 8399,
      "noCache": 3,
-     "cacheRead": 4734,
-     "cacheWrite": 3668
+     "cacheRead": 0,
+     "cacheWrite": 8396
     },
     "outputTokens": {
-     "total": 26,
-     "text": 26,
+     "total": 25,
+     "text": 25,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 8405,
+     "input_tokens": 8399,
      "input_tokens_details": {
-      "cached_tokens": 4734,
-      "cache_write_tokens": 3668,
+      "cached_tokens": 0,
+      "cache_write_tokens": 8396,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 3668,
+       "ttl_30m_tokens": 8396,
        "ttl_12h_tokens": 0
       }
      },
-     "output_tokens": 26,
+     "output_tokens": 25,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 8431
+     "total_tokens": 8424
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0caff13b8c110fc5006b0a7b83378487d186fc64bb98a56674",
+     "responseId": "resp_016e992a6c3bf574006b0de09bed6c87d18d672fb116d2ecd9",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
