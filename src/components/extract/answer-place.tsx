@@ -80,9 +80,9 @@ export function PlaceMark({ goes, usual = "word" }: { goes: RequirementView["goe
 /** Who placed it, or why the app suggests it, in one sentence under the place. */
 function placedLine(row: RequirementView, goes: Goes, zone: string): string {
   if (goes.from === "file") {
-    // D-587: the buyer's spreadsheet asks it, so our Word leaves it out, unless a person put it in.
+    // D-587: the buyer's spreadsheet asks for it, so our Word leaves it out, unless a person put it in.
     if (goes.inSheet && goes.inWord) return `It takes a file. Our Word response also includes it. Set by ${goes.by ?? "a person"}${goes.at ? `, ${monthDay(goes.at, zone)}` : ""}.`;
-    if (goes.inSheet) return "It takes a file. The buyer\u2019s spreadsheet asks it, so our Word response leaves it out.";
+    if (goes.inSheet) return "It takes a file. The buyer\u2019s spreadsheet asks for it, so our Word response leaves it out.";
     return "It takes a file. Its answer type decides that.";
   }
   if (goes.from === "suggested") return `${goes.said ? "Suggested because" : "Suggested:"} ${goes.reason.replace(/^./, (c) => c.toLowerCase())}`;
