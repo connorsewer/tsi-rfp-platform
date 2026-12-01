@@ -194,12 +194,15 @@ jobs:
       # an artifact's own zip would drop. The build cache and the source maps stay behind: the maps are
       # about 840 of 1,140 MB (12-01), and the server only reads them to print a stack trace.
       - run: tar --exclude=.next/cache --exclude='*.map' -cf next-build.tar .next
+      # One name for the whole run, not per attempt: re-running only a failed e2e shard keeps the green build
+      # from the first attempt and reads its artifact; a re-run that builds again replaces it.
       - uses: actions/upload-artifact@v4
         with:
-          name: next-build-${{ github.run_id }}-${{ github.run_attempt }}
+          name: next-build-${{ github.run_id }}
           path: next-build.tar
           retention-days: 1
           if-no-files-found: error
+          overwrite: true
 
   unit:
     needs: plan
@@ -251,7 +254,7 @@ jobs:
       - uses: ./.github/actions/setup
       - uses: actions/download-artifact@v4
         with:
-          name: next-build-${{ github.run_id }}-${{ github.run_attempt }}
+          name: next-build-${{ github.run_id }}
       - run: tar -xf next-build.tar && rm next-build.tar
       # Chromium is cached by the Playwright version the lockfile pins. Its system libraries (mostly fonts)
       # are installed every run, from .deb files cached by Playwright version and runner image: on 10-23 the
