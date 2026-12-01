@@ -27,7 +27,8 @@ describe("client imports (D-588)", () => {
   it("no client file's imports reach server code, so the Next build does not fail on it", () => {
     const breaks = clientImportBreaks(codeFiles(join(ROOT, "src")), fromDisk);
     expect(breaks.map((b) => `${b.chain.join(" -> ")} imports ${b.imports}`)).toEqual([]);
-  });
+    // It parses about a thousand files: three seconds alone, seven beside the rest of the suite.
+  }, 60_000);
 
   it("finds node:fs three files down from a client file, and names the chain", () => {
     const read = inMemory({
