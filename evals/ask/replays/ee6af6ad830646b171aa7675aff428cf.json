@@ -1,0 +1,77 @@
+{
+ "key": "ee6af6ad830646b171aa7675aff428cf",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03cd5fc1beb5231c006b0f4174047087d1ba2c3f8825426d8c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03cd5fc1beb5231c006b0f4174047087d1ba2c3f8825426d8c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03cd5fc1beb5231c006b0f4174047087d1ba2c3f8825426d8c",
+   "delta": "Gate 3.09 is only **suggested** for Finance. Finance has no open item for it, so there is no send to take back. I made no change. [[⟨id:49⟩]][[/people/departments/⟨id:61⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03cd5fc1beb5231c006b0f4174047087d1ba2c3f8825426d8c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03cd5fc1beb5231c006b0f4174047087d1ba2c3f8825426d8c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27523,
+     "noCache": 3,
+     "cacheRead": 27111,
+     "cacheWrite": 409
+    },
+    "outputTokens": {
+     "total": 102,
+     "text": 102,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27523,
+     "input_tokens_details": {
+      "cache_write_tokens": 409,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 409
+      },
+      "cached_tokens": 27111
+     },
+     "output_tokens": 102,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27625
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03cd5fc1beb5231c006b0f4172afc087d1977277aac2a71f9f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

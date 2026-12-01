@@ -1,0 +1,77 @@
+{
+ "key": "b57e451ae9f90250ef19f67f378ea747",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a7c2163206b61a7006b0f4157484c87d180aeacf6900fafaa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a7c2163206b61a7006b0f4157484c87d180aeacf6900fafaa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a7c2163206b61a7006b0f4157484c87d180aeacf6900fafaa",
+   "delta": "Press the card to download a Word file with the 8 open Compliance and legal gates for this RFP. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a7c2163206b61a7006b0f4157484c87d180aeacf6900fafaa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a7c2163206b61a7006b0f4157484c87d180aeacf6900fafaa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24661,
+     "noCache": 3,
+     "cacheRead": 24455,
+     "cacheWrite": 203
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24661,
+     "input_tokens_details": {
+      "cache_write_tokens": 203,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 203
+      },
+      "cached_tokens": 24455
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24715
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a7c2163206b61a7006b0f4155ff5487d1a6b237f3923e3b05",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
