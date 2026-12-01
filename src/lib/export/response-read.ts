@@ -9,11 +9,11 @@ import { COMPANY, TSI_COMPANIES } from "@/lib/rfp/entity";
 import { answersOut } from "./answers-out";
 import { jobs, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { isJobLive, withExpiry } from "@/lib/extract/jobs";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { proseText } from "@/lib/text/rich";
 import { withoutMarkers } from "./word-tags";
 import { recordEvent } from "./paths";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * D-119. The whole response, read once at final QA. The checks read one answer at a time, so
@@ -50,7 +50,7 @@ interface Answer {
  */
 export function draftedAnswers(db: Db, rfp_id: string): Answer[] {
   const latest = answersOut(db, rfp_id);
-  const fix = labelFixer(db, rfp_id);
+  const named = rowNamer(db, rfp_id);
   return db
     .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
     .from(requirements)
@@ -60,7 +60,7 @@ export function draftedAnswers(db: Db, rfp_id: string): Answer[] {
     .flatMap((q) => {
       const a = latest.get(q.id);
       const text = a ? proseText(withoutMarkers(a.response_text)) : "";
-      return a && text.trim() ? [{ requirement_id: q.id, label: fix(q.label) ?? `#${q.ordinal + 1}`, version: a.version, text, approved: isApprovedStatus(a.status) }] : [];
+      return a && text.trim() ? [{ requirement_id: q.id, label: named(q.id), version: a.version, text, approved: isApprovedStatus(a.status) }] : [];
     });
 }
 

@@ -867,8 +867,6 @@ export const WORDS_LEFT: Record<string, number> = {
   "src/lib/rfp/short-name.test.ts:name": 1,
   "src/lib/rfp/short-name.ts:name": 2,
   "src/lib/rfp/source-label.test.ts:name": 5,
-  "src/lib/rfp/source-label.ts:date": 1,
-  "src/lib/rfp/source-label.ts:name": 1,
   "src/lib/rfp/stages.test.ts:name": 1,
   "src/lib/rfp/stages.ts:name": 4,
   "src/lib/rfp/start-unsure.test.ts:name": 7,

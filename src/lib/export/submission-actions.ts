@@ -11,7 +11,7 @@ import { chargedToStarter } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { CONFIRMATION_TYPE, FINAL_OUTCOME, SUBMISSION_METHOD } from "@/lib/domain/enums";
 import { requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { named } from "@/lib/extract/requirement-previews";
+import { rowNamer } from "@/lib/extract/row-name";
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
 import { CRM_DISPOSITIONS } from "@/lib/outcomes/crm-dispositions";
 import { readLossOnRecord } from "@/lib/outcomes/loss-judge";
@@ -154,9 +154,10 @@ const NO_INSTRUCTION = "That instruction is not on this RFP's list of mandatory 
  * app's suggestion, as the matrix shows it beside Use. An instruction a gate settles, or one already met, has nothing to confirm.
  */
 function instructionPreview(db: Db, i: { rfp_id: string; requirement_id: string }): Preview {
+  const named = rowNamer(db, i.rfp_id);
   const r = db.select({ rfp_id: requirements.rfp_id, kind: requirements.kind, source_label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, i.requirement_id)).get();
   if (!r || r.rfp_id !== i.rfp_id) return nope(NO_INSTRUCTION);
-  if (r.kind === "question") return nope(`${named(r)} is a question: its approved answer meets it, so there is nothing to confirm.`);
+  if (r.kind === "question") return nope(`${named(i.requirement_id)} is a question: its approved answer meets it, so there is nothing to confirm.`);
   const row = complianceMatrix(db, i.rfp_id).rows.find((m) => m.id === i.requirement_id && m.type === "Instruction");
   if (!row) return nope(r.kind === "instruction" ? "That instruction is not mandatory, so the list of mandatory requirements does not have it and there is nothing to confirm." : NO_INSTRUCTION);
   if (row.state === "met") return nope(`${row.ref} is already met: ${row.where}, ${row.note.charAt(0).toLowerCase()}${row.note.slice(1)}.`);

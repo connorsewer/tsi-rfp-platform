@@ -12,6 +12,7 @@ import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
 import { REMOVED_STATUS } from "./outline";
 import { reverseSuggestedGate } from "./gate-suggested";
 import { choosableDepartment, reverseGateGroup, writeGateGroup } from "./gate-group-set";
+import { rowName } from "./row-name";
 
 /**
  * D-209. A gate a person makes. The system's gate check (`./gates`) only reads mandatory rows in a few
@@ -46,7 +47,6 @@ export const OWNER_CLEARED = "Its owner was cleared.";
 export const PERSON_MADE_RATIONALE = "A person made this a gate. The system did not suggest it.";
 
 
-const named = (r: Pick<Requirement, "source_label" | "ordinal">) => r.source_label ?? `#${r.ordinal + 1}`;
 
 const rowOn = (db: Writer, rfp_id: string, id: string) => {
   const r = db.select().from(requirements).where(eq(requirements.requirement_id, id)).get();
@@ -152,11 +152,11 @@ export function markGate(db: Db, input: { rfp_id: string; requirement_id: string
   const had = gateOf(db, r.requirement_id);
   if (had) {
     if (had.final_disposition === "not_a_gate") return reopenGate(db, r, had, input.actor_id, dept?.department_id ?? null, input.correlation_id);
-    return { ok: false, message: `${named(r)} is already a gate. Record its decision on the gate.` };
+    return { ok: false, message: `${rowName(db, r.requirement_id)} is already a gate. Record its decision on the gate.` };
   }
   // D-584: the gate keeps the row's category as data; the group the person chose is stored on the gate.
   const gate = insertGate(db, r, r.category, { actor_id: input.actor_id, correlation_id: input.correlation_id ?? randomUUID(), via: "row", department_id: dept?.department_id ?? null });
-  return { ok: true, message: `${named(r)} is a gate now${dept ? `, group ${dept.name}` : ""}, waiting on a decision.`, gate_id: gate.gate_id };
+  return { ok: true, message: `${rowName(db, r.requirement_id)} is a gate now${dept ? `, group ${dept.name}` : ""}, waiting on a decision.`, gate_id: gate.gate_id };
 }
 
 /**
@@ -182,11 +182,19 @@ function reopenGate(db: Db, r: Requirement, g: Gate, actor_id: string, departmen
   // D-584: a group chosen as the gate opens again is its own event, so Undo puts the old group back first.
   if (department_id && department_id !== g.department_id) writeGateGroup(db, { ...g, final_disposition: "unresolved" }, department_id, { actor_id, correlation_id: correlation });
   const group = department_id ? db.select({ name: departments.name }).from(departments).where(eq(departments.department_id, department_id)).get()?.name : null;
-  return { ok: true, message: `${named(r)} is a gate again${group ? `, group ${group}` : ""}, waiting on a decision.`, gate_id: g.gate_id, reopened: true };
+  return { ok: true, message: `${rowName(db, r.requirement_id)} is a gate again${group ? `, group ${group}` : ""}, waiting on a decision.`, gate_id: g.gate_id, reopened: true };
 }
 
+type Unmark = { rfp_id: string; gate_id: string; actor_id: string; correlation_id?: string; actor_type?: "user" | "integration"; reason?: string | null };
+
 /** Takes a gate a person made off again, while nobody has decided it. The record keeps both events. */
-export function unmarkGate(db: Writer, input: { rfp_id: string; gate_id: string; actor_id: string; correlation_id?: string; actor_type?: "user" | "integration"; reason?: string | null }): GateMarkResult {
+export function unmarkGate(db: Writer, input: Unmark): GateMarkResult {
+  const done = takeGateOff(db, input);
+  return "message" in done ? done : { ok: true, message: `${done.r ? rowName(db, done.r.requirement_id) : "That requirement"} is off the gates.`, gate_id: done.gate_id };
+}
+
+/** `unmarkGate` without the toast, so a run over many rows (an owner cleared) names none of them (D-585). */
+function takeGateOff(db: Writer, input: Unmark): { ok: false; message: string } | { gate_id: string; r: Requirement | undefined } {
   if (!input.actor_id) return { ok: false, message: "Taking a gate off needs a named person." };
   const g = gateOn(db, input.rfp_id, input.gate_id);
   if (!g) return { ok: false, message: "That gate is gone. Reload and try again." };
@@ -206,7 +214,7 @@ export function unmarkGate(db: Writer, input: { rfp_id: string; gate_id: string;
     related_object_id: g.gate_id,
     metadata: { requirement_id: g.requirement_id, source_label: r?.source_label ?? null, gate_category: g.gate_category, gate: g },
   });
-  return { ok: true, message: `${r ? named(r) : "That requirement"} is off the gates.`, gate_id: g.gate_id };
+  return { gate_id: g.gate_id, r };
 }
 
 /**
@@ -230,7 +238,7 @@ export function gateFollowsOwner(db: Writer, row: Pick<Requirement, "requirement
     .where(and(eq(workflow_events.event_type, "requirement_gate.added"), eq(workflow_events.related_object_id, g.gate_id)))
     .all();
   if (!made.some((e) => (e.metadata as { via_gate?: unknown } | null)?.via_gate === "owner")) return;
-  if (!removable(db, g)) unmarkGate(db, { rfp_id: row.rfp_id, gate_id: g.gate_id, actor_id: ctx.actor_id, correlation_id: ctx.correlation_id, actor_type: ctx.actor_type, reason: OWNER_CLEARED });
+  if (!removable(db, g)) takeGateOff(db, { rfp_id: row.rfp_id, gate_id: g.gate_id, actor_id: ctx.actor_id, correlation_id: ctx.correlation_id, actor_type: ctx.actor_type, reason: OWNER_CLEARED });
 }
 
 /** Person-made gates on rows, for Read again: a row someone made a gate is a row someone worked on. */

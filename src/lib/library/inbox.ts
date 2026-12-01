@@ -44,6 +44,7 @@ import { sentAnswerIds } from "./sent-answers";
 import { undoneDecisionIds } from "./inbox-undo";
 import { newBatchId } from "./bulk";
 import type { FromRfps } from "./edit";
+import { rowNamesFor } from "@/lib/extract/row-name";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -202,6 +203,7 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
     .orderBy(desc(response_items.version), desc(response_items.created_at))
     .all();
   const roster = peopleNames(db);
+  const names = rowNamesFor(db, rows.map(({ q }) => q.requirement_id));
   return rows
     .map(({ r, q, rfp }) => ({
       id: `response_item:${r.response_item_id}`,
@@ -210,7 +212,7 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
       rfp_name: rfp.rfp_name,
       bid: null,
       requirement_id: q.requirement_id,
-      label: q.source_label ?? `#${q.ordinal + 1}`,
+      label: names.get(q.requirement_id)!,
       question: q.requirement_text,
       // The drafter's citation markers point at this RFP's sources; the library copy reads clean.
       // D-233: a graphic is the RFP's own exhibit, never the library's words.
@@ -229,7 +231,7 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
  * what the SME's words became, and it is offered instead.
  */
 function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
-  return db
+  const found = db
     .select({ s: sme_questions, q: requirements, rfp: rfp_opportunities, name: people.name })
     .from(sme_questions)
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, sme_questions.rfp_id))
@@ -237,7 +239,9 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
     .leftJoin(people, eq(people.person_id, sme_questions.sme_person_id))
     .where(and(eq(sme_questions.status, "answered"), isNotNull(sme_questions.answer_text), notPractice(sme_questions.rfp_id), notDuplicate(sme_questions.rfp_id)))
     .all()
-    .filter(({ s }) => isAnswerWords(s.verdict) && !(s.requirement_id && approvedRequirements.has(s.requirement_id)))
+    .filter(({ s }) => isAnswerWords(s.verdict) && !(s.requirement_id && approvedRequirements.has(s.requirement_id)));
+  const names = rowNamesFor(db, found.flatMap(({ q }) => (q ? [q.requirement_id] : [])));
+  return found
     .map(({ s, q, rfp, name }) => ({
       id: `sme_question:${s.sme_question_id}`,
       source: "sme_answer" as const,
@@ -245,7 +249,7 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
       rfp_name: rfp.rfp_name,
       bid: null,
       requirement_id: s.requirement_id,
-      label: q ? (q.source_label ?? `#${q.ordinal + 1}`) : null,
+      label: q ? names.get(q.requirement_id)! : null,
       question: q?.requirement_text ?? s.subject,
       text: withoutFigures(s.answer_text ?? ""),
       by: name,
