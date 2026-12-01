@@ -48,6 +48,18 @@ describe("client imports (D-588)", () => {
     expect(clientImportBreaks(["src/a.tsx"], read)).toEqual([{ chain: ["src/a.tsx", "src/b.ts", "src/c.ts"], imports: "server-only" }]);
   });
 
+  it("finds next/headers and the database package", () => {
+    const read = inMemory({
+      "src/a.tsx": `"use client";\nimport { me } from "./me";\nimport { db } from "./db";`,
+      "src/me.ts": `import { cookies } from "next/headers";\nexport const me = cookies;`,
+      "src/db.ts": `import Database from "better-sqlite3";\nexport const db = Database;`,
+    });
+    expect(clientImportBreaks(["src/a.tsx"], read)).toEqual([{ chain: ["src/a.tsx", "src/me.ts"], imports: "next/headers" }]);
+    expect(clientImportBreaks(["src/a.tsx"], inMemory({ "src/a.tsx": `"use client";\nimport "./db";`, "src/db.ts": `import Database from "better-sqlite3";` }))).toEqual([
+      { chain: ["src/a.tsx", "src/db.ts"], imports: "better-sqlite3" },
+    ]);
+  });
+
   it("does not follow type-only imports, server actions, or files that are not client files", () => {
     const read = inMemory({
       "src/a.tsx": `"use client";\nimport type { Db } from "./db";\nimport { type Row } from "./db";\nimport { save } from "./actions";`,

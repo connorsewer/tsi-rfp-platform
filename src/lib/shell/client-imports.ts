@@ -4,7 +4,7 @@ import ts from "typescript";
 
 /**
  * D-588. A file marked "use client" goes to the browser with everything it imports, all the way down. When
- * that chain reaches server code (the database, node:fs, a module marked server-only), the Next build
+ * that chain reaches server code (the database, node:fs, next/headers, server-only), the Next build
  * fails, and only the build sees it: typecheck, lint and the unit tests all pass. This walks the same chain
  * from every client file in seconds, so `npm run check:push` (through its guard test) finds it before CI.
  *
@@ -68,9 +68,12 @@ function resolveLocal(from: string, specifier: string, read: ReadFile): string |
   return undefined;
 }
 
-/** What the browser cannot have: any Node module (with or without "node:"), and a module marked server-only. */
+/** Packages that only run on the server: the build refuses them in a browser bundle. */
+const SERVER_PACKAGES = new Set(["server-only", "next/headers", "better-sqlite3", "drizzle-orm/better-sqlite3"]);
+
+/** What the browser cannot have: any Node module (with or without "node:") and a server-only package. */
 function serverOnly(specifier: string): string | undefined {
-  return specifier === "server-only" || isBuiltin(specifier) ? specifier : undefined;
+  return SERVER_PACKAGES.has(specifier) || isBuiltin(specifier) ? specifier : undefined;
 }
 
 /**
