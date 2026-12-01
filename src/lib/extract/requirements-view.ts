@@ -291,7 +291,6 @@ import { destinations, leavesWord, saidCount, toConfirm, waitingCount, type Dest
 import { headingPrints, type HeadingPrintView } from "./heading-print";
 import { printsQuestion, questionPrintSetters } from "./question-print";
 export { restoreLabels } from "@/lib/rfp/source-label";
-import { restoreLabels } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
 import { askedByGate, choiceSplit, verdictState, type Verdict } from "@/lib/review/gate-verdicts";
 import { joinNames } from "@/lib/review/verdict-words";
@@ -299,7 +298,7 @@ import { passedByExperts } from "./gates";
 import { listedGate } from "./gateable";
 import { formCopies, type FormCopy } from "@/lib/review/expert-copy";
 import { formWorkViews, type FormWorkView } from "@/lib/forms/form-work";
-import { nameRows } from "./row-name";
+import { nameRows, restoredLabels } from "./row-name";
 
 /**
  * Loads the source references behind `ids` (and their files) once, and returns a lookup that
@@ -371,10 +370,12 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const read = s.part("coverage", () => latestCoverage(db, rfp_id));
   const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
   const coverageJob = latestStepJob(db, rfp_id, "coverage");
-  const restored = restoreLabels(reqs.map((r) => r.source_label ?? ""));
   // D-585: a row's name is the one every page uses ("#69a" for a row a person added below #69). The number
   // column is that name, except a heading's: its label, or its level ("H2"), since its words sit beside it.
-  const names = nameRows(reqs);
+  // D-587: labels are restored file by file.
+  const fileOf = s.part("files", () => fileOfRows(db, rfp_id, reqs));
+  const restored = restoredLabels(reqs, fileOf);
+  const names = nameRows(reqs, fileOf);
   const labelOf = (r: (typeof reqs)[number]) => (isHeading(r) ? (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : `H${levelOf(r)}`) : names.get(r.requirement_id)!);
   const labelById = new Map(reqs.map((r) => [r.requirement_id, labelOf(r)] as const));
 
@@ -417,7 +418,6 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       chosen: named ? (textById.get(named) ?? null) : null,
     };
   };
-  const fileOf = s.part("files", () => fileOfRows(db, rfp_id, reqs));
   const twinOf = s.part("twins", () => twinsOfRows(db, rfp_id, reqs, fileOf));
   const scanOf = s.part("scans", () => scansOfRows(db, reqs, textOpenRows(db, rfp_id)));
   const gone = s.part("gone", () => passagesGone(db, reqs));

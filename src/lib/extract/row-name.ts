@@ -2,9 +2,10 @@ import { asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { Tx } from "@/lib/domain/tx";
 import { requirements } from "@/lib/domain/schema";
-import { restoreLabels } from "@/lib/rfp/source-label";
+import { restoreByFile } from "@/lib/rfp/source-label";
 import { clipAtWord } from "@/lib/text/clip";
 import { headingWords } from "./heading-words";
+import { rowFiles } from "./row-file";
 import { headingPaths, isHeading, REMOVED_STATUS } from "./outline";
 
 /**
@@ -44,11 +45,22 @@ const clipped = (text: string, max: number) => {
  * A heading's words are clipped at a word to 60 characters, a whole name to 80. `rows` is every row of
  * the RFP, removed ones too; a removed row with no label is "#N".
  */
-export function nameRows(rows: readonly NamedRow[]): Map<string, RowName> {
+/** Which file each row came from (`rowFiles`), so a label is restored within its own file (D-587). */
+export type RowFileOf = ReadonlyMap<string, string | null>;
+
+/**
+ * The live rows' labels restored as the page shows them, file by file (D-587): "1.1" reads "1.10" where its
+ * file numbers 1.01 to 1.09. Removed rows have no say, so a removed "1.10" never keeps a live "1.1" as written.
+ */
+export function restoredLabels(rows: readonly Pick<NamedRow, "requirement_id" | "source_label" | "status">[], files?: RowFileOf): Map<string, string> {
+  const live = rows.filter((r) => r.status !== REMOVED_STATUS && r.source_label);
+  return restoreByFile(live.map((r) => ({ label: r.source_label!, file: files?.get(r.requirement_id) ?? null })));
+}
+
+export function nameRows(rows: readonly NamedRow[], files?: RowFileOf): Map<string, RowName> {
   const ordered = [...rows].sort((a, b) => a.ordinal - b.ordinal);
   const live = ordered.filter((r) => r.status !== REMOVED_STATUS);
-  // As the page reads them: the live rows' labels decide how a label is restored.
-  const restored = restoreLabels(live.map((r) => r.source_label ?? ""));
+  const restored = restoredLabels(live, files);
   const labelOf = (r: NamedRow) => (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : null);
   const headingOf = (h: NamedRow) => clipped(headingWords(h, labelOf), TITLE_MAX);
 
@@ -91,10 +103,24 @@ const COLUMNS = {
   status: requirements.status,
   // A question's words are never read for its name, so only a heading's are fetched.
   requirement_text: sql<string>`case when ${requirements.kind} = 'heading' then ${requirements.requirement_text} else '' end`,
+  // Where the row came from, for a label restored within its own file (D-587).
+  passage_ids: requirements.passage_ids,
+  source_reference_ids: requirements.source_reference_ids,
 };
+type ReadRow = NamedRow & { passage_ids: string[] | null; source_reference_ids: string[] };
+
+/**
+ * Each labelled live row's file, read only when a label could be restored at all: a section numbered with a
+ * leading zero ("1.01"). Most RFPs have none, so naming their rows reads nothing more.
+ */
+function filesOf(db: Reader, rows: readonly ReadRow[]): RowFileOf | undefined {
+  const labelled = rows.filter((r) => r.source_label && r.status !== REMOVED_STATUS);
+  if (!labelled.some((r) => /^\d+\.0\d$/.test(r.source_label!))) return undefined;
+  return rowFiles(db as Db, labelled);
+}
 
 /** The RFP's rows in the order the page shows them, with only the columns a name needs. */
-const rowsOf = (db: Reader, rfp_id: string): NamedRow[] =>
+const rowsOf = (db: Reader, rfp_id: string): ReadRow[] =>
   db.select(COLUMNS).from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal), sql`rowid`).all();
 
 /**
@@ -103,7 +129,8 @@ const rowsOf = (db: Reader, rfp_id: string): NamedRow[] =>
  * reads "That row".
  */
 export function rowNamer(db: Reader, rfp_id: string): (row: string | { requirement_id: string }) => RowName {
-  const names = nameRows(rowsOf(db, rfp_id));
+  const rows = rowsOf(db, rfp_id);
+  const names = nameRows(rows, filesOf(db, rows));
   return (row) => names.get(typeof row === "string" ? row : row.requirement_id) ?? GONE;
 }
 
@@ -143,6 +170,6 @@ export function rowNamesFor(db: Reader, requirement_ids: readonly string[]): Map
   const rows = db.select({ ...COLUMNS, rfp_id: requirements.rfp_id }).from(requirements).where(inArray(requirements.rfp_id, rfps)).orderBy(asc(requirements.ordinal), sql`rowid`).all();
   const byRfp = Map.groupBy(rows, (r) => r.rfp_id);
   const out = new Map<string, RowName>();
-  for (const list of byRfp.values()) for (const [id, name] of nameRows(list)) if (wanted.has(id)) out.set(id, name);
+  for (const list of byRfp.values()) for (const [id, name] of nameRows(list, filesOf(db, list))) if (wanted.has(id)) out.set(id, name);
   return out;
 }
