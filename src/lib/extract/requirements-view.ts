@@ -298,7 +298,7 @@ import { destinations, leavesWord, saidCount, toConfirm, waitingCount, type Dest
 import { headingPrints, type HeadingPrintView } from "./heading-print";
 import { printsQuestion, questionPrintSetters } from "./question-print";
 export { restoreLabels } from "@/lib/rfp/source-label";
-import { restoreLabels } from "@/lib/rfp/source-label";
+import { restoreByFile } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
 import { askedByGate, choiceSplit, verdictState, type Verdict } from "@/lib/review/gate-verdicts";
 import { joinNames } from "@/lib/review/verdict-words";
@@ -382,7 +382,6 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const read = s.part("coverage", () => latestCoverage(db, rfp_id));
   const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
   const coverageJob = latestStepJob(db, rfp_id, "coverage");
-  const restored = restoreLabels(reqs.map((r) => r.source_label ?? ""));
   // D-174: a heading carries no number of its own, so an inserted one doesn't repeat the row above's.
   // A row a person adds below another shares its ordinal, so it reads "#69a" rather than a second "#69".
   const repeats = new Map<number, number>();
@@ -395,6 +394,8 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
         return [r.requirement_id, `#${r.ordinal + 1}${n ? String.fromCharCode(96 + Math.min(n, 26)) : ""}`] as const;
       }),
   );
+  const fileOf = s.part("files", () => fileOfRows(db, rfp_id, reqs));
+  const restored = restoreByFile(reqs.map((r) => ({ label: r.source_label ?? "", file: fileOf.get(r.requirement_id) ?? null })));
   const labelOf = (r: (typeof reqs)[number]) => (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : isHeading(r) ? `H${levelOf(r)}` : (unlabeled.get(r.requirement_id) ?? `#${r.ordinal + 1}`));
   const labelById = new Map(reqs.map((r) => [r.requirement_id, labelOf(r)] as const));
 
@@ -437,7 +438,6 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       chosen: named ? (textById.get(named) ?? null) : null,
     };
   };
-  const fileOf = s.part("files", () => fileOfRows(db, rfp_id, reqs));
   const twinOf = s.part("twins", () => twinsOfRows(db, rfp_id, reqs, fileOf));
   const scanOf = s.part("scans", () => scansOfRows(db, reqs, textOpenRows(db, rfp_id)));
   const gone = s.part("gone", () => passagesGone(db, reqs));

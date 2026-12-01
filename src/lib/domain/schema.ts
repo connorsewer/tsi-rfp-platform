@@ -594,6 +594,12 @@ export const requirements = sqliteTable(
     kind: text({ enum: ["question", "instruction", "lead_in", "boilerplate", "heading"] }).notNull().default("question"),
     /** D-174: for kind "heading", its level in the RFP's outline, 1 to 3. Null on every other kind. */
     heading_level: integer(),
+    /**
+     * D-587: the person who last set or confirmed the heading's level, and when. A level a person set beats
+     * every guess the outline walk makes (`lib/extract/outline.ts`). Only a person's act writes it, never a read.
+     */
+    heading_level_by: text(),
+    heading_level_at: text(),
     mandatory_level: text({ enum: E.MANDATORY_LEVEL }).notNull().default("unknown"),
     response_type: text({ enum: E.RESPONSE_TYPE }).notNull().default("narrative"),
     character_limit: integer(),

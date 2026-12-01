@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "551b8eb9-8231-44eb-a0d6-f146bd7adb00",
+  "id": "e219e631-e5df-4867-9996-05a2aebed164",
   "prevId": "55161c51-3fbb-4138-9720-c79634cafd3c",
   "tables": {
     "accounts": {
@@ -8768,27 +8768,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "department_id": {
-          "name": "department_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "department_set_by": {
-          "name": "department_set_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "department_set_at": {
-          "name": "department_set_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
         }
       },
       "indexes": {
@@ -8830,19 +8809,6 @@
           ],
           "columnsTo": [
             "requirement_id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "requirement_gates_department_id_departments_department_id_fk": {
-          "name": "requirement_gates_department_id_departments_department_id_fk",
-          "tableFrom": "requirement_gates",
-          "tableTo": "departments",
-          "columnsFrom": [
-            "department_id"
-          ],
-          "columnsTo": [
-            "department_id"
           ],
           "onDelete": "no action",
           "onUpdate": "no action"
@@ -9180,6 +9146,20 @@
         "heading_level": {
           "name": "heading_level",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "heading_level_by": {
+          "name": "heading_level_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "heading_level_at": {
+          "name": "heading_level_at",
+          "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

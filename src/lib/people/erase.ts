@@ -127,6 +127,7 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["requirements", "proposed_domain_owner_id"],
   ["requirements", "expert_set_by"],
   ["requirements", "destination_by"],
+  ["requirements", "heading_level_by"],
   ["requirements", "sheet_mark_by"],
   ["requirements", "sheet_cost_by"],
   ["response_items", "edited_by"],
