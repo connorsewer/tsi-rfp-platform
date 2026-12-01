@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { policy } from "@/config/policy";
@@ -74,7 +74,11 @@ describe("loadTeamRules", () => {
 
   it("refuses a folder with a rule missing, so a build never ships an empty skill", () => {
     const dir = mkdtempSync(join(tmpdir(), "rules-"));
-    writeFileSync(join(dir, "plain-english.md"), "Plain words.");
-    expect(() => loadTeamRules(dir)).toThrow(/never-block-a-bid\.md/);
+    try {
+      writeFileSync(join(dir, "plain-english.md"), "Plain words.");
+      expect(() => loadTeamRules(dir)).toThrow(/never-block-a-bid\.md/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -26,10 +26,10 @@ Never edit a skill in the plugins repo. Change its source here, then build.
 ## Build
 
 ```
-npm run plugins:build -- ../signet-plugins/plugins/signet
+npm run plugins:build -- ../signet-plugins/plugins/signet --acts-on
 ```
 
-This writes `skills/<name>/SKILL.md` and removes skills that are no longer built. Add `--acts-off` only for a server where AGENT_ACTS is off. Commit the result in `signet-plugins` with a new version number.
+The folder must already hold a plugin manifest. The build writes `skills/<name>/SKILL.md` and removes skills that are no longer built. Pass `--acts-on` or `--acts-off` to match AGENT_ACTS on live, so the skills name only tools the server serves. Commit the result in `signet-plugins` with a new version number.
 
 ## Sign-in
 

@@ -45,7 +45,7 @@ export function loadTeamRules(dir: string): TeamRules {
 }
 
 function bidWorkflow(on: boolean): string {
-  const parts = PLAYBOOKS.map((p) => `## ${p.title}\n\nWhen: ${p.when}.\n\n${instructionsOf(p, on)}`);
+  const parts = PLAYBOOKS.map((p) => `## ${p.title}\n\n_${p.when}._\n\n${instructionsOf(p, on)}`);
   return [
     "Signet runs each bid from intake to debrief. These are the TSI playbooks, in the order the work happens. Each one is also an MCP prompt on the Signet server.",
     ...parts,
@@ -53,13 +53,12 @@ function bidWorkflow(on: boolean): string {
 }
 
 function complianceFacts(): string {
-  // Read at build time, so a claim a super admin adds on /policy reaches the next build (AGENTS rule 9).
+  // Read when the skills are built (AGENTS rule 9); the list itself changes only in src/config/policy.ts.
   const blocked = policy.governance.blocked_certification_claims.value;
   return [
-    "TSI is ISO 27001 aligned. TSI is not ISO 27001 certified. TSI does not hold HITRUST.",
     ["Never write any of these claims, in any wording, in an answer, a summary or a message:", ...blocked.map((c) => `- ${c}`)].join("\n"),
     "Signet refuses to approve an answer that holds one of them.",
-    "Take every company fact (headcount, years, locations, figures, certifications) from Signet's facts through the Signet tools, never from memory. Where Signet has no fact, write a [To confirm: ...] blank and say what is missing.",
+    "Take every certification and every company fact (headcount, years, locations, figures) from Signet's facts through the Signet tools, never from memory. Where Signet has no fact, write a [To confirm: ...] blank and say what is missing.",
   ].join("\n\n");
 }
 
