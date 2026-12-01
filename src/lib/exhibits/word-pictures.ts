@@ -6,6 +6,7 @@ import JSZip from "jszip";
 import type { Db } from "@/lib/domain/db";
 import { document_imports, exhibit_versions, rfp_exhibits, rfp_opportunities, word_pictures } from "@/lib/domain/schema";
 import { isClosed } from "@/lib/rfp/lifecycle";
+import { labelFixer } from "@/lib/rfp/source-label";
 import { closedRefusal } from "@/lib/actions/refusals";
 import { figureIds } from "./figures";
 import { putFigure, takeFigureOut } from "./figure-work";
@@ -89,13 +90,16 @@ export interface PictureView {
 
 export function picturesOf(db: Db, document_import_id: string): PictureView[] {
   const rows = db.select().from(word_pictures).where(eq(word_pictures.document_import_id, document_import_id)).orderBy(asc(word_pictures.created_at), asc(word_pictures.picture_id)).all();
+  // One label repair per RFP, not one per picture (D-587: it reads every row's file).
+  const fixers = new Map<string, ReturnType<typeof labelFixer>>();
+  const fixOf = (rfp_id: string) => fixers.get(rfp_id) ?? fixers.set(rfp_id, labelFixer(db, rfp_id)).get(rfp_id)!;
   return rows.map((r) => {
     const e = r.exhibit_id ? exhibitRow(db, r.rfp_id, r.exhibit_id) : undefined;
     const v = e ? db.select().from(exhibit_versions).where(eq(exhibit_versions.version_id, e.version_id)).get() : undefined;
     return {
       picture_id: r.picture_id,
       requirement_id: r.requirement_id,
-      label: requirementOf(db, r.rfp_id, r.requirement_id)?.label ?? "an answer",
+      label: requirementOf(db, r.rfp_id, r.requirement_id, fixOf(r.rfp_id))?.label ?? "an answer",
       kind: r.kind,
       decision: r.decision,
       exhibit_id: r.exhibit_id,
