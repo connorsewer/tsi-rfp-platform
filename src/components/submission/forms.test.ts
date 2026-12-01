@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { CONFIRMATION_TYPE, FINAL_OUTCOME, SUBMISSION_METHOD } from "@/lib/domain/enums";
-import { AuthorizationForm, OutcomeForm, ReceiptForm, ResolveMismatchForm } from "./forms";
+import { AuthorizationForm, OutcomeForm, ReceiptForm, ResolveMismatchForm, doneLine } from "./forms";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh() {}, push() {}, replace() {} }) }));
 
@@ -86,5 +86,13 @@ describe("ReceiptForm and ResolveMismatchForm", () => {
     expect(checked(resolve)).toHaveLength(0);
     expect(resolve).toContain("The CRM says <b");
     expect(resolve).not.toContain('value="unknown"');
+  });
+});
+
+describe("doneLine (D-581)", () => {
+  it("lets the verb follow the done count", () => {
+    expect(doneLine(83, 82)).toMatch(/^1 of 83 questions is done\./);
+    expect(doneLine(83, 81)).toMatch(/^2 of 83 questions are done\./);
+    expect(doneLine(83, 0)).toBe("All 83 questions are approved.");
   });
 });
