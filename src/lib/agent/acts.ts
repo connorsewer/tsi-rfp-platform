@@ -17,6 +17,8 @@ import { practiceIds } from "@/lib/tour/practice-scope";
 import { untrusted, type AgentIdentity, type Op, type OpContext, type OpKind } from "./ops";
 import { closeActRequest, fileRequest, MAX_OPEN_REQUESTS_PER_AGENT } from "./requests";
 import { ensureAgentBudget } from "./spend";
+import { ensureAgentChangeRate } from "./change-rate";
+import { MAX_AGENT_CHANGES_PER_HOUR } from "./key-limits";
 import { FILE_ACTS } from "@/lib/ask/file-part";
 import { NOTE_ACTS } from "@/lib/ask-notes/notes";
 import { agentActsOn } from "./switch";
@@ -167,7 +169,7 @@ const why = z.string().max(2000).optional().describe("One or two lines on why th
 /** The names an act tool adds to the act's own input; no definition may use them. */
 export const ACT_TOOL_FIELDS = ["dry_run", "idempotency_key", "why"] as const;
 
-const RUNS = "It runs as soon as you call it, recorded as you, for the person you work for. It returns a call_id: undo_call with it takes the change back, unless someone has changed the record since. Call it with dry_run first when unsure.";
+const RUNS = `It runs as soon as you call it, recorded as you, for the person you work for. It returns a call_id: undo_call with it takes the change back, unless someone has changed the record since. At most ${MAX_AGENT_CHANGES_PER_HOUR} calls that change records an hour. Call it with dry_run first when unsure.`;
 const PROPOSES = "It changes nothing: the new words wait as a proposed change on Draft › Changes, where a writer accepts or rejects them. The drafter's call counts toward your daily cap.";
 const CARD = (def: Pick<ActionDef, "undo">) =>
   `It doesn't run: it puts a card on the Today of the person you work for, saying what it will do, and it runs only if they press it, as them${def.undo === "none" ? ". The card says it can't be undone" : ""}. Give your reason in why. Say it waits for them, never that it is done.`;
@@ -227,6 +229,8 @@ async function runAct(ctx: OpContext, def: ActionDef, door: AgentDoor, args: Rec
   if (door === "runs") {
     // runOp checks the cap before a work-lane run; words proposed spend the drafter's call inside the same cap.
     if (def.proposes) ensureAgentBudget(db, agent.name, agent.daily_cap_usd);
+    // D-568 step B: at most so many changing calls an hour. Only here: undo_call and every read stay open.
+    ensureAgentChangeRate(db, agent.name);
     const ran = await runAction(def, principal, raw, { db, gateway: ctx.gateway, ...(idem ? { idempotency_key: idem } : {}) });
     return withCallId(db, ran, idem, ctx.correlation_id);
   }
