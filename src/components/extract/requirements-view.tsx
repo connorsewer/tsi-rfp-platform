@@ -100,8 +100,9 @@ export interface EditActs {
   /** D-352: a removed row put back, from the note under its file and the Remove toast's Undo. */
   restore?: (rfp_id: string, requirement_id: string) => Promise<GateActionResult>;
   addArtifact: Act;
-  /** Several rows' kind at once. */
+  /** Several rows' kind at once, and (D-587) its toast's Undo by the press's id. */
   kinds: Act;
+  unmarkKinds?: (rfp_id: string, batch: string) => Promise<GateActionResult>;
   /** D-306: How required on the picked rows. */
   levels?: Act;
   /** D-578: Category on the picked rows. */
@@ -966,7 +967,7 @@ export function RequirementsView({
             {pickedGateable.length === 0 && pickedAlready > 0 && edit.markGate && <span className="shrink-0 px-1 text-foreground">{pickedAlready === 1 ? (picked.size === 1 ? "Already a gate" : "1 is already a gate") : pickedAlready === picked.size ? `All ${pickedAlready} are gates already` : `${pickedAlready} are gates already`}</span>}
             {/* D-535: one order at every width, the primary last. A narrow bar wraps rather than hiding an act. */}
             <PickedMore rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} gates={pickedOpenGates} move={edit.moveRows} unmove={edit.unmoveRows} previewMove={edit.previewMove} join={edit.joinRows} unjoin={edit.unjoinRows} oneGate={edit.oneGate} separate={edit.separateGates} onDone={() => setPicked(new Set())} />
-            <MarkPicked rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level, mandatory: r.mandatory, category: r.category }))} change={edit.kinds} setLevels={edit.levels} setCategories={edit.categories} onDone={() => setPicked(new Set())} />
+            <MarkPicked rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level, mandatory: r.mandatory, category: r.category }))} change={edit.kinds} unmark={edit.unmarkKinds} setLevels={edit.levels} setCategories={edit.categories} onDone={() => setPicked(new Set())} />
           </span>
           )}
         </div>

@@ -27,7 +27,7 @@ import { removable } from "./gate-mark";
 import { oneGateSentence, planOneGate } from "./gate-group";
 import { choiceWords } from "./choice-words";
 import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
-import { DESTINATION_WORDS, destinations, isDestination, placeInSentence, planRows, waitingCount } from "./destinations";
+import { DESTINATION_WORDS, destinations, fileRowRefusal, isDestination, placeInSentence, planRows, waitingCount } from "./destinations";
 import { ANSWER_DESTINATION } from "@/lib/domain/enums";
 import { normalize } from "./requirements";
 import { readFilePlan } from "./read-file";
@@ -168,7 +168,7 @@ export function editPreview(db: Db, i: Fields & RequirementDetails & { rfp_id: s
   };
 }
 
-export function kindsPreview(db: Db, i: { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: number | null }): Preview {
+export function kindsPreview(db: Db, i: { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: number | null; level_chosen?: boolean | null }): Preview {
   if (!(Object.keys(KIND_WORDS) as string[]).includes(i.kind)) return nope("Choose what type of item they are.");
   const level = levelFor(i.kind, i.heading_level);
   if (level === undefined) return nope("Choose the heading's level: 1 to 4.");
@@ -176,7 +176,8 @@ export function kindsPreview(db: Db, i: { rfp_id: string; requirement_ids: strin
   const rows = ids.map((id) => rowOf(db, i.rfp_id, id));
   if (!ids.length || rows.some((r) => !r)) return nope(NO_ROW);
   const found = rows as Requirement[];
-  const changing = found.filter((r) => r.kind !== i.kind || r.heading_level !== level);
+  // D-587: a level the person chose changes a heading already at that level when no person has set it yet.
+  const changing = found.filter((r) => r.kind !== i.kind || r.heading_level !== level || (i.kind === "heading" && !!i.level_chosen && !r.heading_level_by));
   const held = changing.filter((r) => r.kind === "question" && i.kind !== "question" && hangsOff(requirementDependents(db, r.requirement_id)));
   const moving = changing.filter((r) => !held.includes(r));
   if (!moving.length) return nope(held.length ? "Nothing changed: each has a draft or an expert question, so they stay questions." : `Nothing changed: ${ids.length === 1 ? "it is" : "they are"} already marked ${kindWords(i.kind, level)}.`);
@@ -587,8 +588,9 @@ export function destinationPreview(db: Db, i: { rfp_id: string; requirement_id: 
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(NO_ROW);
   if (r.kind !== "heading" && r.kind !== "question") return nope("Only a heading or a question has a place its answer goes.");
-  if (r.kind === "question" && r.response_type === "file_upload") return nope("It takes a separate file. Change its answer type to send it somewhere else.");
   const after = i.destination || null;
+  const fileRefused = r.kind === "question" && r.response_type === "file_upload" ? fileRowRefusal(after) : null;
+  if (fileRefused) return nope(fileRefused);
   if (after !== null && !isDestination(after)) return nope(`Choose where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.`);
   if (after === r.destination) return nope(after ? `Nothing changed: it already goes in ${placeInSentence(after)}.` : "Nothing changed: nobody had set where it goes.");
   return {

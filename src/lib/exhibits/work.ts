@@ -29,14 +29,15 @@ export function exhibitName(db: Db, exhibit: { version_id: string }): string {
   return db.select({ name: exhibit_versions.name }).from(exhibit_versions).where(eq(exhibit_versions.version_id, exhibit.version_id)).get()?.name ?? "the exhibit";
 }
 
-export function requirementOf(db: Db, rfp_id: string, requirement_id: string): { requirement_id: string; label: string } | undefined {
+/** `fix`: the RFP's label repair, built once by a caller that names many rows (it reads every row's file). */
+export function requirementOf(db: Db, rfp_id: string, requirement_id: string, fix: (label: string | null) => string | null = labelFixer(db, rfp_id)): { requirement_id: string; label: string } | undefined {
   const r = db
     .select({ id: requirements.requirement_id, rfp_id: requirements.rfp_id, label: requirements.source_label, ordinal: requirements.ordinal, kind: requirements.kind })
     .from(requirements)
     .where(eq(requirements.requirement_id, requirement_id))
     .get();
   if (!r || r.rfp_id !== rfp_id) return undefined;
-  return { requirement_id: r.id, label: labelFixer(db, rfp_id)(r.label) ?? `#${r.ordinal + 1}` };
+  return { requirement_id: r.id, label: fix(r.label) ?? `#${r.ordinal + 1}` };
 }
 
 const liveTie = (db: Db, exhibit_id: string, requirement_id: string) =>
@@ -229,9 +230,10 @@ export function putBackExhibit(db: Db, input: { rfp_id: string; exhibit_id: stri
     metadata: { exhibit: name },
   });
   // The answers its take-off took it out of get it back where it stood, unless one already shows it.
+  const fix = labelFixer(db, input.rfp_id);
   const back = placesTakenOut(db, e.exhibit_id).flatMap((p) => {
     const r = putFigure(db, { rfp_id: input.rfp_id, requirement_id: p.requirement_id, exhibit_id: e.exhibit_id, after: p.after, actor_id: input.actor_id });
-    return r.ok ? [requirementOf(db, input.rfp_id, p.requirement_id)?.label ?? ""] : [];
+    return r.ok ? [requirementOf(db, input.rfp_id, p.requirement_id, fix)?.label ?? ""] : [];
   });
   return { ok: true, message: back.length ? `${name} is back on this RFP and in ${answersWords(back)}.` : `${name} is back on this RFP.`, exhibit_id: e.exhibit_id };
 }
