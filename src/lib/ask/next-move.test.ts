@@ -6,7 +6,7 @@ import { ACT_KINDS } from "@/lib/today/acts";
 import { NEXT_MOVE, NO_NEXT_MOVE, appMoves, nextMove, rfpNames, todayMoves } from "./next-move";
 
 // What the box shows is composer.test.ts's, what the route answers is its route.test.ts's, and Tab taking it on Today is
-// e2e/ask-ghost.spec.ts's. The panel's own lists are still read as text until the panel reads them from here.
+// e2e/ask-ghost.spec.ts's. The panel's own wiring and lists are still read as text until the panel reads them from here.
 const panel = readFileSync("src/components/ask/ask-panel.tsx", "utf8");
 
 describe("the ghost next move", () => {
@@ -53,6 +53,11 @@ describe("the ghost next move", () => {
     // Without names it is any other page off an RFP, and says nothing.
     expect(nextMove(acts, null)).toBeNull();
     expect(nextMove([{ kind: "record_decision", rfpId: "denver" }], null, names)).toBeNull();
+  });
+
+  it("is chosen from the page's RFP, and a taken ghost is untouched for Esc until changed", () => {
+    expect(panel).toMatch(/useGhost\(shell\.rfpId && shell\.rfpId === rfpIn\(shell\.path\) \? shell\.rfpId : null, running\)/);
+    expect(panel).toMatch(/onGhost=\{\(text\) => \{\s*setPicked\(text\);\s*setDraft\(text\);/);
   });
 
   it("puts the page's next act first among the empty state's suggestions, keeping two questions (D3)", () => {

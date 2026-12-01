@@ -38,7 +38,14 @@ describe("GET /api/ask/next", () => {
     const res = await get({ rfp: rfp.rfp_id, on: `/rfps/${rfp.rfp_id}` });
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
-    expect(await res.json()).toMatchObject({ ok: true, next: NEXT_MOVE.assign_owner });
+    expect(await res.json()).toEqual({ ok: true, next: NEXT_MOVE.assign_owner, act: null });
+  });
+
+  it("answers the page's own next act beside it, only for the page the person is on (D3)", async () => {
+    vi.stubEnv("ASK_ACTS", "on");
+    expect(await (await get({ rfp: rfp.rfp_id, on: `/rfps/${rfp.rfp_id}/qa` })).json()).toEqual({ ok: true, next: NEXT_MOVE.assign_owner, act: "Suggest questions to ask the buyer" });
+    expect(await (await get({ rfp: rfp.rfp_id })).json()).toMatchObject({ act: null });
+    expect(await (await get({ page: "today", on: `/rfps/${rfp.rfp_id}/qa` })).json()).toMatchObject({ act: null });
   });
 
   it("on Today names the RFP the act is on, and on any other page off an RFP says nothing", async () => {
