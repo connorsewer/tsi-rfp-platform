@@ -1,6 +1,9 @@
 "use server";
 
 import { serverAction } from "@/lib/actions/server";
+import { getDb } from "@/lib/domain/db";
+import { movePreview } from "@/lib/extract/requirement-previews";
+import { writer } from "@/lib/shell/me";
 
 /**
  * Requirements' buttons, and Today's gate form. Each act is defined once in
@@ -167,8 +170,25 @@ export const changeKindsEachAction = serverAction("requirement_set_kinds_each", 
 /** D-262: the split taken back from its toast. */
 export const unsplitRowAction = serverAction("requirement_split_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 
-/** D-313: the picked rows moved under a heading, with the page's Undo. */
-export const moveRowsAction = serverAction("requirement_move", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), under: field(formData, "under") }));
+/** D-313, D-582: what the Move dialog sends: the picked rows, the heading, under it or after its section, and whether a heading brings its rows. */
+const moveFields = (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean),
+  under: field(formData, "under"),
+  place: field(formData, "place") === "after" ? ("after" as const) : ("under" as const),
+  with_rows: field(formData, "with_rows") !== "false",
+});
+
+/** D-313: the picked rows moved under a heading, with the page's Undo. D-582: or after a section. */
+export const moveRowsAction = serverAction("requirement_move", moveFields);
+
+/** D-582. The Move dialog's line before the press: the rows that move, where they land and their new levels. Reads only. */
+export async function movePreviewAction(rfp_id: string, formData: FormData): Promise<{ ok: boolean; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return { ok: false, message: gate.message };
+  const p = movePreview(getDb(), moveFields(rfp_id, formData));
+  return "says" in p ? { ok: true, message: p.says } : { ok: false, message: p.message };
+}
 
 export const unmoveRowsAction = serverAction("requirement_move_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 

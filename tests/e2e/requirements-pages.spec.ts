@@ -569,7 +569,7 @@ for (const width of [1024, 1280]) {
   });
 }
 
-test("Move under… puts picked rows at the end of a heading's section, and Undo on its toast puts them back (D-313)", async ({ page }) => {
+test("Move… says what moves before the press, puts picked rows at the end of a heading's section, and Undo on its toast puts them back (D-313, D-582)", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);
   const rows = page.locator("tbody tr");
@@ -577,9 +577,13 @@ test("Move under… puts picked rows at the end of a heading's section, and Undo
   await rows.getByRole("checkbox").nth(1).check();
   const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
   await bar.getByRole("button", { name: "More for 1" }).click();
-  await page.getByRole("menuitem", { name: "Move under…" }).click();
-  await page.getByRole("menu", { name: "Move under…" }).getByRole("menuitem").last().click();
-  await expect(page.getByText(/ moved under /)).toBeVisible();
+  await page.getByRole("menuitem", { name: "Move…" }).click();
+  const dialog = page.getByRole("dialog", { name: /^Move / });
+  await expect(dialog.getByRole("button", { name: "Under the heading", pressed: true })).toBeVisible();
+  await dialog.getByRole("listbox", { name: "Headings" }).getByRole("option").last().click();
+  await expect(dialog.getByText(/^Move .+ under .+\./)).toBeVisible();
+  await dialog.getByRole("button", { name: "Move", exact: true }).click();
+  await expect(page.getByText(/[Mm]oved .*under /)).toBeVisible();
   await expect.poll(() => rows.allInnerTexts()).not.toEqual(before);
   await expect(rows).toHaveCount(before.length);
   await page.getByRole("button", { name: "Undo" }).click();
@@ -611,7 +615,7 @@ test("on a phone the list is rows, and picking starts from More or a long press,
   await bar.getByRole("button", { name: "More for 2" }).click();
   const sheet = page.getByRole("dialog", { name: "More for 2" });
   await expect(sheet.getByRole("button", { name: "Join rows" })).toBeVisible();
-  await expect(sheet.getByRole("group", { name: "Move under…" }).getByRole("button", { name: "Top of the list" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Move…" })).toBeVisible();
   await sheet.getByRole("button", { name: "Close" }).click();
   await expect(sheet).toBeHidden();
   await bar.getByRole("button", { name: "Clear" }).click();
