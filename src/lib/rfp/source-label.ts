@@ -40,7 +40,10 @@ export function restoreByFile(rows: readonly { label: string; file: string | nul
   return new Map(rows.map((r) => [r.label, kept.has(r.label) ? r.label : (out.get(r.label) ?? r.label)] as const));
 }
 
-/** The restored label for any requirement of one RFP; null stays null. */
+/**
+ * The restored label for any requirement of one RFP; null stays null. Looked up by label, so a label two files
+ * would repair differently stays as written (`restoreByFile`). D-587: keying it by row is its own proposal.
+ */
 export function labelFixer(db: Db, rfp_id: string): <T extends string | null>(label: T) => T {
   const rows = db
     .select({ requirement_id: requirements.requirement_id, label: requirements.source_label, passage_ids: requirements.passage_ids, source_reference_ids: requirements.source_reference_ids })

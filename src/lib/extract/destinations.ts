@@ -57,12 +57,23 @@ export interface Destination {
   bySignet?: boolean;
   /** D-587: a File upload question read from the buyer's spreadsheet. Its words stay in that sheet and the file goes up, so it is not in our Word. */
   inSheet?: boolean;
+  /** D-587: a person put that question in our Word too (its own place is Word), so the Word files print it. `by` and `at` say who and when. */
+  inWord?: boolean;
 }
 
 type Row = typeof requirements.$inferSelect;
 /** The rows that carry a destination: headings for their sections, and questions. */
 const carries = (r: Pick<Row, "kind">) => r.kind === "heading" || r.kind === "question";
 const takesFile = (r: Pick<Row, "kind" | "response_type">) => r.kind === "question" && r.response_type === "file_upload";
+
+/**
+ * D-587: the one place a person may give a File upload question. Its file goes up whatever is set, so the only
+ * choice is whether our Word prints its words too: Word, or nothing set (null) to leave that to where it was read.
+ * Pure, so the act and its preview refuse the same values with the same words.
+ */
+export function fileRowRefusal(after: string | null): string | null {
+  return after === null || after === "word" ? null : "It takes a separate file. Change its answer type to send it somewhere else.";
+}
 
 const FORM_FILES = ["submission_form", "pricing_form"];
 
@@ -184,7 +195,8 @@ function resolve(w: Worked, roster?: Map<string, string>): Map<string, Destinati
     const s = w.suggestion.get(r.requirement_id)!;
     const base = { suggested: s.value, reason: s.reason, said: !!s.said, by: null, at: null, heading: null, ...(isHeading(r) && { isHeading: true }) };
     if (takesFile(r)) {
-      out.set(r.requirement_id, { ...base, value: "upload", from: "file", ...(w.inSheet.has(r.requirement_id) && { inSheet: true }) });
+      const inWord = r.destination === "word" && { inWord: true, by: r.destination_by ? actorName(r.destination_by, roster) : null, at: r.destination_at };
+      out.set(r.requirement_id, { ...base, value: "upload", from: "file", ...(w.inSheet.has(r.requirement_id) && { inSheet: true }), ...inWord });
       continue;
     }
     if (r.destination) {
@@ -215,9 +227,10 @@ export const fillsSheet = (d: Destination | undefined) => d?.value === "spreadsh
  * D-250: whether the Word documents for the buyer leave a question out, its answer going somewhere else.
  * Only where a person (on the row or its heading) set a place other than Word, never on a suggestion alone,
  * the rule the spreadsheet fill already follows. A File upload question stays in, as before, unless the
- * buyer's spreadsheet holds its words (D-587): then the sheet asks it and the file answers it.
+ * buyer's spreadsheet holds its words (D-587): then the sheet asks it and the file answers it. That is a fact of
+ * the file it was read from, and a person who puts it in Word (`inWord`) still decides.
  */
-export const leavesWord = (d: Destination | undefined) => !!d && (((d.from === "own" || d.from === "section") && d.value !== "word") || (d.from === "file" && !!d.inSheet));
+export const leavesWord = (d: Destination | undefined) => !!d && (((d.from === "own" || d.from === "section") && d.value !== "word") || (d.from === "file" && !!d.inSheet && !d.inWord));
 
 /**
  * D-426: a question a person sent to the buyer's form. Its answer leaves Word, but the Word files for the buyer
@@ -264,11 +277,13 @@ export function setDestination(db: Db, principal: Principal, input: { rfp_id: st
   const r = rowOn(db, input.rfp_id, input.requirement_id);
   if (!r) return { ok: false, message: "That requirement is no longer on the list. Reload and try again." };
   if (!carries(r)) return { ok: false, message: "Only a heading or a question has a place its answer goes." };
-  if (takesFile(r)) return { ok: false, message: "It takes a separate file. Change its answer type to send it somewhere else." };
   const after = input.destination || null;
+  const fileRefused = takesFile(r) ? fileRowRefusal(after) : null;
+  if (fileRefused) return { ok: false, message: fileRefused };
   if (after !== null && !isDestination(after)) return { ok: false, message: `Choose where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.` };
   if (after === r.destination) return { ok: false, message: after ? `Nothing changed: it already goes in ${placeInSentence(after)}.` : "Nothing changed: nobody had set where it goes." };
   write(db, principal, r, after, after ? "changed" : "cleared");
+  if (takesFile(r)) return { ok: true, message: after ? "Our Word response includes it too. Its file still goes up." : "It goes back to where it was read: a question from the buyer\u2019s spreadsheet stays out of our Word response." };
   const under = isHeading(r) ? " for the questions under it that have no place of their own" : "";
   return { ok: true, message: after ? `It goes in ${placeInSentence(after)}${under}.` : "It goes back to its heading's place, or the suggestion." };
 }
