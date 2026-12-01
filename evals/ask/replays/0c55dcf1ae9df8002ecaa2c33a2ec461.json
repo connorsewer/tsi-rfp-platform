@@ -1,0 +1,77 @@
+{
+ "key": "0c55dcf1ae9df8002ecaa2c33a2ec461",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a5efbbdc2fef12b006b0da3a0741c87d1b7840c6c5a00a3f7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a5efbbdc2fef12b006b0da3a0741c87d1b7840c6c5a00a3f7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a5efbbdc2fef12b006b0da3a0741c87d1b7840c6c5a00a3f7",
+   "delta": "The card will update the library answer that calls the SOC 2 report a certification when you press it. It will also apply the Facts list’s PCI wording rule to that answer. Nothing has changed yet. [[/content/facts]][[/content/⟨id:3⟩]]\n\n**Check the result:** the preview still says “proof of this certification.” That phrase may need a separate edit if it still refers to the SOC 2 report. [[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a5efbbdc2fef12b006b0da3a0741c87d1b7840c6c5a00a3f7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a5efbbdc2fef12b006b0da3a0741c87d1b7840c6c5a00a3f7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15325,
+     "noCache": 3,
+     "cacheRead": 14817,
+     "cacheWrite": 505
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15325,
+     "input_tokens_details": {
+      "cache_write_tokens": 505,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 505
+      },
+      "cached_tokens": 14817
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15441
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a5efbbdc2fef12b006b0da39f7cb887d1a1db5bf571837f3b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

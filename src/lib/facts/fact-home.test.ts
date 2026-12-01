@@ -29,7 +29,7 @@ function setup() {
   });
   const change_id = db.select().from(S.proposed_changes).where(eq(S.proposed_changes.batch_id, batch)).get()!.proposed_change_id;
   expect(decideProposed(db, { change_id, decision: "accepted", actor_id: NEIL, rfp_id: wr.rfp_id })).toMatchObject({ ok: true });
-  const valueFor = (rfp_id: string | null) => factsFor(db, subjectOfRfp(rfp_id)).find((c) => c.fact.fact_id === fact_id)!.fact.value_text;
+  const valueFor = (rfp_id: string | null) => factsFor(db, subjectOfRfp(db, rfp_id)).find((c) => c.fact.fact_id === fact_id)!.fact.value_text;
   const registry = () => db.select().from(S.facts_registry).where(eq(S.facts_registry.fact_id, fact_id)).get()!.value_text;
   return { db, steward, fact_id, wr, rfp, change_id, valueFor, registry };
 }
@@ -51,7 +51,7 @@ describe("where an answer's new figure holds", () => {
 
   it("names the fact the changed figure states, and that anyone who edits updates it (D-536)", () => {
     const { db, fact_id, change_id } = setup();
-    expect(touchedFacts(db, change_id)).toEqual([{ fact_id, label: "Company headcount", was: "4,900", now: "5,200", line_of_business: "ARM", steward_name: "Patty Peterson" }]);
+    expect(touchedFacts(db, change_id)).toEqual([{ fact_id, label: "Company headcount", was: "4,900", now: "5,200", scoped_for: "ARM", update: true, steward_name: "Patty Peterson" }]);
   });
 
   it("keeps the figure for this RFP alone", () => {
@@ -59,7 +59,7 @@ describe("where an answer's new figure holds", () => {
     expect(placeFact(db, { change_id, fact_id, home: "keep", actor_id: NEIL })).toMatchObject({ ok: true });
     expect(valueFor(wr.rfp_id)).toBe("5,200");
     const [said] = extractNumbers("TSI employs 5,200 employees.");
-    expect(flagFor(said, factsFor(db, subjectOfRfp(wr.rfp_id)).find((c) => c.fact.fact_id === fact_id)!)).toMatchObject({ verdict: "green", detail: expect.stringContaining("kept for this RFP") });
+    expect(flagFor(said, factsFor(db, subjectOfRfp(db, wr.rfp_id)).find((c) => c.fact.fact_id === fact_id)!)).toMatchObject({ verdict: "green", detail: expect.stringContaining("kept for this RFP") });
     expect(valueFor(rfp("ARM", "Other ARM RFP").rfp_id)).toBe("4,900");
     expect(registry()).toBe("4,900");
     expect(factValues(db, wr.rfp_id)).toMatchObject([{ scope: "rfp", where: "WR Berkley RFP", value_text: "5,200", registry: "4,900" }]);

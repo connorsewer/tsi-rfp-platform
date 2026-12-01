@@ -9,6 +9,7 @@ import { decomposeRequirements, type DecomposeResult } from "./requirements";
 import { assessGates, type AssessGatesResult } from "./gates";
 import { sortRequiredForms, unsortedForms, type SortResult } from "./required-forms";
 import { readPlaces } from "./destinations";
+import { startOutlineRead, writeOutlineRead } from "./outline-step";
 import { vouch } from "@/lib/chain/queue";
 import { failJobIfOpen, startJob } from "./jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
@@ -184,6 +185,8 @@ export async function runExtraction(
       return { ok: false, job_id: job.job_id, reason: metadata.reason, metadata, cost_usd: 0 };
     }
     kept = true;
+    // D-567: the response outline is read from the passages while the other reads run. Never rejects.
+    const outlineRead = startOutlineRead(db, gateway, rfp_id, correlation_id);
     const fields = metadata.fields_written;
     const say = (progress: number, progress_message: string) => db.update(jobs).set({ progress, progress_message }).where(eq(jobs.job_id, job.job_id)).run();
     say(0.33, `${fields} fields read. Reading the requirements`);
@@ -216,6 +219,8 @@ export async function runExtraction(
     const gates = await assessGates(db, gateway, rfp_id, correlation_id);
     // R1 and R2a, once gates are read (a gated row stays). No model call.
     applyReadingRules(db, { rfp_id, correlation_id });
+    // Once the rows are settled, Signet's outline proposal is written, with one Undo. Never throws.
+    writeOutlineRead(db, rfp_id, correlation_id, await outlineRead);
 
     if (rfp.lifecycle_state === "package_ready") {
       const now = new Date().toISOString();

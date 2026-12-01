@@ -56,6 +56,8 @@ function defaultOutput(task_id: AiTaskId, input: unknown, firstRead: ReadonlyMap
   if (task_id === "AI-TASK-037") return stubCheck(input as QuestionCheckerInput, firstRead);
   // D-248: no instruction says where answers go, so the app's own suggestions stand. Tests script the rest.
   if (task_id === "AI-TASK-039") return { status: "ok" as const, failure: null, result: { places: [] } };
+  // D-567: an outline read that finds nothing to send, so the outline stays as the rows give it. Tests script the rest.
+  if (task_id === "AI-TASK-048") return { status: "ok" as const, failure: null, result: { deliverables: [] } };
   throw new Error(`extract stub gateway: no stub for ${task_id}`);
 }
 

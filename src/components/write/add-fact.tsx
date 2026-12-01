@@ -13,8 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 
-type Field = "label" | "value" | "where";
-const NEEDED: Record<Field, string> = { label: "Name the fact.", value: "Give the value you can vouch for.", where: "Say where the value comes from." };
+type Field = "label" | "value";
+const NEEDED: Record<Field, string> = { label: "Name the fact.", value: "Give the value you can vouch for." };
 
 /**
  * D-303, D-536. Anyone who edits adds a fact the library doesn't propose: a founding year, a report's date.
@@ -44,7 +44,7 @@ export function AddFact({ people }: { people: Array<{ person_id: string; name: s
   };
 
   const submit = () => {
-    const gaps = (Object.entries({ label, value, where }) as Array<[Field, string]>).filter(([, v]) => !v.trim()).map(([k]) => k);
+    const gaps = (Object.entries({ label, value }) as Array<[Field, string]>).filter(([, v]) => !v.trim()).map(([k]) => k);
     setMissing(gaps);
     if (gaps.length) return;
     start(async () => {
@@ -92,8 +92,8 @@ export function AddFact({ people }: { people: Array<{ person_id: string; name: s
             <FormField label="Unit" optional hint="What figures of it are counted in, like employees, USD or %. Leave it empty for a year or a date.">
               <Input value={unit} onChange={(e) => setUnit(e.target.value)} />
             </FormField>
-            <FormField label="Where it comes from" hint={error("where") ? undefined : "A document or a person."} error={error("where")}>
-              <Input value={where} onChange={edit("where", setWhere)} />
+            <FormField label="Where it comes from" optional hint="A document or a person.">
+              <Input value={where} onChange={(e) => setWhere(e.target.value)} />
             </FormField>
             <FormField label="Expert" optional hint="Confirms it when it falls due.">
               <ChoiceSelect value={owner} onValueChange={setOwner} options={people.map((p) => ({ value: p.person_id, label: p.name }))} placeholder="Choose a person" />

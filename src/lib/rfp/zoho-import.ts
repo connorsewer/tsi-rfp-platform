@@ -257,6 +257,7 @@ export function toRecord(row: ZohoRow): ZohoRecord | null {
     issuer_name: c(COL.issuer) ?? rfp_name,
     solicitation_number: c(COL.solicitation) ?? null,
     entity: ENTITY_OF[c(COL.entity)?.toLowerCase() ?? ""] ?? null,
+    // D-583: the CRM says Other for a CSP. A person setting CSP makes the RFP worked (worked.ts), so a re-import only fills blanks and keeps it.
     rfx_type: readRfxType(c(COL.rfx_type)),
     line_of_business: LINE_OF[c(COL.segment)?.toLowerCase() ?? ""] ?? "OTHER",
     account_type: account === "new" ? "new_logo" : account === "existing" ? "existing_client" : account?.includes("/") ? "mixed" : "unknown",

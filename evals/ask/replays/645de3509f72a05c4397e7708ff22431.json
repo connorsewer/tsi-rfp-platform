@@ -1,0 +1,77 @@
+{
+ "key": "645de3509f72a05c4397e7708ff22431",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b6c5b0cb9b2b25d006b0b81cc427887d19927ebae952d3a84",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b6c5b0cb9b2b25d006b0b81cc427887d19927ebae952d3a84",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b6c5b0cb9b2b25d006b0b81cc427887d19927ebae952d3a84",
+   "delta": "Use the card below to choose the pursue decision and enter your rationale and next steps. When you press it, the decision will be recorded under your name for the Denver Health RFP. Nothing has been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b6c5b0cb9b2b25d006b0b81cc427887d19927ebae952d3a84",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b6c5b0cb9b2b25d006b0b81cc427887d19927ebae952d3a84",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10344,
+     "noCache": 3,
+     "cacheRead": 10094,
+     "cacheWrite": 247
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10344,
+     "input_tokens_details": {
+      "cache_write_tokens": 247,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 247
+      },
+      "cached_tokens": 10094
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10422
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b6c5b0cb9b2b25d006b0b81cb506487d1b0c12b8ecd115d89",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

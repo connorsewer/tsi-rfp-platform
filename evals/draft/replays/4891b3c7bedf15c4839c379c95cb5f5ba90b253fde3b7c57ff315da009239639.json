@@ -1,0 +1,54 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.14.0",
+  "prompt_hash": "4891b3c7bedf15c4839c379c95cb5f5ba90b253fde3b7c57ff315da009239639",
+  "provider": "openai",
+  "recorded_at": "2026-11-24T12:54:24.407Z",
+  "cost_usd": 0.0232985,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI accepts consumer payments by mail, phone and online, retains debtor correspondence and account documentation, and maintains a disaster recovery plan with backup and restoration procedures. [5d79a59f-9549-499e-92e8-0c4681a5d0a6; 993272ea-1d07-4022-9ba1-a603e8142e79; ed5278ab-0e3b-427f-bb4a-6999f7beed39]\n\n# Consumer Payments\n\nTSI accepts payments by mail, phone and online. Available payment types include checks, money orders, credit and debit cards, wires, and ACH. [5d79a59f-9549-499e-92e8-0c4681a5d0a6]\n\n# Communication Records\n\nTSI retains copies of debtor correspondence, financial transactions and other documentation pertinent to an account. [993272ea-1d07-4022-9ba1-a603e8142e79]\n\n# Disaster Recovery\n\nTSI maintains a disaster recovery plan with procedures for system backup, supervised restoration from backup tapes and verification of continuity. [ed5278ab-0e3b-427f-bb4a-6999f7beed39]",
+      "claims": [
+        {
+          "claim_text": "TSI accepts consumer payments by mail, phone and online, including checks, money orders, credit and debit cards, wires, and ACH.",
+          "source_ids": [
+            "5d79a59f-9549-499e-92e8-0c4681a5d0a6"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI retains copies of debtor correspondence, financial transactions and other account documentation.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI maintains a disaster recovery plan with system-backup, restoration and continuity-verification procedures.",
+          "source_ids": [
+            "ed5278ab-0e3b-427f-bb4a-6999f7beed39"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.8,
+        "requirement_coverage": 0.65,
+        "freshness": 0.5,
+        "promise_risk": 0.3,
+        "overall": 0.65
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm whether TSI's records provide an auditable history of each communication with a debtor, including phone communications and communications by anyone acting on TSI's behalf.",
+        "Confirm that the disaster recovery plan stores redundant data."
+      ],
+      "open_questions": [
+        "Does TSI keep an auditable history of each communication with a debtor, including phone communications and communications by anyone acting on TSI's behalf?",
+        "Does TSI's disaster recovery plan store redundant data, and what approved description of that storage can be provided?"
+      ]
+    },
+    "failure": null
+  }
+}

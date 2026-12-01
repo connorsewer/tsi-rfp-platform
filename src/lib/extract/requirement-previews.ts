@@ -36,7 +36,7 @@ import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { rowsFromFile } from "./sources";
 import { atStake, whoIsTold } from "./dropped-words";
 import { takeOffPreview } from "./not-in-new-version";
-import { placeName, planMove } from "./move";
+import { moveWords, placeName, planMove, type MoveInput } from "./move";
 import { planPassageRow } from "./add-passage";
 import { putBackCheck } from "./requirement-undo";
 import { isTitlePair } from "./title-split";
@@ -292,16 +292,13 @@ export function joinRowsPreview(db: Db, i: { rfp_id: string; requirement_ids: re
 }
 
 /** D-313: the rows that move, the heading they go under, and any heading among them that takes a new level. */
-export function movePreview(db: Db, i: { rfp_id: string; requirement_ids: readonly string[]; under: string }): Preview {
+export function movePreview(db: Db, i: MoveInput): Preview {
   const plan = planMove(db, i);
   if (typeof plan === "string") return nope(plan);
   const { under, moved, levels } = plan;
-  const few = moved.length <= 3;
-  const rows = few ? moved.map(named).join(", ") : `${moved.length} rows, ${moved.slice(0, 3).map(named).join(", ")} and more,`;
-  const relevelled = levels.length ? `. ${count(levels.length, "heading")} among them ${levels.length === 1 ? "becomes" : "become"} level ${[...new Set(levels.map((c) => c[2]))].join(" and ")}, so ${levels.length === 1 ? "it nests" : "they nest"} under it` : "";
   return {
-    says: `Move ${rows} ${under ? `to the end of ${quoted(placeName(plan))}` : "to the top of the list"}. ${few && moved.length === 1 ? "It keeps its" : "They keep their"} words, page links and gates${relevelled}.`,
-    shows: { under: placeName(plan), moved: moved.map(named), levels: levels.map(([id, from, to]) => ({ row: named(moved.find((r) => r.requirement_id === id)!), from, to })) },
+    says: moveWords(plan, i),
+    shows: { under: placeName(plan), place: plan.place, moved: moved.map(named), levels: levels.map(([id, from, to]) => ({ row: named(moved.find((r) => r.requirement_id === id)!), from, to })) },
     versions: Object.assign({}, ...(under ? [rowVersion(under)] : []), ...moved.map(rowVersion)),
     from: "buyer_file",
   };

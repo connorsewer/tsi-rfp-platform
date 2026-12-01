@@ -116,11 +116,14 @@ export const PACKAGE_COMPLETENESS_STATE = [
   "complete_attested",
 ] as const;
 export const STRATEGIC_VALUE = ["unknown", "low", "moderate", "high", "critical"] as const;
-/** D-041: the CRM's RFP Type picklist, kept on the RFP for the CRM export. */
-export const RFX_TYPE = ["rfp", "rfi", "rfq", "ifb", "itb", "itn", "sources_sought", "other"] as const;
+/**
+ * D-041: the CRM's RFP Type picklist, kept on the RFP for the CRM export. D-583: and CSP (competitive sealed
+ * proposal), which the CRM's picklist does not have, so the CRM record says Other (`crm/create.ts`).
+ */
+export const RFX_TYPE = ["rfp", "rfi", "rfq", "ifb", "itb", "itn", "csp", "sources_sought", "other"] as const;
 export type RfxType = (typeof RFX_TYPE)[number];
-/** The CRM's own words for each, in its picklist's order. */
-export const RFX_TYPE_CRM: Record<RfxType, string> = { ifb: "IFB", itb: "ITB", itn: "ITN", rfi: "RFI", rfp: "RFP", rfq: "RFQ", sources_sought: "Sources Sought", other: "Other" };
+/** Each type's short label, the CRM's own words in its picklist's order; CSP, which the CRM lacks, after RFP (the CRM gets `crmRfxWord`). */
+export const RFX_TYPE_CRM: Record<RfxType, string> = { ifb: "IFB", itb: "ITB", itn: "ITN", rfi: "RFI", rfp: "RFP", csp: "CSP", rfq: "RFQ", sources_sought: "Sources Sought", other: "Other" };
 /** D-515. How fully a first draft answers: Standard is short and direct, Full answers every part in depth. */
 export const DRAFTING_SPEED = ["standard", "full"] as const;
 export type DraftingSpeed = (typeof DRAFTING_SPEED)[number];
@@ -375,8 +378,13 @@ export const DOCUMENT_CHANGE_DECISION = ["pending", "accepted", "rejected"] as c
 /** D-178. Where a proposed change came from: a Word copy back, the RFP's drafting notes, the consistency pass, or chat. D-423: `best_guess`, a best guess for the parts the library does not cover. D-505: `excel`, an Excel working copy back. */
 export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat", "writer", "best_guess", "excel"] as const;
 /** What a proposed change changes: an answer's or entry's words, or an act a person presses (a typed change). */
-/** Writer view W2: where a fact holds a value other than the registry's. A line of business's value outranks the registry; an RFP's outranks both. */
-export const FACT_VALUE_SCOPE = ["rfp", "line_of_business"] as const;
+/**
+ * Writer view W2: where a fact holds a value other than the registry's. An RFP's value outranks all others.
+ * D-547: `entity` is a value for one TSI company other than TSI (TSI Canada, DebtNext, VetVantage), with the
+ * company as `scope_id`; it outranks the registry on that company's bids and entries. A line of business's
+ * value counts on TSI's own bids. The registry value is TSI's.
+ */
+export const FACT_VALUE_SCOPE = ["rfp", "line_of_business", "entity"] as const;
 /** D-553. Where TSI stands on a standard: one fact per certification. */
 export const CERTIFICATION_STATUS = ["held", "aligned", "not_held"] as const;
 export const FACT_REQUEST_STATUS = ["open", "applied", "dismissed"] as const;
@@ -465,7 +473,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "package_item.captured", "package_item.superseded", "package_item.addendum_checked", "package_item.addendum_requirements_read", "package_item.addendum_answers_read", "package_item.text_extracted", "package_item.scan_read", "package.inventory_recorded",
   "portal_checklist.attested", "package.completeness_changed", "package.missing_handled", "package.missing_reopened",
   "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",
-  "requirement_gate.disposition_recorded", "requirement_gate.added", "requirement_gate.removed", "requirement_gate.category_changed", "requirement_gate.choices_set", "requirement.destination_set", "requirement.heading_print_set", "requirement.question_print_set", "requirement.owner_assigned", "requirement.expert_set", "requirement.checked", "requirement.compliance_confirmed", "requirement.compliance_reopened", "requirement.compliance_suggested", "requirement.matrix_link_confirmed", "requirement.matrix_link_removed", "requirement.matrix_print_set", "requirement.matrix_comply_set", "requirement.sheet_mark_set", "requirement.sheet_cost_set", "requirement.options_chosen_set", "rfp.matrix_switched", "matrix_note.drafted", "matrix_note.edited", "matrix_note.approved", "required_artifact.provided", "required_artifact.cleared", "required_artifact.placed", "required_artifact.none_confirmed",
+  "requirement_gate.disposition_recorded", "requirement_gate.added", "requirement_gate.removed", "requirement_gate.category_changed", "requirement_gate.choices_set", "requirement.destination_set", "requirement.heading_print_set", "requirement.question_print_set", "requirement.owner_assigned", "requirement.expert_set", "requirement.checked", "requirement.compliance_confirmed", "requirement.compliance_reopened", "requirement.compliance_suggested", "requirement.matrix_link_confirmed", "requirement.matrix_link_removed", "outline.changed", "outline.read", "requirement.matrix_print_set", "requirement.matrix_comply_set", "requirement.sheet_mark_set", "requirement.sheet_cost_set", "requirement.options_chosen_set", "rfp.matrix_switched", "matrix_note.drafted", "matrix_note.edited", "matrix_note.approved", "required_artifact.provided", "required_artifact.cleared", "required_artifact.placed", "required_artifact.none_confirmed",
   "requirement.added", "requirement.edited", "requirement.removed", "requirement.moved", "requirement.text_confirmed", "requirements.reread", "requirements.ligatures_fixed", "requirements.reordered", "requirements.lost_letters_filled", "requirements.confirmed", "requirements.places_read", "requirement.reworded_unlinked", "required_artifact.added", "required_artifact.removed", "required_artifact.sorted", "required_artifact.kind_changed", "required_artifact.edited", "required_artifact.unmerged", "exhibit.place_set", "package_item.corrected",
   "decision_package.generated", "bid_decision.recorded", "bid_decision.revised", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden", "support_tier.withdrawn", "decision.team_note_added", "decision.team_note_withdrawn",
   "project_plan.generated", "plan.confirmed", "plan.unconfirmed", "milestone.status_changed", "kickoff.waived", "kickoff.answers_recorded", "kickoff.questions_changed", "task.owner_assigned", "task.status_changed",
@@ -484,12 +492,12 @@ export const WORKFLOW_EVENT_TYPES = [
   "export.docx_created", "export.word_downloaded", "export.xlsx_filled", "export.xlsx_working_copy", "export.zoho_csv_created", "export.gates_exported",
   "proposal.settings_saved", "proposal.downloaded", "response.format_set", "proposal.asks_read", "proposal.asks_checked", "proposal.ask_marked",
   "go_no_go.summary_made", "go_no_go.summary_exported", "crm.note_added",
-  "content.import_completed", "content.trust_status_changed", "content.owner_assigned", "content.writer_assigned", "content.created", "content.edited", "content.candidate_dismissed", "content.rechecked",
-  "content.retagged", "content.review_date_set", "content.review_cadence_set", "content.restricted_set", "content.one_client_set", "content.document_details_set", "content.deleted", "content.shipped_imported", "library.coverage_read", "library.facts_changed", "library.swept", "library.ai_reader_switched",
-  "fact.added", "fact.deleted", "fact.restored", "fact.value_changed", "fact.details_set", "fact.confirmed", "fact.owner_set", "fact.writer_set", "fact.proposal_dismissed", "fact.value_kept", "fact.update_requested", "fact.request_decided", "fact.request_reopened", "fact.question_loaded", "fact.new_proposed", "fact.new_withdrawn",
+  "content.import_completed", "content.trust_status_changed", "content.owner_assigned", "content.writer_assigned", "content.created", "content.edited", "content.candidate_dismissed", "content.candidate_reopened", "content.rechecked",
+  "content.retagged", "content.review_date_set", "content.review_cadence_set", "content.restricted_set", "content.one_client_set", "content.document_details_set", "content.deleted", "content.shipped_imported", "library.coverage_read", "library.facts_changed", "library.swept", "library.ai_reader_switched", "library.sent_bid_skipped", "library.sent_bid_put_back",
+  "fact.added", "fact.deleted", "fact.restored", "fact.value_changed", "fact.details_set", "fact.source_set", "fact.confirmed", "fact.owner_set", "fact.writer_set", "fact.proposal_dismissed", "fact.value_kept", "fact.company_value_set", "fact.update_requested", "fact.request_decided", "fact.request_reopened", "fact.question_loaded", "fact.new_proposed", "fact.new_withdrawn",
   "document_import.uploaded", "document_import.change_accepted", "document_import.change_rejected",
   "proposed_change.proposed", "proposed_change.accepted", "proposed_change.rejected", "proposed_change.put_back", "drafting.notes_saved", "drafting.speed_set", "drafting.stopped",
-  "submission.authorized", "submission.receipt_recorded", "submission.reminder_marked", "outcome.recorded",
+  "submission.authorized", "submission.receipt_recorded", "submission.receipt_withdrawn", "submission.receipt_restored", "submission.reminder_marked", "outcome.recorded",
   "outcome.debrief_recorded", "outcome.debrief_edited", "response_item.outcome_marked", "outcome.notes_read",
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned", "rfp.details_edited", "rfp.next_step_set", "rfp.deleted", "rfp.exported",
   "agent_key.created", "agent_key.revoked", "agent_key.changed", "agent_request.created", "agent_request.decided",

@@ -1,0 +1,83 @@
+{
+ "key": "6b30dc026c4c0af833d0db2ac46eaf92",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_042fdabb80b6787a006b0a7afce40487d1b59c3660a65863ed",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_042fdabb80b6787a006b0a7afce40487d1b59c3660a65863ed",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_042fdabb80b6787a006b0a7afce40487d1b59c3660a65863ed",
+   "delta": "A super admin can assign the cleanup list to Joanna. On **Library**, select the saved list in **View**, then choose **Assign this view…** and select Joanna. As a writer, you can assign a view only to yourself. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_042fdabb80b6787a006b0a7afce40487d1b59c3660a65863ed",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_042fdabb80b6787a006b0a7afce40487d1b59c3660a65863ed",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16149,
+     "noCache": 3,
+     "cacheRead": 15988,
+     "cacheWrite": 158
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16149,
+     "input_tokens_details": {
+      "cache_write_tokens": 158,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 158
+      },
+      "cached_tokens": 15988
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16205
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_042fdabb80b6787a006b0a7afbdc2c87d1977c9432541dd4c9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

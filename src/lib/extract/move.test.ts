@@ -81,11 +81,13 @@ describe("moveRequirements", () => {
     expect(move(ids(s.trainingQ), s.training.requirement_id)).toBe("C is already at the end of 3.0 Training and Implementation.");
     expect(move(["nope"], s.answers.requirement_id)).toBe("One of those rows is gone. Reload the page and try again.");
     s.db.update(requirements).set({ heading_level: 4 }).where(eq(requirements.requirement_id, s.training.requirement_id)).run();
-    expect(move(ids(s.intro), s.training.requirement_id)).toBe("3.0 Training and Implementation is a level 4 heading, the deepest there is, so a heading cannot go under it. Clear the ticks on the headings, or choose a heading at level 1, 2 or 3.");
+    expect(move(ids(s.intro), s.training.requirement_id)).toBe("3.0 Training and Implementation is a level 4 heading, the deepest there is. Under it a heading would be level 5.");
     // 5.0 holds 1 Agency Qualifications at level 3: under a level 3 heading the pair would need levels 4 and 6.
-    expect(move(ids(s.specs, s.quals), s.method.requirement_id)).toBe("2 Collection Methodology sits under 5.0 Project Specifications, which you picked. A heading cannot move under its own rows. Choose a heading outside it.");
+    expect(move(ids(s.specs, s.quals), s.method.requirement_id)).toBe('2 Collection Methodology is in the section of 5.0 Project Specifications, which moves with it. Choose a heading outside it, or choose "Move only the heading".');
     s.db.update(requirements).set({ heading_level: 3 }).where(eq(requirements.requirement_id, s.answers.requirement_id)).run();
-    expect(move(ids(s.specs, s.quals), s.answers.requirement_id)).toBe("The headings you picked nest too deep to go under 2.0 Answers to Detailed Questions: Signet has 4 heading levels. Choose a heading at a higher level, or move fewer levels of headings.");
+    expect(move(ids(s.specs, s.quals), s.answers.requirement_id)).toBe("1 Agency Qualifications would be level 6, and Signet has 4 heading levels.")
+    // Moving the headings alone (D-313's move) still refuses a heading under one it holds.
+    expect(moveRequirements(s.db, { rfp_id: s.rfp_id, requirement_ids: ids(s.specs, s.quals), under: s.method.requirement_id, with_rows: false, actor_id: "nikki.parker" }).message).toBe("2 Collection Methodology sits under 5.0 Project Specifications, which you picked. A heading cannot move under its own rows. Choose a heading outside it.");
     expect(s.db.select().from(workflow_events).all()).toHaveLength(0);
     expect(planMove(s.db, { rfp_id: s.rfp_id, requirement_ids: ids(s.experience), under: s.answers.requirement_id })).toMatchObject({ moved: [{ requirement_id: s.experience.requirement_id }] });
   });
@@ -142,7 +144,7 @@ describe("moving rows to the top of the list (D-349)", () => {
     expect(moveRequirements(s.db, { rfp_id: s.rfp_id, requirement_ids: ids(s.intro, s.introQ), under: TOP_OF_LIST, actor_id: "nikki.parker" }).ok).toBe(true);
     expect(level(s.db, s.intro.requirement_id)).toBe(1);
     expect(order(s.db, s.rfp_id).slice(0, 3)).toEqual(["1.0", "A", "5.0"]);
-    expect(planMove(s.db, { rfp_id: s.rfp_id, requirement_ids: ids(s.intro), under: TOP_OF_LIST })).toBe("1.0 Company Introduction is already at the top of the list.");
+    expect(planMove(s.db, { rfp_id: s.rfp_id, requirement_ids: ids(s.intro), under: TOP_OF_LIST })).toBe("1.0 Company Introduction and its 1 row are already at the top of the list.");
   });
 });
 

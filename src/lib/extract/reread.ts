@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { releaseRows, rowsSetOut } from "@/lib/response/outline-ops";
 import { checkedRows } from "./checked";
 import { isPersonActor } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
@@ -21,6 +22,7 @@ import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { readNote } from "./run";
 import { byReread } from "./words-changed";
 import { readPlaces } from "./destinations";
+import { startOutlineRead, writeOutlineRead } from "./outline-step";
 import { applyReadingRules } from "./reading-rules";
 import { rowsFromFile, rowsFromUnreadFiles } from "./sources";
 
@@ -148,6 +150,8 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   add(personGatedRows(db, rfp_id).map((id) => ({ id })));
   // D-243: a row someone placed.
   add(placedRows(db, rfp_id).map((id) => ({ id })));
+  // D-573: a row an item of the response outline stands for, as a person or Signet set it out.
+  add(rowsSetOut(db, rfp_id).map((id) => ({ id })));
   // D-261: a heading someone said how to print.
   add(db.select({ id: requirements.requirement_id, p: requirements.heading_print }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => r.p));
   // D-342: a question whose words someone left out of the response.
@@ -173,6 +177,8 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   // The text read may have put scanned pages in line (their words weren't kept): the rows wait for them, never read from the passages as they stand.
   const scanning = opts.anyway ? null : scanReadWaiting(db, rfp_id, opts.file);
   if (scanning) throw new Error(scanning);
+  // D-567: the response outline is read again from the passages while the rows are read. Never rejects.
+  const outlineRead = startOutlineRead(db, gateway, rfp_id, correlation_id);
 
   const touched = touchedRequirementIds(db, rfp_id);
   const moved = movedRequirementIds(db, rfp_id);
@@ -211,6 +217,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     // A suggested question for the buyer keeps its words; it just stops pointing at the old row.
     db.update(buyer_questions).set({ requirement_id: null }).where(inArray(buyer_questions.requirement_id, gone)).run();
     db.delete(requirement_gates).where(inArray(requirement_gates.requirement_id, gone)).run();
+    releaseRows(db, gone);
     db.delete(requirements).where(inArray(requirements.requirement_id, gone)).run();
   }
 
@@ -231,6 +238,8 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   await readPlaces(db, gateway, rfp_id, correlation_id, { type: isPersonActor(db, actor_id) ? "user" : "system", id: actor_id });
   // The new rows get the same reading rules a first read gives them (R1, R2a).
   applyReadingRules(db, { rfp_id, correlation_id });
+  // Read again proposes only answers for rows nothing places yet (proposeFromRead). Never throws.
+  writeOutlineRead(db, rfp_id, correlation_id, await outlineRead);
 
   const questions = rows.filter((r) => r.kind === "question").length;
   const from_unread = [...rowsFromUnreadFiles(db, rfp_id).values()].reduce((n, c) => n + c, 0);

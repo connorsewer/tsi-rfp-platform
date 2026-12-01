@@ -30,6 +30,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { sentSinceCached, usedOf } from "@/lib/library/used";
 import { EntryTitle } from "@/components/library/entry-title";
+import { LibraryDownloadItems } from "@/components/library/library-downloads";
 import { SentBeforeBand } from "@/components/library/sent-before-batch";
 import { lastSentBeforeBatch, SENT_BEFORE_NOTE, sentBeforeBatch } from "@/lib/library/sent-before-batch";
 import { bidDay } from "@/lib/library/sent-before-words";
@@ -109,6 +110,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
         <PageHeader
           className="px-(--gutter) pt-5 pb-3"
           title="To review"
+          more={<LibraryDownloadItems tab="review" query={scope(view)} />}
           meta={
             <>
               {view === "sent" ? (

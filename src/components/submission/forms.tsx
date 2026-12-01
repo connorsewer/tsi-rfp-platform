@@ -248,6 +248,7 @@ export function ReceiptForm({
   confirmationTypes,
   authorizedMethod,
   submit,
+  undo,
   primary = true,
 }: {
   rfpId: string;
@@ -256,6 +257,8 @@ export function ReceiptForm({
   confirmationTypes: readonly string[];
   authorizedMethod?: string | null;
   submit: Submit;
+  /** D-572: the toast's Undo takes the receipt just recorded back. */
+  undo?: (rfp_id: string) => Promise<ActResult>;
   /** Rule 11: false while another form on the page is the one ⌘↵ presses. */
   primary?: boolean;
 }) {
@@ -266,6 +269,7 @@ export function ReceiptForm({
   const [evidence, setEvidence] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { pending, run } = useActSubmit(rfpId, submit, undefined, {
+    undo,
     snapshot: () => ({ method, type, identifier, evidence }),
     restore: (d) => {
       setMethod(d.method);

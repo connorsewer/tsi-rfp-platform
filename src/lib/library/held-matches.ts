@@ -1,6 +1,7 @@
 import type { Db } from "@/lib/domain/db";
 import { log } from "@/lib/log/logger";
 import { DAY_MS } from "@/lib/time/day";
+import { rawClient } from "@/lib/retrieve/fts";
 
 /**
  * A match that is slow to work out (a library search per item) is kept per item, and a change to what it was matched
@@ -46,6 +47,28 @@ export function setRefreshScheduler(next: (step: Step) => void): (step: Step) =>
   return was;
 }
 
+/**
+ * Runs `each` on `items` a few at a time, yielding to waiting requests between slices as a pass does, so a long piece
+ * of work a person asked for (a bulk Add's fresh matches) keeps the server answering.
+ */
+export function inSlices<T>(items: readonly T[], size: number, each: (slice: T[]) => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    let i = 0;
+    const step: Step = () => {
+      try {
+        each(items.slice(i, i + size));
+      } catch (e) {
+        return reject(e);
+      }
+      i += size;
+      if (i >= items.length) resolve();
+      else scheduler()(step);
+    };
+    if (!items.length) resolve();
+    else scheduler()(step);
+  });
+}
+
 /** One slice of a pass: short enough that a request waits at most this long for it. */
 const SLICE_MS = 15;
 /** An item nobody read for this long is no longer kept in memory (a candidate decided, an answer replaced). */
@@ -60,8 +83,9 @@ const SLOW_INLINE_MS = 200;
 const WARM_RECHECK_MS = 1_000;
 
 /** Every stored match goes: erasing a person or deleting an RFP or entry clears them, inside its own transaction. */
-export function clearHeldMatches(db: Pick<Db, "$client">): void {
-  db.$client.prepare("DELETE FROM held_matches").run();
+export function clearHeldMatches(db: Db): void {
+  // rawClient: inside a transaction (an Undo that erases an added entry) the handle has no $client of its own.
+  rawClient(db).prepare("DELETE FROM held_matches").run();
 }
 
 interface Row {

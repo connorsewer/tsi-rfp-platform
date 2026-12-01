@@ -1,7 +1,7 @@
 "use client";
 
 import { isTitlePair } from "@/lib/extract/title-split";
-import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
+import { joinNames, ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { Ellipsis, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
@@ -38,6 +38,7 @@ import { byExpert, CHECKS, expertKey, GATE_FILTERS, gateOrigin, isGate, NO_FILE,
 import { Table, TableBody, TableCell, TableGroupRow, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
+import { Tip } from "@/components/tsi/tip";
 import { ROLE } from "@/lib/design/roles";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ArtifactRow } from "./artifact-row";
@@ -117,6 +118,8 @@ export interface EditActs {
   oneGate?: OneGateAct;
   separateGates?: SeparateAct;
   moveRows?: Act;
+  /** D-582: the Move dialog's line before the press. */
+  previewMove?: (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }>;
   /** D-349: a passage left off the list as a page number or header, put on it as a boilerplate row. */
   addPassage?: Act;
   unmoveRows?: (rfp_id: string, batch: string) => Promise<GateActionResult>;
@@ -251,23 +254,51 @@ export function askedLine(gate: Pick<NonNullable<RequirementView["gate"]>, "expe
   return { text: e.status === "answered" ? `${e.name} answered` : `asked ${e.name}`, cannot: false };
 }
 
-/** "Finance", "Finance and Mike Morris", "Finance, HR and Mike Morris". */
-const joinNames = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
-
 /** D-297: a person in a cell, by first name; the full name is the hover. */
 const firstName = (name: string) => name.split(" ")[0] || name;
 
 /**
- * D-297: the one person a gate cell names: who made the gate, when a person did (a suggestion taken off names who
- * took it off, in GateCell). Never who settled it, since the experts asked decide a gate (D-271) and the detail says who.
+ * D-297: who made an open gate, when a person did (a suggestion taken off names who took it off, in GateCell).
+ * D-448: a decided gate names who decided it instead (DecidedBy), so "made by" never reads as the decision.
  */
 function GateBy({ gate, className, dot = false }: { gate: NonNullable<RequirementView["gate"]>; className?: string; /** D-578: after "Not sent", a dot between the two. */ dot?: boolean }) {
   const who = gate.made_by?.name;
   if (!who) return null;
   return (
-    <span className={cn("truncate text-meta text-tertiary", className)} title={`Made a gate by ${who}`}>
+    <span className={cn("truncate text-meta text-tertiary", className)} title={`Gate made by ${who}`}>
       {dot && <span aria-hidden>· </span>}made by {firstName(who)}
     </span>
+  );
+}
+
+/** D-448: "every expert asked" only while the experts who said "meets" are all of those asked about the gate. */
+const everyoneSaid = (gate: NonNullable<RequirementView["gate"]>) => gate.deciders.length >= new Set(gate.experts.map((e) => e.department_id ?? e.person_id)).size;
+
+/**
+ * D-448: who decided a gate, beside its verdict: the person on the gate form, or every expert asked whose "meets"
+ * passed it, by first name (a department by its name); three or more read "Danielle and 2 others". It wraps under
+ * the verdict rather than cut a name; the hover, opened below so it never covers the verdict, says every name in full.
+ */
+export function DecidedBy({ gate, className }: { gate: NonNullable<RequirementView["gate"]>; className?: string }) {
+  if (!gate.deciders.length) return null;
+  const names = gate.deciders.map((d) => (d.department ? d.name : firstName(d.name)));
+  const short = names.length > 2 ? `${names[0]} and ${names.length - 1} others` : joinNames(names);
+  return (
+    <Tip plain side="bottom" text={gate.by_experts ? `${everyoneSaid(gate) ? "Every expert asked said" : "Said"} TSI meets it: ${gate.decided_by}` : `Decided by ${gate.decided_by}`}>
+      <span className={cn("min-w-0 whitespace-normal text-meta text-tertiary", className)}>decided by {short}</span>
+    </Tip>
+  );
+}
+
+/** D-448: in a gate's detail, who made it, the same words open or decided; only an open one still waits for a person. */
+export function MadeGateLine({ gate, zone }: { gate: NonNullable<RequirementView["gate"]>; zone?: string }) {
+  if (!gate.made_by) return null;
+  return (
+    <p className="max-w-measure text-table text-pretty">
+      {gate.made_by.via === "owner" ? "Gate made when it was routed, by " : "Gate made by "}
+      {gate.made_by.name}, {formatDateTime(gate.made_by.at, zone)}. Signet did not suggest it
+      {gate.decided_by ? "." : <>, so it waits for a person&rsquo;s decision.</>}
+    </p>
   );
 }
 
@@ -287,7 +318,7 @@ function plainOpen(gate: NonNullable<RequirementView["gate"]>, usualClass?: stri
 }
 
 /** A settled gate carries its verdict hue. An open one is the column's normal, so it reads quiet and the suggestion carries the row. */
-function GateCell({ gate, narrow = false, usualClass, quiet = false }: { gate: RequirementView["gate"]; narrow?: boolean; usualClass?: string; /** D-356: the norm line says "open", so a plain open gate draws blank (the word stays for a screen reader). */ quiet?: boolean }) {
+export function GateCell({ gate, narrow = false, usualClass, quiet = false }: { gate: RequirementView["gate"]; narrow?: boolean; usualClass?: string; /** D-356: the norm line says "open", so a plain open gate draws blank (the word stays for a screen reader). */ quiet?: boolean }) {
   if (!gate) return null;
   if (quiet && plainOpen(gate, usualClass)) return <span className="sr-only">Open gate</span>;
   // A suggestion a person took off is no longer a gate, so it carries no verdict chip: the words say what happened and who.
@@ -300,9 +331,9 @@ function GateCell({ gate, narrow = false, usualClass, quiet = false }: { gate: R
   if (gate.disposition !== "unresolved" || gate.decided_by) {
     const e = encode("gate_disposition", gate.disposition);
     return (
-      <span className="flex min-w-0 items-center gap-1.5">
+      <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
         <GovernanceChip {...e} title={narrow ? `Gate: ${e.label}` : undefined} />
-        <GateBy gate={gate} className={narrow ? "max-sm:text-meta" : "@max-2xl:hidden"} />
+        <DecidedBy gate={gate} className={narrow ? "max-sm:text-meta" : "@max-2xl:hidden"} />
       </span>
     );
   }
@@ -934,7 +965,7 @@ export function RequirementsView({
             {/* D-578: when every row picked is a gate already, the bar says so where Make a gate would be, as a status in plain words. */}
             {pickedGateable.length === 0 && pickedAlready > 0 && edit.markGate && <span className="shrink-0 px-1 text-foreground">{pickedAlready === 1 ? (picked.size === 1 ? "Already a gate" : "1 is already a gate") : pickedAlready === picked.size ? `All ${pickedAlready} are gates already` : `${pickedAlready} are gates already`}</span>}
             {/* D-535: one order at every width, the primary last. A narrow bar wraps rather than hiding an act. */}
-            <PickedMore rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} gates={pickedOpenGates} move={edit.moveRows} unmove={edit.unmoveRows} join={edit.joinRows} unjoin={edit.unjoinRows} oneGate={edit.oneGate} separate={edit.separateGates} onDone={() => setPicked(new Set())} />
+            <PickedMore rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} gates={pickedOpenGates} move={edit.moveRows} unmove={edit.unmoveRows} previewMove={edit.previewMove} join={edit.joinRows} unjoin={edit.unjoinRows} oneGate={edit.oneGate} separate={edit.separateGates} onDone={() => setPicked(new Set())} />
             <MarkPicked rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level, mandatory: r.mandatory, category: r.category }))} change={edit.kinds} setLevels={edit.levels} setCategories={edit.categories} onDone={() => setPicked(new Set())} />
           </span>
           )}
@@ -1494,10 +1525,7 @@ function Detail({
               </div>
             )}
             {g.made_by ? (
-              <p className="max-w-measure text-table text-pretty">
-                {g.made_by.via === "owner" ? "Made a gate when it was routed, by " : "Made a gate by "}
-                {g.made_by.name}, {formatDateTime(g.made_by.at, zone)}. The system did not suggest it, so it waits for a person&rsquo;s decision.
-              </p>
+              <MadeGateLine gate={g} zone={zone} />
             ) : (
               <div>
                 <h3 className="mb-1 flex flex-wrap items-center gap-2 text-meta font-semibold text-muted-foreground">
