@@ -454,6 +454,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-582 | 2026-11-30 | Move… moves a heading with its section, and puts a section after another heading's section at that level; it says what moves before the press | here | Joana, Maryland (bid fix); amends D-313 |
 | D-583 | 2026-11-30 | The cover says the RFP's type (CSP added), chosen on Draft › Proposal's Cover with Undo | here | Bid fix (Joana, UCLA); builds on D-241 |
 | D-587 | 2026-12-01 | A heading level a person sets beats the outline's guesses; a File upload row from the buyer's spreadsheet stays out of Word; the 1.10 number repair works per file | here | Nikki, CommonSpirit (bid fix); amends D-250 |
+| D-588 | 2026-12-01 | No client file's imports reach server code: a guard test walks the chain from every "use client" file, so check:push catches what only the Next build saw | here | CI gap on #1223 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3844,3 +3845,10 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
 - **Old edits.** A level set before this change carries no mark, so it takes effect when a person sets or confirms it once more. A numbered heading after a marked one (3.3 to 3.7 after 3.2) joins it at its level as its sibling, so one heading set again is enough for a run of numbered siblings. A re-read keeps a marked row, as it keeps every row a person edited.
 - **Amends D-250:** a File upload question read from the buyer's spreadsheet leaves the Word files.
 - **Not in this change.** The workbook reader still keeps a formula's text in an ID cell ("=A11+0.01"); it shows on Requirements, not in the proposal. Changing the reader changes every workbook read, so it is its own change.
+
+## D-588 · 2026-12-01 · No client file's imports reach server code, checked before the build
+- **Why.** On #1223 a library file a browser page used started importing a file that reads the database. Typecheck, lint, the unit tests and eval:ci all passed, so check:push passed; only CI's Next build failed, after about 15 minutes of other checks.
+- **The check.** `src/lib/shell/client-imports.ts` starts at every file marked "use client" and follows what the bundler keeps (value imports, `export ... from`, side-effect imports, `import()`), not type-only imports and not into a "use server" file (the browser gets only a reference to an action). A chain that reaches a Node module (`node:fs`, `crypto`, any built-in) or `server-only` is a break; it names the shortest chain, file by file. Packages in node_modules are not walked.
+- **Where it runs.** As a guard test (`client-imports.test.ts`), so `npm run check:push`, CI's unit job and any local `vitest run` run it, in about three seconds. No new script and no change to check:push.
+- **Proof.** On #1223's commit before its fix, it names 31 client files, each through `source-label.ts` → `list-confirm.ts` → `ingest/passages/store.ts`. On main it names none.
+- No migration, schema or prompt change.
