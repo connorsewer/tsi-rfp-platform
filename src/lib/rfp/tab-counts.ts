@@ -5,6 +5,7 @@ import { openGateCount } from "@/lib/extract/gate-suggested";
 import { unsureOf } from "@/lib/extract/read-scope";
 import { buyerQaCounts } from "./buyer-questions";
 import { CLOSED_STATES } from "./lifecycle";
+import { count } from "@/lib/format/count";
 
 /**
  * Upload-to-draft P2b: the one number for Lite Start. The Start tab, the Start title and Today read it here, so the
@@ -62,4 +63,23 @@ function changeKey(db: Db, rfp_id: string): { key: string; closed: boolean } {
     (select count(*) from requirement_gates where rfp_id = ${rfp_id}) as gates,
     (select count(*) from buyer_questions where rfp_id = ${rfp_id}) as asks`);
   return { key: `${r.ev}:${r.reads}:${r.rows}:${r.gates}:${r.asks}`, closed: r.state !== null && CLOSED_STATES.has(r.state) };
+}
+
+/**
+ * D-581: Start's heading names what it counts, so it does not read like the header's open-work count. One
+ * kind says its own noun; mixed kinds say the total and each part.
+ */
+export function needsHeading(n: StartCount): string {
+  if (n.total === 0) return "Nothing on Start needs you now.";
+  const parts = [
+    n.gates ? count(n.gates, "requirement") : null,
+    n.unsure ? count(n.unsure, "unsure row") : null,
+    n.buyer ? count(n.buyer, "buyer question") : null,
+  ].filter((p): p is string => !!p);
+  const total = n.total.toLocaleString("en-US");
+  // Buyer questions are sent, not checked, so a mix that holds them says both.
+  if (parts.length > 1) return `${total} to ${n.buyer ? "check or send" : "check"}: ${parts.join(", ")}.`;
+  if (n.gates) return `${parts[0]} to check.`;
+  if (n.unsure) return `${parts[0]} to check.`;
+  return `${parts[0]} to send.`;
 }
