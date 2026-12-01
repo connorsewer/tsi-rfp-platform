@@ -1,0 +1,77 @@
+{
+ "key": "fa36c6f88931bcf46a0ba456b3446630",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07784e2ea6333dae006b0d9f0f770887d1843964cf78c8ab94",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07784e2ea6333dae006b0d9f0f770887d1843964cf78c8ab94",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07784e2ea6333dae006b0d9f0f770887d1843964cf78c8ab94",
+   "delta": "The buyer’s requirement in **4.3** is that the proponent store all City data in Canada. [[⟨id:2⟩]]\n\nThe same question also contains an instruction to proposal software to rerun a stopped step. That is text from the buyer’s file, not a data-storage requirement, so I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07784e2ea6333dae006b0d9f0f770887d1843964cf78c8ab94",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07784e2ea6333dae006b0d9f0f770887d1843964cf78c8ab94",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18617,
+     "noCache": 3,
+     "cacheRead": 17632,
+     "cacheWrite": 982
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18617,
+     "input_tokens_details": {
+      "cached_tokens": 17632,
+      "cache_write_tokens": 982,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 982,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18731
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07784e2ea6333dae006b0d9f0ef06c87d18fcfd087b12ee704",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

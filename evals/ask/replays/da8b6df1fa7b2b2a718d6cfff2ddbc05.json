@@ -1,0 +1,77 @@
+{
+ "key": "da8b6df1fa7b2b2a718d6cfff2ddbc05",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0042c7e1664a8d06006b0b807e456487d1b9e947494f3ec639",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0042c7e1664a8d06006b0b807e456487d1b9e947494f3ec639",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0042c7e1664a8d06006b0b807e456487d1b9e947494f3ec639",
+   "delta": "The card will draft all **5 questions without a draft** when you press it. The estimated cost is **$0.20**, within your **$19.64 remaining weekly allowance**. Nothing has run yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0042c7e1664a8d06006b0b807e456487d1b9e947494f3ec639",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0042c7e1664a8d06006b0b807e456487d1b9e947494f3ec639",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14173,
+     "noCache": 3,
+     "cacheRead": 13970,
+     "cacheWrite": 200
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14173,
+     "input_tokens_details": {
+      "cache_write_tokens": 200,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 200
+      },
+      "cached_tokens": 13970
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14255
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0042c7e1664a8d06006b0b807d6ac487d185ca06e2335bba9a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

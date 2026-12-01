@@ -480,6 +480,13 @@ describe("crmPreview", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
   });
+
+  // D-583: the preview says what the create sends: Other for a CSP, as Zoho's picklist has no CSP.
+  it("says Other for a CSP, as the CRM create sends", () => {
+    const { db, rfp } = seed([{ text: "An answer." }]);
+    db.update(rfp_opportunities).set({ rfx_type: "csp" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    expect(crmPreview(db, rfp.rfp_id).rows.find((r) => r.field === "RFP type")).toMatchObject({ app_value: "Other" });
+  });
 });
 
 describe("submission", () => {

@@ -1,0 +1,77 @@
+{
+ "key": "277070fe9304cc3d93ae02884f7a3c16",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01c6e2a09c5b1810006b0b81e9e4a487d18e7b4f544ee5d6a9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01c6e2a09c5b1810006b0b81e9e4a487d18e7b4f544ee5d6a9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01c6e2a09c5b1810006b0b81e9e4a487d18e7b4f544ee5d6a9",
+   "delta": "Instruction #41 is still open, with no confirmed place showing how the response meets the portal submission instruction. [[⟨id:3⟩]]\n\nEnter where the response meets it in the card and press it to record your confirmation."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01c6e2a09c5b1810006b0b81e9e4a487d18e7b4f544ee5d6a9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01c6e2a09c5b1810006b0b81e9e4a487d18e7b4f544ee5d6a9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11590,
+     "noCache": 3,
+     "cacheRead": 11313,
+     "cacheWrite": 274
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11590,
+     "input_tokens_details": {
+      "cache_write_tokens": 274,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 274
+      },
+      "cached_tokens": 11313
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11655
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01c6e2a09c5b1810006b0b81e7b44487d19696e016631ecf13",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -19,6 +19,7 @@ import { rfpShortName } from "@/lib/rfp/short-name";
 import { createContentItem, editContentItem } from "./edit";
 import { approvalConditions } from "./entry-acts";
 import { approvedCandidate, decidedIds } from "./inbox";
+import { undoneDecisionIds } from "./inbox-undo";
 import { clientNamedIn, splitClientLines } from "./client-lines";
 import { isOneClient } from "./one-client-read";
 import { CONDITIONS_PREFIX } from "./trust-decision";
@@ -602,12 +603,15 @@ export function carryLine(db: Db, response_item_id: string): CarryLine | null {
   const r = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
   if (!r || !isApprovedStatus(r.status)) return null;
   const candidate_id = `response_item:${response_item_id}`;
+  const undone = undoneDecisionIds(db);
   const decision = db
     .select()
     .from(workflow_events)
     .where(and(inArray(workflow_events.event_type, ["content.created", "content.edited", "content.candidate_dismissed"]), sql`json_extract(${workflow_events.metadata}, '$.candidate') = ${candidate_id}`))
     .orderBy(desc(workflow_events.sequence))
-    .get();
+    .all()
+    // D-566: a decision an Undo took back is no decision.
+    .find((d) => !undone.has(d.event_id));
   if (decision?.event_type === "content.candidate_dismissed") return { state: "kept", candidate_id };
   if (decision) {
     const e = decision.related_object_id ? db.select().from(content_items).where(eq(content_items.content_item_id, decision.related_object_id)).get() : undefined;
