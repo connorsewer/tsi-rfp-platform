@@ -12,7 +12,7 @@ type Row = { ordinal: number; kind?: "question" | "heading" | "instruction"; lab
 
 function setup(rows: Row[]) {
   const db = openDb(":memory:");
-  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Maryland RFP", issuer_name: "MDTA", lifecycle_state: "drafting" }).returning().get();
+  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Test RFP", issuer_name: "Test buyer", lifecycle_state: "drafting" }).returning().get();
   const ids = rows.map(
     (r, i) =>
       db
@@ -57,7 +57,7 @@ describe("D-585: one name for a row", () => {
     expect(s.ids.map((id) => named(id))).toEqual(["2.3 Contractor Duties", "Pricing", "1. Purpose"]);
   });
 
-  it("adds a heading's parent when its words repeat in the RFP (Design: Maryland's many 'General' headings)", () => {
+  it("adds a heading's parent when its words repeat in the RFP", () => {
     const s = setup([
       { ordinal: 0, kind: "heading", label: "2.3.1", text: "Placement and Operations", level: 1 },
       { ordinal: 1, kind: "heading", text: "General", level: 2 },
