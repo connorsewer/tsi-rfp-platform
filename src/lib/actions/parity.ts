@@ -63,6 +63,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/r/[token]/actions.ts removeDocumentFileAction": OUTSIDE_REVIEWER,
   "app/rfps/[rfp_id]/crm-actions.ts crmAccountContactsAction": READ,
   "app/rfps/[rfp_id]/crm-actions.ts previewCrmCreateAction": PREVIEW,
+  "app/rfps/[rfp_id]/requirements/actions.ts movePreviewAction": PREVIEW,
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts checkAsksAction": "no Ask way by design: a charged read whose answer is the panel beside the letter and summary boxes, where the person reads it and decides; Ask has no view of the saved words to show it on, and a person presses it there (D-269)",
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts confirmLetterWordsAction": "keeping Signet's letter as a person's own words is that person's word on what goes to the buyer, and AI never confirms (D-414)",
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts confirmSummaryWordsAction": "keeping Signet's draft of the proposal's summary as a person's own words is that person's word on what goes to the buyer, and AI never confirms (D-265)",
