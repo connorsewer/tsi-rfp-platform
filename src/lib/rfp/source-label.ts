@@ -1,7 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { document_passages, requirements } from "@/lib/domain/schema";
-import { fileOfRows } from "@/lib/extract/list-confirm";
+import { rowFiles } from "@/lib/extract/row-file";
 
 /**
  * A questionnaire's "1.10" read as the number 1.1 (an older import, or a sheet stored it as a
@@ -51,7 +51,7 @@ export function labelFixer(db: Db, rfp_id: string): <T extends string | null>(la
     .where(eq(requirements.rfp_id, rfp_id))
     .all()
     .filter((r): r is typeof r & { label: string } => !!r.label);
-  const files = fileOfRows(db, rfp_id, rows);
+  const files = rowFiles(db, rows);
   const restored = restoreByFile(rows.map((r) => ({ label: r.label, file: files.get(r.requirement_id) ?? null })));
   return <T extends string | null>(label: T) => (label ? ((restored.get(label) ?? label) as T) : label);
 }
