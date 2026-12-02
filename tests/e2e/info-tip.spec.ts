@@ -41,7 +41,7 @@ test("an info tip opens and closes on a tap, and the act beside it still works",
   // One open at a time: opening the next tip closes this one.
   await icon.tap();
   await expect(tip).toBeVisible();
-  const next = page.getByRole("button", { name: /^More about / }).nth(1);
+  const next = page.getByRole("button", { name: /^More about (?!Review copy$)/ }).first();
   await next.tap();
   await expect(next).toHaveAttribute("aria-expanded", "true");
   await expect(tip).toBeHidden();
