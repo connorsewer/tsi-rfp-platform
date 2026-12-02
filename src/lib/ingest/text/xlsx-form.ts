@@ -3,7 +3,7 @@ import { cellText, columnShown } from "./workbook";
 
 /**
  * D-592. A form table on a sheet: each label sits in a cell and its answer goes in the cell to its right, often
- * two or more pairs side by side on one row (CommonSpirit's vendor profile: "Vendor Legal Company Name" |
+ * two or more pairs side by side on one row (a health system's vendor profile: "Vendor Legal Company Name" |
  * "[Vendor to Fill]" | "Corporate Headquarters Location" | "[Vendor to Fill]"). Each pair is one question with
  * its own answer cell, never one question per row. The passage reader cuts such a row into one passage per pair,
  * and the requirement read gives each pair's question the cell beside its label, so both read the form the same way.

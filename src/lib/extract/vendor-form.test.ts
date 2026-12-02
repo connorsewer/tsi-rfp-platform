@@ -18,7 +18,7 @@ import { decomposeRequirements } from "./requirements";
 import { createExtractStubGateway } from "./stub-gateway";
 
 /**
- * D-592 on CommonSpirit's workbook: a vendor profile table with two label and answer pairs on each
+ * D-592 on a health system's workbook: a vendor profile table with two label and answer pairs on each
  * row, on a sheet with no questionnaire header, beside a questionnaire sheet. The reader made one question of
  * each row and gave it the other sheet's cell in the same row, so the writer's answers came back "typed outside the answers".
  */
@@ -40,7 +40,7 @@ const PROFILE = [
   ["Submission Date", "Authorized Signatory & Title"],
 ];
 
-async function commonSpirit(file: string) {
+async function vendorWorkbook(file: string) {
   const book = new ExcelJS.Workbook();
   const info = book.addWorksheet(INFO);
   info.getCell("A2").value = "REQUEST FOR PROPOSAL (RFP) - OUTSOURCING SERVICES";
@@ -66,7 +66,7 @@ const sheetOf = async (file: string, name: string) => {
 describe("a form table with labels side by side (D-592)", () => {
   it("is one pair per label, its answer cell beside it", async () => {
     const file = path.join(tmp, "form.xlsx");
-    await commonSpirit(file);
+    await vendorWorkbook(file);
     const pairs = sheetForm(await sheetOf(file, INFO));
     expect(pairs.map((p) => `${p.label}=${String.fromCharCode(64 + p.value_col)}${p.row}`)).toEqual([
       "Vendor Legal Company Name=B12",
@@ -85,7 +85,7 @@ describe("a form table with labels side by side (D-592)", () => {
 
   it("reads one passage per label, and nothing else on the sheet changes", async () => {
     const file = path.join(tmp, "read.xlsx");
-    await commonSpirit(file);
+    await vendorWorkbook(file);
     const read = await xlsxReader().read(file);
     const row12 = read.passages.filter((p) => p.locator.startsWith(`${INFO} row 12`));
     expect(row12.map((p) => [p.text, p.locator])).toEqual([
@@ -112,10 +112,10 @@ describe("a form table with labels side by side (D-592)", () => {
 
   it("lists each label as a question with its own cell, and the filled working copy comes back as answers, not typing outside them", async () => {
     const db = openDb(":memory:");
-    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "CommonSpirit", issuer_name: "CommonSpirit Health", lifecycle_state: "drafting", submission_deadline: "2099-01-01T00:00:00.000Z" }).returning().get();
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Example Health", issuer_name: "Example Health", lifecycle_state: "drafting", submission_deadline: "2099-01-01T00:00:00.000Z" }).returning().get();
     madeDirs.push(exportDir(rfp.rfp_id), path.join(process.cwd(), "data", "uploads", rfp.rfp_id));
     const file = path.join(tmp, `${rfp.rfp_id}-Vendor Questions_Nov.26.xlsx`);
-    await commonSpirit(file);
+    await vendorWorkbook(file);
     const checksum = crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
     const item = db
       .insert(package_items)

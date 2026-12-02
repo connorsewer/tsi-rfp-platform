@@ -45,6 +45,7 @@ export function answerSlotFor(sources: SlotSource[], label: string | null, sheet
   for (const candidate of candidates) {
     const at = placeOf(candidate.text, candidate.anchor);
     if (!at) continue;
+    // Exact: the locator and the layout both carry the sheet's own name. A loose match (the old includes()) gave "Sheet1 row 2" to "Sheet10".
     const layout = at.sheet !== null ? layouts.find((l) => l.sheet === at.sheet) : layouts.length === 1 ? layouts[0] : null;
     if (!layout || !layout.answer_column_letter) continue;
     const row = at.row;
