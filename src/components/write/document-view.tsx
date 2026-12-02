@@ -147,6 +147,8 @@ export function DocumentView({
   const file = chosenFile(files, fileParam);
   const page = useMemo(() => (file ? sectionsOfFile(sections, file) : sections), [sections, file]);
   // A section's hand-off (Mark ready, its count of answers left, Approve its clean answers) is the whole section's, whichever file shows.
+  // Design: while one file shows, the acts that take the whole RFP say so.
+  const scope = file ? " in the RFP" : undefined;
   const whole = useMemo(() => new Map(sections.map((s) => [anchor(s), s] as const)), [sections]);
   const markMap = useMemo(() => new Map(Object.entries(marks ?? {})), [marks]);
   const counts = useMemo(() => {
@@ -193,7 +195,7 @@ export function DocumentView({
 
   const countLine = (
     <>
-      {print ? `${template} template` : waitingDraft > 0 ? notDrafted(waitingDraft) : EVERY_DRAFTED}
+      {print ? `${template} template` : waitingDraft > 0 ? `${notDrafted(waitingDraft)}${file ? " in all files" : ""}` : EVERY_DRAFTED}
       {/* Design, 14 Nov: the count and Draft all must agree, or say why not (a declined question, a list a person still confirms). */}
       {!print && draftAll && !draftAll.running && waitingDraft > draftAll.remaining && ` · Draft all skips ${waitingDraft - draftAll.remaining} that ${waitingDraft - draftAll.remaining === 1 ? "needs" : "need"} a person first`}
       {!print && draftAll?.running && " · drafting the rest now"}
@@ -257,16 +259,17 @@ export function DocumentView({
           </>
         )}
         {!print && canWrite && draftAll && !draftAll.running && draftAll.remaining > 0 && (
-          <DraftAll rfpId={rfpId} remaining={draftAll.remaining} cost={draftAll.cost} draftAll={draftAll.run} />
+          <DraftAll rfpId={rfpId} remaining={draftAll.remaining} cost={draftAll.cost} draftAll={draftAll.run} scope={scope} />
         )}
         {desk && <div className="ml-auto">{desk}</div>}
         {!print && canWrite && approve && approve.clean > 0 && (
           <Button size="sm" className={cn(!desk && "ml-auto")} onClick={() => setConfirmClean(true)}>
             Approve {counted(approve.clean, "clean answer")}
+            {scope}
           </Button>
         )}
       </div>
-      {approve && <ApproveCleanDialog rfpId={rfpId} clean={approve.clean} approveClean={approve.run} open={confirmClean} onOpenChange={setConfirmClean} />}
+      {approve && <ApproveCleanDialog rfpId={rfpId} clean={approve.clean} approveClean={approve.run} open={confirmClean} onOpenChange={setConfirmClean} scope={scope} />}
       {!print && canWrite && draftAll?.scope && !draftAll.running && draftAll.remaining > 0 && <p className="-mt-2 text-meta text-tertiary">{draftAll.scope}</p>}
 
       <div className={cn("grid grid-cols-1 gap-8", outline && "@4xl:grid-cols-[200px_minmax(0,1fr)]")}>
