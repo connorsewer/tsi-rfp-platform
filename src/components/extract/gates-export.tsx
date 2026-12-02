@@ -124,7 +124,7 @@ export function ExportGates({ rfpId, rows, file, actorName, acts, departmentKey 
             onSubmit={(e) => {
               e.preventDefault();
               if (pending) return;
-              if (picked.length === 0) return setError("No gates match this choice. Choose another group.");
+              if (picked.length === 0) return setError("No gates match this choice. Choose another department.");
               if (format === "text") copy();
               else download();
             }}
@@ -156,7 +156,7 @@ export function ExportGates({ rfpId, rows, file, actorName, acts, departmentKey 
               <Segmented label="Format" value={format} onValueChange={setFormat} options={(["xlsx", "docx", "text"] as const).map((f) => ({ value: f, label: FORMAT_WORDS[f] }))} />
             </fieldset>
             <p className="text-table text-pretty">
-              {picked.length === 0 ? `No ${choice.open ? "open " : ""}gates${choice.group ? ` in ${words[choice.group]}` : ""}. Choose ${choice.open && both ? "Every gate or " : ""}another group.` : `${gatesWord(picked.length, choice.open, choice.group, words)}${file ? " from the file the list shows" : ""}.`}
+              {picked.length === 0 ? `No ${choice.open ? "open " : ""}gates${choice.group ? ` in ${words[choice.group]}` : ""}. Choose ${choice.open && both ? "Every gate or " : ""}another department.` : `${gatesWord(picked.length, choice.open, choice.group, words)}${file ? " from the file the list shows" : ""}.`}
               {twins > 0 && ` ${twins === 1 ? "1 has" : `${twins} have`} exactly the same words as another gate. The file names the pairs.`}
             </p>
             {error && <FormError>{error}</FormError>}
