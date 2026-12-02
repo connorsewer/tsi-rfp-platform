@@ -24,12 +24,13 @@ export function trustFlags(db: Db, response_item: typeof response_items.$inferSe
     const item = byId.get(content_item_id);
     if (isOutsideSourceId(content_item_id)) {
       const source = outsideSource(db, content_item_id);
+      const gone = outsideSourceGone(content_item_id)!;
       return {
         kind: "trust_status",
         verdict: "amber",
-        claim_text: source?.title ?? "Expert reply",
+        claim_text: source?.title ?? gone.title,
         source_id: content_item_id,
-        detail: source ? source.trust_detail : outsideSourceGone(content_item_id)!.trust,
+        detail: source ? source.trust_detail : gone.trust,
       };
     }
     if (!item)

@@ -153,6 +153,36 @@ describe("a writer's word (D-591)", () => {
     expect(read(drafter.calls.at(-1)!.input).map((s) => s.source_object_id)).not.toContain(id);
   });
 
+  it("leaves a word out of later rewrites once an accepted rewrite stopped citing it", async () => {
+    let n = 0;
+    // The third call is the second rewrite: it drops the word.
+    const cite = (ids: string[]) => (++n === 3 ? ids.filter((i) => !i.startsWith("writer_word_")) : ids);
+    const { db, rfp_id, revise, words, rows, drafter } = await seed([`${V1} ${SAID}`, V1, `${V1} Formal.`], { cite });
+    const page = (c: string) => ({ ...wren, turn_id: undefined, correlation_id: c, via: "button" as const });
+    await revise("Add the six-year return at no cost.");
+    const id = writerWordId(words()[0].writer_word_id);
+    decideProposed(db, { change_id: rows()[0].proposed_change_id, decision: "accepted", actor_id: "wren.okafor", rfp_id });
+    await revise("Take out the six-year return.", page("page-1"));
+    decideProposed(db, { change_id: rows().find((c) => c.decision === "pending")!.proposed_change_id, decision: "accepted", actor_id: "wren.okafor", rfp_id });
+    expect(read(drafter.calls.at(-1)!.input).map((s) => s.source_object_id)).toContain(id);
+    await revise("Make it more formal.", page("page-2"));
+    expect(read(drafter.calls.at(-1)!.input).map((s) => s.source_object_id)).not.toContain(id);
+  });
+
+  it("keeps the note typed into Revise on Answers as the writer's word only when the new version cites it", async () => {
+    const page = { ...wren, turn_id: undefined, correlation_id: "page-1", via: "button" as const };
+    const kept = await seed([`${V1} ${SAID}`]);
+    const r = await runAction(REGISTRY.answer_revise_version, page, { rfp_id: kept.rfp_id, requirement_id: kept.requirement_id, note: SAID }, { db: kept.db, gateway: kept.drafter.gateway });
+    expect(r).toMatchObject({ ok: true });
+    expect(kept.words()).toEqual([expect.objectContaining({ via: "page", words: SAID, proposed_change_id: null })]);
+    expect(kept.versions().at(-1)!.source_content_item_ids).toContain(writerWordId(kept.words()[0].writer_word_id));
+
+    const dropped = await seed([`${V1} Shorter.`], { cite: (ids) => ids.filter((i) => !i.startsWith("writer_word_")) });
+    await runAction(REGISTRY.answer_revise_version, page, { rfp_id: dropped.rfp_id, requirement_id: dropped.requirement_id, note: "Make it shorter." }, { db: dropped.db, gateway: dropped.drafter.gateway });
+    expect(dropped.versions()).toHaveLength(2);
+    expect(dropped.words()).toEqual([]);
+  });
+
   it("redoes a moved-on rewrite with the word it cited, and takes no new one", async () => {
     const { db, revise, words, rows, versions, drafter, rfp_id } = await seed([`${V1} ${SAID}`, `Redrawn. ${SAID}`]);
     await revise("Add the six-year return at no cost.");

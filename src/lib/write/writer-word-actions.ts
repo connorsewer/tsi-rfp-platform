@@ -22,6 +22,7 @@ export const WORD_PUT_BACK = "writer_word.put_back" as const;
 
 type Said = { ok: boolean; message: string };
 type Row = typeof writer_words.$inferSelect;
+type Taken = { taken_back_at: string | null; taken_back_by: string | null };
 
 const snapshotId = (id: string) => (id.startsWith(WRITER_WORD_PREFIX) ? id : `${WRITER_WORD_PREFIX}${id}`);
 const rowOf = (db: Db, id: string): Row | undefined => db.select().from(writer_words).where(eq(writer_words.writer_word_id, writerWordRowId(snapshotId(id)))).get();
@@ -35,9 +36,15 @@ function cannot(row: Row | undefined, input: { rfp_id: string; taken_back: boole
 }
 
 /** Takes the words back or puts them back, and records which. */
-function set(db: Db, principal: Pick<Principal, "actor_id" | "correlation_id" | "via">, row: Row, taken_back: boolean, extra: { reason?: string; metadata?: Record<string, unknown> } = {}): WorkflowEventRow {
+function set(
+  db: Db,
+  principal: Pick<Principal, "actor_id" | "correlation_id" | "via">,
+  row: Row,
+  taken_back: boolean,
+  extra: { reason?: string; metadata?: Record<string, unknown>; was?: Taken } = {},
+): WorkflowEventRow {
   db.update(writer_words)
-    .set(taken_back ? { taken_back_at: new Date().toISOString(), taken_back_by: principal.actor_id } : { taken_back_at: null, taken_back_by: null })
+    .set(taken_back ? (extra.was ?? { taken_back_at: new Date().toISOString(), taken_back_by: principal.actor_id }) : { taken_back_at: null, taken_back_by: null })
     .where(eq(writer_words.writer_word_id, row.writer_word_id))
     .run();
   return appendEvent(db, principal, {
@@ -46,7 +53,8 @@ function set(db: Db, principal: Pick<Principal, "actor_id" | "correlation_id" | 
     related_object_type: "writer_word",
     related_object_id: row.writer_word_id,
     ...(extra.reason ? { reason: extra.reason } : {}),
-    metadata: { requirement_id: row.requirement_id, ...extra.metadata },
+    // Put back keeps who took them back and when, so its Undo puts that back exactly.
+    metadata: { requirement_id: row.requirement_id, ...(taken_back ? {} : { was: { taken_back_at: row.taken_back_at, taken_back_by: row.taken_back_by } }), ...extra.metadata },
   });
 }
 
@@ -67,7 +75,8 @@ const undoTo =
   (db, e, by) => {
     const row = e.related_object_id ? db.select().from(writer_words).where(eq(writer_words.writer_word_id, e.related_object_id)).get() : undefined;
     if (!row || !!row.taken_back_at === taken_back) return { ok: false, why: "Those words changed since, so they stay as they are." };
-    set(db, by.principal, row, taken_back, { reason: UNDID, metadata: reverses(e, by) });
+    const was = (e.metadata as { was?: Taken } | null)?.was;
+    set(db, by.principal, row, taken_back, { reason: UNDID, metadata: reverses(e, by), ...(taken_back && was?.taken_back_at ? { was } : {}) });
     return { ok: true };
   };
 

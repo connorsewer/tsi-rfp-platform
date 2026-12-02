@@ -373,7 +373,9 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
     const w = writerWord(db, id);
     return w && !w.row.taken_back_at && w.row.requirement_id === input.requirement_id ? [writerWordHit(w)] : [];
   });
-  const snapshot = added || words.length ? withAddedEntries(db, base, added?.items ?? [], words) : base;
+  // A word stays in a rewrite's set only while the answer cites it or this rewrite brings it again.
+  const stillCited = new Set(revising?.source_content_item_ids ?? []);
+  const snapshot = revising || added || words.length ? withAddedEntries(db, base, added?.items ?? [], words, (id) => stillCited.has(id)) : base;
   const frozen = frozenSourcesFor(db, snapshot.retrieval_snapshot_id);
   const stale_source_ids = frozen.stale.map((s) => s.content_item_id);
   if (frozen.sources.length === 0) {

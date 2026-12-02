@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, rfp_opportunities } from "@/lib/domain/schema";
 import { COMPANY } from "@/lib/rfp/entity";
 import { createRetrievalSnapshot, type SnapshotRow } from "@/lib/retrieve/snapshot";
+import { WRITER_WORD_PREFIX } from "@/lib/retrieve/writer-words";
 import { allowedIds, UNUSABLE_QUALITY, UNUSABLE_TRUST, type SearchHit } from "@/lib/retrieve/search";
 import { libraryScope } from "./library-scope";
 
@@ -76,24 +77,29 @@ const hitOf = (i: ItemRow): SearchHit => ({
 
 /**
  * The snapshot with what a person added first: a writer's words (D-591), then their entries, then its own sources not
- * already among them. What was added is kept in its filters, so a redo adds it again.
+ * already among them. What was added is kept in its filters, so a redo adds it again. A writer's word from the base that
+ * `keepWord` turns down (the answer no longer cites it, and this rewrite did not bring it again) leaves the set and the
+ * filters, so a word an accepted rewrite dropped never comes back through a later one.
  */
-export function withAddedEntries(db: Db, base: SnapshotRow, items: readonly ItemRow[], words: readonly SearchHit[] = []): SnapshotRow {
-  if (!items.length && !words.length) return base;
+export function withAddedEntries(db: Db, base: SnapshotRow, items: readonly ItemRow[], words: readonly SearchHit[] = [], keepWord: (id: string) => boolean = () => true): SnapshotRow {
   const added = new Set([...words.map((w) => w.content_item_id), ...items.map((i) => i.content_item_id)]);
+  const dropped = new Set(base.source_set.map((e) => e.content_item_id).filter((id) => id.startsWith(WRITER_WORD_PREFIX) && !added.has(id) && !keepWord(id)));
+  if (!items.length && !words.length && !dropped.size) return base;
   const own: SearchHit[] = base.source_set
-    .filter((e) => !added.has(e.content_item_id))
+    .filter((e) => !added.has(e.content_item_id) && !dropped.has(e.content_item_id))
     .map((e) => ({ content_item_id: e.content_item_id, title: e.title, content_hash: e.content_hash, trust_status: e.trust_status, usage_count: e.usage_count, origin: "", line_of_business_tags: [], domain_tags: [], lexical_rank: e.lexical_rank, score: e.score, snippet: "" }));
+  // Words frozen earlier still count toward the cap beside the new ones, while they stay.
+  const wordIds = [...new Set([...words.map((w) => w.content_item_id), ...addedWordIds(base).filter((id) => !dropped.has(id))])];
+  const { writer_words: _was, ...rest } = (base.filters ?? {}) as Record<string, unknown>;
   return createRetrievalSnapshot(db, {
     rfp_id: base.rfp_id,
     requirement_id: base.requirement_id,
     query: base.query,
     // What earlier rewrites added stays in the frozen set, so it still counts toward the cap beside what this one adds.
     filters: {
-      ...base.filters,
+      ...rest,
       ...(items.length ? { added_entries: [...new Set([...items.map((i) => i.content_item_id), ...addedEntryIds(base)])] } : {}),
-      // Words frozen earlier still count toward the cap beside the new ones.
-      ...(words.length ? { writer_words: [...new Set([...words.map((w) => w.content_item_id), ...addedWordIds(base)])] } : {}),
+      ...(wordIds.length ? { writer_words: wordIds } : {}),
     },
     hits: [...words, ...items.map(hitOf), ...own],
   });

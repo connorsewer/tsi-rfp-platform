@@ -212,6 +212,14 @@ const CASES: Record<
   { before?: (s: Setup, asAsk: Principal) => Promise<void>; input: (s: Setup) => Record<string, unknown>; changes?: number; role?: Principal["role"]; pages?: (s: Setup) => string[]; gateway?: () => ReturnType<typeof createExtractStubGateway> }
 > = {
   plan_assign_task: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" }) },
+  // D-591: Neil took back a writer's word by hand, earlier: undoing Ask's put back marks it taken back by Neil again, at the same time.
+  writer_word_set_standing: {
+    before: async (s) => {
+      const word = s.db.insert(S.writer_words).values({ writer_word_id: "w-1", rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, actor_id: "joana.neal", words: "TSI reports every month.", via: "ask" }).returning().get();
+      await run(s.db, "writer_word_set_standing", NEIL, { rfp_id: s.rfp_id, word_id: word.writer_word_id, taken_back: true });
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, word_id: "writer_word_w-1", taken_back: false }),
+  },
   plan_set_task_status: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.planned.task_id, status: "complete" }) },
   plan_add_task: { input: (s) => ({ rfp_id: s.rfp_id, title: "Send the questions", due: "2026-10-20" }) },
   // A due date before the start brings the start back with it, so both come back.
@@ -675,8 +683,6 @@ const OWN_FILE: Record<string, string> = {
   // D-572: a receipt taken back is kept and marked, and the Library entries it added are archived, not deleted.
   submission_record_receipt: "../export/receipt-undo.test.ts",
   submission_receipt_take_back: "../export/receipt-undo.test.ts",
-  // D-591: a word taken back is kept and marked; Put back clears the mark.
-  writer_word_set_standing: "../write/writer-word.test.ts",
 };
 
 describe("verified reverse: every reverse puts back exactly what its act changed", () => {

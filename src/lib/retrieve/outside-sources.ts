@@ -49,7 +49,7 @@ interface Kind {
   /** The RFP it belongs to, even when it can no longer be read. */
   rfpOf: (db: Db, id: string) => string | null;
   /** What the panel and the trust check say when it can no longer be read. */
-  gone: { panel: string; trust: string };
+  gone: { title: string; panel: string; trust: string };
 }
 
 const EXPERT: Kind = {
@@ -78,7 +78,7 @@ const EXPERT: Kind = {
   hits: expertReplySources,
   object: (id) => ({ type: "sme_question", id: smeIdOf(id) }),
   rfpOf: (db, id) => db.select({ rfp: sme_questions.rfp_id }).from(sme_questions).where(eq(sme_questions.sme_question_id, smeIdOf(id))).get()?.rfp ?? null,
-  gone: { panel: "This expert reply was changed or removed.", trust: "The cited expert reply was changed or removed, so it cannot be read." },
+  gone: { title: "Expert reply", panel: "This expert reply was changed or removed.", trust: "The cited expert reply was changed or removed, so it cannot be read." },
 };
 
 const WRITER: Kind = {
@@ -109,7 +109,7 @@ const WRITER: Kind = {
   hits: writerWordSources,
   object: (id) => ({ type: "writer_word", id: writerWordRowId(id) }),
   rfpOf: (db, id) => db.select({ rfp: writer_words.rfp_id }).from(writer_words).where(eq(writer_words.writer_word_id, writerWordRowId(id))).get()?.rfp ?? null,
-  gone: { panel: "These words from a writer were removed.", trust: "The cited words from a writer were removed, so they cannot be read." },
+  gone: { title: "Words from a writer", panel: "These words from a writer were removed.", trust: "The cited words from a writer were removed, so they cannot be read." },
 };
 
 /** Expert replies first: a reply is an expert's answer, a writer's word only fills what no source says. */

@@ -194,6 +194,8 @@ const TEXT_COLUMNS: ReadonlyArray<{ table: string; key: string; column: string; 
   { table: "intake_events", key: "intake_event_id", column: "subject_line", json: false },
   // The AI's routing rationale names the owner it recommends.
   { table: "intake_events", key: "intake_event_id", column: "recommendation_rationale", json: false },
+  // A writer's word (D-591) is a copy of what someone typed in Ask or into Revise, so it can name anyone.
+  { table: "writer_words", key: "writer_word_id", column: "words", json: false },
 ];
 
 /** The parts of an event that are text, and its correlation id (an Ask turn's id, or anything else naming them). */

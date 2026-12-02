@@ -7,7 +7,8 @@ import { setWordStandingAction } from "@/app/rfps/[rfp_id]/drafting/actions";
 import { useUndo } from "@/components/shell/undo";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
-import { clearEvidenceCache } from "./evidence-panel";
+import { useCanWrite } from "@/components/shell/who-can";
+import { clearEvidenceCache } from "./evidence-cache";
 
 /**
  * D-591. Under a writer's words in an answer's evidence: Take back, or Put back once taken back. The toast's Undo
@@ -17,6 +18,7 @@ export function WriterWordStanding({ rfpId, wordId, takenBack }: { rfpId: string
   const [pending, start] = useTransition();
   const router = useRouter();
   const { offer } = useUndo();
+  const canWrite = useCanWrite();
   const set = (back: boolean) =>
     start(async () => {
       const r = await setWordStandingAction(rfpId, wordId, back);
@@ -33,6 +35,8 @@ export function WriterWordStanding({ rfpId, wordId, takenBack }: { rfpId: string
         },
       });
     });
+  // A viewer sees no control for an act they cannot take (DESIGN.md); the Taken back row still says who did.
+  if (!canWrite) return null;
   return (
     <button type="button" data-row={wordId} disabled={pending} onClick={() => set(!takenBack)} className={cn(LINK_ALONE, "self-start disabled:opacity-60")}>
       {takenBack ? "Put back" : "Take back"}

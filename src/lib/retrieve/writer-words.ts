@@ -42,7 +42,7 @@ export interface WriterWord {
 }
 
 /** The text the drafter reads: the words with who said them in place of a name, so the hash never moves. */
-export const writerWordBody = (words: string) => `A TSI writer said, for this question: ${words}`;
+export const writerWordBody = (words: string) => `A TSI writer said, in Signet: ${words}`;
 
 function toWord(db: Db, row: Row): WriterWord {
   const names = peopleNames(db);
