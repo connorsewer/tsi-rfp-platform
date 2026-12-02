@@ -594,7 +594,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
             <RunFacts run={a.run} />
           </div>
         )}
-        {i.origin !== "sme_reply" && (
+        {!i.outside && (
         <div className="sticky bottom-0 mt-auto flex flex-wrap items-center gap-2 border-t border-border bg-surface p-3">
           <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 text-table font-medium hover:bg-surface-hover focus-visible:focus-ring">
             <ExternalLink aria-hidden className="size-4" /> Open in library

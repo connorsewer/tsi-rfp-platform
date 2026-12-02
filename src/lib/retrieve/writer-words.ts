@@ -37,7 +37,7 @@ export interface WriterWord {
   body: string;
   hash: string;
   by: string;
-  /** "Taken back by <name>, <Mon D>", or null while it stands. */
+  /** Who took it back and when ("<name>, <Mon D>"), or null while it stands. */
   taken_back: string | null;
 }
 
@@ -55,7 +55,7 @@ function toWord(db: Db, row: Row): WriterWord {
     body,
     hash: createHash("sha256").update(body, "utf8").digest("hex"),
     by,
-    taken_back: row.taken_back_at ? `Taken back by ${actorName(row.taken_back_by, names)}, ${monthDay(row.taken_back_at, teamZone())}` : null,
+    taken_back: row.taken_back_at ? `${actorName(row.taken_back_by, names)}, ${monthDay(row.taken_back_at, teamZone())}` : null,
   };
 }
 

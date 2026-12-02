@@ -101,7 +101,7 @@ const WRITER: Kind = {
           by_label: "Writer",
           taken_back: w.taken_back,
           trust_detail: w.taken_back
-            ? `${w.taken_back}: ${w.title}. Check the answer still says what TSI does.`
+            ? `Taken back by ${w.taken_back}: ${w.title}. Check the answer still says what TSI does.`
             : `The writer's word, not a library entry: ${w.title}. Check it is true before it goes out.`,
         }
       : null;

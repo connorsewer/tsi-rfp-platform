@@ -55,10 +55,10 @@ export function setWordStanding(db: Db, principal: Principal, input: { rfp_id: s
   const why = cannot(row, input);
   if (why) return { ok: false, message: why };
   set(db, principal, row!, input.taken_back);
-  const title = writerWord(db, snapshotId(input.word_id))?.title ?? "the words";
+  const by = writerWord(db, snapshotId(input.word_id))?.by ?? "the writer";
   return input.taken_back
-    ? { ok: true, message: `Took back ${title}. The answer keeps its words; its review says these were taken back, and later drafts do not use them.` }
-    : { ok: true, message: `Put back ${title}. Later drafts of the question may use them again while its answer cites them.` };
+    ? { ok: true, message: `Took back the words from ${by}. The answer keeps its words; its review says so, and later drafts do not use them.` }
+    : { ok: true, message: `Put back the words from ${by}. Later drafts may use them again while the answer cites them.` };
 }
 
 /** Undo sets the words as they were, while they still are as the act left them. */
@@ -93,9 +93,9 @@ export const WRITER_WORD_ACTIONS = {
       const row = rowOf(db, i.word_id);
       const why = cannot(row, i);
       if (why) return refuse("invalid_input", why);
-      const title = writerWord(db, snapshotId(i.word_id))?.title ?? "these words";
+      const by = writerWord(db, snapshotId(i.word_id))?.by ?? "the writer";
       return {
-        says: i.taken_back ? `Take back ${title}, so later drafts do not use them` : `Put back ${title}`,
+        says: i.taken_back ? `Take back the words from ${by}, so later drafts do not use them` : `Put back the words from ${by}`,
         shows: { words: row!.words },
         versions: { [`writer_words:${row!.writer_word_id}`]: digest(row!.taken_back_at) },
       };
