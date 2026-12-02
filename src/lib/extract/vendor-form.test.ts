@@ -18,9 +18,9 @@ import { decomposeRequirements } from "./requirements";
 import { createExtractStubGateway } from "./stub-gateway";
 
 /**
- * D-592 on CommonSpirit's workbook (Dec 2): a vendor profile table with two label and answer pairs on each
+ * D-592 on CommonSpirit's workbook: a vendor profile table with two label and answer pairs on each
  * row, on a sheet with no questionnaire header, beside a questionnaire sheet. The reader made one question of
- * each row and gave it the other sheet's cell in the same row, so Joana's answers came back "typed outside the answers".
+ * each row and gave it the other sheet's cell in the same row, so the writer's answers came back "typed outside the answers".
  */
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsi-vendor-form-"));
@@ -141,13 +141,13 @@ describe("a form table with labels side by side (D-592)", () => {
     const scorecard = rows.filter((r) => r.answer_slot?.sheet === QA);
     expect(scorecard.every((r) => /scorecard item/.test(r.requirement_text))).toBe(true);
 
-    // Joana's copy: the eight cells typed in, as words.
-    const copy = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id, "joana", { mode: "working" });
+    // The writer's copy: the eight cells typed in, as words.
+    const copy = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id, "former.writer", { mode: "working" });
     const book = new ExcelJS.Workbook();
     await book.xlsx.readFile(copy.path);
-    const typed: Record<string, string> = { B12: "Transworld Systems Inc.", D12: "500 Virginia Drive, Suite 514, Fort Washington, PA 19034", B13: "Justine Mathews", D13: "Justine to provide.", B14: "863-698-9769", D14: "10000", B15: "18-Dec-26", D15: "Joel Petersen, President" };
+    const typed: Record<string, string> = { B12: "Transworld Systems Inc.", D12: "500 Virginia Drive, Suite 514, Fort Washington, PA 19034", B13: "Pat Lee", D13: "Pat to provide.", B14: "863-698-9769", D14: "10000", B15: "18-Dec-26", D15: "Joel Petersen, President" };
     for (const [cell, text] of Object.entries(typed)) book.getWorksheet(INFO)!.getCell(cell).value = text;
-    const r = await importExcelCopy(db, { rfp_id: rfp.rfp_id, file_name: "WORKING COPY - Vendor Questions_Nov.26.xlsx", buffer: Buffer.from(await book.xlsx.writeBuffer()), actor_id: "joana" });
+    const r = await importExcelCopy(db, { rfp_id: rfp.rfp_id, file_name: "WORKING COPY - Vendor Questions_Nov.26.xlsx", buffer: Buffer.from(await book.xlsx.writeBuffer()), actor_id: "former.writer" });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.excel.outside).toBe(0);
