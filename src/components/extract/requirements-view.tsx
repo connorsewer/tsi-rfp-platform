@@ -338,11 +338,11 @@ function GroupLine({ rfpId, row, departments, zone, mark, setGroup, unsetGroup }
 }
 
 /** D-584: "· Finance", "· Suggested: IT" or "· IT (archived)", after a gate's state. A suggestion never reads as a choice. */
-function GroupWord({ group }: { group: GroupWordsOf }) {
+function GroupWord({ group, wrap = false }: { group: GroupWordsOf; /** On a phone the words wrap, so a long department name never widens the table. */ wrap?: boolean }) {
   return (
     <span className="flex min-w-0 items-baseline gap-1.5 text-meta">
       <span aria-hidden className="text-tertiary">·</span>
-      <span className={cn("truncate", group.state === "chosen" ? "text-foreground" : "text-muted-foreground")}>{group.state === "suggested" ? `Suggested: ${group.name}` : group.state === "archived" ? `${group.name} (archived)` : group.name}</span>
+      <span className={cn(wrap ? "min-w-0 whitespace-normal break-words" : "truncate", group.state === "chosen" ? "text-foreground" : "text-muted-foreground")}>{group.state === "suggested" ? `Suggested: ${group.name}` : group.state === "archived" ? `${group.name} (archived)` : group.name}</span>
     </span>
   );
 }
@@ -395,9 +395,9 @@ export function GateCell({ gate, narrow = false, usualClass, quiet = false, grou
   // Under the label there is no Gate header above it, so it names itself.
   if (narrow)
     return (
-      <span className="flex min-w-0 items-baseline gap-1.5">
+      <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 whitespace-normal">
         <span className="shrink-0 text-meta text-muted-foreground">Open gate</span>
-        {group && <GroupWord group={group} />}
+        {group && <GroupWord group={group} wrap />}
         {/* D-578 (Design): on a phone "Not sent" is never the part cut off; who made the gate is in the row's pane. */}
         {notSent(gate) ? <NotSentWord /> : <GateBy gate={gate} />}
       </span>
@@ -1228,7 +1228,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, above, below, acti
           />
         </TableCell>
       )}
-      <TableCell stack="lead" className={cn("max-w-0 truncate font-mono text-meta whitespace-nowrap tabular-nums", r.kind === "heading" && !r.source_label && "text-tertiary")}>
+      <TableCell stack="lead" className={cn("max-w-0 truncate font-mono text-meta whitespace-nowrap tabular-nums max-sm:whitespace-normal", r.kind === "heading" && !r.source_label && "text-tertiary")}>
         <RowLink param="req" id={r.id} onOpen={() => acts.open(r.id)}>
           {r.label}
         </RowLink>
@@ -1238,7 +1238,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, above, below, acti
         {r.gate && openQuiet && !groupOfRow && plainOpen(r.gate, usualGate.classification ?? undefined) ? (
           <span className="hidden max-sm:inline max-sm:sr-only">Open gate</span>
         ) : r.gate && (
-          <span className="hidden overflow-hidden font-sans max-sm:inline-flex max-sm:items-center max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
+          <span className="hidden overflow-hidden font-sans max-sm:inline-flex max-sm:max-w-full max-sm:items-center max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
             <GateCell gate={r.gate} narrow quiet={openQuiet} usualClass={usualGate.classification ?? undefined} group={groupOfRow} />
           </span>
         )}
