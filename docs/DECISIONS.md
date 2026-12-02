@@ -455,6 +455,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-582 | 2026-11-30 | Move… moves a heading with its section, and puts a section after another heading's section at that level; it says what moves before the press | here | Joana, Maryland (bid fix); amends D-313 |
 | D-583 | 2026-11-30 | The cover says the RFP's type (CSP added), chosen on Draft › Proposal's Cover with Undo | here | Bid fix (Joana, UCLA); builds on D-241 |
 | D-587 | 2026-12-01 | A heading level a person sets beats the outline's guesses; a File upload row from the buyer's spreadsheet stays out of Word; the 1.10 number repair works per file | here | Nikki, CommonSpirit (bid fix); amends D-250 |
+| D-588 | 2026-12-01 | No client file's imports reach server code: a guard test walks the chain from every "use client" file, so check:push catches what only the Next build saw | here | CI gap on #1223 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3867,3 +3868,9 @@ Nikki (via Connor, 11-30): the gates report showed categories that were not the 
 - **Ask.** `gate_add` takes an optional group; `gate_set_group` sets or clears it for many gates, reversed by Undo this turn.
 - **Later PRs.** Send dialog box "Also make Finance the group"; the export filter lists every department on People; one word (Group or Department) everywhere after Nikki answers.
 
+## D-588 · 2026-12-01 · No client file's imports reach server code, checked before the build
+- **Why.** On #1223 a library file a browser page used started importing a file that reads the database. Typecheck, lint, the unit tests and eval:ci all passed, so check:push passed; only CI's Next build failed, after about 15 minutes of other checks.
+- **The check.** `src/lib/shell/client-imports.ts` starts at every file marked "use client" and follows what the bundler keeps (value imports, `export ... from`, side-effect imports, `import()`), not type-only imports and not into a "use server" file (the browser gets only a reference to an action). A chain that reaches a Node module (`node:fs`, `crypto`, any built-in) or a server-only package (`server-only`, `next/headers`, `better-sqlite3`, `drizzle-orm/better-sqlite3`) is a break; it names the shortest chain, file by file. Packages in node_modules are not walked.
+- **Where it runs.** As a guard test (`client-imports.test.ts`), so `npm run check:push`, CI's unit job and any local `vitest run` run it, in about three seconds. No new script and no change to check:push.
+- **Proof.** On #1223's commit before its fix, it names 31 client files, each through `source-label.ts` → `list-confirm.ts` → `ingest/passages/store.ts`. On main it names none.
+- No migration, schema or prompt change.
