@@ -12,6 +12,7 @@ import { HEADING_LEVELS, REMOVED_STATUS, headingPaths, inDocumentOrder, placeFor
 import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type RequirementDetails } from "./details";
 import { label } from "@/lib/rfp/labels";
 import { outRefusal, personName } from "@/lib/forms/form-place";
+import { rowName, rowNamer } from "./row-name";
 import { isTitlePair } from "./title-split";
 
 /**
@@ -529,7 +530,7 @@ export function removeRequirement(db: Db, input: Via & { rfp_id: string; require
     });
     return gate;
   });
-  return { ok: true, message: `${r.source_label ?? "Question"} removed.${gate ? GATE_WENT : ""}` };
+  return { ok: true, message: `${rowName(db, r.requirement_id) ?? "That row"} removed.${gate ? GATE_WENT : ""}` };
 }
 
 /**
@@ -544,7 +545,8 @@ export function joinWithNext(db: Db, input: Via & { rfp_id: string; requirement_
   const r = requirementFor(db, input.rfp_id, input.requirement_id);
   const next = input.next_id && input.next_id !== input.requirement_id ? requirementFor(db, input.rfp_id, input.next_id) : null;
   if (!r || !next) return { ok: false, message: "One of those rows is gone. Reload and try again." };
-  const name = (x: typeof r) => x.source_label ?? `#${x.ordinal + 1}`;
+  const named = rowNamer(db, input.rfp_id);
+  const name = (x: { requirement_id: string }) => named(x.requirement_id);
   // D-427: a heading cut from this question joins back as a picked pair does, into the question.
   // D-564, D-569: and a pair with a heading in it joins as a picked pair does.
   // D-569: and when the next row has the work, it is the row kept, as a picked pair does.
@@ -665,7 +667,8 @@ export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: reado
   if (at.some((i) => i < 0)) return "One of those rows is gone. Reload and try again.";
   at.sort((a, b) => a - b);
   const rows = at.map((i) => order[i]);
-  const name = (x: Row) => x.source_label ?? `#${x.ordinal + 1}`;
+  const named = rowNamer(db, input.rfp_id);
+  const name = (x: { requirement_id: string }) => named(x.requirement_id);
   // D-427: a heading cut from the question right below it (one passage) joins back into the question, which keeps
   // its id and its work. The words are both rows' words as they stand now, so a person's edit is never lost. A heading
   // with work, a sent section or other rows under it joins as any rows do (D-569), so nothing refuses.
@@ -773,7 +776,8 @@ export function joinRows(db: Db, input: Via & { rfp_id: string; requirement_ids:
   if (typeof plan === "string") return { ok: false, message: plan };
   const { into: r, joined, text } = plan;
   const source_label = plan.source_label === undefined ? r.source_label : plan.source_label;
-  const name = (x: Row) => x.source_label ?? `#${x.ordinal + 1}`;
+  const named = rowNamer(db, input.rfp_id);
+  const name = (x: { requirement_id: string }) => named(x.requirement_id);
   const correlation_id = randomUUID();
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
   // D-427: the parent changes only when the kept row hung under the heading that goes; Undo puts it back.
@@ -1026,6 +1030,8 @@ export function splitRow(db: Db, input: SplitInput & { actor_id: string }): Edit
   const rowid = sql`(select rowid from ${requirements} where ${requirements.requirement_id} = ${r.requirement_id})`;
   let added!: typeof requirements.$inferSelect;
   let shifted_from: number | null = null;
+  // Named before the split, while the row still has its label.
+  const name = rowName(db, r.requirement_id) ?? "That row";
   db.transaction((tx) => {
     // The new row takes the row's ordinal and, written last, reads after every row already at it. So
     // the rows after it move down one place (a row added below it earlier shares its ordinal), and,
@@ -1087,6 +1093,5 @@ export function splitRow(db: Db, input: SplitInput & { actor_id: string }): Edit
     related_object_id: added.requirement_id,
     metadata: { text: added.requirement_text, label: added.source_label, mandatory_level: added.mandatory_level, kind: added.kind, heading_level: added.heading_level, split_from: r.requirement_id, shifted_from, row: added },
   });
-  const name = r.source_label ?? `#${r.ordinal + 1}`;
   return { ok: true, message: `${name} split in two: ${partWord(first)}, then ${partWord(second)}.`, requirement_id: r.requirement_id, batch: correlation_id };
 }

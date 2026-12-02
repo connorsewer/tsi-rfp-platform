@@ -20,6 +20,7 @@ import { dueRefusal } from "./due-choice";
 import { sectionGates, wholeFileText } from "./section-gate";
 import { rowsAsWords } from "@/lib/text/rich";
 import { askKind } from "./ask-kinds";
+import { rowNamer } from "@/lib/extract/row-name";
 
 export { sectionGates, wholeFileText };
 
@@ -180,6 +181,7 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
     .find((d) => !d.closed_at && askKind(d.ask_kind).holdsRange && (range.heading ? d.heading_requirement_id === range.heading.requirement_id : !d.heading_requirement_id && d.package_item_id === range.package_item_id));
   if (held) return { ok: false, message: `${range.title} is already on ${person.name}'s link. Close that review first to send it again.` };
   const fix = labelFixer(db, input.rfp_id);
+  const named = rowNamer(db, input.rfp_id);
   const section_gates = Object.fromEntries(sectionGates(range.rows, (x) => fix(x.source_label)));
   const base = { title: range.title, package_item_id: range.package_item_id, heading_requirement_id: range.heading?.requirement_id ?? null, person, rows: range.rows, adds_gate: null, section_gates, one_ask: false, covers_section: false };
   // D-284: boilerplate a person made a gate stays boilerplate and is asked like any gate.
@@ -212,7 +214,7 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
   const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const plan: DocumentPlan = { ...base, mode: "items", items: [], owned_elsewhere: [], already: [], decided: [], one_ask: ownable.every((r) => r.requirement_id in section_gates) };
   for (const r of ownable) {
-    const label = fix(r.source_label) ?? `#${r.ordinal + 1}`;
+    const label = named(r);
     const g = gates.get(r.requirement_id);
     // An instruction becomes a gate when it takes the owner (D-209); one recorded Not a gate stays settled.
     const kind: DocumentItem["kind"] | null = g ? (g.final_disposition === "not_a_gate" ? null : "gate") : r.kind === "instruction" ? "gate" : "question";

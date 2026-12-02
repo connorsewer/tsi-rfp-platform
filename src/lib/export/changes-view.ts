@@ -11,6 +11,7 @@ import { fieldMark, LETTER_MAX, lineLeadIn, printedNow } from "./proposal/build"
 import { fieldOfTarget, LETTER_OUTSIDE, WORD_FIELD_LABEL } from "./proposal/word-fields";
 import { rowsAsWords } from "@/lib/text/rich";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { rowNamesFor } from "@/lib/extract/row-name";
 
 export type DiffPart = { kind: "same" | "add" | "del"; text: string };
 
@@ -65,6 +66,7 @@ export interface ChangeRow {
 export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
   const reqIds = changes.filter((c) => c.target_type === "response_item").map((c) => c.target_id);
   const itemIds = changes.filter((c) => c.target_type === "content_item").map((c) => c.target_id);
+  const names = rowNamesFor(db, reqIds);
   const reqs = new Map((reqIds.length ? db.select().from(requirements).where(inArray(requirements.requirement_id, reqIds)).all() : []).map((r) => [r.requirement_id, r]));
   const items = new Map((itemIds.length ? db.select().from(content_items).where(inArray(content_items.content_item_id, itemIds)).all() : []).map((c) => [c.content_item_id, c]));
 
@@ -79,7 +81,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
     let approved = false;
     if (c.target_type === "response_item") {
       const r = reqs.get(c.target_id);
-      label = r?.source_label ?? "Answer";
+      label = (r && names.get(r.requirement_id)) ?? "Answer";
       question = rowsAsWords(r?.requirement_text ?? "");
       href = r ? `/rfps/${r.rfp_id}/drafting?requirement=${r.requirement_id}` : "#";
       if (c.decision === "pending") {

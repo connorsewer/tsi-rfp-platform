@@ -7,6 +7,7 @@ import { latestCoverage } from "@/lib/library/coverage";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { isClosed, wentOut } from "@/lib/rfp/lifecycle";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { rowNamesFor } from "@/lib/extract/row-name";
 
 /**
  * D-028. Questions the library could not answer: drafting found no usable source (its latest
@@ -79,9 +80,12 @@ export function libraryGaps(db: Db, now: Date = new Date()): GapGroup[] {
     const key = domain ?? "";
     const g = groups.get(key) ?? { domain, count: 0, covered_by: null, questions: [] };
     g.count++;
-    if (g.questions.length < EXAMPLES) g.questions.push({ rfp_id: q.rfp_id, rfp_name, requirement_id: q.requirement_id, label: q.source_label ?? `#${q.ordinal + 1}`, text: q.requirement_text, why });
+    if (g.questions.length < EXAMPLES) g.questions.push({ rfp_id: q.rfp_id, rfp_name, requirement_id: q.requirement_id, label: "", text: q.requirement_text, why });
     groups.set(key, g);
   }
+  // D-585: the examples named as their pages name them, in one read for all of them.
+  const names = rowNamesFor(db, [...groups.values()].flatMap((g) => g.questions.map((q) => q.requirement_id)));
+  for (const g of groups.values()) for (const q of g.questions) q.label = names.get(q.requirement_id) ?? q.label;
   for (const g of groups.values()) if (g.domain) g.covered_by = coverFor(db, g.domain, { now }).ask?.name ?? null;
   return [...groups.values()].sort((a, b) => b.count - a.count || (a.domain ?? "~").localeCompare(b.domain ?? "~"));
 }

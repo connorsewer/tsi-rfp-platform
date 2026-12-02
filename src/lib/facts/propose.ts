@@ -8,6 +8,7 @@ import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { departments, fact_requests, requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { rowName } from "@/lib/extract/row-name";
 
 /**
  * D-194 3e. A fact someone heard, proposed where it bites: on a gate that reads unmet for lack of
@@ -91,8 +92,8 @@ export type ProposeResult = { ok: true; request_id: string; fact_id: string } | 
 function gateOn(db: Db, rfp_id: string, gate_id: string) {
   const g = db.select().from(requirement_gates).where(and(eq(requirement_gates.gate_id, gate_id), eq(requirement_gates.rfp_id, rfp_id))).get();
   if (!g) return null;
-  const req = db.select({ label: requirements.source_label, ordinal: requirements.ordinal, category: requirements.category }).from(requirements).where(eq(requirements.requirement_id, g.requirement_id)).get();
-  return { gate: g, category: req?.category ?? "", label: req?.label ?? (req ? `row ${req.ordinal + 1}` : null) };
+  const req = db.select({ category: requirements.category }).from(requirements).where(eq(requirements.requirement_id, g.requirement_id)).get();
+  return { gate: g, category: req?.category ?? "", label: req ? rowName(db, g.requirement_id) : null };
 }
 
 /** Why the act refuses, in the person's words, or null when it can go ahead. Read by the run and its preview alike. */

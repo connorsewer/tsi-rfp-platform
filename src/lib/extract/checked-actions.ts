@@ -10,6 +10,7 @@ import { closedRefusal } from "@/lib/draft/draft";
 import { count } from "@/lib/format/count";
 import { REMOVED_STATUS } from "./outline";
 import { checkedRows, setChecked } from "./checked";
+import { rowName } from "./row-name";
 
 /** D-523: tick or untick rows on the Plan page, one row or the rows picked, for people and Ask. Undo puts each tick back. */
 
@@ -30,7 +31,6 @@ function rowsOf(db: Db, i: Input) {
     .filter((r) => r.status !== REMOVED_STATUS);
 }
 
-const label = (r: { source_label: string | null; ordinal: number }) => r.source_label ?? `#${r.ordinal + 1}`;
 
 export const CHECKED_ACTIONS = {
   requirement_check: defineAction({
@@ -52,7 +52,7 @@ export const CHECKED_ACTIONS = {
       const ticked = checkedRows(db, i.rfp_id);
       const changing = rows.filter((r) => ticked.has(r.requirement_id) !== i.checked);
       if (!changing.length) return refuse("invalid_input", i.checked ? "Those rows are already checked." : "Those rows are not checked.");
-      const what = changing.length === 1 ? label(changing[0]) : count(changing.length, "row");
+      const what = changing.length === 1 ? rowName(db, changing[0].requirement_id) : count(changing.length, "row");
       return {
         says: i.checked ? `Check ${what}` : `Take the check off ${what}`,
         shows: { rows: changing.length, already: rows.length - changing.length },
