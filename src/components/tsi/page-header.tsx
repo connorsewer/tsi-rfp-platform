@@ -1,4 +1,3 @@
-import { PlaceTile } from "@/components/shell/place-tile";
 import { MoreMenu } from "@/components/tsi/more-menu";
 import { cn } from "@/lib/utils";
 import { ROLE } from "@/lib/design/roles";
@@ -20,13 +19,13 @@ export function PageFrame({ width = "full", className, children }: { width?: Pag
 }
 
 /**
- * The page's name at 24 px (the crumb carries the place's icon), one line of facts under it, its acts
- * on the right and, when the page has views, the view switcher under the title. No intro paragraph and no guidance strip (D-360): a rule the
+ * The page's name at 24 px (the crumb carries the place's icon), its acts on the same row, one line of facts
+ * under both and, when the page has views, the view switcher under that. No intro paragraph and no guidance strip (D-360): a rule the
  * reader needs sits beside the control it governs.
  *
  * The acts follow rule 10 by shape: one `primary`, at most one `secondary`, and everything else as `more`,
- * the items of one More menu. There is no slot for a third button. Wide, the row reads More, secondary,
- * primary; narrow, the primary stays beside the title and the others wrap under it.
+ * the items of one More menu. There is no slot for a third button. The row reads More, secondary, primary,
+ * and wraps under the title as one group when it does not fit beside it.
  */
 export function PageHeader({
   title,
@@ -37,14 +36,13 @@ export function PageHeader({
   moreLabel,
   morePending = false,
   nav,
-  tile = false,
   small = false,
   className,
 }: {
   title: React.ReactNode;
   /** One line of facts: counts, the owner, a date. Not a sentence about the page. */
   meta?: React.ReactNode;
-  /** The page's one primary act (an ink button), when the charter names one. Narrow, it stays beside the title. */
+  /** The page's one primary act (an ink button), when the charter names one. */
   primary?: React.ReactNode;
   /** The one secondary act (a bordered button, or a menu trigger drawn as one). */
   secondary?: React.ReactNode;
@@ -55,8 +53,6 @@ export function PageHeader({
   /** An act started from the More menu is running. */
   morePending?: boolean;
   nav?: React.ReactNode;
-  /** Off by default: the breadcrumb carries the place's icon on every page (DESIGN.md rules 1 and 16). */
-  tile?: boolean;
   /** A detail page's title at `title-sm`, as its charter says (an intake item), not the 24 px page title. */
   small?: boolean;
   className?: string;
@@ -69,26 +65,28 @@ export function PageHeader({
   );
   return (
     <header className={cn("flex flex-col gap-3", className)}>
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div className={cn("flex min-w-0 items-center gap-3", primary && !rest && "@max-md:grow @max-md:basis-0")}>
-          {tile && <PlaceTile />}
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <h1 className={cn("font-semibold text-balance", small ? "text-title-sm" : "text-page-title")}>{title}</h1>
-            {meta && <p className={ROLE.count}>{meta}</p>}
+      {/* D-581: the acts share the title's row and the facts line runs under both, at every width, so an act never
+          moves row from page to page with the length of its facts line. The title keeps at least three fifths of the
+          row; acts that do not fit in the rest wrap as one group under it, still above the facts line. */}
+      <div className="flex flex-col gap-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className={cn("min-w-0", (primary || rest) && "grow basis-3/5")}>
+            <h1 className={cn("min-w-0 font-semibold text-balance", small ? "text-title-sm" : "text-page-title")}>{title}</h1>
           </div>
-        </div>
-        {primary && rest ? (
-          // The More menu and the secondary come before the primary in the source as on screen, so Tab runs left to right;
-          // they share the title's row while they fit and wrap together under it when they do not. `ml-auto` keeps them at the row's end.
-          <div className="ml-auto flex flex-wrap items-center gap-2">
-            {rest}
+          {primary && rest ? (
+            // The More menu and the secondary come before the primary in the source as on screen, so Tab runs left to right;
+            // they share the title's row while they fit and wrap together under it when they do not. `ml-auto` keeps them at the row's end.
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {rest}
+              <div className="shrink-0">{primary}</div>
+            </div>
+          ) : primary ? (
             <div className="shrink-0">{primary}</div>
-          </div>
-        ) : primary ? (
-          <div className="shrink-0">{primary}</div>
-        ) : (
-          rest && <div className="flex shrink-0 flex-wrap items-center gap-2">{rest}</div>
-        )}
+          ) : (
+            rest && <div className="flex shrink-0 flex-wrap items-center gap-2">{rest}</div>
+          )}
+        </div>
+        {meta && <p data-slot="page-facts" className={ROLE.count}>{meta}</p>}
       </div>
       {nav}
     </header>

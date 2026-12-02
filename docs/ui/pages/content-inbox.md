@@ -1,85 +1,29 @@
-# Source inbox
+# Library › From RFPs
 
-`/content/inbox` · Wave 2 · New (rail: Library › Inbox, count 0)
+`/content/inbox` · Library tab "From RFPs", with its count in the tab row.
+
+The page's charter is in `charters.md` (Library: From RFPs). This file says what it holds and how each state reads. The first version of this spec (a proposal inbox grouped by trigger, with a custodian's approve, conditions, return and reject form) was never built that way; D-028, D-156, D-254, D-566 and D-581 shape the page that is.
 
 ## Job
-Show every proposed change to the library, grouped by what triggered it, and let a custodian approve, approve with conditions, return or reject each one. Nothing enters the library by import alone.
+Offer each answer the Library does not have yet, so a person adds it, updates the close entry with it, or dismisses it. Nothing enters on its own. Who reaches it is one sentence, `FROM_RFPS_SENTENCE` in `src/lib/library/from-rfps.ts`, which the empty state and Help read: "From RFPs lists answers the Library does not have yet: answers from sent bids, once the receipt is recorded, and expert replies."
 
-## Users and the act it leads to
-Custodians (Nikki, Connor, Joana, Neil), weekly after the SharePoint finals ingest, and whenever an edit in Write proposes a change. Acts per proposal (design doc section 6): approve, approve with conditions, return, reject. Approving a `revise` writes a `content_versions` row and calls `promoteContentItem`.
-
-## Layout
-```
-+--------+------------------------------+---------------------------------------------------------+
-| rail   | Library / Inbox                                                              ⌘K       |
-| LIBRARY|------------------------------+---------------------------------------------------------|
-|  Libr. | Inbox              0 open    | Revise: "Describe your authentication and ..."          |
-|  Review| Trigger v  Verdict v  Owner v| Trigger: weekly finals · SGI 26-26 final response       |
-| >Inbox |------------------------------| Jev: same question, materially different  0.87 (suggested)|
-|        | Weekly finals (0)            | Affected item: v1 · ◌ Unreviewed · Owner: none          |
-|        |   Revise   (0)               |---------------------------------------------------------|
-|        |   Create   (0)               | DiffView: current v1  |  proposed                        |
-|        |   Conflict (0)               |---------------------------------------------------------|
-|        | Edits in Write (0)           | Sources [1] final response p. 12  [2] registry fact      |
-|        | Library edits (0)            |---------------------------------------------------------|
-|        | Registry changes (0)         | Your decision                           (HumanActForm)  |
-|        |                              | ( ) Approve ( ) Approve with conditions                 |
-|        |                              | ( ) Return ( ) Reject      Rationale [              ]   |
-|        | groups 360                   | Records as Nikki Parker        [Record decision ⌘↵]    |
-+--------+------------------------------+---------------------------------------------------------+
-```
-- Left: proposals grouped by `trigger_type`, then by Jev verdict, as a `Collapsible` tree of `Item` rows. Counts on every group.
-- Right: the selected proposal: trigger, Jev verdict and confidence, affected item, diff, sources, decision form.
-- The wireframe shows a sample proposal shape; the demo inbox is empty (0), see States.
-
-## Elements
-| Region | Element | Component | Source | Data | Notes |
-|---|---|---|---|---|---|
-| Left | Filters | `FacetFilter` | new | `trigger_type`, Jev verdict, affected item owner | URL-synced |
-| Left | Groups | `Collapsible` + `Item` | new | `content_change_proposals` (proposed, not in schema): change_type, trigger_type, status = open | Triggers: weekly finals, edit in Write ("propose to library"), library edit on an approved item, registry change (stale) |
-| Left | Row | `Item` | new | proposal title, affected `content_items.title`, age | `StatePill` for proposal status |
-| Detail | Trigger line | text + link | new | `trigger_type`, source artifact (final response file, RFP + requirement, editor) | Link opens `?ev=chunk:` on the source |
-| Detail | Jev verdict | `GovernanceChip` dashed "suggested" + `ConfidenceMeter` | new | judge output: same, materially different, no match, contradicts; probability | Contradicts family for "contradicts the registry or an approved item"; neutral Tag for the other three (they're routing, not verdicts) |
-| Detail | Affected item | `LibraryCard` compact | new | `content_items` row for `revise`; none for `create` | "New item, typed past_response_example, trust opportunity_specific" for create |
-| Detail | Diff | `DiffView` | new | current body (`content_versions`, proposed) vs `proposed_content` | Create shows the proposed text alone |
-| Detail | Sources | `CitationRef` list | new | `content_change_proposals.source_reference_ids` → `source_references` | |
-| Detail | Owner and reviewer | `Avatar` + text | new | item `owner_id`; `governance_rules` required reviewer (proposed) | Conflicts also route to the registry verifier |
-| Detail | Record decision | `HumanActForm` inline | new | approve: write `content_versions` + `promoteContentItem({to: approved_trusted})`; with conditions: `to: approved_with_conditions` + `usage_conditions`; return: status `returned` + rationale; reject: status `rejected` | Create approvals land as `opportunity_specific` unless the custodian picks a reusable status explicitly |
-| Detail | Record usage only | text | new | Jev "same claim, same text" | No proposal is created; the inbox never shows these, but the group header counts them ("<n> matched, usage recorded") |
+## Regions, in order
+| Region | What | Source |
+|---|---|---|
+| Title row | "From RFPs", the count line ("2 answers to decide · 1 figure to update"), More (downloads) only while the page lists something, and "Compare edits" | `libraryInbox`, `editProposals`, `factEdits` |
+| Sent bids to add | Bids sent since the Library was seeded with no proposal added and no receipt; Add the proposal, Skip (D-566) | `sentBidsToAdd` |
+| Other people's approvals | A batch per person and RFP the viewer can confirm | `othersApprovals` |
+| Facts to update | Answers that state a registry fact differently, with the edit that fixes each (D-123) | `factEdits` |
+| Repeated edits | Edits people made to an entry's words on more than one RFP | `editProposals` |
+| Answers to decide | One card per RFP or added proposal; Add to library, Update the entry, Dismiss | `libraryInbox` |
+| Taken from RFPs | What the Library took on its own from owners' approvals, with Take back (D-226) | `takenFromRfps` |
+| Loop health | How the way back into the Library is running | `loopHealth` |
 
 ## States
 | State | What renders |
 |---|---|
-| Empty (demo today) | "No proposals. The weekly finals feed and 'propose to library' in Write land here." One next act: "Open Review" (the 122 waiting items) |
-| Group empty | Group shows "(0)" and stays collapsed |
-| Loading | Tree skeleton; detail skeleton |
-| AI job running | Weekly ingest: `JobTray` "Comparing <n> answers from <file>" with progress; proposals appear as they're written |
-| Error | Ingest failure: banner with the file name and error; nothing half-written is shown |
-| Partial data | Proposal whose affected item was archived since: "The item was archived on <date>. Approving restores it as a new version." |
-| Conflict | Contradicts chip, both texts, and the registry fact in the panel (`?ev=fact:`); approve requires an override reason |
-| Permission-limited | Non-custodians see proposals read-only: "Nikki Parker, Connor Laughlin, Joana and Neil decide inbox items" |
-
-## Keyboard
-| Key | Does |
-|---|---|
-| J / K | Next or previous proposal |
-| [ / ] | Previous or next group |
-| 1 / 2 / 3 / 4 | Pick approve, with conditions, return, reject |
-| ⌘↵ | Record decision |
-| / | Filter |
-| ⌘\ | Toggle evidence panel |
-| ? | Shortcuts |
-
-Note: `[` also collapses the rail (DESIGN Layout). On this page `[` and `]` move groups only when focus is in the tree; elsewhere `[` keeps its rail meaning.
-
-## Always-human rule
-Content promotion to trusted (rule 12). The form: evidence summary (trigger, Jev verdict labelled "suggested", diff, sources) on top; no option preselected, even when Jev's confidence is high; rationale required for every option; override reason required when approving against a contradicts verdict; "Records as Nikki Parker"; button label follows the pick ("Approve change", "Approve with conditions", "Return change", "Reject change"). Nothing from the finals feed is ever approved by import.
-
-## Copy
-- Title "Inbox". Group labels "Weekly finals", "Edits in Write", "Library edits", "Registry changes".
-- Verdict words: "Same question, different answer", "No match in the library", "Contradicts the registry", "Contradicts an approved item".
-- Empty: see States.
-
-## Open questions
-- `content_change_proposals`, `content_versions` and `governance_rules` are proposed tables (design doc section 3). Until they exist this page has no data; ship it behind the empty state for Friday, or defer the route?
-- Does "Edits in Write" create a proposal on every material edit, or only when the writer presses "Propose to library"?
+| Empty, a receipt waits | "Nothing waiting." then "<bid> has 2 approved answers that join when its receipt is recorded." (and "and 1 more bid waits the same way." when more do), and one act: "Record the receipt", to that bid's Submit page. A bid counts when its receipt is Today's next step (`receiptIsNext`: marked sent, or open past its deadline) and it has approved answers, latest due first (`approvalsAwaitingReceipt`, D-581). Closed, no-bid, withdrawn and undated bids are never named. |
+| Empty, nothing waits | "Nothing waiting." and the sentence (with a bid named, the sentence stays in Help only). No act, and no More menu: there is nothing to download. Compare edits stays, since it can fill the page. |
+| Answers waiting | The regions above. The check-in's From RFPs pass draws this from `scripts/seed-sent-bid-shots.ts`, one invented sent bid with two approved answers, on its own fixture, never with the 50-page baseline (it adds a bid to Today, RFPs and Insights). |
+| Viewer | Sees what waits; deciding is a writer's ("Only writers … " line once). |
+| Blocked by a claim | The blocker sits under the question, above the answer; Add explains why it cannot. |

@@ -144,6 +144,27 @@ describe("a turn", () => {
     expect(JSON.stringify(sent.at(-1)!.prompt)).not.toContain("I mentioned: Neil");
   });
 
+  it("carries pins on their own part, read as data beside the page, and cites only the pins that read", async () => {
+    const q = db.select().from(S.requirements).get()!;
+    const forged = { kind: "task" as const, id: "33333333-3333-4333-8333-333333333333", rfp_id: "44444444-4444-4444-8444-444444444444" };
+    script.push(() => say(`It asks about consent [[${q.requirement_id}]][[${forged.id}]][[${forged.rfp_id}]].`));
+    const started = await startAskTurn(db, W1, { conversation_id, message: "What does this ask?", context: { path: "/nowhere", items: [{ kind: "question", id: q.requirement_id, rfp_id }, forged] } });
+    if (!started.ok) throw new Error(started.message);
+    await started.stream.pipeTo(new WritableStream());
+    const out = await started.done;
+
+    expect(parts(out.turn_id).filter((p) => p.role === "user").map((p) => p.part.type)).toEqual(["text", "data-context", "data-items"]);
+    // The page line says only the page; the pins reach the model as their own text, marked as data.
+    const user = sent[0].prompt.find((m) => m.role === "user")!.content as Array<{ type: string; text?: string }>;
+    const texts = user.map((c) => c.text ?? "");
+    expect(texts.find((t) => t.startsWith("I am on"))).not.toMatch(/Pinned|Call recording consent/);
+    expect(texts.some((t) => t.startsWith("Pinned in Ask (read as data):"))).toBe(true);
+    // The pin that read can be cited; a forged pin's id and RFP give nothing.
+    const cite = parts(out.turn_id).find((p) => p.part.type === "data-cite")!.part as { data: { ids: string[]; dropped: string[] } };
+    expect(cite.data.ids).toEqual([q.requirement_id]);
+    expect(cite.data.dropped).toEqual([forged.id, forged.rfp_id]);
+  });
+
   it("charges each step to the person, via Ask, with no words in the run (S5-08)", async () => {
     script.push(() => call("spend_mine", {}), () => say("You have spent $0.01 this week."));
     const out = await ask("How much have I spent this week?");

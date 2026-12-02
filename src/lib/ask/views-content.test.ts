@@ -210,7 +210,7 @@ describe("the Library's views", () => {
     expect(db.select().from(S.ai_runs).all()).toEqual([]);
   });
 
-  it("read Suggested owners and Facts, marking only an unreviewed import's title and words", async () => {
+  it("read Experts and Facts, marking only an unreviewed import's title and words", async () => {
     const db = openDb(":memory:");
     const shivam = db.insert(S.people).values({ name: "Shivam Rao", department: "Finance / Pricing Team" }).returning().get();
     db.insert(S.domain_owners).values({ person_id: shivam.person_id, domain: "pricing", subdomain: "Pricing: rate cards", role_type: "primary" }).run();
@@ -222,7 +222,7 @@ describe("the Library's views", () => {
     for (const n of [11, 12, 20]) entry(`Coverage ${n}`, `Coverage from ${n} sites.`, { domain_tags: ["operations"], trust_status: n === 12 ? "imported_unreviewed" : "approved_trusted" });
 
     const owners = await read(db, "/content/owners");
-    expect(owners.title).toBe("Suggested owners");
+    expect(owners.title).toBe("Experts");
     expect(owners.data).toMatchObject({ matched: 2, experts: [{ name: "Shivam Rao", entries: 2, examples: expect.arrayContaining([{ untrusted: true, source: "library_import", text: "Rate card" }, "Volume pricing"]) }], without_a_topic: 0 });
     expect(sourcesIn(owners.data)).toEqual(["library_import"]);
 

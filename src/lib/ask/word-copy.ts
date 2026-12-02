@@ -6,6 +6,7 @@ import { isHeading } from "@/lib/extract/outline";
 import type { WordCopy } from "./word-link";
 import { isApprovedStatus } from "@/lib/review/approved";
 import { hasWords } from "@/lib/export/answers-out";
+import { REVIEW_COPY, WORKING_COPY } from "@/lib/export/copy-names";
 
 /**
  * The Word copy, as a link and nothing more. Ask builds no file and sends
@@ -42,14 +43,14 @@ export function wordCopy(db: Db, rfp_id: string, kind: WordCopyKind): { ok: true
   if (kind === "draft")
     return {
       ok: true,
-      copy: { href: `${base}/export/word`, label: "Word copy of the draft", holds: `All ${plural(questions.length, "question")}, ${answered.toLocaleString("en-US")} with an answer, each as it stands now, in boxes to edit and upload back.` },
+      copy: { href: `${base}/export/word`, label: WORKING_COPY.menu, holds: `All ${plural(questions.length, "question")}, ${answered.toLocaleString("en-US")} with an answer, each as it stands now, in boxes to edit and upload back.` },
     };
-  // D-565: the buyer's copy holds every answer with words, approved or not, and says beside each whether it is approved.
+  // D-565: the review copy holds every answer with words, approved or not, and says beside each whether it is approved.
   const written = questions.filter((q) => { const a = latest.get(q.requirement_id); return !!a && hasWords(a); });
-  if (!written.length) return { ok: false, error: "No question on this RFP has an answer yet, so there is nothing for the buyer's copy." };
+  if (!written.length) return { ok: false, error: "No question on this RFP has an answer yet, so there is nothing for the review copy." };
   const approved = written.filter((q) => isApprovedStatus(latest.get(q.requirement_id)?.status)).length;
   return {
     ok: true,
-    copy: { href: `${base}/export/word?copy=approved`, label: "Review copy in Word, with approval marked", holds: `${plural(written.length, "answer")} of ${questions.length.toLocaleString("en-US")}, ${approved.toLocaleString("en-US")} of them approved, in requirement order with sources and checks. Each answer says if it is approved; questions with no answer yet are listed at the end.` },
+    copy: { href: `${base}/export/word?copy=approved`, label: REVIEW_COPY.menu, holds: `${plural(written.length, "answer")} of ${questions.length.toLocaleString("en-US")}, ${approved.toLocaleString("en-US")} of them approved, in requirement order with sources and checks. Each answer says if it is approved; questions with no answer yet are listed at the end.` },
   };
 }
