@@ -11,6 +11,7 @@ import { outWith, scopeIds, sectionsOut, wordDeskOn, wordNotes } from "./word-ou
 const answer = (requirement_id: string, notes: DocumentNote[] = []): DocumentAnswer => ({
   kind: "answer",
   requirement_id,
+  file: "none",
   label: requirement_id,
   question: `Question ${requirement_id}`,
   answer_only: false,

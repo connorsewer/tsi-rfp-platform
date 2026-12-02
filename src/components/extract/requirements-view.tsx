@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FacetMenu } from "@/components/tsi/facet-menu";
+import { bareName, chipName } from "@/lib/format/file-name";
 import { usePhone } from "@/components/tsi/use-phone";
 import { activatable, typingIn } from "@/components/library/keys";
 import { useKeys } from "@/components/shell/keymap";
@@ -34,7 +35,7 @@ import { FindField, ListToolbar, MoreOnly } from "@/components/tsi/list-toolbar"
 import { MatrixInMore } from "@/components/matrix/matrix-in-more";
 import { RowTick } from "./row-tick";
 import { fadeMask, useTabStrip } from "@/components/rfp/use-tab-strip";
-import { byExpert, CHECKS, expertKey, GATE_FILTERS, gateOrigin, isGate, NO_FILE, notSent, NO_OWNER, PLAN_VIEW_WORDS, PLAN_VIEWS, planCounts, planPreset, planViewOf, rowMatches, type GateFilter, type PlanView } from "@/lib/extract/row-filter";
+import { byExpert, CHECKS, expertKey, GATE_FILTERS, gateOrigin, isGate, NO_FILE, NO_FILE_WORDS, notSent, NO_OWNER, PLAN_VIEW_WORDS, PLAN_VIEWS, planCounts, planPreset, planViewOf, rowMatches, type GateFilter, type PlanView } from "@/lib/extract/row-filter";
 import { Table, TableBody, TableCell, TableGroupRow, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
@@ -174,13 +175,6 @@ const responseWord = (v: string) => (v === "yes_no" ? "Yes or no" : label(v));
 const WORDS_VALUES = ["changed", "not_changed"] as const;
 const WORDS_WORDS: Record<(typeof WORDS_VALUES)[number], string> = { changed: "Changed by a person", not_changed: "Not changed" };
 
-/** D-393: a file's name as a row says it, without ".pdf" or ".docx". */
-const bareName = (name: string) => name.replace(/\.(pdf|docx?|xlsx?|csv|txt|rtf|pptx?)$/i, "");
-/** D-393: a file's name on the File chip, cut from the front so its end ("REVISED 11-2", "Addendum 2") stays and the toolbar's acts keep their room. */
-const chipName = (name: string, most = 24) => {
-  const bare = bareName(name);
-  return bare.length <= most ? bare : `…${bare.slice(-(most - 1)).trimStart()}`;
-};
 
 
 const PARAMS = {
@@ -686,7 +680,7 @@ export function RequirementsView({
 
   const f = data.facts;
   const fileOptions = [...data.reads.map((r) => r.package_item_id), ...(data.rows.some((r) => !r.file) ? [NO_FILE] : [])];
-  const fileName = (v: string) => (v === NO_FILE ? "Added by hand" : (data.reads.find((r) => r.package_item_id === v)?.name ?? "Other file"));
+  const fileName = (v: string) => (v === NO_FILE ? NO_FILE_WORDS : (data.reads.find((r) => r.package_item_id === v)?.name ?? "Other file"));
   const fileCount = (v: string) => data.rows.filter((r) => r.kind !== "heading" && (v === NO_FILE ? !r.file : r.file === v)).length;
   const narrowed = p.file ? (data.reads.find((r) => r.package_item_id === p.file) ?? null) : null;
   const activeRow = data.rows.find((r) => r.id === active) ?? null;
