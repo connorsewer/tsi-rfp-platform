@@ -1,0 +1,77 @@
+{
+ "key": "f9d2fc158b67f5f7fd8ada8c32a877c6",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08804a4fe42187f1006b103044a6ec87d2a2c5562b0544c82d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08804a4fe42187f1006b103044a6ec87d2a2c5562b0544c82d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08804a4fe42187f1006b103044a6ec87d2a2c5562b0544c82d",
+   "delta": "Information security is Section 3 on the Cedar Plains Document. It is not marked ready for review. Three of its four answers are drafted; the breach-notification answer is missing. [[⟨id:32⟩]][[/rfps/⟨id:6⟩/drafting/document]]\n\nA writer or super admin can mark the section ready on Document. I do not know where that control is on the page. [[/rfps/⟨id:6⟩/drafting/document]]\n\nUse the **Document** button below to go to Section 3."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08804a4fe42187f1006b103044a6ec87d2a2c5562b0544c82d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08804a4fe42187f1006b103044a6ec87d2a2c5562b0544c82d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12647,
+     "noCache": 3,
+     "cacheRead": 12436,
+     "cacheWrite": 208
+    },
+    "outputTokens": {
+     "total": 171,
+     "text": 171,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12647,
+     "input_tokens_details": {
+      "cache_write_tokens": 208,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 208
+      },
+      "cached_tokens": 12436
+     },
+     "output_tokens": 171,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12818
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08804a4fe42187f1006b1030429d0c87d2818028b3b3c08e9d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
