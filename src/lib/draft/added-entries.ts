@@ -34,7 +34,7 @@ function unusable(item: ItemRow | undefined): string | null {
 export type AddedEntries = { ok: true; items: ItemRow[] } | { ok: false; why: string };
 
 /**
- * The entries, in the order given and without repeats, or the first one drafting cannot use and why. An entry
+ * The entries, in the order given and without repeats, or every one drafting cannot use and why. An entry
  * of another TSI company (D-202) is refused as retrieval would leave it out, so a person's pick never puts another
  * company's words under the bidder's name.
  */
@@ -48,13 +48,15 @@ export function addedEntries(db: Db, rfp_id: string, entry_ids: readonly string[
   // as neutral. Another line of TSI's own business stays open, since a person chose it; retrieval leaves those out for relevance.
   const inScope = scope && rows.size ? allowedIds(db, scope.sharedIfNeutral ? { lob: scope.lob, excludeLob: scope.excludeLob, sharedIfNeutral: true } : { excludeLob: scope.excludeLob }) : null;
   const items: ItemRow[] = [];
+  const bad: string[] = [];
   for (const id of ids) {
     const item = rows.get(id);
     const why = unusable(item) ?? (inScope && scope && !inScope.has(id) ? `is not one a ${scope.bidder === "TSI" ? "TSI" : COMPANY[scope.bidder]} bid drafts from` : null);
-    if (why) return { ok: false, why: `The library entry ${id} ${why}.` };
-    items.push(item!);
+    if (why) bad.push(`The library entry ${id} ${why}.`);
+    else items.push(item!);
   }
-  return { ok: true, items };
+  // Every entry that can't be used, in one refusal, so the person fixes them at once.
+  return bad.length ? { ok: false, why: bad.join(" ") } : { ok: true, items };
 }
 
 const hitOf = (i: ItemRow): SearchHit => ({
