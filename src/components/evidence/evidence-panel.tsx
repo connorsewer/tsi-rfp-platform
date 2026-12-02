@@ -522,6 +522,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
               <div className="flex flex-wrap items-center gap-2">
                 <TrustChip status={i.trust_status} />
                 <Tag>{i.outside?.tag ?? "Library entry"}</Tag>
+                {i.outside?.taken_back && <Tag>Taken back</Tag>}
                 {i.restricted && <Tag>Restricted</Tag>}
               </div>
               <p className="text-title-sm font-semibold break-words">{i.title}</p>
