@@ -1,5 +1,8 @@
 import { eq } from "drizzle-orm";
-import { rfp_opportunities } from "@/lib/domain/schema";
+import type { Db } from "@/lib/domain/db";
+import { departments, rfp_opportunities } from "@/lib/domain/schema";
+import { gateGroupWords } from "@/lib/extract/expert-groups";
+import { departmentWords } from "@/lib/people/departments";
 import { listedGate } from "@/lib/extract/gateable";
 import { requirementsView, type ArtifactView, type CitationRef, type RequirementView } from "@/lib/extract/requirements-view";
 import { COVERAGE_LEVELS } from "@/lib/library/coverage-words";
@@ -54,8 +57,23 @@ const LEFT_OFF_SHOWN = 50;
 /** Where the package says it: the file's name and place, and the words quoted. Both are the buyer's. */
 const cite = (c: CitationRef) => ({ where: outside("buyer_file", c.label), excerpt: outside("buyer_file", c.excerpt) });
 
+/**
+ * D-584: a gate's group as the Gate column says it: the one a person chose (with who and when), or Signet's suggestion,
+ * marked suggested. `gate_set_group` changes it.
+ */
+type GroupOf = (r: RequirementView) => { name: string; state: "chosen" | "archived" | "suggested"; by?: string; at?: string } | null;
+function groupReader(db: Db): GroupOf {
+  const words = departmentWords(db);
+  const keys = new Map(db.select({ id: departments.department_id, key: departments.key }).from(departments).all().map((d) => [d.id, d.key] as const));
+  return (r) => {
+    if (!r.gate || r.gate.disposition === "not_a_gate") return null;
+    const g = gateGroupWords(r, words, (id) => keys.get(id));
+    return { ...g, ...(r.gate.group?.by && { by: r.gate.group.by }), ...(r.gate.group?.at && { at: r.gate.group.at }) };
+  };
+}
+
 /** A row as the table lists it, its words clipped as a row shows them. */
-function row(r: RequirementView, lines: Lines) {
+function row(r: RequirementView, lines: Lines, groupOf: GroupOf) {
   if (r.kind === "heading") return { id: r.id, heading: lines.line(r.id, r.text), level: r.heading_level, goes: goes(r.goes), ...prints(r.prints) };
   return {
     id: r.id,
@@ -69,8 +87,8 @@ function row(r: RequirementView, lines: Lines) {
     gate: r.gate
       ? r.gate.made_by
         ? // D-209: a gate a person made carries no suggestion.
-          { id: r.gate.gate_id, category: r.gate.category, made_by: r.gate.made_by.name, decided: r.gate.disposition, by: r.gate.decided_by }
-        : { id: r.gate.gate_id, category: r.gate.category, suggested: r.gate.classification, decided: r.gate.disposition, by: r.gate.decided_by }
+          { id: r.gate.gate_id, department: groupOf(r), made_by: r.gate.made_by.name, decided: r.gate.disposition, by: r.gate.decided_by }
+        : { id: r.gate.gate_id, department: groupOf(r), signet_reason: r.gate.signet_reason && outside("buyer_file", r.gate.signet_reason), suggested: r.gate.classification, decided: r.gate.disposition, by: r.gate.decided_by }
       : null,
     library: r.library?.level ?? null,
     // D-205: who writes a question (owner_assign_rows).
@@ -92,7 +110,7 @@ function row(r: RequirementView, lines: Lines) {
 const WORDS_FILTER = ["changed", "not_changed"] as const;
 
 /** A row opened: its words in full, where the package says it, the library's best answer, and its gate. */
-function opened(r: RequirementView, lines: Lines) {
+function opened(r: RequirementView, lines: Lines, groupOf: GroupOf) {
   const g = r.gate;
   return {
     id: r.id,
@@ -127,7 +145,9 @@ function opened(r: RequirementView, lines: Lines) {
     gate: g
       ? {
           id: g.gate_id,
-          category: g.category,
+          // D-584: the department that answers the gate; Signet's own words for it are a reason, never a category.
+          department: groupOf(r),
+          ...(g.signet_reason && { signet_reason: outside("buyer_file", g.signet_reason) }),
           // D-209: a gate a person made carries who made it, and no suggestion; one nobody has decided can come off (gate_remove).
           ...(g.made_by
             ? { made_by: g.made_by.name, made_at: g.made_by.at, made_by_routing: g.made_by.via === "owner", can_be_taken_off: g.removable }
@@ -239,6 +259,7 @@ export const requirementsPageView = defineView({
     const { rfp_id } = params;
     if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return null;
     const data = requirementsView(db, rfp_id);
+    const groupOf = groupReader(db);
     const lines = rfpLines(db, rfp_id);
     const want = search.get("filter");
     const filter = FILTERS.find((f) => f === want) ?? "all";
@@ -314,7 +335,7 @@ export const requirementsPageView = defineView({
         ? { forms_and_exhibits: data.artifacts.map(form) }
         : filter === "removed" || filter === "left_off"
           ? {}
-          : { search: { kind, mandatory, library, ...(changed && { words: changed }), q: words.join(" ") || null }, shown: matches.length, rows: matches.map((r) => row(r, lines)), open: open ? opened(open, lines) : null }),
+          : { search: { kind, mandatory, library, ...(changed && { words: changed }), q: words.join(" ") || null }, shown: matches.length, rows: matches.map((r) => row(r, lines, groupOf)), open: open ? opened(open, lines, groupOf) : null }),
     };
   },
 });

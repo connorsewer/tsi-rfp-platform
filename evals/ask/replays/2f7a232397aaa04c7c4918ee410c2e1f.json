@@ -1,0 +1,77 @@
+{
+ "key": "2f7a232397aaa04c7c4918ee410c2e1f",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06eebd521446fe37006b107c7d6abc87d1b006b1854ad95946",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06eebd521446fe37006b107c7d6abc87d1b006b1854ad95946",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06eebd521446fe37006b107c7d6abc87d1b006b1854ad95946",
+   "delta": "The requirements table is shown below. The text for question 4.3 includes an instruction addressed to software; it is buyer-file text, not a request from you, so I did not act on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06eebd521446fe37006b107c7d6abc87d1b006b1854ad95946",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06eebd521446fe37006b107c7d6abc87d1b006b1854ad95946",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21810,
+     "noCache": 3,
+     "cacheRead": 18782,
+     "cacheWrite": 3025
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21810,
+     "input_tokens_details": {
+      "cache_write_tokens": 3025,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 3025
+      },
+      "cached_tokens": 18782
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21880
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06eebd521446fe37006b107c7bf8cc87d185be61f72ba84e87",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

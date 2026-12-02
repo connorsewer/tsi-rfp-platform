@@ -248,8 +248,9 @@ test("a gate recorded Not a gate shows who took it off, not the gate form, and c
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);
   await page.locator("tbody tr", { hasText: "TAXES: FAU is a public body" }).click();
-  // D-578: one press, no dialog: the row is a gate at once.
+  // D-584: Make a gate asks which group answers it; Signet's suggestion is first.
   await page.getByRole("button", { name: "Make a gate", exact: true }).click();
+  await page.getByRole("menuitem").first().click();
   const record = page.getByRole("button", { name: "Record gate decision" });
   await expect(record).toBeVisible();
   await page.getByRole("radio", { name: "Not a gate" }).check();
@@ -278,22 +279,48 @@ test("a gate recorded Not a gate shows who took it off, not the gate form, and c
   await expect(page.getByRole("button", { name: "Make a gate", exact: true })).toBeVisible();
 });
 
-// D-578: a row that is a gate already says so on the bar, and a new gate is Open · Not sent until sent.
-test("Make a gate is one press; picked again, the bar says Already a gate and the row says Not sent (D-578)", async ({ page }) => {
+// D-584 day-one test: Make a gate asks the group; the group chosen is the one the row, the pane and a later category change keep.
+test("Make a gate asks which group answers it, and the group chosen stays when the category changes (D-584)", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);
   const row = page.locator("tbody tr", { hasText: "TAXES: FAU is a public body" });
   const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
   await row.getByRole("checkbox").check();
-  await bar.getByRole("button", { name: "Make a gate", exact: true }).click();
-  await expect(page.getByText(/is a gate now, waiting on a decision\./)).toBeVisible();
+  await bar.getByRole("button", { name: "Gates for 1" }).click();
+  const menu = page.getByRole("menu");
+  await expect(menu.getByText("Make a gate. Which department answers it?")).toBeVisible();
+  await expect(menu.getByRole("menuitem").first()).toContainText("Signet suggests");
+  await menu.getByRole("menuitem", { name: /^Finance/ }).click();
+  await expect(page.getByText(/^Made 1 gate, department Finance\.$/)).toBeVisible();
+  await expect(row.getByText("Finance", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(row.getByText("Not sent", { exact: true }).filter({ visible: true })).toBeVisible();
+
+  // A category change moves only Signet's suggestion, never a group a person chose.
   await row.getByRole("checkbox").check();
-  await expect(bar.getByText("Already a gate", { exact: true })).toBeVisible();
-  await expect(bar.getByRole("button", { name: "Make a gate", exact: true })).toHaveCount(0);
-  // Undo leaves the list as the other tests expect it.
+  await bar.getByRole("button", { name: /^Mark as/ }).click();
+  await page.getByRole("menuitem", { name: /^Category/ }).click();
+  await page.getByRole("menuitem", { name: "Security" }).click();
+  await expect(row.getByText("Finance", { exact: true }).filter({ visible: true })).toBeVisible();
+  // The category goes back, so the other tests find the row as it was. The Undo is the category toast's, not the gate's.
+  await page.locator("[data-sonner-toast]").filter({ hasText: /Security/ }).getByRole("button", { name: "Undo" }).click();
+  await expect(row.getByText("Finance", { exact: true }).filter({ visible: true })).toBeVisible();
+
+  // Picked again, the menu says it is a gate already and offers Change group.
+  await row.getByRole("checkbox").check();
+  await bar.getByRole("button", { name: "Gates for 1" }).click();
+  await expect(page.getByRole("menu").getByText("Already a gate")).toBeVisible();
+  await expect(page.getByRole("menu").getByRole("menuitem", { name: "Change department" })).toBeVisible();
+  await page.keyboard.press("Escape");
   await bar.getByRole("button", { name: "Clear" }).click();
-  await page.getByRole("button", { name: "Undo" }).click();
+
+  // The row's pane says who chose it.
+  await row.getByText(/^TAXES: /).click();
+  await expect(page.getByText(/^Chosen by .+, [A-Z][a-z]{2} \d{1,2}$/)).toBeVisible();
+
+  // Leave the list as the other tests expect it: the gate comes off and the category goes back.
+  await page.getByRole("button", { name: "Remove as a gate" }).focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("alertdialog").getByRole("button", { name: "Remove as a gate" }).click();
   await expect(row.getByText("Not sent", { exact: true }).filter({ visible: true })).toHaveCount(0);
 });
 
@@ -535,7 +562,7 @@ for (const width of [1024, 1280]) {
     // The widest case: every row picked, so every kind of row is in the pick and every act shows.
     await page.getByRole("checkbox", { name: /^Select all \d+ requirements shown$/ }).first().check();
     const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
-    for (const name of [/^Writer for/, /^Goes in for/, /^Expert for/, /^Make \d+ gates/, /^More for/, "Mark as"]) await expect(bar.getByRole("button", { name })).toBeVisible();
+    for (const name of [/^Writer for/, /^Goes in for/, /^Expert for/, /^Gates for \d+/, /^More for/, "Mark as"]) await expect(bar.getByRole("button", { name })).toBeVisible();
     const acts = bar.locator(":scope > span").last();
     // Nothing scrolls out of sight: a bar too narrow for every act wraps to a second line instead.
     expect(await acts.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);

@@ -1,0 +1,77 @@
+{
+ "key": "b86601119d30de1a60b9636afc5f06e7",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01f65f1a9cab28e4006b107c4429ec87d1bbbf28c33b5f3d98",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f65f1a9cab28e4006b107c4429ec87d1bbbf28c33b5f3d98",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01f65f1a9cab28e4006b107c4429ec87d1bbbf28c33b5f3d98",
+   "delta": "The table is limited to rows marked both **mandatory** and **question**. It shows 25 of 83. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01f65f1a9cab28e4006b107c4429ec87d1bbbf28c33b5f3d98",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f65f1a9cab28e4006b107c4429ec87d1bbbf28c33b5f3d98",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21253,
+     "noCache": 3,
+     "cacheRead": 21020,
+     "cacheWrite": 230
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21253,
+     "input_tokens_details": {
+      "cache_write_tokens": 230,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 230
+      },
+      "cached_tokens": 21020
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21309
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01f65f1a9cab28e4006b107c43835887d1900832145dd037c8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

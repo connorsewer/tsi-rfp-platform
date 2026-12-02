@@ -447,6 +447,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-573 | 2026-11-24 | The response outline is stored: deliverables and outline items, an outline read from the rows until the first change, one step of changes with one Undo; the Word body prints from the outline | here | Connor 11-23 (response outline, stage 3); builds on D-567, D-298 |
 | D-576 | 2026-11-24 | Never as a Library check cycle: an entry or fact that does not change has no next check and leaves every due list; one first check still counts; Undo and Ask set it back | here | Nikki via Connor (bid support); amends D-554, D-101 |
 | D-577 | 2026-11-24 | A join has no length rule; the 8,000-character cap is only for words a person types | here | Joana via Connor (bid fix); amends D-538 |
+| D-584 | 2026-11-30 | A gate has one group, a department on People, chosen by a person when the gate is made (Make a gate asks again) and stored on the gate; with none chosen every screen shows Signet's suggestion, marked suggested; a category or Expert change never moves a chosen group | here | Nikki via Connor (bid fix, trust in gates); amends D-578 |
 | D-578 | 2026-11-24 | Gates route one way, from the row: its Expert, else the department its category suggests; the row's category is the one category a gate has, shown in the gates export and set on many rows in Mark as; gate_set_category retired | here | Nikki, UT El Paso (bid fix); Connor 11-24; replaces the Category part of D-209 |
 | D-571 | 2026-11-23 | A row read from several passages starts each numbered or bulleted passage on its own line, number kept | here | Joana, UCLA (feedback 11-18); amends D-407, follows D-350 |
 | D-580 | 2026-11-25 | Ask deletes a fact (`fact_delete`), a do act with Undo; the page's Delete fact runs the same definition | here | MCP parity (D-568); planned by D-539, builds on D-574 |
@@ -3733,6 +3734,8 @@ Nikki, Maryland toll RFP: she joined heading rows and moved text only so the dra
 
 ## D-578 · 2026-11-24 · Gates route one way, from the row, and show the category a person chose
 
+- **Amended by D-584:** Make a gate asks for the group again, and the group is stored on the gate; the row's Expert and category only make Signet's suggestion.
+
 - **Why.** Nikki (UT El Paso, 11-24): making a gate asked for a category from a long list, Signet's gates carried a different, free-text category, and the gates export put a gate she set to Other under Compliance and legal. Four inputs decided where a gate went: the dialog's category, Signet's `gate_category`, the expert suggested from the row, and the export group from the gate category before the row's. With 296 gates, the person who sends them needs the file to show the category Nikki chose.
 - **One route.** A gate goes to its row's Expert when a person chose one (a person or a department); else Signet's suggested expert from the row's subject and words; else the department the row's category suggests (`expertGroup(row category)`). The Send pre-pick, the export Group, Ask's gate asks and the row's "Goes to" line all read it. Signet's gates and a person's gates route the same way.
 - **One category.** The row's category is a gate's category. Make a gate is one press and takes no category; the gate panel's category menu and `gate_set_category` are retired (old events keep their reverser). `gate_category` stays as data, Signet's reason line only; no routing path reads it (a guard test). Facts that can be proposed on a gate follow the row's category.
@@ -3871,6 +3874,19 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
 - **Old edits.** A level set before this change carries no mark, so it takes effect when a person sets or confirms it once more. A numbered heading after a marked one (3.3 to 3.7 after 3.2) joins it at its level as its sibling, so one heading set again is enough for a run of numbered siblings. A re-read keeps a marked row, as it keeps every row a person edited.
 - **Amends D-250:** a File upload question read from the buyer's spreadsheet leaves the Word files.
 - **Not in this change.** The workbook reader still keeps a formula's text in an ID cell ("=A11+0.01"); it shows on Requirements, not in the proposal. Changing the reader changes every workbook read, so it is its own change.
+
+## D-584 · 2026-11-30 · A gate has one group, chosen by a person
+
+Nikki (via Connor, 11-30): the gates report showed categories that were not the list she assigns from, and Make a gate no longer asked for a group. Seven inputs each said where a gate goes (row category, the export's five groups, People's departments, the row's Expert, Who confirms, a department send, Signet's own text), and screens read different ones. Plan and findings: the gates trust plan of 11-30, reviewed by Code and Design.
+
+- **One field.** `requirement_gates.department_id`, with who set it and when, holds the group a person chose: a department on People. Only a person writes it. Signet never does, and Read again keeps a row whose gate group a person chose.
+- **Make a gate asks.** "Gates for N" on the selection bar, and Make a gate on the row, list the groups with Signet's suggestion first. For rows with different suggestions the first item is "Signet's suggestion for each". Pressing a group is the person's choice and is stored. Change group and Remove gates are in the same menu. One Undo.
+- **Suggestion.** With no group chosen, `suggestedGroup()` gives the department chosen as the row's Expert (by key), else the group the row's category suggests. It always shows as suggested: "Suggested: IT" on the page, "IT (suggested)" in the export. It is the only reader of the row's category for gate routing.
+- **Archived.** A gate keeps an archived group by name, marked archived. The menu lists only active departments.
+- **Never blocks a bid (D-545).** A gate with no group is decided, sent and exported like any other.
+- **Ask.** `gate_add` takes an optional group; `gate_set_group` sets or clears it for many gates, reversed by Undo this turn.
+- **The word (Connor, 12-02).** Screens, toasts, the gates file and Ask say "Department", never "Group". Code names (`gate_set_group`, `gateGroup`) stay.
+- **Later PRs.** Send dialog box "Also make Finance the group"; the export filter lists every department on People; one word (Group or Department) everywhere after Nikki answers.
 
 ## D-588 · 2026-12-01 · No client file's imports reach server code, checked before the build
 - **Why.** On #1223 a library file a browser page used started importing a file that reads the database. Typecheck, lint, the unit tests and eval:ci all passed, so check:push passed; only CI's Next build failed, after about 15 minutes of other checks.
