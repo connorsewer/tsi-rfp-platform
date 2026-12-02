@@ -153,6 +153,8 @@ export function DocumentView({
   // D-590: one file's questions, as the Requirements File menu names it. The page-wide count, Draft all, Approve N clean and Word keep the whole RFP.
   // Not shallow: Needs you's order and open card are built on the server for the file shown.
   const [fileParam, setFile] = useQueryState("file", { shallow: false });
+  // An open answer from another file leaves the URL with the file it came from (Code SHOULD).
+  const [, setOpen] = useQueryState("a");
   const file = chosenFile(files, fileParam);
   const page = useMemo(() => (file ? sectionsOfFile(sections, file) : sections), [sections, file]);
   // A section's hand-off (Mark ready, its count of answers left, Approve its clean answers) is the whole section's, whichever file shows.
@@ -265,7 +267,10 @@ export function DocumentView({
             labelFor={(v) => files.find((f) => f.id === v)?.name ?? v}
             faceFor={(v) => chipName(files.find((f) => f.id === v)?.name ?? v)}
             count={(v) => files.find((f) => f.id === v)?.questions ?? 0}
-            onChange={(v) => void setFile(v)}
+            onChange={(v) => {
+              void setOpen(null);
+              void setFile(v);
+            }}
           />
         )}
         {!print && marks && outline && (
