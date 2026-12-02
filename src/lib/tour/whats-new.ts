@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-12-02", place: "Ask", text: "When you ask Signet to use library content in an answer, such as a reference or a system you name, it now finds the entry and uses it in the new words. You still accept or reject the new words.", topic: "revise", ...writers },
   { date: "2026-12-02", place: "Library", text: "From RFPs says in one sentence what it lists: answers from bids whose receipt is recorded, and answers experts sent. When it is empty, it names the bid whose receipt is waiting.", topic: "library-from-rfps", ...writers },
   { date: "2026-12-01", place: "Submit › Export", text: "The review copy moved to a card called For the team, beside the working copy. For the buyer now holds only the files the buyer gets, with the branded proposal first.", topic: "export", ...writers },
   { date: "2026-12-01", place: "Requirements", text: "A row now has one name everywhere, in Ask and in downloaded files too. A row with no number is #69, and a row added beside it is #69a. A heading is named by its number and title, such as 2.3 Contractor Duties.", topic: "requirements", ...writers },

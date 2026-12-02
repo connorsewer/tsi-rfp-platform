@@ -4,7 +4,7 @@ import { runAction } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
 import { SpendCeilingError, type AiGateway, type AiRunResult, type AiTask, type GenerateOptions, type JudgeResult } from "@/lib/ai-gateway/contracts";
-import { propose } from "@/lib/changes/proposed";
+import { decideProposed, propose } from "@/lib/changes/proposed";
 import { chargeOf, chargeTo, currentCharge } from "@/lib/domain/charge";
 import { openDb } from "@/lib/domain/db";
 import { ai_runs, content_items, proposed_changes, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
@@ -239,5 +239,64 @@ describe("answer_revise, the act", () => {
       expect(rows().find((c) => c.proposed_change_id === change_id)!.decision).toBe("pending");
     }
     expect(drafter.calls.length).toBe(before);
+  });
+});
+
+describe("a rewrite drawn on library entries the person points to (D-589)", () => {
+  beforeEach(() => {
+    vi.stubEnv("ASK", "on");
+    vi.stubEnv("CSP", "enforce");
+    vi.stubEnv("ASK_ACTS", "on");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  const EPIC = "TSI exchanges placement and payment files with Epic and Cerner patient accounting systems.";
+  /** An entry added after the answer was drafted, so its frozen sources never held it. */
+  const later = (db: ReturnType<typeof openDb>, trust_status = "imported_unreviewed") =>
+    db
+      .insert(content_items)
+      .values({ title: "Which patient accounting systems do you work with?", content_type: "atomic_answer", content_text_or_reference: EPIC, content_hash: contentHash("epic", EPIC), trust_status, line_of_business_tags: ["HEALTHCARE"], domain_tags: [], origin: "responsive_export", usage_count: 1 } as never)
+      .returning()
+      .get();
+  const read = (input: unknown) => ((input as { retrieved_sources?: Array<{ source_object_id: string }> }).retrieved_sources ?? []).map((s) => s.source_object_id);
+
+  it("drafts from the entry beside the answer's own sources, and accepting keeps its citation", async () => {
+    const { db, rfp_id, requirement_id, rows, versions, drafter } = await seed([`${V1} ${EPIC}`]);
+    const own = versions()[0].source_content_item_ids;
+    const epic = later(db);
+    const r = await runAction(REGISTRY.answer_revise, neil, { rfp_id, requirement_id, note: "Add the Epic and Cerner content.", entry_ids: [epic.content_item_id] }, { db, gateway: drafter.gateway });
+    expect(r).toMatchObject({ proposed: { label: "3.2" } });
+    // The entry is read first, and the answer's own sources still are.
+    expect(read(drafter.calls.at(-1)!.input)).toEqual([epic.content_item_id, ...own]);
+    const change = rows()[0];
+    expect(change.provenance?.source_content_item_ids).toContain(epic.content_item_id);
+    decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "neil.brooks", rfp_id });
+    const v2 = versions().find((v) => v.version === 2)!;
+    expect(v2.retrieval_snapshot_id).toBe(change.provenance?.retrieval_snapshot_id);
+    expect(v2.retrieval_snapshot_id).not.toBe(versions()[0].retrieval_snapshot_id);
+    expect(v2.source_content_item_ids).toContain(epic.content_item_id);
+  });
+
+  it("refuses an entry drafting cannot use, before any model call", async () => {
+    const { db, rfp_id, requirement_id, rows, drafter } = await seed(["Never drawn."]);
+    const before = drafter.calls.length;
+    const rejected = later(db, "rejected");
+    expect(await runAction(REGISTRY.answer_revise, neil, { rfp_id, requirement_id, note: "Use it.", entry_ids: [rejected.content_item_id] }, { db, gateway: drafter.gateway })).toMatchObject({
+      ok: false,
+      message: `The library entry ${rejected.content_item_id} is rejected, so drafting does not use it.`,
+    });
+    expect(await runAction(REGISTRY.answer_revise, neil, { rfp_id, requirement_id, note: "Use it.", entry_ids: ["no-such-entry"] }, { db, gateway: drafter.gateway })).toMatchObject({ ok: false, message: "The library entry no-such-entry is not in the library." });
+    expect(drafter.calls.length).toBe(before);
+    expect(rows()).toEqual([]);
+  });
+
+  it("redoes a moved-on rewrite with the entries it was drawn on", async () => {
+    const { db, rfp_id, requirement_id, rows, versions, drafter } = await seed([`${V1} ${EPIC}`, `Redrawn. ${EPIC}`]);
+    const epic = later(db);
+    await runAction(REGISTRY.answer_revise, neil, { rfp_id, requirement_id, note: "Add the Epic content.", entry_ids: [epic.content_item_id] }, { db, gateway: drafter.gateway });
+    editResponse(db, { response_item_id: versions()[0].response_item_id, response_text: `# Security\n\n${V1}`, actor_id: "nikki.parker" });
+    const r = await runAction(REGISTRY.answer_redo, neil, { rfp_id, change_id: rows()[0].proposed_change_id }, { db, gateway: drafter.gateway });
+    expect(r).toMatchObject({ proposed: { label: "3.2" } });
+    expect(read(drafter.calls.at(-1)!.input)[0]).toBe(epic.content_item_id);
   });
 });
