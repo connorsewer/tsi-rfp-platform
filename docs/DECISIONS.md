@@ -456,6 +456,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-586 | 2026-12-01 | Signet plugins for Claude and ChatGPT: one MCP core, thin packages in their own repo, skills built from the app's sources and `docs/plugins/rules/` | here | Connor 12-01; builds on D-079, D-103, D-189 |
 | D-587 | 2026-12-01 | A heading level a person sets beats the outline's guesses; a File upload row from the buyer's spreadsheet stays out of Word; the 1.10 number repair works per file | here | Nikki, CommonSpirit (bid fix); amends D-250 |
 | D-588 | 2026-12-01 | No client file's imports reach server code: a guard test walks the chain from every "use client" file, so check:push catches what only the Next build saw | here | CI gap on #1223 |
+| D-592 | 2026-12-02 | A spreadsheet form table with labels side by side is one question per label, each with the cell beside it; a row never takes another sheet's cell | here | CommonSpirit bid fix (Joana, 12-02) |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3873,4 +3874,13 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
 - **The check.** `src/lib/shell/client-imports.ts` starts at every file marked "use client" and follows what the bundler keeps (value imports, `export ... from`, side-effect imports, `import()`), not type-only imports and not into a "use server" file (the browser gets only a reference to an action). A chain that reaches a Node module (`node:fs`, `crypto`, any built-in) or a server-only package (`server-only`, `next/headers`, `better-sqlite3`, `drizzle-orm/better-sqlite3`) is a break; it names the shortest chain, file by file. Packages in node_modules are not walked.
 - **Where it runs.** As a guard test (`client-imports.test.ts`), so `npm run check:push`, CI's unit job and any local `vitest run` run it, in about three seconds. No new script and no change to check:push.
 - **Proof.** On #1223's commit before its fix, it names 31 client files, each through `source-label.ts` → `list-confirm.ts` → `ingest/passages/store.ts`. On main it names none.
+- No migration, schema or prompt change.
+
+## D-592 · 2026-12-02 · A form table's labels are one question each, with the cell beside them
+- **Why.** Joana (2 Dec, CommonSpirit, Vendor Questions_Nov.26.xlsx): the vendor profile table on "Vendor Info & Instructions" puts two label and answer pairs on each row (label in A, answer in B, label in C, answer in D). Signet read each row as one question joining both labels, and gave it the cell in the same row of the other sheet ("Vendor Questions & Answers" D12 to D15). Her filled B12:B15 and D12:D15 came back as "Typed outside the answers".
+- **Form pairs.** `sheetForm` (`ingest/text/xlsx-form.ts`) finds a form table: rows next to each other where every word is a label or the buyer's placeholder ("[Vendor to Fill]", "<insert>", "____") in the cell to its right, sharing their label columns, with two or more labels side by side, or every answer cell marked. A questionnaire's "question | empty answer" rows are not a form, so `sheetLayout` reads them as before.
+- **Reader.** `xlsx-rows@3`: a form row with labels side by side is one passage per label and its cell ("Vendor Info & Instructions row 12, columns C and D"). Ids still hash `xlsx-rows@1`, so every other row keeps its id.
+- **Cell.** `answerSlotFor` (now `extract/answer-slot.ts`) gives a form pair's question the cell beside its label, with the file's checksum. A row takes a questionnaire cell only on its own sheet: the "the file has one layout" fallback now applies only to a bare "row 12" that names no sheet.
+- **Bring back.** A sheet with no questionnaire header is matched by the words of each row outside its answer columns (`matchSheet`), so a form's answers come back as proposed changes.
+- **Not in this change.** A cell a person sets on Edit carries no checksum, so the fill checks it against a questionnaire layout and leaves it out on a sheet that has none. A cell typed next to a label that is not an answer cell is still listed, never guessed.
 - No migration, schema or prompt change.
