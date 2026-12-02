@@ -4,6 +4,7 @@ import mammoth from "mammoth";
 import { checkZip, DOCX_LIMITS } from "../zip-guard";
 import { MAMMOTH_MAX_BYTES, readZipEntryText, stripHtml, topLevelBlocks, wordRunsToText } from "../text/docx";
 import { columnLetter, leftOutNote, openWorkbook, shownCells } from "../text/workbook";
+import { sheetForm, type FormPair } from "../text/xlsx-form";
 import { leadingLabel } from "./labels";
 import { countChars, type LayoutReader, type Passage, type PassageChoices, type PassageRead, type PassageShape, type PassageSpan, type PassageStyle } from "./types";
 
@@ -186,13 +187,18 @@ export function docxXmlPassages(xml: string): PassageRead {
   return read(out, countChars(wordRunsToText(body)), DOCX_READER);
 }
 
-/** @2 (D-461): only what Excel shows, with each row's dropdown choices. Ids still hash "xlsx-rows@1" (`idReaderOf`), so a row whose words did not change keeps its id. */
-export const XLSX_READER = "xlsx-rows@2";
+/**
+ * @2 (D-461): only what Excel shows, with each row's dropdown choices. @3 (D-592): a form row with labels side by
+ * side is one passage per label. Ids still hash "xlsx-rows@1" (`idReaderOf`), so a row whose words did not change keeps its id.
+ */
+export const XLSX_READER = "xlsx-rows@3";
 
 /**
  * One passage per row with words, as the bidder sees the workbook in Excel: hidden sheets, rows and
  * columns are left out and named in the read's note. Cells in column order with a tab between;
  * formulas as their text, never evaluated. A row's dropdowns ride on the passage as its choices.
+ * D-592: a row of a form table with two or more labels side by side (`sheetForm`) is one passage per
+ * label and the cell beside it, so each label is its own question.
  */
 export function xlsxReader(): LayoutReader {
   return {
@@ -203,6 +209,7 @@ export function xlsxReader(): LayoutReader {
       let source = 0;
       for (const sheet of wb.sheets) {
         const maxCol = sheet.columnCount;
+        const form = sideBySide(sheetForm(sheet));
         sheet.eachRow((row, rowNumber) => {
           const cells = shownCells(sheet, row).map((c) => ({ col: c.col, raw: c.text, text: clean(c.text) }));
           if (!cells.length) return;
@@ -212,6 +219,16 @@ export function xlsxReader(): LayoutReader {
             if (sheet.getColumn(col).hidden) continue;
             const options = wb.choices(sheet, rowNumber, col);
             if (options) choices.push({ column: columnLetter(col), options });
+          }
+          const pairs = form.get(rowNumber);
+          if (pairs) {
+            for (const pair of pairs) {
+              const own = cells.filter((c) => c.col === pair.label_col || c.col === pair.value_col);
+              const picks = choices.filter((c) => c.column === columnLetter(pair.value_col));
+              const where = `${sheet.name} row ${rowNumber}, columns ${columnLetter(pair.label_col)} and ${columnLetter(pair.value_col)}`;
+              out.push(passage("table_row", own.map((c) => c.text).join("\t"), where, { sheet: sheet.name, row: rowNumber, cols: own.map((c) => c.col) }, picks.length ? { choices: picks } : {}));
+            }
+            return;
           }
           const text = cells.map((c) => c.text).join("\t");
           const p = passage("table_row", text, `${sheet.name} row ${rowNumber}`, { sheet: sheet.name, row: rowNumber, cols: cells.map((c) => c.col) }, choices.length ? { choices } : {});
@@ -226,6 +243,14 @@ export function xlsxReader(): LayoutReader {
       return { ...read(out, source, XLSX_READER), left_out: leftOutNote(wb.left_out) };
     },
   };
+}
+
+/** The form rows with two or more labels side by side, by row: a row with one label is one question as it stands. */
+function sideBySide(pairs: FormPair[]): Map<number, FormPair[]> {
+  const byRow = new Map<number, FormPair[]>();
+  for (const p of pairs) byRow.set(p.row, [...(byRow.get(p.row) ?? []), p]);
+  for (const [row, ps] of byRow) if (ps.length < 2) byRow.delete(row);
+  return byRow;
 }
 
 const ID_CELL = /^([A-Za-z]{1,4}[-.]?)?\d{1,3}(\.\d{1,3}){0,5}[a-z]?[.)]?$/;

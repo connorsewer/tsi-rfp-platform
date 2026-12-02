@@ -50,11 +50,16 @@ const trimmed = (header: string[]) => {
   return h;
 };
 
-/** Null when the copy's sheet has no question column to match on, or the file that came back lost it. */
-export function matchSheet(ours: ExcelJS.Worksheet, theirs: ExcelJS.Worksheet): SheetMatch | null {
+/**
+ * Null when the copy's sheet has no question column to match on, or the file that came back lost it.
+ * D-592: a sheet with no questionnaire header (a form table) is matched by its rows' own words outside
+ * `answerCells`, the columns that hold answer cells there.
+ */
+export function matchSheet(ours: ExcelJS.Worksheet, theirs: ExcelJS.Worksheet, answerCells: ReadonlySet<number> = new Set()): SheetMatch | null {
   const a = sheetLayout(ours);
+  if (!a) return answerCells.size ? matchRows(ours, theirs, answerCells) : null;
   const b = sheetLayout(theirs);
-  if (!a || !b) return null;
+  if (!b) return null;
 
   // Columns: the same header is the same columns; otherwise each one by its header's words.
   const ha = trimmed(a.header);
@@ -122,10 +127,14 @@ export function matchSheet(ours: ExcelJS.Worksheet, theirs: ExcelJS.Worksheet): 
     if (t !== null && ![...placed.values()].includes(t)) placed.set(r, t);
   }
 
-  // A row between placed rows stands for the copy's row at the same distance from its nearest placed neighbour.
-  const anchors = [[a.header_row, b.header_row] as const, ...[...placed].map(([o, t]) => [o, t] as const)].sort((x, y) => x[1] - y[1]);
+  return { col, ourCol, row: (r) => placed.get(r) ?? null, ourRow: ourRowOf(placed, [[a.header_row, b.header_row]]) };
+}
+
+/** A row between placed rows stands for the copy's row at the same distance from its nearest placed neighbour. */
+function ourRowOf(placed: ReadonlyMap<number, number>, fixed: Array<readonly [number, number]>): (n: number) => number | null {
+  const anchors = [...fixed, ...[...placed].map(([o, t]) => [o, t] as const)].sort((x, y) => x[1] - y[1]);
   const fromTheirs = new Map([...placed].map(([o, t]) => [t, o]));
-  const ourRow = (n: number): number | null => {
+  return (n) => {
     if (fromTheirs.has(n)) return fromTheirs.get(n)!;
     const before = anchors.filter(([, t]) => t <= n).at(-1);
     const after = anchors.find(([, t]) => t > n);
@@ -133,6 +142,40 @@ export function matchSheet(ours: ExcelJS.Worksheet, theirs: ExcelJS.Worksheet): 
     // The copy's row there is a question that went elsewhere, or is not there at all: this row is new.
     return from < 1 || placed.has(from) ? null : from;
   };
+}
 
-  return { col, ourCol, row: (r) => placed.get(r) ?? null, ourRow };
+/**
+ * D-592: a sheet with no header to match columns by. Its columns are where they were; each row is placed by
+ * every word it holds outside the answer columns (a form's labels), where those words are on one row only.
+ * A row whose words repeat is placed only where it still is.
+ */
+function matchRows(ours: ExcelJS.Worksheet, theirs: ExcelJS.Worksheet, answers: ReadonlySet<number>): SheetMatch {
+  const keyOf = (sheet: ExcelJS.Worksheet, n: number) => {
+    const out: string[] = [];
+    for (let c = 1; c <= Math.max(ours.columnCount, theirs.columnCount); c++) {
+      if (answers.has(c)) continue;
+      const w = words(sheet, n, c);
+      if (w) out.push(`${c}:${w}`);
+    }
+    return out.join("\u0000");
+  };
+  const rowsOf = (sheet: ExcelJS.Worksheet) => {
+    const out = new Map<string, number[]>();
+    sheet.eachRow((_, n) => {
+      const k = keyOf(sheet, n);
+      if (k) out.set(k, [...(out.get(k) ?? []), n]);
+    });
+    return out;
+  };
+  const theirRows = rowsOf(theirs);
+  const placed = new Map<number, number>();
+  for (const [k, at] of rowsOf(ours)) {
+    const there = theirRows.get(k) ?? [];
+    for (const r of at) {
+      const t = at.length === 1 && there.length === 1 ? there[0] : there.includes(r) ? r : null;
+      if (t !== null) placed.set(r, t);
+    }
+  }
+  const same = (c: number) => c;
+  return { col: same, ourCol: same, row: (r) => placed.get(r) ?? null, ourRow: ourRowOf(placed, []) };
 }

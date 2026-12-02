@@ -7,7 +7,8 @@ import type { PassageClass } from "@/lib/ai-gateway/task-schemas";
 import { requirementClassifierTask } from "@/lib/ai-gateway/tasks/requirement-classifier";
 import { questionCheckerTask } from "@/lib/ai-gateway/tasks/question-checker";
 import { canStartExtraction } from "@/lib/ingest/portal-checklist";
-import { questionnaireLayout, type QuestionnaireLayout } from "@/lib/ingest/text/xlsx";
+import { sheetReading } from "@/lib/ingest/text/xlsx";
+import { answerSlotFor, NO_SHEETS, readsSheets, type SheetReading } from "./answer-slot";
 import { ensurePassages, passagesOf, type FileCoverage } from "@/lib/ingest/passages/store";
 import { isSpreadsheet, priorityOf, writeSourceReferences } from "./context";
 import { obligationPhrase, readsAsLeadIn } from "./obligation";
@@ -283,8 +284,8 @@ export async function decomposeRequirements(
       const s = starts.get(id);
       if (s && (!offList.has(s) || second.get(s) === "question")) groups.set(s, [...(groups.get(s) ?? []), id]);
     }
-    const layouts = await layoutsFor(db, item.package_item_id, item.name);
-    const cellsByPerson = layouts.length ? cellsSetByPeople(db, rfp_id) : new Set<string>();
+    const sheets = await sheetsFor(db, item.package_item_id, item.name);
+    const cellsByPerson = readsSheets(sheets) ? cellsSetByPeople(db, rfp_id) : new Set<string>();
     const rowOf = new Map<string, string>();
     // Places in the reading order are given here, in the file's order, so a kept row met again stands among the new ones.
     const plan: Array<{ start: string; ids: string[]; requirement_id: string; fresh: boolean; at: number; title?: { requirement_id: string; at: number; words: string; rest: string } }> = [];
@@ -301,8 +302,8 @@ export async function decomposeRequirements(
         }
         // D-451: a kept row with a cell takes its cell from this read of the spreadsheet, with this file's
         // checksum, so reading a file again is what lets its fill run after the file changed.
-        if (layouts.length) {
-          const slot = answerSlotFor([...ids.map((id) => byShort.get(id)!.locator), byShort.get(ids[0])!.label ?? ""], layouts, item.checksum);
+        if (readsSheets(sheets)) {
+          const slot = answerSlotFor(ids.map((id) => byShort.get(id)!), byShort.get(ids[0])!.label, sheets, item.checksum);
           const kept = db.select({ answer_slot: requirements.answer_slot }).from(requirements).where(eq(requirements.requirement_id, existing)).get();
           // A kept row this read finds no cell for loses its old one, so its fill never writes a stale cell. A kept row
           // with no cell gains the one this read finds.
@@ -325,7 +326,7 @@ export async function decomposeRequirements(
       // a cell to answer in.
       const head = byShort.get(start)!;
       const cut =
-        ids.length === 1 && classes.get(start)?.kind === "question" && second.get(start) === "question" && !answerSlotFor([head.locator, head.label ?? ""], layouts, item.checksum)
+        ids.length === 1 && classes.get(start)?.kind === "question" && second.get(start) === "question" && !answerSlotFor([head], head.label, sheets, item.checksum)
           ? titleSplit(runInTitle(head.style), bodyOf([head]))
           : null;
       const title = cut && !headingWords.has(sameTitle(cut.title)) && !lessons.kinds.has(sameKey(bodyOf([head]))) ? { requirement_id: crypto.randomUUID(), at: ordinal++, words: cut.title, rest: cut.rest } : undefined;
@@ -350,7 +351,7 @@ export async function decomposeRequirements(
       if (split) fileDisagreements++;
       // Where the reads differ, the row is a question until a person says otherwise: a question left
       // off Draft costs more than one a writer skips.
-      const answer_slot = answerSlotFor([...ps.map((p) => p.locator), head.label ?? ""], layouts, item.checksum);
+      const answer_slot = answerSlotFor(ps, head.label, sheets, item.checksum);
       if (answer_slot) answer_slots_set++;
       // D-427: a row with a cell to answer in was never planned a title.
       const title = planned;
@@ -728,50 +729,13 @@ export function withoutLabel<T extends string | null>(text: T, label: string | n
   return (gap ? t.slice(l.length + gap[0].length) : text) as T;
 }
 
-/** XLSX items only: the sheet layouts that hold the answer columns. */
-
-/** XLSX files only: the sheet layouts that hold the answer columns. */
-async function layoutsFor(db: Db, package_item_id: string, name: string): Promise<QuestionnaireLayout[]> {
-  if (!isSpreadsheet(name)) return [];
+/** XLSX files only: the sheet layouts that hold the answer columns, and the form tables' answer cells (D-592). */
+async function sheetsFor(db: Db, package_item_id: string, name: string): Promise<SheetReading> {
+  if (!isSpreadsheet(name)) return NO_SHEETS;
   try {
-    return await questionnaireLayout(db, package_item_id);
+    return await sheetReading(db, package_item_id);
   } catch (err) {
     log.warn("extract", "no sheet layout", { file: name, err });
-    return [];
+    return NO_SHEETS;
   }
-}
-
-/** "Mandatory Requirements row 12" or a label of "row 12" -> {sheet, cell: "D12"}. */
-function answerSlotFor(candidates: string[], layouts: QuestionnaireLayout[], checksum: string | null): NonNullable<(typeof requirements.$inferSelect)["answer_slot"]> | null {
-  if (layouts.length === 0) return null;
-  for (const candidate of candidates) {
-    const row = rowNumber(candidate);
-    if (row === null) continue;
-    const layout = layouts.find((l) => candidate.toLowerCase().includes(l.sheet.toLowerCase())) ?? (layouts.length === 1 ? layouts[0] : null);
-    if (!layout || !layout.answer_column_letter) continue;
-    if (!layout.question_rows.includes(row)) continue;
-    // D-451: the slot names the exact file it was read from, so a fill of any other copy refuses.
-    // D-451: the row's X cells, where the sheet has the buyer's mark columns.
-    const m = layout.mark_columns;
-    const marks = m
-      ? { ...(m.partial ? { partial: `${m.partial}${row}` } : {}), fully: `${m.fully}${row}`, no: `${m.no}${row}`, ...(m.cost ? { cost: `${m.cost}${row}`, cost_label: m.cost_label } : {}), ...(m.words ? { words: m.words } : {}) }
-      : null;
-    // D-563: a grid's other columns and any field beside the answer, each under the buyer's header; a plain row has none.
-    // A cell that already holds the buyer's words on this row is theirs, never a field.
-    const fields = layout.field_columns.filter((f) => !f.held.includes(row)).map((f) => ({ cell: `${f.letter}${row}`, label: f.label }));
-    return {
-      sheet: layout.sheet,
-      cell: `${layout.answer_column_letter}${row}`,
-      ...(checksum ? { checksum } : {}),
-      ...(marks ? { marks } : {}),
-      ...(fields.length && layout.answer_label ? { label: layout.answer_label } : {}),
-      ...(fields.length ? { fields } : {}),
-    };
-  }
-  return null;
-}
-
-function rowNumber(text: string): number | null {
-  const match = /row\s*(\d+)/i.exec(text);
-  return match ? Number(match[1]) : null;
 }

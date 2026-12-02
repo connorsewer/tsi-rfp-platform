@@ -259,13 +259,20 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
   }
   const slots = named.filter((s) => reader.get(`${s.sheet}!${s.cell}`) === s);
 
+  // The columns of each sheet that hold an answer cell: a sheet with no questionnaire header is matched by its other words (D-592).
+  const answerCols = new Map<string, Set<number>>();
+  for (const s of [...slots.map((x) => ({ sheet: x.sheet, cell: x.cell })), ...shorts]) {
+    const at = parseRef(s.cell);
+    if (at) answerCols.set(s.sheet, (answerCols.get(s.sheet) ?? new Set()).add(at.col));
+  }
+
   // Per sheet: where its columns and rows went in the file that came back.
   const matches = new Map<string, SheetMatch | null>();
   const matchOf = (name: string): SheetMatch | null => {
     if (!matches.has(name)) {
       const ours = kept.getWorksheet(name);
       const theirs = back.getWorksheet(name);
-      matches.set(name, ours && theirs ? matchSheet(ours, theirs) : null);
+      matches.set(name, ours && theirs ? matchSheet(ours, theirs, answerCols.get(name)) : null);
     }
     return matches.get(name)!;
   };
@@ -345,11 +352,6 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
   }
 
   // Typing outside the answers: on each matched row, any other cell that changed; any row or column the copy did not have.
-  const answerCols = new Map<string, Set<number>>();
-  for (const s of [...slots.map((x) => ({ sheet: x.sheet, cell: x.cell })), ...shorts]) {
-    const at = parseRef(s.cell);
-    if (at) answerCols.set(s.sheet, (answerCols.get(s.sheet) ?? new Set()).add(at.col));
-  }
   let comments = 0;
   back.eachSheet((theirs) => {
     const ours = kept.getWorksheet(theirs.name);

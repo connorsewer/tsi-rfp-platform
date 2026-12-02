@@ -460,6 +460,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-589 | 2026-12-02 | Ask's rewrite draws on library entries the person points to, beside the answer's own sources; Ask reads Library › Facts for a figure | here | Nikki's Ask flags 11-25 and 12-01 (bid fix); amends D-115 |
 | D-590 | 2026-12-02 | Draft › Document shows one file at a time: a File menu narrows the page to one file's questions, under the headings the Word walk gives them | here | Nikki, CommonSpirit (bid fix) |
 | D-591 | 2026-12-02 | Follow the writer: what a writer tells Ask or types into Revise that TSI does is their word, a source a rewrite may cite, shown as theirs in the review | here | Connor's choice 12-02 on Nikki's Ask flags; amends D-420 |
+| D-592 | 2026-12-02 | A spreadsheet form table with labels side by side is one question per label, each with the cell beside it; a row never takes another sheet's cell | here | CommonSpirit bid fix (Joana, 12-02) |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3926,3 +3927,12 @@ Nikki (via Connor, 11-30): the gates report showed categories that were not the 
 - **Records.** RFP delete removes the rows with the RFP; erasure rewrites who said, who took back, and any name in the words.
 - **Amends D-420:** a writer's own word is a source for their rewrite. An agent's or a routine's is not, and a blocked claim is never proposed.
 - Migration 0123 (`writer_words`). The manual and the drafter changed, so Ask replays and drafting evals were recorded again. Evals S2-183, S2-184 and R-347.
+
+## D-592 · 2026-12-02 · A form table's labels are one question each, with the cell beside them
+- **Why.** Joana (2 Dec, CommonSpirit, Vendor Questions_Nov.26.xlsx): the vendor profile table on "Vendor Info & Instructions" puts two label and answer pairs on each row (label in A, answer in B, label in C, answer in D). Signet read each row as one question joining both labels, and gave it the cell in the same row of the other sheet ("Vendor Questions & Answers" D12 to D15). Her filled B12:B15 and D12:D15 came back as "Typed outside the answers".
+- **Form pairs.** `sheetForm` (`ingest/text/xlsx-form.ts`) finds a form table: rows next to each other where every word is a label or the buyer's placeholder ("[Vendor to Fill]", "<insert>", "____") in the cell to its right, sharing their label columns, with two or more labels side by side, or every answer cell marked. A questionnaire's "question | empty answer" rows are not a form, so `sheetLayout` reads them as before.
+- **Reader.** `xlsx-rows@3`: a form row with labels side by side is one passage per label and its cell ("Vendor Info & Instructions row 12, columns C and D"). Ids still hash `xlsx-rows@1`, so every other row keeps its id.
+- **Cell.** `answerSlotFor` (now `extract/answer-slot.ts`) gives a form pair's question the cell beside its label, with the file's checksum. A row takes a questionnaire cell only on its own sheet: the "the file has one layout" fallback now applies only to a bare "row 12" that names no sheet.
+- **Bring back.** A sheet with no questionnaire header is matched by the words of each row outside its answer columns (`matchSheet`), so a form's answers come back as proposed changes.
+- **Not in this change.** A cell a person sets on Edit carries no checksum, so the fill checks it against a questionnaire layout and leaves it out on a sheet that has none. A cell typed next to a label that is not an answer cell is still listed, never guessed.
+- No migration, schema or prompt change.
