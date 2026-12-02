@@ -305,6 +305,7 @@ describe("a sheet with two marks, Meets and Does Not Meet (D-562)", () => {
 });
 
 describe("a mark in one cell, chosen from the buyer's dropdown list (D-593)", () => {
+  const WRITER: Principal = { person_id: "p-writer", actor_id: "writer.one", role: "writer", via: "button", correlation_id: "c-2" };
   const ONE = { fully: "C7", partial: "C7", no: "C7", one_cell: true as const, words: { fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" } };
 
   it("reads a column whose list holds the marks as the row's mark, in the buyer's words, and never as a Yes or No column", async () => {
@@ -322,7 +323,9 @@ describe("a mark in one cell, chosen from the buyer's dropdown list (D-593)", ()
 
   it("finds no mark in a list that is not the marks", () => {
     expect(listMarkWords(["Fully Compliant", "Partially Compliant", "Non-Compliant"])).toEqual({ fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" });
-    expect(listMarkWords(["Yes", "No"])).toEqual({ fully: "Yes", no: "No" });
+    // A plain Yes and No list stays the short Yes or No column.
+    expect(listMarkWords(["Yes", "No"])).toBeNull();
+    expect(listMarkWords(["Yes", "No", "Partial"])).toBeNull();
     expect(listMarkWords(["Meets", "Does Not Meet"])).toEqual({ fully: "Meets", no: "Does Not Meet" });
     // A word Signet cannot name as a mark, two words for one mark, or no "no" mark: not marks.
     expect(listMarkWords(["Fully Compliant", "Non-Compliant", "Not Applicable"])).toBeNull();
@@ -356,7 +359,7 @@ describe("a mark in one cell, chosen from the buyer's dropdown list (D-593)", ()
       .returning()
       .get();
     db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, response_text: "Yes, we have read the terms.", status: "approved" }).run();
-    expect(setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, mark: "partial" })).toEqual({ ok: true, message: "0.01 is marked Partially Compliant in the buyer's spreadsheet." });
+    expect(setSheetMark(db, WRITER, { rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, mark: "partial" })).toEqual({ ok: true, message: "0.01 is marked Partially Compliant in the buyer's spreadsheet." });
     expect(SHEET_MARK_ACTIONS.sheet_mark.preview!({ rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, mark: "fully" }, { db } as never)).toMatchObject({ says: expect.stringContaining('says "Fully Compliant" in that cell') });
     const fill = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
     const at = await cellsOf(fill.path);
@@ -367,7 +370,7 @@ describe("a mark in one cell, chosen from the buyer's dropdown list (D-593)", ()
     await out.xlsx.readFile(fill.path);
     expect(out.getWorksheet(COMPLIANCE_LIST.answers)!.getCell("C7").dataValidation).toMatchObject({ type: "list", formulae: [`"${COMPLIANCE_LIST.words.join(",")}"`] });
     // Ask reads the marks under the buyer's words.
-    const said = JSON.stringify(await readView(db, NEIL, `/rfps/${rfp.rfp_id}/drafting?requirement=${r.requirement_id}`, VIEWS));
+    const said = JSON.stringify(await readView(db, WRITER, `/rfps/${rfp.rfp_id}/drafting?requirement=${r.requirement_id}`, VIEWS));
     expect(said).toContain('"spreadsheet_mark":{"mark":"partial","choices":[{"mark":"fully","column":');
     expect(said).toContain("Partially Compliant");
   });

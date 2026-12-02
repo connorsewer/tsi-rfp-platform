@@ -90,10 +90,13 @@ export interface MarkColumns {
   one_cell?: true;
 }
 
-/** D-593: the words a dropdown list may use for each mark. "Non-Compliant" and "Not met" are tried as no before "Compliant" as fully. */
-const LIST_NO = /\bnon[-\s]?complian|\bnot\s+(complian|met\b|meet)|^no\b|^does\s+not\s+meet\b|^cannot\b/i;
+/**
+ * D-593: the words a dropdown list may use for each mark. "Non-Compliant" and "Not met" are tried as no before "Compliant" as fully.
+ * A plain Yes and No list is never marks: it stays the short Yes or No column, written from the answer's first word.
+ */
+const LIST_NO = /\bnon[-\s]?complian|\bnot\s+(complian|met\b|meet)|^does\s+not\s+meet\b|^cannot\b/i;
 const LIST_PARTIAL = /\bpartial(ly)?\b/i;
-const LIST_FULLY = /\bfully\b|^complian(t|ce)$|^complies\b|^yes\b|^meets?\b/i;
+const LIST_FULLY = /\bfully\b|^complian(t|ce)$|^complies\b|^meets?\b/i;
 
 /**
  * D-593: a dropdown list that is the marks, each word named once, in the list's order: a fully word and a no word, and
@@ -112,6 +115,14 @@ export function listMarkWords(list: string[]): { partial?: string; fully: string
 
 /** A cell's dropdown list, or null. */
 export type CellChoices = (row: number, col: number) => string[] | null;
+
+/** One view per loaded workbook, for callers that pass no lists: each sheet of a file reuses it. */
+const views = new WeakMap<ExcelJS.Workbook, ReturnType<typeof workbookOf>>();
+function loadedLists(book: ExcelJS.Workbook): ReturnType<typeof workbookOf> {
+  let v = views.get(book);
+  if (!v) views.set(book, (v = workbookOf(book)));
+  return v;
+}
 
 const MARK_PARTIAL = /^yes\b.*\bpartial(ly)?\b/i;
 const MARK_FULLY = /^yes\b.*\bfully\b/i;
@@ -327,8 +338,7 @@ export function sheetLayout(sheet: ExcelJS.Worksheet, choices?: CellChoices): Qu
 
   // D-563: the row's other cells to fill. A headed column that is not the question, id, answer, yes/no, choice or mark
   // column, and is empty on most question rows: the rest of a grid ("REFERENCE #2") or a field ("Fee Structure & Rate").
-  let loaded: ReturnType<typeof workbookOf> | null = null;
-  const listOf: CellChoices = choices ?? ((r, c) => (loaded ??= workbookOf(sheet.workbook)).choices(sheet, r, c));
+  const listOf: CellChoices = choices ?? ((r, c) => loadedLists(sheet.workbook).choices(sheet, r, c));
   const marks = usingHeader ? (markColumns(header) ?? listMarkColumn(header, question_rows, [question_column, answer_column, id_column, ...optionColumns], listOf)) : null;
   // D-593: a list-mark column is the mark, never a Yes or No cell for the answer's first word.
   const yes_no = marks?.one_cell && columnLetter(yes_no_column ?? 0) === marks.fully ? null : yes_no_column;

@@ -106,7 +106,11 @@ export function markWrites(r: Pick<Requirement, "answer_slot" | "sheet_mark" | "
   if (!m) return [];
   const out: Array<{ cell: string; text: string }> = [];
   // D-593: a one-cell mark takes the chosen word from the buyer's own list, so the cell's dropdown still accepts it.
-  if (r.sheet_mark && m.one_cell) out.push({ cell: m[r.sheet_mark]!, text: markWord(m, r.sheet_mark) });
+  // A mark the list no longer has (the file was read again) writes nothing: Export counts the row as unmarked.
+  if (r.sheet_mark && m.one_cell) {
+    const cell = m[r.sheet_mark];
+    if (cell) out.push({ cell, text: markWord(m, r.sheet_mark) });
+  }
   else if (r.sheet_mark) for (const k of SHEET_MARKS) { const cell = m[k]; if (cell) out.push({ cell, text: k === r.sheet_mark ? "X" : "" }); }
   // An empty Additional cost writes nothing to the cell: the buyer's file keeps what it had there.
   if (m.cost && r.sheet_cost !== null) out.push({ cell: m.cost, text: r.sheet_cost ? "X" : "" });
