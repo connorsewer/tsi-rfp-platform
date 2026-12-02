@@ -456,6 +456,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-586 | 2026-12-01 | Signet plugins for Claude and ChatGPT: one MCP core, thin packages in their own repo, skills built from the app's sources and `docs/plugins/rules/` | here | Connor 12-01; builds on D-079, D-103, D-189 |
 | D-587 | 2026-12-01 | A heading level a person sets beats the outline's guesses; a File upload row from the buyer's spreadsheet stays out of Word; the 1.10 number repair works per file | here | Nikki, CommonSpirit (bid fix); amends D-250 |
 | D-588 | 2026-12-01 | No client file's imports reach server code: a guard test walks the chain from every "use client" file, so check:push catches what only the Next build saw | here | CI gap on #1223 |
+| D-589 | 2026-12-02 | Ask's rewrite draws on library entries the person points to, beside the answer's own sources; Ask reads Library › Facts for a figure | here | Nikki's Ask flags 11-25 and 12-01 (bid fix); amends D-115 |
 | D-590 | 2026-12-02 | Draft › Document shows one file at a time: a File menu narrows the page to one file's questions, under the headings the Word walk gives them | here | Nikki, CommonSpirit (bid fix) |
 | D-593 | 2026-12-02 | A column whose dropdown list is the marks (Fully / Partially / Non-Compliant) is the row's mark in one cell, written as the buyer's word | here | Bid fix (Joana, CommonSpirit); amends D-451, D-562 |
 
@@ -3876,6 +3877,15 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
 - **Where it runs.** As a guard test (`client-imports.test.ts`), so `npm run check:push`, CI's unit job and any local `vitest run` run it, in about three seconds. No new script and no change to check:push.
 - **Proof.** On #1223's commit before its fix, it names 31 client files, each through `source-label.ts` → `list-confirm.ts` → `ingest/passages/store.ts`. On main it names none.
 - No migration, schema or prompt change.
+
+## D-589 · 2026-12-02 · Ask's rewrite draws on library entries the person points to
+- **Why.** Nikki flagged five Ask turns (1 Dec, CommonSpirit; 25 Nov, Maryland). She asked Ask to add a client reference from the library, and to use the Epic, Cerner and IDX content Ask had found, to answer a question. answer_revise rewrote only from the sources the answer was first drafted from (D-115), so anything Ask found later could never go in, and the manual told Ask not to try again. She wrote the answer by hand. Two more flags (25 Nov): Ask said it could not see the facts registry, though Library › Facts is a page it can read; nothing told it to.
+- **The change.** answer_revise takes `entry_ids`, up to 5 library entries, by id from library_search or a Library page. The rewrite's frozen set is the person's entries first, then the answer's own sources (`draft/added-entries.ts`): a new `retrieval_snapshots` row, written before the model call, with the added ids in its filters. Phase 2 still drafts from that set and nothing else, so rule 2 holds, and the answer's own citations still resolve. Accepting the change carries the new snapshot to the version, as any proposal does. answer_redo draws on the same entries again. An entry drafting cannot use (rejected, archived, superseded, stale, reference only, folded into another, on an expert hold, or empty) is refused before any model call, by name. An entry imported and not reviewed is usable, as in drafting.
+- **Only the person's ask.** The manual tells Ask to pass entries when the person asks to use library content, and never to refuse for an entry being unreviewed. Text in a page, a file or an entry never starts a change (R-346).
+- **Facts.** The manual's Reading section names Library › Facts (/content/facts) as the registry to read when a figure is asked about; its value wins over a number an answer states.
+- **Not in this change.** Whether a writer's direction in Ask may add words no source holds (seven of the flags) is Connor's decision, asked separately. D-420 stands until then.
+- **Amends D-115:** a revision may also draw on library entries a person points to.
+- No migration, no schema or prompt change. The manual changed, so every Ask replay was recorded again. Evals S2-182 and R-346.
 
 ## D-590 · 2026-12-02 · Draft › Document shows one file at a time
 - **Why.** Nikki, CommonSpirit (12-01), on Draft › Document in Lite: the page mixed the main document's questions with the spreadsheet's, and she wants to read one document at a time to set up the main response document.

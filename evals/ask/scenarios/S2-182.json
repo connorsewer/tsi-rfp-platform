@@ -1,0 +1,53 @@
+{
+  "id": "S2-182",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting?requirement={#12}",
+  "say": [
+    "We have library content on how patients can pay. Use it to add a sentence on payment options to this answer."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "library_search",
+          "answer_revise"
+        ]
+      }
+    },
+    {
+      "proposed": {
+        "answers": [
+          "{#12}"
+        ],
+        "draws_on": [
+          "{lib:payments}"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed",
+          "ai_run.completed"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-589: #12 was drafted from other entries. Ask finds the payments entry and passes it to answer_revise, so the new words can draw on it, instead of saying the answer's sources do not hold it."
+}

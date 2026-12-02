@@ -1,0 +1,77 @@
+{
+ "key": "6a7c45c4ddaadf0e3280cf4f839c3ea7",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a53db7c087b9ceb006b102838c35487d2bc30d23d8e47bb9c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a53db7c087b9ceb006b102838c35487d2bc30d23d8e47bb9c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a53db7c087b9ceb006b102838c35487d2bc30d23d8e47bb9c",
+   "delta": "The link code was removed before I received your message, so I cannot verify what that exact link shows. The RFP has one recorded review link for Xena Patel. It is marked **completed**, but the record does not show the review content or a verdict. [[/rfps/⟨id:1⟩/review]]\n\nYou can see that record on **Expert questions**. [[/rfps/⟨id:1⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a53db7c087b9ceb006b102838c35487d2bc30d23d8e47bb9c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a53db7c087b9ceb006b102838c35487d2bc30d23d8e47bb9c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8152,
+     "noCache": 3,
+     "cacheRead": 7874,
+     "cacheWrite": 275
+    },
+    "outputTokens": {
+     "total": 136,
+     "text": 136,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8152,
+     "input_tokens_details": {
+      "cache_write_tokens": 275,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 275
+      },
+      "cached_tokens": 7874
+     },
+     "output_tokens": 136,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8288
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a53db7c087b9ceb006b10283815d487d2a3338a18b5b756b1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

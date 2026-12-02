@@ -1,0 +1,77 @@
+{
+ "key": "01057502da66a58d2b3123061a42a665",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a73ec3a95bb8fe8006b102f6388d487d29ebeb91363b5c5f5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a73ec3a95bb8fe8006b102f6388d487d29ebeb91363b5c5f5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a73ec3a95bb8fe8006b102f6388d487d29ebeb91363b5c5f5",
+   "delta": "Press the card to add your exact sentence to #12 as a new paragraph. The card leaves its placement to you. The sentence will be marked as your words, with no source. [[⟨id:5⟩]]\n\nBecause it states a service and cost commitment, you can also ask an expert to confirm it before approval."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a73ec3a95bb8fe8006b102f6388d487d29ebeb91363b5c5f5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a73ec3a95bb8fe8006b102f6388d487d29ebeb91363b5c5f5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23306,
+     "noCache": 3,
+     "cacheRead": 23047,
+     "cacheWrite": 256
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 91,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23306,
+     "input_tokens_details": {
+      "cache_write_tokens": 256,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 256
+      },
+      "cached_tokens": 23047
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23397
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a73ec3a95bb8fe8006b102f6259b487d289dea70c0f768a5a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

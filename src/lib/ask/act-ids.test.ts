@@ -133,6 +133,11 @@ const SOURCES: Record<string, Source[]> = {
     { file: SEARCH, returns: /library: r\.library\.map\(entry\(null\)\),/ },
     { file: `${VIEW}/library-search.ts`, returns: /entries: result\.hits\.map\(\(h\) => \(\{ id: h\.content_item_id,/ },
   ],
+  // D-589: library entries a rewrite draws on, as library_search and a Library entry give them.
+  entry_ids: [
+    { file: SEARCH, returns: /searchContent\(ctx\.db, \{ query, usableOnly: true, limit, mode: "library", now: now\(\) \}\)\.map\(\(h\) => \(\{\n\s+id: h\.content_item_id,/ },
+    { file: `${VIEW}/library-entry.ts`, returns: /id: item\.content_item_id,/ },
+  ],
   // D-211: a comment thread and each comment in it, as Answers' open question gives them; who it is for, from the People list.
   thread_id: [{ file: `${VIEW}/answers.ts`, returns: /\.map\(\(t\) => \(\{\n      thread_id: t\.thread_id,/ }],
   comment_id: [{ file: `${VIEW}/answers.ts`, returns: /comments: t\.comments\.map\(\(c\) => \(\{ comment_id: c\.comment_id,/ }],
