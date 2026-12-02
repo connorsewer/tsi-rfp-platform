@@ -94,14 +94,7 @@ export const SOURCE_READERS_LEFT: Record<string, readonly string[]> = {
     "src/components/today/today-keys.tsx",
   ],
   "src/lib/actions/registry.test.ts": ["src/lib/actions/registry.ts"],
-  "src/lib/ask/find.test.ts": ["src/lib/ask/manual.ts", "src/lib/ask/tools.ts"],
-  "src/lib/ask/items.test.ts": ["src/lib/ask/turn.ts"],
-  "src/lib/ask/next-move.test.ts": [
-    "src/app/api/ask/next/route.ts",
-    "src/components/ask/ask-panel.tsx",
-    "src/components/ask/composer.tsx",
-    "src/components/ask/ghost.ts",
-  ],
+  "src/lib/ask/next-move.test.ts": ["src/components/ask/ask-panel.tsx"],
   "src/lib/library/review-progress.test.ts": [
     "src/components/library/health-strip.tsx",
   ],
