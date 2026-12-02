@@ -1,6 +1,8 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { document_passages, requirements } from "@/lib/domain/schema";
+import { REMOVED_STATUS } from "@/lib/extract/outline";
+import { rowFiles } from "@/lib/extract/row-file";
 
 /**
  * A questionnaire's "1.10" read as the number 1.1 (an older import, or a sheet stored it as a
@@ -21,28 +23,39 @@ export function restoreLabels(labels: string[]): Map<string, string> {
   );
 }
 
-/** The restored label for any requirement of one RFP; null stays null. */
-export function labelFixer(db: Db, rfp_id: string): <T extends string | null>(label: T) => T {
-  const labels = db
-    .select({ label: requirements.source_label })
-    .from(requirements)
-    .where(eq(requirements.rfp_id, rfp_id))
-    .all()
-    .map((r) => r.label)
-    .filter((l): l is string => !!l);
-  const restored = restoreLabels(labels);
-  return <T extends string | null>(label: T) => (label ? ((restored.get(label) ?? label) as T) : label);
+/**
+ * D-587. `restoreLabels` for each file on its own: the leading zero is a habit of one questionnaire, so a
+ * workbook's 3.01 to 3.07 never turns the Word document's heading 3.2 into 3.20. Rows with no file (a person
+ * added them) are one group. A label one file would restore and another would keep stays as written.
+ */
+export function restoreByFile(rows: readonly { label: string; file: string | null }[]): Map<string, string> {
+  const groups = new Map<string | null, string[]>();
+  for (const r of rows) groups.set(r.file, [...(groups.get(r.file) ?? []), r.label]);
+  const out = new Map<string, string>();
+  const kept = new Set<string>();
+  for (const labels of groups.values())
+    for (const [from, to] of restoreLabels(labels)) {
+      if (from === to) kept.add(from);
+      else out.set(from, to);
+    }
+  return new Map(rows.map((r) => [r.label, kept.has(r.label) ? r.label : (out.get(r.label) ?? r.label)] as const));
 }
 
 /**
- * One question as a save message names it: its label as the pages show it ("4.01"), or "#12" where
- * it has none. A toast outlives a move to the next question (Nikki, 10-26), so it says which one it
- * was about. Null for a row that isn't there.
+ * The restored label for any requirement of one RFP; null stays null. Looked up by label, so a label two files
+ * would repair differently stays as written (`restoreByFile`). D-587: keying it by row is its own proposal.
  */
-export function questionName(db: Db, requirement_id: string): string | null {
-  const r = db.select({ rfp_id: requirements.rfp_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get();
-  if (!r) return null;
-  return labelFixer(db, r.rfp_id)(r.label) ?? `#${r.ordinal + 1}`;
+export function labelFixer(db: Db, rfp_id: string): <T extends string | null>(label: T) => T {
+  // Live rows only, as the Requirements page and row-name.ts restore them (D-585), so a label reads one way everywhere.
+  const rows = db
+    .select({ requirement_id: requirements.requirement_id, label: requirements.source_label, passage_ids: requirements.passage_ids, source_reference_ids: requirements.source_reference_ids })
+    .from(requirements)
+    .where(and(eq(requirements.rfp_id, rfp_id), ne(requirements.status, REMOVED_STATUS)))
+    .all()
+    .filter((r): r is typeof r & { label: string } => !!r.label);
+  const files = rowFiles(db, rows);
+  const restored = restoreByFile(rows.map((r) => ({ label: r.label, file: files.get(r.requirement_id) ?? null })));
+  return <T extends string | null>(label: T) => (label ? ((restored.get(label) ?? label) as T) : label);
 }
 
 /**

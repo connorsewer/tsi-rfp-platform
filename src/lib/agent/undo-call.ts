@@ -12,6 +12,7 @@ import { agentPrincipal } from "./acts";
 import { define, type AgentIdentity, type Op } from "./ops";
 import { correlationPrefix } from "./spend";
 import { agentActsOn } from "./switch";
+import { rowNamers } from "@/lib/extract/row-name";
 
 /**
  * D-568 step C. Undo for an agent's call: what one call of a key changed comes back as a stack, the
@@ -47,7 +48,8 @@ export function undoCall(db: Db, agent: AgentIdentity, call_id: string): CallUnd
   return chargeTo(chargeOf(by), () =>
     db.transaction((tx): CallUndone => {
       const t = txDb(tx);
-      const { reversed, kept, stop, older } = reverseChanges(tx, openChanges(t, agent.actor_id, call_id).values(), { principal: by, undoes_turn: call_id }, { what: (events) => whatOfChange(events, (id) => answerName(t, id)) });
+      const named = rowNamers(t);
+      const { reversed, kept, stop, older } = reverseChanges(tx, openChanges(t, agent.actor_id, call_id).values(), { principal: by, undoes_turn: call_id }, { what: (events) => whatOfChange(events, (id) => answerName(t, id, named)) });
       const withdrawn = withdrawProposals(t, agent.actor_id, call_id, kept, WITHDRAWN);
       const report = { reversed, kept, withdrawn };
       const did = [reversed.length ? `Undid ${count(reversed.length, "change")}.` : null, withdrawn ? `Withdrew the new words it proposed for ${count(withdrawn, "answer")}.` : null];

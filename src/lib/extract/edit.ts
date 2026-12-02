@@ -13,6 +13,7 @@ import { makeRoom, renamedLine, renamedRows, type OrdinalChange, type Spot } fro
 import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type RequirementDetails } from "./details";
 import { label } from "@/lib/rfp/labels";
 import { outRefusal, personName } from "@/lib/forms/form-place";
+import { rowName, rowNamer } from "./row-name";
 import { isTitlePair } from "./title-split";
 
 /**
@@ -205,9 +206,15 @@ export function editRequirement(db: Db, input: RequirementInput & RequirementDet
   // Words and a number sent back as the row holds them stay exactly so, as a change to its details alone sends them (D-563).
   const text = input.text === r.requirement_text ? r.requirement_text : input.text.trim();
   const label = input.label === r.source_label ? r.source_label : cleanLabel(input.label);
-  const next = { requirement_text: text, source_label: label, mandatory_level: input.mandatory_level as MandatoryLevel, kind: input.kind as RequirementKind, heading_level: levelFor(input.kind, input.heading_level) ?? null };
-  const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
-  const changed: string[] = [...(Object.keys(next) as Array<keyof typeof next>).filter((k) => next[k] !== before[k]), ...moved];
+  const fields = { requirement_text: text, source_label: label, mandatory_level: input.mandatory_level as MandatoryLevel, kind: input.kind as RequirementKind, heading_level: levelFor(input.kind, input.heading_level) ?? null };
+  const unmarked = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
+  const changedFields = (Object.keys(fields) as Array<keyof typeof fields>).filter((k) => fields[k] !== unmarked[k]);
+  // D-587: a heading saved with nothing else changed confirms its level.
+  const confirms = changedFields.length === 0 && moved.length === 0 && !input.drop_field;
+  const mark = levelMark(r, fields, { ...input, chosen: true, confirms });
+  const next = { ...fields, ...mark };
+  const before = { ...unmarked, heading_level_by: r.heading_level_by, heading_level_at: r.heading_level_at };
+  const changed: string[] = [...(Object.keys(next) as Array<keyof typeof next>).filter((k) => next[k] !== before[k] && k !== "heading_level_at"), ...moved];
   // Parsing step 2: the two reads differed on this row; a person saving it decides, even unchanged. Taking a cell off the row (D-563) is not a look at its kind, so it leaves that open.
   const second_read_kind = input.drop_field ? r.second_read_kind : null;
   if (r.second_read_kind && !second_read_kind) changed.push("second_read_kind");
@@ -241,7 +248,27 @@ export function editRequirement(db: Db, input: RequirementInput & RequirementDet
       },
     });
   });
-  return { ok: true, message: `${label ?? itemWord(next.kind, next.heading_level)} saved.`, requirement_id: r.requirement_id, batch: correlation_id };
+  // D-587: a save that sets the level says so, since a save with nothing else changed did only that.
+  const kept = mark.heading_level_by ? ` Heading ${next.heading_level} is now its level in the Word files.` : "";
+  return { ok: true, message: `${label ?? itemWord(next.kind, next.heading_level)} saved.${kept}`, requirement_id: r.requirement_id, batch: correlation_id };
+}
+
+/**
+ * D-587: the heading-level mark an edit writes. Only a level a person chose marks (`chosen`): the Edit form's
+ * level, or Mark as with a level picked, by a press or by Ask on a person's turn. It marks a heading whose level
+ * it sets or changes, or (`confirms`) one saved as it is. A task, a routine, an outside agent, a default level
+ * (a heading a press makes starts at 1) and a kind settled from the two reads never mark. A row that stops being
+ * a heading loses its mark; anything else keeps the mark it has.
+ */
+function levelMark(
+  r: Pick<typeof requirements.$inferSelect, "kind" | "heading_level" | "heading_level_by">,
+  next: { kind: RequirementKind; heading_level: number | null },
+  by: { actor_id: string; via?: Actor["via"]; chosen: boolean; confirms: boolean },
+): { heading_level_by?: string | null; heading_level_at?: string | null } {
+  if (next.kind !== "heading") return r.heading_level_by ? { heading_level_by: null, heading_level_at: null } : {};
+  const person = by.via === "button" || by.via === "ask";
+  const sets = r.kind !== "heading" || r.heading_level !== next.heading_level || (by.confirms && r.heading_level_by !== by.actor_id);
+  return by.chosen && person && sets ? { heading_level_by: by.actor_id, heading_level_at: new Date().toISOString() } : {};
 }
 
 export const KIND_WORDS: Record<RequirementKind, string> = { question: "Question to answer", instruction: "Instruction", lead_in: "Lead-in", boilerplate: "Boilerplate", heading: "Heading" };
@@ -263,6 +290,8 @@ export function changeRequirementKinds(
     as_signet?: { correlation_id: string };
     /** A person's press that marks several kinds at once (`changeRequirementKindsEach`) writes them all under one id, for one Undo. */
     batch?: string;
+    /** D-587: the person picked this heading level (Mark as, or Ask on their turn), so it is the level the Word files use. */
+    level_chosen?: boolean | null;
   },
 ): EditResult {
   if (!input.actor_id) return { ok: false, message: "Changing the kind needs a named person." };
@@ -283,7 +312,9 @@ export function changeRequirementKinds(
       continue;
     }
     // A row the two reads differed on is settled by a person marking it, even as what it already is.
-    if (r.kind === kind && r.heading_level === heading_level && !r.second_read_kind) continue;
+    // D-587: so is a heading whose level no person has set yet.
+    const mark = levelMark(r, { kind, heading_level }, { ...input, chosen: !!input.level_chosen && !input.as_signet, confirms: true });
+    if (r.kind === kind && r.heading_level === heading_level && !r.second_read_kind && !("heading_level_by" in mark)) continue;
     let aside = false;
     if (r.kind === "question" && kind !== "question") {
       const d = requirementDependents(db, r.requirement_id);
@@ -293,11 +324,11 @@ export function changeRequirementKinds(
       }
       aside = d.signet;
     }
-    const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
+    const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level, heading_level_by: r.heading_level_by, heading_level_at: r.heading_level_at };
     // One transaction per row: Signet's work is never set aside on a row that did not change.
     db.transaction((tx) => {
       if (aside) setAsideSignetWork(txDb(tx), r.requirement_id, asActor(input.actor_id, correlation_id, input.via));
-      tx.update(requirements).set({ kind, heading_level, second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+      tx.update(requirements).set({ kind, heading_level, ...mark, second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
       recordEvent(tx, {
         rfp_id: input.rfp_id,
         event_type: "requirement.edited",
@@ -309,7 +340,7 @@ export function changeRequirementKinds(
         metadata: {
           changed: r.second_read_kind ? ["kind", "second_read_kind"] : ["kind"],
           before: { ...before, normalized_requirement: r.normalized_requirement, second_read_kind: r.second_read_kind },
-          after: { ...before, kind, heading_level, normalized_requirement: r.normalized_requirement, second_read_kind: null },
+          after: { ...before, kind, heading_level, ...mark, normalized_requirement: r.normalized_requirement, second_read_kind: null },
         },
       });
     });
@@ -486,7 +517,7 @@ export function removeRequirement(db: Db, input: Via & { rfp_id: string; require
     });
     return gate;
   });
-  return { ok: true, message: `${r.source_label ?? "Question"} removed.${gate ? GATE_WENT : ""}` };
+  return { ok: true, message: `${rowName(db, r.requirement_id) ?? "That row"} removed.${gate ? GATE_WENT : ""}` };
 }
 
 /**
@@ -501,7 +532,8 @@ export function joinWithNext(db: Db, input: Via & { rfp_id: string; requirement_
   const r = requirementFor(db, input.rfp_id, input.requirement_id);
   const next = input.next_id && input.next_id !== input.requirement_id ? requirementFor(db, input.rfp_id, input.next_id) : null;
   if (!r || !next) return { ok: false, message: "One of those rows is gone. Reload and try again." };
-  const name = (x: typeof r) => x.source_label ?? `#${x.ordinal + 1}`;
+  const named = rowNamer(db, input.rfp_id);
+  const name = (x: { requirement_id: string }) => named(x.requirement_id);
   // D-427: a heading cut from this question joins back as a picked pair does, into the question.
   // D-564, D-569: and a pair with a heading in it joins as a picked pair does.
   // D-569: and when the next row has the work, it is the row kept, as a picked pair does.
@@ -622,7 +654,8 @@ export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: reado
   if (at.some((i) => i < 0)) return "One of those rows is gone. Reload and try again.";
   at.sort((a, b) => a - b);
   const rows = at.map((i) => order[i]);
-  const name = (x: Row) => x.source_label ?? `#${x.ordinal + 1}`;
+  const named = rowNamer(db, input.rfp_id);
+  const name = (x: { requirement_id: string }) => named(x.requirement_id);
   // D-427: a heading cut from the question right below it (one passage) joins back into the question, which keeps
   // its id and its work. The words are both rows' words as they stand now, so a person's edit is never lost. A heading
   // with work, a sent section or other rows under it joins as any rows do (D-569), so nothing refuses.
@@ -730,7 +763,8 @@ export function joinRows(db: Db, input: Via & { rfp_id: string; requirement_ids:
   if (typeof plan === "string") return { ok: false, message: plan };
   const { into: r, joined, text } = plan;
   const source_label = plan.source_label === undefined ? r.source_label : plan.source_label;
-  const name = (x: Row) => x.source_label ?? `#${x.ordinal + 1}`;
+  const named = rowNamer(db, input.rfp_id);
+  const name = (x: { requirement_id: string }) => named(x.requirement_id);
   const correlation_id = randomUUID();
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
   // D-427: the parent changes only when the kept row hung under the heading that goes; Undo puts it back.
@@ -981,6 +1015,8 @@ export function splitRow(db: Db, input: SplitInput & { actor_id: string }): Edit
   const before = { requirement_text: r.requirement_text, normalized_requirement: r.normalized_requirement, source_label: r.source_label, kind: r.kind, heading_level: r.heading_level, mandatory_level: r.mandatory_level, second_read_kind: r.second_read_kind, heading_print: r.heading_print };
   let added!: typeof requirements.$inferSelect;
   let ordinals!: OrdinalChange[];
+  // Named before the split, while the row still has its label.
+  const name = rowName(db, r.requirement_id) ?? "That row";
   db.transaction((tx) => {
     // D-429: the new part goes right under the row, or right above it when the row keeps the second part,
     // with its own number; the rows below move down only as far as needed.
@@ -1032,6 +1068,5 @@ export function splitRow(db: Db, input: SplitInput & { actor_id: string }): Edit
     related_object_id: added.requirement_id,
     metadata: { text: added.requirement_text, label: added.source_label, mandatory_level: added.mandatory_level, kind: added.kind, heading_level: added.heading_level, split_from: r.requirement_id, ordinals, row: added },
   });
-  const name = r.source_label ?? `#${r.ordinal + 1}`;
   return { ok: true, message: `${name} split in two: ${partWord(first)}, then ${partWord(second)}.${renamedLine(renamedRows(db, ordinals, [r.requirement_id]))}`, requirement_id: r.requirement_id, batch: correlation_id };
 }

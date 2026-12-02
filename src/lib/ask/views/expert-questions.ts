@@ -126,7 +126,7 @@ export const expertQuestionsView = defineView({
       };
     }
 
-    const { fix, reviewers, packet, linkRows } = p;
+    const { named, reviewers, packet, linkRows } = p;
     const lines = linesOf(db, packet?.items.map((e) => e.requirement.requirement_id) ?? []);
     // D-233: a graphic reads as "[Graphic: name]".
     const graphic = figureNamer(db, params.rfp_id);
@@ -142,7 +142,7 @@ export const expertQuestionsView = defineView({
             due: packet.due_at,
             answers: packet.items.map((e) => ({
               requirement_id: e.requirement.requirement_id,
-              label: fix(e.requirement.source_label) ?? `Requirement ${e.requirement.ordinal + 1}`,
+              label: named(e.requirement),
               question: lines.line(e.requirement.requirement_id, rowsAsWords(e.requirement.requirement_text)),
               asked_to_confirm: e.requested_action,
               version: e.response_item.version,

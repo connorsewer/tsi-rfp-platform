@@ -20,6 +20,7 @@ import { sectionStates } from "./sections";
 import { coverLookup } from "./owners";
 import { chosenExperts } from "./experts";
 import { peopleNames } from "@/lib/people/roster";
+import { rowNamer } from "@/lib/extract/row-name";
 
 export type NoteTone = "blocked" | "contradicts" | "unbacked";
 
@@ -165,11 +166,12 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
   }
   const roster = peopleNames(db);
   const fix = labelFixer(db, rfpId);
+  const named = rowNamer(db, rfpId);
   const leads = leadIns(inOrder, fix);
   const states = sectionStates(db, rfpId);
   const declines = draftDeclines(db, rfpId);
   const holding = holdsByRow(db, rfpId);
-  const notes = notesContext(db, rfpId, new Map(rows.filter((r) => !isHeading(r)).map((r) => [r.requirement_id, fix(r.source_label) ?? `#${r.ordinal + 1}`] as const)));
+  const notes = notesContext(db, rfpId, new Map(rows.filter((r) => !isHeading(r)).map((r) => [r.requirement_id, named(r)] as const)));
   const sections: DocumentSection[] = [];
   const written = new Set<string>();
   const leadsWritten = new Set<string>();
@@ -228,7 +230,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
     section.blocks.push({
       kind: "answer",
       requirement_id: q.requirement_id,
-      label: fix(q.source_label) ?? `#${q.ordinal + 1}`,
+      label: named(q),
       ...(headed ? {} : { group: groups.get(q.requirement_id) ?? sectionOf(fix(q.source_label) ?? null) }),
       question: questionWords(q),
       answer_only: q.question_print === false,

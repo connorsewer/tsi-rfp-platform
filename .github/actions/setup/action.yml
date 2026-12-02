@@ -1,0 +1,13 @@
+# Node and the locked dependencies, the same way in every CI job that runs the app's code. Each job
+# installs for itself: a runner starts empty, and npm ci from setup-node's cache takes about a minute.
+name: Set up Node and dependencies
+description: Node 22 with npm's cache, then npm ci.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: npm
+    - run: npm ci
+      shell: bash

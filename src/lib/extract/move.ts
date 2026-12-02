@@ -8,11 +8,11 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import { requirements, workflow_events } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
 import { recordEvent } from "@/lib/export/paths";
-import { clipAtWord } from "@/lib/text/clip";
 import type { EditResult } from "./edit";
 import { renamedLine, renamedRows } from "./place";
 import { TOP_OF_LIST } from "./top-of-list";
-import { HEADING_LEVELS, headingPaths, headingWords, isHeading, levelOf, REMOVED_STATUS } from "./outline";
+import { HEADING_LEVELS, headingPaths, isHeading, levelOf, REMOVED_STATUS } from "./outline";
+import { nameRows, type RowName } from "./row-name";
 
 /**
  * D-313. Rows picked on Requirements moved under a heading anywhere in the list, earlier or later
@@ -49,10 +49,9 @@ export type Change = [string, number, number];
 /** [requirement id, before, after]; a heading added by hand may have no level stored. */
 export type LevelChange = [string, number | null, number | null];
 
-/** A heading as the menu and the toast name it: its number and words, clipped. */
-export const headingName = (h: Pick<Requirement, "requirement_text" | "source_label">) => clipAtWord(headingWords(h), 60);
-/** A row as the toast names it: a heading by its words, any other row by its label or "#N". */
-const named = (r: Pick<Requirement, "source_label" | "ordinal" | "kind" | "requirement_text">) => (isHeading(r) ? headingName(r) : (r.source_label ?? `#${r.ordinal + 1}`));
+/** D-585: a row by its name in the plan, read before the move. */
+type Names = ReadonlyMap<string, RowName>;
+const namer = (names: Names) => (r: { requirement_id: string }) => names.get(r.requirement_id)!;
 
 /** Every row of the RFP, removed ones too, in the order the list reads, with the order they were written. */
 function allRows(db: Db, rfp_id: string): Row[] {
@@ -104,6 +103,8 @@ export interface MovePlan {
   next: Requirement | null;
   ordinals: Change[];
   levels: LevelChange[];
+  /** D-585: each row's name as the page shows it, read before the move, for the toast and the preview. */
+  names: Names;
 }
 
 /**
@@ -147,13 +148,15 @@ export function planMove(db: Db, input: MoveInput): string | MovePlan {
   if (ids.length > MOVE_MOST) return `Move up to ${MOVE_MOST} rows at a time.`;
   const place: MovePlace = input.place ?? "under";
   const all = allRows(db, input.rfp_id);
+  const names = nameRows(all);
+  const nm = namer(names);
   const live = all.filter((r) => r.status !== REMOVED_STATUS);
   const chosen = live.filter((r) => ids.includes(r.requirement_id));
   if (chosen.length !== ids.length) return "One of those rows is gone. Reload the page and try again.";
   const { ids: pickedIds, brings } = input.with_rows === false ? { ids: new Set(ids), brings: [] } : withSections(all, live, ids);
   const liveMoved = live.filter((r) => pickedIds.has(r.requirement_id));
-  if (liveMoved.length > MOVE_MOST) return `${chosen.length === 1 ? headingName(chosen[0]) : "Those headings"} ${chosen.length === 1 ? "brings" : "bring"} ${liveMoved.length - chosen.length} rows with ${chosen.length === 1 ? "its section" : "their sections"}. Move up to ${MOVE_MOST} rows at a time: move part of it.`;
-  if (input.under === TOP_OF_LIST) return planTop(all, live, [...pickedIds], chosen, brings);
+  if (liveMoved.length > MOVE_MOST) return `${chosen.length === 1 ? nm(chosen[0]) : "Those headings"} ${chosen.length === 1 ? "brings" : "bring"} ${liveMoved.length - chosen.length} rows with ${chosen.length === 1 ? "its section" : "their sections"}. Move up to ${MOVE_MOST} rows at a time: move part of it.`;
+  if (input.under === TOP_OF_LIST) return planTop(all, live, [...pickedIds], chosen, brings, names);
   const under = live.find((r) => r.requirement_id === input.under);
   if (!under) return "That heading is gone. Reload the page and try again.";
   if (!isHeading(under)) return `Rows move ${place === "after" ? "after a section" : "under a heading"}. Choose a heading.`;
@@ -162,18 +165,18 @@ export function planMove(db: Db, input: MoveInput): string | MovePlan {
   const moved = liveMoved;
   if (picked.has(under.requirement_id)) {
     const holder = brings.find((b) => b.rows.some((r) => r.requirement_id === under.requirement_id))!.heading;
-    return `${headingName(under)} is in the section of ${headingName(holder)}, which moves with it. Choose a heading outside it, or choose "Move only the heading".`;
+    return `${nm(under)} is in the section of ${nm(holder)}, which moves with it. Choose a heading outside it, or choose "Move only the heading".`;
   }
   const inside = headingPaths(live).get(under.requirement_id)?.find((h) => picked.has(h.requirement_id));
-  if (inside) return `${headingName(under)} sits under ${headingName(inside)}, which you picked. A heading cannot move under its own rows. Choose a heading outside it.`;
-  if (place === "after" && !isHeading(moved[0])) return `Only a section goes after a section, and ${named(moved[0])} is not a heading. To move these rows, choose "Under the heading".`;
+  if (inside) return `${nm(under)} sits under ${nm(inside)}, which you picked. A heading cannot move under its own rows. Choose a heading outside it.`;
+  if (place === "after" && !isHeading(moved[0])) return `Only a section goes after a section, and ${nm(moved[0])} is not a heading. To move these rows, choose "Under the heading".`;
 
   // Each section a picked heading brings moves as one block: its heading takes the place's level (under: one level
   // under the heading; after: the heading's level) and its rows keep their depth below it, so picked sections set at
   // different levels land side by side. Headings moved without a section keep their levels among themselves.
   const movedHeadings = moved.filter(isHeading);
   const deepest = HEADING_LEVELS[HEADING_LEVELS.length - 1];
-  if (place === "under" && movedHeadings.length && levelOf(under) >= deepest) return `${headingName(under)} is a level ${deepest} heading, the deepest there is. Under it a heading would be level ${deepest + 1}.`;
+  if (place === "under" && movedHeadings.length && levelOf(under) >= deepest) return `${nm(under)} is a level ${deepest} heading, the deepest there is. Under it a heading would be level ${deepest + 1}.`;
   const lands = place === "after" ? levelOf(under) : levelOf(under) + 1;
   const levelAfter = new Map<string, number>();
   for (const b of brings) {
@@ -188,7 +191,7 @@ export function planMove(db: Db, input: MoveInput): string | MovePlan {
   }
   // Headings nested in a section keep their nesting, so they can't sink past the deepest level.
   const sunk = movedHeadings.find((h) => levelAfter.get(h.requirement_id)! > deepest);
-  if (sunk) return `${headingName(sunk)} would be level ${levelAfter.get(sunk.requirement_id)}, and Signet has ${deepest} heading levels.`;
+  if (sunk) return `${nm(sunk)} would be level ${levelAfter.get(sunk.requirement_id)}, and Signet has ${deepest} heading levels.`;
   const levels: LevelChange[] = movedHeadings.flatMap((h) => (levelAfter.get(h.requirement_id) === levelOf(h) ? [] : [[h.requirement_id, h.heading_level, levelAfter.get(h.requirement_id)!] as LevelChange]));
 
   // The heading's section without the moved rows: the rows go after its last row, under it or after it by their levels.
@@ -219,15 +222,16 @@ export function planMove(db: Db, input: MoveInput): string | MovePlan {
   const placed = headingPaths(after);
   const holds = (r: Requirement) => !!placed.get(r.requirement_id)?.some((h) => h.requirement_id === under.requirement_id);
   const outside = moved.find((r) => (place === "under" ? !holds(r) : holds(r)));
-  if (outside) return `${named(outside)} would not sit ${place === "under" ? "under" : "after"} ${headingName(under)} there, so nothing moved. Choose the rows again without it.`;
+  if (outside) return `${nm(outside)} would not sit ${place === "under" ? "under" : "after"} ${nm(under)} there, so nothing moved. Choose the rows again without it.`;
   const last = moved[moved.length - 1];
   const next = after[after.findIndex((r) => r.requirement_id === last.requirement_id) + 1] ?? null;
-  if (!ordinals.length && !levels.length) return `${blockName({ picked: chosen, moved, brings })} ${chosen.length === 1 && moved.length === 1 ? "is" : "are"} already ${place === "after" ? `right after ${headingName(under)}` : `at the end of ${headingName(under)}`}.`;
-  return { under, place, picked: chosen, moved, brings, next: next && live.find((r) => r.requirement_id === next.requirement_id)!, ordinals, levels };
+  if (!ordinals.length && !levels.length) return `${blockName({ picked: chosen, moved, brings, names })} ${chosen.length === 1 && moved.length === 1 ? "is" : "are"} already ${place === "after" ? `right after ${nm(under)}` : `at the end of ${nm(under)}`}.`;
+  return { under, place, picked: chosen, moved, brings, next: next && live.find((r) => r.requirement_id === next.requirement_id)!, ordinals, levels, names };
 }
 
 /** The rows a move takes, as its preview and toast name them: "2.3 and its 41 rows", "C" or "4 rows". */
-export function blockName(plan: Pick<MovePlan, "picked" | "moved" | "brings">): string {
+export function blockName(plan: Pick<MovePlan, "picked" | "moved" | "brings" | "names">): string {
+  const named = namer(plan.names);
   if (plan.picked.length === 1) {
     const n = plan.moved.length - 1;
     return n > 0 ? `${named(plan.picked[0])} and its ${n === 1 ? "1 row" : `${n} rows`}` : named(plan.picked[0]);
@@ -236,12 +240,12 @@ export function blockName(plan: Pick<MovePlan, "picked" | "moved" | "brings">): 
 }
 
 /** D-349: the picked rows at the top of the list, in the order they read, before every other row. */
-function planTop(all: Row[], live: Row[], ids: string[], chosen: Requirement[], brings: Brought[]): string | MovePlan {
+function planTop(all: Row[], live: Row[], ids: string[], chosen: Requirement[], brings: Brought[], names: Names): string | MovePlan {
   const picked = new Set(ids);
   const moved = live.filter((r) => picked.has(r.requirement_id));
   const rest = all.filter((r) => !picked.has(r.requirement_id));
   const already = live.slice(0, moved.length).every((r) => picked.has(r.requirement_id));
-  if (already || !rest.length) return `${blockName({ picked: chosen, moved, brings })} ${chosen.length === 1 && moved.length === 1 ? "is" : "are"} already at the top of the list.`;
+  if (already || !rest.length) return `${blockName({ picked: chosen, moved, brings, names })} ${chosen.length === 1 && moved.length === 1 ? "is" : "are"} already at the top of the list.`;
   // The moved rows first, from the lowest ordinal there is (0 on a list nobody moved before); each other row keeps its own while it still reads after the one before.
   const start = Math.min(...all.map((r) => r.ordinal));
   const ordinals: Change[] = [];
@@ -253,42 +257,44 @@ function planTop(all: Row[], live: Row[], ids: string[], chosen: Requirement[], 
     if (ordinal !== r.ordinal) ordinals.push([r.requirement_id, r.ordinal, ordinal]);
     prev = { ordinal, rowid: r.rowid };
   }
-  return { under: null, place: "under", picked: chosen, moved, brings, next: null, ordinals, levels: [] };
+  return { under: null, place: "under", picked: chosen, moved, brings, next: null, ordinals, levels: [], names };
 }
 
 /** Where a move puts the rows, as the toast and the preview say it. */
-export const placeName = (plan: Pick<MovePlan, "under">) => (plan.under ? headingName(plan.under) : "the top of the list");
+export const placeName = (plan: Pick<MovePlan, "under" | "names">) => (plan.under ? namer(plan.names)(plan.under) : "the top of the list");
 
 /** D-582: where the rows land, in words: "under 2.3 …", "after 2.2 … and its rows, before 2.4 …", "to the top of the list". */
-export function landing(plan: Pick<MovePlan, "under" | "place" | "next">): string {
+export function landing(plan: Pick<MovePlan, "under" | "place" | "next" | "names">): string {
   if (!plan.under) return "to the top of the list";
-  if (plan.place === "under") return `under ${headingName(plan.under)}`;
-  const before = plan.next ? `, before ${isHeading(plan.next) ? headingName(plan.next) : named(plan.next)}` : "";
-  return `after ${headingName(plan.under)} and its rows${before}`;
+  const named = namer(plan.names);
+  if (plan.place === "under") return `under ${named(plan.under)}`;
+  const before = plan.next ? `, before ${named(plan.next)}` : "";
+  return `after ${named(plan.under)} and its rows${before}`;
 }
 
 const rowsWord = (n: number) => (n === 1 ? "1 row" : `${n} rows`);
-const firstNames = (rows: readonly Requirement[], n = 3) => (rows.length <= n ? rows.map(named).join(", ") : `${rows.slice(0, n).map(named).join(", ")} and ${rows.length - n} more`);
+const firstNames = (named: (r: Requirement) => string, rows: readonly Requirement[], n = 3) => (rows.length <= n ? rows.map(named).join(", ") : `${rows.slice(0, n).map(named).join(", ")} and ${rows.length - n} more`);
 
 /**
  * D-582. What a move will do, before the press: the rows, where they land, what each picked heading brings (by
  * name, so a section that sweeps up more than the person meant shows before anything moves) and the new levels.
  */
 export function moveWords(plan: MovePlan, input: Pick<MoveInput, "with_rows"> = {}): string {
+  const named = namer(plan.names);
   const out = [`Move ${blockName(plan)} ${landing(plan)}.`];
   const shown = plan.brings.slice(0, 4);
-  for (const b of shown) out.push(b.rows.length ? `${headingName(b.heading)} brings ${rowsWord(b.rows.length)}: ${firstNames(b.rows)}.` : `${headingName(b.heading)} has no rows. Only the heading moves.`);
+  for (const b of shown) out.push(b.rows.length ? `${named(b.heading)} brings ${rowsWord(b.rows.length)}: ${firstNames(named, b.rows)}.` : `${named(b.heading)} has no rows. Only the heading moves.`);
   if (plan.brings.length > shown.length) out.push(`${plan.brings.length - shown.length} more sections come with their rows.`);
   if (input.with_rows === false && plan.picked.some(isHeading)) out.push("Only the heading moves. The rows under it stay where they are.");
   const top = plan.moved.find(isHeading);
   const level = (id: string) => plan.levels.find((c) => c[0] === id)?.[2];
-  if (plan.under && plan.place === "after" && top) out.push(`${headingName(top)} ${level(top.requirement_id) ? "becomes" : "stays"} a level ${level(top.requirement_id) ?? levelOf(top)} heading, like ${headingName(plan.under)}.`);
+  if (plan.under && plan.place === "after" && top) out.push(`${named(top)} ${level(top.requirement_id) ? "becomes" : "stays"} a level ${level(top.requirement_id) ?? levelOf(top)} heading, like ${named(plan.under)}.`);
   // Every other heading whose level changes, by name when it is one, so a heading set at the wrong level shows.
   const changed = plan.levels.filter((c) => !(plan.place === "after" && c[0] === top?.requirement_id));
   if (plan.under && changed.length) {
     const one = changed.length === 1 ? plan.moved.find((r) => r.requirement_id === changed[0][0]) : undefined;
-    const who = one ? `${headingName(one)} becomes` : `${changed.length} headings among them become`;
-    const where = plan.place === "under" ? `, so ${one ? "it sits" : "they sit"} under ${headingName(plan.under)}` : "";
+    const who = one ? `${named(one)} becomes` : `${changed.length} headings among them become`;
+    const where = plan.place === "under" ? `, so ${one ? "it sits" : "they sit"} under ${named(plan.under)}` : "";
     out.push(`${who} level ${[...new Set(changed.map((c) => c[2]))].join(" and ")}${where}.`);
   }
   out.push(`${plan.moved.length === 1 ? "It keeps its" : "They keep their"} words, page links and gates.`);

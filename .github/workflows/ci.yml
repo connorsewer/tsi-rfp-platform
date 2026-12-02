@@ -1,6 +1,15 @@
 # Every pull request that is ready for review, and every push to main, is type-checked, linted, tested,
-# built, audited and scanned for secrets, all in one job, `check`. A second job, `image`, runs after it only
-# when the image's system changed (D-386). A draft PR runs nothing: threads check
+# built, audited and scanned for secrets. The verdict is one job, `check`: green only when every part
+# below passed (or the run had nothing new to prove). The parts run side by side, so the run takes as long
+# as its slowest part, not the sum of them (on 12-01 one job ran all of them in 56 minutes and timed out
+# twice at 60 on #1217):
+#   plan    decides what the run must prove, and scans for secrets (seconds)
+#   build   audit gate, migration check, typecheck, lint, contrast and the production build
+#   unit    the unit tests, in two shards
+#   evals   the scanned-page tests and eval:ci
+#   e2e     the browser checks on build's output, in two shards
+# A job that is too slow gets another shard, not a longer limit. A third job, `image`, runs after check
+# only when the image's system changed (D-386). A draft PR runs nothing: threads check
 # locally while they iterate and review, and mark the PR ready only when it holds the merge slot, with main
 # merged in (docs/WORKFLOW.md "Usage"), so a PR normally gets one full run. GitHub won't merge a draft, so
 # no PR merges unchecked. A draft shows check as skipped, by design. If main gets a branch rule, it
@@ -10,8 +19,8 @@
 # Railway deploys main to the staging copy on its own; Promote to live (promote.yml) needs this green.
 #
 # Actions minutes are paid for past the plan's allowance (about 9,500 a week in mid October, D-237), so
-# `check` does the full run only when it has something new to prove. It passes without the long steps
-# when either:
+# a run does the full work only when it has something new to prove. `plan` skips the other parts, and
+# `check` passes without them, when either:
 #   - the exact tree it would test already passed `check` (the merge of a PR whose last green run had
 #     main merged in tests byte-for-byte the same files; each green run leaves a `check-passed-<tree>`
 #     marker), or
@@ -20,6 +29,9 @@
 # Its summary says which. The secret scan runs either way: it takes seconds, and a secret can land in a
 # doc. The audit gate runs with the long steps; security.yml re-runs both on main each week, for
 # advisories published after a tree passed.
+# Splitting the parts costs about 1.5 more billed minutes per job (each starts a runner and installs its
+# own dependencies), about 10 to 12 more a full run, for a run that ends in about 20 minutes instead of
+# nearly 60.
 # Until D-237 the audit gate and secret scan were a second job, `security`. A job is billed by the
 # started minute, so it cost a minute on every run; promote.yml and rollback.yml still read it on the
 # commits whose ci.yml had it.
@@ -44,13 +56,14 @@ permissions:
   actions: read # to find another run's check-passed marker
 
 jobs:
-  check:
+  plan:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       image: ${{ steps.image.outputs.build }}
-    # 30 until 10-23, 35 until 10-27, 40 until 11-09; e2e alone now runs past 40 minutes with every test passing.
-    timeout-minutes: 60
+      full: ${{ steps.plan.outputs.full }}
+      tree: ${{ steps.plan.outputs.tree }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -135,23 +148,27 @@ jobs:
           echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
           tar xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" detect --source . --no-git --redact --config .gitleaks.toml --exit-code 1
-      - if: steps.plan.outputs.full == 'true'
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - if: steps.plan.outputs.full == 'true'
-        run: npm ci
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.full == 'true'
+    runs-on: ubuntu-latest
+    # About 10 minutes on 12-01.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
       # G-06: what the running app ships, checked against known advisories (src/lib/deps/audit-gate.ts).
       # A skipping run tested a lockfile that already passed; security.yml catches advisories published since.
-      - if: steps.plan.outputs.full == 'true'
-        run: npm run audit:gate
+      - run: npm run audit:gate
+      # The migration snapshots chain one to the next. Two branches that each added one can merge into a
+      # collision that no other step sees; drizzle-kit check fails on it, in about 3 seconds.
+      - run: npm run db:check
       # tsc's incremental record and ESLint's per-file results, keyed by content, so a run re-checks
       # only what changed. Neither changes what is checked: tsc and ESLint (no type-aware rules here)
       # drop any entry whose file, config or dependency tree differs. Restored after npm ci, which
       # empties node_modules; the ESLint cache lives outside the checkout so it never lands in it.
-      - if: steps.plan.outputs.full == 'true'
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
           path: |
             tsconfig.tsbuildinfo
@@ -160,66 +177,109 @@ jobs:
           restore-keys: check-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       # Node's heap on this runner stops near 2 GB, and tsc now needs about that much for the whole app:
       # it ran out on main at #631 and on #644. The runner has room for twice that.
-      - if: steps.plan.outputs.full == 'true'
-        run: npm run typecheck
+      - run: npm run typecheck
         env:
           NODE_OPTIONS: --max-old-space-size=4096
-      - if: steps.plan.outputs.full == 'true'
-        run: npm run lint -- --cache --cache-strategy content --cache-location ~/.cache/eslint/
-      # Vitest leaves one core for itself by default, which is one worker on a 2-core runner; the same
-      # tests on both cores take about 40% less time.
-      # The two projects of vitest.config.ts run as two steps, so the log gives the scanned-page tests (the real
-      # engine, one file at a time) their own minutes.
-      - if: steps.plan.outputs.full == 'true'
-        run: npx vitest run --project unit --maxWorkers=100%
-      - if: steps.plan.outputs.full == 'true'
-        timeout-minutes: 8
-        run: npx vitest run --project scans
-      # D-116: stored eval outputs only, no key, no spend. Under a floor in evals/floors.json fails.
-      - if: steps.plan.outputs.full == 'true'
-        run: npm run eval:ci
-        # It takes 8 to 9 minutes. A stuck run fails here and keeps its log, instead of the whole job hitting its limit.
-        timeout-minutes: 20
-      - if: steps.plan.outputs.full == 'true'
-        run: npm run build
+      - run: npm run lint -- --cache --cache-strategy content --cache-location ~/.cache/eslint/
+      # G-31: the app's token pairs keep their WCAG contrast (docs/ui/check-contrast.py; a LOW line fails).
+      - run: python3 docs/ui/check-contrast.py src/app/globals.css
+      - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
-          # The typecheck step above already ran tsc over this tree with the same tsconfig, after the same
+          # The typecheck step above just ran tsc over this tree with the same tsconfig, after the same
           # `next typegen`, so the build skips its second pass (next.config.ts). Railway's build still runs it.
           CI_TYPECHECKED: "1"
           NODE_OPTIONS: --max-old-space-size=4096
-      # G-31: the app's token pairs keep their WCAG contrast (docs/ui/check-contrast.py; a LOW line fails).
-      - if: steps.plan.outputs.full == 'true'
-        run: python3 docs/ui/check-contrast.py src/app/globals.css
-      # G-31: the browser checks on the build above (docs/ui/accessibility.md). Chromium is cached by the
-      # Playwright version the lockfile pins. Its system libraries (mostly fonts) are installed every run,
-      # from .deb files cached by Playwright version and runner image: on 10-23 the runner's apt mirror took
-      # about a minute a font package, and install-deps ran past the job's limit on #740, #744 and #761.
-      # Cached files install the same packages with no apt-get update and no download. A new runner image
-      # starts from the last image's files; if they no longer install, install-deps runs as before and its
-      # files replace them.
-      - if: steps.plan.outputs.full == 'true'
-        id: playwright
+      # What `next start` serves, for the e2e shards. A tar keeps the dot directory, links and modes that
+      # an artifact's own zip would drop. The build cache and the source maps stay behind: the maps are
+      # about 840 of 1,140 MB (12-01), and the server only reads them to print a stack trace.
+      - run: tar --exclude=.next/cache --exclude='*.map' -cf next-build.tar .next
+      # One name for the whole run, not per attempt: re-running only a failed e2e shard keeps the green build
+      # from the first attempt and reads its artifact; a re-run that builds again replaces it.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: next-build-${{ github.run_id }}
+          path: next-build.tar
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
+
+  unit:
+    needs: plan
+    if: needs.plan.outputs.full == 'true'
+    runs-on: ubuntu-latest
+    # About 12 minutes a shard on 12-01 (21 minutes unsharded).
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      # Vitest leaves one core for itself by default, which is one worker on a 2-core runner; the same
+      # tests on both cores take about 40% less time.
+      - run: npx vitest run --project unit --maxWorkers=100% --shard=${{ matrix.shard }}/2
+
+  evals:
+    needs: plan
+    if: needs.plan.outputs.full == 'true'
+    runs-on: ubuntu-latest
+    # About 13 minutes on 12-01.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      # The scanned-page tests (the real engine, one file at a time), vitest.config.ts's second project.
+      - timeout-minutes: 8
+        run: npx vitest run --project scans
+      # D-116: stored eval outputs only, no key, no spend. Under a floor in evals/floors.json fails.
+      - run: npm run eval:ci
+        # It takes 9 to 10 minutes. A stuck run fails here and keeps its log, instead of the whole job hitting its limit.
+        timeout-minutes: 20
+
+  # G-31: the browser checks on build's output (docs/ui/accessibility.md). Each shard starts its own
+  # server on its own fresh fixture (playwright.config.ts), so the shards share nothing but the build.
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    # About 10 minutes a shard on 12-01 (15 minutes of tests unsharded).
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build-${{ github.run_id }}
+      - run: tar -xf next-build.tar && rm next-build.tar
+      # Chromium is cached by the Playwright version the lockfile pins. Its system libraries (mostly fonts)
+      # are installed every run, from .deb files cached by Playwright version and runner image: on 10-23 the
+      # runner's apt mirror took about a minute a font package, and install-deps ran past the job's limit on
+      # #740, #744 and #761. Cached files install the same packages with no apt-get update and no download.
+      # A new runner image starts from the last image's files; if they no longer install, install-deps runs
+      # as before and its files replace them.
+      - id: playwright
         run: |
           echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
           echo "image=${ImageOS}-${ImageVersion}" >> "$GITHUB_OUTPUT"
-      - if: steps.plan.outputs.full == 'true'
-        id: browsers
+      - id: browsers
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      - if: steps.plan.outputs.full == 'true' && steps.browsers.outputs.cache-hit != 'true'
+      - if: steps.browsers.outputs.cache-hit != 'true'
         run: npx playwright install chromium
-      - if: steps.plan.outputs.full == 'true'
-        id: debs
+      - id: debs
         uses: actions/cache@v4
         with:
           path: ~/.cache/playwright-debs
           key: playwright-debs-${{ steps.playwright.outputs.version }}-${{ steps.playwright.outputs.image }}
           restore-keys: playwright-debs-${{ steps.playwright.outputs.version }}-
-      - if: steps.plan.outputs.full == 'true'
-        name: Install Chromium's system libraries
+      - name: Install Chromium's system libraries
         run: |
           dir="$HOME/.cache/playwright-debs"
           if compgen -G "$dir/*.deb" > /dev/null && sudo apt-get install -y --no-install-recommends --no-download "$dir"/*.deb; then
@@ -230,39 +290,64 @@ jobs:
           rm -rf "$dir" && mkdir -p "$dir"
           cp /var/cache/apt/archives/*.deb "$dir"/ 2>/dev/null ||
             echo "::warning::apt kept no .deb files, so the cache is empty and install-deps runs every run until the runner image changes."
-      # 12 until 11-13, when 102 specs passed in 12.0 minutes and the step still timed out; 18 leaves room for one slow test without hiding a hang.
-      - if: steps.plan.outputs.full == 'true'
-        timeout-minutes: 18
-        run: npm run e2e
-      - if: failure() && steps.plan.outputs.full == 'true'
+      # 18 leaves room for one slow test without hiding a hang; a shard that nears it gets a third shard.
+      - timeout-minutes: 18
+        run: npx playwright test --shard=${{ matrix.shard }}/2
+      - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-${{ github.run_id }}
+          name: playwright-report-${{ github.run_id }}-${{ matrix.shard }}
           path: playwright-report
           retention-days: 3
           if-no-files-found: ignore
-      - if: steps.plan.outputs.full == 'true'
+
+  # The verdict, under the name promote.yml, rollback.yml, the Markdown-only rule above and any branch rule
+  # read. Green only when plan passed and, on a full run, every part passed; a skipped or cancelled part
+  # fails it. It runs even when a part failed (so it says so, red), but not when the run was cancelled.
+  check:
+    needs: [plan, build, unit, evals, e2e]
+    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        env:
+          PLAN: ${{ needs.plan.result }}
+          FULL: ${{ needs.plan.outputs.full }}
+          BUILD: ${{ needs.build.result }}
+          UNIT: ${{ needs.unit.result }}
+          EVALS: ${{ needs.evals.result }}
+          E2E: ${{ needs.e2e.result }}
+        run: |
+          [ "$PLAN" = success ] || { echo "::error::plan: $PLAN"; exit 1; }
+          if [ "$FULL" != true ]; then echo "Nothing new to prove; see plan's summary."; exit 0; fi
+          bad=0
+          for part in "build:$BUILD" "unit:$UNIT" "evals:$EVALS" "e2e:$E2E"; do
+            [ "${part#*:}" = success ] || { echo "::error::${part%%:*}: ${part#*:}"; bad=1; }
+          done
+          exit "$bad"
+      - if: needs.plan.outputs.full == 'true'
         run: echo "${{ github.sha }}" > check-passed.txt
-      - if: steps.plan.outputs.full == 'true'
+      - if: needs.plan.outputs.full == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: check-passed-${{ steps.plan.outputs.tree }}
+          name: check-passed-${{ needs.plan.outputs.tree }}
           path: check-passed.txt
           retention-days: 3
           if-no-files-found: error
 
   # D-386: the image Railway runs, built and started, answers its healthcheck and can run every program
   # the app starts (src/lib/shell/outside-programs.ts); unzip was missing on live (#905). The build takes minutes, so it runs only when what goes into the image's system
-  # changed (check decides, in its first step); outside-programs.test.ts in check covers new calls in the code on every run.
+  # changed (plan decides, in its first step); outside-programs.test.ts in unit covers new calls in the code on every run.
   image:
-    needs: check
-    # Decided in check, so a run that changes nothing in the image starts no runner and bills nothing.
-    if: needs.check.outputs.image == 'true'
+    needs: [plan, check]
+    # Decided in plan, so a run that changes nothing in the image starts no runner and bills nothing.
+    if: needs.plan.outputs.image == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      # The same heap the check job's build gets: at the runner's default the type check ran out of memory.
+      # The same heap the build job's build gets: at the runner's default the type check ran out of memory.
       - run: docker build --build-arg BUILD_NODE_OPTIONS=--max-old-space-size=4096 -t signet:ci .
       - name: Start the image and wait for its healthcheck
         run: |
