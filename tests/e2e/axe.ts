@@ -25,7 +25,7 @@ const seenFile = () => path.join(process.env.E2E_DIR!, "axe-seen.json");
  * data-starting-style / data-ending-style) and no finite animation or transition running on the clock. Endless
  * ones (a spinner) and scroll-driven ones (the scroll fades, which follow the scroll, not time)
  * do not hold it. Axe reads colours as drawn, so a dialog part-way through its fade
- * reads as low contrast (app.spec.ts's retention warning, 2026-12-01).
+ * reads as low contrast (app.spec.ts's retention warning flaked that way).
  */
 async function stillness(page: Page) {
   const still = () =>

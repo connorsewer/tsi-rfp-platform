@@ -3,7 +3,7 @@ import { checkA11y } from "./axe";
 
 /**
  * Axe reads colours as drawn, so a dialog read part-way through its fade fails color-contrast
- * (app.spec.ts's retention warning flaked that way, 2026-12-01). checkA11y waits for stillness; this
+ * (app.spec.ts's retention warning flaked that way). checkA11y waits for stillness; this
  * makes the fade long enough that reading too early fails every time, not one run in many.
  */
 test("axe waits for a dialog to finish fading in", async ({ page }, testInfo) => {
