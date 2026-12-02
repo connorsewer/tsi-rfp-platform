@@ -4,6 +4,8 @@ import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { DraftingSpeed } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { rowName } from "@/lib/extract/row-name";
+import type { Db } from "@/lib/domain/db";
 
 /**
  * The reverse of Drafting's three field changes, for Undo this turn
@@ -14,14 +16,15 @@ import { requirements, rfp_opportunities } from "@/lib/domain/schema";
  */
 
 const meta = (e: WorkflowEventRow) => (e.metadata ?? {}) as Record<string, unknown>;
-const label = (e: WorkflowEventRow, r?: { source_label: string | null; ordinal: number }) =>
-  r ? (r.source_label ?? `#${r.ordinal + 1}`) : typeof meta(e).source_label === "string" ? (meta(e).source_label as string) : "That question";
+/** The row's name, read only when an undo says no (D-585); a row gone from the list by the label its event kept. */
+const label = (e: WorkflowEventRow, r?: { requirement_id: string }, db?: Db) =>
+  r && db ? (rowName(db, r.requirement_id) ?? "That question") : typeof meta(e).source_label === "string" ? (meta(e).source_label as string) : "That question";
 
 /** A question's owner, as one person named it, goes back to who it was before while nobody has changed it since. */
 const reverseOwner: Reverser = (db, e, by) => {
   const row = e.related_object_id ? db.select().from(requirements).where(eq(requirements.requirement_id, e.related_object_id)).get() : undefined;
   if (!row) return { ok: false, why: `${label(e)} is no longer on the list, so there is nothing to put back.` };
-  if ((row.proposed_domain_owner_id ?? null) !== (e.new_state ?? null)) return { ok: false, why: `${label(e, row)} has a different owner since, so it stays as it is now.` };
+  if ((row.proposed_domain_owner_id ?? null) !== (e.new_state ?? null)) return { ok: false, why: `${label(e, row, db)} has a different owner since, so it stays as it is now.` };
   const back = e.previous_state ?? null;
   db.update(requirements).set({ proposed_domain_owner_id: back }).where(eq(requirements.requirement_id, row.requirement_id)).run();
   appendEvent(db, by.principal, {

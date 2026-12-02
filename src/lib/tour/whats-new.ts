@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-12-01", place: "Submit › Export", text: "The review copy moved to a card called For the team, beside the working copy. For the buyer now holds only the files the buyer gets, with the branded proposal first.", topic: "export", ...writers },
+  { date: "2026-12-01", place: "Requirements", text: "A row now has one name everywhere, in Ask and in downloaded files too. A row with no number is #69, and a row added beside it is #69a. A heading is named by its number and title, such as 2.3 Contractor Duties.", topic: "requirements", ...writers },
   { date: "2026-12-01", place: "Requirements", text: "A heading level you set is now the level it has in the Word files, even under a heading with a shorter number. To keep a level that is already right, open the heading and press Save once.", topic: "requirements", ...writers },
   { date: "2026-12-01", place: "Requirements", text: "A File upload question from the buyer's spreadsheet stays out of our Word response. To include it, open it and choose Include it in our Word response.", topic: "requirements", ...writers },
   { date: "2026-12-01", place: "Draft › Proposal", text: "The branded proposal no longer includes a File upload question from the buyer's spreadsheet. A number such as 3.2 in the Word document no longer reads 3.20 because the spreadsheet numbers its rows 3.01, 3.02.", topic: "proposal", ...writers },

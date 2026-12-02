@@ -23,6 +23,7 @@ import { figureIds } from "@/lib/exhibits/figures";
 import { packageExhibits } from "@/lib/exhibits/package";
 import { appendixLines, seeLabels, separateFiles } from "@/lib/exhibits/separate-files";
 import { teamDay } from "@/lib/time/days";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * WO-export item 1. A TSI-branded Word document of each question's latest answer (D-565: approved or
@@ -97,6 +98,7 @@ export async function exportBuyerDocx(db: Db, rfp_id: string, actor_id = "export
 
   const children: BodyPart[] = [];
   const fix = labelFixer(db, rfp_id);
+  const named = rowNamer(db, rfp_id);
   const printed = printedLabels(db, rfp_id);
   // A heading is written once, above the first answer under it; one with no answer under it waits.
   const written = new Set<string>();
@@ -107,7 +109,7 @@ export async function exportBuyerDocx(db: Db, rfp_id: string, actor_id = "export
   const answerOf = new Map(rows.map((r) => [r.requirement.requirement_id, r.answer] as const));
   const formIds = new Set(forms.map((r) => r.requirement_id));
   for (const requirement of ordered.filter((r) => answerOf.has(r.requirement_id) || formIds.has(r.requirement_id))) {
-    const label = fix(requirement.source_label) ?? `#${requirement.ordinal + 1}`;
+    const label = named(requirement);
     const path = paths.get(requirement.requirement_id) ?? [];
     for (const h of headingsToWrite(path, written)) children.push(sectionHeading(printedHeading(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
     const lead = leadInToWrite(leads, requirement.requirement_id, leadsWritten);

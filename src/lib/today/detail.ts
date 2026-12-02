@@ -24,6 +24,7 @@ import { REVIEWED } from "@/lib/library/review-progress";
 import { CRITICAL_FIELDS, dateToConfirm, fieldLabel } from "./fields";
 import { peopleNames } from "@/lib/people/roster";
 import { rowsAsWords } from "@/lib/text/rich";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /** Read-only loaders for the forms the Today detail pane renders inline (WO-UI-06). */
 
@@ -244,12 +245,13 @@ export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
   const latest = new Map(versions.map((v) => [v.requirement_id, v] as const));
   const reqs = new Map(
     db
-      .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal, text: requirements.requirement_text })
+      .select({ id: requirements.requirement_id, ordinal: requirements.ordinal, text: requirements.requirement_text })
       .from(requirements)
       .where(eq(requirements.rfp_id, rfpId))
       .all()
       .map((r) => [r.id, r] as const),
   );
+  const named = rowNamer(db, rfpId);
   const inReview = [...latest.values()].filter((v) => IN_REVIEW.has(v.status));
   const checked = checkedVersions(db, inReview.map((v) => v.response_item_id));
   const checking = checkingIds(db, inReview.map((v) => v.response_item_id));
@@ -260,7 +262,7 @@ export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
     return {
       id: v.response_item_id,
       requirementId: v.requirement_id,
-      label: req?.label ?? (req ? `#${req.ordinal + 1}` : "An answer"),
+      label: req ? named(v.requirement_id) : "An answer",
       ordinal: req?.ordinal ?? 0,
       question: rowsAsWords(req?.text ?? ""),
       answer: v.response_text,

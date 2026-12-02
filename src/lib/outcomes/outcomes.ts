@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type * as E from "@/lib/domain/enums";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -10,6 +10,7 @@ import { notPractice } from "@/lib/tour/practice-scope";
 import { questionWords, sharedQuestions, similarity } from "./similar";
 import { proseText } from "@/lib/text/rich";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { nameRows } from "@/lib/extract/row-name";
 
 export { outcomePrior, outcomeSignals, type OutcomeSignal } from "./signals";
 
@@ -275,12 +276,9 @@ export function debriefAnswers(db: Db, rfp_id: string): DebriefAnswer[] {
   // D-545: the versions that shipped, approved or not.
   const shipped = latestResponses(db, rfp_id);
   const marks = currentMarks(db, rfp_id);
-  return db
-    .select()
-    .from(requirements)
-    .where(eq(requirements.rfp_id, rfp_id))
-    .orderBy(asc(requirements.ordinal))
-    .all()
+  const rows = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal), sql`rowid`).all();
+  const names = nameRows(rows);
+  return rows
     .flatMap((q) => {
       const a = shipped.get(q.requirement_id);
       if (!a) return [];
@@ -289,7 +287,7 @@ export function debriefAnswers(db: Db, rfp_id: string): DebriefAnswer[] {
       return [
         {
           requirement_id: q.requirement_id,
-          label: q.source_label ?? `#${q.ordinal + 1}`,
+          label: names.get(q.requirement_id)!,
           question: q.requirement_text,
           response_item_id: a.response_item_id,
           version: a.version,

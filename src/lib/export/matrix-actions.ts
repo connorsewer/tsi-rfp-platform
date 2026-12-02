@@ -12,7 +12,7 @@ import type { Db } from "@/lib/domain/db";
 import { MATRIX_COMPLY } from "@/lib/domain/enums";
 import { requirement_links, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { estimatedDraftCostUsd } from "@/lib/draft/batch";
-import { named } from "@/lib/extract/requirement-previews";
+import { rowNamer } from "@/lib/extract/row-name";
 import { count } from "@/lib/format/count";
 import { usdFine } from "@/lib/format/money";
 import { clipAtWord } from "@/lib/text/clip";
@@ -59,6 +59,7 @@ function switchPreview(db: Db, i: { rfp_id: string; on: boolean; after_requireme
 }
 
 function printPreview(db: Db, i: { rfp_id: string; requirement_id: string; print: boolean }): Preview {
+  const named = rowNamer(db, i.rfp_id);
   const r = row(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(GONE);
   if (printsRow(r) === i.print && r.matrix_print !== null) return nope(`${named(r)} is already ${i.print ? "in" : "left out of"} the matrix.`);
@@ -70,6 +71,7 @@ function printPreview(db: Db, i: { rfp_id: string; requirement_id: string; print
 }
 
 function complyPreview(db: Db, i: { rfp_id: string; requirement_id: string; comply: string | null }): Preview {
+  const named = rowNamer(db, i.rfp_id);
   const r = row(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(GONE);
   const comply = (i.comply ?? null) as (typeof MATRIX_COMPLY)[number] | null;
@@ -86,11 +88,12 @@ function complyPreview(db: Db, i: { rfp_id: string; requirement_id: string; comp
 }
 
 function linkPreview(db: Db, i: { rfp_id: string; requirement_id: string; answered_by: string }): Preview {
+  const named = rowNamer(db, i.rfp_id);
   const r = row(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(GONE);
   const to = db.select().from(requirements).where(and(eq(requirements.requirement_id, i.answered_by), eq(requirements.rfp_id, i.rfp_id))).get();
   if (!to || (to.kind !== "question" && to.kind !== "heading") || to.requirement_id === r.requirement_id) return nope("Link a question, or a heading such as an exhibit, that answers this row.");
-  const toRef = to.kind === "heading" ? to.requirement_text : named(to);
+  const toRef = named(to);
   const standing = matrixLinks(db, i.rfp_id).get(r.requirement_id) ?? [];
   if (standing.some((l) => l.answered_by === to.requirement_id)) return nope(`${named(r)} is already answered by ${toRef}.`);
   return {
@@ -101,11 +104,12 @@ function linkPreview(db: Db, i: { rfp_id: string; requirement_id: string; answer
 }
 
 function unlinkPreview(db: Db, i: { rfp_id: string; link_id: string }): Preview {
+  const named = rowNamer(db, i.rfp_id);
   const l = db.select().from(requirement_links).where(eq(requirement_links.link_id, i.link_id)).get();
   if (!l || l.rfp_id !== i.rfp_id || l.removed_at) return nope("That link is already off. Reload the matrix to see its links.");
   const r = db.select().from(requirements).where(eq(requirements.requirement_id, l.requirement_id)).get();
   const to = db.select().from(requirements).where(eq(requirements.requirement_id, l.answered_by_requirement_id)).get();
-  const toRef = to ? (to.kind === "heading" ? to.requirement_text : named(to)) : "that question";
+  const toRef = to ? (named(to)) : "that question";
   return {
     says: `Take ${quoted(clipAtWord(toRef, 60))} off ${r ? named(r) : "the row"}`,
     shows: { requirement: r ? named(r) : null, answered_by: toRef },
@@ -127,6 +131,7 @@ async function draftPreview(db: Db, i: { rfp_id: string }): Promise<Preview> {
 }
 
 function editPreview(db: Db, i: { rfp_id: string; requirement_id: string; note_text: string }): Preview {
+  const named = rowNamer(db, i.rfp_id);
   const r = row(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(GONE);
   if (!i.note_text.trim()) return nope("Notes need words. Say how TSI's response meets this row.");
