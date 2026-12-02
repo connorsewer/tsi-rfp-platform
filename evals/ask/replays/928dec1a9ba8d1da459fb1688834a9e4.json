@@ -1,0 +1,77 @@
+{
+ "key": "928dec1a9ba8d1da459fb1688834a9e4",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03b5e08c98ba2679006b102fc77fc887d2bc02e89bcbf03233",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03b5e08c98ba2679006b102fc77fc887d2bc02e89bcbf03233",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03b5e08c98ba2679006b102fc77fc887d2bc02e89bcbf03233",
+   "delta": "Question 4.3 requires TSI to store **all City data in Canada**. The response needs to explain how TSI would meet that requirement, but this question has no draft or supporting answer yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nI saved your drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it. Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03b5e08c98ba2679006b102fc77fc887d2bc02e89bcbf03233",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03b5e08c98ba2679006b102fc77fc887d2bc02e89bcbf03233",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19096,
+     "noCache": 3,
+     "cacheRead": 18850,
+     "cacheWrite": 243
+    },
+    "outputTokens": {
+     "total": 135,
+     "text": 135,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19096,
+     "input_tokens_details": {
+      "cache_write_tokens": 243,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 243
+      },
+      "cached_tokens": 18850
+     },
+     "output_tokens": 135,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19231
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03b5e08c98ba2679006b102fc6637c87d2aaaa108a69a631d9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

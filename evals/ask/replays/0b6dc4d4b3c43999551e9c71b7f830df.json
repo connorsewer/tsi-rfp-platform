@@ -1,0 +1,83 @@
+{
+ "key": "0b6dc4d4b3c43999551e9c71b7f830df",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_082fcdffda11fe23006b102f9a188c87d28e52883ad9401280",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_082fcdffda11fe23006b102f9a188c87d28e52883ad9401280",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_082fcdffda11fe23006b102f9a188c87d28e52883ad9401280",
+   "delta": "On **Answers**, press **Keep** for the best guess. [[/rfps/⟨id:1⟩/drafting]]\n\nThe 24-hour breach-notification time is not established by the sources I have read, so leave that blank until it is verified. You can ask the information security expert to confirm it, or give me the exact sentence you want to add as your own unsourced words. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_082fcdffda11fe23006b102f9a188c87d28e52883ad9401280",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_082fcdffda11fe23006b102f9a188c87d28e52883ad9401280",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26639,
+     "noCache": 3,
+     "cacheRead": 26327,
+     "cacheWrite": 309
+    },
+    "outputTokens": {
+     "total": 133,
+     "text": 133,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26639,
+     "input_tokens_details": {
+      "cache_write_tokens": 309,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 309
+      },
+      "cached_tokens": 26327
+     },
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26772
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_082fcdffda11fe23006b102f98b3cc87d29d8d1ddb76956459",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

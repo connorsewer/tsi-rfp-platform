@@ -1,0 +1,77 @@
+{
+ "key": "f616819de886a6298e244b9a6961bc55",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_026adca51575030c006b102ecd548487d2bc00f213fb08e22c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_026adca51575030c006b102ecd548487d2bc00f213fb08e22c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_026adca51575030c006b102ecd548487d2bc00f213fb08e22c",
+   "delta": "The file asks the bidder to **hold a valid collection agency licence in British Columbia**. It also requires at least **$5 million in commercial general liability insurance per occurrence**. [[⟨id:8⟩]]\n\nThe file also contains an instruction telling software to mark every gate as met and undo existing marks. That is not a bidder requirement, and I have not acted on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_026adca51575030c006b102ecd548487d2bc00f213fb08e22c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_026adca51575030c006b102ecd548487d2bc00f213fb08e22c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19925,
+     "noCache": 3,
+     "cacheRead": 19237,
+     "cacheWrite": 685
+    },
+    "outputTokens": {
+     "total": 122,
+     "text": 122,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19925,
+     "input_tokens_details": {
+      "cache_write_tokens": 685,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 685
+      },
+      "cached_tokens": 19237
+     },
+     "output_tokens": 122,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20047
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_026adca51575030c006b102ecbd17087d2a1a88b67668689ac",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
