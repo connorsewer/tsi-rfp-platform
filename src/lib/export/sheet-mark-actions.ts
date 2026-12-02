@@ -5,7 +5,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import { SHEET_MARK } from "@/lib/domain/enums";
 import { rowNamer } from "@/lib/extract/row-name";
-import { markRow, marksOf, markWord, missingMark, setSheetCost, setSheetMark, type SheetMark } from "./sheet-marks";
+import { markInFile, markRow, marksOf, markWord, missingMark, setSheetCost, setSheetMark, type SheetMark } from "./sheet-marks";
 
 /**
  * D-451. The X marks in the buyer's spreadsheet. Choosing a mark is a person's word on what the buyer
@@ -29,7 +29,7 @@ function markPreview(db: Db, i: { rfp_id: string; requirement_id: string; mark: 
   if (gone) return refuse("invalid_input", gone);
   if (r.sheet_mark === i.mark) return refuse("invalid_input", `${named(r)} is already marked ${markWord(m, i.mark)}.`);
   return {
-    says: `Mark ${named(r)} ${markWord(m, i.mark)} in the buyer's spreadsheet; the file the buyer receives has an X in that column only`,
+    says: `Mark ${named(r)} ${markWord(m, i.mark)} in the buyer's spreadsheet; the file the buyer receives ${markInFile(m, i.mark)}`,
     shows: { requirement: named(r), before: r.sheet_mark ? markWord(m, r.sheet_mark) : null, after: markWord(m, i.mark) },
     versions: { [`requirements:${r.requirement_id}`]: digest(r.sheet_mark, r.answer_slot) },
   };

@@ -754,7 +754,7 @@ function answerSlotFor(candidates: string[], layouts: QuestionnaireLayout[], che
     // D-451: the row's X cells, where the sheet has the buyer's mark columns.
     const m = layout.mark_columns;
     const marks = m
-      ? { ...(m.partial ? { partial: `${m.partial}${row}` } : {}), fully: `${m.fully}${row}`, no: `${m.no}${row}`, ...(m.cost ? { cost: `${m.cost}${row}`, cost_label: m.cost_label } : {}), ...(m.words ? { words: m.words } : {}) }
+      ? { ...(m.partial ? { partial: `${m.partial}${row}` } : {}), fully: `${m.fully}${row}`, no: `${m.no}${row}`, ...(m.cost ? { cost: `${m.cost}${row}`, cost_label: m.cost_label } : {}), ...(m.words ? { words: m.words } : {}), ...(m.one_cell ? { one_cell: true as const } : {}) }
       : null;
     // D-563: a grid's other columns and any field beside the answer, each under the buyer's header; a plain row has none.
     // A cell that already holds the buyer's words on this row is theirs, never a field.

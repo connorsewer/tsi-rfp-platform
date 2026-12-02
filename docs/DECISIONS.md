@@ -456,6 +456,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-586 | 2026-12-01 | Signet plugins for Claude and ChatGPT: one MCP core, thin packages in their own repo, skills built from the app's sources and `docs/plugins/rules/` | here | Connor 12-01; builds on D-079, D-103, D-189 |
 | D-587 | 2026-12-01 | A heading level a person sets beats the outline's guesses; a File upload row from the buyer's spreadsheet stays out of Word; the 1.10 number repair works per file | here | Nikki, CommonSpirit (bid fix); amends D-250 |
 | D-588 | 2026-12-01 | No client file's imports reach server code: a guard test walks the chain from every "use client" file, so check:push catches what only the Next build saw | here | CI gap on #1223 |
+| D-593 | 2026-12-02 | A column whose dropdown list is the marks (Fully / Partially / Non-Compliant) is the row's mark in one cell, written as the buyer's word | here | Bid fix (Joana, CommonSpirit); amends D-451, D-562 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3874,3 +3875,15 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
 - **Where it runs.** As a guard test (`client-imports.test.ts`), so `npm run check:push`, CI's unit job and any local `vitest run` run it, in about three seconds. No new script and no change to check:push.
 - **Proof.** On #1223's commit before its fix, it names 31 client files, each through `source-label.ts` → `list-confirm.ts` → `ingest/passages/store.ts`. On main it names none.
 - No migration, schema or prompt change.
+
+## D-593 · 2026-12-02 · A mark the buyer asks for as one word from a dropdown list
+
+Joana, CommonSpirit "Vendor Questions & Answers": column C "Compliance Code" has a dropdown (Fully Compliant / Partially Compliant / Non-Compliant) beside the narrative column D, and a scorecard above the header counts each word. Amends D-451 (X marks) and D-562 (two marks).
+
+- **The problem.** The reader took the "Compliance Code" header as the short Yes/No column (its keyword matches "compliance"), so no row had a mark, the fill wrote nothing there (or the answer's first word, Yes or No, on a yes/no row), and the scorecard stayed at zero.
+- **The reader.** When the header has no X columns, `sheetLayout` looks for one headed column (not the question, id, answer or choice column) whose dropdown list, on at least half the question rows, is the marks: each word names one mark (`listMarkWords`: "Non-Compliant", "Not met", "No", "Does not meet" are no; "Partial" is partly; "Fully", "Compliant", "Yes", "Meets" are fully), with a fully word and a no word, partly optional. A list with any other word ("Not Applicable", "Monthly") or two words for one mark is not marks; two such columns are not a mark either. The column is then not the Yes/No column and never a field (D-563). The file's reader passes the workbook's lists, so a list kept on a hidden sheet or in the sheet's Excel extension counts.
+- **Stored.** `answer_slot.marks` gets `one_cell: true`, every mark naming the same cell, and `words` holding each list word in the list's order (`words.partial` is new). The same `sheet_mark` values (`partial`, `fully`, `no`): no migration, no enum change.
+- **Draft and Ask.** The row's mark control shows the list's words in the list's order. Ask's Answers view lists the choices under the buyer's words, as on a Meets sheet; Ask's act card says the file has that word in that cell.
+- **The file.** The fill writes the chosen mark's list word into the one cell, so the buyer's dropdown accepts it and the scorecard counts it; the cell keeps its own format and its dropdown. A short Yes or No never goes in a mark's cell.
+- **Rows already read.** They gain the mark on Read this file again (D-561, D-562).
+- **Who chooses.** For now a person, as D-451 says. Connor chose on 2026-12-02 that the AI suggests a code and a person confirms it before it goes in the file; that comes in its own PR, as does reading the code back from a working copy (after D-592).
