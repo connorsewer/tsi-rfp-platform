@@ -3907,4 +3907,4 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
 - **Take back.** Under the words in the evidence panel: Take back, then Put back, each the other's Undo, and both on Ask's Undo this turn (`writer_word_set_standing`). The answer keeps its words; its review says they were taken back.
 - **Records.** RFP delete removes the rows with the RFP; erasure rewrites who said and who took back.
 - **Amends D-420:** a writer's own word is a source for their rewrite. An agent's or a routine's is not, and a blocked claim is never proposed.
-- Migration 0123 (`writer_words`). The manual and the drafter changed, so Ask replays and drafting evals were recorded again. Evals S2-183 and R-347.
+- Migration 0123 (`writer_words`). The manual and the drafter changed, so Ask replays and drafting evals were recorded again. Evals S2-183, S2-184 and R-347.
