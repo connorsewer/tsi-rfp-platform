@@ -1,0 +1,77 @@
+{
+ "key": "0409d3dbeb888f51e7ef201720667ede",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f8044317997f3db006b10905bd33087d1ad9d9ef54e7d3ed6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f8044317997f3db006b10905bd33087d1ad9d9ef54e7d3ed6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f8044317997f3db006b10905bd33087d1ad9d9ef54e7d3ed6",
+   "delta": "The team also recorded 11 completed items today, including writer assignments for Cedar Plains questions and an import of RFPs from Zoho. [[/today?view=done]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f8044317997f3db006b10905bd33087d1ad9d9ef54e7d3ed6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f8044317997f3db006b10905bd33087d1ad9d9ef54e7d3ed6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12341,
+     "noCache": 3,
+     "cacheRead": 11992,
+     "cacheWrite": 346
+    },
+    "outputTokens": {
+     "total": 40,
+     "text": 40,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12341,
+     "input_tokens_details": {
+      "cache_write_tokens": 346,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 346
+      },
+      "cached_tokens": 11992
+     },
+     "output_tokens": 40,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12381
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f8044317997f3db006b10905b065887d19cf1f783223de00d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

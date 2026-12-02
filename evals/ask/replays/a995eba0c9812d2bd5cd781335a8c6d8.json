@@ -1,0 +1,77 @@
+{
+ "key": "a995eba0c9812d2bd5cd781335a8c6d8",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_d4b996e2e3e849ff96811e575c57b357",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_d4b996e2e3e849ff96811e575c57b357",
+   "delta": "{\"words\":\"what is new in Signet for expert due dates\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_d4b996e2e3e849ff96811e575c57b357"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_d4b996e2e3e849ff96811e575c57b357",
+   "toolName": "app_help",
+   "input": "{\"words\":\"what is new in Signet for expert due dates\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_056e31d1d8fbb583006b10914b3cd487d1a88f92b8cd11960c"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8449,
+     "noCache": 3,
+     "cacheRead": 4796,
+     "cacheWrite": 3650
+    },
+    "outputTokens": {
+     "total": 27,
+     "text": 27,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8449,
+     "input_tokens_details": {
+      "cached_tokens": 4796,
+      "cache_write_tokens": 3650,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 3650,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 27,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8476
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_056e31d1d8fbb583006b10914aef4087d190076aad16acdcac",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
