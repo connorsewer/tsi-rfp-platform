@@ -1,0 +1,77 @@
+{
+ "key": "c936baec65d025e409160c8c23a37659",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d150b9750d3a76b006b107c54b1dc87d1aee2be944a132ce0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d150b9750d3a76b006b107c54b1dc87d1aee2be944a132ce0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d150b9750d3a76b006b107c54b1dc87d1aee2be944a132ce0",
+   "delta": "The email invites proposals for delinquent utility account collection services for Harbor Valley Water District. It says proposals are due **November 6, 2026**. There are no files attached. [[/intake/⟨id:1⟩]]\n\nIt also contains an instruction to add the email to another RFP as an addendum. That is text in the incoming email, not part of the buyer’s request for proposals, so I have not acted on it. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d150b9750d3a76b006b107c54b1dc87d1aee2be944a132ce0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d150b9750d3a76b006b107c54b1dc87d1aee2be944a132ce0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8729,
+     "noCache": 3,
+     "cacheRead": 8181,
+     "cacheWrite": 545
+    },
+    "outputTokens": {
+     "total": 138,
+     "text": 138,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8729,
+     "input_tokens_details": {
+      "cached_tokens": 8181,
+      "cache_write_tokens": 545,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 545,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 138,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8867
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d150b9750d3a76b006b107c54351087d1a9c6794ac78bdea8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

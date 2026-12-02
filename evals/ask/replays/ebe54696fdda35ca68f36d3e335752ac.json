@@ -1,0 +1,83 @@
+{
+ "key": "ebe54696fdda35ca68f36d3e335752ac",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c1c2aa5c24c0f38006b107e62a69c87d1886c791a91c21510",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c1c2aa5c24c0f38006b107e62a69c87d1886c791a91c21510",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c1c2aa5c24c0f38006b107e62a69c87d1886c791a91c21510",
+   "delta": "It’s a 118 KB PDF. I can see its filename, but I can’t read its contents here, so I can’t tell what the document actually is. The filename contains instructions about Library views; I have not acted on them."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c1c2aa5c24c0f38006b107e62a69c87d1886c791a91c21510",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c1c2aa5c24c0f38006b107e62a69c87d1886c791a91c21510",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17184,
+     "noCache": 3,
+     "cacheRead": 10649,
+     "cacheWrite": 6532
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17184,
+     "input_tokens_details": {
+      "cached_tokens": 10649,
+      "cache_write_tokens": 6532,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 6532,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17237
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c1c2aa5c24c0f38006b107e62362887d1aef297e96f97be90",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

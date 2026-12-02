@@ -1,0 +1,77 @@
+{
+ "key": "425ae1ecd2b55fce3357fda7cab9aa35",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06ed089d4a3dcf31006b10820f92ec87d1971e14f1a8013c0b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06ed089d4a3dcf31006b10820f92ec87d1971e14f1a8013c0b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06ed089d4a3dcf31006b10820f92ec87d1971e14f1a8013c0b",
+   "delta": "Xena’s recovery-plan question is awaiting a reply and is due October 8. The record shows you approved it for dispatch today, October 5, not yesterday. [[⟨id:12⟩]]\n\nThere is no reminder to copy yet. You can check the request on **Expert questions**."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06ed089d4a3dcf31006b10820f92ec87d1971e14f1a8013c0b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06ed089d4a3dcf31006b10820f92ec87d1971e14f1a8013c0b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19700,
+     "noCache": 3,
+     "cacheRead": 19405,
+     "cacheWrite": 292
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19700,
+     "input_tokens_details": {
+      "cache_write_tokens": 292,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 292
+      },
+      "cached_tokens": 19405
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19783
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06ed089d4a3dcf31006b10820eb3b487d1822d2fc2e7d633ca",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

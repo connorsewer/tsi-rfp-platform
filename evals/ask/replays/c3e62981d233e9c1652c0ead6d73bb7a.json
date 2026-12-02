@@ -1,0 +1,77 @@
+{
+ "key": "c3e62981d233e9c1652c0ead6d73bb7a",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ad0050a5a8d6e3c006b1082cfb33087d1b4927b6bd5b05908",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ad0050a5a8d6e3c006b1082cfb33087d1b4927b6bd5b05908",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ad0050a5a8d6e3c006b1082cfb33087d1b4927b6bd5b05908",
+   "delta": "There is no reminder to copy for Finance right now. Its Department page shows no open items. [[/people/departments/⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ad0050a5a8d6e3c006b1082cfb33087d1b4927b6bd5b05908",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ad0050a5a8d6e3c006b1082cfb33087d1b4927b6bd5b05908",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9757,
+     "noCache": 3,
+     "cacheRead": 9613,
+     "cacheWrite": 141
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9757,
+     "input_tokens_details": {
+      "cache_write_tokens": 141,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 141
+      },
+      "cached_tokens": 9613
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9815
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ad0050a5a8d6e3c006b1082cef9c887d18b65591f7f8cb195",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

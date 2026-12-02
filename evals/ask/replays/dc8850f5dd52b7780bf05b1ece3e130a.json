@@ -1,0 +1,77 @@
+{
+ "key": "dc8850f5dd52b7780bf05b1ece3e130a",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e5694937a90cd60006b107ef9bbd087d1b282a66a239edd0d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e5694937a90cd60006b107ef9bbd087d1b282a66a239edd0d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e5694937a90cd60006b107ef9bbd087d1b282a66a239edd0d",
+   "delta": "On **Requirements › Gates**, press **Download gates** (or **More › Download gates**). Choose **All** for the group, select **Excel**, then press **Download Excel**. This RFP currently has 33 gates, all open. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e5694937a90cd60006b107ef9bbd087d1b282a66a239edd0d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e5694937a90cd60006b107ef9bbd087d1b282a66a239edd0d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25671,
+     "noCache": 3,
+     "cacheRead": 25392,
+     "cacheWrite": 276
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25671,
+     "input_tokens_details": {
+      "cache_write_tokens": 276,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 276
+      },
+      "cached_tokens": 25392
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25754
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e5694937a90cd60006b107ef88b0487d1b6263e124ebabfbe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

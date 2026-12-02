@@ -1,0 +1,77 @@
+{
+ "key": "0aa38e17b20f5b48df3cfb3a12b5bdcb",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_045dec67b4d743bd006b107fa6d5c087d19b2e757a06706295",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045dec67b4d743bd006b107fa6d5c087d19b2e757a06706295",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_045dec67b4d743bd006b107fa6d5c087d19b2e757a06706295",
+   "delta": "The **Information security** section is Section 3 on the Cedar Plains Document page. Three of its four answers are drafted. The data-breach notification question has no answer, and the section is not marked ready for review. [[⟨id:12⟩]][[/rfps/⟨id:6⟩/drafting/document]]\n\nA writer or super admin can mark it ready for review on **Document**. I do not know which control on that page does it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_045dec67b4d743bd006b107fa6d5c087d19b2e757a06706295",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045dec67b4d743bd006b107fa6d5c087d19b2e757a06706295",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10536,
+     "noCache": 3,
+     "cacheRead": 10258,
+     "cacheWrite": 275
+    },
+    "outputTokens": {
+     "total": 134,
+     "text": 134,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10536,
+     "input_tokens_details": {
+      "cache_write_tokens": 275,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 275
+      },
+      "cached_tokens": 10258
+     },
+     "output_tokens": 134,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10670
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_045dec67b4d743bd006b107fa6460487d1b9cea2b62144da12",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

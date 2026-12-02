@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_9d3e76fce11a4c6a97d8b896736656b0",
+   "id": "call_3dea59f6ff094a85a537c71cf8ecfd8e",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_9d3e76fce11a4c6a97d8b896736656b0",
-   "delta": "{\"words\":\"what is new Signet expert due dates\"}"
+   "id": "call_3dea59f6ff094a85a537c71cf8ecfd8e",
+   "delta": "{\"words\":\"what is new expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_9d3e76fce11a4c6a97d8b896736656b0"
+   "id": "call_3dea59f6ff094a85a537c71cf8ecfd8e"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_9d3e76fce11a4c6a97d8b896736656b0",
+   "toolCallId": "call_3dea59f6ff094a85a537c71cf8ecfd8e",
    "toolName": "app_help",
-   "input": "{\"words\":\"what is new Signet expert due dates\"}",
+   "input": "{\"words\":\"what is new expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_01b56c3987bd4656006b105187c4e087d1bdab70ed045d1dba"
+     "itemId": "fc_029d06faecc83b24006b10825ce46887d1bd4009c43c2db3e3"
     }
    }
   },
@@ -38,36 +38,36 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 8455,
+     "total": 8466,
      "noCache": 3,
-     "cacheRead": 0,
-     "cacheWrite": 8452
+     "cacheRead": 4796,
+     "cacheWrite": 3667
     },
     "outputTokens": {
-     "total": 25,
-     "text": 25,
+     "total": 23,
+     "text": 23,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 8455,
+     "input_tokens": 8466,
      "input_tokens_details": {
-      "cached_tokens": 0,
-      "cache_write_tokens": 8452,
+      "cached_tokens": 4796,
+      "cache_write_tokens": 3667,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 8452,
+       "ttl_30m_tokens": 3667,
        "ttl_12h_tokens": 0
       }
      },
-     "output_tokens": 25,
+     "output_tokens": 23,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 8480
+     "total_tokens": 8489
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_01b56c3987bd4656006b1051876c2c87d197e4c2de4326c2ac",
+     "responseId": "resp_029d06faecc83b24006b10825c885087d1811d173e1a9ac071",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

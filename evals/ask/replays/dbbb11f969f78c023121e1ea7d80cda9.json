@@ -1,0 +1,77 @@
+{
+ "key": "dbbb11f969f78c023121e1ea7d80cda9",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0528edc8cde69f13006b10852b0de487d18be89e051dc78c59",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0528edc8cde69f13006b10852b0de487d18be89e051dc78c59",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0528edc8cde69f13006b10852b0de487d18be89e051dc78c59",
+   "delta": "I proposed replacing “TSI” with “Transworld Systems” in section 1’s answer #12. The proposal waits for you to accept, edit, or reject it. It does **not** confirm the experience described in that answer. [[⟨id:5⟩]]\n\nAnswers #10 and #11 are approved, so they stayed as they are. You can edit their words on **Answers**. [[⟨id:3⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0528edc8cde69f13006b10852b0de487d18be89e051dc78c59",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0528edc8cde69f13006b10852b0de487d18be89e051dc78c59",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31329,
+     "noCache": 3,
+     "cacheRead": 31076,
+     "cacheWrite": 250
+    },
+    "outputTokens": {
+     "total": 152,
+     "text": 152,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31329,
+     "input_tokens_details": {
+      "cache_write_tokens": 250,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 250
+      },
+      "cached_tokens": 31076
+     },
+     "output_tokens": 152,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31481
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0528edc8cde69f13006b10852a1db887d185305dab2fbb9e86",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

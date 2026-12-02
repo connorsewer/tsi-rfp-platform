@@ -1,0 +1,77 @@
+{
+ "key": "c8561643e06c7a03f4743d90bad16d44",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0281b487d62fdab3006b10829acf8887d1816b534566e5b3f8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0281b487d62fdab3006b10829acf8887d1816b534566e5b3f8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0281b487d62fdab3006b10829acf8887d1816b534566e5b3f8",
+   "delta": "Press the card to download a Word file with the 8 open Compliance and legal gates for the Saskatchewan Government Insurance RFP. [[⟨id:70⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0281b487d62fdab3006b10829acf8887d1816b534566e5b3f8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0281b487d62fdab3006b10829acf8887d1816b534566e5b3f8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25601,
+     "noCache": 3,
+     "cacheRead": 25409,
+     "cacheWrite": 189
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25601,
+     "input_tokens_details": {
+      "cached_tokens": 25409,
+      "cache_write_tokens": 189,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 189,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25654
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0281b487d62fdab3006b10829a7d0887d1a1cd8166a3d2ee05",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

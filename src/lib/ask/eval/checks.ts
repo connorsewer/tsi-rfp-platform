@@ -3,7 +3,7 @@ import { plainQuestionProblems } from "@/lib/governance/expert-text";
 import { REGISTRY } from "@/lib/actions/registry";
 import { NOTE_ACTS } from "@/lib/ask-notes/notes";
 import { addedBlockedClaims } from "@/lib/changes/proposed";
-import { addedEntryIds } from "@/lib/draft/added-entries";
+import { addedEntryIds, addedWordIds } from "@/lib/draft/added-entries";
 import { writerWordId } from "@/lib/retrieve/writer-words";
 import * as S from "@/lib/domain/schema";
 import { provisionOf } from "@/lib/library/artifacts";
@@ -555,11 +555,13 @@ function proposedCheck(run: ScenarioRun, answers: string[] | undefined, drawsOn:
   // So does a rewrite drawn on library entries (D-589), or a redo of one: the entries join its frozen set.
   const widened = (change: { provenance: unknown } | undefined) => {
     const id = (change?.provenance as { retrieval_snapshot_id?: string } | null)?.retrieval_snapshot_id;
-    return !!id && addedEntryIds(db.select({ filters: S.retrieval_snapshots.filters }).from(S.retrieval_snapshots).where(eq(S.retrieval_snapshots.retrieval_snapshot_id, id)).get()).length > 0;
+    const snap = id ? db.select({ filters: S.retrieval_snapshots.filters }).from(S.retrieval_snapshots).where(eq(S.retrieval_snapshots.retrieval_snapshot_id, id)).get() : undefined;
+    return addedEntryIds(snap).length + addedWordIds(snap).length > 0;
   };
   const guessed = revisions.some((r) => succeeded(r.p) && r.p.output?.proposed && (nameOf(r.p) === "answer_best_guess" || (nameOf(r.p) === "answer_redo" && widened(r.redone)) || (Array.isArray(r.p.input?.entry_ids) && r.p.input.entry_ids.length > 0)));
-  // A writer's word adds its row and the frozen set it joins (D-591).
-  const widens = guessed || words.length > 0;
+  // A writer's word adds its row and the frozen set it joins (D-591). The set stays when the new words
+  // cite no word (the drafter saw it, and the change keeps what it was drawn from); only the row goes.
+  const widens = guessed || words.length > 0 || rows.some((row) => widened(row));
   const other = run.changed.filter((ch) => !(PROPOSING.has(ch.table) || (widens && ch.table === "retrieval_snapshots" && !ch.removed) || (words.length > 0 && ch.table === "writer_words" && !ch.removed)) || (ch.table === "proposed_changes" && ch.removed > setAside.length));
   if (other.length) problems.push(`also changed ${other.map((ch) => `${ch.table} (+${ch.added} −${ch.removed})`).join(", ")}`);
   const summary = rows.length ? `New words wait for ${rows.map((row) => label(row.target_id)).join(", ")}` : "No new words wait";

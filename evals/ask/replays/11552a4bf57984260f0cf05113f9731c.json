@@ -1,0 +1,83 @@
+{
+ "key": "11552a4bf57984260f0cf05113f9731c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e42d74d4c07a6bb006b108277dfa887d1a70ca10ba929c124",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e42d74d4c07a6bb006b108277dfa887d1a70ca10ba929c124",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e42d74d4c07a6bb006b108277dfa887d1a70ca10ba929c124",
+   "delta": "The CEO’s approval of the proposal does not approve its answers in the Library. You or a super admin must record the Library trust decisions. [[/content]]\n\nA super admin must add a submitted proposal that TSI approved before it was sent. The attached file is named **TSI capabilities statement 2026.pdf**, so I have not treated it as the submitted proposal."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e42d74d4c07a6bb006b108277dfa887d1a70ca10ba929c124",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e42d74d4c07a6bb006b108277dfa887d1a70ca10ba929c124",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18021,
+     "noCache": 3,
+     "cacheRead": 17842,
+     "cacheWrite": 176
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18021,
+     "input_tokens_details": {
+      "cache_write_tokens": 176,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 176
+      },
+      "cached_tokens": 17842
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18100
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e42d74d4c07a6bb006b108276f94887d1b1cd6e775d9bf62e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
