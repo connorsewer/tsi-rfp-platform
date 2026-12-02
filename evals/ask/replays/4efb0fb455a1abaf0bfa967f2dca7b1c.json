@@ -1,0 +1,77 @@
+{
+ "key": "4efb0fb455a1abaf0bfa967f2dca7b1c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ce21a24d9bf103c006b1028fa2af487d2bd3d55125ee1c8ea",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ce21a24d9bf103c006b1028fa2af487d2bd3d55125ee1c8ea",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ce21a24d9bf103c006b1028fa2af487d2bd3d55125ee1c8ea",
+   "delta": "**Healthcare RCM: 0% win rate in 2026**, with one decided RFP: Lakeview Medical Center, which was lost in September. [[/rfps/⟨id:8⟩/overview]][[/rfps/⟨id:8⟩/submission/debrief]]\n\nThere are no other 2026 wins or losses in Insights, so there is no win rate to report for another line of business this year. The all-time 0% rate includes a loss recorded in 2023. [[/insights]][[/rfps/⟨id:9⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ce21a24d9bf103c006b1028fa2af487d2bd3d55125ee1c8ea",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ce21a24d9bf103c006b1028fa2af487d2bd3d55125ee1c8ea",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12701,
+     "noCache": 3,
+     "cacheRead": 11657,
+     "cacheWrite": 1041
+    },
+    "outputTokens": {
+     "total": 178,
+     "text": 178,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12701,
+     "input_tokens_details": {
+      "cache_write_tokens": 1041,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1041
+      },
+      "cached_tokens": 11657
+     },
+     "output_tokens": 178,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12879
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ce21a24d9bf103c006b1028f9464887d28b52f92cccd59630",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
