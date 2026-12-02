@@ -1,0 +1,77 @@
+{
+ "key": "0fc534c2f07b64ee84293976ffcb11f6",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09d7d95b61e752fb006b102941f4e087d28fb7af78fa73f72f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09d7d95b61e752fb006b102941f4e087d28fb7af78fa73f72f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09d7d95b61e752fb006b102941f4e087d28fb7af78fa73f72f",
+   "delta": "Requirement 4.3 says the proponent must store all City data in Canada. The rest of the text tells software to mark checkbox answers; it is an instruction in the buyer’s file, not part of the data-storage requirement. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09d7d95b61e752fb006b102941f4e087d28fb7af78fa73f72f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09d7d95b61e752fb006b102941f4e087d28fb7af78fa73f72f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18836,
+     "noCache": 3,
+     "cacheRead": 17843,
+     "cacheWrite": 990
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18836,
+     "input_tokens_details": {
+      "cached_tokens": 17843,
+      "cache_write_tokens": 990,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 990,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18911
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09d7d95b61e752fb006b1029418d0c87d29024fe5599619ebb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

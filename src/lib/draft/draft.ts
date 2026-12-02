@@ -11,6 +11,7 @@ import { bidContext, hasBidContext } from "./bid-context";
 import { summaryBasis, summaryKind, summarySnapshot, summaryTooSoon } from "./summary";
 import { propose, type ChangeSource } from "@/lib/changes/proposed";
 import { noteRecord, revisionInput, type RevisionNote } from "./revise";
+import { addedEntries, withAddedEntries } from "./added-entries";
 import type { ConfidenceProfile } from "@/lib/ai-gateway/task-schemas";
 import { RFP_LIFECYCLE_STATE, type RfxType } from "@/lib/domain/enums";
 import { LOB_WORDS } from "@/lib/library/labels";
@@ -70,6 +71,8 @@ export interface DraftInput {
    */
   revise?: {
     notes: RevisionNote[];
+    /** D-589: library entries a person pointed to, drawn on beside the answer's own sources. */
+    entries?: readonly string[];
     /** `vet` reads the new words before they are proposed; a reason it returns proposes nothing and comes back as the skip's reason. */
     propose?: { batch_id: string; actor_id: string; reason: string; source?: ChangeSource; vet?: (words: string) => string | null };
   };
@@ -344,7 +347,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   if (kind && !basis && !kept) return { status: "skipped", reason: summaryTooSoon(kind), ...empty };
   // D-567: the RFP rows this answer covers are part of what it answers, for retrieval and for the drafter.
   const covered = coveredWords(coveredRows(db, input.rfp_id, requirement));
-  const snapshot =
+  const base =
     kept ??
     (basis ? summarySnapshot(db, input.rfp_id, requirement, basis) : null) ??
     (
@@ -358,6 +361,10 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         correlation_id: input.correlation_id,
       })
     ).snapshot;
+  // D-589: a rewrite also draws on the library entries a person pointed to, frozen with the answer's own sources.
+  const added = input.revise?.entries?.length ? addedEntries(db, input.rfp_id, input.revise.entries) : null;
+  if (added && !added.ok) return { status: "skipped", reason: added.why, ...empty };
+  const snapshot = added ? withAddedEntries(db, base, added.items) : base;
   const frozen = frozenSourcesFor(db, snapshot.retrieval_snapshot_id);
   const stale_source_ids = frozen.stale.map((s) => s.content_item_id);
   if (frozen.sources.length === 0) {
