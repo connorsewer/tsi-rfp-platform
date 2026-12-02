@@ -5,6 +5,7 @@ import { createRetrievalSnapshot } from "@/lib/retrieve/snapshot";
 import * as S from "@/lib/domain/schema";
 import { documentOf, notesFor, type DocumentSection } from "./document";
 import { firstOpen } from "./document-start";
+import { chosenFile, sectionsOfFile } from "./document-file";
 
 function setup() {
   const db = openDb(":memory:");
@@ -104,6 +105,74 @@ describe("documentOf", () => {
       return statements;
     };
     expect(page(12)).toBe(page(2));
+  });
+
+  it("D-590: shows one file's questions under the headings the Word walk gives them, hand-added ones too, and lists the files in document order", () => {
+    const { db, rfp_id } = setup();
+    const file = (name: string) =>
+      db.insert(S.package_items).values({ rfp_id, source_type: "manual_upload", original_filename: name, normalized_display_name: name, captured_by: "maya.chen", storage_reference: `unused/${name}`, document_type: "solicitation" }).returning().get().package_item_id;
+    const main = file("Main RFP.docx");
+    const sheet = file("Questionnaire.xlsx");
+    const from = (f: string | null, i: number) => {
+      if (!f) return [];
+      const passage_id = `${f}-p${i}`;
+      db.insert(S.document_passages).values({ passage_id, package_item_id: f, rfp_id, ordinal: i, shape: "paragraph", text: "x", page: 1, locator: "page 1", anchor: [], style: {}, char_count: 1 }).run();
+      return [passage_id];
+    };
+    const rows: Array<[string, "question" | "heading", number | null, string | null]> = [
+      ["Company", "heading", 1, main],
+      ["Describe your firm.", "question", null, main],
+      // A heading a person added by hand: no file of its own, but it holds the main file's next question.
+      ["Staffing", "heading", 1, null],
+      ["Describe your staffing.", "question", null, main],
+      // The questionnaire's rows come after the main file's, under its last heading, as the Word walk places them.
+      ["Do you report daily?", "question", null, sheet],
+      ["Do you offer a portal?", "question", null, sheet],
+      ["Added question.", "question", null, null],
+    ];
+    rows.forEach(([text, kind, level, f], ordinal) =>
+      db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "other", kind, heading_level: level, passage_ids: from(f, ordinal) }).run(),
+    );
+    const all = documentOf(db, rfp_id, []);
+    const read = (file?: string | null) => {
+      const chosen = chosenFile(all.files, file);
+      return (chosen ? sectionsOfFile(all.sections, chosen) : all.sections).map((s) => [s.title, s.total, ...s.blocks.map((b) => (b.kind === "answer" ? b.question : b.kind === "heading" ? `H ${b.text}` : b.text))]);
+    };
+
+    expect(all.files).toEqual([
+      { id: main, name: "Main RFP.docx", questions: 2 },
+      { id: sheet, name: "Questionnaire.xlsx", questions: 2 },
+      { id: "none", name: "Added by hand", questions: 1 },
+    ]);
+    expect(read(main)).toEqual([["Company", 1, "Describe your firm."], ["Staffing", 1, "Describe your staffing."]]);
+    expect(read(sheet)).toEqual([["Staffing", 2, "Do you report daily?", "Do you offer a portal?"]]);
+    expect(read("none")).toEqual([["Staffing", 1, "Added question."]]);
+    // No file, or a file the RFP no longer has (an old link), is the whole page, as before.
+    expect(read("gone")).toEqual(read(null));
+    expect(read(null)).toEqual([["Company", 1, "Describe your firm."], ["Staffing", 4, "Describe your staffing.", "Do you report daily?", "Do you offer a portal?", "Added question."]]);
+  });
+
+  it("keeps a sub-heading and a lead-in only with the chosen file's questions under them", () => {
+    const { db, rfp_id } = setup();
+    outline(db, rfp_id, [["Scope", "heading", 1], ["Reporting", "heading", 2], ["Describe your reports."], ["Portal", "heading", 2], ["Describe your portal."], ["Describe your logins."]]);
+    const { sections } = documentOf(db, rfp_id, []);
+    const [reports, portal, logins] = sections[0].blocks.filter((b) => b.kind === "answer");
+    reports.file = "a";
+    portal.file = "b";
+    logins.file = "a";
+    sections[0].blocks.splice(sections[0].blocks.indexOf(portal), 0, { kind: "lead_in", requirement_id: "lead", label: null, text: "The buyer's words." });
+    const shown = (file: string) => sectionsOfFile(sections, file)[0].blocks.map((b) => (b.kind === "answer" ? b.question : b.kind === "heading" ? `H ${b.text}` : b.text));
+    expect(shown("a")).toEqual(["H Reporting", "Describe your reports.", "H Portal", "Describe your logins."]);
+    expect(shown("b")).toEqual(["H Portal", "The buyer's words.", "Describe your portal."]);
+    expect(sectionsOfFile(sections, "c")).toEqual([]);
+  });
+
+  it("lists one source when every question came from it, and then a file choice shows the whole page", () => {
+    const { db, rfp_id } = setup();
+    outline(db, rfp_id, [["Describe your firm."]]);
+    const { files } = documentOf(db, rfp_id, []);
+    expect(files).toEqual([{ id: "none", name: "Added by hand", questions: 1 }]);
+    expect(chosenFile(files, "none")).toBeNull();
   });
 
   it("puts questions before any heading in one untitled section", () => {

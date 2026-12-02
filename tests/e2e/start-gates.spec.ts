@@ -19,7 +19,7 @@ async function open(page: Page, rfp: string) {
 test("Start marks Signet's suggested gates in one press, says who did, and Undo puts them back", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page, "Bayside Water");
-  await expect(page.getByRole("heading", { name: "22 things need you." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "22 requirements to check." })).toBeVisible();
   // The card, not the section around it that holds it too.
   const card = page.getByRole("region").filter({ has: page.locator("#needs-gates") }).last();
   await expect(card.getByRole("heading", { name: "Signet suggested: 20 met, 2 for a person" })).toBeVisible();
@@ -33,7 +33,7 @@ test("Start marks Signet's suggested gates in one press, says who did, and Undo 
   await expect(card.getByRole("listitem").filter({ hasText: /^20 marked met by .+, \w{3}, \w{3} \d+\.Show the 20Undo$/ })).toBeVisible();
   await expect(card.getByRole("heading", { name: "2 gates are for a person" })).toBeVisible();
   await expect(card.getByRole("link", { name: "Show the 20" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "2 things need you." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "2 requirements to check." })).toBeVisible();
   await shot(page, "start-gates-after-1280");
   if (process.env.SHOTS) await card.screenshot({ path: `${process.env.SHOTS}/start-gates-card-after-1280.png` });
 
@@ -48,7 +48,7 @@ test("Start marks Signet's suggested gates in one press, says who did, and Undo 
 
   await undo.click();
   await expect(card.getByRole("heading", { name: "Signet suggested: 20 met, 2 for a person" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "22 things need you." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "22 requirements to check." })).toBeVisible();
   const press = card.getByRole("button", { name: "Mark the 20 as met" });
   expect((await press.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await shot(page, "start-gates-before-400");

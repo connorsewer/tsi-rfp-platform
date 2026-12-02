@@ -116,7 +116,9 @@ describe("the Library's views", () => {
     const db = openDb(":memory:");
     const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County", issuer_name: "Harbor County", lifecycle_state: "drafting" }).returning().get();
     const q = db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: 1, source_label: "4.01", requirement_text: `Describe your call recording.\n${PLANTED}`, normalized_requirement: "4.01", category: "security" }).returning().get();
-    db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, response_text: "Every call is recorded and kept for 90 days, encrypted at rest.", status: "approved", source_content_item_ids: [], owner_approved_by: "nikki.parker", owner_approved_at: "2026-10-01T15:00:00.000Z" }).run();
+    const sent = db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, response_text: "Every call is recorded and kept for 90 days, encrypted at rest.", status: "approved", source_content_item_ids: [], owner_approved_by: "nikki.parker", owner_approved_at: "2026-10-01T15:00:00.000Z" }).returning().get();
+    // D-566: From RFPs offers an answer once its package is recorded as sent.
+    db.insert(S.submission_receipts).values({ rfp_id: rfp.rfp_id, submitted_at: "2026-10-02T12:00:00.000Z", submission_method: "portal", submitted_by: "nikki.parker", confirmation_type: "portal_screen", evidence_references: [], shipped_response_item_ids: [sent.response_item_id], delivery_status: "submitted" }).run();
     db.insert(S.sme_questions)
       .values({ rfp_id: rfp.rfp_id, domain: "security", subject: "Call recording retention", body: "How long are calls kept?", status: "answered", answered_at: "2026-10-02T15:00:00.000Z", answer_text: `Recordings are kept for seven years for regulated clients.\n${PLANTED}` })
       .run();
@@ -153,7 +155,9 @@ describe("the Library's views", () => {
     // An approved answer close to the imported entry.
     const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County", issuer_name: "Harbor County", lifecycle_state: "drafting" }).returning().get();
     const q = db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: 1, source_label: "4.01", requirement_text: "Describe your call recording.", normalized_requirement: "4.01", category: "security" }).returning().get();
-    db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, response_text: "Every call is recorded and kept for 90 days, encrypted at rest.", status: "approved", source_content_item_ids: [], owner_approved_by: "nikki.parker", owner_approved_at: "2026-10-01T15:00:00.000Z" }).run();
+    const sent = db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, response_text: "Every call is recorded and kept for 90 days, encrypted at rest.", status: "approved", source_content_item_ids: [], owner_approved_by: "nikki.parker", owner_approved_at: "2026-10-01T15:00:00.000Z" }).returning().get();
+    // D-566: From RFPs offers an answer once its package is recorded as sent.
+    db.insert(S.submission_receipts).values({ rfp_id: rfp.rfp_id, submitted_at: "2026-10-02T12:00:00.000Z", submission_method: "portal", submitted_by: "nikki.parker", confirmation_type: "portal_screen", evidence_references: [], shipped_response_item_ids: [sent.response_item_id], delivery_status: "submitted" }).run();
     // A figure an imported entry states differently from the registry (D-123).
     db.insert(S.facts_registry).values({ fact_id: "hc", label: "Employees", value_text: "10,000+", value_number: 10000, unit: "employees", source: "registry", governance: "verified" }).run();
     const headcount = db.insert(S.content_items).values({ title: "Headcount", content_type: "atomic_answer", content_text_or_reference: "We have 4,900 employees.", content_hash: "headcount", origin: "library_doc" }).returning().get();
@@ -206,7 +210,7 @@ describe("the Library's views", () => {
     expect(db.select().from(S.ai_runs).all()).toEqual([]);
   });
 
-  it("read Suggested owners and Facts, marking only an unreviewed import's title and words", async () => {
+  it("read Experts and Facts, marking only an unreviewed import's title and words", async () => {
     const db = openDb(":memory:");
     const shivam = db.insert(S.people).values({ name: "Shivam Rao", department: "Finance / Pricing Team" }).returning().get();
     db.insert(S.domain_owners).values({ person_id: shivam.person_id, domain: "pricing", subdomain: "Pricing: rate cards", role_type: "primary" }).run();
@@ -218,7 +222,7 @@ describe("the Library's views", () => {
     for (const n of [11, 12, 20]) entry(`Coverage ${n}`, `Coverage from ${n} sites.`, { domain_tags: ["operations"], trust_status: n === 12 ? "imported_unreviewed" : "approved_trusted" });
 
     const owners = await read(db, "/content/owners");
-    expect(owners.title).toBe("Suggested owners");
+    expect(owners.title).toBe("Experts");
     expect(owners.data).toMatchObject({ matched: 2, experts: [{ name: "Shivam Rao", entries: 2, examples: expect.arrayContaining([{ untrusted: true, source: "library_import", text: "Rate card" }, "Volume pricing"]) }], without_a_topic: 0 });
     expect(sourcesIn(owners.data)).toEqual(["library_import"]);
 

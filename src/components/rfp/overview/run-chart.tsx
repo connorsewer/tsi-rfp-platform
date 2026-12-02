@@ -16,10 +16,15 @@ export const runHeld = (run: RunChart) => !(run.total > 0 && (run.drafted.length
 /** The chart's one sentence, also its accessible text. */
 export function RunSentence({ run }: { run: RunChart }) {
   return (
-    <p className="text-body text-pretty">
-      <span className="font-semibold">{run.lead}</span>
-      {run.sentence.length > run.lead.length && <span className="text-muted-foreground"> {run.sentence.slice(run.lead.length).trim()}</span>}
-    </p>
+    // D-581: the lead is bold only when a sentence follows it; alone ("Day 1 in Draft.") it is a quiet fact line.
+    run.sentence.length > run.lead.length ? (
+      <p className="text-body text-pretty">
+        <span className="font-semibold">{run.lead}</span>
+        <span className="text-muted-foreground"> {run.sentence.slice(run.lead.length).trim()}</span>
+      </p>
+    ) : (
+      <p className="text-body text-pretty text-muted-foreground">{run.lead}</p>
+    )
   );
 }
 

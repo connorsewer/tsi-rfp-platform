@@ -48,6 +48,9 @@ import { Sheet as SidePanel, SheetContent as SidePanelContent, SheetTitle as Sid
 import { ApproveCleanDialog } from "@/components/write/approve-clean-dialog";
 import { Button } from "@/components/ui/button";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { FacetMenu } from "@/components/tsi/facet-menu";
+import { chipName } from "@/lib/format/file-name";
+import { chosenFile, sectionsOfFile, type DocumentFile } from "@/lib/write/document-file";
 
 type Mode = "writing" | "print";
 
@@ -84,6 +87,7 @@ const answerAnchor = (requirementId: string) => `q-${requirementId}`;
 export function DocumentView({
   rfpId,
   sections,
+  files = [],
   template,
   canWrite,
   draftCost,
@@ -105,6 +109,8 @@ export function DocumentView({
 }: {
   rfpId: string;
   sections: DocumentSection[];
+  /** D-590: the files the questions came from; with more than one, the File menu shows one at a time (`?file=`). */
+  files?: DocumentFile[];
   template: string;
   canWrite: boolean;
   draftCost: string | null;
@@ -144,17 +150,29 @@ export function DocumentView({
 }) {
   const [confirmClean, setConfirmClean] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
+  // D-590: one file's questions, as the Requirements File menu names it. The page-wide count, Draft all, Approve N clean and Word keep the whole RFP.
+  // Not shallow: Needs you's order and open card are built on the server for the file shown.
+  const [fileParam, setFile] = useQueryState("file", { shallow: false });
+  const file = chosenFile(files, fileParam);
+  const page = useMemo(() => (file ? sectionsOfFile(sections, file) : sections), [sections, file]);
+  // A section's hand-off (Mark ready, its count of answers left, Approve its clean answers) is the whole section's, whichever file shows.
+  // Design: while one file shows, the acts that take the whole RFP say so.
+  const scope = file ? " in the RFP" : undefined;
+  const whole = useMemo(() => new Map(sections.map((s) => [anchor(s), s] as const)), [sections]);
+  const here = useMemo(() => (file ? new Set(page.flatMap((s) => s.blocks).map((b) => b.requirement_id)) : null), [file, page]);
   const markMap = useMemo(() => new Map(Object.entries(marks ?? {})), [marks]);
   // D-100 (Code MUST 3): an approval held for Undo is approved here at once, in every count and in J and K.
   const heldKeys = useHeldKeys();
   const held = useMemo(() => new Set(heldKeys.filter((k) => k.startsWith("approve:")).map((k) => k.slice("approve:".length))), [heldKeys]);
   const markOf = (id: string): AnswerMark | undefined => (held.has(id) ? "approved" : markMap.get(id));
-  const counts = filterCounts(markMap, held);
+  const counts = useMemo(() => filterCounts(here ? new Map([...markMap].filter(([id]) => here.has(id))) : markMap, held), [here, markMap, held]);
   const show: ShowFilter = needs?.show ?? "all";
-  const order = useMemo(() => (needs?.order ?? []).filter((id) => !held.has(id)), [needs?.order, held]);
+  const order = useMemo(() => (needs?.order ?? []).filter((id) => !held.has(id) && (!here || here.has(id))), [needs?.order, held, here]);
   const router = useRouter();
   const pathname = usePathname();
-  const goTo = (q: Record<string, string>) => router.push(`${pathname}?${new URLSearchParams(q)}`, { scroll: false });
+  // The file shown stays as J, K and the filter move.
+  const hrefOf = (q: Record<string, string>) => `${pathname}?${new URLSearchParams(file ? { ...q, file } : q)}`;
+  const goTo = (q: Record<string, string>) => router.push(hrefOf(q), { scroll: false });
   const focusId = needs?.focusId && !held.has(needs.focusId) ? needs.focusId : null;
   const approvedIn = (s: DocumentSection) => s.blocks.filter((b) => b.kind === "answer" && markOf(b.requirement_id) === "approved").length;
   const needsIn = (s: DocumentSection) => s.blocks.filter((b): b is DocumentAnswer => b.kind === "answer" && order.includes(b.requirement_id));
@@ -162,13 +180,13 @@ export function DocumentView({
   const cleanIn = (s: DocumentSection) => s.blocks.filter((b) => b.kind === "answer" && markMap.get(b.requirement_id) === "clean").length;
   const [mode, setMode] = useState<Mode>("writing");
   // "Only mine" is offered when some sections are the person's and some aren't; it narrows the outline, never the page.
-  const someMine = sections.some((s) => s.mine) && sections.some((s) => !s.mine);
+  const someMine = page.some((s) => s.mine) && page.some((s) => !s.mine);
   const [onlyMine, setOnlyMine] = useState(mineFirst);
-  const listed = someMine && onlyMine ? sections.filter((s) => s.mine) : sections;
+  const listed = someMine && onlyMine ? page.filter((s) => s.mine) : page;
   const [, setEv] = useQueryState("ev");
   const folded = useDockOpen();
   const print = mode === "print";
-  const outline = sections.length > 1;
+  const outline = page.length > 1;
   const total = sections.reduce((n, s) => n + s.total, 0);
   const drafted = sections.reduce((n, s) => n + s.drafted, 0);
   // D-522: with marks, a question waiting on its best guess has that mark, not "not drafted", as the rows and Show say.
@@ -196,7 +214,7 @@ export function DocumentView({
 
   const countLine = (
     <>
-      {print ? `${template} template` : waitingDraft > 0 ? notDrafted(waitingDraft) : EVERY_DRAFTED}
+      {print ? `${template} template` : waitingDraft > 0 ? `${notDrafted(waitingDraft)}${file ? " in all files" : ""}` : EVERY_DRAFTED}
       {/* Design, 14 Nov: the count and Draft all must agree, or say why not (a declined question, a list a person still confirms). */}
       {!print && draftAll && !draftAll.running && waitingDraft > draftAll.remaining && ` · Draft all skips ${waitingDraft - draftAll.remaining} that ${waitingDraft - draftAll.remaining === 1 ? "needs" : "need"} a person first`}
       {!print && draftAll?.running && " · drafting the rest now"}
@@ -238,6 +256,18 @@ export function DocumentView({
             { value: "print", label: "As in Word" },
           ]}
         />
+        {files.length > 1 && (
+          <FacetMenu
+            name="File"
+            anyLabel="All files"
+            value={file}
+            options={files.map((f) => f.id)}
+            labelFor={(v) => files.find((f) => f.id === v)?.name ?? v}
+            faceFor={(v) => chipName(files.find((f) => f.id === v)?.name ?? v)}
+            count={(v) => files.find((f) => f.id === v)?.questions ?? 0}
+            onChange={(v) => void setFile(v)}
+          />
+        )}
         {!print && marks && outline && (
           <ChoiceSelect
             aria-label="Go to a section"
@@ -255,12 +285,13 @@ export function DocumentView({
           </button>
         )}
         {!print && canWrite && draftAll && !draftAll.running && draftAll.remaining > 0 && (
-          <DraftAll rfpId={rfpId} remaining={draftAll.remaining} cost={draftAll.cost} draftAll={draftAll.run} />
+          <DraftAll rfpId={rfpId} remaining={draftAll.remaining} cost={draftAll.cost} draftAll={draftAll.run} scope={scope} />
         )}
         {desk && <div className="ml-auto">{desk}</div>}
         {!listing && !print && canWrite && approve && approve.clean > 0 && (
           <Button size="sm" className={cn(!desk && "ml-auto")} onClick={() => setConfirmClean(true)}>
             Approve {counted(approve.clean, "clean answer")}
+            {scope}
           </Button>
         )}
       </div>
@@ -272,7 +303,7 @@ export function DocumentView({
           </SidePanelContent>
         </SidePanel>
       )}
-      {approve && <ApproveCleanDialog rfpId={rfpId} clean={approve.clean} approveClean={approve.run} open={confirmClean} onOpenChange={setConfirmClean} />}
+      {approve && <ApproveCleanDialog rfpId={rfpId} clean={approve.clean} approveClean={approve.run} open={confirmClean} onOpenChange={setConfirmClean} scope={scope} />}
       {!print && canWrite && draftAll?.scope && !draftAll.running && draftAll.remaining > 0 && <p className="-mt-2 text-meta text-tertiary">{draftAll.scope}</p>}
       {listing && canWrite && approve && (show === "clean" ? (
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-table">
@@ -304,7 +335,7 @@ export function DocumentView({
               <ol className="flex flex-col gap-0.5">
                 {listed.map((s) => (
                   <li key={anchor(s)}>
-                    <a href={show === "needs" ? (needsIn(s)[0] ? `?a=${encodeURIComponent(needsIn(s)[0].requirement_id)}` : `?show=all#${anchor(s)}`) : `#${anchor(s)}`} className="flex items-baseline gap-2 rounded-xs px-2 py-1 text-table hover:bg-surface-hover focus-visible:focus-ring">
+                    <a href={show === "needs" ? (needsIn(s)[0] ? hrefOf({ a: needsIn(s)[0].requirement_id }) : `${hrefOf({ show: "all" })}#${anchor(s)}`) : `#${anchor(s)}`} className="flex items-baseline gap-2 rounded-xs px-2 py-1 text-table hover:bg-surface-hover focus-visible:focus-ring">
                       <span className={cn("size-1.5 shrink-0 translate-y-[-1px] rounded-full", s.mine ? "bg-activity" : "bg-transparent")} aria-hidden />
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className={marks ? "line-clamp-2 text-pretty" : "truncate"}>{s.title ?? "Opening questions"}</span>
@@ -333,10 +364,10 @@ export function DocumentView({
 
         {/* As it prints is a letter page with an inch of margin, centred; Writing starts at the brief's left edge and leaves room for the notes. */}
         {listing && show === "needs" ? (
-          <NeedsList sections={sections} order={order} focusId={focusId} focus={focusId ? needs!.focus : null} markOf={markOf} running={needs!.running} />
+          <NeedsList sections={page} order={order} focusId={focusId} focus={focusId ? needs!.focus : null} markOf={markOf} running={needs!.running} />
         ) : (
         <Sheet ref={keepPlace} print={print}>
-            {sections.map((s) => (
+            {page.map((s) => (
               <section key={anchor(s)} id={anchor(s)} aria-label={s.title ?? "Opening questions"} className="scroll-mt-4 [&+&]:mt-10">
                 {s.title && !(print && s.print === "hidden") && (
                   <div data-row={print ? undefined : (s.requirement_id ?? undefined)} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
@@ -344,7 +375,7 @@ export function DocumentView({
                       {s.title}
                       {!print && <PrintTag print={s.print} />}
                     </h2>
-                    {!print && s.requirement_id && <SectionHandOff rfpId={rfpId} section={s} canWrite={canWrite} clean={approve ? cleanIn(s) : 0} />}
+                    {!print && s.requirement_id && <SectionHandOff rfpId={rfpId} section={whole.get(anchor(s)) ?? s} canWrite={canWrite} clean={approve ? cleanIn(whole.get(anchor(s)) ?? s) : 0} />}
                   </div>
                 )}
                 {!print && out[s.requirement_id ?? "opening"] && (

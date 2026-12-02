@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 /**
  * D-481 step 3 (Design canvas, 18 Nov): the Overview's open work, in the drawer's two groups, the same list for
  * everyone. Each line shows who it waits on (a dashed circle while nobody is set), its sentence, when it is usually
- * done, and its press on its own line (Design, 18 Nov). The lead above is the line `lead` names: here it is marked
- * Next up and has no press, so one line never shows two presses on the page.
+ * done, and its press on its own line (Design, 18 Nov). The lead above is the line `lead` names: here it has no press, so one line never
+ * shows two presses on the page, and no "Next up" of its own, since the lead already says it (D-581).
  */
 export function OpenWorkCard({ lines, names, lead }: { lines: readonly OpenLine[]; names: ReadonlyMap<string, string>; lead?: string | null }) {
   if (!lines.length) return null;
@@ -31,15 +31,12 @@ export function OpenWorkCard({ lines, names, lead }: { lines: readonly OpenLine[
                 <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
                   <span className={cn("text-table text-pretty", l.can ? "text-foreground" : "text-muted-foreground")}>{l.words}</span>
                   {l.when && <span className="text-meta text-muted-foreground">{l.when}</span>}
-                  {l.key === lead ? (
-                    <span className="text-meta text-muted-foreground">Next up</span>
-                  ) : (
+                  {l.key !== lead &&
                     l.place && (
                       <TextLink href={l.place.href} className="text-table pointer-coarse:min-h-11 inline-flex items-center">
                         {l.place.words}
                       </TextLink>
-                    )
-                  )}
+                    )}
                 </span>
               </li>
             ))}

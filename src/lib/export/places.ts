@@ -5,6 +5,7 @@ import { destinations, leavesWord, pointsToForm, toConfirm, type Destination } f
 import { headingPaths, inDocumentOrder, REMOVED_STATUS } from "@/lib/extract/outline";
 import { tiedRequirementIds } from "@/lib/exhibits/read";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * D-250. Export by place: which questions go out where, so Submit › Export can list a file per place
@@ -54,13 +55,14 @@ export function formPointers(db: Db, rfp_id: string, map: Map<string, Destinatio
   const rows = inDocumentOrder(db, rfp_id);
   const paths = headingPaths(rows);
   const fix = labelFixer(db, rfp_id);
+  const named = rowNamer(db, rfp_id);
   const tied = tiedRequirementIds(db, rfp_id);
   const out = new Map<string, { section: string; tied: boolean }>();
   for (const r of rows) {
     if (r.kind !== "question" || !pointsToForm(map.get(r.requirement_id))) continue;
     const h = paths.get(r.requirement_id)?.at(-1);
     const key = h?.requirement_id ?? r.requirement_id;
-    const section = h ? (fix(h.source_label) ?? h.requirement_text) : (fix(r.source_label) ?? `#${r.ordinal + 1}`);
+    const section = h ? (fix(h.source_label) ?? h.requirement_text) : named(r);
     const was = out.get(key);
     out.set(key, { section, tied: (was?.tied ?? true) && tied.has(r.requirement_id) });
   }

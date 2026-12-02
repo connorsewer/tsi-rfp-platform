@@ -1,0 +1,88 @@
+{
+  "task_id": "AI-TASK-048",
+  "task_version": "1.1.0",
+  "prompt_hash": "6873ad910f464a5d17cb0b08bc54935d33694fb1235cb12cab69c92a060c7e5a",
+  "provider": "openai",
+  "recorded_at": "2026-11-29T05:43:53.950Z",
+  "cost_usd": 0.0081716,
+  "output": {
+    "status": "ok",
+    "result": {
+      "deliverables": [
+        {
+          "id": "D1",
+          "kind": "buyer_form",
+          "name": "Appendix 1, Response Form",
+          "file": null,
+          "said_in": [
+            "P6"
+          ],
+          "format": null,
+          "items": [
+            {
+              "id": "I1",
+              "kind": "answer",
+              "words": "3.1 Number of utility clients",
+              "print_words": false,
+              "parent": null,
+              "order": 0,
+              "covers": [
+                "P2"
+              ],
+              "fixed_type": null
+            },
+            {
+              "id": "I2",
+              "kind": "answer",
+              "words": "3.2 Customers on a medical certificate",
+              "print_words": false,
+              "parent": null,
+              "order": 1,
+              "covers": [
+                "P3"
+              ],
+              "fixed_type": null
+            },
+            {
+              "id": "I3",
+              "kind": "answer",
+              "words": "3.3 Average residential recovery rate",
+              "print_words": false,
+              "parent": null,
+              "order": 2,
+              "covers": [
+                "P4"
+              ],
+              "fixed_type": null
+            }
+          ]
+        },
+        {
+          "id": "D2",
+          "kind": "supporting_document",
+          "name": "Company overview",
+          "file": null,
+          "said_in": [
+            "P7"
+          ],
+          "format": null,
+          "items": [
+            {
+              "id": "I4",
+              "kind": "answer",
+              "words": "Company overview (no more than two pages)",
+              "print_words": false,
+              "parent": null,
+              "order": 0,
+              "covers": [
+                "P7"
+              ],
+              "fixed_type": null
+            }
+          ]
+        }
+      ]
+    },
+    "failure": null
+  }
+}

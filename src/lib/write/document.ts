@@ -1,7 +1,7 @@
 import { questionWords } from "@/lib/write/checkbox-options";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { response_items } from "@/lib/domain/schema";
+import { package_items, response_items } from "@/lib/domain/schema";
 import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import type { HeadingPrint } from "@/lib/domain/enums";
@@ -20,6 +20,10 @@ import { sectionStates } from "./sections";
 import { coverLookup } from "./owners";
 import { chosenExperts } from "./experts";
 import { peopleNames } from "@/lib/people/roster";
+import { rowNamer } from "@/lib/extract/row-name";
+import { rowFiles, type FileRow } from "@/lib/extract/row-file";
+import { NO_FILE, NO_FILE_WORDS } from "@/lib/extract/row-filter";
+import type { DocumentFile } from "./document-file";
 
 export type NoteTone = "blocked" | "contradicts" | "unbacked";
 
@@ -45,6 +49,8 @@ export interface DocumentAnswer {
   kind: "answer";
   requirement_id: string;
   label: string;
+  /** D-590: the file its question came from (`rowFiles`), or `NO_FILE`. */
+  file: string;
   /** With no headings set in Requirements, its labels' section ("Section 4"), as Answers groups it. The Word file has no such heading. */
   group?: string;
   question: string;
@@ -151,10 +157,11 @@ export function notesFor(flags: ReadonlyArray<{ kind: string; verdict: string; c
  * lead-in shown read only above its question (D-208), and a heading shows only when something is under it.
  * A row marked Lead-in is on the page, once, above the first question it introduces (D-221). `ids`: the person's People row and sign-in id.
  */
-export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sections: DocumentSection[] } {
+export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sections: DocumentSection[]; files: DocumentFile[] } {
   const isMe = (id: string | null | undefined) => !!id && ids.includes(id);
   const inOrder = inDocumentOrder(db, rfpId);
   const rows = inOrder.filter((r) => isHeading(r) || r.kind === "question");
+  const files = questionFiles(db, rows.filter((r) => r.kind === "question"));
   // The outline is walked over every row, as the Word response walks it: a heading with only boilerplate under it
   // isn't "right before" the next, so it doesn't hold it (D-244) and become the section's title.
   const paths = headingPaths(inOrder);
@@ -165,11 +172,12 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
   }
   const roster = peopleNames(db);
   const fix = labelFixer(db, rfpId);
+  const named = rowNamer(db, rfpId);
   const leads = leadIns(inOrder, fix);
   const states = sectionStates(db, rfpId);
   const declines = draftDeclines(db, rfpId);
   const holding = holdsByRow(db, rfpId);
-  const notes = notesContext(db, rfpId, new Map(rows.filter((r) => !isHeading(r)).map((r) => [r.requirement_id, fix(r.source_label) ?? `#${r.ordinal + 1}`] as const)));
+  const notes = notesContext(db, rfpId, new Map(rows.filter((r) => !isHeading(r)).map((r) => [r.requirement_id, named(r)] as const)));
   const sections: DocumentSection[] = [];
   const written = new Set<string>();
   const leadsWritten = new Set<string>();
@@ -226,7 +234,8 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
     section.blocks.push({
       kind: "answer",
       requirement_id: q.requirement_id,
-      label: fix(q.source_label) ?? `#${q.ordinal + 1}`,
+      label: named(q),
+      file: files.of.get(q.requirement_id) ?? NO_FILE,
       ...(headed ? {} : { group: sectionOf(fix(q.source_label) ?? null) }),
       question: questionWords(q),
       answer_only: q.question_print === false,
@@ -256,5 +265,21 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
     if (hasText) section.drafted += 1;
     if (mine) section.mine = true;
   }
-  return { sections };
+  return { sections, files: files.list };
+}
+
+/** D-590: each question's file (`NO_FILE` for none), and the files in the order their first question comes, with their names. */
+function questionFiles(db: Db, questions: readonly FileRow[]): { of: Map<string, string>; list: DocumentFile[] } {
+  const of = new Map([...rowFiles(db, questions)].map(([id, f]) => [id, f ?? NO_FILE] as const));
+  const counts = new Map<string, number>();
+  for (const f of of.values()) counts.set(f, (counts.get(f) ?? 0) + 1);
+  const ids = [...counts.keys()].filter((f) => f !== NO_FILE);
+  const names = new Map(
+    ids.length
+      ? db.select({ id: package_items.package_item_id, name: package_items.original_filename, display: package_items.normalized_display_name }).from(package_items).where(inArray(package_items.package_item_id, ids)).all().map((f) => [f.id, f.name ?? f.display] as const)
+      : [],
+  );
+  // The rows with no file go last: they are the exceptions, whatever their place.
+  const list = [...counts].sort(([a], [b]) => Number(a === NO_FILE) - Number(b === NO_FILE)).map(([id, questions]) => ({ id, name: id === NO_FILE ? NO_FILE_WORDS : (names.get(id) ?? "Other file"), questions }));
+  return { of, list };
 }

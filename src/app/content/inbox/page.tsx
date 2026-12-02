@@ -18,11 +18,16 @@ import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { editProposals } from "@/lib/library/edit-proposals";
 import { factEdits } from "@/lib/facts/edits";
-import { inboxReadEstimate, libraryInbox } from "@/lib/library/inbox";
-import { compareEdits, confirmCarried, decideFactEditsAction, decideInboxCandidate, decideRepeatedEdit, readInboxWithJev, undoCarried } from "../actions";
+import { approvalsAwaitingReceipt, inboxReadEstimate, libraryInbox } from "@/lib/library/inbox";
+import { FROM_RFPS_SENTENCE } from "@/lib/library/from-rfps";
+import { countLocale } from "@/lib/format/count";
+import { addProposal, compareEdits, confirmCarried, decideFactEditsAction, decideInboxCandidate, decideInboxCandidates, decideRepeatedEdit, readInboxWithJev, skipSentBid, undoCarried, undoInboxDecision } from "../actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 import { WhoCan } from "@/components/shell/who-can";
+import { LibraryDownloadItems } from "@/components/library/library-downloads";
+import { SentBidsToAdd } from "@/components/library/sent-bids-to-add";
+import { knownBuyers, LIBRARY_SEEDED_ON, sentBidsToAdd } from "@/lib/library/sent-bids";
 
 export const metadata = { title: "From RFPs · Library · Signet" };
 export const dynamic = "force-dynamic";
@@ -34,6 +39,8 @@ export const dynamic = "force-dynamic";
  * D-123: first, answers that state a registry fact differently, with the edit that fixes each.
  * D-226: last, the versions the library took on its own from owners' approvals on RFPs, with Take back.
  * Step 5: first, other people's approvals the viewer can confirm for the library, a batch per person and RFP.
+ * D-566: an RFP's approved answers come here once its submission receipt names them, never while the bid is drafted.
+ * D-566 PR B: first, the bids sent since the Library was seeded that it does not have, each with Add the proposal.
  */
 export default async function LibraryInboxPage() {
   await showViewerTimes();
@@ -47,8 +54,14 @@ export default async function LibraryInboxPage() {
   const taken = takenFromRfps(db);
   const batches = canWrite ? othersApprovals(db, await actorId()) : [];
   const sweep = lastSweep(db);
+  const sent = sentBidsToAdd(db);
+  const buyers = canWrite && sent.length ? knownBuyers(db) : [];
   const lastRead = sweep?.report.contradictions ? { at: sweep.at, read: sweep.report.contradictions } : null;
   const waiting = open.length + proposals.length + factCount;
+  const awaiting = approvalsAwaitingReceipt(db);
+  // D-581: empty, the page names the bid whose receipt would fill it (latest due first); with none, it links nowhere.
+  const [next, ...moreNext] = awaiting.filter((b) => b.receipt_next);
+  const lists = waiting > 0 || taken.length > 0 || batches.length > 0 || sent.length > 0;
   const parts = [
     open.length ? `${countGrouped(open.length, "answer")} to decide` : null,
     factCount ? countGrouped(factCount, "figure") + " to update" : null,
@@ -58,6 +71,8 @@ export default async function LibraryInboxPage() {
     <PageFrame width="full">
       <PageHeader
         title="From RFPs"
+        // D-581: nothing to download from an empty list, so More shows only beside one. Compare edits stays: it can fill the page.
+        more={lists ? <LibraryDownloadItems tab="inbox" /> : undefined}
         meta={
           [
             waiting || in_library ? (parts.length ? parts.join(" · ") : "Nothing to decide") : null,
@@ -69,6 +84,7 @@ export default async function LibraryInboxPage() {
         }
         secondary={canWrite ? <CompareEdits again={!!swept_at} compare={compareEdits} /> : undefined}
       />
+      <SentBidsToAdd bids={sent} since={LIBRARY_SEEDED_ON} acts={canWrite ? { add: addProposal, skip: skipSentBid } : null} buyers={buyers} />
       <OthersApprovals batches={batches} summaries={batches.map((b) => batchSummary(b.items))} confirm={confirmCarried} />
       {waiting && !canWrite ? (
         <WhoCan action="app/content/actions.ts decideInboxCandidate" act="add these answers to the library, update entries with them or dismiss them" />
@@ -80,6 +96,8 @@ export default async function LibraryInboxPage() {
             <InboxReview
               candidates={open}
               decide={decideInboxCandidate}
+              decideMany={decideInboxCandidates}
+              undo={undoInboxDecision}
               batched={new Set(batches.flatMap((b) => b.items.map((i) => `response_item:${i.response_item_id}`)))}
               lead={
                 unread > 0 && <InboxRead unread={unread} estimate={inboxReadEstimate(db)} read={readInboxWithJev} />
@@ -87,12 +105,22 @@ export default async function LibraryInboxPage() {
             />
           )}
         </>
-      ) : taken.length || batches.length ? null : (
+      ) : taken.length || batches.length || sent.length ? null : (
         <EmptyState icon={Inbox} hue="orchid"
           variant="panel"
           title="Nothing waiting"
-          body="Answers show here after they are approved on an RFP or an expert replies. The next draft can then start from them."
-          action={<TextLink href="/content">Open the Library</TextLink>}
+          // With a bid to name, its line and link are the useful part; the sentence of who reaches the page stays in Help.
+          body={
+            next ? (
+              <>
+                {next.name} has {countLocale(next.approved, "approved answer")} that {next.approved === 1 ? "joins" : "join"} when its receipt is recorded
+                {moreNext.length > 0 ? `, and ${countLocale(moreNext.length, "more bid")} ${moreNext.length === 1 ? "waits" : "wait"} the same way.` : "."}
+              </>
+            ) : (
+              FROM_RFPS_SENTENCE
+            )
+          }
+          action={next && canWrite ? <TextLink href={`/rfps/${next.rfp_id}/submission`}>Record the receipt</TextLink> : undefined}
         />
       )}
       <TakenFromRfps taken={taken} undo={undoCarried} setOwner={assignOwner} canWrite={canWrite} />

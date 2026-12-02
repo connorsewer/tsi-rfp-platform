@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { questionName } from "@/lib/rfp/source-label";
+import { rowName } from "@/lib/extract/row-name";
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { ActionRefusalCode } from "@/lib/actions/refusal";
 import { closedRefusal } from "@/lib/actions/refusals";
@@ -410,7 +410,6 @@ export function decideProposed(
         correlation_id,
         rfp_id: change.rfp_id,
         event_type: input.decision === "accepted" ? "proposed_change.accepted" : "proposed_change.rejected",
-        actor_type: "user",
         actor_id: input.actor_id,
         previous_state: "pending",
         new_state: input.decision,
@@ -437,7 +436,7 @@ export function decideProposed(
           ? `The ${what} already reads this way, so nothing was saved.`
           : line
             ? `Saved on Draft › Proposal${edited ? " with your edits" : ""}.`
-            : `Saved ${change.target_type === "response_item" ? `${questionName(db, change.target_id) ?? "the answer"} ` : ""}as version ${version}${edited ? " with your edits" : ""}.`,
+            : `Saved ${change.target_type === "response_item" ? `${rowName(db, change.target_id) ?? "the answer"} ` : ""}as version ${version}${edited ? " with your edits" : ""}.`,
     version,
     target: { target_type, target_id: change.target_id },
   };

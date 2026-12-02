@@ -38,6 +38,7 @@ import { seesRfpEdits } from "@/lib/shell/who-can";
 import { commentPeople, threadsByQuestion } from "@/lib/comments/comments";
 import { placementState } from "@/lib/export/compliance-suggest";
 import { suggestPlacementsAction } from "../../submission/actions";
+import { chosenFile } from "@/lib/write/document-file";
 
 /** The brand templates' face (assets/proposal-templates, all Poppins), for "As in Word". */
 const poppins = Poppins({ variable: "--font-print", subsets: ["latin"], weight: ["400", "500", "600", "900"], display: "swap" });
@@ -60,7 +61,7 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
   const rfp = db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return null;
   const signed = await signedIn();
-  const { sections } = documentOf(db, rfp_id, [signed.personId, signed.actorId]);
+  const { sections, files } = documentOf(db, rfp_id, [signed.personId, signed.actorId]);
   const perDraft = await estimatedDraftCostUsd(db, rfp_id);
   const template = TEMPLATES[proposalSettings(db, rfp_id).settings.template];
   const cost = perDraft ? `about ${usd(perDraft)}` : null;
@@ -87,11 +88,14 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
   const query = (await searchParams) as Record<string, string | undefined>;
   const running = isJobLive(latestDraftingJob(db, rfp_id));
   const answers = sections.flatMap((s) => s.blocks).filter((b): b is DocumentAnswer => b.kind === "answer");
-  const order = needsOrder(answers, marked.marks, { mineFirst: signed.role === "writer", running });
+  // D-590: with one file shown, Needs you walks that file's answers only.
+  const file = chosenFile(files, query.file);
+  const shown = file ? answers.filter((b) => b.file === file) : answers;
+  const order = needsOrder(shown, marked.marks, { mineFirst: signed.role === "writer", running });
   const show: ShowFilter = SHOW_FILTERS.includes(query.show as ShowFilter) ? (query.show as ShowFilter) : order.length ? "needs" : "all";
-  const focusId = answers.find((b) => b.requirement_id === query.a)?.requirement_id ?? (show === "needs" ? (order[0] ?? null) : null);
+  const focusId = shown.find((b) => b.requirement_id === query.a)?.requirement_id ?? (show === "needs" ? (order[0] ?? null) : null);
   const focusAnswer = focusId ? answers.find((b) => b.requirement_id === focusId)! : null;
-  const hrefTo = (id: string | null) => (id ? `/rfps/${rfp_id}/drafting/document?a=${encodeURIComponent(id)}` : null);
+  const hrefTo = (id: string | null) => (id ? `/rfps/${rfp_id}/drafting/document?a=${encodeURIComponent(id)}${file ? `&file=${encodeURIComponent(file)}` : ""}` : null);
   const focus = focusAnswer ? (
     <FocusCard
       db={db}
@@ -117,6 +121,7 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
       <DocumentView
         rfpId={rfp_id}
         sections={sections}
+        files={files}
         template={template.brand}
         canWrite={canWrite}
         draftCost={cost}

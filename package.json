@@ -11,8 +11,10 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "audit:gate": "tsx scripts/audit-gate.ts",
+    "plugins:build": "tsx scripts/build-plugins.ts",
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
+    "db:check": "drizzle-kit check",
     "db:migrate": "tsx -e \"import('./src/lib/domain/db').then(m=>{m.openDb();console.log('migrated')})\"",
     "db:studio": "drizzle-kit studio",
     "demo:reset": "tsx scripts/reset-demo.ts",
@@ -23,7 +25,8 @@
     "eval:policy": "tsx scripts/eval-policy-lines.ts",
     "eval:ci": "tsx scripts/eval-ci.ts",
     "after-deploy": "tsx scripts/after-deploy.ts",
-    "check:push": "NODE_OPTIONS=--max-old-space-size=4096 npm run typecheck && npm run lint && vitest run && EMBEDDINGS=off npm run eval:ci && npm run audit:gate",
+    "check:push": "tsx scripts/push-check.ts begin && npm run db:check && NODE_OPTIONS=--max-old-space-size=4096 npm run typecheck && npm run lint && vitest run && EMBEDDINGS=off npm run eval:ci && npm run audit:gate && tsx scripts/push-check.ts stamp",
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
     "walk": "tsx scripts/walk.ts"
   },
   "dependencies": {

@@ -1,0 +1,55 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.14.0",
+  "prompt_hash": "b91d41366168e1bbb987412a761d8cefda1890523ed9f62854af38093f01f0fa",
+  "provider": "openai",
+  "recorded_at": "2026-11-24T07:49:08.284Z",
+  "cost_usd": 0.0137816,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI has collected higher-education student accounts since 1985 and can provide its first- and second-placement recovery rates for 2022 and 2023, along with the calculation and factors used to assess performance. [eval-d424-student-accounts]\n\n# Higher-Education Experience\n\nTSI collects college and university student accounts at first and second placement, including private student loans and state-funded loans. [eval-d424-student-accounts]\n\n# Historical Recovery Rates\n\nFor first-placement student accounts, TSI recovered 24.1% of dollars placed in 2022 and 19.3% in 2023. For second-placement accounts, TSI recovered 15.2% in 2022 and 10.4% in 2023. [eval-d424-student-accounts]\n\n# Calculation and Performance Factors\n\nTSI calculates each recovery rate as gross dollars collected divided by total dollars placed, multiplied by 100, over the first 12 months after placement. TSI compares results by debt type, balance, account age at placement and prior collection activity to assess differences in performance. [eval-d424-student-accounts]",
+      "claims": [
+        {
+          "claim_text": "TSI has collected college and university student accounts since 1985, at first and second placement, including private student loans and state-funded loans.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "First-placement recovery rates were 24.1% in 2022 and 19.3% in 2023; second-placement rates were 15.2% in 2022 and 10.4% in 2023.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI calculates recovery rates as gross dollars collected divided by total dollars placed, multiplied by 100, over the first 12 months after placement.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI compares results by debt type, balance, account age at placement and prior collection activity to assess differences in performance.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "normalized_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.78,
+        "requirement_coverage": 0.96,
+        "freshness": 0.72,
+        "promise_risk": 0.05,
+        "overall": 0.81
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [],
+      "open_questions": []
+    },
+    "failure": null
+  }
+}

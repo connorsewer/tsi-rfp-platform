@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { formatDocx } from "./format/apply";
-import { rfpFormat } from "@/lib/response/format";
+import { documentFormat } from "@/lib/response/format";
 import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, CommentReference, Document, Footer, HeadingLevel, ImageRun, Packer, PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, VerticalAlign, WidthType, type ICommentOptions, type ParagraphChild } from "docx";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -23,6 +23,7 @@ import { figureOf } from "@/lib/exhibits/figures";
 import { figureAlt, figureFiles, shownSize, type FigureFile } from "@/lib/exhibits/figure-files";
 import { teamDay } from "@/lib/time/days";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * Branded Word documents whose answers can come back. Brand tokens and the logo rule come
@@ -339,6 +340,7 @@ export async function answersWorkingCopy(
 
   const body: BodyPart[] = [];
   const fix = labelFixer(db, rfp_id);
+  const named = rowNamer(db, rfp_id);
   const printed = printedLabels(db, rfp_id);
   // D-174: the RFP's own headings go above the questions under them, each once.
   const ordered = inDocumentOrder(db, rfp_id);
@@ -359,7 +361,7 @@ export async function answersWorkingCopy(
   const places = destinations(db, rfp_id);
   for (const q of questions) {
     const answer = latest.get(q.requirement_id);
-    const label = fix(q.source_label) ?? `#${q.ordinal + 1}`;
+    const label = named(q);
     const path = paths.get(q.requirement_id) ?? [];
     for (const h of headingsToWrite(path, written)) body.push(sectionHeading(printedHeading(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
@@ -420,8 +422,8 @@ export async function answersWorkingCopy(
     comments,
     keys,
   );
-  // D-575: the answers read in the RFP's document format, so a writer sees them as they will print.
-  const buffer = await formatDocx(plain, rfpFormat(db, rfp_id).format, { coverSection: false });
+  // D-575: the answers read in the response's document format, so a writer sees them as they will print.
+  const buffer = await formatDocx(plain, documentFormat(db, rfp_id).format, { coverSection: false });
   const file_name = `${safeName(rfp.solicitation_number ? `RFP ${rfp.solicitation_number}` : rfp.rfp_name)} - ${one ? `answer ${safeName(fix(one.source_label) ?? "1")}` : "working copy"} - ${day()}.docx`;
   return { buffer, file_name, count: questions.length, requirement_ids: questions.map((q) => q.requirement_id), comments: people };
 }

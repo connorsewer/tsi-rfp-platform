@@ -204,12 +204,15 @@ export function DraftAll({
   cost,
   reads,
   draftAll,
+  scope = "",
 }: {
   rfpId: string;
   remaining: number;
   cost?: string | null;
   reads?: React.ReactNode;
   draftAll: Run;
+  /** What it takes when the page shows less than that (" in the RFP" while the Document shows one file, D-590). */
+  scope?: string;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -228,12 +231,16 @@ export function DraftAll({
       <Tip text={cost ? `Spends ${cost}` : null}>
         <Button size="sm" variant="outline" onClick={() => setAsking(true)}>
           Draft all {remaining}
+          {scope}
         </Button>
       </Tip>
       <AlertDialog open={asking} onOpenChange={setAsking}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Draft all {remaining}?</AlertDialogTitle>
+            <AlertDialogTitle>
+              Draft all {remaining}
+              {scope}?
+            </AlertDialogTitle>
             <AlertDialogDescription>
               {cost ? `This spends ${cost}. ` : ""}Every question not drafted yet gets one, and the checks read each draft as it lands. Nothing is approved.
               {reads && <> {reads}</>}

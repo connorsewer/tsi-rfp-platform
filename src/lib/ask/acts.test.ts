@@ -320,6 +320,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   requirement_take_off_dropped: null,
   // People lists areas without a row mark; the rename shows in the area's own name.
   area_rename: null,
+  // D-566 PR B: a skipped bid leaves Sent bids to add, so no row is left to light.
+  library_sent_bid_skip: null,
   // A library act lands on the Library, on the entry's row.
   library_entry_set_owner: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_set_writer: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
@@ -336,6 +338,9 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   library_bulk_set_review_date: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_owners_accept_suggestions: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_owners_accept_every_suggestion: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  // D-566: a From RFPs decision is a batch with an Undo, so Ask takes it; the answer it decided leaves From RFPs.
+  library_inbox_decide: { row: "the answer", file: "src/components/library/inbox-review.tsx", mark: "data-candidate={c.id}" },
+  library_inbox_decide_many: { row: "the first answer decided", file: "src/components/library/inbox-review.tsx", mark: "data-candidate={c.id}" },
 };
 
 describe("where an act Ask runs lands", () => {
@@ -438,7 +443,7 @@ describe("an act on a card", () => {
   it("makes a card saying what pressing does, and runs nothing", async () => {
     const { call, db, rfp_id } = setup();
     const r = await call("test_retitle", { rfp_id, task_id: "t1", title: "Call SGI's buyer" });
-    expect(r).toMatchObject({ ok: true, card: { says: 'Rename "Call the buyer" to "Call SGI\'s buyer"', undo: "none" }, waits: "The person presses the card to run it. Say what it will do; do not say it is done." });
+    expect(r).toMatchObject({ ok: true, card: { says: 'Rename "Call the buyer" to "Call SGI\'s buyer"', undo: "none" }, waits: "The person presses the card to run it. Say what it will do once they press it. You are not told when they press it, so never say it is done or sent, and never offer to confirm it later: the card shows what happened." });
     expect(runs).toBe(0);
     expect(db.select().from(S.proposed_changes).all()).toMatchObject([{ action: "test_retitle", batch_id: "turn-7", created_by: "joana.neal", decision: "pending" }]);
     // The card the tool returned is kept with its call, for a Retry after the step is lost.

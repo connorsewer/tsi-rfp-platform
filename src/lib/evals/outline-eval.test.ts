@@ -21,6 +21,7 @@ describe("outline eval cases", () => {
     expect(cases.map((c) => c.slug)).toEqual([
       "tabs-format-section",
       "form-not-in-files",
+      "format-choice-and-forms",
     ]);
   });
 
@@ -60,12 +61,16 @@ describe("runOutlineEval", () => {
     for (const [k, v] of Object.entries(s))
       if (v && typeof v === "object" && "value" in v)
         expect([k, v.value]).toEqual([k, v.of ? 1 : null]);
-    expect(s.item_recall.of).toBe(14);
+    expect(s.item_recall.of).toBe(16);
   });
 
   it("lists a case with no read and scores nothing for it", () => {
     const s = runOutlineEval(cases, () => null);
-    expect(s.not_read).toEqual(["tabs-format-section", "form-not-in-files"]);
+    expect(s.not_read).toEqual([
+      "tabs-format-section",
+      "form-not-in-files",
+      "format-choice-and-forms",
+    ]);
     expect(s.item_recall.value).toBeNull();
   });
 

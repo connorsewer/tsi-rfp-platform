@@ -44,5 +44,5 @@ export const dismissProposalAct = serverAction("fact_dismiss_proposal", (key: st
 export const undoFactAnswerAct = serverAction("fact_request_undo", (batch: string) => ({ batch }));
 export const decideFactRequestAct = serverAction("fact_request_decide", (request_id: string, decision: "apply" | "dismiss", value_text?: string | null, vouched?: boolean) => ({ request_id, decision, value_text: value_text ?? null, vouched: vouched ?? null }));
 
-/** Writer view W2: a fact's value for one RFP or line of business goes back to the registry's. */
-export const removeFactValueAct = serverAction("fact_value_remove", (fact_id: string, scope: "rfp" | "line_of_business", scope_id: string) => ({ fact_id, scope, scope_id }));
+/** Writer view W2: a fact's value for one RFP, line of business or company (D-547) goes back to the registry's. */
+export const removeFactValueAct = serverAction("fact_value_remove", (fact_id: string, scope: "rfp" | "line_of_business" | "entity", scope_id: string) => ({ fact_id, scope, scope_id }));

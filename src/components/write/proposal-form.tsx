@@ -90,6 +90,8 @@ export interface ProposalFormProps {
   closed?: boolean;
   /** D-241. What the template's "RFP No." reads for this RFP's type: "RFQ", "ITB", "Solicitation". */
   rfxWord?: string;
+  /** D-583. The RFP's type, chosen on the Cover beside the number it names (`RfxTypeChoice`). */
+  rfxType?: React.ReactNode;
   /** People, so picking a contact's name fills their title, email and phone. */
   people?: Array<{ name: string; title: string | null; email: string | null; phone: string | null }>;
 }
@@ -323,7 +325,7 @@ function SummaryLimit({
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, matrix, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, letterDraft, letterFrom, redraftLetter, confirmLetter, myName, closed = false, rfxWord = "RFP", people = [], asks, format }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, matrix, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, letterDraft, letterFrom, redraftLetter, confirmLetter, myName, closed = false, rfxWord = "RFP", rfxType, people = [], asks, format }: ProposalFormProps) {
   const router = useRouter();
   const canWrite = useCanWrite();
   const [s, setS] = useState(settings);
@@ -624,8 +626,12 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               }
               {...field}
             />
-            <div className="grid gap-3 @lg:grid-cols-2">
-              <Text k="rfp_number" label="RFP number" optional hint={`Without “${rfxWord} No.”: the template writes that. Left blank, the file leaves out the number line.`} {...field} />
+            {/* D-583: the type beside the number it names; Date on its own row until there is room for three. */}
+            <div className={cn("grid gap-3", rfxType ? "@3xl:grid-cols-[7rem_1fr_1fr]" : "@lg:grid-cols-2")}>
+              <div className={cn(rfxType ? "grid grid-cols-[7rem_1fr] gap-3" : "flex flex-col", "@3xl:contents")}>
+                {rfxType}
+                <Text k="rfp_number" label={`${rfxWord} number`} optional preview={s.fields.rfp_number?.trim() ? `${rfxWord} No. ${s.fields.rfp_number.trim()}` : undefined} {...field} />
+              </div>
               <Text k="submitted_on" label="Date" placeholder="January 5, 2027" {...field} />
             </div>
             <Text k="rfp_title" label="RFP title" {...field} />

@@ -444,6 +444,16 @@ const CASES: Record<
   rfp_save_details: { input: (s) => ({ rfp_id: s.rfp_id, rfp_name: "WR Berkley RFP 2027", client_short_name: "WRB", submission_deadline: "2026-11-02T17:00" }), role: "super_admin", pages: () => ["/rfps"] },
   person_set_away: { input: () => ({ person_id: "p-walt", until: "2099-01-15" }), pages: () => ["/people"] },
   directory_name_person: { input: () => ({ domain: "claims", subject: "Medical billing", line_of_business: null, role: "backup", person_id: "p-walt" }), pages: () => ["/people"] },
+  // D-566 PR B: a sent bid leaves Sent bids to add; Undo lists it again.
+  library_sent_bid_skip: {
+    before: async (s) => {
+      s.db.update(S.rfp_opportunities).set({ submission_state: "confirmed" }).where(eq(S.rfp_opportunities.rfp_id, s.rfp_id)).run();
+      s.db.delete(S.zoho_rfp_records).where(eq(S.zoho_rfp_records.rfp_id, s.rfp_id)).run();
+      s.db.insert(S.zoho_rfp_records).values({ zoho_record_id: "z-sent", rfp_id: s.rfp_id, submission_date: "2026-10-15" }).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, skip: true, note: "Lost; nothing to reuse." }),
+    pages: () => ["/content/inbox"],
+  },
   // Files and checks. Neil handled the pricing form by hand, earlier: undoing Ask's reopen puts his handling back, note and all.
   package_missing_handle: { before: async (s) => packageFiles(s), input: (s) => ({ rfp_id: s.rfp_id, item: "No pricing form came with the RFP.", note: "Asked the buyer." }), pages: PACKAGE_PAGE },
   package_missing_reopen: {
@@ -645,6 +655,9 @@ const OWN_FILE: Record<string, string> = {
   answer_reuse_last_time: "draft-undo.test.ts",
   // Version history is append-only, so Undo puts a Save's earlier words back as the next version.
   library_entry_edit: "../library/library-undo.test.ts",
+  // D-566: an added entry is erased and a rejected answer offered again, so the record keeps both events.
+  library_inbox_decide: "../library/inbox-decide.test.ts",
+  library_inbox_decide_many: "../library/inbox-decide.test.ts",
   // A table is kept from a table Signet drew in the person's own turn, on the eval fixture's pages.
   insights_keep_table: "../insights/kept-undo.test.ts",
   insights_remove_table: "../insights/kept-undo.test.ts",
@@ -659,6 +672,9 @@ const OWN_FILE: Record<string, string> = {
   answer_figure_insert: "../exhibits/figure-acts.test.ts",
   answer_figure_remove: "../exhibits/figure-acts.test.ts",
   answer_figure_move: "../exhibits/figure-acts.test.ts",
+  // D-572: a receipt taken back is kept and marked, and the Library entries it added are archived, not deleted.
+  submission_record_receipt: "../export/receipt-undo.test.ts",
+  submission_receipt_take_back: "../export/receipt-undo.test.ts",
 };
 
 describe("verified reverse: every reverse puts back exactly what its act changed", () => {

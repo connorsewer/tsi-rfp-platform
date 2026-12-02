@@ -1,4 +1,5 @@
 import { asksLive } from "./deadline-state";
+import { liveReceipts } from "@/lib/export/receipts";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { fieldRow, settledField, settledValue } from "@/lib/extract/field-value";
 import type { Db } from "@/lib/domain/db";
@@ -10,7 +11,6 @@ import {
   requirements,
   response_items,
   source_references,
-  submission_receipts,
   workflow_events,
   zoho_rfp_records,
 } from "@/lib/domain/schema";
@@ -90,6 +90,7 @@ const TASK_STAGE: Record<string, StageKey> = {
   "AI-TASK-006": "triage",
   "AI-TASK-033": "triage",
   "AI-TASK-039": "triage",
+  "AI-TASK-048": "triage",
   "AI-TASK-007": "plan",
   "AI-TASK-008": "plan",
   "AI-TASK-009": "draft",
@@ -451,7 +452,8 @@ function measures(db: Db, frame: RfpFrame, spend: RfpOverview["spend"], now: Dat
       out.push({ key: "days", figure: n(left), of: null, label: left === 1 ? "Day left" : "Days left", sub: weekdayMonthDay(rfp.submission_deadline), href: `${root}/plan`, aria: `${count(left, "day")} left to the deadline, ${weekdayMonthDay(rfp.submission_deadline)}` });
   }
   if (closed) {
-    const receipt = db.select({ at: submission_receipts.submitted_at }).from(submission_receipts).where(eq(submission_receipts.rfp_id, rfp.rfp_id)).orderBy(asc(submission_receipts.submitted_at)).get();
+    const first = liveReceipts(db, { rfp_id: rfp.rfp_id, order: "oldest" })[0];
+    const receipt = first && { at: first.submitted_at };
     if (receipt) {
       const days = Math.max(0, Math.round((startOf(receipt.at) - startOf(rfp.created_at)) / DAY_MS));
       out.push({ key: "days", figure: n(days), of: null, label: "Days, intake to submit", sub: `submitted ${monthDay(receipt.at)}`, href: `${root}/timeline`, aria: `${count(days, "day")} from intake to submission` });
@@ -684,13 +686,13 @@ function runSentence(i: {
   }
   const started = i.starts.get(i.here) ?? rfp.created_at;
   const dayN = Math.max(1, Math.floor((startOf(i.now.toISOString()) - startOf(started)) / DAY_MS) + 1);
-  if (!i.frame.decision) return { lead: `${stageLabel(i.here)}, day ${dayN}.`, rest: "The plan is drawn once a pursue decision is recorded." };
+  if (!i.frame.decision) return { lead: `Day ${dayN} in ${stageLabel(i.here)}.`, rest: "The plan is drawn once a pursue decision is recorded." };
   if (i.pace && i.today !== null && i.total > 0) {
     const share = Math.max(0, Math.min(1, (i.today - i.pace.from) / Math.max(1, i.pace.to - i.pace.from)));
     const expected = Math.round(share * i.total);
     const gap = expected - i.done;
     const left = rfp.submission_deadline ? daysLeft(rfp.submission_deadline, i.now, rfp.submission_timezone) : null;
-    const where = `${stageLabel(i.here)}, day ${dayN}.`;
+    const where = `Day ${dayN} in ${stageLabel(i.here)}.`;
     const sent = DONE_STATES.has(rfp.lifecycle_state);
     const when = sent ? "submitted" : left === null ? "no due date yet" : left < 0 ? "due date passed" : left === 0 ? "due today" : `${count(left, "day")} to the due date`;
     const tally = `${i.done} of ${i.total} done, ${when}.`;
@@ -698,7 +700,7 @@ function runSentence(i: {
     const lead = gap > 0 ? `${count(gap, "question")} behind the plan’s pace.` : gap < 0 ? `${count(-gap, "question")} ahead of the plan’s pace.` : "On the plan’s pace.";
     return { lead, rest: `${where} ${tally}` };
   }
-  return { lead: `${stageLabel(i.here)}, day ${dayN}.`, rest: null };
+  return { lead: `Day ${dayN} in ${stageLabel(i.here)}.`, rest: null };
 }
 
 type Summary = Record<string, unknown> & { classification?: string; level?: string };

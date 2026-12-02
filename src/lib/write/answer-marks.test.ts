@@ -64,7 +64,7 @@ describe("answerMarks", () => {
     const [a, b] = Object.values(fx.questions).filter((x) => x.state === "clean" && x !== fx.questions["#32"]);
     expect(cleanAnswerIds(db, fx.rfps.DRAFT)).toEqual(expect.arrayContaining([a.answer_id, b.answer_id]));
     const wait = (target_id: string, source: "word" | "best_guess") =>
-      db.insert(S.proposed_changes).values({ rfp_id: fx.rfps.DRAFT, source, batch_id: "t", target_type: "response_item", target_id, base_version: 1, base_text: "x", current_version: 1, proposed_text: "y", decision: "pending", created_by: "joana" }).run();
+      db.insert(S.proposed_changes).values({ rfp_id: fx.rfps.DRAFT, source, batch_id: "t", target_type: "response_item", target_id, base_version: 1, base_text: "x", current_version: 1, proposed_text: "y", decision: "pending", created_by: "writer" }).run();
     wait(a.requirement_id, "word");
     wait(b.requirement_id, "best_guess");
     const clean = cleanAnswerIds(db, fx.rfps.DRAFT);
@@ -90,9 +90,9 @@ describe("answerMarks", () => {
     const { db, fx } = seeded();
     const [a, b, c] = Object.values(fx.questions).filter((x) => x.state === "clean" && x !== fx.questions["#32"]);
     db.update(S.response_items).set({ response_text: "TSI was founded in [To confirm: founding year]." }).where(eq(S.response_items.response_item_id, a.answer_id!)).run();
-    db.insert(S.proposed_changes).values({ rfp_id: fx.rfps.DRAFT, source: "best_guess", batch_id: "t", target_type: "response_item", target_id: b.requirement_id, base_version: 1, base_text: "x", current_version: 1, proposed_text: "y", decision: "pending", created_by: "joana" }).run();
+    db.insert(S.proposed_changes).values({ rfp_id: fx.rfps.DRAFT, source: "best_guess", batch_id: "t", target_type: "response_item", target_id: b.requirement_id, base_version: 1, base_text: "x", current_version: 1, proposed_text: "y", decision: "pending", created_by: "writer" }).run();
     const row = db.select().from(S.requirements).where(eq(S.requirements.requirement_id, c.requirement_id)).get()!;
-    const moved = editRequirement(db, { rfp_id: fx.rfps.DRAFT, requirement_id: c.requirement_id, actor_id: "joana", text: `${row.requirement_text} Include the year.`, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind });
+    const moved = editRequirement(db, { rfp_id: fx.rfps.DRAFT, requirement_id: c.requirement_id, actor_id: "a.b", text: `${row.requirement_text} Include the year.`, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind });
     expect(moved.ok, moved.message).toBe(true);
     const { marks, clean } = answerMarks(db, fx.rfps.DRAFT);
     expect([marks.get(a.requirement_id), marks.get(b.requirement_id), marks.get(c.requirement_id)]).toEqual(["to_confirm", "best_guess", "question_changed"]);

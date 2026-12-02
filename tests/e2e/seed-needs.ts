@@ -27,7 +27,7 @@ answer(blank.requirement_id, "TSI began reading meters in [To confirm: first yea
 const moved = question(1, "N-2", "Describe how you read meters in winter. Include safety steps.");
 answer(moved.requirement_id, "Our readers follow a winter route plan and carry ice gear.");
 // The question's words changed after the answer was written (D-521).
-recordEvent(db, { rfp_id: rfp.rfp_id, event_type: "requirement.edited", actor_type: "user", actor_id: "nikki.parker", correlation_id: "needs-moved", related_object_type: "requirement", related_object_id: moved.requirement_id, metadata: { changed: ["requirement_text"], before: { requirement_text: "Describe how you read meters in winter." }, after: { requirement_text: moved.requirement_text } } });
+recordEvent(db, { rfp_id: rfp.rfp_id, event_type: "requirement.edited", actor_type: "user", actor_id: "lead.writer", correlation_id: "needs-moved", related_object_type: "requirement", related_object_id: moved.requirement_id, metadata: { changed: ["requirement_text"], before: { requirement_text: "Describe how you read meters in winter." }, after: { requirement_text: moved.requirement_text } } });
 const read = question(2, "N-3", "Describe your meter reading schedule.");
 answer(read.requirement_id, "We read every meter once a month on a fixed route.");
 question(3, "N-4", "List the meter brands your readers are trained on.");
@@ -64,5 +64,5 @@ TOPICS.forEach((topic, i) => {
     .get();
   if (!clean) return;
   recordEvent(db, { correlation_id: "long-clean", rfp_id: long.rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", related_object_type: "response_item", related_object_id: item.response_item_id });
-  db.insert(ai_runs).values({ correlation_id: "long-clean", task_id: "JUDGE", task_version: "1.0.0", kind: "judge", provider: "openai", model_id: "jev", judge_adapter: "typesafe", prompt_hash: bindingPromptHash(text, words), schema_version: "1", status: "ok", output: { answers: [{ kind: "noul", id: "binding", probability: 0.05 }] } }).run();
+  db.insert(ai_runs).values({ correlation_id: "long-clean", task_id: "JUDGE", task_version: "1.0.0", kind: "judge", provider: "openai", model_id: "judge-model", judge_adapter: "typesafe", prompt_hash: bindingPromptHash(text, words), schema_version: "1", status: "ok", output: { answers: [{ kind: "noul", id: "binding", probability: 0.05 }] } }).run();
 });
