@@ -1,0 +1,77 @@
+{
+ "key": "222771e243d483f0652c26117817010a",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04500da1e3caae94006b0f691de4e087d19f433ec3dc05199c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04500da1e3caae94006b0f691de4e087d19f433ec3dc05199c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04500da1e3caae94006b0f691de4e087d19f433ec3dc05199c",
+   "delta": "Today has **19 actions needing attention**, **4 items waiting on others**, and **11 completed items**. Start with the overdue intake decisions and Denver Health pursue decision. Next, address ownership and package checks that could delay active RFPs. [[/today]]\n\nThe four waiting items are an expert response, three Cedar Plains drafts from Wyn, two Saskatchewan Government Insurance gate decisions from Xena, and two answers from that buyer. [[/today?view=waiting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04500da1e3caae94006b0f691de4e087d19f433ec3dc05199c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04500da1e3caae94006b0f691de4e087d19f433ec3dc05199c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10839,
+     "noCache": 3,
+     "cacheRead": 10664,
+     "cacheWrite": 172
+    },
+    "outputTokens": {
+     "total": 98,
+     "text": 98,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10839,
+     "input_tokens_details": {
+      "cache_write_tokens": 172,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 172
+      },
+      "cached_tokens": 10664
+     },
+     "output_tokens": 98,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10937
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04500da1e3caae94006b0f691d14c087d189cb88d70f1bd3f8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

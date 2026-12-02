@@ -1,0 +1,77 @@
+{
+ "key": "6b2b1058dea6a4a610ebdd8f7e3467e4",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02c4e92bf15a8699006b0f69c53c1c87d1abd20e7134a91c1f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02c4e92bf15a8699006b0f69c53c1c87d1abd20e7134a91c1f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02c4e92bf15a8699006b0f69c53c1c87d1abd20e7134a91c1f",
+   "delta": "To assign the **RFP’s writer**, open that RFP’s **Plan & assign** page. Under **Who works on it**, select **Change**, choose the writer, and save. [[/rfps/[rfp_id]/plan]]\n\nIf you mean assigning **individual questions** to a writer, use **Assign questions** on Plan & assign. [[/rfps/[rfp_id]/plan]]\n\nThe button below points to an assignment item on Today for the Saskatchewan Government Insurance RFP. [[assign_owner:⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02c4e92bf15a8699006b0f69c53c1c87d1abd20e7134a91c1f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02c4e92bf15a8699006b0f69c53c1c87d1abd20e7134a91c1f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18082,
+     "noCache": 3,
+     "cacheRead": 17733,
+     "cacheWrite": 346
+    },
+    "outputTokens": {
+     "total": 130,
+     "text": 130,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18082,
+     "input_tokens_details": {
+      "cache_write_tokens": 346,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 346
+      },
+      "cached_tokens": 17733
+     },
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18212
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02c4e92bf15a8699006b0f69c3fdc087d19d2341ea32cf5236",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

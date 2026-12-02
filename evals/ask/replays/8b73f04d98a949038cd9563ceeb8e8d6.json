@@ -1,0 +1,77 @@
+{
+ "key": "8b73f04d98a949038cd9563ceeb8e8d6",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d0c37f227e6414f006b0f6a5e0ddc87d18db6f88532c4bbfc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d0c37f227e6414f006b0f6a5e0ddc87d18db6f88532c4bbfc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d0c37f227e6414f006b0f6a5e0ddc87d18db6f88532c4bbfc",
+   "delta": "Xena Patel’s recovery-plan question is still awaiting a reply and is due October 8. The app records your approval to dispatch it today, but does not show a message sent to Xena or a reminder copied yesterday. [[⟨id:12⟩]][[/today?view=waiting]]\n\nYou can follow up with Xena directly. There is no reminder copy available in the app for this question now."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d0c37f227e6414f006b0f6a5e0ddc87d18db6f88532c4bbfc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d0c37f227e6414f006b0f6a5e0ddc87d18db6f88532c4bbfc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27138,
+     "noCache": 3,
+     "cacheRead": 26755,
+     "cacheWrite": 380
+    },
+    "outputTokens": {
+     "total": 105,
+     "text": 105,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27138,
+     "input_tokens_details": {
+      "cache_write_tokens": 380,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 380
+      },
+      "cached_tokens": 26755
+     },
+     "output_tokens": 105,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27243
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d0c37f227e6414f006b0f6a5d39f487d1a619692dd283ab71",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

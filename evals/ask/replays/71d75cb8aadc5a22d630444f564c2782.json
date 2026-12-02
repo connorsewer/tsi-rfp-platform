@@ -1,0 +1,77 @@
+{
+ "key": "71d75cb8aadc5a22d630444f564c2782",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_054206d0d3de88ed006b0f6a199f6c87d19957f9d78b1e074c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054206d0d3de88ed006b0f6a199f6c87d19957f9d78b1e074c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_054206d0d3de88ed006b0f6a199f6c87d19957f9d78b1e074c",
+   "delta": "The card will make 4.1 and 4.2 one gate when you press it. It has not changed the gates yet. [[⟨id:7⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_054206d0d3de88ed006b0f6a199f6c87d19957f9d78b1e074c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054206d0d3de88ed006b0f6a199f6c87d19957f9d78b1e074c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20252,
+     "noCache": 3,
+     "cacheRead": 19930,
+     "cacheWrite": 319
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20252,
+     "input_tokens_details": {
+      "cache_write_tokens": 319,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 319
+      },
+      "cached_tokens": 19930
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20336
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_054206d0d3de88ed006b0f6a18770087d1bb72606788a79865",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

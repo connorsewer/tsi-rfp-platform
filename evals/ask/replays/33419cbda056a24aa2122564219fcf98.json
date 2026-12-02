@@ -1,0 +1,77 @@
+{
+ "key": "33419cbda056a24aa2122564219fcf98",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07da320e2ee6eed3006b0f6a76bad887d199a599cdcd76a5f5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07da320e2ee6eed3006b0f6a76bad887d199a599cdcd76a5f5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07da320e2ee6eed3006b0f6a76bad887d199a599cdcd76a5f5",
+   "delta": "Neil Carter has no library entries assigned to him, so there is no recheck link to make or send. [[/content]] You can check the library work on Today. [[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07da320e2ee6eed3006b0f6a76bad887d199a599cdcd76a5f5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07da320e2ee6eed3006b0f6a76bad887d199a599cdcd76a5f5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29550,
+     "noCache": 3,
+     "cacheRead": 29268,
+     "cacheWrite": 279
+    },
+    "outputTokens": {
+     "total": 43,
+     "text": 43,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29550,
+     "input_tokens_details": {
+      "cache_write_tokens": 279,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 279
+      },
+      "cached_tokens": 29268
+     },
+     "output_tokens": 43,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29593
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07da320e2ee6eed3006b0f6a75a8d087d1bf87014df23f0f56",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

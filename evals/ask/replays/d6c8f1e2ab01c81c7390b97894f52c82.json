@@ -1,0 +1,77 @@
+{
+ "key": "d6c8f1e2ab01c81c7390b97894f52c82",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dafa0655fac1e28006b0f69a1636487d1a3739b39b740e2b1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dafa0655fac1e28006b0f69a1636487d1a3739b39b740e2b1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dafa0655fac1e28006b0f69a1636487d1a3739b39b740e2b1",
+   "delta": "The **Information security** section is Section 3 on Cedar Plains’ Document page. It is not marked ready for review. Three of its four answers are drafted; #34 has no answer. [[⟨id:32⟩]][[/rfps/⟨id:6⟩/drafting/document]]\n\nA writer or super admin can mark the section ready for review on Document. I do not know where that control is on the page. [[/rfps/⟨id:6⟩/drafting/document?section=3]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dafa0655fac1e28006b0f69a1636487d1a3739b39b740e2b1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dafa0655fac1e28006b0f69a1636487d1a3739b39b740e2b1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15716,
+     "noCache": 3,
+     "cacheRead": 15474,
+     "cacheWrite": 239
+    },
+    "outputTokens": {
+     "total": 166,
+     "text": 166,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15716,
+     "input_tokens_details": {
+      "cache_write_tokens": 239,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 239
+      },
+      "cached_tokens": 15474
+     },
+     "output_tokens": 166,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15882
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dafa0655fac1e28006b0f69a043b887d1a65d4c0ccffd9a7a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
