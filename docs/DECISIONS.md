@@ -456,6 +456,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-586 | 2026-12-01 | Signet plugins for Claude and ChatGPT: one MCP core, thin packages in their own repo, skills built from the app's sources and `docs/plugins/rules/` | here | Connor 12-01; builds on D-079, D-103, D-189 |
 | D-587 | 2026-12-01 | A heading level a person sets beats the outline's guesses; a File upload row from the buyer's spreadsheet stays out of Word; the 1.10 number repair works per file | here | Nikki, CommonSpirit (bid fix); amends D-250 |
 | D-588 | 2026-12-01 | No client file's imports reach server code: a guard test walks the chain from every "use client" file, so check:push catches what only the Next build saw | here | CI gap on #1223 |
+| D-590 | 2026-12-02 | Draft › Document shows one file at a time: a File menu narrows the page to one file's questions, under the headings the Word walk gives them | here | Nikki, CommonSpirit (bid fix) |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3874,3 +3875,12 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
 - **Where it runs.** As a guard test (`client-imports.test.ts`), so `npm run check:push`, CI's unit job and any local `vitest run` run it, in about three seconds. No new script and no change to check:push.
 - **Proof.** On #1223's commit before its fix, it names 31 client files, each through `source-label.ts` → `list-confirm.ts` → `ingest/passages/store.ts`. On main it names none.
 - No migration, schema or prompt change.
+
+## D-590 · 2026-12-02 · Draft › Document shows one file at a time
+- **Why.** Nikki, CommonSpirit (12-01), on Draft › Document in Lite: the page mixed the main document's questions with the spreadsheet's, and she wants to read one document at a time to set up the main response document.
+- **What.** When the RFP's questions come from more than one file, a File menu sits beside the page's view switch, with All files first and each file's question count. Choosing one shows only that file's questions; All files is the page as before. It is the Requirements File menu: the same menu, the same URL key (`?file=`), the same file of each row (`rowFiles`: its first passage, else its one cited file) and the same name for rows from no one file, "Added by hand" (`NO_FILE_WORDS`). It works in Writing and in As in Word.
+- **Headings.** The page is still the one walk over every row (`documentOf`); `sectionsOfFile` (`src/lib/write/document-file.ts`) keeps the file's questions from it. A heading stays while a question it holds stays, and a lead-in stays with its question, so a heading a person added by hand keeps its questions, and the spreadsheet's questions show under the heading the Word response puts them under. The view does not draw a second outline per file.
+- **What does not change.** The count line, Draft all, Approve N clean answers and the Word buttons still take the whole RFP, as they do under Show. Show's counts, the section list and Go to section follow the file. The Word files print every file's questions, as before.
+- **Ask.** Ask's Document view lists the files, and reads `?file=`, only when there is more than one file, so a one-file RFP reads as before.
+- **Later.** When an RFP has more than one response document (D-573 stage 5), the page picks a document instead; this menu is the place for it.
+- No migration, schema, enum or prompt change.

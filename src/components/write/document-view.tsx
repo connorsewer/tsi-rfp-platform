@@ -44,6 +44,9 @@ import { MARK_WORDS, markCounts, shows, type AnswerMark, type ShowFilter } from 
 import { ApproveCleanDialog } from "@/components/write/approve-clean-dialog";
 import { Button } from "@/components/ui/button";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { FacetMenu } from "@/components/tsi/facet-menu";
+import { chipName } from "@/lib/format/file-name";
+import { chosenFile, sectionsOfFile, type DocumentFile } from "@/lib/write/document-file";
 
 type Mode = "writing" | "print";
 
@@ -82,6 +85,7 @@ const GO_TO = "section:";
 export function DocumentView({
   rfpId,
   sections,
+  files = [],
   template,
   canWrite,
   draftCost,
@@ -102,6 +106,8 @@ export function DocumentView({
 }: {
   rfpId: string;
   sections: DocumentSection[];
+  /** D-590: the files the questions came from; with more than one, the File menu shows one at a time (`?file=`). */
+  files?: DocumentFile[];
   template: string;
   canWrite: boolean;
   draftCost: string | null;
@@ -136,20 +142,28 @@ export function DocumentView({
 }) {
   const [show, setShow] = useState<ShowFilter>("all");
   const [confirmClean, setConfirmClean] = useState(false);
+  // D-590: one file's questions, as the Requirements File menu names it. The page-wide count, Draft all, Approve N clean and Word keep the whole RFP, as they do under Show.
+  const [fileParam, setFile] = useQueryState("file");
+  const file = chosenFile(files, fileParam);
+  const page = useMemo(() => (file ? sectionsOfFile(sections, file) : sections), [sections, file]);
   const markMap = useMemo(() => new Map(Object.entries(marks ?? {})), [marks]);
-  const counts = markCounts(markMap);
+  const counts = useMemo(() => {
+    if (!file) return markCounts(markMap);
+    const here = new Set(page.flatMap((s) => s.blocks).map((b) => b.requirement_id));
+    return markCounts(new Map([...markMap].filter(([id]) => here.has(id))));
+  }, [file, page, markMap]);
   const approvedIn = (s: DocumentSection) => s.blocks.filter((b) => b.kind === "answer" && markMap.get(b.requirement_id) === "approved").length;
   // D-530: the section's "Approve N clean answers" counts the rows under it marked Clean, so the two always agree.
   const cleanIn = (s: DocumentSection) => s.blocks.filter((b) => b.kind === "answer" && markMap.get(b.requirement_id) === "clean").length;
   const [mode, setMode] = useState<Mode>("writing");
   // "Only mine" is offered when some sections are the person's and some aren't; it narrows the outline, never the page.
-  const someMine = sections.some((s) => s.mine) && sections.some((s) => !s.mine);
+  const someMine = page.some((s) => s.mine) && page.some((s) => !s.mine);
   const [onlyMine, setOnlyMine] = useState(mineFirst);
-  const listed = someMine && onlyMine ? sections.filter((s) => s.mine) : sections;
+  const listed = someMine && onlyMine ? page.filter((s) => s.mine) : page;
   const [, setEv] = useQueryState("ev");
   const folded = useDockOpen();
   const print = mode === "print";
-  const outline = sections.length > 1;
+  const outline = page.length > 1;
   const total = sections.reduce((n, s) => n + s.total, 0);
   const drafted = sections.reduce((n, s) => n + s.drafted, 0);
   // D-522: with marks, a question waiting on its best guess has that mark, not "not drafted", as the rows and Show say.
@@ -212,6 +226,18 @@ export function DocumentView({
             { value: "print", label: "As in Word" },
           ]}
         />
+        {files.length > 1 && (
+          <FacetMenu
+            name="File"
+            anyLabel="All files"
+            value={file}
+            options={files.map((f) => f.id)}
+            labelFor={(v) => files.find((f) => f.id === v)?.name ?? v}
+            faceFor={(v) => chipName(files.find((f) => f.id === v)?.name ?? v)}
+            count={(v) => files.find((f) => f.id === v)?.questions ?? 0}
+            onChange={(v) => void setFile(v)}
+          />
+        )}
         {!print && marks && (
           // At a phone's width the section list is gone, so the one Show menu also goes to a section and says how many are approved (Design, 14 Nov).
           <>
@@ -279,7 +305,7 @@ export function DocumentView({
 
         {/* As it prints is a letter page with an inch of margin, centred; Writing starts at the brief's left edge and leaves room for the notes. */}
         <Sheet ref={keepPlace} print={print}>
-          {sections.map((s) => (
+          {page.map((s) => (
             <section key={anchor(s)} id={anchor(s)} aria-label={s.title ?? "Opening questions"} className="scroll-mt-4 [&+&]:mt-10">
               {s.title && !(print && s.print === "hidden") && (
                 <div data-row={print ? undefined : (s.requirement_id ?? undefined)} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
