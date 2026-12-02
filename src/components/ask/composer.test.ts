@@ -97,3 +97,38 @@ describe("the spend ring", () => {
     }
   });
 });
+
+describe("the ghost next move in the box", () => {
+  const ghost = "Who could own this RFP?";
+  const box = async (over: { draft?: string; running?: boolean; editing?: boolean; ghost?: string | null } = {}) => {
+    const { Composer } = await import("./composer");
+    const none = () => {};
+    return renderToStaticMarkup(
+      createElement(Composer, {
+        full: false, column: "", page: "Harbor", viewer: false, running: false, error: null, busy: false, spend: null, last: null,
+        draft: "", onDraft: none, queued: null, onUnqueue: none, attached: {}, onDetach: none, pins: [], pinNote: null, onUnpin: none,
+        files: [], fileNote: null, canAttach: false, onAttach: none, onRemoveFile: none, waiting: false, editing: false, editKeepsChanges: false,
+        onStopEditing: none, inputRef: { current: null }, onSubmit: none, onStop: none, questions: [], ghost, onGhost: none,
+        people: null, onMention: none, workflows: null, onWorkflow: none, ...over,
+      }),
+    );
+  };
+
+  it("shows in an empty, idle box, told to a screen reader with Tab, and never as the draft itself", async () => {
+    const html = await box();
+    const said = html.match(/<span id="([^"]+)" class="sr-only">Suggestion: Who could own this RFP\?, Tab to use it<\/span>/);
+    expect(said).not.toBeNull();
+    expect(html).toContain(`aria-describedby="${said![1]}"`);
+    // The box itself stays empty: Enter sends the draft, and the ghost is not in it.
+    expect(html).toMatch(/<textarea[^>]*placeholder=""[^>]*><\/textarea>/);
+    expect(html).not.toMatch(/aria-live="(polite|assertive)"[^>]*>[^<]*Suggestion/);
+  });
+
+  it("is gone while the person types, while a turn runs and while a question is edited", async () => {
+    for (const over of [{ draft: "W" }, { running: true }, { editing: true }, { ghost: null }]) {
+      const html = await box(over);
+      expect(html, JSON.stringify(over)).not.toContain(ghost);
+      expect(html, JSON.stringify(over)).not.toContain("aria-describedby");
+    }
+  });
+});
