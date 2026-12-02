@@ -456,10 +456,13 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Export · `/rfps/[rfp_id]/export`
 - **Job:** Hand over each file the RFP can produce and say how ready the answers are.
 - **Who, how often:** Nikki, a few times near submission.
-- **Primary act:** Download the buyer's Word file. If answers are unapproved the press says how many; the route to approve is a link.
+- **Primary act:** Download the file the buyer gets: the branded proposal (D-581). Once the open list is clear, Sending's act is the page's one primary and the proposal's button is quiet.
 - **Regions, in order:**
   - Count line ("1 of 83 approved · 61 empty cells").
-  - For the buyer, For editing, For the CRM: one line per file with its download.
+  - For the buyer: only the files the buyer gets (branded proposal, separate files, portal answers, the buyer's workbooks), one line per file with its download.
+  - Sending.
+  - For the team: the review copy (every answer, approved or not, with sources and checks; never for the buyer) and the working copy to edit and upload back. One name for each, read from `lib/export/copy-names.ts` by this page, the header's Export menu, Ask and Help (D-581).
+  - For the CRM.
   - Side card: the one sentence and the caveat in a Tip.
 - **Not here:** Every file that leaves the app is here, the branded proposal included (D-251); its look and fields are Draft › Proposal. Exhibits are the view beside this one. Readiness is the Checklist's. Not yet moved: the Word desk on Answers, the Go/no-go Word file and Activity's CSV (the mandatory-requirements Excel file stays on the Checklist, which owns the list).
 - **Budget at 1280:** Three cards at most. One primary, one secondary per card. Row descriptions are one line.
