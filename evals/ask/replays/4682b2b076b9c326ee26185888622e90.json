@@ -1,6 +1,6 @@
 {
  "key": "4682b2b076b9c326ee26185888622e90",
- "pages": "b2a455c8101af857",
+ "pages": "88f7816318f22aef",
  "chunks": [
   {
    "type": "stream-start",
@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_25fd3c7b02dc491e8137f2e7b6abad66",
+   "id": "call_f4582dcbe79d438cb2fb897a51054437",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_25fd3c7b02dc491e8137f2e7b6abad66",
-   "delta": "{\"words\":\"what is new expert due dates\"}"
+   "id": "call_f4582dcbe79d438cb2fb897a51054437",
+   "delta": "{\"words\":\"what is new Signet expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_25fd3c7b02dc491e8137f2e7b6abad66"
+   "id": "call_f4582dcbe79d438cb2fb897a51054437"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_25fd3c7b02dc491e8137f2e7b6abad66",
+   "toolCallId": "call_f4582dcbe79d438cb2fb897a51054437",
    "toolName": "app_help",
-   "input": "{\"words\":\"what is new expert due dates\"}",
+   "input": "{\"words\":\"what is new Signet expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_033e49c376a90e78006b0f6a11a49487d192f797e3d999d09e"
+     "itemId": "fc_03a19868fe07cec2006b10576224a087d1914057875979353b"
     }
    }
   },
@@ -38,27 +38,27 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 8389,
+     "total": 8387,
      "noCache": 3,
-     "cacheRead": 4734,
-     "cacheWrite": 3652
+     "cacheRead": 0,
+     "cacheWrite": 8384
     },
     "outputTokens": {
-     "total": 23,
-     "text": 23,
+     "total": 25,
+     "text": 25,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 8389,
+     "input_tokens": 8387,
      "input_tokens_details": {
-      "cached_tokens": 4734,
-      "cache_write_tokens": 3652,
+      "cached_tokens": 0,
+      "cache_write_tokens": 8384,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 3652,
+       "ttl_30m_tokens": 8384,
        "ttl_12h_tokens": 0
       }
      },
-     "output_tokens": 23,
+     "output_tokens": 25,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
@@ -67,7 +67,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_033e49c376a90e78006b0f6a1143fc87d194a8d6511064325f",
+     "responseId": "resp_03a19868fe07cec2006b105761af5887d1937a5a268f343730",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
