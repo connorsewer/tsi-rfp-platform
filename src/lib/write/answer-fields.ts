@@ -8,12 +8,13 @@ import type { Db } from "@/lib/domain/db";
 import { currentResponse } from "@/lib/domain/latest-version";
 import { requirements, workflow_events, type response_items } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
-import { answerVersion, named, NO_QUESTION, questionOf, versionOf } from "@/lib/draft/drafting-previews";
+import { answerVersion, NO_QUESTION, questionOf, versionOf } from "@/lib/draft/drafting-previews";
 import { editRequirement } from "@/lib/extract/edit";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
 import { changeField } from "@/lib/review/states";
 import { clipAtWord } from "@/lib/text/clip";
 import { carriedFields, fieldsOf, type AnswerField, type FieldValues } from "./field-values";
+import { rowNamer } from "@/lib/extract/row-name";
 
 export { fieldsOf, fieldViews, type AnswerField, type FieldView } from "./field-values";
 
@@ -37,6 +38,7 @@ const fieldName = (f: AnswerField) => `${f.label} (${f.cell})`;
 
 /** The question, its newest answer and the field, or the sentence that says why not. */
 function fieldOn(db: Db, i: { rfp_id: string; requirement_id: string; version: number; cell: string }): { q: Requirement; a: Answer; field: AnswerField } | string {
+  const named = rowNamer(db, i.rfp_id);
   const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
   if (typeof found === "string") return found;
   const { q } = found;
@@ -49,6 +51,7 @@ function fieldOn(db: Db, i: { rfp_id: string; requirement_id: string; version: n
 
 /** The card for setting one field: what goes in which of the buyer's cells, as which version. */
 export function fieldSetPreview(db: Db, i: { rfp_id: string; requirement_id: string; version: number; cell: string; value: string }): ActionPreview | ActionRefusal {
+  const named = rowNamer(db, i.rfp_id);
   const on = fieldOn(db, i);
   if (typeof on === "string") return refuse("invalid_input", on);
   const { q, a, field } = on;
@@ -71,6 +74,7 @@ export function fieldSetPreview(db: Db, i: { rfp_id: string; requirement_id: str
 
 /** A person sets one field's value on the newest version: the answer's next version, as an edit of its words is. */
 export function setAnswerField(db: Db, principal: Principal, i: { rfp_id: string; requirement_id: string; version: number; cell: string; value: string }): Said & { version?: number } {
+  const named = rowNamer(db, i.rfp_id);
   const on = fieldOn(db, i);
   if (typeof on === "string") return { ok: false, message: on };
   const { q, a, field } = on;
@@ -82,6 +86,7 @@ export function setAnswerField(db: Db, principal: Principal, i: { rfp_id: string
 
 /** The card for taking a field off its row. */
 export function fieldOffPreview(db: Db, i: { rfp_id: string; requirement_id: string; cell: string }): ActionPreview | ActionRefusal {
+  const named = rowNamer(db, i.rfp_id);
   const q = questionOf(db, i.rfp_id, i.requirement_id);
   if (!q) return refuse("invalid_input", NO_QUESTION);
   const field = fieldsOf(q).find((f) => f.cell === i.cell);
@@ -99,6 +104,7 @@ export function fieldOffPreview(db: Db, i: { rfp_id: string; requirement_id: str
  * the row's cells and a read of the file again never puts it back. The value stays on the answer, for Undo.
  */
 export function takeFieldOff(db: Db, principal: Principal, i: { rfp_id: string; requirement_id: string; cell: string }): Said & { batch?: string } {
+  const named = rowNamer(db, i.rfp_id);
   const q = questionOf(db, i.rfp_id, i.requirement_id);
   if (!q) return { ok: false, message: NO_QUESTION };
   const field = fieldsOf(q).find((f) => f.cell === i.cell);

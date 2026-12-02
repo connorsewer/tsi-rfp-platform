@@ -37,6 +37,7 @@ import { RichBlocks } from "@/components/tsi/rich-text";
 import { TextLink } from "@/components/tsi/text-link";
 import { ReqLabel } from "@/components/tsi/req-label";
 import { rowsAsWords } from "@/lib/text/rich";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * The acts whose form already exists on a stage page and finishes the act in one submit.
@@ -346,7 +347,7 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
   }
   if (act.kind === "draft_assigned" && act.rfpId) {
     const mine = db
-      .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal, text: requirements.requirement_text })
+      .select({ id: requirements.requirement_id, text: requirements.requirement_text })
       .from(requirements)
       .where(and(eq(requirements.rfp_id, act.rfpId), eq(requirements.kind, "question"), eq(requirements.proposed_domain_owner_id, actorId)))
       .orderBy(asc(requirements.ordinal))
@@ -362,12 +363,13 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
     );
     const open = mine.filter((q) => !drafted.has(q.id));
     if (open.length === 0) return null;
+    const named = rowNamer(db, act.rfpId);
     return (
       <Context>
         <ol className="flex flex-col divide-y divide-border rounded-sm border border-border text-table">
           {open.map((q) => (
             <li key={q.id} className="flex gap-3 px-3 py-2">
-              <span className="w-12 shrink-0 tabular-nums">{q.label ?? `#${q.ordinal + 1}`}</span>
+              <span className="w-12 shrink-0 tabular-nums">{named(q.id)}</span>
               <span className="min-w-0 flex-1 text-pretty">{q.text}</span>
             </li>
           ))}

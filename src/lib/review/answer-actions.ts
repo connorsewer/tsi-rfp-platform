@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { questionName } from "@/lib/rfp/source-label";
+import { rowName } from "@/lib/extract/row-name";
 import { defineAction, type ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
@@ -9,7 +9,7 @@ import type { Db } from "@/lib/domain/db";
 import { currentResponse, type SavedFirst } from "@/lib/domain/latest-version";
 import { savedFirstView, type SavedFirstView } from "./saved-first";
 import { checkInBackground, isChecking } from "@/lib/draft/check-answer";
-import { answerVersion, named, NO_QUESTION, versionOf } from "@/lib/draft/drafting-previews";
+import { answerVersion, NO_QUESTION, versionOf } from "@/lib/draft/drafting-previews";
 import { checkedVersions } from "@/lib/governance/run";
 import { CHECKS_NOT_READ } from "./approved";
 import { actorName } from "@/lib/shell/people";
@@ -19,6 +19,7 @@ import { AT_END, addWordsPlan, addWordsPreview } from "@/lib/write/answer-add-wo
 import { approveRefusal, approveResponse, approveWithoutExpert, editResponse, openSentAsks, restoreVersion, sendBack, writeResponse } from "./states";
 import { reasonOrNone } from "@/lib/domain/reasons";
 import { sameFields } from "@/lib/write/field-values";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * An answer's own acts on Answers and Today, defined once. The
@@ -50,6 +51,7 @@ const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/
 
 /** The version a button showed, or the newest when it names none; a version that isn't the newest any more refuses as stale. */
 function newestOf(db: Db, i: { rfp_id: string; requirement_id: string; version?: number | null }) {
+  const named = rowNamer(db, i.rfp_id);
   const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
   if (typeof found === "string") return refuse("invalid_input", found);
   const newest = currentResponse(db, found.q.requirement_id)!;
@@ -58,6 +60,7 @@ function newestOf(db: Db, i: { rfp_id: string; requirement_id: string; version?:
 }
 
 function restorePreview(db: Db, i: { rfp_id: string; requirement_id: string; version: number }): ActionPreview | ActionRefusal {
+  const named = rowNamer(db, i.rfp_id);
   const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
   if (typeof found === "string") return refuse("invalid_input", found);
   const { q, a } = found;
@@ -72,6 +75,7 @@ function restorePreview(db: Db, i: { rfp_id: string; requirement_id: string; ver
 }
 
 function sendBackPreview(db: Db, i: { rfp_id: string; requirement_id: string; version?: number | null; reason: string }): ActionPreview | ActionRefusal {
+  const named = rowNamer(db, i.rfp_id);
   const found = newestOf(db, i);
   if ("ok" in found) return found;
   const { q, a } = found;
@@ -98,6 +102,7 @@ function notReadOf(db: Db, response_item_id: string): string | null {
  * contradicted claim stands on those words. The card reads the version's status and what the checks found on it.
  */
 function approvePreview(db: Db, i: { rfp_id: string; requirement_id: string; version: number }): ActionPreview | ActionRefusal {
+  const named = rowNamer(db, i.rfp_id);
   const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
   if (typeof found === "string") return refuse("invalid_input", found);
   const { q, a } = found;
@@ -269,7 +274,7 @@ export const REVIEW_ANSWER_ACTIONS = {
       if (!r.ok) return refused(db, r, found.q.requirement_id);
       // Checks run by themselves after every edit, sentence by sentence, charged to whoever saved it.
       checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id, chargedToStarter(principal.actor_id));
-      return { ok: true, message: `Saved ${questionName(db, i.requirement_id) ?? "the answer"} as version ${r.response_item.version}. Checking the new words now.` };
+      return { ok: true, message: `Saved ${rowName(db, i.requirement_id) ?? "the answer"} as version ${r.response_item.version}. Checking the new words now.` };
     },
   }),
 
@@ -322,7 +327,7 @@ export const REVIEW_ANSWER_ACTIONS = {
       const r = writeResponse(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, response_text: i.response_text, actor_id: principal.actor_id });
       if (!r.ok) return refused(db, r, i.requirement_id);
       checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id, chargedToStarter(principal.actor_id));
-      return { ok: true, message: `Saved ${questionName(db, i.requirement_id) ?? "the answer"} as version 1. Checking it now.` };
+      return { ok: true, message: `Saved ${rowName(db, i.requirement_id) ?? "the answer"} as version 1. Checking it now.` };
     },
   }),
 };

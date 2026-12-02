@@ -28,6 +28,7 @@ import { openQuestionsFor } from "@/lib/draft/draft";
 import { approveDispatch, draftSmeQuestion, markOverdue, recordAnswer, routeToOwner } from "./sme";
 import { reviewerPacket, reviewersWithPackets } from "./packets";
 import { DAY_MS } from "@/lib/time/day";
+import { rowNamer } from "@/lib/extract/row-name";
 
 const rule = (title: string) => console.log(`\n${"=".repeat(78)}\n${title}`);
 const say = (ok: boolean, text: string) => console.log(`  ${ok ? "ok    " : "refused"} ${text}`);
@@ -68,11 +69,12 @@ async function main() {
 
   rule("Triage order");
   const queue = triageQueue(db, rfp.rfp_id);
+  const named = rowNamer(db, rfp.rfp_id);
   if (queue.length === 0) throw new Error("No drafts on this RFP. Run the draft self-check first.");
   queue.forEach((row, i) => {
     const counts = (["blocked", "red", "amber", "green"] as const).filter((v) => row.counts[v] > 0).map((v) => `${row.counts[v]} ${v}`);
     console.log(
-      `  ${i + 1}. ${row.requirement.source_label ?? `#${row.requirement.ordinal + 1}`} v${row.response_item.version} ${row.response_item.status}` +
+      `  ${i + 1}. ${named(row.requirement)} v${row.response_item.version} ${row.response_item.status}` +
         ` · risk ${row.risk_score ?? `not scored (flags say ${row.derived_risk}/5)`}` +
         ` · flags ${counts.join(", ") || "none"}` +
         ` · overall ${row.confidence_overall?.toFixed(2) ?? "—"}` +
@@ -177,9 +179,10 @@ function summary(db: Db, rfp_id: string) {
   }
 
   rule("Queue after the run");
+  const named = rowNamer(db, rfp_id);
   for (const row of triageQueue(db, rfp_id)) {
     console.log(
-      `  ${row.requirement.source_label ?? `#${row.requirement.ordinal + 1}`} v${row.response_item.version} ${row.response_item.status} · SME ${row.sme_statuses.join(", ") || "none"}`,
+      `  ${named(row.requirement)} v${row.response_item.version} ${row.response_item.status} · SME ${row.sme_statuses.join(", ") || "none"}`,
     );
   }
 }

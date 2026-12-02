@@ -11,6 +11,7 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "audit:gate": "tsx scripts/audit-gate.ts",
+    "plugins:build": "tsx scripts/build-plugins.ts",
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
     "db:check": "drizzle-kit check",

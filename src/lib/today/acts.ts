@@ -68,7 +68,6 @@ import { crm } from "@/lib/crm/zoho";
 import { emailOn } from "@/lib/email/setting";
 import { documentStatuses } from "@/lib/review/expert-document-view";
 import { askedByGate, verdictState } from "@/lib/review/gate-verdicts";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { stalledTasks } from "@/lib/shell/background-health";
 import { backupsNotRunning } from "@/lib/backup/backup";
 import { ACCOUNT_LOCK, lockedAccounts } from "@/lib/auth/accounts";
@@ -88,6 +87,7 @@ import { readParams } from "@/lib/library/views";
 import { reviewCount, topReviewLine } from "@/lib/library/progress";
 import { isApprovedStatus } from "@/lib/review/approved";
 import { DAY_MS } from "@/lib/time/day";
+import { rowNamer, rowNamesFor } from "@/lib/extract/row-name";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -555,14 +555,14 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     if (cannot.length) {
       const open = db.select().from(requirement_gates).where(and(inArray(requirement_gates.gate_id, cannot.map((g) => g.gate_id)), eq(requirement_gates.final_disposition, "unresolved"), isNull(requirement_gates.decided_by))).all();
       const rows = new Map(open.length ? db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(inArray(requirements.requirement_id, open.map((g) => g.requirement_id))).all().map((r) => [r.id, r] as const) : []);
-      const fix = labelFixer(db, rfp.rfp_id);
       const said = open
         .map((g) => ({ gate: g, row: rows.get(g.requirement_id), who: cannot.find((c) => c.gate_id === g.gate_id)!.said }))
         .filter((x) => x.row)
         .sort((a, b) => a.row!.ordinal - b.row!.ordinal);
       if (said.length) {
         const first = said[0];
-        const label = (x: (typeof said)[number]) => fix(x.row!.label) ?? `#${x.row!.ordinal + 1}`;
+        const named = rowNamer(db, rfp.rfp_id);
+        const label = (x: (typeof said)[number]) => named(x.gate.requirement_id);
         const names = [...new Set(said.flatMap((x) => x.who.map((w) => w.name)))];
         const senders = new Set(said.flatMap((x) => x.who.map((w) => db.select({ by: sme_questions.dispatch_approved_by }).from(sme_questions).where(eq(sme_questions.sme_question_id, w.sme_question_id)).get()?.by ?? null)));
         drafts.push({
@@ -589,14 +589,14 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     if (redirected.length) {
       const open = db.select().from(requirement_gates).where(and(inArray(requirement_gates.gate_id, redirected.map((g) => g.gate_id)), eq(requirement_gates.final_disposition, "unresolved"), isNull(requirement_gates.decided_by))).all();
       const rows = new Map(open.length ? db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(inArray(requirements.requirement_id, open.map((g) => g.requirement_id))).all().map((r) => [r.id, r] as const) : []);
-      const fix = labelFixer(db, rfp.rfp_id);
       const said = open
         .map((g) => ({ gate: g, row: rows.get(g.requirement_id), who: redirected.find((c) => c.gate_id === g.gate_id)!.said }))
         .filter((x) => x.row)
         .sort((a, b) => a.row!.ordinal - b.row!.ordinal);
       if (said.length) {
         const first = said[0];
-        const label = (x: (typeof said)[number]) => fix(x.row!.label) ?? `#${x.row!.ordinal + 1}`;
+        const named = rowNamer(db, rfp.rfp_id);
+        const label = (x: (typeof said)[number]) => named(x.gate.requirement_id);
         const last = first.who.at(-1)!;
         const senders = new Set(said.flatMap((x) => x.who.map((w) => db.select({ by: sme_questions.dispatch_approved_by }).from(sme_questions).where(eq(sme_questions.sme_question_id, w.sme_question_id)).get()?.by ?? null)));
         drafts.push({
@@ -785,7 +785,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
             .filter((q) => notDrafted.has(q.id))
         : [];
       if (mine.length > 0) {
-        const labels = mine.map((q) => q.label ?? `#${q.ordinal + 1}`);
+        const named = rowNamer(db, rfp.rfp_id);
+        const labels = mine.map((q) => named(q.id));
         const shown = labels.length > 4 ? `${labels.slice(0, 3).join(", ")} and ${labels.length - 3} more` : labels.join(", ");
         const draftMilestone = openMilestones.find((m) => m.rfp_id === rfp.rfp_id && /draft/i.test(`${m.title} ${m.milestone_type}`)) ?? null;
         drafts.push({
@@ -815,7 +816,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     const seenReq = new Set<string>();
     // D-481 step 3 (Code, 18 Nov): the answers a recheck row names; open work's not-checked line for them is that row's.
     const rechecked = new Set<string>();
-    let fixLabel: ReturnType<typeof labelFixer> | null = null;
+    let named: ReturnType<typeof rowNamer> | null = null;
     for (const ev of approvals) {
       const overridden = (ev.metadata.overridden_flags as unknown[] | undefined) ?? [];
       const item = versions.find((v) => v.response_item_id === ev.related_object_id);
@@ -826,10 +827,9 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
       if (!current || current.response_item_id !== item.response_item_id || !isApprovedStatus(item.status)) continue;
       // The event is the record of the override; the flags list says what's still on the answer now.
       const hard = item.governance_flags.filter((f) => f.verdict === "blocked" || f.verdict === "red");
-      const req = db.select({ source_label: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, item.requirement_id)).get();
-      // The label as open work and every page print it (a "1.60" the file's text lost to "1.6").
-      fixLabel ??= labelFixer(db, rfp.rfp_id);
-      const ref = fixLabel(req?.source_label ?? null) ?? "an answer";
+      // D-585: the row's name as open work names it, so the two match.
+      named ??= rowNamer(db, rfp.rfp_id);
+      const ref = named(item.requirement_id);
       const counts = hard.length ? countVerdicts(hard) : null;
       const what = hard.length ? hard.map((f) => flagPhrase(f)).join(", ") : overridden.map(String).join(", ");
       const over = hard.length ? hard.map((f) => lowerFirst(encodeFlag(f).label)).join(" and ") : count(overridden.length, "flag");
@@ -1246,14 +1246,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
   const working = new Map(rfps.filter((r) => !AWAITING_STATES.has(r.lifecycle_state)).map((r) => [r.rfp_id, r] as const));
   const asked = threadsForYou(db, viewer.ids, { rfp_ids: [...working.keys()] });
   if (asked.length) {
-    const reqLabels = new Map(
-      db
-        .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
-        .from(requirements)
-        .where(inArray(requirements.requirement_id, [...new Set(asked.map((t) => t.requirement_id))]))
-        .all()
-        .map((q) => [q.id, q.label ?? `#${q.ordinal + 1}`] as const),
-    );
+    const reqLabels = rowNamesFor(db, asked.map((t) => t.requirement_id));
     for (const t of asked) {
       const rfp = working.get(t.rfp_id)!;
       const short = rfpShortName(rfp);

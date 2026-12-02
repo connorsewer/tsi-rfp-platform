@@ -14,6 +14,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
 import { applyChange, changeParts } from "./edit-diff";
 import { CANDIDATE_PREFIX, groupEdits, type EditGroup, type EditedAnswer } from "./edit-groups";
+import { rowNamesFor } from "@/lib/extract/row-name";
 
 export { applyChange, changeParts, editChanges, type EditChange } from "./edit-diff";
 export { groupEdits, type EditGroup, type EditedAnswer, type EntryText } from "./edit-groups";
@@ -62,7 +63,7 @@ function editedAnswers(db: Db): EditedAnswer[] {
       rfp_id: draft.r.rfp_id,
       rfp_name: draft.rfp_name,
       issuer: draft.issuer,
-      label: draft.label ?? `#${draft.ordinal + 1}`,
+      label: "",
       drafted: stripMarkers(draft.r.response_text),
       edited: stripMarkers(last.r.response_text),
       editor: last.r.edited_by,
@@ -70,6 +71,9 @@ function editedAnswers(db: Db): EditedAnswer[] {
       sources: [...new Set([...draft.r.source_content_item_ids, ...citedOrder(draft.r.response_text)])],
     });
   }
+  // D-585: each row named as its page names it, in one read for all of them.
+  const names = rowNamesFor(db, out.map((o) => o.requirement_id));
+  for (const o of out) o.label = names.get(o.requirement_id) ?? o.label;
   return out;
 }
 

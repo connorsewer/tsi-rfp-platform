@@ -3,7 +3,7 @@ import { defineAction, type ActionPreview } from "@/lib/actions/define";
 import { digest, quoted } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
-import { named } from "@/lib/extract/requirement-previews";
+import { rowNamer } from "@/lib/extract/row-name";
 import { count } from "@/lib/format/count";
 import { clipAtWord } from "@/lib/text/clip";
 import { COVER_MOST, coverRows, planCover, standingCovers, uncoverRows, type CoverInput } from "./cover";
@@ -29,6 +29,7 @@ const input = z.object({
 const pages = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, `/rfps/${i.rfp_id}/requirements`, `/rfps/${i.rfp_id}/drafting/matrix`];
 
 function coverPreview(db: Db, i: CoverInput): Preview {
+  const named = rowNamer(db, i.rfp_id);
   const plan = planCover(db, i);
   if (typeof plan === "string") return refuse("invalid_input", plan);
   if (!plan.rows.length) return refuse("invalid_input", "Nothing changed: the answer already covers every row selected.");
