@@ -15,7 +15,7 @@ import { outsideSource } from "@/lib/retrieve/outside-sources";
 import { writerWordId, writerWordSources } from "@/lib/retrieve/writer-words";
 import { editResponse } from "@/lib/review/states";
 import { reviseAnswer } from "./answer-revise";
-import { askWords } from "./writer-word";
+import { askWords, mayGiveWord } from "./writer-word";
 
 // D-591: a writer's own word is a source for their rewrite, kept only while an answer cites it.
 
@@ -90,6 +90,27 @@ describe("a writer's word (D-591)", () => {
   it("reads what the person said since the last rewrite, so a yes carries the turn before it", async () => {
     const { db, requirement_id } = await seed([]);
     expect(askWords(db, "turn-2", requirement_id)).toBe(`${SAID}\nYes, add that to #12.`);
+  });
+
+  it("reads only the asker's own messages in a shared conversation", async () => {
+    const { db, requirement_id } = await seed([]);
+    db.update(ask_turns).set({ actor_id: "kai.other" }).where(eq(ask_turns.turn_id, "turn-1")).run();
+    expect(askWords(db, "turn-2", requirement_id)).toBe("Yes, add that to #12.");
+  });
+
+  it("takes a word only from a writer acting as themselves, in Ask or on a page button", () => {
+    expect(mayGiveWord(wren)).toBe(true);
+    expect(mayGiveWord({ ...wren, via: "button" })).toBe(true);
+    expect(mayGiveWord({ ...wren, role: "viewer" })).toBe(false);
+    // An agent key or a routine acting for the writer, even when it calls through Ask.
+    expect(mayGiveWord({ ...wren, on_behalf_of: "wren.okafor" })).toBe(false);
+    expect(mayGiveWord({ ...wren, via: "mcp" })).toBe(false);
+  });
+
+  it("records no word for a principal acting on someone's behalf, even in Ask", async () => {
+    const { revise, words } = await seed([`${V1} ${SAID}`]);
+    await revise("Add the six-year return.", { ...wren, on_behalf_of: "wren.okafor" });
+    expect(words()).toEqual([]);
   });
 
   it("cites the writer's word when no source says it, and keeps it with the rewrite that waits", async () => {
