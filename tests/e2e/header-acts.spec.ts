@@ -37,10 +37,14 @@ test("a long title keeps three fifths of the row and the acts wrap under it", as
   const header = page.locator("#main header").first();
   const title = header.getByRole("heading", { level: 1 });
   // No page has a long title beside acts yet; the rule must hold for the first one, so the test lengthens this one.
+  // Change the words only once the page is live, so a late render cannot swap the heading out from under the measure.
+  await page.waitForLoadState("networkidle");
   await title.evaluate((h) => (h.textContent = "Response to the request for proposals for collection and recovery services, all regions and lines"));
   const row = title.locator("xpath=../..");
   const more = header.getByRole("button", { name: /More/ }).first();
   const facts = header.locator("[data-slot=page-facts]");
+  // Measure only once each part is drawn; a box read before then is null.
+  for (const part of [title, more, facts]) await expect(part).toBeVisible();
   const [r, t, m, f] = await Promise.all([row.boundingBox(), title.boundingBox(), more.boundingBox(), facts.boundingBox()]);
   expect(t!.width).toBeGreaterThanOrEqual(r!.width * 0.6 - 1);
   expect(m!.y).toBeGreaterThanOrEqual(t!.y + t!.height - 1);
