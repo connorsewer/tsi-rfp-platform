@@ -19,7 +19,7 @@ import { REMOVED_STATUS } from "./outline";
 
 type Writer = Db | Tx;
 type Gate = typeof requirement_gates.$inferSelect;
-/** The prefix of a Change group press's batch id, so the toast's Undo takes back only such a press. */
+/** The prefix of a Change department press's batch id, so the toast's Undo takes back only such a press. */
 const GROUP_BATCH = "gate-group";
 
 export type GroupSetResult = { ok: true; message: string; changed: number; batch: string } | { ok: false; message: string };
@@ -27,8 +27,8 @@ export type GroupSetResult = { ok: true; message: string; changed: number; batch
 /** An active department a person can choose, or why not. */
 export function choosableDepartment(db: Writer, department_id: string): { department_id: string; name: string } | string {
   const d = db.select().from(departments).where(eq(departments.department_id, department_id)).get();
-  if (!d) return "That group is not on People. Reload and choose again.";
-  if (d.archived_at) return `${d.name} is archived on People. Choose another group.`;
+  if (!d) return "That department is not on People. Reload and choose again.";
+  if (d.archived_at) return `${d.name} is archived on People. Choose another department.`;
   return { department_id: d.department_id, name: d.name };
 }
 
@@ -56,12 +56,12 @@ export function writeGateGroup(db: Writer, g: Gate, department_id: string | null
 }
 
 /**
- * "Change group" for one or many gates: each gate's group becomes the department, under the person's name, in one
+ * "Change department" for one or many gates: each gate's group becomes the department, under the person's name, in one
  * batch with one Undo. A gate already in that group is left alone and not counted. `department_id` null clears a
  * person's choice, so the gate shows Signet's suggestion again.
  */
 export function setGateGroups(db: Db, input: { rfp_id: string; gate_ids: readonly string[]; department_id: string | null; actor_id: string }): GroupSetResult {
-  if (!input.actor_id) return { ok: false, message: "Choosing a group needs a named person." };
+  if (!input.actor_id) return { ok: false, message: "Choosing a department needs a named person." };
   const ids = [...new Set(input.gate_ids)];
   if (!ids.length) return { ok: false, message: "Select at least one gate." };
   const closed = closedRefusal(db, input.rfp_id, "changed");
@@ -98,7 +98,7 @@ export function setGateGroups(db: Db, input: { rfp_id: string; gate_ids: readonl
       ? same
         ? `${same === 1 ? "The gate is" : `All ${same} gates are`} in ${dept.name} already.`
         : "No gate changed."
-      : `Group ${dept.name} for ${gatesWord(n)}.${same ? ` ${same} ${same === 1 ? "was" : "were"} in ${dept.name} already.` : ""}`;
+      : `Department ${dept.name} for ${gatesWord(n)}.${same ? ` ${same} ${same === 1 ? "was" : "were"} in ${dept.name} already.` : ""}`;
   return { ok: true, message: message + skippedWords, changed: n, batch };
 }
 
@@ -110,7 +110,7 @@ export const reverseGateGroup: Reverser = (db, e, by) => {
   const { before, after, requirement_id } = sides(e);
   const g = e.related_object_id ? db.select().from(requirement_gates).where(eq(requirement_gates.gate_id, e.related_object_id)).get() : undefined;
   if (!g) return { ok: false, why: "That gate is gone, so there is nothing to put back." };
-  if (!before || !after || (g.department_id ?? null) !== (after.department_id ?? null)) return { ok: false, why: "That gate's group has changed since, so it stays as it is now." };
+  if (!before || !after || (g.department_id ?? null) !== (after.department_id ?? null)) return { ok: false, why: "That gate's department has changed since, so it stays as it is now." };
   db.update(requirement_gates).set(before).where(eq(requirement_gates.gate_id, g.gate_id)).run();
   appendEvent(db, by.principal, {
     rfp_id: e.rfp_id,
@@ -126,11 +126,11 @@ export const reverseGateGroup: Reverser = (db, e, by) => {
 };
 
 /**
- * The page's Undo on Change group's toast: each gate of the press goes back through its own event, so who chose the
+ * The page's Undo on Change department's toast: each gate of the press goes back through its own event, so who chose the
  * group before, and when, comes back too. A gate whose group changed since stays as it is now; the rest still go back.
  */
 export function undoGateGroups(db: Db, principal: Principal, input: { rfp_id: string; batch: string }): { ok: true; message: string } | { ok: false; message: string } {
-  if (!input.batch.startsWith(`${GROUP_BATCH}-`)) return { ok: false, message: "That is not a Change group press. Undo it where it was made." };
+  if (!input.batch.startsWith(`${GROUP_BATCH}-`)) return { ok: false, message: "That is not a Change department press. Undo it where it was made." };
   const events = db
     .select()
     .from(workflow_events)
@@ -138,19 +138,19 @@ export function undoGateGroups(db: Db, principal: Principal, input: { rfp_id: st
     .orderBy(sql`${workflow_events.sequence} desc`)
     .all()
     .filter((e) => !alreadyReversed(db, input.rfp_id, e.event_id));
-  if (!events.length) return { ok: false, message: "Those groups are already back as they were." };
+  if (!events.length) return { ok: false, message: "Those departments are already back as they were." };
   let back = 0;
   let why = "";
   db.transaction((tx) => {
     for (const e of events) {
-      const r = reverseGateGroup(txDb(tx), e, { principal, undoes_turn: input.batch, reason: "Undo on the Change group press put this back." });
+      const r = reverseGateGroup(txDb(tx), e, { principal, undoes_turn: input.batch, reason: "Undo on the Change department press put this back." });
       if (r.ok) back++;
       else why ||= r.why;
     }
   });
-  if (!back) return { ok: false, message: why || "Those groups were changed since, so they stay as they are now." };
+  if (!back) return { ok: false, message: why || "Those departments were changed since, so they stay as they are now." };
   const kept = events.length - back;
-  const got = (k: number) => (k === 1 ? "1 gate has its group back." : `${k} gates have their groups back.`);
+  const got = (k: number) => (k === 1 ? "1 gate has its department back." : `${k} gates have their departments back.`);
   const stay = (k: number) => (k === 1 ? "1 gate changed since, so it stays as it is now." : `${k} gates changed since, so they stay as they are now.`);
-  return { ok: true, message: kept ? `${got(back)} ${stay(kept)}` : back === 1 ? "The gate's group is back." : got(back) };
+  return { ok: true, message: kept ? `${got(back)} ${stay(kept)}` : back === 1 ? "The gate's department is back." : got(back) };
 }

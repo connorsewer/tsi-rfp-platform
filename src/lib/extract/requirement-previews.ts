@@ -568,7 +568,7 @@ export function gateMarkPreview(db: Db, i: { rfp_id: string; requirement_id: str
   if (had && had.final_disposition !== "not_a_gate") return nope(`${named(r)} is already a gate. Record its decision on the gate.`);
   // D-240: a gate recorded Not a gate opens again, in its own category. D-578: a new one takes the row's.
   const category = had?.gate_category ?? r.category;
-  const group = dept ? `, group ${dept.name}` : "";
+  const group = dept ? `, department ${dept.name}` : "";
   return {
     says: had
       ? `Make ${named(r)} a gate again${group}: it was recorded Not a gate, and opens until someone records its decision`
@@ -595,10 +595,10 @@ export function gateGroupPreview(db: Db, i: { rfp_id: string; gate_ids: string[]
   const named = rowNamer(db, i.rfp_id);
   const all = found as Array<{ g: typeof requirement_gates.$inferSelect; r: Requirement }>;
   const moving = all.filter(({ g, r }) => r.status !== REMOVED_STATUS && g.final_disposition !== "not_a_gate" && (g.department_id ?? null) !== (dept?.department_id ?? null));
-  if (!moving.length) return nope(dept ? `Nothing changed: ${all.length === 1 ? "it is" : "they are"} in ${dept.name} already.` : "Nothing changed: nobody chose a group for these gates.");
+  if (!moving.length) return nope(dept ? `Nothing changed: ${all.length === 1 ? "it is" : "they are"} in ${dept.name} already.` : "Nothing changed: nobody chose a department for these gates.");
   const who = moving.length === 1 ? `the gate on ${named(moving[0]!.r)}` : count(moving.length, "gate");
   return {
-    says: dept ? `Make ${dept.name} the group for ${who}` : `Put Signet's suggested group back on ${who}`,
+    says: dept ? `Make ${dept.name} the department for ${who}` : `Put Signet's suggested department back on ${who}`,
     shows: { gates: moving.map(({ r }) => named(r)), group: dept?.name ?? "Signet's suggestion" },
     versions: Object.assign({}, ...moving.map(({ g }) => ({ [`requirement_gates:${g.gate_id}:group`]: digest(g.department_id) }))),
     from: "buyer_file",

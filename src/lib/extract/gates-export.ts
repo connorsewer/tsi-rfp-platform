@@ -111,7 +111,7 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
     const ws = wb.addWorksheet("Gates", { views: [{ state: "frozen", ySplit: 1 }] });
     ws.columns = [
       { header: "Category", width: 16 },
-      { header: "Group", width: 13 },
+      { header: "Department", width: 16 },
       { header: "Assigned to", width: 18 },
       { header: "RFP reference", width: 14 },
       { header: "File and page", width: 30 },
@@ -135,7 +135,7 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
     ws.eachRow((row) => row.eachCell((c) => (c.alignment = { wrapText: true, vertical: "top" })));
     const about = wb.addWorksheet("About this file");
     about.getColumn(1).width = 110;
-    const groupLine = sent ? `These gates were sent to ${sent.name} in Signet.` : "The Group column is the group that answers each gate, as chosen in Signet. \"(suggested)\" means nobody chose one yet, so it shows the group Signet suggests. The Category column is the category of each gate's row.";
+    const groupLine = sent ? `These gates were sent to ${sent.name} in Signet.` : "The Department column is the department that answers each gate, as chosen in Signet. \"(suggested)\" means nobody chose one yet, so it shows the department Signet suggests. The Category column is the category of each gate's row.";
     for (const line of [title, from, `${what(choice, gates.length, words, sent?.name)}.`, ASK, SAME, groupLine, "Please send the file back to the person who sent it. That person records the answers in Signet."])
       about.addRow([cellSafe(line)]);
     return { name: `${base}.xlsx`, count: gates.length, ids: gates.map((g) => g.id), buffer: Buffer.from(await wb.xlsx.writeBuffer()) };

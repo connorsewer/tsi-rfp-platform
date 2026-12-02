@@ -143,7 +143,7 @@ export interface EditActs {
   unmarkGate?: Act;
   /** D-584: the group that answers the picked gates. */
   setGroup?: Act;
-  /** D-584: the Undo on Change group's toast, the whole press at once. */
+  /** D-584: the Undo on Change department's toast, the whole press at once. */
   unsetGroup?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>;
   /** D-235: open gates to the experts who own their rows, one link per person. */
   askExperts?: GateAskAct;
@@ -311,8 +311,8 @@ export function MadeGateLine({ gate, zone }: { gate: NonNullable<RequirementView
 type GroupWordsOf = { name: string; state: "chosen" | "archived" | "suggested" };
 
 /**
- * D-584 (Design): the gate's group in the row's pane. "Group: Finance · chosen by a person, with the date · Change", or
- * "Group: IT, suggested by Signet · Choose", with Signet's reason under it once.
+ * D-584 (Design): the gate's group in the row's pane. "Department: Finance · chosen by a person, with the date · Change", or
+ * "Department: IT, suggested by Signet · Choose", with Signet's reason under it once.
  */
 function GroupLine({ rfpId, row, departments, zone, mark, setGroup, unsetGroup }: { rfpId: string; row: RequirementView; departments: ReadonlyArray<{ id: string; name: string; key?: string | null }>; zone: string; mark?: Act; setGroup?: Act; unsetGroup?: EditActs["unsetGroup"] }) {
   const gate = row.gate!;
@@ -326,7 +326,7 @@ function GroupLine({ rfpId, row, departments, zone, mark, setGroup, unsetGroup }
   return (
     <div className="flex flex-col gap-0.5">
       <p className="flex max-w-measure flex-wrap items-baseline gap-x-1.5 text-table text-pretty">
-        <span className="text-muted-foreground">Group:</span>
+        <span className="text-muted-foreground">Department:</span>
         {g.state === "suggested" ? <span className="text-muted-foreground">{g.name}, suggested by Signet</span> : <b className="font-semibold">{g.state === "archived" ? `${g.name} (archived)` : g.name}</b>}
         {choose}
       </p>

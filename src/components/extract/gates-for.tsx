@@ -24,14 +24,14 @@ const ITEM = "min-h-9 pointer-coarse:min-h-11";
 /**
  * D-584 (Design): every gate act for the picked rows in one menu, "Gates for N". Make gates asks which group answers
  * them, Signet's suggestion first; one press on a group makes the gates in that group, under the person's name, with one
- * Undo. Rows that are gates already: Change group and Remove gates. Never a dialog: a lead makes gates all day.
+ * Undo. Rows that are gates already: Change department and Remove gates. Never a dialog: a lead makes gates all day.
  */
-export function GatesFor({ rfpId, gateable, gated, groups, mark, unmark, setGroup, unsetGroup, onDone, label, variant = "outline" }: { rfpId: string; gateable: GateableRow[]; gated: GatedRow[]; groups: GroupChoice[]; mark: Act; unmark?: Act; setGroup?: Act; /** The Undo on Change group's toast: the server puts each gate back through its own event. */ unsetGroup?: Unset; onDone?: () => void; /** The trigger's words; "Gates for N" on the bar. */ label?: string; variant?: "outline" | "ghost" }) {
+export function GatesFor({ rfpId, gateable, gated, groups, mark, unmark, setGroup, unsetGroup, onDone, label, variant = "outline" }: { rfpId: string; gateable: GateableRow[]; gated: GatedRow[]; groups: GroupChoice[]; mark: Act; unmark?: Act; setGroup?: Act; /** The Undo on Change department's toast: the server puts each gate back through its own event. */ unsetGroup?: Unset; onDone?: () => void; /** The trigger's words; "Gates for N" on the bar. */ label?: string; variant?: "outline" | "ghost" }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const { offer } = useUndo();
   const n = gateable.length + gated.length;
-  const suggestions = gateable.map((r) => r.suggested?.name ?? "No group");
+  const suggestions = gateable.map((r) => r.suggested?.name ?? "No department");
   const oneSuggestion = gateable.length > 0 && gateable.every((r) => r.suggested?.id === gateable[0]!.suggested?.id) ? gateable[0]!.suggested : null;
 
   const takeBack = async (made: Array<{ gate_id: string }>) => {
@@ -124,7 +124,7 @@ export function GatesFor({ rfpId, gateable, gated, groups, mark, unmark, setGrou
       <DropdownMenuContent align="end" className="max-h-[min(36rem,80dvh)] w-auto max-w-[calc(100vw-2rem)] min-w-64 overflow-y-auto">
         {gateable.length > 0 && (
           <DropdownMenuGroup>
-            <DropdownMenuLabel className="font-normal text-muted-foreground">{gateable.length === 1 ? "Make a gate. Which group answers it?" : `Make ${gateable.length} gates. Which group answers them?`}</DropdownMenuLabel>
+            <DropdownMenuLabel className="font-normal text-muted-foreground">{gateable.length === 1 ? "Make a gate. Which department answers it?" : `Make ${gateable.length} gates. Which department answers them?`}</DropdownMenuLabel>
             {gateable.length > 1 && !oneSuggestion ? (
               <>
                 <DropdownMenuItem className={cn(ITEM, "flex-wrap gap-x-3 gap-y-0.5")} onClick={() => make("each")}>
@@ -132,7 +132,7 @@ export function GatesFor({ rfpId, gateable, gated, groups, mark, unmark, setGrou
                   <span className="text-meta text-muted-foreground">{groupTally(suggestions)}</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel className="font-normal text-muted-foreground">{`Or all ${gateable.length} to one group`}</DropdownMenuLabel>
+                <DropdownMenuLabel className="font-normal text-muted-foreground">{`Or all ${gateable.length} to one department`}</DropdownMenuLabel>
                 {groupItems(make, null)}
               </>
             ) : (
@@ -147,7 +147,7 @@ export function GatesFor({ rfpId, gateable, gated, groups, mark, unmark, setGrou
               {gateable.length === 0 && <DropdownMenuLabel className="font-normal text-muted-foreground">{gated.length === 1 ? (n === 1 ? "Already a gate" : "1 is a gate already") : `All ${gated.length} are gates already`}</DropdownMenuLabel>}
               {setGroup && (
                 <DropdownMenuSub>
-                  <DropdownMenuSubTrigger className={ITEM}>{gateable.length ? `Change group of the ${gated.length === 1 ? "gate" : `${gated.length} gates`}` : "Change group"}</DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger className={ITEM}>{gateable.length ? `Change department of the ${gated.length === 1 ? "gate" : `${gated.length} gates`}` : "Change department"}</DropdownMenuSubTrigger>
                   <DropdownMenuSubContent className="max-h-[min(22rem,60dvh)] overflow-y-auto">{groupItems(change, null)}</DropdownMenuSubContent>
                 </DropdownMenuSub>
               )}

@@ -114,7 +114,7 @@ export const REQUIREMENT_ACTIONS = {
     input: z.object({
       rfp_id,
       requirement_id,
-      department_id: z.string().nullish().describe("D-584: the gate's group, a department id from People, as the person chose it. Null when the person did not name one: the gate then shows Signet's suggested group. Never guess a group for the person."),
+      department_id: z.string().nullish().describe("D-584: the department that answers the gate, a department id from People, as the person chose it. Null when the person did not name one: the gate then shows Signet's suggested department. Never guess a department for the person."),
     }),
     preview: (i, { db }) => P.gateMarkPreview(db, i),
     refresh: rfpAndToday,
@@ -124,8 +124,8 @@ export const REQUIREMENT_ACTIONS = {
   /** D-584: the group that answers one or many gates, as a person chose it; null puts Signet's suggestion back. */
   gate_set_group: defineAction({
     name: "gate_set_group",
-    title: "Set the group that answers gates",
-    describe: "Sets the group, a department on People, that answers one or many gates, as the person chose it.",
+    title: "Set the department that answers gates",
+    describe: "Sets the department on People that answers one or many gates, as the person chose it.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -247,10 +247,10 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }) => undoSetDestinations(db, principal, i),
   }),
 
-  /** D-584: the page's Undo on Change group's toast, the whole press at once; Ask's Undo this turn reverses each gate through its event. */
+  /** D-584: the page's Undo on Change department's toast, the whole press at once; Ask's Undo this turn reverses each gate through its event. */
   gate_set_group_undo: defineAction({
     name: "gate_set_group_undo",
-    title: "Undo a Change group on several gates",
+    title: "Undo a Change department on several gates",
     class: "line",
     toastOnly: true,
     who: "writer",

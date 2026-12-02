@@ -3881,6 +3881,7 @@ Nikki (via Connor, 11-30): the gates report showed categories that were not the 
 - **Archived.** A gate keeps an archived group by name, marked archived. The menu lists only active departments.
 - **Never blocks a bid (D-545).** A gate with no group is decided, sent and exported like any other.
 - **Ask.** `gate_add` takes an optional group; `gate_set_group` sets or clears it for many gates, reversed by Undo this turn.
+- **The word (Connor, 12-02).** Screens, toasts, the gates file and Ask say "Department", never "Group". Code names (`gate_set_group`, `gateGroup`) stay.
 - **Later PRs.** Send dialog box "Also make Finance the group"; the export filter lists every department on People; one word (Group or Department) everywhere after Nikki answers.
 
 ## D-588 · 2026-12-01 · No client file's imports reach server code, checked before the build

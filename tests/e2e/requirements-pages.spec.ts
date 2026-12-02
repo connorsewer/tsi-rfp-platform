@@ -288,10 +288,10 @@ test("Make a gate asks which group answers it, and the group chosen stays when t
   await row.getByRole("checkbox").check();
   await bar.getByRole("button", { name: "Gates for 1" }).click();
   const menu = page.getByRole("menu");
-  await expect(menu.getByText("Make a gate. Which group answers it?")).toBeVisible();
+  await expect(menu.getByText("Make a gate. Which department answers it?")).toBeVisible();
   await expect(menu.getByRole("menuitem").first()).toContainText("Signet suggests");
   await menu.getByRole("menuitem", { name: /^Finance/ }).click();
-  await expect(page.getByText(/^Made 1 gate, group Finance\.$/)).toBeVisible();
+  await expect(page.getByText(/^Made 1 gate, department Finance\.$/)).toBeVisible();
   await expect(row.getByText("Finance", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(row.getByText("Not sent", { exact: true }).filter({ visible: true })).toBeVisible();
 
@@ -309,7 +309,7 @@ test("Make a gate asks which group answers it, and the group chosen stays when t
   await row.getByRole("checkbox").check();
   await bar.getByRole("button", { name: "Gates for 1" }).click();
   await expect(page.getByRole("menu").getByText("Already a gate")).toBeVisible();
-  await expect(page.getByRole("menu").getByRole("menuitem", { name: "Change group" })).toBeVisible();
+  await expect(page.getByRole("menu").getByRole("menuitem", { name: "Change department" })).toBeVisible();
   await page.keyboard.press("Escape");
   await bar.getByRole("button", { name: "Clear" }).click();
 

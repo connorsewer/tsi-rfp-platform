@@ -134,8 +134,8 @@ export function ExportGates({ rfpId, rows, file, actorName, acts, departmentKey 
               <DialogDescription className="text-pretty">Choose the gates to send to experts by email.</DialogDescription>
             </DialogHeader>
             <fieldset className="grid min-w-0 gap-1.5">
-              <legend className="mb-1.5 text-meta text-muted-foreground">Group</legend>
-              <Segmented label="Group" value={group} onValueChange={setGroup} options={groups.map((g) => ({ value: g, label: g === "all" ? "All" : words[g], count: counts[g] }))} />
+              <legend className="mb-1.5 text-meta text-muted-foreground">Department</legend>
+              <Segmented label="Department" value={group} onValueChange={setGroup} options={groups.map((g) => ({ value: g, label: g === "all" ? "All" : words[g], count: counts[g] }))} />
             </fieldset>
             {both && (
               <fieldset className="grid min-w-0 gap-1.5">
