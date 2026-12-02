@@ -7,7 +7,7 @@ import { SpendCeilingError, type AiGateway, type AiRunResult, type AiTask, type 
 import { decideProposed, propose } from "@/lib/changes/proposed";
 import { chargeOf, chargeTo, currentCharge } from "@/lib/domain/charge";
 import { openDb } from "@/lib/domain/db";
-import { ai_runs, content_items, proposed_changes, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { ai_runs, content_items, people, proposed_changes, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { draftResponse } from "@/lib/draft/draft";
 import { reindexAll } from "@/lib/retrieve/fts";
 import { editResponse } from "@/lib/review/states";
@@ -250,6 +250,8 @@ describe("a rewrite drawn on library entries the person points to (D-589)", () =
   });
   afterEach(() => vi.unstubAllEnvs());
 
+  const wren: Principal = { person_id: "p-wren", actor_id: "wren.okafor", role: "writer", via: "ask", correlation_id: "turn-7", turn_id: "turn-7" };
+
   const EPIC = "TSI exchanges placement and payment files with Epic and Cerner patient accounting systems.";
   /** An entry added after the answer was drafted, so its frozen sources never held it. */
   const later = (db: ReturnType<typeof openDb>, trust_status = "imported_unreviewed") =>
@@ -258,19 +260,22 @@ describe("a rewrite drawn on library entries the person points to (D-589)", () =
       .values({ title: "Which patient accounting systems do you work with?", content_type: "atomic_answer", content_text_or_reference: EPIC, content_hash: contentHash("epic", EPIC), trust_status, line_of_business_tags: ["HEALTHCARE"], domain_tags: [], origin: "responsive_export", usage_count: 1 } as never)
       .returning()
       .get();
+  /** The writer acts as a person, so their row is seeded (D-447). */
+  const asWren = (db: ReturnType<typeof openDb>) => db.insert(people).values({ person_id: "wren.okafor", name: "Wren Okafor" }).run();
   const read = (input: unknown) => ((input as { retrieved_sources?: Array<{ source_object_id: string }> }).retrieved_sources ?? []).map((s) => s.source_object_id);
 
   it("drafts from the entry beside the answer's own sources, and accepting keeps its citation", async () => {
     const { db, rfp_id, requirement_id, rows, versions, drafter } = await seed([`${V1} ${EPIC}`]);
+    asWren(db);
     const own = versions()[0].source_content_item_ids;
     const epic = later(db);
-    const r = await runAction(REGISTRY.answer_revise, neil, { rfp_id, requirement_id, note: "Add the Epic and Cerner content.", entry_ids: [epic.content_item_id] }, { db, gateway: drafter.gateway });
+    const r = await runAction(REGISTRY.answer_revise, wren, { rfp_id, requirement_id, note: "Add the Epic and Cerner content.", entry_ids: [epic.content_item_id] }, { db, gateway: drafter.gateway });
     expect(r).toMatchObject({ proposed: { label: "3.2" } });
     // The entry is read first, and the answer's own sources still are.
     expect(read(drafter.calls.at(-1)!.input)).toEqual([epic.content_item_id, ...own]);
     const change = rows()[0];
     expect(change.provenance?.source_content_item_ids).toContain(epic.content_item_id);
-    decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "neil.brooks", rfp_id });
+    decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "wren.okafor", rfp_id });
     const v2 = versions().find((v) => v.version === 2)!;
     expect(v2.retrieval_snapshot_id).toBe(change.provenance?.retrieval_snapshot_id);
     expect(v2.retrieval_snapshot_id).not.toBe(versions()[0].retrieval_snapshot_id);
@@ -279,23 +284,25 @@ describe("a rewrite drawn on library entries the person points to (D-589)", () =
 
   it("refuses an entry drafting cannot use, before any model call", async () => {
     const { db, rfp_id, requirement_id, rows, drafter } = await seed(["Never drawn."]);
+    asWren(db);
     const before = drafter.calls.length;
     const rejected = later(db, "rejected");
-    expect(await runAction(REGISTRY.answer_revise, neil, { rfp_id, requirement_id, note: "Use it.", entry_ids: [rejected.content_item_id] }, { db, gateway: drafter.gateway })).toMatchObject({
+    expect(await runAction(REGISTRY.answer_revise, wren, { rfp_id, requirement_id, note: "Use it.", entry_ids: [rejected.content_item_id] }, { db, gateway: drafter.gateway })).toMatchObject({
       ok: false,
       message: `The library entry ${rejected.content_item_id} is rejected, so drafting does not use it.`,
     });
-    expect(await runAction(REGISTRY.answer_revise, neil, { rfp_id, requirement_id, note: "Use it.", entry_ids: ["no-such-entry"] }, { db, gateway: drafter.gateway })).toMatchObject({ ok: false, message: "The library entry no-such-entry is not in the library." });
+    expect(await runAction(REGISTRY.answer_revise, wren, { rfp_id, requirement_id, note: "Use it.", entry_ids: ["no-such-entry"] }, { db, gateway: drafter.gateway })).toMatchObject({ ok: false, message: "The library entry no-such-entry is not in the library." });
     expect(drafter.calls.length).toBe(before);
     expect(rows()).toEqual([]);
   });
 
   it("redoes a moved-on rewrite with the entries it was drawn on", async () => {
     const { db, rfp_id, requirement_id, rows, versions, drafter } = await seed([`${V1} ${EPIC}`, `Redrawn. ${EPIC}`]);
+    asWren(db);
     const epic = later(db);
-    await runAction(REGISTRY.answer_revise, neil, { rfp_id, requirement_id, note: "Add the Epic content.", entry_ids: [epic.content_item_id] }, { db, gateway: drafter.gateway });
-    editResponse(db, { response_item_id: versions()[0].response_item_id, response_text: `# Security\n\n${V1}`, actor_id: "nikki.parker" });
-    const r = await runAction(REGISTRY.answer_redo, neil, { rfp_id, change_id: rows()[0].proposed_change_id }, { db, gateway: drafter.gateway });
+    await runAction(REGISTRY.answer_revise, wren, { rfp_id, requirement_id, note: "Add the Epic content.", entry_ids: [epic.content_item_id] }, { db, gateway: drafter.gateway });
+    editResponse(db, { response_item_id: versions()[0].response_item_id, response_text: `# Security\n\n${V1}`, actor_id: "wren.okafor" });
+    const r = await runAction(REGISTRY.answer_redo, wren, { rfp_id, change_id: rows()[0].proposed_change_id }, { db, gateway: drafter.gateway });
     expect(r).toMatchObject({ proposed: { label: "3.2" } });
     expect(read(drafter.calls.at(-1)!.input)[0]).toBe(epic.content_item_id);
   });

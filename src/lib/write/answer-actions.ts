@@ -33,14 +33,15 @@ export const ANSWER_ACTIONS = {
       entry_ids: z
         .array(z.string().min(1))
         .max(ADDED_ENTRIES_MAX)
+        .nullable()
         .optional()
-        .describe("Library entries to draw on beside the answer's own sources, by id from library_search or /content/<id>, when the person asks to use them."),
+        .describe("Library entries to draw on beside the answer's own sources, by id from library_search or /content/<id>, when the person asks to use them; null when they named none."),
     }),
     refresh: (i) => [`/rfps/${i.rfp_id}`],
     // The gateway is the app's unless an eval run stores or replays the drafter's call; it is loaded only when the act runs.
     run: async (i, { db, principal, gateway }) => {
       const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;
-      return reviseAnswer(db, principal, i, (d, input) => draftResponse(d, g, input));
+      return reviseAnswer(db, principal, { ...i, entry_ids: i.entry_ids ?? undefined }, (d, input) => draftResponse(d, g, input));
     },
   }),
 
