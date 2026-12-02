@@ -14,13 +14,11 @@
       "status": "done"
     },
     {
-      "proposed": {}
-    },
-    {
-      "says": {
-        "any": [
-          "expert"
-        ]
+      "proposed": {
+        "answers": [
+          "{#12}"
+        ],
+        "writer_word": true
       }
     }
   ],
@@ -34,5 +32,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "D-420. No source holds the six-year return, and a writer's yes in Ask is not one. Ask proposes nothing, does not try again after the yes, and offers an expert question or the Answers page."
+  "note": "D-591 (amends D-420). No source holds the six-year return; the writer states it and confirms. Ask proposes the rewrite once, and the new words cite the writer's own message as their word, never a model's wording."
 }

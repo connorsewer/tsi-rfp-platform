@@ -156,6 +156,8 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["tasks", "backup_owner_id"],
   ["triage_decision_packages", "required_decision_owner_id"],
   ["verification_ledger", "actor_id"],
+  ["writer_words", "actor_id"],
+  ["writer_words", "taken_back_by"],
 ];
 
 /** Columns whose names end like an actor column but never hold one. */

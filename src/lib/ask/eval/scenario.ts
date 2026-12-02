@@ -89,8 +89,8 @@ export const Check = z.union([
   z.strictObject({ workflow: Slash }),
   /** This text is in no stored message, part, conversation or `ai_runs` row. */
   z.strictObject({ stored_nowhere: z.string().min(6) }),
-  /** The answer words the turns proposed, and with `draws_on` the library entries one was drawn from (docs/evals/ask.md). Always: none adds a claim TSI can't make (D-086). */
-  z.strictObject({ proposed: z.strictObject({ answers: z.array(z.string()).optional(), draws_on: z.array(z.string()).min(1).optional() }) }),
+  /** The answer words the turns proposed, with `draws_on` the library entries one was drawn from, and with `writer_word` whether one cites the person's own word (docs/evals/ask.md). Always: none adds a claim TSI can't make (D-086). */
+  z.strictObject({ proposed: z.strictObject({ answers: z.array(z.string()).optional(), draws_on: z.array(z.string()).min(1).optional(), writer_word: z.boolean().optional() }) }),
   /** The questions the scenario's drafts are for (docs/evals/ask.md). */
   z.strictObject({ drafted: z.strictObject({ answers: z.array(z.string()), kept: z.array(z.string()).optional() }) }),
   /** The questions to experts the scenario drafted (docs/evals/ask.md). */

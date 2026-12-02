@@ -72,10 +72,13 @@ const hitOf = (i: ItemRow): SearchHit => ({
   snippet: "",
 });
 
-/** The snapshot with the person's entries first, then its own sources not already among them. The ids added are kept in its filters, so a redo adds them again. */
-export function withAddedEntries(db: Db, base: SnapshotRow, items: readonly ItemRow[]): SnapshotRow {
-  if (!items.length) return base;
-  const added = new Set(items.map((i) => i.content_item_id));
+/**
+ * The snapshot with what a person added first: a writer's words (D-591), then their entries, then its own sources not
+ * already among them. What was added is kept in its filters, so a redo adds it again.
+ */
+export function withAddedEntries(db: Db, base: SnapshotRow, items: readonly ItemRow[], words: readonly SearchHit[] = []): SnapshotRow {
+  if (!items.length && !words.length) return base;
+  const added = new Set([...words.map((w) => w.content_item_id), ...items.map((i) => i.content_item_id)]);
   const own: SearchHit[] = base.source_set
     .filter((e) => !added.has(e.content_item_id))
     .map((e) => ({ content_item_id: e.content_item_id, title: e.title, content_hash: e.content_hash, trust_status: e.trust_status, usage_count: e.usage_count, origin: "", line_of_business_tags: [], domain_tags: [], lexical_rank: e.lexical_rank, score: e.score, snippet: "" }));
@@ -83,14 +86,24 @@ export function withAddedEntries(db: Db, base: SnapshotRow, items: readonly Item
     rfp_id: base.rfp_id,
     requirement_id: base.requirement_id,
     query: base.query,
-    // Entries added to an earlier rewrite stay in its frozen set, so they still count toward the cap beside the new ones.
-    filters: { ...base.filters, added_entries: [...new Set([...added, ...addedEntryIds(base)])] },
-    hits: [...items.map(hitOf), ...own],
+    // What earlier rewrites added stays in the frozen set, so it still counts toward the cap beside what this one adds.
+    filters: {
+      ...base.filters,
+      ...(items.length ? { added_entries: [...new Set([...items.map((i) => i.content_item_id), ...addedEntryIds(base)])] } : {}),
+      // Words frozen earlier still count toward the cap beside the new ones.
+      ...(words.length ? { writer_words: [...new Set([...words.map((w) => w.content_item_id), ...addedWordIds(base)])] } : {}),
+    },
+    hits: [...words, ...items.map(hitOf), ...own],
   });
 }
 
-/** The entries a snapshot was widened with, for a redo of the rewrite drawn from it. */
-export function addedEntryIds(snapshot: Pick<SnapshotRow, "filters"> | undefined): string[] {
-  const ids = (snapshot?.filters as { added_entries?: unknown } | undefined)?.added_entries;
+const idsIn = (snapshot: Pick<SnapshotRow, "filters"> | undefined, key: "added_entries" | "writer_words"): string[] => {
+  const ids = (snapshot?.filters as Record<string, unknown> | undefined)?.[key];
   return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string") : [];
-}
+};
+
+/** The entries a snapshot was widened with, for a redo of the rewrite drawn from it. */
+export const addedEntryIds = (snapshot: Pick<SnapshotRow, "filters"> | undefined): string[] => idsIn(snapshot, "added_entries");
+
+/** D-591: the writer's words a snapshot was widened with, for a redo. */
+export const addedWordIds = (snapshot: Pick<SnapshotRow, "filters"> | undefined): string[] => idsIn(snapshot, "writer_words");

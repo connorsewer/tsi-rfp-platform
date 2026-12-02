@@ -1,7 +1,7 @@
 import { inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, response_items, type GovernanceFlag } from "@/lib/domain/schema";
-import { expertReply, isExpertReplyId } from "@/lib/retrieve/expert-replies";
+import { isOutsideSourceId, outsideSource, outsideSourceGone } from "@/lib/retrieve/outside-sources";
 import { restrictedIds, restrictedWords } from "@/lib/library/restricted";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 
@@ -22,16 +22,14 @@ export function trustFlags(db: Db, response_item: typeof response_items.$inferSe
 
   const trust = ids.map((content_item_id): GovernanceFlag => {
     const item = byId.get(content_item_id);
-    if (isExpertReplyId(content_item_id)) {
-      const reply = expertReply(db, content_item_id);
+    if (isOutsideSourceId(content_item_id)) {
+      const source = outsideSource(db, content_item_id);
       return {
         kind: "trust_status",
         verdict: "amber",
-        claim_text: reply?.title ?? "Expert reply",
+        claim_text: source?.title ?? "Expert reply",
         source_id: content_item_id,
-        detail: reply
-          ? `Not approved: ${reply.title} is not in the library yet. Its owner reviews it once it is added from the Library Inbox.`
-          : "The cited expert reply was changed or removed, so it cannot be read.",
+        detail: source ? source.trust_detail : outsideSourceGone(content_item_id)!.trust,
       };
     }
     if (!item)

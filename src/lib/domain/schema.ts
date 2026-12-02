@@ -1818,7 +1818,7 @@ export interface ProposalProvenance {
   retrieval_snapshot_id: string | null;
   source_content_item_ids: string[];
   /** The source_references rows to write when it is accepted. */
-  sources: Array<{ source_object_type: "content_item" | "sme_question"; source_object_id: string; locator_value: string; checksum: string | null }>;
+  sources: Array<{ source_object_type: "content_item" | "sme_question" | "writer_word"; source_object_id: string; locator_value: string; checksum: string | null }>;
   claims: Array<{ claim_text: string; source_ids: string[]; support_class: string }>;
   unsupported_inferences: string[];
   /** Proposed in an Ask conversation that had read text from outside TSI, so the review says so. */
@@ -2684,4 +2684,33 @@ export const held_matches = sqliteTable(
     put_at: integer().notNull(),
   },
   (t) => [primaryKey({ columns: [t.name, t.key] }), index("held_matches_put_idx").on(t.name, t.put_at)],
+);
+
+/**
+ * D-591. What a writer told Signet TSI does, will do or is, in their own words, for one question: the person's
+ * own messages in Ask, or what they typed into Revise on Answers, never a model's wording. A rewrite cites it as
+ * a source outside the library (retrieve/writer-words.ts). The words never change, so a frozen copy stays true.
+ * Whether it still counts is read from its rewrite and the answer, never stored twice: it waits while its rewrite
+ * waits, ends if that rewrite is rejected, and joins later drafts while the question's answer cites it.
+ */
+export const writer_words = sqliteTable(
+  "writer_words",
+  {
+    writer_word_id: uuid().primaryKey(),
+    rfp_id: text()
+      .notNull()
+      .references(() => rfp_opportunities.rfp_id),
+    requirement_id: text().notNull(),
+    /** The person who said it. */
+    actor_id: text().notNull(),
+    words: text().notNull(),
+    via: text({ enum: ["ask", "page"] }).notNull(),
+    /** The rewrite that cites it. */
+    proposed_change_id: text(),
+    created_at: now().notNull(),
+    /** The writer took it back (Undo puts it back). */
+    taken_back_at: text(),
+    taken_back_by: text(),
+  },
+  (t) => [index("writer_words_question_idx").on(t.rfp_id, t.requirement_id)],
 );

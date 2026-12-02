@@ -369,7 +369,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-417 | 2026-11-06 | Submit › Checklist reminds a person to add the client's logo and sign the letter, marked done by a person, never blocking | here | Amends D-269 |
 | D-419 | 2026-11-06 | Exhibits go to the buyer as separate files by default, under one name in the buyer's words in the proposal, the .zip and Export | here | Amends D-238, D-250 |
 | D-414 | 2026-11-06 | The proposal letter is one Letter box that Signet drafts; Word text and comments beside it come back to the letter | here | Amends D-177, D-277; follows D-265 |
-| D-420 | 2026-11-06 | A person's yes in Ask is not a source: Ask says why it cannot add an unsourced commitment and offers an expert question or Answers | here | Follows D-115, D-129 |
+| D-420 | 2026-11-06 | A person's yes in Ask is not a source: Ask says why it cannot add an unsourced commitment and offers an expert question or Answers | here | Follows D-115, D-129; amended by D-591 |
 | D-421 | 2026-11-06 | Add these words: a writer's own words from their message go into an answer on Ask's card, marked and waiting for an expert | here | Follows D-420, D-181 |
 | D-422 | 2026-11-06 | A rewrite proposed on an older version is redone on the latest words, never accepted on top; a rewrite that reads the same says why; a writer's words may carry one short heading | here | Follows D-421, D-086 |
 | D-424 | 2026-11-06 | A draft starts each part of a long answer with a TSI heading, never a bold sentence | here | Follows D-276, D-334, D-279 |
@@ -458,6 +458,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-588 | 2026-12-01 | No client file's imports reach server code: a guard test walks the chain from every "use client" file, so check:push catches what only the Next build saw | here | CI gap on #1223 |
 | D-589 | 2026-12-02 | Ask's rewrite draws on library entries the person points to, beside the answer's own sources; Ask reads Library › Facts for a figure | here | Nikki's Ask flags 11-25 and 12-01 (bid fix); amends D-115 |
 | D-590 | 2026-12-02 | Draft › Document shows one file at a time: a File menu narrows the page to one file's questions, under the headings the Word walk gives them | here | Nikki, CommonSpirit (bid fix) |
+| D-591 | 2026-12-02 | Follow the writer: what a writer tells Ask or types into Revise that TSI does is their word, a source a rewrite may cite, shown as theirs in the review | here | Connor's choice 12-02 on Nikki's Ask flags; amends D-420 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3897,3 +3898,13 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
 - **Ask.** Ask's Document view lists the files, and reads `?file=`, only when there is more than one file, so a one-file RFP reads as before.
 - **Later.** When an RFP has more than one response document (D-573 stage 5), the page picks a document instead; this menu is the place for it.
 - No migration, schema, enum or prompt change.
+
+## D-591 · 2026-12-02 · Follow the writer: a writer's word is a source
+- **Why.** Seven of Nikki's Ask flags (25 Nov, Maryland) were one complaint: she told Ask what TSI does or will do, asked for it in the answer, and Ask said the sources did not say it (D-420). Connor chose (2 Dec) that the rewrite follows the writer: it writes what the writer asks, and words no source holds are marked as that writer's word for review. A claim TSI cannot make, such as HITRUST, still stays out.
+- **What a word is.** Only what a person typed: in Ask, their own messages in the conversation since Ask last rewrote that question (so "yes" carries the message before it); on Answers, the note typed into Revise. Never a model's wording. Planted instructions are taken out as in any note (`stripPlanted`). Only a person, writer and up, in Signet gives one: never an agent's key, a routine or a job.
+- **How it is used.** The words are a row in `writer_words` and a source outside the library (`retrieve/writer-words.ts`, through `retrieve/outside-sources.ts`, the one door expert replies use too). It joins the rewrite's frozen set first, with its own id prefix `writer_word_`, so rule 2 holds: the drafter reads that set and nothing else. The drafter (AI-TASK-009 1.15.0) cites it only for what its words state TSI does, will do or is, never for a question or a wish, and follows an approved source where they differ. The trust check marks it amber with the writer's name and day; the evidence panel shows it as "Words from a writer, not in the library", with who said it.
+- **Kept only where used.** The row is written before the drafter runs and deleted on every way out unless the new words cite it. A word joins later drafts of the question only while the question's answer cites it and nobody took it back, so a rejected rewrite or an undone accept drops it with no state to keep in step. A redo carries the words its rewrite cited and takes no new ones.
+- **Take back.** Under the words in the evidence panel: Take back, then Put back, each the other's Undo, and both on Ask's Undo this turn (`writer_word_set_standing`). The answer keeps its words; its review says they were taken back.
+- **Records.** RFP delete removes the rows with the RFP; erasure rewrites who said and who took back.
+- **Amends D-420:** a writer's own word is a source for their rewrite. An agent's or a routine's is not, and a blocked claim is never proposed.
+- Migration 0123 (`writer_words`). The manual and the drafter changed, so Ask replays and drafting evals were recorded again. Evals S2-183 and R-347.

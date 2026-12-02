@@ -113,3 +113,6 @@ export const setFieldAction = serverAction("answer_field_set", (rfp_id: string, 
 export const takeFieldOffAction = serverAction("answer_field_off", (rfp_id: string, requirement_id: string, cell: string) => ({ rfp_id, requirement_id, cell }));
 
 export const putFieldBackAction = serverAction("answer_field_off_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+
+/** D-591: a writer's words in an answer's evidence panel: Take back, and Put back (each the other's Undo on the toast). */
+export const setWordStandingAction = serverAction("writer_word_set_standing", (rfp_id: string, word_id: string, taken_back: boolean) => ({ rfp_id, word_id, taken_back }));

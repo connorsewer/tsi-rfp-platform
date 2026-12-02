@@ -12,6 +12,7 @@ import { summaryBasis, summaryKind, summarySnapshot, summaryTooSoon } from "./su
 import { propose, type ChangeSource } from "@/lib/changes/proposed";
 import { noteRecord, revisionInput, type RevisionNote } from "./revise";
 import { addedEntries, withAddedEntries } from "./added-entries";
+import { writerWord, writerWordHit } from "@/lib/retrieve/writer-words";
 import type { ConfidenceProfile } from "@/lib/ai-gateway/task-schemas";
 import { RFP_LIFECYCLE_STATE, type RfxType } from "@/lib/domain/enums";
 import { LOB_WORDS } from "@/lib/library/labels";
@@ -31,7 +32,8 @@ import { writeNoteVersion } from "@/lib/export/matrix-notes";
 import { BRANDED, COMPANY } from "@/lib/rfp/entity";
 import { libraryScope } from "./library-scope";
 import { ownAnswerIds } from "@/lib/retrieve/own-answers";
-import { expertReplyId, isExpertReplyId, smeIdOf } from "@/lib/retrieve/expert-replies";
+import { expertReplyId } from "@/lib/retrieve/expert-replies";
+import { sourceObjectFor } from "@/lib/retrieve/outside-sources";
 import { policy } from "@/config/policy";
 import { sourceNotes } from "./source-notes";
 import { frozenSourcesFor, sourceStanding } from "./sources";
@@ -73,6 +75,8 @@ export interface DraftInput {
     notes: RevisionNote[];
     /** D-589: library entries a person pointed to, drawn on beside the answer's own sources. */
     entries?: readonly string[];
+    /** D-591: a writer's words for this question (`writer_word_` ids), drawn on as a source outside the library. */
+    words?: readonly string[];
     /** `vet` reads the new words before they are proposed; a reason it returns proposes nothing and comes back as the skip's reason. */
     propose?: { batch_id: string; actor_id: string; reason: string; source?: ChangeSource; vet?: (words: string) => string | null };
   };
@@ -364,7 +368,12 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   // D-589: a rewrite also draws on the library entries a person pointed to, frozen with the answer's own sources.
   const added = input.revise?.entries?.length ? addedEntries(db, input.rfp_id, input.revise.entries) : null;
   if (added && !added.ok) return { status: "skipped", reason: added.why, ...empty };
-  const snapshot = added ? withAddedEntries(db, base, added.items) : base;
+  // D-591: and on a writer's words for this question, first of all, so the drafter's cap never drops them.
+  const words = (input.revise?.words ?? []).flatMap((id) => {
+    const w = writerWord(db, id);
+    return w && !w.row.taken_back_at && w.row.requirement_id === input.requirement_id ? [writerWordHit(w)] : [];
+  });
+  const snapshot = added || words.length ? withAddedEntries(db, base, added?.items ?? [], words) : base;
   const frozen = frozenSourcesFor(db, snapshot.retrieval_snapshot_id);
   const stale_source_ids = frozen.stale.map((s) => s.content_item_id);
   if (frozen.sources.length === 0) {
@@ -452,9 +461,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   // One source_references row per cited item; the whole library answer is the locator.
   const byId = new Map(frozen.used.map((s) => [s.content_item_id, s] as const));
   const sources = cited.map((content_item_id) => ({
-    ...(isExpertReplyId(content_item_id)
-      ? { source_object_type: "sme_question" as const, source_object_id: smeIdOf(content_item_id) }
-      : { source_object_type: "content_item" as const, source_object_id: content_item_id }),
+    ...sourceObjectFor(content_item_id),
     locator_value: byId.get(content_item_id)?.title ?? content_item_id,
     checksum: byId.get(content_item_id)?.content_hash ?? null,
   }));

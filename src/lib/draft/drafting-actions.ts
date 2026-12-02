@@ -32,6 +32,7 @@ import { setDraftingSpeed } from "./speed";
 import { DRAFTING_SPEED } from "@/lib/domain/enums";
 import { personNote, revisedFrom, revisionNotes } from "./revise";
 import * as P from "./drafting-previews";
+import { mayGiveWord, recordWord, settleWords } from "@/lib/write/writer-word";
 
 /**
  * Drafting, defined once. The Draft page's buttons, Today's Run checks and
@@ -238,13 +239,19 @@ export const DRAFTING_ACTIONS = {
       const notes = [...revisionNotes(db, i.requirement_id), ...(typed ? [typed] : [])];
       if (!notes.length) return { ok: false, message: "Say what to change. Nothing on this answer asks for a change yet." };
       const g = await gatewayOf(gateway);
+      // D-591: what the writer typed is their word, a source for this revision, kept only if the new version cites it.
+      const recorded = typed && mayGiveWord(principal) ? recordWord(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, actor_id: principal.actor_id, words: i.note, via: "page" }) : null;
+      let cited: readonly string[] = [];
       try {
-        const drafted = await draftResponse(db, g, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, correlation_id: `revise-${i.requirement_id}-${Date.now()}`, revise: { notes } });
+        const drafted = await draftResponse(db, g, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, correlation_id: `revise-${i.requirement_id}-${Date.now()}`, revise: { notes, ...(recorded ? { words: [recorded] } : {}) } });
         if (drafted.status !== "ok" || !drafted.response_item) return { ok: false, message: drafted.reason ?? "No revision." };
+        cited = drafted.response_item.source_content_item_ids;
         checkInBackground(db, g, drafted.response_item.response_item_id, chargedToStarter(principal.actor_id));
         return { ok: true, message: `Revised into version ${drafted.response_item.version}. The checks are reading it now; Undo puts the previous words back.`, response_item_id: drafted.response_item.response_item_id };
       } catch (err) {
         return { ok: false, message: plainError(err) };
+      } finally {
+        settleWords(db, { recorded, carried: [], cited, proposed_change_id: null });
       }
     },
   }),
