@@ -1,0 +1,122 @@
+{
+ "key": "e1c7bb4aabadef34d06ce3a71d200ea4",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_065779285ea3019e006b10936de4b487d1829a704f8f63ed27:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_065779285ea3019e006b10936de4b487d1829a704f8f63ed27",
+     "reasoningEncryptedContent": "gAAAAABrEJNtVWFmgdtyerkpShR3DIJ3nhm2odC19ASN8iD__RqchDhCLZAPwbwNHJD5m2xyM7WJNdcPvVZMWMt2_Mn5K4FxTMwjk-9nys7stF7SIIK-3_7FZzVWd6V2WnLJ3VQfSEsSxJtev4DkR_k4iySyfCaYU9YSTSKFzhXNT1EWrj8aSO9DDUYUCnrx2eAU7iLt9mv3vd2wU9tb1zS9VS-AAIRorF4bkEkDBwdXZHTDl_eN33n1jPymJJbvhSYmJQJVzFB7CUtTOaGGYCZQfhPCFy0EC6ivEnhy0HkA-weBxNHrxgi81k1s_VKOcKERCXRv_TyIC0Yz_LwiAZRwMEr5g-H9W9L-N_WvfC0e6pZVSHY6-YGtzUVccGkYI--vehlUBuuETf1WGeho4pSIAc4-qY8atHQ9dnhL-AZ0Y8AnZdqVHkjMGBxyKBlXa4l8KEEcgdd6f0c6Pnymu2AOreroRsohocT5J5QY3CdyooPjZ4Wg9ARYylKvsTvGhE9yuZJh_SfnkXAAsXVVhmtIQ7bIvi9Qzr5VUmB29JvUZthpfc46Y4LWi8wH3jQTPMFca9nBMv8e6O96QNLJLbl7gaOAeDLCpvIceic0XUk4GAPV06LhwRChHUoRmDxbeiOqeoSa_GH5e0TwsJMrWZwJecPBAu9xsKTLE6YucZvTCWjIEE61lbvv9R9LBgXBXC1MEKjWh-qFkaPszGR_v3H0Z-xoYrgOGdDpXlllHaj0n1ylQCwpQnz2KJhFpj2pi3EX-VxqkS_2ab6AbMPZgDC7Fa0xgFTGGCmi-bUL2b-ZeNS3DBbedUUaH3yWjcxHZ4_0MCG3rYxnsQhR5EqvfuC_WHX3L7p3ASyw_i7qJOoYADZuWpHLQiRZt14Ns7PRy6PiP-E2QYPvlaXDBuJ4BCZULqRNUSxetdvxBeoRhJvD1dDej66SzUIwjORDYoWHL0Dumgiv39xxBam0tAiT3mSxHvxOa_iHycYnilUcmPqoAHuH6mOXysgoaltLdqfMGnlE-1P7RuPnPeMC7mj9iOumMFlZw0G_5SfJ2XepJbu810SDTYnVNQ76l70qUlO-oU9LG1JxYw2XTddL81_Mw8yuY7Zypd-ggmhApv71amqRj5SgM4MMuHDNLBPYXqC8MvhoYX6jFntgTnCqpPukMx-IopyG9VCG-YBYkT-RS5ay0TXk0uOm_dnNqNkd6wQz5dztEKX-JAII2HWMX2CQCQ0WoyYtNX73DihlhhW4bcSNiBIG0RUHo2ZcbX_PCuGzyGhJnbGyy-lVxnwsO3Q2zXlAPC2HWV5uuhHfi_ZZiZYsvF7lipFETI_ax2WHc4A8AmmDMoQ1uzf3jWmb5h82TMztT5mURKD46tAXXJpTVALq_VlKblRHZgc="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_065779285ea3019e006b10936de4b487d1829a704f8f63ed27:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_065779285ea3019e006b10936de4b487d1829a704f8f63ed27",
+     "reasoningEncryptedContent": "gAAAAABrEJNtIbGXuaAX8He74S24I-LBCVFCJv0WvpigD6cwU5yPAfp_uGVmcHKC5QMnXokLEd8mMpvM092mMFXwdOGpePnA_VBPTW7OFwif1FDquZ8JNxWZ8G9IyoPBc_tp6pzgAzWZaRygDRXyYAKG65o8iUMtP5fad1W4li-O0qi1hJ_pZ8GBXy6mWWszMGpbtrLTs19yNUoqahQZmu8ZvGGagCG2uZcda3boMJlsPVwLvED5kzxnKbD31_zU7piKHifacMCRr_Yicaipn8SoOZlC5QmHI5WhCrgfo4nGXzDiBgVr0Pf5jEs0Jz6Fk7yDOrH9H0jSFxfhB7hHPuQHw6VmGJgkb4HFIjAeqYnbyP9-iL0bbQA8TaFNQLYLsxdGxq-kTxznHgUtnosJXz2OIQBFurMChNfWkZxg-5I1UHNfzsy2XkZOEAQ9dZ9cJBEMDIejz6wCBRrAoL41PNXt3M72OdcbXS3-Mmxu1jyX4RWa6ywGUpe-Afb4K94KjRBeTlvNIivOQBFAtQxnJ2iLgAtrUshkGwiNF5IBqj3uJwn0HEsj3lptO74P3v-8i1ImwUG7f1S63MTqkNcYgzwI9SJZB9lAz8BcqU70NJoP-AjTlQl8lLbfrpi9wYs8dVLYZ04bT8eDY7BtEahxYB4_mxFkvSMMiJIzl4HyPjYpDMAzvleiMOsX4G6fPS6VicGxFNf2Akopo3esAm2sXIS7stsaxA57GOFXXkCPopfphJEIfFhNDYOGB6M1M3AdVn2htGqYl7Kl9TtBdCORdws-TFMX0sTTphDXP25FCvkyFj5UAvMIe2BuMypVmvvImK8EbLKCzDeNyJIUfhDynz5sTInAGbq9jyMk0ZA89UaifHLPhzFWGREXFr3Lo29foYUQ6CGHCzCPZqe2P3dH5sskoDdGujG3fhEIhMgkAh6DYZwsNBhAE_r5ED-HObyh6Fi0MkE2W2AxYq2fX0x6rA2c59tC2D_gzBSCY3OF0-ZCprY3QgS0Xq_FbcY8lcJtwo6yqC-CPUdX3XiWG9p4yPGtMF9eOOjZbDue0vlmlV1jEf42VfKVSpxmrXNXDIhvVBcTwhy-b6RJMYXz025W6dVQwS2aEG7QbB4vKb0wM72kJ8SD_RibDWp_FGbfOF3emncXeNvlSPf32dN1eGsTKoZMD9SAM1pMQ_zzjFcE4zJbaWuD0vV8CfgEHCCk0DH5PohF9AfYHqe-0-bYlvs5eGA6MDUVVsHUKt20K7NhAMu-NzA77cVSUbVv6TVg1JlQdhGtLi30D95Zt5sFcfawjrKFF3NjqDUvYZyp8C1WRRSiBU-IGtdWyy5LLPG7DAyj2KTf74qBZJSLTp_nwgjzp8DeE_T10R6XZPQ07R63oLePLOBh1RgzZMGpLswPwVzvHzT3qDZTk1JnneYNWRrmEAK2OqeAJ2471wPg93A4b7oAJGdkZvTwscs9iJ921sG4pPA8SJlzrGPvr2GLDCT1j9VKRR9mwgV4g9eUjslhTq1azwKnBsLWC22rqF8bRkDNP4wYr6HlHqlmG_TZk6aIX_3WMMqt3DjDUhqWaUNUWqMtxCALsaioCCgPy8KDHfMkdnYg2XeVg3pwVKQj-7gyHPi8hZqKnfNS5kdnfwM5twCx4htImIxbx1Qogyeyuj7LBEK_gEXCxL6bTQOsbE7X35h_KQjaytIrn_wMuGZLi7fsPeRtG30qJ3z68N9UiR09Fk0vnIcweRKnOPggwXccWBzfyxQDV0YZPBg0YL8NDVgHEFGR9Wd5A2oTtQtJMlKaOQxOR8M-BFVbIi0OFCW2-I0hNw6CN-_cxMyroBWie2zczKXr3b4-R83A8Q_zh0evEJeGiu3Fo-YEV-T4h2O5Ohq_13fWQMNn8LMKNcUn1NZAYt8kBWK5bR9zhH_AKpwVoU2HH4tiJ0qZymjcrHyX0V2iRd_J6d4Dmr0MOYZu2rhH3WKBFbYqN_3p-8uZB6famlSSZ0r0hJY_LRcQoIAiuP0bxzsjND1KOdPfKKtkQ_49uCM83g8gD4arTAg4LZJMEQTOR1LpWTe0cFLpD-ov0s49s6L4SUoMrDIcdIdpkANYKBw6zs521beYGVB9sJhpEJHxxlk-qkl9JW6KAnQR41PK6CNlVXLi3LhcLImQO8OOYwqhWBjDMBdutVXMoU29dCIsR1-4YUNg8zSArcXM6eMtOHAZ1Lg7fjiTKm2USXBo4vWlRNoxdGMJseR1rhxJXbBA7Q6bQgol_ZaWqLdV7XDmFunKB6Ki5uOWXDYsAnBjfadhgM3wWROs3CPo4CHJ9u_fGXX-bcen3QklFaD1Wt2TLUaO9hvA9VdjLYj9mIz8xoB-PjunArJNr9t2EnreieL8u5JD8QR-NF25-Lqp-aUIaNkHRdleOnS_2z_RpXduvyYxz7P7RUohXyDKiwOO8dkf2KouwK2OabiYes0HueTctM9fKH57PKzkEpmh8UTCKzSij4pTOD8IPO83SOiCQrcq7MU9GYLLGQtMCa6b4IrToMIzmrOlC7cDZPR5sOX--7Y7Qqi48qfOeu4zGw3_aGKrJQ1rVwwoAKiRhkbTBD2r4rZlK6FHkxVtJJutsE9IvMbgZohcNcCAnAKmiiuK81vYG2ujJejticvv0V5_GP1c1dCKEWcslXt7emJYlrlxwKavsj_7f9n-QlOleZ1vbj_OfH4fSe7M_oIoQmK4gwNqv9-PohJXmjd9OIdPNudeN6lxMIv68o4FuorVDlvYXfCh5E4yIjdfGjxzftMEK21vVbk6RqFyaX02WLdxKaMSiAN0XkS6UWIBYwWqpbOFSDtDWEq195T2997l_NBMmIGan8VNJWDzR1ptzNSEdt2927hceYA_mPW02hmRSV6QUyMy1Mm-4DBeL2eEF09yQV_Cc7jjJe3PIzBOegKn6Bo7JENmhaaoLYeg6q9XdDmhjy2ceXqSTklP3aWBjOvIibaYB4NZ28_rFvET9dcN3_hcsTA8-G5SpRM0VfHAFZ20th9qL079eoZ0B36JLdbsjIC9sikT7Yv1YfSG_6AIhq6Md7AjYgKCLPsp9OexsK09A-9E_Cw3Sq1ecJXFlwxCB5ml0Q_iNhHPzNCdRHfdfh__po1MaH6IgN4h09yj72eoIgLiY71cmufLNZYSTRFAbCp1O58Pq4SYn7YHv_-TvDyYXD28Qjw6QyqPDp5QyFxOsqO1CdxuWHjH"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_065779285ea3019e006b10936df78c87d1a03b8b33a816d125",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_065779285ea3019e006b10936df78c87d1a03b8b33a816d125",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_065779285ea3019e006b10936df78c87d1a03b8b33a816d125",
+   "delta": "Here are the 20 questions for the Cedar Plains RFP. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_065779285ea3019e006b10936df78c87d1a03b8b33a816d125",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_065779285ea3019e006b10936df78c87d1a03b8b33a816d125",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_KvvgLBBzA8ueN5Sb9lb4WoKO",
+   "toolName": "ask_show"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_KvvgLBBzA8ueN5Sb9lb4WoKO",
+   "delta": "{\"block\":\"table\",\"from\":\"/rfps/⟨id:1⟩/requirements?kind=question\",\"list\":\"rows\",\"columns\":[\"label\",\"text\",\"owner\",\"expert\"],\"title\":\"Cedar Plains RFP questions\",\"sort\":{\"by\":\"label\",\"dir\":\"asc\"},\"limit\":25}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_KvvgLBBzA8ueN5Sb9lb4WoKO"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_KvvgLBBzA8ueN5Sb9lb4WoKO",
+   "toolName": "ask_show",
+   "input": "{\"block\":\"table\",\"from\":\"/rfps/⟨id:1⟩/requirements?kind=question\",\"list\":\"rows\",\"columns\":[\"label\",\"text\",\"owner\",\"expert\"],\"title\":\"Cedar Plains RFP questions\",\"sort\":{\"by\":\"label\",\"dir\":\"asc\"},\"limit\":25}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_065779285ea3019e006b10936e5af887d1b5b1f1f2a63c66ad"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26836,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 26833
+    },
+    "outputTokens": {
+     "total": 163,
+     "text": 152,
+     "reasoning": 11
+    },
+    "raw": {
+     "input_tokens": 26836,
+     "input_tokens_details": {
+      "cache_write_tokens": 26833,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 26833
+      },
+      "cached_tokens": 0
+     },
+     "output_tokens": 163,
+     "output_tokens_details": {
+      "reasoning_tokens": 11
+     },
+     "total_tokens": 26999
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_065779285ea3019e006b10936b6a0c87d1a6d38d4293c9317d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

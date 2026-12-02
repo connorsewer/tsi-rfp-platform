@@ -105,7 +105,7 @@ describe("erasePerson", () => {
     // A writer's word that names her, given by her and by someone else (D-591).
     const wordRfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Words", issuer_name: "County of Testing", lifecycle_state: "drafting" }).returning().get();
     db.insert(S.writer_words).values({ rfp_id: wordRfp.rfp_id, requirement_id: "r1", actor_id: actor, words: "Maya Chen signs these.", via: "ask" }).run();
-    db.insert(S.writer_words).values({ rfp_id: wordRfp.rfp_id, requirement_id: "r1", actor_id: "nikki.parker", words: "Ask maya.chen@tsico.com first.", via: "page", taken_back_by: actor, taken_back_at: NOW.toISOString() }).run();
+    db.insert(S.writer_words).values({ rfp_id: wordRfp.rfp_id, requirement_id: "r1", actor_id: "wren.okafor", words: "Ask maya.chen@tsico.com first.", via: "page", taken_back_by: actor, taken_back_at: NOW.toISOString() }).run();
     const waiting = askTurn(db, "nikki.parker", "nikki", "Should Maya Chen review it?", "needs_you");
     const untouchedEvent = event(db, "nikki.parker", { note: "nothing about anyone" });
     const untouched = askTurn(db, "nikki.parker", "nikki", "What is due this week?");
@@ -172,7 +172,7 @@ describe("erasePerson", () => {
     expect(db.select().from(S.intake_events).get()).toMatchObject({ subject_line: `RFP for ${placeholder}`, recommendation_rationale: `${placeholder} owns pricing.` });
     expect(db.select({ actor: S.writer_words.actor_id, words: S.writer_words.words, by: S.writer_words.taken_back_by }).from(S.writer_words).all()).toEqual([
       { actor: former, words: `${placeholder} signs these.`, by: null },
-      { actor: "nikki.parker", words: `Ask ${placeholder} first.`, by: former },
+      { actor: "wren.okafor", words: `Ask ${placeholder} first.`, by: former },
     ]);
 
     // No trace: no table and no column anywhere holds their name, email, phone, old id or old turn ids.

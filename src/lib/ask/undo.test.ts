@@ -212,11 +212,11 @@ const CASES: Record<
   { before?: (s: Setup, asAsk: Principal) => Promise<void>; input: (s: Setup) => Record<string, unknown>; changes?: number; role?: Principal["role"]; pages?: (s: Setup) => string[]; gateway?: () => ReturnType<typeof createExtractStubGateway> }
 > = {
   plan_assign_task: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" }) },
-  // D-591: Neil took back a writer's word by hand, earlier: undoing Ask's put back marks it taken back by Neil again, at the same time.
+  // D-591: another writer took back a writer's word by hand, earlier: undoing Ask's put back marks it taken back by them again, at the same time.
   writer_word_set_standing: {
     before: async (s) => {
-      const word = s.db.insert(S.writer_words).values({ writer_word_id: "w-1", rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, actor_id: "joana.neal", words: "TSI reports every month.", via: "ask" }).returning().get();
-      await run(s.db, "writer_word_set_standing", NEIL, { rfp_id: s.rfp_id, word_id: word.writer_word_id, taken_back: true });
+      const word = s.db.insert(S.writer_words).values({ writer_word_id: "w-1", rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, actor_id: "wren.okafor", words: "TSI reports every month.", via: "ask" }).returning().get();
+      await run(s.db, "writer_word_set_standing", { person_id: "p-wren", actor_id: "wren.okafor", role: "writer", via: "button", correlation_id: "b-1" }, { rfp_id: s.rfp_id, word_id: word.writer_word_id, taken_back: true });
     },
     input: (s) => ({ rfp_id: s.rfp_id, word_id: "writer_word_w-1", taken_back: false }),
   },
