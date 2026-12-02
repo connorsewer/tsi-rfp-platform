@@ -83,7 +83,8 @@ export function withAddedEntries(db: Db, base: SnapshotRow, items: readonly Item
     rfp_id: base.rfp_id,
     requirement_id: base.requirement_id,
     query: base.query,
-    filters: { ...base.filters, added_entries: [...added] },
+    // Entries added to an earlier rewrite stay in its frozen set, so they still count toward the cap beside the new ones.
+    filters: { ...base.filters, added_entries: [...new Set([...added, ...addedEntryIds(base)])] },
     hits: [...items.map(hitOf), ...own],
   });
 }

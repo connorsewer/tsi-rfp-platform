@@ -39,6 +39,12 @@ describe("library entries a person adds to a rewrite (D-589)", () => {
     if (!ok.ok) throw new Error(ok.why);
     const frozen = frozenSourcesFor(db, withAddedEntries(db, base, ok.items).retrieval_snapshot_id);
     expect(frozen.ids).toEqual([...added, ...own].map((i) => i.content_item_id));
+    // A later rewrite adding one more keeps the first three counted, so nothing of the answer's own drops.
+    const more = entry(db, 103);
+    const again = addedEntries(db, q.rfp_id, [more.content_item_id]);
+    if (!again.ok) throw new Error(again.why);
+    const widened = withAddedEntries(db, withAddedEntries(db, base, ok.items), again.items);
+    expect(frozenSourcesFor(db, widened.retrieval_snapshot_id).ids).toEqual([more, ...added, ...own].map((i) => i.content_item_id));
   });
 
   it("refuses another TSI company's entry by name, and one that only points elsewhere", () => {
