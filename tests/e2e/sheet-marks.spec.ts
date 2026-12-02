@@ -70,3 +70,15 @@ test("Export's check list counts the rows with no mark and the marked rows with 
   // Not blocking: the download is still offered.
   await expect(page.getByText("Download .xlsx", { exact: true })).toBeVisible();
 });
+
+test("a mark in one cell offers the buyer's list words, in the list's order (D-593)", async ({ page }) => {
+  await page.goto("/rfps");
+  const href = await page.locator("#main a", { hasText: "Westbrook Health" }).first().getAttribute("href");
+  await page.goto(`/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/drafting`);
+  await page.getByRole("button", { name: /^0\.03/ }).or(page.getByRole("link", { name: /^0\.03/ })).first().click();
+  const marks = page.getByRole("radiogroup", { name: "Mark in the buyer's spreadsheet" });
+  await expect(marks.getByRole("radio")).toHaveText(["Fully Compliant", "Partially Compliant", "Non-Compliant"]);
+  await marks.getByRole("radio", { name: "Partially Compliant" }).click();
+  await expect(marks.getByRole("radio", { name: "Partially Compliant" })).toBeChecked();
+  await expect(page.getByText(/is marked Partially Compliant in the buyer's spreadsheet/)).toBeVisible();
+});

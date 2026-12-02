@@ -42,3 +42,25 @@ rows.forEach((r, i) => {
     })
     .run();
 });
+
+// D-593: a buyer whose mark is one cell with a dropdown list (Fully / Partially / Non-Compliant), on an RFP of its own so
+// the counts above stay as they are.
+const listRfp = db
+  .insert(rfp_opportunities)
+  .values({ rfp_name: "Westbrook Health - Vendor Questions (spreadsheet)", issuer_name: "Westbrook Health", lifecycle_state: "drafting", submission_deadline: new Date(Date.now() + 16 * 86_400_000).toISOString(), submission_timezone: "America/New_York" })
+  .returning()
+  .get();
+db.insert(requirements)
+  .values({
+    rfp_id: listRfp.rfp_id,
+    ordinal: 0,
+    source_label: "0.03",
+    requirement_text: "Describe how you keep the data of patients safe.",
+    normalized_requirement: "describe how you keep the data of patients safe.",
+    category: "general",
+    kind: "question",
+    mandatory_level: "mandatory",
+    source_reference_ids: [],
+    answer_slot: { sheet: "Vendor Answers", cell: "D9", marks: { fully: "C9", partial: "C9", no: "C9", one_cell: true, words: { fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" } } },
+  })
+  .run();
