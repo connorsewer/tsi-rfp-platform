@@ -1,0 +1,77 @@
+{
+ "key": "4784564f0878ef161084e427dcb11a8d",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_011af3a13d451e95006b0de96d874887d19488f6b33d26880d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_011af3a13d451e95006b0de96d874887d19488f6b33d26880d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_011af3a13d451e95006b0de96d874887d19488f6b33d26880d",
+   "delta": "The table shows this RFP’s 20 questions, with their numbers, owners, and experts. [[/rfps/⟨id:1⟩/requirements?kind=question]]\n\nI kept it on your Insights under Mine. Undo this turn removes it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_011af3a13d451e95006b0de96d874887d19488f6b33d26880d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_011af3a13d451e95006b0de96d874887d19488f6b33d26880d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26799,
+     "noCache": 3,
+     "cacheRead": 26606,
+     "cacheWrite": 190
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26799,
+     "input_tokens_details": {
+      "cache_write_tokens": 190,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 190
+      },
+      "cached_tokens": 26606
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26876
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_011af3a13d451e95006b0de96c16fc87d1b400614be52220c0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

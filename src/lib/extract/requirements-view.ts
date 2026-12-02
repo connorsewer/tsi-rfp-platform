@@ -5,7 +5,7 @@ import { carriedKind, lessonsHeld, taughtLines } from "./learned";
 import { readableLocator } from "@/lib/decide/decision-view";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_passages, expert_documents, package_items, required_artifacts, requirement_gates, requirement_reads, requirements, sme_questions, source_references } from "@/lib/domain/schema";
+import { departments, document_passages, expert_documents, package_items, required_artifacts, requirement_gates, requirement_reads, requirements, sme_questions, source_references } from "@/lib/domain/schema";
 import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-match";
 import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
@@ -79,6 +79,13 @@ export interface GateView {
   chosen: string | null;
   /** D-578: the headings the row sits under, as the expert reads them above the gate; null when none. */
   under: string | null;
+  /**
+   * D-584: the group a person chose for the gate (a department on People), kept by name even once archived; null when
+   * nobody chose, and every screen then shows Signet's suggestion (`suggestedGroup`), marked suggested.
+   */
+  group: { department_id: string; key: string | null; name: string; archived: boolean; by: string | null; at: string | null } | null;
+  /** D-584: Signet's own words for why it suggested the gate ("insurance coverage obligation"), shown as a reason, never as a category; null on a gate a person made. */
+  signet_reason: string | null;
 }
 
 export interface GateExpert {
@@ -367,6 +374,11 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
     db.select({ id: expert_documents.heading_requirement_id }).from(expert_documents).where(eq(expert_documents.rfp_id, rfp_id)).all().flatMap((d) => (d.id ? [d.id] : [])),
   );
   const gateByReq = new Map(gates.map((g) => [g.requirement_id, g] as const));
+  // D-584: every department a gate's group names, archived ones too, so an archived group keeps its name.
+  const groupDepts = s.part("gate_groups", () => {
+    const ids = [...new Set(gates.map((g) => g.department_id).filter((id): id is string => !!id))];
+    return new Map((ids.length ? db.select().from(departments).where(inArray(departments.department_id, ids)).all() : []).map((d) => [d.department_id, d] as const));
+  });
   const read = s.part("coverage", () => latestCoverage(db, rfp_id));
   const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
   const coverageJob = latestStepJob(db, rfp_id, "coverage");
@@ -506,6 +518,11 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
             experts: gateExperts(g),
             ...choicesView(g),
             under: headingPathLine(pathsOf.get(r.requirement_id) ?? [], r.requirement_id),
+            signet_reason: g.ai_run_id || !made.has(g.gate_id) ? g.gate_category.replace(/[_/]+/g, " ").replace(/\s+/g, " ").trim() || null : null,
+            group: (() => {
+              const d = g.department_id ? groupDepts.get(g.department_id) : undefined;
+              return d ? { department_id: d.department_id, key: d.key, name: d.name, archived: !!d.archived_at, by: g.department_set_by ? actorName(g.department_set_by, roster) : null, at: g.department_set_at } : null;
+            })(),
           }
         : null,
     };
