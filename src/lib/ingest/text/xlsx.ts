@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { package_items } from "@/lib/domain/schema";
 import type { ExtractedChunk } from "./types";
 import { columnLetter, openWorkbook, shownCells, shownText, workbookOf } from "./workbook";
+import { sheetForm, type FormPair } from "./xlsx-form";
 
 
 export interface XlsxExtractionResult {
@@ -373,9 +374,25 @@ export function sheetLayout(sheet: ExcelJS.Worksheet, choices?: CellChoices): Qu
   };
 }
 
+/** D-592: every sheet's questionnaire layout and form pairs, from one open of the file. */
+export async function sheetReadingForFile(filePath: string): Promise<{ layouts: QuestionnaireLayout[]; forms: Array<{ sheet: string } & FormPair> }> {
+  const { sheets } = await openWorkbook(filePath);
+  return {
+    layouts: sheets.flatMap((sheet) => sheetLayout(sheet) ?? []),
+    forms: sheets.flatMap((sheet) => sheetForm(sheet).map((p) => ({ sheet: sheet.name, ...p }))),
+  };
+}
+
 /** Contract-named entry point: looks up the package item's stored file. */
 export async function questionnaireLayout(db: Db, package_item_id: string): Promise<QuestionnaireLayout[]> {
   const item = db.select().from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
   if (!item) throw new Error(`questionnaireLayout: no package_item ${package_item_id}`);
   return questionnaireLayoutForFile(item.storage_reference);
+}
+
+/** D-592: the same for a package item's stored file. */
+export async function sheetReading(db: Db, package_item_id: string) {
+  const item = db.select().from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
+  if (!item) throw new Error(`sheetReading: no package_item ${package_item_id}`);
+  return sheetReadingForFile(item.storage_reference);
 }

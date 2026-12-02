@@ -25,6 +25,7 @@ import { checkInput, hangsOff, itemWord, KIND_WORDS, LEVEL_WORDS, levelFor, plan
 import { changedDetails, detailColumns, detailsOf, type DetailColumns, type RequirementDetails } from "./details";
 import { removable } from "./gate-mark";
 import { oneGateSentence, planOneGate } from "./gate-group";
+import { choosableDepartment } from "./gate-group-set";
 import { choiceWords } from "./choice-words";
 import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
 import { DESTINATION_WORDS, destinations, fileRowRefusal, isDestination, placeInSentence, planRows, waitingCount } from "./destinations";
@@ -555,21 +556,24 @@ export function coveragePreview(db: Db, i: { rfp_id: string }): Preview {
 }
 
 
-/** D-209: making a question, an instruction or (D-284) boilerplate a gate by hand. */
-export function gateMarkPreview(db: Db, i: { rfp_id: string; requirement_id: string }): Preview {
+/** D-209: making a question, an instruction or (D-284) boilerplate a gate by hand. D-584: in the group the person chose. */
+export function gateMarkPreview(db: Db, i: { rfp_id: string; requirement_id: string; department_id?: string | null }): Preview {
   const named = rowNamer(db, i.rfp_id);
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(NO_ROW);
+  const dept = i.department_id ? choosableDepartment(db, i.department_id) : null;
+  if (typeof dept === "string") return nope(dept);
   if (!GATEABLE_KINDS.includes(r.kind)) return nope(NOT_GATEABLE);
   const had = db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, r.requirement_id)).get();
   if (had && had.final_disposition !== "not_a_gate") return nope(`${named(r)} is already a gate. Record its decision on the gate.`);
   // D-240: a gate recorded Not a gate opens again, in its own category. D-578: a new one takes the row's.
   const category = had?.gate_category ?? r.category;
+  const group = dept ? `, department ${dept.name}` : "";
   return {
     says: had
-      ? `Make ${named(r)} a gate again in ${lowerLabel(category)}: it was recorded Not a gate, and opens until someone records its decision`
-      : `Make ${named(r)} a gate in ${lowerLabel(category)}, open until someone records its decision`,
-    shows: { requirement: named(r), gate: label(category) },
+      ? `Make ${named(r)} a gate again${group}: it was recorded Not a gate, and opens until someone records its decision`
+      : `Make ${named(r)} a gate${group}, open until someone records its decision`,
+    shows: { requirement: named(r), gate: label(category), ...(dept ? { group: dept.name } : {}) },
     versions: had ? { ...rowVersion(r), ...gateVersion(had) } : rowVersion(r),
     from: "buyer_file",
   };
@@ -581,6 +585,25 @@ const gateWithRow = (db: Db, rfp_id: string, gate_id: string) => {
   return g && r ? { g, r } : null;
 };
 const gateVersion = (g: typeof requirement_gates.$inferSelect) => ({ [`requirement_gates:${g.gate_id}`]: digest(g.gate_category, g.system_classification, g.final_disposition, g.decided_by, g.decided_at, g.decision_notes) });
+
+/** D-584: the group that answers one or many gates. */
+export function gateGroupPreview(db: Db, i: { rfp_id: string; gate_ids: string[]; department_id: string | null }): Preview {
+  const dept = i.department_id ? choosableDepartment(db, i.department_id) : null;
+  if (typeof dept === "string") return nope(dept);
+  const found = [...new Set(i.gate_ids)].map((id) => gateWithRow(db, i.rfp_id, id));
+  if (!found.length || found.some((f) => !f)) return nope("A selected gate is no longer on this RFP. Reload and try again.");
+  const named = rowNamer(db, i.rfp_id);
+  const all = found as Array<{ g: typeof requirement_gates.$inferSelect; r: Requirement }>;
+  const moving = all.filter(({ g, r }) => r.status !== REMOVED_STATUS && g.final_disposition !== "not_a_gate" && (g.department_id ?? null) !== (dept?.department_id ?? null));
+  if (!moving.length) return nope(dept ? `Nothing changed: ${all.length === 1 ? "it is" : "they are"} in ${dept.name} already.` : "Nothing changed: nobody chose a department for these gates.");
+  const who = moving.length === 1 ? `the gate on ${named(moving[0]!.r)}` : count(moving.length, "gate");
+  return {
+    says: dept ? `Make ${dept.name} the department for ${who}` : `Put Signet's suggested department back on ${who}`,
+    shows: { gates: moving.map(({ r }) => named(r)), group: dept?.name ?? "Signet's suggestion" },
+    versions: Object.assign({}, ...moving.map(({ g }) => ({ [`requirement_gates:${g.gate_id}:group`]: digest(g.department_id) }))),
+    from: "buyer_file",
+  };
+}
 
 /** D-209: taking a gate a person made off again. */
 export function gateUnmarkPreview(db: Db, i: { rfp_id: string; gate_id: string }): Preview {

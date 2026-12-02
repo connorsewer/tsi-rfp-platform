@@ -62,12 +62,12 @@ const SOURCES: Record<string, Source[]> = {
   request_id: [{ file: `${VIEW}/agents.ts`, returns: /id: r\.request_id,/ }],
   requirement_id: [
     { file: SEARCH, returns: /const questions = r\.requirements\.map\(entry\("buyer_file"\)\);[^]*?questions: questions\.map\(/ },
-    { file: `${VIEW}/requirements.ts`, returns: /function row\(r: RequirementView, lines: Lines\) \{[^]*?return \{\n    id: r\.id,/ },
+    { file: `${VIEW}/requirements.ts`, returns: /function row\(r: RequirementView, lines: Lines, groupOf: GroupOf\) \{[^]*?return \{\n    id: r\.id,/ },
     // D-352: a removed row, to put back.
     { file: `${VIEW}/requirements.ts`, returns: /removed: data\.removed\.map\(\(r\) => \(\{ id: r\.id,/ },
   ],
   // D-567: an answer is a question row on Requirements.
-  answer_id: [{ file: `${VIEW}/requirements.ts`, returns: /function row\(r: RequirementView, lines: Lines\) \{[^]*?return \{\n    id: r\.id,/ }],
+  answer_id: [{ file: `${VIEW}/requirements.ts`, returns: /function row\(r: RequirementView, lines: Lines, groupOf: GroupOf\) \{[^]*?return \{\n    id: r\.id,/ }],
   // A file on Files and checks, and an addendum to check, by the id the page lists it under.
   package_item_id: [
     { file: `${VIEW}/package.ts`, returns: /files: p\.items\.map\(\(i\) => \{[^]*?return \{\n          id: i\.package_item_id,/ },
@@ -80,9 +80,9 @@ const SOURCES: Record<string, Source[]> = {
   // A debrief to correct, by the id Debrief lists it under.
   debrief_id: [{ file: `${VIEW}/debrief.ts`, returns: /debriefs: p\.all\.map\(\(d\) => \(\{ id: d\.debrief_id,/ }],
   // Several rows at once, as the Requirements list returns them.
-  requirement_ids: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines\)\)/ }],
+  requirement_ids: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines, groupOf\)\)/ }],
   // The row after it in the Requirements list, as the list returns it.
-  next_id: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines\)\)/ }],
+  next_id: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines, groupOf\)\)/ }],
   // A fact's keepers are named on Facts; their ids come from the People list, as an owner's do.
   backup_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   // A figure the library proposes as a fact is named by its key on Facts and the registry.

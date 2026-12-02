@@ -20,6 +20,7 @@ import { MOVE_MOST, MOVE_PLACES, moveRequirements, TOP_OF_LIST, unmoveRequiremen
 import { addPassageRow } from "./add-passage";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, unmarkGate } from "./gate-mark";
+import { setGateGroups, undoGateGroups } from "./gate-group-set";
 import { makeOneGate, separateGates } from "./gate-group";
 import { decideGate, type GateFinalDisposition } from "./gates";
 import { recordSuggestedGates, unrecordSuggestedGates } from "./gate-suggested";
@@ -113,10 +114,29 @@ export const REQUIREMENT_ACTIONS = {
     input: z.object({
       rfp_id,
       requirement_id,
+      department_id: z.string().nullish().describe("D-584: the department that answers the gate, a department id from People, as the person chose it. Null when the person did not name one: the gate then shows Signet's suggested department. Never guess a department for the person."),
     }),
     preview: (i, { db }) => P.gateMarkPreview(db, i),
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => markGate(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-584: the group that answers one or many gates, as a person chose it; null puts Signet's suggestion back. */
+  gate_set_group: defineAction({
+    name: "gate_set_group",
+    title: "Set the department that answers gates",
+    describe: "Sets the department on People that answers one or many gates, as the person chose it.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      gate_ids: z.array(z.string().min(1)).min(1).describe("Each gate's id, from the RFP's Requirements page."),
+      department_id: z.string().nullable().describe("The department id from People that the person named, or null to go back to Signet's suggestion."),
+    }),
+    preview: (i, { db }) => P.gateGroupPreview(db, i),
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => setGateGroups(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /** D-209: a gate a person made, taken off while nobody has decided it. A gate the system suggested is recorded as not a gate instead. */
@@ -225,6 +245,18 @@ export const REQUIREMENT_ACTIONS = {
     undo: "none",
     input: z.object({ rfp_id, batch: z.string().min(1) }),
     run: (i, { db, principal }) => undoSetDestinations(db, principal, i),
+  }),
+
+  /** D-584: the page's Undo on Change department's toast, the whole press at once; Ask's Undo this turn reverses each gate through its event. */
+  gate_set_group_undo: defineAction({
+    name: "gate_set_group_undo",
+    title: "Undo a Change department on several gates",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    run: (i, { db, principal }) => undoGateGroups(db, principal, i),
   }),
 
   /** D-261: how a heading prints in the Word response; null hands it back to the suggestion. */

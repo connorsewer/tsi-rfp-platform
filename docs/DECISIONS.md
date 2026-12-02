@@ -447,6 +447,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-573 | 2026-11-24 | The response outline is stored: deliverables and outline items, an outline read from the rows until the first change, one step of changes with one Undo; the Word body prints from the outline | here | Connor 11-23 (response outline, stage 3); builds on D-567, D-298 |
 | D-576 | 2026-11-24 | Never as a Library check cycle: an entry or fact that does not change has no next check and leaves every due list; one first check still counts; Undo and Ask set it back | here | Nikki via Connor (bid support); amends D-554, D-101 |
 | D-577 | 2026-11-24 | A join has no length rule; the 8,000-character cap is only for words a person types | here | Joana via Connor (bid fix); amends D-538 |
+| D-584 | 2026-11-30 | A gate has one group, a department on People, chosen by a person when the gate is made (Make a gate asks again) and stored on the gate; with none chosen every screen shows Signet's suggestion, marked suggested; a category or Expert change never moves a chosen group | here | Nikki via Connor (bid fix, trust in gates); amends D-578 |
 | D-578 | 2026-11-24 | Gates route one way, from the row: its Expert, else the department its category suggests; the row's category is the one category a gate has, shown in the gates export and set on many rows in Mark as; gate_set_category retired | here | Nikki, UT El Paso (bid fix); Connor 11-24; replaces the Category part of D-209 |
 | D-571 | 2026-11-23 | A row read from several passages starts each numbered or bulleted passage on its own line, number kept | here | Joana, UCLA (feedback 11-18); amends D-407, follows D-350 |
 | D-580 | 2026-11-25 | Ask deletes a fact (`fact_delete`), a do act with Undo; the page's Delete fact runs the same definition | here | MCP parity (D-568); planned by D-539, builds on D-574 |
@@ -458,6 +459,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-588 | 2026-12-01 | No client file's imports reach server code: a guard test walks the chain from every "use client" file, so check:push catches what only the Next build saw | here | CI gap on #1223 |
 | D-589 | 2026-12-02 | Ask's rewrite draws on library entries the person points to, beside the answer's own sources; Ask reads Library › Facts for a figure | here | Nikki's Ask flags 11-25 and 12-01 (bid fix); amends D-115 |
 | D-590 | 2026-12-02 | Draft › Document shows one file at a time: a File menu narrows the page to one file's questions, under the headings the Word walk gives them | here | Nikki, CommonSpirit (bid fix) |
+| D-592 | 2026-12-02 | A spreadsheet form table with labels side by side is one question per label, each with the cell beside it; a row never takes another sheet's cell | here | CommonSpirit bid fix (Joana, 12-02) |
 | D-593 | 2026-12-02 | A column whose dropdown list is the marks (Fully / Partially / Non-Compliant) is the row's mark in one cell, written as the buyer's word | here | Bid fix (Joana, CommonSpirit); amends D-451, D-562 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -3732,6 +3734,8 @@ Nikki, Maryland toll RFP: she joined heading rows and moved text only so the dra
 
 ## D-578 · 2026-11-24 · Gates route one way, from the row, and show the category a person chose
 
+- **Amended by D-584:** Make a gate asks for the group again, and the group is stored on the gate; the row's Expert and category only make Signet's suggestion.
+
 - **Why.** Nikki (UT El Paso, 11-24): making a gate asked for a category from a long list, Signet's gates carried a different, free-text category, and the gates export put a gate she set to Other under Compliance and legal. Four inputs decided where a gate went: the dialog's category, Signet's `gate_category`, the expert suggested from the row, and the export group from the gate category before the row's. With 296 gates, the person who sends them needs the file to show the category Nikki chose.
 - **One route.** A gate goes to its row's Expert when a person chose one (a person or a department); else Signet's suggested expert from the row's subject and words; else the department the row's category suggests (`expertGroup(row category)`). The Send pre-pick, the export Group, Ask's gate asks and the row's "Goes to" line all read it. Signet's gates and a person's gates route the same way.
 - **One category.** The row's category is a gate's category. Make a gate is one press and takes no category; the gate panel's category menu and `gate_set_category` are retired (old events keep their reverser). `gate_category` stays as data, Signet's reason line only; no routing path reads it (a guard test). Facts that can be proposed on a gate follow the row's category.
@@ -3871,6 +3875,19 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
 - **Amends D-250:** a File upload question read from the buyer's spreadsheet leaves the Word files.
 - **Not in this change.** The workbook reader still keeps a formula's text in an ID cell ("=A11+0.01"); it shows on Requirements, not in the proposal. Changing the reader changes every workbook read, so it is its own change.
 
+## D-584 · 2026-11-30 · A gate has one group, chosen by a person
+
+Nikki (via Connor, 11-30): the gates report showed categories that were not the list she assigns from, and Make a gate no longer asked for a group. Seven inputs each said where a gate goes (row category, the export's five groups, People's departments, the row's Expert, Who confirms, a department send, Signet's own text), and screens read different ones. Plan and findings: the gates trust plan of 11-30, reviewed by Code and Design.
+
+- **One field.** `requirement_gates.department_id`, with who set it and when, holds the group a person chose: a department on People. Only a person writes it. Signet never does, and Read again keeps a row whose gate group a person chose.
+- **Make a gate asks.** "Gates for N" on the selection bar, and Make a gate on the row, list the groups with Signet's suggestion first. For rows with different suggestions the first item is "Signet's suggestion for each". Pressing a group is the person's choice and is stored. Change group and Remove gates are in the same menu. One Undo.
+- **Suggestion.** With no group chosen, `suggestedGroup()` gives the department chosen as the row's Expert (by key), else the group the row's category suggests. It always shows as suggested: "Suggested: IT" on the page, "IT (suggested)" in the export. It is the only reader of the row's category for gate routing.
+- **Archived.** A gate keeps an archived group by name, marked archived. The menu lists only active departments.
+- **Never blocks a bid (D-545).** A gate with no group is decided, sent and exported like any other.
+- **Ask.** `gate_add` takes an optional group; `gate_set_group` sets or clears it for many gates, reversed by Undo this turn.
+- **The word (Connor, 12-02).** Screens, toasts, the gates file and Ask say "Department", never "Group". Code names (`gate_set_group`, `gateGroup`) stay.
+- **Later PRs.** Send dialog box "Also make Finance the group"; the export filter lists every department on People; one word (Group or Department) everywhere after Nikki answers.
+
 ## D-588 · 2026-12-01 · No client file's imports reach server code, checked before the build
 - **Why.** On #1223 a library file a browser page used started importing a file that reads the database. Typecheck, lint, the unit tests and eval:ci all passed, so check:push passed; only CI's Next build failed, after about 15 minutes of other checks.
 - **The check.** `src/lib/shell/client-imports.ts` starts at every file marked "use client" and follows what the bundler keeps (value imports, `export ... from`, side-effect imports, `import()`), not type-only imports and not into a "use server" file (the browser gets only a reference to an action). A chain that reaches a Node module (`node:fs`, `crypto`, any built-in) or a server-only package (`server-only`, `next/headers`, `better-sqlite3`, `drizzle-orm/better-sqlite3`) is a break; it names the shortest chain, file by file. Packages in node_modules are not walked.
@@ -3898,6 +3915,15 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
 - **Ask.** Ask's Document view lists the files, and reads `?file=`, only when there is more than one file, so a one-file RFP reads as before.
 - **Later.** When an RFP has more than one response document (D-573 stage 5), the page picks a document instead; this menu is the place for it.
 - No migration, schema, enum or prompt change.
+
+## D-592 · 2026-12-02 · A form table's labels are one question each, with the cell beside them
+- **Why.** Joana (2 Dec, CommonSpirit, Vendor Questions_Nov.26.xlsx): the vendor profile table on "Vendor Info & Instructions" puts two label and answer pairs on each row (label in A, answer in B, label in C, answer in D). Signet read each row as one question joining both labels, and gave it the cell in the same row of the other sheet ("Vendor Questions & Answers" D12 to D15). Her filled B12:B15 and D12:D15 came back as "Typed outside the answers".
+- **Form pairs.** `sheetForm` (`ingest/text/xlsx-form.ts`) finds a form table: rows next to each other where every word is a label or the buyer's placeholder ("[Vendor to Fill]", "<insert>", "____") in the cell to its right, sharing their label columns, with two or more labels side by side, or every answer cell marked. A questionnaire's "question | empty answer" rows are not a form, so `sheetLayout` reads them as before.
+- **Reader.** `xlsx-rows@3`: a form row with labels side by side is one passage per label and its cell ("Vendor Info & Instructions row 12, columns C and D"). Ids still hash `xlsx-rows@1`, so every other row keeps its id.
+- **Cell.** `answerSlotFor` (now `extract/answer-slot.ts`) gives a form pair's question the cell beside its label, with the file's checksum. A row takes a questionnaire cell only on its own sheet: the "the file has one layout" fallback now applies only to a bare "row 12" that names no sheet.
+- **Bring back.** A sheet with no questionnaire header is matched by the words of each row outside its answer columns (`matchSheet`), so a form's answers come back as proposed changes.
+- **Not in this change.** A cell a person sets on Edit carries no checksum, so the fill checks it against a questionnaire layout and leaves it out on a sheet that has none. A cell typed next to a label that is not an answer cell is still listed, never guessed.
+- No migration, schema or prompt change.
 
 ## D-593 · 2026-12-02 · A mark the buyer asks for as one word from a dropdown list
 
