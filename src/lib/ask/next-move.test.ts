@@ -5,10 +5,9 @@ import { practice_rfps, rfp_opportunities } from "@/lib/domain/schema";
 import { ACT_KINDS } from "@/lib/today/acts";
 import { NEXT_MOVE, NO_NEXT_MOVE, appMoves, nextMove, rfpNames, todayMoves } from "./next-move";
 
-const composer = readFileSync("src/components/ask/composer.tsx", "utf8");
+// What the box shows is composer.test.ts's, what the route answers is its route.test.ts's, and Tab taking it on Today is
+// e2e/ask-ghost.spec.ts's. The panel's own wiring and lists are still read as text until the panel reads them from here.
 const panel = readFileSync("src/components/ask/ask-panel.tsx", "utf8");
-const route = readFileSync("src/app/api/ask/next/route.ts", "utf8");
-const ghost = readFileSync("src/components/ask/ghost.ts", "utf8");
 
 describe("the ghost next move", () => {
   it("places every kind of act in one list or the other, never both", () => {
@@ -41,31 +40,6 @@ describe("the ghost next move", () => {
     expect(nextMove([{ kind: "record_decision", rfpId: "here" }], "here")).toBeNull();
   });
 
-  it("shows only in an empty box, idle and not editing; Tab takes it; Enter never sends it", () => {
-    expect(composer).toMatch(/const shown = ghost && !draft && !running && !editing \? ghost : null;/);
-    // Tab takes it: composerKey (composer.test.ts) gives Tab to the ghost only while one shows.
-    expect(composer).toMatch(/if \(act === "ghost" && shown\) \{\s*e\.preventDefault\(\);\s*onGhost\(shown\);/);
-    // Enter submits the draft, which is empty while the ghost shows: the ghost is never in it.
-    expect(composer).not.toMatch(/onSubmit\([^)]*shown/);
-    expect(composer).toMatch(/Suggestion: \{shown\}, Tab to use it/);
-    expect(composer).toMatch(/aria-describedby=\{shown \? ghostId : undefined\}/);
-  });
-
-  it("is chosen from the page's RFP, and a taken ghost is untouched for Esc until changed", () => {
-    expect(panel).toMatch(/useGhost\(shell\.rfpId && shell\.rfpId === rfpIn\(shell\.path\) \? shell\.rfpId : null, running\)/);
-    expect(panel).toMatch(/onGhost=\{\(text\) => \{\s*setPicked\(text\);\s*setDraft\(text\);/);
-  });
-
-  it("answers Ask off before anything is read, and reads only the signed-in person's own acts", () => {
-    const body = route.slice(route.indexOf("export async function GET"));
-    expect(body.indexOf("askOn()")).toBeGreaterThan(-1);
-    expect(body.indexOf("askOn()")).toBeLessThan(body.indexOf("currentMe()"));
-    expect(body.indexOf("currentMe()")).toBeLessThan(body.indexOf("getDb()"));
-    expect(body).toMatch(/const principal: Principal = \{ person_id: me\.personId, actor_id: me\.actorId, role: me\.role/);
-    expect(body).toMatch(/const viewer = actsViewer\(principal\);/);
-    expect(composer + panel).not.toMatch(/aria-live="(polite|assertive)"[^>]*ghost/i);
-  });
-
   it("on Today, with no RFP in the address, takes the first act across the person's RFPs and names it", () => {
     const names = new Map([["sgi", "SGI RFP 26-26"], ["denver", "Denver Health RFP 1190"]]);
     const acts = [
@@ -81,15 +55,9 @@ describe("the ghost next move", () => {
     expect(nextMove([{ kind: "record_decision", rfpId: "denver" }], null, names)).toBeNull();
   });
 
-  it("reads Today's ghost only on Today, from page=today, and the RFP's own on an RFP page", () => {
-    expect(ghost).toMatch(/const path = usePathname\(\);\s*const today = path === "\/today";/);
-    expect(ghost).toMatch(/rfp_id \? `rfp=\$\{encodeURIComponent\(rfp_id\)\}&on=\$\{encodeURIComponent\(path\)\}` : today \? "page=today" : null/);
-    const body = route.slice(route.indexOf("export async function GET"));
-    expect(body).toMatch(/const today = !rfp_id && request\.nextUrl\.searchParams\.get\("page"\) === "today";/);
-    expect(body).toMatch(/today \? nextMove\(acts, null, rfpNames\(db, acts, me\.actorId\)\) : nextMove\(acts, rfp_id\)/);
-    // D3: the page's next act is read on an RFP page only, for the page the person is on.
-    expect(body).toMatch(/const on = rfp_id \? \(request\.nextUrl\.searchParams\.get\("on"\)\?\.slice\(0, 300\) \?\? null\) : null;/);
-    expect(body).toMatch(/const act = rfp_id && on \? await pageAct\(db, principal, on, rfp_id\) : null;/);
+  it("is chosen from the page's RFP, and a taken ghost is untouched for Esc until changed", () => {
+    expect(panel).toMatch(/useGhost\(shell\.rfpId && shell\.rfpId === rfpIn\(shell\.path\) \? shell\.rfpId : null, running\)/);
+    expect(panel).toMatch(/onGhost=\{\(text\) => \{\s*setPicked\(text\);\s*setDraft\(text\);/);
   });
 
   it("puts the page's next act first among the empty state's suggestions, keeping two questions (D3)", () => {
