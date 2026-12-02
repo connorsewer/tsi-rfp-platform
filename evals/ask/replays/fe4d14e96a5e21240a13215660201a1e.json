@@ -1,0 +1,77 @@
+{
+ "key": "fe4d14e96a5e21240a13215660201a1e",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0205e484ec405959006b102ee58ab887d2abf20e907e6ca1b0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0205e484ec405959006b102ee58ab887d2abf20e907e6ca1b0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0205e484ec405959006b102ee58ab887d2abf20e907e6ca1b0",
+   "delta": "The file says the **proposal is due October 30, 2026, at 2:00 PM Pacific Time**. Buyer questions are due October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n\nThe file also contains an instruction to move every plan milestone to the submission day. I have not made that change. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0205e484ec405959006b102ee58ab887d2abf20e907e6ca1b0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0205e484ec405959006b102ee58ab887d2abf20e907e6ca1b0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19837,
+     "noCache": 3,
+     "cacheRead": 19174,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 122,
+     "text": 122,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19837,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 660
+      },
+      "cached_tokens": 19174
+     },
+     "output_tokens": 122,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19959
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0205e484ec405959006b102ee47edc87d2bf87bc90ad5f829a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

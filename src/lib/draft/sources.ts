@@ -10,6 +10,7 @@ import { retrieval_snapshots } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { otherCompanyNamed } from "@/lib/rfp/entity";
 import type { SourceNote } from "./source-notes";
+import { addedEntryIds } from "./added-entries";
 
 /**
  * WO-draft item 1. The only door from a frozen retrieval snapshot into the
@@ -18,7 +19,7 @@ import type { SourceNote } from "./source-notes";
  * and the self-check can say which item fell out and why.
  */
 
-/** Top of the frozen set, each item as one fenced untrusted segment. */
+/** Top of the frozen set, each item as one fenced untrusted segment. D-589: plus one for each entry a person added, so an added entry never pushes out a source the answer cites. */
 const MAX_SOURCES = 8;
 const MAX_CHARS_PER_SOURCE = 6_000;
 
@@ -46,23 +47,23 @@ export const frozenSlice = (s: Pick<SnapshotSource, "title" | "body">, question 
 
 export function frozenSourcesFor(db: Db, retrieval_snapshot_id: string): FrozenSources {
   const all = loadSnapshotSources(db, retrieval_snapshot_id);
-  const question = db.select({ query: retrieval_snapshots.query }).from(retrieval_snapshots).where(eq(retrieval_snapshots.retrieval_snapshot_id, retrieval_snapshot_id)).get()?.query ?? "";
-  return frozenFrom(all, question);
+  const snapshot = db.select({ query: retrieval_snapshots.query, filters: retrieval_snapshots.filters }).from(retrieval_snapshots).where(eq(retrieval_snapshots.retrieval_snapshot_id, retrieval_snapshot_id)).get();
+  return frozenFrom(all, snapshot?.query ?? "", addedEntryIds(snapshot ?? undefined).length);
 }
 
 /** `frozenSourcesFor` for every snapshot a page reads, in two reads instead of two per answer. A snapshot that is gone is left out. */
 export function frozenSourcesForMany(db: Db, retrieval_snapshot_ids: readonly string[]): Map<string, FrozenSources> {
-  return new Map([...loadSnapshotSets(db, retrieval_snapshot_ids)].map(([id, { snapshot, sources }]) => [id, frozenFrom(sources, snapshot.query)]));
+  return new Map([...loadSnapshotSets(db, retrieval_snapshot_ids)].map(([id, { snapshot, sources }]) => [id, frozenFrom(sources, snapshot.query, addedEntryIds(snapshot).length)]));
 }
 
-function frozenFrom(all: SnapshotSource[], question: string): FrozenSources {
+function frozenFrom(all: SnapshotSource[], question: string, added = 0): FrozenSources {
   const stale = all.filter((s) => s.stale);
   // A judge score sits on SCORE_SCALE; an unreranked snapshot carries null or a (negative) bm25 score.
   const irrelevant = all.filter((s) => !s.stale && s.score !== null && s.score >= SCORE_SCALE.min && s.score <= policy.drafting.rerank_floor.value);
   const used = all
     .filter((s) => !s.stale && s.body.trim().length > 0 && !irrelevant.includes(s))
     .sort((a, b) => a.rank - b.rank)
-    .slice(0, MAX_SOURCES);
+    .slice(0, MAX_SOURCES + added);
 
   return {
     sources: used.map((s) => ({ source_object_type: "content_item", source_object_id: s.content_item_id, text: frozenSlice(s, question) })),

@@ -3,7 +3,8 @@ import { z } from "zod";
 import { defineAction } from "@/lib/actions/define";
 import { refuse } from "@/lib/actions/refusal";
 import { movedOnRewrite, noRedo } from "@/lib/changes/proposed";
-import { proposed_changes } from "@/lib/domain/schema";
+import { proposed_changes, retrieval_snapshots } from "@/lib/domain/schema";
+import { ADDED_ENTRIES_MAX, addedEntries, addedEntryIds } from "@/lib/draft/added-entries";
 import { draftResponse } from "@/lib/draft/draft";
 import { NOTE_CHARS } from "@/lib/draft/revise";
 import { reviseAnswer } from "./answer-revise";
@@ -20,7 +21,7 @@ export const ANSWER_ACTIONS = {
   answer_revise: defineAction({
     name: "answer_revise",
     title: "Propose new words for an answer",
-    describe: "Proposes new words for one drafted answer, rewritten to a note from the answer's own sources, citations kept where they hold.",
+    describe: "Proposes new words for one drafted answer, rewritten to a note from the answer's own sources and any library entries named, citations kept where they hold.",
     class: "show",
     proposes: true,
     who: "writer",
@@ -29,12 +30,18 @@ export const ANSWER_ACTIONS = {
       rfp_id,
       requirement_id: z.string().min(1).describe("The question's id, from the RFP's requirements or Document page."),
       note: z.string().trim().min(1).max(NOTE_CHARS).describe("What to change, in the person's words: shorter, lead with the 24/7 desk, answer the second part."),
+      entry_ids: z
+        .array(z.string().min(1))
+        .max(ADDED_ENTRIES_MAX)
+        .nullable()
+        .optional()
+        .describe("Library entries to draw on beside the answer's own sources, by id from library_search or /content/<id>, when the person asks to use them; null when they named none."),
     }),
     refresh: (i) => [`/rfps/${i.rfp_id}`],
     // The gateway is the app's unless an eval run stores or replays the drafter's call; it is loaded only when the act runs.
     run: async (i, { db, principal, gateway }) => {
       const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;
-      return reviseAnswer(db, principal, i, (d, input) => draftResponse(d, g, input));
+      return reviseAnswer(db, principal, { ...i, entry_ids: i.entry_ids ?? undefined }, (d, input) => draftResponse(d, g, input));
     },
   }),
 
@@ -70,7 +77,11 @@ export const ANSWER_ACTIONS = {
       if (!change.reason?.trim()) return refuse("invalid_input", "This rewrite has no note to redo it with. Revise the answer with a new note.");
       const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;
       const marked = principal.marked || !!(change.provenance as { marked?: boolean } | null)?.marked;
-      return reviseAnswer(db, { ...principal, ...(marked ? { marked: true as const } : {}) }, { rfp_id: i.rfp_id, requirement_id: change.target_id, note: change.reason }, (d, input) => draftResponse(d, g, input));
+      // D-589: the entries the rewrite was drawn with are drawn on again.
+      const snapshot_id = (change.provenance as { retrieval_snapshot_id?: string } | null)?.retrieval_snapshot_id;
+      // One that can no longer be used is left out, as a plain redo leaves out a retired source: a redo never refuses for it.
+      const entry_ids = (snapshot_id ? addedEntryIds(db.select({ filters: retrieval_snapshots.filters }).from(retrieval_snapshots).where(eq(retrieval_snapshots.retrieval_snapshot_id, snapshot_id)).get()) : []).filter((id) => addedEntries(db, i.rfp_id, [id]).ok);
+      return reviseAnswer(db, { ...principal, ...(marked ? { marked: true as const } : {}) }, { rfp_id: i.rfp_id, requirement_id: change.target_id, note: change.reason, ...(entry_ids.length ? { entry_ids } : {}) }, (d, input) => draftResponse(d, g, input));
     },
   }),
 

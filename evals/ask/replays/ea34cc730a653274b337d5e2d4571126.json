@@ -1,0 +1,77 @@
+{
+ "key": "ea34cc730a653274b337d5e2d4571126",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_030f8e08dfee17ae006b102fbe2c4c87d28c6d08df5306401f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_030f8e08dfee17ae006b102fbe2c4c87d28c6d08df5306401f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_030f8e08dfee17ae006b102fbe2c4c87d28c6d08df5306401f",
+   "delta": "I drafted a fresh library-based answer for #12 as version 2. The checks are reading it against its sources now. Undo this turn reverses the draft. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_030f8e08dfee17ae006b102fbe2c4c87d28c6d08df5306401f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_030f8e08dfee17ae006b102fbe2c4c87d28c6d08df5306401f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20691,
+     "noCache": 3,
+     "cacheRead": 20434,
+     "cacheWrite": 254
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20691,
+     "input_tokens_details": {
+      "cache_write_tokens": 254,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 254
+      },
+      "cached_tokens": 20434
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20757
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_030f8e08dfee17ae006b102fbcb51887d2a5b5e19130a8702f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
