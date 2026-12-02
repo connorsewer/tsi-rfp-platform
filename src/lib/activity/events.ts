@@ -269,6 +269,8 @@ const EVENT_LABEL: Record<string, string> = {
   "department.ask_taken_back": "Taken back from a department",
   "department.ask_reopened": "Back with a department",
   "department.reminder_copied": "Department reminder copied",
+  "writer_word.taken_back": "A writer's words taken back",
+  "writer_word.put_back": "A writer's words put back",
   "content.created": "Library entry added",
   "content.edited": "Library entry edited",
   "content.candidate_dismissed": "Suggested entry dismissed",
