@@ -1,0 +1,77 @@
+{
+ "key": "91a1bf5b007f0b9fba9f425e7220db4a",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_054e059620fc0245006b102f09623887d2b4f32d90525b0619",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054e059620fc0245006b102f09623887d2b4f32d90525b0619",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_054e059620fc0245006b102f09623887d2b4f32d90525b0619",
+   "delta": "In section 1, I proposed replacing “TSI” with “Transworld Systems” in answer #12. The proposal is waiting for you to review. It also leaves a question about what patient-account experience the sources support; the name change does not settle that question. [[⟨id:5⟩]]\n\nAnswers #10 and #11 are approved, so they stayed as they are. You can edit their words on Answers: [#10](/rfps/⟨id:1⟩/drafting?requirement=⟨id:3⟩) and [#11](/rfps/⟨id:1⟩/drafting?requirement=⟨id:4⟩). [[⟨id:3⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_054e059620fc0245006b102f09623887d2b4f32d90525b0619",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054e059620fc0245006b102f09623887d2b4f32d90525b0619",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29672,
+     "noCache": 3,
+     "cacheRead": 29149,
+     "cacheWrite": 520
+    },
+    "outputTokens": {
+     "total": 279,
+     "text": 279,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29672,
+     "input_tokens_details": {
+      "cache_write_tokens": 520,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 520
+      },
+      "cached_tokens": 29149
+     },
+     "output_tokens": 279,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29951
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_054e059620fc0245006b102f07d9dc87d29355a7ff4c8afb78",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "ef18a0c6feadbdd05ffb94847f596883",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_004c140311003067006b1028222ccc87d281f084bf26820a35",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_004c140311003067006b1028222ccc87d281f084bf26820a35",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_004c140311003067006b1028222ccc87d281f084bf26820a35",
+   "delta": "I drafted a question asking Xena Patel to confirm the measurement period and how hosted-system availability is calculated. It has **not been sent**. [[⟨id:28⟩]]\n\nPress the card to approve sending it to Xena. Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_004c140311003067006b1028222ccc87d281f084bf26820a35",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_004c140311003067006b1028222ccc87d281f084bf26820a35",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21685,
+     "noCache": 3,
+     "cacheRead": 21322,
+     "cacheWrite": 360
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21685,
+     "input_tokens_details": {
+      "cache_write_tokens": 360,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 360
+      },
+      "cached_tokens": 21322
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21759
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_004c140311003067006b102820f8c087d2a253af319b10eed0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

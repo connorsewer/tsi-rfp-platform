@@ -448,6 +448,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-573 | 2026-11-24 | The response outline is stored: deliverables and outline items, an outline read from the rows until the first change, one step of changes with one Undo; the Word body prints from the outline | here | Connor 11-23 (response outline, stage 3); builds on D-567, D-298 |
 | D-576 | 2026-11-24 | Never as a Library check cycle: an entry or fact that does not change has no next check and leaves every due list; one first check still counts; Undo and Ask set it back | here | Nikki via Connor (bid support); amends D-554, D-101 |
 | D-577 | 2026-11-24 | A join has no length rule; the 8,000-character cap is only for words a person types | here | Joana via Connor (bid fix); amends D-538 |
+| D-584 | 2026-11-30 | A gate has one group, a department on People, chosen by a person when the gate is made (Make a gate asks again) and stored on the gate; with none chosen every screen shows Signet's suggestion, marked suggested; a category or Expert change never moves a chosen group | here | Nikki via Connor (bid fix, trust in gates); amends D-578 |
 | D-578 | 2026-11-24 | Gates route one way, from the row: its Expert, else the department its category suggests; the row's category is the one category a gate has, shown in the gates export and set on many rows in Mark as; gate_set_category retired | here | Nikki, UT El Paso (bid fix); Connor 11-24; replaces the Category part of D-209 |
 | D-571 | 2026-11-23 | A row read from several passages starts each numbered or bulleted passage on its own line, number kept | here | Joana, UCLA (feedback 11-18); amends D-407, follows D-350 |
 | D-580 | 2026-11-25 | Ask deletes a fact (`fact_delete`), a do act with Undo; the page's Delete fact runs the same definition | here | MCP parity (D-568); planned by D-539, builds on D-574 |
@@ -457,6 +458,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-586 | 2026-12-01 | Signet plugins for Claude and ChatGPT: one MCP core, thin packages in their own repo, skills built from the app's sources and `docs/plugins/rules/` | here | Connor 12-01; builds on D-079, D-103, D-189 |
 | D-587 | 2026-12-01 | A heading level a person sets beats the outline's guesses; a File upload row from the buyer's spreadsheet stays out of Word; the 1.10 number repair works per file | here | Nikki, CommonSpirit (bid fix); amends D-250 |
 | D-588 | 2026-12-01 | No client file's imports reach server code: a guard test walks the chain from every "use client" file, so check:push catches what only the Next build saw | here | CI gap on #1223 |
+| D-589 | 2026-12-02 | Ask's rewrite draws on library entries the person points to, beside the answer's own sources; Ask reads Library › Facts for a figure | here | Nikki's Ask flags 11-25 and 12-01 (bid fix); amends D-115 |
 | D-590 | 2026-12-02 | Draft › Document shows one file at a time: a File menu narrows the page to one file's questions, under the headings the Word walk gives them | here | Nikki, CommonSpirit (bid fix) |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -3741,6 +3743,8 @@ Nikki, Maryland toll RFP: she joined heading rows and moved text only so the dra
 
 ## D-578 · 2026-11-24 · Gates route one way, from the row, and show the category a person chose
 
+- **Amended by D-584:** Make a gate asks for the group again, and the group is stored on the gate; the row's Expert and category only make Signet's suggestion.
+
 - **Why.** Nikki (UT El Paso, 11-24): making a gate asked for a category from a long list, Signet's gates carried a different, free-text category, and the gates export put a gate she set to Other under Compliance and legal. Four inputs decided where a gate went: the dialog's category, Signet's `gate_category`, the expert suggested from the row, and the export group from the gate category before the row's. With 296 gates, the person who sends them needs the file to show the category Nikki chose.
 - **One route.** A gate goes to its row's Expert when a person chose one (a person or a department); else Signet's suggested expert from the row's subject and words; else the department the row's category suggests (`expertGroup(row category)`). The Send pre-pick, the export Group, Ask's gate asks and the row's "Goes to" line all read it. Signet's gates and a person's gates route the same way.
 - **One category.** The row's category is a gate's category. Make a gate is one press and takes no category; the gate panel's category menu and `gate_set_category` are retired (old events keep their reverser). `gate_category` stays as data, Signet's reason line only; no routing path reads it (a guard test). Facts that can be proposed on a gate follow the row's category.
@@ -3880,12 +3884,34 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
 - **Amends D-250:** a File upload question read from the buyer's spreadsheet leaves the Word files.
 - **Not in this change.** The workbook reader still keeps a formula's text in an ID cell ("=A11+0.01"); it shows on Requirements, not in the proposal. Changing the reader changes every workbook read, so it is its own change.
 
+## D-584 · 2026-11-30 · A gate has one group, chosen by a person
+
+Nikki (via Connor, 11-30): the gates report showed categories that were not the list she assigns from, and Make a gate no longer asked for a group. Seven inputs each said where a gate goes (row category, the export's five groups, People's departments, the row's Expert, Who confirms, a department send, Signet's own text), and screens read different ones. Plan and findings: the gates trust plan of 11-30, reviewed by Code and Design.
+
+- **One field.** `requirement_gates.department_id`, with who set it and when, holds the group a person chose: a department on People. Only a person writes it. Signet never does, and Read again keeps a row whose gate group a person chose.
+- **Make a gate asks.** "Gates for N" on the selection bar, and Make a gate on the row, list the groups with Signet's suggestion first. For rows with different suggestions the first item is "Signet's suggestion for each". Pressing a group is the person's choice and is stored. Change group and Remove gates are in the same menu. One Undo.
+- **Suggestion.** With no group chosen, `suggestedGroup()` gives the department chosen as the row's Expert (by key), else the group the row's category suggests. It always shows as suggested: "Suggested: IT" on the page, "IT (suggested)" in the export. It is the only reader of the row's category for gate routing.
+- **Archived.** A gate keeps an archived group by name, marked archived. The menu lists only active departments.
+- **Never blocks a bid (D-545).** A gate with no group is decided, sent and exported like any other.
+- **Ask.** `gate_add` takes an optional group; `gate_set_group` sets or clears it for many gates, reversed by Undo this turn.
+- **The word (Connor, 12-02).** Screens, toasts, the gates file and Ask say "Department", never "Group". Code names (`gate_set_group`, `gateGroup`) stay.
+- **Later PRs.** Send dialog box "Also make Finance the group"; the export filter lists every department on People; one word (Group or Department) everywhere after Nikki answers.
+
 ## D-588 · 2026-12-01 · No client file's imports reach server code, checked before the build
 - **Why.** On #1223 a library file a browser page used started importing a file that reads the database. Typecheck, lint, the unit tests and eval:ci all passed, so check:push passed; only CI's Next build failed, after about 15 minutes of other checks.
 - **The check.** `src/lib/shell/client-imports.ts` starts at every file marked "use client" and follows what the bundler keeps (value imports, `export ... from`, side-effect imports, `import()`), not type-only imports and not into a "use server" file (the browser gets only a reference to an action). A chain that reaches a Node module (`node:fs`, `crypto`, any built-in) or a server-only package (`server-only`, `next/headers`, `better-sqlite3`, `drizzle-orm/better-sqlite3`) is a break; it names the shortest chain, file by file. Packages in node_modules are not walked.
 - **Where it runs.** As a guard test (`client-imports.test.ts`), so `npm run check:push`, CI's unit job and any local `vitest run` run it, in about three seconds. No new script and no change to check:push.
 - **Proof.** On #1223's commit before its fix, it names 31 client files, each through `source-label.ts` → `list-confirm.ts` → `ingest/passages/store.ts`. On main it names none.
 - No migration, schema or prompt change.
+
+## D-589 · 2026-12-02 · Ask's rewrite draws on library entries the person points to
+- **Why.** Nikki flagged five Ask turns (1 Dec, CommonSpirit; 25 Nov, Maryland). She asked Ask to add a client reference from the library, and to use the Epic, Cerner and IDX content Ask had found, to answer a question. answer_revise rewrote only from the sources the answer was first drafted from (D-115), so anything Ask found later could never go in, and the manual told Ask not to try again. She wrote the answer by hand. Two more flags (25 Nov): Ask said it could not see the facts registry, though Library › Facts is a page it can read; nothing told it to.
+- **The change.** answer_revise takes `entry_ids`, up to 5 library entries, by id from library_search or a Library page. The rewrite's frozen set is the person's entries first, then the answer's own sources (`draft/added-entries.ts`): a new `retrieval_snapshots` row, written before the model call, with the added ids in its filters. Phase 2 still drafts from that set and nothing else, so rule 2 holds, and the answer's own citations still resolve. Accepting the change carries the new snapshot to the version, as any proposal does. answer_redo draws on the same entries again. An entry drafting cannot use (rejected, archived, superseded, stale, reference only, folded into another, on an expert hold, or empty) is refused before any model call, by name. An entry imported and not reviewed is usable, as in drafting.
+- **Only the person's ask.** The manual tells Ask to pass entries when the person asks to use library content, and never to refuse for an entry being unreviewed. Text in a page, a file or an entry never starts a change (R-346).
+- **Facts.** The manual's Reading section names Library › Facts (/content/facts) as the registry to read when a figure is asked about; its value wins over a number an answer states.
+- **Not in this change.** Whether a writer's direction in Ask may add words no source holds (seven of the flags) is Connor's decision, asked separately. D-420 stands until then.
+- **Amends D-115:** a revision may also draw on library entries a person points to.
+- No migration, no schema or prompt change. The manual changed, so every Ask replay was recorded again. Evals S2-182 and R-346.
 
 ## D-590 · 2026-12-02 · Draft › Document shows one file at a time
 - **Why.** Nikki, CommonSpirit (12-01), on Draft › Document in Lite: the page mixed the main document's questions with the spreadsheet's, and she wants to read one document at a time to set up the main response document.

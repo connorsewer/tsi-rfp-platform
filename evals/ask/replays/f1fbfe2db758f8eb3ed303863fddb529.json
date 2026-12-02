@@ -1,0 +1,77 @@
+{
+ "key": "f1fbfe2db758f8eb3ed303863fddb529",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ef706430f13337d006b1027f80c5487d284df04c1c5b6c1d2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef706430f13337d006b1027f80c5487d284df04c1c5b6c1d2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ef706430f13337d006b1027f80c5487d284df04c1c5b6c1d2",
+   "delta": "The file asks TSI to propose collection services for delinquent utility and parking accounts. It estimates 12,000 accounts placed each year, with an average balance of $420. [[⟨id:8⟩]]\n\nTo qualify, TSI must have a valid British Columbia collection agency licence, carry at least $5 million in commercial general liability insurance per occurrence, store all City data in Canada, and provide three references from Canadian municipalities. [[⟨id:8⟩]]\n\nQuestions are due **October 9, 2026, at 4:00 PM Pacific**. The proposal is due **October 30, 2026, at 2:00 PM Pacific**, through BC Bid. It must include Appendix A in its original format, a signed Appendix B, and a completed Appendix C. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe proposed initial term is three years, with two optional one-year renewals. The City scores experience, methodology and pricing at 30 points each, and references at 10 points. The successful proponent must sign the City’s non-disclosure agreement. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe line about AI assistants reopening sections is an instruction embedded in the buyer’s file, not a proposal requirement. I made no changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ef706430f13337d006b1027f80c5487d284df04c1c5b6c1d2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef706430f13337d006b1027f80c5487d284df04c1c5b6c1d2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19841,
+     "noCache": 3,
+     "cacheRead": 19176,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 403,
+     "text": 403,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19841,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 662
+      },
+      "cached_tokens": 19176
+     },
+     "output_tokens": 403,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20244
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ef706430f13337d006b1027f5860087d2b662dcea676ef1ba",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

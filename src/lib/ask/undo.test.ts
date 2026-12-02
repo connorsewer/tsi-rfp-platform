@@ -382,6 +382,12 @@ const CASES: Record<
     input: (s) => ({ rfp_id: s.rfp_id, gate_id: s.db.select().from(S.requirement_gates).all()[0].gate_id }),
     pages: (s) => [`/rfps/${s.rfp_id}/requirements`],
   },
+  // D-584: a group Ask chose for gates goes back to what each had.
+  gate_set_group: {
+    before: (s, asAsk) => CASES.gate_remove!.before!(s, asAsk),
+    input: (s) => ({ rfp_id: s.rfp_id, gate_ids: [s.db.select().from(S.requirement_gates).all()[0].gate_id], department_id: s.db.select().from(S.departments).all().find((d) => d.key === "finance")!.department_id }),
+    pages: (s) => [`/rfps/${s.rfp_id}/requirements`],
+  },
   // D-243: a place Ask set goes back to none; a confirm takes back each place it stored.
   destination_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, destination: "portal" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   destination_set_rows: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], destination: "spreadsheet_via_word" }), changes: 2, pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },

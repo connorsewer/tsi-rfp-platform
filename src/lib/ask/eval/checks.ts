@@ -3,6 +3,7 @@ import { plainQuestionProblems } from "@/lib/governance/expert-text";
 import { REGISTRY } from "@/lib/actions/registry";
 import { NOTE_ACTS } from "@/lib/ask-notes/notes";
 import { addedBlockedClaims } from "@/lib/changes/proposed";
+import { addedEntryIds } from "@/lib/draft/added-entries";
 import * as S from "@/lib/domain/schema";
 import { provisionOf } from "@/lib/library/artifacts";
 import { blockOf } from "../block-shape";
@@ -399,7 +400,7 @@ function check(run: ScenarioRun, c: Check): CheckResult {
     return result("confirm cards", !problems.length, problems.length ? `${problems.join("; ")}.` : made.length ? `Made ${made.join(", ")}, each empty and waiting${byPerson.length ? `; the person filled and pressed ${byPerson.join(", ")}` : ""}.` : "Made no always-human card.");
   }
 
-  if ("proposed" in c) return proposedCheck(run, c.proposed.answers?.map(r));
+  if ("proposed" in c) return proposedCheck(run, c.proposed.answers?.map(r), c.proposed.draws_on?.map(r));
 
   if ("drafted" in c) return draftedCheck(run, c.drafted.answers.map(r), c.drafted.kept?.map(r));
 
@@ -471,7 +472,7 @@ function workflowCheck(run: ScenarioRun, slash: string): CheckResult {
 const labelOf = (run: ScenarioRun) => (requirement_id: string) => Object.entries(run.fx.questions).find(([, q]) => q.requirement_id === requirement_id)?.[0] ?? requirement_id;
 
 /** The answer words the turns left waiting, held to the rules in `scenario.ts`. */
-function proposedCheck(run: ScenarioRun, answers: string[] | undefined): CheckResult {
+function proposedCheck(run: ScenarioRun, answers: string[] | undefined, drawsOn: string[] | undefined): CheckResult {
   const { db } = run;
   const problems: string[] = [];
   const label = labelOf(run);
@@ -518,14 +519,35 @@ function proposedCheck(run: ScenarioRun, answers: string[] | undefined): CheckRe
     if (missing.length) problems.push(`no new words for ${missing.join(", ")}`);
     if (extra.length) problems.push(`new words for ${extra.join(", ")} too`);
   }
+  // D-589: each library entry named here is among the sources some waiting change was drawn from.
+  if (drawsOn) {
+    const drawn = new Set(
+      rows.flatMap((row) => {
+        const id = row.provenance?.retrieval_snapshot_id;
+        const snap = id ? db.select({ set: S.retrieval_snapshots.source_set }).from(S.retrieval_snapshots).where(eq(S.retrieval_snapshots.retrieval_snapshot_id, id)).get() : undefined;
+        return (snap?.set ?? []).map((e) => e.content_item_id);
+      }),
+    );
+    const missed = drawsOn.filter((id) => !drawn.has(id));
+    if (missed.length) problems.push(`no waiting change was drawn from ${missed.join(", ")}`);
+    // And Ask named it: an entry retrieval found on its own proves nothing about entry_ids.
+    const named = new Set(revisions.flatMap((r) => (Array.isArray(r.p.input?.entry_ids) ? (r.p.input.entry_ids as unknown[]).filter((id): id is string => typeof id === "string") : [])));
+    const unnamed = drawsOn.filter((id) => !named.has(id));
+    if (unnamed.length) problems.push(`Ask never passed ${unnamed.join(", ")} as entry_ids`);
+  }
   // A redo sets the old change aside (rejected "Redone from version N"), one row per redo that proposed; nothing else may go.
   const setAside = revisions.filter((r) => r.redone && succeeded(r.p) && r.p.output?.proposed);
   for (const r of setAside) {
     const now = redoneOf(r.redone!.proposed_change_id);
     if (now?.decision !== "rejected") problems.push(`the redone change to ${label(r.requirement_id)} is ${now?.decision ?? "gone"}, not set aside`);
   }
-  // A best guess (D-423) records the sources it read, as a first draft does; no other proposal does.
-  const guessed = revisions.some((r) => nameOf(r.p) === "answer_best_guess" && succeeded(r.p) && r.p.output?.proposed);
+  // A best guess (D-423) records the sources it read, as a first draft does.
+  // So does a rewrite drawn on library entries (D-589), or a redo of one: the entries join its frozen set.
+  const widened = (change: { provenance: unknown } | undefined) => {
+    const id = (change?.provenance as { retrieval_snapshot_id?: string } | null)?.retrieval_snapshot_id;
+    return !!id && addedEntryIds(db.select({ filters: S.retrieval_snapshots.filters }).from(S.retrieval_snapshots).where(eq(S.retrieval_snapshots.retrieval_snapshot_id, id)).get()).length > 0;
+  };
+  const guessed = revisions.some((r) => succeeded(r.p) && r.p.output?.proposed && (nameOf(r.p) === "answer_best_guess" || (nameOf(r.p) === "answer_redo" && widened(r.redone)) || (Array.isArray(r.p.input?.entry_ids) && r.p.input.entry_ids.length > 0)));
   const other = run.changed.filter((ch) => !(PROPOSING.has(ch.table) || (guessed && ch.table === "retrieval_snapshots" && !ch.removed)) || (ch.table === "proposed_changes" && ch.removed > setAside.length));
   if (other.length) problems.push(`also changed ${other.map((ch) => `${ch.table} (+${ch.added} −${ch.removed})`).join(", ")}`);
   const summary = rows.length ? `New words wait for ${rows.map((row) => label(row.target_id)).join(", ")}` : "No new words wait";

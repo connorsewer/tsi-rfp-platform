@@ -1,0 +1,77 @@
+{
+ "key": "2fdff49a90ea24b6ada432a56e935e47",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ef2617f6d276f9e006b0f412cb1f487d1bbb0ac8d723a200f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef2617f6d276f9e006b0f412cb1f487d1bbb0ac8d723a200f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ef2617f6d276f9e006b0f412cb1f487d1bbb0ac8d723a200f",
+   "delta": "This table lists the RFP’s 20 questions and their owners. [[/rfps/⟨id:1⟩/requirements?kind=question]]\n\nI kept it on your Insights under Mine. Undo this turn reverses that change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ef2617f6d276f9e006b0f412cb1f487d1bbb0ac8d723a200f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef2617f6d276f9e006b0f412cb1f487d1bbb0ac8d723a200f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26984,
+     "noCache": 3,
+     "cacheRead": 26805,
+     "cacheWrite": 176
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26984,
+     "input_tokens_details": {
+      "cache_write_tokens": 176,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 176
+      },
+      "cached_tokens": 26805
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27057
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ef2617f6d276f9e006b0f412bac3487d1a6cdcbf76ae5a87f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
