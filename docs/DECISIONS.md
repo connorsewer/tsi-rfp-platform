@@ -3888,6 +3888,7 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
 - **Ask.** Ask's Document view lists the files, and reads `?file=`, only when there is more than one file, so a one-file RFP reads as before.
 - **Later.** When an RFP has more than one response document (D-573 stage 5), the page picks a document instead; this menu is the place for it.
 - No migration, schema, enum or prompt change.
+
 ## D-592 · 2026-12-02 · A form table's labels are one question each, with the cell beside them
 - **Why.** Joana (2 Dec, CommonSpirit, Vendor Questions_Nov.26.xlsx): the vendor profile table on "Vendor Info & Instructions" puts two label and answer pairs on each row (label in A, answer in B, label in C, answer in D). Signet read each row as one question joining both labels, and gave it the cell in the same row of the other sheet ("Vendor Questions & Answers" D12 to D15). Her filled B12:B15 and D12:D15 came back as "Typed outside the answers".
 - **Form pairs.** `sheetForm` (`ingest/text/xlsx-form.ts`) finds a form table: rows next to each other where every word is a label or the buyer's placeholder ("[Vendor to Fill]", "<insert>", "____") in the cell to its right, sharing their label columns, with two or more labels side by side, or every answer cell marked. A questionnaire's "question | empty answer" rows are not a form, so `sheetLayout` reads them as before.
