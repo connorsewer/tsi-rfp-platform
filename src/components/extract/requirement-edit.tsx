@@ -31,7 +31,7 @@ import { MoveDialog, type MovePreviewAct } from "./move-dialog";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 
-type Act = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; gate_id?: string; reopened?: boolean }>;
+type Act = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; gate_id?: string; reopened?: boolean; batch?: string }>;
 
 /** Several requirements' kind set back in one press: one act per kind they had before, since each act sets one kind. */
 async function kindsBack(rfpId: string, rows: ReadonlyArray<{ id: string; kind: string; heading_level: number | null }>, change: Act): Promise<{ ok: boolean; message: string }> {
@@ -587,7 +587,7 @@ type PickedRow = { id: string; kind: string; heading_level: number | null; manda
  * Heading 1 to 4, and (D-306) "How required" Mandatory to Unknown. Each change offers Undo on its toast. A refusal or a
  * partial change comes back as a toast in a sentence. On a phone both lists share one bottom sheet (D-287).
  */
-export function MarkPicked({ rfpId, rows, change, setLevels, setCategories, onDone }: { rfpId: string; rows: PickedRow[]; change: Act; setLevels?: Act; setCategories?: Act; onDone: () => void }) {
+export function MarkPicked({ rfpId, rows, change, unmark, setLevels, setCategories, onDone }: { rfpId: string; rows: PickedRow[]; change: Act; unmark?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>; setLevels?: Act; setCategories?: Act; onDone: () => void }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const { offer } = useUndo();
@@ -610,9 +610,16 @@ export function MarkPicked({ rfpId, rows, change, setLevels, setCategories, onDo
     fd.set("requirement_ids", rows.map((r) => r.id).join(","));
     fd.set("kind", kind);
     fd.set("heading_level", level);
-    // Undo puts back the rows this press could change: the ones not already the kind picked.
+    // D-587: a heading level picked here is the person's, so the Word files keep it.
+    if (kind === "heading") fd.set("level_chosen", "1");
+    // Undo puts back the rows this press could change: the ones not already the kind picked. With the press's own id it
+    // puts back each row exactly, the level's mark too.
     const before = rows.filter((r) => r.kind !== kind || (kind === "heading" && String(r.heading_level ?? 1) !== level));
-    start(async () => finish(await change(rfpId, fd), before.length ? () => kindsBack(rfpId, before, change) : null));
+    start(async () => {
+      const r = await change(rfpId, fd);
+      const batch = r.batch;
+      finish(r, unmark && batch ? () => unmark(rfpId, batch) : before.length ? () => kindsBack(rfpId, before, change) : null);
+    });
   };
   const setLevel = (level: string) => {
     if (pending || !setLevels) return;

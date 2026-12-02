@@ -9,6 +9,7 @@ import { labelFixer } from "@/lib/rfp/source-label";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { confirmAddsGate, sectionGates } from "./expert-document";
 import { isReplaced, replacedIds } from "@/lib/ingest/replaces";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * D-270. What "Send to an expert…" needs to say, before anything is sent, for any file or heading on
@@ -61,6 +62,7 @@ export function sendTargets(db: Db, rfp_id: string, now: Date = new Date()): Sen
   const files = fileOfRows(db, rfp_id, all);
   const paths = headingPaths(all);
   const fix = labelFixer(db, rfp_id);
+  const named = rowNamer(db, rfp_id);
   const roster = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).all();
   const names = new Map(roster.map((p) => [p.id, p.name] as const));
   // As planDocumentSend reads it: boilerplate a person made a gate is asked too (D-284).
@@ -87,7 +89,7 @@ export function sendTargets(db: Db, rfp_id: string, now: Date = new Date()): Sen
     const owner = r.kind !== "question" && r.expert_person_id ? { id: r.expert_person_id, name: names.get(r.expert_person_id) ?? "someone else" } : null;
     items.push({
       id: r.requirement_id,
-      label: fix(r.source_label) ?? `#${r.ordinal + 1}`,
+      label: named(r),
       kind: g || r.kind === "instruction" ? "gate" : "question",
       owner,
       out_to: out.get(r.requirement_id) ?? [],

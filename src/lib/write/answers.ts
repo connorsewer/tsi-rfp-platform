@@ -20,6 +20,7 @@ import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./an
 import { boxesOf } from "./checkbox-options";
 import { costLabel, markChoices } from "@/lib/export/sheet-mark-words";
 import { peopleNames } from "@/lib/people/roster";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * WO-UI-07. One read for Write › Answers: the list rows with their latest state,
@@ -108,6 +109,7 @@ export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks:
   }
   const roster = peopleNames(db);
   const fix = labelFixer(db, rfpId);
+  const named = rowNamer(db, rfpId);
   const outline = outlineFor(db, rfpId);
   // D-480: a slot is filled by the same rule every count reads (a File upload, or a buyer form sent there, with its exhibit tied).
   const filled = new Set(questionStates(db, rfpId).filter((s) => s.slotFilled).map((s) => s.requirement_id));
@@ -116,7 +118,7 @@ export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks:
     const d = latest.get(q.requirement_id);
     return {
       requirement_id: q.requirement_id,
-      label: fix(q.source_label) ?? `#${q.ordinal + 1}`,
+      label: named(q),
       text: rowsAsWords(q.requirement_text),
       section: outline.section(q),
       subsection: outline.subsection(q),
@@ -172,7 +174,7 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
   return {
     requirement: {
       requirement_id: q.requirement_id,
-      label: labelFixer(db, rfpId)(q.source_label) ?? `#${q.ordinal + 1}`,
+      label: rowNamer(db, rfpId)(q),
       text: rowsAsWords(q.requirement_text),
       response_type: q.response_type,
       // D-333: on a Checkbox question, its boxes and which TSI marks.

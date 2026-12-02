@@ -20,8 +20,25 @@ type Baseline = Record<string, Record<string, number>>;
 const baseline = (): Baseline => (fs.existsSync(BASELINE) ? (JSON.parse(fs.readFileSync(BASELINE, "utf8")) as { routes: Baseline }).routes : {});
 const seenFile = () => path.join(process.env.E2E_DIR!, "axe-seen.json");
 
-/** Reads the page with axe once it shows `ready` (a landmark or heading), and holds it to the baseline. */
+/**
+ * Waits until nothing is fading or moving: no popup in its first or last frame (Base UI's
+ * data-starting-style / data-ending-style) and no finite animation or transition running on the clock. Endless
+ * ones (a spinner) and scroll-driven ones (the scroll fades, which follow the scroll, not time)
+ * do not hold it. Axe reads colours as drawn, so a dialog part-way through its fade
+ * reads as low contrast (app.spec.ts's retention warning flaked that way).
+ */
+async function stillness(page: Page) {
+  const still = () =>
+    !document.querySelector("[data-starting-style],[data-ending-style]") &&
+    document.getAnimations().every((a) => a.playState !== "running" || a.timeline !== document.timeline || a.effect?.getComputedTiming().endTime === Infinity);
+  await page.waitForFunction(still, undefined, { timeout: 10_000 }).catch((e: Error) => {
+    throw new Error(`The page kept moving for 10 s: a popup or a timed animation never finished. ${e.message}`);
+  });
+}
+
+/** Reads the page with axe once it shows `ready` (a landmark or heading) and has stopped moving, and holds it to the baseline. */
 export async function checkA11y(page: Page, route: string, testInfo: TestInfo) {
+  await stillness(page);
   const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
   const counts: Record<string, number> = {};
   for (const v of results.violations) counts[v.id] = v.nodes.length;
