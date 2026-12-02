@@ -146,6 +146,8 @@ export function DocumentView({
   const [fileParam, setFile] = useQueryState("file");
   const file = chosenFile(files, fileParam);
   const page = useMemo(() => (file ? sectionsOfFile(sections, file) : sections), [sections, file]);
+  // A section's hand-off (Mark ready, its count of answers left, Approve its clean answers) is the whole section's, whichever file shows.
+  const whole = useMemo(() => new Map(sections.map((s) => [anchor(s), s] as const)), [sections]);
   const markMap = useMemo(() => new Map(Object.entries(marks ?? {})), [marks]);
   const counts = useMemo(() => {
     if (!file) return markCounts(markMap);
@@ -313,7 +315,7 @@ export function DocumentView({
                     {s.title}
                     {!print && <PrintTag print={s.print} />}
                   </h2>
-                  {!print && s.requirement_id && <SectionHandOff rfpId={rfpId} section={s} canWrite={canWrite} clean={approve ? cleanIn(s) : 0} />}
+                  {!print && s.requirement_id && <SectionHandOff rfpId={rfpId} section={whole.get(anchor(s)) ?? s} canWrite={canWrite} clean={approve ? cleanIn(whole.get(anchor(s)) ?? s) : 0} />}
                 </div>
               )}
               {!print && out[s.requirement_id ?? "opening"] && (
