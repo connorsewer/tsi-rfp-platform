@@ -306,4 +306,16 @@ describe("a rewrite drawn on library entries the person points to (D-589)", () =
     expect(r).toMatchObject({ proposed: { label: "3.2" } });
     expect(read(drafter.calls.at(-1)!.input)[0]).toBe(epic.content_item_id);
   });
+
+  it("redoes without an entry that can no longer be used, rather than refusing", async () => {
+    const { db, rfp_id, requirement_id, rows, versions, drafter } = await seed([`${V1} ${EPIC}`, "Redrawn."]);
+    asWren(db);
+    const epic = later(db);
+    await runAction(REGISTRY.answer_revise, wren, { rfp_id, requirement_id, note: "Add the Epic content.", entry_ids: [epic.content_item_id] }, { db, gateway: drafter.gateway });
+    db.update(content_items).set({ trust_status: "stale" }).where(eq(content_items.content_item_id, epic.content_item_id)).run();
+    editResponse(db, { response_item_id: versions()[0].response_item_id, response_text: `# Security\n\n${V1}`, actor_id: "wren.okafor" });
+    const r = await runAction(REGISTRY.answer_redo, wren, { rfp_id, change_id: rows()[0].proposed_change_id }, { db, gateway: drafter.gateway });
+    expect(r).toMatchObject({ proposed: { label: "3.2" } });
+    expect(read(drafter.calls.at(-1)!.input)).not.toContain(epic.content_item_id);
+  });
 });

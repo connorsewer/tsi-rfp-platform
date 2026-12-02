@@ -3,6 +3,7 @@ import { plainQuestionProblems } from "@/lib/governance/expert-text";
 import { REGISTRY } from "@/lib/actions/registry";
 import { NOTE_ACTS } from "@/lib/ask-notes/notes";
 import { addedBlockedClaims } from "@/lib/changes/proposed";
+import { addedEntryIds } from "@/lib/draft/added-entries";
 import * as S from "@/lib/domain/schema";
 import { provisionOf } from "@/lib/library/artifacts";
 import { blockOf } from "../block-shape";
@@ -529,6 +530,10 @@ function proposedCheck(run: ScenarioRun, answers: string[] | undefined, drawsOn:
     );
     const missed = drawsOn.filter((id) => !drawn.has(id));
     if (missed.length) problems.push(`no waiting change was drawn from ${missed.join(", ")}`);
+    // And Ask named it: an entry retrieval found on its own proves nothing about entry_ids.
+    const named = new Set(revisions.flatMap((r) => (Array.isArray(r.p.input?.entry_ids) ? (r.p.input.entry_ids as unknown[]).filter((id): id is string => typeof id === "string") : [])));
+    const unnamed = drawsOn.filter((id) => !named.has(id));
+    if (unnamed.length) problems.push(`Ask never passed ${unnamed.join(", ")} as entry_ids`);
   }
   // A redo sets the old change aside (rejected "Redone from version N"), one row per redo that proposed; nothing else may go.
   const setAside = revisions.filter((r) => r.redone && succeeded(r.p) && r.p.output?.proposed);
@@ -538,7 +543,11 @@ function proposedCheck(run: ScenarioRun, answers: string[] | undefined, drawsOn:
   }
   // A best guess (D-423) records the sources it read, as a first draft does.
   // So does a rewrite drawn on library entries (D-589), or a redo of one: the entries join its frozen set.
-  const guessed = revisions.some((r) => succeeded(r.p) && r.p.output?.proposed && (nameOf(r.p) === "answer_best_guess" || nameOf(r.p) === "answer_redo" || (Array.isArray(r.p.input?.entry_ids) && r.p.input.entry_ids.length > 0)));
+  const widened = (change: { provenance: unknown } | undefined) => {
+    const id = (change?.provenance as { retrieval_snapshot_id?: string } | null)?.retrieval_snapshot_id;
+    return !!id && addedEntryIds(db.select({ filters: S.retrieval_snapshots.filters }).from(S.retrieval_snapshots).where(eq(S.retrieval_snapshots.retrieval_snapshot_id, id)).get()).length > 0;
+  };
+  const guessed = revisions.some((r) => succeeded(r.p) && r.p.output?.proposed && (nameOf(r.p) === "answer_best_guess" || (nameOf(r.p) === "answer_redo" && widened(r.redone)) || (Array.isArray(r.p.input?.entry_ids) && r.p.input.entry_ids.length > 0)));
   const other = run.changed.filter((ch) => !(PROPOSING.has(ch.table) || (guessed && ch.table === "retrieval_snapshots" && !ch.removed)) || (ch.table === "proposed_changes" && ch.removed > setAside.length));
   if (other.length) problems.push(`also changed ${other.map((ch) => `${ch.table} (+${ch.added} −${ch.removed})`).join(", ")}`);
   const summary = rows.length ? `New words wait for ${rows.map((row) => label(row.target_id)).join(", ")}` : "No new words wait";

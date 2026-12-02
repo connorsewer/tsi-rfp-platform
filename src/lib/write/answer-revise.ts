@@ -99,7 +99,7 @@ export async function reviseAnswer(db: Db, principal: Principal, input: ReviseIn
   if (waiting.fresh.length) return left(LEFT.waiting);
 
   // D-589: an entry drafting can't use is the caller's to fix, before any model call.
-  const entries = input.entry_ids?.length ? addedEntries(db, input.entry_ids) : null;
+  const entries = input.entry_ids?.length ? addedEntries(db, input.rfp_id, input.entry_ids) : null;
   if (entries && !entries.ok) return refuse("invalid_input", entries.why);
   const asked = noteFor(db, principal, input.note);
   if (!asked) return refuse("invalid_input", "Say what to change in the answer.");

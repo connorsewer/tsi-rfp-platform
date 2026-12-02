@@ -362,7 +362,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       })
     ).snapshot;
   // D-589: a rewrite also draws on the library entries a person pointed to, frozen with the answer's own sources.
-  const added = input.revise?.entries?.length ? addedEntries(db, input.revise.entries) : null;
+  const added = input.revise?.entries?.length ? addedEntries(db, input.rfp_id, input.revise.entries) : null;
   if (added && !added.ok) return { status: "skipped", reason: added.why, ...empty };
   const snapshot = added ? withAddedEntries(db, base, added.items) : base;
   const frozen = frozenSourcesFor(db, snapshot.retrieval_snapshot_id);

@@ -1,8 +1,10 @@
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items } from "@/lib/domain/schema";
+import { content_items, rfp_opportunities } from "@/lib/domain/schema";
+import { COMPANY } from "@/lib/rfp/entity";
 import { createRetrievalSnapshot, type SnapshotRow } from "@/lib/retrieve/snapshot";
-import { UNUSABLE_TRUST, type SearchHit } from "@/lib/retrieve/search";
+import { allowedIds, UNUSABLE_QUALITY, UNUSABLE_TRUST, type SearchHit } from "@/lib/retrieve/search";
+import { libraryScope } from "./library-scope";
 
 /**
  * D-589. A rewrite may draw on library entries a person points to, beside the sources its answer
@@ -20,8 +22,10 @@ type ItemRow = typeof content_items.$inferSelect;
 function unusable(item: ItemRow | undefined): string | null {
   if (!item) return "is not in the library";
   if ((UNUSABLE_TRUST as readonly string[]).includes(item.trust_status)) return `is ${item.trust_status.replace(/_/g, " ")}, so drafting does not use it`;
-  const meta = (item.metadata ?? {}) as { refine?: { duplicate_of?: string }; expert_hold?: unknown };
+  const meta = (item.metadata ?? {}) as { refine?: { duplicate_of?: string; quality?: unknown }; expert_hold?: unknown };
   if (meta.refine?.duplicate_of) return "was folded into another entry; use that one";
+  const quality = Array.isArray(meta.refine?.quality) ? (meta.refine.quality as unknown[]) : [];
+  if (quality.some((q) => (UNUSABLE_QUALITY as readonly unknown[]).includes(q))) return "only points to words kept elsewhere, so drafting does not use it";
   if (meta.expert_hold) return "is held while its owner reads an expert's word on it";
   if (!item.content_text_or_reference.trim()) return "has no words to draw on";
   return null;
@@ -29,15 +33,24 @@ function unusable(item: ItemRow | undefined): string | null {
 
 export type AddedEntries = { ok: true; items: ItemRow[] } | { ok: false; why: string };
 
-/** The entries, in the order given and without repeats, or the first one drafting cannot use and why. */
-export function addedEntries(db: Db, entry_ids: readonly string[]): AddedEntries {
+/**
+ * The entries, in the order given and without repeats, or the first one drafting cannot use and why. An entry
+ * of another TSI company (D-202) is refused as retrieval would leave it out, so a person's pick never puts another
+ * company's words under the bidder's name.
+ */
+export function addedEntries(db: Db, rfp_id: string, entry_ids: readonly string[]): AddedEntries {
   const ids = [...new Set(entry_ids.map((id) => id.trim()).filter(Boolean))];
   if (ids.length > ADDED_ENTRIES_MAX) return { ok: false, why: `Name at most ${ADDED_ENTRIES_MAX} library entries for one rewrite.` };
   const rows = new Map((ids.length ? db.select().from(content_items).where(inArray(content_items.content_item_id, ids)).all() : []).map((r) => [r.content_item_id, r]));
+  const rfp = db.select({ entity: rfp_opportunities.entity, line_of_business: rfp_opportunities.line_of_business }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  const scope = rfp ? libraryScope(rfp) : null;
+  // The company line only: a sister company's entries never, and on a DebtNext or VetVantage bid a shared entry only once read
+  // as neutral. Another line of TSI's own business stays open, since a person chose it; retrieval leaves those out for relevance.
+  const inScope = scope && rows.size ? allowedIds(db, scope.sharedIfNeutral ? { lob: scope.lob, excludeLob: scope.excludeLob, sharedIfNeutral: true } : { excludeLob: scope.excludeLob }) : null;
   const items: ItemRow[] = [];
   for (const id of ids) {
     const item = rows.get(id);
-    const why = unusable(item);
+    const why = unusable(item) ?? (inScope && scope && !inScope.has(id) ? `is not one a ${scope.bidder === "TSI" ? "TSI" : COMPANY[scope.bidder]} bid drafts from` : null);
     if (why) return { ok: false, why: `The library entry ${id} ${why}.` };
     items.push(item!);
   }
