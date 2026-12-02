@@ -5,7 +5,7 @@ import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { transition } from "@/lib/decide/context";
 import { closeRfp, type CloseResult } from "./close";
-import { isDone } from "./lifecycle";
+import { AWAITING_STATES, isDone } from "./lifecycle";
 import { PAST_DEADLINE_CHOICES, type PastDeadlineChoice } from "./past-deadline-choices";
 
 /**
@@ -21,6 +21,16 @@ export function pastDeadline(rfp: { lifecycle_state: string; submission_deadline
   if (isDone(rfp.lifecycle_state) || !rfp.submission_deadline) return false;
   const due = instantMs(rfp.submission_deadline, rfp.submission_timezone);
   return Number.isFinite(due) && due < now.getTime();
+}
+
+/**
+ * D-581: whether the bid's receipt is its next step, by Today's own two tests: marked sent and waiting on the receipt
+ * (AWAITING_STATES, Today's receipt act), or open past its deadline (`pastDeadline`, Today's "Did this go out?"). A
+ * closed, no-bid or withdrawn bid, or one with no deadline, never is. Today's CRM case (D-497) is left out: it needs
+ * the CRM's word, and a bid it names is past nothing yet.
+ */
+export function receiptIsNext(rfp: { lifecycle_state: string; submission_deadline: string | null; submission_timezone?: string | null }, now: Date): boolean {
+  return AWAITING_STATES.has(rfp.lifecycle_state) || pastDeadline(rfp, now);
 }
 
 export function settlePastDeadline(db: Db, input: { rfp_id: string; choice: string; note: string; actor_id: string }, now: Date = new Date()): CloseResult {

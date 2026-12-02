@@ -173,12 +173,15 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Budget at 1280:** List about 320 px, one filter control. The decision form is compact: choices with a description on the selected one only, a Why field, "Records as", the button. One primary. Empty filters (a count of 0) are not drawn.
 
 ### Library: From RFPs · `/content/inbox`
-- **Job:** Decide whether answers written in an RFP, or in a proposal added from the Library (D-254), join the library.
-- **Who, how often:** Nikki, after an RFP is submitted; the person who added a proposal, after adding it.
+- **Job:** Decide whether answers the Library does not have yet join it: answers from bids whose receipt is recorded (D-566), answers experts sent, and answers from a proposal added from the Library (D-254). The page, Help and What is new say who reaches it in one sentence, `FROM_RFPS_SENTENCE` (D-581).
+- **Who, how often:** Nikki, after a bid's receipt is recorded; the person who added a proposal, after adding it.
 - **Primary act:** Edit to add. When a claim blocks it, the blocker is shown first and the press explains; Reject is a ghost act.
 - **Regions, in order:**
-  - Title row: From RFPs, "1 answer to decide", "Compare edits" as the title row's act, and when edits were last compared in the facts line.
-  - One card per RFP or added proposal ("Proposal sent to Denver Health, Oct 1"): band with the name and count, the buyer's question, the checks that block (directly under the question), then the answer in a bounded block, then the acts.
+  - Title row: From RFPs, "1 answer to decide", and when edits were last compared, in the facts line. Acts: More (downloads) only while the page lists something; "Compare edits" always, since it is the act that can fill the page (D-581).
+  - Sent bids to add: bids sent since the Library was seeded with no proposal added and no receipt, each with Add the proposal and Skip (D-566).
+  - Other people's approvals to confirm, facts to update, repeated edits, then one card per RFP or added proposal ("Proposal sent to Denver Health, Oct 1"): band with the name and count, the buyer's question, the checks that block (directly under the question), then the answer in a bounded block, then the acts.
+  - What the Library took from RFPs, with Take back; then the loop's health.
+- **Empty:** Only when nothing above lists anything, sent bids included. "Nothing waiting." When a bid's receipt is its next step (marked sent, or open past its deadline: Today's own tests, `receiptIsNext`) and it has approved answers, the line names the latest due ("… has 2 approved answers that join when its receipt is recorded"), with "Record the receipt" to that bid's Submit page; with several, it counts the rest. With none, the line is the one sentence and there is no act. A closed, no-bid or withdrawn bid, or one with no deadline, is never named (D-581).
 - **Not here:** The trust decision on an entry already in the library is To review. The explainer for the page is one line, or a Tip.
 - **Budget at 1280:** One card per RFP, content width equal to the other tabs. Blockers above the answer, not under it. One secondary and one ghost act per card; no loose line under the card.
 
@@ -194,12 +197,12 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Not here:** The RFP's Draft › Facts registry reads this registry for one RFP ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). Disagreeing library answers are shown by a mark with a link, not stacked inside Value.
 - **Budget at 1280:** Six columns: Source steps aside below 80rem and its word and note go under the fact's name. Value gets the width left after the fixed ones; Proof, Expert, Last checked and Next check are narrow fixed ones. Two lines per row (the name and its source); a date never wraps. "No expert" is not in the count line while it is true of every fact: the line over the rows says it.
 
-### Library: Suggested owners · `/content/owners`
+### Library: Experts · `/content/owners`
 - **Job:** Match entries with no owner to the expert whose topics cover them, and let a writer assign them.
 - **Who, how often:** Nikki, when the library grows or new experts are added.
 - **Primary act:** Assign, per expert group. "Assign all" sits in the By expert band only when there is more than one group. Viewers see the suggestions and one "Only writers" line.
 - **Regions, in order:**
-  - Title row: Suggested owners (the tab says the same), "N entries matched to M experts by topic and line of business".
+  - Title row: "Suggested experts" (the tab says "Experts"), "N entries matched to M experts by topic and line of business".
   - Card "By expert": one line on where matches come from, then a group per expert with its entries and Assign. Empty: the band says why and links to the Library or the expert list.
   - Card "Topics with no expert", only when topics have none: the topic count in the band, each topic a row (link, "N entries"), and "Open the expert list" as a secondary button in the band. Entries with no topic are in the facts line. With no groups and topics listed, the empty "By expert" card is left out.
 - **Not here:** The expert list and subject areas are People's. Each entry's owner is shown on the entry.
