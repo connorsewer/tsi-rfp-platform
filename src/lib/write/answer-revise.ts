@@ -12,6 +12,7 @@ import type { Db } from "@/lib/domain/db";
 import { currentResponse } from "@/lib/domain/latest-version";
 import { ask_turns, proposed_changes, requirements } from "@/lib/domain/schema";
 import { draftingRefusal, openQuestionsFor, type DraftInput, type DraftResult } from "@/lib/draft/draft";
+import { addedEntries } from "@/lib/draft/added-entries";
 import { NOTE_CHARS, personNote, revisionNotes, type RevisionNote } from "@/lib/draft/revise";
 import { clip } from "@/lib/text/clip";
 import { isApprovedStatus } from "@/lib/review/approved";
@@ -40,6 +41,8 @@ export interface ReviseInput {
   rfp_id: string;
   requirement_id: string;
   note: string;
+  /** D-589: library entries the person pointed to, for the rewrite to draw on beside the answer's own sources. */
+  entry_ids?: readonly string[];
 }
 
 const LEFT = {
@@ -95,6 +98,9 @@ export async function reviseAnswer(db: Db, principal: Principal, input: ReviseIn
   const waiting = waitingOn(db, input.requirement_id);
   if (waiting.fresh.length) return left(LEFT.waiting);
 
+  // D-589: an entry drafting can't use is the caller's to fix, before any model call.
+  const entries = input.entry_ids?.length ? addedEntries(db, input.rfp_id, input.entry_ids) : null;
+  if (entries && !entries.ok) return refuse("invalid_input", entries.why);
   const asked = noteFor(db, principal, input.note);
   if (!asked) return refuse("invalid_input", "Say what to change in the answer.");
   const batch_id = principal.turn_id ?? principal.correlation_id;
@@ -107,6 +113,7 @@ export async function reviseAnswer(db: Db, principal: Principal, input: ReviseIn
       correlation_id: batch_id,
       revise: {
         notes: [...revisionNotes(db, input.requirement_id, current), asked],
+        ...(entries ? { entries: entries.items.map((i) => i.content_item_id) } : {}),
         propose: {
           batch_id,
           actor_id: principal.actor_id,

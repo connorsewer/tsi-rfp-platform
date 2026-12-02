@@ -1,0 +1,77 @@
+{
+ "key": "ed30555489d2b0c37a1a74c6ccc49405",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c230e5886d823d2006b102a30cb6087d2af58936bf5412095",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c230e5886d823d2006b102a30cb6087d2af58936bf5412095",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c230e5886d823d2006b102a30cb6087d2af58936bf5412095",
+   "delta": "Use the card below to choose and record your trust decision on **SOC 2 Type II report**. The entry is currently approved. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c230e5886d823d2006b102a30cb6087d2af58936bf5412095",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c230e5886d823d2006b102a30cb6087d2af58936bf5412095",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10402,
+     "noCache": 3,
+     "cacheRead": 10190,
+     "cacheWrite": 209
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10402,
+     "input_tokens_details": {
+      "cache_write_tokens": 209,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 209
+      },
+      "cached_tokens": 10190
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10456
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c230e5886d823d2006b102a2ffc0887d2822e87468cbfaaf9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

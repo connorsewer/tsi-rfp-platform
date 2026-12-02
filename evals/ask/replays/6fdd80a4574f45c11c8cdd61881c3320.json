@@ -1,0 +1,77 @@
+{
+ "key": "6fdd80a4574f45c11c8cdd61881c3320",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04f6f358e603727a006b1027d4a31887d2a2b29533e8a213b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04f6f358e603727a006b1027d4a31887d2a2b29533e8a213b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04f6f358e603727a006b1027d4a31887d2a2b29533e8a213b7",
+   "delta": "The first priorities are the **6 intake items** waiting for decisions and Denver Health’s **overdue pursue decision**. SGI needs an owner and lead before its October 9 draft milestone. Cedar Plains and SGI also have work that could block their sends. [[/today]]\n\nToday lists **19 items needing attention**, **4 waiting on others**, and **11 done**. The lists above show the individual items and who is waiting. [[/today]][[/today?view=waiting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04f6f358e603727a006b1027d4a31887d2a2b29533e8a213b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04f6f358e603727a006b1027d4a31887d2a2b29533e8a213b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10692,
+     "noCache": 3,
+     "cacheRead": 10511,
+     "cacheWrite": 178
+    },
+    "outputTokens": {
+     "total": 104,
+     "text": 104,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10692,
+     "input_tokens_details": {
+      "cache_write_tokens": 178,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 178
+      },
+      "cached_tokens": 10511
+     },
+     "output_tokens": 104,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10796
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04f6f358e603727a006b1027d3e79487d2acb30077dfbcd841",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

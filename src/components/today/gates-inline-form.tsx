@@ -81,7 +81,6 @@ export function GatesInlineForm({
           <div className="flex items-baseline gap-2">
             <h3 id={`${ids}-one`} className={H3}>
               {current.label}
-              <span className="font-normal text-muted-foreground"> · {current.gate.category}</span>
             </h3>
             <span className="ml-auto text-meta text-muted-foreground tabular-nums">
               {index + 1} of {gates.length}

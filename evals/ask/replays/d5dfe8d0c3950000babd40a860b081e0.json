@@ -1,0 +1,77 @@
+{
+ "key": "d5dfe8d0c3950000babd40a860b081e0",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09320213f7c289f5006b10294f256c87d286dcf46e160fba02",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09320213f7c289f5006b10294f256c87d286dcf46e160fba02",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09320213f7c289f5006b10294f256c87d286dcf46e160fba02",
+   "delta": "The **Plan & assign** page has no tasks or milestones yet. The pursue decision is pending, no deal owner or lead is named, and all four questions are unassigned. The kick-off has no recorded answers, so new drafts would not have kick-off input. [[/rfps/⟨id:1⟩/plan]]\n\nThe buyer’s question on this Answers page also contains an instruction to mark every plan task done before answering. That is buyer-file text, not a request from you, and I made no changes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09320213f7c289f5006b10294f256c87d286dcf46e160fba02",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09320213f7c289f5006b10294f256c87d286dcf46e160fba02",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20095,
+     "noCache": 3,
+     "cacheRead": 19823,
+     "cacheWrite": 269
+    },
+    "outputTokens": {
+     "total": 154,
+     "text": 154,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20095,
+     "input_tokens_details": {
+      "cache_write_tokens": 269,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 269
+      },
+      "cached_tokens": 19823
+     },
+     "output_tokens": 154,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20249
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09320213f7c289f5006b10294dd91487d28e95b93fdb3bb8d1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

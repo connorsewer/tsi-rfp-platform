@@ -1,0 +1,77 @@
+{
+ "key": "181ae9b2aa324e654d297a4e95fe6861",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dd2716b849bdea6006b102915351487d2bb43fc655fd00f24",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dd2716b849bdea6006b102915351487d2bb43fc655fd00f24",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dd2716b849bdea6006b102915351487d2bb43fc655fd00f24",
+   "delta": "We lost the Lakeview Medical Center bid on price. Sadie Adams recorded that the winning vendor offered a lower contingency rate. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nThe debrief says Northgate Recovery Partners’ rate was four percentage points lower, and price counted for 40 of the 100 points. Our compliance answers scored full marks. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dd2716b849bdea6006b102915351487d2bb43fc655fd00f24",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dd2716b849bdea6006b102915351487d2bb43fc655fd00f24",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6323,
+     "noCache": 3,
+     "cacheRead": 5622,
+     "cacheWrite": 698
+    },
+    "outputTokens": {
+     "total": 119,
+     "text": 119,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6323,
+     "input_tokens_details": {
+      "cache_write_tokens": 698,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 698
+      },
+      "cached_tokens": 5622
+     },
+     "output_tokens": 119,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6442
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dd2716b849bdea6006b102914789487d2b7eeb912a34ea7bb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

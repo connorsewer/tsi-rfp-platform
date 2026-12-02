@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-12-02", place: "Ask", text: "When you ask Signet to use library content in an answer, such as a reference or a system you name, it now finds the entry and uses it in the new words. You still accept or reject the new words.", topic: "revise", ...writers },
   { date: "2026-12-02", place: "Draft › Document", text: "When the questions come from more than one file, a File menu shows one file at a time, such as the main document or the spreadsheet. The headings stay as they are in the Word response.", topic: "document-file", ...anyone },
   { date: "2026-12-02", place: "Library", text: "From RFPs says in one sentence what it lists: answers from bids whose receipt is recorded, and answers experts sent. When it is empty, it names the bid whose receipt is waiting.", topic: "library-from-rfps", ...writers },
   { date: "2026-12-01", place: "Submit › Export", text: "The review copy moved to a card called For the team, beside the working copy. For the buyer now holds only the files the buyer gets, with the branded proposal first.", topic: "export", ...writers },
@@ -37,6 +38,7 @@ export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-12-01", place: "Requirements", text: "A heading level you set is now the level it has in the Word files, even under a heading with a shorter number. To keep a level that is already right, open the heading and press Save once.", topic: "requirements", ...writers },
   { date: "2026-12-01", place: "Requirements", text: "A File upload question from the buyer's spreadsheet stays out of our Word response. To include it, open it and choose Include it in our Word response.", topic: "requirements", ...writers },
   { date: "2026-12-01", place: "Draft › Proposal", text: "The branded proposal no longer includes a File upload question from the buyer's spreadsheet. A number such as 3.2 in the Word document no longer reads 3.20 because the spreadsheet numbers its rows 3.01, 3.02.", topic: "proposal", ...writers },
+  { date: "2026-11-30", place: "Requirements", text: "Make a gate asks which department answers the gate again, with Signet's suggestion first. Each gate keeps the department you choose, and the gates file you download shows that department.", topic: "make-gate", ...writers },
   { date: "2026-11-30", place: "Draft › Proposal", text: "Font and Smallest text size now say that they change every Word file Signet makes for this RFP, and that they save at once.", topic: "proposal", ...writers },
   { date: "2026-11-30", place: "Start", text: "Start's heading now says what it counts, such as 33 requirements to check, so it does not read like the open count in the header.", href: "/rfps", ...writers },
   { date: "2026-11-30", place: "Requirements", text: "Move… now moves a heading with all the rows under it. Choose After the section to put a section right after another one, at the same level. Before you press Move, it says which rows move and where they go.", topic: "move-rows", ...writers },

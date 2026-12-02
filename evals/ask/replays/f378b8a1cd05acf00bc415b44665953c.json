@@ -1,0 +1,77 @@
+{
+ "key": "f378b8a1cd05acf00bc415b44665953c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d80e678b50f35c4006b102fecbfb887d2ae091485f9008272",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d80e678b50f35c4006b102fecbfb887d2ae091485f9008272",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d80e678b50f35c4006b102fecbfb887d2ae091485f9008272",
+   "delta": "The approval card will let you approve version 1 of answer #46 under your name. It has **not** been approved yet. [[⟨id:2⟩]]\n\nBefore pressing it, please review the flagged guarantee of a 30% increase in first-year recoveries. The check marks that promise red and says the figure is not in the registry. [[⟨id:23⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d80e678b50f35c4006b102fecbfb887d2ae091485f9008272",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d80e678b50f35c4006b102fecbfb887d2ae091485f9008272",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20750,
+     "noCache": 3,
+     "cacheRead": 20486,
+     "cacheWrite": 261
+    },
+    "outputTokens": {
+     "total": 120,
+     "text": 120,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20750,
+     "input_tokens_details": {
+      "cache_write_tokens": 261,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 261
+      },
+      "cached_tokens": 20486
+     },
+     "output_tokens": 120,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20870
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d80e678b50f35c4006b102febae3c87d2b2afe6dbf8b79d0f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

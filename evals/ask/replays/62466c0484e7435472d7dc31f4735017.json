@@ -1,0 +1,83 @@
+{
+ "key": "62466c0484e7435472d7dc31f4735017",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_OGal9SA3YWAj1o85jWZbHMqa",
+   "toolName": "insights_keep_table"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_OGal9SA3YWAj1o85jWZbHMqa",
+   "delta": "{\"call\":\"call_m4qsUuWJSDMP0zVppIRmhkpg\",\"turn_id\":null}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_OGal9SA3YWAj1o85jWZbHMqa"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_OGal9SA3YWAj1o85jWZbHMqa",
+   "toolName": "insights_keep_table",
+   "input": "{\"call\":\"call_m4qsUuWJSDMP0zVppIRmhkpg\",\"turn_id\":null}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0ae8f2b66e2a5b41006b0de9e0a64487d1855ca09481abefe4"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26556,
+     "noCache": 3,
+     "cacheRead": 26284,
+     "cacheWrite": 269
+    },
+    "outputTokens": {
+     "total": 42,
+     "text": 42,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26556,
+     "input_tokens_details": {
+      "cache_write_tokens": 269,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 269
+      },
+      "cached_tokens": 26284
+     },
+     "output_tokens": 42,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26598
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ae8f2b66e2a5b41006b0de9df3c3887d1a73c3877549f737e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
