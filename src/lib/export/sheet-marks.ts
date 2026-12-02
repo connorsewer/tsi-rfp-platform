@@ -3,7 +3,7 @@ import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
 import type { Db } from "@/lib/domain/db";
 import { requirements } from "@/lib/domain/schema";
-import { named } from "@/lib/extract/requirement-previews";
+import { rowNamer } from "@/lib/extract/row-name";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { COST_WORDS, costLabel, costWords, MARK_WORDS, markWord, SHEET_MARKS, type SheetMark, type SlotMarks } from "./sheet-mark-words";
 
@@ -32,6 +32,7 @@ export function marksOf(r: Pick<Requirement, "answer_slot" | "status">): SlotMar
 
 /** The row, when it has the buyer's mark columns; otherwise the words that say why not. */
 export function markRow(db: Db, rfp_id: string, requirement_id: string): Requirement | { refusal: string } {
+  const named = rowNamer(db, rfp_id);
   const r = db.select().from(requirements).where(and(eq(requirements.requirement_id, requirement_id), eq(requirements.rfp_id, rfp_id))).get();
   if (!r) return { refusal: "That question is gone. Reload the page and try again." };
   if (!marksOf(r)) return { refusal: `${named(r)} has no mark columns in the buyer's spreadsheet.` };
@@ -39,16 +40,17 @@ export function markRow(db: Db, rfp_id: string, requirement_id: string): Require
 }
 
 /** The words that say this row's sheet has no column for that mark (a two-mark sheet has no "Yes, partly"); null when it has one. */
-export function missingMark(r: Requirement, m: SlotMarks, mark: SheetMark): string | null {
-  return m[mark] ? null : `The buyer's spreadsheet has no ${MARK_WORDS[mark]} column for ${named(r)}.`;
+export function missingMark(name: string, m: SlotMarks, mark: SheetMark): string | null {
+  return m[mark] ? null : `The buyer's spreadsheet has no ${MARK_WORDS[mark]} column for ${name}.`;
 }
 
 /** A person chooses the row's X, or (`mark` null, a person only) takes it off. Exactly one of the three, by the input's type. */
 export function setSheetMark(db: Db, principal: Principal, input: { rfp_id: string; requirement_id: string; mark: SheetMark | null }): Said {
+  const named = rowNamer(db, input.rfp_id);
   const r = markRow(db, input.rfp_id, input.requirement_id);
   if ("refusal" in r) return { ok: false, message: r.refusal };
   const m = marksOf(r)!;
-  const gone = input.mark && missingMark(r, m, input.mark);
+  const gone = input.mark && missingMark(named(r), m, input.mark);
   if (gone) return { ok: false, message: gone };
   if (r.sheet_mark === input.mark) return { ok: true, message: input.mark ? `${named(r)} is already marked ${markWord(m, input.mark)}.` : `${named(r)} has no mark.` };
   const at = new Date().toISOString();
@@ -72,6 +74,7 @@ export function setSheetMark(db: Db, principal: Principal, input: { rfp_id: stri
 
 /** A person answers the buyer's Additional cost column, or (`cost` null) takes the answer off so the cell stays empty. */
 export function setSheetCost(db: Db, principal: Principal, input: { rfp_id: string; requirement_id: string; cost: boolean | null }): Said {
+  const named = rowNamer(db, input.rfp_id);
   const r = markRow(db, input.rfp_id, input.requirement_id);
   if ("refusal" in r) return { ok: false, message: r.refusal };
   const m = marksOf(r)!;

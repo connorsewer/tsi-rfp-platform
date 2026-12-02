@@ -33,7 +33,7 @@ Connor's go stays where `AGENTS.md` puts it (live data, rewriting migrations, CR
 
 - **Stale Ask replays on a draft.** Note "key mover: re-record in the slot" (`docs/evals/README.md`).
 - **Pre-existing.** A problem already on `main` that the diff didn't add or make worse. Label it pre-existing, never FIX FIRST; it goes to the thread's follow-up list.
-- Taste with no written rule behind it, renames for their own sake, comment wording the comment guard allows, and gaps DESIGN.md section 8 already lists.
+- Taste with no written rule behind it, renames for their own sake, comment wording and names the comment guard allows (it reads dates and PR numbers in comments, and team, client and buyer names anywhere in `src`, `tests` and `scripts`), and gaps DESIGN.md section 8 already lists.
 - Generated files: `drizzle/meta/`, `evals/**/replays/`, and `package-lock.json` (except an audit-gate advisory).
 
 ## Rounds converge
