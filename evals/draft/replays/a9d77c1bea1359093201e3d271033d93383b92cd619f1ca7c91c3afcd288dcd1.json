@@ -1,0 +1,49 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "a9d77c1bea1359093201e3d271033d93383b92cd619f1ca7c91c3afcd288dcd1",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T17:47:43.519Z",
+  "cost_usd": 0.022962200000000002,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI holds a SOC 2 Type II report [a34f2156-24b3-4006-885a-b6cbd0347b64] and holds PCI DSS 4.0, HIPAA, FISMA and NIST CSF 2.0. A SOC 2 Type II report is not a certification; its current reporting firm is [To confirm: current SOC 2 Type II reporting firm]. The assessing body for PCI DSS 4.0 is [To confirm: current PCI DSS 4.0 assessing body]. HIPAA, FISMA and NIST CSF 2.0 are not certifications issued by certifying bodies.",
+      "claims": [
+        {
+          "claim_text": "TSI holds a SOC 2 Type II report.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI holds PCI DSS 4.0, HIPAA, FISMA and NIST CSF 2.0.",
+          "source_ids": [],
+          "support_class": "approved_internal"
+        },
+        {
+          "claim_text": "A SOC 2 Type II report is not a certification, and HIPAA, FISMA and NIST CSF 2.0 are not certifications issued by certifying bodies.",
+          "source_ids": [],
+          "support_class": "approved_internal"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.65,
+        "requirement_coverage": 0.75,
+        "freshness": 0.5,
+        "promise_risk": 0.1,
+        "overall": 0.65
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm the current report and assessment bodies before submission."
+      ],
+      "open_questions": [
+        "Who is the current reporting firm for TSI’s SOC 2 Type II report?",
+        "Who is the current assessing body for TSI’s PCI DSS 4.0 status?"
+      ]
+    },
+    "failure": null
+  }
+}

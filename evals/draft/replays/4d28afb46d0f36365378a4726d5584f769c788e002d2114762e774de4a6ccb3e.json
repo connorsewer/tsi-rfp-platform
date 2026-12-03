@@ -1,0 +1,39 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "4d28afb46d0f36365378a4726d5584f769c788e002d2114762e774de4a6ccb3e",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T17:47:57.600Z",
+  "cost_usd": 0.009447200000000001,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will charge a percentage of the amount collected for each collection placement category below.\n\n| Primary placements: |  |\n| Secondary placements: |  |\n| Accounts transferred from the current agency: |  |\n| Legal and garnishment: |  |",
+      "claims": [
+        {
+          "claim_text": "TSI will charge a percentage of the amount collected for each collection placement category below.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.3,
+        "requirement_coverage": 0.4,
+        "freshness": 0.5,
+        "promise_risk": 0.1,
+        "overall": 0.4
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Pricing approval"
+      ],
+      "open_questions": [
+        "Confirm the percentage for primary placements.",
+        "Confirm the percentage for secondary placements.",
+        "Confirm the percentage for accounts transferred from the current agency.",
+        "Confirm the percentage for legal and garnishment."
+      ]
+    },
+    "failure": null
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "52a8d23755d740e0fa010d92c77c73ceae620617001d02265b2444718ee4865d",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T17:46:28.998Z",
+  "cost_usd": 0.023087200000000002,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will locate and collect accounts referred by SGI and treat all outstanding accounts equally unless SGI specifies otherwise. TSI develops and implements collection processes around each client’s requirements and portfolio makeup.[450ee2d1-5902-411d-857e-193a5c8ec52f] TSI will apply a consistent recovery process to SGI’s referred accounts, adjusting treatment where SGI specifies a distinction.\n\nTSI combines its collection practices with client requirements.[8ee19888-2b3e-4b2b-943e-f29acbd95d7f] TSI accepts consumer payments by mail, phone and online.[5d79a59f-9549-499e-92e8-0c4681a5d0a6] TSI will use these practices to pursue payment on SGI’s assigned debt. TSI limits access to customer information to associates who need it.[bab5c30e-7767-41ed-9eea-0ed00a0f0b84] TSI will apply that privacy practice throughout SGI’s recovery process.\n\nTSI compares collection results by debt type, balance, account age at placement and prior collection activity.[eval-d424-student-accounts] TSI will use those factors to assess performance on SGI’s accounts. [To confirm: performance level and expected recovery rate for SGI’s assigned debt].",
+      "claims": [
+        {
+          "claim_text": "TSI will locate and collect accounts referred by SGI and treat all outstanding accounts equally unless SGI specifies otherwise.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI develops and implements collection processes around each client’s requirements and portfolio makeup.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply a consistent recovery process to SGI’s referred accounts, adjusting treatment where SGI specifies a distinction.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI combines its collection practices with client requirements.",
+          "source_ids": [
+            "8ee19888-2b3e-4b2b-943e-f29acbd95d7f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI accepts consumer payments by mail, phone and online.",
+          "source_ids": [
+            "5d79a59f-9549-499e-92e8-0c4681a5d0a6"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will use these practices to pursue payment on SGI’s assigned debt.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI limits access to customer information to associates who need it.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply that privacy practice throughout SGI’s recovery process.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI compares collection results by debt type, balance, account age at placement and prior collection activity.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will use those factors to assess performance on SGI’s accounts.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.85,
+        "requirement_coverage": 0.78,
+        "freshness": 0.55,
+        "promise_risk": 0.2,
+        "overall": 0.7
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm the recovery-rate and performance figures applicable to SGI’s assigned debt."
+      ],
+      "open_questions": [
+        "What performance level and expected recovery rate should TSI state for SGI’s assigned debt?",
+        "What additional information does the truncated requirement phrase “Describe ho” request?"
+      ]
+    },
+    "failure": null
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "6c5842bd2baac089ac013099a1183cc7e1eb1ee28e0d5e7015eed87cfd307c81",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T17:47:15.456Z",
+  "cost_usd": 0.019287199999999997,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will respond to customers in a timely manner regarding collection-practice complaints received verbally or in writing, notify SGI and coordinate the transfer of complaints and tickets between our teams. TSI retains debtor correspondence and other documentation pertinent to an account. [993272ea-1d07-4022-9ba1-a603e8142e79] TSI limits access to customer information to personnel who need it for their work. [bab5c30e-7767-41ed-9eea-0ed00a0f0b84] TSI develops client-specific work plans and collection processes based on each client's requirements and portfolio. [450ee2d1-5902-411d-857e-193a5c8ec52f]\n\nFor SGI, TSI will record each verbal or written complaint, review the account and relevant communications, respond to the customer, and document the outcome and any corrective action. TSI will notify SGI of the complaint and provide the customer and account identifiers, date and channel received, complaint description, relevant collection activity, status, assigned party, actions taken, resolution and customer response date. TSI will transfer complaints and tickets to SGI when SGI action is required, receive those transferred by SGI, and track ownership and status through resolution.",
+      "claims": [
+        {
+          "claim_text": "TSI will respond to customers in a timely manner regarding collection-practice complaints received verbally or in writing, notify SGI and coordinate the transfer of complaints and tickets between our teams.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI retains debtor correspondence and other documentation pertinent to an account.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI limits access to customer information to personnel who need it for their work.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI develops client-specific work plans and collection processes based on each client's requirements and portfolio.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "For SGI, TSI will record each verbal or written complaint, review the account and relevant communications, respond to the customer, and document the outcome and any corrective action.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI will notify SGI of the complaint and provide the customer and account identifiers, date and channel received, complaint description, relevant collection activity, status, assigned party, actions taken, resolution and customer response date.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI will transfer complaints and tickets to SGI when SGI action is required, receive those transferred by SGI, and track ownership and status through resolution.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.55,
+        "requirement_coverage": 0.95,
+        "freshness": 0.4,
+        "promise_risk": 0.55,
+        "overall": 0.61
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm the proposed complaint-handling and inter-party transfer workflow with the operational owner."
+      ],
+      "open_questions": [
+        "Confirm TSI's current process for handling verbal and written collection-practice complaints.",
+        "Confirm response and SGI notification timeframes.",
+        "Confirm complaint data elements and the method for transferring complaints and tickets with SGI."
+      ]
+    },
+    "failure": null
+  }
+}

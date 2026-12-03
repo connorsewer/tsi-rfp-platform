@@ -1,0 +1,41 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "04133c658fb6947c227cb9dbedc738d32c1b91bd4e0a40379c4e84b99f5feee0",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T17:46:06.497Z",
+  "cost_usd": 0.0148672,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI is PCI compliant [a34f2156-24b3-4006-885a-b6cbd0347b64]. TSI will assess its Attestation of Compliance to verify compliance with the standards established by the PCI Security Standards Council at an appropriate time before entering into a contract with Saskatchewan Government Insurance.",
+      "claims": [
+        {
+          "claim_text": "TSI is PCI compliant.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will assess its Attestation of Compliance to verify compliance with the standards established by the PCI Security Standards Council at an appropriate time before entering into a contract with Saskatchewan Government Insurance.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.7,
+        "requirement_coverage": 1,
+        "freshness": 0.3,
+        "promise_risk": 0.4,
+        "overall": 0.65
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm current PCI compliance evidence and the Attestation of Compliance assessment process."
+      ],
+      "open_questions": []
+    },
+    "failure": null
+  }
+}

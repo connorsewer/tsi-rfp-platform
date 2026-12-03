@@ -1,0 +1,84 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "866deb0686d950ce845c5b0d856bc89320d29733a8ed5ba7932112059f05a25e",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T17:48:06.866Z",
+  "cost_usd": 0.0182222,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI collects higher-education student accounts at first and second placement and will apply its recovery-rate methodology to Saskatchewan Government Insurance. [eval-d424-student-accounts]\n\n# Higher-Education Student Account Experience\n\nTSI has collected college and university student accounts since 1985, including private student loans and state-funded loans. [eval-d424-student-accounts] TSI will apply that experience to your student-account placements.\n\n# Historical Recovery Rates\n\nFor first-placement student accounts, TSI recovered 24.1% of dollars placed in 2022 and 19.3% in 2023. [eval-d424-student-accounts] For second-placement accounts, TSI recovered 15.2% in 2022 and 10.4% in 2023. [eval-d424-student-accounts]\n\n# Calculation And Performance Factors\n\nTSI calculates recovery rate as gross dollars collected divided by total dollars placed, multiplied by 100, over the first 12 months after placement. [eval-d424-student-accounts] TSI compares results by debt type, balance, account age at placement and prior collection activity. [eval-d424-student-accounts] TSI will use those factors to explain performance across your student-account placements.",
+      "claims": [
+        {
+          "claim_text": "TSI collects higher-education student accounts at first and second placement.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply its recovery-rate methodology to Saskatchewan Government Insurance.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI has collected college and university student accounts since 1985, including private student loans and state-funded loans.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply that experience to your student-account placements.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "For first-placement student accounts, TSI recovered 24.1% of dollars placed in 2022 and 19.3% in 2023.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "For second-placement accounts, TSI recovered 15.2% in 2022 and 10.4% in 2023.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI calculates recovery rate as gross dollars collected divided by total dollars placed, multiplied by 100, over the first 12 months after placement.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI compares results by debt type, balance, account age at placement and prior collection activity.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will use those factors to explain performance across your student-account placements.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.95,
+        "requirement_coverage": 1,
+        "freshness": 0.8,
+        "promise_risk": 0.1,
+        "overall": 0.92
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [],
+      "open_questions": []
+    },
+    "failure": null
+  }
+}

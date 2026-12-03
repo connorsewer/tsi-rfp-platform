@@ -1,0 +1,52 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "3061755837480800635d1ed6bf2df3f1a5b019838421a5617761208368916d8b",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T17:47:21.784Z",
+  "cost_usd": 0.0127372,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will remit all debt collected on a timely and frequent basis, provide remittance detail, and resolve commission invoice disputes. TSI will reconcile collections against account records and provide Saskatchewan Government Insurance with the corresponding remittance detail. TSI proposes a remittance schedule of [To confirm: proposed remittance schedule]. TSI will review disputed commission invoice items against collection and remittance records, resolve discrepancies, and communicate any corrections.",
+      "claims": [
+        {
+          "claim_text": "TSI will remit all debt collected on a timely and frequent basis, provide remittance detail, and resolve commission invoice disputes.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI will reconcile collections against account records and provide Saskatchewan Government Insurance with the corresponding remittance detail.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI proposes a remittance schedule of [To confirm: proposed remittance schedule].",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI will review disputed commission invoice items against collection and remittance records, resolve discrepancies, and communicate any corrections.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0,
+        "requirement_coverage": 0.85,
+        "freshness": 0,
+        "promise_risk": 0.55,
+        "overall": 0.35
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm the proposed remittance schedule and that the stated remittance and commission invoice dispute processes reflect TSI's practice."
+      ],
+      "open_questions": [
+        "What remittance schedule will TSI propose?",
+        "What are TSI's current remittance and commission invoice dispute processes?"
+      ]
+    },
+    "failure": null
+  }
+}

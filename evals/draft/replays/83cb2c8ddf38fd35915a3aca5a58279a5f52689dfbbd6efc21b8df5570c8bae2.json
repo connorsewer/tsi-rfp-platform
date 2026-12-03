@@ -1,0 +1,48 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "83cb2c8ddf38fd35915a3aca5a58279a5f52689dfbbd6efc21b8df5570c8bae2",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T17:46:14.713Z",
+  "cost_usd": 0.0147097,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will host Saskatchewan Government Insurance’s data in Canada. [To confirm: Canadian data hosting location]. TSI Canada limits access to client information to personnel who need it to perform their duties. [cbe78870-e8a0-451e-b266-82ff6ee3e31b] TSI will apply this access control to your data.",
+      "claims": [
+        {
+          "claim_text": "TSI will host Saskatchewan Government Insurance’s data in Canada.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI Canada limits access to client information to personnel who need it to perform their duties.",
+          "source_ids": [
+            "cbe78870-e8a0-451e-b266-82ff6ee3e31b"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply this access control to your data.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.35,
+        "requirement_coverage": 0.75,
+        "freshness": 0.4,
+        "promise_risk": 0.8,
+        "overall": 0.4
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm Canadian data-hosting capability and location before submission."
+      ],
+      "open_questions": [
+        "Confirm that TSI will host Saskatchewan Government Insurance’s data in Canada and identify the Canadian hosting location."
+      ]
+    },
+    "failure": null
+  }
+}
