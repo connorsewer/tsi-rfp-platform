@@ -1,0 +1,83 @@
+{
+ "key": "76dff149a6368c41ff1bfe910c02674d",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a0aa23d0b65ff32006b119c6d405887d191e9a59e910d800c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a0aa23d0b65ff32006b119c6d405887d191e9a59e910d800c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a0aa23d0b65ff32006b119c6d405887d191e9a59e910d800c",
+   "delta": "On **Library**, set the filters you want. Then choose **View › Save this view…**. Give the view a name and use **Assign to** to name who works it, or leave it assigned to yourself. You can return to it from the View menu. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a0aa23d0b65ff32006b119c6d405887d191e9a59e910d800c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a0aa23d0b65ff32006b119c6d405887d191e9a59e910d800c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16191,
+     "noCache": 3,
+     "cacheRead": 16132,
+     "cacheWrite": 56
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16191,
+     "input_tokens_details": {
+      "cached_tokens": 16132,
+      "cache_write_tokens": 56,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 56,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16254
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a0aa23d0b65ff32006b119c6cedc487d1a3230af52a6abd26",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

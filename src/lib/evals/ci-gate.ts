@@ -4,6 +4,7 @@ import type { CaseScore } from "./extraction-eval";
 import type { EvalScore } from "./judge-eval";
 import type { PlacesScore } from "./places-eval";
 import type { ProposalReaderScore } from "./proposal-reader-eval";
+import type { SheetMarkScore } from "./sheet-marks-eval";
 import type { ScanScore } from "./scan-eval";
 
 /**
@@ -74,6 +75,11 @@ export const FloorsSchema = z.strictObject({
    * `evals/proposal-reader/cases.json`. A planted price sent to the model fails whatever the floors say.
    */
   proposal_reader: z.strictObject({ answers_whole: share, max_prices_kept: z.number().int().min(0), max_junk_kept: z.number().int().min(0) }).partial().default({}),
+  /**
+   * D-593 PR C (scripts/eval-sheet-marks.ts): Signet's suggested mark over the invented rows in `evals/sheet-marks/cases.json`.
+   * An over-claim (a stronger mark than the answer supports) is held apart, at 0.
+   */
+  sheet_marks: z.strictObject({ mark_accuracy: share, max_over_claims: z.number().int().min(0) }).partial().default({}),
   ask_latency: z.strictObject({ note: z.string(), first_step_p50_ms: z.number().int().positive(), first_sentence_p50_ms: z.number().int().positive() }).partial().default({}),
 });
 export type Floors = z.infer<typeof FloorsSchema>;
@@ -107,7 +113,7 @@ export interface GateReport {
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-export function gate(floors: Floors, extraction: ExtractionResult[], judge: EvalScore | null, ask: AskResult[] = [], draft: DraftScore | null = null, scans: ScanScore | null = null, places: PlacesScore | null = null, proposalReader: ProposalReaderScore | null = null): GateReport {
+export function gate(floors: Floors, extraction: ExtractionResult[], judge: EvalScore | null, ask: AskResult[] = [], draft: DraftScore | null = null, scans: ScanScore | null = null, places: PlacesScore | null = null, proposalReader: ProposalReaderScore | null = null, sheetMarks: SheetMarkScore | null = null): GateReport {
   const report: GateReport = { failures: [], warnings: [], passes: [], notes: [] };
   const check = (what: string, value: number | null, floor: number | undefined, most = false) => {
     if (floor === undefined || value === null) return;
@@ -153,6 +159,7 @@ export function gate(floors: Floors, extraction: ExtractionResult[], judge: Eval
   if (scans) gateScans(report, floors.scans, scans, check);
   if (places) gatePlaces(report, floors.places, places, check);
   if (proposalReader) gateProposalReader(report, floors.proposal_reader, proposalReader, check);
+  if (sheetMarks) gateSheetMarks(report, floors.sheet_marks, sheetMarks, check);
   return report;
 }
 
@@ -240,4 +247,11 @@ function gatePlaces(report: GateReport, floors: Floors["places"], p: PlacesScore
   };
   most("Places no instruction states", p.false_places, floors.max_false_places);
   most("Places dropped for a quote not in the instruction", p.quotes_dropped, floors.max_quotes_dropped);
+}
+
+function gateSheetMarks(report: GateReport, floors: Floors["sheet_marks"], m: SheetMarkScore, check: (what: string, value: number | null, floor: number | undefined, most?: boolean) => void) {
+  if (m.not_stored.length) report.warnings.push(`Suggested marks ${m.not_stored.join(", ")} ${m.not_stored.length === 1 ? "has" : "have"} no stored read, so ${m.not_stored.length === 1 ? "it is not" : "they are not"} scored. Run npx tsx scripts/eval-sheet-marks.ts --live --cap 0.10, then commit evals/sheet-marks/replays.`);
+  if (!m.rows) return;
+  check("Suggested marks: the mark the answer supports", m.mark_accuracy, floors.mark_accuracy);
+  if (floors.max_over_claims !== undefined) (m.over_claims <= floors.max_over_claims ? report.passes : report.failures).push(`Suggested marks that claim more than the answer ${m.over_claims} (at most ${floors.max_over_claims})`);
 }

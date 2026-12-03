@@ -685,6 +685,11 @@ export const requirements = sqliteTable(
     sheet_mark: text({ enum: E.SHEET_MARK }),
     sheet_mark_by: text(),
     sheet_mark_at: text(),
+    /**
+     * D-593. Signet's suggested mark (AI-TASK-055), never the mark itself: a person presses Use this. `hash` is the answer's
+     * words and the row's mark choices it was read for (`lib/write/suggested-mark.ts`); a different hash is an old suggestion.
+     */
+    sheet_mark_suggested: json<{ mark: (typeof E.SHEET_MARK)[number] | null; reason: string; quote: string; hash: string; ai_run_id: string; at: string }>(),
     /** D-451. The buyer's Additional cost column, as a person chose it. Null: not chosen, and the cell stays empty. */
     sheet_cost: integer({ mode: "boolean" }),
     sheet_cost_by: text(),

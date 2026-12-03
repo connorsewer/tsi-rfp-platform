@@ -32,6 +32,7 @@ import { expertFileReaderTask } from "./expert-file-reader";
 import { statementSplitterTask } from "./statement-splitter";
 import { unclearSpotReaderTask } from "./unclear-spot-reader";
 import { proposalBlockLabellerTask } from "./proposal-block-labeller";
+import { sheetMarkSuggesterTask } from "./sheet-mark-suggester";
 
 export {
   proposalBlockLabellerTask,
@@ -121,4 +122,5 @@ export const TASKS = {
   "AI-TASK-048": outlineReaderTask,
   "AI-TASK-052": backtestGraderTask,
   "AI-TASK-053": proposalBlockLabellerTask,
+  "AI-TASK-055": sheetMarkSuggesterTask,
 } as const;

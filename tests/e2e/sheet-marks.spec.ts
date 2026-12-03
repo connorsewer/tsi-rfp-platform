@@ -103,3 +103,19 @@ test("marks changed in a working copy wait on its page until a person uses them,
   await page.locator("[data-sonner-toast]").filter({ hasText: "2 marks used from the file." }).getByRole("button", { name: "Undo" }).click();
   await expect(card.getByRole("button", { name: "Use this mark" })).toHaveCount(2);
 });
+
+test("Signet's suggested mark waits under the mark until a person presses Use this, with Undo (D-593)", async ({ page }) => {
+  await page.goto("/rfps");
+  const href = await page.locator("#main a", { hasText: "Westbrook Health" }).first().getAttribute("href");
+  await page.goto(`/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/drafting`);
+  await page.getByRole("button", { name: /^0\.06/ }).or(page.getByRole("link", { name: /^0\.06/ })).first().click();
+  const marks = page.getByRole("radiogroup", { name: "Mark in the buyer's spreadsheet" });
+  await expect(page.getByText("Signet suggests Partially Compliant")).toBeVisible();
+  await expect(marks.getByRole("radio", { checked: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Use this mark", exact: true }).click();
+  await expect(marks.getByRole("radio", { name: "Partially Compliant" })).toBeChecked();
+  await expect(page.getByRole("button", { name: "Use this mark", exact: true })).toHaveCount(0);
+  await page.locator("[data-sonner-toast]").filter({ hasText: "0.06 is marked Partially Compliant" }).getByRole("button", { name: "Undo" }).click();
+  await expect(marks.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Use this mark", exact: true })).toBeVisible();
+});

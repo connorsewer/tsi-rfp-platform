@@ -1,0 +1,77 @@
+{
+ "key": "cb8be8b707b564957ff818450005fbe2",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b194e74e155aed8006b119e4788b487d196dbdfb7a0bc6374",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b194e74e155aed8006b119e4788b487d196dbdfb7a0bc6374",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b194e74e155aed8006b119e4788b487d196dbdfb7a0bc6374",
+   "delta": "I added “What insurance limits do you require for this RFP?” to Buyer Q&A as a draft question. It has not been sent. Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b194e74e155aed8006b119e4788b487d196dbdfb7a0bc6374",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b194e74e155aed8006b119e4788b487d196dbdfb7a0bc6374",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11073,
+     "noCache": 3,
+     "cacheRead": 10829,
+     "cacheWrite": 241
+    },
+    "outputTokens": {
+     "total": 40,
+     "text": 40,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11073,
+     "input_tokens_details": {
+      "cache_write_tokens": 241,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 241
+      },
+      "cached_tokens": 10829
+     },
+     "output_tokens": 40,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11113
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b194e74e155aed8006b119e46dff887d19e975b2f35453afa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
