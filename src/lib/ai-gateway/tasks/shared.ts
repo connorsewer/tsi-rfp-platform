@@ -20,6 +20,9 @@ Output valid JSON only, conforming to the declared schema or task wrapper.`;
  */
 const DRAFTING_SOURCE_RULE = "Take every TSI fact from the supplied sources; never invent one. How TSI applies its practice to the buyer's requirement is yours to write, as the required behavior says.";
 const STRICT_SOURCE_RULE = "Use only supplied sources. Never invent a missing TSI fact.";
+/** A proposal never says where a fact came from: the drafter states a fact from the task input plainly. */
+const RECORD_NOTE = 'and where a statement rests on one with no id, say "from the application record" instead of citing';
+const DRAFTING_RECORD_NOTE = "and where a statement rests on one with no id, state it plainly with no citation and no note about where it came from";
 
 export function systemPrompt(opts: { purpose: string; required: string[]; prohibited: string[]; drafting?: true }): string {
   return [
@@ -31,7 +34,7 @@ export function systemPrompt(opts: { purpose: string; required: string[]; prohib
     "Prohibited:",
     ...opts.prohibited.map((p) => `- ${p}`),
     "",
-    opts.drafting ? SHARED_INSTRUCTION_BLOCK.replace(STRICT_SOURCE_RULE, DRAFTING_SOURCE_RULE) : SHARED_INSTRUCTION_BLOCK,
+    opts.drafting ? SHARED_INSTRUCTION_BLOCK.replace(STRICT_SOURCE_RULE, DRAFTING_SOURCE_RULE).replace(RECORD_NOTE, DRAFTING_RECORD_NOTE) : SHARED_INSTRUCTION_BLOCK,
   ].join("\n");
 }
 
