@@ -96,7 +96,7 @@ export type BodyItem =
   | { kind: "lead_in"; label: string | null; text: string }
   /**
    * `bullet`: the RFP set the question as a bulleted item; it takes TSI Question Bullet. `answer_only`: a writer left the question's words out (D-342), so only its answer prints.
-   * `joined`: a person joined rows into this one (D-452), so each line of its words prints as its own paragraph.
+   * `joined`: a person set its lines, by joining rows into it (D-452) or typing a line break (D-594), so each line of its words prints as its own paragraph.
    */
   | { kind: "question"; label: string | null; text: string; bullet?: boolean; joined?: boolean; answer_only?: boolean; answer: { tag: string; alias: string; text: string }; id?: string }
   /** D-426: a question a person sent to the buyer's form: its line as a question's, then `line` in body text where the answer would be. No answer box. */
@@ -669,13 +669,13 @@ const TYPED_BULLET = /^[•▪◦●○■□➢►▶✓]\s+/;
 
 /**
  * A question's paragraphs. As the UAS sample writes it: the RFP's number, two spaces, the question verbatim,
- * in TSI Question Bullet when the RFP bulleted it. D-452: a question a person joined from several rows prints
+ * in TSI Question Bullet when the RFP bulleted it. D-452, D-594: a question whose lines a person set (joined rows, a typed line break) prints
  * each line as its own paragraph, the label in front of the first; a line with a typed bullet takes TSI Question
  * Bullet without the typed mark, so Word shows one bullet, not two. Any other question is one paragraph, as before.
  */
 function questionParagraphs(item: { label: string | null; text: string; bullet?: boolean; joined?: boolean }, protos: Protos): string[] {
   const look = item.bullet ? protos.questionBullet : protos.question;
-  // A joined row with no line break in its words (a sentence the read cut in two, joined with a space) prints as before.
+  // Such a row with no line break in its words (a sentence the read cut in two, joined with a space) prints as before.
   if (!item.joined || !item.text.includes("\n")) return [protoParagraph(look, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }])];
   const lines = item.text.split("\n").map((l) => l.trim()).filter(Boolean);
   return lines.map((line, i) => {
