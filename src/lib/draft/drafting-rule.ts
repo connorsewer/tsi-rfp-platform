@@ -2,8 +2,8 @@ import type { CertificationSet } from "@/lib/governance/certification-set";
 import { certificationWording } from "@/lib/governance/certifications";
 
 /**
- * D-595. What a first draft may assert, in one place. Connor, 2026-12-03: take the training wheels off, answer in the
- * affirmative, and give TSI the best chance to win; hard facts still need a source. The drafting task (AI-TASK-009)
+ * D-595. What a first draft may assert, in one place: answer in the affirmative and give TSI the best chance to win;
+ * hard facts still need a source. The drafting task (AI-TASK-009)
  * reads its rule lines from here, and every check that reads a draft's sentences reads the same three classes.
  *
  * - fact: anything measurable or contractual a buyer could hold TSI to (`HARD_FACTS`). Cited, or a blank.
@@ -30,7 +30,7 @@ export const HARD_FACTS = [
   "legal and contract terms",
 ] as const;
 
-/** Barb's target (Nikki call, 2026-12-03): present content as existing TSI practice, then show how TSI will apply it. */
+/** D-595: present content as existing TSI practice, then show how TSI will apply it. */
 export const ANSWER_SHAPE =
   "Shape every answer the way TSI's best proposals read: a lead-in that answers the requirement directly in the buyer's terms; then TSI's practice, stated as what TSI does today; then how TSI will apply that practice to this buyer's requirement. With several asks, do this for each part in the requirement's order.";
 
