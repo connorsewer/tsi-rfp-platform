@@ -32,7 +32,7 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
   "/rfps/[rfp_id]/drafting/library": ["review_link_send_entries", "review_link_send_to_owners"],
   "/rfps/[rfp_id]/drafting/proposal": ["proposal_letter_redraft", "proposal_save_choices", "proposal_summary_redraft", "rfp_save_details", "set_document_format"],
   "/rfps/[rfp_id]/drafting/registry": ["fact_adopt_proposal", "fact_dismiss_proposal", "fact_request_decide", "fact_request_undo", "fact_value_remove"],
-  "/rfps/[rfp_id]/export/changes/[import_id]": ["change_accept_approve", "fact_place_change", "library_place_change"],
+  "/rfps/[rfp_id]/export/changes/[import_id]": ["change_accept_approve", "fact_place_change", "library_place_change", "sheet_mark"],
   "/rfps/[rfp_id]/extraction": ["extracted_field_confirm", "extracted_field_not_stated", "proposal_save_choices"],
   "/rfps/[rfp_id]/package": ["addendum_check", "package_attest", "package_file_correct", "package_file_replaces", "package_inventory", "package_missing_handle", "package_missing_reopen", "requirement_take_off_dropped", "rfp_read_again", "rfp_read_file"],
   "/rfps/[rfp_id]/plan": ["artifact_choose_file", "exhibit_place_set", "owner_assign_scope", "plan_add_task", "plan_assign_task", "plan_confirm", "plan_draw", "plan_edit_form", "plan_edit_milestone", "plan_edit_task", "plan_move_form", "plan_remove_task", "plan_save_kickoff_answers", "plan_set_kickoff_questions", "plan_set_milestone_status", "plan_set_task_status", "plan_set_tier", "plan_sort_forms", "plan_unconfirm", "plan_unmerge_form"],

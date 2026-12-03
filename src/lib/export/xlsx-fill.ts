@@ -16,7 +16,7 @@ import { textForMode } from "./word-tags";
 import { checkZip, XLSX_LIMITS } from "@/lib/ingest/zip-guard";
 import { destinations, fillsSheet, placeInSentence } from "@/lib/extract/destinations";
 import { fileOfRows } from "@/lib/extract/list-confirm";
-import { marksOf, markWrites } from "./sheet-marks";
+import { markCells, marksOf, markOnlyWrites, markWrites, type SheetMark } from "./sheet-marks";
 import { fieldWrites } from "@/lib/write/answer-fields";
 import { isReplaced, replacedIds } from "@/lib/ingest/replaces";
 
@@ -90,6 +90,14 @@ export interface WorkingCell {
   short?: true;
 }
 
+/** D-593: a row's mark cells in a working copy and the mark it carried (null: none yet), so a mark changed in Excel comes back. */
+export interface WorkingMark {
+  requirement_id: string;
+  sheet: string;
+  cells: string[];
+  base: SheetMark | null;
+}
+
 export async function fillQuestionnaire(
   db: Db,
   rfp_id: string,
@@ -136,7 +144,8 @@ export async function fillQuestionnaire(
   // FILL_WRITER: a file the earlier writer made is never served again.
   const original_filename = item.original_filename ?? `${item.normalized_display_name}.xlsx`;
   // D-451: the X marks are a person's word on every row of this file, answered or not.
-  const marked = working ? [] : all.filter((r) => (r.sheet_mark || r.sheet_cost !== null) && marksOf(r) && !workbooks.has(fileOf.get(r.requirement_id) ?? ""));
+  // D-593: a working copy carries every row's mark cells, marked or not, so a mark chosen in Excel comes back; never Additional cost.
+  const marked = all.filter((r) => (working || r.sheet_mark || r.sheet_cost !== null) && marksOf(r) && !workbooks.has(fileOf.get(r.requirement_id) ?? ""));
   const event_type = working ? "export.xlsx_working_copy" : "export.xlsx_filled";
   const key = exportKey([FILL_WRITER, ...(working ? [WORKING_WRITER] : []), item.storage_reference, bytesNow, ...marked.map((r) => `${r.requirement_id}:mark:${r.sheet_mark ?? ""}:${r.sheet_cost ?? ""}:${r.answer_slot?.checksum ?? ""}:${goes.get(r.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement_id)?.value ?? "")}`), ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${r.requirement.answer_slot ? `${r.requirement.answer_slot.sheet}!${r.requirement.answer_slot.cell}:${r.requirement.answer_slot.checksum ?? ""}:${(r.requirement.answer_slot.fields ?? []).map((f) => f.cell).join(",")}` : ""}:${goes.get(r.requirement.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement.requirement_id)?.value ?? "")}`)]);
   if (opts.reuse) {
@@ -243,19 +252,21 @@ export async function fillQuestionnaire(
 
   // D-451: the X marks. Only on a row read from this exact file, in a sheet it has, and not sent elsewhere.
   // A mark goes in whether or not the row's answer is approved: the X is the person's own claim.
+  const workingMarks: WorkingMark[] = [];
   for (const r of marked) {
     const slot = r.answer_slot!;
     const placed = goes.get(r.requirement_id);
     if (placed && placed.from !== "suggested" && !fillsSheet(placed)) continue;
     if (slot.checksum !== bytesNow || !workbook.getWorksheet(slot.sheet)) {
       // Said once per row: an answer the same row could not place already says to read the file again.
-      if (!unslotted.some((u) => u.requirement_id === r.requirement_id)) unslotted.push({ requirement_id: r.requirement_id, source_label: r.source_label, requirement_text: rowsAsWords(r.requirement_text), reason: MARK_READ_AGAIN });
+      if ((!working || r.sheet_mark) && !unslotted.some((u) => u.requirement_id === r.requirement_id)) unslotted.push({ requirement_id: r.requirement_id, source_label: r.source_label, requirement_text: rowsAsWords(r.requirement_text), reason: MARK_READ_AGAIN });
       continue;
     }
-    for (const m of markWrites(r)) {
+    for (const m of working ? markOnlyWrites(r) : markWrites(r)) {
       writes.push({ sheet: slot.sheet, cell: m.cell, text: m.text, optional: true, mark: true });
       if (m.text) written.push({ requirement_id: r.requirement_id, source_label: r.source_label, sheet: slot.sheet, cell: m.cell, characters: m.text.length, read_back: "" });
     }
+    if (working) workingMarks.push({ requirement_id: r.requirement_id, sheet: slot.sheet, cells: markCells(marksOf(r)!), base: r.sheet_mark });
   }
 
   // BR-007: the original filename survives into the export's name.
@@ -293,7 +304,7 @@ export async function fillQuestionnaire(
       key,
       response_item_ids: answersWritten,
       // D-505: the copy's id and which answer each cell holds. The words stay in the kept file, not in the record.
-      ...(copy_id ? { copy_id, working_cells: workingCells, checksum: crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex") } : {}),
+      ...(copy_id ? { copy_id, working_cells: workingCells, working_marks: workingMarks.filter((w) => !w.cells.some((c) => left.has(`${w.sheet}!${c}`))), checksum: crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex") } : {}),
     },
   });
 

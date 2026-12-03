@@ -139,7 +139,7 @@ export function SheetMarks({
               <Radio.Indicator keepMounted={false}>
                 <Check aria-hidden className="size-4" />
               </Radio.Indicator>
-              {o.label}
+              <Unbroken words={o.label} />
             </Radio.Root>
           ))}
         </RadioGroup>
@@ -164,5 +164,14 @@ export function SheetMarks({
       )}
       <span className="text-muted-foreground">{view.chose ?? "Not marked yet"}</span>
     </div>
+  );
+}
+
+/** A buyer's word with a hyphen ("Non-Compliant") wraps whole on a phone, never as "Non-" over "Compliant"; the words read the same. */
+function Unbroken({ words }: { words: string }) {
+  return (
+    <span>
+      {words.split(/(\s+)/).map((w, i) => (w.includes("-") ? <span key={i} className="whitespace-nowrap">{w}</span> : w))}
+    </span>
   );
 }
