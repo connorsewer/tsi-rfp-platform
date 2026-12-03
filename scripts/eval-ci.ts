@@ -21,10 +21,9 @@
 import fs from "node:fs";
 import { policy } from "@/config/policy";
 import { verdictFor } from "@/lib/draft/citation-check";
-import { checkScenario } from "@/lib/ask/eval/checks";
 import { NotStoredError, olderPagesLine } from "@/lib/ask/eval/replay";
-import { runScenario } from "@/lib/ask/eval/run";
 import { loadScenarios, MUST_STORE } from "@/lib/ask/eval/scenario";
+import { scoreScenario } from "@/lib/ask/eval/score";
 import { gate, FloorsSchema, type AskResult, type ExtractionResult } from "@/lib/evals/ci-gate";
 import { draftReplay, loadDraftCase, runDraftEval, scoreDraft } from "@/lib/evals/draft-eval";
 import { scoreExtraction } from "@/lib/evals/extraction-eval";
@@ -67,9 +66,9 @@ async function main() {
   const ask: AskResult[] = [];
   const olderPages: string[] = [];
   for (const s of loadScenarios()) {
-    const run = await runScenario(s, { kind: "replay" });
+    // Scored one at a time, each scenario's database closed before the next opens.
+    const { result: r, run } = await scoreScenario(s, { kind: "replay" });
     if (run.older_pages.length) olderPages.push(s.id);
-    const r = checkScenario(run);
     ask.push({ id: r.id, class: r.class, outcome: r.outcome, must_store: MUST_STORE.has(r.class) });
     for (const c of r.checks.filter((c) => !c.ok)) console.log(`      Ask ${r.id} ${c.check}: ${c.detail}`);
   }
