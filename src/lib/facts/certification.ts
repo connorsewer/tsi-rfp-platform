@@ -93,6 +93,22 @@ export function companyCertificationsShown(db: Db, company: Entity): Map<string,
   return new Map(rows.map((r) => [r.fact_id, { ...shownOf(r), set_by: r.set_by, set_at: r.set_at, source: r.source }] as const));
 }
 
+/** D-602. Whether the registry keeps any certification fact, in any set: the old one-line list is retired once it does. */
+export const hasCertificationFacts = (db: Db): boolean => !!db.select({ id: fact_certifications.fact_id }).from(fact_certifications).get();
+
+/**
+ * D-602. The certification facts a reader's set has no position on: every certification fact but the ones
+ * `set` has a row on (or, for a company's own set, a value of its own). TSI's readers never see a fact only
+ * TSI Canada has, and TSI Canada's never borrow TSI's position (Code MUST, Design MUST 2).
+ */
+export function certificationFactsOutside(db: Db, set: Entity): Set<string> {
+  const rows = db.select({ fact_id: fact_certifications.fact_id, company: fact_certifications.company }).from(fact_certifications).all();
+  const inSet = new Set(rows.filter((r) => r.company === set).map((r) => r.fact_id));
+  if (set !== "TSI")
+    for (const v of db.select({ fact_id: fact_values.fact_id }).from(fact_values).where(and(eq(fact_values.scope, "entity"), eq(fact_values.scope_id, set))).all()) inSet.add(v.fact_id);
+  return new Set(rows.map((r) => r.fact_id).filter((id) => !inSet.has(id)));
+}
+
 /** D-602. Every certification fact's standard, whichever company has a position on it, by fact id. */
 export function certificationStandards(db: Db): Map<string, string> {
   return new Map(db.select({ fact_id: fact_certifications.fact_id, standard: fact_certifications.standard }).from(fact_certifications).all().map((r) => [r.fact_id, r.standard] as const));

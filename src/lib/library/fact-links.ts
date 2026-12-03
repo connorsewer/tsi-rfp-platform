@@ -485,8 +485,9 @@ export function fanOutCompanyValue(db: Db, input: { fact_id: string; company: Fa
   const candidate = effectiveFacts(rows).find((c) => c.fact.fact_id === input.fact_id || c.superseded?.fact_id === input.fact_id);
   if (!candidate) return null;
   const ids = new Set([candidate.fact.fact_id, ...(candidate.superseded ? [candidate.superseded.fact_id] : [])]);
+  // D-602: a certification the company's own set no longer has is no fact for it at all.
   const now = forSubject(db, [candidate], { rfp_id: null, company: input.company, line: null })[0];
-  return reread(db, rows, candidate, ids, { from: input.from, to: now.fact.value_text, only: input.company }, input);
+  return reread(db, rows, candidate, ids, { from: input.from, to: now?.fact.value_text ?? "", only: input.company }, input);
 }
 
 /**
