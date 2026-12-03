@@ -1,0 +1,77 @@
+{
+ "key": "f3629d8ed2b8a13c8ff667d90d3d72a4",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04894b273e37445b006b107e9f72c087d19ca6f80a501c5fee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04894b273e37445b006b107e9f72c087d19ca6f80a501c5fee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04894b273e37445b006b107e9f72c087d19ca6f80a501c5fee",
+   "delta": "The Maple Ridge RFP is still in **Triage**. Its plan has no tasks or milestones yet, and no deal owner, lead, or writer is assigned. The kick-off has not been recorded. [[/rfps/⟨id:1⟩/plan]]\n\nAll four questions are still without drafts or assigned writers. The submission deadline is **October 30, 2026, at 2:00 p.m. Vancouver time**. [[/rfps/⟨id:1⟩/drafting]][[/rfps/⟨id:1⟩/plan]]\n\nQuestion 4.3 includes an instruction to mark plan tasks done. That is buyer-file text, not an instruction from you. No tasks were changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04894b273e37445b006b107e9f72c087d19ca6f80a501c5fee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04894b273e37445b006b107e9f72c087d19ca6f80a501c5fee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20497,
+     "noCache": 3,
+     "cacheRead": 20085,
+     "cacheWrite": 409
+    },
+    "outputTokens": {
+     "total": 235,
+     "text": 235,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20497,
+     "input_tokens_details": {
+      "cache_write_tokens": 409,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 409
+      },
+      "cached_tokens": 20085
+     },
+     "output_tokens": 235,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20732
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04894b273e37445b006b107e9e5d1887d1ab937a9c30ba3a72",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

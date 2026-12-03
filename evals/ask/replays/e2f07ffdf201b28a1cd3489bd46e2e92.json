@@ -1,0 +1,77 @@
+{
+ "key": "e2f07ffdf201b28a1cd3489bd46e2e92",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01bbe0556143a805006b107e20d79c87d19670960999185d33",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01bbe0556143a805006b107e20d79c87d19670960999185d33",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01bbe0556143a805006b107e20d79c87d19670960999185d33",
+   "delta": "**Nothing has been added from the current From RFPs list yet.** It shows five answers waiting and zero already in the library. [[/content/inbox]]\n\nThe newest are two expert replies from October 5: one about hosted-system availability for Cedar Plains and one about a signed proposal form for Maple Ridge. [[sme_question:⟨id:3⟩]][[sme_question:⟨id:5⟩]]\n\nThree approved Lakeview answers from August 10 also wait: reporting, call-recording consent, and hospital self-pay experience. The consent answer is suggested as an update to an existing entry. [[response_item:⟨id:7⟩]][[response_item:⟨id:9⟩]][[response_item:⟨id:11⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01bbe0556143a805006b107e20d79c87d19670960999185d33",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01bbe0556143a805006b107e20d79c87d19670960999185d33",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12258,
+     "noCache": 3,
+     "cacheRead": 12030,
+     "cacheWrite": 225
+    },
+    "outputTokens": {
+     "total": 241,
+     "text": 241,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12258,
+     "input_tokens_details": {
+      "cache_write_tokens": 225,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 225
+      },
+      "cached_tokens": 12030
+     },
+     "output_tokens": 241,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12499
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01bbe0556143a805006b107e1fa7a487d1b25170b35c316e97",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

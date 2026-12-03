@@ -35,6 +35,8 @@ export interface ContentRetrievalAndResponseDraftInput {
     restricted?: string;
     /** The source names a TSI company other than the bidder (rfp/entity.ts). */
     names_other_company?: string;
+    /** D-591: the source is what a TSI writer said for this question, not a library entry. */
+    writer_word?: true;
   }>;
   bidder?: string;
   /**
@@ -96,7 +98,7 @@ export type ResponseDraftOutputT = z.infer<typeof ResponseDraftOutput>;
 
 export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT> = {
   id: "AI-TASK-009",
-  version: "1.14.0",
+  version: "1.15.0",
   tier: "reasoning",
   temperature: 0.2,
   outputSchema: ResponseDraftOutput,
@@ -122,6 +124,11 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
             : []),
           "Where sources cover the same point, build the answer on and cite the one source_standing marks written_for_this_requirement first, then approved sources, then approved_with_conditions; cite an unreviewed source only for what no approved source covers.",
           "A source with conditions in source_standing may support a statement only where those conditions hold for this requirement; where they don't hold, or you can't tell, don't rely on it.",
+          ...(input.source_standing?.some((s) => s.writer_word)
+            ? [
+                "A source marked writer_word in source_standing is what a TSI writer told you, for this question, in their own words. Cite it only for what those words state TSI does, will do or is, in the writer's terms, and add nothing to it. Never cite it for a question, a request or a wish in its words. Where an approved source says otherwise, follow the approved source and put the difference in open_questions.",
+              ]
+            : []),
           "A source marked written_for_one_client was written for another client: take only what holds for TSI in general, never that client's name, figures or terms.",
           "A source marked restricted in source_standing holds client contacts, TSI's registration numbers or a competitor's name. Use it only where this requirement asks for what it holds (client references, past clients, those numbers); otherwise leave it out. Never copy a person's email or phone number unless the requirement asks for reference contacts. A reviewer is told every time a draft cites one.",
           "kickoff_answer and win_themes segments say how TSI is positioning this bid: let them shape emphasis, order and wording where they fit this requirement, in the buyer's own terms. They are not sources: never cite them, and state nothing from them as fact that the retrieved sources don't back.",

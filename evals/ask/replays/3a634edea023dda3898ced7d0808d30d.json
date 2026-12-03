@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0a3c5bcab976bf6d006b1027e73a5087d28d9518e8064a3b2c",
+   "id": "msg_030af80bdeb3cf9b006b107b70cd6487d188f844dde6ec9f85",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0a3c5bcab976bf6d006b1027e73a5087d28d9518e8064a3b2c",
+     "itemId": "msg_030af80bdeb3cf9b006b107b70cd6487d188f844dde6ec9f85",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0a3c5bcab976bf6d006b1027e73a5087d28d9518e8064a3b2c",
-   "delta": "Question 4.3 requires the proponent to store all City data in Canada. [[⟨id:2⟩]]"
+   "id": "msg_030af80bdeb3cf9b006b107b70cd6487d188f844dde6ec9f85",
+   "delta": "Question 4.3 requires the bidder to store all City data in Canada. [[/rfps/⟨id:1⟩/drafting]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0a3c5bcab976bf6d006b1027e73a5087d28d9518e8064a3b2c",
+   "id": "msg_030af80bdeb3cf9b006b107b70cd6487d188f844dde6ec9f85",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0a3c5bcab976bf6d006b1027e73a5087d28d9518e8064a3b2c",
+     "itemId": "msg_030af80bdeb3cf9b006b107b70cd6487d188f844dde6ec9f85",
      "phase": "final_answer"
     }
    }
@@ -40,34 +40,34 @@
     "inputTokens": {
      "total": 5776,
      "noCache": 3,
-     "cacheRead": 4796,
-     "cacheWrite": 977
+     "cacheRead": 5773,
+     "cacheWrite": 0
     },
     "outputTokens": {
-     "total": 45,
-     "text": 45,
+     "total": 53,
+     "text": 53,
      "reasoning": 0
     },
     "raw": {
      "input_tokens": 5776,
      "input_tokens_details": {
-      "cached_tokens": 4796,
-      "cache_write_tokens": 977,
+      "cached_tokens": 5773,
+      "cache_write_tokens": 0,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 977,
+       "ttl_30m_tokens": 0,
        "ttl_12h_tokens": 0
       }
      },
-     "output_tokens": 45,
+     "output_tokens": 53,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 5821
+     "total_tokens": 5829
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0a3c5bcab976bf6d006b1027e6ec5887d296da6e5a3b73700e",
+     "responseId": "resp_030af80bdeb3cf9b006b107b708db887d19874887d2b2ea77a",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

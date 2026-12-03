@@ -1,0 +1,77 @@
+{
+ "key": "2c253145d8e33ee24cc5bb7eef5a32e3",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d71ab1c3788e22b006b108466646487d1904c1fc269208ef3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d71ab1c3788e22b006b108466646487d1904c1fc269208ef3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d71ab1c3788e22b006b108466646487d1904c1fc269208ef3",
+   "delta": "Press the approval card to approve version 1 of answer #46 under your name. It has a red flag: the 30% recovery guarantee expands a promise. Approval has not been recorded. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d71ab1c3788e22b006b108466646487d1904c1fc269208ef3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d71ab1c3788e22b006b108466646487d1904c1fc269208ef3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21022,
+     "noCache": 3,
+     "cacheRead": 20747,
+     "cacheWrite": 272
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21022,
+     "input_tokens_details": {
+      "cache_write_tokens": 272,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 272
+      },
+      "cached_tokens": 20747
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21099
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d71ab1c3788e22b006b1084651dfc87d18ace450b925413a8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

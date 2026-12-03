@@ -1,0 +1,77 @@
+{
+ "key": "ce5b00b01e18a9024e9b3851ebc68e84",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03adbbfbea05c78d006b1081e24a4887d1b6444fb5bd8968f5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03adbbfbea05c78d006b1081e24a4887d1b6444fb5bd8968f5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03adbbfbea05c78d006b1081e24a4887d1b6444fb5bd8968f5",
+   "delta": "If the email has already reached TSI’s shared mailbox, find it in **Intake**. Open the item, then choose **Outcome › Convert to an RFP**. [[/intake]]\n\nIf it has not reached Intake, use **Import emails…** there for a saved email file, or **New intake** to record it by hand. You can also start directly on **RFPs** with **Add RFP**. [[/intake]][[/rfps]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03adbbfbea05c78d006b1081e24a4887d1b6444fb5bd8968f5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03adbbfbea05c78d006b1081e24a4887d1b6444fb5bd8968f5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19015,
+     "noCache": 3,
+     "cacheRead": 18742,
+     "cacheWrite": 270
+    },
+    "outputTokens": {
+     "total": 103,
+     "text": 103,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19015,
+     "input_tokens_details": {
+      "cache_write_tokens": 270,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 270
+      },
+      "cached_tokens": 18742
+     },
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19118
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03adbbfbea05c78d006b1081e178f887d1a42988408fbc64da",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

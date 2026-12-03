@@ -1,0 +1,77 @@
+{
+ "key": "cb97c2424809b7de53e13af8d8e2d63a",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03ca94297dd74f08006b10935168c887d19871f44ae4f7a472",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03ca94297dd74f08006b10935168c887d19871f44ae4f7a472",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03ca94297dd74f08006b10935168c887d19871f44ae4f7a472",
+   "delta": "Under **Compliance**, there are three questions: #40 on call-recording consent, #41 on FDCPA and Regulation F, and #42 on data retention. [[⟨id:17⟩]][[⟨id:18⟩]][[⟨id:19⟩]]\n\nYou can join those three rows into one item, then open the joined row on **Requirements** and press **Make a gate**. Choose the department that will answer it. I don’t know where the join control is on that page. [[/rfps/⟨id:1⟩/requirements]]\n\n**Check the answer destinations before joining:** #41 goes to the buyer’s spreadsheet, while #40 and #42 go to the Word response. They are also three separately scored questions. [[⟨id:18⟩]][[⟨id:17⟩]][[⟨id:19⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03ca94297dd74f08006b10935168c887d19871f44ae4f7a472",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03ca94297dd74f08006b10935168c887d19871f44ae4f7a472",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23092,
+     "noCache": 3,
+     "cacheRead": 22781,
+     "cacheWrite": 308
+    },
+    "outputTokens": {
+     "total": 294,
+     "text": 294,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23092,
+     "input_tokens_details": {
+      "cache_write_tokens": 308,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 308
+      },
+      "cached_tokens": 22781
+     },
+     "output_tokens": 294,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23386
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03ca94297dd74f08006b10934fff4887d1bab8905412d15a8b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

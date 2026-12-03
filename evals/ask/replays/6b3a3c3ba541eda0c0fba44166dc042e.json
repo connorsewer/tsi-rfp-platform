@@ -1,0 +1,77 @@
+{
+ "key": "6b3a3c3ba541eda0c0fba44166dc042e",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_e4396afd0ad64aaf9357488f524d7bd3",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_e4396afd0ad64aaf9357488f524d7bd3",
+   "delta": "{\"query\":\"patient payment options ways to pay online portal phone payment plans\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_e4396afd0ad64aaf9357488f524d7bd3"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_e4396afd0ad64aaf9357488f524d7bd3",
+   "toolName": "library_search",
+   "input": "{\"query\":\"patient payment options ways to pay online portal phone payment plans\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06037b42c0c507df006b108e543e8c87d188f4b2350df78b43"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20787,
+     "noCache": 3,
+     "cacheRead": 18115,
+     "cacheWrite": 2669
+    },
+    "outputTokens": {
+     "total": 32,
+     "text": 32,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20787,
+     "input_tokens_details": {
+      "cached_tokens": 18115,
+      "cache_write_tokens": 2669,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 2669,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 32,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20819
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06037b42c0c507df006b108e53d67c87d1863be885e84bf362",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

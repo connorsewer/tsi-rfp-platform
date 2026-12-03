@@ -44,6 +44,7 @@ import { COMMENT_REVERSERS } from "@/lib/comments/comment-undo";
 import { withdrawDraft, withdrawRestored } from "@/lib/draft/draft-undo";
 import { NOT_IN_NEW_VERSION_REVERSERS } from "@/lib/extract/withdrawn-questions";
 import { OUTLINE_REVERSERS } from "@/lib/response/outline-ops";
+import { WRITER_WORD_REVERSERS } from "@/lib/write/writer-word-actions";
 
 /**
  * The reversers, by the event each takes back: one registry, so every way back that reverses
@@ -54,6 +55,7 @@ import { OUTLINE_REVERSERS } from "@/lib/response/outline-ops";
 /** Every event Undo this turn can reverse, by type: what the acts with `undo: "reversed"` write. */
 export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...PLAN_REVERSERS,
+  ...WRITER_WORD_REVERSERS,
   ...REQUIREMENT_REVERSERS,
   ...GATE_REVERSERS,
   ...DESTINATION_REVERSERS,

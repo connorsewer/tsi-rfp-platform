@@ -37,6 +37,7 @@ import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 import { PageEvidenceView } from "@/components/extract/source-pane";
 import { ExhibitPreview } from "@/components/exhibits/exhibit-preview";
 import { countGrouped } from "@/lib/format/count";
+import { WriterWordStanding } from "./writer-word-standing";
 
 export { clearEvidenceCache };
 
@@ -520,15 +521,16 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
             <div className="flex flex-col gap-3 p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <TrustChip status={i.trust_status} />
-                <Tag>{i.origin === "sme_reply" ? "Expert reply, not in the library yet" : "Library entry"}</Tag>
+                <Tag>{i.outside?.tag ?? "Library entry"}</Tag>
+                {i.outside?.taken_back && <Tag>Taken back</Tag>}
                 {i.restricted && <Tag>Restricted</Tag>}
               </div>
               <p className="text-title-sm font-semibold break-words">{i.title}</p>
               <Facts
                 rows={[
                   ["Cited by", a.cited_by_claims.length ? `Claim${a.cited_by_claims.length > 1 ? "s" : ""} ${list(a.cited_by_claims)}` : "No claim cites it"],
-                  ...(i.origin === "sme_reply"
-                    ? ([["Expert", i.owner_name ?? "Not named"]] as Array<[string, string]>)
+                  ...(i.outside
+                    ? ([[i.outside.by_label, i.owner_name ?? "Not named"], ...(i.outside.taken_back ? [["Taken back", i.outside.taken_back]] : [])] as Array<[string, string]>)
                     : ([
                         ["LOB", lobText(i.line_of_business_tags)],
                         ["Owner", i.owner_name ?? "No owner yet"],
@@ -538,6 +540,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
                   ...(i.restricted ? ([["Restricted", `Yes, ${i.restricted}`]] as Array<[string, string]>) : []),
                 ]}
               />
+              {i.outside && i.content_type === "writer_word" && <WriterWordStanding rfpId={i.outside.rfp_id} wordId={i.content_item_id} takenBack={!!i.outside.taken_back} />}
             </div>
             <div className="border-t border-border p-4">
               {marked && (
@@ -592,7 +595,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
             <RunFacts run={a.run} />
           </div>
         )}
-        {i.origin !== "sme_reply" && (
+        {!i.outside && (
         <div className="sticky bottom-0 mt-auto flex flex-wrap items-center gap-2 border-t border-border bg-surface p-3">
           <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 text-table font-medium hover:bg-surface-hover focus-visible:focus-ring">
             <ExternalLink aria-hidden className="size-4" /> Open in library

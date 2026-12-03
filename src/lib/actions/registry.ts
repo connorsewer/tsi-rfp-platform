@@ -9,6 +9,7 @@ import { SHEET_MARK_ACTIONS } from "@/lib/export/sheet-mark-actions";
 import { ANSWER_FIELD_ACTIONS } from "@/lib/write/answer-field-actions";
 import { SECTION_ACTIONS } from "@/lib/write/section-actions";
 import { ANSWER_ACTIONS } from "@/lib/write/answer-actions";
+import { WRITER_WORD_ACTIONS } from "@/lib/write/writer-word-actions";
 import { CHECKBOX_ACTIONS } from "@/lib/write/checkbox-actions";
 import { DRAFT_ACTIONS } from "@/lib/draft/draft-actions";
 import { DRAFTING_ACTIONS } from "@/lib/draft/drafting-actions";
@@ -69,6 +70,7 @@ export const REGISTRY = {
   ...CHANGE_HOME_ACTIONS,
   ...FACT_HOME_ACTIONS,
   ...ANSWER_ACTIONS,
+  ...WRITER_WORD_ACTIONS,
   ...CHECKBOX_ACTIONS,
   ...DRAFT_ACTIONS,
   ...DRAFTING_ACTIONS,

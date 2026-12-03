@@ -1,0 +1,77 @@
+{
+ "key": "d88eb079d35b0600588481f897c4aa81",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_012c1a5ce8b6af70006b1082fc278487d1a68655762e9a9625",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_012c1a5ce8b6af70006b1082fc278487d1a68655762e9a9625",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_012c1a5ce8b6af70006b1082fc278487d1a68655762e9a9625",
+   "delta": "Press the card to add your exact sentence to #12 as a new paragraph. The card lets you place it at the end. It has not changed the answer yet. [[⟨id:5⟩]]\n\nThe words will be marked as yours without a supporting source. If they need verification, I can draft a question for an expert."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_012c1a5ce8b6af70006b1082fc278487d1a68655762e9a9625",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_012c1a5ce8b6af70006b1082fc278487d1a68655762e9a9625",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23561,
+     "noCache": 3,
+     "cacheRead": 23308,
+     "cacheWrite": 250
+    },
+    "outputTokens": {
+     "total": 93,
+     "text": 93,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23561,
+     "input_tokens_details": {
+      "cache_write_tokens": 250,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 250
+      },
+      "cached_tokens": 23308
+     },
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23654
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_012c1a5ce8b6af70006b1082fafb9087d1803c263044404189",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

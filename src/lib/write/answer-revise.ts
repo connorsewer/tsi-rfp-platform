@@ -16,6 +16,7 @@ import { addedEntries } from "@/lib/draft/added-entries";
 import { NOTE_CHARS, personNote, revisionNotes, type RevisionNote } from "@/lib/draft/revise";
 import { clip } from "@/lib/text/clip";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { askWords, mayGiveWord, recordWord, settleWords } from "./writer-word";
 
 /**
  * Ask proposes new words for an answer; it never writes them. The drafter
@@ -28,6 +29,11 @@ import { isApprovedStatus } from "@/lib/review/approved";
  * It leaves an answer alone, and says why, when the answer is approved or final, when a change to it
  * already waits, when it has no words yet, and when the drafter's rewrite reads the same, declines,
  * or would add a claim TSI can't make (D-086): Ask never proposes one, so no review has to catch it.
+ *
+ * D-591: what a writer says TSI does is a source for their rewrite. Their own messages since Ask last rewrote this
+ * question are recorded as their word (write/writer-word.ts), frozen with the answer's sources, and kept only when
+ * the new words cite it; the review shows whose word each cited sentence rests on. A claim TSI can't make is still
+ * never proposed, whoever says it. This amends D-420.
  *
  * A conversation that read text from outside TSI (marked) can carry that text into the note. Then
  * the note loses any planted line, as a buyer's text does, says what the conversation read, and the
@@ -43,6 +49,8 @@ export interface ReviseInput {
   note: string;
   /** D-589: library entries the person pointed to, for the rewrite to draw on beside the answer's own sources. */
   entry_ids?: readonly string[];
+  /** D-591: a redo carries the writer's words its rewrite cited, and records none of its own. */
+  carried_words?: readonly string[];
 }
 
 const LEFT = {
@@ -53,8 +61,8 @@ const LEFT = {
   // D-422 (Nikki, 11-06): the same words back most often means the sources hold nothing for what was asked.
   unchanged: "The rewrite read the same as the answer, so nothing was proposed. Its sources may not say what you asked. Send an expert question, or give the exact words to add.",
   declined: "The drafter could not rewrite it from the answer's sources, so nothing was proposed.",
-  // D-420: a person's word in Ask is not a source, so their confirming changes nothing here. An expert's reply is one (D-129).
-  no_source: "Its sources do not say this, so nothing was proposed. A yes in Ask does not change that. Send an expert question: once they reply, the answer can cite them. Or type the words on Answers.",
+  // D-591 amends D-420: a writer's own word is a source; an agent's or a routine's is not. An expert's reply is one (D-129).
+  no_source: "Its sources do not say this, so nothing was proposed. Send an expert question: once they reply, the answer can cite them. Or type the words on Answers.",
   failed: "The drafter did not answer. Try again in a minute.",
 } as const;
 
@@ -103,6 +111,37 @@ export async function reviseAnswer(db: Db, principal: Principal, input: ReviseIn
   if (entries && !entries.ok) return refuse("invalid_input", entries.why);
   const asked = noteFor(db, principal, input.note);
   if (!asked) return refuse("invalid_input", "Say what to change in the answer.");
+  const carried = input.carried_words ?? [];
+  const recorded =
+    !input.carried_words && mayGiveWord(principal)
+      ? recordWord(db, { rfp_id: input.rfp_id, requirement_id: input.requirement_id, actor_id: principal.actor_id, words: principal.turn_id ? askWords(db, principal.turn_id, input.requirement_id) : input.note, via: principal.turn_id ? "ask" : "page", marked: !!principal.marked })
+      : null;
+  // Whatever way this ends, a word recorded here stays only if the rewrite that waits cites it.
+  const kept: Kept = { cited: [], change_id: null };
+  try {
+    return await proposeRewrite(db, principal, { input, label, current, waiting, asked, entries: entries?.ok ? entries.items.map((i) => i.content_item_id) : [], words: [...(recorded ? [recorded] : []), ...carried], kept }, draft);
+  } finally {
+    settleWords(db, { recorded, carried, cited: kept.cited, proposed_change_id: kept.change_id });
+  }
+}
+
+type Kept = { cited: readonly string[]; change_id: string | null };
+
+interface Rewrite {
+  input: ReviseInput;
+  label: string;
+  current: NonNullable<ReturnType<typeof currentResponse>>;
+  waiting: ReturnType<typeof waitingOn>;
+  asked: RevisionNote;
+  entries: string[];
+  words: string[];
+  /** What the waiting rewrite cites, for the caller to settle the writer's words by. */
+  kept: Kept;
+}
+
+/** The drafter's call and the proposal it leaves, once every check before the model has passed. */
+async function proposeRewrite(db: Db, principal: Principal, { input, label, current, waiting, asked, entries, words, kept }: Rewrite, draft: Drafter): Promise<ProposeResult | ActionRefusal> {
+  const left = (why: string): ProposeResult => ({ left: { label, why } });
   const batch_id = principal.turn_id ?? principal.correlation_id;
   let vetoed: string[] = [];
   let drafted: DraftResult;
@@ -113,7 +152,8 @@ export async function reviseAnswer(db: Db, principal: Principal, input: ReviseIn
       correlation_id: batch_id,
       revise: {
         notes: [...revisionNotes(db, input.requirement_id, current), asked],
-        ...(entries ? { entries: entries.items.map((i) => i.content_item_id) } : {}),
+        ...(entries.length ? { entries } : {}),
+        ...(words.length ? { words } : {}),
         propose: {
           batch_id,
           actor_id: principal.actor_id,
@@ -143,6 +183,8 @@ export async function reviseAnswer(db: Db, principal: Principal, input: ReviseIn
     .orderBy(desc(proposed_changes.created_at))
     .get();
   if (!row) return left(LEFT.declined);
+  kept.cited = row.provenance?.source_content_item_ids ?? [];
+  kept.change_id = row.proposed_change_id;
   // Only once the new words wait does the moved-on one go, so a failed redraw leaves it to the person.
   for (const { change, from } of waiting.moved) decideProposed(db, { change_id: change.proposed_change_id, decision: "rejected", actor_id: principal.actor_id, note: `Redone from version ${from}.`, rfp_id: input.rfp_id });
   if (principal.marked && row.provenance) db.update(proposed_changes).set({ provenance: { ...row.provenance, marked: true } }).where(eq(proposed_changes.proposed_change_id, row.proposed_change_id)).run();

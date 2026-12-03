@@ -1,0 +1,77 @@
+{
+ "key": "31c53a158ada6bbc9a3531850c3165c2",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06057316750a701b006b108e4fc78887d1b549085e8c6111ac",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06057316750a701b006b108e4fc78887d1b549085e8c6111ac",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06057316750a701b006b108e4fc78887d1b549085e8c6111ac",
+   "delta": "Two of your library answers are in **Sent before**. Both are listed in the Maricopa County and Duke Energy bids. [[/content/review]][[⟨id:2⟩]][[⟨id:3⟩]]\n\nTo confirm them, you select the entries and press **Confirm** in the band at the top of **To review**. That approves the selected entries under your name. [[/content/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06057316750a701b006b108e4fc78887d1b549085e8c6111ac",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06057316750a701b006b108e4fc78887d1b549085e8c6111ac",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6047,
+     "noCache": 3,
+     "cacheRead": 5794,
+     "cacheWrite": 250
+    },
+    "outputTokens": {
+     "total": 129,
+     "text": 129,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6047,
+     "input_tokens_details": {
+      "cache_write_tokens": 250,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 250
+      },
+      "cached_tokens": 5794
+     },
+     "output_tokens": 129,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6176
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06057316750a701b006b108e4f1af087d18d88252b2ec534eb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

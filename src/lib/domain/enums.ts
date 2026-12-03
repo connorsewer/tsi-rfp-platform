@@ -34,6 +34,7 @@ export const SOURCE_OBJECT_TYPE = [
   "content_item",
   "sme_question",
   "transcript",
+  "writer_word",
   "other",
 ] as const;
 export const LOCATOR_TYPE = [
@@ -478,7 +479,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "decision_package.generated", "bid_decision.recorded", "bid_decision.revised", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden", "support_tier.withdrawn", "decision.team_note_added", "decision.team_note_withdrawn",
   "project_plan.generated", "plan.confirmed", "plan.unconfirmed", "milestone.status_changed", "kickoff.waived", "kickoff.answers_recorded", "kickoff.questions_changed", "task.owner_assigned", "task.status_changed",
   "task.added", "task.renamed", "task.due_changed", "task.removed", "milestone.renamed", "milestone.date_changed",
-  "retrieval.snapshot_created", "response_item.drafted", "response_item.written", "response_item.governance_checked", "response_item.edited", "response_item.approved", "response_item.sent_back", "response_item.draft_declined", "response_item.renumbered", "response_item.draft_withdrawn", "response_item.draft_put_back",
+  "retrieval.snapshot_created", "response_item.drafted", "response_item.written", "response_item.governance_checked", "response_item.edited", "response_item.approved", "response_item.sent_back", "response_item.draft_declined", "response_item.renumbered", "response_item.draft_withdrawn", "response_item.draft_put_back", "writer_word.taken_back", "writer_word.put_back",
   "section.marked_ready", "section.reopened",
   "comment.added", "comment.replied", "comment.edited", "comment.resolved", "comment.reopened", "comment.withdrawn",
   "final_qa.started", "final_qa.signed_off", "final_qa.read",

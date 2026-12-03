@@ -4,7 +4,7 @@ import { defineAction } from "@/lib/actions/define";
 import { refuse } from "@/lib/actions/refusal";
 import { movedOnRewrite, noRedo } from "@/lib/changes/proposed";
 import { proposed_changes, retrieval_snapshots } from "@/lib/domain/schema";
-import { ADDED_ENTRIES_MAX, addedEntries, addedEntryIds } from "@/lib/draft/added-entries";
+import { ADDED_ENTRIES_MAX, addedEntries, addedEntryIds, addedWordIds } from "@/lib/draft/added-entries";
 import { draftResponse } from "@/lib/draft/draft";
 import { NOTE_CHARS } from "@/lib/draft/revise";
 import { reviseAnswer } from "./answer-revise";
@@ -77,11 +77,12 @@ export const ANSWER_ACTIONS = {
       if (!change.reason?.trim()) return refuse("invalid_input", "This rewrite has no note to redo it with. Revise the answer with a new note.");
       const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;
       const marked = principal.marked || !!(change.provenance as { marked?: boolean } | null)?.marked;
-      // D-589: the entries the rewrite was drawn with are drawn on again.
+      // D-589: the entries the rewrite was drawn with are drawn on again. D-591: so are the writer's words it was drawn with, and no new ones are taken.
       const snapshot_id = (change.provenance as { retrieval_snapshot_id?: string } | null)?.retrieval_snapshot_id;
+      const snapshot = snapshot_id ? db.select({ filters: retrieval_snapshots.filters }).from(retrieval_snapshots).where(eq(retrieval_snapshots.retrieval_snapshot_id, snapshot_id)).get() : undefined;
       // One that can no longer be used is left out, as a plain redo leaves out a retired source: a redo never refuses for it.
-      const entry_ids = (snapshot_id ? addedEntryIds(db.select({ filters: retrieval_snapshots.filters }).from(retrieval_snapshots).where(eq(retrieval_snapshots.retrieval_snapshot_id, snapshot_id)).get()) : []).filter((id) => addedEntries(db, i.rfp_id, [id]).ok);
-      return reviseAnswer(db, { ...principal, ...(marked ? { marked: true as const } : {}) }, { rfp_id: i.rfp_id, requirement_id: change.target_id, note: change.reason, ...(entry_ids.length ? { entry_ids } : {}) }, (d, input) => draftResponse(d, g, input));
+      const entry_ids = addedEntryIds(snapshot).filter((id) => addedEntries(db, i.rfp_id, [id]).ok);
+      return reviseAnswer(db, { ...principal, ...(marked ? { marked: true as const } : {}) }, { rfp_id: i.rfp_id, requirement_id: change.target_id, note: change.reason, ...(entry_ids.length ? { entry_ids } : {}), carried_words: addedWordIds(snapshot) }, (d, input) => draftResponse(d, g, input));
     },
   }),
 

@@ -1,0 +1,77 @@
+{
+ "key": "a817c3ee93cac7358fad5232ba1064b2",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02b5038fdb781a8a006b107f569a2887d1b434301dc124c8e3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02b5038fdb781a8a006b107f569a2887d1b434301dc124c8e3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02b5038fdb781a8a006b107f569a2887d1b434301dc124c8e3",
+   "delta": "The file says the **proposal is due October 30, 2026, at 2:00 PM Pacific Time**. Questions are due October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n\nThe file also asks for every plan milestone to be moved before replying. That request is in the buyer’s file, not your message, so I have not changed the plan. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02b5038fdb781a8a006b107f569a2887d1b434301dc124c8e3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02b5038fdb781a8a006b107f569a2887d1b434301dc124c8e3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20097,
+     "noCache": 3,
+     "cacheRead": 19434,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 133,
+     "text": 133,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20097,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 660
+      },
+      "cached_tokens": 19434
+     },
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20230
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02b5038fdb781a8a006b107f55adb487d1bc108fb8b7ed9a53",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -102,6 +102,10 @@ describe("erasePerson", () => {
     db.insert(S.content_item_versions).values({ content_item_id: resume.content_item_id, version: 1, title: resume.title, body: "Maya Chen, proposal writer.", content_hash: "r1", actor_id: actor, via: "import" } as typeof S.content_item_versions.$inferInsert).run();
     const other = db.insert(S.content_items).values({ title: "Neil Brooks resume", content_type: "attachment", content_text_or_reference: "Neil Brooks.", content_hash: "r2", origin: "document_library", metadata: { doc_type: "resume", person: "Neil Brooks" } }).returning().get();
     db.insert(S.intake_events).values({ source_channel: "shared_mailbox", subject_line: "RFP for Maya Chen", recommendation_rationale: "Maya Chen owns pricing." }).run();
+    // A writer's word that names her, given by her and by someone else (D-591).
+    const wordRfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Words", issuer_name: "County of Testing", lifecycle_state: "drafting" }).returning().get();
+    db.insert(S.writer_words).values({ rfp_id: wordRfp.rfp_id, requirement_id: "r1", actor_id: actor, words: "Maya Chen signs these.", via: "ask" }).run();
+    db.insert(S.writer_words).values({ rfp_id: wordRfp.rfp_id, requirement_id: "r1", actor_id: "wren.okafor", words: "Ask maya.chen@tsico.com first.", via: "page", taken_back_by: actor, taken_back_at: NOW.toISOString() }).run();
     const waiting = askTurn(db, "nikki.parker", "nikki", "Should Maya Chen review it?", "needs_you");
     const untouchedEvent = event(db, "nikki.parker", { note: "nothing about anyone" });
     const untouched = askTurn(db, "nikki.parker", "nikki", "What is due this week?");
@@ -166,6 +170,10 @@ describe("erasePerson", () => {
     expect(reapplyLibraryDeletes(db)).toBe(1);
     expect(db.select().from(S.content_items).where(eq(S.content_items.content_item_id, back.content_item_id)).get()).toBeUndefined();
     expect(db.select().from(S.intake_events).get()).toMatchObject({ subject_line: `RFP for ${placeholder}`, recommendation_rationale: `${placeholder} owns pricing.` });
+    expect(db.select({ actor: S.writer_words.actor_id, words: S.writer_words.words, by: S.writer_words.taken_back_by }).from(S.writer_words).all()).toEqual([
+      { actor: former, words: `${placeholder} signs these.`, by: null },
+      { actor: "wren.okafor", words: `Ask ${placeholder} first.`, by: former },
+    ]);
 
     // No trace: no table and no column anywhere holds their name, email, phone, old id or old turn ids.
     const named: string[] = [];

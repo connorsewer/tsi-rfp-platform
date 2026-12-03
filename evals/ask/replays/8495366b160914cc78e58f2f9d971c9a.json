@@ -1,0 +1,97 @@
+{
+ "key": "8495366b160914cc78e58f2f9d971c9a",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_06ffeb82c0ced00f006b1082388d9487d1b9b605b061600316:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06ffeb82c0ced00f006b1082388d9487d1b9b605b061600316",
+     "reasoningEncryptedContent": "gAAAAABrEII4-eO3U_aRmR0sit3UDGkk4yHG1YtzO46v5n9PFEfzqi9tjkupfpJyaj960NnTjX2dLPjwZlKk2qcP24VjEm-A65aMbL_v3ZGOz_gvMSMoPpI1VXfVsy8aTNg7Wzdw7UhILlM6s02_d1Ko10HokAvWQCPuGjoo0GKUXdU0PTG_2sf9uCH-mIs_-gtTliaAXuAbmB0WyNd3xMK2OVnw4ZXNMjjLnNkVQdBVd6Rk5Yt5dFWv5QZy7cxYwMXmmg107drsPb_uCoEsWZ1dqAkZGj-pi6QZrxvV2Vj5YvxIFy1lqTwKoNgFXheoYWqw0z0xUhMPIV5r4yWjQLmE3QiStK8APeAvhnDh6jPonqR8P95u9jBzlHMF4lRBHwDZAxUQl8E5_BfV-J2OsbiSqsyU2jwmC0lzWKhyv801hA6zHoafvHiuSY1tNsINQdl-05h6w5jItVrRcpd15AfpxHDNiI8Upd9RD9su0bTsM7colnRcgOWDAhaXHq7vTmROpzCkK_STQSyhR5KYgXUCumSKqsxnFHBIJY6IATvUBj10U5rCKIP5oo8H4dW4afAn-x6mCYbZgIxDot21fvLuLvNg0s_cqrhDsgzTiu389Sx2Fr7QyEUowk9BYJIdgD0eOVzCWzSMCByaQogFy3-oDeMk9utWpdjx7t-KEC6xH5sFvJ1a11wfyI743y7TcVHu2xyx1DgDn0w6LEIg2Z3nCS_0K_HzeKGGXFUCZ-fkZrH5VzjiG26Coahnv8FFuXtUkP4pfcZw2Nz5yl-AwiKGAb5VpgCqHsEpx4L3QBwlELgx7ECFMKSDjbOKwnkTPE9l7hHDy1WcDQs4IRd5x_mxNma-ibkuanxaGAvAeQOZz9ocdj2mEcK9bF7OkUbTVD28eSn3UoRMibgFCYAugwgOR_j94IQXcCyHAQ-M27s6-TD9g82dZEwl30PZG59Rz8yEvXUlcRCNr8EEliZZoq5_0kiW16mcCrVsRtjNu4XnqhQ_OqlhMg51BneqHD7WgPKHo21UQ3RrfGKYrAZZXW2d3rYbVU2QCJ7vvku2JPOJZ1bsPoX-a8JqPyICLXv-iKJx1FfhWHi4cLu33PwktrzG-aSKzkOqGZ0OcEoMpodgarE5Uaj0wAh2WlHjfVmuT-XJnXksvCDEaRJivYd7pJS8Zf7BOxzftzR4SwM3G-5LxrQiKgPVAjsvSr0Xvo3dqXIV-6tIPlTq10gZpI7N0zgMXbekegfoayRqTCKGKvvJWk873dCcgJEfHW8TE7A-kByD8US4mPwm3NXkIUAD67H_yS30jCLANeJygHW-mQwRcjgAQc5rl4eMFkhwUl9pkoA1LqE4LT9IyFUOzkNNQOMfOyczkzBA-V9nOFHp7LzkxOs7WqPaCniOZpVkDaM3ZGCy2NpWaV42iPFHpEwjimAeJkPgseTlfLesg7uzI1ffLR6taehEOe4X2CENDW3PzXnfdDaSREKERX9-zky0fmBjHR1HfSGyuoohRFslk8LVCY64ZsOMer-fS2HjEbdsSMKDiLogy1klFWjJ8iryc2VJS5fCdwBo13kIx2qGX69z6rNg_NsU5g_zBQR7kphSlLvfC9FrVTWVB5YSj1kqYPk5_-m6RKzbp_bL9jDllMKqeLDd6JH1nfhBQTDnnqR7p7akojfXoLhoRSV-3j_aYmualN2XszdWNofCUexymxkgBdz7UgteN08NYjMnvVHPJ4rvUsGIDsyylI6O3CQdhB3LBEVbo3TTuDYN8dlyC_6LtclGKRpK5UuwGvv3GV8EbEA1BeYQdiAmNstLnT5hb-9C_frui8Xnn9dQtbpyq3bFSnJ89ngcizk="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_06ffeb82c0ced00f006b1082388d9487d1b9b605b061600316:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06ffeb82c0ced00f006b1082388d9487d1b9b605b061600316",
+     "reasoningEncryptedContent": "gAAAAABrEII4iYPDdPZrRLbnvs2dpbCpwTj6aY6Z8KKXufBweWi4AmGRK4bId_vMmvlYHS47lFYBjbH4QO05ZDqYeuIOxe01uMNNkYv0tot8Vq4IB6OldrpQksU4-il8pxdDEfKOP7FknWp07L03Iokbg8Nmqd2E_0q9oemoVtD9xtO373FpuhRcx_8Av7OPCsvcRYiOMDa6LNpAQ1HSMQMKo3H7A_sP1DvUJ5p_Xx6PPfK4TtmLxX3kaWjb5-61udxsi0op4IlWVHQa_2bgX1OUj67oVXZxHp7mYVHs8pHwjaZEtcvxPT9XrFWJgO_J0nz2tmwNvGTb8EFkEO7mNzbqVyK6An_R2mE7r5OKgwSVlClr0YELEYuJd9UAlABHIC0J6H9OEguHme3UViNnN-rNOt9UKAnz2VMVUdLhfZi4hcfkMAqnVqxYmn2Qy4HMCEJnnT_LsQB0WKzDzhPXM3kkt3slqgvBS0ZKHAaiH_NTS4mjJMm5S5LFrcyEFHQpsXi3eHf1Z6avoSgBTiEX9YXSbsMUBBXh3vWhBAavLIXNmD305zuYwpmTgsFAoFl-n5Akl9j6t7C8OOj527mKpNsSRfA8elEtvi7S2h4TiYtBBabzMvi75YyVrszZwimStR_7uOJBbiLzNJ22uzeKQas4taxcSy2nex1ZZeVjbRV4uDhnDAiH1UvR2ca_3kUxZ5mFp27Z_LVZQZ5HWNZ-zKqweg8SJiFMxW_ho17XepckZFK7ZOAWWUcvTzrQJDrB0LyMF-afY9zMMTdjMde-J3J8X7UExcq1yH9kUyxkLQKWj2x_KAV4MeEQFsbS7LXFa6_EQTXa2ADuXdiN00WtLK1Wa9BM-Pj4m3j9enfiHYpM2on6H-smmrl6eFb6ZsnSdbMsc503oVurlUqf1A1lz-WDqgw3pgkQYOYTw35qtTJL5u8OflozNPG0dpAkiC-k_bR6Rz5LaLwoFVttq5c8a6ll3_uz2fjE5l_M2ziyfERIlq7ytSkjKd3wpcecXs-_bN0qZmFUFFDANbwo5XX28liiyBqxUBGqbZqXlD4D58GX3lKpASYq-ChAWrzVRnyqGyMCzhymwJXbtz8xdZjjzgciwXPh5JXOkGfUXlYdMxaWSLaQkWbIsJppGJc-DkGFDrIFF9OmUdVu7EZYtc-FmlnYJr3zfkbJVNSVY-LpOp4cKyPjNpFVfEprq-JqI3MxbLM-_uOsG-MFpPNQmtDqt6VYxKd4skOTdUsOZjx8lpbn6eNcNM5p5Sn52cDyxaP6Doau3c5AiZzAsNp8dd8EvgNlw3qGVut-8Be578sqIfEfOQu7rUdum6pMjKYrD4CTCpmIcLfompsR-YMTZZfRYR7osrbFvkz5Fv-nXy6p2sTAnEfMrdtEY6CyHCL_hEf_f4ZDNrBpRaqtfR0pGhrW62wVTDfdb1ryzHfrmC_WlKICZvUgoCYpVccf1-U6qcDH1zhORO5yJwn-17fPMIpg84ufVrsaTg_YSXdWXnEsz7-q5BWd8bwJzSnYLBHbeB19zZfFvhxyetO1pqy71TMicoYgVC15_IHq_ShL5aFOGKWIp4iapvYGPa2R0ldsDpJUSHHPfZT8GLwh7MgSZ4f8xn8wZhAf0rYWVb_M7zF3tPwzg3tcaTiPnlbBNuQntDQ8d67riqSg16SDEk8EfCkZ3NmiYQz2CMuUTNfq0WvGeys5Pm3AU1ykdJ2UBeKJjHwEY6oh70uoHuSLhtSrECef-ZuK2ssCoYRvqpE5NMG4JXvYgBh_7ySDP4zMcl3gyVuAW_S6BQ15Ddd1WAfhDyQ-UQ6bvKLoAHIT51G6Hh57QJOmSud9dnbeiTLgH7C-ctm5KxB1rOJSxbpzkiCkMoVT4RV1Hdf2EPszJ-W3mI7DAmd3ZOi78aOtfBR06vw_95Y50KRjYEExor_48dzKwE2n8_yN5PFBb-w18Jtz1s0DU8ToaqINKc4OP7M5FqOR1E4InPE8GbqxBo3vMxS2r5A9_tYRkChyGN3dwPYvKJjgPejV41d64K5kHWgWWtcPIk4nOC6blM_PyVvmlmsv-O_U_n2to0E4SPRElKm7PehlrHkPD27qz5KsVq1G7uxB21PkDnDXJRdBfNhj-bob7NevNRn6lt9Ban53eWQwJThwPcCm7TsF9LihB00mjHOYjSLRlJxlyoUGNq05Y55vWRRoBJTEM6c198vCnuTx7P3WcCyaqFd5opFeUbBkcbb3fPBixTs4KrtIpIW9wfrvgSp56ZGiGO3z8oR-Wk1R9_xEpGDK7JWy4VBcSK9xIkwE5bCEPyZ9FjScbEr8idBa_Xe2e3PbA4Mv8lNwT071xAODIlF3ouaxM0c0Y25Jv8lgh-dT29JIEvYePadX024PH_fv4U_IBGGR4ORhkUb_0W3X6zXCccZLKUBi2vtnEx_9Vvjh5VZIn6tWYW58zXB4AgP_1iJ9iAa0a0YOKHWn8E6418eprviWX_ZqWjLKSHgnz38qfpSM76z81hcS7OPmjE8t1bwaX6NYHUqp3JRPXhQ1-evM0xsAQQj9X31aTDFZH45-KsO7IcH6CdyPoF9BiyefOymF30oL--0tQSTDKCv_UucaoCsApqbO_D3kHC6-HVJ_vEzw0PUBNZEY1zwA_R7ucMMbzIQIRU3l2uKPiHaMDlQX3oQBvqk49L4vZ4DlDnvR_GrlNUUCdZ7zw9w5gxvXz0ZIRlY9N-BjJRwS17B7IZkCvd7fBmvmekpd7MUbjITCQ-Lz8Ce6HqQq_c3uSTD-FevcI2RrCdjWbTHFrR_TJ9u6ptluPKs4QV93-9ojGpmRsIEBoKSeqqJxt2X0INY1SEgMhvwDl-vakFKLJisAXaCsuNm2ooOIIcBmNWl6r9S6JkTPqwdDzdkr"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_aaa9d42292ce4091a8e0e31108ee28ef",
+   "toolName": "sme_statements_set"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_aaa9d42292ce4091a8e0e31108ee28ef",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"sme_question_id\":\"⟨id:3⟩\",\"statements\":[{\"id\":null,\"text\":\"TSI tests the recovery plan every year.\"}]}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_aaa9d42292ce4091a8e0e31108ee28ef"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_aaa9d42292ce4091a8e0e31108ee28ef",
+   "toolName": "sme_statements_set",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"sme_question_id\":\"⟨id:3⟩\",\"statements\":[{\"id\":null,\"text\":\"TSI tests the recovery plan every year.\"}]}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06ffeb82c0ced00f006b108238a6d487d1a54fe631961ba3bc"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15085,
+     "noCache": 3,
+     "cacheRead": 14412,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 120,
+     "text": 101,
+     "reasoning": 19
+    },
+    "raw": {
+     "input_tokens": 15085,
+     "input_tokens_details": {
+      "cached_tokens": 14412,
+      "cache_write_tokens": 670,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 670,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 120,
+     "output_tokens_details": {
+      "reasoning_tokens": 19
+     },
+     "total_tokens": 15205
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06ffeb82c0ced00f006b108238215887d1a9e6900de61ee37c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

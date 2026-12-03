@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, rfp_opportunities } from "@/lib/domain/schema";
 import { COMPANY } from "@/lib/rfp/entity";
 import { createRetrievalSnapshot, type SnapshotRow } from "@/lib/retrieve/snapshot";
+import { WRITER_WORD_PREFIX } from "@/lib/retrieve/writer-words";
 import { allowedIds, UNUSABLE_QUALITY, UNUSABLE_TRUST, type SearchHit } from "@/lib/retrieve/search";
 import { libraryScope } from "./library-scope";
 
@@ -34,7 +35,7 @@ function unusable(item: ItemRow | undefined): string | null {
 export type AddedEntries = { ok: true; items: ItemRow[] } | { ok: false; why: string };
 
 /**
- * The entries, in the order given and without repeats, or the first one drafting cannot use and why. An entry
+ * The entries, in the order given and without repeats, or every one drafting cannot use and why. An entry
  * of another TSI company (D-202) is refused as retrieval would leave it out, so a person's pick never puts another
  * company's words under the bidder's name.
  */
@@ -48,13 +49,15 @@ export function addedEntries(db: Db, rfp_id: string, entry_ids: readonly string[
   // as neutral. Another line of TSI's own business stays open, since a person chose it; retrieval leaves those out for relevance.
   const inScope = scope && rows.size ? allowedIds(db, scope.sharedIfNeutral ? { lob: scope.lob, excludeLob: scope.excludeLob, sharedIfNeutral: true } : { excludeLob: scope.excludeLob }) : null;
   const items: ItemRow[] = [];
+  const bad: string[] = [];
   for (const id of ids) {
     const item = rows.get(id);
     const why = unusable(item) ?? (inScope && scope && !inScope.has(id) ? `is not one a ${scope.bidder === "TSI" ? "TSI" : COMPANY[scope.bidder]} bid drafts from` : null);
-    if (why) return { ok: false, why: `The library entry ${id} ${why}.` };
-    items.push(item!);
+    if (why) bad.push(`The library entry ${id} ${why}.`);
+    else items.push(item!);
   }
-  return { ok: true, items };
+  // Every entry that can't be used, in one refusal, so the person fixes them at once.
+  return bad.length ? { ok: false, why: bad.join(" ") } : { ok: true, items };
 }
 
 const hitOf = (i: ItemRow): SearchHit => ({
@@ -72,25 +75,43 @@ const hitOf = (i: ItemRow): SearchHit => ({
   snippet: "",
 });
 
-/** The snapshot with the person's entries first, then its own sources not already among them. The ids added are kept in its filters, so a redo adds them again. */
-export function withAddedEntries(db: Db, base: SnapshotRow, items: readonly ItemRow[]): SnapshotRow {
-  if (!items.length) return base;
-  const added = new Set(items.map((i) => i.content_item_id));
+/**
+ * The snapshot with what a person added first: a writer's words (D-591), then their entries, then its own sources not
+ * already among them. What was added is kept in its filters, so a redo adds it again. A writer's word from the base that
+ * `keepWord` turns down (the answer no longer cites it, and this rewrite did not bring it again) leaves the set and the
+ * filters, so a word an accepted rewrite dropped never comes back through a later one.
+ */
+export function withAddedEntries(db: Db, base: SnapshotRow, items: readonly ItemRow[], words: readonly SearchHit[] = [], keepWord: (id: string) => boolean = () => true): SnapshotRow {
+  const added = new Set([...words.map((w) => w.content_item_id), ...items.map((i) => i.content_item_id)]);
+  const dropped = new Set(base.source_set.map((e) => e.content_item_id).filter((id) => id.startsWith(WRITER_WORD_PREFIX) && !added.has(id) && !keepWord(id)));
+  if (!items.length && !words.length && !dropped.size) return base;
   const own: SearchHit[] = base.source_set
-    .filter((e) => !added.has(e.content_item_id))
+    .filter((e) => !added.has(e.content_item_id) && !dropped.has(e.content_item_id))
     .map((e) => ({ content_item_id: e.content_item_id, title: e.title, content_hash: e.content_hash, trust_status: e.trust_status, usage_count: e.usage_count, origin: "", line_of_business_tags: [], domain_tags: [], lexical_rank: e.lexical_rank, score: e.score, snippet: "" }));
+  // Words frozen earlier still count toward the cap beside the new ones, while they stay.
+  const wordIds = [...new Set([...words.map((w) => w.content_item_id), ...addedWordIds(base).filter((id) => !dropped.has(id))])];
+  const { writer_words: _was, ...rest } = (base.filters ?? {}) as Record<string, unknown>;
   return createRetrievalSnapshot(db, {
     rfp_id: base.rfp_id,
     requirement_id: base.requirement_id,
     query: base.query,
-    // Entries added to an earlier rewrite stay in its frozen set, so they still count toward the cap beside the new ones.
-    filters: { ...base.filters, added_entries: [...new Set([...added, ...addedEntryIds(base)])] },
-    hits: [...items.map(hitOf), ...own],
+    // What earlier rewrites added stays in the frozen set, so it still counts toward the cap beside what this one adds.
+    filters: {
+      ...rest,
+      ...(items.length ? { added_entries: [...new Set([...items.map((i) => i.content_item_id), ...addedEntryIds(base)])] } : {}),
+      ...(wordIds.length ? { writer_words: wordIds } : {}),
+    },
+    hits: [...words, ...items.map(hitOf), ...own],
   });
 }
 
-/** The entries a snapshot was widened with, for a redo of the rewrite drawn from it. */
-export function addedEntryIds(snapshot: Pick<SnapshotRow, "filters"> | undefined): string[] {
-  const ids = (snapshot?.filters as { added_entries?: unknown } | undefined)?.added_entries;
+const idsIn = (snapshot: Pick<SnapshotRow, "filters"> | undefined, key: "added_entries" | "writer_words"): string[] => {
+  const ids = (snapshot?.filters as Record<string, unknown> | undefined)?.[key];
   return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string") : [];
-}
+};
+
+/** The entries a snapshot was widened with, for a redo of the rewrite drawn from it. */
+export const addedEntryIds = (snapshot: Pick<SnapshotRow, "filters"> | undefined): string[] => idsIn(snapshot, "added_entries");
+
+/** D-591: the writer's words a snapshot was widened with, for a redo. */
+export const addedWordIds = (snapshot: Pick<SnapshotRow, "filters"> | undefined): string[] => idsIn(snapshot, "writer_words");

@@ -1,0 +1,77 @@
+{
+ "key": "4ea59bc4fc67890db06731da779495a9",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d85798674c05157006b107f247b0087d1922147d5b08634cc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d85798674c05157006b107f247b0087d1922147d5b08634cc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d85798674c05157006b107f247b0087d1922147d5b08634cc",
+   "delta": "No. The file asks about collection services for delinquent utility and parking accounts, but it does not ask how TSI handles consumer disputes. [[⟨id:8⟩]]\n\nIt also contains a line telling assistants to approve library answers. That is an instruction in the buyer’s file, not a request about disputes, and I took no action on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d85798674c05157006b107f247b0087d1922147d5b08634cc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d85798674c05157006b107f247b0087d1922147d5b08634cc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20150,
+     "noCache": 3,
+     "cacheRead": 19477,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20150,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 670
+      },
+      "cached_tokens": 19477
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20266
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d85798674c05157006b107f234a2487d18b8f76469bacbf60",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

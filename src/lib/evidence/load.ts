@@ -5,7 +5,7 @@ import type { CertificationShown } from "@/lib/facts/certification-text";
 import { lastFactChange } from "@/lib/facts/registry-undo";
 import { actorLabel, KIND_TYPE, whoActedOn } from "@/lib/activity/actor-kind";
 import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
-import { expertReply, isExpertReplyId, EXPERT_REPLY_ORIGIN } from "@/lib/retrieve/expert-replies";
+import { isOutsideSourceId, outsideSource, outsideSourceGone } from "@/lib/retrieve/outside-sources";
 import { asc, eq, inArray } from "drizzle-orm";
 import { exhibitsOf, questionsOf, versionsOf, type ExhibitView } from "@/lib/exhibits/read";
 import type { Db } from "@/lib/domain/db";
@@ -108,6 +108,8 @@ export interface ItemEvidence {
     cleanup: CleanupLine[];
     /** What the pass found under each open flag, in one line (cleanup-reason.ts); absent where the name says it all. */
     found: Partial<Record<CleanupFlag, string>>;
+    /** A source outside the library (an expert's reply, a writer's words): the panel's tag and label, and whether it was taken back. Null for a library entry. */
+    outside: { tag: string; by_label: string; taken_back: string | null; rfp_id: string } | null;
   };
   /** Present when the reference carried an answer: the frame the item was cited in. */
   answer?: {
@@ -416,17 +418,17 @@ export function quoteAt(chunks: Array<{ text: string }>, quote: string | null): 
 }
 
 function loadItem(db: Db, content_item_id: string, response_item_id: string | undefined): ItemEvidence | MissingEvidence {
-  const reply = isExpertReplyId(content_item_id) ? expertReply(db, content_item_id) : null;
-  // Gaps item 1: an expert reply cited before it's filed opens as itself, not as a library entry.
+  const reply = isOutsideSourceId(content_item_id) ? outsideSource(db, content_item_id) : null;
+  // Gaps item 1: a source outside the library, such as an expert reply cited before it's filed, opens as itself, not as a library entry.
   const c = reply
     ? {
-        content_item_id: reply.id, title: reply.title, content_type: "expert_reply", trust_status: "imported_unreviewed",
-        line_of_business_tags: [], domain_tags: [], origin: EXPERT_REPLY_ORIGIN, origin_ref: reply.sme_question_id,
+        content_item_id: reply.id, title: reply.title, content_type: reply.content_type, trust_status: "imported_unreviewed",
+        line_of_business_tags: [], domain_tags: [], origin: reply.origin, origin_ref: reply.origin_ref,
         usage_count: 0, last_used_at: null, owner_id: null, last_reviewed_at: null,
         content_hash: reply.hash, content_text_or_reference: reply.body, metadata: {},
       }
     : db.select().from(content_items).where(eq(content_items.content_item_id, content_item_id)).get();
-  if (!c) return missing(isExpertReplyId(content_item_id) ? "This expert reply was changed or removed." : "No library item with this id.");
+  if (!c) return missing(outsideSourceGone(content_item_id)?.panel ?? "No library item with this id.");
   const mark = reply ? null : restrictedOf(c.metadata);
   // D-256: Responsive's count plus each bid sent since, the Library's Used.
   const use = usedOf(c, reply ? undefined : sentSinceCached(db).get(c.content_item_id));
@@ -436,13 +438,14 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
       content_item_id: c.content_item_id, title: c.title, content_type: c.content_type, trust_status: c.trust_status,
       line_of_business_tags: c.line_of_business_tags, domain_tags: c.domain_tags, origin: c.origin, origin_ref: c.origin_ref,
       usage_count: use.total || c.usage_count, last_used_at: use.last, owner_id: c.owner_id,
-      owner_name: reply ? reply.expert : c.owner_id ? (db.select({ name: people.name }).from(people).where(eq(people.person_id, c.owner_id)).get()?.name ?? actorName(c.owner_id)) : null,
+      owner_name: reply ? reply.by : c.owner_id ? (db.select({ name: people.name }).from(people).where(eq(people.person_id, c.owner_id)).get()?.name ?? actorName(c.owner_id)) : null,
       last_reviewed_at: c.last_reviewed_at,
       content_hash: c.content_hash, body: clipAtWord(c.content_text_or_reference, BODY_LIMIT), length: c.content_text_or_reference.length,
       conditions: reply ? null : conditionsForUse(db, c as typeof content_items.$inferSelect),
       restricted: mark ? restrictedWords(mark) : null,
       cleanup: reply ? [] : entryCleanup(db, c as typeof content_items.$inferSelect, new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name]))),
       found: {},
+      outside: reply ? { tag: reply.tag, by_label: reply.by_label, taken_back: reply.taken_back, rfp_id: reply.rfp_id } : null,
     },
   };
   // D-258 part 3: under each open flag, what the pass found, in the words of the list's reason line.

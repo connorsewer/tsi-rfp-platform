@@ -210,6 +210,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   sme_question_draft: { row: "the expert question", file: "src/components/write/sme-questions.tsx", mark: "data-row={r.id}" },
   sme_question_due_set: { row: "the expert question", file: "src/components/write/sme-questions.tsx", mark: "data-row={r.id}" },
   sme_question_edit: { row: "the expert question", file: "src/components/write/sme-questions.tsx", mark: "data-row={r.id}" },
+  // D-591: Take back and Put back sit under the words in the answer's evidence.
+  writer_word_set_standing: { row: "the writer's words", file: "src/components/evidence/writer-word-standing.tsx", mark: "data-row={wordId}" },
   // D-210: a form corrected or separated lands on its row on Plan & assign.
   plan_edit_form: { row: "the form", file: "src/app/rfps/[rfp_id]/plan/page.tsx", mark: "data-row={a.id}" },
   plan_unmerge_form: { row: "the form listed on its own", file: "src/app/rfps/[rfp_id]/plan/page.tsx", mark: "data-row={a.id}" },
