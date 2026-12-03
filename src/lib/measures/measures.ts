@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { actorKinds, kindOf } from "@/lib/domain/actor-kind";
 import { bid_decisions, requirements, response_items, rfp_opportunities, shipped_answers, triage_decision_packages, workflow_events } from "@/lib/domain/schema";
@@ -92,10 +92,13 @@ export function draftSurvival(db: Db, rfp_id: string): AnswerSurvival[] {
   return out;
 }
 
-/** A question's words and its sent piece's question must share this much (of the smaller bag) to read as one question. */
+/** A question's words and its sent piece's question must share this much (of the larger bag) to read as one question. */
 export const SAME_QUESTION_SHARE = 0.6;
 
-/** How much two question texts share, as a share of the smaller one's words. 0 when either has none. */
+/**
+ * How much two question texts share, as a share of the larger one's words, so a one-word piece never reads as the same
+ * question as a long one that contains it. 0 when either has none.
+ */
 export function questionOverlap(a: string, b: string): number {
   const x = words(a);
   const y = words(b);
@@ -107,7 +110,7 @@ export function questionOverlap(a: string, b: string): number {
     shared += Math.min(n, y.get(w) ?? 0);
   }
   for (const n of y.values()) ny += n;
-  return nx && ny ? shared / Math.min(nx, ny) : 0;
+  return nx && ny ? shared / Math.max(nx, ny) : 0;
 }
 
 export interface FinalSurvival {
@@ -122,15 +125,15 @@ export interface FinalSurvival {
  * D-595 baseline: each question's first AI version against the answer the team actually sent, read from the final
  * proposal uploaded for this RFP (`shipped_answers`). Work in Word counts here, where D-450's survival sees only
  * answers approved in Signet. Each sent piece pairs with at most one question: the one whose words it shares most,
- * at SAME_QUESTION_SHARE or more. A question with no AI version, or no sent piece, is left out.
+ * at SAME_QUESTION_SHARE or more. A removed question, one with no AI version, or one with no sent piece is left out.
  */
 export function finalSurvival(db: Db, rfp_id: string): FinalSurvival[] {
   const sent = db.select({ id: shipped_answers.shipped_answer_id, question: shipped_answers.question, section: shipped_answers.section, answer: shipped_answers.answer_text }).from(shipped_answers).where(eq(shipped_answers.rfp_id, rfp_id)).all();
   if (!sent.length) return [];
-  const asked = new Map(db.select({ id: requirements.requirement_id, text: requirements.requirement_text }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.id, r.text] as const));
+  const asked = new Map(db.select({ id: requirements.requirement_id, text: requirements.requirement_text }).from(requirements).where(and(eq(requirements.rfp_id, rfp_id), ne(requirements.status, REMOVED_STATUS))).all().map((r) => [r.id, r.text] as const));
   const firstAi = new Map<string, string>();
   for (const v of db.select({ req: response_items.requirement_id, text: response_items.response_text, ai: response_items.ai_run_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).orderBy(asc(response_items.version)).all()) {
-    if (v.ai && !firstAi.has(v.req)) firstAi.set(v.req, v.text);
+    if (v.ai && asked.has(v.req) && !firstAi.has(v.req)) firstAi.set(v.req, v.text);
   }
   // Best pairs first, so a close match is never taken by a looser one.
   const pairs: Array<{ req: string; piece: (typeof sent)[number]; score: number }> = [];

@@ -3,7 +3,9 @@ import { openDb } from "@/lib/domain/db";
 import { recordEvent, recordEvents } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { clearFixturePeople } from "@/test/people";
-import { calibration, draftSurvival, finalSurvival, measureAll, measureRfp, personIds, questionOverlap, survival, words } from "./measures";
+import { calibration, draftSurvival, finalSurvival, measureAll, measureRfp, personIds, questionOverlap, SAME_QUESTION_SHARE, survival, words } from "./measures";
+import { REMOVED_STATUS } from "@/lib/extract/outline";
+import { eq } from "drizzle-orm";
 
 type EventIn = Parameters<typeof recordEvent>[1];
 
@@ -125,10 +127,19 @@ describe("D-595 baseline: the first draft against the final the team sent", () =
     expect(measureRfp(db, rfp, personIds(db)).final).toEqual({ paired: 1, kept_mean: 0.5, covered_mean: 0.25 });
   });
 
-  it("a question near two sent pieces takes the closer one, and each piece pairs once", () => {
-    expect(questionOverlap("Describe your skip tracing process.", "Describe your skip tracing process")).toBe(1);
-    expect(questionOverlap("Describe your payment plans.", "Describe your skip tracing process")).toBeLessThan(0.6);
+  it("a sent piece pairs with the closest question once, never by chance, and never with a removed question", () => {
+    const { db, rfp, requirement, version } = seeded();
+    const exact = requirement("Describe your skip tracing process.");
+    const near = requirement("Describe your skip tracing process for patients who moved.");
+    const removed = requirement("Describe your skip tracing process.");
+    db.update(S.requirements).set({ status: REMOVED_STATUS }).where(eq(S.requirements.requirement_id, removed.requirement_id)).run();
+    for (const r of [exact, near, removed]) version(r.requirement_id, 1, "alpha beta", "drafted", "run-1");
+    const sent = (question: string, ordinal: number) =>
+      db.insert(S.shipped_answers).values({ rfp_id: rfp.rfp_id, bid_key: "Harbor", buyer: "Harbor", shipped_on: "2026-12-01", kind: "question", question, answer_text: "alpha beta", piece_hash: `h${ordinal}`, source_file: "final.docx", ordinal }).run();
+    sent("Describe your skip tracing process", 1);
+    sent("Skip tracing", 2); // a short piece inside both questions: not the same question as either
+    expect(finalSurvival(db, rfp.rfp_id).map((p) => p.requirement_id)).toEqual([exact.requirement_id]);
+    expect(questionOverlap("Skip tracing", "Describe your skip tracing process for patients who moved.")).toBeLessThan(SAME_QUESTION_SHARE);
     expect(questionOverlap("", "anything")).toBe(0);
   });
 });
-

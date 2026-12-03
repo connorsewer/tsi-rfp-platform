@@ -66,14 +66,25 @@ function allowedPhrasing(standard: Standard | null): string {
 }
 
 /**
- * D-596. Words that say TSI aligns with a standard rather than holds it: "aligned with ISO 27001", "HITRUST-aligned",
- * "in alignment with", "supported by ISO 27001-aligned controls", "supported by HITRUST controls".
+ * D-596. Alignment counts only when it is about this mention: "aligns with [NIST and] HITRUST", "in alignment with the
+ * HITRUST CSF", "HITRUST-aligned", "ISO 27001-aligned controls", "supported by HITRUST controls". An "aligned" about
+ * another standard, or further off in the sentence, never excuses a mention.
  */
-const ALIGNED = /\b(?:align(?:s|ed|ing|ment)?|supported\s+by\b[^.!?]{0,40}\bcontrols)\b/i;
-/** The softening counts only right beside the mention, so "aligned" in one clause never excuses "certified" in another. */
-const alignedBeside = (sentence: string, at: number, length: number) => ALIGNED.test(sentence.slice(Math.max(0, at - 40), at + length + 30));
+const ALIGNED_BEFORE = /\b(?:align(?:s|ed|ing)?|alignment)\s+(?:with|to)\s+(?:the\s+)?(?:[A-Za-z0-9/.:-]+(?:\s+[A-Za-z0-9/.:-]+){0,3}(?:\s*,\s*(?:and\s+|or\s+)?|\s+and\s+|\s+or\s+)(?:the\s+)?){0,6}$/i;
+const SUPPORTED_BEFORE = /\bsupported\s+by\s+(?:the\s+|our\s+|its\s+)?$/i;
+const CONTROLS_AFTER = /^(?:[\s-]+aligned)?[\s-]+controls\b/i;
+const ALIGNED_AFTER = /^[\s-]+aligned\b/i;
+/** A word right before the mention that says TSI holds it: "certified to HITRUST", "holds ISO 27001", "accredited by". */
+const HOLDING_BEFORE = /\b(?:certified|certification|accredited|accreditation|validated|validation|compliant|holds?|held|achieved|attained|earned|awarded)\s+(?:(?:to|by|in|with|for|under|the|a|an|its|our)\s+)*$/i;
 
-/** Sentences, so "aligned" only excuses the mention it sits next to. */
+const alignedAbout = (sentence: string, at: number, length: number): boolean => {
+  const before = sentence.slice(0, at);
+  const after = sentence.slice(at + length);
+  if (HOLDING_BEFORE.test(before)) return false;
+  return ALIGNED_BEFORE.test(before) || ALIGNED_AFTER.test(after) || (SUPPORTED_BEFORE.test(before) && CONTROLS_AFTER.test(after));
+};
+
+/** Sentences, so a mention is read with the words around it and no further. */
 const sentences = (text: string) => [...text.matchAll(/[^.!?\n]+(?:[.!?](?=\s|$)|$)?/g)].map((m) => ({ text: m[0], start: m.index }));
 
 /** The standard a policy phrase is about ("HITRUST certified" is HITRUST). */
@@ -85,7 +96,7 @@ const withFact = (flag: GovernanceFlag, position: StandardPosition | undefined):
 /**
  * D-553. Every certification claim in `text`, read against TSI's position on each standard in Facts. Pure.
  * - A standard TSI does not hold, or is only aligned to: a claim of holding it is blocked. Saying TSI aligns with it,
- *   right beside the mention, is allowed and raises no flag (D-596: "aligned" is always allowed, HITRUST included,
+ *   about that mention, is allowed and raises no flag (D-596: "aligned" is always allowed, HITRUST included,
  *   followed by the controls TSI holds). A bare mention with no "aligned" is still blocked.
  * - A held standard claimed the wrong way ("HIPAA certified", "SOC 2 certification"): amber.
  * - A standard Facts says nothing about: amber, Compliance confirms it.
@@ -110,7 +121,7 @@ export function certificationCheck(text: string, held: CertificationSet): Govern
   for (const { text: sentence, start } of sentences(text)) {
     for (const { standard, position } of notHeld) {
       for (const hit of sentence.matchAll(claimPattern(standard))) {
-        if (!claimsHolding(standard, hit[0]) && alignedBeside(sentence, hit.index, hit[0].length)) aligned(hit[0], start + hit.index);
+        if (!claimsHolding(standard, hit[0]) && alignedAbout(sentence, hit.index, hit[0].length)) aligned(hit[0], start + hit.index);
         else block(hit[0], start + hit.index, standard, position);
       }
     }

@@ -251,13 +251,31 @@ describe("certificationCheck", () => {
       "Our program is in alignment with HITRUST.",
       "Our security program is supported by ISO 27001-aligned controls.",
       "Our security program is supported by HITRUST controls.",
+      "TSI aligns with NIST CSF, ISO 27001 and HITRUST.",
+      "TSI aligns with the HITRUST CSF.",
     ]) {
       expect(certificationCheck(text, D), text).toEqual([]);
     }
   });
 
   it("D-596: still blocks a claim of holding it, however it sits beside \"aligned\"", () => {
-    for (const text of ["TSI is HITRUST certified.", "TSI holds HITRUST r2 validated status.", "TSI is ISO 27001 certified and aligned.", "TSI follows HITRUST.", "We are aligned with NIST. TSI is HITRUST certified."]) {
+    for (const text of [
+      "TSI is HITRUST certified.",
+      "TSI holds HITRUST r2 validated status.",
+      "TSI is ISO 27001 certified and aligned.",
+      "TSI follows HITRUST.",
+      "We are aligned with NIST. TSI is HITRUST certified.",
+      // The alignment has to be about this standard, and nothing beside it may claim holding it.
+      "TSI holds HITRUST and aligns with NIST CSF.",
+      "TSI is certified to HITRUST, aligned with NIST.",
+      "TSI was accredited by HITRUST; aligned controls follow.",
+      "TSI is HITRUST compliant, aligned with NIST.",
+      "TSI is HITRUST compliant.",
+      "TSI aligns with HITRUST and holds ISO 27001.",
+      "TSI is accredited to ISO 27001 aligned controls.",
+      "TSI aligns with NIST and is certified to HITRUST.",
+      "Our program is supported by strong controls and HITRUST.",
+    ]) {
       expect(certificationCheck(text, D).map((f) => f.verdict), text).toContain("blocked");
     }
   });

@@ -461,6 +461,8 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-590 | 2026-12-02 | Draft › Document shows one file at a time: a File menu narrows the page to one file's questions, under the headings the Word walk gives them | here | Nikki, CommonSpirit (bid fix) |
 | D-592 | 2026-12-02 | A spreadsheet form table with labels side by side is one question per label, each with the cell beside it; a row never takes another sheet's cell | here | CommonSpirit bid fix (Joana, 12-02) |
 | D-593 | 2026-12-02 | A column whose dropdown list is the marks (Fully / Partially / Non-Compliant) is the row's mark in one cell, written as the buyer's word | here | Bid fix (Joana, CommonSpirit); amends D-451, D-562 |
+| D-595 | 2026-12-03 | First drafts answer in the affirmative: TSI's practice, applied to the buyer; measured against the final the team sent | here | Nikki call 12-03; amends D-045, D-114 |
+| D-596 | 2026-12-03 | An answer may always say TSI aligns with a standard; every certification check reads Facts | here | Connor, Nikki call 12-03; amends D-014, D-050, D-086, D-553 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3781,6 +3783,7 @@ Stage 3 of the response outline Connor approved on 11-23 (D-567). Signet's propo
 - **Copy (PR D).** Each line says a fact once: Start's heading names what needs a person (`needsHeading`), Final QA's done line lets the verb follow the count (`doneLine`), Expert questions shows a person's count only when more than one person is asked, Package's type line is one norm over the rows, and Overview drops "Next up".
 - Never blocks a bid (D-545): nothing here holds a press. No migration, schema, enum or prompt change. Ask is recorded again where labels moved.
 ## D-553 · 2026-11-18 · Each certification is its own fact
+- **Amended by D-596:** a standard TSI does not hold (HITRUST included) may be named with "aligns with"; only a claim of holding it is blocked. Every check reads the set from Facts, with no default.
 - **Why.** Connor (18 Nov): one line listed every certification TSI holds, so updating one meant editing all of them. Each certification is now its own fact, with its own status, owner and check.
 - **The facts.** Seven are seeded (Connor's answers A to E, 18 Nov): SOC 2 Type II, PCI DSS 4.0, HIPAA, FISMA and NIST CSF 2.0 are held; ISO 27001 is aligned, never certified; HITRUST is not held. Lisa Reese owns all seven and checks them every 365 days. They are TSI only. The seeded facts are undated, so they fall due for Lisa Reese to confirm.
 - **The check.** The number check reads the set of certification facts (`fact_certifications`, migration 0118), not one line, so a fact decides whether an answer that names HITRUST or ISO 27001 is flagged. A flag names its own fact. The old one-line list is retired.
@@ -3943,11 +3946,17 @@ Joana, CommonSpirit "Vendor Questions & Answers": column C "Compliance Code" has
   - **Said.** The count line adds "2 marks in the file differ from Signet's." on the page and on Ask's card. Ask uses a mark only through the always-human `sheet_mark` card, as before.
   - Type-only changes to `ExcelBackCounts` (`marks`, two listed kinds); no migration.
 
+## D-595 · 2026-12-03 · First drafts answer in the affirmative: TSI's practice, applied to the buyer
+
+Nikki's reset (call, 2026-12-03): Signet is a first-draft engine; the team finishes in Word. The drafting change itself comes in its own PR and fills in this entry.
+
+- **The baseline first.** `scripts/measures.ts` shows, per RFP, how much of each first AI draft is in the final the team sent (from the uploaded proposal, `shipped_answers`), and how much of the final the first draft already had. A sent piece pairs with at most one question, the one whose words it shares most (at least 60% of the larger set), and never with a removed question. So the new drafter is measured against today's, Word work included.
+
 ## D-596 · 2026-12-03 · An answer may always say TSI aligns with a standard
 
 Connor, 2026-12-03 (Nikki call follow-up): take the training wheels off. When an RFP asks how TSI aligns with a standard, Signet says TSI is aligned with it and speaks to the controls TSI holds, even where Facts say TSI has no part in it (HITRUST). Amends D-014, D-050, D-086 and D-553 ("aligned is better left out", "HITRUST in any way is flagged").
 
-- **The check.** `certificationCheck` raises no flag when "aligns", "aligned", "alignment" or "supported by ... controls" sits right beside the mention (40 characters before, 30 after), for any standard TSI does not hold. A claim of holding it ("certified", "validated", "compliant", "accredited") is still blocked, as is a bare mention with no aligned wording ("TSI follows HITRUST"). The blocked flag now says what to write instead: "Say \"TSI aligns with X\" and name the controls TSI holds."
+- **The check.** `certificationCheck` raises no flag when the alignment is about that mention: "aligns with [NIST and] HITRUST", "in alignment with the HITRUST CSF", "HITRUST-aligned", "supported by HITRUST controls". An "aligned" about another standard never excuses a mention, and a holding word beside it ("certified to", "holds", "accredited by", "HITRUST compliant") is still blocked, as is a bare mention ("TSI follows HITRUST"). The blocked flag says what to write instead: "Say \"TSI aligns with X\" and name the controls TSI holds."
 - **Facts are read everywhere.** The set is now a required argument: approval (`approveRefusal`), a proposed change (`addedBlockedClaims`), a best guess (`gapProblem`), From RFPs (`openClaimFlags`), Library approval and the fact fix all read the RFP's or entry's Facts (`certificationsForRfp`), never the shipped defaults.
 - **Approve clean.** An allowed "aligned" no longer gives an amber flag, so it no longer keeps a security answer out of Approve clean (D-530).
 - **Who owns Facts.** The writers (Nikki's team) own Facts and the Library. They confirm with experts outside Signet, so what they enter is what Signet works from.
