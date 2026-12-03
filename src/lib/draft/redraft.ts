@@ -1,0 +1,137 @@
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { RFP_LIFECYCLE_STATE } from "@/lib/domain/enums";
+import { ai_runs, answer_comments, jobs, proposed_changes, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
+import { heldByList } from "@/lib/extract/list-gate";
+import { draftDeclines, draftingRefusal } from "./draft";
+import { withdrawVersion } from "./draft-undo";
+import { FIRST_DRAFTS_GUESS_BY } from "./guess-hold";
+import { personDraftWork, personWorkedOn, putBackSetAside, type Actor } from "./untouched";
+
+/**
+ * D-595 PR B. Redraft untouched answers: the drafter before D-595 declined a question the library had nothing for and
+ * wrote more timidly, so each answer only it wrote, that nobody has touched, is drafted again by the current drafter.
+ * - Which questions (`redraftable`, read by the count and the run alike): an answer whose newest version the older
+ *   drafter wrote and no person has worked on (D-521, `personDraftWork`); a question the older drafter declined; and a
+ *   question that has only a best guess first drafts wrote. Never one with a comment or an expert question on it, one
+ *   a list review holds, or any question once the RFP is submitted or closed. A version with no AI run (a copy, an
+ *   import) is not redraftable. The current drafter's own versions are not, so pressing twice redrafts nothing.
+ * - The run sets each question's Signet work aside just before drafting it, under the run's correlation, so a stopped
+ *   run leaves the rest as they were. Put back (`putBackRedrafted`) withdraws the new drafts nobody has touched and
+ *   brings back what was set aside.
+ */
+
+/** The reason a set-aside version carries, which Activity shows. */
+export const REDRAFTED = "Redraft untouched answers drafted this question again.";
+/** The reason one brought back carries. */
+export const REDRAFT_BACK = "Undo of Redraft untouched answers brought this version back.";
+
+/** Whether a drafter version is older than the current one, as numbers: "1.14.0" is older than "2.0.0". */
+export function olderDrafter(version: string, current = contentRetrievalAndResponseDraftTask.version): boolean {
+  const parts = (v: string) => v.split(".").map((n) => Number.parseInt(n, 10) || 0);
+  const [a, b] = [parts(version), parts(current)];
+  for (let i = 0; i < Math.max(a.length, b.length); i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) < (b[i] ?? 0);
+  return false;
+}
+
+/** Questions a person has started a conversation on: a comment not withdrawn, or an expert question. */
+function talkedAbout(db: Db, rfp_id: string): Set<string> {
+  const ids = db.select({ id: answer_comments.requirement_id }).from(answer_comments).where(and(eq(answer_comments.rfp_id, rfp_id), isNull(answer_comments.withdrawn_at))).all();
+  const asked = db.select({ id: sme_questions.requirement_id }).from(sme_questions).where(eq(sme_questions.rfp_id, rfp_id)).all();
+  return new Set([...ids, ...asked].map((r) => r.id).filter((id): id is string => !!id));
+}
+
+const SUBMITTED_AT = RFP_LIFECYCLE_STATE.indexOf("submitted");
+
+/** The questions Redraft untouched answers would draft again, in no order. Empty when the RFP may not be drafted. */
+export function redraftable(db: Db, rfp_id: string): Set<string> {
+  const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp || RFP_LIFECYCLE_STATE.indexOf(rfp.state) >= SUBMITTED_AT || draftingRefusal(db, rfp_id)) return new Set();
+  const person = personDraftWork(db, rfp_id);
+  const talked = talkedAbout(db, rfp_id);
+  const held = heldByList(db, rfp_id);
+  const open = (id: string) => !person.has(id) && !talked.has(id) && !held.has(id);
+  const out = new Set<string>();
+
+  // The newest version of each answer, and the drafter that wrote it.
+  const newest = new Map<string, { version: number; task: string | null; task_version: string | null }>();
+  for (const r of db
+    .select({ id: response_items.requirement_id, version: response_items.version, task: ai_runs.task_id, task_version: ai_runs.task_version })
+    .from(response_items)
+    .leftJoin(ai_runs, eq(ai_runs.ai_run_id, response_items.ai_run_id))
+    .where(eq(response_items.rfp_id, rfp_id))
+    .all()) {
+    const seen = newest.get(r.id);
+    if (!seen || r.version > seen.version) newest.set(r.id, { version: r.version, task: r.task, task_version: r.task_version });
+  }
+  for (const [id, v] of newest) if (open(id) && v.task === contentRetrievalAndResponseDraftTask.id && v.task_version && olderDrafter(v.task_version)) out.add(id);
+
+  for (const id of draftDeclines(db, rfp_id).keys()) if (open(id)) out.add(id);
+
+  for (const g of db
+    .select({ id: proposed_changes.target_id })
+    .from(proposed_changes)
+    .where(and(eq(proposed_changes.rfp_id, rfp_id), eq(proposed_changes.source, "best_guess"), eq(proposed_changes.target_type, "response_item"), eq(proposed_changes.decision, "pending"), eq(proposed_changes.created_by, FIRST_DRAFTS_GUESS_BY)))
+    .all())
+    if (open(g.id) && !newest.has(g.id)) out.add(g.id);
+  return out;
+}
+
+/** The newest Redraft untouched answers run on the RFP. */
+export function latestRedraftRun(db: Db, rfp_id: string) {
+  const redraft = sql`json_extract(${jobs.payload}, '$.redraft')`;
+  return db.select().from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "drafting"), eq(redraft, 1))).orderBy(desc(jobs.created_at)).get();
+}
+
+/** The questions a redraft run set Signet's work aside on, from the events it wrote. */
+function setAsideBy(db: Db, rfp_id: string, correlation_id: string): string[] {
+  const setBy = sql`json_extract(${workflow_events.metadata}, '$.set_aside_by')`;
+  const ofRow = sql<string>`json_extract(${workflow_events.metadata}, '$.requirement_id')`;
+  const fromVersions = db.select({ id: ofRow }).from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "response_item.draft_withdrawn"), eq(setBy, correlation_id))).all();
+  const fromGuesses = db.select({ id: proposed_changes.target_id }).from(proposed_changes).where(and(eq(proposed_changes.rfp_id, rfp_id), eq(proposed_changes.note, `set aside by ${correlation_id}`))).all();
+  return [...new Set([...fromVersions, ...fromGuesses].map((r) => r.id).filter(Boolean))];
+}
+
+/** The questions the newest run redrafted, and each new draft written since nobody has touched. */
+function redrafted(db: Db, rfp_id: string): { correlation_id: string; ids: string[]; touched: string[] } | null {
+  const run = latestRedraftRun(db, rfp_id);
+  if (!run) return null;
+  const decided = sql`json_extract(${workflow_events.metadata}, '$.redraft_undone')`;
+  if (db.select({ id: workflow_events.event_id }).from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(decided, run.correlation_id))).get()) return null;
+  const all = new Set([...setAsideBy(db, rfp_id, run.correlation_id), ...(((run.payload as { only?: string[] }).only ?? []).filter((id) => drafted(db, id, run.correlation_id)))]);
+  const ids = [...all];
+  return { correlation_id: run.correlation_id, ids, touched: ids.filter((id) => personWorkedOn(db, id)) };
+}
+
+/** Whether the run wrote a version on this question. */
+const drafted = (db: Db, requirement_id: string, correlation_id: string) =>
+  !!db.select({ id: workflow_events.event_id }).from(workflow_events).where(and(eq(workflow_events.event_type, "response_item.drafted"), eq(workflow_events.correlation_id, correlation_id), eq(sql`json_extract(${workflow_events.metadata}, '$.requirement_id')`, requirement_id))).get();
+
+export function redraftBackPreview(db: Db, rfp_id: string): { ok: true; correlation_id: string; back: number; kept: number } | { ok: false; message: string } {
+  const r = redrafted(db, rfp_id);
+  if (!r || !r.ids.length) return { ok: false, message: "No redraft is left to undo." };
+  return { ok: true, correlation_id: r.correlation_id, back: r.ids.length - r.touched.length, kept: r.touched.length };
+}
+
+/**
+ * Undo of Redraft untouched answers: on each question the run redrafted that nobody has touched since, the new
+ * versions are withdrawn and the old versions and best guess come back. One a person worked on since stays as it is.
+ */
+export function putBackRedrafted(db: Db, principal: Actor, rfp_id: string): { ok: boolean; message: string; back: number; kept: number } {
+  const r = redrafted(db, rfp_id);
+  if (!r || !r.ids.length) return { ok: false, message: "No redraft is left to undo.", back: 0, kept: 0 };
+  let back = 0;
+  for (const id of r.ids) {
+    if (r.touched.includes(id)) continue;
+    for (const row of db.select().from(response_items).where(eq(response_items.requirement_id, id)).all()) {
+      withdrawVersion(db, row, { principal, reason: REDRAFT_BACK, status_before: null, link: { redraft_undone: r.correlation_id } });
+    }
+    putBackSetAside(db, id, { principal, correlation_id: r.correlation_id, reason: REDRAFT_BACK });
+    back += 1;
+  }
+  const kept = r.touched.length;
+  const n = (k: number) => `${k} ${k === 1 ? "answer" : "answers"}`;
+  return { ok: true, message: `Put back ${n(back)} as they were before the redraft.${kept ? ` ${n(kept)} someone changed since stay as they are.` : ""}`, back, kept };
+}
+

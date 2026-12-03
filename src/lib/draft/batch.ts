@@ -1,5 +1,5 @@
 import { log } from "@/lib/log/logger";
-import { and, asc, desc, eq, ne, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { getDb } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -19,6 +19,8 @@ import { summaryKind } from "./summary";
 import { linkReworded, sameAnswerSource, copySameAnswer } from "@/lib/write/reworded";
 import { heldByList } from "@/lib/extract/list-gate";
 import { heldByGuess } from "./guess-hold";
+import { REDRAFTED, redraftable } from "./redraft";
+import { setAsideSignetWork, type Actor } from "./untouched";
 
 
 /**
@@ -42,6 +44,11 @@ export interface DraftAllOptions {
    * Returns the expert question it drafted, if any, and what that cost.
    */
   afterEach?: (question: { requirement_id: string; draft: DraftResult }) => Promise<{ sme_question_id: string | null; cost_usd: number }>;
+  /**
+   * D-595: Redraft untouched answers. The queue is `only` where it is still redraftable, and each question's Signet work
+   * is set aside, under the run's correlation and as this person, just before it is drafted again.
+   */
+  redraft?: Actor;
   /** Read before each draft: a sentence ends the run there (an agent's daily cap, first drafts' budget, which other runs spend too). */
   stopBefore?: () => string | null | Promise<string | null>;
 }
@@ -83,6 +90,12 @@ function stillNeedsDraft(db: Db, rfp_id: string, requirement_id: string): boolea
   return !heldByGuess(db, rfp_id).has(requirement_id);
 }
 
+/** D-595. The questions a redraft run may draft again: the requirement rows of `redraftable`, in package order. */
+function redraftQueue(db: Db, rfp_id: string, only: ReadonlySet<string> | undefined) {
+  const ids = [...redraftable(db, rfp_id)].filter((id) => !only || only.has(id));
+  return ids.length ? db.select().from(requirements).where(inArray(requirements.requirement_id, ids)).orderBy(asc(requirements.ordinal)).all() : [];
+}
+
 function requirementsWithoutAnswer(db: Db, rfp_id: string) {
   const drafted = db
     .select({ requirement_id: response_items.requirement_id })
@@ -121,7 +134,8 @@ export async function draftAll(
     // D-114: heaviest-scored first, so a run cut short by the cap or Stop has drafted where the points are.
     const weights = scoringWeights(db, rfp_id);
     const heaviest = byWeight(weights);
-    const queue = requirementsNeedingDraft(db, rfp_id)
+    const candidates = opts.redraft ? redraftQueue(db, rfp_id, opts.only) : requirementsNeedingDraft(db, rfp_id);
+    const queue = candidates
       .filter((r) => !opts.only || opts.only.has(r.requirement_id))
       .sort((a, b) => heaviest(a.requirement_id, b.requirement_id))
       // D-127: an executive summary or cover letter goes last, drafted from the answers before it.
@@ -161,7 +175,11 @@ export async function draftAll(
         stopped_reason = `${stop} ${i === 0 ? "No question was drafted." : left === 1 ? "1 question was not drafted." : `${left} questions were not drafted.`}`;
         break;
       }
-      if (!stillNeedsDraft(db, rfp_id, requirement.requirement_id)) continue;
+      if (opts.redraft) {
+        // Someone may have touched it since the run set out: then it is theirs, and stays as it is.
+        if (!redraftable(db, rfp_id).has(requirement.requirement_id)) continue;
+        setAsideSignetWork(db, requirement.requirement_id, { principal: opts.redraft, correlation_id, reason: REDRAFTED });
+      } else if (!stillNeedsDraft(db, rfp_id, requirement.requirement_id)) continue;
       try {
         const copied = sameAnswerSource(db, rfp_id, requirement.requirement_id)
           ? copySameAnswer(db, { rfp_id, requirement_id: requirement.requirement_id, actor_id: "draft.sameQuestion", actor_type: "system", correlation_id })
@@ -231,6 +249,9 @@ export interface DraftingPayload extends Record<string, unknown> {
   only?: string[];
   /** Thin questions whose draft then asks an expert. */
   ask?: string[];
+  /** D-595: a Redraft untouched answers run, started by this person. */
+  redraft?: boolean;
+  by?: { actor_id: string; via: Actor["via"] };
 }
 
 /**
@@ -259,8 +280,9 @@ defineJobKind(DRAFTING_KIND, {
       limit: p.limit,
       only: Array.isArray(p.only) ? new Set(p.only) : undefined,
       payload: p,
-      // D-506: first drafts stop at their own budget for the RFP, and before the week's pool is down to the reserve.
-      stopBefore: p.autopilot ? async () => (await import("./autopilot")).firstDraftsStop(db, job.rfp_id!) : undefined,
+      redraft: p.redraft && p.by ? { ...p.by, correlation_id: job.correlation_id } : undefined,
+      // D-506: first drafts, and redrafts (D-595), stop at the RFP's first-draft budget, and before the week's pool is down to the reserve.
+      stopBefore: p.autopilot || p.redraft ? async () => (await import("./autopilot")).firstDraftsStop(db, job.rfp_id!) : undefined,
       afterEach: ask.size
         ? async ({ requirement_id, draft }) => {
             if (!ask.has(requirement_id)) return { sme_question_id: null, cost_usd: 0 };

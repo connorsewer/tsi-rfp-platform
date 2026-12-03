@@ -45,6 +45,8 @@ export function ListActs({
   scope = null,
   takeBack = null,
   putBack = null,
+  redraft = null,
+  undoRedraft = null,
 }: {
   rfpId: string;
   actorId: string;
@@ -70,11 +72,16 @@ export function ListActs({
   takeBack?: { changes: number; run: Run; undo: Run } | null;
   /** D-506b: what a take back withdrew, while something of it can still be put back. */
   putBack?: { changes: number; run: Run } | null;
+  /** D-595: answers only the older drafter wrote that nobody changed, with the confirm's line, while there are some. */
+  redraft?: { fits: number; line: string; run: Run; undo: Run } | null;
+  /** D-595: the newest redraft, while something of it can still be put back. */
+  undoRedraft?: { back: number; run: Run } | null;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [confirmClean, setConfirmClean] = useState(false);
   const [confirmTakeBack, setConfirmTakeBack] = useState(false);
+  const [confirmRedraft, setConfirmRedraft] = useState(false);
   const call = (fn: () => Promise<{ ok: boolean; message: string }>, after?: () => void) =>
     start(async () => {
       const r = await fn();
@@ -113,6 +120,36 @@ export function ListActs({
             }
           >
             Take back {takeBack.changes}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+
+  const keepAnswers = useRef<HTMLButtonElement>(null);
+  const redraftDialog = redraft && (
+    <AlertDialog open={confirmRedraft} onOpenChange={setConfirmRedraft}>
+      {/* The way out has the focus: Enter alone never spends on a redraft. */}
+      <AlertDialogContent initialFocus={keepAnswers}>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Redraft untouched answers?</AlertDialogTitle>
+          <AlertDialogDescription>{redraft.line}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel ref={keepAnswers}>Cancel</AlertDialogCancel>
+          <Button
+            pending={pending}
+            onClick={() =>
+              start(async () => {
+                const r = await redraft.run(rfpId);
+                if (r.ok) toast(r.message, { duration: 10_000, action: { label: "Undo", onClick: () => call(() => redraft.undo(rfpId)) } });
+                else toast.error(r.message);
+                setConfirmRedraft(false);
+                router.refresh();
+              })
+            }
+          >
+            Redraft {redraft.fits}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -160,7 +197,7 @@ export function ListActs({
       <div className="flex items-center gap-2">
         {primary}
         {/* Assign owners moved to Plan & assign; More shows only when it holds something. */}
-        {(!!lastTime || (clean > 0 && running) || ((!!takeBack || !!putBack) && !running)) && (
+        {(!!lastTime || (clean > 0 && running) || ((!!takeBack || !!putBack || !!redraft || !!undoRedraft) && !running)) && (
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button size="sm" variant="ghost" className="text-muted-foreground" />}>
             More
@@ -183,6 +220,12 @@ export function ListActs({
                 Put back {count(putBack.changes, "first-draft change")}
               </DropdownMenuItem>
             )}
+            {redraft && !running && <DropdownMenuItem onClick={() => setConfirmRedraft(true)}>Redraft {count(redraft.fits, "untouched answer")}…</DropdownMenuItem>}
+            {undoRedraft && !running && (
+              <DropdownMenuItem onClick={() => !pending && call(() => undoRedraft.run(rfpId))}>
+                Undo the redraft of {count(undoRedraft.back, "answer")}
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
         )}
@@ -190,6 +233,7 @@ export function ListActs({
       {scope && !running && remaining > 0 && <p className="text-pretty text-meta text-tertiary">{scope}</p>}
       {cleanDialog}
       {takeBackDialog}
+      {redraftDialog}
     </div>
   );
 }

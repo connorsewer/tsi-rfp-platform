@@ -56,13 +56,13 @@ export function firstDraftsMode(): FirstDraftsMode {
 export type FirstDraftsWhy = "reading" | "pursue" | "plan";
 
 /** The policy's cap, or AUTOPILOT_CAP_USD when set (a smaller trial run, or a bigger RFP). */
-const autopilotCapUsd = () => {
+export const autopilotCapUsd = () => {
   const env = Number(process.env.AUTOPILOT_CAP_USD);
   return Number.isFinite(env) && env > 0 ? env : policy.drafting.autopilot_cap_usd.value;
 };
 
-/** Every first-draft run on an RFP carries this correlation id prefix, so their spend adds up across runs. */
-const runPrefix = (rfp_id: string) => `autopilot-${rfp_id}-`;
+/** Every first-drafts run, and every Redraft untouched answers run (D-595), carries this prefix, so one cap counts them all. */
+export const runPrefix = (rfp_id: string) => `autopilot-${rfp_id}-`;
 
 /** D-506. What first drafts have already spent on this RFP, every run together: drafts, checks, links and summaries. */
 export function firstDraftsSpent(db: Db, rfp_id: string): number {
@@ -203,7 +203,7 @@ export function readingPlan(db: Db, rfp_id: string, cost: { draft: number }): Re
   return { draft, experts, only: queue.slice(0, fits), fits, estimated_usd: Number((fits * each).toFixed(2)) };
 }
 
-const draftCost = async (db: Db, rfp_id: string) => (await estimatedDraftCostUsd(db, rfp_id)) ?? 0.03;
+export const draftCost = async (db: Db, rfp_id: string) => (await estimatedDraftCostUsd(db, rfp_id)) ?? 0.03;
 const askCost = async (db: Db) => (await estimatedTaskCostUsd(db, "AI-TASK-011", { input: 1_500, output: 500 })) ?? 0.01;
 const hasAnswers = (db: Db, rfp_id: string) => !!db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).get();
 

@@ -117,9 +117,9 @@ export const SET_ASIDE_BACK = "Undo brought the question back, and Signet's draf
  * answer is withdrawn and kept (`withdrawVersion`), and its waiting best guess is set aside, under the edit's own
  * correlation (`set_aside_by`), never a run's. Undo of that edit puts them back (`putBackSetAside`).
  */
-export function setAsideSignetWork(db: Db, requirement_id: string, by: { principal: Actor; correlation_id: string }): number {
+export function setAsideSignetWork(db: Db, requirement_id: string, by: { principal: Actor; correlation_id: string; reason?: string }): number {
   const versions = db.select().from(response_items).where(eq(response_items.requirement_id, requirement_id)).orderBy(desc(response_items.version)).all();
-  for (const row of versions) withdrawVersion(db, row, { principal: by.principal, reason: SET_ASIDE, status_before: null, link: { set_aside_by: by.correlation_id } });
+  for (const row of versions) withdrawVersion(db, row, { principal: by.principal, reason: by.reason ?? SET_ASIDE, status_before: null, link: { set_aside_by: by.correlation_id } });
   const guesses = db
     .update(proposed_changes)
     .set({ decision: "rejected", decided_by: GUESS_SET_ASIDE_BY, decided_at: new Date().toISOString(), note: `${SET_ASIDE_NOTE}${by.correlation_id}` })
@@ -132,7 +132,7 @@ export function setAsideSignetWork(db: Db, requirement_id: string, by: { princip
 const SET_ASIDE_NOTE = "set aside by ";
 
 /** Undo of the edit: each version and guess it set aside on this question comes back, while the question has room for it. */
-export function putBackSetAside(db: Db, requirement_id: string, by: { principal: Actor; correlation_id: string }): number {
+export function putBackSetAside(db: Db, requirement_id: string, by: { principal: Actor; correlation_id: string; reason?: string }): number {
   if (db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.requirement_id, requirement_id)).get()) return 0;
   const setBy = sql`json_extract(${workflow_events.metadata}, '$.set_aside_by')`;
   const ofRow = sql`json_extract(${workflow_events.metadata}, '$.requirement_id')`;
@@ -146,7 +146,7 @@ export function putBackSetAside(db: Db, requirement_id: string, by: { principal:
   for (const e of withdrawn) {
     const m = (e.metadata ?? {}) as { kept?: KeptDraft; requirement_status_at?: unknown; requirement_status?: unknown };
     if (!m.kept?.row) continue;
-    restoreVersion(db, { kept: m.kept, status_at: null, status_after: null }, { principal: by.principal, reason: SET_ASIDE_BACK, link: { puts_back: e.event_id } });
+    restoreVersion(db, { kept: m.kept, status_at: null, status_after: null }, { principal: by.principal, reason: by.reason ?? SET_ASIDE_BACK, link: { puts_back: e.event_id } });
     n++;
   }
   n += db
