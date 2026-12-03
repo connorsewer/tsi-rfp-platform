@@ -25,6 +25,7 @@ import { takesWord } from "@/lib/export/takes-word";
 import type { ExportEventRow } from "@/lib/export/paths";
 import { bringBackFromExcel, uploadEditedCopy } from "./actions";
 import { ExcelWork } from "@/components/export/excel-work";
+import { count } from "@/lib/format/count";
 import { me } from "@/lib/shell/me";
 import { buildProposal, placeholderField } from "@/lib/export/proposal/build";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -406,11 +407,12 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                   <li key={u.document_import_id} className="flex flex-wrap items-baseline gap-x-2 border-t border-border py-1.5 first:border-t-0">
                     <span className="min-w-0 truncate">{u.file_name}</span>
                     <span className="text-meta text-muted-foreground">{formatDateTime(u.uploaded_at)}</span>
-                    {u.summary.changed === 0 ? (
+                    {u.summary.changed === 0 && !u.summary.excel?.marks?.length ? (
                       <span className="text-meta text-muted-foreground">No changes</span>
                     ) : (
                       <TextLink href={`/rfps/${rfp_id}/export/changes/${u.document_import_id}`} className={cn("text-meta", u.pending > 0 && "font-semibold")}>
-                        {u.pending ? `${u.pending} to review` : `${u.accepted} of ${u.summary.changed} accepted`}
+                        {/* D-593: a copy that brought back only marks links to them. */}
+                        {u.summary.changed === 0 ? count(u.summary.excel!.marks!.length, "mark") + " in the file" : u.pending ? `${u.pending} to review` : `${u.accepted} of ${u.summary.changed} accepted`}
                       </TextLink>
                     )}
                   </li>
