@@ -1,0 +1,77 @@
+{
+ "key": "3d2fe8504a94cb35f9840c29d558ee7c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cf71a0f93168cb6006b119e6caddc87d18776fff59ebecc28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cf71a0f93168cb6006b119e6caddc87d18776fff59ebecc28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cf71a0f93168cb6006b119e6caddc87d18776fff59ebecc28",
+   "delta": "Press the card to sign off final QA under your name. Write your own note about what you checked. The sign-off has not been recorded yet. [[/rfps/⟨id:1⟩/review/final-qa]]\n\nFinal QA currently shows 16 of 20 questions not done. [[/rfps/⟨id:1⟩/review/final-qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cf71a0f93168cb6006b119e6caddc87d18776fff59ebecc28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cf71a0f93168cb6006b119e6caddc87d18776fff59ebecc28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10239,
+     "noCache": 3,
+     "cacheRead": 9989,
+     "cacheWrite": 247
+    },
+    "outputTokens": {
+     "total": 123,
+     "text": 123,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10239,
+     "input_tokens_details": {
+      "cache_write_tokens": 247,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 247
+      },
+      "cached_tokens": 9989
+     },
+     "output_tokens": 123,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10362
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cf71a0f93168cb6006b119e6be1b887d1bb254fb82bdfdd98",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

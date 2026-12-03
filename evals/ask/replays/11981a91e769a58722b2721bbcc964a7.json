@@ -1,0 +1,77 @@
+{
+ "key": "11981a91e769a58722b2721bbcc964a7",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05df8fb3db2d4a50006b119d84d8cc87d1ba044ff21b56aa40",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05df8fb3db2d4a50006b119d84d8cc87d1ba044ff21b56aa40",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05df8fb3db2d4a50006b119d84d8cc87d1ba044ff21b56aa40",
+   "delta": "Press the card to add your exact sentence to the end of #12 as a new paragraph. It will be marked as your words, with no source, and has not been added yet. [[⟨id:5⟩]]\n\nIf you want support for the six-year and no-cost terms, I can draft a question for an expert."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05df8fb3db2d4a50006b119d84d8cc87d1ba044ff21b56aa40",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05df8fb3db2d4a50006b119d84d8cc87d1ba044ff21b56aa40",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23535,
+     "noCache": 3,
+     "cacheRead": 23244,
+     "cacheWrite": 288
+    },
+    "outputTokens": {
+     "total": 93,
+     "text": 93,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23535,
+     "input_tokens_details": {
+      "cache_write_tokens": 288,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 288
+      },
+      "cached_tokens": 23244
+     },
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23628
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05df8fb3db2d4a50006b119d83be0087d1be60930ed10e6178",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

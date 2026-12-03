@@ -1,0 +1,97 @@
+{
+ "key": "a77965c804b84cae92b7b300cfc75b50",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0d1a4ca330dc2cd6006b119dc8faec87d1ae5fbba0e092044a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d1a4ca330dc2cd6006b119dc8faec87d1ae5fbba0e092044a",
+     "reasoningEncryptedContent": "gAAAAABrEZ3I2bqCKWtRnBYVUjJ1loRGDwNCTQE1DqVUsOyhkXLAN1onyNBcerTNWLweksCDsTdyiDrkxukI9tKcDCb7HXn425MEkRIFEcdu8rvkFJ4YbeKBNwstN1s4xoAbe2E7HqZ0N0Qo-HCuMFdnDHuJUh1aS3609OLY3oMmKJaO4G6BiuS0yFcHnvXLdiKV8FCkUOakHRAj_UyFJTS7BPaMTU2t_A7CsHSvBENc4MuOoXHxrd0UzRpd027ggt5M_jvGprpDFjzgNVS0kaPKx1tp8OSyQ4imVAKakz6YNH-Owglef_xvNsOVP_-ThWQSr28uKY2cIWuzCtMBhVbQ7OiI0hqRsATQqvbhTPYmZs6BOBHdgTHPIwjgt_tqa42KAkmYzm1w-gp54b7MwourYURRcStgsnFhp1y047nuP_9a77nXtYpxpyos06hL_k-rHeAOw7RCoKdMQd7OZ2Dgi049hmJjl9ClKhWHMvniKYlR6KlDE-lLPxZ661R0mxYnFUYm7iLqiPjQjhPZtYfPH4_FbLKoyim-72OW__44VJI8PwbmT34rzJ3XAhB0r2dH76NXFVhpzDURCG0eBwCiiROH6ubwxHjkZxFJLDKJmOWObXwquljp4SrDIIJLbw4WofM-FSNtd7MISwp8Zh3gVsjTEJc_KA9dFjqKio70-Appw3cGy6rjICOGWxoggP1qJ4O4NWRmGJOSNea6Jdao7HVJBMti0T8CrXNYhvNRHEe_Bj1irypIfVlMjSSDWXEBq_8oXp_Ka7O1ltyghLifFZHNxERwt1VXMGXYD8G4yae7dDEhRZOfEFctSH2iE6UrWVF8pAcGLIHRMSOx07cSTneGGO0suaEA0u6TRvao1MbYtzf-oq2hEHsUVHfAf_9PnOuWgExtFEyYF3zf1vgSja3XytnKnj_yku-LqY91NyxCWN59NzM742RFxGrcCedL0GFNEya-OlKmTMrKvi6aSQgVlqfyDgh8KqfzyUX1JbvgffVwse2CrWwgcD0sdMj0jwHXe4BmYWVz1YXKi6XQzf5EkC1najOTiBk57iBU22yoLmXixt_PXH0Jymhk00gMBBWLdHlOi3cDo9WXxdZ72aAUsZzF4s87AUIoGR75xHDR4g38o9VHXp0f0TqYhe7ccPAHLaw_SFFJh-1EjoURM2lDClY_tZCmZPLcILS9SKW0QaB37c6kxoym-DRGwDSw3efZr7OHVGIudcyrh0goJd049-TUxkPdr3SK1NKe-HOT6CuErfjbd7SPM-ztK1JTeAFYq4zl12PbsbfANhvY1fVI9JObfyzEFaPhifiQzMEbg1zEGlgNRcPkUv8sQvw9NRcGlF4d1Mktvm5gi3xldbwAeceNdXV4Irts63j3_dZ0ScZS1OMpegRGQ4hA9JHB8tmaVxexb_rVHCV1NvUxOWQjTeJg9l3v8BbePnScLFzueUqxVRNwR8UWCf_GOPgvwQvEbLypzi0g7_1aUiZ-LaJlRdMiZaicRoIsjMYbgfQIQJk9mfSoij2zLq2G9JHA4V5Qk6CQzG_IZS8oOLWQ8JT2v5TvuINhjGHXmRiiv9xdcZKVVSr6kX4EspRrgZEoC51SRDpn63T0sceELPniQtLu8D0aEgQMDLA4j8M89IZ8kbyi1TEGvCgghKzz1DNHYzP-fobmRrxV9oJGiIxAUMIxUtHViWJUELXRdCkpClbtOeQz-jEuHQXp8v1A3n9yQXJoni3wl36y08Ni9o4TVaTaND-aDKek1jk_UY9AGwDhC3EiVGMSnqexzFt2x6ReAqzA4alY9EqV3XpOvVee0rtV3_MLJIu5Dje-YoWfYcCc6Mi6nmnEhPVXeOqYAZVZ4EkuxDDl4wZ4E8MUo6Qbuw3P_E1qKw=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0d1a4ca330dc2cd6006b119dc8faec87d1ae5fbba0e092044a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d1a4ca330dc2cd6006b119dc8faec87d1ae5fbba0e092044a",
+     "reasoningEncryptedContent": "gAAAAABrEZ3JyM8a6UrU1hI6bW8KMh0GD-AVOq48YIJEXU7eRuFuCksT_Me7n-Bet3UQlg8uS_SkGriOzA1GDUM6Nk_BfCP2SXyIRp7jm5jJ69a8of--fm2GvYBNxqxEk_ufS90zEWmTerFCdesNtxli9l_q_yah8goo5CtYSSLPLOMMJ9x03BrKUbNg7PqBxDKGMbrwgPrJKj_j3QYKF8G46n6BJ2Sg52MwLuHElDmqstWj2tlWqiZt6LpCNZpnhTG7wax0Qk_emYsQWeOKv8Oyc73gqphGjeXt_XoCSIBwLbtmkIuxfoE2xpalcdmoI7Vr2jqBBNr-NfZFjLAaURGXPesJUe_yXtlItF-bF0Rajf5O5_s2mFYhHcjrbVdCwB-t4U8MuBosnWpiBZhUqDTr1k10d0AYhJ4POBcFAAiU_j3NBVNqu_aD2F6CScUjesHr0d9UBxxLtcBVlsF3PfwfGVNZSX94kIfzxuY3cZJy69ca6ijtkmLwjRSrAJ3OxRwqePXguAzVExrc5RjONWEjGepXjyigaPFL5pKeNmeZhZgLIL3824gm-Il5ownmzxCkQnC1L-byN34XdzwLUZ1n-2vkSmctq_cwm5dzMqnf1mGfn1hZm23t303AteboQBdFNbT-rtAtsz7U9ao8O-k6VaThZSiB8h7ipAs9PoLAJssQKvv1tvhNbxgyLuDd0ozBIRJ5J3lWD7RIDaZmSV6eTgMgRVc05VmPBYx8RapPCuBQS8HtM4TRtssCkQUvRN18Prgsc6Pp7uFGCGdP81fD1O0cu_VdIHxQiNYf5JwaqLowhFshYenRXy7muPEmTee6j0lfckU1cn9Lu-kFK2XnNrZkhuqg8zLydriJo-chWW86ESROgzUORaPCDSwVG5L3N0prAXokpl2oii-l_Aqs_AsIqpHqMMUzgB6pzg7IH87-9mHIs-5b96QVpK0B5-L0qrg-MqYg8t5xA8ZXbVj_Se_5N45kwwLI99AnlrNalY_CJi9ipA_1BT6JViXHKSAKlXa5FboitC6QN4kWJFEig2nZWJuRiMme3Rh9jcKlZ3m_w2UFclhskFCFUXpmUJ79CKbVG2xQhnLDUPgwNBss9dbCJGO34nGgMxnUj-zVpuC9KPvlK-FQulYP4XzAH7Lxht0Nn288C246bbNlukIWnjSwYIqcED6eT6VFOTy706ATN9RiPGTw1rtmqFjettuLQ-OamMQ0bMDbee5hWq1Q9lgI6O5aBgPQNzbqgem3vmp3tjcvsQwsiZe1M9ibrL-np_HauV2cyjfzyCoRkdpQBk1hL9dnypTZFD3D_Dvcu9-YblSd2IgvsvO3oUAf07iV5D5HUGSb0U8OHJyuVdgmwEzUjmRh_v0xCoTUw43wC6_kKSpKUln9MF3NefbDbGmVbJI_RRB_4wfGodbxmhf6YUDZZMufP8A35Ue_xke45u9uN5gd2dKDQWA5DNYe3bNpS2zXg7pFUi-gfl2Ptx6yCzHDNj0ZNgeu3FTBLbB3jy3X0u4_WRZqFazmCu3IPgfiIhfUN6fEdBpTEP7srsCl7I4H35P5EawjxoXA9tWYMgJ1127dk8prw7biOlF9HqufLo_4HjXiPK3JucrEPd0wXrubvsBNxQ3g8TUBRKl-9aKmEmJeQGxmVXrWUvV-lGgYRkwDaJWcnQIThFVxq5SZRxhASv-yIk293LgTWSH6NwdhCxcfIq8S2xobojZGuUT3tQJX1CVkHFZzkZkYgo4cEsJxdQhf-CYA3u2frQaw3sA7Isa82ZQz3CpHHz1u9oflj2KY-dqPamgHpfjp3U3CnPQ91u2fKa8Pk9uY2u_TRoE2QNE7-WEfCReURMFFwYl97wlAqpvicbcbKBxdFPSrm-lv4_MYaLtbipFiZF6nQGiYRqm1NIxMsxRMBRWC1FqXE4SvXqpeOtXeDlmBqtwgI-3tQPLVWB1dyduqaxTc3oLWHGDPTD1eAsq4xJ4vRbThRHe04bv8e2zM7bN_sWPeY2q8o6eanvpL5rmZGBq0hNfGUuQtvNoRYhhrgmF-LV87Sl4d__RwACM6Adt4DyW52tYayp2NuFyilDiDWGkl-KlLzeAI9PCAsS4UGAVGP3r5kKeTk6STyC25Ovbq-jbrbDsEcawuZRpQX4YRNAuc5F109Vei0nh39CRzVOMNol4pu293AB1YJHUDuBoPPDDoOJfTREjmS1szQ3crvvweO8zOPzz4NpxV6Qw61UsgWmp0d79Upr_GzirvSDpf26m-BTFIOUS58fiaPm5LzTTZcfmaB19wUZohMZfw3qay-Do-H6DYIBG_FPMk0L0zktXVXWG5qdmH3erl_SpaH1RMujV8MNipXtu2z5FBMPfTczxIhleI0MwZWZAKtJlHsB8eI2kjL-JoeJXLUrIfRck290RdDBEaMv25lncw2LencOvhu59OFrKU72HceYCxiRHuJR8WnibHzalnITOjmR22rIqeXaHlC2CV3wTUqcRe8zThAoAw7XugMs1EzefpARJOfogMMXTwT9Omppupi31ZQ4wdQmaNwSJk6gU525HgYABQ3Ulds6zcqHCyTuCSERe3z4UJHIr35n62YHR-UZ7Eg7dNILystAB_P_XYdam0pM0Qtz0qfS512AH266MYI-SlQAUk2mzSlXY-7T4_T5GZ5B2vr4Po27sJM0XhjB72FTboK150hj4m8jvd6Ic3YhhRmv-Trx7QfL81hN52lh0Y50aRYkQQXZg4nGrZr9hdsNOLBdk2nP8ik5JAWHZ07ox4QfC5xgh1eZA3E-SYwtd4QaFmVHLNpl8mHLSybkLu5g9LLgQsFD51GcZ1liobMw3WTICsuvlnboQL2LA6Zls14sVtRQPIk6zpVEKlSJ7sxzwfu6l4oeRtRiHPi4YFx_R--eghnPefGsJq4D5XefBPRj4nnC2jyBs="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_e2e20d0669ab4ce192f4033079ca6a78",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_e2e20d0669ab4ce192f4033079ca6a78",
+   "delta": "{\"words\":\"confirm library answers sent word for word in past bids on To review sent queue\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_e2e20d0669ab4ce192f4033079ca6a78"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_e2e20d0669ab4ce192f4033079ca6a78",
+   "toolName": "app_help",
+   "input": "{\"words\":\"confirm library answers sent word for word in past bids on To review sent queue\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0d1a4ca330dc2cd6006b119dc90cb887d1aede011ef8e217db"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5593,
+     "noCache": 3,
+     "cacheRead": 4715,
+     "cacheWrite": 875
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 34,
+     "reasoning": 21
+    },
+    "raw": {
+     "input_tokens": 5593,
+     "input_tokens_details": {
+      "cached_tokens": 4715,
+      "cache_write_tokens": 875,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 875,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 21
+     },
+     "total_tokens": 5648
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d1a4ca330dc2cd6006b119dc8722887d192a887a20dd101e3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

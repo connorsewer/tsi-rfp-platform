@@ -1,0 +1,17 @@
+{
+  "task_id": "AI-TASK-055",
+  "task_version": "1.0.0",
+  "prompt_hash": "605ffd182ccb8a0b382262339fcdcee4a175632c3c19296d21b4ead60a57ff06",
+  "provider": "openai",
+  "recorded_at": "2026-12-02T18:57:52.741Z",
+  "cost_usd": 0.00015900000000000002,
+  "output": {
+    "status": "ok",
+    "result": {
+      "mark": "fully",
+      "reason": "The vendor says its own contact centers answer calls around the clock, including weekends and holidays.",
+      "quote": "TSI answers calls 24 hours a day, 7 days a week, from its own contact centers in the United States. Weekend and holiday calls go to the same trained staff."
+    },
+    "failure": null
+  }
+}

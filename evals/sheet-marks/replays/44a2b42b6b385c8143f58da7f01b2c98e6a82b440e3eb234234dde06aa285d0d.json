@@ -1,0 +1,17 @@
+{
+  "task_id": "AI-TASK-055",
+  "task_version": "1.0.0",
+  "prompt_hash": "44a2b42b6b385c8143f58da7f01b2c98e6a82b440e3eb234234dde06aa285d0d",
+  "provider": "openai",
+  "recorded_at": "2026-12-02T18:57:57.072Z",
+  "cost_usd": 0.0001357,
+  "output": {
+    "status": "ok",
+    "result": {
+      "mark": null,
+      "reason": "The answer only restates the request and does not describe a disaster recovery plan.",
+      "quote": ""
+    },
+    "failure": null
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "AI-TASK-055",
+  "task_version": "1.0.0",
+  "prompt_hash": "1b3aab30cea9355e19f562adf53ea6aa7b0b331143ae1c411d5c3c340b6c1644",
+  "provider": "openai",
+  "recorded_at": "2026-12-02T18:57:59.754Z",
+  "cost_usd": 0.0001523,
+  "output": {
+    "status": "ok",
+    "result": {
+      "mark": "no",
+      "reason": "TSI says it does not offer payment kiosks.",
+      "quote": "TSI does not offer payment kiosks."
+    },
+    "failure": null
+  }
+}

@@ -1,0 +1,77 @@
+{
+ "key": "b28c84e7e83dc0bc7360e8f511fce000",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e7f76436fc5af81006b11989958d087d1bd1f6ca6fd9aee75",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e7f76436fc5af81006b11989958d087d1bd1f6ca6fd9aee75",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e7f76436fc5af81006b11989958d087d1bd1f6ca6fd9aee75",
+   "delta": "Yes. **From RFPs** has five items waiting for a library decision: two expert replies and three approved answers. There are no figures or repeated edits waiting. [[/content/inbox]]\n\n- Cedar Plains, #48: an expert reply about hosted-system availability. [[sme_question:⟨id:3⟩]]\n- Maple Ridge, #11: an expert reply about a signed form. [[sme_question:⟨id:5⟩]]\n- Lakeview, #13, #12 and #11: approved answers about reporting, call-recording consent and hospital self-pay experience. [[response_item:⟨id:7⟩]][[response_item:⟨id:9⟩]][[response_item:⟨id:11⟩]]\n\nOn **From RFPs**, you can use **Add to library** for a new entry or **Update the entry it matches** for the matching call-recording entry. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e7f76436fc5af81006b11989958d087d1bd1f6ca6fd9aee75",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e7f76436fc5af81006b11989958d087d1bd1f6ca6fd9aee75",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11921,
+     "noCache": 3,
+     "cacheRead": 11728,
+     "cacheWrite": 190
+    },
+    "outputTokens": {
+     "total": 278,
+     "text": 278,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11921,
+     "input_tokens_details": {
+      "cache_write_tokens": 190,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 190
+      },
+      "cached_tokens": 11728
+     },
+     "output_tokens": 278,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12199
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e7f76436fc5af81006b1198988f2487d18fada2e1f2cf8be7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

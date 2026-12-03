@@ -324,6 +324,8 @@ defineJobKind(DRAFTING_KIND, {
       // D-414: the letter's body, the same way.
       const { letterAfterDrafting } = await import("./proposal-letter");
       await letterAfterDrafting(db, gateway, { rfp_id: job.rfp_id!, correlation_id: job.correlation_id, drafted: done.drafted });
+      // D-593: the marks a buyer's spreadsheet asks for, suggested in their own run once the answers are written.
+      if (done.drafted > 0) (await import("@/lib/write/suggested-mark-run")).marksAfterDrafting(db, gateway, { rfp_id: job.rfp_id!, payload: job.payload as Record<string, unknown> });
     }
   },
   // Never more than it planned and never an answered question: what it had left, under its own filter.
