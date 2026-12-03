@@ -267,3 +267,13 @@ export function totalScore(scores: CaseScore[]): Pick<CaseScore, "labeled" | "fo
   const share = (n: number, d: number) => (d ? n / d : null);
   return { ...t, recall: share(t.found, t.labeled) ?? 0, mandatory_recall: share(t.mandatory.found, t.mandatory.labeled), form_recall: share(t.forms.found, t.forms.labeled), precision: share(t.rows_matched, t.rows) };
 }
+
+/** D-526: the counts a real bid's own floors are set on: what one label (or, for precision, one row) is out of. */
+export function caseCounts(s: CaseScore): { all: number; mandatory: number; forms: number; exact: number; rows: number } {
+  return { all: s.labeled, mandatory: s.mandatory.labeled, forms: s.forms.labeled, exact: s.exact.labeled, rows: s.rows };
+}
+
+/** D-526: what a bid's own floors read off a score. Exact match only on a case with a PDF, as the shared floor holds it. */
+export function caseMetrics(s: CaseScore, pdf: boolean): { recall: number; mandatory_recall: number | null; form_recall: number | null; precision: number | null; exact_match: number | null } {
+  return { recall: s.recall, mandatory_recall: s.mandatory_recall, form_recall: s.form_recall, precision: s.precision, exact_match: pdf ? s.exact_match : null };
+}

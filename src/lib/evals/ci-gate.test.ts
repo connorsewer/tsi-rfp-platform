@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
+import { measuredFloors } from "./case-floors";
 import { FloorsSchema, gate, type AskResult, type ExtractionResult } from "./ci-gate";
 import type { DraftScore } from "./draft-eval";
 import { scoreReads, type EvalRead } from "./judge-eval";
@@ -28,6 +29,53 @@ describe("the eval step in CI (D-116)", () => {
     const r = gate(floors, [{ slug: "c", windows: 2, windows_not_run: 1, score: null }], null);
     expect(r.failures).toEqual([]);
     expect(r.warnings).toHaveLength(2);
+  });
+
+  describe("a real bid held to its own floors (D-526)", () => {
+    // Shaped like Oregon: 34 labels, one label about 3 points. Measured three times at 32 of 34.
+    const counts = { all: 34, mandatory: 7, forms: 0, exact: 34, rows: 32 };
+    const own = measuredFloors([{ recall: 32 / 34, precision: 1 }, { recall: 32 / 34, precision: 1 }, { recall: 32 / 34, precision: 1 }], counts, "2026-11-16");
+    const listed = FloorsSchema.parse({ extraction: { recall: 0.9, precision: 0.8 }, judge: {}, extraction_cases: { oregon: own } });
+    const run = (recall: number | null, windows_not_run = 0): ExtractionResult => ({ slug: "oregon", windows: 3, windows_not_run, counts: { all: 34, mandatory: 7, forms: 0, exact: 34 }, score: recall === null ? null : { recall, precision: 1, mandatory_recall: null, form_recall: null } });
+
+    it("passes an unchanged prompt re-recorded one label lower, and fails a run two labels under its own floor", () => {
+      expect(gate(listed, [run(31 / 34)], null).failures).toEqual([]);
+      const f = gate(listed, [run(29 / 34)], null).failures;
+      expect(f).toHaveLength(1);
+      expect(f[0]).toMatch(/^Extraction oregon recall 85% \(at least 91%, its own floor; one label is 3 points of 34\)$/);
+    });
+
+    it("holds a listed case only to its own floors, not the shared ones", () => {
+      // 88% is under the shared 90% but over Oregon's own floor.
+      const own88 = FloorsSchema.parse({ extraction: { recall: 0.9 }, judge: {}, extraction_cases: { oregon: measuredFloors([{ recall: 31 / 34 }], counts, "d") } });
+      expect(gate(own88, [run(30 / 34)], null).failures).toEqual([]);
+    });
+
+    it("fails a listed case that is not scored, and still only warns for an unlisted one", () => {
+      const r = gate(listed, [run(null, 1), { slug: "other", windows: 2, windows_not_run: 1, score: null }], null);
+      expect(r.failures).toEqual([expect.stringMatching(/^Extraction oregon: 1 of 3 windows have no stored output, and this bid holds its own floors, so it has to be scored\. Run /)]);
+      expect(r.warnings.some((w) => w.startsWith("Extraction other:"))).toBe(true);
+    });
+
+    it("fails a listed case that is missing from the run", () => {
+      expect(gate(listed, [], null).failures).toEqual(["Extraction oregon holds its own floors in evals/floors.json, but there is no such case under evals/extraction."]);
+    });
+
+    it("fails when the case's labels no longer match the counts its floors were set on", () => {
+      const changed = { ...run(32 / 34), counts: { all: 35, mandatory: 7, forms: 0, exact: 34 } };
+      expect(gate(listed, [changed], null).failures).toEqual(["Extraction oregon: its labels changed since its floors were set (all 34 -> 35). Measure it again with scripts/eval-ratchet.ts --measure oregon."]);
+    });
+
+    it("fails a listed case whose run does not report its label counts", () => {
+      const { counts: _counts, ...bare } = run(32 / 34);
+      void _counts;
+      expect(gate(listed, [bare], null).failures).toEqual(["Extraction oregon: the run did not report its label counts, so its own floors cannot be read against them."]);
+    });
+
+    it("fails a floor that went down without a written reason, and names it", () => {
+      const lowered = FloorsSchema.parse({ extraction: {}, judge: {}, extraction_cases: { oregon: { ...own, history: [...own.history, { at: "2026-11-20", recall: 0.8, precision: own.history[0].precision }] } } });
+      expect(gate(lowered, [run(32 / 34)], null).failures).toEqual([expect.stringMatching(/^Extraction oregon recall floor went down on 2026-11-20 from 91% to 80% with no lowered_because note\.$/)]);
+    });
   });
 
   it("holds the sentence check's wrong greens under a ceiling", () => {

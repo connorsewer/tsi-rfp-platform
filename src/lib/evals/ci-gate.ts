@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CaseFloorsSchema, CASE_METRICS, countsDiffer, currentFloors, unexplainedLowerings, unitWords, type CaseCounts, type CaseFloors } from "./case-floors";
 import type { DraftScore } from "./draft-eval";
 import type { CaseScore } from "./extraction-eval";
 import type { EvalScore } from "./judge-eval";
@@ -27,6 +28,12 @@ const share = z.number().min(0).max(1);
 export const FloorsSchema = z.strictObject({
   /** `exact_match_pdf`: parsing step 2, the share of labels a row matches exactly (`exactMatch`), on cases with a PDF. */
   extraction: z.strictObject({ recall: share, mandatory_recall: share, form_recall: share, precision: share, exact_match_pdf: share }).partial(),
+  /**
+   * D-526. Real bids held to their own floors instead of the shared ones above, keyed by case folder: set by
+   * `scripts/eval-ratchet.ts --measure` over repeated recordings, raised only by the ratchet, and lowered only
+   * with a `lowered_because` note. A listed case that is not scored fails.
+   */
+  extraction_cases: z.record(z.string(), CaseFloorsSchema).default({}),
   /**
    * Parsing step 4 (scripts/eval-scans.ts): scanned pages made from the FAU ITN and read back. Measured on 14 Oct
    * (word match 96.1%, label match 94.0%); the two soft floors sit about a point and a half under, the rest are exact.
@@ -84,6 +91,8 @@ export interface ExtractionResult {
   pdf?: boolean;
   windows: number;
   windows_not_run: number;
+  /** The case's label counts, which its own floors (D-526) were set on. */
+  counts?: Omit<CaseCounts, "rows">;
   score: (Pick<CaseScore, "recall" | "mandatory_recall" | "form_recall" | "precision"> & Partial<Pick<CaseScore, "exact_match">>) | null;
 }
 
@@ -116,6 +125,11 @@ export function gate(floors: Floors, extraction: ExtractionResult[], judge: Eval
   };
 
   for (const c of extraction) {
+    const own = floors.extraction_cases[c.slug];
+    if (own) {
+      gateOwnFloors(report, c, own);
+      continue;
+    }
     if (!c.score) {
       report.warnings.push(`Extraction ${c.slug}: ${c.windows_not_run} of ${c.windows} windows have no stored output, so it is not scored. Fill them with scripts/eval-extraction.ts --live.`);
       continue;
@@ -125,6 +139,10 @@ export function gate(floors: Floors, extraction: ExtractionResult[], judge: Eval
     check(`Extraction ${c.slug} form recall`, c.score.form_recall, floors.extraction.form_recall);
     check(`Extraction ${c.slug} precision`, c.score.precision, floors.extraction.precision);
     if (c.pdf) check(`Extraction ${c.slug} exact match`, c.score.exact_match ?? 0, floors.extraction.exact_match_pdf);
+  }
+
+  for (const slug of Object.keys(floors.extraction_cases)) {
+    if (!extraction.some((c) => c.slug === slug)) report.failures.push(`Extraction ${slug} holds its own floors in evals/floors.json, but there is no such case under evals/extraction.`);
   }
 
   if (!judge) report.warnings.push("Sentence check: no stored reads of labeled pairs (evals/judge/reads.json), so it is not scored. Label pairs in Settings › System and run scripts/eval-judge.ts --pairs.");
@@ -240,4 +258,31 @@ function gatePlaces(report: GateReport, floors: Floors["places"], p: PlacesScore
   };
   most("Places no instruction states", p.false_places, floors.max_false_places);
   most("Places dropped for a quote not in the instruction", p.quotes_dropped, floors.max_quotes_dropped);
+}
+
+const METRIC_WORDS: Record<(typeof CASE_METRICS)[number], string> = { recall: "recall", mandatory_recall: "mandatory recall", form_recall: "form recall", precision: "precision", exact_match: "exact match" };
+
+/** D-526: a real bid against its own floors. Not scored, changed labels or a floor lowered without a reason each fail. */
+function gateOwnFloors(report: GateReport, c: ExtractionResult, own: CaseFloors) {
+  for (const l of unexplainedLowerings(own)) report.failures.push(`Extraction ${c.slug} ${METRIC_WORDS[l.metric]} floor ${l.to === null ? `was dropped on ${l.at} (it was ${pct(l.from)})` : `went down on ${l.at} from ${pct(l.from)} to ${pct(l.to)}`} with no lowered_because note.`);
+  if (!c.score) {
+    report.failures.push(`Extraction ${c.slug}: ${c.windows_not_run} of ${c.windows} windows have no stored output, and this bid holds its own floors, so it has to be scored. Run npx tsx scripts/eval-extraction.ts --case ${c.slug} --live --cap 0.50, then npx tsx scripts/eval-ratchet.ts, and commit the replays and evals/floors.json.`);
+    return;
+  }
+  if (!c.counts) {
+    report.failures.push(`Extraction ${c.slug}: the run did not report its label counts, so its own floors cannot be read against them.`);
+    return;
+  }
+  const changed = countsDiffer(own.counts, c.counts);
+  if (changed.length) {
+    report.failures.push(`Extraction ${c.slug}: its labels changed since its floors were set (${changed.join(", ")}). Measure it again with scripts/eval-ratchet.ts --measure ${c.slug}.`);
+    return;
+  }
+  const floor = currentFloors(own);
+  for (const m of CASE_METRICS) {
+    const f = floor[m];
+    const value = c.score[m] ?? null;
+    if (f === undefined || value === null) continue;
+    (value >= f - 1e-9 ? report.passes : report.failures).push(`Extraction ${c.slug} ${METRIC_WORDS[m]} ${pct(value)} (at least ${pct(f)}, its own floor; ${unitWords(own.counts, m)})`);
+  }
 }
