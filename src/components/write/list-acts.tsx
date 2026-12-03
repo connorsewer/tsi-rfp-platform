@@ -132,7 +132,7 @@ export function ListActs({
       {/* The way out has the focus: Enter alone never spends on a redraft. */}
       <AlertDialogContent initialFocus={keepAnswers}>
         <AlertDialogHeader>
-          <AlertDialogTitle>Redraft untouched answers?</AlertDialogTitle>
+          <AlertDialogTitle>Redraft answers nobody has changed?</AlertDialogTitle>
           <AlertDialogDescription>{redraft.line}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -220,7 +220,7 @@ export function ListActs({
                 Put back {count(putBack.changes, "first-draft change")}
               </DropdownMenuItem>
             )}
-            {redraft && !running && <DropdownMenuItem onClick={() => setConfirmRedraft(true)}>Redraft {count(redraft.fits, "untouched answer")}…</DropdownMenuItem>}
+            {redraft && !running && <DropdownMenuItem onClick={() => setConfirmRedraft(true)}>Redraft {count(redraft.fits, "answer")} nobody has changed…</DropdownMenuItem>}
             {undoRedraft && !running && (
               <DropdownMenuItem onClick={() => !pending && call(() => undoRedraft.run(rfpId))}>
                 Undo the redraft of {count(undoRedraft.back, "answer")}

@@ -30,10 +30,10 @@ export async function redraftPreview(db: Db, rfp_id: string): Promise<RedraftPre
 
 const answers = (n: number) => `${n} ${n === 1 ? "answer" : "answers"}`;
 
-/** "Drafts again 23 answers nobody has changed, for about $0.70. Undo puts the old ones back." */
+/** "Writes new drafts for 23 answers nobody has changed, for about $0.70. Answers a person edited, approved or commented on stay as they are. Undo puts back what was there." */
 export function redraftLine(p: RedraftPreview): string {
   const rest = p.count - p.fits;
-  return `Drafts again ${answers(p.fits)} nobody has changed, for about $${p.estimated_usd.toFixed(2)}.${rest > 0 ? ` The first-draft budget does not cover ${rest} more.` : ""} Undo puts the old ones back.`;
+  return `Writes new drafts for ${answers(p.fits)} nobody has changed, for about $${p.estimated_usd.toFixed(2)}.${rest > 0 ? ` The first-draft budget does not cover ${rest} more.` : ""} Answers a person edited, approved or commented on stay as they are. Undo puts back what was there.`;
 }
 
 export type RedraftStart = { ok: true; job_id: string; fits: number; message: string } | { ok: false; message: string };
