@@ -3,8 +3,9 @@ import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { addRequirement, editRequirement } from "@/lib/extract/edit";
-import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
+import { addRequirement, editRequirement, removeRequirement } from "@/lib/extract/edit";
+import { putBackRow, REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
+import { linedRows } from "@/lib/extract/lined";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import type { Principal } from "@/lib/actions/principal";
 import { FIELD_KEYS, proposalBody } from "./build";
@@ -97,5 +98,14 @@ describe("line breaks a person typed in the branded proposal (D-594)", () => {
     const out = await lines(db);
     const at = out.findIndex((l) => l.includes("Credits Owed"));
     expect(out.slice(at, at + 3)).toEqual(["TSIQuestionwithoutNumber: 4.2.2  Credits Owed", "TSIQuestionwithoutNumber: Describe how credits are paid.", "[answer Answer 4.2.2]"]);
+  });
+
+  it("prints a row the reader kept on several lines as before when a person removes it and puts it back", async () => {
+    const db = seeded();
+    const before = await lines(db);
+    expect(removeRequirement(db, { rfp_id: RFP, requirement_id: id(3), actor_id: WRITER })).toMatchObject({ ok: true });
+    expect(putBackRow(db, dana, { rfp_id: RFP, requirement_id: id(3) })).toMatchObject({ ok: true });
+    expect(linedRows(db, RFP).has(id(3))).toBe(false);
+    expect(await lines(db)).toEqual(before);
   });
 });
