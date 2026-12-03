@@ -76,7 +76,8 @@ export function certificationRead(registry: readonly FactRow[], rows: readonly C
   const ids = new Set(registry.map((r) => r.fact_id));
   const perStandard = rows.some((r) => ids.has(r.fact_id));
   const list_fact_id = perStandard ? undefined : certificationsFact(registry)?.fact_id;
-  const fact_ids = new Set([...set.positions.values()].flatMap((p) => (p.fact_id ? [p.fact_id] : [])));
+  // Every certification fact, whichever company has a position on it (D-602), so a change to any of them reads its answers again.
+  const fact_ids = new Set([...[...set.positions.values()].flatMap((p) => (p.fact_id ? [p.fact_id] : [])), ...rows.filter((r) => ids.has(r.fact_id)).map((r) => r.fact_id)]);
   if (list_fact_id) fact_ids.add(list_fact_id);
   return { set, list_fact_id, fact_ids };
 }

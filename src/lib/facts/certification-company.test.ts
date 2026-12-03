@@ -7,7 +7,8 @@ import { certificationCheck } from "@/lib/governance/certifications";
 import { certificationsForRfp, readCertificationSet } from "@/lib/governance/certifications-fact";
 import { refreshFactLinks } from "@/lib/library/fact-links";
 import { contentHash } from "@/lib/retrieve/import";
-import { seedCertifications, setCompanyCertification } from "./certification-acts";
+import { seedCertifications, setCertification, setCompanyCertification } from "./certification-acts";
+import { undoFactValue } from "./registry-undo";
 import { certificationOf } from "./certification";
 import { setCompanyValue, undoCompanyValue } from "./company-value";
 import { deleteFact, undoFactDelete } from "./delete";
@@ -118,11 +119,34 @@ describe("D-602 a U.S. set and a TSI Canada set of certifications", () => {
     expect(certificationOf(db, fact_id, "TSI_CANADA")).toBeUndefined();
   });
 
-  it("a standard with no fact is added for TSI (U.S.) first, and nothing is written", () => {
+  it("TSI Canada adds a standard the U.S. set does not have, with no U.S. position invented; a U.S. position added later has its own Undo", () => {
     const db = seeded();
-    const r = setCompanyCertification(db, as("writer.one"), { company: "TSI_CANADA", standard: "cjis", status: "held", version: null, valid_through: null, where: "" });
-    expect(r).toEqual({ ok: false, message: "Add CJIS for TSI (U.S.) first, as Not held if TSI does not hold it. Then add it for TSI Canada." });
-    expect(db.select().from(S.fact_certifications).where(eq(S.fact_certifications.company, "TSI_CANADA")).all()).toEqual([]);
+    const r = setCompanyCertification(db, as("writer.one"), { company: "TSI_CANADA", standard: "cjis", status: "held", version: null, valid_through: null, where: "Canada audit letter" });
+    if (!r.ok || !r.fact_id) throw new Error(r.ok ? "no fact" : r.message);
+    expect(r.message).toBe("Added CJIS for TSI Canada.");
+    expect(certificationOf(db, r.fact_id)).toBeUndefined();
+    expect(certificationOf(db, r.fact_id, "TSI_CANADA")).toMatchObject({ standard: "cjis", status: "held" });
+    expect(db.select().from(S.facts_registry).where(eq(S.facts_registry.fact_id, r.fact_id)).get()?.value_text).toBe("Not in the TSI U.S. set.");
+    const claim = "TSI is CJIS compliant.";
+    expect(verdicts(db, CANADA, claim)).toEqual([]);
+    // Not in TSI's set: a U.S. bid that names it is flagged for a person, never blocked.
+    expect(verdicts(db, REGISTRY_SUBJECT, claim)).toEqual(["amber"]);
+
+    const us = setCertification(db, { standard: "cjis", status: "not_held", version: null, valid_through: null, where: "Security lead", actor_id: "writer.one" });
+    if (!us.ok || !us.batch) throw new Error(us.ok ? "no batch" : us.message);
+    expect(certificationOf(db, r.fact_id)).toMatchObject({ status: "not_held" });
+    expect(verdicts(db, REGISTRY_SUBJECT, claim)).toEqual(["blocked"]);
+    expect(undoFactValue(db, as("writer.one"), { batch: us.batch }).ok).toBe(true);
+    expect(certificationOf(db, r.fact_id)).toBeUndefined();
+    expect(certificationOf(db, r.fact_id, "TSI_CANADA")).toMatchObject({ status: "held" });
+  });
+
+  it("a TSI Canada bid naming FISMA, which only the U.S. set has, is flagged and never reads Held (Design MUST 2)", () => {
+    const db = seeded();
+    const flags = certificationCheck("TSI is FISMA compliant.", readCertificationSet(db, CANADA));
+    expect(flags.map((f) => f.verdict)).toEqual(["amber"]);
+    expect(flags[0].detail).toContain('TSI Canada has no "FISMA" in Facts');
+    expect(verdicts(db, REGISTRY_SUBJECT, "TSI is FISMA compliant.")).toEqual([]);
   });
 
   it("deleting a certification fact takes every company's position, and Undo puts each back", () => {

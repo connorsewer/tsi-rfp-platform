@@ -50,6 +50,13 @@ export function writeCertification(db: Db, fact_id: string, row: CertificationRo
     .run();
 }
 
+/** D-602: the standard a certification fact is about, from any company's position on it; undefined for any other fact. */
+export const standardOfFact = (db: Db, fact_id: string): string | undefined =>
+  db.select({ standard: fact_certifications.standard }).from(fact_certifications).where(eq(fact_certifications.fact_id, fact_id)).get()?.standard;
+
+/** D-602: the words TSI's registry row keeps for a standard only another company has a position on. */
+export const NOT_IN_US_SET = "Not in the TSI U.S. set.";
+
 /** D-602: takes a company's position off a certification fact, in the caller's write. */
 export const removeCertification = (db: Db, fact_id: string, company: Entity): void => void db.delete(fact_certifications).where(rowOf(fact_id, company)).run();
 
