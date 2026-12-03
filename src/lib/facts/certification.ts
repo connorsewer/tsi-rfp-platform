@@ -1,5 +1,6 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import type { Entity } from "@/lib/domain/enums";
 import { fact_certifications, facts_registry } from "@/lib/domain/schema";
 import { VERSIONED } from "@/lib/governance/certification-set";
 import { standardByKey, standardOf, type CertificationStatus, type Standard } from "@/lib/governance/standards";
@@ -16,8 +17,11 @@ export { certificationProblem, certificationText, type CertificationFields } fro
 
 export type CertificationRowValue = CertificationFields & { standard: string };
 
-export const certificationOf = (db: Db, fact_id: string): CertificationRowValue | undefined =>
-  db.select({ standard: fact_certifications.standard, status: fact_certifications.status, version: fact_certifications.version, valid_through: fact_certifications.valid_through }).from(fact_certifications).where(eq(fact_certifications.fact_id, fact_id)).get();
+/** D-602: whose position a row is. "TSI" is the U.S. set; a company that keeps its own set has its own rows. */
+const rowOf = (fact_id: string, company: Entity) => and(eq(fact_certifications.fact_id, fact_id), eq(fact_certifications.company, company));
+
+export const certificationOf = (db: Db, fact_id: string, company: Entity = "TSI"): CertificationRowValue | undefined =>
+  db.select({ standard: fact_certifications.standard, status: fact_certifications.status, version: fact_certifications.version, valid_through: fact_certifications.valid_through }).from(fact_certifications).where(rowOf(fact_id, company)).get();
 
 /** A catalogue standard, or another ISO standard by its number. */
 export const standardFor = (key: string): Standard | null => standardByKey(key) ?? standardOf(key.replace(/^iso_/, "ISO "));
@@ -37,25 +41,29 @@ export function fieldsFromWords(current: CertificationRowValue, words: string): 
 export const sameCertification = (a: CertificationRowValue | undefined, b: CertificationRowValue | undefined): boolean =>
   !!a && !!b && a.standard === b.standard && a.status === b.status && (a.version ?? null) === (b.version ?? null) && (a.valid_through ?? null) === (b.valid_through ?? null);
 
-/** Writes the fields for `fact_id`, in the caller's write. */
-export function writeCertification(db: Db, fact_id: string, row: CertificationRowValue): void {
+/** Writes the fields for `fact_id` and the company (TSI's by default), in the caller's write. */
+export function writeCertification(db: Db, fact_id: string, row: CertificationRowValue, company: Entity = "TSI"): void {
   const updated_at = new Date().toISOString();
   db.insert(fact_certifications)
-    .values({ fact_id, ...row, updated_at })
-    .onConflictDoUpdate({ target: fact_certifications.fact_id, set: { status: row.status, version: row.version, valid_through: row.valid_through, updated_at } })
+    .values({ fact_id, company, ...row, updated_at })
+    .onConflictDoUpdate({ target: [fact_certifications.fact_id, fact_certifications.company], set: { status: row.status, version: row.version, valid_through: row.valid_through, updated_at } })
     .run();
 }
 
-/** The certification fact already kept for `standard`, if any. */
+/** D-602: takes a company's position off a certification fact, in the caller's write. */
+export const removeCertification = (db: Db, fact_id: string, company: Entity): void => void db.delete(fact_certifications).where(rowOf(fact_id, company)).run();
+
+/** The certification fact already kept for `standard`, if any. Every company's position on it is a row of that one fact. */
 export const factForStandard = (db: Db, standard: string): string | undefined =>
   db.select({ fact_id: fact_certifications.fact_id }).from(fact_certifications).innerJoin(facts_registry, eq(facts_registry.fact_id, fact_certifications.fact_id)).where(eq(fact_certifications.standard, standard)).get()?.fact_id;
 
-/** D-553. Every certification fact as the Facts page shows it, by fact id. */
+/** D-553. Every certification fact as the Facts page shows it, by fact id: TSI's (U.S.) position. */
 export function certificationsShown(db: Db): Map<string, CertificationShown> {
   const rows = db
     .select({ fact_id: fact_certifications.fact_id, standard: fact_certifications.standard, status: fact_certifications.status, version: fact_certifications.version, valid_through: fact_certifications.valid_through, value_text: facts_registry.value_text, label: facts_registry.label })
     .from(fact_certifications)
     .innerJoin(facts_registry, eq(facts_registry.fact_id, fact_certifications.fact_id))
+    .where(eq(fact_certifications.company, "TSI"))
     .all();
   return new Map(
     rows.map((r) => {
