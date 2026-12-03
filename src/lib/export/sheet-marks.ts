@@ -104,17 +104,45 @@ export function setSheetCost(db: Db, principal: Principal, input: { rfp_id: stri
 export function markWrites(r: Pick<Requirement, "answer_slot" | "sheet_mark" | "sheet_cost" | "status">): Array<{ cell: string; text: string }> {
   const m = marksOf(r);
   if (!m) return [];
-  const out: Array<{ cell: string; text: string }> = [];
-  // D-593: a one-cell mark takes the chosen word from the buyer's own list, so the cell's dropdown still accepts it.
-  // A mark the list no longer has (the file was read again) writes nothing: Export counts the row as unmarked.
-  if (r.sheet_mark && m.one_cell) {
-    const cell = m[r.sheet_mark];
-    if (cell) out.push({ cell, text: markWord(m, r.sheet_mark) });
-  }
-  else if (r.sheet_mark) for (const k of SHEET_MARKS) { const cell = m[k]; if (cell) out.push({ cell, text: k === r.sheet_mark ? "X" : "" }); }
+  const out = markOnlyWrites(r);
   // An empty Additional cost writes nothing to the cell: the buyer's file keeps what it had there.
   if (m.cost && r.sheet_cost !== null) out.push({ cell: m.cost, text: r.sheet_cost ? "X" : "" });
   return out;
+}
+
+/** The mark's own cells only, never Additional cost: what a working copy carries (D-593), since cost is a line act that never comes back from a file. */
+export function markOnlyWrites(r: Pick<Requirement, "answer_slot" | "sheet_mark" | "status">): Array<{ cell: string; text: string }> {
+  const m = marksOf(r);
+  if (!m || !r.sheet_mark) return [];
+  // D-593: a one-cell mark takes the chosen word from the buyer's own list, so the cell's dropdown still accepts it.
+  // A mark the list no longer has (the file was read again) writes nothing: Export counts the row as unmarked.
+  if (m.one_cell) {
+    const cell = m[r.sheet_mark];
+    return cell ? [{ cell, text: markWord(m, r.sheet_mark) }] : [];
+  }
+  return SHEET_MARKS.flatMap((k) => (m[k] ? [{ cell: m[k]!, text: k === r.sheet_mark ? "X" : "" }] : []));
+}
+
+/** The row's mark cells, each once: one on a one-cell mark, one per column otherwise. */
+export function markCells(m: SlotMarks): string[] {
+  return [...new Set(SHEET_MARKS.flatMap((k) => (m[k] ? [m[k]!] : [])))];
+}
+
+const sameWord = (a: string) => a.normalize("NFKC").replace(/\s+/g, " ").trim().toLowerCase();
+
+/**
+ * D-593: the mark a row's cells hold in a file, the inverse of `markOnlyWrites`. Null when every mark cell is empty.
+ * "unreadable" when Signet cannot read one mark there: two Xs, something other than an X, or a word not on the buyer's list.
+ */
+export function markIn(m: SlotMarks, text: (cell: string) => string): SheetMark | null | "unreadable" {
+  if (m.one_cell) {
+    const w = sameWord(text(m.fully));
+    if (!w) return null;
+    return SHEET_MARKS.find((k) => m[k] && sameWord(markWord(m, k)) === w) ?? "unreadable";
+  }
+  const held = SHEET_MARKS.filter((k) => m[k] && text(m[k]!).trim());
+  if (!held.length) return null;
+  return held.length === 1 && /^x$/i.test(text(m[held[0]]!).trim()) ? held[0] : "unreadable";
 }
 
 /** Export's check list: rows with mark cells and no mark, and marked rows whose Additional cost is not answered. */

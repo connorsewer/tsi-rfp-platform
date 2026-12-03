@@ -82,3 +82,24 @@ test("a mark in one cell offers the buyer's list words, in the list's order (D-5
   await expect(marks.getByRole("radio", { name: "Partially Compliant" })).toBeChecked();
   await expect(page.getByText(/is marked Partially Compliant in the buyer's spreadsheet/)).toBeVisible();
 });
+
+test("marks changed in a working copy wait on its page until a person uses them, with Undo (D-593)", async ({ page }) => {
+  await page.goto("/rfps");
+  const href = await page.locator("#main a", { hasText: "Westbrook Health" }).first().getAttribute("href");
+  const rfp = /\/rfps\/([^/?#]+)/.exec(href ?? "")![1];
+  await page.goto(`/rfps/${rfp}/export`);
+  await page.getByRole("link", { name: "2 marks in the file" }).click();
+  const card = page.getByRole("region", { name: "Marks in the file" });
+  await expect(card.getByText("The file says Fully Compliant. Signet has no mark yet.")).toBeVisible();
+  await card.getByRole("button", { name: "Use this mark" }).first().click();
+  await expect(card.getByText("Marked Fully Compliant.")).toBeVisible();
+  const notice = page.locator("[data-sonner-toast]").filter({ hasText: "0.04 is marked Fully Compliant." });
+  await notice.getByRole("button", { name: "Undo" }).click();
+  await expect(card.getByText("The file says Fully Compliant. Signet has no mark yet.")).toBeVisible();
+  await card.getByRole("button", { name: "Use all 2" }).click();
+  await expect(card.getByText("Marked Partially Compliant.")).toBeVisible();
+  await expect(card.getByRole("button", { name: "Use this mark" })).toHaveCount(0);
+  // The shared Undo puts back each row's earlier mark: neither row had one, so both are offered again.
+  await page.locator("[data-sonner-toast]").filter({ hasText: "2 marks used from the file." }).getByRole("button", { name: "Undo" }).click();
+  await expect(card.getByRole("button", { name: "Use this mark" })).toHaveCount(2);
+});
