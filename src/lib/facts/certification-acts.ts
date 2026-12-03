@@ -5,7 +5,7 @@ import { addFact, changeFactValue, type FactActResult } from "./stewardship";
 import { rereadStandard } from "@/lib/library/fact-links";
 import { certificationProblem, certificationText, factForStandard, standardFor, type CertificationFields } from "./certification";
 import { setCompanyValue, type CompanyValueResult } from "./company-value";
-import { companyName, type FactCompany } from "./resolve";
+import { companyName, type CertificationCompany } from "./resolve";
 
 /**
  * D-553. Set where TSI stands on one standard: its status, version and valid-through day, with the
@@ -41,7 +41,7 @@ export function setCertification(
 export function setCompanyCertification(
   db: Db,
   principal: Pick<Principal, "actor_id" | "correlation_id" | "via">,
-  input: CertificationFields & { company: FactCompany; standard: string; note?: string | null; where: string },
+  input: CertificationFields & { company: CertificationCompany; standard: string; note?: string | null; where: string },
 ): CompanyValueResult {
   const standard = standardFor(input.standard);
   if (!standard) return { ok: false, message: "Choose a standard Signet knows, such as PCI DSS or ISO 27001." };

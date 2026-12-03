@@ -36,7 +36,7 @@ describe("D-602 a U.S. set and a TSI Canada set of certifications", () => {
     expect(verdicts(db, REGISTRY_SUBJECT, claim)).toEqual([]);
     const notOnFile = certificationCheck(claim, readCertificationSet(db, CANADA));
     expect(notOnFile.map((f) => f.verdict)).toEqual(["amber"]);
-    expect(notOnFile[0].detail).toContain("is not on file for TSI Canada in Facts");
+    expect(notOnFile[0].detail).toContain("TSI Canada has no \"SOC 2\" in Facts. Add it to TSI Canada's certifications in Facts");
 
     const r = setCompanyCertification(db, as("writer.one"), { company: "TSI_CANADA", standard: "soc_2", status: "not_held", version: null, valid_through: null, where: "Canada security lead" });
     expect(r).toMatchObject({ ok: true, message: "TSI Canada now reads SOC 2 Type II. Not held." });
@@ -65,6 +65,31 @@ describe("D-602 a U.S. set and a TSI Canada set of certifications", () => {
     expect(verdictOf(tsi)).toEqual(["green"]);
   });
 
+  it("with no certification facts at all, TSI Canada reads neither the old one-line list nor the shipped defaults", () => {
+    const db = openDb(":memory:");
+    const flags = certificationCheck("TSI is SOC 2 Type II certified.", readCertificationSet(db, CANADA));
+    // Flagged for a person (the wording, and that TSI Canada has no SOC 2 in Facts), never blocked.
+    expect(flags.every((f) => f.verdict === "amber")).toBe(true);
+    expect(flags.some((f) => f.detail.includes("TSI Canada has no"))).toBe(true);
+    // The U.S. set still reads the list as code ships it.
+    expect(certificationCheck("TSI holds a SOC 2 Type II report.", readCertificationSet(db)).map((f) => f.verdict)).toEqual([]);
+  });
+
+  it("DebtNext and VetVantage read TSI's set, and the act refuses a certification of their own", () => {
+    const db = seeded();
+    const DEBTNEXT: FactSubject = { rfp_id: null, company: "DEBTNEXT", line: null };
+    expect(verdicts(db, DEBTNEXT, "TSI holds a SOC 2 Type II report.")).toEqual([]);
+    const r = setCompanyValue(db, as("writer.one"), { fact_id: factOf(db, "soc_2"), company: "VETVANTAGE", value_text: "Not held", where: "" });
+    expect(r).toEqual({ ok: false, message: "VetVantage reads TSI's certifications. Only TSI Canada keeps its own." });
+  });
+
+  it("a TSI Canada word value with no position of its own still counts, its status read from the words", () => {
+    const db = seeded();
+    db.insert(S.fact_values).values({ fact_id: factOf(db, "soc_2"), scope: "entity", scope_id: "TSI_CANADA", value_text: "SOC 2 Type II. Not held.", set_by: "writer.one" }).run();
+    expect(verdicts(db, CANADA, "TSI holds a SOC 2 Type II report.")).toEqual(["blocked"]);
+    expect(verdicts(db, REGISTRY_SUBJECT, "TSI holds a SOC 2 Type II report.")).toEqual([]);
+  });
+
   it("HITRUST and ISO 27001 keep their safe default for TSI Canada with no row", () => {
     const db = seeded();
     expect(verdicts(db, CANADA, "TSI is HITRUST certified.")).toEqual(["blocked"]);
@@ -79,7 +104,7 @@ describe("D-602 a U.S. set and a TSI Canada set of certifications", () => {
     expect(certificationOf(db, fact_id, "TSI_CANADA")).toMatchObject({ standard: "pci_dss", status: "not_held" });
     expect(verdicts(db, CANADA, "TSI is PCI DSS 4.0 compliant.")).toEqual(["blocked"]);
 
-    expect(undoCompanyValue(db, as("writer.one"), { batch: r.batch })).toMatchObject({ ok: true, message: "TSI Canada has no PCI DSS on file now." });
+    expect(undoCompanyValue(db, as("writer.one"), { batch: r.batch })).toMatchObject({ ok: true, message: "TSI Canada has no PCI DSS in Facts now." });
     expect(certificationOf(db, fact_id, "TSI_CANADA")).toBeUndefined();
     expect(verdicts(db, CANADA, "TSI is PCI DSS 4.0 compliant.")).toEqual(["amber"]);
   });
@@ -89,7 +114,7 @@ describe("D-602 a U.S. set and a TSI Canada set of certifications", () => {
     const fact_id = factOf(db, "hipaa");
     setCompanyCertification(db, as("writer.one"), { company: "TSI_CANADA", standard: "hipaa", status: "held", version: null, valid_through: null, where: "" });
     expect(certificationOf(db, fact_id, "TSI_CANADA")).toMatchObject({ status: "held" });
-    expect(setCompanyValue(db, as("writer.one"), { fact_id, company: "TSI_CANADA", value_text: null, where: "" })).toMatchObject({ ok: true, message: "TSI Canada has no HIPAA on file now." });
+    expect(setCompanyValue(db, as("writer.one"), { fact_id, company: "TSI_CANADA", value_text: null, where: "" })).toMatchObject({ ok: true, message: "TSI Canada has no HIPAA in Facts now." });
     expect(certificationOf(db, fact_id, "TSI_CANADA")).toBeUndefined();
   });
 

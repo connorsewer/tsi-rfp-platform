@@ -10,7 +10,7 @@ import { setCompanyValue, undoCompanyValue } from "@/lib/facts/company-value";
 import { undoFactValue } from "@/lib/facts/registry-undo";
 import { addFact } from "@/lib/facts/stewardship";
 import { setCertification, setCompanyCertification } from "@/lib/facts/certification-acts";
-import { isFactCompany } from "@/lib/facts/resolve";
+import { keepsOwnCertifications } from "@/lib/facts/resolve";
 import type { CertificationFields } from "@/lib/facts/certification-text";
 import { writer } from "@/lib/shell/me";
 
@@ -84,7 +84,7 @@ export async function setCertificationAction(input: CertificationFields & { stan
   if (!gate.ok) return gate;
   const { company, ...fields } = input;
   if (company) {
-    if (!isFactCompany(company)) return { ok: false, message: "Only TSI Canada, DebtNext and VetVantage keep their own certifications." };
+    if (!keepsOwnCertifications(company)) return { ok: false, message: "Only TSI Canada keeps its own certifications." };
     const c = setCompanyCertification(getDb(), at(gate.me, "fact_company_value"), { ...fields, company, where: fields.note.trim() });
     if (c.ok) revalidatePath("/", "layout");
     return c;

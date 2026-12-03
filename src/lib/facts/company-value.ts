@@ -8,7 +8,7 @@ import { fact_values, facts_registry, workflow_events } from "@/lib/domain/schem
 import { txDb } from "@/lib/domain/tx";
 import { fanOutCompanyValue, type FanOutReport } from "@/lib/library/fact-links";
 import { certificationOf, certificationProblem, fieldsFromWords, removeCertification, sameCertification, writeCertification, type CertificationFields, type CertificationRowValue } from "./certification";
-import { companyName, effectiveFacts, FACT_COMPANIES, isFactCompany, type FactCompany } from "./resolve";
+import { companyName, effectiveFacts, FACT_COMPANIES, isFactCompany, keepsOwnCertifications, type FactCompany } from "./resolve";
 import { numericValue } from "./stewardship";
 
 /**
@@ -24,7 +24,8 @@ import { numericValue } from "./stewardship";
  * D-602. On a certification fact the company's value is its own position on the standard: the words in
  * `fact_values` and the status, version and day in `fact_certifications` under the company, written and
  * taken back together in this one act, so the check and the words never disagree. A company with no
- * position on a standard has it not on file; it never reads TSI's (U.S.) position.
+ * position on a standard does not have it; it never reads TSI's (U.S.) position. Only the companies that
+ * keep their own set (`OWN_CERTIFICATION_SETS`) have one; the others read TSI's set.
  */
 
 const EVENT = "fact.company_value_set";
@@ -88,7 +89,7 @@ const reread = (r: FanOutReport | null) => (r?.answers ? ` ${r.answers} library 
 
 /** What a company's value change says, before and after, in one place for the act and its Undo. A certification taken back is not on file for it (D-602). */
 const said = (label: string, name: string, registry: string, after: Kept, certification: boolean) =>
-  after && certification ? `${name} now reads ${after.value_text}` : after ? `${name} now reads ${label} as ${after.value_text}.` : certification ? `${name} has no ${label} on file now.` : `${name} reads TSI's value for ${label} again, ${registry}.`;
+  after && certification ? `${name} now reads ${after.value_text}` : after ? `${name} now reads ${label} as ${after.value_text}.` : certification ? `${name} has no ${label} in Facts now.` : `${name} reads TSI's value for ${label} again, ${registry}.`;
 
 /**
  * Sets a company's own value for a fact, or takes it back (`value_text: null`). Anyone who edits
@@ -112,6 +113,7 @@ export function setCompanyValue(
   // D-602: on a certification fact, the company's status comes with its words: given by the form, else read from
   // the words as TSI's own change reads them (M1), starting from the company's position, or TSI's for a first one.
   const tsi = certificationOf(db, input.fact_id);
+  if (tsi && !keepsOwnCertifications(company)) return { ok: false, message: `${name} reads TSI's certifications. Only TSI Canada keeps its own.` };
   const certification: CertificationRowValue | null =
     tsi && value_text ? { standard: tsi.standard, ...(input.certification ?? fieldsFromWords(before?.certification ?? tsi, value_text)) } : null;
   const refused = certification && certificationProblem(certification);

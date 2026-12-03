@@ -158,7 +158,9 @@ export function certificationCheck(text: string, held: CertificationSet): Govern
       kind: "d3_certification",
       verdict: "amber",
       claim_text: claim,
-      detail: `certification claim needs Compliance confirmation: "${claim}" ${held.of ? `is not on file for ${held.of}` : "is not on the certifications list"} in Facts. ${COMPLIANCE_APPROVER} confirms it before this goes out.`,
+      detail: held.of
+        ? `certification claim needs Compliance confirmation: ${held.of} has no "${claim}" in Facts. Add it to ${held.of}'s certifications in Facts, or ${COMPLIANCE_APPROVER} confirms it before this goes out.`
+        : `certification claim needs Compliance confirmation: "${claim}" is not on the certifications list in Facts. ${COMPLIANCE_APPROVER} confirms it before this goes out.`,
     });
   }
 
