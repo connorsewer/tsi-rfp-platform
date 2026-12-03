@@ -42,7 +42,7 @@ export interface AutopilotPlan {
 
 /**
  * D-506 step 2: when first drafts start. "reading": as soon as drafting is allowed (the library read finishes, the
- * pursue decision, plan confirm), for every empty question, with a best guess where the library has nothing.
+ * pursue decision, plan confirm), for every empty question; where the library has nothing, the draft has a blank for each hard fact (D-595).
  * "plan": only at plan confirm, for the questions the library covers, asking an expert about thin ones (before step 2).
  * "off": never. Env AUTOPILOT sets it; unset is "reading".
  */
@@ -165,25 +165,24 @@ export async function askAboutThinDraft(
 }
 
 export interface FirstDraftsPreview {
-  /** Questions first drafts would draft or guess now, under the cap. */
+  /** Questions first drafts would draft now, under the cap. */
   fits: number;
   /** Questions the library covers, drafted or not. */
   covered: number;
-  /** Questions the library has nothing for. In "reading", each gets a best guess, except an expert's subject. */
+  /** Questions the library has nothing for in an expert's subject (pricing, legal and the rest): they wait for an expert. In "plan", every gap. */
   gaps: number;
-  /** D-506 step 2: of the gaps, the ones that get a best guess. */
-  guesses: number;
   estimated_usd: number;
   cap_usd: number;
   mode: Exclude<FirstDraftsMode, "off">;
 }
 
-/** D-506 step 2. Every empty question, heaviest first: a draft where the library covers it, a best guess where it has nothing. */
+/**
+ * D-506 step 2, D-595. Every empty question, heaviest first, gets a draft: the drafter writes TSI's practice and how it
+ * applies, with a blank for each hard fact, where the library has nothing. A gap in an expert's subject waits for an expert.
+ */
 export interface ReadingPlan {
   draft: string[];
-  /** Gaps that get a best guess instead of a draft. */
-  guess: string[];
-  /** Gaps in an expert's subject (pricing, legal and the rest): no guess, they wait for an expert. */
+  /** Gaps in an expert's subject (pricing, legal and the rest): no draft, they wait for an expert. */
   experts: string[];
   /** The questions that fit under what is left of the cap, heaviest first. */
   only: string[];
@@ -191,32 +190,21 @@ export interface ReadingPlan {
   estimated_usd: number;
 }
 
-export function readingPlan(db: Db, rfp_id: string, cost: { draft: number; guess: number }): ReadingPlan {
+export function readingPlan(db: Db, rfp_id: string, cost: { draft: number }): ReadingPlan {
   const open = requirementsNeedingDraft(db, rfp_id);
   const levels = new Map((latestCoverage(db, rfp_id)?.rows ?? []).map((r) => [r.requirement_id, r.level] as const));
-  const gap = (r: (typeof open)[number]) => levels.get(r.requirement_id) === "none";
-  const draft = open.filter((r) => !gap(r)).map((r) => r.requirement_id);
-  const guess = open.filter((r) => gap(r) && !EXPERTS_ONLY.has(r.category)).map((r) => r.requirement_id);
-  const experts = open.filter((r) => gap(r) && EXPERTS_ONLY.has(r.category)).map((r) => r.requirement_id);
-  const partial = new Set(open.filter((r) => levels.get(r.requirement_id) === "partial" && !EXPERTS_ONLY.has(r.category)).map((r) => r.requirement_id));
-  const guessing = new Set(guess);
-  const queue = [...draft, ...guess].sort(byWeight(scoringWeights(db, rfp_id)));
+  const waits = (r: (typeof open)[number]) => levels.get(r.requirement_id) === "none" && EXPERTS_ONLY.has(r.category);
+  const draft = open.filter((r) => !waits(r)).map((r) => r.requirement_id);
+  const experts = open.filter(waits).map((r) => r.requirement_id);
+  const queue = [...draft].sort(byWeight(scoringWeights(db, rfp_id)));
   const cap = Math.max(autopilotCapUsd() - firstDraftsSpent(db, rfp_id), 0);
-  let spent = 0;
-  let fits = 0;
-  for (const id of queue) {
-    // A draft the library covers only in part is likely followed by a guess for the rest.
-    const c = guessing.has(id) ? Math.max(cost.guess, 0.001) : Math.max(cost.draft, 0.001) + (partial.has(id) ? cost.guess : 0);
-    if (spent + c > cap + 1e-9) break;
-    spent += c;
-    fits += 1;
-  }
-  return { draft, guess, experts, only: queue.slice(0, fits), fits, estimated_usd: Number(spent.toFixed(2)) };
+  const each = Math.max(cost.draft, 0.001);
+  const fits = Math.min(queue.length, Math.floor((cap + 1e-9) / each));
+  return { draft, experts, only: queue.slice(0, fits), fits, estimated_usd: Number((fits * each).toFixed(2)) };
 }
 
 const draftCost = async (db: Db, rfp_id: string) => (await estimatedDraftCostUsd(db, rfp_id)) ?? 0.03;
 const askCost = async (db: Db) => (await estimatedTaskCostUsd(db, "AI-TASK-011", { input: 1_500, output: 500 })) ?? 0.01;
-const guessCost = async (db: Db, rfp_id: string) => (await estimatedTaskCostUsd(db, "AI-TASK-047", { input: 8_000, output: 1_500 }, rfp_id)) ?? 0.05;
 const hasAnswers = (db: Db, rfp_id: string) => !!db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).get();
 
 /**
@@ -229,18 +217,17 @@ export async function firstDraftsPreview(db: Db, rfp_id: string): Promise<FirstD
   if (mode === "plan") {
     if (hasAnswers(db, rfp_id)) return null;
     const plan = autopilotPlan(db, rfp_id, await draftCost(db, rfp_id), await askCost(db));
-    return { mode, fits: plan.fits, covered: plan.draft.length, gaps: plan.gaps.length, guesses: 0, estimated_usd: plan.estimated_usd, cap_usd: autopilotCapUsd() };
+    return { mode, fits: plan.fits, covered: plan.draft.length, gaps: plan.gaps.length, estimated_usd: plan.estimated_usd, cap_usd: autopilotCapUsd() };
   }
-  const plan = readingPlan(db, rfp_id, { draft: await draftCost(db, rfp_id), guess: await guessCost(db, rfp_id) });
-  return { mode, fits: plan.fits, covered: plan.draft.length, gaps: plan.guess.length + plan.experts.length, guesses: plan.guess.length, estimated_usd: plan.estimated_usd, cap_usd: autopilotCapUsd() };
+  const plan = readingPlan(db, rfp_id, { draft: await draftCost(db, rfp_id) });
+  return { mode, fits: plan.fits, covered: plan.draft.length, gaps: plan.experts.length, estimated_usd: plan.estimated_usd, cap_usd: autopilotCapUsd() };
 }
 
-export type AutopilotStart = { started: true; job_id: string; fits: number; guesses: number } | { started: false; reason: string };
+export type AutopilotStart = { started: true; job_id: string; fits: number } | { started: false; reason: string };
 
-/** "First drafts are underway for 40 questions, 12 of them as best guesses for a person to check." */
-export function firstDraftsLine(s: { fits: number; guesses: number }): string {
-  const n = `${s.fits} ${s.fits === 1 ? "question" : "questions"}`;
-  return `First drafts are underway for ${n}${s.guesses ? `, ${s.guesses} of them as best ${s.guesses === 1 ? "guess" : "guesses"} for a person to check` : ""}.`;
+/** "First drafts are underway for 40 questions." */
+export function firstDraftsLine(s: { fits: number }): string {
+  return `First drafts are underway for ${s.fits} ${s.fits === 1 ? "question" : "questions"}.`;
 }
 
 /**
@@ -258,7 +245,7 @@ export async function startFirstDrafts(db: Db, gateway: AiGateway, rfp_id: strin
   // D-506b, D-519: the one start rule. With the switch off, a pre-decision authorization lets a person draft; it never starts a run.
   if (mode === "reading" && !firstDraftsMayStart(db, rfp_id)) return { started: false, reason: "First drafts start after the pursue decision." };
   if (drafterLive(latestDraftingJob(db, rfp_id))) return { started: false, reason: "Drafting is already running." };
-  // Each question is read against the library before it is drafted or guessed; the read starts the run when it ends.
+  // Each question is read against the library before it is drafted; the read starts the run when it ends.
   if (mode === "reading" && !latestCoverage(db, rfp_id)) return { started: false, reason: "The library read has not finished yet." };
   // A person took the last run back: first drafts do not start again on their own; Draft all does what is left.
   if (mode === "reading" && (await import("./take-back")).firstDraftsTakenBack(db, rfp_id)) return { started: false, reason: TAKEN_BACK_WAITS };
@@ -272,26 +259,23 @@ export async function startFirstDrafts(db: Db, gateway: AiGateway, rfp_id: strin
     // The thin questions ride on the row, so a run picked up after a restart still asks.
     const job = enqueueDrafting(db, gateway, rfp_id, correlation_id, `First drafts: ${plan.fits} ${plan.fits === 1 ? "question" : "questions"} the library covers`, { autopilot: true, gaps: plan.gaps.length, only, limit: plan.fits, ask: plan.ask });
     if (!job) return { started: false, reason: "Drafting is already running." };
-    return { started: true, job_id: job.job_id, fits: plan.fits, guesses: 0 };
+    return { started: true, job_id: job.job_id, fits: plan.fits };
   }
 
-  const plan = readingPlan(db, rfp_id, { draft: await draftCost(db, rfp_id), guess: await guessCost(db, rfp_id) });
+  const plan = readingPlan(db, rfp_id, { draft: await draftCost(db, rfp_id) });
   if (plan.fits === 0) {
-    return { started: false, reason: plan.draft.length + plan.guess.length ? "The first-draft budget for this RFP is used." : "Every question has an answer, a best guess or an expert's subject." };
+    return { started: false, reason: plan.draft.length ? "The first-draft budget for this RFP is used." : "Every question has an answer or waits for an expert." };
   }
-  const guesses = plan.only.filter((id) => plan.guess.includes(id));
-  // B3: nothing asks an expert on its own; the blanks in the best guesses say what is missing.
+  // B3: nothing asks an expert on its own; the blanks in each draft say what is missing.
   const job = enqueueDrafting(db, gateway, rfp_id, correlation_id, `First drafts: ${plan.fits} ${plan.fits === 1 ? "question" : "questions"}`, {
     autopilot: true,
     why,
-    gaps: plan.guess.length + plan.experts.length,
+    gaps: plan.experts.length,
     only: plan.only,
     limit: plan.fits,
-    guess: guesses,
-    guess_after: true,
   });
   if (!job) return { started: false, reason: "Drafting is already running." };
-  return { started: true, job_id: job.job_id, fits: plan.fits, guesses: guesses.length };
+  return { started: true, job_id: job.job_id, fits: plan.fits };
 }
 
 /** Of the expert questions a finished autopilot run drafted, how many still wait for a person's approval. */
