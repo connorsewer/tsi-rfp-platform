@@ -22,6 +22,8 @@ import { exportDir } from "./paths";
 import { markGaps, markWrites, setSheetCost, setSheetMark } from "./sheet-marks";
 import { fillQuestionnaire, MARK_READ_AGAIN } from "./xlsx-fill";
 import { touchedRequirementIds } from "@/lib/extract/reread";
+import { decomposeRequirements } from "@/lib/extract/requirements";
+import { createExtractStubGateway } from "@/lib/extract/stub-gateway";
 
 const NEIL: Principal = { person_id: "p-neil", actor_id: "neil", role: "writer", via: "button", correlation_id: "c-1" };
 const dirs: string[] = [];
@@ -332,6 +334,25 @@ describe("a mark in one cell, chosen from the buyer's dropdown list (D-593)", ()
     expect(listMarkWords(["Compliant", "Fully Compliant", "Non-Compliant"])).toBeNull();
     expect(listMarkWords(["Fully Compliant", "Partially Compliant"])).toBeNull();
     expect(listMarkWords(["Monthly", "Quarterly", "Yearly"])).toBeNull();
+  });
+
+  it("stores the one-cell mark on each question's slot when the file is read", async () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Example list", issuer_name: "Example", lifecycle_state: "drafting", submission_deadline: "2099-01-01T00:00:00.000Z" }).returning().get();
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "sheet-marks-read-")), "Vendor Questions.xlsx");
+    dirs.push(path.dirname(file));
+    fs.writeFileSync(file, await complianceListWorkbook());
+    const checksum = crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+    db.insert(package_items)
+      .values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename: "Vendor Questions.xlsx", normalized_display_name: "Vendor Questions.xlsx", captured_by: "test", storage_reference: file, checksum, mime_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", document_type: "questionnaire" })
+      .run();
+    await decomposeRequirements(db, createExtractStubGateway(), rfp.rfp_id, "c-read");
+    const slots = db.select().from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).all().filter((r) => r.answer_slot?.sheet === COMPLIANCE_LIST.answers).map((r) => r.answer_slot!);
+    expect(slots.map((s) => s.cell)).toEqual(expect.arrayContaining(["D7", "D8", "D9"]));
+    for (const s of slots) {
+      const row = s.cell.slice(1);
+      expect(s.marks).toEqual({ fully: `C${row}`, partial: `C${row}`, no: `C${row}`, one_cell: true, words: { fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" } });
+    }
   });
 
   it("offers the marks in the buyer's list order and words", () => {

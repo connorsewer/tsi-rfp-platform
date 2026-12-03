@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-12-02", place: "Submit › Export", text: "The Excel working copy now has each row's mark, such as Fully Compliant. When you bring it back, marks you changed wait on its page. Press Use this mark, or Use all.", topic: "excel-changes", ...writers },
   { date: "2026-12-02", place: "Draft › Answers", text: "When the buyer's spreadsheet has a list beside each answer, such as Fully Compliant, the row shows its choices, and the final file has the one you choose. For an older RFP, press Read this file again first.", href: "/rfps", ...writers },
   { date: "2026-12-02", place: "Ask", text: "When you ask Signet to use library content in an answer, such as a reference or a system you name, it now finds the entry and uses it in the new words. You still accept or reject the new words.", topic: "revise", ...writers },
   { date: "2026-12-02", place: "Draft › Document", text: "When the questions come from more than one file, a File menu shows one file at a time, such as the main document or the spreadsheet. The headings stay as they are in the Word response.", topic: "document-file", ...anyone },

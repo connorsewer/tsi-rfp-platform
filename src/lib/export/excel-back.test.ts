@@ -7,13 +7,16 @@ import JSZip from "jszip";
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { content_items, document_imports, package_items, proposed_changes, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { content_items, document_imports, package_items, people, proposed_changes, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { exportDir } from "./paths";
 import { fillQuestionnaire } from "./xlsx-fill";
 import { copyIdOf, writeCells } from "./xlsx-cells";
-import { BLANK_ORIGINAL, broughtBeforeOf, FINAL_FILE, importExcelCopy, NOT_A_COPY, NOT_XLSX, OLD_OR_LOCKED, TOO_DIFFERENT } from "./excel-back";
+import { BLANK_ORIGINAL, broughtBeforeOf, FINAL_FILE, importExcelCopy, NOT_A_COPY, NOT_XLSX, OLD_OR_LOCKED, readMarks, TOO_DIFFERENT } from "./excel-back";
+import { setSheetMark } from "./sheet-marks";
+import { COMPLIANCE_LIST, complianceListWorkbook } from "@/lib/ingest/__fixtures__/compliance-list";
 import { matchSheet } from "./excel-match";
 import { excelCopyOutcome } from "./upload-lines";
+import { marksBackView } from "./marks-back";
 import { FORMATTING_LOST, placeEdit } from "./place-edit";
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsi-excel-back-"));
@@ -351,5 +354,93 @@ describe("matching a sheet that came back", () => {
     expect(m.row(3)).toBe(4);
     expect(m.ourRow(5)).toBe(4);
     expect(m.ourRow(3)).toBe(2);
+  });
+});
+
+describe("marks in a working copy (D-593)", () => {
+  const MARKS = (row: number) => ({ fully: `C${row}`, partial: `C${row}`, no: `C${row}`, one_cell: true as const, words: { fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" } });
+
+  async function seedList() {
+    const db: Db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Marks back RFP", issuer_name: "Sample Health", lifecycle_state: "drafting", support_tier: "white_glove", submission_deadline: "2099-01-01T00:00:00.000Z" }).returning().get();
+    const bytes = await complianceListWorkbook();
+    const original = path.join(tmp, `${rfp.rfp_id}-Vendor Questions.xlsx`);
+    fs.writeFileSync(original, bytes);
+    const checksum = sha(bytes);
+    const item = db.insert(package_items).values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename: "Vendor Questions.xlsx", normalized_display_name: "Vendor Questions.xlsx", document_type: "questionnaire", captured_by: "test", storage_reference: original, checksum }).returning().get();
+    const words = ["Confirm that you have read the terms of this request.", "Give the legal name of your company.", "Describe how you keep the data of patients safe."];
+    const ids = words.map((q, i) => {
+      const r = db
+        .insert(requirements)
+        .values({ rfp_id: rfp.rfp_id, ordinal: i, requirement_text: q, normalized_requirement: q.toLowerCase(), category: "general", source_label: `0.0${i + 1}`, answer_slot: { sheet: COMPLIANCE_LIST.answers, cell: `D${i + 7}`, checksum, marks: MARKS(i + 7) } })
+        .returning()
+        .get();
+      db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, response_text: `Answer ${i + 1} in our own words.`, status: "drafted" }).run();
+      return r.requirement_id;
+    });
+    madeDirs.push(exportDir(rfp.rfp_id), path.join(process.cwd(), "data", "uploads", rfp.rfp_id));
+    db.insert(people).values({ person_id: "writer.one", name: "Pat Writer" }).run();
+    return { db, rfp_id: rfp.rfp_id, item, ids };
+  }
+  const WRITER = { person_id: "p-w", actor_id: "writer.one", role: "writer" as const, via: "button" as const, correlation_id: "c-m" };
+
+  it("carries each row's mark, offers a mark changed in Excel without setting it, and lists one it cannot read", async () => {
+    const { db, rfp_id, item, ids } = await seedList();
+    setSheetMark(db, WRITER, { rfp_id, requirement_id: ids[0], mark: "fully" });
+    const copy = await fillQuestionnaire(db, rfp_id, item.package_item_id, "writer.one", { mode: "working" });
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.readFile(copy.path);
+    expect(["C7", "C8", "C9"].map((c) => book.getWorksheet(COMPLIANCE_LIST.answers)!.getCell(c).text)).toEqual(["Fully Compliant", "", ""]);
+    // Someone chooses in Signet after the copy was made: the file and Signet both changed row 0.01.
+    setSheetMark(db, WRITER, { rfp_id, requirement_id: ids[0], mark: "partial" });
+    const back = (await writeCells(fs.readFileSync(copy.path), [
+      { sheet: COMPLIANCE_LIST.answers, cell: "C7", text: "Non-Compliant" },
+      { sheet: COMPLIANCE_LIST.answers, cell: "C8", text: "Maybe" },
+      { sheet: COMPLIANCE_LIST.answers, cell: "C9", text: "partially compliant" },
+    ])).file;
+    const r = await importExcelCopy(db, { rfp_id, file_name: "WORKING COPY - Vendor Questions.xlsx", buffer: back, actor_id: "writer.one" });
+    expect(r).toMatchObject({ ok: true, changed: 0 });
+    const excel = (r as Extract<typeof r, { ok: true }>).excel;
+    expect(excel.marks).toEqual([
+      { requirement_id: ids[0], sheet: COMPLIANCE_LIST.answers, cell: "C7", mark: "no", base: "fully", now: "partial" },
+      { requirement_id: ids[2], sheet: COMPLIANCE_LIST.answers, cell: "C9", mark: "partial", base: null, now: null },
+    ]);
+    expect(excel.items.map((i) => `${i.kind}:${i.cell}`)).toEqual(["mark_unreadable:C8"]);
+    // Nothing is set until a person uses a mark.
+    expect(db.select().from(requirements).all().map((q) => q.sheet_mark)).toEqual(["partial", null, null]);
+    expect(excelCopyOutcome(rfp_id, r as Extract<typeof r, { ok: true }>).message).toBe("3 answers found: none changed, 3 unchanged. 2 marks in the file differ from Signet's. 1 other cell to read.");
+    // The page reads each against the row now; a mark used drops its press.
+    const view = marksBackView(db, rfp_id, excel);
+    expect(view.map((v) => [v.label, v.word, v.now_word, v.changed_since])).toEqual([["0.01", "Non-Compliant", "Partially Compliant", true], ["0.03", "Partially Compliant", null, false]]);
+    setSheetMark(db, WRITER, { rfp_id, requirement_id: ids[2], mark: "partial" });
+    expect(marksBackView(db, rfp_id, excel)[1]).toMatchObject({ now: "partial", now_word: "Partially Compliant" });
+  });
+
+  it("brings nothing back for a mark the file kept, and leaves Additional cost out of the copy", () => {
+    const row = { requirement_id: "r1", answer_slot: { sheet: "S", cell: "D2", marks: { partial: "A2", fully: "B2", no: "C2", cost: "E2" } }, sheet_mark: "fully", sheet_cost: true, status: "drafted" } as never;
+    const wrote = (c: string) => (c === "B2" ? "X" : "");
+    const read = readMarks([row], [{ requirement_id: "r1", sheet: "S", cells: ["A2", "B2", "C2"], base: "fully" }], (_s, c) => ({ address: c, text: c === "B2" ? "x" : "", kept: wrote(c) }));
+    expect(read).toEqual({ changed: [], listed: [], read: ["S!A2", "S!B2", "S!C2"] });
+    const two = readMarks([row], [{ requirement_id: "r1", sheet: "S", cells: ["A2", "B2", "C2"], base: "fully" }], (_s, c) => ({ address: c, text: c === "C2" ? "" : "X", kept: wrote(c) }));
+    expect(two.listed.map((i) => i.kind)).toEqual(["mark_unreadable"]);
+  });
+
+  it("offers nothing when Signet's mark changed after the copy was made and the file kept the copy's mark", () => {
+    // Marked Fully, the copy made, then changed to No in Signet; the file comes back as the copy wrote it.
+    const row = { requirement_id: "r1", answer_slot: { sheet: "S", cell: "D2", marks: { partial: "A2", fully: "B2", no: "C2" } }, sheet_mark: "no", sheet_cost: null, status: "drafted" } as never;
+    const same = (c: string) => (c === "B2" ? "X" : "");
+    const read = readMarks([row], [{ requirement_id: "r1", sheet: "S", cells: ["A2", "B2", "C2"], base: "fully" }], (_s, c) => ({ address: c, text: same(c), kept: same(c) }));
+    expect(read.changed).toEqual([]);
+    // The same, with the kept-copy check off (the cell reads as edited): the base check alone still offers nothing.
+    const base = readMarks([row], [{ requirement_id: "r1", sheet: "S", cells: ["A2", "B2", "C2"], base: "fully" }], (_s, c) => ({ address: c, text: same(c), kept: "edited" }));
+    expect(base.changed).toEqual([]);
+  });
+
+  it("brings nothing from a mark cell nobody touched, whatever it holds", () => {
+    const row = { requirement_id: "r1", answer_slot: { sheet: "S", cell: "D2", marks: { partial: "C2", fully: "C2", no: "C2", one_cell: true, words: { fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" } } }, sheet_mark: null, sheet_cost: null, status: "drafted" } as never;
+    const read = readMarks([row], [{ requirement_id: "r1", sheet: "S", cells: ["C2"], base: null }], () => ({ address: "C2", text: "Select one", kept: "Select one" }));
+    expect(read).toEqual({ changed: [], listed: [], read: ["S!C2"] });
+    const typed = readMarks([row], [{ requirement_id: "r1", sheet: "S", cells: ["C2"], base: null }], () => ({ address: "C2", text: "Not sure", kept: "Select one" }));
+    expect(typed.listed.map((i) => i.kind)).toEqual(["mark_unreadable"]);
   });
 });
