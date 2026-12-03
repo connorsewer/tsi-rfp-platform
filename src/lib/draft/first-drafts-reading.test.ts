@@ -63,6 +63,8 @@ const GUESSED: string[] = [];
 const DECLINE = new Set<string>();
 
 const { startFirstDrafts } = await import("./autopilot");
+// Loaded here, outside any test's time limit: first drafts load it on their first start.
+await import("./take-back");
 const { draftingRefusal, PRE_DECISION_DRAFTING_TASK } = await import("./draft");
 
 const idle = { generate: async () => { throw new Error("offline"); }, judge: async () => { throw new Error("offline"); } } as unknown as AiGateway;
