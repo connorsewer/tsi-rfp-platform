@@ -1,10 +1,10 @@
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { Entity } from "@/lib/domain/enums";
-import { fact_certifications, facts_registry } from "@/lib/domain/schema";
+import { fact_certifications, fact_values, facts_registry } from "@/lib/domain/schema";
 import { VERSIONED } from "@/lib/governance/certification-set";
 import { standardByKey, standardOf, type CertificationStatus, type Standard } from "@/lib/governance/standards";
-import { certificationExtras, certificationNote, type CertificationFields, type CertificationShown } from "./certification-text";
+import { certificationExtras, certificationNote, type CertificationFields, type CertificationShown, type CompanyCertificationShown } from "./certification-text";
 
 export { certificationProblem, certificationText, type CertificationFields } from "./certification-text";
 
@@ -72,11 +72,29 @@ export function certificationsShown(db: Db): Map<string, CertificationShown> {
     .innerJoin(facts_registry, eq(facts_registry.fact_id, fact_certifications.fact_id))
     .where(eq(fact_certifications.company, "TSI"))
     .all();
-  return new Map(
-    rows.map((r) => {
-      const s = standardFor(r.standard) ?? { name: r.label, versioned: false };
-      const f: CertificationFields = { status: r.status, version: r.version, valid_through: r.valid_through };
-      return [r.fact_id, { standard: r.standard, name: s.name, versioned: !!s.versioned, ...f, extras: certificationExtras(s, f, r.value_text), note: certificationNote(s, f, r.value_text) }] as const;
-    }),
-  );
+  return new Map(rows.map((r) => [r.fact_id, shownOf(r)] as const));
 }
+
+const shownOf = (r: { standard: string; label: string; value_text: string } & CertificationFields): CertificationShown => {
+  const s = standardFor(r.standard) ?? { name: r.label, versioned: false };
+  const f: CertificationFields = { status: r.status, version: r.version, valid_through: r.valid_through };
+  return { standard: r.standard, name: s.name, versioned: !!s.versioned, ...f, extras: certificationExtras(s, f, r.value_text), note: certificationNote(s, f, r.value_text) };
+};
+
+/** D-602. A company's own certification positions (TSI Canada), by fact id, with its words and who set them. */
+export function companyCertificationsShown(db: Db, company: Entity): Map<string, CompanyCertificationShown> {
+  const rows = db
+    .select({ fact_id: fact_certifications.fact_id, standard: fact_certifications.standard, status: fact_certifications.status, version: fact_certifications.version, valid_through: fact_certifications.valid_through, label: facts_registry.label, value_text: fact_values.value_text, set_by: fact_values.set_by, set_at: fact_values.set_at, source: fact_values.reason })
+    .from(fact_certifications)
+    .innerJoin(facts_registry, eq(facts_registry.fact_id, fact_certifications.fact_id))
+    .innerJoin(fact_values, and(eq(fact_values.fact_id, fact_certifications.fact_id), eq(fact_values.scope, "entity"), eq(fact_values.scope_id, company)))
+    .where(eq(fact_certifications.company, company))
+    .all();
+  return new Map(rows.map((r) => [r.fact_id, { ...shownOf(r), set_by: r.set_by, set_at: r.set_at, source: r.source }] as const));
+}
+
+/** D-602. Every certification fact's standard, whichever company has a position on it, by fact id. */
+export function certificationStandards(db: Db): Map<string, string> {
+  return new Map(db.select({ fact_id: fact_certifications.fact_id, standard: fact_certifications.standard }).from(fact_certifications).all().map((r) => [r.fact_id, r.standard] as const));
+}
+

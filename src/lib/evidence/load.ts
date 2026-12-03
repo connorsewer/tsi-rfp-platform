@@ -1,7 +1,8 @@
 import { clipAtWord } from "@/lib/text/clip";
 import { factDeletePreview, statedWords, whyFactStays } from "@/lib/facts/delete";
-import { certificationsShown } from "@/lib/facts/certification";
-import type { CertificationShown } from "@/lib/facts/certification-text";
+import { certificationStandards, certificationsShown, companyCertificationsShown, standardFor } from "@/lib/facts/certification";
+import { OWN_CERTIFICATION_SETS } from "@/lib/facts/resolve";
+import type { CertificationShown, CompanyCertificationShown } from "@/lib/facts/certification-text";
 import { lastFactChange } from "@/lib/facts/registry-undo";
 import { actorLabel, KIND_TYPE, whoActedOn } from "@/lib/activity/actor-kind";
 import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
@@ -169,6 +170,9 @@ export interface FactEvidence {
   no_source: boolean;
   /** D-553: a certification fact's standard and status, which its panel changes instead of free words. */
   certification: CertificationShown | null;
+  /** D-602: on a certification fact, its standard (also when only another set has it), and each company set's position on it. */
+  standard: { key: string; name: string; versioned: boolean } | null;
+  sets: Array<{ company: string; name: string; position: CompanyCertificationShown | null }>;
   /** D-553: what the compliance check does once this certification fact is deleted, said beside Delete. */
   check_after: string | null;
   /** D-553, Design MUST 5: the last change that still stands, so Undo outlasts its toast. */
@@ -344,8 +348,20 @@ function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
     delete: deleteOf(db, f.fact_id),
     companies: companiesOf(db, f.fact_id),
     certification: certificationsShown(db).get(f.fact_id) ?? null,
+    ...certificationSetsOf(db, f.fact_id),
     check_after: factDeletePreview(db, f.fact_id)?.check_after ?? null,
     last_change: lastFactChange(db, f.fact_id),
+  };
+}
+
+/** D-602: a certification fact's standard and each company set's position on it; nothing for any other fact. */
+function certificationSetsOf(db: Db, fact_id: string): Pick<FactEvidence, "standard" | "sets"> {
+  const key = certificationStandards(db).get(fact_id);
+  const standard = key ? standardFor(key) : null;
+  if (!key) return { standard: null, sets: [] };
+  return {
+    standard: { key, name: standard?.name ?? key, versioned: !!standard?.versioned },
+    sets: OWN_CERTIFICATION_SETS.map((company) => ({ company, name: companyName(company), position: companyCertificationsShown(db, company).get(fact_id) ?? null })),
   };
 }
 

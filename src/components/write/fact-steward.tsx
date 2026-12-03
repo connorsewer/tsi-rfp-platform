@@ -184,12 +184,15 @@ export function FactSteward({ data }: { data: FactEvidence }) {
                 Change status
               </Button>
             ) : (
-              <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("value")}>
-                Change value
-              </Button>
+              // D-602: a standard only another set has changes in that set, never as free words.
+              !data.standard && (
+                <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("value")}>
+                  Change value
+                </Button>
+              )
             )}
             {/* D-213: the name and unit change on any fact; a KB re-import keeps them. A certification's name is its standard's. */}
-            {!cert && (
+            {!cert && !data.standard && (
               <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("details")}>
                 Rename or change unit
               </Button>
