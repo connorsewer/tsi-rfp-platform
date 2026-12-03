@@ -1,0 +1,17 @@
+{
+  "task_id": "AI-TASK-055",
+  "task_version": "1.0.0",
+  "prompt_hash": "ba01b447f8aba2da643711745e85226f5fed7122f0f28a12dc7c007cf6228211",
+  "provider": "openai",
+  "recorded_at": "2026-12-02T18:57:55.301Z",
+  "cost_usd": 0.0001498,
+  "output": {
+    "status": "ok",
+    "result": {
+      "mark": "no",
+      "reason": "The vendor says it does not place staff on site.",
+      "quote": "TSI does not place staff on site."
+    },
+    "failure": null
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "AI-TASK-055",
+  "task_version": "1.0.0",
+  "prompt_hash": "c6099ea473c52101e4307c2db6145ebd0a32b8adad997d052b388ef934d054cf",
+  "provider": "openai",
+  "recorded_at": "2026-12-02T18:58:00.918Z",
+  "cost_usd": 0.0001513,
+  "output": {
+    "status": "ok",
+    "result": {
+      "mark": "fully",
+      "reason": "The answer confirms that all client data is encrypted both at rest and in transit.",
+      "quote": "All client data is encrypted at rest with AES-256 and in transit with TLS 1.2 or higher."
+    },
+    "failure": null
+  }
+}

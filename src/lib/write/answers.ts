@@ -19,6 +19,8 @@ import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline"
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
 import { boxesOf } from "./checkbox-options";
 import { costLabel, markChoices } from "@/lib/export/sheet-mark-words";
+import { suggestionView } from "./suggested-mark";
+import { currentResponse } from "@/lib/domain/latest-version";
 import { peopleNames } from "@/lib/people/roster";
 import { rowNamer } from "@/lib/extract/row-name";
 
@@ -193,6 +195,8 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
             cost_at: q.sheet_cost_at,
             cost_label: q.answer_slot.marks.cost ? costLabel(q.answer_slot.marks) : null,
             choices: markChoices(q.answer_slot.marks),
+            // D-593 PR C: Signet's suggested mark, read against the newest answer.
+            suggested: suggestionView(q, currentResponse(db, q.requirement_id)?.response_text ?? null),
           }
         : null,
       // D-563: the row's other cells in the buyer's spreadsheet, each under the buyer's header, with this version's values.

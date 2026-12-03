@@ -24,6 +24,11 @@ import { whereItGoes } from "@/lib/exhibits/separate-files";
 import { takesWord } from "@/lib/export/takes-word";
 import type { ExportEventRow } from "@/lib/export/paths";
 import { bringBackFromExcel, uploadEditedCopy } from "./actions";
+import { suggestMarksAction } from "../drafting/actions";
+import { SuggestMarks } from "@/components/export/suggest-marks";
+import { seesRfpEdits } from "@/lib/shell/who-can";
+import { suggestCostUsd } from "@/lib/write/suggested-mark-run";
+import { usdFine } from "@/lib/format/money";
 import { ExcelWork } from "@/components/export/excel-work";
 import { count } from "@/lib/format/count";
 import { me } from "@/lib/shell/me";
@@ -107,6 +112,8 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
   const { questionnaires, questions, undrafted, marks, emptyFields, docx, filled, copyOut, csv, preview, uploads, approvedCount, places, separate } = page;
   // The Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
+  const canWrite = marks.to_suggest > 0 && (await seesRfpEdits(db, rfp_id));
+  const perMark = canWrite ? await suggestCostUsd(db, rfp_id) : null;
   // D-419: the files that go apart from the Word response, each under the name the proposal lists it by.
   const withFile = separate.filter((l) => l.file_name);
   const toChoose = separate.length - withFile.length;
@@ -142,7 +149,14 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
       {/* D-451: the buyer's X columns. Neither line blocks the download. */}
       {marks.unmarked > 0 && (
         <Quiet>
-          {countLocale(marks.unmarked, "row")} in the buyer&apos;s spreadsheet {marks.unmarked === 1 ? "has" : "have"} no mark. A row with no mark goes out with its mark cells empty.
+          {countLocale(marks.unmarked, "row")} in the buyer&apos;s spreadsheet {marks.unmarked === 1 ? "has" : "have"} no mark.
+          {marks.suggested > 0 && ` Signet suggests a mark for ${marks.suggested === marks.unmarked && marks.unmarked > 1 ? "all of them" : `${marks.suggested} of them`} on Draft.`} A row with no mark goes out with its mark cells empty.
+          {canWrite && marks.to_suggest > 0 && (
+            <>
+              {" "}
+              <SuggestMarks rfpId={rfp_id} rows={marks.to_suggest} cost={perMark ? `(about ${usdFine(perMark * marks.to_suggest)}).` : null} suggest={suggestMarksAction} />
+            </>
+          )}
         </Quiet>
       )}
       {marks.no_cost > 0 && (

@@ -417,6 +417,7 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-047": "Writing a best guess",
   "AI-TASK-048": "Reading what the RFP asks you to send",
   "AI-TASK-053": "Reading a proposal TSI sent",
+  "AI-TASK-055": "Suggesting a mark for the buyer's spreadsheet",
   JUDGE: "Checks and ranking",
 };
 

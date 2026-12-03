@@ -225,7 +225,7 @@ describe("Export's check list and Draft's row (D-451)", () => {
     const { db, rfp, rows } = await seed();
     setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["B-1"], mark: "fully" });
     setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["T-1"], mark: "partial" });
-    expect(exportPage(db, rfp.rfp_id)!.marks).toEqual({ unmarked: 2, no_cost: 1 });
+    expect(exportPage(db, rfp.rfp_id)!.marks).toEqual({ unmarked: 2, no_cost: 1, suggested: 0, to_suggest: 0 });
     setSheetCost(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["T-1"], cost: false });
     expect(markGaps(db.select().from(requirements).all())).toEqual({ unmarked: 2, no_cost: 0 });
   });
@@ -249,6 +249,7 @@ describe("Export's check list and Draft's row (D-451)", () => {
         { value: "fully", label: "Yes, fully" },
         { value: "no", label: "No" },
       ],
+      suggested: null,
     });
     expect(answerDetail(db, rfp.rfp_id, rows["B-1"])!.requirement.sheet_marks?.cost_label).toBeNull();
   });

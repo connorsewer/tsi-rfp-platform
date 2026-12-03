@@ -44,8 +44,8 @@ export function missingMark(name: string, m: SlotMarks, mark: SheetMark): string
   return m[mark] ? null : `The buyer's spreadsheet has no ${MARK_WORDS[mark]} column for ${name}.`;
 }
 
-/** A person chooses the row's X, or (`mark` null, a person only) takes it off. Exactly one of the three, by the input's type. */
-export function setSheetMark(db: Db, principal: Principal, input: { rfp_id: string; requirement_id: string; mark: SheetMark | null }): Said {
+/** A person chooses the row's X, or (`mark` null, a person only) takes it off. Exactly one of the three, by the input's type. `suggested`: the press was Use this on Signet's suggestion (D-593). */
+export function setSheetMark(db: Db, principal: Principal, input: { rfp_id: string; requirement_id: string; mark: SheetMark | null; suggested?: { mark: SheetMark; ai_run_id: string } }): Said {
   const named = rowNamer(db, input.rfp_id);
   const r = markRow(db, input.rfp_id, input.requirement_id);
   if ("refusal" in r) return { ok: false, message: r.refusal };
@@ -66,7 +66,7 @@ export function setSheetMark(db: Db, principal: Principal, input: { rfp_id: stri
       new_state: input.mark,
       related_object_type: "requirement",
       related_object_id: r.requirement_id,
-      metadata: { label: r.source_label, before: r.sheet_mark, after: input.mark, was_by: r.sheet_mark_by, was_at: r.sheet_mark_at },
+      metadata: { label: r.source_label, before: r.sheet_mark, after: input.mark, was_by: r.sheet_mark_by, was_at: r.sheet_mark_at, ...(input.suggested ? { suggested: input.suggested } : {}) },
     });
   });
   return { ok: true, message: input.mark ? `${named(r)} is marked ${markWord(m, input.mark)} in the buyer's spreadsheet.` : `${named(r)} has no mark now.` };

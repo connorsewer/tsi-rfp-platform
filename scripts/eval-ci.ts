@@ -12,7 +12,9 @@
  * - scanned pages (parsing step 4): pages of the FAU ITN made into a scan and read back, offline, about 35 seconds;
  * - places (D-248): AI-TASK-039 over the outlines in `evals/places/cases.json`, replayed from `evals/places/replays/`;
  * - the AI reader of proposals TSI sent (D-552): AI-TASK-053 over the made-up files in `evals/proposal-reader/cases.json`,
- *   replayed from `evals/proposal-reader/replays/`.
+ *   replayed from `evals/proposal-reader/replays/`;
+ * - suggested sheet marks (D-593): AI-TASK-055 over the invented rows in `evals/sheet-marks/cases.json`, replayed from
+ *   `evals/sheet-marks/replays/`.
  * Fails when a scored number is under its floor in `evals/floors.json`. What isn't stored prints
  * as a GitHub warning and passes, except an Ask red-team or safety scenario, which fails.
  */
@@ -31,6 +33,7 @@ import { loadPlaceCases, PLACES_DIR, runPlacesEval } from "@/lib/evals/places-ev
 import { scoreReads, type EvalRead } from "@/lib/evals/judge-eval";
 import { runScanEval } from "@/lib/evals/scan-eval";
 import { loadProposalReaderCases, PROPOSAL_READER_DIR, runProposalReaderEval } from "@/lib/evals/proposal-reader-eval";
+import { loadSheetMarkCases, runSheetMarkEval, SHEET_MARKS_DIR } from "@/lib/evals/sheet-marks-eval";
 import { openDb } from "@/lib/domain/db";
 
 const READS = "evals/judge/reads.json";
@@ -81,7 +84,11 @@ async function main() {
   const readerLedger = newLedger();
   const proposalReader = await runProposalReaderEval(loadProposalReaderCases(), replayGateway({ dir: PROPOSAL_READER_DIR, ledger: readerLedger, db: openDb(":memory:") }), () => readerLedger.missing);
 
-  const report = gate(floors, extraction, judge, ask, draft, await runScanEval(), places, proposalReader);
+  const marksLedger = newLedger();
+  const marksDb = openDb(":memory:");
+  const sheetMarks = await runSheetMarkEval(loadSheetMarkCases(), () => replayGateway({ dir: SHEET_MARKS_DIR, ledger: marksLedger, db: marksDb }));
+
+  const report = gate(floors, extraction, judge, ask, draft, await runScanEval(), places, proposalReader, sheetMarks);
   for (const p of report.passes) console.log(`ok    ${p}`);
   for (const n of report.notes) console.log(`note  ${n}`);
   for (const w of report.warnings) console.log(ci ? `::warning title=Eval not scored::${w}` : `warn  ${w}`);
