@@ -17,6 +17,8 @@ import { keepFigures } from "@/lib/exhibits/figures";
 import { acceptLineWords } from "@/lib/export/proposal/build";
 import { fieldOfTarget } from "@/lib/export/proposal/word-fields";
 import { headingOf, unreadableHeading } from "@/lib/text/rich";
+import { certificationsForRfp } from "@/lib/governance/certifications-fact";
+import type { CertificationSet } from "@/lib/governance/certification-set";
 
 /**
  * D-178. Every change a machine or a file proposes to an answer or a library entry waits here
@@ -220,13 +222,13 @@ const claimKey = (claim: string) => claim.replace(/[.\s]+$/, "").toLowerCase();
 
 /**
  * D-086: a change never brings in a claim TSI may not make. The blocked claims (the certification
- * check, D3) that `words` carry and `base` does not, each once, as written. A claim the answer
- * already held is the approve gate's to stop, not the change's.
+ * check, D3, read against the RFP's Facts) that `words` carry and `base` does not, each once, as written.
+ * A claim the answer already held is the approve gate's to stop, not the change's.
  */
-export function addedBlockedClaims(base: string, words: string): string[] {
-  const before = new Set(certificationCheck(base).filter((f) => f.verdict === "blocked").map((f) => claimKey(f.claim_text)));
+export function addedBlockedClaims(base: string, words: string, held: CertificationSet): string[] {
+  const before = new Set(certificationCheck(base, held).filter((f) => f.verdict === "blocked").map((f) => claimKey(f.claim_text)));
   const out = new Map<string, string>();
-  for (const f of certificationCheck(words)) if (f.verdict === "blocked" && !before.has(claimKey(f.claim_text)) && !out.has(claimKey(f.claim_text))) out.set(claimKey(f.claim_text), f.claim_text.replace(/[.\s]+$/, ""));
+  for (const f of certificationCheck(words, held)) if (f.verdict === "blocked" && !before.has(claimKey(f.claim_text)) && !out.has(claimKey(f.claim_text))) out.set(claimKey(f.claim_text), f.claim_text.replace(/[.\s]+$/, ""));
   return [...out.values()];
 }
 
@@ -323,7 +325,7 @@ export function decideProposed(
     const moved = movedOnRewrite(db, change);
     const now = moved === null ? null : currentWords(db, change.target_id);
     if (moved !== null && now?.trim() !== words.trim()) return { ok: false, message: redoFrom(moved), code: "moved_on" };
-    const blocked = addedBlockedClaims(change.base_text, words);
+    const blocked = addedBlockedClaims(change.base_text, words, certificationsForRfp(db, change.rfp_id));
     if (blocked.length) return { ok: false, message: blockedClaimMessage(blocked), code: "blocked_claim" };
     const heading = addedUnreadableHeading(change.base_text, words);
     if (heading) return { ok: false, message: heading, code: "invalid_input" };

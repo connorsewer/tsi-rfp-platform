@@ -8,6 +8,7 @@ import { openPageFor, pageLapsed } from "./expert-page";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { certificationCheck } from "@/lib/governance/certifications";
+import { certificationsForRfp } from "@/lib/governance/certifications-fact";
 import { checkedVersions, countVerdicts } from "@/lib/governance/run";
 import { recordEvent } from "@/lib/domain/events";
 import { turnPerson } from "@/lib/domain/charge";
@@ -327,7 +328,7 @@ export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
   if (stale) return stale.error;
   // Stored flags can be missing (fresh draft, or an edit cleared them), so the pure D3 check runs on this text every time.
   const stored = item.governance_flags.filter((f) => f.verdict === "blocked");
-  const fresh = certificationCheck(item.response_text).filter((f) => f.verdict === "blocked" && !stored.some((s) => s.claim_text.toLowerCase().includes(f.claim_text.toLowerCase())));
+  const fresh = certificationCheck(item.response_text, certificationsForRfp(db, item.rfp_id)).filter((f) => f.verdict === "blocked" && !stored.some((s) => s.claim_text.toLowerCase().includes(f.claim_text.toLowerCase())));
   const blocked = [...stored, ...fresh];
   if (blocked.length > 0) {
     const named = [...new Set(blocked.map((f) => `“${f.claim_text.replace(/[.\s]+$/, "")}”`))].join(", ");

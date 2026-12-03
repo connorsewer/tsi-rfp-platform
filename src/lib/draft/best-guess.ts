@@ -9,6 +9,8 @@ import { propose } from "@/lib/changes/proposed";
 import { retrieveForRequirement } from "@/lib/retrieve/retrieve";
 import { createRetrievalSnapshot, loadSnapshotSources, type SnapshotSource } from "@/lib/retrieve/snapshot";
 import { certificationCheck } from "@/lib/governance/certifications";
+import { certificationsForRfp } from "@/lib/governance/certifications-fact";
+import type { CertificationSet } from "@/lib/governance/certification-set";
 import { COMPANY } from "@/lib/rfp/entity";
 import { destinations } from "@/lib/extract/destinations";
 import { draftingRefusal, openQuestionsFor, partHeadings } from "./draft";
@@ -80,14 +82,14 @@ type Gap = Guess["gaps"][number];
  * directly. Outside blanks and cited sentences: no figure the question does not give, no
  * certification claim, no other TSI company. A cited sentence may hold only figures its sources hold.
  */
-export function gapProblem(gap: Gap, ctx: { question: string; sources: Map<string, string>; otherCompanies: string[]; strict?: boolean }): string | null {
+export function gapProblem(gap: Gap, ctx: { question: string; sources: Map<string, string>; otherCompanies: string[]; certifications: CertificationSet; strict?: boolean }): string | null {
   const ids = new Set(gap.blanks.map((b) => b.id));
   for (const m of gap.text.matchAll(MARK)) if (!ids.has(m[1])) return `blank ${m[1]} has no question`;
   for (const b of gap.blanks) if (!gap.text.includes(`[[${b.id}]]`)) return `blank ${b.id} is not in the words`;
   const words = `${gap.heading}\n${gap.text}`.replace(MARK, " ");
   const allowed = new Set(ctx.question.match(/\d[\d,.]*/g) ?? []);
   if (ctx.strict) {
-    const strict = strictProblem(gap, words, ctx.question, allowed);
+    const strict = strictProblem(gap, words, ctx.question, allowed, ctx.certifications);
     if (strict) return strict;
   }
   // A citation after the full stop belongs to the sentence before it.
@@ -102,7 +104,7 @@ export function gapProblem(gap: Gap, ctx: { question: string; sources: Map<strin
     }
     // A cited sentence may say what its source says, short of a claim TSI may never make. An
     // uncited one names no standard the question does not, and makes no certification claim at all.
-    const flags = certificationCheck(bare);
+    const flags = certificationCheck(bare, ctx.certifications);
     if (flags.some((f) => f.verdict === "blocked" || f.verdict === "red")) return "states a certification";
     if (!cited.length) {
       if (flags.length) return "states a certification";
@@ -121,7 +123,7 @@ export function gapProblem(gap: Gap, ctx: { question: string; sources: Map<strin
  * Nothing is cited. A label, and a blank's question, hold a figure, money or a standard only where the question does;
  * a blank's question makes no certification claim either.
  */
-function strictProblem(gap: Gap, words: string, question: string, allowed: Set<string>): string | null {
+function strictProblem(gap: Gap, words: string, question: string, allowed: Set<string>, certifications: CertificationSet): string | null {
   const heading = gap.heading.trim();
   const inQuestion = (text: string): string | null => {
     for (const n of text.match(/\d[\d,.]*/g) ?? []) if (!allowed.has(n.replace(/[.,]+$/, ""))) return `states a figure the question does not give: ${n}`;
@@ -141,7 +143,7 @@ function strictProblem(gap: Gap, words: string, question: string, allowed: Set<s
   for (const b of gap.blanks) {
     const problem = inQuestion(b.question);
     if (problem) return `blank ${b.id} ${problem}`;
-    if (certificationCheck(b.question).some((f) => f.verdict === "blocked" || f.verdict === "red")) return `blank ${b.id} states a certification`;
+    if (certificationCheck(b.question, certifications).some((f) => f.verdict === "blocked" || f.verdict === "red")) return `blank ${b.id} states a certification`;
   }
   return null;
 }
@@ -232,7 +234,7 @@ export async function writeBestGuess(
   if (result.skipped || !result.gaps.length) return { ok: false, reason: result.skipped?.trim() || "The answer already covers every part of the question." };
 
   const others = Object.entries(COMPANY).filter(([k]) => k !== scope.bidder).map(([, name]) => name).filter((n) => n !== COMPANY[scope.bidder]);
-  const gaps = result.gaps.filter((g) => gapProblem(g, { question: requirement.requirement_text, sources: texts, otherCompanies: others, strict }) === null);
+  const gaps = result.gaps.filter((g) => gapProblem(g, { question: requirement.requirement_text, sources: texts, otherCompanies: others, certifications: certificationsForRfp(db, input.rfp_id), strict }) === null);
   if (!gaps.length) return { ok: false, reason: GUESS_DROPPED };
 
   const words = guessWords(gaps, headings);

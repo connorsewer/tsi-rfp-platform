@@ -160,7 +160,7 @@ type Raw = Omit<InboxCandidate, "kind" | "match" | "parts" | "names_client" | "d
  * finds now (free), and each contradicted figure or expanded promise the answer was approved over,
  * while its words are still in the text. Editing them out clears them.
  */
-export function openClaimFlags(text: string, stored: GovernanceFlag[], certifications?: CertificationSet): GovernanceFlag[] {
+export function openClaimFlags(text: string, stored: GovernanceFlag[], certifications: CertificationSet): GovernanceFlag[] {
   const blocked = certificationCheck(text, certifications).filter((f) => f.verdict === "blocked");
   const held = stored.filter((f) => {
     if (f.verdict !== "red") return false;
@@ -408,7 +408,7 @@ function diffParts(from: string, to: string): DiffPart[] {
 const pick = ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, question, text, by, at, lob }: Raw) => ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, question, text, by, at, lob });
 
 /** One answer as the Inbox offers it: the next version of its closest entry, or a new entry. */
-function asCandidate(raw: Raw, match: InboxMatch | null, certifications: CertificationSet | undefined): InboxCandidate {
+function asCandidate(raw: Raw, match: InboxMatch | null, certifications: CertificationSet): InboxCandidate {
   // In the middle band Jev's read, when there is one, says whether it is the same answer.
   const revise = match !== null && match.similarity >= JUDGE_BAND_MIN && (match.same == null || match.same >= policy.library.fold_accept.value);
   return {
@@ -673,7 +673,7 @@ export function writeDecision(
 
   const body = (ctx.text ?? c.text).trim();
   // A flagged claim is taken out before the words reach the library, where drafting reuses them, unless a person vouches for it.
-  const still = openClaimFlags(body, c.flags);
+  const still = openClaimFlags(body, c.flags, readCertificationSet(db));
   if (still.length && !ctx.vouched) {
     return { ok: false, message: `Take out ${flagNames(still).join(", ")} first. ${still.length === 1 ? "It is" : "They are"} flagged on this answer. Edit the words, then add them.` };
   }
