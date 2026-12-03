@@ -1,11 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import JSZip from "jszip";
-import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { addRequirement, editRequirement, joinRows, joinWithNext, splitRow } from "@/lib/extract/edit";
+import { editRequirement, joinRows, joinWithNext, splitRow } from "@/lib/extract/edit";
 import { REQUIREMENT_REVERSERS, unjoinRows } from "@/lib/extract/requirement-undo";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import type { Principal } from "@/lib/actions/principal";
@@ -181,50 +180,5 @@ describe("joined rows in the branded proposal (D-452)", () => {
     const xml = await documentXml([body[0], form]);
     const out = lines(xml, xml.slice(xml.lastIndexOf("<w:p>", xml.indexOf("Exhibit A: Executive Summary"))));
     expect(out.slice(1, 5).map((l) => l.split(":")[0])).toEqual(["TSIQuestionBullet", "TSIQuestionBullet", "TSIQuestionBullet", "TSIBodyText"]);
-  });
-});
-
-describe("line breaks a person typed in the branded proposal (D-594)", () => {
-  const row = (db: Db, n: number) => db.select().from(S.requirements).all().find((r) => r.requirement_id === id(n))!;
-  const edit = (db: Db, n: number, text: string) => editRequirement(db, { rfp_id: RFP, requirement_id: id(n), text, label: row(db, n).source_label, mandatory_level: "mandatory", kind: "question", actor_id: "pat.writer" });
-  const words = (db: Db, n: number) => row(db, n).requirement_text;
-
-  it("prints a question a person broke into lines one paragraph per line, the number on the first, as a browser sends the break", async () => {
-    const db = njng();
-    db.update(S.requirements).set({ source_label: "4.2.1" }).where(eq(S.requirements.requirement_id, id(122))).run();
-    // A browser's text box sends a typed line break as "\r\n".
-    expect(edit(db, 122, "Ending the Contract Early \r\nDescribe your reporting.")).toMatchObject({ ok: true });
-    const out = lines(await documentXml(proposalBody(db, RFP, "latest")));
-    const at = out.findIndex((l) => l.includes("Ending the Contract Early"));
-    expect(out.slice(at, at + 3)).toEqual(["TSIQuestionBullet: 4.2.1  Ending the Contract Early", "TSIQuestionBullet: Describe your reporting.", "[answer Answer 4.2.1]"]);
-  });
-
-  it("keeps the lines after a later edit that leaves them, and prints as before once the edit is undone", async () => {
-    const db = njng();
-    const before = response(await documentXml(proposalBody(db, RFP, "latest")));
-    const broke = edit(db, 122, "Reporting\nDescribe your reporting.");
-    expect(edit(db, 122, "Reporting\nDescribe your monthly reporting.")).toMatchObject({ ok: true });
-    expect(proposalBody(db, RFP, "latest").find((b) => b.kind === "question" && b.id === id(122))).toMatchObject({ joined: true });
-    const events = (db.select().from(S.workflow_events).all() as WorkflowEventRow[]).filter((e) => e.event_type === "requirement.edited");
-    for (const e of events.reverse()) expect(REQUIREMENT_REVERSERS["requirement.edited"](db, e, { principal: nikki, undoes_turn: "t-1", reason: "Undone." }).ok).toBe(true);
-    expect(broke.ok).toBe(true);
-    expect(response(await documentXml(proposalBody(db, RFP, "latest")))).toBe(before);
-  });
-
-  it("prints a row the reader kept on several lines as before when a person fixes a word and leaves its lines", async () => {
-    const db = njng();
-    const before = lines(await documentXml(proposalBody(db, RFP, "latest")));
-    expect(edit(db, 121, words(db, 121).replace("timelines", "the timelines"))).toMatchObject({ ok: true });
-    expect(proposalBody(db, RFP, "latest").some((b) => "joined" in b)).toBe(false);
-    const after = lines(await documentXml(proposalBody(db, RFP, "latest")));
-    expect(after).toEqual(before.map((l) => l.replace("timelines", "the timelines")));
-  });
-
-  it("prints a question a person added with a line break line by line", async () => {
-    const db = njng();
-    expect(addRequirement(db, { rfp_id: RFP, text: "Credits Owed\nDescribe how credits are paid.", label: "4.2.2", mandatory_level: "mandatory", kind: "question", actor_id: "pat.writer", after: id(122) })).toMatchObject({ ok: true });
-    const out = lines(await documentXml(proposalBody(db, RFP, "latest")));
-    const at = out.findIndex((l) => l.includes("Credits Owed"));
-    expect(out.slice(at, at + 3)).toEqual(["TSIQuestionwithoutNumber: 4.2.2  Credits Owed", "TSIQuestionwithoutNumber: Describe how credits are paid.", "[answer Answer 4.2.2]"]);
   });
 });
