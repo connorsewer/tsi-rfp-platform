@@ -14,7 +14,7 @@ import { MAX_SENTENCES, answerSentences, bestPassage } from "./sentences";
 import { APPLICATION, applicationSentences } from "./drafting-rule";
 
 /** D-595: what a person reads under a sentence the drafter wrote as how TSI applies its practice to this buyer. */
-export const APPLICATION_NOTE = "The drafter wrote this as how TSI will apply its practice to this buyer, with no source. Check that it names no figure, system, client or other hard fact before it goes out.";
+export const APPLICATION_NOTE = "The drafter wrote this as how TSI will apply its practice to this buyer, with no source. It has no figure, date, time or standard; check that it names no system or client before it goes out.";
 
 /**
  * WO-draft item 3. Every claim is read back against the sources it cites

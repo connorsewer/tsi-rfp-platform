@@ -1,5 +1,6 @@
 import type { CertificationSet } from "@/lib/governance/certification-set";
 import { certificationWording } from "@/lib/governance/certifications";
+import { STANDARDS, claimPattern } from "@/lib/governance/standards";
 
 /**
  * D-595. What a first draft may assert, in one place: answer in the affirmative and give TSI the best chance to win;
@@ -40,12 +41,24 @@ const wordsOf = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\p{N}]
  * The sentences of an answer the drafter marked as application: a claim with support_class application whose words
  * are nearly all in the sentence. Pure. A sentence a person rewrote no longer matches, so it is read as new text.
  */
+const MONTHS = /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/;
+const MONEY = /[%$€£¥]/;
+const DURATION = /\b(?:hours?|days?|weeks?|months?|years?|minutes?|annually|quarterly|monthly|weekly|daily)\b/i;
+
+/**
+ * Code review M1 (D-595): what no sentence may carry under the drafter's "application" label, checked here and never
+ * taken on the model's word: a figure, money or a percentage, a date or month, a duration or how often, or a standard.
+ */
+export function hasHardFact(sentence: string): boolean {
+  if (/\d/.test(sentence) || MONEY.test(sentence) || MONTHS.test(sentence) || DURATION.test(sentence)) return true;
+  return STANDARDS.some((s) => claimPattern(s).test(sentence));
+}
+
 export function applicationSentences(sentences: readonly string[], claims: ReadonlyArray<{ claim_text: string; support_class: string }>): Set<string> {
   const applied = claims.filter((c) => c.support_class === APPLICATION).map((c) => wordsOf(c.claim_text)).filter((w) => w.size);
   const out = new Set<string>();
   for (const sentence of sentences) {
-    // A figure is a hard fact whatever the drafter called the sentence.
-    if (/\d/.test(sentence)) continue;
+    if (hasHardFact(sentence)) continue;
     const words = wordsOf(sentence);
     if (!words.size) continue;
     // Both ways: a longer sentence that only contains the claim's words is not the claim.
