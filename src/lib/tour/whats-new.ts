@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-12-03", place: "Draft › Answers", text: "First drafts now state TSI's practice and then say how TSI will apply it to this buyer. A figure, price or other hard fact with no source is still a blank to confirm.", topic: "draft", ...writers },
+  { date: "2026-12-03", place: "Library › Facts", text: "TSI Canada now has its own certifications. A TSI Canada bid reads only those, and a certification TSI Canada does not have in Facts is flagged. To add one, open the certification and use By company.", topic: "facts", ...writers },
   { date: "2026-12-03", place: "Answers", text: "An answer may now say TSI aligns with a standard TSI does not hold, such as \"TSI aligns with HITRUST\", with no flag. Saying TSI is certified in it is still flagged.", topic: "facts", ...writers },
   { date: "2026-12-03", place: "Draft › Answers", text: "Signet now suggests the mark for each row of the buyer's spreadsheet, such as Partially Compliant, and says why. It does this after Draft all, for a small cost. Press Use this mark to choose it.", topic: "sheet-mark-suggest", ...writers },
   { date: "2026-12-03", place: "Submit › Export", text: "A line break you type in a question now stays in the branded proposal. Each line of the question is its own line in the Word file, with the number on the first line.", topic: "export", ...writers },

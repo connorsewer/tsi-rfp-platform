@@ -71,8 +71,8 @@ export interface CertificationRead {
   fact_ids: ReadonlySet<string>;
 }
 
-export function certificationRead(registry: readonly FactRow[], rows: readonly CertificationRow[]): CertificationRead {
-  const set = certificationSetOf(registry, rows);
+export function certificationRead(registry: readonly FactRow[], rows: readonly CertificationRow[], company: FactCompany | null = null): CertificationRead {
+  const set = certificationSetOf(registry, rows, company);
   const ids = new Set(registry.map((r) => r.fact_id));
   const perStandard = rows.some((r) => ids.has(r.fact_id));
   const list_fact_id = perStandard ? undefined : certificationsFact(registry)?.fact_id;
@@ -89,7 +89,7 @@ function certificationReads(db: Db, registry: readonly FactRow[]): (r: { tags: s
   const read = new Map<FactCompany | null, CertificationRead>();
   return (r) => {
     const subject = subjectOfEntry(JSON.parse(r.tags || "[]") as string[]);
-    if (!read.has(subject.company)) read.set(subject.company, certificationRead(rowsFor(db, registry, subject), rows));
+    if (!read.has(subject.company)) read.set(subject.company, certificationRead(rowsFor(db, registry, subject), rows, subject.company));
     return read.get(subject.company)!;
   };
 }
