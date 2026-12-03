@@ -85,8 +85,8 @@ const withFact = (flag: GovernanceFlag, position: StandardPosition | undefined):
 /**
  * D-553. Every certification claim in `text`, read against TSI's position on each standard in Facts. Pure.
  * - A standard TSI does not hold, or is only aligned to: a claim of holding it is blocked. Saying TSI aligns with it,
- *   right beside the mention, is allowed and raises no flag (D-596, Connor 2026-12-03: "aligned" is always allowed,
- *   HITRUST included, followed by the controls TSI holds). A bare mention with no "aligned" is still blocked.
+ *   right beside the mention, is allowed and raises no flag (D-596: "aligned" is always allowed, HITRUST included,
+ *   followed by the controls TSI holds). A bare mention with no "aligned" is still blocked.
  * - A held standard claimed the wrong way ("HIPAA certified", "SOC 2 certification"): amber.
  * - A standard Facts says nothing about: amber, Compliance confirms it.
  * - A version other than the one held: amber (D-051).

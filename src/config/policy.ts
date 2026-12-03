@@ -133,7 +133,7 @@ export const policy = {
     blocked_certification_claims: pending(
       ["HITRUST certified", "HITRUST CSF certified", "ISO 27001 certified"],
       "Compliance and legal",
-      "D3. Connor (2026-09-24): neither HITRUST nor ISO 27001 is held. D-596, Connor (2026-12-03): an answer may always say TSI aligns with a standard, HITRUST included, then name the controls TSI holds; never that TSI holds one it does not.",
+      "D3. Connor (2026-09-24): neither HITRUST nor ISO 27001 is held. D-596: an answer may always say TSI aligns with a standard, HITRUST included, then name the controls TSI holds; never that TSI holds one it does not.",
     ),
   },
   sme: {
