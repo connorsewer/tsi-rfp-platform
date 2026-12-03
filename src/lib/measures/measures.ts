@@ -1,7 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { actorKinds, kindOf } from "@/lib/domain/actor-kind";
-import { bid_decisions, requirements, response_items, rfp_opportunities, triage_decision_packages, workflow_events } from "@/lib/domain/schema";
+import { bid_decisions, requirements, response_items, rfp_opportunities, shipped_answers, triage_decision_packages, workflow_events } from "@/lib/domain/schema";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { countedOutcomes } from "@/lib/outcomes/signals";
 import { notPractice } from "@/lib/tour/practice-scope";
@@ -92,6 +92,69 @@ export function draftSurvival(db: Db, rfp_id: string): AnswerSurvival[] {
   return out;
 }
 
+/** A question's words and its sent piece's question must share this much (of the smaller bag) to read as one question. */
+export const SAME_QUESTION_SHARE = 0.6;
+
+/** How much two question texts share, as a share of the smaller one's words. 0 when either has none. */
+export function questionOverlap(a: string, b: string): number {
+  const x = words(a);
+  const y = words(b);
+  let shared = 0;
+  let nx = 0;
+  let ny = 0;
+  for (const [w, n] of x) {
+    nx += n;
+    shared += Math.min(n, y.get(w) ?? 0);
+  }
+  for (const n of y.values()) ny += n;
+  return nx && ny ? shared / Math.min(nx, ny) : 0;
+}
+
+export interface FinalSurvival {
+  requirement_id: string;
+  /** Share of the first AI version's words that are in the final the team sent. */
+  kept: number | null;
+  /** Share of the sent final's words the first AI version already had: how close to final the first draft came. */
+  covered: number | null;
+}
+
+/**
+ * D-595 baseline: each question's first AI version against the answer the team actually sent, read from the final
+ * proposal uploaded for this RFP (`shipped_answers`). Work in Word counts here, where D-450's survival sees only
+ * answers approved in Signet. Each sent piece pairs with at most one question: the one whose words it shares most,
+ * at SAME_QUESTION_SHARE or more. A question with no AI version, or no sent piece, is left out.
+ */
+export function finalSurvival(db: Db, rfp_id: string): FinalSurvival[] {
+  const sent = db.select({ id: shipped_answers.shipped_answer_id, question: shipped_answers.question, section: shipped_answers.section, answer: shipped_answers.answer_text }).from(shipped_answers).where(eq(shipped_answers.rfp_id, rfp_id)).all();
+  if (!sent.length) return [];
+  const asked = new Map(db.select({ id: requirements.requirement_id, text: requirements.requirement_text }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.id, r.text] as const));
+  const firstAi = new Map<string, string>();
+  for (const v of db.select({ req: response_items.requirement_id, text: response_items.response_text, ai: response_items.ai_run_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).orderBy(asc(response_items.version)).all()) {
+    if (v.ai && !firstAi.has(v.req)) firstAi.set(v.req, v.text);
+  }
+  // Best pairs first, so a close match is never taken by a looser one.
+  const pairs: Array<{ req: string; piece: (typeof sent)[number]; score: number }> = [];
+  for (const [req] of firstAi) {
+    const text = asked.get(req) ?? "";
+    for (const piece of sent) {
+      const score = questionOverlap(text, piece.question || piece.section);
+      if (score >= SAME_QUESTION_SHARE) pairs.push({ req, piece, score });
+    }
+  }
+  pairs.sort((a, b) => b.score - a.score);
+  const usedReq = new Set<string>();
+  const usedPiece = new Set<string>();
+  const out: FinalSurvival[] = [];
+  for (const { req, piece } of pairs) {
+    if (usedReq.has(req) || usedPiece.has(piece.id)) continue;
+    usedReq.add(req);
+    usedPiece.add(piece.id);
+    const first = firstAi.get(req)!;
+    out.push({ requirement_id: req, kept: survival(first, piece.answer), covered: survival(piece.answer, first) });
+  }
+  return out;
+}
+
 export interface RfpMeasures {
   rfp_id: string;
   rfp_name: string;
@@ -114,6 +177,8 @@ export interface RfpMeasures {
   touch_minutes: number;
   people: number;
   survival: { ai_first: number; hand_first: number; ai_first_mean: number | null };
+  /** D-595 baseline: questions paired with the uploaded final, and the mean shares (`finalSurvival`). */
+  final: { paired: number; kept_mean: number | null; covered_mean: number | null };
 }
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
@@ -143,6 +208,7 @@ export function measureRfp(db: Db, rfp: Pick<typeof rfp_opportunities.$inferSele
     .filter((r) => r.status !== REMOVED_STATUS).length;
   const answers = draftSurvival(db, rfp.rfp_id);
   const ai = answers.filter((a) => a.origin === "ai_first");
+  const final = finalSurvival(db, rfp.rfp_id);
 
   return {
     ...rfp,
@@ -164,6 +230,11 @@ export function measureRfp(db: Db, rfp: Pick<typeof rfp_opportunities.$inferSele
       ai_first: ai.length,
       hand_first: answers.length - ai.length,
       ai_first_mean: mean(ai.flatMap((a) => (a.share === null ? [] : [a.share]))),
+    },
+    final: {
+      paired: final.length,
+      kept_mean: mean(final.flatMap((f) => (f.kept === null ? [] : [f.kept]))),
+      covered_mean: mean(final.flatMap((f) => (f.covered === null ? [] : [f.covered]))),
     },
   };
 }

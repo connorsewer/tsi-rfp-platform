@@ -3,7 +3,7 @@ import { openDb } from "@/lib/domain/db";
 import { recordEvent, recordEvents } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { clearFixturePeople } from "@/test/people";
-import { calibration, draftSurvival, measureAll, measureRfp, personIds, survival, words } from "./measures";
+import { calibration, draftSurvival, finalSurvival, measureAll, measureRfp, personIds, questionOverlap, survival, words } from "./measures";
 
 type EventIn = Parameters<typeof recordEvent>[1];
 
@@ -106,3 +106,29 @@ describe("the measures", () => {
     expect(calibration(db)).toEqual([{ rfp_id: rfp.rfp_id, rfp_name: "Harbor County", recommended: null, decided: "pursue", overridden: true, outcome: null }]);
   });
 });
+
+describe("D-595 baseline: the first draft against the final the team sent", () => {
+  it("pairs each question with its sent piece and reads both ways, Word work included", () => {
+    const { db, rfp, requirement, version } = seeded();
+    const q = requirement("Describe your skip tracing process.");
+    const other = requirement("How do you handle complaints from patients?");
+    version(q.requirement_id, 1, "alpha beta gamma delta", "drafted", "run-1");
+    version(other.requirement_id, 1, "one two", "drafted", null); // written by hand: not a first AI draft
+    const sent = (question: string, answer_text: string, ordinal: number) =>
+      db.insert(S.shipped_answers).values({ rfp_id: rfp.rfp_id, bid_key: "Harbor", buyer: "Harbor", shipped_on: "2026-12-01", kind: "question", question, answer_text, piece_hash: `h${ordinal}`, source_file: "final.docx", ordinal }).run();
+    sent("1.2 Describe your skip tracing process", "alpha beta epsilon zeta eta theta iota kappa", 1);
+    sent("How do you handle complaints from patients?", "one two three", 2);
+    sent("Describe your payment plans.", "anything", 3);
+    // Never approved in Signet, so D-450's survival sees nothing; the final still does.
+    expect(draftSurvival(db, rfp.rfp_id)).toEqual([]);
+    expect(finalSurvival(db, rfp.rfp_id)).toEqual([{ requirement_id: q.requirement_id, kept: 0.5, covered: 0.25 }]);
+    expect(measureRfp(db, rfp, personIds(db)).final).toEqual({ paired: 1, kept_mean: 0.5, covered_mean: 0.25 });
+  });
+
+  it("a question near two sent pieces takes the closer one, and each piece pairs once", () => {
+    expect(questionOverlap("Describe your skip tracing process.", "Describe your skip tracing process")).toBe(1);
+    expect(questionOverlap("Describe your payment plans.", "Describe your skip tracing process")).toBeLessThan(0.6);
+    expect(questionOverlap("", "anything")).toBe(0);
+  });
+});
+
