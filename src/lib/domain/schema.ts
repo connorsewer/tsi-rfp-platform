@@ -612,8 +612,11 @@ export const requirements = sqliteTable(
       cell: string;
       /** D-451: the workbook's checksum when the reader set the slot. */
       checksum?: string;
-      /** D-451: the row's X cells, when the sheet has the buyer's mark columns; cost_label is that column's header, in the buyer's words. A two-mark sheet (Meets / Does Not Meet) has no partial cell, and `words` holds its headers. */
-      marks?: { partial?: string; fully: string; no: string; cost?: string; cost_label?: string; words?: { fully: string; no: string } };
+      /**
+       * D-451: the row's X cells, when the sheet has the buyer's mark columns; cost_label is that column's header, in the buyer's words. A two-mark sheet (Meets / Does Not Meet) has no partial cell, and `words` holds its headers.
+       * D-593: `one_cell` when every mark is one cell that takes the chosen word from the buyer's dropdown list; `words` holds the list's words, in its order.
+       */
+      marks?: { partial?: string; fully: string; no: string; cost?: string; cost_label?: string; words?: { partial?: string; fully: string; no: string }; one_cell?: true };
       /** D-563: the answer cell's header, in the buyer's words ("REFERENCE #1"). */
       label?: string;
       /** D-563: the row's other cells to fill, each with its header in the buyer's words ("REFERENCE #2", "Fee Structure & Rate"). */
