@@ -32,7 +32,7 @@ export const HARD_FACTS = [
 
 /** D-595: present content as existing TSI practice, then show how TSI will apply it. */
 export const ANSWER_SHAPE =
-  "Shape every answer the way TSI's best proposals read: a lead-in that answers the requirement directly in the buyer's terms; then TSI's practice, stated as what TSI does today; then how TSI will apply that practice to this buyer's requirement. With several asks, do this for each part in the requirement's order.";
+  "Shape every answer the way TSI's best proposals read: a lead-in that answers the requirement directly in the buyer's terms; then TSI's practice, stated as what TSI does today; then how TSI will apply that practice to this buyer's requirement. With several asks, do this for each part in the requirement's order. Keep every detail a cited source gives that answers the requirement, such as a level, a version or a count: a longer answer never drops one.";
 
 const wordsOf = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
 
