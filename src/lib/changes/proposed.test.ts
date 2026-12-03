@@ -4,6 +4,10 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { editResponse } from "@/lib/review/states";
 import { addedBlockedClaims, decideProposed, GUESS_MOVED_ON, pendingTargets, propose, redoFrom, SEEN_UNKNOWN, type Proposal } from "./proposed";
+import { DEFAULT_CERTIFICATIONS } from "@/lib/governance/certifications";
+
+/** The shipped Facts set: HITRUST not held, ISO 27001 aligned. */
+const D = DEFAULT_CERTIFICATIONS;
 
 const SRC = "9281c018-9216-40bc-92c6-03d41211f61d";
 
@@ -143,9 +147,9 @@ describe("decideProposed", () => {
   });
 
   it("names each added blocked claim once, as written", () => {
-    expect(addedBlockedClaims("We use RBAC.", "We are HITRUST certified. We are HITRUST certified and ISO 27001 certified.")).toEqual(["HITRUST certified", "ISO 27001 certified"]);
-    expect(addedBlockedClaims("We are HITRUST certified.", "We are HITRUST certified and more.")).toEqual([]);
-    expect(addedBlockedClaims("", "ISO 27001 aligned")).toEqual([]);
+    expect(addedBlockedClaims("We use RBAC.", "We are HITRUST certified. We are HITRUST certified and ISO 27001 certified.", D)).toEqual(["HITRUST certified", "ISO 27001 certified"]);
+    expect(addedBlockedClaims("We are HITRUST certified.", "We are HITRUST certified and more.", D)).toEqual([]);
+    expect(addedBlockedClaims("", "ISO 27001 aligned", D)).toEqual([]);
   });
 });
 

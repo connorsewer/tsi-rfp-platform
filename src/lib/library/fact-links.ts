@@ -232,7 +232,8 @@ export interface LinksRefresh {
  * first backstop check after the deploy then brings every answer's links up to the new rules
  * without reading that as a missed write. The same idea as FACTS_CHECK_RULES for stored facts reads.
  */
-export const LINK_RULES = 2;
+/** 3 (D-596): "aligned" beside a standard TSI does not hold links green. */
+export const LINK_RULES = 3;
 const LINK_RULES_KEY = "fact_links_rules";
 
 /** The link rules the backstop last checked under; undefined before the first check. */

@@ -12,6 +12,10 @@ import { libraryStamp } from "./fingerprint";
 import { setRefreshScheduler, type Step } from "./held-matches";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { teamViewer } from "@/lib/today/viewer";
+import { DEFAULT_CERTIFICATIONS } from "@/lib/governance/certifications";
+
+/** The shipped Facts set: HITRUST not held, ISO 27001 aligned. */
+const D = DEFAULT_CERTIFICATIONS;
 
 /** A Jev stand-in that stores its read the way the real adapter does, so the Inbox finds it. */
 function storingJudge(db: Db, p: number, calls: { n: number }): InboxJudge {
@@ -256,7 +260,7 @@ describe("libraryInbox", () => {
     expect(refused.ok).toBe(false);
     expect(refused.message).toContain("10,000");
     const fixed = "TSI has 4,900 employees across every site we operate in the United States.";
-    expect(openClaimFlags(fixed, [red])).toEqual([]);
+    expect(openClaimFlags(fixed, [red], D)).toEqual([]);
     expect(decideCandidate(db, { candidate_id: c.id, decision: { as: "new" }, actor_id: "nikki.parker", text: fixed }).ok).toBe(true);
   });
 

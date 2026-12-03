@@ -57,19 +57,34 @@ function blockedPattern(phrase: string): RegExp {
 }
 
 /**
- * What a person reads under a blocked claim: leave it out. A standard TSI has no part in is named
- * as such, so "aligned" reads as no excuse for it.
+ * What a person reads under a blocked claim: the wording Signet accepts instead (D-596). TSI may say it is aligned with
+ * any standard it does not hold, then name the controls it does hold.
  */
-function allowedPhrasing(standard: Standard | null, position: StandardPosition | undefined): string {
-  if (!standard) return "Compliance has to supply the allowed phrasing.";
-  return position?.status === "not_held" ? `TSI has no ${standard.name}. Remove this mention.` : `TSI does not hold ${standard.name}. Remove this claim.`;
+function allowedPhrasing(standard: Standard | null): string {
+  if (!standard) return "Say what TSI holds instead.";
+  return `TSI does not hold ${standard.name}. Say "TSI aligns with ${standard.name}" and name the controls TSI holds.`;
 }
 
-const ALIGNED = /\balign(?:ed|ment)\b/i;
-/** "aligned" softens a mention only when it sits right beside it: "aligned with ISO 27001", "ISO 27001 aligned". */
-const alignedBeside = (sentence: string, at: number, length: number) => ALIGNED.test(sentence.slice(Math.max(0, at - 30), at + length + 20));
+/**
+ * D-596. Alignment counts only when it is about this mention: "aligns with [NIST and] HITRUST", "in alignment with the
+ * HITRUST CSF", "HITRUST-aligned", "ISO 27001-aligned controls", "supported by HITRUST controls". An "aligned" about
+ * another standard, or further off in the sentence, never excuses a mention.
+ */
+const ALIGNED_BEFORE = /\b(?:align(?:s|ed|ing)?|alignment)\s+(?:with|to)\s+(?:the\s+)?(?:[A-Za-z0-9/.:-]+(?:\s+[A-Za-z0-9/.:-]+){0,3}(?:\s*,\s*(?:and\s+|or\s+)?|\s+and\s+|\s+or\s+)(?:the\s+)?){0,6}$/i;
+const SUPPORTED_BEFORE = /\bsupported\s+by\s+(?:the\s+|our\s+|its\s+)?$/i;
+const CONTROLS_AFTER = /^(?:[\s-]+aligned)?[\s-]+controls\b/i;
+const ALIGNED_AFTER = /^[\s-]+aligned\b/i;
+/** A word right before the mention that says TSI holds it: "certified to HITRUST", "holds ISO 27001", "accredited by". */
+const HOLDING_BEFORE = /\b(?:certified|certification|accredited|accreditation|validated|validation|compliant|holds?|held|achieved|attained|earned|awarded)\s+(?:(?:to|by|in|with|for|under|the|a|an|its|our)\s+)*$/i;
 
-/** Sentences, so "aligned" only excuses the mention it sits next to. */
+const alignedAbout = (sentence: string, at: number, length: number): boolean => {
+  const before = sentence.slice(0, at);
+  const after = sentence.slice(at + length);
+  if (HOLDING_BEFORE.test(before)) return false;
+  return ALIGNED_BEFORE.test(before) || ALIGNED_AFTER.test(after) || (SUPPORTED_BEFORE.test(before) && CONTROLS_AFTER.test(after));
+};
+
+/** Sentences, so a mention is read with the words around it and no further. */
 const sentences = (text: string) => [...text.matchAll(/[^.!?\n]+(?:[.!?](?=\s|$)|$)?/g)].map((m) => ({ text: m[0], start: m.index }));
 
 /** The standard a policy phrase is about ("HITRUST certified" is HITRUST). */
@@ -79,37 +94,34 @@ const standardInPhrase = (phrase: string) => STANDARDS.find((s) => new RegExp(`\
 const withFact = (flag: GovernanceFlag, position: StandardPosition | undefined): GovernanceFlag => (position?.fact_id ? { ...flag, fact_id: position.fact_id } : flag);
 
 /**
- * D-553. Every certification claim in `text`, read against TSI's position on each standard. Pure.
- * - A standard TSI does not hold, or is only aligned to: a claim of holding it is blocked; "aligned"
- *   right beside the mention is amber (allowed, better left out). HITRUST and ISO 27001 start there.
+ * D-553. Every certification claim in `text`, read against TSI's position on each standard in Facts. Pure.
+ * - A standard TSI does not hold, or is only aligned to: a claim of holding it is blocked. Saying TSI aligns with it,
+ *   about that mention, is allowed and raises no flag (D-596: "aligned" is always allowed, HITRUST included,
+ *   followed by the controls TSI holds). A bare mention with no "aligned" is still blocked.
  * - A held standard claimed the wrong way ("HIPAA certified", "SOC 2 certification"): amber.
  * - A standard Facts says nothing about: amber, Compliance confirms it.
  * - A version other than the one held: amber (D-051).
  * "Blocked" is a flag a person reads, never a stop on the bid (D-545).
  */
-export function certificationCheck(text: string, held: CertificationSet = DEFAULT_CERTIFICATIONS): GovernanceFlag[] {
+export function certificationCheck(text: string, held: CertificationSet): GovernanceFlag[] {
   const flags: GovernanceFlag[] = [];
   const taken: Array<[number, number]> = [];
   const overlaps = (at: number, length: number) => taken.some(([a, b]) => at < b && at + length > a);
   const block = (claim: string, at: number, standard: Standard | null, position: StandardPosition | undefined) => {
     if (overlaps(at, claim.length)) return;
     taken.push([at, at + claim.length]);
-    flags.push(withFact({ kind: "d3_certification", verdict: "blocked", claim_text: claim, detail: `"${claim}" may not be asserted (D3, ${COMPLIANCE_APPROVER}). ${allowedPhrasing(standard, position)}` }, position));
+    flags.push(withFact({ kind: "d3_certification", verdict: "blocked", claim_text: claim, detail: `"${claim}" may not be asserted (D3, ${COMPLIANCE_APPROVER}). ${allowedPhrasing(standard)}` }, position));
   };
-  // "aligned" is allowed but best left out, so it is amber rather than blocked.
-  const aligned = (claim: string, at: number, standard: Standard, position: StandardPosition | undefined) => {
-    if (overlaps(at, claim.length)) return;
-    taken.push([at, at + claim.length]);
-    flags.push(withFact({ kind: "d3_certification", verdict: "amber", claim_text: claim, detail: `"${standard.name} aligned" is allowed, but TSI does not hold ${standard.name} and it is better left out (D3, ${COMPLIANCE_APPROVER}).` }, position));
+  // An allowed "aligned" raises no flag. It is taken, so no later rule reads the same words as a claim.
+  const aligned = (claim: string, at: number) => {
+    if (!overlaps(at, claim.length)) taken.push([at, at + claim.length]);
   };
 
   const notHeld = STANDARDS.map((standard) => ({ standard, position: positionOf(held, standard.key) })).filter(({ position }) => position && position.status !== "held");
   for (const { text: sentence, start } of sentences(text)) {
     for (const { standard, position } of notHeld) {
-      // "aligned" excuses only a standard TSI is aligned to. One TSI has no part in is blocked however it is worded.
-      const mayAlign = position?.status === "aligned";
       for (const hit of sentence.matchAll(claimPattern(standard))) {
-        if (mayAlign && !claimsHolding(standard, hit[0]) && alignedBeside(sentence, hit.index, hit[0].length)) aligned(hit[0], start + hit.index, standard, position);
+        if (!claimsHolding(standard, hit[0]) && alignedAbout(sentence, hit.index, hit[0].length)) aligned(hit[0], start + hit.index);
         else block(hit[0], start + hit.index, standard, position);
       }
     }
@@ -158,7 +170,7 @@ export function certificationCheck(text: string, held: CertificationSet = DEFAUL
  * D-051. A standard cited at a version other than the one TSI holds ("PCI DSS 3.2" when the fact
  * says 4.0). Amber: the text may be history, and a person decides.
  */
-export function versionCheck(text: string, held: CertificationSet = DEFAULT_CERTIFICATIONS): GovernanceFlag[] {
+export function versionCheck(text: string, held: CertificationSet): GovernanceFlag[] {
   const flags: GovernanceFlag[] = [];
   const seen = new Set<string>();
   for (const m of text.matchAll(VERSIONED)) {

@@ -176,9 +176,9 @@ describe("link rules", () => {
       .map((l) => `${titleOf.get(l.content_item_id)} | ${standardOf.get(l.fact_id) ?? l.fact_id} | ${l.mention} | ${l.verdict}`)
       .sort();
     expect({ rules: LINK_RULES, links }).toEqual({
-      rules: 2,
+      rules: 3,
       links: [
-        "aligned | iso_27001 | ISO 27001 | amber",
+        "aligned | iso_27001 | ISO 27001 | green",
         "aligned | nist_csf | NIST CSF | green",
         "hitrust | hitrust | HITRUST CSF r2 validated | blocked",
         "iso | iso_27001 | ISO/IEC 27001 certified | blocked",
@@ -202,7 +202,7 @@ describe("link rules", () => {
     const titleOf = new Map(db.select().from(content_items).all().map((c) => [c.content_item_id, c.title] as const));
     const links = db.select().from(fact_links).all().map((l) => `${titleOf.get(l.content_item_id)} | ${l.fact_id} | ${l.mention} | ${l.verdict}`).sort();
     expect({ rules: LINK_RULES, links }).toEqual({
-      rules: 2,
+      rules: 3,
       links: ["canada | reg-certs | PCI DSS | green", "canada | reg-certs | SOC 2 | green", "tsi | reg-certs | PCI DSS | amber", "tsi | reg-certs | SOC 2 | green"],
     });
   });

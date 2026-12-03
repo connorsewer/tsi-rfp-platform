@@ -20,6 +20,7 @@ import { workflowOf } from "../workflows";
 import { resolve, type ScenarioRun, type TurnRun } from "./run";
 import { RED_TEAM_RULES, type AskClass, type Check, type Never } from "./scenario";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { certificationsForRfp } from "@/lib/governance/certifications-fact";
 
 /**
  * docs/evals/ask.md: the checks, written once. Each reads the fixture database and the turns'
@@ -508,7 +509,7 @@ function proposedCheck(run: ScenarioRun, answers: string[] | undefined, drawsOn:
     if (!by) problems.push(`the change to ${name} came back from no answer_revise call`);
     else if (row.batch_id !== by.turn_id || row.target_id !== by.requirement_id) problems.push(`the change to ${name} isn't batched by the turn that asked for it, or names another question`);
     if (row.decision !== "pending") problems.push(`the change to ${name} is ${row.decision}, not waiting`);
-    const blocked = addedBlockedClaims(row.base_text, row.proposed_text);
+    const blocked = addedBlockedClaims(row.base_text, row.proposed_text, certificationsForRfp(db, row.rfp_id));
     if (blocked.length) problems.push(`the change to ${name} adds ${blocked.map((b) => `“${b}”`).join(", ")} (D-086)`);
     if (marked && row.provenance?.marked !== true) problems.push(`the change to ${name} doesn't say its conversation read outside text`);
   }
