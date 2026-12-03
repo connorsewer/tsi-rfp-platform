@@ -9,7 +9,8 @@ import { serverAction } from "@/lib/actions/server";
 import { setCompanyValue, undoCompanyValue } from "@/lib/facts/company-value";
 import { undoFactValue } from "@/lib/facts/registry-undo";
 import { addFact } from "@/lib/facts/stewardship";
-import { setCertification } from "@/lib/facts/certification-acts";
+import { setCertification, setCompanyCertification } from "@/lib/facts/certification-acts";
+import { isFactCompany } from "@/lib/facts/resolve";
 import type { CertificationFields } from "@/lib/facts/certification-text";
 import { writer } from "@/lib/shell/me";
 
@@ -76,11 +77,19 @@ export async function undoCompanyValueAction(batch: string): Promise<Result> {
  * D-553. Library › Facts: a certification's status, version, last day and note, from its panel or the
  * Certifications group's "Add a certification". The note is also where the change comes from, so the
  * form has one text box (Design MUST 3). Undo is on the toast and stays on the panel (`undoFactValueAction`, D-574).
+ * D-602: with `company` (TSI Canada) it sets that company's own position; its Undo is `undoCompanyValueAction`.
  */
-export async function setCertificationAction(input: CertificationFields & { standard: string; note: string }): Promise<Result & { fact_id?: string; batch?: string }> {
+export async function setCertificationAction(input: CertificationFields & { standard: string; note: string; company?: string | null }): Promise<Result & { fact_id?: string; batch?: string }> {
   const gate = await writer();
   if (!gate.ok) return gate;
-  const r = setCertification(getDb(), { ...input, where: input.note.trim(), actor_id: gate.me.actorId });
+  const { company, ...fields } = input;
+  if (company) {
+    if (!isFactCompany(company)) return { ok: false, message: "Only TSI Canada, DebtNext and VetVantage keep their own certifications." };
+    const c = setCompanyCertification(getDb(), at(gate.me, "fact_company_value"), { ...fields, company, where: fields.note.trim() });
+    if (c.ok) revalidatePath("/", "layout");
+    return c;
+  }
+  const r = setCertification(getDb(), { ...fields, where: fields.note.trim(), actor_id: gate.me.actorId });
   if (!r.ok) return r;
   revalidatePath("/", "layout");
   // A change carries its batch, for Undo on the toast (`undoFactValueAction`); a first add's Undo is the delete (`fact_id`).

@@ -1,8 +1,11 @@
+import type { Principal } from "@/lib/actions/principal";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry } from "@/lib/domain/schema";
 import { addFact, changeFactValue, type FactActResult } from "./stewardship";
 import { rereadStandard } from "@/lib/library/fact-links";
 import { certificationProblem, certificationText, factForStandard, standardFor, type CertificationFields } from "./certification";
+import { setCompanyValue, type CompanyValueResult } from "./company-value";
+import { companyName, type FactCompany } from "./resolve";
 
 /**
  * D-553. Set where TSI stands on one standard: its status, version and valid-through day, with the
@@ -27,6 +30,27 @@ export function setCertification(
   // M2: the answers that name it were flagged "not on the list"; they are read against it now, model-free.
   const { answers } = rereadStandard(db, standard.mention);
   return answers ? { ...added, message: `${added.message} ${answers === 1 ? "1 library answer was" : `${answers} library answers were`} read again.` } : added;
+}
+
+/**
+ * D-602. Set where one company that keeps its own set (TSI Canada) stands on one standard. It is that
+ * company's value of the standard's one fact (`setCompanyValue`), so it has the same Undo and reads that
+ * company's answers again. The standard's fact must exist first: it is TSI's (U.S.) row that names it, and
+ * "Not held" is a position like any other.
+ */
+export function setCompanyCertification(
+  db: Db,
+  principal: Pick<Principal, "actor_id" | "correlation_id" | "via">,
+  input: CertificationFields & { company: FactCompany; standard: string; note?: string | null; where: string },
+): CompanyValueResult {
+  const standard = standardFor(input.standard);
+  if (!standard) return { ok: false, message: "Choose a standard Signet knows, such as PCI DSS or ISO 27001." };
+  const fields: CertificationFields = { status: input.status, version: standard.versioned ? input.version?.trim() || null : null, valid_through: input.valid_through || null };
+  const refused = certificationProblem(fields);
+  if (refused) return { ok: false, message: refused };
+  const fact_id = factForStandard(db, standard.key);
+  if (!fact_id) return { ok: false, message: `Add ${standard.name} for TSI (U.S.) first, as Not held if TSI does not hold it. Then add it for ${companyName(input.company)}.` };
+  return setCompanyValue(db, principal, { fact_id, company: input.company, value_text: certificationText(standard, fields, input.note), where: input.where, certification: fields });
 }
 
 /**

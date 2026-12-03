@@ -52,8 +52,10 @@ interface Snapshot {
   requests: RequestRow[];
   /** D-574: the answers' figures linked to its name, so Undo links them again. Missing on older events. */
   links?: Array<{ content_item_id: string; mention: string; claim_text: string }>;
-  /** D-553: the standard and status of a certification fact. Older snapshots have none. */
+  /** D-553: the standard and status of a certification fact, TSI's (U.S.). Older snapshots have none. */
   certification?: CertRow | null;
+  /** D-602: every company's position on it, TSI's included. Older snapshots have only `certification`. */
+  certifications?: CertRow[];
 }
 
 export interface FactDeletePreview {
@@ -97,7 +99,7 @@ export function factDeletePreview(db: Db, fact_id: string): FactDeletePreview | 
     goes,
     name_stays: db.select({ id: facts_registry.fact_id }).from(facts_registry).where(eq(facts_registry.label, fact.label)).all().some((r) => r.id !== fact_id),
     uncovers: uncovers ? { fact_id: uncovers.fact_id, value_text: uncovers.value_text } : null,
-    check_after: s.certification ? checkAfter(s.certification.standard, db.select({ id: fact_certifications.fact_id }).from(fact_certifications).all().length === 1) : null,
+    check_after: s.certification ? checkAfter(s.certification.standard, new Set(db.select({ id: fact_certifications.fact_id }).from(fact_certifications).all().map((r) => r.id)).size === 1) : null,
     check_reads_it: fact.label.trim().toLowerCase() === CERTIFICATIONS_LABEL.toLowerCase() && !db.select({ id: fact_certifications.fact_id }).from(fact_certifications).get(),
   };
 }
@@ -134,13 +136,18 @@ function linksOfName(db: Db, label: string): NonNullable<Snapshot["links"]> {
   return db.select({ content_item_id: fact_links.content_item_id, mention: fact_links.mention, claim_text: fact_links.claim_text }).from(fact_links).where(inArray(fact_links.fact_id, ids)).all();
 }
 
+function certificationsOf(db: Db, fact_id: string): Pick<Snapshot, "certification" | "certifications"> {
+  const rows = db.select().from(fact_certifications).where(eq(fact_certifications.fact_id, fact_id)).all();
+  return { certification: rows.find((r) => r.company === "TSI") ?? null, certifications: rows };
+}
+
 function snapshotOf(db: Db, fact: FactRow): Snapshot {
   return {
     fact,
     stewardship: db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, fact.fact_id)).get() ?? null,
     values: db.select().from(fact_values).where(eq(fact_values.fact_id, fact.fact_id)).all(),
     requests: db.select().from(fact_requests).where(and(eq(fact_requests.fact_id, fact.fact_id), eq(fact_requests.status, "open"))).all(),
-    certification: db.select().from(fact_certifications).where(eq(fact_certifications.fact_id, fact.fact_id)).get() ?? null,
+    ...certificationsOf(db, fact.fact_id),
   };
 }
 
@@ -201,9 +208,10 @@ const reverseFactDelete: Reverser = (db, e, by) => {
   if (s.stewardship) db.insert(fact_stewardship).values({ ...s.stewardship, owner_id: person(s.stewardship.owner_id), backup_id: person(s.stewardship.backup_id), writer_id: person(s.stewardship.writer_id ?? null) }).run();
   if (s.values.length) db.insert(fact_values).values(s.values).run();
   const relinked = nameWasGone && s.links?.length ? relinkFact(db, s.fact, s.links) : null;
-  // A certification comes back only while no other fact has taken its standard since.
-  const standardTaken = !!s.certification && !!db.select({ id: fact_certifications.fact_id }).from(fact_certifications).where(eq(fact_certifications.standard, s.certification.standard)).get();
-  if (s.certification && !standardTaken) db.insert(fact_certifications).values(s.certification).run();
+  // A certification comes back only while no other fact has taken its standard since, each company's position with it (D-602).
+  const certs = s.certifications ?? (s.certification ? [s.certification] : []);
+  const standardTaken = !!certs[0] && !!db.select({ id: fact_certifications.fact_id }).from(fact_certifications).where(eq(fact_certifications.standard, certs[0].standard)).get();
+  if (certs.length && !standardTaken) db.insert(fact_certifications).values(certs).run();
   // Requests the deletion closed open again, while nobody has answered them since.
   for (const r of s.requests)
     db.update(fact_requests)

@@ -464,6 +464,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-594 | 2026-12-03 | A line break a person types in a question's words prints in the branded proposal: one paragraph per line | here | Bid fix (Joana, CommonSpirit); amends D-452 |
 | D-595 | 2026-12-03 | First drafts answer in the affirmative: TSI's practice, applied to the buyer; measured against the final the team sent | here | Nikki call 12-03; amends D-045, D-114 |
 | D-596 | 2026-12-03 | An answer may always say TSI aligns with a standard; every certification check reads Facts | here | Connor, Nikki call 12-03; amends D-014, D-050, D-086, D-553 |
+| D-602 | 2026-12-03 | Certifications per company: a U.S. set and a TSI Canada set | here | Connor, from Nikki 12-03; amends D-547, D-553 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3785,6 +3786,7 @@ Stage 3 of the response outline Connor approved on 11-23 (D-567). Signet's propo
 - **Copy (PR D).** Each line says a fact once: Start's heading names what needs a person (`needsHeading`), Final QA's done line lets the verb follow the count (`doneLine`), Expert questions shows a person's count only when more than one person is asked, Package's type line is one norm over the rows, and Overview drops "Next up".
 - Never blocks a bid (D-545): nothing here holds a press. No migration, schema, enum or prompt change. Ask is recorded again where labels moved.
 ## D-553 · 2026-11-18 · Each certification is its own fact
+- **Amended by D-602:** each company keeps its own position on a standard (TSI for the U.S., TSI Canada); a company reads only its own.
 - **Amended by D-596:** a standard TSI does not hold (HITRUST included) may be named with "aligns with"; only a claim of holding it is blocked. Every check reads the set from Facts, with no default.
 - **Why.** Connor (18 Nov): one line listed every certification TSI holds, so updating one meant editing all of them. Each certification is now its own fact, with its own status, owner and check.
 - **The facts.** Seven are seeded (Connor's answers A to E, 18 Nov): SOC 2 Type II, PCI DSS 4.0, HIPAA, FISMA and NIST CSF 2.0 are held; ISO 27001 is aligned, never certified; HITRUST is not held. Lisa Reese owns all seven and checks them every 365 days. They are TSI only. The seeded facts are undated, so they fall due for Lisa Reese to confirm.
@@ -3821,6 +3823,7 @@ Undo anywhere. Under D-566, recording a receipt is what feeds From RFPs and the 
 - **The carry and the Undo cannot interleave.** Both run synchronously on the one database connection, so each reads and writes in one go.
 
 ## D-547 · 2026-11-18 · Each fact keeps a value for each TSI company
+- **Amended by D-602:** on a certification fact a company's value is its own position (status, version, day), and a company with none has it not on file; it does not read TSI's.
 - **Why.** TSI Canada, DebtNext and VetVantage bid with their own figures. One registry value (TSI's) put TSI's figures into their answers.
 - **The rule.** A fact can keep its own value for TSI Canada, DebtNext or VetVantage (`fact_values`, scope `entity`). Every reader takes the value in one order (`facts/resolve.ts`): the RFP's own value, then the company's, then the line of business's (TSI's own bids only), then the registry's. A company with no value of its own reads TSI's, marked as borrowed: the check gives an amber note, never a red, and Fix wording never proposes TSI's figure to that company's answers.
 - **Which company.** An RFP: the bidder. A Library entry: the one company it is tagged for; no company tag, or several, means TSI.
@@ -3978,3 +3981,15 @@ Connor, 2026-12-03 (Nikki call follow-up): take the training wheels off. When an
 - **Who owns Facts.** The writers (Nikki's team) own Facts and the Library. They confirm with experts outside Signet, so what they enter is what Signet works from.
 - **Not in this change.** The drafter is taught each standard's position with drafting v2 (D-595), and the one-press fix on a blocked claim is its own PR.
 - Never blocks a bid (D-545). No migration, schema or prompt change.
+
+## D-602 · 2026-12-03 · Certifications per company: a U.S. set and a TSI Canada set
+
+Nikki, 12-03: "We'll need a set for the U.S. and Canada for clarity." TSI Canada is its own company. Connor approved the plan on 12-03 with decision A. Amends D-547 and D-553.
+
+- **One fact per standard stays.** `fact_certifications` is keyed by fact and company (migration 0125). TSI's rows are the U.S. set; TSI Canada keeps its own rows on the same facts. Its words live in `fact_values` (D-547), its status, version and day in `fact_certifications`, and the company value act (`setCompanyValue`) writes and takes back both, with one Undo. Typed words set the status as TSI's own change does (M1).
+- **Each company reads only its own set.** `certificationSetOf(registry, rows, company)`; `readCertificationSet(subject)` and the library's per-answer read pass the subject's company. A company never reads TSI's (U.S.) position.
+- **Decision A: not on file.** A standard TSI Canada has no row for is not on file for it: a claim of it is amber, "is not on file for TSI Canada in Facts", never blocked (D-545). HITRUST and ISO 27001 keep their catalogue safe default. "Aligns with" stays allowed (D-596).
+- **The fact comes first.** A company's position is added on a standard's existing fact. A standard with no fact is added for TSI (U.S.) first, as Not held if TSI does not hold it.
+- **Delete and Undo** take and put back every company's position together.
+- **Page.** The Facts page shows a TSI Canada group in a second PR, with Code and Design review. Until then a writer sets TSI Canada's position from the fact's By company box.
+
