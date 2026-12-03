@@ -43,14 +43,15 @@ const wordsOf = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\p{N}]
  */
 const MONTHS = /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/;
 const MONEY = /[%$€£¥]/;
+const NUMBER_WORDS = /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|millions?|dozens?|half|double|twice)\b/i;
 const DURATION = /\b(?:hours?|days?|weeks?|months?|years?|minutes?|annually|quarterly|monthly|weekly|daily)\b/i;
 
 /**
  * Code review M1 (D-595): what no sentence may carry under the drafter's "application" label, checked here and never
- * taken on the model's word: a figure, money or a percentage, a date or month, a duration or how often, or a standard.
+ * taken on the model's word: a figure (in digits or words), money or a percentage, a date or month, a duration or how often, or a standard.
  */
 export function hasHardFact(sentence: string): boolean {
-  if (/\d/.test(sentence) || MONEY.test(sentence) || MONTHS.test(sentence) || DURATION.test(sentence)) return true;
+  if (/\d/.test(sentence) || MONEY.test(sentence) || MONTHS.test(sentence) || DURATION.test(sentence) || NUMBER_WORDS.test(sentence)) return true;
   return STANDARDS.some((s) => claimPattern(s).test(sentence));
 }
 

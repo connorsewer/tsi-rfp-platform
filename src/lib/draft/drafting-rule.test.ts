@@ -37,7 +37,7 @@ describe("the drafting rule (D-595)", () => {
     const claims = [{ claim_text: "TSI will support the client.", support_class: APPLICATION }];
     expect(applicationSentences(["TSI will support the client."], claims).size).toBe(1);
     expect(applicationSentences(["TSI will support the client with dedicated agents offshore in Manila."], claims).size).toBe(0);
-    for (const text of ["TSI will staff 40 agents for the client.", "TSI will answer the client within 24 hours.", "TSI will charge a 2% fee.", "TSI will start by March 1.", "TSI will start in March.", "TSI will report to the client weekly.", "TSI will run the work under HITRUST.", "TSI will apply this process to every account the client places within 24 hours at a 2% fee."]) {
+    for (const text of ["TSI will staff 40 agents for the client.", "TSI will answer the client within 24 hours.", "TSI will charge a 2% fee.", "TSI will start by March 1.", "TSI will start in March.", "TSI will report to the client weekly.", "TSI will run the work under HITRUST.", "TSI will staff forty agents for the client.", "TSI will assign a dozen staff.", "TSI will apply this process to every account the client places within 24 hours at a 2% fee."]) {
       expect(hasHardFact(text), text).toBe(true);
       expect(applicationSentences([text], [{ claim_text: text, support_class: APPLICATION }]).size, text).toBe(0);
     }
