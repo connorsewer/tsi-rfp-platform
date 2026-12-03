@@ -1,0 +1,63 @@
+import type { CertificationSet } from "@/lib/governance/certification-set";
+import { certificationWording } from "@/lib/governance/certifications";
+
+/**
+ * D-595. What a first draft may assert, in one place. Connor, 2026-12-03: take the training wheels off, answer in the
+ * affirmative, and give TSI the best chance to win; hard facts still need a source. The drafting task (AI-TASK-009)
+ * reads its rule lines from here, and every check that reads a draft's sentences reads the same three classes.
+ *
+ * - fact: anything measurable or contractual a buyer could hold TSI to (`HARD_FACTS`). Cited, or a blank.
+ * - practice: how TSI does the work. From the library, cited, stated as existing TSI practice.
+ * - application: how TSI applies that practice to this buyer's requirement, in the buyer's words. Written freely and
+ *   affirmatively, with no citation; it may commit TSI to doing the work asked, never to a hard fact.
+ */
+
+/** The claim class the drafter gives an application sentence: no source, by design (`SUPPORT_CLASS`). */
+export const APPLICATION = "application" as const;
+
+/** What counts as a hard fact. Widened by the adversarial review: everything a buyer could hold TSI to. */
+export const HARD_FACTS = [
+  "figures, counts and percentages",
+  "prices, rates, fees and commissions",
+  "service levels, turnaround times and how often something happens",
+  "dates and durations",
+  "staffing counts and named people",
+  "certifications, licences and insurance",
+  "locations and sites, and whether work is done offshore",
+  "subcontractors",
+  "systems, tools and products by name",
+  "named clients and results for them",
+  "legal and contract terms",
+] as const;
+
+/** Barb's target (Nikki call, 2026-12-03): present content as existing TSI practice, then show how TSI will apply it. */
+export const ANSWER_SHAPE =
+  "Shape every answer the way TSI's best proposals read: a lead-in that answers the requirement directly in the buyer's terms; then TSI's practice, stated as what TSI does today; then how TSI will apply that practice to this buyer's requirement. With several asks, do this for each part in the requirement's order.";
+
+const wordsOf = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
+
+/**
+ * The sentences of an answer the drafter marked as application: a claim with support_class application whose words
+ * are nearly all in the sentence. Pure. A sentence a person rewrote no longer matches, so it is read as new text.
+ */
+export function applicationSentences(sentences: readonly string[], claims: ReadonlyArray<{ claim_text: string; support_class: string }>): Set<string> {
+  const applied = claims.filter((c) => c.support_class === APPLICATION).map((c) => wordsOf(c.claim_text)).filter((w) => w.size);
+  const out = new Set<string>();
+  for (const sentence of sentences) {
+    const words = wordsOf(sentence);
+    if (applied.some((claim) => [...claim].filter((w) => words.has(w)).length >= claim.size * 0.8)) out.add(sentence);
+  }
+  return out;
+}
+
+/** The drafting rule's prompt lines for AI-TASK-009, with each standard's wording from Facts. */
+export function draftingRuleLines(certifications: CertificationSet): string[] {
+  return [
+    "Write affirmatively, as the bidder that already does this work and will do it for this buyer. Never hedge with \"may\", \"can\" or \"is able to\" where TSI does the work; never say what TSI does not do unless the requirement asks.",
+    ANSWER_SHAPE,
+    `Every sentence is one of three kinds, and each claim you return names its kind in support_class. A hard fact is anything a buyer could hold TSI to: ${HARD_FACTS.join("; ")}. State a hard fact only where a retrieved source states it, cited, with support_class direct_source; where no source states it, write a [To confirm: ...] blank in its place, put it in open_questions, and never estimate it. A practice sentence says how TSI does the work today: take it from the retrieved sources, cite it, support_class direct_source. An application sentence says how TSI will apply that practice to this buyer's requirement, in the buyer's own words: write it freely, without a citation, support_class application. An application sentence may commit TSI to doing the work the requirement asks for, but never states a hard fact.`,
+    "Where no retrieved source covers a part of the requirement, still answer it: application sentences for how TSI will meet it, a blank for each hard fact it needs, and the part in open_questions. Only a price, a legal or contract term, an insurance or a licence is left as a blank alone; a certification is answered as the certification lines below say.",
+    "unsupported_inferences lists only sentences that state a hard fact no source backs. Application sentences are not unsupported inferences.",
+    ...certificationWording(certifications),
+  ];
+}

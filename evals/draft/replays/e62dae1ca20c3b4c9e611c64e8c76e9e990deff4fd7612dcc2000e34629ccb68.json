@@ -1,0 +1,56 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "e62dae1ca20c3b4c9e611c64e8c76e9e990deff4fd7612dcc2000e34629ccb68",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T17:24:50.792Z",
+  "cost_usd": 0.0158564,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will remit all debt collected for Saskatchewan Government Insurance on a timely and frequent basis and address commission invoice disputes.\n\nTSI obtains written client authority before accepting proposed settlement terms and applies client-approved settlement parameters where established. [60b9009a-f2a9-4a8d-9adf-294e12e2e624] For Saskatchewan Government Insurance, TSI will reconcile collections to account records, remit collected funds with supporting account-level detail, and investigate and resolve remittance discrepancies.\n\nProposed remittance schedule: [To confirm: proposed remittance frequency and timing].\n\nTSI will review disputed commission invoices against collection and remittance records, investigate differences, and communicate the resolution and any required correction to Saskatchewan Government Insurance.",
+      "claims": [
+        {
+          "claim_text": "TSI will remit all debt collected for Saskatchewan Government Insurance on a timely and frequent basis and address commission invoice disputes.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI obtains written client authority before accepting proposed settlement terms and applies client-approved settlement parameters where established.",
+          "source_ids": [
+            "60b9009a-f2a9-4a8d-9adf-294e12e2e624"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "For Saskatchewan Government Insurance, TSI will reconcile collections to account records, remit collected funds with supporting account-level detail, and investigate and resolve remittance discrepancies.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI will review disputed commission invoices against collection and remittance records, investigate differences, and communicate the resolution and any required correction to Saskatchewan Government Insurance.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.2,
+        "requirement_coverage": 0.75,
+        "freshness": 0.4,
+        "promise_risk": 0.5,
+        "overall": 0.4
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Treasury review of the remittance process and proposed schedule",
+        "Finance review of commission invoice dispute handling"
+      ],
+      "open_questions": [
+        "Confirm TSI’s remittance process, including reconciliation and supporting detail.",
+        "Confirm the proposed remittance frequency and timing.",
+        "Confirm TSI’s commission invoice dispute handling process."
+      ]
+    },
+    "failure": null
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "e6d236d6061a5a2b8c5d73499f1b2a29a590de9678fc6acd96be0cac19a9a594",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T17:23:45.839Z",
+  "cost_usd": 0.0195289,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI's hosting arrangement for your data is [To confirm: whether all data for this bid will be hosted in Canada and the hosting location]. TSI Canada limits access to client information to employees who need it to perform their duties. [cbe78870-e8a0-451e-b266-82ff6ee3e31b] TSI will apply this access control to your data under the confirmed hosting arrangement.",
+      "claims": [
+        {
+          "claim_text": "TSI's hosting arrangement for your data is [To confirm: whether all data for this bid will be hosted in Canada and the hosting location].",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI Canada limits access to client information to employees who need it to perform their duties.",
+          "source_ids": [
+            "cbe78870-e8a0-451e-b266-82ff6ee3e31b"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply this access control to your data under the confirmed hosting arrangement.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.2,
+        "requirement_coverage": 0.2,
+        "freshness": 0.3,
+        "promise_risk": 0.1,
+        "overall": 0.2
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm the proposed data-hosting arrangement and Canadian data residency."
+      ],
+      "open_questions": [
+        "Will all data for this bid be hosted in Canada, and what is the hosting location?"
+      ]
+    },
+    "failure": null
+  }
+}

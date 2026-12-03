@@ -1,0 +1,55 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "c87138dd860c2448f29528d866c47206f271ea88d43fc580927a1c5709aa7790",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T17:23:24.674Z",
+  "cost_usd": 0.019368899999999998,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will provide its information security policies, standards and specifications for SGI’s review against ISO 27002:2022 or a similar industry-recognized code of practice. TSI Canada’s security measures include policies, procedures, standards, and technical, physical and administrative controls.[33912714-61d9-4051-b2b3-311ac912f63c] TSI has a documented Authentication, Authorization, and IT Audit Policy governing access to systems and data.[9281c018-9216-40bc-92c6-03d41211f61d] TSI will apply these established controls to SGI’s information and provide the relevant documentation for review.",
+      "claims": [
+        {
+          "claim_text": "TSI will provide its information security policies, standards and specifications for SGI’s review against ISO 27002:2022 or a similar industry-recognized code of practice.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI Canada’s security measures include policies, procedures, standards, and technical, physical and administrative controls.",
+          "source_ids": [
+            "33912714-61d9-4051-b2b3-311ac912f63c"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI has a documented Authentication, Authorization, and IT Audit Policy governing access to systems and data.",
+          "source_ids": [
+            "9281c018-9216-40bc-92c6-03d41211f61d"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply these established controls to SGI’s information and provide the relevant documentation for review.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.85,
+        "requirement_coverage": 0.8,
+        "freshness": 0.5,
+        "promise_risk": 0.2,
+        "overall": 0.75
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Information security review of the policies, standards and specifications before submission to SGI."
+      ],
+      "open_questions": [
+        "Confirm whether TSI’s policies, standards and specifications are mapped to ISO 27002:2022 or identify the equivalent industry-recognized code of practice used."
+      ]
+    },
+    "failure": null
+  }
+}

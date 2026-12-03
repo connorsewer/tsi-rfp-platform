@@ -13,7 +13,15 @@ Cite supplied source_reference_ids wherever the input carries them. The JSON tas
 Return status cannot_complete_safely only when the input is empty, when the task cannot be done without inventing a TSI fact, or when the sources contradict each other beyond repair. Missing citations, unapproved policy values, or unknown capacity are reasons to flag and qualify inside the result, not to decline.
 Output valid JSON only, conforming to the declared schema or task wrapper.`;
 
-export function systemPrompt(opts: { purpose: string; required: string[]; prohibited: string[] }): string {
+/**
+ * D-595. The drafting task's version of the block's source rule: TSI facts still come only from the sources, but how TSI
+ * applies its practice to the buyer's requirement is the drafter's to write (`draft/drafting-rule.ts`). Every reading
+ * task keeps the strict block.
+ */
+const DRAFTING_SOURCE_RULE = "Take every TSI fact from the supplied sources; never invent one. How TSI applies its practice to the buyer's requirement is yours to write, as the required behavior says.";
+const STRICT_SOURCE_RULE = "Use only supplied sources. Never invent a missing TSI fact.";
+
+export function systemPrompt(opts: { purpose: string; required: string[]; prohibited: string[]; drafting?: true }): string {
   return [
     opts.purpose,
     "",
@@ -23,7 +31,7 @@ export function systemPrompt(opts: { purpose: string; required: string[]; prohib
     "Prohibited:",
     ...opts.prohibited.map((p) => `- ${p}`),
     "",
-    SHARED_INSTRUCTION_BLOCK,
+    opts.drafting ? SHARED_INSTRUCTION_BLOCK.replace(STRICT_SOURCE_RULE, DRAFTING_SOURCE_RULE) : SHARED_INSTRUCTION_BLOCK,
   ].join("\n");
 }
 

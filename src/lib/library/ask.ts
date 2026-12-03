@@ -11,6 +11,8 @@ import type { RetrieveGateway } from "@/lib/retrieve/retrieve";
 import { sourceNotes } from "@/lib/draft/source-notes";
 import { frozenSlice, sourceStanding } from "@/lib/draft/sources";
 import { bracketMarkers } from "@/lib/draft/sentences";
+import { readCertificationSet } from "@/lib/governance/certifications-fact";
+import { draftingRuleLines } from "@/lib/draft/drafting-rule";
 
 /**
  * D-065. Search and ask: a question in plain words, answered from the library the
@@ -107,6 +109,7 @@ export async function composeAnswer(db: Db, gateway: Pick<AiGateway, "generate">
       parent_context: null,
       retrieved_sources: ordered.map((r) => ({ source_object_type: "content_item", source_object_id: r.content_item_id, text: frozenSlice({ title: r.title, body: r.content_text_or_reference }, question) })),
       format_constraints: "A short answer a writer can adapt: plain sentences, no headings.",
+      drafting_rule: draftingRuleLines(readCertificationSet(db)),
       source_standing: sourceStanding(ordered, new Set(), sourceNotes(db, ordered.map((r) => r.content_item_id))),
     },
     { rfp_id: null, correlation_id, source_reference_ids: ordered.map((r) => r.content_item_id), ...(spend_owner ? { spend_owner, via: "button" as const } : {}) },

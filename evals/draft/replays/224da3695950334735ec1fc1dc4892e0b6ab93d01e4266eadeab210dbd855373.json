@@ -1,0 +1,62 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "224da3695950334735ec1fc1dc4892e0b6ab93d01e4266eadeab210dbd855373",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T17:24:31.796Z",
+  "cost_usd": 0.0159814,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will report all eligible debt to credit reporting agencies for Saskatchewan Government Insurance and manage the reporting process, updates and delisting. TSI combines its collection best practices with each client’s requirements. [8ee19888-2b3e-4b2b-943e-f29acbd95d7f] TSI limits access to customer information to associates who need it. [bab5c30e-7767-41ed-9eea-0ed00a0f0b84] For SGI, TSI will verify reporting eligibility before submission, report eligible accounts to [To confirm: credit reporting agencies used for SGI], and update reported information [To confirm: credit reporting update frequency]. TSI will correct or delist reported debt when an account’s status or eligibility requires it.",
+      "claims": [
+        {
+          "claim_text": "TSI will report all eligible debt to credit reporting agencies for Saskatchewan Government Insurance and manage the reporting process, updates and delisting.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI combines its collection best practices with each client’s requirements.",
+          "source_ids": [
+            "8ee19888-2b3e-4b2b-943e-f29acbd95d7f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI limits access to customer information to associates who need it.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "For SGI, TSI will verify reporting eligibility before submission, report eligible accounts to [To confirm: credit reporting agencies used for SGI], and update reported information [To confirm: credit reporting update frequency].",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI will correct or delist reported debt when an account’s status or eligibility requires it.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.25,
+        "requirement_coverage": 0.85,
+        "freshness": 0.3,
+        "promise_risk": 0.7,
+        "overall": 0.35
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm TSI’s credit reporting and delisting workflow for SGI before submission."
+      ],
+      "open_questions": [
+        "Which credit reporting agencies will TSI use for SGI?",
+        "What is TSI’s credit reporting update frequency for SGI?",
+        "What is TSI’s standard process for determining eligibility, submitting updates and delisting reported debt?"
+      ]
+    },
+    "failure": null
+  }
+}

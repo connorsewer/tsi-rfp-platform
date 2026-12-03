@@ -1,0 +1,53 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "8b1d398a855e158cc2546c9fb47a33fc413d66ab28d7281e2f0e52620e3300df",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T17:24:59.539Z",
+  "cost_usd": 0.015256400000000002,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will conduct collection activities for Saskatchewan Government Insurance in accordance with applicable federal, provincial and local laws, regulations, ordinances, statutes and regulatory body decisions in every jurisdiction where it performs the work. TSI develops an individual work plan and collection process for each Canadian client based on that client’s requirements and portfolio. [450ee2d1-5902-411d-857e-193a5c8ec52f] TSI’s collection procedures comply with applicable regulations, and TSI retains debtor correspondence, financial transactions and other pertinent account documentation. [993272ea-1d07-4022-9ba1-a603e8142e79] TSI will incorporate the requirements applicable to SGI’s collection activities into its client work plan and use the retained account documentation to support compliance oversight.",
+      "claims": [
+        {
+          "claim_text": "TSI will conduct collection activities for Saskatchewan Government Insurance in accordance with applicable federal, provincial and local laws, regulations, ordinances, statutes and regulatory body decisions in every jurisdiction where it performs the work.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI develops an individual work plan and collection process for each Canadian client based on that client’s requirements and portfolio.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI’s collection procedures comply with applicable regulations, and TSI retains debtor correspondence, financial transactions and other pertinent account documentation.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will incorporate the requirements applicable to SGI’s collection activities into its client work plan and use the retained account documentation to support compliance oversight.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.82,
+        "requirement_coverage": 0.91,
+        "freshness": 0.65,
+        "promise_risk": 0.18,
+        "overall": 0.79
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Canadian regulatory compliance review"
+      ],
+      "open_questions": []
+    },
+    "failure": null
+  }
+}
