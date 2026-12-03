@@ -71,6 +71,24 @@ export function answerSlotFor(sources: SlotSource[], label: string | null, sheet
   return null;
 }
 
+/** A slot with these marks in place of its own, or with none. */
+export function withMarks(slot: AnswerSlot, marks: AnswerSlot["marks"] | null): AnswerSlot {
+  const { marks: _old, ...rest } = slot;
+  return marks ? { ...rest, marks } : rest;
+}
+
+/**
+ * D-593: the buyer's mark cells for the row of an answer cell a person chose (D-561), from this read of the sheet.
+ * The marks are the buyer's columns, not part of the person's choice, so a hand-set cell gains them as a read one does.
+ * Null when the cell is not in a questionnaire's answer column, or its row has no marks.
+ */
+export function marksForCell(sheets: SheetReading, sheet: string, cell: string): AnswerSlot["marks"] | null {
+  const at = /^[A-Z]+(\d+)$/.exec(cell);
+  if (!at) return null;
+  const slot = answerSlotFor([{ locator: `${sheet} row ${at[1]}` }], null, { layouts: sheets.layouts, forms: [] }, null);
+  return slot?.sheet === sheet && slot.cell === cell ? (slot.marks ?? null) : null;
+}
+
 /**
  * The sheet and row a passage names: its anchor when it has one, else its locator ("Mandatory Requirements row 12";
  * the sheet is everything before " row N"). A bare "row 12" names no sheet (null).
