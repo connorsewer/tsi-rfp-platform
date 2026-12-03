@@ -10,7 +10,8 @@ import type { Principal } from "@/lib/actions/principal";
 import { SHEET_MARK_ACTIONS } from "./sheet-mark-actions";
 import { openDb, type Db } from "@/lib/domain/db";
 import { package_items, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { markColumns, sheetLayout } from "@/lib/ingest/text/xlsx";
+import { listMarkWords, markColumns, questionnaireLayoutForFile, sheetLayout } from "@/lib/ingest/text/xlsx";
+import { COMPLIANCE_LIST, complianceListWorkbook } from "@/lib/ingest/__fixtures__/compliance-list";
 import { answerDetail } from "@/lib/write/answers";
 import { njngLikeWorkbook } from "./__fixtures__/njng-like";
 import { REQUIREMENT_TABS, requirementTabsWorkbook } from "@/lib/ingest/__fixtures__/requirement-tabs";
@@ -300,5 +301,77 @@ describe("a sheet with two marks, Meets and Does Not Meet (D-562)", () => {
     const said = JSON.stringify(read);
     expect(said).toContain('"spreadsheet_mark":{"mark":"fully","choices":[{"mark":"no","column":');
     expect(said).toContain("Meets Qualification");
+  });
+});
+
+describe("a mark in one cell, chosen from the buyer's dropdown list (D-593)", () => {
+  const WRITER: Principal = { person_id: "p-writer", actor_id: "writer.one", role: "writer", via: "button", correlation_id: "c-2" };
+  const ONE = { fully: "C7", partial: "C7", no: "C7", one_cell: true as const, words: { fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" } };
+
+  it("reads a column whose list holds the marks as the row's mark, in the buyer's words, and never as a Yes or No column", async () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "sheet-marks-list-")), "Vendor Questions.xlsx");
+    dirs.push(path.dirname(file));
+    fs.writeFileSync(file, await complianceListWorkbook());
+    const layouts = await questionnaireLayoutForFile(file);
+    for (const name of [COMPLIANCE_LIST.answers, COMPLIANCE_LIST.services]) {
+      const l = layouts.find((x) => x.sheet === name)!;
+      expect([l.header_row, l.question_column_letter, l.answer_column_letter, l.yes_no_column]).toEqual([5, "B", "D", null]);
+      expect(l.mark_columns).toEqual({ fully: "C", partial: "C", no: "C", one_cell: true, words: { fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" } });
+      expect(l.field_columns).toEqual([]);
+    }
+  });
+
+  it("finds no mark in a list that is not the marks", () => {
+    expect(listMarkWords(["Fully Compliant", "Partially Compliant", "Non-Compliant"])).toEqual({ fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" });
+    // A plain Yes and No list stays the short Yes or No column.
+    expect(listMarkWords(["Yes", "No"])).toBeNull();
+    expect(listMarkWords(["Yes", "No", "Partial"])).toBeNull();
+    expect(listMarkWords(["Meets", "Does Not Meet"])).toEqual({ fully: "Meets", no: "Does Not Meet" });
+    // A word Signet cannot name as a mark, two words for one mark, or no "no" mark: not marks.
+    expect(listMarkWords(["Fully Compliant", "Non-Compliant", "Not Applicable"])).toBeNull();
+    expect(listMarkWords(["Compliant", "Fully Compliant", "Non-Compliant"])).toBeNull();
+    expect(listMarkWords(["Fully Compliant", "Partially Compliant"])).toBeNull();
+    expect(listMarkWords(["Monthly", "Quarterly", "Yearly"])).toBeNull();
+  });
+
+  it("offers the marks in the buyer's list order and words", () => {
+    expect(markChoices(ONE)).toEqual([
+      { value: "fully", label: "Fully Compliant" },
+      { value: "partial", label: "Partially Compliant" },
+      { value: "no", label: "Non-Compliant" },
+    ]);
+  });
+
+  it("writes the buyer's word in the one cell, keeps the dropdown, and leaves every other cell as the buyer sent it", async () => {
+    const bytes = await complianceListWorkbook();
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sheet-marks-list-fill-"));
+    dirs.push(dir);
+    const file = path.join(dir, "Vendor Questions.xlsx");
+    fs.writeFileSync(file, bytes);
+    const checksum = sha(bytes);
+    const db: Db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "One cell", issuer_name: "Sample Health", lifecycle_state: "drafting", support_tier: "white_glove" }).returning().get();
+    dirs.push(exportDir(rfp.rfp_id));
+    const item = db.insert(package_items).values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename: "Vendor Questions.xlsx", normalized_display_name: "Vendor Questions", document_type: "questionnaire", captured_by: "test", storage_reference: file, checksum }).returning().get();
+    const r = db
+      .insert(requirements)
+      .values({ rfp_id: rfp.rfp_id, ordinal: 0, category: "general", response_type: "yes_no", requirement_text: "Confirm that you have read the terms of this request.", normalized_requirement: "confirm that you have read the terms of this request.", source_label: "0.01", answer_slot: { sheet: COMPLIANCE_LIST.answers, cell: "D7", checksum, marks: ONE } })
+      .returning()
+      .get();
+    db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, response_text: "Yes, we have read the terms.", status: "approved" }).run();
+    expect(setSheetMark(db, WRITER, { rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, mark: "partial" })).toEqual({ ok: true, message: "0.01 is marked Partially Compliant in the buyer's spreadsheet." });
+    expect(SHEET_MARK_ACTIONS.sheet_mark.preview!({ rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, mark: "fully" }, { db } as never)).toMatchObject({ says: expect.stringContaining('says "Fully Compliant" in that cell') });
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
+    const at = await cellsOf(fill.path);
+    // The Yes from the answer never lands on the mark's cell: the cell holds the buyer's word.
+    expect(["C7", "D7", "C8"].map((c) => at(COMPLIANCE_LIST.answers, c))).toEqual(["Partially Compliant", "Yes, we have read the terms.", ""]);
+    expect(fill.written.map((w) => `${w.cell}:${w.read_back}`)).toEqual(["D7:Yes, we have read the terms.", "C7:Partially Compliant"]);
+    const out = new ExcelJS.Workbook();
+    await out.xlsx.readFile(fill.path);
+    expect(out.getWorksheet(COMPLIANCE_LIST.answers)!.getCell("C7").dataValidation).toMatchObject({ type: "list", formulae: [`"${COMPLIANCE_LIST.words.join(",")}"`] });
+    // Ask reads the marks under the buyer's words.
+    const said = JSON.stringify(await readView(db, WRITER, `/rfps/${rfp.rfp_id}/drafting?requirement=${r.requirement_id}`, VIEWS));
+    expect(said).toContain('"spreadsheet_mark":{"mark":"partial","choices":[{"mark":"fully","column":');
+    expect(said).toContain("Partially Compliant");
   });
 });

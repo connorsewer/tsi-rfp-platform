@@ -227,6 +227,8 @@ export async function fillQuestionnaire(
     if (!column || !short) continue;
     const row = sheet.getCell(slot.cell).row;
     const shortCell = `${columnLetter(column)}${row}`;
+    // D-593: a mark's cell holds the person's mark, never the answer's first word.
+    if (slot.marks && [slot.marks.partial, slot.marks.fully, slot.marks.no].includes(shortCell)) continue;
     writes.push({ sheet: slot.sheet, cell: shortCell, text: short, optional: true });
     workingCells.push({ requirement_id: requirement.requirement_id, version: answer.version, sheet: slot.sheet, cell: shortCell, short: true });
     written.push({

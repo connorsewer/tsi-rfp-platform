@@ -5,9 +5,9 @@ import type { Db } from "@/lib/domain/db";
 import { requirements } from "@/lib/domain/schema";
 import { rowNamer } from "@/lib/extract/row-name";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
-import { COST_WORDS, costLabel, costWords, MARK_WORDS, markWord, SHEET_MARKS, type SheetMark, type SlotMarks } from "./sheet-mark-words";
+import { COST_WORDS, costLabel, costWords, MARK_WORDS, markInFile, markWord, SHEET_MARKS, type SheetMark, type SlotMarks } from "./sheet-mark-words";
 
-export { costLabel, MARK_WORDS, markWord, SHEET_MARKS, type SheetMark };
+export { costLabel, MARK_WORDS, markInFile, markWord, SHEET_MARKS, type SheetMark };
 
 /**
  * D-451. The X marks a buyer's spreadsheet asks for beside each answer (NJNG Appendix 1: YES (PARTIAL),
@@ -100,12 +100,18 @@ export function setSheetCost(db: Db, principal: Principal, input: { rfp_id: stri
 }
 
 
-/** The X cells to write for one row: an X in the chosen column and in cost when Yes; the other cells empty. Nothing for a row with no mark and no cost. */
+/** The mark cells to write for one row: an X in the chosen column (or its word in a one-cell mark) and in cost when Yes; the other cells empty. Nothing for a row with no mark and no cost. */
 export function markWrites(r: Pick<Requirement, "answer_slot" | "sheet_mark" | "sheet_cost" | "status">): Array<{ cell: string; text: string }> {
   const m = marksOf(r);
   if (!m) return [];
   const out: Array<{ cell: string; text: string }> = [];
-  if (r.sheet_mark) for (const k of SHEET_MARKS) { const cell = m[k]; if (cell) out.push({ cell, text: k === r.sheet_mark ? "X" : "" }); }
+  // D-593: a one-cell mark takes the chosen word from the buyer's own list, so the cell's dropdown still accepts it.
+  // A mark the list no longer has (the file was read again) writes nothing: Export counts the row as unmarked.
+  if (r.sheet_mark && m.one_cell) {
+    const cell = m[r.sheet_mark];
+    if (cell) out.push({ cell, text: markWord(m, r.sheet_mark) });
+  }
+  else if (r.sheet_mark) for (const k of SHEET_MARKS) { const cell = m[k]; if (cell) out.push({ cell, text: k === r.sheet_mark ? "X" : "" }); }
   // An empty Additional cost writes nothing to the cell: the buyer's file keeps what it had there.
   if (m.cost && r.sheet_cost !== null) out.push({ cell: m.cost, text: r.sheet_cost ? "X" : "" });
   return out;
