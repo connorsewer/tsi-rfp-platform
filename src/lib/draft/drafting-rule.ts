@@ -44,8 +44,13 @@ export function applicationSentences(sentences: readonly string[], claims: Reado
   const applied = claims.filter((c) => c.support_class === APPLICATION).map((c) => wordsOf(c.claim_text)).filter((w) => w.size);
   const out = new Set<string>();
   for (const sentence of sentences) {
+    // A figure is a hard fact whatever the drafter called the sentence.
+    if (/\d/.test(sentence)) continue;
     const words = wordsOf(sentence);
-    if (applied.some((claim) => [...claim].filter((w) => words.has(w)).length >= claim.size * 0.8)) out.add(sentence);
+    if (!words.size) continue;
+    // Both ways: a longer sentence that only contains the claim's words is not the claim.
+    const same = (claim: Set<string>) => [...claim].filter((w) => words.has(w)).length >= claim.size * 0.8 && [...words].filter((w) => claim.has(w)).length >= words.size * 0.8;
+    if (applied.some(same)) out.add(sentence);
   }
   return out;
 }

@@ -94,7 +94,8 @@ export interface ContentRetrievalAndResponseDraftInput {
    * D-595. The drafting rule's lines (`draft/drafting-rule.ts`): the three sentence classes, the answer's shape and
    * each certification's wording from Facts. Built by the app, never from buyer text.
    */
-  drafting_rule: string[];
+  /** D-595: a bid draft's rule (`draft/drafting-rule.ts`). Absent, as for the library's own answer, every sentence keeps to the sources. */
+  drafting_rule?: string[];
 }
 
 export type ResponseDraftOutputT = z.infer<typeof ResponseDraftOutput>;
@@ -109,11 +110,11 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
   buildPrompt(input) {
     return {
       system: systemPrompt({
-        drafting: true,
+        ...(input.drafting_rule ? { drafting: true as const } : {}),
         purpose: "Draft one response item that answers the requirement below for the bidder: TSI's practice from the retrieved sources, applied to this buyer's requirement.",
         required: [
           "Answer every part of the requirement.",
-          ...input.drafting_rule,
+          ...(input.drafting_rule ?? []),
           "Open with a lead-in sentence that answers the requirement directly, in the buyer's terms, before any detail. With part headings, the lead-in comes first, above the first heading. A lead-in followed by plain paragraphs is for a requirement with one ask. Where part_headings is set and the requirement asks for several things, the parts after the lead-in each still take their own heading, because evaluators score each ask and must find it.",
           "Where the requirement is a contract term to accept (payment, invoicing, notice or other legal terms), answer with a plain acceptance in the requirement's own words and add nothing. Where it states a service the supplier will provide, confirm it and then describe how TSI provides it, with the detail the retrieved sources hold.",
           "Never name a trade name, former company name, predecessor company or past owner of the bidder, even where the requirement asks for them or a source gives them. Where the requirement asks for them, state the bidder's current legal name only.",

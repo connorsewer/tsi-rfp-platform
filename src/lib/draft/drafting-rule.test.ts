@@ -32,4 +32,12 @@ describe("the drafting rule (D-595)", () => {
     expect([...applicationSentences(sentences, claims)]).toEqual([sentences[0]]);
     expect(applicationSentences(["Accounts are worked monthly."], claims).size).toBe(0);
   });
+
+  it("never takes the drafter's word for a sentence that says more than its claim, or names a figure (builder review)", () => {
+    const claims = [{ claim_text: "TSI will support the client.", support_class: APPLICATION }];
+    expect(applicationSentences(["TSI will support the client."], claims).size).toBe(1);
+    expect(applicationSentences(["TSI will support the client with dedicated agents offshore in Manila."], claims).size).toBe(0);
+    const figure = [{ claim_text: "TSI will support the client with 40 agents.", support_class: APPLICATION }];
+    expect(applicationSentences(["TSI will support the client with 40 agents."], figure).size).toBe(0);
+  });
 });

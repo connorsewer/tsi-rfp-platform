@@ -14,7 +14,7 @@ import { MAX_SENTENCES, answerSentences, bestPassage } from "./sentences";
 import { APPLICATION, applicationSentences } from "./drafting-rule";
 
 /** D-595: what a person reads under a sentence the drafter wrote as how TSI applies its practice to this buyer. */
-export const APPLICATION_NOTE = "How TSI will apply its practice to this buyer, written by the drafter with no source. It states no hard fact. Read it as TSI's commitment to the work.";
+export const APPLICATION_NOTE = "The drafter wrote this as how TSI will apply its practice to this buyer, with no source. Check that it names no figure, system, client or other hard fact before it goes out.";
 
 /**
  * WO-draft item 3. Every claim is read back against the sources it cites
@@ -173,7 +173,7 @@ export async function checkCitations(
     const mine = reads.filter((r) => r.sentence === sentence);
     const red = mine.find((r) => r.verdict === "red");
     const green = mine.filter((r) => r.verdict === "green");
-    if (applied.has(sentence) && !red && !green.length) {
+    if (applied.has(sentence) && !mine.length) {
       flags.push({ kind: "citation_check", verdict: "amber", claim_text: sentence, detail: APPLICATION_NOTE });
       claims.push({ claim_text: sentence, source_ids: [], support_class: APPLICATION });
       continue;
