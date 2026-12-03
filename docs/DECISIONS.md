@@ -3942,3 +3942,15 @@ Joana, CommonSpirit "Vendor Questions & Answers": column C "Compliance Code" has
   - **Bringing it back.** `readMarks` reads each row's mark cells where the copy wrote them, with `markIn` (the inverse of the write: one X, a lowercase x too, or a word on the buyer's list, in any case). A changed mark is offered, never set: the review page's "Marks in the file" card says what the file says and what Signet has (and when someone chose one in Signet after the copy was made), with Use this mark on each and Use all; each press is `sheet_mark` as that person, with Undo on its notice. A cell Signet cannot read as one mark, and a mark taken out in Excel, are listed under Other cells to read; Signet keeps the mark it has. A mark the file kept, or one Signet already has, brings nothing. Mark cells place no rows, and their words do not name a copy that lost its id. A mark cell of a row Signet did not read (removed, its marks changed on a read again) is said as typed outside.
   - **Said.** The count line adds "2 marks in the file differ from Signet's." on the page and on Ask's card. Ask uses a mark only through the always-human `sheet_mark` card, as before.
   - Type-only changes to `ExcelBackCounts` (`marks`, two listed kinds); no migration.
+
+## D-596 · 2026-12-03 · An answer may always say TSI aligns with a standard
+
+Connor, 2026-12-03 (Nikki call follow-up): take the training wheels off. When an RFP asks how TSI aligns with a standard, Signet says TSI is aligned with it and speaks to the controls TSI holds, even where Facts say TSI has no part in it (HITRUST). Amends D-014, D-050, D-086 and D-553 ("aligned is better left out", "HITRUST in any way is flagged").
+
+- **The check.** `certificationCheck` raises no flag when "aligns", "aligned", "alignment" or "supported by ... controls" sits right beside the mention (40 characters before, 30 after), for any standard TSI does not hold. A claim of holding it ("certified", "validated", "compliant", "accredited") is still blocked, as is a bare mention with no aligned wording ("TSI follows HITRUST"). The blocked flag now says what to write instead: "Say \"TSI aligns with X\" and name the controls TSI holds."
+- **Facts are read everywhere.** The set is now a required argument: approval (`approveRefusal`), a proposed change (`addedBlockedClaims`), a best guess (`gapProblem`), From RFPs (`openClaimFlags`), Library approval and the fact fix all read the RFP's or entry's Facts (`certificationsForRfp`), never the shipped defaults.
+- **Approve clean.** An allowed "aligned" no longer gives an amber flag, so it no longer keeps a security answer out of Approve clean (D-530).
+- **Who owns Facts.** The writers (Nikki's team) own Facts and the Library. They confirm with experts outside Signet, so what they enter is what Signet works from.
+- **Not in this change.** The drafter is taught each standard's position with drafting v2 (D-595), and the one-press fix on a blocked claim is its own PR.
+- Never blocks a bid (D-545). No migration, schema or prompt change.
+

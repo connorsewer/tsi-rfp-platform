@@ -2,7 +2,7 @@ import type { Db } from "@/lib/domain/db";
 import { fact_certifications, facts_registry } from "@/lib/domain/schema";
 import { setFromFacts, setFromList, type CertificationSet } from "./certification-set";
 import { DEFAULT_CERTIFICATIONS } from "./certifications";
-import { effectiveFacts, REGISTRY_SUBJECT, rowsFor, type FactRow, type FactSubject } from "@/lib/facts/resolve";
+import { effectiveFacts, REGISTRY_SUBJECT, rowsFor, subjectOfRfp, type FactRow, type FactSubject } from "@/lib/facts/resolve";
 
 /**
  * The one place that says what the certification check reads (D-553). One fact per standard once
@@ -45,3 +45,6 @@ export function readCertificationRows(db: Db): CertificationRow[] {
 export function readCertificationSet(db: Db, subject: FactSubject = REGISTRY_SUBJECT): CertificationSet {
   return certificationSetOf(rowsFor(db, db.select().from(facts_registry).all(), subject), readCertificationRows(db));
 }
+
+/** D-596: the set an RFP's answers are read against, for every check on an answer (approve, a change, a best guess). */
+export const certificationsForRfp = (db: Db, rfp_id: string | null | undefined): CertificationSet => readCertificationSet(db, subjectOfRfp(db, rfp_id));

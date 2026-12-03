@@ -6,6 +6,10 @@ import { previewFactWording } from "@/lib/library/fact-wording";
 import type { FactRow } from "@/lib/facts/resolve";
 import { certificationCheck } from "./certifications";
 import { certificationsFact, CERTIFICATIONS_LABEL, readCertificationSet } from "./certifications-fact";
+import { DEFAULT_CERTIFICATIONS } from "@/lib/governance/certifications";
+
+/** The shipped Facts set: HITRUST not held, ISO 27001 aligned. */
+const D = DEFAULT_CERTIFICATIONS;
 
 const row = (fact_id: string, source: string, value_text: string, label = CERTIFICATIONS_LABEL): FactRow =>
   ({ fact_id, label, value_text, value_number: null, unit: null, source, governance: "approved", as_of: null, note: null }) as FactRow;
@@ -28,7 +32,7 @@ describe("the one reader, read from a database", () => {
   it("with no certifications fact, the check falls back to its own default list, as before", () => {
     const db = openDb(":memory:");
     const text = "TSI is HITRUST certified and holds PCI DSS 3.2.";
-    expect(certificationCheck(text, readCertificationSet(db))).toEqual(certificationCheck(text));
+    expect(certificationCheck(text, readCertificationSet(db))).toEqual(certificationCheck(text, D));
   });
 
   it("fix wording reads the overlay's row over the KB's, as the check does", () => {

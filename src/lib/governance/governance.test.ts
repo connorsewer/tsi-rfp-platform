@@ -14,6 +14,10 @@ import { trustFlags } from "./trust";
 import { promiseCheck } from "./promises";
 import { riskScore, runGovernance } from "./run";
 import { registryOverlayView } from "./registry";
+import { DEFAULT_CERTIFICATIONS } from "@/lib/governance/certifications";
+
+/** The shipped Facts set: HITRUST not held, ISO 27001 aligned. */
+const D = DEFAULT_CERTIFICATIONS;
 
 /** Judge stub: fixed choices by option text, fixed probability for `noul`. */
 function stubGateway(script: { choices?: string[]; probabilities?: number[]; throws?: boolean; confidence?: number } = {}): AiGateway & { questions: JudgeQuestion[][] } {
@@ -182,22 +186,22 @@ describe("numberCheck", () => {
 
 describe("certificationCheck", () => {
   it("flags the retired SSAE 16 and SAS 70 audit standards for Compliance (D-085)", () => {
-    const flags = certificationCheck("Our SSAE 16 Type II and SAS-70 audits are current.");
+    const flags = certificationCheck("Our SSAE 16 Type II and SAS-70 audits are current.", D);
     expect(flags.filter((f) => f.verdict === "amber" && /SSAE 18/.test(f.detail)).map((f) => f.claim_text)).toEqual(["SSAE 16", "SAS-70"]);
-    expect(certificationCheck("We provide a SOC 1 Type II report under SSAE 18.").some((f) => /SSAE 18 in 2017/.test(f.detail))).toBe(false);
+    expect(certificationCheck("We provide a SOC 1 Type II report under SSAE 18.", D).some((f) => /SSAE 18 in 2017/.test(f.detail))).toBe(false);
   });
 
   it("blocks every D3 variant", () => {
     const text = "TSI is HITRUST certified, HITRUST-certified, holds HITRUST CSF certification, is ISO 27001 certified and ISO/IEC 27001 certified.";
-    const blocked = certificationCheck(text).filter((f) => f.verdict === "blocked");
+    const blocked = certificationCheck(text, D).filter((f) => f.verdict === "blocked");
     expect(blocked).toHaveLength(5);
     expect(blocked.every((f) => f.kind === "d3_certification")).toBe(true);
-    expect(blocked.find((f) => /hitrust/i.test(f.claim_text))!.detail).toContain("TSI has no HITRUST. Remove this mention.");
-    expect(blocked.find((f) => /iso/i.test(f.claim_text))!.detail).toContain("TSI does not hold ISO 27001. Remove this claim.");
+    expect(blocked.find((f) => /hitrust/i.test(f.claim_text))!.detail).toContain('TSI does not hold HITRUST. Say "TSI aligns with HITRUST" and name the controls TSI holds.');
+    expect(blocked.find((f) => /iso/i.test(f.claim_text))!.detail).toContain('TSI does not hold ISO 27001. Say "TSI aligns with ISO 27001"');
   });
 
-  it("blocks any HITRUST token and any ISO 27001 mention not described as aligned", () => {
-    const blocked = (text: string) => certificationCheck(text).filter((f) => f.verdict === "blocked");
+  it("blocks any HITRUST or ISO 27001 claim, and any mention not described as aligned", () => {
+    const blocked = (text: string) => certificationCheck(text, D).filter((f) => f.verdict === "blocked");
     for (const text of [
       "TSI holds HITRUST CSF r2 certification.",
       "TSI has HITRUST r2 validated status.",
@@ -208,14 +212,15 @@ describe("certificationCheck", () => {
       expect(blocked(text), text).toHaveLength(1);
     }
     expect(blocked("TSI's controls are aligned with ISO 27001.")).toEqual([]);
-    // TSI has no HITRUST, so "aligned" never excuses a HITRUST mention.
-    expect(blocked("TSI's controls are HITRUST aligned.")).toHaveLength(1);
+    // D-596: "aligned" is allowed for HITRUST too, though TSI has no part in it; a claim of holding it is not.
+    expect(blocked("TSI's controls are HITRUST aligned.")).toEqual([]);
     expect(blocked("TSI is HITRUST certified and aligned.")).toHaveLength(1);
+    expect(blocked("TSI follows HITRUST.")).toHaveLength(1);
     expect(blocked("Our program shows alignment with ISO/IEC 27001. We are ISO 27001 certified.")).toHaveLength(1);
   });
 
   it("catches the claims the adversarial review got past it (D-050)", () => {
-    const worst = (text: string) => certificationCheck(text).map((f) => f.verdict);
+    const worst = (text: string) => certificationCheck(text, D).map((f) => f.verdict);
     // HITRUST however it is spelled, and ISO 27001 certified beside an unrelated "aligned".
     expect(worst("TSI is Hi Trust certified.")).toContain("blocked");
     expect(worst("TSI holds H-I-T-R-U-S-T.")).toContain("blocked");
@@ -236,25 +241,29 @@ describe("certificationCheck", () => {
     }
   });
 
-  it("is amber for \"ISO 27001 aligned\": allowed, but TSI is not certified and it is better left out", () => {
-    for (const text of ["TSI's controls are aligned with ISO 27001.", "TSI is ISO 27001 aligned."]) {
-      const flags = certificationCheck(text);
-      expect(flags.map((f) => f.verdict), text).toEqual(["amber"]);
-      expect(flags[0].detail).toContain("better left out");
+  it("D-596: allows saying TSI aligns with a standard it does not hold, with no flag, so Approve clean takes it", () => {
+    for (const text of [
+      "TSI's controls are aligned with ISO 27001.",
+      "TSI is ISO 27001 aligned.",
+      "TSI aligns with HITRUST and supports it with SOC 2 Type II controls.",
+      "TSI is HITRUST aligned.",
+      "Our controls are aligned with HITRUST CSF.",
+      "Our program is in alignment with HITRUST.",
+      "Our security program is supported by ISO 27001-aligned controls.",
+      "Our security program is supported by HITRUST controls.",
+    ]) {
+      expect(certificationCheck(text, D), text).toEqual([]);
     }
   });
 
-  it("blocks HITRUST even when called aligned: TSI has no HITRUST", () => {
-    for (const text of ["TSI is HITRUST aligned.", "Our controls are aligned with HITRUST CSF.", "TSI follows HITRUST."]) {
-      const flags = certificationCheck(text);
-      expect(flags.map((f) => f.verdict), text).toEqual(["blocked"]);
-      expect(flags[0].detail).toContain("TSI has no HITRUST. Remove this mention.");
+  it("D-596: still blocks a claim of holding it, however it sits beside \"aligned\"", () => {
+    for (const text of ["TSI is HITRUST certified.", "TSI holds HITRUST r2 validated status.", "TSI is ISO 27001 certified and aligned.", "TSI follows HITRUST.", "We are aligned with NIST. TSI is HITRUST certified."]) {
+      expect(certificationCheck(text, D).map((f) => f.verdict), text).toContain("blocked");
     }
   });
 
-  it("follows the fact: a HITRUST position of aligned makes \"HITRUST aligned\" amber again", () => {
-    const flags = certificationCheck("TSI is HITRUST aligned.", setFromList("HITRUST aligned, ISO 27001 aligned"));
-    expect(flags.map((f) => f.verdict)).toEqual(["amber"]);
+  it("follows the fact: a held standard is no longer blocked, and aligned stays allowed whatever the position", () => {
+    expect(certificationCheck("TSI is HITRUST aligned.", setFromList("HITRUST aligned, ISO 27001 aligned"))).toEqual([]);
     expect(certificationCheck("TSI is HITRUST certified.", setFromList("HITRUST aligned")).map((f) => f.verdict)).toEqual(["blocked"]);
   });
 
@@ -263,7 +272,7 @@ describe("certificationCheck", () => {
       "TSI is HIPAA compliant and holds a SOC 2 Type II report.",
       "TSI complies with PCI DSS 4.0 and FISMA.",
     ]) {
-      expect(certificationCheck(text), text).toEqual([]);
+      expect(certificationCheck(text, D), text).toEqual([]);
     }
     expect(certificationCheck("TSI is PCI DSS Level 1.", setFromList("PCI DSS 4.0 Level 1"))).toEqual([]);
   });
