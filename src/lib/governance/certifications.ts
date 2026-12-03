@@ -71,8 +71,12 @@ function allowedPhrasing(standard: Standard | null): string {
  * another standard, or further off in the sentence, never excuses a mention.
  */
 const ALIGNED_BEFORE = /\b(?:align(?:s|ed|ing)?|alignment)\s+(?:with|to)\s+(?:the\s+)?(?:[A-Za-z0-9/.:-]+(?:\s+[A-Za-z0-9/.:-]+){0,3}(?:\s*,\s*(?:and\s+|or\s+)?|\s+and\s+|\s+or\s+)(?:the\s+)?){0,6}$/i;
-const SUPPORTED_BEFORE = /\bsupported\s+by\s+(?:the\s+|our\s+|its\s+)?$/i;
-const CONTROLS_AFTER = /^(?:[\s-]+aligned)?[\s-]+controls\b/i;
+/** One standard in a list, a few words long ("SOC 2 Type II"), and what joins two of them (", ", ", and ", " or "). */
+const ITEM = String.raw`[A-Za-z0-9/.:-]+(?:\s+[A-Za-z0-9/.:-]+){0,3}`;
+const JOIN = String.raw`(?:\s*,\s*(?:and\s+|or\s+)?|\s+and\s+|\s+or\s+)`;
+/** "supported by [SOC 1, SOC 2 Type II, ] ISO 27001 [, PCI DSS and SSAE 18] controls": the mention may sit anywhere in the list. */
+const SUPPORTED_BEFORE = new RegExp(String.raw`\bsupported\s+by\s+(?:the\s+|our\s+|its\s+)?(?:${ITEM}${JOIN}(?:the\s+)?){0,6}$`, "i");
+const CONTROLS_AFTER = new RegExp(String.raw`^(?::\d{4})?(?:[\s-]+aligned)?(?:${JOIN}${ITEM}){0,6}[\s-]+controls\b`, "i");
 const ALIGNED_AFTER = /^[\s-]+aligned\b/i;
 /** A word right before the mention that says TSI holds it: "certified to HITRUST", "holds ISO 27001", "accredited by". */
 const HOLDING_BEFORE = /\b(?:certified|certification|accredited|accreditation|validated|validation|compliant|holds?|held|achieved|attained|earned|awarded)\s+(?:(?:to|by|in|with|for|under|the|a|an|its|our)\s+)*$/i;

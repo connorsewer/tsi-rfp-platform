@@ -253,6 +253,8 @@ describe("certificationCheck", () => {
       "Our security program is supported by HITRUST controls.",
       "TSI aligns with NIST CSF, ISO 27001 and HITRUST.",
       "TSI aligns with the HITRUST CSF.",
+      "The environment is supported by SOC 2 Type II, ISO 27001:2022, PCI DSS, and SSAE 18 controls.",
+      "Our program is supported by HITRUST, ISO 27001 and NIST controls.",
     ]) {
       expect(certificationCheck(text, D), text).toEqual([]);
     }
@@ -275,6 +277,8 @@ describe("certificationCheck", () => {
       "TSI is accredited to ISO 27001 aligned controls.",
       "TSI aligns with NIST and is certified to HITRUST.",
       "Our program is supported by strong controls and HITRUST.",
+      "Our program is supported by SOC 2 and HITRUST certification.",
+      "Our program is supported by SOC 2, and TSI holds ISO 27001 controls.",
     ]) {
       expect(certificationCheck(text, D).map((f) => f.verdict), text).toContain("blocked");
     }
