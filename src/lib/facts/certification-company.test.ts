@@ -13,6 +13,7 @@ import { certificationOf } from "./certification";
 import { setCompanyValue, undoCompanyValue } from "./company-value";
 import { deleteFact, undoFactDelete } from "./delete";
 import { REGISTRY_SUBJECT, type FactSubject } from "./resolve";
+import { factValues, removeFactValue } from "./fact-home";
 
 let n = 0;
 const as = (actor_id: string): Principal => ({ person_id: actor_id, actor_id, role: "writer", via: "button", correlation_id: `c-${++n}` });
@@ -139,6 +140,16 @@ describe("D-602 a U.S. set and a TSI Canada set of certifications", () => {
     expect(undoFactValue(db, as("writer.one"), { batch: us.batch }).ok).toBe(true);
     expect(certificationOf(db, r.fact_id)).toBeUndefined();
     expect(certificationOf(db, r.fact_id, "TSI_CANADA")).toMatchObject({ status: "held" });
+  });
+
+  it("a TSI Canada position shows in its set, not as a value that differs from the registry, and is not taken back from there", () => {
+    const db = seeded();
+    const r = setCompanyCertification(db, as("writer.one"), { company: "TSI_CANADA", standard: "soc_2", status: "held", version: null, valid_through: null, where: "Canada audit letter" });
+    expect(r.ok).toBe(true);
+    const fact_id = factOf(db, "soc_2");
+    expect(factValues(db).map((v) => v.fact_id)).not.toContain(fact_id);
+    expect(removeFactValue(db, { fact_id, scope: "entity", scope_id: "TSI_CANADA", actor_id: "writer.one" })).toMatchObject({ ok: false });
+    expect(certificationOf(db, fact_id, "TSI_CANADA")).toMatchObject({ status: "held" });
   });
 
   it("a TSI Canada bid naming FISMA, which only the U.S. set has, is flagged and never reads Held (Design MUST 2)", () => {

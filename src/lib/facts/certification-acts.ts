@@ -51,7 +51,7 @@ export function setCompanyCertification(
   const value = { company: input.company, value_text: certificationText(standard, fields, input.note), where: input.where, certification: { standard: standard.key, ...fields } };
   const fact_id = factForStandard(db, standard.key);
   if (fact_id) return setCompanyValue(db, principal, { fact_id, ...value });
-  const added = addFact(db, { label: standard.name, value_text: NOT_IN_US_SET, where: input.where, owner_id: null, actor_id: principal.actor_id });
+  const added = addFact(db, { label: standard.name, value_text: NOT_IN_US_SET, where: input.where, owner_id: null, actor_id: principal.actor_id, confirm: false });
   if (!added.ok || !added.fact_id) return { ok: false, message: added.message };
   const set = setCompanyValue(db, principal, { fact_id: added.fact_id, ...value });
   if (!set.ok) return set;
