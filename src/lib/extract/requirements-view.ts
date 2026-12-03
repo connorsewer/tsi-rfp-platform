@@ -292,8 +292,6 @@ export interface RequirementsData {
   coverage: { counts: Record<CoverageLevel, number>; unchecked: number; at: string | null; running: boolean } | null;
 }
 
-const NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
-
 import { destinations, leavesWord, saidCount, toConfirm, waitingCount, type Destination } from "./destinations";
 import { headingPrints, type HeadingPrintView } from "./heading-print";
 import { printsQuestion, questionPrintSetters } from "./question-print";
@@ -529,9 +527,8 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   }),
   );
 
-  // Design plan: labels in natural order, so 1.2 comes before 1.10. Extraction order breaks ties.
-  // D-174: once the RFP has headings, the list reads in the RFP's own order so each row sits under its heading.
-  if (!reqs.some(isHeading)) rows.sort((a, b) => NATURAL.compare(a.label, b.label));
+  // D-429: the list reads the stored order on every RFP, as the Word response, Draft and Move do, so a row a
+  // person splits, adds or moves sits where they put it. (It sorted RFPs with no headings by label before.)
 
   const copies = s.part("form_copies", () => formCopies(db, rfp_id));
   const works = s.part("form_work", () => formWorkViews(db, rfp_id));

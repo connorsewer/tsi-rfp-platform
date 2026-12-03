@@ -1,0 +1,77 @@
+{
+ "key": "6bfebb9f26caaf825f99287e2ba1eb25",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cd60d7ec026993f006b1090d7cacc87d18741c0a0e30e9061",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd60d7ec026993f006b1090d7cacc87d18741c0a0e30e9061",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cd60d7ec026993f006b1090d7cacc87d18741c0a0e30e9061",
+   "delta": "Addendum 2 makes four changes:\n\n- Buyer questions now close on October 9, 2026, at 2:00 PM Saskatchewan time. [[⟨id:8⟩]]\n- Requirement 1.02 now requires proof of a Saskatchewan collection agency licence **with the proposal**, rather than on award. [[⟨id:9⟩]]\n- The proposal must describe how TSI would collect from debtors who have moved outside Canada. [[⟨id:10⟩]]\n- Each Appendix E answer is limited to 2,000 characters. [[⟨id:11⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cd60d7ec026993f006b1090d7cacc87d18741c0a0e30e9061",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd60d7ec026993f006b1090d7cacc87d18741c0a0e30e9061",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7754,
+     "noCache": 3,
+     "cacheRead": 7213,
+     "cacheWrite": 538
+    },
+    "outputTokens": {
+     "total": 195,
+     "text": 195,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7754,
+     "input_tokens_details": {
+      "cached_tokens": 7213,
+      "cache_write_tokens": 538,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 538,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 195,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7949
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cd60d7ec026993f006b1090d7778087d1a4a671c20ec76309",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

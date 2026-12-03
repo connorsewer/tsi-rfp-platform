@@ -10,7 +10,7 @@ import { labelFixer } from "@/lib/rfp/source-label";
 import { actorName } from "@/lib/shell/people";
 import { encodeFlag } from "@/lib/tsi/governance-map";
 import { flagPhrase, unbackedSentences } from "@/lib/write/citations";
-import { citedBodies, passagesFor, sectionOf } from "./answers";
+import { citedBodies, labelSections, passagesFor, sectionOf } from "./answers";
 import { draftDeclines } from "@/lib/draft/draft";
 import { holdsByRow } from "@/lib/extract/list-gate";
 import { answerNotes, notesContext } from "./answer-notes";
@@ -191,6 +191,8 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
 
   // With no headings set, each answer carries its labels' section ("Section 4"), as Answers groups them; the page keeps the file's order.
   const headed = rows.some(isHeading);
+  // D-429: a row with no number sits in the section of the row above it.
+  const groups = headed ? new Map<string, string>() : labelSections(inOrder, (r) => fix(r.source_label));
   for (const q of rows) {
     if (isHeading(q)) continue;
     const path = paths.get(q.requirement_id) ?? [];
@@ -236,7 +238,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
       requirement_id: q.requirement_id,
       label: named(q),
       file: files.of.get(q.requirement_id) ?? NO_FILE,
-      ...(headed ? {} : { group: sectionOf(fix(q.source_label) ?? null) }),
+      ...(headed ? {} : { group: groups.get(q.requirement_id) ?? sectionOf(fix(q.source_label) ?? null) }),
       question: questionWords(q),
       answer_only: q.question_print === false,
       owner_name: q.proposed_domain_owner_id ? actorName(q.proposed_domain_owner_id, roster) : null,

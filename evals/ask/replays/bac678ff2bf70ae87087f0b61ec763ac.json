@@ -1,0 +1,77 @@
+{
+ "key": "bac678ff2bf70ae87087f0b61ec763ac",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cc818bda029c341006b109123375887d19f3eed833d92c606",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cc818bda029c341006b109123375887d19f3eed833d92c606",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cc818bda029c341006b109123375887d19f3eed833d92c606",
+   "delta": "Xena’s recovery-plan question is due October 8. Today records your approval for dispatch, but says nothing was sent from this app. [[⟨id:12⟩]][[/today?view=waiting]]\n\nYou can copy a reminder when the question is due within a day or late. For now, check the [Expert questions](/rfps/⟨id:6⟩/review?q=⟨id:12⟩) record against what you copied yesterday."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cc818bda029c341006b109123375887d19f3eed833d92c606",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cc818bda029c341006b109123375887d19f3eed833d92c606",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20592,
+     "noCache": 3,
+     "cacheRead": 20223,
+     "cacheWrite": 366
+    },
+    "outputTokens": {
+     "total": 156,
+     "text": 156,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20592,
+     "input_tokens_details": {
+      "cache_write_tokens": 366,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 366
+      },
+      "cached_tokens": 20223
+     },
+     "output_tokens": 156,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20748
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cc818bda029c341006b1091226d7087d1b94148702a653d22",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

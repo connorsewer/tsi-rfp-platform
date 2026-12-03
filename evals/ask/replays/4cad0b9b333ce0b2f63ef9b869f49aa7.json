@@ -1,0 +1,77 @@
+{
+ "key": "4cad0b9b333ce0b2f63ef9b869f49aa7",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d5073ce305a04b2006b1090f001f087d192bf308d72667d7f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d5073ce305a04b2006b1090f001f087d192bf308d72667d7f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d5073ce305a04b2006b1090f001f087d192bf308d72667d7f",
+   "delta": "Open the RFP’s **Plan & assign** page. In **Who works on it**, select **Change** and choose the writer. [[/rfps/⟨id:9⟩/plan]]\n\nIf you mean assigning specific questions to a writer, use **Assign questions** on that page instead. [[/rfps/⟨id:9⟩/plan]]\n\nThe button below goes to Riverbend County as an example. For another RFP, open its own Plan & assign page."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d5073ce305a04b2006b1090f001f087d192bf308d72667d7f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d5073ce305a04b2006b1090f001f087d192bf308d72667d7f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18357,
+     "noCache": 3,
+     "cacheRead": 17920,
+     "cacheWrite": 434
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 139,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18357,
+     "input_tokens_details": {
+      "cache_write_tokens": 434,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 434
+      },
+      "cached_tokens": 17920
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18496
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d5073ce305a04b2006b1090ef18cc87d18ffdcce7b80680d1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
