@@ -7,7 +7,7 @@ import { Scenario } from "./scenario";
 import { scoreScenario } from "./score";
 
 // Each scenario runs on its own database in memory. SQLite holds it outside the JavaScript heap, so the garbage
-// collector does not see it and frees it late: on 12-03 eval:ci kept every one of 424 scenarios open, about 27 MB
+// collector does not see it and frees it late: eval:ci once kept every one of 424 scenarios open, about 27 MB
 // each, reached 9.8 GB and lost its 16 GB GitHub runner. Scoring a scenario must close its database.
 
 const opened = vi.hoisted(() => [] as Db[]);
