@@ -1,0 +1,77 @@
+{
+ "key": "6e403c7deb7df88c6d1fd79feb0dc144",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01d7b2be1474c6dc006b11c783364887d1bd5b427a17b4a1db",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01d7b2be1474c6dc006b11c783364887d1bd5b427a17b4a1db",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01d7b2be1474c6dc006b11c783364887d1bd5b427a17b4a1db",
+   "delta": "To keep the best guess for question #34, review it on **Proposed changes** and press **Accept and resolve**. It has not been accepted yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting/changes]]\n\nThe **24-hour** breach-notification promise still needs support. Give me the exact sentence you want to add as your own unsourced words, or I can draft a question for the information-security expert to confirm the timing."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01d7b2be1474c6dc006b11c783364887d1bd5b427a17b4a1db",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01d7b2be1474c6dc006b11c783364887d1bd5b427a17b4a1db",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24869,
+     "noCache": 3,
+     "cacheRead": 24575,
+     "cacheWrite": 291
+    },
+    "outputTokens": {
+     "total": 144,
+     "text": 144,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24869,
+     "input_tokens_details": {
+      "cache_write_tokens": 291,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 291
+      },
+      "cached_tokens": 24575
+     },
+     "output_tokens": 144,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25013
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01d7b2be1474c6dc006b11c7821eb487d189ab5d33aa441e3a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
