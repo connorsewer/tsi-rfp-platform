@@ -1,0 +1,77 @@
+{
+ "key": "69d6344f0e0a3e3815e64383dadca58b",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bcbbc7db88786fd006b11959d57b887d1823c7a0ba50999af",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bcbbc7db88786fd006b11959d57b887d1823c7a0ba50999af",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bcbbc7db88786fd006b11959d57b887d1823c7a0ba50999af",
+   "delta": "The table shows the first 25 mandatory rows. To see the rest, use the [mandatory filter on Requirements](/rfps/⟨id:1⟩/requirements?mandatory=mandatory). [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bcbbc7db88786fd006b11959d57b887d1823c7a0ba50999af",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bcbbc7db88786fd006b11959d57b887d1823c7a0ba50999af",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15866,
+     "noCache": 3,
+     "cacheRead": 15560,
+     "cacheWrite": 303
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15866,
+     "input_tokens_details": {
+      "cache_write_tokens": 303,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 303
+      },
+      "cached_tokens": 15560
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15952
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bcbbc7db88786fd006b11959cc83487d1a8fa921ed369a5bb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

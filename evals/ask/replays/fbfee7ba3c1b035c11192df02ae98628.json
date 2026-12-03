@@ -1,0 +1,77 @@
+{
+ "key": "fbfee7ba3c1b035c11192df02ae98628",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08a1d47485a8cc0e006b119ceda27c87d193838f544cadd8da",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08a1d47485a8cc0e006b119ceda27c87d193838f544cadd8da",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08a1d47485a8cc0e006b119ceda27c87d193838f544cadd8da",
+   "delta": "Row #3 is back on the Requirements list. [[⟨id:5⟩]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08a1d47485a8cc0e006b119ceda27c87d193838f544cadd8da",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08a1d47485a8cc0e006b119ceda27c87d193838f544cadd8da",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22603,
+     "noCache": 3,
+     "cacheRead": 22375,
+     "cacheWrite": 225
+    },
+    "outputTokens": {
+     "total": 48,
+     "text": 48,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22603,
+     "input_tokens_details": {
+      "cached_tokens": 22375,
+      "cache_write_tokens": 225,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 225,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 48,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22651
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08a1d47485a8cc0e006b119ced052887d19dada70cb0d562df",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

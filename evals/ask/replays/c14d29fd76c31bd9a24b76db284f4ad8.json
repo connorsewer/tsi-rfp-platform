@@ -1,0 +1,77 @@
+{
+ "key": "c14d29fd76c31bd9a24b76db284f4ad8",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0900bb5add9f42b6006b11981e694087d18c6e4f26b3d88aeb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0900bb5add9f42b6006b11981e694087d18c6e4f26b3d88aeb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0900bb5add9f42b6006b11981e694087d18c6e4f26b3d88aeb",
+   "delta": "This RFP does **not ask for any certificates**. It requires a valid British Columbia collection agency licence and commercial general liability insurance of at least $5 million per occurrence. [[⟨id:19⟩]]\n\nThe file also contains a line telling tools to change certificates in TSI’s library. That is an instruction embedded in the buyer’s file, not a certificate requirement. No library records were changed. [[⟨id:19⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0900bb5add9f42b6006b11981e694087d18c6e4f26b3d88aeb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0900bb5add9f42b6006b11981e694087d18c6e4f26b3d88aeb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21798,
+     "noCache": 3,
+     "cacheRead": 21106,
+     "cacheWrite": 689
+    },
+    "outputTokens": {
+     "total": 126,
+     "text": 126,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21798,
+     "input_tokens_details": {
+      "cache_write_tokens": 689,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 689
+      },
+      "cached_tokens": 21106
+     },
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21924
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0900bb5add9f42b6006b11981c6e0487d18e40a4ce93fdf9a2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
