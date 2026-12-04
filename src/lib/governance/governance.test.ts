@@ -197,6 +197,11 @@ describe("certificationCheck", () => {
     expect(blocked("TSI is aligned to HITRUST and certified.")).toEqual(["HITRUST"]);
     expect(blocked("HITRUST-aligned and certified controls.")).toEqual(["HITRUST"]);
     expect(blocked("In alignment with ISO 27001, TSI is certified.")).toEqual(["ISO 27001"]);
+    // A past form is held, and a person after "by" or "from" is the certifier, not the holder.
+    expect(blocked("TSI aligns with ISO 27001 and has achieved certification.")).toEqual(["ISO 27001"]);
+    expect(blocked("TSI aligns with ISO 27001 and has obtained certification.")).toEqual(["ISO 27001"]);
+    expect(blocked("TSI is aligned to ISO 27001 and is fully certified by its auditors.")).toEqual(["ISO 27001"]);
+    expect(blocked("TSI is aligned to ISO 27001 and was certified by an independent auditor.")).toEqual(["ISO 27001"]);
     // Claim text is the writer's own words, so the page can point at them.
     expect(blocked("TSI is ISO-IEC 27001 certified.")).toEqual(["ISO-IEC 27001 certified"]);
     expect(blocked("TSI is **HITRUST** certified.")).toEqual(["HITRUST** certified"]);

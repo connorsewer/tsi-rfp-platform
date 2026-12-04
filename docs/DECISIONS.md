@@ -4018,8 +4018,8 @@ Nikki, 12-03: "We'll need a set for the U.S. and Canada for clarity." TSI Canada
 - **What a holding word must look like to cancel "aligned".** All four must be true, or "aligned" stays allowed (Connor 12-03: "aligned to X" is always allowed):
   1. No held standard owns it, up to four words before it ("PCI DSS 4.0 certification") or just after it ("certified to PCI DSS").
   2. It is not negated in the four words before it ("not certified", "without certification", "does not hold ISO 27001 certification").
-  3. It is not still to come, in the four words before or three after ("working toward certification", "certification is in progress", "pursuing certification").
-  4. It is not about people or another credential, in the four words before or three after ("certified staff", "analysts hold CISSP certifications", "certificate of insurance").
+  3. It is not still to come, in the four words before or three after ("working toward certification", "certification is in progress", "pursuing certification"). Past forms are held, not pending: "has achieved certification", "obtained", "pursued".
+  4. It is not about people or another credential, in the four words before or three after ("certified staff", "analysts hold CISSP certifications", "certificate of insurance"). A person after "by" or "from" is who certified TSI, so it does not count: "certified by its auditors" is a claim.
   Do not widen this to "any holding word in the sentence": that blocks the honest answer a writer is told to give when TSI does not hold a standard.
 - **Spellings.** `claimWords` reads the text with Markdown marks as spaces, every dash as a hyphen, "ISO-IEC" as "ISO/IEC" and "SOC II" as "SOC 2". It keeps the text's length, so each flag quotes the writer's own words.
 - **Known limit.** The word lists in rules 2 to 4 are short lists, so a sentence they do not cover ("TSI aligns with HITRUST, and its vendors are certified") is still flagged. The flag is a record a person reads, never a stop (D-545). A mention with a claim word next to it ("does not hold ISO 27001 certification") was flagged before D-607 and still is.

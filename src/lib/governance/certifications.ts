@@ -107,10 +107,16 @@ const HOLDING_WORD = /\b(?:certified|certification|certifications|certificate|ac
 
 /** Words that, just before a holding word, say TSI does not hold it: "not certified", "without certification". */
 const NOT_HELD = /\b(?:not|no|never|without|nor|lacks?|isn't|is\s*n't|doesn't|does\s*n't)\b/i;
-/** Words that say it is still to come: "working toward certification", "certification is in progress". */
-const PENDING = /\b(?:toward|towards|pursu\w*|seek\w*|working|plans?|planned|planning|intends?|aims?|progress|pending|underway|future|obtain\w*|achiev\w*|pursuit)\b/i;
+/**
+ * Words that say it is still to come: "working toward certification", "certification is in progress".
+ * Past forms ("has achieved certification", "obtained", "pursued") are not here: they say TSI holds it.
+ */
+const PENDING = /\b(?:toward|towards|pursue|pursuing|pursuit|seek|seeking|working|plans?|planned|planning|intends?|aims?|progress|pending|underway|future|obtain|obtaining|achieve|achieving)\b/i;
 /** Words that say it belongs to people or to another credential, not to TSI: "certified staff", "CISSP certifications". */
 const NOT_TSI = /\b(?:staff|analysts?|personnel|employees?|collectors?|agents?|members?|people|professionals?|auditors?|individuals?|engineers?|specialists?|managers?|technicians?|cissp|cisa|cism|cpa|pmp|ccsp|cipp|insurance)\b/i;
+
+/** "certified by its auditors": a person after "by" or "from" is who certified TSI, not who holds it, so it is left out. */
+const withoutCertifier = (after: string) => after.replace(/\b(?:by|from)\b.*$/i, "");
 
 /** The few words before and after a holding word, where "not", "toward" or "staff" changes what it says. */
 const around = (sentence: string, at: number, length: number) => ({
@@ -135,7 +141,7 @@ function claimsInSentence(sentence: string, held: CertificationSet): boolean {
     const at = w.index;
     if (heldBefore?.test(sentence.slice(0, at)) || heldAfter?.test(sentence.slice(at + w[0].length))) return false;
     const { before, after } = around(sentence, at, w[0].length);
-    return !NOT_HELD.test(before) && !PENDING.test(before) && !PENDING.test(after) && !NOT_TSI.test(before) && !NOT_TSI.test(after);
+    return !NOT_HELD.test(before) && !PENDING.test(before) && !PENDING.test(after) && !NOT_TSI.test(before) && !NOT_TSI.test(withoutCertifier(after));
   });
 }
 
