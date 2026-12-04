@@ -134,6 +134,31 @@ function unlinked(db: Db, rfp_id: string): Set<string> {
   return out;
 }
 
+/**
+ * The word links of the last few question sets, by everything they are worked out from (each question's id, parent
+ * and words). Comparing every pair is the square of the questions: about 90 ms for a 750-question RFP, on every
+ * Draft page, for links that change only when a question does.
+ */
+const heldWordLinks = new Map<string, Link[]>();
+const HELD_SETS = 32;
+
+function wordLinksOf(qs: QuestionText[]): Link[] {
+  const key = createHash("sha1")
+    .update(qs.map((q) => `${q.requirement_id}\u0000${q.parent_requirement_id ?? ""}\u0000${q.text}`).join("\u0001"))
+    .digest("hex");
+  const hit = heldWordLinks.get(key);
+  if (hit) {
+    // Most recently read last, so the oldest set goes first.
+    heldWordLinks.delete(key);
+    heldWordLinks.set(key, hit);
+    return hit;
+  }
+  const links = wordLinks(qs);
+  heldWordLinks.set(key, links);
+  if (heldWordLinks.size > HELD_SETS) heldWordLinks.delete(heldWordLinks.keys().next().value!);
+  return links;
+}
+
 /** Near word-for-word repeats: linked with no model at all. */
 function wordLinks(qs: QuestionText[]): Link[] {
   const out: Link[] = [];
@@ -169,7 +194,7 @@ export function sameQuestions(db: Db, rfp_id: string): Map<string, SameQuestion>
     return !!a && !!b && !neverSame(a, b) && (rec?.hash === setHash(qs) || rec?.verdicts[pairKey(a, b)] !== undefined);
   };
   const cut = unlinked(db, rfp_id);
-  const links = [...(rec?.links ?? []).filter(current), ...wordLinks(qs)].filter((l) => !cut.has([l.a, l.b].sort().join("|")));
+  const links = [...(rec?.links ?? []).filter(current), ...wordLinksOf(qs)].filter((l) => !cut.has([l.a, l.b].sort().join("|")));
 
   const root = new Map<string, string>();
   const find = (x: string): string => {
