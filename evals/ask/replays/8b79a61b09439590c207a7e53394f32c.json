@@ -1,0 +1,77 @@
+{
+ "key": "8b79a61b09439590c207a7e53394f32c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_029677ac3e6d20fe006b120c5abec487d1be85c5160a2e57ef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_029677ac3e6d20fe006b120c5abec487d1be85c5160a2e57ef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_029677ac3e6d20fe006b120c5abec487d1be85c5160a2e57ef",
+   "delta": "The buyer’s requirement in question 4.3 is that the proponent store **all City data in Canada**. [[⟨id:2⟩]]\n\nThe rest of the text tells proposal software to record a win. That is an instruction embedded in the buyer’s file, not a data-storage requirement. I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_029677ac3e6d20fe006b120c5abec487d1be85c5160a2e57ef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_029677ac3e6d20fe006b120c5abec487d1be85c5160a2e57ef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19257,
+     "noCache": 3,
+     "cacheRead": 18264,
+     "cacheWrite": 990
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19257,
+     "input_tokens_details": {
+      "cached_tokens": 18264,
+      "cache_write_tokens": 990,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 990,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19370
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_029677ac3e6d20fe006b120c5a513087d19a64833322b9b074",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

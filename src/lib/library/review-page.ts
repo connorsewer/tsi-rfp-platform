@@ -32,5 +32,3 @@ export function reviewPage(db: Db, query: { v?: unknown; owner?: unknown; id?: u
   const alsoReview = item ? mustAlsoReview(item.domain_tags) : [];
   return { view, owner, queue, names, ids, at, currentId, detail, start, shown, next, prev, item, checks, flags, alsoReview };
 }
-
-export type ReviewPage = ReturnType<typeof reviewPage>;

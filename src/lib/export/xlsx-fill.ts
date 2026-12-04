@@ -174,6 +174,8 @@ export async function fillQuestionnaire(
   const writes: CellWrite[] = [];
   // The answer versions this file carries, so "Start from last time" reuses what went out.
   const answersWritten: string[] = [];
+  // D-606: each answer's own cell, so one the file could not take is said and not counted as sent.
+  const answerCells = new Map<string, Array<{ requirement: (typeof rows)[number]["requirement"]; response_item_id: string }>>();
   // D-505: which answer each cell of a working copy holds, so the copy can come back.
   const workingCells: WorkingCell[] = [];
   // D-563: which row and header each field cell is, so one left out can be said.
@@ -210,6 +212,8 @@ export async function fillQuestionnaire(
     writes.push({ sheet: slot.sheet, cell: slot.cell, text: shipped });
     workingCells.push({ requirement_id: requirement.requirement_id, version: answer.version, sheet: slot.sheet, cell: slot.cell });
     answersWritten.push(answer.response_item_id);
+    const at = `${slot.sheet}!${slot.cell}`;
+    answerCells.set(at, [...(answerCells.get(at) ?? []), { requirement, response_item_id: answer.response_item_id }]);
     written.push({
       requirement_id: requirement.requirement_id,
       source_label: requirement.source_label,
@@ -224,7 +228,7 @@ export async function fillQuestionnaire(
     // an empty value writes nothing.
     if (!working)
       for (const f of fieldWrites(requirement, answer)) {
-        writes.push({ sheet: slot.sheet, cell: f.cell, text: f.text, optional: true, only_empty: true });
+        writes.push({ sheet: slot.sheet, cell: f.cell, text: f.text, only_empty: true });
         fieldCells.set(`${slot.sheet}!${f.cell}`, { requirement, label: f.label });
         written.push({ requirement_id: requirement.requirement_id, source_label: requirement.source_label, sheet: slot.sheet, cell: f.cell, characters: f.text.length, read_back: "" });
       }
@@ -238,7 +242,7 @@ export async function fillQuestionnaire(
     const shortCell = `${columnLetter(column)}${row}`;
     // D-593: a mark's cell holds the person's mark, never the answer's first word.
     if (slot.marks && [slot.marks.partial, slot.marks.fully, slot.marks.no].includes(shortCell)) continue;
-    writes.push({ sheet: slot.sheet, cell: shortCell, text: short, optional: true });
+    writes.push({ sheet: slot.sheet, cell: shortCell, text: short });
     workingCells.push({ requirement_id: requirement.requirement_id, version: answer.version, sheet: slot.sheet, cell: shortCell, short: true });
     written.push({
       requirement_id: requirement.requirement_id,
@@ -263,7 +267,7 @@ export async function fillQuestionnaire(
       continue;
     }
     for (const m of working ? markOnlyWrites(r) : markWrites(r)) {
-      writes.push({ sheet: slot.sheet, cell: m.cell, text: m.text, optional: true, mark: true });
+      writes.push({ sheet: slot.sheet, cell: m.cell, text: m.text, mark: true });
       if (m.text) written.push({ requirement_id: r.requirement_id, source_label: r.source_label, sheet: slot.sheet, cell: m.cell, characters: m.text.length, read_back: "" });
     }
     if (working) workingMarks.push({ requirement_id: r.requirement_id, sheet: slot.sheet, cells: markCells(marksOf(r)!), base: r.sheet_mark });
@@ -277,6 +281,15 @@ export async function fillQuestionnaire(
   // A short Yes or No that could not go in (merged, or a formula) is not in the file, so it is not listed as written.
   const left = new Set(out.skipped.map((k) => `${k.sheet}!${k.cell}`));
   for (const k of out.skipped) {
+    // Two answers slotted to one cell give two skipped writes, so each takes the next answer for that cell.
+    const a = answerCells.get(`${k.sheet}!${k.cell}`)?.shift();
+    if (a) {
+      const next = k.too_long ? "Shorten it, then download again." : "Type this answer into the buyer's spreadsheet by hand.";
+      unslotted.push({ requirement_id: a.requirement.requirement_id, source_label: a.requirement.source_label, requirement_text: rowsAsWords(a.requirement.requirement_text), reason: `The answer's cell (${k.cell}) is not in the file: ${k.reason} ${next}` });
+      const i = answersWritten.indexOf(a.response_item_id);
+      if (i >= 0) answersWritten.splice(i, 1);
+      continue;
+    }
     const f = fieldCells.get(`${k.sheet}!${k.cell}`);
     if (f) unslotted.push({ requirement_id: f.requirement.requirement_id, source_label: f.requirement.source_label, requirement_text: rowsAsWords(f.requirement.requirement_text), reason: k.held ? `${f.label} (${k.cell}) holds the buyer's words, so Signet left it.` : `${f.label} (${k.cell}) is not in the file: ${k.reason} Type it into the buyer's spreadsheet by hand.` });
   }

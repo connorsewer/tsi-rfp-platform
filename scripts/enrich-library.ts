@@ -20,7 +20,7 @@ import { desc, notInArray, sql } from "drizzle-orm";
 import { generate } from "@/lib/ai-gateway/gateway";
 import { judge } from "@/lib/ai-gateway/judge";
 import { getPrices, getTiers, priceFor } from "@/lib/ai-gateway/settings";
-import { libraryItemSummarizerTask } from "@/lib/ai-gateway/tasks";
+import { libraryItemSummarizerTask } from "@/lib/ai-gateway/tasks/library-item-summarizer";
 import { openDb } from "@/lib/domain/db";
 import { content_items } from "@/lib/domain/schema";
 import { enrichLibrary } from "@/lib/retrieve/enrich";

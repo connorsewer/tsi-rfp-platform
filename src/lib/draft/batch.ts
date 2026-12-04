@@ -1,5 +1,5 @@
 import { log } from "@/lib/log/logger";
-import { and, asc, desc, eq, ne, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { getDb } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -12,13 +12,15 @@ import { txDb } from "@/lib/domain/tx";
 import { DRAFTING_KIND, drafterLive, startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
 import { defineJobKind, enqueue, vouch } from "@/lib/chain/queue";
 import { plainError } from "@/lib/ai-gateway/plain-error";
-import { draftDeclines, draftResponse, draftingRefusal, openQuestionsFor, type DraftResult } from "./draft";
+import { draftDeclines, draftResponse, draftingRefusal, type DraftResult } from "./draft";
 import { checkAnswer } from "./check-answer";
 import { byWeight, scoringWeights } from "./bid-context";
 import { summaryKind } from "./summary";
 import { linkReworded, sameAnswerSource, copySameAnswer } from "@/lib/write/reworded";
 import { heldByList } from "@/lib/extract/list-gate";
 import { heldByGuess } from "./guess-hold";
+import { REDRAFT_KEPT, REDRAFTED, redraftable } from "./redraft";
+import { putBackSetAside, setAsideSignetWork, type Actor } from "./untouched";
 
 
 /**
@@ -42,15 +44,13 @@ export interface DraftAllOptions {
    * Returns the expert question it drafted, if any, and what that cost.
    */
   afterEach?: (question: { requirement_id: string; draft: DraftResult }) => Promise<{ sme_question_id: string | null; cost_usd: number }>;
+  /**
+   * D-595: Redraft untouched answers. The queue is `only` where it is still redraftable, and each question's Signet work
+   * is set aside, under the run's correlation and as this person, just before it is drafted again.
+   */
+  redraft?: Actor;
   /** Read before each draft: a sentence ends the run there (an agent's daily cap, first drafts' budget, which other runs spend too). */
   stopBefore?: () => string | null | Promise<string | null>;
-  /**
-   * D-506 step 2: writes a best guess for a question, waiting for a person (never approved, never sent). First drafts
-   * guess each question in `guessOnly` instead of drafting it (the library has nothing for it), and guess after a draft
-   * that is missing facts or was declined, so its blanks say what is missing.
-   */
-  guess?: (requirement_id: string) => Promise<{ change_id: string | null; reason?: string }>;
-  guessOnly?: ReadonlySet<string>;
 }
 
 /**
@@ -66,8 +66,6 @@ export interface DraftAllResult {
   remaining: number;
   /** Expert questions `afterEach` drafted, each waiting for a person to approve it. */
   asked: string[];
-  /** Best guesses `guess` wrote, each a proposed change waiting for a person. */
-  guessed: string[];
   stopped_reason: string | null;
   cost_usd: number;
 }
@@ -90,6 +88,12 @@ export function requirementsNeedingDraft(db: Db, rfp_id: string) {
 function stillNeedsDraft(db: Db, rfp_id: string, requirement_id: string): boolean {
   if (db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.requirement_id, requirement_id)).get()) return false;
   return !heldByGuess(db, rfp_id).has(requirement_id);
+}
+
+/** D-595. The questions a redraft run may draft again: the requirement rows of `redraftable`, in package order. */
+function redraftQueue(db: Db, rfp_id: string, only: ReadonlySet<string> | undefined) {
+  const ids = [...redraftable(db, rfp_id)].filter((id) => !only || only.has(id));
+  return ids.length ? db.select().from(requirements).where(inArray(requirements.requirement_id, ids)).orderBy(asc(requirements.ordinal)).all() : [];
 }
 
 function requirementsWithoutAnswer(db: Db, rfp_id: string) {
@@ -118,7 +122,6 @@ export async function draftAll(
   const skipped: DraftAllResult["skipped"] = [];
   let drafted = 0;
   const asked: string[] = [];
-  const guessed: string[] = [];
   let cost_usd = 0;
   let stopped_reason: string | null = null;
   let batchSize = 0;
@@ -131,7 +134,8 @@ export async function draftAll(
     // D-114: heaviest-scored first, so a run cut short by the cap or Stop has drafted where the points are.
     const weights = scoringWeights(db, rfp_id);
     const heaviest = byWeight(weights);
-    const queue = requirementsNeedingDraft(db, rfp_id)
+    const candidates = opts.redraft ? redraftQueue(db, rfp_id, opts.only) : requirementsNeedingDraft(db, rfp_id);
+    const queue = candidates
       .filter((r) => !opts.only || opts.only.has(r.requirement_id))
       .sort((a, b) => heaviest(a.requirement_id, b.requirement_id))
       // D-127: an executive summary or cover letter goes last, drafted from the answers before it.
@@ -154,7 +158,7 @@ export async function draftAll(
 
     const progressed = (i: number) =>
       db.update(jobs)
-        .set({ progress: (i + 1) / batch.length, progress_message: progressLine(drafted, skipped.length, asked.length, batch.length, guessed.length), payload: { ...opts.payload, queued: batch.length }, heartbeat_at: new Date().toISOString() })
+        .set({ progress: (i + 1) / batch.length, progress_message: progressLine(drafted, skipped.length, asked.length, batch.length), payload: { ...opts.payload, queued: batch.length }, heartbeat_at: new Date().toISOString() })
         .where(eq(jobs.job_id, job_id))
         .run();
     for (const [i, requirement] of batch.entries()) {
@@ -164,24 +168,23 @@ export async function draftAll(
         break;
       }
       // D-506: the run is checked again before each question: a no-pursue or a closed RFP ends it, and a
-      // question a person drafted or guessed at since the batch was set out is passed by, never written over.
+      // question a person drafted since the batch was set out, or one a best guess holds, is passed by, never written over.
       const stop = draftingRefusal(db, rfp_id) ?? (await opts.stopBefore?.());
       if (stop) {
         const left = batch.length - i;
         stopped_reason = `${stop} ${i === 0 ? "No question was drafted." : left === 1 ? "1 question was not drafted." : `${left} questions were not drafted.`}`;
         break;
       }
-      if (!stillNeedsDraft(db, rfp_id, requirement.requirement_id)) continue;
-      // D-506 step 2: the library has nothing for it, so a best guess with blanks, not a draft.
-      if (opts.guess && opts.guessOnly?.has(requirement.requirement_id)) {
-        const g = await opts.guess(requirement.requirement_id).catch((err) => ({ change_id: null, reason: plainError(err) }));
-        if (g.change_id) guessed.push(g.change_id);
-        else skipped.push({ requirement_id: requirement.requirement_id, reason: g.reason ?? "No best guess." });
-        progressed(i);
-        continue;
-      }
+      if (opts.redraft) {
+        // Someone may have touched it since the run set out: then it is theirs, and stays as it is.
+        if (!redraftable(db, rfp_id).has(requirement.requirement_id)) continue;
+        setAsideSignetWork(db, requirement.requirement_id, { principal: opts.redraft, correlation_id, reason: REDRAFTED });
+      } else if (!stillNeedsDraft(db, rfp_id, requirement.requirement_id)) continue;
+      // Code review MUST 1 (D-595 PR B): a redraft that writes no new draft brings the question's work straight back, so it is never left empty.
+      const keepOld = () => opts.redraft && putBackSetAside(db, requirement.requirement_id, { principal: opts.redraft, correlation_id, reason: REDRAFT_KEPT });
       try {
-        const copied = sameAnswerSource(db, rfp_id, requirement.requirement_id)
+        // A redraft drafts a reworded twin itself: copying would carry the older drafter's words, which nothing redrafts again.
+        const copied = !opts.redraft && sameAnswerSource(db, rfp_id, requirement.requirement_id)
           ? copySameAnswer(db, { rfp_id, requirement_id: requirement.requirement_id, actor_id: "draft.sameQuestion", actor_type: "system", correlation_id })
           : null;
         const result: DraftResult =
@@ -200,20 +203,18 @@ export async function draftAll(
           } catch (err) {
             log.warn("draft-batch", "checks failed", { requirement_id: requirement.requirement_id, err });
           }
-        } else skipped.push({ requirement_id: requirement.requirement_id, reason: result.reason ?? "No draft." });
+        } else {
+          keepOld();
+          skipped.push({ requirement_id: requirement.requirement_id, reason: result.reason ?? "No draft." });
+        }
         // A copy's expert question, if any, was asked for the question it copies.
         if (opts.afterEach && !copied?.ok) {
           const after = await opts.afterEach({ requirement_id: requirement.requirement_id, draft: result });
           cost_usd += after.cost_usd;
           if (after.sme_question_id) asked.push(after.sme_question_id);
         }
-        // A draft missing facts, or a declined one, gets a best guess for what it could not find.
-        const thin = result.status !== "ok" || !result.response_item || openQuestionsFor(db, result.response_item.ai_run_id).length > 0;
-        if (opts.guess && !copied?.ok && thin) {
-          const g = await opts.guess(requirement.requirement_id).catch(() => ({ change_id: null }));
-          if (g.change_id) guessed.push(g.change_id);
-        }
       } catch (err) {
+        if (!currentVersion(db, requirement.requirement_id)) keepOld();
         stopped_reason = `${plainError(err)} ${batch.length - i} of ${batch.length} were not drafted.`;
         break;
       }
@@ -228,29 +229,29 @@ export async function draftAll(
       .set({
         status: cancelled ? "cancelled" : stopped_reason ? "failed" : "succeeded",
         progress: stopped_reason || cancelled ? (drafted + skipped.length) / Math.max(batchSize, 1) : 1,
-        progress_message: stopped_reason ?? `${cancelled ? "Stopped. " : ""}${progressLine(drafted, skipped.length, asked.length, undefined, guessed.length)}${remaining ? `, ${remaining} still without a draft` : ""}`,
+        progress_message: stopped_reason ?? `${cancelled ? "Stopped. " : ""}${progressLine(drafted, skipped.length, asked.length)}${remaining ? `, ${remaining} still without a draft` : ""}`,
         error: stopped_reason,
-        result: { drafted, skipped: skipped.length, remaining, cost_usd, asked, guessed },
+        result: { drafted, skipped: skipped.length, remaining, cost_usd, asked },
         finished_at: new Date().toISOString(),
       })
       .where(eq(jobs.job_id, job_id))
       .run();
   }
 
-  return { job_id, drafted, skipped, remaining: requirementsNeedingDraft(db, rfp_id).length, stopped_reason, cost_usd, asked, guessed };
+  return { job_id, drafted, skipped, remaining: requirementsNeedingDraft(db, rfp_id).length, stopped_reason, cost_usd, asked };
 }
 
-/** "12 of 40 drafted, 3 the library couldn't answer, 2 expert questions to approve, 5 best guesses to check". */
-function progressLine(drafted: number, declined: number, asked: number, of?: number, guessed = 0): string {
+/** "12 of 40 drafted, 3 not drafted, 2 expert questions to approve". */
+function progressLine(drafted: number, declined: number, asked: number, of?: number): string {
   const d = of ? `${drafted} of ${of} drafted` : `${drafted} drafted`;
-  return [d, declined ? `${declined} the library could not answer` : null, asked ? expertLine(asked) : null, guessed ? guessLine(guessed) : null].filter(Boolean).join(", ");
+  return [d, declined ? `${declined} not drafted` : null, asked ? expertLine(asked) : null].filter(Boolean).join(", ");
 }
-
-/** Said plainly: a best guess waits for a person, who keeps it or removes it. */
-export const guessLine = (n: number) => `${n} best ${n === 1 ? "guess" : "guesses"} to check`;
 
 /** Said plainly: nothing goes to an expert until a person approves it (rule 8). */
 export const expertLine = (n: number) => `${n} expert ${n === 1 ? "question" : "questions"} to approve`;
+
+/** Whether the question has any answer version now. */
+const currentVersion = (db: Db, requirement_id: string) => !!db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.requirement_id, requirement_id)).get();
 
 /** What a drafting row carries: its cap and, for first drafts, the questions it may draft. */
 export interface DraftingPayload extends Record<string, unknown> {
@@ -258,14 +259,10 @@ export interface DraftingPayload extends Record<string, unknown> {
   only?: string[];
   /** Thin questions whose draft then asks an expert. */
   ask?: string[];
-  /** D-506 step 2: questions the library has nothing for, guessed instead of drafted. */
-  guess?: string[];
-  /** D-506 step 2: a draft missing facts, or declined, is followed by a best guess. */
-  guess_after?: boolean;
+  /** D-595: a Redraft untouched answers run, started by this person. */
+  redraft?: boolean;
+  by?: { actor_id: string; via: Actor["via"] };
 }
-
-/** The actor a first-drafts best guess is written as: Signet, since no person pressed anything. */
-export const FIRST_DRAFTS_ACTOR = "signet.first_drafts";
 
 /**
  * A drafting run goes in the queue. Draft all, first drafts and a run picked up after
@@ -288,25 +285,14 @@ defineJobKind(DRAFTING_KIND, {
   run: async ({ db, gateway, job }) => {
     const p = job.payload as DraftingPayload;
     const ask = new Set(Array.isArray(p.ask) ? p.ask : []);
-    const guessOnly = new Set(Array.isArray(p.guess) ? p.guess : []);
-    const guess =
-      p.guess_after || guessOnly.size
-        ? async (requirement_id: string) => {
-            // Loaded here, not at the top: best guesses read the drafter, which this module sits beside.
-            const { writeBestGuess } = await import("./best-guess");
-            const r = await writeBestGuess(db, gateway, { rfp_id: job.rfp_id!, requirement_id, actor_id: FIRST_DRAFTS_ACTOR, correlation_id: job.correlation_id });
-            return r.ok ? { change_id: r.change_id } : { change_id: null, reason: r.reason };
-          }
-        : undefined;
     const done = await draftAll(db, gateway, job.rfp_id!, job.correlation_id, {
-      guess,
-      guessOnly,
       job_id: job.job_id,
       limit: p.limit,
       only: Array.isArray(p.only) ? new Set(p.only) : undefined,
       payload: p,
-      // D-506: first drafts stop at their own budget for the RFP, and before the week's pool is down to the reserve.
-      stopBefore: p.autopilot ? async () => (await import("./autopilot")).firstDraftsStop(db, job.rfp_id!) : undefined,
+      redraft: p.redraft && p.by ? { ...p.by, correlation_id: job.correlation_id } : undefined,
+      // D-506: first drafts, and redrafts (D-595), stop at the RFP's first-draft budget, and before the week's pool is down to the reserve.
+      stopBefore: p.autopilot || p.redraft ? async () => (await import("./autopilot")).firstDraftsStop(db, job.rfp_id!) : undefined,
       afterEach: ask.size
         ? async ({ requirement_id, draft }) => {
             if (!ask.has(requirement_id)) return { sme_question_id: null, cost_usd: 0 };

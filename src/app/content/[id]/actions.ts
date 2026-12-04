@@ -8,16 +8,6 @@ import type { PairAct } from "@/lib/library/compare";
 import { searchContent } from "@/lib/retrieve/search";
 import { reader } from "@/lib/shell/me";
 
-/**
- * A library entry's buttons. Each act is defined once in `lib/library/library-actions.ts`; these keep the arguments the page hands over and turn them into the
- * definition's input.
- */
-
-export interface TrustDecisionActionResult {
-  ok: boolean;
-  message: string;
-}
-
 /** A recheck field as the page sends it: undefined keeps it, null or "" clears it. */
 const keepOrClear = (v: string | null | undefined) => (v === undefined ? null : v || "none");
 

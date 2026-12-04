@@ -130,10 +130,6 @@ export function bestPassageIn(index: PassageIndex, sentence: string): Passage {
   return { text: source.slice(start, start + size), start, overlap: hits[best] / want.size };
 }
 
-/** Below this share of words found in any source, a sentence is new text a reviewer should read. */
-const NEW_TEXT_OVERLAP = 0.4;
-
-export const isNewText = (bestOverlap: number) => bestOverlap < NEW_TEXT_OVERLAP;
 
 /**
  * Per cited source, the passage that backs the sentences

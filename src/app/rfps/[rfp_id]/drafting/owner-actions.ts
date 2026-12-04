@@ -2,17 +2,6 @@
 
 import { serverAction } from "@/lib/actions/server";
 
-/**
- * Question owners: the Draft page's picker and Plan's bulk assign and its Undo. Each act is
- * defined once in `lib/write/owner-actions.ts`; these keep the arguments the
- * pages hand over and turn them into the definition's input.
- */
-export interface OwnerActionResult {
-  ok: boolean;
-  message: string;
-  batch?: string;
-}
-
 export const assignQuestionOwner = serverAction("owner_assign", (rfp_id: string, requirement_id: string, input: { owner_id: string | null; reason?: string }) => ({ rfp_id, requirement_id, owner_id: input.owner_id, reason: input.reason ?? null }));
 
 /** The bulk act: a whole section, every question without an owner, or every question, to one person. */

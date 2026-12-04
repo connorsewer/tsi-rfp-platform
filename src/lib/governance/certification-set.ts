@@ -71,9 +71,3 @@ export function setFromFacts(rows: readonly CertificationFactInput[], of?: strin
   for (const r of rows) positions.set(r.standard, { key: r.standard, status: r.status, version: r.version, fact_id: r.fact_id, text: r.value_text });
   return of ? { positions, of } : { positions };
 }
-
-/** The standard a mention names, with TSI's position on it. */
-export function positionForMention(set: CertificationSet, mention: string): { standard: Standard; position: StandardPosition | undefined } | null {
-  const standard = standardOf(mention);
-  return standard ? { standard, position: positionOf(set, standard.key) } : null;
-}

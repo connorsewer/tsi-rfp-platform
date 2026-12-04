@@ -8,7 +8,7 @@ import { openActs } from "@/lib/today/acts";
 import { isRetired } from "./facets";
 import { loadLibraryRows } from "./load";
 import { REVIEW_COUNT_WORDS, reviewCount, topReviewLine } from "./progress";
-import { libraryReviewProgress } from "./review-progress";
+import { libraryReviewProgress, libraryToReview } from "./review-progress";
 import { reviewQueue } from "./review-queue";
 import { actorId } from "@/lib/people/ids";
 
@@ -77,6 +77,23 @@ describe("libraryReviewProgress", () => {
     expect(after.approved).toBe(before.approved + 1);
   });
 
+  it("gives the side menu the same to-review count without building the Library list", () => {
+    const db = seed();
+    expect(libraryToReview(db)).toBe(libraryReviewProgress(db).toReview);
+    // Each kind of entry the rule counts or leaves out, moved one at a time.
+    const moves: Array<[string, Partial<Item>]> = [
+      ["approved", { trust_status: "review_needed" }],
+      ["unreviewed 2", { metadata: { refine: { quality: ["pointer_only"] } } }],
+      ["answer on another shelf", { metadata: { shelf: "answers" } }],
+      ["unreviewed fact", { trust_status: "stale" }],
+      ["sent back", { trust_status: "approved_trusted" }],
+    ];
+    for (const [title, set] of moves) {
+      db.update(S.content_items).set(set).where(eq(S.content_items.title, title)).run();
+      expect(libraryToReview(db), title).toBe(libraryReviewProgress(db).toReview);
+    }
+  });
+
   it("is the number on the To review tab and in Today's top-100 row", () => {
     const db = seed();
     const p = libraryReviewProgress(db);
@@ -97,8 +114,8 @@ describe("every library review count reads the one selector, in its words", () =
     entries: "src/app/content/page.tsx",
   };
 
-  it.each(Object.entries(surfaces))("%s calls libraryReviewProgress", (_, path) => {
-    expect(src(path)).toMatch(/libraryReviewProgress\(db\)/);
+  it.each(Object.entries(surfaces))("%s calls libraryReviewProgress or its to-review count", (_, path) => {
+    expect(src(path)).toMatch(/libraryReviewProgress\(db\)|libraryToReview\(db\)/);
   });
 
   it("draws Entries' count line and To review's facts line with the shared words", () => {

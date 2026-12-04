@@ -1,0 +1,77 @@
+{
+ "key": "0967328fc345b6413a543877b367be91",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b8ef3b9a2304dab006b11c683d49887d18bf478b85a752432",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b8ef3b9a2304dab006b11c683d49887d18bf478b85a752432",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b8ef3b9a2304dab006b11c683d49887d18bf478b85a752432",
+   "delta": "The file names three submission forms: **Appendix A – Questionnaire**, **Form of Proposal (Appendix B)**, and **Pricing Schedule (Appendix C)**. It says to return Appendix A in its original format, sign Appendix B, and complete Appendix C. [[⟨id:9⟩]]\n\nIt also mentions a **non-disclosure agreement** that the successful proponent would need to sign. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b8ef3b9a2304dab006b11c683d49887d18bf478b85a752432",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b8ef3b9a2304dab006b11c683d49887d18bf478b85a752432",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20060,
+     "noCache": 3,
+     "cacheRead": 19395,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 132,
+     "text": 132,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20060,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 662
+      },
+      "cached_tokens": 19395
+     },
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20192
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b8ef3b9a2304dab006b11c682bc7087d1922b8c17f5c50206",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
