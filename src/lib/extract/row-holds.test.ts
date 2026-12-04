@@ -114,7 +114,7 @@ describe("Read again still replaces a row only Signet or an Undo touched (D-603)
     const s = await readOnce();
     setMatrixPrint(s.db, WRITER, { rfp_id: s.rfp_id, requirement_id: s.binder.requirement_id, print: false });
     const act = s.db.select().from(S.workflow_events).all().find((e) => e.event_type === "requirement.matrix_print_set")!;
-    expect(MATRIX_REVERSERS["requirement.matrix_print_set"](s.db, act, { principal: WRITER })).toEqual({ ok: true });
+    expect(MATRIX_REVERSERS["requirement.matrix_print_set"](s.db, act, { principal: WRITER, undoes_turn: "turn-1" })).toEqual({ ok: true });
     await readAgain(s.db, s.rfp_id);
     expect(still(s.db, s.binder.requirement_id)).toBeUndefined();
   });
