@@ -26,7 +26,7 @@ export interface WrittenFile {
    * D-606: the writes left out, with why, so one cell never stops the file: merged cells, a formula, words longer than a
    * cell holds, or (`held`) a value the buyer already put in an `only_empty` cell.
    */
-  skipped: Array<CellWrite & { reason: string; held?: boolean }>;
+  skipped: Array<CellWrite & { reason: string; held?: boolean; too_long?: boolean }>;
 }
 
 /** A write the file can't take, worded for the person who pressed Download. */
@@ -326,7 +326,8 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
             ? `It has ${w.words.length.toLocaleString("en-US")} characters, and an Excel cell holds ${CELL_MAX_CHARACTERS.toLocaleString("en-US")}.`
             : null;
       if (left) {
-        skipped.push({ sheet: w.sheet, cell: w.cell, text: w.text, reason: left });
+        const too_long = !merged && !cellHas(w.row, w.col, "f") ? true : undefined;
+        skipped.push({ sheet: w.sheet, cell: w.cell, text: w.text, reason: left, too_long });
         continue;
       }
       if (w.only_empty && valueOf(cellAt(w.row, w.col), shared).trim()) {

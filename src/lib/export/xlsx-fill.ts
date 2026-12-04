@@ -175,7 +175,7 @@ export async function fillQuestionnaire(
   // The answer versions this file carries, so "Start from last time" reuses what went out.
   const answersWritten: string[] = [];
   // D-606: each answer's own cell, so one the file could not take is said and not counted as sent.
-  const answerCells = new Map<string, { requirement: (typeof rows)[number]["requirement"]; response_item_id: string }>();
+  const answerCells = new Map<string, Array<{ requirement: (typeof rows)[number]["requirement"]; response_item_id: string }>>();
   // D-505: which answer each cell of a working copy holds, so the copy can come back.
   const workingCells: WorkingCell[] = [];
   // D-563: which row and header each field cell is, so one left out can be said.
@@ -212,7 +212,8 @@ export async function fillQuestionnaire(
     writes.push({ sheet: slot.sheet, cell: slot.cell, text: shipped });
     workingCells.push({ requirement_id: requirement.requirement_id, version: answer.version, sheet: slot.sheet, cell: slot.cell });
     answersWritten.push(answer.response_item_id);
-    answerCells.set(`${slot.sheet}!${slot.cell}`, { requirement, response_item_id: answer.response_item_id });
+    const at = `${slot.sheet}!${slot.cell}`;
+    answerCells.set(at, [...(answerCells.get(at) ?? []), { requirement, response_item_id: answer.response_item_id }]);
     written.push({
       requirement_id: requirement.requirement_id,
       source_label: requirement.source_label,
@@ -280,10 +281,13 @@ export async function fillQuestionnaire(
   // A short Yes or No that could not go in (merged, or a formula) is not in the file, so it is not listed as written.
   const left = new Set(out.skipped.map((k) => `${k.sheet}!${k.cell}`));
   for (const k of out.skipped) {
-    const a = answerCells.get(`${k.sheet}!${k.cell}`);
+    // Two answers slotted to one cell give two skipped writes, so each takes the next answer for that cell.
+    const a = answerCells.get(`${k.sheet}!${k.cell}`)?.shift();
     if (a) {
-      unslotted.push({ requirement_id: a.requirement.requirement_id, source_label: a.requirement.source_label, requirement_text: rowsAsWords(a.requirement.requirement_text), reason: `The answer's cell (${k.cell}) is not in the file: ${k.reason} Type this answer into the buyer's spreadsheet by hand.` });
-      answersWritten.splice(answersWritten.indexOf(a.response_item_id), 1);
+      const next = k.too_long ? "Shorten it, then download again." : "Type this answer into the buyer's spreadsheet by hand.";
+      unslotted.push({ requirement_id: a.requirement.requirement_id, source_label: a.requirement.source_label, requirement_text: rowsAsWords(a.requirement.requirement_text), reason: `The answer's cell (${k.cell}) is not in the file: ${k.reason} ${next}` });
+      const i = answersWritten.indexOf(a.response_item_id);
+      if (i >= 0) answersWritten.splice(i, 1);
       continue;
     }
     const f = fieldCells.get(`${k.sheet}!${k.cell}`);
