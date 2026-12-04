@@ -13,7 +13,7 @@ import { RETIRED_TRUST } from "./cleanup";
 import { listsTakeFolded } from "./cleanup-lists";
 import { DAY_MS } from "@/lib/time/day";
 
-export const FACET_KEYS = ["list", "shelf", "trust", "sent", "cleanup", "lob", "topic", "owner", "type", "origin"] as const;
+export const FACET_KEYS = ["list", "shelf", "trust", "sent", "cleanup", "lob", "topic", "owner", "type", "origin", "bid"] as const;
 export type FacetKey = (typeof FACET_KEYS)[number];
 
 /** The value a row carries for a facet when it has no tags there ("No topic", "No LOB"). */
@@ -52,6 +52,8 @@ export interface LibraryRow {
   reason?: string | null;
   /** D-378 PR 2: Sent before (sent-before.ts), with how many bids and the latest; load.ts sets it. */
   sent?: SentBefore | null;
+  /** D-616: the bids it went out in, as the Bid filter's values (bid-facet.ts); load.ts sets it, and leaves it off when there are none. */
+  bids?: string[];
 }
 
 /**
@@ -104,6 +106,8 @@ function facetValues(row: LibraryRow, key: FacetKey): string[] {
       return [row.type];
     case "origin":
       return [row.origin];
+    case "bid":
+      return row.bids ?? [];
   }
 }
 

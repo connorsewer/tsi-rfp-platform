@@ -474,6 +474,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-608 | 2026-12-04 | A numbered list ending a section never takes the next section, even when every heading read at one level | here | Found by a property test (bid fix); amends D-174 |
 | D-609 | 2026-12-04 | A queued run never starts for a person whose account was turned off after they pressed it | here | Invariants audit; follows D-604 |
 | D-610 | 2026-12-04 | Every answer is in one file: an answer set to the spreadsheet with no cell there stays in Word, and a reused Word file never prints old question words | here | Invariants audit; amends D-250 |
+| D-616 | 2026-12-04 | The Library filters by the bid an entry went out in | here | Nikki's ask via Connor |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4088,3 +4089,9 @@ A property test of the outline walk found it: when a read gives every heading on
 - **A reused Word file.** The approved export (`lib/export/docx.ts`) serves the last file again when its key is the same. The key listed some of what the file reads, but not a question's own words or number, so after a person corrected a question the download still printed the old words. The key now holds every row of the RFP whole, each heading's print as it reads, and each question's place. A change that prints nothing only costs a new file; a change that prints can never be missed.
 - **Not in this step.** A row whose cell names a sheet the uploaded workbook does not have, or whose row moved since the read (Read again), is left out of the Excel file and still out of Word. Destinations cannot see the workbook, so that case needs its own step.
 - No migration, schema, enum or policy change. Tests: `src/lib/export/places.test.ts` and `src/lib/export/export.test.ts` (D-610).
+
+## D-616 · 2026-12-04 · The Library filters by the bid an entry went out in
+- **Why.** Nikki asked how to review everything one bid put in the Library (the Bureau of the Fiscal Service proposal, 88 answers, added already approved). The list had no way to show one bid's entries; Ask could list them, the Library could not.
+- **The rule.** Library › Filter has a Bid facet. An entry is in a bid when it went out in it, as `bidsByEntry` (`lib/library/shipped.ts`) reads it for Used, the retire rule and the entry page: a sent proposal's answer that is the entry, repeats it or rewords it; an approved answer in a Signet RFP that went out and cites it; and, new here, an entry made from a Signet RFP's approved answer (origin `rfp_answer`) once that RFP went out. So that entry now counts the bid in Used too. A bid still being worked is not listed: its answers are in From RFPs › Taken from RFPs.
+- **Values and names.** A bid's filter value is the RFP id, or `p` and 12 hex characters of the hash of a proposal's bid key, because URL values split on commas and a buyer's name may hold one (`lib/library/bid-facet.ts`). The names ("Buyer or RFP name, date") travel beside the roster; Ask's Library view returns them marked as typed text.
+- **Left as before.** Retired entries and folded copies stay out unless asked for, as with every facet. No migration, schema, enum or policy change. Test: `src/lib/library/bid-facet.test.ts`.

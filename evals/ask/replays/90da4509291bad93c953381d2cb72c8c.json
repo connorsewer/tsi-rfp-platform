@@ -1,0 +1,77 @@
+{
+ "key": "90da4509291bad93c953381d2cb72c8c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02a4707103b93158006b13073c1e1887d1bdc56b1e5f9d8e1f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02a4707103b93158006b13073c1e1887d1bdc56b1e5f9d8e1f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02a4707103b93158006b13073c1e1887d1bdc56b1e5f9d8e1f",
+   "delta": "I found no library entries flagged as overdue for a recheck. Library health shows **0 due within 30 days**. [[/content]] The entry you’re viewing has no recheck due date and is not marked overdue. [[⟨id:1⟩]]\n\nThe Library does list **one stale entry**, but that entry also has no recheck due date and is not marked overdue. [[/content]][[⟨id:29⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02a4707103b93158006b13073c1e1887d1bdc56b1e5f9d8e1f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02a4707103b93158006b13073c1e1887d1bdc56b1e5f9d8e1f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 36444,
+     "noCache": 3,
+     "cacheRead": 29737,
+     "cacheWrite": 6704
+    },
+    "outputTokens": {
+     "total": 130,
+     "text": 130,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 36444,
+     "input_tokens_details": {
+      "cache_write_tokens": 6704,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 6704
+      },
+      "cached_tokens": 29737
+     },
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 36574
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02a4707103b93158006b13073aeef887d1bc861f33ca356d4f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
