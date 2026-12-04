@@ -1,9 +1,9 @@
 import { and, desc, eq, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
-import { people, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { notPractice } from "@/lib/tour/practice-scope";
-import { blanksFrom, crmFields, personMatcher, recordCrmLink, sameIssuer, toRecord } from "./zoho-import";
+import { blanksFrom, crmFields, matchRoster, personMatcher, recordCrmLink, sameIssuer, toRecord } from "./zoho-import";
 import { transition } from "@/lib/decide/context";
 import { isClosed } from "./lifecycle";
 import { label } from "./labels";
@@ -135,7 +135,7 @@ export function closeRfp(
         const stored = tx.select().from(zoho_rfp_records).where(eq(zoho_rfp_records.zoho_record_id, rfp.zoho_rfp_record_id!)).get();
         const record = stored ? toRecord({ cells: stored.row as Record<string, string>, line: 0 }) : null;
         if (record) {
-          const match = personMatcher(tx.select({ person_id: people.person_id, name: people.name }).from(people).all());
+          const match = personMatcher(matchRoster(tx));
           const { zoho_rfp_record_id: _id, ...fields } = crmFields(record, match);
           const patch = blanksFrom(keep, fields);
           if (Object.keys(patch).length) tx.update(rfp_opportunities).set(patch).where(eq(rfp_opportunities.rfp_id, keep.rfp_id)).run();
