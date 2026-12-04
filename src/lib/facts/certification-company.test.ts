@@ -208,6 +208,9 @@ describe("D-602 a U.S. set and a TSI Canada set of certifications", () => {
     expect(shownLabel(last())).toBe("Set SOC 2 Type II to Held for TSI Canada");
     setCompanyValue(db, as("writer.one"), { fact_id: factOf(db, "soc_2"), company: "TSI_CANADA", value_text: null, where: "" });
     expect(shownLabel(last())).toBe("Took SOC 2 Type II off TSI Canada's set");
+    setCertification(db, { standard: "soc_2", status: "not_held", version: null, valid_through: null, where: "", actor_id: "writer.one" });
+    const us = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "fact.value_changed")).all().at(-1)!;
+    expect(shownLabel(us)).toBe("Set SOC 2 Type II to Not held for TSI U.S.");
   });
 
   it("a TSI Canada bid naming FISMA, which only the U.S. set has, is flagged and never reads Held (Design MUST 2)", () => {

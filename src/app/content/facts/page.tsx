@@ -23,13 +23,12 @@ import { AddCertification, DeletedCertifications } from "@/components/write/cert
 import { deletedCertifications } from "@/lib/facts/delete";
 import { STANDARDS } from "@/lib/governance/standards";
 import { US_SET } from "@/components/write/facts-registry";
+import { US_SET_NAME } from "@/lib/facts/company-value-words";
 import { FactsDownloadItems } from "@/components/library/library-downloads";
 
 export const metadata = { title: "Facts · Library · Signet" };
 export const dynamic = "force-dynamic";
 
-/** D-602 (Design SHOULD 1): the name TSI's own set goes by, beside "TSI Canada". */
-const US_SET_NAME = "TSI U.S.";
 
 /**
  * D-101. The facts registry for the whole library: every fact, who keeps it true, when it was

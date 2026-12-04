@@ -15,12 +15,11 @@ import { monthDayYear } from "@/lib/format/date";
 import { STATUS_WORDS } from "@/lib/governance/standards";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
+import { US_SET_NAME } from "@/lib/facts/company-value-words";
 import { CertificationForm, type CertificationInput } from "./certification-form";
 
 const LINK = cn(LINK_ALONE, "disabled:opacity-60");
 
-/** D-602 (Design SHOULD 1): the name TSI's own set goes by in the panel, as on the Facts page. */
-const US_SET_NAME = "TSI U.S.";
 
 /**
  * D-602. A certification fact's position in each set: TSI U.S. and each company that keeps its own (TSI
@@ -94,9 +93,12 @@ export function CertificationSets({ data }: { data: FactEvidence }) {
                   <span className="text-muted-foreground">Not in this set</span>
                 )}
                 {/* Every set, TSI U.S. included, is added to or changed here: the one place a certification changes. */}
-                <button type="button" disabled={pending} className={LINK} onClick={() => setEditing(s.key)} aria-label={`${s.position ? "Change" : "Add"} ${standard.name} for ${s.name}`}>
-                  {s.position ? "Change" : "Add"}
-                </button>
+                {/* Only a person who can change Facts sees Change or Add; a viewer reads the set. */}
+                {data.can_edit === true && (
+                  <button type="button" disabled={pending} className={LINK} onClick={() => setEditing(s.key)} aria-label={`${s.position ? "Change" : "Add"} ${standard.name} for ${s.name}`}>
+                    {s.position ? "Change" : "Add"}
+                  </button>
+                )}
               </span>
               {s.by && <span className="text-meta text-muted-foreground">{s.by}</span>}
             </dd>
