@@ -83,3 +83,10 @@ export interface CertificationShown {
   /** The words a person added after Signet's sentence, which the form gives back to edit. */
   note: string;
 }
+
+/** D-602: a company's own position (TSI Canada), with who set it, when, and where it comes from. */
+export interface CompanyCertificationShown extends CertificationShown {
+  set_by: string;
+  set_at: string;
+  source: string | null;
+}

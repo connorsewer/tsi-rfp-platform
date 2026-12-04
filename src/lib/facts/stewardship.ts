@@ -6,7 +6,7 @@ import { extractNumbers } from "@/lib/governance/numbers";
 import type { FactRow } from "@/lib/facts/resolve";
 import { fanOutFactChanges } from "@/lib/library/fact-links";
 import { factEdits } from "./edits";
-import { certificationOf, certificationProblem, fieldsFromWords, sameCertification, writeCertification, type CertificationFields, type CertificationRowValue } from "./certification";
+import { certificationOf, certificationProblem, fieldsFromWords, sameCertification, standardOfFact, writeCertification, type CertificationFields, type CertificationRowValue } from "./certification";
 import { APP_SOURCE, DEFAULT_REVIEW_DAYS, REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
 import { recordEvent } from "@/lib/domain/events";
 import { txDb } from "@/lib/domain/tx";
@@ -277,7 +277,13 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
   if (!fact) return { ok: false, message: "No registry fact with this id." };
   if (!value_text) return { ok: false, message: "Give the new value." };
   const certBefore = certificationOf(db, fact.fact_id);
-  const certAfter: CertificationRowValue | undefined = certBefore && { standard: certBefore.standard, ...(input.certification ?? fieldsFromWords(certBefore, value_text)) };
+  // D-602: a standard only another company had gets its first TSI U.S. position from the form's fields.
+  const firstUs = !certBefore && input.certification ? standardOfFact(db, fact.fact_id) : undefined;
+  const certAfter: CertificationRowValue | undefined = certBefore
+    ? { standard: certBefore.standard, ...(input.certification ?? fieldsFromWords(certBefore, value_text)) }
+    : firstUs && input.certification
+      ? { standard: firstUs, ...input.certification }
+      : undefined;
   // D-579: the same value with other words is a source added or corrected, which changes the note only. A
   // certification whose fields change keeps the same words when only an unshown field moves (a valid-through
   // day on a standard not held), so that is a value change.
@@ -303,7 +309,7 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
     "fact.value_changed",
     input.actor_id,
     fact.fact_id,
-    { label: fact.label, from: fact.value_text, to: value_text, before: valueOf(fact), after, marks_before, confirmed_at, ...was, updated_at, ...(certBefore ? { certification_before: certBefore, certification_after: certAfter } : {}) },
+    { label: fact.label, from: fact.value_text, to: value_text, before: valueOf(fact), after, marks_before, confirmed_at, ...was, updated_at, ...(certAfter ? { certification_before: certBefore ?? null, certification_after: certAfter } : {}) },
     input.where.trim() || undefined,
     correlation_id,
   );
