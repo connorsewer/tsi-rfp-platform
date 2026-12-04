@@ -622,19 +622,15 @@ export interface OutcomeInput {
   client_feedback?: string;
 }
 
-/**
- * D-613. Closes the RFP the outcome names, if `outcomeState` allows it, and only while the RFP is still in the state
- * this write read: a move made meanwhile in another tab wins and this one leaves the state alone.
- */
+/** D-613. Closes the RFP the outcome names, if `outcomeState` allows it. Returns the new state, or undefined when it stays. */
 function closeByOutcome(db: Db, rfp: { rfp_id: string; lifecycle_state: E.RfpLifecycleState }, outcome: string | null): E.RfpLifecycleState | undefined {
   const closed = outcomeState(rfp.lifecycle_state, outcome);
   if (!closed) return undefined;
-  const { changes } = db
-    .update(rfp_opportunities)
+  db.update(rfp_opportunities)
     .set({ lifecycle_state: closed, blocker: null, updated_at: new Date().toISOString() })
-    .where(and(eq(rfp_opportunities.rfp_id, rfp.rfp_id), eq(rfp_opportunities.lifecycle_state, rfp.lifecycle_state)))
+    .where(eq(rfp_opportunities.rfp_id, rfp.rfp_id))
     .run();
-  return changes ? closed : undefined;
+  return closed;
 }
 
 /** The CRM's disposition and an older free-text disposition read as the same five words once you strip the wording around them. */
