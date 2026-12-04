@@ -4,9 +4,12 @@
  * and by Add in From RFPs, so both make the same entry. Pure, so the Inbox's title field starts from the same title.
  */
 
-/** A spreadsheet cell that says nothing about the question: a formula, a bare number, "N/A", or a mark like "[Vendor to complete]". */
+/** A spreadsheet cell that says nothing about the question: a formula, a number ("12", "Q12"), "N/A", the answer type ("Yes/No"), or a mark like "[Vendor to complete]". */
 const emptyCell = (cell: string) =>
-  /^=/.test(cell) || /^\d+(?:\.\d+)*\.?$/.test(cell) || /^(?:n\/?a|none|tbd|-+|—|_{3,})$/i.test(cell) || /^(?:\[[^\]]*\]|<[^>]*>)$/.test(cell);
+  /^=/.test(cell) ||
+  /^(?:q(?:uestion)?\s*)?\d+(?:\.\d+)*\.?$/i.test(cell) ||
+  /^(?:n\/?a|none|tbd|-+|—|_{3,}|yes\s*\/\s*no|y\s*\/\s*n)$/i.test(cell) ||
+  /^(?:\[[^\]]*\]|<[^>]*>)$/.test(cell);
 
 /**
  * The question as an entry's title. A spreadsheet row reads as its cells joined by tabs ("=B18+1", the question,
@@ -19,5 +22,17 @@ export function entryTitle(question: string): string {
   return words.replace(/^\s*(?:\d+(?:\.\d+)+\.?|\(?\d+[.)]|\(?[A-Za-z][.)])\s+(?=\S)/, "").trim() || words;
 }
 
-/** The answer as an entry's words: a box the buyer's form marked before the answer ("☒ TSI supports…") comes off. */
-export const entryBody = (answer: string) => answer.replace(/^(\s*(?:<p>)?)\s*(?:[☐☑☒□■▢❑❒]|\[[ xX✓]?\])\s*/, "$1");
+/** Every box mark a form draws, checked or not. */
+const ANY_BOX = /[☐☑☒□■▢❑❒]|\[[ xX✓]?\]/g;
+/** A checked box at the start of the answer, after an opening paragraph tag. */
+const LEADING_CHECKED = /^(\s*(?:<p>)?)\s*(?:[☒☑■]|\[[xX✓]\])\s*/;
+
+/**
+ * The answer as an entry's words: a checked box the buyer's form drew before the answer ("☒ TSI supports…") comes off,
+ * but only when it is the answer's one box. With more boxes ("☐ Yes ☒ No") or an unchecked one, which box is marked
+ * is the answer, so the words stay as they are.
+ */
+export function entryBody(answer: string): string {
+  if ((answer.match(ANY_BOX) ?? []).length !== 1) return answer;
+  return answer.replace(LEADING_CHECKED, "$1");
+}
