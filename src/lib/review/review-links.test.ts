@@ -245,4 +245,12 @@ describe("an expert's link on a closed RFP records nothing more (D-612)", () => 
     expect(resolveReviewLink(db, token, days(1)).state).toBe("open");
     expect(recordReview(db, { token, action: "approve_accurate", now: days(1) }).ok).toBe(true);
   });
+
+  it("a link already done still reads done after the RFP closes", () => {
+    const { db, rfp, make } = seed();
+    const { token } = make();
+    expect(recordReview(db, { token, action: "approve_accurate", now: days(1) }).ok).toBe(true);
+    db.update(rfp_opportunities).set({ lifecycle_state: "won_closed" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    expect(resolveReviewLink(db, token, days(2)).state).toBe("completed");
+  });
 });

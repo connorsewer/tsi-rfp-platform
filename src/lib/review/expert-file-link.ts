@@ -11,7 +11,7 @@ import { deskEntries, deskLapsed } from "./expert-desk";
 import { pageLapsed } from "./expert-page";
 import { asksAboutGate } from "./gate-verdicts";
 import { MEETS_WORDS, wordsMissing, type VerdictWord } from "./verdict-words";
-import { deskByToken, pageByToken, recordExpertAnswer, resolveReviewLink } from "./review-links";
+import { deskByToken, pageByToken, recordExpertAnswer, resolveReviewLink, RFP_CLOSED_FOR_EXPERT } from "./review-links";
 import { addExpertFile, EXPERT_FILES_PER_REPLY, markFileSent, readExpertFile, refusalWords, replyFromFiles, type ExpertFileRow } from "./expert-files";
 
 /**
@@ -71,6 +71,8 @@ export function fileScope(db: Db, token: string, rfp_id: string | null = null, n
   const gone: Refused = { ok: false, message: "This link cannot take a file now. Ask the person who sent it." };
   const link = resolveReviewLink(db, token, now);
   if (link.state !== "unknown") {
+    // D-612: a tab left open after the RFP closed is told so, not that the link cannot take a file.
+    if (link.state === "closed") return { ok: false, message: RFP_CLOSED_FOR_EXPERT };
     if (link.state !== "open" || link.request.target_type !== "sme_question") return gone;
     const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, link.request.target_id)).get();
     if (!q || moot(db, q.rfp_id, now)) return gone;
@@ -94,6 +96,7 @@ export function fileScope(db: Db, token: string, rfp_id: string | null = null, n
 export function gateFileScope(db: Db, token: string, now: Date = new Date()): (FileScope & { gate: true }) | Refused {
   const gone: Refused = { ok: false, message: "This link cannot take a file now. Ask the person who sent it." };
   const link = resolveReviewLink(db, token, now);
+  if (link.state === "closed") return { ok: false, message: RFP_CLOSED_FOR_EXPERT };
   if (link.state !== "open" || link.request.target_type !== "sme_question") return gone;
   const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, link.request.target_id)).get();
   if (!q || moot(db, q.rfp_id, now) || q.expert_document_id || !OPEN.includes(q.status as (typeof OPEN)[number]) || !asksAboutGate(db, q)) return gone;
