@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-12-04", place: "Requirements", text: "When you press Read again while Signet is still reading the RFP's requirements (from the files or from scanned pages), Read again now waits for that read and then runs. Before, it asked you to try again later.", topic: "reread", ...writers },
+  { date: "2026-12-03", place: "Draft › Answers", text: "More › Redraft answers nobody has changed writes new drafts for the answers the older drafter wrote that no person has edited, approved or commented on. Undo puts back what was there.", topic: "draft", ...writers },
   { date: "2026-12-03", place: "Requirements", text: "Read again now keeps every row you worked on in the compliance matrix, a checkbox question's marked boxes, and rows with an exhibit tied to them. Before, Read again could remove these rows.", topic: "reread", ...writers },
   { date: "2026-12-03", place: "Today", text: "The CRM no longer changes an RFP after someone records its receipt, its result or its writer in Signet, even before files are added. When the CRM says something different, Today asks a person.", topic: "crm", ...writers },
   { date: "2026-12-03", place: "Submit › Export", text: "When an answer cannot go in its cell of the buyer's spreadsheet, for example because the cell is merged or holds a formula, Signet still makes the file with every other answer. It lists the answers to type in by hand.", topic: "export", ...writers },

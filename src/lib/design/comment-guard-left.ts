@@ -345,7 +345,7 @@ export const WORDS_LEFT: Record<string, number> = {
   "src/lib/draft/draft-undo.test.ts:name": 58,
   "src/lib/draft/draft.test.ts:name": 21,
   "src/lib/draft/draft.ts:name": 1,
-  "src/lib/draft/first-drafts-reading.test.ts:name": 6,
+  "src/lib/draft/first-drafts-reading.test.ts:name": 2,
   "src/lib/draft/first-drafts-safety.test.ts:name": 2,
   "src/lib/draft/freshness.ts:name": 1,
   "src/lib/draft/library-scope.test.ts:name": 9,

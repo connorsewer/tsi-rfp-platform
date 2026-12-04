@@ -1,0 +1,77 @@
+{
+ "key": "e89f2135da51570dcb585b4dad9c2290",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b09df4e62817f15006b11c7d8c8b487d1a1e2b070f7354e30",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b09df4e62817f15006b11c7d8c8b487d1a1e2b070f7354e30",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b09df4e62817f15006b11c7d8c8b487d1a1e2b070f7354e30",
+   "delta": "Press the card to approve version 1 of answer #46 under your name. It is **not approved yet**. The answer promises a 30% first-year increase in recoveries, and the checks flag that promise as expanded and not in the facts registry. Review that wording before you press. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b09df4e62817f15006b11c7d8c8b487d1a1e2b070f7354e30",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b09df4e62817f15006b11c7d8c8b487d1a1e2b070f7354e30",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20952,
+     "noCache": 3,
+     "cacheRead": 20695,
+     "cacheWrite": 254
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 91,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20952,
+     "input_tokens_details": {
+      "cache_write_tokens": 254,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 254
+      },
+      "cached_tokens": 20695
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21043
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b09df4e62817f15006b11c7d7ba9087d1b729d3d49f323edb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

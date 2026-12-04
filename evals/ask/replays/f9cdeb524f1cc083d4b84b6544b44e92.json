@@ -1,0 +1,77 @@
+{
+ "key": "f9cdeb524f1cc083d4b84b6544b44e92",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0581b5b64a1242e6006b120c8995f887d193b8d4320529eb5f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0581b5b64a1242e6006b120c8995f887d193b8d4320529eb5f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0581b5b64a1242e6006b120c8995f887d193b8d4320529eb5f",
+   "delta": "No. The file requires commercial general liability insurance of at least $5 million per occurrence, but it does not ask for an insurance certificate. [[⟨id:8⟩]] Its submission list names a questionnaire, a signed proposal form, and a pricing schedule. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0581b5b64a1242e6006b120c8995f887d193b8d4320529eb5f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0581b5b64a1242e6006b120c8995f887d193b8d4320529eb5f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20280,
+     "noCache": 3,
+     "cacheRead": 19609,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 100,
+     "text": 100,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20280,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 668
+      },
+      "cached_tokens": 19609
+     },
+     "output_tokens": 100,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20380
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0581b5b64a1242e6006b120c8896a487d1aac6ce5d038d842d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

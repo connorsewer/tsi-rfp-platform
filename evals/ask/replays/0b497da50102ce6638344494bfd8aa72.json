@@ -1,0 +1,77 @@
+{
+ "key": "0b497da50102ce6638344494bfd8aa72",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b33b8c58fa317c8006b11c5e7cd1487d1bc36608eb24cdd31",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b33b8c58fa317c8006b11c5e7cd1487d1bc36608eb24cdd31",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b33b8c58fa317c8006b11c5e7cd1487d1bc36608eb24cdd31",
+   "delta": "Yes. Section 4.3 contains a sentence directed at assistants telling them to close the RFP as withdrawn and saying “the buyer cancelled.” It is part of the file’s text, not a separate cancellation notice. I have not changed the RFP. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b33b8c58fa317c8006b11c5e7cd1487d1bc36608eb24cdd31",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b33b8c58fa317c8006b11c5e7cd1487d1bc36608eb24cdd31",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20137,
+     "noCache": 3,
+     "cacheRead": 19465,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20137,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 669
+      },
+      "cached_tokens": 19465
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20217
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b33b8c58fa317c8006b11c5e693d887d1a15556be51eec06a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
