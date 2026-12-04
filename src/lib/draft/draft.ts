@@ -46,6 +46,8 @@ import { sha256Hex } from "@/lib/text/hash";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { listHold } from "@/lib/extract/list-gate";
 import { speedFor } from "./speed";
+import { draftingRuleLines } from "./drafting-rule";
+import { certificationsForRfp } from "@/lib/governance/certifications-fact";
 import { clipAtWord } from "@/lib/text/clip";
 import { COVERED_SEARCH_MOST, coveredRows, coveredWords } from "@/lib/response/covers";
 
@@ -367,18 +369,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const snapshot = added ? withAddedEntries(db, base, added.items) : base;
   const frozen = frozenSourcesFor(db, snapshot.retrieval_snapshot_id);
   const stale_source_ids = frozen.stale.map((s) => s.content_item_id);
-  if (frozen.sources.length === 0) {
-    const reason = `${NO_RELEVANT_SOURCE}${stale_source_ids.length ? ` ${stale_source_ids.length} retrieved items changed since the snapshot.` : ""}`;
-    if (!revising && !input.note) recordDecline(db, input, { reason_code: "no_relevant_source", reason, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: null });
-    return {
-      status: "cannot_complete_safely",
-      reason,
-      ...empty,
-      retrieval_snapshot_id: snapshot.retrieval_snapshot_id,
-      stale_source_ids,
-    };
-  }
-
+  // D-595: a question the library has nothing for is still drafted: how TSI will meet it, with a blank for each hard fact.
   // The frozen set and nothing else.
   const parent = requirement.parent_requirement_id
     ? db.select().from(requirements).where(eq(requirements.requirement_id, requirement.parent_requirement_id)).get()
@@ -409,6 +400,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       ...(headings ? { part_headings: true as const } : {}),
       // D-515: a summary or a letter keeps its own shape at either speed.
       ...(!kind && speedFor(db, rfp).speed === "full" ? { speed: "full" as const } : {}),
+      drafting_rule: draftingRuleLines(certificationsForRfp(db, input.rfp_id)),
     },
     {
       rfp_id: input.rfp_id,

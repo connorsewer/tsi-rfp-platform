@@ -3968,9 +3968,15 @@ Joana, CommonSpirit "Vendor Questions & Answers": column C "Compliance Code" has
 
 ## D-595 · 2026-12-03 · First drafts answer in the affirmative: TSI's practice, applied to the buyer
 
-Nikki's reset (call, 2026-12-03): Signet is a first-draft engine; the team finishes in Word. The drafting change itself comes in its own PR and fills in this entry.
+Nikki's reset (call, 2026-12-03): Signet is a first-draft engine; the team finishes in Word. Connor: take the training wheels off and give TSI the best chance to win; hard facts still need a source. Barb's target: present content as existing TSI practice, then show how TSI will apply it to the buyer's requirements. Amends D-045 (the drafter's source rule), D-114 and the "no relevant source" decline.
 
+- **One owner.** `draft/drafting-rule.ts` holds what a draft may assert: the hard facts, the answer's shape and the three sentence classes, with each certification's wording from Facts (`certificationWording`, D-596). AI-TASK-009 (2.0.0) reads its lines from there. Reading tasks keep the strict shared block; the drafting task alone gets the drafting source rule (`systemPrompt({ drafting: true })`).
+- **Three classes.** A hard fact (figures, prices, service levels, turnaround, frequency, dates, staffing, certifications, licences, insurance, locations, offshore work, subcontractors, named systems and clients, contract terms) is cited or a [To confirm: ...] blank. A practice sentence is cited from the library. An application sentence says how TSI will apply that practice to this buyer, written freely with no citation; the drafter marks it `support_class: "application"` (new `SUPPORT_CLASS` value, JSON only, no migration).
+- **No library match still gets a draft.** The drafter no longer declines a question with no source: it writes how TSI will meet it, with a blank for each hard fact.
+- **The checks read the class.** The citation check reads an application sentence as such ("The drafter wrote this as how TSI will apply its practice to this buyer, with no source"), never as unsupported text. It takes the drafter's label only for a sentence that matches the claim both ways, has no read against a source, and passes `hasHardFact`: no digit, money or percent, month, duration or frequency, or standard (Code review M1). The library's own answer keeps the strict source rule. Approve clean never approves an answer with no cited sentence at all (review M1).
+- **Not in this change.** First drafts' reading plan still sends a question with no library match to a best guess, and Redraft untouched answers comes next, in one PR. The side-by-side for Nikki comes before this goes live.
 - **The baseline first.** `scripts/measures.ts` shows, per RFP, how much of each first AI draft is in the final the team sent (from the uploaded proposal, `shipped_answers`), and how much of the final the first draft already had. A sent piece pairs with at most one question, the one whose words it shares most (at least 60% of the larger set), and never with a removed question. So the new drafter is measured against today's, Word work included.
+- Never blocks a bid (D-545). No migration. The drafting eval and the Ask scenarios whose prompts carry the drafter are recorded again.
 
 ## D-596 · 2026-12-03 · An answer may always say TSI aligns with a standard
 
