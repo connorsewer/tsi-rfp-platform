@@ -168,31 +168,44 @@ export class WordingIndex {
 const QUESTION_STOP = new Set(
   "a an the and or of to in on for with by at as is are be been being this that these those it its your you our we us they their them what which who whom how when where why do does did has have had will would shall should can could may might must please describe explain provide detail details include including any all each other such than then there here about into from over under also not no yes if".split(" "),
 );
+/** Words every RFP uses for the parties, which say nothing about what a question asks. */
+const QUESTION_PARTY = new Set("tsi company bidder proposer supplier purchaser applicant respondent offeror vendor client county agency organization organisation".split(" "));
 /** A question's content words, lightly stemmed so "controls" and "control" meet. */
 export function questionWords(text: string): Set<string> {
   const out = new Set<string>();
   for (const w of plainText(text).toLowerCase().match(/[a-z0-9]+/g) ?? []) {
     if (w.length < 3 || QUESTION_STOP.has(w)) continue;
-    out.add(w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
+    const s = w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w;
+    if (!QUESTION_PARTY.has(s)) out.add(s);
   }
   return out;
 }
-/** Share of the shorter question's content words the other one has: 1 when one asks about everything the other names. */
+/**
+ * Two forms of one word: "operating" and "operation", "licensed" and "licences", "contractor" and "subcontractor".
+ * Long words that start alike, or one long word inside the other.
+ */
+export function sameWord(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5)) return true;
+  return Math.min(a.length, b.length) >= 6 && (a.includes(b) || b.includes(a));
+}
+/** Share of the shorter question's content words the other one has, in any form: 1 when one asks about everything the other names. */
 export function questionShare(a: string, b: string): number {
   const [x, y] = [questionWords(a), questionWords(b)];
   if (!x.size || !y.size) return 0;
   const [small, big] = x.size <= y.size ? [x, y] : [y, x];
   let n = 0;
-  for (const w of small) if (big.has(w)) n++;
+  for (const w of small) for (const v of big) if (sameWord(w, v)) { n++; break; }
   return n / small.size;
 }
 /**
  * D-597. At or above this, a piece's question (or, for a section, its heading) asks about what the entry's title names,
  * so a rewording of the entry's words may be its next version. Loose on purpose: this only keeps answers to other
  * questions from counting as the entry's; whether the two answers are interchangeable is the Inbox read's to say.
- * The re-match dry run reports what this value removes and what it would lose (`scripts/rematch-shipped.ts`).
+ * Chosen on the hand-labelled pairs from the first live dry run (`question-match.cases.ts`): at 0.15 it keeps 20 of
+ * 21 true pairs and 5 of 32 false ones; at 0.34 it kept 8 of 21. The re-match dry run reports what nearby values do.
  */
-export const QUESTION_MATCH = 0.34;
+export const QUESTION_MATCH = 0.15;
 /** The question a piece answers: its question, else its section's heading. */
 export const pieceQuestion = (p: { question: string; section: string }) => p.question.trim() || p.section.trim();
 /** Whether a piece and an entry answer the same question. */
