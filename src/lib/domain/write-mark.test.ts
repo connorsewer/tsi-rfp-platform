@@ -81,11 +81,12 @@ describe("latestResponses: each question's newest version only", () => {
     const { db, rfp_id, ids } = seed();
     const answer = (requirement_id: string, version: number, status: "approved" | "drafted", text: string) =>
       db.insert(S.response_items).values({ rfp_id, requirement_id, version, status, response_text: text }).run();
+    // Saved out of order, so the newest version is never simply the last row read.
     answer(ids[0], 1, "approved", "First.");
-    answer(ids[0], 2, "drafted", "Second.");
     answer(ids[0], 3, "drafted", "Third.");
-    answer(ids[1], 1, "drafted", "Only draft.");
+    answer(ids[0], 2, "drafted", "Second.");
     answer(ids[1], 2, "approved", "Approved.");
+    answer(ids[1], 1, "drafted", "Only draft.");
     const latest = latestResponses(db, rfp_id);
     expect([...latest].map(([id, a]) => [id, a.version, a.response_text])).toEqual([
       [ids[0], 3, "Third."],
