@@ -46,8 +46,7 @@ export function loadLibraryRows(db: Db): LibraryRow[] {
   const openings = new Map<string, string | null>();
   const rows = readLibraryRows(db, (text, title) => {
     const key = `${title}\u0000${text ?? ""}`;
-    let opening = openings.get(key) ?? hit?.openings.get(key);
-    if (opening === undefined) opening = openingOf(text, title);
+    const opening = openings.has(key) ? openings.get(key)! : hit?.openings.has(key) ? hit.openings.get(key)! : openingOf(text, title);
     openings.set(key, opening);
     return opening;
   });
