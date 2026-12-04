@@ -36,10 +36,10 @@ function piece(db: Db, bid_key: string, buyer: string, on: string, item: string 
 /** A proposal whose buyer has a comma, and a Signet bid with one entry it cites and one its approved answer became. */
 function seed() {
   const db = openDb(":memory:");
-  const proposal = "Added in Signet/Treasury, Office of Collections 2026-11-04";
+  const proposal = "Added in Signet/Lakeside County, Office of Revenue 2026-11-04";
   const fromProposal = [entry(db, "Skip tracing"), entry(db, "First letter")];
-  for (const id of fromProposal) piece(db, proposal, "Treasury, Office of Collections", "2026-11-04", id);
-  piece(db, proposal, "Treasury, Office of Collections", "2026-11-04", null);
+  for (const id of fromProposal) piece(db, proposal, "Lakeside County, Office of Revenue", "2026-11-04", id);
+  piece(db, proposal, "Lakeside County, Office of Revenue", "2026-11-04", null);
 
   const sent = rfp(db, "Northfield Collections", "submitted", "2026-10-20");
   const cited = entry(db, "Data security");
@@ -84,7 +84,7 @@ describe("the Library's Bid filter (D-616)", () => {
   it("names a proposal by its buyer and day, and a Signet bid by its name and due day", () => {
     const s = seed();
     const names = bidNames(s.db);
-    expect(names[bidValue(`download:${s.proposal}`)]).toBe("Treasury, Office of Collections, Nov 4, 2026");
+    expect(names[bidValue(`download:${s.proposal}`)]).toBe("Lakeside County, Office of Revenue, Nov 4, 2026");
     expect(names[s.sent]).toBe("Northfield Collections, Oct 20, 2026");
   });
 
