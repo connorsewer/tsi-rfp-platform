@@ -7,9 +7,19 @@ import * as S from "@/lib/domain/schema";
 import { confirmInstruction } from "@/lib/export/compliance-matrix";
 import { MATRIX_REVERSERS, setMatrixComply, setMatrixPrint, switchMatrix } from "@/lib/export/matrix";
 import { markOptions } from "@/lib/write/checkbox-actions";
+import { setExpert } from "@/lib/write/expert-undo";
+import { assignQuestionOwners } from "@/lib/write/owners";
+import { setSheetCost, setSheetMark } from "@/lib/export/sheet-marks";
+import { setChecked } from "./checked";
+import { setDestination } from "./destinations";
+import { addRequirement, editRequirement, removeRequirement } from "./edit";
+import { setHeadingPrint } from "./heading-print";
+import { moveRequirements } from "./move";
+import { setQuestionPrint } from "./question-print";
+import { TOP_OF_LIST } from "./top-of-list";
 import { decomposeRequirements } from "./requirements";
 import { rereadRequirements } from "./reread";
-import { COLUMN_HOLDS, EVENT_HOLDS, REQUIREMENT_FIELDS } from "./row-holds";
+import { COLUMN_HOLDS, EVENT_HOLDS, REQUIREMENT_FIELDS, type RequirementEvent } from "./row-holds";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 
 const WRITER: Principal = { person_id: "p-wyn", actor_id: "wyn.okafor", role: "writer", via: "button", correlation_id: "c-1" };
@@ -124,6 +134,73 @@ describe("Read again still replaces a row only Signet or an Undo touched (D-603)
     s.db.insert(S.exhibit_ties).values({ exhibit_id: "ex-1", requirement_id: s.platform.requirement_id, rfp_id: s.rfp_id, tied_by: "wyn.okafor", untied_by: "wyn.okafor", untied_at: "2026-01-02T00:00:00.000Z" }).run();
     await readAgain(s.db, s.rfp_id);
     expect(still(s.db, s.platform.requirement_id)).toBeUndefined();
+  });
+});
+
+type Read = Awaited<ReturnType<typeof readOnce>>;
+type Act = (s: Read) => { row: string; ok: unknown };
+const NOT_A_PERSON_ACT = "not a person's act on the row";
+
+const slot = (s: Read, id: string) =>
+  s.db.update(S.requirements).set({ answer_slot: { sheet: "Sheet1", cell: "C2", marks: { partial: "D2", fully: "E2", no: "F2", cost: "G2" } } }).where(eq(S.requirements.requirement_id, id)).run();
+
+const ACTS: Record<RequirementEvent, Act | typeof NOT_A_PERSON_ACT> = {
+  "requirement.added": (s) => {
+    const ok = addRequirement(s.db, { rfp_id: s.rfp_id, actor_id: WRITER.actor_id, after: s.platform.requirement_id, text: "Describe your backups.", kind: "question", mandatory_level: "mandatory" }).ok;
+    return { row: s.db.select().from(S.requirements).all().find((r) => r.requirement_text === "Describe your backups.")!.requirement_id, ok };
+  },
+  "requirement.edited": (s) => ({ row: s.migration.requirement_id, ok: editRequirement(s.db, { rfp_id: s.rfp_id, requirement_id: s.migration.requirement_id, actor_id: WRITER.actor_id, text: "Describe your data migration.", kind: "question", mandatory_level: "mandatory" }).ok }),
+  "requirement.removed": (s) => ({ row: s.migration.requirement_id, ok: removeRequirement(s.db, { rfp_id: s.rfp_id, requirement_id: s.migration.requirement_id, actor_id: WRITER.actor_id }).ok }),
+  "requirement.moved": (s) => ({ row: s.migration.requirement_id, ok: moveRequirements(s.db, { rfp_id: s.rfp_id, requirement_ids: [s.migration.requirement_id], under: TOP_OF_LIST, actor_id: WRITER.actor_id }).ok }),
+  "requirement.owner_assigned": (s) => ({ row: s.migration.requirement_id, ok: assignQuestionOwners(s.db, { rfp_id: s.rfp_id, scope: { kind: "questions", requirement_ids: [s.migration.requirement_id] }, owner_id: WRITER.actor_id, actor_id: WRITER.actor_id }).ok }),
+  "requirement.expert_set": (s) => {
+    setExpert(s.db, WRITER, still(s.db, s.migration.requirement_id)!, "none", new Date().toISOString());
+    return { row: s.migration.requirement_id, ok: true };
+  },
+  "requirement.checked": (s) => {
+    setChecked(s.db, WRITER, still(s.db, s.migration.requirement_id)!, true);
+    return { row: s.migration.requirement_id, ok: true };
+  },
+  "requirement.destination_set": (s) => ({ row: s.migration.requirement_id, ok: setDestination(s.db, WRITER, { rfp_id: s.rfp_id, requirement_id: s.migration.requirement_id, destination: "portal" }).ok }),
+  "requirement.heading_print_set": (s) => ({ row: s.title.requirement_id, ok: setHeadingPrint(s.db, WRITER, { rfp_id: s.rfp_id, requirement_id: s.title.requirement_id, print: "hidden" }).ok }),
+  "requirement.question_print_set": (s) => ({ row: s.migration.requirement_id, ok: setQuestionPrint(s.db, WRITER, { rfp_id: s.rfp_id, requirement_id: s.migration.requirement_id, print: false }).ok }),
+  "requirement.sheet_mark_set": (s) => {
+    slot(s, s.migration.requirement_id);
+    return { row: s.migration.requirement_id, ok: setSheetMark(s.db, WRITER, { rfp_id: s.rfp_id, requirement_id: s.migration.requirement_id, mark: "fully" }).ok };
+  },
+  "requirement.sheet_cost_set": (s) => {
+    slot(s, s.migration.requirement_id);
+    return { row: s.migration.requirement_id, ok: setSheetCost(s.db, WRITER, { rfp_id: s.rfp_id, requirement_id: s.migration.requirement_id, cost: true }).ok };
+  },
+  "requirement.matrix_print_set": (s) => ({ row: s.binder.requirement_id, ok: setMatrixPrint(s.db, WRITER, { rfp_id: s.rfp_id, requirement_id: s.binder.requirement_id, print: false }).ok }),
+  "requirement.matrix_comply_set": (s) => ({ row: s.binder.requirement_id, ok: setMatrixComply(s.db, WRITER, { rfp_id: s.rfp_id, requirement_id: s.binder.requirement_id, comply: "exception" }).ok }),
+  "requirement.options_chosen_set": (s) => {
+    s.db.update(S.requirements).set({ response_type: "checkbox" }).where(eq(S.requirements.requirement_id, s.certified.requirement_id)).run();
+    return { row: s.certified.requirement_id, ok: markOptions(s.db, WRITER, { rfp_id: s.rfp_id, requirement_id: s.certified.requirement_id, options: ["Yes"] }).ok };
+  },
+  "requirement.compliance_confirmed": (s) => ({ row: s.binder.requirement_id, ok: confirmInstruction(s.db, { rfp_id: s.rfp_id, requirement_id: s.binder.requirement_id, how: "Cover letter, page 2", actor_id: WRITER.actor_id }).ok }),
+  "requirement.matrix_link_confirmed": NOT_A_PERSON_ACT,
+  "requirement.matrix_link_removed": NOT_A_PERSON_ACT,
+  "requirement.text_confirmed": NOT_A_PERSON_ACT,
+  "requirement.reworded_unlinked": NOT_A_PERSON_ACT,
+  "requirement.compliance_reopened": NOT_A_PERSON_ACT,
+  "requirement.compliance_suggested": NOT_A_PERSON_ACT,
+};
+
+describe("Read again keeps the row after every requirement act a person can do (D-603)", () => {
+  const acts = Object.entries(ACTS).filter((e): e is [RequirementEvent, Act] => typeof e[1] === "function");
+
+  it("has an act for every event whose hold reads rows", () => {
+    expect(Object.keys(EVENT_HOLDS).filter((e) => typeof EVENT_HOLDS[e as RequirementEvent] === "function").sort()).toEqual(acts.map(([e]) => e).sort());
+  });
+
+  it.each(acts)("%s", async (event, act) => {
+    const s = await readOnce();
+    const { row, ok } = act(s);
+    expect(ok).toBe(true);
+    expect(s.db.select().from(S.workflow_events).all().some((e) => e.event_type === event && e.actor_id === WRITER.actor_id)).toBe(true);
+    await readAgain(s.db, s.rfp_id);
+    expect(still(s.db, row)).toBeDefined();
   });
 });
 
