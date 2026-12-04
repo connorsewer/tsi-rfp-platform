@@ -47,6 +47,7 @@ import { undoneDecisionIds } from "./inbox-undo";
 import { newBatchId } from "./bulk";
 import type { FromRfps } from "./edit";
 import { rowNamesFor } from "@/lib/extract/row-name";
+import { entryBody, entryTitle } from "./new-entry";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -720,8 +721,8 @@ export function writeDecision(
   }
 
   const r = createContentItem(db, {
-    title: ctx.title?.trim() || c.question,
-    body,
+    title: ctx.title?.trim() || entryTitle(c.question),
+    body: entryBody(body),
     domain_tags: c.domains,
     line_of_business_tags: c.lob && c.lob !== "OTHER" ? [c.lob] : [],
     actor_id: ctx.actor_id,
