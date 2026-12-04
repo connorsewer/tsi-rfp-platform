@@ -130,13 +130,35 @@ describe("writeCells (D-451)", () => {
     expect(book.getWorksheet("Technical Requirements")!.getCell("I4").value).toBe("Hosted by TSI.");
   });
 
-  it("refuses, before writing anything, a cell inside a merge, a formula, a sheet the file lacks and an answer too long for a cell", async () => {
+  it("refuses, before writing anything, a sheet the file lacks", async () => {
     const original = await njngLikeWorkbook();
-    await expect(writeCells(original, [{ sheet: "Business Requirements", cell: "G13", text: "x" }])).rejects.toThrow(/merged cells that start at G12/);
-    await expect(writeCells(original, [{ sheet: "Technical Requirements", cell: "J3", text: "x" }])).rejects.toThrow(/holds a formula/);
     await expect(writeCells(original, [{ sheet: "Pricing", cell: "A1", text: "x" }])).rejects.toThrow(CellWriteError);
-    await expect(writeCells(original, [{ sheet: "Business Requirements", cell: "G4", text: "a".repeat(CELL_MAX_CHARACTERS + 1) }])).rejects.toThrow(/32,767/);
     await expect(writeCells(original, [{ sheet: "Business Requirements", cell: "G4", text: "a".repeat(CELL_MAX_CHARACTERS) }])).resolves.toHaveProperty("file");
+  });
+
+  it("leaves out a cell inside a merge, on a formula or too long, says why, and writes every other answer (D-606)", async () => {
+    const out = await writeCells(await njngLikeWorkbook(), [
+      { sheet: "Business Requirements", cell: "G12", text: "Kept." },
+      { sheet: "Business Requirements", cell: "G13", text: "Yes" },
+      { sheet: "Technical Requirements", cell: "J3", text: "No" },
+      { sheet: "Business Requirements", cell: "G4", text: "a".repeat(CELL_MAX_CHARACTERS + 1) },
+    ]);
+    expect(out.skipped.map((k) => `${k.cell}: ${k.reason}`)).toEqual([
+      "G13: It is inside merged cells that start at G12.",
+      "G4: It has 32,768 characters, and an Excel cell holds 32,767.",
+      "J3: It holds a formula.",
+    ]);
+    const raw = (await partsOf(out.file)).get(SHEETS[0])!.toString("utf8");
+    expect(raw).toContain(">Kept.</t>");
+    expect(raw).toContain('<row r="13" spans="1:7"><c r="G13" s="1"/></row>');
+  });
+
+  it("marks a too-long answer as too long, even in the first cell of a merge (D-606)", async () => {
+    const out = await writeCells(await njngLikeWorkbook(), [
+      { sheet: "Business Requirements", cell: "G12", text: "a".repeat(CELL_MAX_CHARACTERS + 1) },
+      { sheet: "Business Requirements", cell: "G13", text: "Yes" },
+    ]);
+    expect(out.skipped.map((k) => `${k.cell}: ${k.too_long ?? false}`)).toEqual(["G12: true", "G13: false"]);
   });
 
   it("adds no format when the answer cell already wraps", async () => {
@@ -150,19 +172,7 @@ describe("writeCells (D-451)", () => {
   });
 });
 
-describe("writeCells: optional cells, new cells, unnumbered rows", () => {
-  it("skips an optional cell inside a merge or holding a formula, and writes the rest", async () => {
-    const out = await writeCells(await njngLikeWorkbook(), [
-      { sheet: "Business Requirements", cell: "G12", text: "Kept." },
-      { sheet: "Business Requirements", cell: "G13", text: "Yes", optional: true },
-      { sheet: "Technical Requirements", cell: "J3", text: "No", optional: true },
-    ]);
-    expect(out.skipped.map((k) => `${k.cell}: ${k.reason}`)).toEqual(["G13: It is inside merged cells.", "J3: It holds a formula."]);
-    const raw = (await partsOf(out.file)).get(SHEETS[0])!.toString("utf8");
-    expect(raw).toContain(">Kept.</t>");
-    expect(raw).toContain('<row r="13" spans="1:7"><c r="G13" s="1"/></row>');
-  });
-
+describe("writeCells: new cells, unnumbered rows", () => {
   it("gives a new cell its column's format before adding wrapping", async () => {
     // Business column G has no style; give it format 1 and write a cell that does not exist yet (G9).
     const JSZip = (await import("jszip")).default;

@@ -468,6 +468,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-603 | 2026-12-04 | Read again keeps every row a person's work rests on, from two exhaustive maps | here | Connor (repeated mistakes thread); amends D-383 |
 | D-604 | 2026-12-04 | One read of an RFP's rows at a time, held by the job queue | here | Connor (repeated mistakes thread, decision card 12-04); amends D-374, D-545 |
 | D-605 | 2026-12-04 | An RFP is worked once a person did anything on it in Signet, so the CRM sync no longer undoes a receipt, an outcome or a named writer (bid fix) | here | Amends D-497 |
+| D-606 | 2026-12-04 | One cell the buyer's spreadsheet cannot take never stops the Excel file: it is left out and named (bid fix) | here | Applies D-545 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4030,4 +4031,10 @@ Connor, 12-04, chose this on the decision card in the repeated mistakes thread. 
 - **Nobody is refused (D-545).** Read again pressed while the scanned pages' requirements are read waits its turn and says so. Only a script that runs a first read inline is refused while another read runs.
 - **The model is in CI.** `models/rfp-reads/RfpRowsLock.tla`, checked by `npm run verify:reads` with a pinned TLC: the design holds, and taking out the lock, the check before writing, or the restart step each breaks it. A test keeps the names in the model in step with the code.
 - No migration, schema, enum or contract change.
+
+## D-606 · 2026-12-04 · One cell the buyer's spreadsheet cannot take never stops the Excel file: it is left out and named (bid fix)
+- **Why.** The invariants audit (Connor, 12-04) ran it: one answer whose cell sits inside merged cells, holds a formula, or gets more than 32,767 characters made `writeCells` refuse the whole workbook, so the team got no spreadsheet for any answer. D-545: nothing stops the team making a buyer file.
+- **The rule.** `writeCells` (`lib/export/xlsx-cells.ts`) leaves out any write whose cell cannot take it and lists it in `skipped` with why. Every other write goes in. It still refuses a sheet the file does not have and an address that is not a cell, since those mean the caller is wrong. The `optional` flag is gone: every cell is treated the same; `only_empty` still keeps a value the buyer typed.
+- **What the team sees.** The fill lists each left-out answer with the others it could not place: "The answer's cell (D3) is not in the file: It is inside merged cells that start at C3. Type this answer into the buyer's spreadsheet by hand." The export event's `response_item_ids` names only answers that went into the file.
+- No migration, schema, enum or policy change. Tests: `src/lib/export/xlsx-cells.test.ts`, `src/lib/export/export.test.ts` (D-606).
 
