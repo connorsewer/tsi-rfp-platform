@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { memoryDb } from "@/lib/domain/db";
 import { layProposedValues } from "@/lib/policy/values";
 import { setTeamZone } from "@/lib/time/zone";
@@ -11,3 +12,7 @@ memoryDb.opened = (db) => seedPeople(db, ...FIXTURE_PEOPLE);
 // default team zone, whatever the file before it approved or chose.
 layProposedValues();
 setTeamZone(null);
+
+// Property tests draw the same cases on every run, so a test that passes today never goes red on an unrelated PR.
+// To replay a failure's printed seed, or to explore new cases, run with FC_SEED=<number>.
+fc.configureGlobal({ seed: Number(process.env.FC_SEED ?? 20261204) });

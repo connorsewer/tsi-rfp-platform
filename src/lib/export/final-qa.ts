@@ -29,14 +29,6 @@ export type FinalQaStatus =
   | { state: "in_qa"; started_by: string | null; started_at: string | null }
   | { state: "signed_off"; started_by: string | null; started_at: string | null; signed_off_by: string; signed_off_at: string; note: string | null };
 
-/**
- * S-34: whether a not-ready final QA waits only on questions that are not done, by the same tests `finalQaStatus` runs in
- * the same order. Its reason then repeats the questions row, so the Send list leaves it out; a lifecycle reason stays.
- */
-export function waitsOnQuestions(state: RfpLifecycleState, status: FinalQaStatus): boolean {
-  return status.state === "not_ready" && !AFTER_START.includes(state) && qaStartable(state) && status.questions > 0 && status.notDone > 0;
-}
-
 function qaEvents(db: Db, rfp_id: string) {
   const events = db
     .select()

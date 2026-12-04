@@ -59,5 +59,3 @@ export async function systemPage(db: Db) {
   const keysPresent = AI_PROVIDER.filter((p) => Boolean(process.env[KEY_ENV_VAR[p]]));
   return { tiers, view, meaning, problems, swept, facts, labels, measured, measuring, greenLine, cases, caseRows, watched, watching, email, mailState, backup, bucketSet, backingUp, keysPresent, disk };
 }
-
-export type SystemPage = Awaited<ReturnType<typeof systemPage>>;

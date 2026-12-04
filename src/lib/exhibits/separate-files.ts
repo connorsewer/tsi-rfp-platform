@@ -256,13 +256,6 @@ export function seeLabels(labels: readonly string[]): string | null {
   return `See ${ls.slice(0, -1).join(", ")} and ${ls.at(-1)}.`;
 }
 
-/** The labels each requirement refers to, for "See Appendix A." after its answer. */
-export function labelsByRequirement(lines: readonly AppendixLine[]): Map<string, string[]> {
-  const out = new Map<string, string[]>();
-  for (const l of lines) for (const r of l.requirement_ids) out.set(r, [...(out.get(r) ?? []), l.label]);
-  return out;
-}
-
 /** Where a separate file goes, in a person's words: "In the .zip", "Buyer's portal, 4.2", "Upload for 2.1". */
 export function whereItGoes(l: Pick<AppendixLine, "slots">): string {
   if (!l.slots.length) return "In the .zip";

@@ -6,6 +6,12 @@ import { expect, test, type Page } from "@playwright/test";
  * keys); each choice saves at once, and Undo on its notice is the only way a mark comes off. Nothing calls a model.
  */
 let url = "";
+/** Opens one row and waits until the open question is that row, so a mark never lands on the row that was open before. */
+async function openRow(page: Page, number: string) {
+  const start = new RegExp(`^${number.replace(".", "\\.")}`);
+  await page.getByRole("button", { name: start }).or(page.getByRole("link", { name: start })).first().click();
+  await expect(page.getByRole("article").getByText(number, { exact: true })).toBeVisible();
+}
 async function open(page: Page) {
   if (!url) {
     await page.goto("/rfps");
@@ -13,7 +19,7 @@ async function open(page: Page) {
     url = `/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/drafting`;
   }
   await page.goto(url);
-  await page.getByRole("button", { name: /^B-13/ }).or(page.getByRole("link", { name: /^B-13/ })).first().click();
+  await openRow(page, "B-13");
   const marks = page.getByRole("radiogroup", { name: "Mark in the buyer's spreadsheet" });
   await expect(marks).toBeVisible();
   return marks;
@@ -75,7 +81,7 @@ test("a mark in one cell offers the buyer's list words, in the list's order (D-5
   await page.goto("/rfps");
   const href = await page.locator("#main a", { hasText: "Westbrook Health" }).first().getAttribute("href");
   await page.goto(`/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/drafting`);
-  await page.getByRole("button", { name: /^0\.03/ }).or(page.getByRole("link", { name: /^0\.03/ })).first().click();
+  await openRow(page, "0.03");
   const marks = page.getByRole("radiogroup", { name: "Mark in the buyer's spreadsheet" });
   await expect(marks.getByRole("radio")).toHaveText(["Fully Compliant", "Partially Compliant", "Non-Compliant"]);
   await marks.getByRole("radio", { name: "Partially Compliant" }).click();
@@ -108,7 +114,7 @@ test("Signet's suggested mark waits under the mark until a person presses Use th
   await page.goto("/rfps");
   const href = await page.locator("#main a", { hasText: "Westbrook Health" }).first().getAttribute("href");
   await page.goto(`/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/drafting`);
-  await page.getByRole("button", { name: /^0\.06/ }).or(page.getByRole("link", { name: /^0\.06/ })).first().click();
+  await openRow(page, "0.06");
   const marks = page.getByRole("radiogroup", { name: "Mark in the buyer's spreadsheet" });
   await expect(page.getByText("Signet suggests Partially Compliant")).toBeVisible();
   await expect(marks.getByRole("radio", { checked: true })).toHaveCount(0);

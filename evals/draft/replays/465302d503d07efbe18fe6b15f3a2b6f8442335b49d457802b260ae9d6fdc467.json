@@ -1,0 +1,77 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "465302d503d07efbe18fe6b15f3a2b6f8442335b49d457802b260ae9d6fdc467",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T01:16:06.802Z",
+  "cost_usd": 0.016204200000000002,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI brings higher-education student account collection experience, historical first- and second-placement recovery results, and a consistent recovery-rate calculation to your requirement.\n\n# Higher-Education Student Accounts\n\nTSI has collected college and university student accounts since 1985, including first- and second-placement accounts, private student loans and state-funded loans. [eval-d424-student-accounts] TSI will apply this experience to your student accounts at both placement stages.\n\n# Historical Recovery Rates\n\nFor first-placement student accounts, TSI recovered 24.1% of dollars placed in 2022 and 19.3% in 2023. [eval-d424-student-accounts] For second-placement student accounts, TSI recovered 15.2% in 2022 and 10.4% in 2023. [eval-d424-student-accounts]\n\n# Calculation and Performance Factors\n\nTSI calculates recovery rate as gross dollars collected divided by total dollars placed, multiplied by 100, over the first 12 months after placement. [eval-d424-student-accounts] TSI compares results by debt type, balance, account age at placement and prior collection activity. [eval-d424-student-accounts] TSI will use that calculation and those factors to explain performance on your first- and second-placement student accounts.",
+      "claims": [
+        {
+          "claim_text": "TSI brings higher-education student account collection experience, historical first- and second-placement recovery results, and a consistent recovery-rate calculation to your requirement.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI has collected college and university student accounts since 1985, including first- and second-placement accounts, private student loans and state-funded loans.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply this experience to your student accounts at both placement stages.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "For first-placement student accounts, TSI recovered 24.1% of dollars placed in 2022 and 19.3% in 2023.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "For second-placement student accounts, TSI recovered 15.2% in 2022 and 10.4% in 2023.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI calculates recovery rate as gross dollars collected divided by total dollars placed, multiplied by 100, over the first 12 months after placement.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI compares results by debt type, balance, account age at placement and prior collection activity.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will use that calculation and those factors to explain performance on your first- and second-placement student accounts.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.95,
+        "requirement_coverage": 1,
+        "freshness": 0.8,
+        "promise_risk": 0.05,
+        "overall": 0.94
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [],
+      "open_questions": []
+    },
+    "failure": null
+  }
+}
