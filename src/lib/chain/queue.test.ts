@@ -8,6 +8,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { draftsLeft } from "@/lib/draft/batch";
 import { startJob } from "@/lib/extract/jobs";
+import { log } from "@/lib/log/logger";
 import { stillHoldsRows } from "./rows-lease";
 import { CAPACITY, claimNext, defineJobKind, drain, enqueue, interruptStale, isPassingFailure, MAX_ATTEMPTS, RESTARTED, startWorker, STALE_MS, vouch } from "./queue";
 
@@ -328,6 +329,21 @@ describe("one read of an RFP's rows at a time (D-604)", () => {
     interruptStale(db, ago(STALE_MS), { since: ago(10 * 60_000) });
     expect(row(db, gone.job_id).status).not.toBe("running");
     expect(claimNext(db, ["t_rows_too"])?.job_id).toBe(readAgain.job_id);
+  });
+});
+
+describe("a worker whose database is closed", () => {
+  it("stops ticking instead of failing on the closed database every tick", () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    const errors = vi.spyOn(log, "error").mockImplementation(() => {});
+    const { db } = seed();
+    startWorker(db, offline, { recover: false });
+    db.$client.close();
+    vi.advanceTimersByTime(STALE_MS * 2);
+    expect(errors.mock.calls.filter(([area]) => area === "queue")).toEqual([]);
+    expect(vi.getTimerCount()).toBe(0);
+    errors.mockRestore();
+    vi.useRealTimers();
   });
 });
 
