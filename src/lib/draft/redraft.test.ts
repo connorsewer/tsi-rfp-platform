@@ -14,6 +14,11 @@ vi.mock("./draft", async (original) => {
   return {
     ...real,
     draftResponse: vi.fn(async (db: Db, _gateway: unknown, input: { rfp_id: string; requirement_id: string; correlation_id: string }) => {
+      if (DECLINE.has(input.requirement_id)) {
+        const run = db.insert(S.ai_runs).values({ correlation_id: input.correlation_id, rfp_id: input.rfp_id, task_id: "AI-TASK-009", task_version: "2.0.0", kind: "generate", provider: "openai", model_id: "stub", prompt_hash: input.requirement_id, schema_version: "1", status: "ok", cost_usd: 0.02 }).returning().get();
+        db.insert(S.workflow_events).values({ correlation_id: input.correlation_id, rfp_id: input.rfp_id, event_type: "response_item.draft_declined", actor_type: "system", actor_id: "draft.draftResponse", related_object_type: "requirement", related_object_id: input.requirement_id, reason: "No draft.", metadata: { ai_run_id: run.ai_run_id } }).run();
+        return { status: "skipped", reason: "No draft.", response_item: null, retrieval_snapshot_id: null, ai_run_id: run.ai_run_id, rejected_source_ids: [], stale_source_ids: [], cost_usd: 0.02, input_tokens: 1, output_tokens: 1 };
+      }
       DRAFTED.push(input.requirement_id);
       const run = db.insert(S.ai_runs).values({ correlation_id: input.correlation_id, rfp_id: input.rfp_id, task_id: "AI-TASK-009", task_version: "2.0.0", kind: "generate", provider: "openai", model_id: "stub", prompt_hash: input.requirement_id, schema_version: "1", status: "ok", cost_usd: 0.02 }).returning().get();
       const response_item = db.insert(S.response_items).values({ rfp_id: input.rfp_id, requirement_id: input.requirement_id, version: 9, response_text: "New draft.", status: "drafted", ai_run_id: run.ai_run_id }).returning().get();
@@ -25,6 +30,7 @@ vi.mock("./draft", async (original) => {
 vi.mock("./check-answer", () => ({ checkAnswer: vi.fn(async () => ({ citations: { cost_usd: 0 }, governance: { cost_usd: 0 } })), isChecking: () => false }));
 
 const DRAFTED: string[] = [];
+const DECLINE = new Set<string>();
 const { redraftable, putBackRedrafted, olderDrafter } = await import("./redraft");
 const { startRedraft } = await import("./redraft-run");
 
@@ -53,6 +59,7 @@ async function finished(db: Db) {
 describe("Redraft untouched answers (D-595)", () => {
   afterEach(() => {
     DRAFTED.length = 0;
+    DECLINE.clear();
   });
 
   it("compares drafter versions as numbers", () => {
@@ -128,6 +135,23 @@ describe("Redraft untouched answers (D-595)", () => {
     const texts = (id: string) => db.select().from(S.response_items).where(eq(S.response_items.requirement_id, id)).all().map((r) => r.response_text);
     expect([texts(first), texts(again), texts(later)]).toEqual([["Old draft."], [], ["Old draft."]]);
     expect(putBackRedrafted(db, WRITER, rfp.rfp_id).ok).toBe(false);
+  });
+
+  it("brings the old work straight back where the new drafter declines, and never redrafts that question again", async () => {
+    const { db, rfp, q, answer } = seed();
+    const [kept, guessed, redrafted] = Array.from({ length: 3 }, (_, i) => q(i).requirement_id);
+    answer(kept);
+    db.insert(S.proposed_changes).values({ rfp_id: rfp.rfp_id, source: "best_guess", batch_id: "old", target_type: "response_item", target_id: guessed, base_version: 0, base_text: "", current_version: 0, proposed_text: "[To confirm: x]", decision: "pending", created_by: "signet.first_drafts" }).run();
+    answer(redrafted);
+    DECLINE.add(kept).add(guessed);
+    await startRedraft(db, idle, WRITER, rfp.rfp_id);
+    await finished(db);
+    const texts = (id: string) => db.select().from(S.response_items).where(eq(S.response_items.requirement_id, id)).all().map((r) => r.response_text);
+    expect([texts(kept), texts(redrafted)]).toEqual([["Old draft."], ["New draft."]]);
+    expect(db.select().from(S.proposed_changes).get()?.decision).toBe("pending");
+    expect(redraftable(db, rfp.rfp_id).size).toBe(0);
+    expect(putBackRedrafted(db, WRITER, rfp.rfp_id)).toMatchObject({ ok: true, back: 1, kept: 0 });
+    expect([texts(kept), texts(redrafted)]).toEqual([["Old draft."], ["Old draft."]]);
   });
 
   it("does not undo a redraft while it is still running", () => {

@@ -26,6 +26,8 @@ import { personDraftWork, personWorkedOn, putBackSetAside, type Actor } from "./
 
 /** The reason a set-aside version carries, which Activity shows. */
 export const REDRAFTED = "Redraft untouched answers drafted this question again.";
+/** The reason a version brought back carries when the redraft wrote no new draft for it. */
+export const REDRAFT_KEPT = "Redraft untouched answers wrote no new draft here, so this version came back.";
 /** The reason one brought back carries. */
 export const REDRAFT_BACK = "Undo of Redraft untouched answers brought this version back.";
 
@@ -37,7 +39,7 @@ export function olderDrafter(version: string, current = contentRetrievalAndRespo
   return false;
 }
 
-/** Questions a person has started a conversation on: a comment not withdrawn, or an expert question. */
+/** Questions a person has started a conversation on: a comment not withdrawn, or an expert question in any state (a closed one too, which is the safe side). */
 function talkedAbout(db: Db, rfp_id: string): Set<string> {
   const ids = db.select({ id: answer_comments.requirement_id }).from(answer_comments).where(and(eq(answer_comments.rfp_id, rfp_id), isNull(answer_comments.withdrawn_at))).all();
   const asked = db.select({ id: sme_questions.requirement_id }).from(sme_questions).where(eq(sme_questions.rfp_id, rfp_id)).all();
@@ -67,11 +69,13 @@ export function redraftable(db: Db, rfp_id: string): Set<string> {
     const seen = newest.get(r.id);
     if (!seen || r.version > seen.version) newest.set(r.id, { version: r.version, task: r.task, task_version: r.task_version });
   }
-  for (const [id, v] of newest) if (open(id) && v.task === contentRetrievalAndResponseDraftTask.id && v.task_version && olderDrafter(v.task_version)) out.add(id);
+  // A decline by the current drafter is its answer, even where the older version came back, so pressing again never pays for it twice.
+  const declinedBy = declinedVersions(db, rfp_id);
+  const currentDeclined = (id: string) => { const v = declinedBy.get(id); return !!v && !olderDrafter(v); };
+  for (const [id, v] of newest) if (open(id) && !currentDeclined(id) && v.task === contentRetrievalAndResponseDraftTask.id && v.task_version && olderDrafter(v.task_version)) out.add(id);
 
-  // A decline by an older drafter. One by the current drafter is its answer, so pressing again never pays for it twice.
+  // A decline by an older drafter, or one that names no run (the drafter before D-595 declined a question with no source without one).
   const declines = draftDeclines(db, rfp_id);
-  const declinedBy = declines.size ? declinedVersions(db, rfp_id) : new Map<string, string | null>();
   for (const id of declines.keys()) {
     const v = declinedBy.get(id);
     if (open(id) && (!v || olderDrafter(v))) out.add(id);
@@ -82,7 +86,7 @@ export function redraftable(db: Db, rfp_id: string): Set<string> {
     .from(proposed_changes)
     .where(and(eq(proposed_changes.rfp_id, rfp_id), eq(proposed_changes.source, "best_guess"), eq(proposed_changes.target_type, "response_item"), eq(proposed_changes.decision, "pending"), eq(proposed_changes.created_by, FIRST_DRAFTS_GUESS_BY)))
     .all())
-    if (open(g.id) && !newest.has(g.id)) out.add(g.id);
+    if (open(g.id) && !newest.has(g.id) && !currentDeclined(g.id)) out.add(g.id);
   return out;
 }
 
@@ -130,7 +134,9 @@ function redrafted(db: Db, rfp_id: string): Redrafted {
   const runs: Redrafted["runs"] = [];
   for (const run of db.select().from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "drafting"), eq(redraft, 1))).orderBy(desc(jobs.created_at)).all()) {
     if (db.select({ id: workflow_events.event_id }).from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(undone, run.correlation_id))).get()) continue;
-    const ids = [...new Set([...setAsideBy(db, rfp_id, run.correlation_id), ...((run.payload as { only?: string[] }).only ?? []).filter((id) => drafted(db, id, run.correlation_id))])];
+    const wrote = (id: string) => drafted(db, id, run.correlation_id);
+    const empty = (id: string) => !db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.requirement_id, id)).get();
+    const ids = [...new Set([...setAsideBy(db, rfp_id, run.correlation_id).filter((id) => wrote(id) || empty(id)), ...((run.payload as { only?: string[] }).only ?? []).filter(wrote)])];
     if (ids.length) runs.push({ correlation_id: run.correlation_id, ids });
   }
   const ids = runs.flatMap((r) => r.ids);

@@ -19,8 +19,8 @@ import { summaryKind } from "./summary";
 import { linkReworded, sameAnswerSource, copySameAnswer } from "@/lib/write/reworded";
 import { heldByList } from "@/lib/extract/list-gate";
 import { heldByGuess } from "./guess-hold";
-import { REDRAFTED, redraftable } from "./redraft";
-import { setAsideSignetWork, type Actor } from "./untouched";
+import { REDRAFT_KEPT, REDRAFTED, redraftable } from "./redraft";
+import { putBackSetAside, setAsideSignetWork, type Actor } from "./untouched";
 
 
 /**
@@ -180,6 +180,8 @@ export async function draftAll(
         if (!redraftable(db, rfp_id).has(requirement.requirement_id)) continue;
         setAsideSignetWork(db, requirement.requirement_id, { principal: opts.redraft, correlation_id, reason: REDRAFTED });
       } else if (!stillNeedsDraft(db, rfp_id, requirement.requirement_id)) continue;
+      // Code review MUST 1 (D-595 PR B): a redraft that writes no new draft brings the question's work straight back, so it is never left empty.
+      const keepOld = () => opts.redraft && putBackSetAside(db, requirement.requirement_id, { principal: opts.redraft, correlation_id, reason: REDRAFT_KEPT });
       try {
         // A redraft drafts a reworded twin itself: copying would carry the older drafter's words, which nothing redrafts again.
         const copied = !opts.redraft && sameAnswerSource(db, rfp_id, requirement.requirement_id)
@@ -201,7 +203,10 @@ export async function draftAll(
           } catch (err) {
             log.warn("draft-batch", "checks failed", { requirement_id: requirement.requirement_id, err });
           }
-        } else skipped.push({ requirement_id: requirement.requirement_id, reason: result.reason ?? "No draft." });
+        } else {
+          keepOld();
+          skipped.push({ requirement_id: requirement.requirement_id, reason: result.reason ?? "No draft." });
+        }
         // A copy's expert question, if any, was asked for the question it copies.
         if (opts.afterEach && !copied?.ok) {
           const after = await opts.afterEach({ requirement_id: requirement.requirement_id, draft: result });
@@ -209,6 +214,7 @@ export async function draftAll(
           if (after.sme_question_id) asked.push(after.sme_question_id);
         }
       } catch (err) {
+        if (!currentVersion(db, requirement.requirement_id)) keepOld();
         stopped_reason = `${plainError(err)} ${batch.length - i} of ${batch.length} were not drafted.`;
         break;
       }
@@ -243,6 +249,9 @@ function progressLine(drafted: number, declined: number, asked: number, of?: num
 
 /** Said plainly: nothing goes to an expert until a person approves it (rule 8). */
 export const expertLine = (n: number) => `${n} expert ${n === 1 ? "question" : "questions"} to approve`;
+
+/** Whether the question has any answer version now. */
+const currentVersion = (db: Db, requirement_id: string) => !!db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.requirement_id, requirement_id)).get();
 
 /** What a drafting row carries: its cap and, for first drafts, the questions it may draft. */
 export interface DraftingPayload extends Record<string, unknown> {
