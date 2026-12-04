@@ -179,7 +179,8 @@ describe("changing the outline (D-573)", () => {
     const removal = lastEvent(s.db);
     const again = applyOutlineOps(s.db, SIGNET, {
       rfp_id: s.rfp_id,
-      ops: [{ op: "add", key: "again", deliverable: { id: rowIds.deliverable(s.rfp_id) }, parent: tabD, position: 0, kind: "answer", words: "Anything else?", requirement_id: s.qD.requirement_id }],
+      // Under another section, so only the question it answers is shared with the removed answer, never its place.
+      ops: [{ op: "add", key: "again", deliverable: { id: rowIds.deliverable(s.rfp_id) }, parent: { id: rowIds.section(s.tabA.requirement_id) }, position: 0, kind: "answer", words: "Anything else?", requirement_id: s.qD.requirement_id }],
     });
     expect(again.ok).toBe(true);
     expect(REVERSERS["outline.changed"]!(s.db, removal, { principal: SIGNET, undoes_turn: "turn-1" })).toMatchObject({ ok: false });
