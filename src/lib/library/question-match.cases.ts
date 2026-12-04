@@ -1,7 +1,8 @@
 /**
  * D-597. Question pairs from the first re-match dry run on live data, each labelled by hand: `same` when the
  * sent question asks what the entry's title names. Texts are as the report printed them (cut at 90 and 70 characters).
- * `question-match.test.ts` holds the question test to these.
+ * `question-match.test.ts` holds the question test to these. Names of clients and places are replaced with neutral words.
+ * Add labelled pairs from each later dry run, so the cases are not only the ones the value was chosen on.
  */
 export const QUESTION_PAIRS: ReadonlyArray<{ q: string; title: string; same: boolean }> = [
   // The same question in other words.
@@ -31,7 +32,7 @@ export const QUESTION_PAIRS: ReadonlyArray<{ q: string; title: string; same: boo
   { q: "Company profile including years in business, number of employees, and core service areas", title: "What are your qualifications, experience, and financial stability?", same: false },
   { q: "Licenses, Regulations & Complaints", title: "Within the past five (5) years have there been any liens, claims, judg", same: false },
   { q: "Please describe the organisation structure that you would put in place to support your pro", title: "What is your experience serving utility industry clients?", same: false },
-  { q: "Bidder shall propose a staffing plan designed to support the Duke Energy service areas as ", title: "What is your experience serving utility industry clients?", same: false },
+  { q: "Bidder shall propose a staffing plan designed to support the client's service areas as ", title: "What is your experience serving utility industry clients?", same: false },
   { q: "Brief company profile and web page:", title: "How does your company organize its locations and business functions?", same: false },
   { q: "Option 1 – U.S.-Based Operations Only", title: "How does TSI manage client services, staffing, and engagement?", same: false },
   { q: "Distribution Lists", title: "How does TSI manage client services, staffing, and engagement?", same: false },
@@ -49,14 +50,14 @@ export const QUESTION_PAIRS: ReadonlyArray<{ q: string; title: string; same: boo
   { q: "Please provide your company's Better Business Bureau rating.", title: "Describe your core differentiators. What is the advantage you bring th", same: false },
   { q: "Privacy, Security & Compliance", title: "How do you respond to security incidents and notify clients of breache", same: false },
   { q: "Email / phone", title: "How do you handle client references?", same: false },
-  { q: "Company Name and Address: VetVantage, LLC", title: "How do you address solicitation provisions and required offeror repres", same: false },
-  { q: "Is the Applicant’s Business registered to do business in Philadelphia and/or Pennsylvania?", title: "Are you licensed to collect debt in Colorado?", same: false },
-  { q: "Client Reference 2:", title: "How does your DebtNext support help with agency RFPs and collections?", same: false },
+  { q: "Company Name and Address: Example, LLC", title: "How do you address solicitation provisions and required offeror repres", same: false },
+  { q: "Is the Applicant’s Business registered to do business in the city and/or state?", title: "Are you licensed to collect debt there?", same: false },
+  { q: "Client Reference 2:", title: "How does your partner software support help with agency RFPs and collections?", same: false },
   { q: "Any additional exceptions or clarifications shall be clearly documented and submitted in a", title: "How do you maintain and provide access to audit documentation and acco", same: false },
   { q: "Supplier agrees that it shall not assign or list any accounts placed with it without the p", title: "How do you maintain and provide access to audit documentation and acco", same: false },
   { q: "Purchaser shall have the right to enter Supplier’s premises and remove any of Purchaser’s ", title: "How do you maintain and provide access to audit documentation and acco", same: false },
   { q: "Deposits. All payment made to the Supplier must be deposited on a same-day basis, excludin", title: "How do you maintain and provide access to audit documentation and acco", same: false },
   { q: "5.3.1 If Proposer takes exception to any terms or conditions set forth in APPENDIX TWO, Pr", title: "How will you address our collection needs and recovery objectives?", same: false },
   { q: "Provide a customer reference list of no less than three (3) organizations with whom Respon", title: "How does TSI manage large healthcare bad debt portfolios?", same: false },
-  { q: "Ford Motor Company ABOUT TSI", title: "What services do you provide broken down by type?", same: false },
+  { q: "Example Company ABOUT TSI", title: "What services do you provide broken down by type?", same: false },
 ];

@@ -16,7 +16,7 @@ describe("the question test on live pairs (D-597)", () => {
 
   it("meets a word in its other forms, and not short words that only start alike", () => {
     for (const [a, b] of [["operating", "operation"], ["licensed", "licences"], ["contractor", "subcontractor"], ["train", "training"], ["report", "reporting"]]) expect(sameWord(a, b)).toBe(true);
-    for (const [a, b] of [["support", "supplier"], ["plan", "plant"], ["account", "accuracy"]]) expect(sameWord(a, b)).toBe(false);
+    for (const [a, b] of [["support", "supplier"], ["plan", "plant"], ["account", "accuracy"], ["compliance", "complaint"], ["collection", "college"], ["procedure", "process"]]) expect(sameWord(a, b)).toBe(false);
     expect(questionShare("What are your standard hours of operation?", "What are your normal operating days and hours?")).toBeGreaterThanOrEqual(QUESTION_MATCH);
   });
 

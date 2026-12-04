@@ -181,13 +181,18 @@ export function questionWords(text: string): Set<string> {
   return out;
 }
 /**
- * Two forms of one word: "operating" and "operation", "licensed" and "licences", "contractor" and "subcontractor".
- * Long words that start alike, or one long word inside the other.
+ * Two forms of one word: "operating" and "operation", "licensed" and "licences", "train" and "training",
+ * "contractor" and "subcontractor". Words that share their first six letters, a word of five or more that starts
+ * the other, or one long word inside the other. Six letters, not five, keeps topics apart that RFPs ask about
+ * separately: compliance and complaint, collection and college, procedure and process.
  */
 export function sameWord(a: string, b: string): boolean {
+  [a, b] = [a.replace(/^licenc/, "licens"), b.replace(/^licenc/, "licens")];
   if (a === b) return true;
-  if (a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5)) return true;
-  return Math.min(a.length, b.length) >= 6 && (a.includes(b) || b.includes(a));
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  if (short.length >= 6 && short.slice(0, 6) === long.slice(0, 6)) return true;
+  if (short.length >= 5 && long.startsWith(short)) return true;
+  return short.length >= 6 && long.includes(short);
 }
 /** Share of the shorter question's content words the other one has, in any form: 1 when one asks about everything the other names. */
 export function questionShare(a: string, b: string): number {
@@ -203,7 +208,7 @@ export function questionShare(a: string, b: string): number {
  * so a rewording of the entry's words may be its next version. Loose on purpose: this only keeps answers to other
  * questions from counting as the entry's; whether the two answers are interchangeable is the Inbox read's to say.
  * Chosen on the hand-labelled pairs from the first live dry run (`question-match.cases.ts`): at 0.15 it keeps 20 of
- * 21 true pairs and 5 of 32 false ones; at 0.34 it kept 8 of 21. The re-match dry run reports what nearby values do.
+ * 21 true pairs and 3 of 32 false ones; at 0.34 it kept 8 of 21. The re-match dry run reports what nearby values do.
  */
 export const QUESTION_MATCH = 0.15;
 /** The question a piece answers: its question, else its section's heading. */
