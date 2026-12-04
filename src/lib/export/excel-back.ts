@@ -92,7 +92,6 @@ function wordsIn(book: ExcelJS.Workbook, skip: Set<string> = new Set()): Set<str
   return out;
 }
 
-
 /** Excel's own kind of value in a cell: words come back, a formula, date or number is listed. */
 function isText(cell: ExcelJS.Cell): boolean {
   if (cell.formula) return false;
@@ -428,16 +427,6 @@ function overlap(before: string, after: string): number {
   if (!was.size) return 1;
   const now = new Set(sameWords(plainText(after)).split(" "));
   return [...was].filter((w) => now.has(w)).length / was.size;
-}
-
-/** The buyer's workbook a working copy came from, and its name, for the page and Ask. */
-export function excelImportsFor(db: Db, rfp_id: string) {
-  return db
-    .select()
-    .from(document_imports)
-    .where(and(eq(document_imports.rfp_id, rfp_id), eq(document_imports.kind, "excel")))
-    .orderBy(desc(document_imports.uploaded_at))
-    .all();
 }
 
 /** What each listed cell says on the review page, in Signet's words: why it did not come back as a change. */

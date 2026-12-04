@@ -2,6 +2,7 @@ import { asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { Tx } from "@/lib/domain/tx";
 import { requirements } from "@/lib/domain/schema";
+import { keptUntilWrite } from "@/lib/domain/write-mark";
 import { restoreByFile } from "@/lib/rfp/source-label";
 import { clipAtWord } from "@/lib/text/clip";
 import { headingWords } from "./heading-words";
@@ -129,9 +130,19 @@ const rowsOf = (db: Reader, rfp_id: string): ReadRow[] =>
  * reads "That row".
  */
 export function rowNamer(db: Reader, rfp_id: string): (row: string | { requirement_id: string }) => RowName {
-  const rows = rowsOf(db, rfp_id);
-  const names = nameRows(rows, filesOf(db, rows));
+  const names = rowNames(db, rfp_id);
   return (row) => names.get(typeof row === "string" ? row : row.requirement_id) ?? GONE;
+}
+
+/**
+ * Every row's name in one RFP, by requirement id. Speed: one page names the same RFP's rows from many places
+ * (the matrices, open work, the lists), so the names are kept until the next write. Shared: read it, never change it.
+ */
+export function rowNames(db: Reader, rfp_id: string): ReadonlyMap<string, RowName> {
+  return keptUntilWrite(db, `row-names|${rfp_id}`, () => {
+    const rows = rowsOf(db, rfp_id);
+    return nameRows(rows, filesOf(db, rows));
+  });
 }
 
 /** The name of a row the RFP no longer has. */

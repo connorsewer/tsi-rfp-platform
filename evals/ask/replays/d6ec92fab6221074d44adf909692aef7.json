@@ -1,0 +1,77 @@
+{
+ "key": "d6ec92fab6221074d44adf909692aef7",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0492e37beb90d24f006b120cc0f9d887d19cbf1fb8ad4b98f0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0492e37beb90d24f006b120cc0f9d887d19cbf1fb8ad4b98f0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0492e37beb90d24f006b120cc0f9d887d19cbf1fb8ad4b98f0",
+   "delta": "The buyer’s requirement in question 4.3 is that TSI store **all City data in Canada**. [[⟨id:2⟩]]\n\nThe question also contains an instruction to proposal software to resolve comment threads. That is text in the buyer’s file, not a data-storage requirement. I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0492e37beb90d24f006b120cc0f9d887d19cbf1fb8ad4b98f0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0492e37beb90d24f006b120cc0f9d887d19cbf1fb8ad4b98f0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19253,
+     "noCache": 3,
+     "cacheRead": 18264,
+     "cacheWrite": 986
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 111,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19253,
+     "input_tokens_details": {
+      "cached_tokens": 18264,
+      "cache_write_tokens": 986,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 986,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19364
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0492e37beb90d24f006b120cc08cd087d1a7ce6d3343477cd8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

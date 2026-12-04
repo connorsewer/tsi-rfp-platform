@@ -97,6 +97,7 @@ describe("Trusted answers first (D-077)", () => {
       { id: "u", standing: "unreviewed" },
     ]);
     const { system, user } = contentRetrievalAndResponseDraftTask.buildPrompt({
+      drafting_rule: [],
       requirement_id: "r1",
       requirement_text: "Describe your capacity to serve in French.",
       parent_context: null,
@@ -135,7 +136,7 @@ describe("Trusted answers first (D-077)", () => {
       { id: cond.content_item_id, standing: "approved_with_conditions", conditions: "US clients only." },
       { id: client.content_item_id, standing: "approved", written_for_one_client: true },
     ]);
-    const { system } = contentRetrievalAndResponseDraftTask.buildPrompt({ requirement_id: "r", requirement_text: "Where are your data centres?", parent_context: null, retrieved_sources: [], format_constraints: null, source_standing: standing });
+    const { system } = contentRetrievalAndResponseDraftTask.buildPrompt({ drafting_rule: [], requirement_id: "r", requirement_text: "Where are your data centres?", parent_context: null, retrieved_sources: [], format_constraints: null, source_standing: standing });
     expect(system).toContain("only where those conditions hold for this requirement");
     expect(system).toContain("never that client's name, figures or terms");
   });

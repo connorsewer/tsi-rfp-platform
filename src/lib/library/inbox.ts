@@ -30,7 +30,7 @@ import { factEditCount } from "@/lib/facts/edits";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
 import { isRetired } from "@/lib/domain/trust-sets";
-import { lastAppEdits, trueAsOf } from "./shipped";
+import { lastAppEdits, pieceQuestion, trueAsOf } from "./shipped";
 import { ADDED_BID_PREFIX, isAddedBid } from "./proposal-upload";
 import { libraryStamp } from "./fingerprint";
 import { heldMatches, inSlices } from "./held-matches";
@@ -288,6 +288,7 @@ function shippedRewordings(db: Db, decided: Set<string>): Array<{ raw: Raw; matc
   return [...latest.values()]
     .filter(({ s }) => !decided.has(`shipped_answer:${s.shipped_answer_id}`))
     .map(({ s, e }) => ({
+      // D-597: the question the piece answers, or its section's heading, so the read compares it with the entry's.
       raw: {
         id: `shipped_answer:${s.shipped_answer_id}`,
         source: "shipped_answer" as const,
@@ -296,7 +297,7 @@ function shippedRewordings(db: Db, decided: Set<string>): Array<{ raw: Raw; matc
         bid: isAddedBid(s.bid_key) ? s.bid_key : null,
         requirement_id: null,
         label: s.section || null,
-        question: s.question,
+        question: pieceQuestion(s),
         text: withoutFigures(s.answer_text),
         by: null,
         at: s.shipped_on,
@@ -305,8 +306,16 @@ function shippedRewordings(db: Db, decided: Set<string>): Array<{ raw: Raw; matc
         issuer: s.buyer,
         stored: [],
       },
-      match: { content_item_id: e.content_item_id, title: e.title, body: e.content_text_or_reference, version: e.version, trust_status: e.trust_status, similarity: s.match_score ?? 0 },
-    }));
+      match: { content_item_id: e.content_item_id, title: e.title, body: e.content_text_or_reference, version: e.version, trust_status: e.trust_status, similarity: s.match_score ?? 0 } as InboxMatch,
+    }))
+    .map((r) => {
+      // D-597: Update is offered on the Inbox's stored read that the two are the same answer. Until it is read, the
+      // rewording waits as unread (Check which are the same answer reads it); one read as another answer is not offered.
+      const stored = storedJudgeRead(db, pairState(r.match, r.raw), [interchangeableQuestion()]);
+      r.match.same = stored ? readNoul(stored, "interchangeable") : null;
+      return r;
+    })
+    .filter(({ match }) => match.same == null || match.same >= policy.library.fold_accept.value);
 }
 
 /** Shorter than this, an unmatched piece is a label or a one-word reply, not an answer worth an entry. */
@@ -492,6 +501,7 @@ function offered(db: Db, fresh: Fresh = false): Offered {
     out.push({ raw, match });
   }
   const rewordings = shippedRewordings(db, decided).filter(({ raw }) => qualityFlags(raw.text).length === 0);
+  unread += rewordings.filter(({ match }) => match.same === null).length;
   return { offered: out, rewordings, unread, in_library };
 }
 
@@ -559,9 +569,11 @@ export type InboxJudge = (state: Record<string, unknown>, questions: ReturnType<
  * Inbox reads the stored verdicts from then on.
  */
 function inboxReadTodo(db: Db, fresh = false) {
-  const raws = inboxRaws(db, decidedIds(db));
+  const decided = decidedIds(db);
+  const raws = inboxRaws(db, decided);
   const closest = closestFor(db, fresh);
-  return raws.map((raw) => ({ raw, match: closest(raw) })).filter((x) => x.match?.same === null);
+  const rewordings = shippedRewordings(db, decided).filter(({ raw, match }) => match.same === null && qualityFlags(raw.text).length === 0);
+  return [...raws.map((raw) => ({ raw, match: closest(raw), rewording: false })), ...rewordings.map((r) => ({ ...r, rewording: true }))].filter((x) => x.match?.same === null);
 }
 
 /** Tokens Jev reads around the pair: the question and its instructions. */
@@ -600,7 +612,7 @@ export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id
   await Promise.all(Array.from({ length: Math.min(8, slice.length) }, worker));
   // The stored reads change what these matches say, so they are worked out again before the page reads them.
   try {
-    matches.refreshNow(db, slice.map((x) => x.raw));
+    matches.refreshNow(db, slice.filter((x) => !x.rewording).map((x) => x.raw));
   } catch (err) {
     // The reads are stored; the background pass works these matches out at the next library change.
     log.error("library", "inbox matches not worked out after the reads", { err });

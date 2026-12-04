@@ -14,7 +14,7 @@ import { sourceChanges } from "@/lib/library/source-changes";
 import { sendChecksAtApproval } from "@/lib/export/send-rules";
 import { countDone, questionStates, type DoneCounts } from "@/lib/review/question-done";
 import { questionExperts } from "@/lib/write/experts";
-import { nameRows } from "@/lib/extract/row-name";
+import { rowNames } from "@/lib/extract/row-name";
 
 /**
  * D-481: the facts each open-work kind reads, one function per kind. Each returns what is open and the
@@ -55,7 +55,7 @@ export function openWorkReads(db: Db, rfp_id: string, now: Date): OpenWorkReads 
   const expertLookup = () => (experts ??= questionExperts(db, rfp_id));
   const all = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
   const reqs = new Map(all.map((r) => [r.requirement_id, r] as const));
-  const names = nameRows(all);
+  const names = rowNames(db, rfp_id);
   return {
     db,
     rfp_id,
@@ -146,7 +146,6 @@ export function noArtifactsConfirmation(db: Db, rfp_id: string) {
     .orderBy(desc(workflow_events.sequence))
     .get();
 }
-export type BuyerForms = ReturnType<typeof buyerForms>;
 
 /**
  * D-030: mandatory requirements with no place in the response. D-298: when the response carries the buyer's

@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "./db";
 import { momentWords } from "@/lib/format/date";
 import { FORMER_COLLEAGUE, FORMER_PREFIX } from "@/lib/shell/people";
@@ -7,15 +7,19 @@ import { accounts, agent_keys, people, response_items } from "./schema";
 export type ResponseItem = typeof response_items.$inferSelect;
 
 /**
+ * Speed: only each requirement's latest version is read, through the (requirement_id, version) index, so an
+ * answer saved many times does not load every older version's words to throw them away.
+ */
+const IS_LATEST = sql`${response_items.version} = (select max(v.version) from response_items v where v.requirement_id = ${response_items.requirement_id})`;
+
+/**
  * The latest `response_items` version per requirement for one RFP, keyed by requirement_id.
  * With `approvedOnly`, a requirement is kept only when that latest version is approved: an
  * approved v2 under an unapproved v3 is an open question, and nothing ships for it.
  */
 export function latestResponses(db: Db, rfp_id: string, opts: { approvedOnly?: boolean } = {}): Map<string, ResponseItem> {
   const latest = new Map<string, ResponseItem>();
-  for (const row of db.select().from(response_items).where(eq(response_items.rfp_id, rfp_id)).all()) {
-    if ((latest.get(row.requirement_id)?.version ?? 0) < row.version) latest.set(row.requirement_id, row);
-  }
+  for (const row of db.select().from(response_items).where(and(eq(response_items.rfp_id, rfp_id), IS_LATEST)).all()) latest.set(row.requirement_id, row);
   if (opts.approvedOnly) for (const [id, row] of latest) if (row.status !== "approved") latest.delete(id);
   return latest;
 }
@@ -45,10 +49,9 @@ export function latestStatuses(db: Db, rfp_id: string): Map<string, LatestStatus
       final_approved_at: response_items.final_approved_at,
     })
     .from(response_items)
-    .where(eq(response_items.rfp_id, rfp_id))
-    .all()) {
-    if ((latest.get(requirement_id)?.version ?? 0) < row.version) latest.set(requirement_id, row);
-  }
+    .where(and(eq(response_items.rfp_id, rfp_id), IS_LATEST))
+    .all())
+    latest.set(requirement_id, row);
   return latest;
 }
 

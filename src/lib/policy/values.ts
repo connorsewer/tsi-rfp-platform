@@ -92,6 +92,11 @@ function lay(path: string, row: { value_json: unknown; approved_by: string; appr
   entry.approved_note = row?.note ?? null;
 }
 
+/** Puts every value back to the code's proposal, as before any database was read: each test file starts from it. */
+export function layProposedValues(): void {
+  for (const path of PROPOSED.keys()) lay(path, null);
+}
+
 /** Lays every recorded decision over `policy`. Called once when the app opens its database. */
 export function applyPolicyValues(db: Db) {
   for (const row of db.select().from(policy_values).all()) if (PROPOSED.has(row.path)) lay(row.path, row);

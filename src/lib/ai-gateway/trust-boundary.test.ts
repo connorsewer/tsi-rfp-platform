@@ -67,6 +67,7 @@ describe("trust-boundary", () => {
         client_text: [{ source_object_type: "extracted_field", source_object_id: "issuer_name", text: PLANT }],
       }),
       contentRetrievalAndResponseDraftTask.buildPrompt({
+        drafting_rule: [],
         requirement_id: "r1",
         requirement_text: PLANT,
         parent_context: `Parent. ${PLANT}`,

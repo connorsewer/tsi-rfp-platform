@@ -1,0 +1,51 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "b3077c3ae510cdb83ec115ffecc70290dd540f2a51cdcbd778f6b9d110ea8f36",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T01:15:36.537Z",
+  "cost_usd": 0.0129192,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will conduct Saskatchewan Government Insurance’s collection activities in accordance with all applicable federal, provincial, and local laws, regulations, ordinances, statutes, and regulatory body decisions in every jurisdiction where the activities are performed. TSI’s collection procedures comply with applicable regulations and good business practices for administering and managing accounts.[993272ea-1d07-4022-9ba1-a603e8142e79] TSI Canada develops and implements an individual work plan and collection process based on each client’s requirements and portfolio.[450ee2d1-5902-411d-857e-193a5c8ec52f] For Saskatchewan Government Insurance, TSI will build those jurisdictional requirements into the collection work plan and apply them throughout account handling.",
+      "claims": [
+        {
+          "claim_text": "TSI will conduct Saskatchewan Government Insurance’s collection activities in accordance with all applicable federal, provincial, and local laws, regulations, ordinances, statutes, and regulatory body decisions in every jurisdiction where the activities are performed.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI’s collection procedures comply with applicable regulations and good business practices for administering and managing accounts.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI Canada develops and implements an individual work plan and collection process based on each client’s requirements and portfolio.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "For Saskatchewan Government Insurance, TSI will build those jurisdictional requirements into the collection work plan and apply them throughout account handling.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.84,
+        "requirement_coverage": 0.94,
+        "freshness": 0.5,
+        "promise_risk": 0.2,
+        "overall": 0.78
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [],
+      "open_questions": []
+    },
+    "failure": null
+  }
+}

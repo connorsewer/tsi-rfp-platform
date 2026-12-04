@@ -1,0 +1,77 @@
+{
+ "key": "8fa6ab250bbdc2373b094dd023e18dfa",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09b1e8d45fe12775006b12146d60c887d1ab8c4a7a22233fdd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b1e8d45fe12775006b12146d60c887d1ab8c4a7a22233fdd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09b1e8d45fe12775006b12146d60c887d1ab8c4a7a22233fdd",
+   "delta": "I drafted a question for Xena Patel asking whether hosted-system availability is measured quarterly and how uptime is calculated, including exclusions. It waits on Review for someone to approve sending it. Undo this turn reverses the draft. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09b1e8d45fe12775006b12146d60c887d1ab8c4a7a22233fdd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b1e8d45fe12775006b12146d60c887d1ab8c4a7a22233fdd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21755,
+     "noCache": 3,
+     "cacheRead": 21390,
+     "cacheWrite": 362
+    },
+    "outputTokens": {
+     "total": 104,
+     "text": 104,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21755,
+     "input_tokens_details": {
+      "cache_write_tokens": 362,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 362
+      },
+      "cached_tokens": 21390
+     },
+     "output_tokens": 104,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21859
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09b1e8d45fe12775006b12146c6d8087d1b84378b5b274bee5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -64,7 +64,8 @@ export function cleanAnswerIds(db: Db, rfp_id: string, strict = policy.drafting.
       const commits = binding.get(r.response_item_id);
       if (commits === undefined || commits >= commitLine) return false;
       const v = countVerdicts(r.governance_flags);
-      if (v.blocked || v.contradicts || r.claims.length === 0) return false;
+      // D-595: an answer must rest on at least one source; one written wholly as application is read on its own.
+      if (v.blocked || v.contradicts || !r.claims.some((c) => c.source_ids.length > 0)) return false;
       if (!r.confidence_profile) return false;
       // The drafter's own open question is a blank in another form; an unsupported inference is words with no source.
       if (r.unsupported_inferences.length || (r.ai_run_id ? (asked.get(r.ai_run_id)?.length ?? 0) : 0)) return false;

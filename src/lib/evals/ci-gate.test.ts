@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { FloorsSchema, gate, type AskResult, type ExtractionResult } from "./ci-gate";
+import { FloorsSchema, gate, requireScored, type AskResult, type ExtractionResult } from "./ci-gate";
 import type { DraftScore } from "./draft-eval";
 import { scoreReads, type EvalRead } from "./judge-eval";
 import type { ProposalReaderScore } from "./proposal-reader-eval";
@@ -82,6 +82,12 @@ describe("the eval step in CI (D-116)", () => {
       const r = gate(FloorsSchema.parse({ extraction: {}, judge: {}, draft: { citation_validity: 0.99 } }), [], null, [], d({ not_stored: 3, citation_validity: null }));
       expect(r.failures).toEqual([]);
       expect(r.warnings).toContainEqual(expect.stringMatching(/^Drafting: 3 of 13 questions have no stored output/));
+    });
+
+    it("fails in CI when a question is not stored, naming the command that records it", () => {
+      const r = requireScored(gate(FloorsSchema.parse({ extraction: {}, judge: {}, draft: { citation_validity: 0.99 } }), [], null, [], d({ not_stored: 3, citation_validity: null })));
+      expect(r.warnings).toEqual([]);
+      expect(r.failures).toContainEqual(expect.stringMatching(/^Not scored: Drafting: 3 of 13 questions have no stored output.*scripts\/eval-draft\.ts --live/));
     });
 
     it("reports its numbers before a floor is set, and holds them once one is", () => {

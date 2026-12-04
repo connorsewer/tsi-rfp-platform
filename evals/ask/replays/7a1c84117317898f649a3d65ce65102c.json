@@ -1,0 +1,77 @@
+{
+ "key": "7a1c84117317898f649a3d65ce65102c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_dfc1e474c0df41e28c675e6c6c79a77e",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_dfc1e474c0df41e28c675e6c6c79a77e",
+   "delta": "{\"query\":\"patient payment options ways to pay patients health systems\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_dfc1e474c0df41e28c675e6c6c79a77e"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_dfc1e474c0df41e28c675e6c6c79a77e",
+   "toolName": "library_search",
+   "input": "{\"query\":\"patient payment options ways to pay patients health systems\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_07976372a93419a9006b120db0971c87d1acc91a64d54b7416"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20936,
+     "noCache": 3,
+     "cacheRead": 18264,
+     "cacheWrite": 2669
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20936,
+     "input_tokens_details": {
+      "cached_tokens": 18264,
+      "cache_write_tokens": 2669,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 2669,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20966
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07976372a93419a9006b120db01b3087d19f4a7ce416ab6bfe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

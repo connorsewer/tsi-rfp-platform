@@ -44,10 +44,21 @@ export function libraryReviewProgress(db: Db): LibraryReviewProgress {
 
 const progressMemo = new WeakMap<Db, { key: string; progress: LibraryReviewProgress }>();
 
+/** The review queue's rule for "to review": every entry sent back or stale, then every usable answer nobody has reviewed. */
+const TO_REVIEW = sql`trust_status in ('review_needed', 'stale') or (${FIRST_REVIEW})`;
+
+/**
+ * `toReview` alone, in one aggregate query and without the top-100 pool. The side menu reads it on every page and
+ * every shell read, and the pool needs the whole Library list, which any write anywhere makes it build again.
+ */
+export function libraryToReview(db: Db): number {
+  return Number(db.get<{ n: number }>(sql`select count(*) as n from content_items where ${TO_REVIEW}`)?.n ?? 0);
+}
+
 function countProgress(db: Db): LibraryReviewProgress {
   const tally = (cond: ReturnType<typeof sql>) => sql`coalesce(sum(case when ${cond} then 1 else 0 end), 0)`;
   const r = db.get<Record<"toReview" | "inReview" | "unreviewed" | "stale" | "approved", number>>(sql`select
-    ${tally(sql`trust_status in ('review_needed', 'stale') or (${FIRST_REVIEW})`)} as toReview,
+    ${tally(TO_REVIEW)} as toReview,
     ${tally(sql`trust_status = 'review_needed' and ${IN_CIRCULATION}`)} as inReview,
     ${tally(sql`trust_status = 'imported_unreviewed' and ${IN_CIRCULATION}`)} as unreviewed,
     ${tally(sql`trust_status = 'stale' and ${IN_CIRCULATION}`)} as stale,

@@ -8,6 +8,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { draftsLeft } from "@/lib/draft/batch";
 import { startJob } from "@/lib/extract/jobs";
+import { stillHoldsRows } from "./rows-lease";
 import { CAPACITY, claimNext, defineJobKind, drain, enqueue, interruptStale, isPassingFailure, MAX_ATTEMPTS, RESTARTED, startWorker, STALE_MS, vouch } from "./queue";
 
 const offline = { generate: async () => { throw new Error("offline"); }, judge: async () => { throw new Error("offline"); } } as unknown as AiGateway;
@@ -24,6 +25,24 @@ defineJobKind("t_once", { run: async () => {} });
 let heldRuns: Array<() => void> = [];
 defineJobKind("t_limited", { limit: 2, run: () => new Promise<void>((resolve) => { heldRuns.push(resolve); }) });
 defineJobKind("t_one", { limit: 1, run: async () => {} });
+const startedFor: string[] = [];
+defineJobKind("t_for", {
+  run: async ({ db, job }) => {
+    startedFor.push(String(job.payload.actor_id ?? "nobody"));
+    db.update(S.jobs).set({ status: "succeeded", progress: 1, finished_at: new Date().toISOString() }).where(eq(S.jobs.job_id, job.job_id)).run();
+  },
+});
+defineJobKind("t_rows", { rows: true, run: async () => {} });
+defineJobKind("t_rows_too", { rows: true, run: async () => {} });
+let readerWaits: Array<() => void> = [];
+defineJobKind("t_rows_writer", {
+  rows: true,
+  run: async ({ db, job }) => {
+    await new Promise<void>((resolve) => readerWaits.push(resolve));
+    stillHoldsRows(db);
+    db.insert(S.requirements).values({ rfp_id: job.rfp_id!, ordinal: 9, source_label: "9", category: "security", requirement_text: "late", normalized_requirement: "late" }).run();
+  },
+});
 
 const row = (db: Db, id: string) => db.select().from(S.jobs).where(eq(S.jobs.job_id, id)).get()!;
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
@@ -259,5 +278,84 @@ describe("the places, counted from the rows", () => {
     const job = enqueue(db, { kind: "t_flaky", rfp_id: null, correlation_id: "f", progress_message: "Working" });
     await drain(db);
     expect(row(db, job.job_id)).toMatchObject({ status: "queued", claimed_at: null });
+  });
+});
+
+describe("one read of an RFP's rows at a time (D-604)", () => {
+  const rfpIn = (db: Db) => db.insert(S.rfp_opportunities).values({ rfp_name: "B", issuer_name: "I", lifecycle_state: "drafting" }).returning().get().rfp_id;
+  const job = (db: Db, kind: string, rfp_id: string, status: "queued" | "running", ms: number) =>
+    db.insert(S.jobs).values({ kind, rfp_id, correlation_id: kind, status, created_at: ago(ms), heartbeat_at: ago(0), claimed_at: status === "running" ? ago(0) : null }).returning().get();
+
+  it("claims no rows read of an RFP while another runs, and takes the next RFP's meanwhile", () => {
+    const { db, rfp } = seed();
+    const other = rfpIn(db);
+    const scan = job(db, "t_rows", rfp.rfp_id, "running", 3_000);
+    const readAgain = job(db, "t_rows_too", rfp.rfp_id, "queued", 2_000);
+    const elsewhere = job(db, "t_rows_too", other, "queued", 1_000);
+
+    expect(claimNext(db, ["t_rows", "t_rows_too"])?.job_id).toBe(elsewhere.job_id);
+    expect(claimNext(db, ["t_rows", "t_rows_too"])).toBeUndefined();
+    db.update(S.jobs).set({ status: "succeeded" }).where(eq(S.jobs.job_id, scan.job_id)).run();
+    expect(claimNext(db, ["t_rows", "t_rows_too"])?.job_id).toBe(readAgain.job_id);
+  });
+
+  it("lets other work on the RFP run beside its rows read", () => {
+    const { db, rfp } = seed();
+    job(db, "t_rows", rfp.rfp_id, "running", 2_000);
+    const other = job(db, "t_once", rfp.rfp_id, "queued", 1_000);
+    expect(claimNext(db, ["t_rows", "t_once"])?.job_id).toBe(other.job_id);
+  });
+
+  it("stops a stalled read that lost the rows before it writes", async () => {
+    const { db, rfp } = seed();
+    readerWaits = [];
+    const run = enqueue(db, { kind: "t_rows_writer", rfp_id: rfp.rfp_id, correlation_id: "r", progress_message: "Reading" }, { gateway: offline });
+    await vi.waitFor(() => expect(readerWaits.length).toBe(1));
+    expect(row(db, run.job_id).status).toBe("running");
+    db.update(S.jobs).set({ heartbeat_at: ago(STALE_MS + 1_000) }).where(eq(S.jobs.job_id, run.job_id)).run();
+    interruptStale(db, ago(STALE_MS));
+    expect(row(db, run.job_id).status).not.toBe("running");
+    readerWaits.forEach((go) => go());
+    await drain(db);
+    expect(db.select().from(S.requirements).all().some((r) => r.requirement_text === "late")).toBe(false);
+  });
+
+  it("frees the rows of a read whose process is gone, even for a worker that leaves older rows alone", () => {
+    const { db, rfp } = seed();
+    const gone = job(db, "t_rows", rfp.rfp_id, "running", 60 * 60_000);
+    db.update(S.jobs).set({ heartbeat_at: ago(60 * 60_000) }).where(eq(S.jobs.job_id, gone.job_id)).run();
+    const readAgain = job(db, "t_rows_too", rfp.rfp_id, "queued", 1_000);
+    interruptStale(db, ago(STALE_MS), { since: ago(10 * 60_000) });
+    expect(row(db, gone.job_id).status).not.toBe("running");
+    expect(claimNext(db, ["t_rows_too"])?.job_id).toBe(readAgain.job_id);
+  });
+});
+
+describe("who a run acts for", () => {
+  it("never starts a run for a person whose account was turned off after they pressed it (D-609)", async () => {
+    const { db } = seed();
+    const dana = db.insert(S.people).values({ name: "Dana Ford" }).returning().get();
+    const lee = db.insert(S.people).values({ name: "Lee Off" }).returning().get();
+    db.insert(S.accounts).values([
+      { person_id: dana.person_id, actor_id: "dana.ford", role: "writer" },
+      { person_id: lee.person_id, actor_id: "lee.off", role: "writer" },
+    ]).run();
+    // Runs waiting in line, as after a restart or behind a full queue.
+    const queued = (correlation_id: string, payload: Record<string, unknown>) => db.insert(S.jobs).values({ kind: "t_for", correlation_id, status: "queued", payload }).returning().get();
+    const theirs = queued("a", { actor_id: "lee.off" });
+    const hers = queued("b", { actor_id: "dana.ford" });
+    // A step Signet starts on its own names no person, and a name with no account is not a reason to stop.
+    const signets = queued("c", { actor_id: "chain.reread" });
+    const nobodys = queued("d", {});
+    // Lee is turned off while the run waits in line.
+    db.update(S.accounts).set({ turned_off_at: new Date().toISOString() }).where(eq(S.accounts.actor_id, "lee.off")).run();
+    startedFor.length = 0;
+
+    startWorker(db, offline, { recover: false });
+    await drain(db);
+
+    expect(startedFor.sort()).toEqual(["chain.reread", "dana.ford", "nobody"]);
+    expect(row(db, theirs.job_id)).toMatchObject({ status: "failed", error: "Nothing more was done: the person who started this cannot sign in any more. Someone who can should start it again." });
+    for (const j of [hers, signets, nobodys]) expect(row(db, j.job_id).status).toBe("succeeded");
   });
 });

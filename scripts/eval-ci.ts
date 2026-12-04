@@ -15,8 +15,8 @@
  *   replayed from `evals/proposal-reader/replays/`;
  * - suggested sheet marks (D-593): AI-TASK-055 over the invented rows in `evals/sheet-marks/cases.json`, replayed from
  *   `evals/sheet-marks/replays/`.
- * Fails when a scored number is under its floor in `evals/floors.json`. What isn't stored prints
- * as a GitHub warning and passes, except an Ask red-team or safety scenario, which fails.
+ * Fails when a scored number is under its floor in `evals/floors.json`. In CI, anything not scored fails too, with
+ * the command that records it (`requireScored`); a run on a laptop lists it as a warning.
  */
 import fs from "node:fs";
 import { policy } from "@/config/policy";
@@ -24,7 +24,7 @@ import { verdictFor } from "@/lib/draft/citation-check";
 import { NotStoredError, olderPagesLine } from "@/lib/ask/eval/replay";
 import { loadScenarios, MUST_STORE } from "@/lib/ask/eval/scenario";
 import { scoreScenario } from "@/lib/ask/eval/score";
-import { gate, FloorsSchema, type AskResult, type ExtractionResult } from "@/lib/evals/ci-gate";
+import { gate, FloorsSchema, NOT_SCORED, requireScored, type AskResult, type ExtractionResult } from "@/lib/evals/ci-gate";
 import { draftReplay, loadDraftCase, runDraftEval, scoreDraft } from "@/lib/evals/draft-eval";
 import { scoreExtraction } from "@/lib/evals/extraction-eval";
 import { findCases, loadCase, newLedger, replayGateway, runCase } from "@/lib/evals/extraction-run";
@@ -87,14 +87,15 @@ async function main() {
   const marksDb = openDb(":memory:");
   const sheetMarks = await runSheetMarkEval(loadSheetMarkCases(), () => replayGateway({ dir: SHEET_MARKS_DIR, ledger: marksLedger, db: marksDb }));
 
-  const report = gate(floors, extraction, judge, ask, draft, await runScanEval(), places, proposalReader, sheetMarks);
+  const scored = gate(floors, extraction, judge, ask, draft, await runScanEval(), places, proposalReader, sheetMarks);
+  const report = ci ? requireScored(scored) : scored;
   for (const p of report.passes) console.log(`ok    ${p}`);
   for (const n of report.notes) console.log(`note  ${n}`);
   for (const w of report.warnings) console.log(ci ? `::warning title=Eval not scored::${w}` : `warn  ${w}`);
   // D-184: a step recorded under another page list still replays and is scored; the run names it, and nothing fails for it.
   if (olderPages.length) console.log(ci ? `::warning title=Ask replays under an older page list::${olderPagesLine(olderPages)}` : `warn  ${olderPagesLine(olderPages)}`);
-  for (const f of report.failures) console.log(ci ? `::error title=Eval under its floor::${f}` : `FAIL  ${f}`);
-  console.log(`${report.passes.length} at or above the floor, ${report.failures.length} under, ${report.warnings.length} not scored.`);
+  for (const f of report.failures) console.log(ci ? `::error title=${f.startsWith(NOT_SCORED) ? "Eval not scored" : "Eval under its floor"}::${f}` : `FAIL  ${f}`);
+  console.log(`${report.passes.length} at or above the floor, ${scored.failures.length} under, ${scored.warnings.length} not scored.`);
   if (report.failures.length) process.exit(1);
 }
 

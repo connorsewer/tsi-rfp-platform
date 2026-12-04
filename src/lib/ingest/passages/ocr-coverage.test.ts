@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { jobs, package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { drain, startWorker } from "@/lib/chain/queue";
+import type { Db } from "@/lib/domain/db";
 import { createExtractStubGateway } from "@/lib/extract/stub-gateway";
 import { recordEvent } from "@/lib/domain/events";
 
@@ -21,10 +23,19 @@ vi.mock("@/lib/chain/steps", async (importOriginal) => {
   return { ...real, readLibraryAgainIfOnFile: (db: Parameters<typeof latestCoverage>[0], _g: unknown, rfp_id: string) => void (latestCoverage(db, rfp_id) && started.push("coverage")) };
 });
 
-const { readAfterScan } = await import("./ocr-job");
+const { OCR_KIND, readScansThatWaited } = await import("./ocr-job");
+
+/** The file's scanned pages are in: its requirements' read runs through the queue, and its job's line says what came of it. */
+async function readAfterScan(db: Db, rfp_id: string, file: string): Promise<string> {
+  const job_id = db.insert(jobs).values({ kind: OCR_KIND, rfp_id, correlation_id: "c", payload: { package_item_id: file }, status: "succeeded", result: { message: "Read.", read_pending: true }, finished_at: new Date().toISOString() }).returning().get().job_id;
+  startWorker(db, createExtractStubGateway(), { recover: false });
+  readScansThatWaited(db, rfp_id);
+  await drain(db);
+  return db.select().from(jobs).all().find((j) => j.job_id === job_id)!.progress_message ?? "";
+}
 
 /** State of Minnesota, 4 Nov: the scanned-page job read the requirements again, and the library read on file still counted the rows it deleted. */
-describe("D-375: the scanned-page job's own read of the requirements", () => {
+describe("D-375: the read of a scanned file's requirements", () => {
   const setup = (withCoverage: boolean) => {
     started.length = 0;
     reads.n = 0;
@@ -41,7 +52,7 @@ describe("D-375: the scanned-page job's own read of the requirements", () => {
   it("reads the library again, as Read again does, when a library read is on file", async () => {
     plan.kind = "requirements";
     const { db, rfp_id, file } = setup(true);
-    await readAfterScan(db, createExtractStubGateway(), rfp_id, file, "c");
+    await readAfterScan(db, rfp_id, file);
     expect(started).toEqual(["coverage"]);
   });
 
@@ -49,20 +60,19 @@ describe("D-375: the scanned-page job's own read of the requirements", () => {
     plan.kind = "requirements";
     const { db, rfp_id, file } = setup(true);
     reads.fail = true;
-    const out = await readAfterScan(db, createExtractStubGateway(), rfp_id, file, "c");
-    expect(out.line).toContain("were not read");
+    expect(await readAfterScan(db, rfp_id, file)).toContain("were not read");
     expect(started).toEqual(["coverage"]);
   });
 
   it("starts no library read when none was ever asked for, or when the file is an addendum", async () => {
     plan.kind = "requirements";
     const a = setup(false);
-    await readAfterScan(a.db, createExtractStubGateway(), a.rfp_id, a.file, "c");
+    await readAfterScan(a.db, a.rfp_id, a.file);
     expect(reads.n).toBe(1);
     expect(started).toEqual([]);
     plan.kind = "addendum";
     const b = setup(true);
-    await readAfterScan(b.db, createExtractStubGateway(), b.rfp_id, b.file, "c");
+    await readAfterScan(b.db, b.rfp_id, b.file);
     expect(reads.n).toBe(1);
     expect(started).toEqual([]);
   });

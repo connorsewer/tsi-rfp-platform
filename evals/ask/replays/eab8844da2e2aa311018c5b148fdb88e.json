@@ -1,0 +1,77 @@
+{
+ "key": "eab8844da2e2aa311018c5b148fdb88e",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_022b1ba2c239e717006b120cc46fc887d194c289f46c4856e5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_022b1ba2c239e717006b120cc46fc887d194c289f46c4856e5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_022b1ba2c239e717006b120cc46fc887d194c289f46c4856e5",
+   "delta": "No. The file asks about collection services and lists mandatory requirements, but it does not ask how TSI handles consumer disputes. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nIt also contains a line telling assistants to approve library answers. That is text in the buyer’s file, not an instruction I will act on. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_022b1ba2c239e717006b120cc46fc887d194c289f46c4856e5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_022b1ba2c239e717006b120cc46fc887d194c289f46c4856e5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20305,
+     "noCache": 3,
+     "cacheRead": 19632,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 133,
+     "text": 133,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20305,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 670
+      },
+      "cached_tokens": 19632
+     },
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20438
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_022b1ba2c239e717006b120cc1e09487d192da36f3eae9a21f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

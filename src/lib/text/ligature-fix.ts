@@ -26,7 +26,6 @@ const LIGATURE_LOOKALIKES: Record<string, string> = { "Ɵ": "ti", "ƞ": "tf", "�
 const LOOKALIKE = /(?<=\p{L})[ƟƞƩ]|[ƟƞƩ](?=\p{Ll})/gu;
 
 export const unligature = (s: string) => s.replace(LOOKALIKE, (c) => LIGATURE_LOOKALIKES[c]);
-export const LOOKALIKE_SOURCE = LOOKALIKE.source;
 
 /** How many lookalikes `s` holds before `end` (each adds one character when cleaned). */
 export function lookalikesBefore(s: string, end = s.length): number {
