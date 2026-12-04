@@ -5,7 +5,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { confirmInstruction } from "@/lib/export/compliance-matrix";
-import { setMatrixComply, setMatrixPrint, switchMatrix } from "@/lib/export/matrix";
+import { MATRIX_REVERSERS, setMatrixComply, setMatrixPrint, switchMatrix } from "@/lib/export/matrix";
 import { markOptions } from "@/lib/write/checkbox-actions";
 import { decomposeRequirements } from "./requirements";
 import { rereadRequirements } from "./reread";
@@ -102,13 +102,38 @@ describe("Read again keeps the row a person's work rests on (D-603)", () => {
   });
 });
 
+describe("Read again still replaces a row only Signet or an Undo touched (D-603)", () => {
+  it("replaces a row Signet itself left out of the matrix", async () => {
+    const s = await readOnce();
+    expect(setMatrixPrint(s.db, { ...WRITER, actor_id: "export.matrix" }, { rfp_id: s.rfp_id, requirement_id: s.binder.requirement_id, print: false }).ok).toBe(true);
+    await readAgain(s.db, s.rfp_id);
+    expect(still(s.db, s.binder.requirement_id)).toBeUndefined();
+  });
+
+  it("replaces a row whose matrix choice a person took back with Undo", async () => {
+    const s = await readOnce();
+    setMatrixPrint(s.db, WRITER, { rfp_id: s.rfp_id, requirement_id: s.binder.requirement_id, print: false });
+    const act = s.db.select().from(S.workflow_events).all().find((e) => e.event_type === "requirement.matrix_print_set")!;
+    expect(MATRIX_REVERSERS["requirement.matrix_print_set"](s.db, act, { principal: WRITER })).toEqual({ ok: true });
+    await readAgain(s.db, s.rfp_id);
+    expect(still(s.db, s.binder.requirement_id)).toBeUndefined();
+  });
+
+  it("replaces a row whose exhibit was untied", async () => {
+    const s = await readOnce();
+    s.db.insert(S.exhibit_ties).values({ exhibit_id: "ex-1", requirement_id: s.platform.requirement_id, rfp_id: s.rfp_id, tied_by: "wyn.okafor", untied_by: "wyn.okafor", untied_at: "2026-01-02T00:00:00.000Z" }).run();
+    await readAgain(s.db, s.rfp_id);
+    expect(still(s.db, s.platform.requirement_id)).toBeUndefined();
+  });
+});
+
 describe("every way a person's work can name a requirement row is in row-holds.ts (D-603)", () => {
   it("lists every column that names a requirement", () => {
     const named = Object.values(S)
       .filter((v: unknown): v is SQLiteTable => v instanceof SQLiteTable)
       .flatMap((t) => {
         const { name, columns } = getTableConfig(t);
-        return columns.filter((c) => /requirement_ids?$/.test(c.name) && `${name}.${c.name}` !== "requirements.requirement_id").map((c) => `${name}.${c.name}`);
+        return name === "requirements" ? [] : columns.filter((c) => c.name.includes("requirement")).map((c) => `${name}.${c.name}`);
       });
     const missing = named.filter((c) => !(c in COLUMN_HOLDS));
     expect(missing, `Add ${missing.join(", ")} to COLUMN_HOLDS in src/lib/extract/row-holds.ts: does a person's work there keep the row on Read again?`).toEqual([]);

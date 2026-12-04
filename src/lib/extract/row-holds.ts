@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { withoutReversed } from "@/lib/actions/reverse";
 import { typeByRule } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
@@ -10,6 +10,7 @@ import {
   exhibit_ties,
   expert_documents,
   matrix_notes,
+  outline_items,
   required_artifacts,
   requirement_gates,
   requirement_links,
@@ -20,6 +21,7 @@ import {
   workflow_events,
 } from "@/lib/domain/schema";
 import { personDraftWork } from "@/lib/draft/untouched";
+import { ROWS_ACTOR } from "@/lib/response/outline";
 import { rowsSetOut } from "@/lib/response/outline-ops";
 import { checkedRows } from "./checked";
 import { placedRows } from "./destinations";
@@ -34,7 +36,8 @@ import { byReread } from "./words-changed";
  * it holds or says why it never holds one.
  */
 
-type Rows = (db: Db, rfp_id: string) => Iterable<string | null | undefined>;
+/** `columns` reads the person-set columns of the RFP's rows once for every hold that tests them. */
+type Rows = (db: Db, rfp_id: string, columns: () => PersonColumns) => Iterable<string | null | undefined>;
 export type Hold = Rows | { never: string };
 
 export type RequirementEvent = Extract<WorkflowEventType, `requirement.${string}`>;
@@ -84,10 +87,12 @@ const personColumns = (db: Db, rfp_id: string) =>
     .where(eq(requirements.rfp_id, rfp_id))
     .all();
 
+type PersonColumns = ReturnType<typeof personColumns>;
+
 const rowsWhere =
-  (keep: (r: ReturnType<typeof personColumns>[number]) => unknown): Rows =>
-  (db, rfp_id) =>
-    personColumns(db, rfp_id)
+  (keep: (r: PersonColumns[number]) => unknown): Rows =>
+  (_db, _rfp_id, columns) =>
+    columns()
       .filter(keep)
       .map((r) => r.requirement_id);
 
@@ -104,7 +109,7 @@ export const EVENT_HOLDS: Record<RequirementEvent, Hold> = {
   "requirement.moved": movedRows,
   "requirement.owner_assigned": rowsWhere((r) => r.proposed_domain_owner_id),
   "requirement.expert_set": rowsWhere((r) => r.expert_set_by),
-  // D-523: a tick is the person's word on these words; an untick gives the row back.
+  // D-523: a tick is the person's word on these words; an untick gives the row back. Other acts hold the row until Undo.
   "requirement.checked": (db, rfp_id) => checkedRows(db, rfp_id).keys(),
   "requirement.destination_set": placedRows,
   "requirement.heading_print_set": rowsWhere((r) => r.heading_print),
@@ -176,52 +181,71 @@ export const REQUIREMENT_FIELDS: Record<keyof typeof requirements.$inferSelect, 
   created_at: "read",
 };
 
-const all =
-  <T>(rows: (db: Db, rfp_id: string) => T[], pick: (row: T) => Iterable<string | null | undefined> | string | null | undefined): Rows =>
-  (db, rfp_id) =>
-    rows(db, rfp_id).flatMap((r) => {
-      const v = pick(r);
-      return typeof v === "string" || v == null ? [v] : [...v];
-    });
+const gates = (db: Db, rfp_id: string) =>
+  db
+    .select({ requirement_id: requirement_gates.requirement_id, final_disposition: requirement_gates.final_disposition, decided_by: requirement_gates.decided_by, choices: requirement_gates.choice_requirement_ids })
+    .from(requirement_gates)
+    .where(eq(requirement_gates.rfp_id, rfp_id))
+    .all();
+const links = (db: Db, rfp_id: string) => db.select({ a: requirement_links.requirement_id, b: requirement_links.answered_by_requirement_id }).from(requirement_links).where(eq(requirement_links.rfp_id, rfp_id)).all();
+const sent = (db: Db, rfp_id: string) => db.select({ heading: expert_documents.heading_requirement_id, covered: expert_documents.covered_requirement_ids }).from(expert_documents).where(eq(expert_documents.rfp_id, rfp_id)).all();
 
-const gates = (db: Db, rfp_id: string) => db.select().from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all();
-const heldGate = (g: typeof requirement_gates.$inferSelect) => g.final_disposition !== "unresolved" || !!g.decided_by;
-
-/** Every column that names a requirement row, as `table.column`; a JSON column's key follows a dot. */
+/**
+ * Every column outside `requirements` with "requirement" in its name, and every JSON key that holds a requirement id,
+ * as `table.column` (a JSON key follows a dot). The columns of a requirement row itself are in `REQUIREMENT_FIELDS`.
+ */
 export const COLUMN_HOLDS: Record<string, Hold> = {
-  "department_asks.requirement_id": all((db, id) => db.select().from(department_asks).where(eq(department_asks.rfp_id, id)).all(), (r) => r.requirement_id),
-  "rfp_opportunities.matrix_after_requirement_id": all((db, id) => db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).all(), (r) => r.matrix_after_requirement_id),
+  "package_items.requirements_source": { never: "Says which files are read for requirements, not a row." },
+  "requirement_reads.requirement_read_id": { never: "A read's own id, not a row." },
+  "requirement_confirmations.requirement_confirmation_id": { never: "A confirmation's own id, not a row." },
+  "requirement_confirmations.requirement_read_id": { never: "Names a read, not a row." },
   "retrieval_snapshots.requirement_id": { never: "A frozen retrieval set; a new row drafts from a new one." },
-  "requirements.parent_requirement_id": { never: "The read sets it." },
-  "requirements.place_read.from_requirement_id": { never: "The read sets it." },
-  "requirement_links.requirement_id": all((db, id) => db.select().from(requirement_links).where(eq(requirement_links.rfp_id, id)).all(), (r) => r.requirement_id),
-  "requirement_links.answered_by_requirement_id": all((db, id) => db.select().from(requirement_links).where(eq(requirement_links.rfp_id, id)).all(), (r) => r.answered_by_requirement_id),
-  "outline_items.requirement_id": rowsSetOut,
-  "matrix_notes.requirement_id": all((db, id) => db.select().from(matrix_notes).where(eq(matrix_notes.rfp_id, id)).all(), (r) => r.requirement_id),
-  "answer_comments.requirement_id": all((db, id) => db.select().from(answer_comments).where(eq(answer_comments.rfp_id, id)).all(), (r) => r.requirement_id),
-  // A gate holds its row once decided or once a person made it or chose its department (D-209, D-584).
-  "requirement_gates.requirement_id": (db, rfp_id) => [...gates(db, rfp_id).filter(heldGate).map((g) => g.requirement_id), ...personGatedRows(db, rfp_id)],
-  // D-402: a "Select one" group a person made one gate.
-  "requirement_gates.choice_requirement_ids": all(gates, (g) => g.choice_requirement_ids ?? []),
-  "response_items.requirement_id": personDraftWork,
-  "sme_questions.requirement_id": all((db, id) => db.select().from(sme_questions).where(eq(sme_questions.rfp_id, id)).all(), (r) => r.requirement_id),
   "buyer_questions.requirement_id": { never: "Read again lets go of the row and keeps the question (rereadRequirements)." },
-  "expert_documents.heading_requirement_id": all((db, id) => db.select().from(expert_documents).where(eq(expert_documents.rfp_id, id)).all(), (r) => r.heading_requirement_id),
-  "expert_documents.covered_requirement_ids": all((db, id) => db.select().from(expert_documents).where(eq(expert_documents.rfp_id, id)).all(), (r) => r.covered_requirement_ids ?? []),
-  "required_artifacts.form_place.requirement_id": all((db, id) => db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, id)).all(), (r) => r.form_place?.requirement_id),
-  "answer_outcome_marks.requirement_id": all((db, id) => db.select().from(answer_outcome_marks).where(eq(answer_outcome_marks.rfp_id, id)).all(), (r) => r.requirement_id),
-  "exhibit_ties.requirement_id": all((db, id) => db.select().from(exhibit_ties).where(eq(exhibit_ties.rfp_id, id)).all(), (r) => r.requirement_id),
-  "word_pictures.requirement_id": all((db, id) => db.select().from(word_pictures).where(eq(word_pictures.rfp_id, id)).all(), (r) => r.requirement_id),
+  "department_asks.requirement_id": (db, rfp_id) => db.select({ id: department_asks.requirement_id }).from(department_asks).where(eq(department_asks.rfp_id, rfp_id)).all().map((r) => r.id),
+  "rfp_opportunities.matrix_after_requirement_id": (db, rfp_id) => db.select({ id: rfp_opportunities.matrix_after_requirement_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).all().map((r) => r.id),
+  "requirement_links.requirement_id": (db, rfp_id) => links(db, rfp_id).flatMap((l) => [l.a, l.b]),
+  "requirement_links.answered_by_requirement_id": { never: "Held with its other end (requirement_links.requirement_id)." },
+  "outline_items.requirement_id": rowsSetOut,
+  // A grid's covered rows, once a person set the item out.
+  "outline_items.covers": (db, rfp_id) =>
+    db
+      .select({ covers: outline_items.covers, made: outline_items.created_by, by: outline_items.updated_by })
+      .from(outline_items)
+      .where(eq(outline_items.rfp_id, rfp_id))
+      .all()
+      .flatMap((i) => (i.made !== ROWS_ACTOR || i.by !== ROWS_ACTOR ? (i.covers ?? []) : [])),
+  "matrix_notes.requirement_id": (db, rfp_id) => db.select({ id: matrix_notes.requirement_id }).from(matrix_notes).where(eq(matrix_notes.rfp_id, rfp_id)).all().map((r) => r.id),
+  "answer_comments.requirement_id": (db, rfp_id) => db.select({ id: answer_comments.requirement_id }).from(answer_comments).where(eq(answer_comments.rfp_id, rfp_id)).all().map((r) => r.id),
+  // A gate holds its row once decided or once a person made it or chose its department (D-209, D-584), and with it
+  // every row of a "Select one" group a person made one gate (D-402).
+  "requirement_gates.requirement_id": (db, rfp_id) => [
+    ...gates(db, rfp_id)
+      .filter((g) => g.final_disposition !== "unresolved" || !!g.decided_by)
+      .flatMap((g) => [g.requirement_id, ...(g.choices ?? [])]),
+    ...personGatedRows(db, rfp_id),
+  ],
+  "requirement_gates.choice_requirement_ids": { never: "Held with its gate (requirement_gates.requirement_id)." },
+  "response_items.requirement_id": personDraftWork,
+  "sme_questions.requirement_id": (db, rfp_id) => db.select({ id: sme_questions.requirement_id }).from(sme_questions).where(eq(sme_questions.rfp_id, rfp_id)).all().map((r) => r.id),
+  "expert_documents.heading_requirement_id": (db, rfp_id) => sent(db, rfp_id).flatMap((d) => [d.heading, ...(d.covered ?? [])]),
+  "expert_documents.covered_requirement_ids": { never: "Held with its heading (expert_documents.heading_requirement_id)." },
+  "required_artifacts.form_place.requirement_id": (db, rfp_id) => db.select({ place: required_artifacts.form_place }).from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all().map((r) => r.place?.requirement_id),
+  "answer_outcome_marks.requirement_id": (db, rfp_id) => db.select({ id: answer_outcome_marks.requirement_id }).from(answer_outcome_marks).where(eq(answer_outcome_marks.rfp_id, rfp_id)).all().map((r) => r.id),
+  // A tie a person or Undo took back no longer holds the row.
+  "exhibit_ties.requirement_id": (db, rfp_id) => db.select({ id: exhibit_ties.requirement_id }).from(exhibit_ties).where(and(eq(exhibit_ties.rfp_id, rfp_id), isNull(exhibit_ties.untied_at))).all().map((r) => r.id),
+  "word_pictures.requirement_id": (db, rfp_id) => db.select({ id: word_pictures.requirement_id }).from(word_pictures).where(eq(word_pictures.rfp_id, rfp_id)).all().map((r) => r.id),
 };
 
 /** The rows Read again leaves alone. */
 export function heldRows(db: Db, rfp_id: string): Set<string> {
   const held = new Set<string>();
   const run = new Set<Rows>();
+  let read: PersonColumns | null = null;
+  const columns = () => (read ??= personColumns(db, rfp_id));
   for (const hold of [...Object.values(EVENT_HOLDS), ...Object.values(COLUMN_HOLDS), ...Object.values(REQUIREMENT_FIELDS)]) {
     if (typeof hold !== "function" || run.has(hold)) continue;
     run.add(hold);
-    for (const id of hold(db, rfp_id)) if (id) held.add(id);
+    for (const id of hold(db, rfp_id, columns)) if (id) held.add(id);
   }
   return held;
 }
