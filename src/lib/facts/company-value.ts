@@ -7,7 +7,7 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import { fact_values, facts_registry, workflow_events } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
 import { fanOutCompanyValue, type FanOutReport } from "@/lib/library/fact-links";
-import { certificationOf, certificationProblem, fieldsFromWords, removeCertification, sameCertification, writeCertification, type CertificationFields, type CertificationRowValue } from "./certification";
+import { certificationOf, certificationProblem, fieldsFromWords, removeCertification, sameCertification, standardOfFact, writeCertification, type CertificationRowValue } from "./certification";
 import { companyName, effectiveFacts, FACT_COMPANIES, isFactCompany, keepsOwnCertifications, type FactCompany } from "./resolve";
 import { numericValue } from "./stewardship";
 
@@ -44,7 +44,8 @@ export interface CompanyValueRow {
   set_at: string;
 }
 
-export type CompanyValueResult = { ok: true; message: string; batch: string } | { ok: false; message: string };
+/** `fact_id` when the act added the fact itself (D-602): its Undo is the delete. */
+export type CompanyValueResult = { ok: true; message: string; batch: string; fact_id?: string } | { ok: false; message: string };
 
 /** The fact's own values for the companies that keep one, in the companies' order. */
 export function companyValues(db: Db, fact_id: string): CompanyValueRow[] {
@@ -99,7 +100,7 @@ const said = (label: string, name: string, registry: string, after: Kept, certif
 export function setCompanyValue(
   db: Db,
   principal: Pick<Principal, "actor_id" | "correlation_id" | "via">,
-  input: { fact_id: string; company: string; value_text: string | null; where: string; certification?: CertificationFields },
+  input: { fact_id: string; company: string; value_text: string | null; where: string; certification?: CertificationRowValue },
 ): CompanyValueResult {
   if (!isFactCompany(input.company)) return { ok: false, message: "Only TSI Canada, DebtNext and VetVantage keep their own values." };
   const company = input.company;
@@ -112,10 +113,14 @@ export function setCompanyValue(
   const reason = input.where.trim() || null;
   // D-602: on a certification fact, the company's status comes with its words: given by the form, else read from
   // the words as TSI's own change reads them (M1), starting from the company's position, or TSI's for a first one.
+  // Any company's position marks a certification fact; a standard only another company had has no TSI row (D-602).
+  const standard = input.certification?.standard ?? standardOfFact(db, input.fact_id);
   const tsi = certificationOf(db, input.fact_id);
-  if (tsi && !keepsOwnCertifications(company)) return { ok: false, message: `${name} reads TSI's certifications. Only TSI Canada keeps its own.` };
+  if (standard && !keepsOwnCertifications(company)) return { ok: false, message: `${name} reads TSI's certifications. Only TSI Canada keeps its own.` };
   const certification: CertificationRowValue | null =
-    tsi && value_text ? { standard: tsi.standard, ...(input.certification ?? fieldsFromWords(before?.certification ?? tsi, value_text)) } : null;
+    standard && value_text
+      ? input.certification ?? { standard, ...fieldsFromWords(before?.certification ?? tsi ?? { standard, status: "not_held", version: null, valid_through: null }, value_text) }
+      : null;
   const refused = certification && certificationProblem(certification);
   if (refused) return { ok: false, message: refused };
   // D-579: the same value with other words changes where it comes from only; nothing is read again.
@@ -127,7 +132,7 @@ export function setCompanyValue(
   const after: Kept =
     value_text === null
       ? null
-      : { value_text, value_number: tsi ? null : numericValue(value_text).value, reason, set_by: principal.actor_id, set_at: new Date().toISOString(), ...(certification ? { certification } : {}) };
+      : { value_text, value_number: standard ? null : numericValue(value_text).value, reason, set_by: principal.actor_id, set_at: new Date().toISOString(), ...(certification ? { certification } : {}) };
   db.transaction((t) => {
     const tx = txDb(t);
     write(tx, input.fact_id, company, after);
@@ -141,7 +146,7 @@ export function setCompanyValue(
   });
   if (sourceOnly) return { ok: true, message: before?.reason?.trim() ? `${name}'s source for ${fact.label} changed.` : `${name}'s source for ${fact.label} added.`, batch: principal.correlation_id };
   const report = fanOutCompanyValue(db, { fact_id: input.fact_id, company, from: before?.value_text ?? fact.value_text, actor_id: principal.actor_id, correlation_id: principal.correlation_id });
-  return { ok: true, message: `${said(fact.label, name, fact.value_text, after, !!tsi)}${reread(report)}`, batch: principal.correlation_id };
+  return { ok: true, message: `${said(fact.label, name, fact.value_text, after, !!standard)}${reread(report)}`, batch: principal.correlation_id };
 }
 
 type Meta = { label?: string; company?: string; before?: Kept; after?: Kept };
@@ -188,7 +193,7 @@ export function undoCompanyValue(db: Db, principal: Principal, input: { batch: s
   const r = db.transaction((t) => reverseCompanyValue(txDb(t), e, by));
   if (!r.ok) return { ok: false, message: r.why };
   const fact = db.select({ value_text: facts_registry.value_text }).from(facts_registry).where(eq(facts_registry.fact_id, e.related_object_id ?? "")).get();
-  const cert = !!certificationOf(db, e.related_object_id ?? "");
+  const cert = !!standardOfFact(db, e.related_object_id ?? "");
   const back =
     m.before && m.after && m.before.value_text === m.after.value_text && sameCert(m.before.certification, m.after.certification)
       ? `${companyName(m.company as FactCompany)}'s source for ${m.label ?? "the fact"} is back as it was.`
