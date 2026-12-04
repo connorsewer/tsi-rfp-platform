@@ -5,7 +5,7 @@ import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { bid_decisions, outcome_records, people, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { IMPORTED_DECISIONS, ZOHO_IMPORT_ACTOR, zohoInstant, type ZohoRow } from "@/lib/rfp/zoho-import";
-import { workedRfpIds } from "@/lib/rfp/worked";
+import { handWorkedRfpIds } from "@/lib/rfp/worked";
 import { CRM_SYNC_ACTOR, type CrmAdapter, type CrmUpdate, type CrmUser } from "./adapter";
 import { crmOwnedWrites } from "./write-switch";
 import { recordEvent } from "@/lib/domain/events";
@@ -407,7 +407,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
   const written = lastWritten(db);
   const refused = blueprintRefused(db);
   const atLink = disagreedAtLink(db);
-  const worked = workedRfpIds(db);
+  const worked = handWorkedRfpIds(db);
   const firstDrafts = firstDraftDays(db, ids, new Map(linked.map((l) => [l.rfp_id, l.submission_timezone || DEFAULT_ZONE])));
   const reasons = passReasons(db, ids);
   const persons = new Map(db.select({ id: people.person_id, name: people.name, email: people.email }).from(people).all().map((p) => [p.id, p]));
