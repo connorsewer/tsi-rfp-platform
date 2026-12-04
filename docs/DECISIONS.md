@@ -473,6 +473,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-607 | 2026-12-04 | A certification claim is read across the whole sentence and in every spelling, so "aligned" no longer hides "certified" (bid fix) | here | Amends D-596 |
 | D-608 | 2026-12-04 | A numbered list ending a section never takes the next section, even when every heading read at one level | here | Found by a property test (bid fix); amends D-174 |
 | D-609 | 2026-12-04 | A queued run never starts for a person whose account was turned off after they pressed it | here | Invariants audit; follows D-604 |
+| D-616 | 2026-12-04 | The Library filters by the bid an entry went out in | here | Nikki's ask via Connor |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4079,3 +4080,9 @@ A property test of the outline walk found it: when a read gives every heading on
 - **What does not stop a run.** A run that names nobody, and a name with no account (a step Signet starts itself, such as `chain.reread`), still run. The queue is not where a missing account is judged, and stopping those would stop Signet's own work. `principalForJob` and `jobStopped` read the account through one function, so the two cannot disagree.
 - **Not in this step.** A run already going when the account is turned off finishes. Stopping it would need a check inside every kind's run; the audit report lists it.
 - No migration, schema, enum or policy change. Test: `src/lib/chain/queue.test.ts` (D-609).
+
+## D-616 · 2026-12-04 · The Library filters by the bid an entry went out in
+- **Why.** Nikki asked how to review everything one bid put in the Library (the Bureau of the Fiscal Service proposal, 88 answers, added already approved). The list had no way to show one bid's entries; Ask could list them, the Library could not.
+- **The rule.** Library › Filter has a Bid facet. An entry is in a bid when it went out in it, as `bidsByEntry` (`lib/library/shipped.ts`) reads it for Used, the retire rule and the entry page: a sent proposal's answer that is the entry, repeats it or rewords it; an approved answer in a Signet RFP that went out and cites it; and, new here, an entry made from a Signet RFP's approved answer (origin `rfp_answer`) once that RFP went out. So that entry now counts the bid in Used too. A bid still being worked is not listed: its answers are in From RFPs › Taken from RFPs.
+- **Values and names.** A bid's filter value is the RFP id, or `p` and 12 hex characters of the hash of a proposal's bid key, because URL values split on commas and a buyer's name may hold one (`lib/library/bid-facet.ts`). The names ("Buyer or RFP name, date") travel beside the roster; Ask's Library view returns them marked as typed text.
+- **Left as before.** Retired entries and folded copies stay out unless asked for, as with every facet. No migration, schema, enum or policy change. Test: `src/lib/library/bid-facet.test.ts`.

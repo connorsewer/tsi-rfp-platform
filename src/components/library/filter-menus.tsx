@@ -23,7 +23,7 @@ import { CLEANUP_LISTS, cleanupListLabel, cleanupListWords } from "@/lib/library
 import type { FacetKey, FacetOption } from "@/lib/library/facets";
 import type { SavedView } from "@/lib/library/view-params";
 import { cn } from "@/lib/utils";
-import { FACET_TITLES, facetLabel, fmt } from "./labels";
+import { FACET_TITLES, facetLabel, fmt, type FacetNames } from "./labels";
 
 /**
  * D-258 part 2. The Library's filters live in the toolbar (rule 16): one Filter menu with a submenu per
@@ -32,13 +32,13 @@ import { FACET_TITLES, facetLabel, fmt } from "./labels";
  */
 
 /** The facets the Filter menu offers, in its order. The cleanup lists are the View menu's. */
-export const MENU_FACETS = ["trust", "sent", "lob", "topic", "owner", "cleanup", "type", "origin", "shelf"] as const satisfies readonly FacetKey[];
+export const MENU_FACETS = ["trust", "sent", "lob", "topic", "owner", "bid", "cleanup", "type", "origin", "shelf"] as const satisfies readonly FacetKey[];
 type MenuFacet = (typeof MENU_FACETS)[number];
 
 type FacetState = {
   counts: Record<FacetKey, FacetOption[]>;
   selected: Partial<Record<FacetKey, string[]>>;
-  names?: Record<string, string>;
+  names?: FacetNames;
 };
 
 /** Rule 7: a facet with one value filters nothing, so it isn't offered unless it is filtering. */
