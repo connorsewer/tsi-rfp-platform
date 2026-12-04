@@ -465,6 +465,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-595 | 2026-12-03 | First drafts answer in the affirmative: TSI's practice, applied to the buyer; measured against the final the team sent | here | Nikki call 12-03; amends D-045, D-114 |
 | D-596 | 2026-12-03 | An answer may always say TSI aligns with a standard; every certification check reads Facts | here | Connor, Nikki call 12-03; amends D-014, D-050, D-086, D-553 |
 | D-602 | 2026-12-03 | Certifications per company: a U.S. set and a TSI Canada set | here | Connor, from Nikki 12-03; amends D-547, D-553 |
+| D-607 | 2026-12-04 | A certification claim is read across the whole sentence and in every spelling, so "aligned" no longer hides "certified" (bid fix) | here | Amends D-596 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3979,6 +3980,7 @@ Nikki's reset (call, 2026-12-03): Signet is a first-draft engine; the team finis
 - Never blocks a bid (D-545). No migration. The drafting eval and the Ask scenarios whose prompts carry the drafter are recorded again.
 
 ## D-596 · 2026-12-03 · An answer may always say TSI aligns with a standard
+- **Amended by D-607:** "aligned" excuses a mention only when no other word in the sentence says TSI holds something a held standard does not own.
 
 Connor, 2026-12-03 (Nikki call follow-up): take the training wheels off. When an RFP asks how TSI aligns with a standard, Signet says TSI is aligned with it and speaks to the controls TSI holds, even where Facts say TSI has no part in it (HITRUST). Amends D-014, D-050, D-086 and D-553 ("aligned is better left out", "HITRUST in any way is flagged").
 
@@ -3999,4 +4001,12 @@ Nikki, 12-03: "We'll need a set for the U.S. and Canada for clarity." TSI Canada
 - **The fact comes first.** A company's position is added on a standard's existing fact. A standard with no fact is added for TSI (U.S.) first, as Not held if TSI does not hold it.
 - **Delete and Undo** take and put back every company's position together.
 - **Page.** The Facts page shows a TSI Canada group in a second PR, with Code and Design review. Until then a writer sets TSI Canada's position from the fact's By company box.
+
+## D-607 · 2026-12-04 · A certification claim is read across the whole sentence and in every spelling, so "aligned" no longer hides "certified" (bid fix)
+- **Why.** The invariants audit (Connor, 12-04) ran the check with today's Facts. These raised no flag: "TSI's ISMS is aligned to ISO 27001 and independently certified", "TSI is aligned to HITRUST and certified", "HITRUST-aligned and certified controls", "In alignment with ISO 27001, TSI is certified", "ISO-IEC 27001 certified", "**HITRUST** certified". D-596 allowed "aligned" about the mention, and the claim words had to sit next to the standard.
+- **The rule.** `certificationCheck` (`lib/governance/certifications.ts`): in a sentence with a holding word (certified, certification, certificate, accredited, accreditation) that no held standard owns, "aligned" excuses no mention of a standard TSI does not hold, so the mention is blocked. A held standard owns a holding word up to four words after it ("PCI DSS 4.0 certification") or just before it ("certified to PCI DSS"). "Compliant" is not a holding word here: "aligned to ISO 27001 and HIPAA compliant" stays allowed.
+- **Spellings.** `claimWords` reads the text with Markdown marks as spaces, every dash as a hyphen, "ISO-IEC" as "ISO/IEC" and "SOC II" as "SOC 2". It keeps the text's length, so each flag quotes the writer's own words.
+- **Known limit.** "TSI aligns with HITRUST, and its collectors are certified" is flagged: the holding word is about people, not TSI. The flag is a record a person reads, never a stop (D-545).
+- **Not in this step.** Standards the catalogue does not list (CSA STAR, ISAE 3402, GDPR), and showing check flags in the Excel and proposal exports. Both are in the audit report as follow-ups.
+- No migration, schema, enum, prompt or policy change. Test: `src/lib/governance/governance.test.ts` (D-607).
 
