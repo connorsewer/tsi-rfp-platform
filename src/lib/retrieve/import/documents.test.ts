@@ -13,7 +13,7 @@ import { shelfOf } from "@/lib/library/shelves";
 import { classifyDocument, parseLooseDate } from "./document-classify";
 import { DOCUMENT_ORIGIN, importDocuments } from "./documents";
 import { routeToOwner } from "@/lib/review/sme";
-import { coverFor } from "@/lib/people/directory";
+import { areaKey, coverFor } from "@/lib/people/directory";
 import { importSmeRoster } from "./index";
 import { readSmeRoster } from "./sme-list";
 
@@ -152,11 +152,14 @@ describe("the subject-area-first SME map", () => {
     const keeper = db.insert(people).values({ name: "Area Keeper" }).returning().get();
     db.insert(domain_owners).values({ person_id: keeper.person_id, domain: named.domain, subdomain: named.subject, line_of_business: named.line_of_business, role_type: "primary" }).run();
     await importSmeRoster(db, file, new Date("2026-09-24T12:00:00Z"));
+    const rows = db.select().from(domain_owners).all().length;
+    // Read again, the owner the list named joins once as a contributor and adds nothing more.
+    expect(await importSmeRoster(db, file, new Date("2026-09-25T12:00:00Z"))).toMatchObject({ owners_added: 0 });
+    expect(db.select().from(domain_owners).all()).toHaveLength(rows);
     const owners = new Map<string, string[]>();
     for (const o of db.select().from(domain_owners).all()) {
       if (o.effective_to || o.role_type !== "primary") continue;
-      const k = `${o.domain}|${o.subdomain ?? ""}|${o.line_of_business ?? ""}`;
-      owners.set(k, [...(owners.get(k) ?? []), o.person_id]);
+      owners.set(areaKey(o), [...(owners.get(areaKey(o)) ?? []), o.person_id]);
     }
     expect([...owners.values()].filter((ids) => ids.length > 1)).toEqual([]);
     expect(coverFor(db, named.domain, { subject: named.subject, lob: named.line_of_business }).owner?.name).toBe("Area Keeper");

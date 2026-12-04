@@ -26,6 +26,7 @@ import { libraryHealth, type LibraryHealth } from "../health";
 import { recordEvent } from "@/lib/domain/events";
 import { recheckDueIso } from "@/lib/library/recheck-day";
 import { sameEmail } from "@/lib/people/email";
+import { areaKey } from "@/lib/people/directory";
 
 export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
 
@@ -758,12 +759,12 @@ export async function importSmeRoster(db: Db, file: string, now = new Date()): P
   const owners = db.select().from(domain_owners).where(isNull(domain_owners.effective_to)).all();
   // D-614: a subject area (topic, subject and line, as the directory keys it) has one current owner. The list never
   // displaces an owner already on file, which a person may have named since; a second owner joins as a contributor.
-  const area = (r: { domain: string; subject: string | null; line_of_business: string | null }) => `${r.domain}|${r.subject ?? ""}|${r.line_of_business ?? ""}`;
-  const primaryTaken = new Set(owners.filter((o) => o.role_type === "primary").map((o) => area({ ...o, subject: o.subdomain })));
+  const area = (a: { domain: string; subject: string | null; line_of_business: string | null }) => areaKey({ domain: a.domain, subdomain: a.subject, line_of_business: a.line_of_business as LineOfBusiness | null });
+  const primaryTaken = new Set(owners.filter((o) => o.role_type === "primary").map(areaKey));
   for (const a of roster.assignments) {
     const person_id = idByName.get(a.name);
     if (!person_id) continue;
-    const held = (role: string) => owners.some((o) => o.person_id === person_id && area({ ...o, subject: o.subdomain }) === area(a) && o.role_type === role);
+    const held = (role: string) => owners.some((o) => o.person_id === person_id && areaKey(o) === area(a) && o.role_type === role);
     if (held(a.role)) continue;
     const role_type = a.role === "primary" && primaryTaken.has(area(a)) ? "contributor" : a.role;
     if (role_type === "primary") primaryTaken.add(area(a));
