@@ -156,17 +156,6 @@ export function fileRequest(db: Db, input: FileRequestInput): FileRequestResult 
   return { ok: true, request: row, open_in_app: requestHref(row) };
 }
 
-/** The act request filed for a card: who it was filed for is read from here, never from the key (D-189). */
-export function actRequestFor(db: Db, card_id: string): AgentRequestRow | undefined {
-  return db
-    .select()
-    .from(agent_requests)
-    .where(eq(agent_requests.kind, "act"))
-    .orderBy(desc(agent_requests.created_at))
-    .all()
-    .find((r) => r.object_ids[0] === card_id);
-}
-
 /** An act request's card: the stored proposal it names. */
 const cardOf = (db: Db, row: Pick<AgentRequestRow, "object_ids">) =>
   row.object_ids[0] ? db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, row.object_ids[0])).get() : undefined;

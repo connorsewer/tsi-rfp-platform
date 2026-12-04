@@ -90,22 +90,6 @@ export async function draftCheck(gateway: Pick<AiGateway, "judge">, requirement:
   return { coverage, binding: read("binding", coverage ? none : result.usage), review };
 }
 
-/** Advisory: when the judge is unavailable there is no read and the answer keeps its place. */
-export async function bindingCheck(
-  gateway: Pick<AiGateway, "judge">,
-  requirement: string,
-  answer: string,
-  opts: { rfp_id: string | null; correlation_id: string },
-): Promise<BindingRead | null> {
-  return (
-    (await advisory(async () => {
-      const result = await gateway.judge(bindingState(requirement, answer), [BINDING_QUESTION], { ...opts, cache: true, feature: "binding" });
-      const probability = readNoul(result, "binding");
-      return probability === null ? null : { probability, calibrated: result.calibrated, usage: result.usage };
-    })) ?? null
-  );
-}
-
 /**
  * The stored read per key, from `ai_runs`, of these very words. An edited version
  * never borrows the read of the version it came from. Until its own read lands it has none, so

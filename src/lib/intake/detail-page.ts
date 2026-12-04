@@ -50,5 +50,3 @@ export function intakeDetailPage(db: Db, intake_event_id: string) {
   );
   return { row, detail, filesCleared, failure, duplicates, convertedName, roster, events, citations, classified, reading, item, routedTo, route, nextId, step, decided, documents, fileCount, portalName, noticeUrl };
 }
-
-export type IntakeDetailPage = NonNullable<ReturnType<typeof intakeDetailPage>>;
