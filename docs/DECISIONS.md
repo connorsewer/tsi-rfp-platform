@@ -473,6 +473,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-607 | 2026-12-04 | A certification claim is read across the whole sentence and in every spelling, so "aligned" no longer hides "certified" (bid fix) | here | Amends D-596 |
 | D-608 | 2026-12-04 | A numbered list ending a section never takes the next section, even when every heading read at one level | here | Found by a property test (bid fix); amends D-174 |
 | D-609 | 2026-12-04 | A queued run never starts for a person whose account was turned off after they pressed it | here | Invariants audit; follows D-604 |
+| D-610 | 2026-12-04 | Every answer is in one file: an answer set to the spreadsheet with no cell there stays in Word, and a reused Word file never prints old question words | here | Invariants audit; amends D-250 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4079,3 +4080,11 @@ A property test of the outline walk found it: when a read gives every heading on
 - **What does not stop a run.** A run that names nobody, and a name with no account (a step Signet starts itself, such as `chain.reread`), still run. The queue is not where a missing account is judged, and stopping those would stop Signet's own work. `principalForJob` and `jobStopped` read the account through one function, so the two cannot disagree.
 - **Not in this step.** A run already going when the account is turned off finishes. Stopping it would need a check inside every kind's run; the audit report lists it.
 - No migration, schema, enum or policy change. Test: `src/lib/chain/queue.test.ts` (D-609).
+
+## D-610 · 2026-12-04 · Every answer is in one file: an answer set to the spreadsheet with no cell there stays in Word, and a reused Word file never prints old question words
+- **Why.** The invariants audit (Connor, 12-04) found an answer that went in no file. A person set a heading, or a question, to the buyer's spreadsheet. The Word files left out every question under it, but the Excel fill writes only questions that have a cell. A question with no cell was in neither file.
+- **The rule.** A question set to the spreadsheet (or to the spreadsheet with a Word copy), on the row or on its heading, that has no cell in the buyer's spreadsheet stays in the Word files. `resolve` in `lib/extract/destinations.ts` marks it `noCell`, and `leavesWord` keeps it, so the proposal, the approved export, the outline, the drafting page and the requirements view agree. The place a person set is kept and still shows; the Excel file's list of answers not filled says why it is in the Word document.
+- **Left as before.** A question with a cell still leaves Word. A question sent to the portal or the buyer's form is unchanged (D-426).
+- **A reused Word file.** The approved export (`lib/export/docx.ts`) serves the last file again when its key is the same. The key listed some of what the file reads, but not a question's own words or number, so after a person corrected a question the download still printed the old words. The key now holds every row of the RFP whole, each heading's print as it reads, and each question's place. A change that prints nothing only costs a new file; a change that prints can never be missed.
+- **Not in this step.** A row whose cell names a sheet the uploaded workbook does not have, or whose row moved since the read (Read again), is left out of the Excel file and still out of Word. Destinations cannot see the workbook, so that case needs its own step.
+- No migration, schema, enum or policy change. Tests: `src/lib/export/places.test.ts` and `src/lib/export/export.test.ts` (D-610).
