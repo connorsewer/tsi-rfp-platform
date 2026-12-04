@@ -26,14 +26,14 @@ describe("The Send checklist reads every answer going out for a certification TS
       // Not going out: no words yet.
       { label: "1.3", text: "TSI is ISO 27001 certified.", status: "not_started" },
     ]);
-    expect(certificationClaimsOut(db, rfp_id).map((c) => c.ref)).toEqual(["1.1"]);
-    expect(item(db, rfp_id)).toMatchObject({ ok: false, blocking: false });
-    expect(item(db, rfp_id)!.detail).toMatch(/^1 answer says TSI holds a certification it does not hold: 1\.1 \(.*HITRUST.*\)\. Edit the claim out before the bid goes\.$/);
+    expect(certificationClaimsOut(db, rfp_id)).toMatchObject({ company: "TSI", claims: [{ ref: "1.1" }] });
+    expect(item(db, rfp_id)).toMatchObject({ ok: false, blocking: false, advisory: true });
+    expect(item(db, rfp_id)!.detail).toMatch(/^1 answer says TSI holds a certification it does not hold: 1\.1 \(.*HITRUST.*\)\. Edit the claim out, or say "aligned to" the standard\. If TSI does hold it, record it in Facts\.$/);
   });
 
   it("is met when no answer going out claims one, and is not on the list with no answers", () => {
     const { db, rfp_id } = seed([{ label: "2.1", text: "TSI aligns with ISO 27001." }]);
-    expect(item(db, rfp_id)).toMatchObject({ ok: true, blocking: false, detail: "No answer going out claims a certification TSI does not hold." });
+    expect(item(db, rfp_id)).toMatchObject({ ok: true, blocking: false, advisory: true, detail: "No answer going out claims a certification TSI does not hold." });
     const empty = seed([]);
     expect(item(empty.db, empty.rfp_id)).toBeUndefined();
   });

@@ -20,13 +20,16 @@ export interface ClaimOut {
  * check runs after them), and the buyer's spreadsheet and the branded proposal never show flags. Approval already reads
  * the words fresh; this is the same read for the versions nobody approved. A record on the Send checklist, never a stop (D-545).
  */
-export function certificationClaimsOut(db: Db, rfp_id: string): ClaimOut[] {
-  const out = answersOut(db, rfp_id);
-  if (!out.size) return [];
+export function certificationClaimsOut(db: Db, rfp_id: string): { company: string; claims: ClaimOut[] } {
   const held = certificationsForRfp(db, rfp_id);
+  // D-602: a TSI Canada bid reads TSI Canada's set, and the row names it.
+  const company = held.of ?? "TSI";
+  const out = answersOut(db, rfp_id);
+  if (!out.size) return { company, claims: [] };
   const names = rowNames(db, rfp_id);
-  return [...out].flatMap(([requirement_id, a]) => {
+  const claims = [...out].flatMap(([requirement_id, a]) => {
     const claims = [...new Set(certificationCheck(proseText(a.response_text), held).filter((f) => f.verdict === "blocked").map((f) => f.claim_text.replace(/[.\s]+$/, "")))];
     return claims.length ? [{ requirement_id, ref: names.get(requirement_id) ?? "an answer", claims }] : [];
   });
+  return { company, claims };
 }

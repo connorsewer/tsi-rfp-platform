@@ -228,18 +228,22 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
               .filter(Boolean)
               .join(" "),
     },
-    // D-611: every answer going out, read now for a certification TSI does not hold. Never blocking (D-545): the writer edits it out.
+    // D-611: every answer going out, read now for a certification the company does not hold. Signet's read, so advisory (D-269), never blocking (D-545).
     ...(() => {
       if (!confirm.answers) return [];
-      const claims = certificationClaimsOut(db, rfp_id);
+      const { company, claims } = certificationClaimsOut(db, rfp_id);
       const n = claims.length;
       return [
         {
           key: "certification_claims",
-          label: "No answer going out says TSI holds a certification it does not hold",
+          label: `No answer going out says ${company} holds a certification it does not hold`,
           ok: n === 0,
           blocking: false,
-          detail: n === 0 ? "No answer going out claims a certification TSI does not hold." : `${n === 1 ? "1 answer says" : `${n} answers say`} TSI holds a certification it does not hold: ${refList(claims.map((c) => `${c.ref} (${c.claims.join(", ")})`))}. Edit the claim out before the bid goes.`,
+          advisory: true,
+          detail:
+            n === 0
+              ? `No answer going out claims a certification ${company} does not hold.`
+              : `${n === 1 ? "1 answer says" : `${n} answers say`} ${company} holds a certification it does not hold: ${refList(claims.map((c) => `${c.ref} (${c.claims.join(", ")})`))}. Edit the claim out, or say "aligned to" the standard. If ${company} does hold it, record it in Facts.`,
         },
       ];
     })(),
