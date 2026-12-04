@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { document_passages, requirements } from "@/lib/domain/schema";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { rowFiles } from "@/lib/extract/row-file";
+import { keptUntilWrite } from "@/lib/domain/write-mark";
 
 /**
  * A questionnaire's "1.10" read as the number 1.1 (an older import, or a sheet stored it as a
@@ -46,6 +47,12 @@ export function restoreByFile(rows: readonly { label: string; file: string | nul
  * would repair differently stays as written (`restoreByFile`). D-587: keying it by row is its own proposal.
  */
 export function labelFixer(db: Db, rfp_id: string): <T extends string | null>(label: T) => T {
+  // Speed: kept until the next write, as the row names are (row-name.ts).
+  const restored = keptUntilWrite(db, `restored-labels|${rfp_id}`, () => restoredLabelsOf(db, rfp_id));
+  return <T extends string | null>(label: T) => (label ? ((restored.get(label) ?? label) as T) : label);
+}
+
+function restoredLabelsOf(db: Db, rfp_id: string): Map<string, string> {
   // Live rows only, as the Requirements page and row-name.ts restore them (D-585), so a label reads one way everywhere.
   const rows = db
     .select({ requirement_id: requirements.requirement_id, label: requirements.source_label, passage_ids: requirements.passage_ids, source_reference_ids: requirements.source_reference_ids })
@@ -54,8 +61,7 @@ export function labelFixer(db: Db, rfp_id: string): <T extends string | null>(la
     .all()
     .filter((r): r is typeof r & { label: string } => !!r.label);
   const files = rowFiles(db, rows);
-  const restored = restoreByFile(rows.map((r) => ({ label: r.label, file: files.get(r.requirement_id) ?? null })));
-  return <T extends string | null>(label: T) => (label ? ((restored.get(label) ?? label) as T) : label);
+  return restoreByFile(rows.map((r) => ({ label: r.label, file: files.get(r.requirement_id) ?? null })));
 }
 
 /**
