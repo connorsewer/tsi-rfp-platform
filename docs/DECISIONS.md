@@ -467,6 +467,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-602 | 2026-12-03 | Certifications per company: a U.S. set and a TSI Canada set | here | Connor, from Nikki 12-03; amends D-547, D-553 |
 | D-603 | 2026-12-04 | Read again keeps every row a person's work rests on, from two exhaustive maps | here | Connor (repeated mistakes thread); amends D-383 |
 | D-605 | 2026-12-04 | An RFP is worked once a person did anything on it in Signet, so the CRM sync no longer undoes a receipt, an outcome or a named writer (bid fix) | here | Amends D-497 |
+| D-606 | 2026-12-04 | One cell the buyer's spreadsheet cannot take never stops the Excel file: it is left out and named (bid fix) | here | Applies D-545 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4018,4 +4019,10 @@ Connor, 12-04: make each repeated mistake impossible instead of documenting it. 
 - **The write-back stays as it was.** `planCrmWriteBack` reads `handWorkedRfpIds`, D-497's first rule (a file, questions, a detail edited, a stage set by hand), plus receipts, outcomes and passes as before. Reading the wider rule there would start writing Signet's stage and dates (and, with owned writes on, lead and analyst) to live CRM records where a person only named a writer or recorded a decision, with no press. That is an outward change for Connor to decide, not part of a bid fix. So the two rules now differ on purpose: the sync keeps more than the write-back sends.
 - **Speed.** Read per RFP through `workflow_events_rfp_idx`, stopping at the first person's act: 31 ms for 1,500 RFPs and 300,000 events.
 - No migration, schema, enum or policy change. Tests: `src/lib/rfp/zoho-import.test.ts`, `src/lib/rfp/worked.test.ts`, `src/lib/crm/write-back.test.ts` (D-605).
+
+## D-606 · 2026-12-04 · One cell the buyer's spreadsheet cannot take never stops the Excel file: it is left out and named (bid fix)
+- **Why.** The invariants audit (Connor, 12-04) ran it: one answer whose cell sits inside merged cells, holds a formula, or gets more than 32,767 characters made `writeCells` refuse the whole workbook, so the team got no spreadsheet for any answer. D-545: nothing stops the team making a buyer file.
+- **The rule.** `writeCells` (`lib/export/xlsx-cells.ts`) leaves out any write whose cell cannot take it and lists it in `skipped` with why. Every other write goes in. It still refuses a sheet the file does not have and an address that is not a cell, since those mean the caller is wrong. The `optional` flag is gone: every cell is treated the same; `only_empty` still keeps a value the buyer typed.
+- **What the team sees.** The fill lists each left-out answer with the others it could not place: "The answer's cell (D3) is not in the file: It is inside merged cells that start at C3. Type this answer into the buyer's spreadsheet by hand." The export event's `response_item_ids` names only answers that went into the file.
+- No migration, schema, enum or policy change. Tests: `src/lib/export/xlsx-cells.test.ts`, `src/lib/export/export.test.ts` (D-606).
 
