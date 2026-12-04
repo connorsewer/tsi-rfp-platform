@@ -470,6 +470,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-605 | 2026-12-04 | An RFP is worked once a person did anything on it in Signet, so the CRM sync no longer undoes a receipt, an outcome or a named writer (bid fix) | here | Amends D-497 |
 | D-606 | 2026-12-04 | One cell the buyer's spreadsheet cannot take never stops the Excel file: it is left out and named (bid fix) | here | Applies D-545 |
 | D-607 | 2026-12-04 | A certification claim is read across the whole sentence and in every spelling, so "aligned" no longer hides "certified" (bid fix) | here | Amends D-596 |
+| D-608 | 2026-12-04 | A numbered list ending a section never takes the next section, even when every heading read at one level | here | Found by a property test (bid fix); amends D-174 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4050,3 +4051,11 @@ Connor, 12-04: make each repeated mistake impossible instead of documenting it. 
 - **Not in this step.** Standards the catalogue does not list (CSA STAR, ISAE 3402, GDPR), and showing check flags in the Excel and proposal exports. Both are in the audit report as follow-ups.
 - No migration, schema, enum, prompt or policy change. Test: `src/lib/governance/governance.test.ts` (D-607).
 
+## D-608 · 2026-12-04 · A numbered list ending a section never takes the next section, even when every heading read at one level
+
+A property test of the outline walk found it: when a read gives every heading one level, a list ("1.", "2.") at the end of "1.1.1" closed 1, 1.1 and 1.1.1 by level, and "1.2" after the list then printed under the list's "1." in every export and heading path. Amends D-174.
+
+- **A list is known by its numbers, read forward first.** A one-part number is a list when the same number comes again as a heading ("2." then "2"), when a later number goes back to an earlier section ("2." then "1.2"), or when the first number under it carries on a section already read ("1." then "1.2" after "1.1"). It is the outline's when the first number under it starts a section ("2" then "2.1"). Otherwise it counts a list when it does not carry on from the numbered heading above it, or goes back to or below the outline's last top number inside a section; the outline's next top number ("3" after "2") stays the outline's.
+- **A list closes sections only by the levels a read guessed.** The headings a list closed are kept aside while only the list follows. A later number they hold ("1.2" under "1") opens them again, so it goes beside 1.1 at 1.1's level. Any other heading drops what was kept aside.
+- **Left as before:** a list placed by its own level ("2." under "2.2.1" beside it), a person's level (D-587), word runs (Tab A, Tab B), and outlines whose levels differ by depth.
+- **Still ambiguous, by numbers alone:** a list item with the outline's next top number and nothing after it to settle it ("3." after "2." at the end of section 2) reads as the outline. The sections after it still nest by their own numbers.
