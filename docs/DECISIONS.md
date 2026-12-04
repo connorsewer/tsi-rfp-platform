@@ -465,6 +465,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-595 | 2026-12-03 | First drafts answer in the affirmative: TSI's practice, applied to the buyer; measured against the final the team sent | here | Nikki call 12-03; amends D-045, D-114 |
 | D-596 | 2026-12-03 | An answer may always say TSI aligns with a standard; every certification check reads Facts | here | Connor, Nikki call 12-03; amends D-014, D-050, D-086, D-553 |
 | D-602 | 2026-12-03 | Certifications per company: a U.S. set and a TSI Canada set | here | Connor, from Nikki 12-03; amends D-547, D-553 |
+| D-603 | 2026-12-04 | Read again keeps every row a person's work rests on, from two exhaustive maps | here | Connor (repeated mistakes thread); amends D-383 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3993,4 +3994,12 @@ Nikki, 12-03: "We'll need a set for the U.S. and Canada for clarity." TSI Canada
 - **The fact comes first.** A company's position is added on a standard's existing fact. A standard with no fact is added for TSI (U.S.) first, as Not held if TSI does not hold it.
 - **Delete and Undo** take and put back every company's position together.
 - **Page.** The Facts page shows a TSI Canada group in a second PR, with Code and Design review. Until then a writer sets TSI Canada's position from the fact's By company box.
+
+## D-603 · 2026-12-04 · Read again keeps every row a person's work rests on, from two exhaustive maps
+
+Connor, 12-04: make each repeated mistake impossible instead of documenting it. Read again forgot a person's work 17 times, each time a new feature hung a choice on a requirement row and the hand-kept list in `touchedRequirementIds` did not name it. On 12-04 it still deleted a row after a person set its matrix Comply or Include, marked a checkbox question's boxes, put the matrix after a heading, tied an exhibit to it, or had a Word picture waiting on it. Amends D-383.
+
+- **One place says what holds a row:** `src/lib/extract/row-holds.ts`. `EVENT_HOLDS` has every `requirement.*` event type; the compiler refuses a new type until it is there. `REQUIREMENT_FIELDS` has every column of a requirement row and who sets it (the read, or a person through a named event); the compiler refuses a new column until it is there. `COLUMN_HOLDS` has every column elsewhere that names a requirement; `row-holds.test.ts` reads the schema and refuses a new one until it is there, with a message that names the file.
+- **Each entry lists the rows it holds, or says why it never holds one.** Signet's own suggestions never hold a row. A buyer question lets go of the row and stays (as before).
+- **New holds:** matrix Comply and Include (D-298), checkbox boxes (D-333), the heading the matrix prints after (D-298), exhibit ties (D-222), Word pictures waiting (D-233), and every row of a "Select one" gate (D-402).
 
