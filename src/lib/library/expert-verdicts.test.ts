@@ -45,6 +45,15 @@ describe("expert verdicts from review links", () => {
     expect(verdictsToConfirm(db)).toEqual([]);
   });
 
+  it("stays open when only Signet moved the entry after it (D-613: an import's ledger row is not a decision)", () => {
+    const { db, item, verdict } = seed();
+    const a = item("Disaster recovery plan", "imported_unreviewed");
+    verdict(a.content_item_id, "approve_accurate", "2026-09-20T00:00:00Z");
+    db.insert(verification_ledger).values({ content_item_id: a.content_item_id, from_trust_status: "imported_unreviewed", to_trust_status: "stale", actor_id: "retrieve.importDocuments", at: "2026-09-21T00:00:00Z" }).run();
+    expect(openVerdict(verdictsFor(db, a.content_item_id))).toMatchObject({ reviewer: "Maya Chen", settled: false });
+    expect(verdictsToConfirm(db).map((v) => v.title)).toEqual(["Disaster recovery plan"]);
+  });
+
   it("leaves out recheck approvals, retired entries, and older verdicts on the same entry", () => {
     const { db, item, verdict } = seed();
     const rechecked = item("Rechecked", "approved_trusted");

@@ -1,5 +1,6 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { notBySignet } from "@/lib/domain/actor-kind";
 import { content_items, verification_ledger, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
 import { CLEANUP_LABELS, cleanupFlags, neverUsed, type CleanupFlag, type CleanupSource } from "./cleanup";
@@ -67,7 +68,12 @@ interface Review {
 }
 
 function reviewsOf(db: Db, id: string): Review[] {
-  const ledger = db.select({ by: verification_ledger.actor_id, at: verification_ledger.at }).from(verification_ledger).where(eq(verification_ledger.content_item_id, id)).all();
+  // Signet's own moves (an import, a demotion by rule) are not a review: the row names no reviewer.
+  const ledger = db
+    .select({ by: verification_ledger.actor_id, at: verification_ledger.at })
+    .from(verification_ledger)
+    .where(and(eq(verification_ledger.content_item_id, id), notBySignet(verification_ledger.actor_id)))
+    .all();
   const rechecks = db
     .select({ by: workflow_events.actor_id, at: workflow_events.event_at, metadata: workflow_events.metadata })
     .from(workflow_events)
