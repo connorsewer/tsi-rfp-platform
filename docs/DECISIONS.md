@@ -472,6 +472,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-606 | 2026-12-04 | One cell the buyer's spreadsheet cannot take never stops the Excel file: it is left out and named (bid fix) | here | Applies D-545 |
 | D-607 | 2026-12-04 | A certification claim is read across the whole sentence and in every spelling, so "aligned" no longer hides "certified" (bid fix) | here | Amends D-596 |
 | D-608 | 2026-12-04 | A numbered list ending a section never takes the next section, even when every heading read at one level | here | Found by a property test (bid fix); amends D-174 |
+| D-609 | 2026-12-04 | A queued run never starts for a person whose account was turned off after they pressed it | here | Invariants audit; follows D-604 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4071,3 +4072,10 @@ A property test of the outline walk found it: when a read gives every heading on
 - **A list closes sections only by the levels a read guessed.** The headings a list closed are kept aside while only the list follows. A later number they hold ("1.2" under "1") opens them again, so it goes beside 1.1 at 1.1's level. Any other heading drops what was kept aside.
 - **Left as before:** a list placed by its own level ("2." under "2.2.1" beside it), a person's level (D-587), word runs (Tab A, Tab B), and outlines whose levels differ by depth.
 - **Still ambiguous, by numbers alone:** a list item with the outline's next top number and nothing after it to settle it ("3." after "2." at the end of section 2) reads as the outline. The sections after it still nest by their own numbers.
+
+## D-609 · 2026-12-04 · A queued run never starts for a person whose account was turned off after they pressed it
+- **Why.** The invariants audit (Connor, 12-04) found that `principalForJob` (`lib/actions/principal.ts`) was written to read the starter's account again when a job runs, but nothing called it. A run that waited in line, or ran again after a restart or a passing failure, started for a person a super admin had turned off since.
+- **The rule.** When the queue claims a run (`tick` in `lib/chain/queue.ts`), it asks `jobStopped`. If the person the run's payload names (`actor_id`) has a turned-off account now, the run never starts: its row closes as failed with the refusal's words ("Nothing more was done: the person who started this cannot sign in any more. Someone who can should start it again."). Every run again goes through a claim, so a retry is checked too.
+- **What does not stop a run.** A run that names nobody, and a name with no account (a step Signet starts itself, such as `chain.reread`), still run. The queue is not where a missing account is judged, and stopping those would stop Signet's own work. `principalForJob` and `jobStopped` read the account through one function, so the two cannot disagree.
+- **Not in this step.** A run already going when the account is turned off finishes. Stopping it would need a check inside every kind's run; the audit report lists it.
+- No migration, schema, enum or policy change. Test: `src/lib/chain/queue.test.ts` (D-609).
