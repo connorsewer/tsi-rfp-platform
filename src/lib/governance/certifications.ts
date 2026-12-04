@@ -16,7 +16,8 @@ import { claimPattern, claimsHolding, standardOf, STANDARDS, type Standard } fro
  */
 export const DEFAULT_CERTIFICATIONS: CertificationSet = setFromList(demoOverlayRows().find((r) => r.fact_id === "demo-d3-certifications")!.value_text);
 
-const COMPLIANCE_APPROVER = policy.governance.blocked_certification_claims.approver;
+/** Who confirms a claim, as the policy names them when the check runs (AGENTS.md rule 9). */
+const approver = () => policy.governance.blocked_certification_claims.approver;
 
 /**
  * Certifications and authorizations that need Compliance to confirm they are current. Any one the
@@ -174,7 +175,7 @@ export function certificationCheck(writer: string, held: CertificationSet): Gove
     if (overlaps(at, read.length)) return;
     taken.push([at, at + read.length]);
     const claim = said(at, read.length);
-    flags.push(withFact({ kind: "d3_certification", verdict: "blocked", claim_text: claim, detail: `"${claim}" may not be asserted (D3, ${COMPLIANCE_APPROVER}). ${allowedPhrasing(standard)}` }, position));
+    flags.push(withFact({ kind: "d3_certification", verdict: "blocked", claim_text: claim, detail: `"${claim}" may not be asserted (D3, ${approver()}). ${allowedPhrasing(standard)}` }, position));
   };
   // An allowed "aligned" raises no flag. It is taken, so no later rule reads the same words as a claim.
   const aligned = (claim: string, at: number) => {
@@ -206,7 +207,7 @@ export function certificationCheck(writer: string, held: CertificationSet): Gove
       if (overlaps(hit.index, hit[0].length)) continue;
       taken.push([hit.index, hit.index + hit[0].length]);
       const claim = said(hit.index, hit[0].length);
-      flags.push(withFact({ kind: "d3_certification", verdict: "amber", claim_text: claim, detail: `certification claim needs Compliance confirmation: "${claim}". ${fix} ${COMPLIANCE_APPROVER} confirms it before this goes out.` }, position));
+      flags.push(withFact({ kind: "d3_certification", verdict: "amber", claim_text: claim, detail: `certification claim needs Compliance confirmation: "${claim}". ${fix} ${approver()} confirms it before this goes out.` }, position));
     }
   }
 
@@ -224,8 +225,8 @@ export function certificationCheck(writer: string, held: CertificationSet): Gove
       verdict: "amber",
       claim_text: claim,
       detail: held.of
-        ? `certification claim needs Compliance confirmation: ${held.of} has no "${claim}" in Facts. Add it to ${held.of}'s certifications in Facts, or ${COMPLIANCE_APPROVER} confirms it before this goes out.`
-        : `certification claim needs Compliance confirmation: "${claim}" is not on the certifications list in Facts. ${COMPLIANCE_APPROVER} confirms it before this goes out.`,
+        ? `certification claim needs Compliance confirmation: ${held.of} has no "${claim}" in Facts. Add it to ${held.of}'s certifications in Facts, or ${approver()} confirms it before this goes out.`
+        : `certification claim needs Compliance confirmation: "${claim}" is not on the certifications list in Facts. ${approver()} confirms it before this goes out.`,
     });
   }
 
