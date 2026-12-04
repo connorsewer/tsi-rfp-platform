@@ -93,6 +93,16 @@ export function bidsByEntry(db: Db): Map<string, Map<string, { at: string; won: 
     for (const item of r.sources ?? []) add(item, r.rfp, (r.due ?? r.created).slice(0, 10), won.has(r.rfp));
   }
 
+  // An entry made from an RFP's approved answer (carry.ts, or the Inbox) went out in that bid, though no answer cites it.
+  for (const r of db
+    .select({ item: content_items.content_item_id, rfp: rfp_opportunities.rfp_id, due: rfp_opportunities.submission_deadline, created: rfp_opportunities.created_at })
+    .from(content_items)
+    .innerJoin(response_items, eq(response_items.response_item_id, content_items.origin_ref))
+    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
+    .where(and(eq(content_items.origin, "rfp_answer"), inArray(rfp_opportunities.lifecycle_state, sent), notPractice(rfp_opportunities.rfp_id)))
+    .all())
+    add(r.item, r.rfp, (r.due ?? r.created).slice(0, 10), won.has(r.rfp));
+
   return per;
 }
 
@@ -167,31 +177,49 @@ export class WordingIndex {
 const QUESTION_STOP = new Set(
   "a an the and or of to in on for with by at as is are be been being this that these those it its your you our we us they their them what which who whom how when where why do does did has have had will would shall should can could may might must please describe explain provide detail details include including any all each other such than then there here about into from over under also not no yes if".split(" "),
 );
+/** Words every RFP uses for the parties, which say nothing about what a question asks. */
+const QUESTION_PARTY = new Set("tsi company bidder proposer supplier purchaser applicant respondent offeror vendor client county agency organization organisation".split(" "));
 /** A question's content words, lightly stemmed so "controls" and "control" meet. */
 export function questionWords(text: string): Set<string> {
   const out = new Set<string>();
   for (const w of plainText(text).toLowerCase().match(/[a-z0-9]+/g) ?? []) {
     if (w.length < 3 || QUESTION_STOP.has(w)) continue;
-    out.add(w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
+    const s = w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w;
+    if (!QUESTION_PARTY.has(s)) out.add(s);
   }
   return out;
 }
-/** Share of the shorter question's content words the other one has: 1 when one asks about everything the other names. */
+/**
+ * Two forms of one word: "operating" and "operation", "licensed" and "licences", "train" and "training",
+ * "contractor" and "subcontractor". Words that share their first six letters, a word of five or more that starts
+ * the other, or one long word inside the other. Six letters, not five, keeps topics apart that RFPs ask about
+ * separately: compliance and complaint, collection and college, procedure and process.
+ */
+export function sameWord(a: string, b: string): boolean {
+  [a, b] = [a.replace(/^licenc/, "licens"), b.replace(/^licenc/, "licens")];
+  if (a === b) return true;
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  if (short.length >= 6 && short.slice(0, 6) === long.slice(0, 6)) return true;
+  if (short.length >= 5 && long.startsWith(short)) return true;
+  return short.length >= 6 && long.includes(short);
+}
+/** Share of the shorter question's content words the other one has, in any form: 1 when one asks about everything the other names. */
 export function questionShare(a: string, b: string): number {
   const [x, y] = [questionWords(a), questionWords(b)];
   if (!x.size || !y.size) return 0;
   const [small, big] = x.size <= y.size ? [x, y] : [y, x];
   let n = 0;
-  for (const w of small) if (big.has(w)) n++;
+  for (const w of small) for (const v of big) if (sameWord(w, v)) { n++; break; }
   return n / small.size;
 }
 /**
  * D-597. At or above this, a piece's question (or, for a section, its heading) asks about what the entry's title names,
  * so a rewording of the entry's words may be its next version. Loose on purpose: this only keeps answers to other
  * questions from counting as the entry's; whether the two answers are interchangeable is the Inbox read's to say.
- * The re-match dry run reports what this value removes and what it would lose (`scripts/rematch-shipped.ts`).
+ * Chosen on the hand-labelled pairs from the first live dry run (`question-match.cases.ts`): at 0.15 it keeps 20 of
+ * 21 true pairs and 3 of 32 false ones; at 0.34 it kept 8 of 21. The re-match dry run reports what nearby values do.
  */
-export const QUESTION_MATCH = 0.34;
+export const QUESTION_MATCH = 0.15;
 /** The question a piece answers: its question, else its section's heading. */
 export const pieceQuestion = (p: { question: string; section: string }) => p.question.trim() || p.section.trim();
 /** Whether a piece and an entry answer the same question. */

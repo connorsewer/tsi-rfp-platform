@@ -45,8 +45,8 @@ export function certificationSetOf(registry: readonly FactRow[], certifications:
     const fromWords = words.map((c) => ({ ...c, company, ...fieldsFromWords({ ...c, valid_through: null }, byId.get(c.fact_id)!.value_text) }));
     return setFromFacts([...own, ...fromWords].map(text), of);
   }
-  const tsi = kept.filter((c) => c.company === "TSI");
-  if (tsi.length) return setFromFacts(tsi.map(text));
+  // Once any company keeps a per-standard fact, TSI reads only its own rows: a standard only TSI Canada has is not in TSI's set.
+  if (kept.length) return setFromFacts(kept.filter((c) => c.company === "TSI").map(text));
   const list = certificationsFact(registry);
   return list ? setFromList(list.value_text, list.fact_id) : DEFAULT_CERTIFICATIONS;
 }
