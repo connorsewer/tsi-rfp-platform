@@ -9,7 +9,8 @@ import { ai_runs, workflow_events } from "@/lib/domain/schema";
 import { ensureFts, reindexAll } from "@/lib/retrieve/fts";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";
-import { carryApprovals, carryLine, confirmApprovals, entryTitle, othersApprovals, takenFromRfps, trustedFor, undoCarry } from "./carry";
+import { entryBody, entryTitle } from "./new-entry";
+import { carryApprovals, carryLine, confirmApprovals, othersApprovals, takenFromRfps, trustedFor, undoCarry } from "./carry";
 import { decideCandidate, libraryInbox, readInboxMatches, type InboxJudge } from "./inbox";
 import { editContentItem } from "./edit";
 import { sourceChanges } from "./source-changes";
@@ -639,6 +640,26 @@ describe("entryTitle", () => {
     expect(entryTitle("(b) Describe your MFA.")).toBe("Describe your MFA.");
     expect(entryTitle("2026 plans for MFA")).toBe("2026 plans for MFA");
     expect(entryTitle("24/7 support?")).toBe("24/7 support?");
+  });
+
+  it("keeps only the cells with the buyer's words from a spreadsheet row", () => {
+    expect(entryTitle("=B18+1\tCompany's community diversity program\tN/A")).toBe("Company's community diversity program");
+    expect(entryTitle("12\tYield Definition\tDefine how you calculate yield.\t[Vendor to complete]")).toBe("Yield Definition Define how you calculate yield.");
+    expect(entryTitle("1.2\tYes/No\tDo you hold SOC 2?")).toBe("Do you hold SOC 2?");
+    expect(entryTitle("Q12\tDescribe your SLA")).toBe("Describe your SLA");
+    expect(entryTitle("24\t7\tSupport hours?")).toBe("Support hours?");
+  });
+});
+
+describe("entryBody", () => {
+  it("drops the one checked box the buyer's form drew before the answer, and keeps one inside it", () => {
+    expect(entryBody("☒ TSI supports employee participation.")).toBe("TSI supports employee participation.");
+    expect(entryBody("<p>[X] TSI supports it.</p>")).toBe("<p>TSI supports it.</p>");
+    expect(entryBody("TSI marks ☒ on each form.")).toBe("TSI marks ☒ on each form.");
+  });
+
+  it("keeps every box when which one is marked is the answer, or the box is not checked", () => {
+    for (const a of ["☐ Yes ☒ No", "<p>☐ Yes ☒ No</p>", "[ ] Yes [x] No", "□ Not applicable", "☒ Yes ☐ No"]) expect(entryBody(a)).toBe(a);
   });
 });
 

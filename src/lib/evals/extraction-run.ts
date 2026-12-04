@@ -5,7 +5,8 @@ import { eq } from "drizzle-orm";
 import type { AiGateway, AiRunResult, AiTask, GenerateOptions, ProvenanceEnvelope } from "@/lib/ai-gateway/contracts";
 import { ROUGH_MAX_OUTPUT_TOKENS, estimateCostUsd, estimateInputTokens } from "@/lib/ai-gateway/spend";
 import { getPrices, getTiers, priceFor } from "@/lib/ai-gateway/settings";
-import { openDb, type Db } from "@/lib/domain/db";
+import type { Db } from "@/lib/domain/db";
+import { inScratchDb } from "./scratch-db";
 import { document_chunks, package_items, portal_checklists, required_artifacts, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { decomposeRequirements, type DecomposeResult } from "@/lib/extract/requirements";
 import { extractDocxText } from "@/lib/ingest/text/docx";
@@ -75,8 +76,7 @@ async function readChunks(file: string): Promise<ExtractedChunk[]> {
 }
 
 /** A scratch database holding the case as an attested package, ready for extraction. */
-async function caseDb(c: LoadedCase): Promise<{ db: Db; rfp_id: string }> {
-  const db = openDb(":memory:");
+async function seedCase(db: Db, c: LoadedCase): Promise<string> {
   const rfp_id = stableId(`eval-case:${c.slug}`);
   db.insert(rfp_opportunities)
     .values({ rfp_id, rfp_name: c.labels.name, issuer_name: c.labels.name, package_completeness_state: "complete_attested", lifecycle_state: "package_ready" })
@@ -105,7 +105,7 @@ async function caseDb(c: LoadedCase): Promise<{ db: Db; rfp_id: string }> {
         .values(chunks.map((ch) => ({ package_item_id, rfp_id, ordinal: ch.ordinal, locator_type: ch.locator_type, locator_value: ch.locator_value, text: ch.text, char_count: ch.char_count })))
         .run();
   }
-  return { db, rfp_id };
+  return rfp_id;
 }
 
 function extractedItems(db: Db, rfp_id: string): ExtractedItem[] {
@@ -226,8 +226,10 @@ export interface CaseRun {
 }
 
 export async function runCase(loaded: LoadedCase, gatewayFor: (db: Db) => AiGateway, ledger?: ReplayLedger): Promise<CaseRun> {
-  const { db, rfp_id } = await caseDb(loaded);
-  const before = ledger ? ledger.missing + ledger.over_cap : 0;
-  const result = await decomposeRequirements(db, gatewayFor(db), rfp_id, `eval-extraction-${loaded.slug}`);
-  return { loaded, result, items: extractedItems(db, rfp_id), windows_not_run: ledger ? ledger.missing + ledger.over_cap - before : 0 };
+  return inScratchDb(async (db) => {
+    const rfp_id = await seedCase(db, loaded);
+    const before = ledger ? ledger.missing + ledger.over_cap : 0;
+    const result = await decomposeRequirements(db, gatewayFor(db), rfp_id, `eval-extraction-${loaded.slug}`);
+    return { loaded, result, items: extractedItems(db, rfp_id), windows_not_run: ledger ? ledger.missing + ledger.over_cap - before : 0 };
+  });
 }

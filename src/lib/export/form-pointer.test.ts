@@ -45,7 +45,7 @@ function seed() {
   const q10a = row({ source_label: "#137", requirement_text: "Describe your audits." });
   const q10b = row({ source_label: "#138", requirement_text: "Attach the audit form." });
   const h11 = row({ kind: "heading", heading_level: 1, source_label: "11.0", requirement_text: "Pricing sheet" });
-  const q11 = row({ source_label: "#140", requirement_text: "Fill in the rates." });
+  const q11 = row({ source_label: "#140", requirement_text: "Fill in the rates.", answer_slot: { sheet: "Rates", cell: "B2" } });
   for (const q of [q8, q10a]) db.insert(response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, status: "approved", response_text: `Answer for ${q.source_label}.` }).run();
   setDestination(db, NIKKI, { rfp_id, requirement_id: q9.requirement_id, destination: "buyer_form" });
   setDestination(db, NIKKI, { rfp_id, requirement_id: q10b.requirement_id, destination: "buyer_form" });
