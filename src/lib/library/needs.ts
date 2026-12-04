@@ -219,8 +219,3 @@ export function needsFor(items: readonly NeedItem[], ids: readonly string[]): Ne
 
 /** The items nobody owns, for the super admins. */
 export const needsOfNobody = (items: readonly NeedItem[]): NeedItem[] => items.filter((i) => !i.owner);
-
-/** Counts by first reason, for a row's meta line ("3 facts to confirm, 3 to recheck"). */
-export function reasonCounts(items: readonly NeedItem[]): Array<{ reason: NeedReason; n: number }> {
-  return NEED_REASONS.map((reason) => ({ reason, n: items.filter((i) => i.reasons[0] === reason).length })).filter((c) => c.n > 0);
-}

@@ -7,11 +7,6 @@ import { excelCopyOutcome, rfpCopyOutcome } from "@/lib/export/upload-lines";
 import { importExcelCopy } from "@/lib/export/excel-back";
 import { acting } from "@/lib/shell/me";
 
-export interface ExportActionResult {
-  ok: boolean;
-  message: string;
-}
-
 export interface UploadActionResult {
   ok: boolean;
   message: string;
@@ -32,7 +27,6 @@ export async function uploadEditedCopy(rfp_id: string, formData: FormData): Prom
   const outcome = await rfpCopyOutcome(db, rfp_id, buffer, result);
   return { ok: true, ...outcome };
 }
-
 
 /** D-505. An Excel working copy back. Proposes changes only, as the Word copy does; each one waits for a person. */
 export async function bringBackFromExcel(rfp_id: string, package_item_id: string, formData: FormData): Promise<UploadActionResult> {

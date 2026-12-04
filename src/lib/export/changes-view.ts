@@ -160,5 +160,3 @@ export function changesView(db: Db, document_import_id: string) {
 
 /** Any batch: the drafting notes' or the consistency pass's. */
 export const batchRows = (db: Db, batch_id: string) => changeRows(db, batch(db, batch_id));
-
-export type ChangesView = NonNullable<ReturnType<typeof changesView>>;

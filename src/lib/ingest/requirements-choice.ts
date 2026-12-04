@@ -12,6 +12,3 @@ export function readForRequirementsByDefault(filename: string, hasRequirements: 
   if (hasRequirements) return false;
   return !NOT_THE_QUESTIONS.test(filename);
 }
-
-/** The form field Add files sends: one value per picked file, in the order the files are sent. */
-export const REQUIREMENTS_FIELD = "read_for_requirements";

@@ -102,8 +102,6 @@ export function planPage(db: Db, rfp_id: string, viewer: Pick<Me, "actorId" | "n
   };
 }
 
-export type PlanPage = NonNullable<ReturnType<typeof planPage>>;
-
 /**
  * What "Confirm tier and plan" stands on: the plan, the tier on record and the one suggested, the tier the plan
  * was drafted for, whether it can be confirmed now, and the kick-off answers. Plan & assign and the act's always-human card on

@@ -146,7 +146,6 @@ export function noArtifactsConfirmation(db: Db, rfp_id: string) {
     .orderBy(desc(workflow_events.sequence))
     .get();
 }
-export type BuyerForms = ReturnType<typeof buyerForms>;
 
 /**
  * D-030: mandatory requirements with no place in the response. D-298: when the response carries the buyer's

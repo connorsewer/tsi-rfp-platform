@@ -6,17 +6,6 @@ import { getDb } from "@/lib/domain/db";
 import { response_items } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 
-/**
- * The Draft page's buttons. Each act is defined once in `lib/draft/drafting-actions.ts` and
- * `lib/draft/draft-actions.ts`; these keep the arguments the page hands over
- * and turn them into the definition's input.
- */
-
-export interface DraftActionResult {
-  ok: boolean;
-  message: string;
-}
-
 /** The question and version a page's version id names, as the definitions take them. */
 function versionAt(response_item_id: string) {
   const row = getDb().select({ requirement_id: response_items.requirement_id, version: response_items.version }).from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();

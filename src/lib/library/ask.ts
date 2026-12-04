@@ -4,7 +4,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { ai_runs, content_items } from "@/lib/domain/schema";
 import { getPrices, getTiers } from "@/lib/ai-gateway/settings";
 import { CHARS_PER_TOKEN, estimateCostUsd } from "@/lib/ai-gateway/spend";
-import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks";
+import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
 import { rerankWithJudge, SCORE_SCALE } from "@/lib/retrieve/rerank";
 import { POOL_SIZE, findCandidates, type MeaningSearch } from "@/lib/retrieve/candidates";
 import type { RetrieveGateway } from "@/lib/retrieve/retrieve";
