@@ -76,6 +76,17 @@ describe("headingPaths", () => {
     expect(["S2", "S21", "S22", "S23", "S231", "S210"].map((id) => levels.get(id))).toEqual([1, 2, 2, 2, 3, 2]);
   });
 
+  it("puts the next section back under its own heading after a list ends a section, when every heading read at one level (D-608)", () => {
+    const at = (id: string, label: string): OutlineRow => ({ ...row(id, "heading", 1), source_label: label });
+    const outline = [at("S3", "3"), at("S31", "3.1"), at("S311", "3.1.1"), row("q1", "question"), at("L1", "1."), row("q2", "question"), at("L2", "2."), row("q3", "question"), at("S32", "3.2"), row("q4", "question"), at("S4", "4"), row("q5", "question")];
+    const paths = headingPaths(outline);
+    const ids = (id: string) => paths.get(id)!.map((h) => h.requirement_id);
+    expect(ids("q4")).toEqual(["S3", "S32"]);
+    expect(ids("q5")).toEqual(["S4"]);
+    const levels = headingLevels(outline);
+    expect(levels.get("S32")).toBe(levels.get("S31"));
+  });
+
   it("never reads a two-part number as a list, so \"4.1\" under \"3\" still holds \"4.1.1\" when \"4\" was missed", () => {
     const at = (id: string, level: number, label: string | null): OutlineRow => ({ ...row(id, "heading", level), source_label: label });
     const paths = headingPaths([at("H3", 1, "3"), at("H41", 2, "4.1"), at("H411", 2, "4.1.1"), row("q1", "question")]);

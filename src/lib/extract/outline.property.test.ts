@@ -73,7 +73,8 @@ function build({ first, top, levelSteps, listDrop }: Outline): Built {
     }
     siblings.push(s.children.map((c) => `h${c.number.join("_")}`));
     for (const c of s.children) visit(c, here);
-    for (let i = 1; i <= s.list; i++) {
+    // A list never reaches the outline's next top number: "3." after "2." under section 2 reads as either.
+    for (let i = 1; i <= Math.min(s.list, s.number[0]); i++) {
       rows.push({ requirement_id: `l${++n}`, kind: "heading", heading_level: Math.min(levelAt(s.number.length) + listDrop, 4), requirement_text: `Item ${n}`, source_label: `${i}.` });
       rows.push({ requirement_id: `lq${++n}`, kind: "question", heading_level: null, requirement_text: `lq${n}` });
     }
@@ -84,10 +85,11 @@ function build({ first, top, levelSteps, listDrop }: Outline): Built {
   return { rows, expected, siblings: siblings.filter((s) => s.length > 1) };
 }
 
-/** Levels that merge (no lists), and lists at the end of a section (levels one deeper each depth). */
+/** Levels that merge, lists at the end of a section, and both at once (D-608). */
 const SHAPES = [
   { name: "levels that merge", collapsed: true, lists: false },
   { name: "a numbered list ending a section", collapsed: false, lists: true },
+  { name: "levels that merge and lists", collapsed: true, lists: true },
 ] as const;
 
 describe.each(SHAPES)("outline walk with $name: what the RFP numbered decides the nesting", (shape) => {

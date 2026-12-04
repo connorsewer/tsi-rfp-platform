@@ -137,6 +137,16 @@ function holds<T extends OutlineRow>(open: T, next: T, adjacent: boolean, heldBe
   return adjacent && level(open) === level(next) && !heldBeside.has(open.requirement_id) ? "beside" : null;
 }
 
+/** How many parts of `numbers` the deepest outline heading in `rows` holds by its number ("1.1" holds 2 of "1.1.2"); 0 for none. */
+function deepestHolder(rows: readonly OutlineRow[], numbers: string[], listNumbered: ReadonlySet<string>): number {
+  let most = 0;
+  for (const h of rows) {
+    const a = outlineNumbers(h.source_label);
+    if (a && !listNumbered.has(h.requirement_id) && a.length < numbers.length && a.every((n, i) => n === numbers[i])) most = Math.max(most, a.length);
+  }
+  return most;
+}
+
 /** The deepest Word heading a response writes an RFP heading at; its questions go one deeper. */
 const MAX_LEVEL = 5;
 
@@ -169,11 +179,22 @@ function walk<T extends OutlineRow>(rows: T[]) {
   /** The last heading placed directly under each heading (ROOT at the top). */
   const lastChild = new Map<string, T>();
   const level = (r: T) => stored.get(r.requirement_id) ?? levelOf(r);
+  /** The last one-part number of the RFP's own outline ("3"), never a list's. */
+  let lastTop: number | null = null;
+  /** D-608: the headings open before a list closed them, while nothing but the list has come since. */
+  let suspended: T[] | null = null;
+  /** The number of the last list item, so "4." after "3." in a list stays the list's. */
+  let lastListItem: number | null = null;
   let prev: T | undefined;
   for (const r of rows) {
     if (isHeading(r)) {
       const series = seriesOf(r);
       const set = levelSetByPerson(r);
+      const own = outlineNumbers(r.source_label);
+      // D-608: a list closes sections only by the levels a read guessed; a later number the closed sections
+      // hold ("1.2" under "1") opens them again, so a list never takes the next section.
+      if (suspended && !set && own && own.length >= 2 && deepestHolder(suspended, own, listNumbered) > deepestHolder(open, own, listNumbered)) open.splice(0, open.length, ...suspended);
+      const before = [...open];
       let sibling: T | undefined;
       for (const run of set ? [] : series) {
         // A number names its own holder, so the nearest run wins ("3.2" beside "3.1" under "3", not an
@@ -209,12 +230,27 @@ function walk<T extends OutlineRow>(rows: T[]) {
           if (why) break;
           open.pop();
         }
-        const own = outlineNumbers(r.source_label);
         const numberedAbove = [...open].reverse().find((h) => outlineNumbers(h.source_label));
         const above = numberedAbove && outlineNumbers(numberedAbove.source_label)!;
-        if (own?.length === 1 && above && !(above.length < own.length && above.every((n, i) => n === own[i]))) listNumbered.add(r.requirement_id);
+        // D-608: when levels closed every numbered heading above it, a one-part number still counts a list
+        // if it goes back ("1." inside "1.1.1", by the outline's last top number) or carries on the list just
+        // before ("2." after "1."). The outline's next top number ("3" after "2") is always the outline's.
+        const k = own?.length === 1 ? Number(own[0]) : null;
+        const backwards =
+          k !== null &&
+          k !== (lastTop ?? -2) + 1 &&
+          ((lastTop !== null && k <= lastTop && (suspended !== null || before.some((h) => outlineNumbers(h.source_label) && !listNumbered.has(h.requirement_id)))) || k === (lastListItem ?? -2) + 1);
+        if (own?.length === 1 && ((above && !(above.length < own.length && above.every((n, i) => n === own[i]))) || backwards)) listNumbered.add(r.requirement_id);
         const parent = open.at(-1);
         levels.set(r.requirement_id, Math.min(Math.max(level(r), parent ? levels.get(parent.requirement_id)! + 1 : 1), MAX_LEVEL));
+      }
+      if (listNumbered.has(r.requirement_id)) {
+        if (!suspended && before.some((h) => outlineNumbers(h.source_label) && !open.includes(h))) suspended = before;
+        lastListItem = Number(own![0]);
+      } else {
+        if (own) lastListItem = null;
+        suspended = null;
+        if (own?.length === 1) lastTop = Number(own[0]);
       }
       const holder = open.at(-1)?.requirement_id ?? ROOT;
       for (const run of series) lastInRun.set(`${holder}|${run.key}`, { row: r, at: run.at });

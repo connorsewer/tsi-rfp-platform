@@ -465,6 +465,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-595 | 2026-12-03 | First drafts answer in the affirmative: TSI's practice, applied to the buyer; measured against the final the team sent | here | Nikki call 12-03; amends D-045, D-114 |
 | D-596 | 2026-12-03 | An answer may always say TSI aligns with a standard; every certification check reads Facts | here | Connor, Nikki call 12-03; amends D-014, D-050, D-086, D-553 |
 | D-602 | 2026-12-03 | Certifications per company: a U.S. set and a TSI Canada set | here | Connor, from Nikki 12-03; amends D-547, D-553 |
+| D-608 | 2026-12-04 | A numbered list ending a section never takes the next section, even when every heading read at one level | here | Found by a property test (bid fix); amends D-174 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4000,3 +4001,11 @@ Nikki, 12-03: "We'll need a set for the U.S. and Canada for clarity." TSI Canada
 - **Delete and Undo** take and put back every company's position together.
 - **Page.** The Facts page shows a TSI Canada group in a second PR, with Code and Design review. Until then a writer sets TSI Canada's position from the fact's By company box.
 
+## D-608 · 2026-12-04 · A numbered list ending a section never takes the next section, even when every heading read at one level
+
+A property test of the outline walk found it: when a read gives every heading one level, a list ("1.", "2.") at the end of "1.1.1" closed 1, 1.1 and 1.1.1 by level, and "1.2" after the list then printed under the list's "1." in every export and heading path. Amends D-174.
+
+- **A list is known by its numbers, not only by what is still open.** A one-part number counts a list when it goes back (at or below the outline's last top number, inside a section) or carries on the list just before ("2." after "1."). The outline's next top number ("3" after "2") is always the outline's own.
+- **A list closes sections only by the levels a read guessed.** The headings a list closed are kept aside while only the list follows. A later number they hold ("1.2" under "1") opens them again, so it goes beside 1.1 at 1.1's level. Any other heading drops what was kept aside.
+- **Left as before:** a list placed by its own level ("2." under "2.2.1" beside it), a person's level (D-587), word runs (Tab A, Tab B), and outlines whose levels differ by depth.
+- **Still ambiguous, by numbers alone:** a list that runs on to the outline's next top number ("3." after "2." inside section 2) reads as the outline.
