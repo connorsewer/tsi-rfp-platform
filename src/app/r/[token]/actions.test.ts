@@ -65,13 +65,14 @@ describe("Send from a tab left open after the RFP closed (D-612)", () => {
     delete jar.cookies[SESSION_COOKIE];
     const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Closed bid", issuer_name: "Issuer", line_of_business: "HCRCM" }).returning().get();
     const dana = db.insert(people).values({ name: "Dana Reed" }).returning().get();
+    const lead = db.insert(people).values({ name: "Lead Writer" }).returning().get();
     const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, requirement_text: "Q", normalized_requirement: "Q", category: "security", source_label: "4.2" }).returning().get();
     const q = db
       .insert(sme_questions)
-      .values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, domain: "information_security", sme_person_id: dana.person_id, subject: "Backups?", body: "Body", status: "awaiting_response", dispatch_approved_at: new Date().toISOString(), dispatch_approved_by: "nikki.parker" })
+      .values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, domain: "information_security", sme_person_id: dana.person_id, subject: "Backups?", body: "Body", status: "awaiting_response", dispatch_approved_at: new Date().toISOString(), dispatch_approved_by: lead.person_id })
       .returning()
       .get();
-    const made = makeExpertRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: dana.person_id, requested_by: "nikki.parker", due_at: null });
+    const made = makeExpertRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: dana.person_id, requested_by: lead.person_id, due_at: null });
     if (!made.ok || !made.token) throw new Error("no link");
     const review = db.select().from(review_requests).where(eq(review_requests.target_id, q.sme_question_id)).get()!;
     const entry = entryRef(made.token, review.review_id);
