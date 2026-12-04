@@ -6,17 +6,6 @@ import { getDb } from "@/lib/domain/db";
 import { response_items } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 
-/**
- * The Draft page's buttons. Each act is defined once in `lib/draft/drafting-actions.ts` and
- * `lib/draft/draft-actions.ts`; these keep the arguments the page hands over
- * and turn them into the definition's input.
- */
-
-export interface DraftActionResult {
-  ok: boolean;
-  message: string;
-}
-
 /** The question and version a page's version id names, as the definitions take them. */
 function versionAt(response_item_id: string) {
   const row = getDb().select({ requirement_id: response_items.requirement_id, version: response_items.version }).from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
@@ -39,6 +28,8 @@ export const stopDraftingRun = serverAction("draft_all_stop", (rfp_id: string) =
 export const takeBackFirstDrafts = serverAction("take_back_first_drafts", (rfp_id: string) => ({ rfp_id }));
 /** D-506b: brings back what Take back the first drafts withdrew, where the question has room for it. */
 export const putBackFirstDrafts = serverAction("put_back_first_drafts", (rfp_id: string) => ({ rfp_id }));
+export const redraftUntouchedAnswers = serverAction("redraft_untouched_answers", (rfp_id: string) => ({ rfp_id }));
+export const undoRedraft = serverAction("undo_redraft", (rfp_id: string) => ({ rfp_id }));
 
 /** D-025: matched questions start from what was sent to this client last time. No model call. */
 export const startFromLastTimeAction = serverAction("answer_reuse_last_time", (rfp_id: string) => ({ rfp_id }));

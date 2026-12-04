@@ -21,9 +21,6 @@ export const EXHIBIT_DIR = path.join("data", "exhibits");
 /** What a response can carry as an exhibit: documents, workbooks, slides and pictures. */
 export const EXHIBIT_TYPES = [".pdf", ".docx", ".doc", ".xlsx", ".xls", ".pptx", ".png", ".jpg", ".jpeg", ".csv", ".txt"] as const;
 
-/** Shown in the page's file picker, so a pick that would be refused never gets chosen. */
-export const EXHIBIT_ACCEPT = EXHIBIT_TYPES.join(",");
-
 export type ExhibitVersionRow = typeof exhibit_versions.$inferSelect;
 
 /** D-234: one picture takes at most this much; a bigger one is almost always a photo straight off a camera. */

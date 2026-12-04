@@ -630,16 +630,6 @@ function isPageFurniture(text: string): boolean {
   return !t || /P\s?a\s?g\s?e\b|^proprietary and confidential\b|\bpage \d+ of \d+\b/i.test(t) || /^\d+$/.test(t);
 }
 
-/** The items of the lists in a window, one per line as the Word reader writes them ("- x", "3. x"). */
-export function listItemKeys(text: string): Set<string> {
-  const keys = new Set<string>();
-  for (const line of text.split("\n")) {
-    const m = /^\s*(?:-|\d+[.)]|[a-z][.)])\s+(.+)$/i.exec(line);
-    if (m) keys.add(sameKey(m[1]));
-  }
-  return keys;
-}
-
 function nextOrdinal(db: Db, rfp_id: string): number {
   const rows = db.select({ ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
   return rows.reduce((max, r) => Math.max(max, r.ordinal + 1), 0);

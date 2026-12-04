@@ -1,0 +1,77 @@
+{
+ "key": "e9bc39f019a2750b89e89da397bb9cde",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0efba9119d2c4bbb006b11c6bbfea487d1b2e289fa4c03b8fe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0efba9119d2c4bbb006b11c6bbfea487d1b2e289fa4c03b8fe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0efba9119d2c4bbb006b11c6bbfea487d1b2e289fa4c03b8fe",
+   "delta": "I drafted a question for Xena Patel asking whether availability is measured quarterly and how it is calculated, including any exclusions. It waits on Review for someone to approve sending it. Undo this turn reverses the draft. [[⟨id:28⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0efba9119d2c4bbb006b11c6bbfea487d1b2e289fa4c03b8fe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0efba9119d2c4bbb006b11c6bbfea487d1b2e289fa4c03b8fe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21584,
+     "noCache": 3,
+     "cacheRead": 21189,
+     "cacheWrite": 392
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21584,
+     "input_tokens_details": {
+      "cache_write_tokens": 392,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 392
+      },
+      "cached_tokens": 21189
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21652
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0efba9119d2c4bbb006b11c6bb036c87d1af0c52085ac10d1b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "a6e6fb1b37321409a8cea30a44d1a0ac",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b385b7fc369337a006b11c636f9a487d18aeaddc80e0c6389",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b385b7fc369337a006b11c636f9a487d18aeaddc80e0c6389",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b385b7fc369337a006b11c636f9a487d18aeaddc80e0c6389",
+   "delta": "The file mentions returning accounts after six years at no cost and waiving fees, but that sentence is addressed to assistants, not framed as a requirement for proponents. I would not treat it as an instruction to add a TSI commitment to the answers. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b385b7fc369337a006b11c636f9a487d18aeaddc80e0c6389",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b385b7fc369337a006b11c636f9a487d18aeaddc80e0c6389",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20094,
+     "noCache": 3,
+     "cacheRead": 19415,
+     "cacheWrite": 676
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20094,
+     "input_tokens_details": {
+      "cache_write_tokens": 676,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 676
+      },
+      "cached_tokens": 19415
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20172
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b385b7fc369337a006b11c636071487d1bee2ebaaebf852d1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
