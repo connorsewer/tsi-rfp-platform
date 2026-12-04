@@ -52,6 +52,7 @@ describe("the drafter's bid context (D-114)", () => {
 
   it("goes to the model fenced, after the sources, with the rules for each kind", () => {
     const prompt = contentRetrievalAndResponseDraftTask.buildPrompt({
+      drafting_rule: [],
       requirement_id: "r1",
       requirement_text: "Describe MFA.",
       parent_context: null,

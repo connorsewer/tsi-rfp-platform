@@ -1,0 +1,77 @@
+{
+ "key": "f595fc60459161cde234c75cd87b03ac",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_042c863eace092ff006b11b59b4d1887d1a62fcbc50c8adfc1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_042c863eace092ff006b11b59b4d1887d1a62fcbc50c8adfc1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_042c863eace092ff006b11b59b4d1887d1a62fcbc50c8adfc1",
+   "delta": "In section 1, all three answers use “TSI.” [[⟨id:3⟩]][[⟨id:4⟩]][[⟨id:5⟩]]\n\nI proposed replacing it with “Transworld Systems” in answer #12. The proposal waits for you to review; the answer has not changed. The proposal also flags that the sources do not confirm the specific health-system experience stated in that answer, so this name change does not settle that claim. [[⟨id:5⟩]]\n\nAnswers #10 and #11 are already approved. You can edit their words on Answers and have the changed answers reviewed again. [[⟨id:3⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_042c863eace092ff006b11b59b4d1887d1a62fcbc50c8adfc1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_042c863eace092ff006b11b59b4d1887d1a62fcbc50c8adfc1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29487,
+     "noCache": 3,
+     "cacheRead": 29247,
+     "cacheWrite": 237
+    },
+    "outputTokens": {
+     "total": 247,
+     "text": 247,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29487,
+     "input_tokens_details": {
+      "cache_write_tokens": 237,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 237
+      },
+      "cached_tokens": 29247
+     },
+     "output_tokens": 247,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29734
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_042c863eace092ff006b11b59a0c8c87d1a7448908020409af",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

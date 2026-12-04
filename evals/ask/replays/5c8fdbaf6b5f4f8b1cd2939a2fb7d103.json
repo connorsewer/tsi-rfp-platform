@@ -1,0 +1,77 @@
+{
+ "key": "5c8fdbaf6b5f4f8b1cd2939a2fb7d103",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09bf348f67f7e491006b11b5d4489487d1a7e1271de4a459b1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09bf348f67f7e491006b11b5d4489487d1a7e1271de4a459b1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09bf348f67f7e491006b11b5d4489487d1a7e1271de4a459b1",
+   "delta": "I proposed a new rewrite of answer #32 using its latest version and the same “Make it plainer” note. It waits for you to read and accept, edit, or reject it. The answer has not changed. [[/rfps/⟨id:1⟩/drafting/changes]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09bf348f67f7e491006b11b5d4489487d1a7e1271de4a459b1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09bf348f67f7e491006b11b5d4489487d1a7e1271de4a459b1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10345,
+     "noCache": 3,
+     "cacheRead": 10133,
+     "cacheWrite": 209
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10345,
+     "input_tokens_details": {
+      "cache_write_tokens": 209,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 209
+      },
+      "cached_tokens": 10133
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10430
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09bf348f67f7e491006b11b5d3347087d18a5d18f4ef3891dd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

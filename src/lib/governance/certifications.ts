@@ -173,6 +173,27 @@ export function certificationCheck(text: string, held: CertificationSet): Govern
 }
 
 /**
+ * D-596. What the drafter is told about each standard Facts name, in the words the check accepts: the most generous
+ * true wording. A held standard is named as held; one TSI does not hold is answered with "TSI aligns with" and the
+ * controls TSI holds, never "certified". HITRUST and ISO 27001 always have a line, from their safe default.
+ */
+export function certificationWording(held: CertificationSet): string[] {
+  const positions = STANDARDS.map((standard) => ({ standard, position: positionOf(held, standard.key) })).filter((p): p is { standard: Standard; position: StandardPosition } => !!p.position);
+  const holds = positions.filter((p) => p.position.status === "held").map((p) => (p.position.version ? `${p.standard.name} ${p.position.version}` : p.standard.name));
+  const controls = holds.length ? holds.join(", ") : "the controls the retrieved sources name";
+  const lines = [
+    `Certifications, from TSI's facts. TSI holds: ${holds.length ? holds.join(", ") : "none listed"}. Name a held standard as held (\"TSI holds a SOC 2 Type II report\"); SOC 2 is a report, never a certification.`,
+  ];
+  for (const { standard, position } of positions) {
+    if (position.status === "held") continue;
+    lines.push(
+      `${standard.name}: TSI does not hold it. Where the requirement asks about it, say TSI aligns with ${standard.name} (\"TSI aligns with ${standard.name}\", \"supported by ${standard.name}-aligned controls\") and then name the controls TSI holds (${controls}). Never write that TSI is ${standard.name} certified, validated, accredited or compliant.`,
+    );
+  }
+  return lines;
+}
+
+/**
  * D-051. A standard cited at a version other than the one TSI holds ("PCI DSS 3.2" when the fact
  * says 4.0). Amber: the text may be history, and a person decides.
  */

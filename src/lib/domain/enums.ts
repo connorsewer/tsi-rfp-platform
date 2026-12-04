@@ -361,6 +361,8 @@ export const SUPPORT_CLASS = [
   "historical_example",
   "inference",
   "unsupported",
+  /** D-595: how TSI applies its practice to this buyer's requirement. Written by the drafter with no source, by design. */
+  "application",
 ] as const;
 
 // expert questions (not in the vault; demo addition, see DECISIONS.md)
