@@ -35,11 +35,6 @@ export function gettingStarted(db: Db, who: { actorId: string; role: Role }, sta
   return items;
 }
 
-/** "3 of 5" for the People list. */
-export function checklistProgress(items: ChecklistItem[] | null): { done: number; of: number } | null {
-  return items ? { done: items.filter((i) => i.done).length, of: items.length } : null;
-}
-
 /**
  * People's "Getting started" column: each signed-in person's progress, by person id. Invited
  * people who haven't set a password yet have none.

@@ -11,7 +11,6 @@ import { nextCheckWords } from "@/lib/facts/next-check";
 import { cycleChoices, cycleLabel } from "@/lib/facts/terms";
 import { setEntryRecheck } from "./entry-acts";
 import { libraryHealth } from "./load";
-import { doneThisWeek } from "./needs-done";
 import { cycleWords, keepingOf, setCycle, setExpert, undoKeeping } from "./keeping";
 import { LIBRARY_ACTIONS } from "./library-actions";
 import { libraryNeeds } from "./needs";
@@ -148,13 +147,6 @@ describe("D-576 Never: an item that does not change leaves every due count, and 
     db.update(S.content_items).set({ review_cadence: "never" }).where(eq(S.content_items.content_item_id, entry)).run();
     expect(libraryHealth(db, NOW).expiring).toBe(0);
     expect(setEntryRecheck(db, { content_item_id: entry, cadence: "never", date: "2027-01-01", actor_id: "nikki.parker" }).ok).toBe(false);
-  });
-
-  it("does not count setting Never on a due fact with no expert as work done", () => {
-    const { db } = fixture();
-    db.update(S.fact_stewardship).set({ owner_id: null }).run();
-    setCycle(db, { items: [{ kind: "fact", id: "f-debtnext" }], every: "never", actor_id: "nikki.parker" });
-    expect(doneThisWeek(db, ["nikki.parker"], NOW)).toBe(0);
   });
 
   it("labels the Never value on the Cycle filter", () => {

@@ -211,11 +211,3 @@ function readNeeds(db: Db, now: Date): NeedItem[] {
   const dateOf = (i: NeedItem) => i.recheckDue ?? i.factDue ?? "";
   return items.sort((a, b) => order(a) - order(b) || Number(b.sent) - Number(a.sent) || b.used - a.used || dateOf(a).localeCompare(dateOf(b)) || a.title.localeCompare(b.title));
 }
-
-/** The items waiting on any of these ids (a person's actor id and People row). */
-export function needsFor(items: readonly NeedItem[], ids: readonly string[]): NeedItem[] {
-  return items.filter((i) => !!i.owner && ids.includes(i.owner));
-}
-
-/** The items nobody owns, for the super admins. */
-export const needsOfNobody = (items: readonly NeedItem[]): NeedItem[] => items.filter((i) => !i.owner);
