@@ -132,7 +132,7 @@ export function setAsideSignetWork(db: Db, requirement_id: string, by: { princip
 const SET_ASIDE_NOTE = "set aside by ";
 
 /** Undo of the edit: each version and guess it set aside on this question comes back, while the question has room for it. */
-export function putBackSetAside(db: Db, requirement_id: string, by: { principal: Actor; correlation_id: string; reason?: string }): number {
+export function putBackSetAside(db: Db, requirement_id: string, by: { principal: Actor; correlation_id: string; reason?: string; link?: Record<string, unknown> }): number {
   if (db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.requirement_id, requirement_id)).get()) return 0;
   const setBy = sql`json_extract(${workflow_events.metadata}, '$.set_aside_by')`;
   const ofRow = sql`json_extract(${workflow_events.metadata}, '$.requirement_id')`;
@@ -146,7 +146,7 @@ export function putBackSetAside(db: Db, requirement_id: string, by: { principal:
   for (const e of withdrawn) {
     const m = (e.metadata ?? {}) as { kept?: KeptDraft; requirement_status_at?: unknown; requirement_status?: unknown };
     if (!m.kept?.row) continue;
-    restoreVersion(db, { kept: m.kept, status_at: null, status_after: null }, { principal: by.principal, reason: by.reason ?? SET_ASIDE_BACK, link: { puts_back: e.event_id } });
+    restoreVersion(db, { kept: m.kept, status_at: null, status_after: null }, { principal: by.principal, reason: by.reason ?? SET_ASIDE_BACK, link: { puts_back: e.event_id, ...by.link } });
     n++;
   }
   n += db

@@ -181,7 +181,8 @@ export async function draftAll(
         setAsideSignetWork(db, requirement.requirement_id, { principal: opts.redraft, correlation_id, reason: REDRAFTED });
       } else if (!stillNeedsDraft(db, rfp_id, requirement.requirement_id)) continue;
       try {
-        const copied = sameAnswerSource(db, rfp_id, requirement.requirement_id)
+        // A redraft drafts a reworded twin itself: copying would carry the older drafter's words, which nothing redrafts again.
+        const copied = !opts.redraft && sameAnswerSource(db, rfp_id, requirement.requirement_id)
           ? copySameAnswer(db, { rfp_id, requirement_id: requirement.requirement_id, actor_id: "draft.sameQuestion", actor_type: "system", correlation_id })
           : null;
         const result: DraftResult =

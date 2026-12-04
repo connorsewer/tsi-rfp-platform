@@ -108,6 +108,34 @@ describe("Redraft untouched answers (D-595)", () => {
     expect(db.select().from(S.response_items).all().map((r) => r.response_text)).toEqual(["New draft."]);
   });
 
+  it("never redrafts a decline by the current drafter, and Undo reaches every run nobody has undone", async () => {
+    const { db, rfp, q, run, answer } = seed();
+    const [first, again, later] = Array.from({ length: 3 }, (_, i) => q(i).requirement_id);
+    answer(first);
+    const decline = (id: string, ai_run_id: string) =>
+      db.insert(S.workflow_events).values({ correlation_id: "x", rfp_id: rfp.rfp_id, event_type: "response_item.draft_declined", actor_type: "system", actor_id: "draft.draftResponse", related_object_type: "requirement", related_object_id: id, reason: "No draft.", metadata: { ai_run_id } }).run();
+    decline(again, run("2.0.0"));
+    expect([...redraftable(db, rfp.rfp_id)]).toEqual([first]);
+    decline(again, run("1.14.0"));
+    expect([...redraftable(db, rfp.rfp_id)].sort()).toEqual([first, again].sort());
+
+    await startRedraft(db, idle, WRITER, rfp.rfp_id);
+    await finished(db);
+    answer(later);
+    await startRedraft(db, idle, WRITER, rfp.rfp_id);
+    await finished(db);
+    expect(putBackRedrafted(db, WRITER, rfp.rfp_id)).toMatchObject({ ok: true, back: 3, kept: 0 });
+    const texts = (id: string) => db.select().from(S.response_items).where(eq(S.response_items.requirement_id, id)).all().map((r) => r.response_text);
+    expect([texts(first), texts(again), texts(later)]).toEqual([["Old draft."], [], ["Old draft."]]);
+    expect(putBackRedrafted(db, WRITER, rfp.rfp_id).ok).toBe(false);
+  });
+
+  it("does not undo a redraft while it is still running", () => {
+    const { db, rfp } = seed();
+    db.insert(S.jobs).values({ rfp_id: rfp.rfp_id, kind: "drafting", status: "running", correlation_id: "r1", progress_message: "x", payload: { redraft: true } }).run();
+    expect(putBackRedrafted(db, WRITER, rfp.rfp_id)).toMatchObject({ ok: false, message: expect.stringContaining("still running") });
+  });
+
   it("redrafts nothing once the RFP is submitted", () => {
     const { db, rfp, q, answer } = seed();
     answer(q(0).requirement_id);

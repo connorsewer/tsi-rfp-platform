@@ -7,6 +7,8 @@ import { heldByList } from "@/lib/extract/list-gate";
 import { draftDeclines, draftingRefusal } from "./draft";
 import { withdrawVersion } from "./draft-undo";
 import { FIRST_DRAFTS_GUESS_BY } from "./guess-hold";
+import { drafterLive } from "@/lib/extract/jobs";
+import { txDb } from "@/lib/domain/tx";
 import { personDraftWork, personWorkedOn, putBackSetAside, type Actor } from "./untouched";
 
 /**
@@ -19,7 +21,7 @@ import { personDraftWork, personWorkedOn, putBackSetAside, type Actor } from "./
  *   import) is not redraftable. The current drafter's own versions are not, so pressing twice redrafts nothing.
  * - The run sets each question's Signet work aside just before drafting it, under the run's correlation, so a stopped
  *   run leaves the rest as they were. Put back (`putBackRedrafted`) withdraws the new drafts nobody has touched and
- *   brings back what was set aside.
+ *   brings back what was set aside, for every run nobody has undone, never while a redraft is running.
  */
 
 /** The reason a set-aside version carries, which Activity shows. */
@@ -67,7 +69,13 @@ export function redraftable(db: Db, rfp_id: string): Set<string> {
   }
   for (const [id, v] of newest) if (open(id) && v.task === contentRetrievalAndResponseDraftTask.id && v.task_version && olderDrafter(v.task_version)) out.add(id);
 
-  for (const id of draftDeclines(db, rfp_id).keys()) if (open(id)) out.add(id);
+  // A decline by an older drafter. One by the current drafter is its answer, so pressing again never pays for it twice.
+  const declines = draftDeclines(db, rfp_id);
+  const declinedBy = declines.size ? declinedVersions(db, rfp_id) : new Map<string, string | null>();
+  for (const id of declines.keys()) {
+    const v = declinedBy.get(id);
+    if (open(id) && (!v || olderDrafter(v))) out.add(id);
+  }
 
   for (const g of db
     .select({ id: proposed_changes.target_id })
@@ -75,6 +83,21 @@ export function redraftable(db: Db, rfp_id: string): Set<string> {
     .where(and(eq(proposed_changes.rfp_id, rfp_id), eq(proposed_changes.source, "best_guess"), eq(proposed_changes.target_type, "response_item"), eq(proposed_changes.decision, "pending"), eq(proposed_changes.created_by, FIRST_DRAFTS_GUESS_BY)))
     .all())
     if (open(g.id) && !newest.has(g.id)) out.add(g.id);
+  return out;
+}
+
+/** The drafter version of each question's newest decline; null when the decline names no run (written before runs were kept). */
+function declinedVersions(db: Db, rfp_id: string): Map<string, string | null> {
+  const runId = sql<string | null>`json_extract(${workflow_events.metadata}, '$.ai_run_id')`;
+  const rows = db
+    .select({ id: workflow_events.related_object_id, task_version: ai_runs.task_version })
+    .from(workflow_events)
+    .leftJoin(ai_runs, eq(ai_runs.ai_run_id, runId))
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "response_item.draft_declined")))
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  const out = new Map<string, string | null>();
+  for (const r of rows) if (r.id && !out.has(r.id)) out.set(r.id, r.task_version ?? null);
   return out;
 }
 
@@ -93,25 +116,38 @@ function setAsideBy(db: Db, rfp_id: string, correlation_id: string): string[] {
   return [...new Set([...fromVersions, ...fromGuesses].map((r) => r.id).filter(Boolean))];
 }
 
-/** The questions the newest run redrafted, and each new draft written since nobody has touched. */
-function redrafted(db: Db, rfp_id: string): { correlation_id: string; ids: string[]; touched: string[] } | null {
-  const run = latestRedraftRun(db, rfp_id);
-  if (!run) return null;
-  const decided = sql`json_extract(${workflow_events.metadata}, '$.redraft_undone')`;
-  if (db.select({ id: workflow_events.event_id }).from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(decided, run.correlation_id))).get()) return null;
-  const all = new Set([...setAsideBy(db, rfp_id, run.correlation_id), ...(((run.payload as { only?: string[] }).only ?? []).filter((id) => drafted(db, id, run.correlation_id)))]);
-  const ids = [...all];
-  return { correlation_id: run.correlation_id, ids, touched: ids.filter((id) => personWorkedOn(db, id)) };
+interface Redrafted {
+  /** The run each question was redrafted by, newest run first. Runs never share a question: a redrafted one is the current drafter's. */
+  runs: { correlation_id: string; ids: string[] }[];
+  ids: string[];
+  touched: string[];
 }
+
+/** The redraft runs nobody has undone, newest first, what each redrafted, and each new draft a person has worked on since. */
+function redrafted(db: Db, rfp_id: string): Redrafted {
+  const redraft = sql`json_extract(${jobs.payload}, '$.redraft')`;
+  const undone = sql`json_extract(${workflow_events.metadata}, '$.redraft_undone')`;
+  const runs: Redrafted["runs"] = [];
+  for (const run of db.select().from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "drafting"), eq(redraft, 1))).orderBy(desc(jobs.created_at)).all()) {
+    if (db.select({ id: workflow_events.event_id }).from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(undone, run.correlation_id))).get()) continue;
+    const ids = [...new Set([...setAsideBy(db, rfp_id, run.correlation_id), ...((run.payload as { only?: string[] }).only ?? []).filter((id) => drafted(db, id, run.correlation_id))])];
+    if (ids.length) runs.push({ correlation_id: run.correlation_id, ids });
+  }
+  const ids = runs.flatMap((r) => r.ids);
+  return { runs, ids, touched: ids.filter((id) => personWorkedOn(db, id)) };
+}
+
+const STILL_RUNNING = "The redraft is still running. Stop it first, then undo it.";
 
 /** Whether the run wrote a version on this question. */
 const drafted = (db: Db, requirement_id: string, correlation_id: string) =>
   !!db.select({ id: workflow_events.event_id }).from(workflow_events).where(and(eq(workflow_events.event_type, "response_item.drafted"), eq(workflow_events.correlation_id, correlation_id), eq(sql`json_extract(${workflow_events.metadata}, '$.requirement_id')`, requirement_id))).get();
 
 export function redraftBackPreview(db: Db, rfp_id: string): { ok: true; correlation_id: string; back: number; kept: number } | { ok: false; message: string } {
+  if (drafterLive(latestRedraftRun(db, rfp_id))) return { ok: false, message: STILL_RUNNING };
   const r = redrafted(db, rfp_id);
-  if (!r || !r.ids.length) return { ok: false, message: "No redraft is left to undo." };
-  return { ok: true, correlation_id: r.correlation_id, back: r.ids.length - r.touched.length, kept: r.touched.length };
+  if (!r.ids.length) return { ok: false, message: "No redraft is left to undo." };
+  return { ok: true, correlation_id: r.runs.map((x) => x.correlation_id).join(","), back: r.ids.length - r.touched.length, kept: r.touched.length };
 }
 
 /**
@@ -119,17 +155,26 @@ export function redraftBackPreview(db: Db, rfp_id: string): { ok: true; correlat
  * versions are withdrawn and the old versions and best guess come back. One a person worked on since stays as it is.
  */
 export function putBackRedrafted(db: Db, principal: Actor, rfp_id: string): { ok: boolean; message: string; back: number; kept: number } {
+  if (drafterLive(latestRedraftRun(db, rfp_id))) return { ok: false, message: STILL_RUNNING, back: 0, kept: 0 };
   const r = redrafted(db, rfp_id);
-  if (!r || !r.ids.length) return { ok: false, message: "No redraft is left to undo.", back: 0, kept: 0 };
-  let back = 0;
-  for (const id of r.ids) {
-    if (r.touched.includes(id)) continue;
-    for (const row of db.select().from(response_items).where(eq(response_items.requirement_id, id)).all()) {
-      withdrawVersion(db, row, { principal, reason: REDRAFT_BACK, status_before: null, link: { redraft_undone: r.correlation_id } });
+  if (!r.ids.length) return { ok: false, message: "No redraft is left to undo.", back: 0, kept: 0 };
+  const back = db.transaction((t) => {
+    const tx = txDb(t);
+    let n = 0;
+    for (const run of r.runs) {
+      // Every withdrawal and every put back carries the mark, so an Undo that put anything back is never offered again.
+      const link = { redraft_undone: run.correlation_id };
+      for (const id of run.ids) {
+        if (r.touched.includes(id)) continue;
+        for (const row of tx.select().from(response_items).where(eq(response_items.requirement_id, id)).all()) {
+          withdrawVersion(tx, row, { principal, reason: REDRAFT_BACK, status_before: null, link });
+        }
+        putBackSetAside(tx, id, { principal, correlation_id: run.correlation_id, reason: REDRAFT_BACK, link });
+        n += 1;
+      }
     }
-    putBackSetAside(db, id, { principal, correlation_id: r.correlation_id, reason: REDRAFT_BACK });
-    back += 1;
-  }
+    return n;
+  });
   const kept = r.touched.length;
   const n = (k: number) => `${k} ${k === 1 ? "answer" : "answers"}`;
   return { ok: true, message: `Put back ${n(back)} as they were before the redraft.${kept ? ` ${n(kept)} someone changed since stay as they are.` : ""}`, back, kept };
