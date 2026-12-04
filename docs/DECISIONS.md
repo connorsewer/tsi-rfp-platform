@@ -465,6 +465,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-595 | 2026-12-03 | First drafts answer in the affirmative: TSI's practice, applied to the buyer; measured against the final the team sent | here | Nikki call 12-03; amends D-045, D-114 |
 | D-596 | 2026-12-03 | An answer may always say TSI aligns with a standard; every certification check reads Facts | here | Connor, Nikki call 12-03; amends D-014, D-050, D-086, D-553 |
 | D-602 | 2026-12-03 | Certifications per company: a U.S. set and a TSI Canada set | here | Connor, from Nikki 12-03; amends D-547, D-553 |
+| D-606 | 2026-12-04 | One cell the buyer's spreadsheet cannot take never stops the Excel file: it is left out and named (bid fix) | here | Applies D-545 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3999,4 +4000,10 @@ Nikki, 12-03: "We'll need a set for the U.S. and Canada for clarity." TSI Canada
 - **The fact comes first.** A company's position is added on a standard's existing fact. A standard with no fact is added for TSI (U.S.) first, as Not held if TSI does not hold it.
 - **Delete and Undo** take and put back every company's position together.
 - **Page.** The Facts page shows a TSI Canada group in a second PR, with Code and Design review. Until then a writer sets TSI Canada's position from the fact's By company box.
+
+## D-606 · 2026-12-04 · One cell the buyer's spreadsheet cannot take never stops the Excel file: it is left out and named (bid fix)
+- **Why.** The invariants audit (Connor, 12-04) ran it: one answer whose cell sits inside merged cells, holds a formula, or gets more than 32,767 characters made `writeCells` refuse the whole workbook, so the team got no spreadsheet for any answer. D-545: nothing stops the team making a buyer file.
+- **The rule.** `writeCells` (`lib/export/xlsx-cells.ts`) leaves out any write whose cell cannot take it and lists it in `skipped` with why. Every other write goes in. It still refuses a sheet the file does not have and an address that is not a cell, since those mean the caller is wrong. The `optional` flag is gone: every cell is treated the same; `only_empty` still keeps a value the buyer typed.
+- **What the team sees.** The fill lists each left-out answer with the others it could not place: "The answer's cell (D3) is not in the file: It is inside merged cells that start at C3. Type this answer into the buyer's spreadsheet by hand." The export event's `response_item_ids` names only answers that went into the file.
+- No migration, schema, enum or policy change. Tests: `src/lib/export/xlsx-cells.test.ts`, `src/lib/export/export.test.ts` (D-606).
 

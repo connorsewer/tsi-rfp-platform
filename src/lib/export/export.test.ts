@@ -314,6 +314,35 @@ describe("repeat downloads", () => {
 });
 
 describe("fillQuestionnaire", () => {
+  it("makes the file when one answer's cell cannot take it, and says which answer to type by hand (D-606)", async () => {
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet("Privacy & Security");
+    sheet.addRow(["ID", "Mandatory Requirements", "Response", ""]);
+    sheet.addRow(["4.01", "Role based access control.", "", ""]);
+    sheet.addRow(["4.02", "Multi factor authentication.", "", ""]);
+    sheet.addRow(["4.03", "Encryption at rest.", "", ""]);
+    sheet.mergeCells("C3:D3");
+    sheet.getCell("C4").value = { formula: "B4" } as ExcelJS.CellFormulaValue;
+    const original = path.join(tmp, "merged-and-formula.xlsx");
+    await workbook.xlsx.writeFile(original);
+    const checksum = sha(original);
+    const { db, rfp, addItem } = seed([
+      { text: "Role based access control is used.", slot: { sheet: "Privacy & Security", cell: "C2", checksum } },
+      { text: "Multi factor authentication is enforced.", slot: { sheet: "Privacy & Security", cell: "D3", checksum } },
+      { text: "Data is encrypted at rest.", slot: { sheet: "Privacy & Security", cell: "C4", checksum } },
+    ]);
+    const item = addItem("questionnaire", "merged-and-formula.xlsx", original);
+
+    const result = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
+    expect(result.written.map((w) => `${w.cell}=${w.read_back}`)).toEqual(["C2=Role based access control is used."]);
+    expect(result.unslotted.map((u) => `${u.source_label}: ${u.reason}`)).toEqual([
+      "Q1: The answer's cell (D3) is not in the file: It is inside merged cells that start at C3. Type this answer into the buyer's spreadsheet by hand.",
+      "Q2: The answer's cell (C4) is not in the file: It holds a formula. Type this answer into the buyer's spreadsheet by hand.",
+    ]);
+    const event = db.select().from(workflow_events).where(eq(workflow_events.related_object_id, item.package_item_id)).all().at(-1)!;
+    expect(event.metadata!.response_item_ids).toHaveLength(1);
+  });
+
   it("writes the slotted cells, reads them back, and leaves every other cell alone", async () => {
     const original = await questionnaireFile("RFP-26-26 Appendix E - Response Form Final.xlsx");
     const checksum = sha(original);
