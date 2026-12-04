@@ -3,7 +3,9 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { deleteRfp } from "@/lib/rfp/delete";
 import { deleteContentItem } from "./delete";
-import { decideCandidate, libraryInbox } from "./inbox";
+import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches, type InboxJudge } from "./inbox";
+import { judgePromptHash } from "@/lib/ai-gateway/judge";
+import type { JudgeResult } from "@/lib/ai-gateway/contracts";
 import { importShipped, matchBid, matchKind, RESPONSIVE_FROZEN_ON, shippedEvidence, trueAsOf, WordingIndex, type ShippedPiece } from "./shipped";
 
 const LICENSES =
@@ -49,10 +51,12 @@ describe("matching a piece to the Library", () => {
     expect(index.best("Nothing in common with any answer at all here today.")).toBeNull();
   });
   it("calls a rewording newer only when it was sent after the entry was written", () => {
-    expect(matchKind(0.9, "2026-08-01", "2026-03-01")).toBe("same");
-    expect(matchKind(0.5, "2026-08-01", "2026-03-01")).toBe("newer");
-    expect(matchKind(0.5, "2026-02-01", "2026-03-01")).toBe("older");
-    expect(matchKind(0.1, "2026-08-01", "2026-03-01")).toBe("new");
+    expect(matchKind(0.9, "2026-08-01", "2026-03-01", false)).toBe("same");
+    expect(matchKind(0.5, "2026-08-01", "2026-03-01", true)).toBe("newer");
+    expect(matchKind(0.5, "2026-02-01", "2026-03-01", true)).toBe("older");
+    expect(matchKind(0.1, "2026-08-01", "2026-03-01", true)).toBe("new");
+    // D-597: shared wording under another question is a new answer.
+    expect(matchKind(0.5, "2026-08-01", "2026-03-01", false)).toBe("new");
   });
 });
 
@@ -106,18 +110,32 @@ describe("importing shipped pieces (D-152)", () => {
   });
 });
 
+/** The interchangeable read, stored the way the real adapter stores it, for every rewording still unread. */
+async function read(db: Db, p: number) {
+  const judge: InboxJudge = async (state, questions): Promise<JudgeResult> => {
+    const answers = questions.map((q) => ({ kind: "noul" as const, id: q.id, probability: p }));
+    db.insert(S.ai_runs).values({ correlation_id: "c", task_id: "JUDGE", task_version: "1", kind: "judge", provider: "openai", model_id: "judge", judge_adapter: "typesafe", prompt_hash: judgePromptHash(state, questions), schema_version: "1", status: "ok", output: { answers } }).run();
+    return { adapter: "typesafe", calibrated: true, ai_run_id: "r", usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 1 }, answers };
+  };
+  return readInboxMatches(db, judge, "c");
+}
+const LICENSE_Q = { question: "Describe the licenses TSI holds." };
+
 describe("shipped rewordings in the Inbox (D-156)", () => {
   const REWORDED = "TSI maintains collection agency licenses and registrations in every state that requires them, and our licensing staff renew each one at least sixty days before it lapses.";
 
-  it("offers the latest rewording sent after the entry was last true, as its next version", () => {
+  it("offers the latest rewording sent after the entry was last true, as its next version", async () => {
     const db = openDb(":memory:");
     const lic = entry(db, "Licenses", LICENSES);
     importShipped(db, [
-      piece("Springfield Water", REWORDED, { shipped_on: "2026-05-01" }),
-      piece("Shelbyville", REWORDED + " Status goes to compliance monthly.", { shipped_on: "2026-08-01" }),
+      piece("Springfield Water", REWORDED, { shipped_on: "2026-05-01", ...LICENSE_Q }),
+      piece("Shelbyville", REWORDED + " Status goes to compliance monthly.", { shipped_on: "2026-08-01", ...LICENSE_Q }),
       // Sent before the entry was written: older, never offered.
-      piece("Ogdenville", REWORDED, { shipped_on: "2026-01-15" }),
+      piece("Ogdenville", REWORDED, { shipped_on: "2026-01-15", ...LICENSE_Q }),
     ]);
+    // D-597: until it is read, the rewording waits as unread, never as a new answer.
+    expect(libraryInbox(db).unread).toBe(1);
+    expect(await read(db, 0.95)).toMatchObject({ read: 1, failed: 0 });
     const open = libraryInbox(db).open.filter((c) => c.source === "shipped_answer");
     expect(open).toHaveLength(1);
     expect(open[0]).toMatchObject({ kind: "revise", rfp_id: null, rfp_name: "Shelbyville", at: "2026-08-01", match: { content_item_id: lic.content_item_id } });
@@ -129,18 +147,78 @@ describe("shipped rewordings in the Inbox (D-156)", () => {
     expect(libraryInbox(db).open.filter((c) => c.source === "shipped_answer")).toHaveLength(0);
   });
 
-  it("drops a rewording once it is dismissed, and never offers a retired entry's", () => {
+  it("drops a rewording once it is dismissed, and never offers a retired entry's", async () => {
     const db = openDb(":memory:");
     entry(db, "Licenses", LICENSES);
-    importShipped(db, [piece("Shelbyville", REWORDED)]);
+    importShipped(db, [piece("Shelbyville", REWORDED, LICENSE_Q)]);
+    await read(db, 0.95);
     const [c] = libraryInbox(db).open.filter((x) => x.source === "shipped_answer");
     expect(decideCandidate(db, { candidate_id: c.id, decision: { as: "dismiss", note: "Written for this client only" }, actor_id: "nikki.parker" })).toMatchObject({ ok: true });
     expect(libraryInbox(db).open.filter((x) => x.source === "shipped_answer")).toHaveLength(0);
 
     const db2 = openDb(":memory:");
     entry(db2, "Licenses", LICENSES);
-    importShipped(db2, [piece("Shelbyville", REWORDED)]);
+    importShipped(db2, [piece("Shelbyville", REWORDED, LICENSE_Q)]);
     db2.update(S.content_items).set({ trust_status: "archived" }).run();
     expect(libraryInbox(db2).open.filter((x) => x.source === "shipped_answer")).toHaveLength(0);
+  });
+});
+
+describe("a sent answer is an entry's next version only when it answers the entry's question (D-597)", () => {
+  // A benefits answer that carries the compliance entry's boilerplate word for word.
+  const BENEFITS = `${LICENSES} Employees receive medical, dental and vision coverage, paid time off and a retirement plan with a company match.`;
+
+  it("records shared wording under another question as a new answer, never offered or counted as sent with the entry", async () => {
+    const db = openDb(":memory:");
+    const lic = entry(db, "Licenses", LICENSES);
+    importShipped(db, [piece("Shelbyville", BENEFITS, { question: "Describe the employee benefits package offered to collectors." })]);
+    expect(db.select().from(S.shipped_answers).get()).toMatchObject({ match: "new", content_item_id: null });
+    expect(shippedEvidence(db).get(lic.content_item_id)).toBeUndefined();
+    expect(libraryInbox(db).open.filter((c) => c.source === "shipped_answer")).toHaveLength(0);
+  });
+
+  it("reads a section's heading as its question, so shared boilerplate under another heading is not an update", () => {
+    const db = openDb(":memory:");
+    entry(db, "Licenses", LICENSES);
+    importShipped(db, [piece("Shelbyville", BENEFITS, { kind: "section", question: "", section: "Employee Benefits" })]);
+    expect(db.select().from(S.shipped_answers).get()?.match).toBe("new");
+    importShipped(db, [piece("Ogdenville", "TSI maintains collection agency licenses and registrations in every state that requires them, and our licensing staff renew each one at least sixty days before it lapses.", { kind: "section", question: "", section: "State Licenses" })]);
+    expect(db.select().from(S.shipped_answers).all().map((r) => r.match).sort()).toEqual(["new", "newer"]);
+  });
+
+  const REWORDED = "TSI maintains collection agency licenses and registrations in every state that requires them, and our licensing staff renew each one at least sixty days before it lapses.";
+  const shipped = (db: Db) => libraryInbox(db).open.filter((c) => c.source === "shipped_answer");
+
+  it("offers a rewording as Update only on the read that it is the same answer", async () => {
+    // No read: counted as unread, read by Check which are the same answer, and not offered as anything else.
+    const unread = openDb(":memory:");
+    entry(unread, "Licenses", LICENSES);
+    importShipped(unread, [piece("Shelbyville", REWORDED, LICENSE_Q)]);
+    expect(unread.select().from(S.shipped_answers).get()?.match).toBe("newer");
+    expect(libraryInbox(unread).unread).toBe(1);
+    expect(shipped(unread).every((c) => c.kind === "revise" && c.match?.same === null)).toBe(true);
+    expect(inboxReadEstimate(unread).calls).toBe(1);
+
+    // Read as the same answer: offered as Update.
+    await read(unread, 0.95);
+    expect(libraryInbox(unread).unread).toBe(0);
+    expect(shipped(unread)).toEqual([expect.objectContaining({ kind: "revise", match: expect.objectContaining({ same: 0.95 }) })]);
+
+    // Read as another answer: not offered.
+    const other = openDb(":memory:");
+    entry(other, "Licenses", LICENSES);
+    importShipped(other, [piece("Shelbyville", REWORDED, LICENSE_Q)]);
+    await read(other, 0.2);
+    expect(shipped(other)).toHaveLength(0);
+    expect(libraryInbox(other).unread).toBe(0);
+  });
+
+  it("matches a piece to the closest entry that answers its question, not the closest wording overall", () => {
+    const db = openDb(":memory:");
+    const lic = entry(db, "Licenses", LICENSES);
+    // Carries more of the benefits entry's words, but answers the licenses question.
+    entry(db, "Employee benefits", `TSI maintains collection agency licenses and registrations in every state that requires them, and our licensing staff renew each one. Employees receive medical, dental and vision coverage, paid time off and a retirement plan with a company match.`);
+    importShipped(db, [piece("Shelbyville", REWORDED.replace("sixty", "ninety"), LICENSE_Q)]);
+    expect(db.select().from(S.shipped_answers).get()).toMatchObject({ match: "newer", content_item_id: lic.content_item_id });
   });
 });
