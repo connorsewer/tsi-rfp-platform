@@ -473,6 +473,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-607 | 2026-12-04 | A certification claim is read across the whole sentence and in every spelling, so "aligned" no longer hides "certified" (bid fix) | here | Amends D-596 |
 | D-608 | 2026-12-04 | A numbered list ending a section never takes the next section, even when every heading read at one level | here | Found by a property test (bid fix); amends D-174 |
 | D-609 | 2026-12-04 | A queued run never starts for a person whose account was turned off after they pressed it | here | Invariants audit; follows D-604 |
+| D-612 | 2026-12-04 | One RFP check for every write: files and copies back from Word or Excel never reach a closed RFP or someone else's practice RFP | here | Invariants audit; applies D-132, D-181 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4079,3 +4080,9 @@ A property test of the outline walk found it: when a read gives every heading on
 - **What does not stop a run.** A run that names nobody, and a name with no account (a step Signet starts itself, such as `chain.reread`), still run. The queue is not where a missing account is judged, and stopping those would stop Signet's own work. `principalForJob` and `jobStopped` read the account through one function, so the two cannot disagree.
 - **Not in this step.** A run already going when the account is turned off finishes. Stopping it would need a check inside every kind's run; the audit report lists it.
 - No migration, schema, enum or policy change. Test: `src/lib/chain/queue.test.ts` (D-609).
+
+## D-612 · 2026-12-04 · One RFP check for every write: files and copies back from Word or Excel never reach a closed RFP or someone else's practice RFP
+- **Why.** The invariants audit (Connor, 12-04; first found 11-08) found that a registered act refuses a closed RFP and someone else's practice RFP (`checkAction`), but three writes are not acts and skipped both checks: files a person drops on the RFP's Files page (`addFilesToRfp`), and an edited copy back from Word (`importEditedDocument`) or Excel (`importExcelCopy`). Files added to a lost bid also start the paid file reads again.
+- **The rule.** `rfpRefusal` (`lib/actions/rfp-gate.ts`) is the one check before anything changes on an RFP: no row or someone else's practice RFP reads as missing (D-132); a closed RFP takes no more work unless the write says it may (D-181), and a writer reopens it first. `checkAction` now calls it, and so do the three writes, in the library functions, so the page, Ask and intake all meet the same check. A Word copy with no RFP named only proposes changes; each is checked when a person accepts it (D-218).
+- **Not in this step.** An expert's link on a closed RFP still records an answer or a review; that needs the link page to say the RFP is closed, so it is its own step.
+- No migration, schema, enum or policy change. Test: `src/lib/actions/rfp-gate.test.ts` (D-612).

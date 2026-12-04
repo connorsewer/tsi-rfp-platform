@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { rfpRefusal } from "@/lib/actions/rfp-gate";
 import { package_items, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type * as E from "@/lib/domain/enums";
 import { extractText } from "./extract-text";
@@ -77,15 +78,12 @@ export const READABLE = /\.(pdf|docx?|xlsx?|txt)$/i;
 export { safeFilename };
 
 export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput): Promise<AddFilesResult> {
-  const rfp = db
-    .select({ lifecycle_state: rfp_opportunities.lifecycle_state })
-    .from(rfp_opportunities)
-    .where(eq(rfp_opportunities.rfp_id, rfp_id))
-    .get();
-  if (!rfp) throw new AddFilesError("That RFP does not exist.");
-
   const added_by = input.added_by.trim();
   if (!added_by) throw new AddFilesError("Name the person adding these files.");
+  // D-612: files join only an RFP this person may change: never someone else's practice RFP, never a closed one.
+  const refused = rfpRefusal(db, rfp_id, added_by);
+  if (refused) throw new AddFilesError(refused.message);
+  const rfp = db.select({ lifecycle_state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
 
   const files = input.files.filter((f) => f.buffer.length > 0);
   // D-524: an earlier file a person names must be one this file may replace, checked before anything is stored.
