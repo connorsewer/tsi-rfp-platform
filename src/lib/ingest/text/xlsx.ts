@@ -191,8 +191,12 @@ const ANSWER_HEADER = /substantiation|answer|response|vendor comment|proponent c
 const YES_NO_HEADER = /yes\s*\/\s*no|\(y\/n\)|fully meets|compliance|comply/i;
 // PECO (D-461): "QUESTION NUMBER".
 const ID_HEADER = /^(id|#|no\.?|ref|(item|question)(\s*(#|no\.?|number))?|number)$/i;
-/** A column that lists the buyer's choices (PECO: "RESPONSE OPTIONS" beside "RESPONSE TO QUESTION") describes the answer; it is never where the answer goes. */
-const OPTIONS_HEADER = /\boptions?\b|\bchoices?\b/i;
+/**
+ * A column that describes the answer is never where the answer goes: the buyer's choices (PECO:
+ * "RESPONSE OPTIONS" beside "RESPONSE TO QUESTION") or the kind of answer it wants (Santander:
+ * "Response Type" holding "Short Answer", beside "Vendor Response (Narrative/Table)").
+ */
+const OPTIONS_HEADER = /\boptions?\b|\bchoices?\b|^\s*(?:response|answer)\s+(?:type|format)\s*$/i;
 /** A mark the buyer asks for beside the answer (UCLA: "Does Not Meet Qualification" / "Meets Qualification"; NJNG: "YES (PARTIAL)", "YES (FULLY)", "NO", "ADDITIONAL COST"): never the answer's cell. */
 const MARK_HEADER = /\bmeets?\b|does not meet|qualif|^yes\b|^no$|partial|fully|additional cost/i;
 
@@ -268,9 +272,16 @@ export function sheetLayout(sheet: ExcelJS.Worksheet, choices?: CellChoices): Qu
     for (const c of pool) if (question_column === null || totalLen[c] > totalLen[question_column]) question_column = c;
   }
   if (!question_column) {
+    // No header names the question (Panacea: "Category | Response"): the longest text column, but never one
+    // whose header names the answer side. On a filled sheet TSI's answers are the longest text, and taking
+    // them as the questions leaves no answer column at all. Mark and yes/no words are left out of this test:
+    // "Minimum Qualifications" and "Statement of Compliance" head real question columns.
+    const answerSide = (c: number) => usingHeader && [ANSWER_HEADER, OPTIONS_HEADER].some((re) => re.test(header[c - 1] ?? ""));
+    const columns = Array.from({ length: maxCol }, (_, i) => i + 1);
+    const pool = columns.some((c) => !answerSide(c)) ? columns.filter((c) => !answerSide(c)) : columns;
     let best = -1;
-    question_column = 1;
-    for (let c = 1; c <= maxCol; c++) if (totalLen[c] > best) { best = totalLen[c]; question_column = c; }
+    question_column = pool[0];
+    for (const c of pool) if (totalLen[c] > best) { best = totalLen[c]; question_column = c; }
   }
   const yes_no_column = usingHeader ? findHeader(YES_NO_HEADER, [question_column]) : null;
   // Prefer the explicit "substantiation" column; a "Proponent Response (Yes/No)" header also matches ANSWER_HEADER, so exclude it.

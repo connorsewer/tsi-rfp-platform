@@ -268,3 +268,72 @@ describe("cellText number formats (Write test pass: 1.10 read as 1.1)", () => {
     expect(cellText(ws.getCell("A2"))).toBe("1.1");
   });
 });
+
+describe("a blank questionnaire with a Response Type column (Santander shape)", () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "xlsx-santander-")), "q.xlsx");
+  beforeAll(async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Questionnaire");
+    ws.addRow(["ID", "Category", "Question", "Response Type", "Required", "Y/N/N/A", "Vendor Response (Narrative/Table)"]);
+    ws.addRow(["1", "Company", "Provide a brief overview of your company.", "Narrative", "Yes"]);
+    ws.addRow(["2", "Fraud", "Do you screen new accounts for fraud?", "Y/N + Narrative", "Yes"]);
+    await wb.xlsx.writeFile(file);
+  });
+  afterAll(() => fs.rmSync(path.dirname(file), { recursive: true, force: true }));
+
+  it("writes the answer in the vendor's column, never in Response Type", async () => {
+    const [l] = await questionnaireLayoutForFile(file);
+    expect(l.question_column_letter).toBe("C");
+    expect(l.answer_column_letter).toBe("G");
+    expect(l.answer_by).toBe("header");
+    expect(l.question_rows).toEqual([2, 3]);
+  });
+});
+
+describe("the question column when no header names the question (D-550 review)", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "xlsx-fallback-"));
+  afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
+  async function layoutOf(name: string, rows: string[][]) {
+    const ExcelJS = (await import("exceljs")).default;
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Q");
+    for (const r of rows) ws.addRow(r);
+    const file = path.join(dir, `${name}.xlsx`);
+    await wb.xlsx.writeFile(file);
+    const [l] = await questionnaireLayoutForFile(file);
+    return l;
+  }
+
+  it("reads the questions under Minimum Qualifications, not the section letters", async () => {
+    const l = await layoutOf("quals", [
+      ["Section", "Minimum Qualifications", "Vendor Response"],
+      ["A", "The vendor has five years of experience in first-party collections.", ""],
+      ["B", "The vendor holds a collection license in every state where it works.", ""],
+    ]);
+    expect(l.question_column_letter).toBe("B");
+    expect(l.answer_column_letter).toBe("C");
+    expect(l.question_rows).toEqual([2, 3]);
+  });
+
+  it("reads the questions under Statement of Compliance", async () => {
+    const l = await layoutOf("compliance", [
+      ["Ref", "Statement of Compliance", "Vendor Response"],
+      ["1", "The vendor will follow every federal and state collection law.", ""],
+      ["2", "The vendor will keep all account data inside the United States.", ""],
+    ]);
+    expect(l.question_column_letter).toBe("B");
+    expect(l.answer_column_letter).toBe("C");
+    expect(l.question_rows).toEqual([2, 3]);
+  });
+
+  it("keeps a column headed \"Response Format: describe below\" as the answer column", async () => {
+    const l = await layoutOf("format", [
+      ["No.", "Question", "Response Format: describe below"],
+      ["1", "Describe your approach to first-party collections.", ""],
+      ["2", "Describe your reporting to the client.", ""],
+    ]);
+    expect(l.question_column_letter).toBe("B");
+    expect(l.answer_column_letter).toBe("C");
+  });
+});
