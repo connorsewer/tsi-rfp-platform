@@ -318,16 +318,15 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
     for (const w of list) {
       const merged = merges.find((m) => w.row >= m.top && w.row <= m.bottom && w.col >= m.left && w.col <= m.right);
       const offTopLeft = !!merged && (merged.top !== w.row || merged.left !== w.col);
-      const left = merged && offTopLeft
-        ? `It is inside merged cells that start at ${letters(merged.left)}${merged.top}.`
+      const left: { reason: string; too_long?: true } | null = merged && offTopLeft
+        ? { reason: `It is inside merged cells that start at ${letters(merged.left)}${merged.top}.` }
         : cellHas(w.row, w.col, "f")
-          ? "It holds a formula."
+          ? { reason: "It holds a formula." }
           : w.words.length > CELL_MAX_CHARACTERS
-            ? `It has ${w.words.length.toLocaleString("en-US")} characters, and an Excel cell holds ${CELL_MAX_CHARACTERS.toLocaleString("en-US")}.`
+            ? { reason: `It has ${w.words.length.toLocaleString("en-US")} characters, and an Excel cell holds ${CELL_MAX_CHARACTERS.toLocaleString("en-US")}.`, too_long: true }
             : null;
       if (left) {
-        const too_long = !merged && !cellHas(w.row, w.col, "f") ? true : undefined;
-        skipped.push({ sheet: w.sheet, cell: w.cell, text: w.text, reason: left, too_long });
+        skipped.push({ sheet: w.sheet, cell: w.cell, text: w.text, ...left });
         continue;
       }
       if (w.only_empty && valueOf(cellAt(w.row, w.col), shared).trim()) {

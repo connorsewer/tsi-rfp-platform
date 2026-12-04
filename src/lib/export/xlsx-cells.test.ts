@@ -153,6 +153,14 @@ describe("writeCells (D-451)", () => {
     expect(raw).toContain('<row r="13" spans="1:7"><c r="G13" s="1"/></row>');
   });
 
+  it("marks a too-long answer as too long, even in the first cell of a merge (D-606)", async () => {
+    const out = await writeCells(await njngLikeWorkbook(), [
+      { sheet: "Business Requirements", cell: "G12", text: "a".repeat(CELL_MAX_CHARACTERS + 1) },
+      { sheet: "Business Requirements", cell: "G13", text: "Yes" },
+    ]);
+    expect(out.skipped.map((k) => `${k.cell}: ${k.too_long ?? false}`)).toEqual(["G12: true", "G13: false"]);
+  });
+
   it("adds no format when the answer cell already wraps", async () => {
     const after = await partsOf((await writeCells(await njngLikeWorkbook(), [{ sheet: "Technical Requirements", cell: "I3", text: "Wraps already." }])).file);
     expect(after.get("xl/styles.xml")!.toString("utf8")).toBe(STYLES);
