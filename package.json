@@ -24,6 +24,7 @@
     "eval:extraction": "tsx scripts/eval-extraction.ts",
     "eval:policy": "tsx scripts/eval-policy-lines.ts",
     "eval:ci": "tsx scripts/eval-ci.ts",
+    "verify:reads": "tsx scripts/verify-reads.ts",
     "after-deploy": "tsx scripts/after-deploy.ts",
     "check:push": "tsx scripts/push-check.ts begin && npm run db:check && NODE_OPTIONS=--max-old-space-size=4096 npm run typecheck && npm run lint && vitest run && EMBEDDINGS=off npm run eval:ci && npm run audit:gate && tsx scripts/push-check.ts stamp",
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",

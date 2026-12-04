@@ -15,7 +15,7 @@ import { readFilePlan, readOneFile } from "@/lib/extract/read-file";
 import { extractMetadata } from "@/lib/extract/metadata";
 import { sortRequiredForms, unsortedForms } from "@/lib/extract/required-forms";
 import { runInventory } from "@/lib/ingest/inventory";
-import { readScansThatWaited, SCANS_AFTER, scanReadWaiting, scanRequirementsReading } from "@/lib/ingest/passages/ocr-job";
+import { readScansThatWaited, SCAN_ROWS_KIND, SCANS_AFTER, scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { generateDecisionPackage } from "@/lib/decide/package";
 import { latestPackage } from "@/lib/decide/context";
 import { latestTierRecommendation, recommendTier } from "@/lib/decide/tier";
@@ -41,6 +41,8 @@ import { label } from "@/lib/rfp/labels";
  */
 
 const STEP_KINDS = ["inventory", "extraction", "reread", "coverage", "decision_package", "tier_recommendation", "plan", "owner_fill"] as const;
+/** D-604: the steps that write the RFP's requirement rows. The queue runs one at a time per RFP. */
+const ROWS_STEPS: ReadonlySet<string> = new Set<StepKind>(["inventory", "extraction", "reread"]);
 export type StepKind = (typeof STEP_KINDS)[number];
 
 /** What the status line says while a step runs. */
@@ -79,7 +81,9 @@ export const STEP_PATH: Record<StepKind, string> = {
   owner_fill: "drafting",
 };
 
-export function latestStepJob(db: Db, rfp_id: string, kind: StepKind): JobRow | undefined {
+export const latestStepJob = (db: Db, rfp_id: string, kind: StepKind): JobRow | undefined => latestJob(db, rfp_id, kind);
+
+function latestJob(db: Db, rfp_id: string, kind: string): JobRow | undefined {
   return withExpiry(
     db
       .select()
@@ -159,14 +163,6 @@ export function startStep(
   const plan = kind === "reread" && opts.file ? readFilePlan(db, rfp_id, opts.file, { anyway }) : null;
   const refusal = plan?.refusal ?? (kind === "extraction" ? extractionRefusal(db, rfp_id, { anyway }) : kind === "reread" ? rereadRefusal(db, rfp_id, undefined, { anyway }) : null);
   if (refusal) return { ok: false, message: refusal };
-  // A re-read replaces requirements, so it waits for a first read still writing them.
-  if (kind === "reread" && (isJobLive(latestStepJob(db, rfp_id, "extraction")) || isJobLive(latestStepJob(db, rfp_id, "inventory"))))
-    return { ok: false, message: "The files are still being read. Read again once that finishes." };
-  // A scanned-page job reads its file's requirements itself once the pages are in: one read of the rows at a time.
-  if (kind === "reread" || kind === "extraction") {
-    const reading = scanRequirementsReading(db, rfp_id);
-    if (reading) return { ok: false, message: reading };
-  }
   if (isJobLive(latestStepJob(db, rfp_id, kind))) return { ok: false, message: `${STEP_NAME[kind]} is already running.` };
 
   const correlation_id = `${kind}-${rfp_id}-${Date.now()}`;
@@ -180,8 +176,17 @@ export function startStep(
   };
   const working = opts.file ? "Reading one file again" : STEP_WORKING[kind];
   const scanning = anyway ? scanReadWaiting(db, rfp_id, opts.file) : null;
-  const job = enqueue(db, { kind, rfp_id, correlation_id, progress_message: working, payload }, { gateway });
-  return { ok: true, job_id: job.job_id, message: `${working}. You can leave this page; the result stays.${scanning ? ` ${SCANS_AFTER}` : ""}` };
+  // D-604: the queue runs one read of an RFP's rows at a time, so a read asked for during another waits its turn and says which.
+  const behind = ROWS_STEPS.has(kind) ? readUnderWay(db, rfp_id, kind) : null;
+  const job = enqueue(db, { kind, rfp_id, correlation_id, progress_message: behind ? `${working} after ${behind}` : working, payload }, { gateway });
+  return { ok: true, job_id: job.job_id, message: `${working}${behind ? ` once ${behind}` : ""}. You can leave this page; the result stays.${scanning ? ` ${SCANS_AFTER}` : ""}` };
+}
+
+/** The other read of the RFP's rows under way that a new one waits for, in words, or null. */
+function readUnderWay(db: Db, rfp_id: string, kind: StepKind): string | null {
+  if (isJobLive(latestJob(db, rfp_id, SCAN_ROWS_KIND))) return "the scanned pages' requirements are read";
+  const first = (["inventory", "extraction"] as const).some((k) => k !== kind && isJobLive(latestStepJob(db, rfp_id, k)));
+  return first ? "the files are read" : null;
 }
 
 /** One step, run by the queue's worker from its row. */
@@ -212,7 +217,7 @@ async function runStep({ db, gateway, job }: JobContext): Promise<void> {
   // D-069: the library read only informs the package, so the package starts either way.
   if (done?.status === "succeeded" || kind === "coverage") continueChain(db, gateway, rfp_id, kind);
   // D-545: scanned pages that finished while this read ran waited for it; their rows are read now.
-  if (kind === "extraction" || kind === "reread" || kind === "inventory") await readScansThatWaited(db, gateway, rfp_id);
+  if (ROWS_STEPS.has(kind)) readScansThatWaited(db, rfp_id);
 }
 
 /** D-506 step 2: first drafts, started by a step or an act that made drafting possible. Never fails the step that called it. */
@@ -253,7 +258,7 @@ async function readAgain(db: Db, gateway: AiGateway, rfp_id: string, job: JobCon
 }
 
 // A step runs again, after a restart or a passing failure, only while its result still isn't there.
-for (const kind of STEP_KINDS) defineJobKind(kind, { run: runStep, again: (db, job) => (job.rfp_id && readyToStart(db, job.rfp_id, kind) ? job.payload : null) });
+for (const kind of STEP_KINDS) defineJobKind(kind, { ...(ROWS_STEPS.has(kind) ? { rows: true as const } : {}), run: runStep, again: (db, job) => (job.rfp_id && readyToStart(db, job.rfp_id, kind) ? job.payload : null) });
 
 const stateOf = (db: Db, rfp_id: string) => db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s;
 
