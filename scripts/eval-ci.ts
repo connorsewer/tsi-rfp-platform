@@ -33,7 +33,7 @@ import { scoreReads, type EvalRead } from "@/lib/evals/judge-eval";
 import { runScanEval } from "@/lib/evals/scan-eval";
 import { loadProposalReaderCases, PROPOSAL_READER_DIR, runProposalReaderEval } from "@/lib/evals/proposal-reader-eval";
 import { loadSheetMarkCases, runSheetMarkEval, SHEET_MARKS_DIR } from "@/lib/evals/sheet-marks-eval";
-import { openDb } from "@/lib/domain/db";
+import { inScratchDb } from "@/lib/evals/scratch-db";
 
 const READS = "evals/judge/reads.json";
 const FLOORS = "evals/floors.json";
@@ -81,11 +81,10 @@ async function main() {
   const places = await runPlacesEval(loadPlaceCases(), (db) => replayGateway({ dir: PLACES_DIR, ledger: placesLedger, db }));
 
   const readerLedger = newLedger();
-  const proposalReader = await runProposalReaderEval(loadProposalReaderCases(), replayGateway({ dir: PROPOSAL_READER_DIR, ledger: readerLedger, db: openDb(":memory:") }), () => readerLedger.missing);
+  const proposalReader = await inScratchDb((db) => runProposalReaderEval(loadProposalReaderCases(), replayGateway({ dir: PROPOSAL_READER_DIR, ledger: readerLedger, db }), () => readerLedger.missing));
 
   const marksLedger = newLedger();
-  const marksDb = openDb(":memory:");
-  const sheetMarks = await runSheetMarkEval(loadSheetMarkCases(), () => replayGateway({ dir: SHEET_MARKS_DIR, ledger: marksLedger, db: marksDb }));
+  const sheetMarks = await inScratchDb((db) => runSheetMarkEval(loadSheetMarkCases(), () => replayGateway({ dir: SHEET_MARKS_DIR, ledger: marksLedger, db })));
 
   const scored = gate(floors, extraction, judge, ask, draft, await runScanEval(), places, proposalReader, sheetMarks);
   const report = ci ? requireScored(scored) : scored;

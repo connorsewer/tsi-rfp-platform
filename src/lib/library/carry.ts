@@ -28,6 +28,7 @@ import { sentAnswerIds } from "./sent-answers";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
 import { isApprovedStatus } from "@/lib/review/approved";
 import { rowNamesFor } from "@/lib/extract/row-name";
+import { entryBody, entryTitle } from "./new-entry";
 
 /**
  * D-226. Approved once, approved. A person's approval of an answer on an RFP counts for the
@@ -285,9 +286,6 @@ function addTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<s
   return split.kind === "split" ? { c, text: split.text, client: rfp?.short?.trim() || rfp?.issuer || split.client } : { c, text: c.text, client: null };
 }
 
-/** The question as an entry's title, without the RFP's own numbering ("3.2.1 Describe…" reads "Describe…"). */
-export const entryTitle = (question: string) => question.replace(/^\s*(?:\d+(?:\.\d+)+\.?|\(?\d+[.)]|\(?[A-Za-z][.)])\s+(?=\S)/, "").trim() || question.trim();
-
 function add(db: Db, a: Answer, decided: Set<string>, report: CarryReport, by: By): void {
   const { r, rfp_name, label } = a;
   const { actor_id } = by;
@@ -296,7 +294,7 @@ function add(db: Db, a: Answer, decided: Set<string>, report: CarryReport, by: B
   const { c, text, client } = target;
   const created = createContentItem(db, {
     title: entryTitle(c.question),
-    body: text,
+    body: entryBody(text),
     domain_tags: c.domains,
     line_of_business_tags: c.lob && c.lob !== "OTHER" ? [c.lob] : [],
     actor_id,
