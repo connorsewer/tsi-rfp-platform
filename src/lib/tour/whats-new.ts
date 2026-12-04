@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-12-04", place: "Ask", text: "When you tell Signet what TSI does and ask for it in an answer, the new words now say it, marked as your word for the reviewer. You can take your words back from the answer's sources.", topic: "writer-word", ...writers },
+  { date: "2026-12-03", place: "Ask", text: "When you tell Signet what TSI does and ask for it in an answer, the new words now say it, marked as your word for the reviewer. You can take your words back from the answer's sources.", topic: "writer-word", ...writers },
   { date: "2026-12-03", place: "Draft › Answers", text: "First drafts now state TSI's practice and then say how TSI will apply it to this buyer. A figure, price or other hard fact with no source is still a blank to confirm.", topic: "draft", ...writers },
   { date: "2026-12-03", place: "Library › Facts", text: "TSI Canada now has its own certifications. A TSI Canada bid reads only those, and a certification TSI Canada does not have in Facts is flagged. To add one, open the certification and use By company.", topic: "facts", ...writers },
   { date: "2026-12-03", place: "Answers", text: "An answer may now say TSI aligns with a standard TSI does not hold, such as \"TSI aligns with HITRUST\", with no flag. Saying TSI is certified in it is still flagged.", topic: "facts", ...writers },
