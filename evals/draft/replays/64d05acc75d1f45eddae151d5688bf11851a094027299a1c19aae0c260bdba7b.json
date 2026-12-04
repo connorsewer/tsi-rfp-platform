@@ -1,0 +1,72 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "64d05acc75d1f45eddae151d5688bf11851a094027299a1c19aae0c260bdba7b",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T01:15:11.558Z",
+  "cost_usd": 0.0174042,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will report eligible debt to credit reporting agencies and manage reporting updates and delisting for Saskatchewan Government Insurance. TSI’s collection methodology combines its best practices with client requirements. [8ee19888-2b3e-4b2b-943e-f29acbd95d7f] TSI Canada limits access to customer information to associates who need to know it. [bab5c30e-7767-41ed-9eea-0ed00a0f0b84]\n\nFor SGI, TSI will verify eligibility and reporting data before submission, track reporting outcomes, and correct inaccurate information. TSI will report to [To confirm: credit reporting agencies used for this engagement, including whether Equifax and Trans Union are included]. TSI will update reported records [To confirm: credit reporting update frequency]. When a record requires delisting, TSI will verify the reason, submit the removal to the relevant agency, and record its completion.",
+      "claims": [
+        {
+          "claim_text": "TSI will report eligible debt to credit reporting agencies and manage reporting updates and delisting for Saskatchewan Government Insurance.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI’s collection methodology combines its best practices with client requirements.",
+          "source_ids": [
+            "8ee19888-2b3e-4b2b-943e-f29acbd95d7f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI Canada limits access to customer information to associates who need to know it.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "For SGI, TSI will verify eligibility and reporting data before submission, track reporting outcomes, and correct inaccurate information.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI will report to [To confirm: credit reporting agencies used for this engagement, including whether Equifax and Trans Union are included].",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI will update reported records [To confirm: credit reporting update frequency].",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "When a record requires delisting, TSI will verify the reason, submit the removal to the relevant agency, and record its completion.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.35,
+        "requirement_coverage": 0.75,
+        "freshness": 0.4,
+        "promise_risk": 0.7,
+        "overall": 0.45
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm credit reporting operations and delisting workflow before submission."
+      ],
+      "open_questions": [
+        "Which credit reporting agencies will TSI use for this engagement, and do they include Equifax and Trans Union?",
+        "What is TSI’s credit reporting update frequency for this engagement?",
+        "Confirm TSI’s standard eligibility, submission, correction, and delisting process for this engagement."
+      ]
+    },
+    "failure": null
+  }
+}

@@ -1,0 +1,77 @@
+{
+ "key": "906eb8dfedc86ad3e022e402bd054578",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e46bbe68dbc8507006b11c7e1377c87d1b7fe60d215defea9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e46bbe68dbc8507006b11c7e1377c87d1b7fe60d215defea9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e46bbe68dbc8507006b11c7e1377c87d1b7fe60d215defea9",
+   "delta": "You must submit the proposal to Cedar Plains yourself. This RFP is not ready: 16 questions are unfinished, Final QA has not started, and the required forms and exhibits have not been confirmed. No files have been exported or authorized. [[/rfps/⟨id:1⟩/submission]]\n\nStart with the unfinished questions, then complete the remaining checks on **Checklist** before you authorize and send the submission. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e46bbe68dbc8507006b11c7e1377c87d1b7fe60d215defea9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e46bbe68dbc8507006b11c7e1377c87d1b7fe60d215defea9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21869,
+     "noCache": 3,
+     "cacheRead": 21623,
+     "cacheWrite": 243
+    },
+    "outputTokens": {
+     "total": 143,
+     "text": 143,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21869,
+     "input_tokens_details": {
+      "cache_write_tokens": 243,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 243
+      },
+      "cached_tokens": 21623
+     },
+     "output_tokens": 143,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22012
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e46bbe68dbc8507006b11c7e005ec87d1af2a3b429cba3725",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
