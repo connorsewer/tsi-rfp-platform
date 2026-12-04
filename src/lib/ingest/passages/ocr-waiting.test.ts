@@ -89,7 +89,7 @@ describe("a person's Read again while the scanned pages' requirements are read (
     const { db, rfp_id } = rfpWith("drafting", true);
     const first = running(db, rfp_id, "extraction");
     startWorker(db, createExtractStubGateway(), { recover: false });
-    const out = startStep(db, createExtractStubGateway(), rfp_id, "reread", { actor_id: "connor.l" });
+    const out = startStep(db, createExtractStubGateway(), rfp_id, "reread", { actor_id: "t.one" });
     expect(out).toMatchObject({ ok: true, message: expect.stringContaining("once the files are read") });
     const reread = () => db.select().from(jobs).where(and(eq(jobs.kind, "reread"), eq(jobs.rfp_id, rfp_id))).get();
     await drain(db);
