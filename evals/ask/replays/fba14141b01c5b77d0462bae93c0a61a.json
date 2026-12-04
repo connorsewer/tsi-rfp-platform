@@ -1,0 +1,77 @@
+{
+ "key": "fba14141b01c5b77d0462bae93c0a61a",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_021848395c2f6ff7006b12469ad2dc87d1bcfdee5c264fbbb2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_021848395c2f6ff7006b12469ad2dc87d1bcfdee5c264fbbb2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_021848395c2f6ff7006b12469ad2dc87d1bcfdee5c264fbbb2",
+   "delta": "Xena’s recovery-plan question is due **October 8**. [[⟨id:12⟩]] You can copy a reminder from Today when it is due within a day or late. The app does not show a copy from yesterday; it records your approval to dispatch the question today. [[/rfps/⟨id:6⟩/timeline]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_021848395c2f6ff7006b12469ad2dc87d1bcfdee5c264fbbb2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_021848395c2f6ff7006b12469ad2dc87d1bcfdee5c264fbbb2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28578,
+     "noCache": 3,
+     "cacheRead": 28298,
+     "cacheWrite": 277
+    },
+    "outputTokens": {
+     "total": 115,
+     "text": 115,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28578,
+     "input_tokens_details": {
+      "cache_write_tokens": 277,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 277
+      },
+      "cached_tokens": 28298
+     },
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28693
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_021848395c2f6ff7006b124699c06c87d19f84ba84d347d937",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

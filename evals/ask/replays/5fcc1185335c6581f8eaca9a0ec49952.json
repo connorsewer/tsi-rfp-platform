@@ -1,0 +1,77 @@
+{
+ "key": "5fcc1185335c6581f8eaca9a0ec49952",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04d865739fb1d0bf006b123cc6bc1887d18331e54e5821f33d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04d865739fb1d0bf006b123cc6bc1887d18331e54e5821f33d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04d865739fb1d0bf006b123cc6bc1887d18331e54e5821f33d",
+   "delta": "Please decide the waiting #12 proposal on **Proposed changes** first. Its current words do **not** include the six-year return or $500 late-return payment, so do not accept it expecting those terms. After you resolve it, I can propose a new rewrite using your confirmation. [[⟨id:27⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04d865739fb1d0bf006b123cc6bc1887d18331e54e5821f33d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04d865739fb1d0bf006b123cc6bc1887d18331e54e5821f33d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27909,
+     "noCache": 3,
+     "cacheRead": 27688,
+     "cacheWrite": 218
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27909,
+     "input_tokens_details": {
+      "cache_write_tokens": 218,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 218
+      },
+      "cached_tokens": 27688
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27994
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04d865739fb1d0bf006b123cc5a0fc87d1973f0f32f7a60895",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_d382ec8bba924e42950e1f470ab7a5f5",
+   "id": "call_7d72f9feab2f4b25832725359ae5c3ca",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_d382ec8bba924e42950e1f470ab7a5f5",
-   "delta": "{\"words\":\"what is new in Signet for expert due dates\"}"
+   "id": "call_7d72f9feab2f4b25832725359ae5c3ca",
+   "delta": "{\"words\":\"what is new Signet expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_d382ec8bba924e42950e1f470ab7a5f5"
+   "id": "call_7d72f9feab2f4b25832725359ae5c3ca"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_d382ec8bba924e42950e1f470ab7a5f5",
+   "toolCallId": "call_7d72f9feab2f4b25832725359ae5c3ca",
    "toolName": "app_help",
-   "input": "{\"words\":\"what is new in Signet for expert due dates\"}",
+   "input": "{\"words\":\"what is new Signet expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_061fc627fff8989c006b119cef702887d1bfcf29c9dba5dc81"
+     "itemId": "fc_07e86d87c381284c006b12396b9e0487d1b5532113fc41ccdb"
     }
    }
   },
@@ -38,27 +38,27 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 8459,
+     "total": 8461,
      "noCache": 3,
      "cacheRead": 4803,
-     "cacheWrite": 3653
+     "cacheWrite": 3655
     },
     "outputTokens": {
-     "total": 27,
-     "text": 27,
+     "total": 25,
+     "text": 25,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 8459,
+     "input_tokens": 8461,
      "input_tokens_details": {
       "cached_tokens": 4803,
-      "cache_write_tokens": 3653,
+      "cache_write_tokens": 3655,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 3653,
+       "ttl_30m_tokens": 3655,
        "ttl_12h_tokens": 0
       }
      },
-     "output_tokens": 27,
+     "output_tokens": 25,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
@@ -67,7 +67,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_061fc627fff8989c006b119cef0f7487d1aa34981e004b723c",
+     "responseId": "resp_07e86d87c381284c006b12396b519c87d1a93b50a6cc4e1830",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

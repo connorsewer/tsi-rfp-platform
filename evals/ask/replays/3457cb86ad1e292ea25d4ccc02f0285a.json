@@ -1,0 +1,77 @@
+{
+ "key": "3457cb86ad1e292ea25d4ccc02f0285a",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03b0a91a0e0d8fc9006b123b0d7b2487d1afda2918f7237e8d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03b0a91a0e0d8fc9006b123b0d7b2487d1afda2918f7237e8d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03b0a91a0e0d8fc9006b123b0d7b2487d1afda2918f7237e8d",
+   "delta": "I added your note about Barb’s warning on the county’s volumes. The decision package will weigh it when it is written. Undo this turn reverses the note."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03b0a91a0e0d8fc9006b123b0d7b2487d1afda2918f7237e8d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03b0a91a0e0d8fc9006b123b0d7b2487d1afda2918f7237e8d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10632,
+     "noCache": 3,
+     "cacheRead": 10416,
+     "cacheWrite": 213
+    },
+    "outputTokens": {
+     "total": 37,
+     "text": 37,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10632,
+     "input_tokens_details": {
+      "cache_write_tokens": 213,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 213
+      },
+      "cached_tokens": 10416
+     },
+     "output_tokens": 37,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10669
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03b0a91a0e0d8fc9006b123b0c397087d1a7bb7c2265f5876b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

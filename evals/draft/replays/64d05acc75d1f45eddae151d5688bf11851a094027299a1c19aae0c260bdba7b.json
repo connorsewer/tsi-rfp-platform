@@ -1,0 +1,66 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.1.0",
+  "prompt_hash": "64d05acc75d1f45eddae151d5688bf11851a094027299a1c19aae0c260bdba7b",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T03:34:22.907Z",
+  "cost_usd": 0.0160742,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will report all eligible debt to credit reporting agencies for Saskatchewan Government Insurance and manage reporting, updates and delisting. TSI’s collection methodology combines its best practices with client requirements. [8ee19888-2b3e-4b2b-943e-f29acbd95d7f] TSI Canada limits access to customer information to associates who need it. [bab5c30e-7767-41ed-9eea-0ed00a0f0b84]\n\nFor your accounts, TSI will confirm reporting eligibility against your requirements, submit eligible debt to [To confirm: credit reporting agencies used for this engagement], and reconcile and correct reported information. TSI will provide updates [To confirm: credit reporting update frequency]. When an account requires delisting, TSI will submit the removal instruction to the applicable agency and verify the outcome.",
+      "claims": [
+        {
+          "claim_text": "TSI will report all eligible debt to credit reporting agencies for Saskatchewan Government Insurance and manage reporting, updates and delisting.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI’s collection methodology combines its best practices with client requirements.",
+          "source_ids": [
+            "8ee19888-2b3e-4b2b-943e-f29acbd95d7f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI Canada limits access to customer information to associates who need it.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "For your accounts, TSI will confirm reporting eligibility against your requirements, submit eligible debt to [To confirm: credit reporting agencies used for this engagement], and reconcile and correct reported information.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI will provide updates [To confirm: credit reporting update frequency].",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "When an account requires delisting, TSI will submit the removal instruction to the applicable agency and verify the outcome.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.2,
+        "requirement_coverage": 0.75,
+        "freshness": 0.3,
+        "promise_risk": 0.7,
+        "overall": 0.35
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm the proposed credit-reporting workflow and delisting process with the TSI Canada operations owner."
+      ],
+      "open_questions": [
+        "Which credit reporting agencies will TSI use for this engagement, including whether Equifax and Trans Union are included?",
+        "What is the credit reporting update frequency?"
+      ]
+    },
+    "failure": null
+  }
+}

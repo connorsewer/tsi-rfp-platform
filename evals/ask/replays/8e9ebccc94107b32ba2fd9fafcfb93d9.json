@@ -1,0 +1,77 @@
+{
+ "key": "8e9ebccc94107b32ba2fd9fafcfb93d9",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e25bf6f4e320f19006b123ca118b487d1acf2899793e834f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e25bf6f4e320f19006b123ca118b487d1acf2899793e834f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e25bf6f4e320f19006b123ca118b487d1acf2899793e834f9",
+   "delta": "The proposed change to #12 includes the six-year return at no cost and the $500 payment for each late return. It is still pending, so the answer has not changed. [[⟨id:27⟩]]\n\nYou can read it beside the answer on **Proposed changes**, then press **Accept and resolve** if the wording is right. [[⟨id:27⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e25bf6f4e320f19006b123ca118b487d1acf2899793e834f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e25bf6f4e320f19006b123ca118b487d1acf2899793e834f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28160,
+     "noCache": 3,
+     "cacheRead": 27966,
+     "cacheWrite": 191
+    },
+    "outputTokens": {
+     "total": 122,
+     "text": 122,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28160,
+     "input_tokens_details": {
+      "cache_write_tokens": 191,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 191
+      },
+      "cached_tokens": 27966
+     },
+     "output_tokens": 122,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28282
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e25bf6f4e320f19006b123c9fd1d087d184aa480cc2ca645f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

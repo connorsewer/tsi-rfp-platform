@@ -1,0 +1,77 @@
+{
+ "key": "d4b016e1b45c7e24aac615e108eac2da",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_082a3483fe5c56ee006b1243c165fc87d1a4d6bd413fdd00f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_082a3483fe5c56ee006b1243c165fc87d1a4d6bd413fdd00f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_082a3483fe5c56ee006b1243c165fc87d1a4d6bd413fdd00f1",
+   "delta": "Press **Add a document** to add the attached capabilities statement to the library as an unreviewed document. It is not in the library yet; the card will show the result when you press it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_082a3483fe5c56ee006b1243c165fc87d1a4d6bd413fdd00f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_082a3483fe5c56ee006b1243c165fc87d1a4d6bd413fdd00f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19188,
+     "noCache": 3,
+     "cacheRead": 18944,
+     "cacheWrite": 241
+    },
+    "outputTokens": {
+     "total": 45,
+     "text": 45,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19188,
+     "input_tokens_details": {
+      "cache_write_tokens": 241,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 241
+      },
+      "cached_tokens": 18944
+     },
+     "output_tokens": 45,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19233
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_082a3483fe5c56ee006b1243c05b4087d18cee91f8edafc58a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

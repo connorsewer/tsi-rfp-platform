@@ -1,0 +1,77 @@
+{
+ "key": "28543a621f5120504b55c4cb11215824",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09e03890fe14a841006b1239e0ff3887d1bb8c3077bb1c594b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09e03890fe14a841006b1239e0ff3887d1bb8c3077bb1c594b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09e03890fe14a841006b1239e0ff3887d1bb8c3077bb1c594b",
+   "delta": "Press the card to send gate 3.09 to Finance. The reply deadline will be October 8. It has not been sent yet. [[⟨id:49⟩]]\n\nFor the file to email them, would you like **Excel or Word**? Once the send is recorded, I can provide the download."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09e03890fe14a841006b1239e0ff3887d1bb8c3077bb1c594b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09e03890fe14a841006b1239e0ff3887d1bb8c3077bb1c594b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26006,
+     "noCache": 3,
+     "cacheRead": 25750,
+     "cacheWrite": 253
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26006,
+     "input_tokens_details": {
+      "cache_write_tokens": 253,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 253
+      },
+      "cached_tokens": 25750
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26095
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09e03890fe14a841006b1239dfd89c87d1a38fbd6c967aa191",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

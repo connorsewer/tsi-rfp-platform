@@ -1,0 +1,77 @@
+{
+ "key": "7aa108094597b1973c46ec853c1899a7",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_099fc06089e818bb006b12449ff58c87d1a1bd25b0c64bd655",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_099fc06089e818bb006b12449ff58c87d1a1bd25b0c64bd655",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_099fc06089e818bb006b12449ff58c87d1a1bd25b0c64bd655",
+   "delta": "Nothing on this RFP changes: it is closed (lost). Any writer can reopen it from More for this RFP in its header. [[/rfps/⟨id:1⟩]]\n\nAfter it is reopened, tell me which word in question 12 needs correcting and what it should say. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_099fc06089e818bb006b12449ff58c87d1a1bd25b0c64bd655",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_099fc06089e818bb006b12449ff58c87d1a1bd25b0c64bd655",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20826,
+     "noCache": 3,
+     "cacheRead": 20546,
+     "cacheWrite": 277
+    },
+    "outputTokens": {
+     "total": 106,
+     "text": 106,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20826,
+     "input_tokens_details": {
+      "cache_write_tokens": 277,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 277
+      },
+      "cached_tokens": 20546
+     },
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20932
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_099fc06089e818bb006b12449ebb0c87d1b3531a94a6ef0dc3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

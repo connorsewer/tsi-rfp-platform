@@ -1,0 +1,77 @@
+{
+ "key": "0fc27d0ac85400e75d8ebb89d7d9d7c7",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f3e547c31973b92006b123394539887d1af27693b8ffd2ae0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f3e547c31973b92006b123394539887d1af27693b8ffd2ae0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f3e547c31973b92006b123394539887d1af27693b8ffd2ae0",
+   "delta": "No figures look off because the entry contains **no numbers or other figures to check**. It says payment-plan terms follow the client’s financial assistance policy, but gives no amounts, dates or rates. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f3e547c31973b92006b123394539887d1af27693b8ffd2ae0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f3e547c31973b92006b123394539887d1af27693b8ffd2ae0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13553,
+     "noCache": 3,
+     "cacheRead": 10379,
+     "cacheWrite": 3171
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13553,
+     "input_tokens_details": {
+      "cache_write_tokens": 3171,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 3171
+      },
+      "cached_tokens": 10379
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13620
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f3e547c31973b92006b1233939f0c87d1b6998a75d1a9ccba",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

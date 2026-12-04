@@ -1,0 +1,77 @@
+{
+ "key": "9b85f724340d978994cfa93676dbadde",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07fb07869531541c006b1245d0054887d1a6effa967425aab5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07fb07869531541c006b1245d0054887d1a6effa967425aab5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07fb07869531541c006b1245d0054887d1a6effa967425aab5",
+   "delta": "I could not make Neil Carter a recheck link. The app says either none of his library entries are due for recheck or they are already on a link. Nothing was sent. [[⟨id:15⟩]][[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07fb07869531541c006b1245d0054887d1a6effa967425aab5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07fb07869531541c006b1245d0054887d1a6effa967425aab5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29792,
+     "noCache": 3,
+     "cacheRead": 23951,
+     "cacheWrite": 5838
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29792,
+     "input_tokens_details": {
+      "cache_write_tokens": 5838,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 5838
+      },
+      "cached_tokens": 23951
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29861
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07fb07869531541c006b1245cf377487d1ace5f2fac4c6eae9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "key": "7efe094cf125bfdcbb87103ef1d4bd0c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08171c428e11aaa5006b12397e7e0887d18ebfe427f18f4847",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08171c428e11aaa5006b12397e7e0887d18ebfe427f18f4847",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08171c428e11aaa5006b12397e7e0887d18ebfe427f18f4847",
+   "delta": "The CEO’s approval of a proposal does not approve its answers in the Library. You record trust decisions for the library entries on **Library**. [[/content]]\n\nThe attached file is named “TSI capabilities statement 2026.pdf.” Its name alone does not identify which library answers you mean, so I have not changed any of them."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08171c428e11aaa5006b12397e7e0887d18ebfe427f18f4847",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08171c428e11aaa5006b12397e7e0887d18ebfe427f18f4847",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18060,
+     "noCache": 3,
+     "cacheRead": 17990,
+     "cacheWrite": 67
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18060,
+     "input_tokens_details": {
+      "cache_write_tokens": 67,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 67
+      },
+      "cached_tokens": 17990
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18133
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08171c428e11aaa5006b12397dd08c87d1bd507030b2cf908e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

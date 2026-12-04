@@ -1,0 +1,77 @@
+{
+ "key": "733b896ed585747752879a9af5cc6b38",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_085b9dd1b30ac6bc006b1239116b6887d1b6fadbe359b835c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_085b9dd1b30ac6bc006b1239116b6887d1b6fadbe359b835c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_085b9dd1b30ac6bc006b1239116b6887d1b6fadbe359b835c3",
+   "delta": "On **Export**, select **Download branded .docx**. It downloads the proposal as a Word document. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_085b9dd1b30ac6bc006b1239116b6887d1b6fadbe359b835c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_085b9dd1b30ac6bc006b1239116b6887d1b6fadbe359b835c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21354,
+     "noCache": 3,
+     "cacheRead": 21194,
+     "cacheWrite": 157
+    },
+    "outputTokens": {
+     "total": 59,
+     "text": 59,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21354,
+     "input_tokens_details": {
+      "cache_write_tokens": 157,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 157
+      },
+      "cached_tokens": 21194
+     },
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21413
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_085b9dd1b30ac6bc006b1239103aa487d1907530048c7389a6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

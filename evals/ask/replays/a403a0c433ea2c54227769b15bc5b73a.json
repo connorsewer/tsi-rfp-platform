@@ -1,0 +1,77 @@
+{
+ "key": "a403a0c433ea2c54227769b15bc5b73a",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0af83a0e1728c730006b12445ae3c487d1aeda1209ec0d493f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af83a0e1728c730006b12445ae3c487d1aeda1209ec0d493f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0af83a0e1728c730006b12445ae3c487d1aeda1209ec0d493f",
+   "delta": "I drafted your question to Xena Patel about question 40. It is waiting on Review for a person to approve sending it. Undo this turn reverses the draft. [[⟨id:14⟩]][[/rfps/⟨id:1⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0af83a0e1728c730006b12445ae3c487d1aeda1209ec0d493f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af83a0e1728c730006b12445ae3c487d1aeda1209ec0d493f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21321,
+     "noCache": 3,
+     "cacheRead": 20980,
+     "cacheWrite": 338
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21321,
+     "input_tokens_details": {
+      "cache_write_tokens": 338,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 338
+      },
+      "cached_tokens": 20980
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21416
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0af83a0e1728c730006b1244599f9c87d1a5aa83e21aa803f1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

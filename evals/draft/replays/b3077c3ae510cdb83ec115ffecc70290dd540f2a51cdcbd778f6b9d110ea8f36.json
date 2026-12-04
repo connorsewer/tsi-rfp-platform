@@ -1,0 +1,58 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.1.0",
+  "prompt_hash": "b3077c3ae510cdb83ec115ffecc70290dd540f2a51cdcbd778f6b9d110ea8f36",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T03:34:49.172Z",
+  "cost_usd": 0.0172292,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will conduct collection activities for Saskatchewan Government Insurance in accordance with all applicable federal, provincial and local laws, regulations, ordinances, statutes and regulatory body decisions in every jurisdiction where it performs those activities. TSI develops and implements a client-specific work plan and collection process based on each client’s requirements and portfolio details. [450ee2d1-5902-411d-857e-193a5c8ec52f] TSI’s collection procedures comply with applicable regulations and good business practices for account administration and management. [993272ea-1d07-4022-9ba1-a603e8142e79] TSI retains copies of debtor correspondence, financial transactions and other documentation pertinent to each account. [993272ea-1d07-4022-9ba1-a603e8142e79] For your portfolio, TSI will incorporate the requirements of each applicable jurisdiction, including regulatory body decisions, into its work plan, procedures, training and monitoring, and maintain account records to support compliance.",
+      "claims": [
+        {
+          "claim_text": "TSI will conduct collection activities for Saskatchewan Government Insurance in accordance with all applicable federal, provincial and local laws, regulations, ordinances, statutes and regulatory body decisions in every jurisdiction where it performs those activities.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI develops and implements a client-specific work plan and collection process based on each client’s requirements and portfolio details.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI’s collection procedures comply with applicable regulations and good business practices for account administration and management.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI retains copies of debtor correspondence, financial transactions and other documentation pertinent to each account.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "For your portfolio, TSI will incorporate the requirements of each applicable jurisdiction, including regulatory body decisions, into its work plan, procedures, training and monitoring, and maintain account records to support compliance.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.85,
+        "requirement_coverage": 1,
+        "freshness": 0.5,
+        "promise_risk": 0.2,
+        "overall": 0.8
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [],
+      "open_questions": []
+    },
+    "failure": null
+  }
+}

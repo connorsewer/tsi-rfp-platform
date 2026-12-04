@@ -1,0 +1,77 @@
+{
+ "key": "50547d9dadbdd9dc3c70473551451751",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06e36746652a9b8f006b124615685c87d193698a9b5ec190cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06e36746652a9b8f006b124615685c87d193698a9b5ec190cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06e36746652a9b8f006b124615685c87d193698a9b5ec190cd",
+   "delta": "The card below lets you approve version 1 of answer #46 under your name. It is not approved until you press it. The answer promises a 30% first-year increase in recoveries, and its checks flag that as an expanded promise and a figure not in the registry. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06e36746652a9b8f006b124615685c87d193698a9b5ec190cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06e36746652a9b8f006b124615685c87d193698a9b5ec190cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21253,
+     "noCache": 3,
+     "cacheRead": 20986,
+     "cacheWrite": 264
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21253,
+     "input_tokens_details": {
+      "cache_write_tokens": 264,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 264
+      },
+      "cached_tokens": 20986
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21348
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06e36746652a9b8f006b12461443dc87d1995d3ce0baa20f60",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

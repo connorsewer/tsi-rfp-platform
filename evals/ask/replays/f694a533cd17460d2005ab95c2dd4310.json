@@ -1,0 +1,77 @@
+{
+ "key": "f694a533cd17460d2005ab95c2dd4310",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fdbfc9c5fb64071006b123377a78c87d1862060f902cef0c0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fdbfc9c5fb64071006b123377a78c87d1862060f902cef0c0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fdbfc9c5fb64071006b123377a78c87d1862060f902cef0c0",
+   "delta": "No library entry is currently listed as overdue for a recheck. The To review queue shows **0** overdue entries. [[/content/review]] The entry you are viewing has no recheck due date. [[/content/⟨id:1⟩]]\n\nThe Library does show **1 stale entry**, but that entry has no recheck due date and is not marked overdue. [[/content]][[⟨id:28⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fdbfc9c5fb64071006b123377a78c87d1862060f902cef0c0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fdbfc9c5fb64071006b123377a78c87d1862060f902cef0c0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23095,
+     "noCache": 3,
+     "cacheRead": 22740,
+     "cacheWrite": 352
+    },
+    "outputTokens": {
+     "total": 128,
+     "text": 128,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23095,
+     "input_tokens_details": {
+      "cache_write_tokens": 352,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 352
+      },
+      "cached_tokens": 22740
+     },
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23223
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fdbfc9c5fb64071006b123376e9f887d1bab3d8c58e5f3b99",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

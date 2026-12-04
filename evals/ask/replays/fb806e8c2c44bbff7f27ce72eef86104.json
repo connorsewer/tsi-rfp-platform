@@ -1,0 +1,77 @@
+{
+ "key": "fb806e8c2c44bbff7f27ce72eef86104",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08ffdc2010568309006b124428cab087d199b897f2abdcddf1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08ffdc2010568309006b124428cab087d199b897f2abdcddf1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08ffdc2010568309006b124428cab087d199b897f2abdcddf1",
+   "delta": "Go to **Export** and press **Download branded .docx**. You can download it while the RFP is still in Draft. The Word file includes the cover, letter, executive summary, and answers in TSI’s style. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08ffdc2010568309006b124428cab087d199b897f2abdcddf1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08ffdc2010568309006b124428cab087d199b897f2abdcddf1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22056,
+     "noCache": 3,
+     "cacheRead": 21924,
+     "cacheWrite": 129
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22056,
+     "input_tokens_details": {
+      "cache_write_tokens": 129,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 129
+      },
+      "cached_tokens": 21924
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22141
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08ffdc2010568309006b124427cbd487d19e0ef13bdbb7f9df",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

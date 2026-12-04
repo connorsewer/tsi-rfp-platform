@@ -1,0 +1,83 @@
+{
+ "key": "7678ca4dce24629392466a18196b15db",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01a93306120ded2d006b1246b4a29887d1b78b3084f1c3b7d9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01a93306120ded2d006b1246b4a29887d1b78b3084f1c3b7d9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01a93306120ded2d006b1246b4a29887d1b78b3084f1c3b7d9",
+   "delta": "On **Plan & assign**, check the tasks, milestones, and kick-off questions, then press **Confirm tier and plan**. You can do this before the plan is drafted. [[/rfps/⟨id:1⟩/plan]]\n\nUse the **Plan & assign** button below to go there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01a93306120ded2d006b1246b4a29887d1b78b3084f1c3b7d9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01a93306120ded2d006b1246b4a29887d1b78b3084f1c3b7d9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13191,
+     "noCache": 3,
+     "cacheRead": 12896,
+     "cacheWrite": 292
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13191,
+     "input_tokens_details": {
+      "cache_write_tokens": 292,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 292
+      },
+      "cached_tokens": 12896
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13275
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01a93306120ded2d006b1246b3d72887d1aa09ea873fa10f13",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

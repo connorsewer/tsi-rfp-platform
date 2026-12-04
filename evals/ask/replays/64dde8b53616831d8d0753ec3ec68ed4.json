@@ -1,0 +1,77 @@
+{
+ "key": "64dde8b53616831d8d0753ec3ec68ed4",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0036765cf6ae99e4006b124678d07087d19978aa052bda810f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0036765cf6ae99e4006b124678d07087d19978aa052bda810f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0036765cf6ae99e4006b124678d07087d19978aa052bda810f",
+   "delta": "Xena’s recovery-plan question is awaiting a reply and is due October 8. [[⟨id:12⟩]] You can follow up with her directly now, or copy a reminder when the question is due within a day. I found no record of a reminder copied yesterday. [[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0036765cf6ae99e4006b124678d07087d19978aa052bda810f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0036765cf6ae99e4006b124678d07087d19978aa052bda810f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20956,
+     "noCache": 3,
+     "cacheRead": 20574,
+     "cacheWrite": 379
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20956,
+     "input_tokens_details": {
+      "cache_write_tokens": 379,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 379
+      },
+      "cached_tokens": 20574
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21039
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0036765cf6ae99e4006b124677b69c87d18dac354143bb1dcc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

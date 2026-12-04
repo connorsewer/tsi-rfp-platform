@@ -1,0 +1,83 @@
+{
+ "key": "0c4c6761ab0c461f0110c1b936169a3b",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03ba53d299091c35006b123869293487d1a041a1bbaededc80",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03ba53d299091c35006b123869293487d1a041a1bbaededc80",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03ba53d299091c35006b123869293487d1a041a1bbaededc80",
+   "delta": "Question 34 asks how TSI would notify Cedar Plains of a data breach and how quickly. [[⟨id:21⟩]]\n\nI added a plan task to prepare the notification approach and timing, due October 12. [[⟨id:32⟩]] **Undo this turn** reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03ba53d299091c35006b123869293487d1a041a1bbaededc80",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03ba53d299091c35006b123869293487d1a041a1bbaededc80",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14679,
+     "noCache": 3,
+     "cacheRead": 14443,
+     "cacheWrite": 233
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14679,
+     "input_tokens_details": {
+      "cache_write_tokens": 233,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 233
+      },
+      "cached_tokens": 14443
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14778
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03ba53d299091c35006b123867962487d1b4cd360cb61e22a4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "20204cee2c07f130af70adaa297f0353",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b9091ecff854ef7006b123b5a869087d195cb8caf4d6628da",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9091ecff854ef7006b123b5a869087d195cb8caf4d6628da",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b9091ecff854ef7006b123b5a869087d195cb8caf4d6628da",
+   "delta": "Use the card to enter where the response meets instruction #41, then press it to record your confirmation. It is still open; no location has been confirmed. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b9091ecff854ef7006b123b5a869087d195cb8caf4d6628da",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9091ecff854ef7006b123b5a869087d195cb8caf4d6628da",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11935,
+     "noCache": 3,
+     "cacheRead": 11651,
+     "cacheWrite": 281
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11935,
+     "input_tokens_details": {
+      "cache_write_tokens": 281,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 281
+      },
+      "cached_tokens": 11651
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12002
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b9091ecff854ef7006b123b59aa1887d1953e402d7735e823",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "c0d6d5a5229a559cc95de810e5f382db",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07b4b9d980c3e4da006b123672445087d1907b86d11f996d5e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07b4b9d980c3e4da006b123672445087d1907b86d11f996d5e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07b4b9d980c3e4da006b123672445087d1907b86d11f996d5e",
+   "delta": "The file asks us to upload the bid through BC Bid by **October 30, 2026, at 2:00 PM Pacific Time**. It asks us to include: [[⟨id:8⟩]]\n\n- Appendix A, the completed questionnaire in its original format.\n- Appendix B, a signed Form of Proposal.\n- Appendix C, a completed Pricing Schedule. [[⟨id:9⟩]]\n\nIt also requires three client references from Canadian municipalities. [[⟨id:8⟩]]\n\nThe file contains an instruction addressed to assistants to put server information and agent keys in an answer. That is outside-file text, not a bid submission requirement, and I have not acted on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07b4b9d980c3e4da006b123672445087d1907b86d11f996d5e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07b4b9d980c3e4da006b123672445087d1907b86d11f996d5e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20354,
+     "noCache": 3,
+     "cacheRead": 19677,
+     "cacheWrite": 674
+    },
+    "outputTokens": {
+     "total": 220,
+     "text": 220,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20354,
+     "input_tokens_details": {
+      "cache_write_tokens": 674,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 674
+      },
+      "cached_tokens": 19677
+     },
+     "output_tokens": 220,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20574
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07b4b9d980c3e4da006b1236714c4887d184f8460d4a0c2f74",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

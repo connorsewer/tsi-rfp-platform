@@ -1,0 +1,77 @@
+{
+ "key": "0f592fc5986bd73bde4fd691160453b2",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d7cd6cb1db3308f006b123a540e7c87d18c3a4041329ad281",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d7cd6cb1db3308f006b123a540e7c87d18c3a4041329ad281",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d7cd6cb1db3308f006b123a540e7c87d18c3a4041329ad281",
+   "delta": "Deleted the **Average speed to answer** fact. Undo this turn reverses the deletion."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d7cd6cb1db3308f006b123a540e7c87d18c3a4041329ad281",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d7cd6cb1db3308f006b123a540e7c87d18c3a4041329ad281",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14938,
+     "noCache": 3,
+     "cacheRead": 14703,
+     "cacheWrite": 232
+    },
+    "outputTokens": {
+     "total": 22,
+     "text": 22,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14938,
+     "input_tokens_details": {
+      "cache_write_tokens": 232,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 232
+      },
+      "cached_tokens": 14703
+     },
+     "output_tokens": 22,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14960
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d7cd6cb1db3308f006b123a5331ac87d1be73d0d7fb704bc7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

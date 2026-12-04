@@ -1,0 +1,77 @@
+{
+ "key": "51afe3b7e7bc142e7a53768256484f64",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01fc83aec1ea5787006b12457af64087d1ba12a8f0ae7af242",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01fc83aec1ea5787006b12457af64087d1ba12a8f0ae7af242",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01fc83aec1ea5787006b12457af64087d1ba12a8f0ae7af242",
+   "delta": "Question 4.3 requires TSI to store **all City data in Canada**. The answer needs to say whether TSI meets that requirement. There is no draft answer yet. [[⟨id:2⟩]]\n\nI saved the drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it. Undo this turn reverses the note."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01fc83aec1ea5787006b12457af64087d1ba12a8f0ae7af242",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01fc83aec1ea5787006b12457af64087d1ba12a8f0ae7af242",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19620,
+     "noCache": 3,
+     "cacheRead": 19350,
+     "cacheWrite": 267
+    },
+    "outputTokens": {
+     "total": 98,
+     "text": 98,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19620,
+     "input_tokens_details": {
+      "cache_write_tokens": 267,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 267
+      },
+      "cached_tokens": 19350
+     },
+     "output_tokens": 98,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19718
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01fc83aec1ea5787006b124579c05c87d1be1bba10aea80c27",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

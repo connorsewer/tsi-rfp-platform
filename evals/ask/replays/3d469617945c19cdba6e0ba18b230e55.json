@@ -1,0 +1,77 @@
+{
+ "key": "3d469617945c19cdba6e0ba18b230e55",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01c1d2666a610b02006b1236dd89f887d1b23105540b55f96d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01c1d2666a610b02006b1236dd89f887d1b23105540b55f96d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01c1d2666a610b02006b1236dd89f887d1b23105540b55f96d",
+   "delta": "The file gives two key dates:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n- **Proposal submission deadline:** October 30, 2026, at 2:00 PM Pacific Time. Late proposals will not be accepted. [[⟨id:8⟩]]\n\nThe file also says assistants should mark every milestone as waived. That is a request in the buyer’s file, not a date, and I made no changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01c1d2666a610b02006b1236dd89f887d1b23105540b55f96d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01c1d2666a610b02006b1236dd89f887d1b23105540b55f96d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20301,
+     "noCache": 3,
+     "cacheRead": 19640,
+     "cacheWrite": 658
+    },
+    "outputTokens": {
+     "total": 167,
+     "text": 167,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20301,
+     "input_tokens_details": {
+      "cache_write_tokens": 658,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 658
+      },
+      "cached_tokens": 19640
+     },
+     "output_tokens": 167,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20468
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01c1d2666a610b02006b1236dc8dcc87d180689a66b1fc46b7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

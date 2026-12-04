@@ -1,0 +1,83 @@
+{
+ "key": "6d3bf903a987632e908df53355c2fc64",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_d7cd69c6942f435095fa547a64ee8680",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_d7cd69c6942f435095fa547a64ee8680",
+   "delta": "{\"words\":\"assign library cleanup list saved view to another person Joanna writer permissions\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_d7cd69c6942f435095fa547a64ee8680"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_d7cd69c6942f435095fa547a64ee8680",
+   "toolName": "app_help",
+   "input": "{\"words\":\"assign library cleanup list saved view to another person Joanna writer permissions\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_03ddc49a073eb22a006b1238eccdf487d1999ff35a8a1473d9"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16075,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 16072
+    },
+    "outputTokens": {
+     "total": 29,
+     "text": 29,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16075,
+     "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 16072,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 16072,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 29,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16104
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03ddc49a073eb22a006b1238ec634c87d1b917d277fe92cd98",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

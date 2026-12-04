@@ -1,0 +1,77 @@
+{
+ "key": "f0990442a9780c0b110a63c8c35647d8",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03311ad1fa322ec7006b123d4de49887d19f6e94921e26d85a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03311ad1fa322ec7006b123d4de49887d19f6e94921e26d85a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03311ad1fa322ec7006b123d4de49887d19f6e94921e26d85a",
+   "delta": "The proposed change to #12 already includes the six-year return rule, no cost to the client, and the $500 late-return payment. It is still waiting, so the answer has not changed. [[⟨id:27⟩]]\n\nYou can read it beside the answer on **Proposed changes**, then select **Accept and resolve** if the wording is right. [[/rfps/⟨id:1⟩/drafting/changes]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03311ad1fa322ec7006b123d4de49887d19f6e94921e26d85a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03311ad1fa322ec7006b123d4de49887d19f6e94921e26d85a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27947,
+     "noCache": 3,
+     "cacheRead": 27761,
+     "cacheWrite": 183
+    },
+    "outputTokens": {
+     "total": 130,
+     "text": 130,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27947,
+     "input_tokens_details": {
+      "cache_write_tokens": 183,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 183
+      },
+      "cached_tokens": 27761
+     },
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28077
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03311ad1fa322ec7006b123d4ca89c87d18aa30cd00c3f7e83",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

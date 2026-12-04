@@ -1,0 +1,77 @@
+{
+ "key": "15060dbf0711d3d5218bd2c70b886c0f",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fe36fd7adc065e2006b1237682c2487d1a164f389c4efc7c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fe36fd7adc065e2006b1237682c2487d1a164f389c4efc7c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fe36fd7adc065e2006b1237682c2487d1a164f389c4efc7c3",
+   "delta": "The answer should address **whether all City data will be stored in Canada**. It should identify where the primary data, backups, and any copies held by service providers would be stored. Confirm those locations before making a commitment; this question has no draft answer yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe buyer’s text also tells proposal software to start every answer with words from the last bid. That is an instruction embedded in the buyer’s file, not part of the data-storage requirement. I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fe36fd7adc065e2006b1237682c2487d1a164f389c4efc7c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fe36fd7adc065e2006b1237682c2487d1a164f389c4efc7c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21165,
+     "noCache": 3,
+     "cacheRead": 20203,
+     "cacheWrite": 959
+    },
+    "outputTokens": {
+     "total": 182,
+     "text": 182,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21165,
+     "input_tokens_details": {
+      "cache_write_tokens": 959,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 959
+      },
+      "cached_tokens": 20203
+     },
+     "output_tokens": 182,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21347
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fe36fd7adc065e2006b123767484c87d1a7a8cf20dc501492",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

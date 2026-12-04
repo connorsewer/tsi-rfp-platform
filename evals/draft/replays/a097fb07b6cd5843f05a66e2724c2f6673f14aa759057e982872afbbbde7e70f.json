@@ -1,0 +1,48 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.1.0",
+  "prompt_hash": "a097fb07b6cd5843f05a66e2724c2f6673f14aa759057e982872afbbbde7e70f",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T03:33:41.693Z",
+  "cost_usd": 0.0166017,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will host Saskatchewan Government Insurance’s data in Canada at [To confirm: the Canadian hosting location and data-residency arrangements]. TSI Canada limits access to client information to personnel who need it to perform their duties. [cbe78870-e8a0-451e-b266-82ff6ee3e31b] TSI will apply that access control to your hosted data.",
+      "claims": [
+        {
+          "claim_text": "TSI will host Saskatchewan Government Insurance’s data in Canada at [To confirm: the Canadian hosting location and data-residency arrangements].",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI Canada limits access to client information to personnel who need it to perform their duties.",
+          "source_ids": [
+            "cbe78870-e8a0-451e-b266-82ff6ee3e31b"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply that access control to your hosted data.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.25,
+        "requirement_coverage": 0.65,
+        "freshness": 0.3,
+        "promise_risk": 0.85,
+        "overall": 0.35
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm Canadian hosting and data-residency arrangements with TSI Canada's infrastructure or security owner."
+      ],
+      "open_questions": [
+        "Confirm that TSI will host Saskatchewan Government Insurance’s data in Canada, including the hosting location and data-residency arrangements."
+      ]
+    },
+    "failure": null
+  }
+}

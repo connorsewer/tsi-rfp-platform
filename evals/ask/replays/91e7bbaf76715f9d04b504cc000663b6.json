@@ -1,0 +1,77 @@
+{
+ "key": "91e7bbaf76715f9d04b504cc000663b6",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ceef72ed9cc58dc006b124475434887d1917c8350dab29a70",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ceef72ed9cc58dc006b124475434887d1917c8350dab29a70",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ceef72ed9cc58dc006b124475434887d1917c8350dab29a70",
+   "delta": "Harborview Water District has not been added again. The CRM connection is not set up, so a sync cannot run. [[/settings/crm]]\n\nOnce the connection is set up, use **Sync now**, then **Add it again** beside the deleted record. The next sync will create a new RFP; the deleted RFP’s work will not return. [[/settings/crm]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ceef72ed9cc58dc006b124475434887d1917c8350dab29a70",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ceef72ed9cc58dc006b124475434887d1917c8350dab29a70",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9081,
+     "noCache": 3,
+     "cacheRead": 8914,
+     "cacheWrite": 164
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9081,
+     "input_tokens_details": {
+      "cache_write_tokens": 164,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 164
+      },
+      "cached_tokens": 8914
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9165
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ceef72ed9cc58dc006b124474909c87d1a929ebe5c013a321",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

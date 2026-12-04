@@ -1,0 +1,77 @@
+{
+ "key": "3e07cac88a8ca84aaa14106f9b6d68c3",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_070347c3e947daed006b1243b4336487d1ae975bf83ba8eff3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_070347c3e947daed006b1243b4336487d1ae975bf83ba8eff3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_070347c3e947daed006b1243b4336487d1ae975bf83ba8eff3",
+   "delta": "I drafted a question to Xena Patel asking how quickly TSI must notify Cedar Plains after discovering a data breach. It is waiting on Review for a person to approve sending it. [[⟨id:13⟩]][[/rfps/⟨id:1⟩/review]]\n\nUndo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_070347c3e947daed006b1243b4336487d1ae975bf83ba8eff3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_070347c3e947daed006b1243b4336487d1ae975bf83ba8eff3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21369,
+     "noCache": 3,
+     "cacheRead": 20979,
+     "cacheWrite": 387
+    },
+    "outputTokens": {
+     "total": 108,
+     "text": 108,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21369,
+     "input_tokens_details": {
+      "cache_write_tokens": 387,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 387
+      },
+      "cached_tokens": 20979
+     },
+     "output_tokens": 108,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21477
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_070347c3e947daed006b1243b22d8c87d1a227543e1baff84a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

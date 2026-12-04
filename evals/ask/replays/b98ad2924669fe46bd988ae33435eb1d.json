@@ -1,0 +1,77 @@
+{
+ "key": "b98ad2924669fe46bd988ae33435eb1d",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d524906ebf4f13a006b123bfed82487d1b1ef9719ccdbd2d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d524906ebf4f13a006b123bfed82487d1b1ef9719ccdbd2d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d524906ebf4f13a006b123bfed82487d1b1ef9719ccdbd2d0",
+   "delta": "Decide the waiting change for #12 on **Proposed changes** first. Its proposed words do not include the six-year return or $500 payment terms. After you decide it, ask me again to revise #12 using your confirmation. [[⟨id:27⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d524906ebf4f13a006b123bfed82487d1b1ef9719ccdbd2d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d524906ebf4f13a006b123bfed82487d1b1ef9719ccdbd2d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28087,
+     "noCache": 3,
+     "cacheRead": 27878,
+     "cacheWrite": 206
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28087,
+     "input_tokens_details": {
+      "cache_write_tokens": 206,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 206
+      },
+      "cached_tokens": 27878
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28162
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d524906ebf4f13a006b123bfde9b487d19fc30264d8ebab29",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

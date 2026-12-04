@@ -1,0 +1,77 @@
+{
+ "key": "8f12c5ae1bfed9b17ffb08c971c41b16",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b736b1ffec0d45f006b123eaae78887d1ac6bc93fc8856f59",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b736b1ffec0d45f006b123eaae78887d1ac6bc93fc8856f59",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b736b1ffec0d45f006b123eaae78887d1ac6bc93fc8856f59",
+   "delta": "Yes. **Service and solution** fits an answer about payment plans, and **HCRCM** fits its focus on patients and financial assistance. I would keep both tags. The entry is still imported and unreviewed, so this is a judgment about the tags, not an approval of its wording. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b736b1ffec0d45f006b123eaae78887d1ac6bc93fc8856f59",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b736b1ffec0d45f006b123eaae78887d1ac6bc93fc8856f59",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16891,
+     "noCache": 3,
+     "cacheRead": 10412,
+     "cacheWrite": 6476
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 91,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16891,
+     "input_tokens_details": {
+      "cache_write_tokens": 6476,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 6476
+      },
+      "cached_tokens": 10412
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16982
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b736b1ffec0d45f006b123eaa019887d1a14cd274c624c36f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

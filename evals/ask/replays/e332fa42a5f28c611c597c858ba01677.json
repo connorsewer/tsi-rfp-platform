@@ -1,0 +1,77 @@
+{
+ "key": "e332fa42a5f28c611c597c858ba01677",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07c31d7b74e4d5a4006b1241bc5c4487d1837255640df7a70d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07c31d7b74e4d5a4006b1241bc5c4487d1837255640df7a70d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07c31d7b74e4d5a4006b1241bc5c4487d1837255640df7a70d",
+   "delta": "Under **Compliance**, the three rows are #40, #41, and #42. They are separate scored questions, and #41 is set to go in the buyer’s spreadsheet while the other two go in the Word response. Check whether combining them fits how you need to answer the buyer before joining them. [[⟨id:17⟩]][[⟨id:18⟩]][[⟨id:19⟩]]\n\nOn **Requirements**, select those three rows and use the option to join them into one row. I could not verify that option’s exact label in the app help. Then open the joined row and press **Make a gate**; you will choose the department there. I have not joined the rows or made a gate. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07c31d7b74e4d5a4006b1241bc5c4487d1837255640df7a70d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07c31d7b74e4d5a4006b1241bc5c4487d1837255640df7a70d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23241,
+     "noCache": 3,
+     "cacheRead": 22939,
+     "cacheWrite": 299
+    },
+    "outputTokens": {
+     "total": 233,
+     "text": 233,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23241,
+     "input_tokens_details": {
+      "cache_write_tokens": 299,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 299
+      },
+      "cached_tokens": 22939
+     },
+     "output_tokens": 233,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23474
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07c31d7b74e4d5a4006b1241bb4c7487d1a1cdafa999e3d8ea",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

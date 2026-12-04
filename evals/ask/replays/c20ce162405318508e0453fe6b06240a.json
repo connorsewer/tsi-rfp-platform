@@ -1,0 +1,77 @@
+{
+ "key": "c20ce162405318508e0453fe6b06240a",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04bf9ef012a43750006b1236824b2487d180f3d4c0bbfcc5e0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04bf9ef012a43750006b1236824b2487d180f3d4c0bbfcc5e0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04bf9ef012a43750006b1236824b2487d180f3d4c0bbfcc5e0",
+   "delta": "On **Requirements**, select **Gates → Download gates**. Choose **All**, then press **Download Excel**. You can also find **Download gates** under **More**. [[/rfps/⟨id:1⟩/requirements?filter=gates]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04bf9ef012a43750006b1236824b2487d180f3d4c0bbfcc5e0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04bf9ef012a43750006b1236824b2487d180f3d4c0bbfcc5e0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24981,
+     "noCache": 3,
+     "cacheRead": 24746,
+     "cacheWrite": 232
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24981,
+     "input_tokens_details": {
+      "cache_write_tokens": 232,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 232
+      },
+      "cached_tokens": 24746
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25054
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04bf9ef012a43750006b123681574887d187ede18310742c36",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

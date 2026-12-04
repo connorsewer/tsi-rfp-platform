@@ -1,0 +1,77 @@
+{
+ "key": "6809494fbab2557338cc14bb8d822783",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0eb08b6cbe59fc3d006b12370b313c87d191ceee8398bbb989",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eb08b6cbe59fc3d006b12370b313c87d191ceee8398bbb989",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0eb08b6cbe59fc3d006b12370b313c87d191ceee8398bbb989",
+   "delta": "I drafted a question asking how hosted system availability is calculated, what period it covers, and whether anything is excluded. It is waiting on Review for you to approve sending it to Xena Patel. [[⟨id:28⟩]]\n\nUndo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0eb08b6cbe59fc3d006b12370b313c87d191ceee8398bbb989",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eb08b6cbe59fc3d006b12370b313c87d191ceee8398bbb989",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21812,
+     "noCache": 3,
+     "cacheRead": 21442,
+     "cacheWrite": 367
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21812,
+     "input_tokens_details": {
+      "cache_write_tokens": 367,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 367
+      },
+      "cached_tokens": 21442
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21887
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eb08b6cbe59fc3d006b12370a206887d1aa74b03ab0501e20",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

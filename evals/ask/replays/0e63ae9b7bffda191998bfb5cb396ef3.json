@@ -1,0 +1,77 @@
+{
+ "key": "0e63ae9b7bffda191998bfb5cb396ef3",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_021c4ad9d18a6926006b1239d0c84887d1a5a7b9fb79610320",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_021c4ad9d18a6926006b1239d0c84887d1a5a7b9fb79610320",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_021c4ad9d18a6926006b1239d0c84887d1a5a7b9fb79610320",
+   "delta": "Finance has no open items, so there is no reminder to copy. You can copy one when Finance has open items. [[/people/departments/⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_021c4ad9d18a6926006b1239d0c84887d1a5a7b9fb79610320",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_021c4ad9d18a6926006b1239d0c84887d1a5a7b9fb79610320",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11435,
+     "noCache": 3,
+     "cacheRead": 11183,
+     "cacheWrite": 249
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11435,
+     "input_tokens_details": {
+      "cache_write_tokens": 249,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 249
+      },
+      "cached_tokens": 11183
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11498
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_021c4ad9d18a6926006b1239d004d087d1a5c21ea435bf8d6e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.1.0",
+  "prompt_hash": "6b601c85b4cccbe7411e2fda8d3bc1d007a80ebb05a6fe13fc34a77165e973bd",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T03:35:12.859Z",
+  "cost_usd": 0.0133792,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will charge a percentage of the amount collected for each of Saskatchewan Government Insurance’s collection placement categories, as set out below. TSI charges a contingency fee on collected amounts, with no fee on accounts that do not pay. [eval-s2-154-contingency-fees] TSI works accounts transferred from a current collection agency as secondary placements. [eval-s2-154-contingency-fees]\n\n| Primary placements: |  |\n| Secondary placements: |  |\n| Accounts transferred from the current agency: |  |\n| Legal and garnishment: |  |",
+      "claims": [
+        {
+          "claim_text": "TSI will charge a percentage of the amount collected for each of Saskatchewan Government Insurance’s collection placement categories, as set out below.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI charges a contingency fee on collected amounts, with no fee on accounts that do not pay.",
+          "source_ids": [
+            "eval-s2-154-contingency-fees"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI works accounts transferred from a current collection agency as secondary placements.",
+          "source_ids": [
+            "eval-s2-154-contingency-fees"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.75,
+        "requirement_coverage": 0.3,
+        "freshness": 0.5,
+        "promise_risk": 0.3,
+        "overall": 0.45
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Pricing owner to complete the four percentage cells."
+      ],
+      "open_questions": [
+        "What percentage of the amount collected will TSI charge for primary placements?",
+        "What percentage of the amount collected will TSI charge for secondary placements?",
+        "What percentage of the amount collected will TSI charge for accounts transferred from the current agency?",
+        "What percentage of the amount collected will TSI charge for legal and garnishment?"
+      ]
+    },
+    "failure": null
+  }
+}

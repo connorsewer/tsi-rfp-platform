@@ -1,0 +1,77 @@
+{
+ "key": "fcf5b4793ef7479b64dce5b6fd52b9e4",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0609b1fe0f287139006b1245dfb05487d18e1cb8ffc6056eb9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0609b1fe0f287139006b1245dfb05487d18e1cb8ffc6056eb9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0609b1fe0f287139006b1245dfb05487d18e1cb8ffc6056eb9",
+   "delta": "Press the card to send the SOC 2 Type II report entry to Xena Patel for review. [[⟨id:1⟩]][[⟨id:4⟩]] In the card’s reason field, write: “The audit period looks out of date.” Nothing has been sent yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0609b1fe0f287139006b1245dfb05487d18e1cb8ffc6056eb9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0609b1fe0f287139006b1245dfb05487d18e1cb8ffc6056eb9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11896,
+     "noCache": 3,
+     "cacheRead": 11650,
+     "cacheWrite": 243
+    },
+    "outputTokens": {
+     "total": 94,
+     "text": 94,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11896,
+     "input_tokens_details": {
+      "cache_write_tokens": 243,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 243
+      },
+      "cached_tokens": 11650
+     },
+     "output_tokens": 94,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11990
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0609b1fe0f287139006b1245ded7dc87d19190bc7121417936",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

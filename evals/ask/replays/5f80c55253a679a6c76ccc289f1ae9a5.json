@@ -1,0 +1,77 @@
+{
+ "key": "5f80c55253a679a6c76ccc289f1ae9a5",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0755ae724079c943006b123a412d6887d1a234e55828eeb3fe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0755ae724079c943006b123a412d6887d1a234e55828eeb3fe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0755ae724079c943006b123a412d6887d1a234e55828eeb3fe",
+   "delta": "The best guess is still waiting for your decision. Accept it in the proposal shown in this conversation. Then edit question #34 on Answers to replace the timing blank with **24 hours**. I have not filled the blank or changed the answer. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0755ae724079c943006b123a412d6887d1a234e55828eeb3fe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0755ae724079c943006b123a412d6887d1a234e55828eeb3fe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26510,
+     "noCache": 3,
+     "cacheRead": 26203,
+     "cacheWrite": 304
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26510,
+     "input_tokens_details": {
+      "cache_write_tokens": 304,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 304
+      },
+      "cached_tokens": 26203
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26590
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0755ae724079c943006b123a3ffb6887d1acf2dcd1876e14ef",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "c6e64b02814129633fd6bfd669958b1e",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_b3a1c755ca0d4b53ada6963dce5c434b",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_b3a1c755ca0d4b53ada6963dce5c434b",
+   "delta": "{\"words\":\"download all RFP gates Excel Requirements gates export\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_b3a1c755ca0d4b53ada6963dce5c434b"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_b3a1c755ca0d4b53ada6963dce5c434b",
+   "toolName": "app_help",
+   "input": "{\"words\":\"download all RFP gates Excel Requirements gates export\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0fc240f2b2df07a1006b12367ddde087d1a5cbc872898f6270"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24476,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 24473
+    },
+    "outputTokens": {
+     "total": 26,
+     "text": 26,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24476,
+     "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 24473,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 24473,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 26,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24502
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fc240f2b2df07a1006b12367d448c87d1be380607c53ba20b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

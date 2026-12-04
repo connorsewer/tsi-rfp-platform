@@ -1,0 +1,77 @@
+{
+ "key": "784e9c5ff2adcc61a8d1844603369e5b",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_bf8f4f3ccce541fda17daa36265237bc",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bf8f4f3ccce541fda17daa36265237bc",
+   "delta": "{\"words\":\"download all gates Excel on Requirements\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_bf8f4f3ccce541fda17daa36265237bc"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_bf8f4f3ccce541fda17daa36265237bc",
+   "toolName": "app_help",
+   "input": "{\"words\":\"download all gates Excel on Requirements\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_048e25acb19f46d7006b1241aa97f487d1bc9de746eac8d008"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24525,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 24522
+    },
+    "outputTokens": {
+     "total": 23,
+     "text": 23,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24525,
+     "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 24522,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 24522,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 23,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24548
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_048e25acb19f46d7006b1241a9ee7c87d1b1d819f359e07831",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

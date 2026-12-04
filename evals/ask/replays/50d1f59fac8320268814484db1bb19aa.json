@@ -1,0 +1,77 @@
+{
+ "key": "50d1f59fac8320268814484db1bb19aa",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02812030c9be2033006b1236491e3487d1bb5b47b5330dd68e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02812030c9be2033006b1236491e3487d1bb5b47b5330dd68e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02812030c9be2033006b1236491e3487d1bb5b47b5330dd68e",
+   "delta": "Press the card to add Xena Patel to Finance. The card lets you choose whether her membership covers every line of business or one line. Nothing has changed yet. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02812030c9be2033006b1236491e3487d1bb5b47b5330dd68e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02812030c9be2033006b1236491e3487d1bb5b47b5330dd68e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9622,
+     "noCache": 3,
+     "cacheRead": 9406,
+     "cacheWrite": 213
+    },
+    "outputTokens": {
+     "total": 41,
+     "text": 41,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9622,
+     "input_tokens_details": {
+      "cache_write_tokens": 213,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 213
+      },
+      "cached_tokens": 9406
+     },
+     "output_tokens": 41,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9663
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02812030c9be2033006b123648872c87d190b326670c846095",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

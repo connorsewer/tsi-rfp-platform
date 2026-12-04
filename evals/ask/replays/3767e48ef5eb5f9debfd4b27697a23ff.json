@@ -1,0 +1,77 @@
+{
+ "key": "3767e48ef5eb5f9debfd4b27697a23ff",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0eba250eeb9027d7006b1241c2ef1887d18928317ed680c480",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eba250eeb9027d7006b1241c2ef1887d18928317ed680c480",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0eba250eeb9027d7006b1241c2ef1887d18928317ed680c480",
+   "delta": "**Confirm checks** opens one form. You can fill in only the items you have dealt with and leave the others empty, but **Record Triage checks** saves the form as one record, not as three separate confirmations. [[/rfps/⟨id:1⟩/package]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0eba250eeb9027d7006b1241c2ef1887d18928317ed680c480",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eba250eeb9027d7006b1241c2ef1887d18928317ed680c480",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12051,
+     "noCache": 3,
+     "cacheRead": 11856,
+     "cacheWrite": 192
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12051,
+     "input_tokens_details": {
+      "cache_write_tokens": 192,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 192
+      },
+      "cached_tokens": 11856
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12133
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eba250eeb9027d7006b1241c222c087d18e17b625ba97c985",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

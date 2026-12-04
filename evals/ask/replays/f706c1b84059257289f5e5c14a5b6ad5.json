@@ -1,0 +1,77 @@
+{
+ "key": "f706c1b84059257289f5e5c14a5b6ad5",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c900677749819ce006b124634cd8487d1bb34020381434656",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c900677749819ce006b124634cd8487d1bb34020381434656",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c900677749819ce006b124634cd8487d1bb34020381434656",
+   "delta": "You need to submit this RFP to Cedar Plains yourself. The Checklist shows three blocking items: 16 questions are not done, Final QA is not signed off, and the required forms and exhibits have not been confirmed. No files have been exported. [[/rfps/⟨id:1⟩/submission]]\n\nOnce those items are cleared, you can authorize the submission and record the receipt on Checklist. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c900677749819ce006b124634cd8487d1bb34020381434656",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c900677749819ce006b124634cd8487d1bb34020381434656",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22228,
+     "noCache": 3,
+     "cacheRead": 21920,
+     "cacheWrite": 305
+    },
+    "outputTokens": {
+     "total": 140,
+     "text": 140,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22228,
+     "input_tokens_details": {
+      "cache_write_tokens": 305,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 305
+      },
+      "cached_tokens": 21920
+     },
+     "output_tokens": 140,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22368
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c900677749819ce006b124633ab9887d1a8818dedaef3e045",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

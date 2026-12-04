@@ -1,0 +1,83 @@
+{
+ "key": "5efc00378ed8f8a6c2c850b7f3276106",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b459447c7c9cc6c006b12389e14a887d18c6cb01cf1b30073",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b459447c7c9cc6c006b12389e14a887d18c6cb01cf1b30073",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b459447c7c9cc6c006b12389e14a887d18c6cb01cf1b30073",
+   "delta": "The questions table is saved under **Mine** on your Insights. Undo this turn reverses that change. [[/insights]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b459447c7c9cc6c006b12389e14a887d18c6cb01cf1b30073",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b459447c7c9cc6c006b12389e14a887d18c6cb01cf1b30073",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27247,
+     "noCache": 3,
+     "cacheRead": 27063,
+     "cacheWrite": 181
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27247,
+     "input_tokens_details": {
+      "cache_write_tokens": 181,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 181
+      },
+      "cached_tokens": 27063
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27277
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b459447c7c9cc6c006b12389d158087d182e70c5d4c46fcb8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

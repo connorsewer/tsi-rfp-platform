@@ -1,0 +1,43 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.1.0",
+  "prompt_hash": "1bd0d26247628706a7b088d806cdf8c5b55609fd69ac1befa2d422736e3a069e",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T03:34:59.330Z",
+  "cost_usd": 0.0178042,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI has no currently held information security certifications listed and, accordingly, no certifying bodies to list. TSI maintains PCI compliance at Merchant Level 1 and Service Level 1 and holds a SOC 2 Type 2 report assessed by A-Lign; the report is not a certification. [a34f2156-24b3-4006-885a-b6cbd0347b64]",
+      "claims": [
+        {
+          "claim_text": "TSI has no currently held information security certifications listed and, accordingly, no certifying bodies to list.",
+          "source_ids": [],
+          "support_class": "approved_internal"
+        },
+        {
+          "claim_text": "TSI maintains PCI compliance at Merchant Level 1 and Service Level 1 and holds a SOC 2 Type 2 report assessed by A-Lign; the report is not a certification.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.7,
+        "requirement_coverage": 0.9,
+        "freshness": 0.4,
+        "promise_risk": 0.2,
+        "overall": 0.7
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Information security review of the historical CoalFire Systems certification reference."
+      ],
+      "open_questions": [
+        "Confirm whether the CoalFire Systems certification referenced in historical material is a currently held information security certification and, if so, its formal name and certifying body."
+      ]
+    },
+    "failure": null
+  }
+}

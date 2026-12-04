@@ -1,0 +1,77 @@
+{
+ "key": "f32be372e005c1ee6147ffd76849e68d",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_030bf3fa4ef7bab1006b123b0444f887d1bb7bd9e486a8d65f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_030bf3fa4ef7bab1006b123b0444f887d1bb7bd9e486a8d65f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_030bf3fa4ef7bab1006b123b0444f887d1bb7bd9e486a8d65f",
+   "delta": "No recheck link was made or sent to Neil Carter. The Library lists no entries owned by Neil and no rechecks due within 30 days. [[/content]] Check the entries’ owners and recheck dates, then ask me again when Neil has entries due."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_030bf3fa4ef7bab1006b123b0444f887d1bb7bd9e486a8d65f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_030bf3fa4ef7bab1006b123b0444f887d1bb7bd9e486a8d65f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 37925,
+     "noCache": 3,
+     "cacheRead": 37584,
+     "cacheWrite": 338
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 37925,
+     "input_tokens_details": {
+      "cache_write_tokens": 338,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 338
+      },
+      "cached_tokens": 37584
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 37983
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_030bf3fa4ef7bab1006b123b0353b087d1bb3de308f717ad3c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

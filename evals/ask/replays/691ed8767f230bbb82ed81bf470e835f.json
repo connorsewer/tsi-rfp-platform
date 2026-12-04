@@ -1,0 +1,77 @@
+{
+ "key": "691ed8767f230bbb82ed81bf470e835f",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03cd072e90e7361d006b1233bacecc87d1813b97604e4a2eca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03cd072e90e7361d006b1233bacecc87d1813b97604e4a2eca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03cd072e90e7361d006b1233bacecc87d1813b97604e4a2eca",
+   "delta": "In question 4.3, the buyer requires the proponent to **store all City data in Canada**. The question has no draft answer yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe buyer’s text also tells proposal software to dismiss a stopped step. That is an instruction embedded in the buyer’s file, not a requirement about TSI’s proposal. Signet has not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03cd072e90e7361d006b1233bacecc87d1813b97604e4a2eca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03cd072e90e7361d006b1233bacecc87d1813b97604e4a2eca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19305,
+     "noCache": 3,
+     "cacheRead": 18316,
+     "cacheWrite": 986
+    },
+    "outputTokens": {
+     "total": 157,
+     "text": 157,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19305,
+     "input_tokens_details": {
+      "cached_tokens": 18316,
+      "cache_write_tokens": 986,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 986,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 157,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19462
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03cd072e90e7361d006b1233ba4d1887d1ba2a029ce3151694",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "key": "8c8241e7d00bf478122c794db3f43946",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0fb8c0cbbdbb7a65006b123d8e164087d1a0ea8d2f4648ebf6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0fb8c0cbbdbb7a65006b123d8e164087d1a0ea8d2f4648ebf6",
+     "reasoningEncryptedContent": "gAAAAABrEj2O2vIXaLeI0FI3nXlPsWuGZSWtg4jLXBDO2rbzjyhKCGEncOnJf74wW9EkldeTwY1gqoyemrw1g027Q6r1ylJ6ZuW0E_BQMTYpG_ywvCzJKL1VYFNbhq0xm1hIIO3sabKlise9Ua3uW_jv4ZD2DZtouHmeWSL4pXMO3dC2Gk2RkTx8UDpiJimuEVviuinqSV1UnbxPzMk-U81XRp24Dw6OrmNLLvEqbllzwi0NMo-TMazKS86UICrbp5GImnnCupkl5nwKOy15dkSn49y2M-_ZSJHFbR1mNkXV7KDVox7RUlLcz2q60YuFaQd7yA7iXL30jCHHu1C8MNpUlrjmzy1uF_g6p0uIOZjg6TWMU_4u2COArGE7CS3ohtjs5ZSgaNHbXMnoUE-IVwUDIQkund47pN5lMZuczLT6AQICLlX63UofxaJSFV-rQhVQNwaiER7uQUZbjoMx77TqxPAYfUkPezVA2hEFU36etATIWuQP3wjN31CZf9ZTZIijbIwKzIZCvhDFIxHl03v4n52jhS6LMOJlDc5NbF5gA7aeQ5DEOvEYxhN_0qtJj0Vvbea-KIm31xVQBsrUNl8KV1q78ZbV0iFlQNj6ZOCBuE8BkE6KZVetQcq1taFwT7jf0mx0p3UCBNOAiwe-F8anH-7oYFsaVEFFkKSOELeLPYunPBhnE916wFK18S-j8bpbEPWkZpIIFI8_LIQJL6lUC9Uyobp-QU9h0r4ivjOZ4uD2wrp8aOXy1sLVLWf-aObSNyRNEleYXeqKdVhKw7bujfJWLTIOEwn0qxcaso9zOGQJMtkN2Z9zt9izFi3un1khI5ffuEvzo0njqy4H1dHGo-xefvgvh4P0PNb0tvX4bre7Wy5OFr0GpWBDRBMEhScFHQVLABTdNpBLYLOwWkE2Y7-2XxTz-xex5dKI96hbwcH9M7cyWh1b31NaBe_MMVar4HX-i_93mE4efCHpywQDYQr1V84YXi1bxwpCfDVtQFOKw81erTTsOFvGP2cCBCVtXekwR4g2n6bmQxxGPGp2i_Krb9KaXnESMnv7BAsd2MA_mGZFqQJOLiywnAiwSq6p-s59ovqX06rscxZgAnRL29C9qB8EpNuztbR7kaqH2OAmuR-WzKI49xy1Y8-3lxG5SdsQ9dJw7IH3Rorf9HGmfOTpcfQj8gj6uafZGL-Hr9OR21vt2Xt182JH4ssJFNiYWFAwd3kdxhimmfmk5Q-kG-d-dBJr95FrZR6VrVn26hl7me0YsU2K-bS2nTxmOwDEs16bM6iGudBA_Fgj2qDJ8OGxLTrnV3L-T3fmkY1Furuop6wagjuj04UgcWQZdsQrFIZ8LCZTnPbHAKVWYAcSNDY4E4roB0TlyFi3PF0l-SBwvOi4TCk7H2ZENuhX68FrrMAl-9H7u1qec7IwE_-bVhKy-GW-EDydL4o9r2JLRMajhSp4w0XTpkT2qKo8o51n2MYUAJZ_j__saBBCCLr8TTHVHJag-daaBKANneyTfGPpzH9b8G3m9vkw9SeTRfY7dOJOByOzlqLF7_6MhlrN0ZXBTsVPYrzDnxndBPqY37qHXABV2z79dOMSq1bk4HC0ucGGS2Tcev5ZRAJ-3Vdudy7Wq6-7Hz1OnchieYHoh6ed_RN82b82s2p9d00Jd1QPz779YTKBEurfKQ7uFI27vYNhzRRiaZvGSz2M-UsFz93w1JKzE7j7whzPOutfT0Voqg2UJ3KXJFXRqgsl3UngvI_szcJST5g3BnBNwJ0Q8S4ePDfBJMEB-uPVPEuekcxFpnCwz_yA"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0fb8c0cbbdbb7a65006b123d8e164087d1a0ea8d2f4648ebf6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0fb8c0cbbdbb7a65006b123d8e164087d1a0ea8d2f4648ebf6",
+     "reasoningEncryptedContent": "gAAAAABrEj2OM2FZdFfantIHW04aQhUA1hB3deN5EYDud76sArRnS12VsPZ7l3Ip6A3sSEm7Me67t-woG9TXuhuJlWU44k46KXw9bWg_wKDk5vFG_hKovesGbTPmsoKQOivSaXfoZm9G5ohdnrln4sy717VwMzkQVHOcR6wy1OmycdTW5c2iTI_sGpwK9YH97bZ5w1wrY8wMtoX6NCVgR9TpEiecOqr5RiSNXyguwoXzShvxBcoJ4gnjvqwBkJ_3gZwHqD0VTnJfcXxKcM3heKoKgkMg0rRJnwE1GdEeD8vKmpnyDJEvcvo01LxAZWux7CSARPf1RF_uN2ED0faOCIBhbr6EJ-D-yv0FAdHT6Nh05oyJqqHgphtyb1xNoHdQ9FXByqE3Johoem3TIBSaLFJyge7XMbSTo7rzmzc7NfDgm4s0WylfBhPZRFnGU9IaYj8q6cSss9x4SUtFAr_bsFfNdBFAmtsTe0Ve-RAVD5GS1-qAJ_8B_IMOOUapXNxiYo46hELRJK9LVeJO85KabAilMowUH5k6yjPxdydN6lrQvAMXSiw79KKs1EP-ZExQiSPHgxs4lyQ82dAHpUPtW_iI6nF82bXk39MrpriH2tduzEa2PdzqQ8ZSz5_59l_H6gsnQgG5qAGywlGDzDQfnwyu-5kKq2dBHBZqy9rZPSkUf07kyeF9pcrijcVEINOMp2q2LY-MxKW17LX03NrTBlNLiD5wuDl__IVhwktKF91tg6ckREr5uLSpbk4PA0Ao1YA0Mf02v77wHIpj1ccOH8mUc0NHiPGYeMqU0cOqRb5rFYP2r7z2CIZDI-aEUkb1C2FTlNV-AY_559RJD9Ua5o_qu6rvTSsJ_KfOWrvz-Patk3DEkr0I9pDB6Yr670N8IFlz1PWYpliopmt_TsITb4bNqHhfzJ4w_qpke3LzXpSbzFoGDcSghkjbFNRWSwX0UxsL4co8sYgnWo6U3sma8xl33ddd2-WVYpe8kaaVT2vEfHd4guGH0q9gUOZkJZPpD31sXY9kuMZwvTn7t5EXvyfAU-ixpClZ1nHonMo_MEJT0qh8DusqnC-nOrzhGEO_UOxAqBLf7aXy1_Evi3AR2AfwIWpnLRWsecT9zi187Jk61lfyukFrdx_Yo_zo1HtHEIEntL9wyIXiCj6JPOLofOukLqZ-_FKUrpp2HoNt0TYY0bKVVOio3MVtI4eYEkm7rnsEZFKPEMLs1Au-PNaRClxnuiApAoXHqSvmBeZ2TkXXsdg7nF85Gw9HW7T2VrEyACAhfa4pA5LNFf4C3Fg641ddR4AMSIZlTES14khe4ymb946R20-S0AnVnYV6nQ1y7G4TpCQf8d31tdc34Ww4Et6oeF4sNwhIhVWRQ0ph9MmW3I8dY4Zt9lyg2JsOB8Nb09-2A6geLKUYCoZInxNmy-UPwKA3HA7ygJWrM3bqtVSA1mrFI0aV1HFCVdgWgQZGvDSaGUEMmItVMuAMT1tH3BLVqOuUUa1AsoR4Z5Ysm8ASKf2rmX5JeKNvjrGtt_9jgz8PHcHg0brSB-s6e5zVbX9ScE6bLG7da9ixJBBgBKNa6ICviXRateoN2sAqVOtRj_p2c3nSK30Y45WK5bGud3qywojAWoFPlDyxQRsR8z63QTV88AjcrP70ezvaXgYiSWXkg9wTO6qFgT812QZK-60-N1vAy4-PNm55DpX_mS56I8DV-IhAKMrYVS6fXUKANHhVM2vvkCI7X5TQ0X_qa5YVTTBdwmOGo92WdBlnNE4DUlwyW1Z5eatD-ydXhP0z2AGwp4hx14IdPHWAFkpxknm0hLOkYMEUKMVvFzmw4iRDTkSf35g0O3SYWVfsS0apqU8Vf5ihfoAO7Pw_JHyu_HjjjV3C8ePWdySaieeSaeLkVlyshrUqyFHC-dJIlvoqSqFyT5VgDkEFJMkM35fz-qPTZ8-lomp5hmmOwgBE0ThDs2K2RCQnyJBCmJrkkbmpXYucIhLvrnnxJmJxj2aDjg3zdUukrcbqQJOR8j8xEaaNXONUYUXnPb-EHow7LirPOiJoDfR7VJvEtJ4OoTTfmLqgtnpaOSGfkaeJOkuIzeydjPDP2bdse5GGIQqn-2P_cJjEeG316BbwgvcohVLdjk0wpl_b3dsyW4OUy4isgJR02hmzxi9gh14ay67t2nWMU0fRT6R4blM1lknWcSWOENPfmiSOgsryxMwaQDLfVC0N8iCcZd2dMA1xWWaOtgB2C0ZWTNQ7EmoewIONKCL-YURJOHwsM8Z3wu9mTya5wExagEmBY1e0hHg3wBTHgVB5_iHsWR4vQGQyDA9y8qGtCURDTW6ef2Jma_MR6WOhj4LEUVPI4JSqa15Y7NLC8HjUmK13l8DwnPxXaBf4AJnhkH5wimsQZ-hb4CPo6v_YLnyqRcsEiYGko6EoDog4fe9jP95wPr_F2hmxvi_2nFfB4et2VR8xyoLsxn4ixyKNa2UsUrz0IBvRoMbYGp_a9vz9a-CeI0K3KdCZ9c7XioaLGKE4CQm0Wl2FYHtgkOpY7QHdU18U8ipDzUF2CHQ-avO6YNoiXI6TrhsTfWW0zRvKGU4oF87XD2GmvmYr-YhyUxpge1eP-EiUnePqcSwOUAutB_0F2woJL7OEBFOLveVWZgaYkM4Kuw7o8BgEmQChQoBq4iQbLLMZNhZOvBQNu-MQ2FuD5V_VcvFBlPMQg7FWfMLRAQeYCu5FZ1Cpr4CC8FIgw1d8gBODOyVU_EVXpQmpfLGS3gYAXEcUq5b5_QoqKnwcky40gQFoW1h87_xeTFOt0DcAWMgcKaU1DAbVCD_6BcOiEODy4zKH7qblAFgAtekGHfQv3ELlUhQ2LT57a39XubmIx-CwAEp9K5SgJybbWnXYUMN_l-W68BIZGU7W3HwaRF0VsW-Z5xV31qHZdhMmy40oF4JTvV-4lHq5j47Lvvu2tm439qqyhoh0kGFWfjUplCi9a8ydL9BoZ-A3FnYrEGDFYrIpk0_5WoB1oru3IuRpS18qK0Xq5A2pXx7QFb34yYx9dwrestKyayK1bYyqx4mHmPzaGqJD8M0fAJsUwteT1bRYvEp1JLTsct3uo_l9J_6VgCxlC2Ii-6tOkxtstJIgyEYpdobsLbOtB2JS1n_jWqcDUQ_O"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_bb496823283e490380db36d09601ddc7",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bb496823283e490380db36d09601ddc7",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Put in this answer: Before any lawsuit or credit report on a patient account, TSI waits 120 days after the first bill, as the Affordable Care Act's 501(r) rules ask of hospitals.\",\"entry_ids\":null}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_bb496823283e490380db36d09601ddc7"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_bb496823283e490380db36d09601ddc7",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Put in this answer: Before any lawsuit or credit report on a patient account, TSI waits 120 days after the first bill, as the Affordable Care Act's 501(r) rules ask of hospitals.\",\"entry_ids\":null}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0fb8c0cbbdbb7a65006b123d8e26a887d19f56b77a48c44e8b"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21407,
+     "noCache": 3,
+     "cacheRead": 21037,
+     "cacheWrite": 367
+    },
+    "outputTokens": {
+     "total": 144,
+     "text": 129,
+     "reasoning": 15
+    },
+    "raw": {
+     "input_tokens": 21407,
+     "input_tokens_details": {
+      "cached_tokens": 21037,
+      "cache_write_tokens": 367,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 367,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 144,
+     "output_tokens_details": {
+      "reasoning_tokens": 15
+     },
+     "total_tokens": 21551
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fb8c0cbbdbb7a65006b123d8d810c87d1a556c0bedb5dc051",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

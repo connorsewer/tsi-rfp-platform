@@ -1,0 +1,77 @@
+{
+ "key": "b9e1be96fa3f769d5782190ca122f089",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d7125ce6ab758e0006b1245250e2487d19464b69556eac670",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d7125ce6ab758e0006b1245250e2487d19464b69556eac670",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d7125ce6ab758e0006b1245250e2487d19464b69556eac670",
+   "delta": "I proposed a best-guess answer for question #34 about breach notification and timing. It waits for you to review, edit, accept or reject it. The answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d7125ce6ab758e0006b1245250e2487d19464b69556eac670",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d7125ce6ab758e0006b1245250e2487d19464b69556eac670",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20896,
+     "noCache": 3,
+     "cacheRead": 20661,
+     "cacheWrite": 232
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20896,
+     "input_tokens_details": {
+      "cache_write_tokens": 232,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 232
+      },
+      "cached_tokens": 20661
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20964
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d7125ce6ab758e0006b1245240fdc87d1bea8a975892fef68",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

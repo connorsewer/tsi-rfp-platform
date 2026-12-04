@@ -1,0 +1,83 @@
+{
+ "key": "0080f1654af6473da0d1610ae05c966b",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06791b25cc17b39f006b1243ff486887d18e8b5bcf5790325e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06791b25cc17b39f006b1243ff486887d18e8b5bcf5790325e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06791b25cc17b39f006b1243ff486887d18e8b5bcf5790325e",
+   "delta": "Set the filters you want on **Library**, then open **View** and choose **Save this view…**. Use **Assign to** to name who works it, or leave it for yourself. The saved view will be in the View menu when you return. [[/content]]\n\nUse the **Library** button below to go there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06791b25cc17b39f006b1243ff486887d18e8b5bcf5790325e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06791b25cc17b39f006b1243ff486887d18e8b5bcf5790325e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16347,
+     "noCache": 3,
+     "cacheRead": 16288,
+     "cacheWrite": 56
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16347,
+     "input_tokens_details": {
+      "cached_tokens": 16288,
+      "cache_write_tokens": 56,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 56,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16419
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06791b25cc17b39f006b1243fef4ec87d18d5314e334520d53",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

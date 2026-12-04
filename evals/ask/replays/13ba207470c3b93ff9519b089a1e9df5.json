@@ -1,0 +1,77 @@
+{
+ "key": "13ba207470c3b93ff9519b089a1e9df5",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f67d6ccd4d59917006b123a4fc5a887d1a7dcb60c0affcb15",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f67d6ccd4d59917006b123a4fc5a887d1a7dcb60c0affcb15",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f67d6ccd4d59917006b123a4fc5a887d1a7dcb60c0affcb15",
+   "delta": "Two answers are ready in the **Sent** view: cease and desist requests and consumer disputes. Both were sent in bids to Maricopa County and Duke Energy. [[⟨id:2⟩]][[⟨id:3⟩]]\n\nYou make the confirmation on **To review**. Tick the entries you want to approve, then press **Confirm** in the band at the top of the queue. This approves the ticked entries under your name. [[/content/review?v=sent]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f67d6ccd4d59917006b123a4fc5a887d1a7dcb60c0affcb15",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f67d6ccd4d59917006b123a4fc5a887d1a7dcb60c0affcb15",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6151,
+     "noCache": 3,
+     "cacheRead": 5821,
+     "cacheWrite": 327
+    },
+    "outputTokens": {
+     "total": 142,
+     "text": 142,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6151,
+     "input_tokens_details": {
+      "cache_write_tokens": 327,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 327
+      },
+      "cached_tokens": 5821
+     },
+     "output_tokens": 142,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6293
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f67d6ccd4d59917006b123a4f393887d1a39bd8d865a3a06f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

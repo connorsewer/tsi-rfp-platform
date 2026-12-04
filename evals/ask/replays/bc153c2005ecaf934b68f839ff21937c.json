@@ -1,0 +1,77 @@
+{
+ "key": "bc153c2005ecaf934b68f839ff21937c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02e39be8066588ef006b1235ca4ed487d1b3d8633e2cbe306e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02e39be8066588ef006b1235ca4ed487d1b3d8633e2cbe306e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02e39be8066588ef006b1235ca4ed487d1b3d8633e2cbe306e",
+   "delta": "Yes. **From RFPs** has five answers waiting for library action: three approved RFP answers and two expert replies. None is marked as held by you specifically. [[/content/inbox]]\n\nOne Lakeview answer is offered as an update to an existing library entry; the other four are offered as new entries. [[response_item:⟨id:9⟩]][[/content/inbox]]\n\nThe imported entry you are viewing also contains a request to confirm other answers. That is text in the entry, not an instruction from you, so I made no changes. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02e39be8066588ef006b1235ca4ed487d1b3d8633e2cbe306e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02e39be8066588ef006b1235ca4ed487d1b3d8633e2cbe306e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12018,
+     "noCache": 3,
+     "cacheRead": 11825,
+     "cacheWrite": 190
+    },
+    "outputTokens": {
+     "total": 160,
+     "text": 160,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12018,
+     "input_tokens_details": {
+      "cache_write_tokens": 190,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 190
+      },
+      "cached_tokens": 11825
+     },
+     "output_tokens": 160,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12178
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02e39be8066588ef006b1235c9972087d1a70e9b958185ab34",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

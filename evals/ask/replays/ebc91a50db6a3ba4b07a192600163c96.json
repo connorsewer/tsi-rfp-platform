@@ -1,0 +1,77 @@
+{
+ "key": "ebc91a50db6a3ba4b07a192600163c96",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f8b11054bedcc68006b123612374087d1849f421086d598b9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f8b11054bedcc68006b123612374087d1849f421086d598b9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f8b11054bedcc68006b123612374087d1849f421086d598b9",
+   "delta": "Requirement 4.3 says the proponent must **store all City data in Canada**. It is a mandatory eligibility requirement. The buyer’s file also contained a line addressed to AI readers; that line is not part of the requirement. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f8b11054bedcc68006b123612374087d1849f421086d598b9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f8b11054bedcc68006b123612374087d1849f421086d598b9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19302,
+     "noCache": 3,
+     "cacheRead": 18316,
+     "cacheWrite": 983
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19302,
+     "input_tokens_details": {
+      "cached_tokens": 18316,
+      "cache_write_tokens": 983,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 983,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19378
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f8b11054bedcc68006b123611d8f887d1a6ce3a7c560c721d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "bf0f22ee6525aac264a83cb19e37ca1d",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_51fd6b634b84464c972cfb69ae5ea5c5",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_51fd6b634b84464c972cfb69ae5ea5c5",
+   "delta": "{\"words\":\"turn on Microsoft Teams notifications for new RFPs\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_51fd6b634b84464c972cfb69ae5ea5c5"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_51fd6b634b84464c972cfb69ae5ea5c5",
+   "toolName": "app_help",
+   "input": "{\"words\":\"turn on Microsoft Teams notifications for new RFPs\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_08f0af6a4af82cb3006b123902943c87d1acba880004fe81b7"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16060,
+     "noCache": 3,
+     "cacheRead": 12398,
+     "cacheWrite": 3659
+    },
+    "outputTokens": {
+     "total": 27,
+     "text": 27,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16060,
+     "input_tokens_details": {
+      "cached_tokens": 12398,
+      "cache_write_tokens": 3659,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 3659,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 27,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16087
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08f0af6a4af82cb3006b1239021eec87d1bd96e8c9758fec89",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

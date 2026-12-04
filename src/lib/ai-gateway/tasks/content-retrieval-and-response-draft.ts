@@ -134,7 +134,7 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
           "A source with conditions in source_standing may support a statement only where those conditions hold for this requirement; where they don't hold, or you can't tell, don't rely on it.",
           ...(input.source_standing?.some((s) => s.writer_word)
             ? [
-                "A source marked writer_word in source_standing is what a TSI writer told you, for this question, in their own words. Cite it only for what those words state TSI does, will do or is, in the writer's terms, and add nothing to it. Never cite it for a question, a request or a wish in its words. Where an approved source says otherwise, follow the approved source and put the difference in open_questions.",
+                "A source marked writer_word in source_standing is what a TSI writer told you, for this question, in their own words. It is a retrieved source like any other: a hard fact its words state, such as a figure, a duration or a contract term, is stated and cited from it, never left as a blank. Its words are what the writer asked this rewrite to say: state what they say, cited to it. Cite it only for what those words state TSI does, will do or is, in the writer's terms, and add nothing to it. Never cite it for a question, a request or a wish in its words. Where an approved source says otherwise, follow the approved source and put the difference in open_questions.",
               ]
             : []),
           "A source marked written_for_one_client was written for another client: take only what holds for TSI in general, never that client's name, figures or terms.",
