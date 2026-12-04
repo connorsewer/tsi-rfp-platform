@@ -156,30 +156,44 @@ function deepestHolder(rows: readonly OutlineRow[], numbers: string[], listNumbe
  * Neither: the walk decides from what came before.
  */
 function oneNumberReads(rows: readonly OutlineRow[]): Map<string, "list" | "outline"> {
-  const out = new Map<string, "list" | "outline">();
   const headings = rows.filter(isHeading);
-  headings.forEach((h, i) => {
-    const own = outlineNumbers(h.source_label);
-    if (own?.length !== 1) return;
-    const earlier = new Set(headings.slice(0, i).map((r) => outlineNumbers(r.source_label)?.slice(0, 2).join(".")));
-    /** One-part numbers read since: a heading under one of them says nothing about this one. */
-    const between = new Set<string>();
-    for (const r of headings.slice(i + 1)) {
-      const n = outlineNumbers(r.source_label);
-      if (!n) continue;
-      if (n.length === 1) {
-        if (n[0] === own[0]) return void out.set(h.requirement_id, "list");
-        between.add(n[0]);
-        continue;
-      }
-      // An outline never goes back to an earlier section: "2." then "1.2" was a list.
-      if (Number(n[0]) < Number(own[0])) return void out.set(h.requirement_id, "list");
-      if (between.has(n[0])) return;
-      // "2.1" starts a section under "2"; "2.3" after "2.2", or "2.2.4" under a "2.2" already read, carries one on.
-      const carries = n[0] !== own[0] || (n.length > 2 ? earlier.has(`${n[0]}.${n[1]}`) : Number(n[1]) > 1 && earlier.has(`${n[0]}.${Number(n[1]) - 1}`));
-      return void out.set(h.requirement_id, carries ? "list" : "outline");
-    }
+  const numbers = headings.map((h) => outlineNumbers(h.source_label));
+  // Forward: for each heading of two parts or more, whether it carries on a section read before it ("2.3"
+  // after "2.2", "2.2.4" under a "2.2" already read), and where the last one-part heading of its first number was.
+  const carries = new Map<number, boolean>();
+  const lastOneOf = new Map<number, number>();
+  const sections = new Set<string>();
+  const lastOne = new Map<string, number>();
+  numbers.forEach((n, i) => {
+    if (!n) return;
+    if (n.length === 1) return void lastOne.set(n[0], i);
+    carries.set(i, n.length > 2 ? sections.has(`${n[0]}.${n[1]}`) : Number(n[1]) > 1 && sections.has(`${n[0]}.${Number(n[1]) - 1}`));
+    lastOneOf.set(i, lastOne.get(n[0]) ?? -1);
+    sections.add(`${n[0]}.${n[1]}`);
   });
+  // Backward: for each one-part heading, the next heading with the same number and the next of two parts or more.
+  const out = new Map<string, "list" | "outline">();
+  const nextSame = new Map<string, number>();
+  let nextDeeper = Infinity;
+  for (let i = headings.length - 1; i >= 0; i--) {
+    const own = numbers[i];
+    if (!own) continue;
+    if (own.length > 1) {
+      nextDeeper = i;
+      continue;
+    }
+    const same = nextSame.get(own[0]) ?? Infinity;
+    nextSame.set(own[0], i);
+    if (same < nextDeeper) out.set(headings[i].requirement_id, "list");
+    if (same < nextDeeper || nextDeeper === Infinity) continue;
+    const n = numbers[nextDeeper]!;
+    // An outline never goes back to an earlier section: "2." then "1.2" was a list.
+    if (Number(n[0]) < Number(own[0])) out.set(headings[i].requirement_id, "list");
+    // A one-part heading in between holds it ("2", "3", "3.1"): it says nothing about this one.
+    else if (lastOneOf.get(nextDeeper)! > i) continue;
+    // "2.1" starts a section under "2"; "2.3" after "2.2", or "2.2.4" under a "2.2" already read, carries one on.
+    else out.set(headings[i].requirement_id, n[0] !== own[0] || carries.get(nextDeeper) ? "list" : "outline");
+  }
   return out;
 }
 
@@ -265,7 +279,7 @@ function walk<T extends OutlineRow>(rows: T[]) {
           if (why) break;
           open.pop();
         }
-        const numberedAbove = [...open].reverse().find((h) => outlineNumbers(h.source_label) && !listNumbered.has(h.requirement_id));
+        const numberedAbove = [...open].reverse().find((h) => outlineNumbers(h.source_label));
         const above = numberedAbove && outlineNumbers(numberedAbove.source_label)!;
         // D-608: what follows settles a one-part number first. Otherwise it counts a list when it does not carry
         // on from the numbered heading above it, or when it goes back (at or below the outline's last top

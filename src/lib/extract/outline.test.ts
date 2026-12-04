@@ -96,6 +96,23 @@ describe("headingPaths", () => {
     expect(ids(passes, "q1")).toEqual(["S3", "S31"]);
   });
 
+  it("nests a long outline full of lists in linear time (60 sections, 20 subsections each, a list under each)", () => {
+    const at = (id: string, label: string): OutlineRow => ({ ...row(id, "heading", 1), source_label: label });
+    const outline: OutlineRow[] = [];
+    for (let s = 1; s <= 60; s++) {
+      outline.push(at(`S${s}`, `${s}`));
+      for (let t = 1; t <= 20; t++) {
+        outline.push(at(`S${s}.${t}`, `${s}.${t}`), row(`q${s}.${t}`, "question"));
+        for (let l = 1; l <= 4; l++) outline.push(at(`L${s}.${t}.${l}`, `${l}.`));
+      }
+    }
+    const started = performance.now();
+    const paths = headingPaths(outline);
+    // About 20 ms; the bound only catches a walk that grows with the square of the rows again.
+    expect(performance.now() - started).toBeLessThan(400);
+    expect(paths.get("q60.20")!.map((h) => h.requirement_id)).toEqual(["S60", "S60.20"]);
+  });
+
   it("never reads a two-part number as a list, so \"4.1\" under \"3\" still holds \"4.1.1\" when \"4\" was missed", () => {
     const at = (id: string, level: number, label: string | null): OutlineRow => ({ ...row(id, "heading", level), source_label: label });
     const paths = headingPaths([at("H3", 1, "3"), at("H41", 2, "4.1"), at("H411", 2, "4.1.1"), row("q1", "question")]);
