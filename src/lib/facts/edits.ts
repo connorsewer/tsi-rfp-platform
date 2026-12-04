@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, facts_registry, rfp_opportunities, shipped_answers } from "@/lib/domain/schema";
-import { countGrouped } from "@/lib/format/count";
 import { extractNumbers, normalizeUnit } from "@/lib/governance/numbers";
 import { COMPANY_VALUE, companyName, effectiveFacts, forSubject, isCompanyValue, isFactCompany, subjectOfEntry, type FactCandidate, type FactRow } from "@/lib/facts/resolve";
 import { editContentItem } from "@/lib/library/edit";

@@ -1,7 +1,13 @@
 import { readInstant, zoneOr } from "@/lib/time/zone";
 import { shownZone } from "@/lib/time/request-zone";
-import { formatDeadlineTime } from "@/lib/rfp/dates";
 import { momentWords } from "@/lib/format/date";
+
+/**
+ * The three named forms a date takes in the app, so one moment is not written six ways:
+ *  - deadline-full:  "Oct 22, 2:00 PM Central time", the deadline with its time and zone: `formatDeadlineTime` in lib/rfp/dates.
+ *  - deadline-short: "Thu, Oct 22", the deadline's day alone (a list that already says "In 6 days").
+ *  - event time:     "Sep 24, 2:05 PM Central time", something that happened or is due, on the viewer's clock (D-359).
+ */
 
 /** "Thu, Oct 22" on the deadline's own clock; "No deadline yet" when none. */
 export function deadlineShort(iso: string | null, timezone: string | null): string {
