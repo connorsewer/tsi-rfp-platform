@@ -5,7 +5,7 @@
  *   npx tsx scripts/rematch-shipped.ts --apply             changes those rows and prints the event id to revert with
  *   npx tsx scripts/rematch-shipped.ts --revert <event_id> puts every changed row back
  *
- * A live data change: Connor runs it over railway ssh, the dry run first. The report prints to the terminal; to keep it,
+ * A live data change: a super admin runs it over railway ssh, the dry run first. The report prints to the terminal; to keep it,
  * add `> ./data/rematch-dry-run.txt` (the app's own data folder) and read it with `cat`. The dry run's "would set N" is the count --apply prints.
  * No model calls. Env: DATABASE_PATH overrides the sqlite file (default ./data/rfp.sqlite).
  */

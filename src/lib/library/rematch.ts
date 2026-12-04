@@ -11,7 +11,7 @@ import { pieceQuestion, QUESTION_MATCH, questionShare } from "./shipped";
  * D-597. Re-match of the sent answers already in `shipped_answers` (decision 6): a rewording recorded before the match
  * fix, whose question does not ask what its entry's title names, goes back to a new answer, so it is no longer offered
  * as the entry's next version nor counted as sent with it. A live data change, so it runs in three steps from
- * `scripts/rematch-shipped.ts`: a dry run, Connor's apply, and a revert that puts every row back.
+ * `scripts/rematch-shipped.ts`: a dry run, an apply by a super admin, and a revert that puts every row back.
  * A row a person already decided (Update, Add or Not for the Library) is listed and never changed. A verbatim copy
  * ("same") stays: its words are the entry's, whatever the question.
  */
@@ -104,7 +104,7 @@ export function applyRematch(db: Db, actor_id: string): { event_id: string; chan
     const e = recordEvent(tx, {
       correlation_id: randomUUID(),
       event_type: REMATCHED,
-      actor_type: "user",
+      actor_type: "system",
       actor_id,
       reason: `Re-match of sent answers (D-597): ${plan.change.length} set to a new answer.`,
       metadata: { question_match: QUESTION_MATCH, rows: plan.change.map((r) => ({ id: r.shipped_answer_id, match: r.match, content_item_id: r.content_item_id })) },
@@ -131,7 +131,7 @@ export function revertRematch(db: Db, event_id: string, actor_id: string): { ok:
         .run().changes;
       restored += done;
     }
-    recordEvent(tx, { correlation_id: e.correlation_id, event_type: REMATCH_REVERTED, actor_type: "user", actor_id, reason: `Reverted the re-match of sent answers: ${restored} put back.`, metadata: { reverses: event_id, restored } });
+    recordEvent(tx, { correlation_id: e.correlation_id, event_type: REMATCH_REVERTED, actor_type: "system", actor_id, reason: `Reverted the re-match of sent answers: ${restored} put back.`, metadata: { reverses: event_id, restored } });
     return { ok: true as const, restored, skipped: rows.length - restored };
   });
 }

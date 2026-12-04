@@ -29,7 +29,7 @@ describe("re-match of sent answers (D-597)", () => {
     const wrong = row("Describe the employee benefits package.");
     const decided = row("What is your recruiting process?");
     const same = row("What is your hiring timeline?", { match: "same" });
-    db.insert(S.workflow_events).values({ correlation_id: "c", event_type: "content.edited", actor_type: "user", actor_id: "nikki", metadata: { candidate: `shipped_answer:${decided.shipped_answer_id}` } }).run();
+    db.insert(S.workflow_events).values({ correlation_id: "c", event_type: "content.edited", actor_type: "user", actor_id: "writer.one", metadata: { candidate: `shipped_answer:${decided.shipped_answer_id}` } }).run();
 
     const plan = planRematch(db);
     expect(plan.change.map((r) => r.shipped_answer_id)).toEqual([wrong.shipped_answer_id]);
@@ -37,22 +37,22 @@ describe("re-match of sent answers (D-597)", () => {
     expect(plan.checked).toBe(3);
 
     const before = state(db);
-    const applied = applyRematch(db, "connor");
+    const applied = applyRematch(db, "script.rematch-shipped");
     expect(applied.changed).toBe(plan.change.length);
     const after = new Map(state(db).map((r) => [r.id, r]));
     expect(after.get(wrong.shipped_answer_id)).toMatchObject({ match: "new", content_item_id: null });
     for (const kept of [right, decided, same]) expect(after.get(kept.shipped_answer_id)).toEqual(before.find((r) => r.id === kept.shipped_answer_id));
     expect(planRematch(db).change).toHaveLength(0);
 
-    expect(revertRematch(db, applied.event_id, "connor")).toEqual({ ok: true, restored: 1, skipped: 0 });
+    expect(revertRematch(db, applied.event_id, "script.rematch-shipped")).toEqual({ ok: true, restored: 1, skipped: 0 });
     expect(state(db)).toEqual(before);
-    expect(revertRematch(db, applied.event_id, "connor")).toMatchObject({ ok: false });
+    expect(revertRematch(db, applied.event_id, "script.rematch-shipped")).toMatchObject({ ok: false });
   });
 
   it("reports what each question-match value would remove and how many of a person's updates it would lose", () => {
     const { db, row } = seed();
     const taken = row("Describe the employee benefits package.");
-    db.insert(S.workflow_events).values({ correlation_id: "c", event_type: "content.edited", actor_type: "user", actor_id: "nikki", metadata: { candidate: `shipped_answer:${taken.shipped_answer_id}` } }).run();
+    db.insert(S.workflow_events).values({ correlation_id: "c", event_type: "content.edited", actor_type: "user", actor_id: "writer.one", metadata: { candidate: `shipped_answer:${taken.shipped_answer_id}` } }).run();
     row("List your state licenses.");
     const at = planRematch(db, [0.2, 0.5]).at;
     expect(at).toEqual([

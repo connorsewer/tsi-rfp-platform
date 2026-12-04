@@ -110,11 +110,11 @@ describe("importing shipped pieces (D-152)", () => {
   });
 });
 
-/** Jev's interchangeable read, stored the way the real adapter stores it, for every rewording still unread. */
+/** The interchangeable read, stored the way the real adapter stores it, for every rewording still unread. */
 async function read(db: Db, p: number) {
   const judge: InboxJudge = async (state, questions): Promise<JudgeResult> => {
     const answers = questions.map((q) => ({ kind: "noul" as const, id: q.id, probability: p }));
-    db.insert(S.ai_runs).values({ correlation_id: "c", task_id: "JUDGE", task_version: "1", kind: "judge", provider: "openai", model_id: "jev", judge_adapter: "typesafe", prompt_hash: judgePromptHash(state, questions), schema_version: "1", status: "ok", output: { answers } }).run();
+    db.insert(S.ai_runs).values({ correlation_id: "c", task_id: "JUDGE", task_version: "1", kind: "judge", provider: "openai", model_id: "judge", judge_adapter: "typesafe", prompt_hash: judgePromptHash(state, questions), schema_version: "1", status: "ok", output: { answers } }).run();
     return { adapter: "typesafe", calibrated: true, ai_run_id: "r", usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 1 }, answers };
   };
   return readInboxMatches(db, judge, "c");
