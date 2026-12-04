@@ -13,6 +13,7 @@ import { shelfOf } from "@/lib/library/shelves";
 import { classifyDocument, parseLooseDate } from "./document-classify";
 import { DOCUMENT_ORIGIN, importDocuments } from "./documents";
 import { routeToOwner } from "@/lib/review/sme";
+import { coverFor } from "@/lib/people/directory";
 import { importSmeRoster } from "./index";
 import { readSmeRoster } from "./sme-list";
 
@@ -142,6 +143,23 @@ describe("the subject-area-first SME map", () => {
     expect(notes).toMatch(/Information security: Gale Barr is leaving\./);
     expect(notes).toMatch(/Operations, TSI Canada has no backup/);
     expect(notes).toMatch(/Lee Wong has no phone/);
+  });
+
+  it("keeps one current owner per subject area when the list names an owner for a taken area (D-614)", async () => {
+    const db = openDb(":memory:");
+    const file = await mapFile();
+    const named = (await readSmeRoster(file)).assignments.find((a) => a.name === "Dana Smith" && a.role === "primary")!;
+    const keeper = db.insert(people).values({ name: "Area Keeper" }).returning().get();
+    db.insert(domain_owners).values({ person_id: keeper.person_id, domain: named.domain, subdomain: named.subject, line_of_business: named.line_of_business, role_type: "primary" }).run();
+    await importSmeRoster(db, file, new Date("2026-09-24T12:00:00Z"));
+    const owners = new Map<string, string[]>();
+    for (const o of db.select().from(domain_owners).all()) {
+      if (o.effective_to || o.role_type !== "primary") continue;
+      const k = `${o.domain}|${o.subdomain ?? ""}|${o.line_of_business ?? ""}`;
+      owners.set(k, [...(owners.get(k) ?? []), o.person_id]);
+    }
+    expect([...owners.values()].filter((ids) => ids.length > 1)).toEqual([]);
+    expect(coverFor(db, named.domain, { subject: named.subject, lob: named.line_of_business }).owner?.name).toBe("Area Keeper");
   });
 
   it("ends a leaver's current ownership and routes around them", async () => {

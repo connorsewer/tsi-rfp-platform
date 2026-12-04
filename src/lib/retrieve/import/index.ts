@@ -756,13 +756,18 @@ export async function importSmeRoster(db: Db, file: string, now = new Date()): P
   }
 
   const owners = db.select().from(domain_owners).where(isNull(domain_owners.effective_to)).all();
-  const primaryTaken = new Set(owners.filter((o) => o.role_type === "primary").map((o) => o.domain));
+  // D-614: a subject area (topic, subject and line, as the directory keys it) has one current owner. The list never
+  // displaces an owner already on file, which a person may have named since; a second owner joins as a contributor.
+  const area = (r: { domain: string; subject: string | null; line_of_business: string | null }) => `${r.domain}|${r.subject ?? ""}|${r.line_of_business ?? ""}`;
+  const primaryTaken = new Set(owners.filter((o) => o.role_type === "primary").map((o) => area({ ...o, subject: o.subdomain })));
   for (const a of roster.assignments) {
     const person_id = idByName.get(a.name);
     if (!person_id) continue;
-    const role_type = roster.layout !== "by_person" || a.role !== "primary" ? a.role : primaryTaken.has(a.domain) ? "contributor" : "primary";
-    if (role_type === "primary") primaryTaken.add(a.domain);
-    if (owners.some((o) => o.person_id === person_id && o.domain === a.domain && (o.subdomain ?? null) === (a.subject ?? null) && o.role_type === role_type)) continue;
+    const held = (role: string) => owners.some((o) => o.person_id === person_id && area({ ...o, subject: o.subdomain }) === area(a) && o.role_type === role);
+    if (held(a.role)) continue;
+    const role_type = a.role === "primary" && primaryTaken.has(area(a)) ? "contributor" : a.role;
+    if (role_type === "primary") primaryTaken.add(area(a));
+    if (role_type !== a.role && held(role_type)) continue;
     const row = db
       .insert(domain_owners)
       .values({ person_id, domain: a.domain, subdomain: a.subject, line_of_business: a.line_of_business, role_type })
