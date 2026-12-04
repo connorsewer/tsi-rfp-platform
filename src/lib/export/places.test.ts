@@ -10,6 +10,7 @@ import { proposalBody } from "./proposal/build";
 import { answersWorkingCopy, portalAnswers } from "./word";
 
 const NEIL: Principal = { person_id: "p-neil", actor_id: "neil.walsh", role: "writer", via: "button", correlation_id: "c-1" };
+const DANA: Principal = { person_id: "p-dana", actor_id: "dana", role: "writer", via: "button", correlation_id: "c-2" };
 
 function setup() {
   const db = openDb(":memory:");
@@ -50,6 +51,21 @@ describe("the Word documents leave out what a person sent elsewhere (D-250)", ()
     // The File upload question takes a file whatever its heading says, and stays in, as before.
     expect(questionsOf(db, rfp_id)).toEqual([narrative.source_label, "5"]);
     expect(exportPlaces(db, rfp_id).leftOut).toBe(2);
+  });
+});
+
+describe("an answer set to the spreadsheet with no cell there stays in Word (D-610)", () => {
+  it("keeps it in the Word documents, so the answer is in one file, never in neither", () => {
+    const { db, rfp_id, h, narrative, cell } = setup();
+    // The heading takes its questions to the spreadsheet. Only one of them has a cell to go in.
+    setDestination(db, DANA, { rfp_id, requirement_id: h.requirement_id, destination: "spreadsheet" });
+    expect(leavesWord(destinations(db, rfp_id).get(cell.requirement_id))).toBe(true);
+    expect(leavesWord(destinations(db, rfp_id).get(narrative.requirement_id))).toBe(false);
+    expect(questionsOf(db, rfp_id)).toContain(narrative.source_label);
+    expect(questionsOf(db, rfp_id)).not.toContain(cell.source_label);
+    // The same on the row itself.
+    setDestination(db, DANA, { rfp_id, requirement_id: narrative.requirement_id, destination: "spreadsheet_via_word" });
+    expect(questionsOf(db, rfp_id)).toContain(narrative.source_label);
   });
 });
 

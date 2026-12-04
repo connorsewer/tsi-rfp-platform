@@ -1,4 +1,5 @@
 import { reversedType } from "@/lib/actions/reverse";
+import { companyCertificationWords, usCertificationWords } from "@/lib/facts/company-value-words";
 import { eventLabel } from "./events";
 
 /**
@@ -16,5 +17,8 @@ export function shownLabel(event: { event_type: string; metadata: unknown }): st
   if (event.event_type === "extraction.field_confirmed" && (event.metadata as { not_stated?: unknown } | null)?.not_stated === true) return "Field not stated in the RFP";
   if (event.event_type === "extraction.field_confirmed" && (event.metadata as { not_stated_undone?: unknown } | null)?.not_stated_undone === true) return "Not stated taken back";
   if (event.event_type === "proposed_change.rejected" && typeof (event.metadata as { replaced_by?: unknown } | null)?.replaced_by === "string") return "Replaced by a fresh card";
+  // D-602: a change to a company's own certification set names the set.
+  if (event.event_type === "fact.company_value_set") return companyCertificationWords(event.metadata) ?? eventLabel(event.event_type);
+  if (event.event_type === "fact.value_changed") return usCertificationWords(event.metadata) ?? eventLabel(event.event_type);
   return eventLabel(event.event_type);
 }
