@@ -80,8 +80,9 @@ export { safeFilename };
 export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput): Promise<AddFilesResult> {
   const added_by = input.added_by.trim();
   if (!added_by) throw new AddFilesError("Name the person adding these files.");
-  // D-612: files join only an RFP this person may change: never someone else's practice RFP, never a closed one.
-  const refused = rfpRefusal(db, rfp_id, added_by);
+  // D-612: files join only an RFP this person may change, never someone else's practice RFP. A won or lost bid still
+  // takes files (D-545 runs through debrief: an award letter, debrief notes); the chain starts no paid read on it (`readyToStart`).
+  const refused = rfpRefusal(db, rfp_id, added_by, { closedOk: true });
   if (refused) throw new AddFilesError(refused.message);
   const rfp = db.select({ lifecycle_state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
 

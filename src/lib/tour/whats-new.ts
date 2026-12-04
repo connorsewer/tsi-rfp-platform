@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-12-04", place: "Files", text: "A closed RFP no longer takes new files or a copy back from Word or Excel. Reopen it first, from More in its header.", topic: "close-rfp", ...writers },
+  { date: "2026-12-04", place: "Files", text: "A copy back from Word or Excel no longer goes to a closed RFP. Files still go in, for example the debrief notes, but Signet does not read them until the RFP is reopened.", topic: "close-rfp", ...writers },
   { date: "2026-12-04", place: "Settings", text: "When a person is turned off, work they started that is still waiting in line no longer starts. Its line says why, and someone else can start it again.", topic: "invite", ...admins },
   { date: "2026-12-04", place: "Requirements", text: "When you press Read again while Signet is still reading the RFP's requirements (from the files or from scanned pages), Read again now waits for that read and then runs. Before, it asked you to try again later.", topic: "reread", ...writers },
   { date: "2026-12-04", place: "Submit › Export", text: "A numbered list at the end of a section no longer pulls the next section under it in the Word file, even when every heading has the same level.", topic: "headings", ...writers },

@@ -473,7 +473,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-607 | 2026-12-04 | A certification claim is read across the whole sentence and in every spelling, so "aligned" no longer hides "certified" (bid fix) | here | Amends D-596 |
 | D-608 | 2026-12-04 | A numbered list ending a section never takes the next section, even when every heading read at one level | here | Found by a property test (bid fix); amends D-174 |
 | D-609 | 2026-12-04 | A queued run never starts for a person whose account was turned off after they pressed it | here | Invariants audit; follows D-604 |
-| D-612 | 2026-12-04 | One RFP check for every write: files and copies back from Word or Excel never reach a closed RFP or someone else's practice RFP | here | Invariants audit; applies D-132, D-181 |
+| D-612 | 2026-12-04 | One RFP check for every write: files and copies back never reach someone else's practice RFP, and a closed RFP takes files but starts nothing | here | Invariants audit; applies D-132, D-181 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4081,8 +4081,10 @@ A property test of the outline walk found it: when a read gives every heading on
 - **Not in this step.** A run already going when the account is turned off finishes. Stopping it would need a check inside every kind's run; the audit report lists it.
 - No migration, schema, enum or policy change. Test: `src/lib/chain/queue.test.ts` (D-609).
 
-## D-612 · 2026-12-04 · One RFP check for every write: files and copies back from Word or Excel never reach a closed RFP or someone else's practice RFP
+## D-612 · 2026-12-04 · One RFP check for every write: files and copies back never reach someone else's practice RFP, and a closed RFP takes files but starts nothing
 - **Why.** The invariants audit (Connor, 12-04; first found 11-08) found that a registered act refuses a closed RFP and someone else's practice RFP (`checkAction`), but three writes are not acts and skipped both checks: files a person drops on the RFP's Files page (`addFilesToRfp`), and an edited copy back from Word (`importEditedDocument`) or Excel (`importExcelCopy`). Files added to a lost bid also start the paid file reads again.
-- **The rule.** `rfpRefusal` (`lib/actions/rfp-gate.ts`) is the one check before anything changes on an RFP: no row or someone else's practice RFP reads as missing (D-132); a closed RFP takes no more work unless the write says it may (D-181), and a writer reopens it first. `checkAction` now calls it, and so do the three writes, in the library functions, so the page, Ask and intake all meet the same check. A Word copy with no RFP named only proposes changes; each is checked when a person accepts it (D-218).
+- **The rule.** `rfpRefusal` (`lib/actions/rfp-gate.ts`) is the one check before anything changes on an RFP: no row or someone else's practice RFP reads as missing (D-132); a closed RFP takes no more work unless the write says it may (D-181), and a writer reopens it first. `checkAction` now calls it, and so do the three writes, in the library functions, so the page, Ask and intake all meet the same check.
+- **A closed RFP still takes files.** D-545 runs through debrief: an award letter, debrief notes or a score sheet arrives after a bid is won or lost, and reopening it would change its outcome. So `addFilesToRfp` passes `closedOk`. What stops is the paid work: the chain starts nothing by itself on a closed RFP (`readyToStart`), so the file reads wait until a writer reopens it.
+- **A copy back from Word or Excel to a closed RFP is refused,** as the acts that edit answers already refuse a closed RFP. It is not a new stop. A Word copy with no RFP named only proposes changes; each is checked when a person accepts it (D-218).
 - **Not in this step.** An expert's link on a closed RFP still records an answer or a review; that needs the link page to say the RFP is closed, so it is its own step.
 - No migration, schema, enum or policy change. Test: `src/lib/actions/rfp-gate.test.ts` (D-612).
