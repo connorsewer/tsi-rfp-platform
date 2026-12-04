@@ -232,3 +232,17 @@ describe("review links (D-018)", () => {
     expect(shown.updated_at).toEqual(expect.any(String));
   });
 });
+
+describe("an expert's link on a closed RFP records nothing more (D-612)", () => {
+  it("reads closed while the RFP is closed, refuses the review, and opens again when the RFP is reopened", () => {
+    const { db, rfp, make } = seed();
+    const { token } = make();
+    db.update(rfp_opportunities).set({ lifecycle_state: "lost_closed" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    expect(resolveReviewLink(db, token, days(1)).state).toBe("closed");
+    expect(recordReview(db, { token, action: "approve_accurate", now: days(1) })).toEqual({ ok: false, message: "This RFP is closed, so nothing more is needed here. Thank you." });
+    expect(db.select().from(review_requests).get()!.status).toBe("open");
+    db.update(rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    expect(resolveReviewLink(db, token, days(1)).state).toBe("open");
+    expect(recordReview(db, { token, action: "approve_accurate", now: days(1) }).ok).toBe(true);
+  });
+});
