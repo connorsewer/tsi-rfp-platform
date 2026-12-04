@@ -1,0 +1,126 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/cc23f8f24c2f8312248d8b0e07b26585.json
+ "key": "cc23f8f24c2f8312248d8b0e07b26585",
+========
+ "key": "27355e7b2e647649099308cc3de5065e",
+>>>>>>>> origin/main:evals/ask/replays/27355e7b2e647649099308cc3de5065e.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/cc23f8f24c2f8312248d8b0e07b26585.json
+   "id": "msg_08d4f61f1335db58006b1081a0486c87d199ecfed747cd324a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08d4f61f1335db58006b1081a0486c87d199ecfed747cd324a",
+========
+   "id": "msg_04f271ee80ae9474006b119dc38ca487d19c381a067932b949",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04f271ee80ae9474006b119dc38ca487d19c381a067932b949",
+>>>>>>>> origin/main:evals/ask/replays/27355e7b2e647649099308cc3de5065e.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/cc23f8f24c2f8312248d8b0e07b26585.json
+   "id": "msg_08d4f61f1335db58006b1081a0486c87d199ecfed747cd324a",
+   "delta": "Press the card to save your date-format preference for future conversations. It will tell Signet to write dates like Oct 14, not 10/14."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08d4f61f1335db58006b1081a0486c87d199ecfed747cd324a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08d4f61f1335db58006b1081a0486c87d199ecfed747cd324a",
+========
+   "id": "msg_04f271ee80ae9474006b119dc38ca487d19c381a067932b949",
+   "delta": "Press the card to add Xena Patel to Finance. On the card, choose **every line of business**. Nothing has changed yet. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04f271ee80ae9474006b119dc38ca487d19c381a067932b949",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04f271ee80ae9474006b119dc38ca487d19c381a067932b949",
+>>>>>>>> origin/main:evals/ask/replays/27355e7b2e647649099308cc3de5065e.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/cc23f8f24c2f8312248d8b0e07b26585.json
+     "total": 8927,
+     "noCache": 3,
+     "cacheRead": 8748,
+     "cacheWrite": 176
+========
+     "total": 9481,
+     "noCache": 3,
+     "cacheRead": 9264,
+     "cacheWrite": 214
+>>>>>>>> origin/main:evals/ask/replays/27355e7b2e647649099308cc3de5065e.json
+    },
+    "outputTokens": {
+     "total": 36,
+     "text": 36,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/cc23f8f24c2f8312248d8b0e07b26585.json
+     "input_tokens": 8927,
+     "input_tokens_details": {
+      "cache_write_tokens": 176,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 176
+      },
+      "cached_tokens": 8748
+========
+     "input_tokens": 9481,
+     "input_tokens_details": {
+      "cache_write_tokens": 214,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 214
+      },
+      "cached_tokens": 9264
+>>>>>>>> origin/main:evals/ask/replays/27355e7b2e647649099308cc3de5065e.json
+     },
+     "output_tokens": 36,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/cc23f8f24c2f8312248d8b0e07b26585.json
+     "total_tokens": 8963
+========
+     "total_tokens": 9517
+>>>>>>>> origin/main:evals/ask/replays/27355e7b2e647649099308cc3de5065e.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/cc23f8f24c2f8312248d8b0e07b26585.json
+     "responseId": "resp_08d4f61f1335db58006b10819fb1fc87d198e5159ef8582251",
+========
+     "responseId": "resp_04f271ee80ae9474006b119dc2ca8087d1b3504342d207f041",
+>>>>>>>> origin/main:evals/ask/replays/27355e7b2e647649099308cc3de5065e.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

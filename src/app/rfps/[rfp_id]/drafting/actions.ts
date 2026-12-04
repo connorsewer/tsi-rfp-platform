@@ -105,6 +105,11 @@ export const markSheetAction = serverAction("sheet_mark", (rfp_id: string, requi
 
 export const clearSheetMarkAction = serverAction("sheet_mark_clear", (rfp_id: string, requirement_id: string) => ({ rfp_id, requirement_id }));
 
+/** D-593 PR C: Use this on Signet's suggested mark, Suggest again for one row, and Suggest marks for every row with none. */
+export const takeSuggestedMarkAction = serverAction("sheet_mark_use_suggested", (rfp_id: string, requirement_id: string, hash: string) => ({ rfp_id, requirement_id, hash }));
+export const suggestMarkAction = serverAction("sheet_mark_suggest", (rfp_id: string, requirement_id: string) => ({ rfp_id, requirement_id }));
+export const suggestMarksAction = serverAction("sheet_marks_suggest", (rfp_id: string) => ({ rfp_id }));
+
 export const sheetCostAction = serverAction("sheet_cost", (rfp_id: string, requirement_id: string, cost: boolean | null) => ({ rfp_id, requirement_id, cost }));
 
 /** D-563: the row's other cells in the buyer's spreadsheet, under the answer; Take off's toast Undo puts a cell back. */

@@ -79,7 +79,7 @@ describe("speedSetAt", () => {
 });
 
 describe("the drafter's prompt", () => {
-  const input = { requirement_id: "r", requirement_text: "Describe your staffing model.", parent_context: null, retrieved_sources: [], format_constraints: null };
+  const input = { requirement_id: "r", requirement_text: "Describe your staffing model.", parent_context: null, retrieved_sources: [], format_constraints: null, drafting_rule: [] };
 
   it("is unchanged at Standard: speed is only in the prompt at Full", () => {
     const standard = contentRetrievalAndResponseDraftTask.buildPrompt(input);

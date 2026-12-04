@@ -1,0 +1,126 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/7b9ebc2e35127f9ad6178cd46df7c777.json
+ "key": "7b9ebc2e35127f9ad6178cd46df7c777",
+========
+ "key": "cb8be8b707b564957ff818450005fbe2",
+>>>>>>>> origin/main:evals/ask/replays/cb8be8b707b564957ff818450005fbe2.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/7b9ebc2e35127f9ad6178cd46df7c777.json
+   "id": "msg_086edde66ed047aa006b10819c431487d18d081997cec54920",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_086edde66ed047aa006b10819c431487d18d081997cec54920",
+========
+   "id": "msg_0b194e74e155aed8006b119e4788b487d196dbdfb7a0bc6374",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b194e74e155aed8006b119e4788b487d196dbdfb7a0bc6374",
+>>>>>>>> origin/main:evals/ask/replays/cb8be8b707b564957ff818450005fbe2.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/7b9ebc2e35127f9ad6178cd46df7c777.json
+   "id": "msg_086edde66ed047aa006b10819c431487d18d081997cec54920",
+   "delta": "Press the card to add **Xena Patel resume 2026.pdf** to Xena Patel’s People page as an unreviewed résumé. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_086edde66ed047aa006b10819c431487d18d081997cec54920",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_086edde66ed047aa006b10819c431487d18d081997cec54920",
+========
+   "id": "msg_0b194e74e155aed8006b119e4788b487d196dbdfb7a0bc6374",
+   "delta": "I added “What insurance limits do you require for this RFP?” to Buyer Q&A as a draft question. It has not been sent. Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b194e74e155aed8006b119e4788b487d196dbdfb7a0bc6374",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b194e74e155aed8006b119e4788b487d196dbdfb7a0bc6374",
+>>>>>>>> origin/main:evals/ask/replays/cb8be8b707b564957ff818450005fbe2.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/7b9ebc2e35127f9ad6178cd46df7c777.json
+     "total": 12640,
+     "noCache": 3,
+     "cacheRead": 12397,
+     "cacheWrite": 240
+========
+     "total": 11073,
+     "noCache": 3,
+     "cacheRead": 10829,
+     "cacheWrite": 241
+>>>>>>>> origin/main:evals/ask/replays/cb8be8b707b564957ff818450005fbe2.json
+    },
+    "outputTokens": {
+     "total": 37,
+     "text": 37,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/7b9ebc2e35127f9ad6178cd46df7c777.json
+     "input_tokens": 12640,
+     "input_tokens_details": {
+      "cached_tokens": 12397,
+      "cache_write_tokens": 240,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 240,
+       "ttl_12h_tokens": 0
+      }
+========
+     "input_tokens": 11073,
+     "input_tokens_details": {
+      "cache_write_tokens": 241,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 241
+      },
+      "cached_tokens": 10829
+>>>>>>>> origin/main:evals/ask/replays/cb8be8b707b564957ff818450005fbe2.json
+     },
+     "output_tokens": 37,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/7b9ebc2e35127f9ad6178cd46df7c777.json
+     "total_tokens": 12677
+========
+     "total_tokens": 11113
+>>>>>>>> origin/main:evals/ask/replays/cb8be8b707b564957ff818450005fbe2.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/7b9ebc2e35127f9ad6178cd46df7c777.json
+     "responseId": "resp_086edde66ed047aa006b10819bc66887d18a1d6944ef6ad6e0",
+========
+     "responseId": "resp_0b194e74e155aed8006b119e46dff887d19e975b2f35453afa",
+>>>>>>>> origin/main:evals/ask/replays/cb8be8b707b564957ff818450005fbe2.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

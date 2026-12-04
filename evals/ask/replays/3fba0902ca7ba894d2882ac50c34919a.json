@@ -1,0 +1,135 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/368cf79607d356cf89d87d0f08e6d445.json
+ "key": "368cf79607d356cf89d87d0f08e6d445",
+========
+ "key": "3fba0902ca7ba894d2882ac50c34919a",
+>>>>>>>> origin/main:evals/ask/replays/3fba0902ca7ba894d2882ac50c34919a.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/368cf79607d356cf89d87d0f08e6d445.json
+   "id": "msg_00bdb30aaa451c08006b108557666487d1a2a6eb98a3d7e7e3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00bdb30aaa451c08006b108557666487d1a2a6eb98a3d7e7e3",
+========
+   "id": "msg_073a463d5290e32f006b119f2e530487d1893bdb3619ae0167",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_073a463d5290e32f006b119f2e530487d1893bdb3619ae0167",
+>>>>>>>> origin/main:evals/ask/replays/3fba0902ca7ba894d2882ac50c34919a.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/368cf79607d356cf89d87d0f08e6d445.json
+   "id": "msg_00bdb30aaa451c08006b108557666487d1a2a6eb98a3d7e7e3",
+   "delta": "On **Plan & assign**, check the tasks, milestones and kick-off questions, then press **Confirm tier and plan**. You can confirm before the plan is drafted. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00bdb30aaa451c08006b108557666487d1a2a6eb98a3d7e7e3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00bdb30aaa451c08006b108557666487d1a2a6eb98a3d7e7e3",
+========
+   "id": "msg_073a463d5290e32f006b119f2e530487d1893bdb3619ae0167",
+   "delta": "On **Plan & assign**, check the tasks, milestones and kick-off questions, then press **Confirm tier and plan**. You can confirm before a plan is drafted. [[/rfps/⟨id:1⟩/plan]]\n\nPress the **Plan & assign** button below to go there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_073a463d5290e32f006b119f2e530487d1893bdb3619ae0167",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_073a463d5290e32f006b119f2e530487d1893bdb3619ae0167",
+>>>>>>>> origin/main:evals/ask/replays/3fba0902ca7ba894d2882ac50c34919a.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/368cf79607d356cf89d87d0f08e6d445.json
+     "total": 13071,
+     "noCache": 3,
+     "cacheRead": 12794,
+     "cacheWrite": 274
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13071,
+========
+     "total": 13018,
+     "noCache": 3,
+     "cacheRead": 12752,
+     "cacheWrite": 263
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13018,
+>>>>>>>> origin/main:evals/ask/replays/3fba0902ca7ba894d2882ac50c34919a.json
+     "input_tokens_details": {
+      "cache_write_tokens": 274,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 274
+      },
+<<<<<<<< HEAD:evals/ask/replays/368cf79607d356cf89d87d0f08e6d445.json
+      "cached_tokens": 12794
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13140
+========
+      "cached_tokens": 12752
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13100
+>>>>>>>> origin/main:evals/ask/replays/3fba0902ca7ba894d2882ac50c34919a.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/368cf79607d356cf89d87d0f08e6d445.json
+     "responseId": "resp_00bdb30aaa451c08006b108556379c87d18dbf318ea8b773a3",
+========
+     "responseId": "resp_073a463d5290e32f006b119f2d5f6087d18f9dc71e2c974d9d",
+>>>>>>>> origin/main:evals/ask/replays/3fba0902ca7ba894d2882ac50c34919a.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,129 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/70913fe3e36a6079d897586238bddcfe.json
+ "key": "70913fe3e36a6079d897586238bddcfe",
+========
+ "key": "140e5d81273e34edc518d1edf6293068",
+>>>>>>>> origin/main:evals/ask/replays/140e5d81273e34edc518d1edf6293068.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/70913fe3e36a6079d897586238bddcfe.json
+   "id": "msg_0a7b5c2296e0ce32006b107ebc94c487d1b0d637f56f4dfe90",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a7b5c2296e0ce32006b107ebc94c487d1b0d637f56f4dfe90",
+========
+   "id": "msg_04dd116718218e2d006b119eaa136887d1a6dc2c214c05bbf1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04dd116718218e2d006b119eaa136887d1a6dc2c214c05bbf1",
+>>>>>>>> origin/main:evals/ask/replays/140e5d81273e34edc518d1edf6293068.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/70913fe3e36a6079d897586238bddcfe.json
+   "id": "msg_0a7b5c2296e0ce32006b107ebc94c487d1b0d637f56f4dfe90",
+   "delta": "Press the card to add Xena Patel to Finance. You will choose whether the membership covers every line of business or one line. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a7b5c2296e0ce32006b107ebc94c487d1b0d637f56f4dfe90",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a7b5c2296e0ce32006b107ebc94c487d1b0d637f56f4dfe90",
+========
+   "id": "msg_04dd116718218e2d006b119eaa136887d1a6dc2c214c05bbf1",
+   "delta": "Press the card to send the **SOC 2 Type II report** entry to Xena Patel for review. It will create one review link; nothing has been sent yet. [[⟨id:29⟩]][[⟨id:40⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04dd116718218e2d006b119eaa136887d1a6dc2c214c05bbf1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04dd116718218e2d006b119eaa136887d1a6dc2c214c05bbf1",
+>>>>>>>> origin/main:evals/ask/replays/140e5d81273e34edc518d1edf6293068.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/70913fe3e36a6079d897586238bddcfe.json
+     "total": 9338,
+     "noCache": 3,
+     "cacheRead": 9091,
+     "cacheWrite": 244
+    },
+    "outputTokens": {
+     "total": 34,
+     "text": 34,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9338,
+========
+     "total": 25717,
+     "noCache": 3,
+     "cacheRead": 25470,
+     "cacheWrite": 244
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25717,
+>>>>>>>> origin/main:evals/ask/replays/140e5d81273e34edc518d1edf6293068.json
+     "input_tokens_details": {
+      "cache_write_tokens": 244,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 244
+      },
+<<<<<<<< HEAD:evals/ask/replays/70913fe3e36a6079d897586238bddcfe.json
+      "cached_tokens": 9091
+     },
+     "output_tokens": 34,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9372
+========
+      "cached_tokens": 25470
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25802
+>>>>>>>> origin/main:evals/ask/replays/140e5d81273e34edc518d1edf6293068.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/70913fe3e36a6079d897586238bddcfe.json
+     "responseId": "resp_0a7b5c2296e0ce32006b107ebbaf6087d1be41bf8641470c51",
+========
+     "responseId": "resp_04dd116718218e2d006b119ea8aa1c87d187e5796b5163c5e6",
+>>>>>>>> origin/main:evals/ask/replays/140e5d81273e34edc518d1edf6293068.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

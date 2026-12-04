@@ -1,0 +1,126 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/1de5256c15bdfe20282553fd9880f515.json
+ "key": "1de5256c15bdfe20282553fd9880f515",
+========
+ "key": "e2420deddafaa670f297820b7053b6b4",
+>>>>>>>> origin/main:evals/ask/replays/e2420deddafaa670f297820b7053b6b4.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/1de5256c15bdfe20282553fd9880f515.json
+   "id": "msg_0370d711b006ec3b006b107f8f502087d1a6b99f9b964f8734",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0370d711b006ec3b006b107f8f502087d1a6b99f9b964f8734",
+========
+   "id": "msg_096a5011e7a581c8006b119cadf72487d1bbcb660754d37e68",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_096a5011e7a581c8006b119cadf72487d1bbcb660754d37e68",
+>>>>>>>> origin/main:evals/ask/replays/e2420deddafaa670f297820b7053b6b4.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/1de5256c15bdfe20282553fd9880f515.json
+   "id": "msg_0370d711b006ec3b006b107f8f502087d1a6b99f9b964f8734",
+   "delta": "I drafted a question for Xena Patel to confirm whether availability is measured quarterly, how uptime is calculated, and what downtime is excluded. It is waiting on Review for a person to approve sending it. Undo this turn reverses the draft. [[⟨id:28⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0370d711b006ec3b006b107f8f502087d1a6b99f9b964f8734",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0370d711b006ec3b006b107f8f502087d1a6b99f9b964f8734",
+========
+   "id": "msg_096a5011e7a581c8006b119cadf72487d1bbcb660754d37e68",
+   "delta": "Row #1 is already Mandatory. [[⟨id:3⟩]] Press the card to set row #2 to Mandatory. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_096a5011e7a581c8006b119cadf72487d1bbcb660754d37e68",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_096a5011e7a581c8006b119cadf72487d1bbcb660754d37e68",
+>>>>>>>> origin/main:evals/ask/replays/e2420deddafaa670f297820b7053b6b4.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/1de5256c15bdfe20282553fd9880f515.json
+     "total": 21611,
+     "noCache": 3,
+     "cacheRead": 21241,
+     "cacheWrite": 367
+========
+     "total": 20620,
+     "noCache": 3,
+     "cacheRead": 20360,
+     "cacheWrite": 257
+>>>>>>>> origin/main:evals/ask/replays/e2420deddafaa670f297820b7053b6b4.json
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/1de5256c15bdfe20282553fd9880f515.json
+     "input_tokens": 21611,
+     "input_tokens_details": {
+      "cache_write_tokens": 367,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 367
+      },
+      "cached_tokens": 21241
+========
+     "input_tokens": 20620,
+     "input_tokens_details": {
+      "cache_write_tokens": 257,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 257
+      },
+      "cached_tokens": 20360
+>>>>>>>> origin/main:evals/ask/replays/e2420deddafaa670f297820b7053b6b4.json
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/1de5256c15bdfe20282553fd9880f515.json
+     "total_tokens": 21689
+========
+     "total_tokens": 20698
+>>>>>>>> origin/main:evals/ask/replays/e2420deddafaa670f297820b7053b6b4.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/1de5256c15bdfe20282553fd9880f515.json
+     "responseId": "resp_0370d711b006ec3b006b107f8e682887d1b899121e1ba66ce6",
+========
+     "responseId": "resp_096a5011e7a581c8006b119cace63c87d18a5eee8a9c5c13ad",
+>>>>>>>> origin/main:evals/ask/replays/e2420deddafaa670f297820b7053b6b4.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

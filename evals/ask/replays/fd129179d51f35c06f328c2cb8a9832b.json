@@ -1,0 +1,123 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/cb04e11b42805a97e07294150838202e.json
+ "key": "cb04e11b42805a97e07294150838202e",
+========
+ "key": "fd129179d51f35c06f328c2cb8a9832b",
+>>>>>>>> origin/main:evals/ask/replays/fd129179d51f35c06f328c2cb8a9832b.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/cb04e11b42805a97e07294150838202e.json
+   "id": "msg_016cc1d686cdc1a4006b1083e2750487d190411860b13504f4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_016cc1d686cdc1a4006b1083e2750487d190411860b13504f4",
+========
+   "id": "msg_08842a4d622dddac006b11b526ac4c87d1a0fb04b06c6d3031",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08842a4d622dddac006b11b526ac4c87d1a0fb04b06c6d3031",
+>>>>>>>> origin/main:evals/ask/replays/fd129179d51f35c06f328c2cb8a9832b.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/cb04e11b42805a97e07294150838202e.json
+   "id": "msg_016cc1d686cdc1a4006b1083e2750487d190411860b13504f4",
+   "delta": "The **Penetration testing** entry is awaiting a trust decision. [[/content/⟨id:1⟩]] Use the card below to choose **Approve** and record the decision under your name. It has not been approved yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_016cc1d686cdc1a4006b1083e2750487d190411860b13504f4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_016cc1d686cdc1a4006b1083e2750487d190411860b13504f4",
+========
+   "id": "msg_08842a4d622dddac006b11b526ac4c87d1a0fb04b06c6d3031",
+   "delta": "Press the card to draft the five answers that are still empty from the library. It will cost about $0.20 from your AI allowance. No drafting has started yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08842a4d622dddac006b11b526ac4c87d1a0fb04b06c6d3031",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08842a4d622dddac006b11b526ac4c87d1a0fb04b06c6d3031",
+>>>>>>>> origin/main:evals/ask/replays/fd129179d51f35c06f328c2cb8a9832b.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/cb04e11b42805a97e07294150838202e.json
+     "total": 10585,
+     "noCache": 3,
+     "cacheRead": 10361,
+     "cacheWrite": 221
+========
+     "total": 20618,
+     "noCache": 3,
+     "cacheRead": 20429,
+     "cacheWrite": 186
+>>>>>>>> origin/main:evals/ask/replays/fd129179d51f35c06f328c2cb8a9832b.json
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/cb04e11b42805a97e07294150838202e.json
+     "input_tokens": 10585,
+========
+     "input_tokens": 20618,
+>>>>>>>> origin/main:evals/ask/replays/fd129179d51f35c06f328c2cb8a9832b.json
+     "input_tokens_details": {
+      "cache_write_tokens": 186,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 186
+      },
+<<<<<<<< HEAD:evals/ask/replays/cb04e11b42805a97e07294150838202e.json
+      "cached_tokens": 10361
+========
+      "cached_tokens": 20429
+>>>>>>>> origin/main:evals/ask/replays/fd129179d51f35c06f328c2cb8a9832b.json
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/cb04e11b42805a97e07294150838202e.json
+     "total_tokens": 10651
+========
+     "total_tokens": 20691
+>>>>>>>> origin/main:evals/ask/replays/fd129179d51f35c06f328c2cb8a9832b.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/cb04e11b42805a97e07294150838202e.json
+     "responseId": "resp_016cc1d686cdc1a4006b1083e1b12887d18ba0d8ccf6040ce5",
+========
+     "responseId": "resp_08842a4d622dddac006b11b5257cdc87d1808718d462cfaba8",
+>>>>>>>> origin/main:evals/ask/replays/fd129179d51f35c06f328c2cb8a9832b.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

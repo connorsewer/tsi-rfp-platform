@@ -1,0 +1,126 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/9daf4955cbfa9595de41fcc2c114cbec.json
+ "key": "9daf4955cbfa9595de41fcc2c114cbec",
+========
+ "key": "db5af4c9ca026457467eacc38c921aa8",
+>>>>>>>> origin/main:evals/ask/replays/db5af4c9ca026457467eacc38c921aa8.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/9daf4955cbfa9595de41fcc2c114cbec.json
+   "id": "msg_08cb9418e55e4516006b1084570c7487d19eeed6327978cb34",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08cb9418e55e4516006b1084570c7487d19eeed6327978cb34",
+========
+   "id": "msg_043f4f999bd3d66e006b119eb9c9a087d194ade07f01f3c8b9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_043f4f999bd3d66e006b119eb9c9a087d194ade07f01f3c8b9",
+>>>>>>>> origin/main:evals/ask/replays/db5af4c9ca026457467eacc38c921aa8.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/9daf4955cbfa9595de41fcc2c114cbec.json
+   "id": "msg_08cb9418e55e4516006b1084570c7487d19eeed6327978cb34",
+   "delta": "The approval card is ready for answer #21. Press it to approve version 1 under your name. It is not approved yet; the card will show the result when you press it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08cb9418e55e4516006b1084570c7487d19eeed6327978cb34",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08cb9418e55e4516006b1084570c7487d19eeed6327978cb34",
+========
+   "id": "msg_043f4f999bd3d66e006b119eb9c9a087d194ade07f01f3c8b9",
+   "delta": "Press the card to create a review link for Xena Patel for the current version of **SOC 2 Type II report**. The entry is approved, and a review link will not change its trust status. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_043f4f999bd3d66e006b119eb9c9a087d194ade07f01f3c8b9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_043f4f999bd3d66e006b119eb9c9a087d194ade07f01f3c8b9",
+>>>>>>>> origin/main:evals/ask/replays/db5af4c9ca026457467eacc38c921aa8.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/9daf4955cbfa9595de41fcc2c114cbec.json
+     "total": 20947,
+     "noCache": 3,
+     "cacheRead": 20676,
+     "cacheWrite": 268
+========
+     "total": 11861,
+     "noCache": 3,
+     "cacheRead": 11619,
+     "cacheWrite": 239
+>>>>>>>> origin/main:evals/ask/replays/db5af4c9ca026457467eacc38c921aa8.json
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/9daf4955cbfa9595de41fcc2c114cbec.json
+     "input_tokens": 20947,
+     "input_tokens_details": {
+      "cache_write_tokens": 268,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 268
+      },
+      "cached_tokens": 20676
+========
+     "input_tokens": 11861,
+     "input_tokens_details": {
+      "cache_write_tokens": 239,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 239
+      },
+      "cached_tokens": 11619
+>>>>>>>> origin/main:evals/ask/replays/db5af4c9ca026457467eacc38c921aa8.json
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/9daf4955cbfa9595de41fcc2c114cbec.json
+     "total_tokens": 21016
+========
+     "total_tokens": 11930
+>>>>>>>> origin/main:evals/ask/replays/db5af4c9ca026457467eacc38c921aa8.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/9daf4955cbfa9595de41fcc2c114cbec.json
+     "responseId": "resp_08cb9418e55e4516006b108456181087d1a5173c0689eac564",
+========
+     "responseId": "resp_043f4f999bd3d66e006b119eb90a8c87d1b4c0b4f19bfe6945",
+>>>>>>>> origin/main:evals/ask/replays/db5af4c9ca026457467eacc38c921aa8.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

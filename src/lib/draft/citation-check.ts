@@ -11,6 +11,10 @@ import { staleCheck } from "./freshness";
 import { frozenSourcesFor } from "./sources";
 import { readChoice } from "@/lib/ai-gateway/judge-read";
 import { MAX_SENTENCES, answerSentences, bestPassage } from "./sentences";
+import { APPLICATION, applicationSentences } from "./drafting-rule";
+
+/** D-595: what a person reads under a sentence the drafter wrote as how TSI applies its practice to this buyer. */
+export const APPLICATION_NOTE = "The drafter wrote this as how TSI will apply its practice to this buyer, with no source. It has no figure, date, time or standard; check that it names no system or client before it goes out.";
 
 /**
  * WO-draft item 3. Every claim is read back against the sources it cites
@@ -163,10 +167,17 @@ export async function checkCitations(
   // sentence two sources disagree on is never counted as supported (adversarial review 2c).
   const flags: GovernanceFlag[] = [];
   const claims: typeof item.claims = [];
+  // D-595: a sentence the drafter wrote as application has no source by design; it is read as such, never as unsupported.
+  const applied = applicationSentences(sentences, item.claims);
   for (const sentence of sentences.slice(0, MAX_SENTENCES)) {
     const mine = reads.filter((r) => r.sentence === sentence);
     const red = mine.find((r) => r.verdict === "red");
     const green = mine.filter((r) => r.verdict === "green");
+    if (applied.has(sentence) && !mine.length) {
+      flags.push({ kind: "citation_check", verdict: "amber", claim_text: sentence, detail: APPLICATION_NOTE });
+      claims.push({ claim_text: sentence, source_ids: [], support_class: APPLICATION });
+      continue;
+    }
     if (!mine.length) {
       const detail = sliceById.size
         ? "New text: no source the drafter read shares this sentence's words. Nobody has checked it against a source."

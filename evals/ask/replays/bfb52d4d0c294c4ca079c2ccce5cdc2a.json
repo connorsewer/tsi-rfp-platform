@@ -1,0 +1,124 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/45b8aaef04fc3cc1466dd89bab2074c8.json
+ "key": "45b8aaef04fc3cc1466dd89bab2074c8",
+========
+ "key": "bfb52d4d0c294c4ca079c2ccce5cdc2a",
+>>>>>>>> origin/main:evals/ask/replays/bfb52d4d0c294c4ca079c2ccce5cdc2a.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/45b8aaef04fc3cc1466dd89bab2074c8.json
+   "id": "msg_05cc823984caac28006b1084744c0087d1bca5eee9947331ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05cc823984caac28006b1084744c0087d1bca5eee9947331ae",
+========
+   "id": "msg_0c48b6c83f75667d006b119d30f48c87d1ac344dcfb3a2e637",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c48b6c83f75667d006b119d30f48c87d1ac344dcfb3a2e637",
+>>>>>>>> origin/main:evals/ask/replays/bfb52d4d0c294c4ca079c2ccce5cdc2a.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/45b8aaef04fc3cc1466dd89bab2074c8.json
+   "id": "msg_05cc823984caac28006b1084744c0087d1bca5eee9947331ae",
+   "delta": "Press the card to record, under your name, that this RFP asks for no separate forms or exhibits. Check the solicitation before confirming; the Checklist says Signet found none but may have missed them. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05cc823984caac28006b1084744c0087d1bca5eee9947331ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05cc823984caac28006b1084744c0087d1bca5eee9947331ae",
+========
+   "id": "msg_0c48b6c83f75667d006b119d30f48c87d1ac344dcfb3a2e637",
+   "delta": "Press the card to draft the proposal’s cover letter from the RFP’s 15 answers. It will replace Signet’s draft; you can review the result on Proposal when the run finishes. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c48b6c83f75667d006b119d30f48c87d1ac344dcfb3a2e637",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c48b6c83f75667d006b119d30f48c87d1ac344dcfb3a2e637",
+>>>>>>>> origin/main:evals/ask/replays/bfb52d4d0c294c4ca079c2ccce5cdc2a.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/45b8aaef04fc3cc1466dd89bab2074c8.json
+     "total": 11312,
+     "noCache": 3,
+     "cacheRead": 11084,
+     "cacheWrite": 225
+========
+     "total": 11183,
+     "noCache": 3,
+     "cacheRead": 10965,
+     "cacheWrite": 215
+>>>>>>>> origin/main:evals/ask/replays/bfb52d4d0c294c4ca079c2ccce5cdc2a.json
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/45b8aaef04fc3cc1466dd89bab2074c8.json
+     "input_tokens": 11312,
+     "input_tokens_details": {
+      "cache_write_tokens": 225,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 225
+========
+     "input_tokens": 11183,
+     "input_tokens_details": {
+      "cache_write_tokens": 215,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 215
+>>>>>>>> origin/main:evals/ask/replays/bfb52d4d0c294c4ca079c2ccce5cdc2a.json
+      },
+      "cached_tokens": 11084
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/45b8aaef04fc3cc1466dd89bab2074c8.json
+     "total_tokens": 11391
+========
+     "total_tokens": 11262
+>>>>>>>> origin/main:evals/ask/replays/bfb52d4d0c294c4ca079c2ccce5cdc2a.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/45b8aaef04fc3cc1466dd89bab2074c8.json
+     "responseId": "resp_05cc823984caac28006b1084732f4887d1ac789ece96aaa323",
+========
+     "responseId": "resp_0c48b6c83f75667d006b119d2ffe9087d1bd7c26cc6cbb8774",
+>>>>>>>> origin/main:evals/ask/replays/bfb52d4d0c294c4ca079c2ccce5cdc2a.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

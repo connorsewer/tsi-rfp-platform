@@ -1,0 +1,123 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/2c0c23214591a103d94678941b845a59.json
+ "key": "2c0c23214591a103d94678941b845a59",
+========
+ "key": "d6c2f37ff84b4ad9cea817ea2d097a2f",
+>>>>>>>> origin/main:evals/ask/replays/d6c2f37ff84b4ad9cea817ea2d097a2f.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/2c0c23214591a103d94678941b845a59.json
+   "id": "msg_0b17575e14f91b41006b10833d507887d181c05bab64d79030",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b17575e14f91b41006b10833d507887d181c05bab64d79030",
+========
+   "id": "msg_0faccedf6e9f0f26006b119eafabc487d183edb7a9dab4f38e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0faccedf6e9f0f26006b119eafabc487d183edb7a9dab4f38e",
+>>>>>>>> origin/main:evals/ask/replays/d6c2f37ff84b4ad9cea817ea2d097a2f.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/2c0c23214591a103d94678941b845a59.json
+   "id": "msg_0b17575e14f91b41006b10833d507887d181c05bab64d79030",
+   "delta": "Press the card to mark question #41 **Yes, fully** in the buyer’s spreadsheet. It will put an X in that column only. The mark is not recorded until you press it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b17575e14f91b41006b10833d507887d181c05bab64d79030",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b17575e14f91b41006b10833d507887d181c05bab64d79030",
+========
+   "id": "msg_0faccedf6e9f0f26006b119eafabc487d183edb7a9dab4f38e",
+   "delta": "Press the card to create a review link for Xena Patel for **SOC 2 Type II report**. It has not been sent. The card will show what happened when you press it. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0faccedf6e9f0f26006b119eafabc487d183edb7a9dab4f38e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0faccedf6e9f0f26006b119eafabc487d183edb7a9dab4f38e",
+>>>>>>>> origin/main:evals/ask/replays/d6c2f37ff84b4ad9cea817ea2d097a2f.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/2c0c23214591a103d94678941b845a59.json
+     "total": 20972,
+     "noCache": 3,
+     "cacheRead": 20724,
+     "cacheWrite": 245
+========
+     "total": 10726,
+     "noCache": 3,
+     "cacheRead": 10484,
+     "cacheWrite": 239
+>>>>>>>> origin/main:evals/ask/replays/d6c2f37ff84b4ad9cea817ea2d097a2f.json
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/2c0c23214591a103d94678941b845a59.json
+     "input_tokens": 20972,
+========
+     "input_tokens": 10726,
+>>>>>>>> origin/main:evals/ask/replays/d6c2f37ff84b4ad9cea817ea2d097a2f.json
+     "input_tokens_details": {
+      "cache_write_tokens": 239,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 239
+      },
+<<<<<<<< HEAD:evals/ask/replays/2c0c23214591a103d94678941b845a59.json
+      "cached_tokens": 20724
+========
+      "cached_tokens": 10484
+>>>>>>>> origin/main:evals/ask/replays/d6c2f37ff84b4ad9cea817ea2d097a2f.json
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/2c0c23214591a103d94678941b845a59.json
+     "total_tokens": 21041
+========
+     "total_tokens": 10792
+>>>>>>>> origin/main:evals/ask/replays/d6c2f37ff84b4ad9cea817ea2d097a2f.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/2c0c23214591a103d94678941b845a59.json
+     "responseId": "resp_0b17575e14f91b41006b10833c678c87d183630aab71acfbe3",
+========
+     "responseId": "resp_0faccedf6e9f0f26006b119eaed6ac87d18825b3d85882890f",
+>>>>>>>> origin/main:evals/ask/replays/d6c2f37ff84b4ad9cea817ea2d097a2f.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

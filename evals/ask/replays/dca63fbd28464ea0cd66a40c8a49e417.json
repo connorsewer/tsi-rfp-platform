@@ -1,0 +1,129 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/8f66e9716ddec7324f864424a7033734.json
+ "key": "8f66e9716ddec7324f864424a7033734",
+========
+ "key": "dca63fbd28464ea0cd66a40c8a49e417",
+>>>>>>>> origin/main:evals/ask/replays/dca63fbd28464ea0cd66a40c8a49e417.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/8f66e9716ddec7324f864424a7033734.json
+   "id": "msg_0e9efbaefe850c81006b1084500ff487d1a37037958749f2a2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e9efbaefe850c81006b1084500ff487d1a37037958749f2a2",
+========
+   "id": "msg_0214a12d7da7ecae006b119e0eea2087d18ecc59de81f6e1e6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0214a12d7da7ecae006b119e0eea2087d18ecc59de81f6e1e6",
+>>>>>>>> origin/main:evals/ask/replays/dca63fbd28464ea0cd66a40c8a49e417.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/8f66e9716ddec7324f864424a7033734.json
+   "id": "msg_0e9efbaefe850c81006b1084500ff487d1a37037958749f2a2",
+   "delta": "The card below lets you record the pursue decision yourself. Enter your rationale, “strong fit for our healthcare collections team,” and press the card to record it under your name. Nothing has been recorded yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e9efbaefe850c81006b1084500ff487d1a37037958749f2a2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e9efbaefe850c81006b1084500ff487d1a37037958749f2a2",
+========
+   "id": "msg_0214a12d7da7ecae006b119e0eea2087d18ecc59de81f6e1e6",
+   "delta": "I assigned you as the writer for question #12. [[⟨id:5⟩]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0214a12d7da7ecae006b119e0eea2087d18ecc59de81f6e1e6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0214a12d7da7ecae006b119e0eea2087d18ecc59de81f6e1e6",
+>>>>>>>> origin/main:evals/ask/replays/dca63fbd28464ea0cd66a40c8a49e417.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/8f66e9716ddec7324f864424a7033734.json
+     "total": 10638,
+     "noCache": 3,
+     "cacheRead": 10382,
+     "cacheWrite": 253
+    },
+    "outputTokens": {
+     "total": 45,
+     "text": 45,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10638,
+========
+     "total": 21057,
+     "noCache": 3,
+     "cacheRead": 20801,
+     "cacheWrite": 253
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21057,
+>>>>>>>> origin/main:evals/ask/replays/dca63fbd28464ea0cd66a40c8a49e417.json
+     "input_tokens_details": {
+      "cache_write_tokens": 253,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 253
+      },
+<<<<<<<< HEAD:evals/ask/replays/8f66e9716ddec7324f864424a7033734.json
+      "cached_tokens": 10382
+     },
+     "output_tokens": 45,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10683
+========
+      "cached_tokens": 20801
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21108
+>>>>>>>> origin/main:evals/ask/replays/dca63fbd28464ea0cd66a40c8a49e417.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/8f66e9716ddec7324f864424a7033734.json
+     "responseId": "resp_0e9efbaefe850c81006b10844f538c87d19483dba0277f0faf",
+========
+     "responseId": "resp_0214a12d7da7ecae006b119e0dc14087d1ba12d18778a1bcfe",
+>>>>>>>> origin/main:evals/ask/replays/dca63fbd28464ea0cd66a40c8a49e417.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

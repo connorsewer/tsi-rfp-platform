@@ -1,0 +1,120 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/a0e920e794532e2c66952b0c0dc4f715.json
+ "key": "a0e920e794532e2c66952b0c0dc4f715",
+========
+ "key": "e7407a671d235e5a080a929f6cd9c526",
+>>>>>>>> origin/main:evals/ask/replays/e7407a671d235e5a080a929f6cd9c526.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/a0e920e794532e2c66952b0c0dc4f715.json
+   "id": "msg_037b3930d64c3f52006b107b986af487d1ba6410a1bfbdf9d5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_037b3930d64c3f52006b107b986af487d1ba6410a1bfbdf9d5",
+========
+   "id": "msg_0ad341246ad9a319006b1195cf900887d1adb6844a23d4ed48",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ad341246ad9a319006b1195cf900887d1adb6844a23d4ed48",
+>>>>>>>> origin/main:evals/ask/replays/e7407a671d235e5a080a929f6cd9c526.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/a0e920e794532e2c66952b0c0dc4f715.json
+   "id": "msg_037b3930d64c3f52006b107b986af487d1ba6410a1bfbdf9d5",
+   "delta": "This entry has **no last-checked date recorded**. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_037b3930d64c3f52006b107b986af487d1ba6410a1bfbdf9d5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_037b3930d64c3f52006b107b986af487d1ba6410a1bfbdf9d5",
+========
+   "id": "msg_0ad341246ad9a319006b1195cf900887d1adb6844a23d4ed48",
+   "delta": "This entry has no last-checked date recorded. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ad341246ad9a319006b1195cf900887d1adb6844a23d4ed48",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ad341246ad9a319006b1195cf900887d1adb6844a23d4ed48",
+>>>>>>>> origin/main:evals/ask/replays/e7407a671d235e5a080a929f6cd9c526.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/a0e920e794532e2c66952b0c0dc4f715.json
+     "total": 10316,
+     "noCache": 3,
+     "cacheRead": 9946,
+========
+     "total": 10262,
+     "noCache": 3,
+     "cacheRead": 9892,
+>>>>>>>> origin/main:evals/ask/replays/e7407a671d235e5a080a929f6cd9c526.json
+     "cacheWrite": 367
+    },
+    "outputTokens": {
+     "total": 42,
+     "text": 42,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/a0e920e794532e2c66952b0c0dc4f715.json
+     "input_tokens": 10316,
+     "input_tokens_details": {
+      "cached_tokens": 9946,
+========
+     "input_tokens": 10262,
+     "input_tokens_details": {
+      "cached_tokens": 9892,
+>>>>>>>> origin/main:evals/ask/replays/e7407a671d235e5a080a929f6cd9c526.json
+      "cache_write_tokens": 367,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 367,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 42,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/a0e920e794532e2c66952b0c0dc4f715.json
+     "total_tokens": 10358
+========
+     "total_tokens": 10302
+>>>>>>>> origin/main:evals/ask/replays/e7407a671d235e5a080a929f6cd9c526.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/a0e920e794532e2c66952b0c0dc4f715.json
+     "responseId": "resp_037b3930d64c3f52006b107b98084c87d1bd5b1052fd385455",
+========
+     "responseId": "resp_0ad341246ad9a319006b1195cf34a087d1a985361ce3ed28ae",
+>>>>>>>> origin/main:evals/ask/replays/e7407a671d235e5a080a929f6cd9c526.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

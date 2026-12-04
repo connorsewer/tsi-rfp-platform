@@ -1,0 +1,77 @@
+{
+ "key": "4612f8b4d3bf57676edae753341ef271",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bad8c554f12cf14006b119d19bf2087d199379d32dec905b0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bad8c554f12cf14006b119d19bf2087d199379d32dec905b0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bad8c554f12cf14006b119d19bf2087d199379d32dec905b0",
+   "delta": "Xena’s reply says the form is signed, and her file is listed on Expert questions. Signet has not read the file. [[⟨id:3⟩]]\n\nPress the card to add that file to Exhibits as the signed Form of Proposal for Appendix B and mark the form provided. It has **not** been added yet. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bad8c554f12cf14006b119d19bf2087d199379d32dec905b0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bad8c554f12cf14006b119d19bf2087d199379d32dec905b0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16025,
+     "noCache": 3,
+     "cacheRead": 15727,
+     "cacheWrite": 295
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16025,
+     "input_tokens_details": {
+      "cache_write_tokens": 295,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 295
+      },
+      "cached_tokens": 15727
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16138
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bad8c554f12cf14006b119d18966c87d1a9ecbfb1090a98ae",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

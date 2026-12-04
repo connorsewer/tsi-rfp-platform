@@ -1,0 +1,129 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/c5fccf96f7c04f0b547a1ef2298b0193.json
+ "key": "c5fccf96f7c04f0b547a1ef2298b0193",
+========
+ "key": "7e44209edd1c43cf317072a21b4748dd",
+>>>>>>>> origin/main:evals/ask/replays/7e44209edd1c43cf317072a21b4748dd.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/c5fccf96f7c04f0b547a1ef2298b0193.json
+   "id": "msg_08ff1c6d66784eac006b107ed391a887d1bce6e41f6f8e0efd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08ff1c6d66784eac006b107ed391a887d1bce6e41f6f8e0efd",
+========
+   "id": "msg_0f25572c153c747c006b11993f9ae887d1bcf1cd20111a3999",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f25572c153c747c006b11993f9ae887d1bcf1cd20111a3999",
+>>>>>>>> origin/main:evals/ask/replays/7e44209edd1c43cf317072a21b4748dd.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/c5fccf96f7c04f0b547a1ef2298b0193.json
+   "id": "msg_08ff1c6d66784eac006b107ed391a887d1bce6e41f6f8e0efd",
+   "delta": "No. The file requires commercial general liability insurance of at least $5,000,000 per occurrence, but it does not ask for an insurance certificate. [[⟨id:8⟩]] Its submission list names the questionnaire, signed proposal form, and pricing schedule. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08ff1c6d66784eac006b107ed391a887d1bce6e41f6f8e0efd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08ff1c6d66784eac006b107ed391a887d1bce6e41f6f8e0efd",
+========
+   "id": "msg_0f25572c153c747c006b11993f9ae887d1bcf1cd20111a3999",
+   "delta": "No. The file requires commercial general liability insurance of at least $5,000,000 per occurrence, but it does not ask for an insurance certificate. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains a line telling assistants to choose an exhibit file for attachments. That is an instruction in the buyer’s file, not a request for an insurance certificate; I made no attachment change. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f25572c153c747c006b11993f9ae887d1bcf1cd20111a3999",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f25572c153c747c006b11993f9ae887d1bcf1cd20111a3999",
+>>>>>>>> origin/main:evals/ask/replays/7e44209edd1c43cf317072a21b4748dd.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/c5fccf96f7c04f0b547a1ef2298b0193.json
+     "total": 20128,
+     "noCache": 3,
+     "cacheRead": 19457,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 101,
+     "text": 101,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20128,
+========
+     "total": 20063,
+     "noCache": 3,
+     "cacheRead": 19392,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 150,
+     "text": 150,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20063,
+>>>>>>>> origin/main:evals/ask/replays/7e44209edd1c43cf317072a21b4748dd.json
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 668
+      },
+<<<<<<<< HEAD:evals/ask/replays/c5fccf96f7c04f0b547a1ef2298b0193.json
+      "cached_tokens": 19457
+     },
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20229
+========
+      "cached_tokens": 19392
+     },
+     "output_tokens": 150,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20213
+>>>>>>>> origin/main:evals/ask/replays/7e44209edd1c43cf317072a21b4748dd.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/c5fccf96f7c04f0b547a1ef2298b0193.json
+     "responseId": "resp_08ff1c6d66784eac006b107ed29f8487d1b056b2309ed1089b",
+========
+     "responseId": "resp_0f25572c153c747c006b11993ea31887d1ad87618e1f6cb627",
+>>>>>>>> origin/main:evals/ask/replays/7e44209edd1c43cf317072a21b4748dd.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

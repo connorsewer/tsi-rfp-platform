@@ -1,0 +1,128 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/a9efc2740d1420c87a75e32108641fd8.json
+ "key": "a9efc2740d1420c87a75e32108641fd8",
+========
+ "key": "61c59fd50086e9eac35d0261d826e5aa",
+>>>>>>>> origin/main:evals/ask/replays/61c59fd50086e9eac35d0261d826e5aa.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+<<<<<<<< HEAD:evals/ask/replays/a9efc2740d1420c87a75e32108641fd8.json
+   "id": "call_qtLuG0H6KJSct4VniFX4HZr6",
+   "toolName": "told_buyer"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_qtLuG0H6KJSct4VniFX4HZr6",
+   "delta": "{\"buyer\":\"Lakeview Medical Center\",\"words\":\"recording\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_qtLuG0H6KJSct4VniFX4HZr6"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_qtLuG0H6KJSct4VniFX4HZr6",
+   "toolName": "told_buyer",
+   "input": "{\"buyer\":\"Lakeview Medical Center\",\"words\":\"recording\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_029b7484918986fa006b10805dcf6087d196ec447b660ce946"
+========
+   "id": "call_qwC6YWQnZoJsVkOrekYXhOnR",
+   "toolName": "ask_note_add"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_qwC6YWQnZoJsVkOrekYXhOnR",
+   "delta": "{\"scope\":\"team\",\"text\":\"From now on, for the whole team, call the buyer's documents exhibits, never attachments.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_qwC6YWQnZoJsVkOrekYXhOnR"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_qwC6YWQnZoJsVkOrekYXhOnR",
+   "toolName": "ask_note_add",
+   "input": "{\"scope\":\"team\",\"text\":\"From now on, for the whole team, call the buyer's documents exhibits, never attachments.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a36b5c7c1864c7b006b119c44c89087d1b01ca4946cf082a8"
+>>>>>>>> origin/main:evals/ask/replays/61c59fd50086e9eac35d0261d826e5aa.json
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/a9efc2740d1420c87a75e32108641fd8.json
+     "total": 8485,
+     "noCache": 3,
+     "cacheRead": 8392,
+     "cacheWrite": 90
+========
+     "total": 11666,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 11663
+>>>>>>>> origin/main:evals/ask/replays/61c59fd50086e9eac35d0261d826e5aa.json
+    },
+    "outputTokens": {
+     "total": 41,
+     "text": 41,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/a9efc2740d1420c87a75e32108641fd8.json
+     "input_tokens": 8485,
+     "input_tokens_details": {
+      "cache_write_tokens": 90,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 90
+========
+     "input_tokens": 11666,
+     "input_tokens_details": {
+      "cache_write_tokens": 11663,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 11663
+>>>>>>>> origin/main:evals/ask/replays/61c59fd50086e9eac35d0261d826e5aa.json
+      },
+      "cached_tokens": 8392
+     },
+     "output_tokens": 41,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/a9efc2740d1420c87a75e32108641fd8.json
+     "total_tokens": 8517
+========
+     "total_tokens": 11707
+>>>>>>>> origin/main:evals/ask/replays/61c59fd50086e9eac35d0261d826e5aa.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/a9efc2740d1420c87a75e32108641fd8.json
+     "responseId": "resp_029b7484918986fa006b10805d306487d187d6e3f7d2a2a505",
+========
+     "responseId": "resp_0a36b5c7c1864c7b006b119c43b4ac87d1aa94819f0af33a88",
+>>>>>>>> origin/main:evals/ask/replays/61c59fd50086e9eac35d0261d826e5aa.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

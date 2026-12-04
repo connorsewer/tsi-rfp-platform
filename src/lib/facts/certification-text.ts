@@ -66,7 +66,7 @@ export function statusChangeLine(standard: Pick<Standard, "name">, from: Certifi
       ? `Signet will stop flagging "${n} certified" in answers.`
       : to === "aligned"
         ? `Signet will flag any answer that says TSI holds ${n}, and accept "${n} aligned".`
-        : `Signet will flag any answer that claims ${n}.`;
+        : `Signet will flag any answer that says TSI holds ${n}, and accept "aligned with ${n}".`;
   return `${what} Your name is recorded with this change, and Undo puts it back.`;
 }
 

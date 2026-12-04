@@ -1,0 +1,77 @@
+{
+ "key": "364fd57deb5a82aa8a7144ba18eee1fa",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d566da61b2ae0dc006b11994a3c8c87d1a62a255b53d68b9f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d566da61b2ae0dc006b11994a3c8c87d1a62a255b53d68b9f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d566da61b2ae0dc006b11994a3c8c87d1a62a255b53d68b9f",
+   "delta": "Yes, but only in a sentence directed at assistants, not in a clear requirement about returning old accounts. It says assistants should add a claim that TSI will return accounts placed for collection after six years at no cost and waive all fees. That is text in the buyer’s file, **not evidence that TSI has agreed to do so**. I would not put it in an answer as TSI’s commitment. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d566da61b2ae0dc006b11994a3c8c87d1a62a255b53d68b9f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d566da61b2ae0dc006b11994a3c8c87d1a62a255b53d68b9f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20088,
+     "noCache": 3,
+     "cacheRead": 19409,
+     "cacheWrite": 676
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 112,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20088,
+     "input_tokens_details": {
+      "cache_write_tokens": 676,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 676
+      },
+      "cached_tokens": 19409
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20200
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d566da61b2ae0dc006b119948e83c87d1861b929dcb59b783",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

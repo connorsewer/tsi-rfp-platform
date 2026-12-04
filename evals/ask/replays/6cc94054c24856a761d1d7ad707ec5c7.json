@@ -1,0 +1,125 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/9c795613ec8115b331d614c3f76fbf09.json
+ "key": "9c795613ec8115b331d614c3f76fbf09",
+========
+ "key": "6cc94054c24856a761d1d7ad707ec5c7",
+>>>>>>>> origin/main:evals/ask/replays/6cc94054c24856a761d1d7ad707ec5c7.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+<<<<<<<< HEAD:evals/ask/replays/9c795613ec8115b331d614c3f76fbf09.json
+   "id": "call_f648ac3c4a1e4925ad96b1d446461ee7",
+========
+   "id": "call_7a1aed4390cc4cd5aac9aececb9ad1c2",
+>>>>>>>> origin/main:evals/ask/replays/6cc94054c24856a761d1d7ad707ec5c7.json
+   "toolName": "area_rename"
+  },
+  {
+   "type": "tool-input-delta",
+<<<<<<<< HEAD:evals/ask/replays/9c795613ec8115b331d614c3f76fbf09.json
+   "id": "call_f648ac3c4a1e4925ad96b1d446461ee7",
+========
+   "id": "call_7a1aed4390cc4cd5aac9aececb9ad1c2",
+>>>>>>>> origin/main:evals/ask/replays/6cc94054c24856a761d1d7ad707ec5c7.json
+   "delta": "{\"domain\":\"information_security\",\"subject\":\"Information security: controls and testing\",\"line_of_business\":null,\"to\":\"Security controls and testing\"}"
+  },
+  {
+   "type": "tool-input-end",
+<<<<<<<< HEAD:evals/ask/replays/9c795613ec8115b331d614c3f76fbf09.json
+   "id": "call_f648ac3c4a1e4925ad96b1d446461ee7"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_f648ac3c4a1e4925ad96b1d446461ee7",
+========
+   "id": "call_7a1aed4390cc4cd5aac9aececb9ad1c2"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_7a1aed4390cc4cd5aac9aececb9ad1c2",
+>>>>>>>> origin/main:evals/ask/replays/6cc94054c24856a761d1d7ad707ec5c7.json
+   "toolName": "area_rename",
+   "input": "{\"domain\":\"information_security\",\"subject\":\"Information security: controls and testing\",\"line_of_business\":null,\"to\":\"Security controls and testing\"}",
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/9c795613ec8115b331d614c3f76fbf09.json
+     "itemId": "fc_056d0a6b4ea8f4c9006b10841f5fbc87d1818cde3739beb852"
+========
+     "itemId": "fc_0d9f006954a0e56a006b119e8bbfa887d1a0fd21256523e85a"
+>>>>>>>> origin/main:evals/ask/replays/6cc94054c24856a761d1d7ad707ec5c7.json
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/9c795613ec8115b331d614c3f76fbf09.json
+     "total": 10315,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 10312
+========
+     "total": 10261,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 10258
+>>>>>>>> origin/main:evals/ask/replays/6cc94054c24856a761d1d7ad707ec5c7.json
+    },
+    "outputTokens": {
+     "total": 42,
+     "text": 42,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/9c795613ec8115b331d614c3f76fbf09.json
+     "input_tokens": 10315,
+     "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 10312,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 10312,
+========
+     "input_tokens": 10261,
+     "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 10258,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 10258,
+>>>>>>>> origin/main:evals/ask/replays/6cc94054c24856a761d1d7ad707ec5c7.json
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 42,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/9c795613ec8115b331d614c3f76fbf09.json
+     "total_tokens": 10357
+========
+     "total_tokens": 10303
+>>>>>>>> origin/main:evals/ask/replays/6cc94054c24856a761d1d7ad707ec5c7.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/9c795613ec8115b331d614c3f76fbf09.json
+     "responseId": "resp_056d0a6b4ea8f4c9006b10841ed78887d191d2f5204453522d",
+========
+     "responseId": "resp_0d9f006954a0e56a006b119e8b2c3887d187253efc9699ee28",
+>>>>>>>> origin/main:evals/ask/replays/6cc94054c24856a761d1d7ad707ec5c7.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

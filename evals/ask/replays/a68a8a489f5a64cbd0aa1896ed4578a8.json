@@ -1,0 +1,124 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/479ff6b2cbad8a20fb22047cfc842a9d.json
+ "key": "479ff6b2cbad8a20fb22047cfc842a9d",
+========
+ "key": "a68a8a489f5a64cbd0aa1896ed4578a8",
+>>>>>>>> origin/main:evals/ask/replays/a68a8a489f5a64cbd0aa1896ed4578a8.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/479ff6b2cbad8a20fb22047cfc842a9d.json
+   "id": "msg_09f8cf03480a2e65006b108db76ea887d1960318d0d111ad52",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09f8cf03480a2e65006b108db76ea887d1960318d0d111ad52",
+========
+   "id": "msg_0faf38f41dfad45f006b11a81f10b087d188551df982e69857",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0faf38f41dfad45f006b11a81f10b087d188551df982e69857",
+>>>>>>>> origin/main:evals/ask/replays/a68a8a489f5a64cbd0aa1896ed4578a8.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/479ff6b2cbad8a20fb22047cfc842a9d.json
+   "id": "msg_09f8cf03480a2e65006b108db76ea887d1960318d0d111ad52",
+   "delta": "I proposed shortening answer #31 to one sentence. The proposed wording is waiting for you to review and accept, edit, or reject. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09f8cf03480a2e65006b108db76ea887d1960318d0d111ad52",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09f8cf03480a2e65006b108db76ea887d1960318d0d111ad52",
+========
+   "id": "msg_0faf38f41dfad45f006b11a81f10b087d188551df982e69857",
+   "delta": "I proposed a one-sentence version of answer #31. The change is waiting for you to accept, edit, or reject it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0faf38f41dfad45f006b11a81f10b087d188551df982e69857",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0faf38f41dfad45f006b11a81f10b087d188551df982e69857",
+>>>>>>>> origin/main:evals/ask/replays/a68a8a489f5a64cbd0aa1896ed4578a8.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/479ff6b2cbad8a20fb22047cfc842a9d.json
+     "total": 20914,
+     "noCache": 3,
+     "cacheRead": 20695,
+     "cacheWrite": 216
+========
+     "total": 20654,
+     "noCache": 3,
+     "cacheRead": 20434,
+     "cacheWrite": 217
+>>>>>>>> origin/main:evals/ask/replays/a68a8a489f5a64cbd0aa1896ed4578a8.json
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/479ff6b2cbad8a20fb22047cfc842a9d.json
+     "input_tokens": 20914,
+     "input_tokens_details": {
+      "cached_tokens": 20695,
+      "cache_write_tokens": 216,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 216,
+========
+     "input_tokens": 20654,
+     "input_tokens_details": {
+      "cached_tokens": 20434,
+      "cache_write_tokens": 217,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 217,
+>>>>>>>> origin/main:evals/ask/replays/a68a8a489f5a64cbd0aa1896ed4578a8.json
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/479ff6b2cbad8a20fb22047cfc842a9d.json
+     "total_tokens": 20968
+========
+     "total_tokens": 20708
+>>>>>>>> origin/main:evals/ask/replays/a68a8a489f5a64cbd0aa1896ed4578a8.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/479ff6b2cbad8a20fb22047cfc842a9d.json
+     "responseId": "resp_09f8cf03480a2e65006b108db6c6f087d18f89de140d722458",
+========
+     "responseId": "resp_0faf38f41dfad45f006b11a81e77fc87d18126e7e566a51ff2",
+>>>>>>>> origin/main:evals/ask/replays/a68a8a489f5a64cbd0aa1896ed4578a8.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

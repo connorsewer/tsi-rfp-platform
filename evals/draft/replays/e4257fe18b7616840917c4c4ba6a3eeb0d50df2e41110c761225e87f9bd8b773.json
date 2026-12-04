@@ -1,0 +1,58 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "e4257fe18b7616840917c4c4ba6a3eeb0d50df2e41110c761225e87f9bd8b773",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T18:09:23.063Z",
+  "cost_usd": 0.015018199999999999,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will report eligible debt to credit reporting agencies, update reported accounts and delist accounts when required for Saskatchewan Government Insurance. TSI’s collection methodology combines its best practices with client requirements. [8ee19888-2b3e-4b2b-943e-f29acbd95d7f] TSI Canada protects personal information throughout the collection process and limits access to customer information to associates who need it. [bab5c30e-7767-41ed-9eea-0ed00a0f0b84] For SGI, TSI will verify eligibility and account information before reporting to [To confirm: credit reporting agencies used for this bid], submit updates [To confirm: reporting and update frequency], and delist accounts when they no longer qualify for reporting or require removal.",
+      "claims": [
+        {
+          "claim_text": "TSI will report eligible debt to credit reporting agencies, update reported accounts and delist accounts when required for Saskatchewan Government Insurance.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI’s collection methodology combines its best practices with client requirements.",
+          "source_ids": [
+            "8ee19888-2b3e-4b2b-943e-f29acbd95d7f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI Canada protects personal information throughout the collection process and limits access to customer information to associates who need it.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "For SGI, TSI will verify eligibility and account information before reporting to [To confirm: credit reporting agencies used for this bid], submit updates [To confirm: reporting and update frequency], and delist accounts when they no longer qualify for reporting or require removal.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.3,
+        "requirement_coverage": 0.7,
+        "freshness": 0.5,
+        "promise_risk": 0.7,
+        "overall": 0.4
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm credit-reporting capability and the proposed reporting and delisting process."
+      ],
+      "open_questions": [
+        "Confirm TSI’s ability to report eligible debt for this bid.",
+        "Confirm which credit reporting agencies TSI will use for this bid.",
+        "Confirm the reporting and update frequency.",
+        "Confirm the operational process for delisting reported accounts."
+      ]
+    },
+    "failure": null
+  }
+}

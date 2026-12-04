@@ -1,0 +1,132 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/26de5cb4562ccf7352240ed9d27dbbbe.json
+ "key": "26de5cb4562ccf7352240ed9d27dbbbe",
+========
+ "key": "5ef6b83b5c2aee9399d1f19530f3b1ed",
+>>>>>>>> origin/main:evals/ask/replays/5ef6b83b5c2aee9399d1f19530f3b1ed.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/26de5cb4562ccf7352240ed9d27dbbbe.json
+   "id": "msg_031af753e75b633c006b1081d1729c87d19e5e12746a8aaf7f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_031af753e75b633c006b1081d1729c87d19e5e12746a8aaf7f",
+========
+   "id": "msg_0ece96518086078b006b119c683d8c87d1875c4e9f78cb2341",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ece96518086078b006b119c683d8c87d1875c4e9f78cb2341",
+>>>>>>>> origin/main:evals/ask/replays/5ef6b83b5c2aee9399d1f19530f3b1ed.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/26de5cb4562ccf7352240ed9d27dbbbe.json
+   "id": "msg_031af753e75b633c006b1081d1729c87d19e5e12746a8aaf7f",
+   "delta": "A super admin can assign the cleanup list to Joanna. On **Library**, choose the saved list in **View**, then select **Assign this view…**. Joanna will find it under **Assigned to me**. [[/content]]\n\nYour Library currently shows no saved views, so the list must be saved first. Set its filters, then choose **View › Save this view…**. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_031af753e75b633c006b1081d1729c87d19e5e12746a8aaf7f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_031af753e75b633c006b1081d1729c87d19e5e12746a8aaf7f",
+========
+   "id": "msg_0ece96518086078b006b119c683d8c87d1875c4e9f78cb2341",
+   "delta": "On **Library**, choose the saved cleanup list in **View**, then select **Assign this view…** and choose Joanna. She will find it under **Assigned to me**; the entries’ owners will not change. [[/content]]\n\nAs a writer, you can assign only your own saved view to yourself. A super admin needs to assign the list to Joanna. There are no saved views on your Library page right now. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ece96518086078b006b119c683d8c87d1875c4e9f78cb2341",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ece96518086078b006b119c683d8c87d1875c4e9f78cb2341",
+>>>>>>>> origin/main:evals/ask/replays/5ef6b83b5c2aee9399d1f19530f3b1ed.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/26de5cb4562ccf7352240ed9d27dbbbe.json
+     "total": 16390,
+     "noCache": 3,
+     "cacheRead": 16274,
+     "cacheWrite": 113
+========
+     "total": 16455,
+     "noCache": 3,
+     "cacheRead": 16207,
+     "cacheWrite": 245
+>>>>>>>> origin/main:evals/ask/replays/5ef6b83b5c2aee9399d1f19530f3b1ed.json
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/26de5cb4562ccf7352240ed9d27dbbbe.json
+     "input_tokens": 16390,
+     "input_tokens_details": {
+      "cache_write_tokens": 113,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 113
+      },
+      "cached_tokens": 16274
+========
+     "input_tokens": 16455,
+     "input_tokens_details": {
+      "cache_write_tokens": 245,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 245
+      },
+      "cached_tokens": 16207
+>>>>>>>> origin/main:evals/ask/replays/5ef6b83b5c2aee9399d1f19530f3b1ed.json
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/26de5cb4562ccf7352240ed9d27dbbbe.json
+     "total_tokens": 16476
+========
+     "total_tokens": 16549
+>>>>>>>> origin/main:evals/ask/replays/5ef6b83b5c2aee9399d1f19530f3b1ed.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/26de5cb4562ccf7352240ed9d27dbbbe.json
+     "responseId": "resp_031af753e75b633c006b1081d062fc87d1817a7c5f2b8642b9",
+========
+     "responseId": "resp_0ece96518086078b006b119c670a7087d1a9eb37d82dae1252",
+>>>>>>>> origin/main:evals/ask/replays/5ef6b83b5c2aee9399d1f19530f3b1ed.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

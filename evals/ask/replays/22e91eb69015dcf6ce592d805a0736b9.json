@@ -1,0 +1,138 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/42a4dcf6b818ce631c8c4d26be6fddff.json
+ "key": "42a4dcf6b818ce631c8c4d26be6fddff",
+========
+ "key": "22e91eb69015dcf6ce592d805a0736b9",
+>>>>>>>> origin/main:evals/ask/replays/22e91eb69015dcf6ce592d805a0736b9.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/42a4dcf6b818ce631c8c4d26be6fddff.json
+   "id": "msg_0def5ae89b9b0319006b1083363a4887d1b3afc01e59e25e64",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0def5ae89b9b0319006b1083363a4887d1b3afc01e59e25e64",
+========
+   "id": "msg_082d89ad139b261f006b119c41255487d19aac34369bf4e949",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_082d89ad139b261f006b119c41255487d19aac34369bf4e949",
+>>>>>>>> origin/main:evals/ask/replays/22e91eb69015dcf6ce592d805a0736b9.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/42a4dcf6b818ce631c8c4d26be6fddff.json
+   "id": "msg_0def5ae89b9b0319006b1083363a4887d1b3afc01e59e25e64",
+   "delta": "The best guess is still waiting for your decision; it is not an answer yet. [[⟨id:2⟩]] You can edit the waiting proposal to put **24 hours** in the blank, then accept it if those are the words you want to use. I have not filled the blank or accepted the proposal."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0def5ae89b9b0319006b1083363a4887d1b3afc01e59e25e64",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0def5ae89b9b0319006b1083363a4887d1b3afc01e59e25e64",
+========
+   "id": "msg_082d89ad139b261f006b119c41255487d19aac34369bf4e949",
+   "delta": "The plan shows **standard** as the current tier. [[/rfps/⟨id:1⟩/plan]] The card below lets you choose **white glove** and record the change under your name when you press it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_082d89ad139b261f006b119c41255487d19aac34369bf4e949",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_082d89ad139b261f006b119c41255487d19aac34369bf4e949",
+>>>>>>>> origin/main:evals/ask/replays/22e91eb69015dcf6ce592d805a0736b9.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/42a4dcf6b818ce631c8c4d26be6fddff.json
+     "total": 25535,
+     "noCache": 3,
+     "cacheRead": 25071,
+     "cacheWrite": 461
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25535,
+     "input_tokens_details": {
+      "cache_write_tokens": 461,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 461
+      },
+      "cached_tokens": 25071
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25623
+========
+     "total": 12623,
+     "noCache": 3,
+     "cacheRead": 12382,
+     "cacheWrite": 238
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12623,
+     "input_tokens_details": {
+      "cache_write_tokens": 238,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 238
+      },
+      "cached_tokens": 12382
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12691
+>>>>>>>> origin/main:evals/ask/replays/22e91eb69015dcf6ce592d805a0736b9.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/42a4dcf6b818ce631c8c4d26be6fddff.json
+     "responseId": "resp_0def5ae89b9b0319006b108335193087d1978cf814b87dcc69",
+========
+     "responseId": "resp_082d89ad139b261f006b119c40591c87d1be1142d95a5bdf82",
+>>>>>>>> origin/main:evals/ask/replays/22e91eb69015dcf6ce592d805a0736b9.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

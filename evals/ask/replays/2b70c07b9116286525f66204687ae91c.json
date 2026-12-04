@@ -1,0 +1,126 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/e0de9b82bc408ee45dd4e1843d2a18bd.json
+ "key": "e0de9b82bc408ee45dd4e1843d2a18bd",
+========
+ "key": "2b70c07b9116286525f66204687ae91c",
+>>>>>>>> origin/main:evals/ask/replays/2b70c07b9116286525f66204687ae91c.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/e0de9b82bc408ee45dd4e1843d2a18bd.json
+   "id": "msg_01bc6e34529ce4dd006b1083dc170087d1a2a39c1335cd4e3e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01bc6e34529ce4dd006b1083dc170087d1a2a39c1335cd4e3e",
+========
+   "id": "msg_02be2838c9d3e9c6006b119e4a81d087d1bbb16cffd85562c5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02be2838c9d3e9c6006b119e4a81d087d1bbb16cffd85562c5",
+>>>>>>>> origin/main:evals/ask/replays/2b70c07b9116286525f66204687ae91c.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/e0de9b82bc408ee45dd4e1843d2a18bd.json
+   "id": "msg_01bc6e34529ce4dd006b1083dc170087d1a2a39c1335cd4e3e",
+   "delta": "I added “What insurance limits do you require?” as a draft question for the buyer. It is ready to send with the other questions. [[/rfps/⟨id:1⟩/qa]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01bc6e34529ce4dd006b1083dc170087d1a2a39c1335cd4e3e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01bc6e34529ce4dd006b1083dc170087d1a2a39c1335cd4e3e",
+========
+   "id": "msg_02be2838c9d3e9c6006b119e4a81d087d1bbb16cffd85562c5",
+   "delta": "Press **Suggest questions for the buyer** to have Signet read the RFP for unclear points and suggest questions on Q&A. It will not send them to the buyer."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02be2838c9d3e9c6006b119e4a81d087d1bbb16cffd85562c5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02be2838c9d3e9c6006b119e4a81d087d1bbb16cffd85562c5",
+>>>>>>>> origin/main:evals/ask/replays/2b70c07b9116286525f66204687ae91c.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/e0de9b82bc408ee45dd4e1843d2a18bd.json
+     "total": 11112,
+     "noCache": 3,
+     "cacheRead": 10883,
+     "cacheWrite": 226
+========
+     "total": 11035,
+     "noCache": 3,
+     "cacheRead": 10825,
+     "cacheWrite": 207
+>>>>>>>> origin/main:evals/ask/replays/2b70c07b9116286525f66204687ae91c.json
+    },
+    "outputTokens": {
+     "total": 39,
+     "text": 39,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/e0de9b82bc408ee45dd4e1843d2a18bd.json
+     "input_tokens": 11112,
+     "input_tokens_details": {
+      "cache_write_tokens": 226,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 226
+      },
+      "cached_tokens": 10883
+========
+     "input_tokens": 11035,
+     "input_tokens_details": {
+      "cache_write_tokens": 207,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 207
+      },
+      "cached_tokens": 10825
+>>>>>>>> origin/main:evals/ask/replays/2b70c07b9116286525f66204687ae91c.json
+     },
+     "output_tokens": 39,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/e0de9b82bc408ee45dd4e1843d2a18bd.json
+     "total_tokens": 11185
+========
+     "total_tokens": 11074
+>>>>>>>> origin/main:evals/ask/replays/2b70c07b9116286525f66204687ae91c.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/e0de9b82bc408ee45dd4e1843d2a18bd.json
+     "responseId": "resp_01bc6e34529ce4dd006b1083db57dc87d1bca7bdce62c1f674",
+========
+     "responseId": "resp_02be2838c9d3e9c6006b119e49cc2887d19b9f7147dcc904f2",
+>>>>>>>> origin/main:evals/ask/replays/2b70c07b9116286525f66204687ae91c.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

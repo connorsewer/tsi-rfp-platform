@@ -1,0 +1,138 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/78f6fbfe57fcd4a4b2b7922b3ae5e9cc.json
+ "key": "78f6fbfe57fcd4a4b2b7922b3ae5e9cc",
+========
+ "key": "7b52e5de48e8e25b5f016202052a81c7",
+>>>>>>>> origin/main:evals/ask/replays/7b52e5de48e8e25b5f016202052a81c7.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/78f6fbfe57fcd4a4b2b7922b3ae5e9cc.json
+   "id": "msg_04bdb8a7819706cf006b10818baef487d1aec8c54f054b9873",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04bdb8a7819706cf006b10818baef487d1aec8c54f054b9873",
+========
+   "id": "msg_06c5b2d62c9efa02006b119c1ec1c087d1ac69f03273b96e2e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c5b2d62c9efa02006b119c1ec1c087d1ac69f03273b96e2e",
+>>>>>>>> origin/main:evals/ask/replays/7b52e5de48e8e25b5f016202052a81c7.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/78f6fbfe57fcd4a4b2b7922b3ae5e9cc.json
+   "id": "msg_04bdb8a7819706cf006b10818baef487d1aec8c54f054b9873",
+   "delta": "Press the card to add the PDF to the Library as **TSI capabilities statement 2026**. It will be unreviewed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04bdb8a7819706cf006b10818baef487d1aec8c54f054b9873",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04bdb8a7819706cf006b10818baef487d1aec8c54f054b9873",
+========
+   "id": "msg_06c5b2d62c9efa02006b119c1ec1c087d1ac69f03273b96e2e",
+   "delta": "Press the card to add the attached capabilities statement to the Library as an unreviewed document. It has not been added yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06c5b2d62c9efa02006b119c1ec1c087d1ac69f03273b96e2e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c5b2d62c9efa02006b119c1ec1c087d1ac69f03273b96e2e",
+>>>>>>>> origin/main:evals/ask/replays/7b52e5de48e8e25b5f016202052a81c7.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/78f6fbfe57fcd4a4b2b7922b3ae5e9cc.json
+     "total": 17484,
+     "noCache": 3,
+     "cacheRead": 17163,
+     "cacheWrite": 318
+    },
+    "outputTokens": {
+     "total": 32,
+     "text": 32,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17484,
+     "input_tokens_details": {
+      "cache_write_tokens": 318,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 318
+      },
+      "cached_tokens": 17163
+     },
+     "output_tokens": 32,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17516
+========
+     "total": 17405,
+     "noCache": 3,
+     "cacheRead": 17109,
+     "cacheWrite": 293
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17405,
+     "input_tokens_details": {
+      "cache_write_tokens": 293,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 293
+      },
+      "cached_tokens": 17109
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17435
+>>>>>>>> origin/main:evals/ask/replays/7b52e5de48e8e25b5f016202052a81c7.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/78f6fbfe57fcd4a4b2b7922b3ae5e9cc.json
+     "responseId": "resp_04bdb8a7819706cf006b10818a9f4c87d18303756330ccd34f",
+========
+     "responseId": "resp_06c5b2d62c9efa02006b119c1e06d887d1a5288fa8e960f12c",
+>>>>>>>> origin/main:evals/ask/replays/7b52e5de48e8e25b5f016202052a81c7.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

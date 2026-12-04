@@ -16,6 +16,7 @@ import { addedEntries } from "@/lib/draft/added-entries";
 import { NOTE_CHARS, personNote, revisionNotes, type RevisionNote } from "@/lib/draft/revise";
 import { clip } from "@/lib/text/clip";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { certificationsForRfp } from "@/lib/governance/certifications-fact";
 import { askWords, mayGiveWord, recordWord, settleWords } from "./writer-word";
 
 /**
@@ -160,7 +161,7 @@ async function proposeRewrite(db: Db, principal: Principal, { input, label, curr
           reason: asked.quote ?? input.note.trim(),
           source: "chat",
           vet: (words) => {
-            vetoed = addedBlockedClaims(current.response_text, words);
+            vetoed = addedBlockedClaims(current.response_text, words, certificationsForRfp(db, input.rfp_id));
             return vetoed.length ? blockedLeft(vetoed) : null;
           },
         },

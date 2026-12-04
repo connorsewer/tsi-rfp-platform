@@ -34,6 +34,10 @@ export interface FactCandidate {
 export const FACT_COMPANIES = ["TSI_CANADA", "DEBTNEXT", "VETVANTAGE"] as const satisfies readonly Entity[];
 export type FactCompany = (typeof FACT_COMPANIES)[number];
 export const isFactCompany = (v: string | null | undefined): v is FactCompany => (FACT_COMPANIES as readonly string[]).includes(v ?? "");
+/** D-602 (decision A): the companies that keep their own certification set. The others read TSI's (U.S.) set. */
+export const OWN_CERTIFICATION_SETS = ["TSI_CANADA"] as const satisfies readonly FactCompany[];
+export type CertificationCompany = (typeof OWN_CERTIFICATION_SETS)[number];
+export const keepsOwnCertifications = (v: string | null | undefined): v is CertificationCompany => (OWN_CERTIFICATION_SETS as readonly string[]).includes(v ?? "");
 
 /** What a fact's value is read for: an RFP (or none), the company it is about (null is TSI), and its line of business. */
 export interface FactSubject {

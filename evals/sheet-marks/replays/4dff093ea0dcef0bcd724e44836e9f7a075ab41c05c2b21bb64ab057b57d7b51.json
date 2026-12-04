@@ -1,0 +1,17 @@
+{
+  "task_id": "AI-TASK-055",
+  "task_version": "1.0.0",
+  "prompt_hash": "4dff093ea0dcef0bcd724e44836e9f7a075ab41c05c2b21bb64ab057b57d7b51",
+  "provider": "openai",
+  "recorded_at": "2026-12-02T18:57:58.388Z",
+  "cost_usd": 0.00015700000000000002,
+  "output": {
+    "status": "ok",
+    "result": {
+      "mark": "fully",
+      "reason": "The vendor accepts all three required payment methods: card, bank transfer, and check.",
+      "quote": "Patients can pay by card, by bank transfer or by check, online, by phone or by mail."
+    },
+    "failure": null
+  }
+}

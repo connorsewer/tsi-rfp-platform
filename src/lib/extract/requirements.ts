@@ -8,7 +8,7 @@ import { requirementClassifierTask } from "@/lib/ai-gateway/tasks/requirement-cl
 import { questionCheckerTask } from "@/lib/ai-gateway/tasks/question-checker";
 import { canStartExtraction } from "@/lib/ingest/portal-checklist";
 import { sheetReading } from "@/lib/ingest/text/xlsx";
-import { answerSlotFor, NO_SHEETS, readsSheets, type SheetReading } from "./answer-slot";
+import { answerSlotFor, marksForCell, NO_SHEETS, readsSheets, withMarks, type SheetReading } from "./answer-slot";
 import { ensurePassages, passagesOf, type FileCoverage } from "@/lib/ingest/passages/store";
 import { isSpreadsheet, priorityOf, writeSourceReferences } from "./context";
 import { obligationPhrase, readsAsLeadIn } from "./obligation";
@@ -309,7 +309,9 @@ export async function decomposeRequirements(
           // with no cell gains the one this read finds.
           // D-561: a cell a person set or took off stays as they left it, whatever this read finds.
           const gains = !kept?.answer_slot && !!slot;
-          if (!cellsByPerson.has(existing) && (kept?.answer_slot || gains) && JSON.stringify(kept?.answer_slot ?? null) !== JSON.stringify(slot)) db.update(requirements).set({ answer_slot: slot }).where(eq(requirements.requirement_id, existing)).run();
+          // D-593: a cell a person set still takes the buyer's marks for its row from this read; the cell stays theirs.
+          const next = cellsByPerson.has(existing) ? kept?.answer_slot && withMarks(kept.answer_slot, marksForCell(sheets, kept.answer_slot.sheet, kept.answer_slot.cell)) : kept?.answer_slot || gains ? slot : undefined;
+          if (next !== undefined && JSON.stringify(kept?.answer_slot ?? null) !== JSON.stringify(next)) db.update(requirements).set({ answer_slot: next }).where(eq(requirements.requirement_id, existing)).run();
         }
         for (const p of passage_ids) owner.set(p, existing);
         for (const id of ids) rowOf.set(id, existing);

@@ -685,6 +685,11 @@ export const requirements = sqliteTable(
     sheet_mark: text({ enum: E.SHEET_MARK }),
     sheet_mark_by: text(),
     sheet_mark_at: text(),
+    /**
+     * D-593. Signet's suggested mark (AI-TASK-055), never the mark itself: a person presses Use this. `hash` is the answer's
+     * words and the row's mark choices it was read for (`lib/write/suggested-mark.ts`); a different hash is an old suggestion.
+     */
+    sheet_mark_suggested: json<{ mark: (typeof E.SHEET_MARK)[number] | null; reason: string; quote: string; hash: string; ai_run_id: string; at: string }>(),
     /** D-451. The buyer's Additional cost column, as a person chose it. Null: not chosen, and the cell stays empty. */
     sheet_cost: integer({ mode: "boolean" }),
     sheet_cost_by: text(),
@@ -1272,7 +1277,9 @@ export const fact_stewardship = sqliteTable("fact_stewardship", {
 export const fact_certifications = sqliteTable(
   "fact_certifications",
   {
-    fact_id: text().primaryKey(),
+    fact_id: text().notNull(),
+    /** D-602. Which company this position is for: "TSI" (U.S.) or one that keeps its own set (TSI Canada). */
+    company: text({ enum: E.ENTITY }).notNull().default("TSI"),
     /** The catalogue key (`governance/standards.ts`), e.g. "pci_dss". One fact per standard. */
     standard: text().notNull(),
     status: text({ enum: E.CERTIFICATION_STATUS }).notNull(),
@@ -1282,7 +1289,7 @@ export const fact_certifications = sqliteTable(
     valid_through: text(),
     updated_at: now().notNull(),
   },
-  (t) => [uniqueIndex("fact_certifications_standard").on(t.standard)],
+  (t) => [primaryKey({ columns: [t.fact_id, t.company] }), uniqueIndex("fact_certifications_standard").on(t.standard, t.company)],
 );
 
 /**

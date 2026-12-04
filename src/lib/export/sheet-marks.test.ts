@@ -23,6 +23,7 @@ import { markGaps, markWrites, setSheetCost, setSheetMark } from "./sheet-marks"
 import { fillQuestionnaire, MARK_READ_AGAIN } from "./xlsx-fill";
 import { touchedRequirementIds } from "@/lib/extract/reread";
 import { decomposeRequirements } from "@/lib/extract/requirements";
+import { editRequirement } from "@/lib/extract/edit";
 import { createExtractStubGateway } from "@/lib/extract/stub-gateway";
 
 const NEIL: Principal = { person_id: "p-neil", actor_id: "neil", role: "writer", via: "button", correlation_id: "c-1" };
@@ -225,7 +226,7 @@ describe("Export's check list and Draft's row (D-451)", () => {
     const { db, rfp, rows } = await seed();
     setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["B-1"], mark: "fully" });
     setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["T-1"], mark: "partial" });
-    expect(exportPage(db, rfp.rfp_id)!.marks).toEqual({ unmarked: 2, no_cost: 1 });
+    expect(exportPage(db, rfp.rfp_id)!.marks).toEqual({ unmarked: 2, no_cost: 1, suggested: 0, to_suggest: 0 });
     setSheetCost(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["T-1"], cost: false });
     expect(markGaps(db.select().from(requirements).all())).toEqual({ unmarked: 2, no_cost: 0 });
   });
@@ -249,6 +250,7 @@ describe("Export's check list and Draft's row (D-451)", () => {
         { value: "fully", label: "Yes, fully" },
         { value: "no", label: "No" },
       ],
+      suggested: null,
     });
     expect(answerDetail(db, rfp.rfp_id, rows["B-1"])!.requirement.sheet_marks?.cost_label).toBeNull();
   });
@@ -353,6 +355,32 @@ describe("a mark in one cell, chosen from the buyer's dropdown list (D-593)", ()
       const row = s.cell.slice(1);
       expect(s.marks).toEqual({ fully: `C${row}`, partial: `C${row}`, no: `C${row}`, one_cell: true, words: { fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" } });
     }
+  });
+
+  it("gives a cell a person set its row's marks on a read of the file again, and keeps the cell theirs", async () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Example list", issuer_name: "Example", lifecycle_state: "drafting", submission_deadline: "2099-01-01T00:00:00.000Z" }).returning().get();
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "sheet-marks-hand-")), "Vendor Questions.xlsx");
+    dirs.push(path.dirname(file));
+    fs.writeFileSync(file, await complianceListWorkbook());
+    db.insert(package_items)
+      .values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename: "Vendor Questions.xlsx", normalized_display_name: "Vendor Questions.xlsx", captured_by: "test", storage_reference: file, checksum: "f".repeat(64), mime_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", document_type: "questionnaire" })
+      .run();
+    await decomposeRequirements(db, createExtractStubGateway(), rfp.rfp_id, "c-read");
+    const rowAt = (cell: string) => db.select().from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).all().find((r) => r.answer_slot?.sheet === COMPLIANCE_LIST.answers && r.answer_slot.cell === cell)!;
+    // As a person left them on Edit before the list was read as marks: the same cell, and another in a column that is not the answer's.
+    const same = rowAt("D8");
+    const elsewhere = rowAt("D9");
+    for (const [r, cell] of [[same, "D8"], [elsewhere, "B9"]] as const) {
+      expect(editRequirement(db, { rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, actor_id: "former.writer", text: r.requirement_text, label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, answer_sheet: COMPLIANCE_LIST.answers, answer_cell: cell }).ok).toBe(true);
+    }
+    const slotOf = (id: string) => db.select({ s: requirements.answer_slot }).from(requirements).where(eq(requirements.requirement_id, id)).get()!.s;
+    expect(slotOf(same.requirement_id)).toEqual({ sheet: COMPLIANCE_LIST.answers, cell: "D8" });
+
+    await decomposeRequirements(db, createExtractStubGateway(), rfp.rfp_id, "c-again");
+    expect(slotOf(same.requirement_id)).toEqual({ sheet: COMPLIANCE_LIST.answers, cell: "D8", marks: { fully: "C8", partial: "C8", no: "C8", one_cell: true, words: { fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" } } });
+    // A cell outside the answer column stays as the person chose it, with no marks.
+    expect(slotOf(elsewhere.requirement_id)).toEqual({ sheet: COMPLIANCE_LIST.answers, cell: "B9" });
   });
 
   it("offers the marks in the buyer's list order and words", () => {

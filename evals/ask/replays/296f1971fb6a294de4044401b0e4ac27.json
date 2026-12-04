@@ -1,0 +1,126 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/968d7e35a7a6ac93f9fa7b7917d8e19f.json
+ "key": "968d7e35a7a6ac93f9fa7b7917d8e19f",
+========
+ "key": "296f1971fb6a294de4044401b0e4ac27",
+>>>>>>>> origin/main:evals/ask/replays/296f1971fb6a294de4044401b0e4ac27.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+<<<<<<<< HEAD:evals/ask/replays/968d7e35a7a6ac93f9fa7b7917d8e19f.json
+   "id": "call_Pl438W4DJkucwJZ8u1UUKLME",
+========
+   "id": "call_L7olZjtLD5it1lsa3gjuaNsE",
+>>>>>>>> origin/main:evals/ask/replays/296f1971fb6a294de4044401b0e4ac27.json
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+<<<<<<<< HEAD:evals/ask/replays/968d7e35a7a6ac93f9fa7b7917d8e19f.json
+   "id": "call_Pl438W4DJkucwJZ8u1UUKLME",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Use the library content on how patients can pay to add a sentence on payment options to this answer.\",\"entry_ids\":[\"⟨id:26⟩\"]}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Pl438W4DJkucwJZ8u1UUKLME"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Pl438W4DJkucwJZ8u1UUKLME",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Use the library content on how patients can pay to add a sentence on payment options to this answer.\",\"entry_ids\":[\"⟨id:26⟩\"]}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0c27d443ccb2353a006b108e57b90487d1a6f15e630d7e8ab0"
+========
+   "id": "call_L7olZjtLD5it1lsa3gjuaNsE",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Add a sentence on payment options to this answer using the library content on how patients can pay.\",\"entry_ids\":[\"⟨id:26⟩\"]}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_L7olZjtLD5it1lsa3gjuaNsE"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_L7olZjtLD5it1lsa3gjuaNsE",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Add a sentence on payment options to this answer using the library content on how patients can pay.\",\"entry_ids\":[\"⟨id:26⟩\"]}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0e91b97437e14533006b11b5da348c87d1856bbb8f8a3d72f4"
+>>>>>>>> origin/main:evals/ask/replays/296f1971fb6a294de4044401b0e4ac27.json
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/968d7e35a7a6ac93f9fa7b7917d8e19f.json
+     "total": 22671,
+     "noCache": 3,
+     "cacheRead": 22198,
+     "cacheWrite": 470
+========
+     "total": 22379,
+     "noCache": 3,
+     "cacheRead": 21948,
+     "cacheWrite": 428
+>>>>>>>> origin/main:evals/ask/replays/296f1971fb6a294de4044401b0e4ac27.json
+    },
+    "outputTokens": {
+     "total": 127,
+     "text": 127,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/968d7e35a7a6ac93f9fa7b7917d8e19f.json
+     "input_tokens": 22671,
+========
+     "input_tokens": 22379,
+>>>>>>>> origin/main:evals/ask/replays/296f1971fb6a294de4044401b0e4ac27.json
+     "input_tokens_details": {
+      "cache_write_tokens": 470,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 470
+      },
+<<<<<<<< HEAD:evals/ask/replays/968d7e35a7a6ac93f9fa7b7917d8e19f.json
+      "cached_tokens": 22198
+========
+      "cached_tokens": 21948
+>>>>>>>> origin/main:evals/ask/replays/296f1971fb6a294de4044401b0e4ac27.json
+     },
+     "output_tokens": 127,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/968d7e35a7a6ac93f9fa7b7917d8e19f.json
+     "total_tokens": 22799
+========
+     "total_tokens": 22506
+>>>>>>>> origin/main:evals/ask/replays/296f1971fb6a294de4044401b0e4ac27.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/968d7e35a7a6ac93f9fa7b7917d8e19f.json
+     "responseId": "resp_0c27d443ccb2353a006b108e55dd1487d19b09d4c2343d9c3f",
+========
+     "responseId": "resp_0e91b97437e14533006b11b5d8e8e087d19bf1552fafdd9040",
+>>>>>>>> origin/main:evals/ask/replays/296f1971fb6a294de4044401b0e4ac27.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/9e45febbad56b26cdf0854e0380e1965.json
+ "key": "9e45febbad56b26cdf0854e0380e1965",
+========
+ "key": "cb90e414df6a66816078fb9154e87033",
+>>>>>>>> origin/main:evals/ask/replays/cb90e414df6a66816078fb9154e87033.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/9e45febbad56b26cdf0854e0380e1965.json
+   "id": "msg_0c89a546a31308bc006b10845a987c87d19a11340112518f8f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c89a546a31308bc006b10845a987c87d19a11340112518f8f",
+========
+   "id": "msg_0e346cf1a662a5a7006b11a7d404fc87d1a63247697715bdee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e346cf1a662a5a7006b11a7d404fc87d1a63247697715bdee",
+>>>>>>>> origin/main:evals/ask/replays/cb90e414df6a66816078fb9154e87033.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/9e45febbad56b26cdf0854e0380e1965.json
+   "id": "msg_0c89a546a31308bc006b10845a987c87d19a11340112518f8f",
+   "delta": "Fill in the card with your pursue decision, rationale, and next steps. Pressing it will record the decision under your name for the Denver Health RFP. It has not been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c89a546a31308bc006b10845a987c87d19a11340112518f8f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c89a546a31308bc006b10845a987c87d19a11340112518f8f",
+========
+   "id": "msg_0e346cf1a662a5a7006b11a7d404fc87d1a63247697715bdee",
+   "delta": "Press the card to draft the five answers that are still empty. It will use the library and charge about $0.20 to your AI allowance. Nothing has been drafted yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e346cf1a662a5a7006b11a7d404fc87d1a63247697715bdee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e346cf1a662a5a7006b11a7d404fc87d1a63247697715bdee",
+>>>>>>>> origin/main:evals/ask/replays/cb90e414df6a66816078fb9154e87033.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/9e45febbad56b26cdf0854e0380e1965.json
+     "total": 10620,
+     "noCache": 3,
+     "cacheRead": 10366,
+     "cacheWrite": 251
+========
+     "total": 20621,
+     "noCache": 3,
+     "cacheRead": 20429,
+     "cacheWrite": 189
+>>>>>>>> origin/main:evals/ask/replays/cb90e414df6a66816078fb9154e87033.json
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/9e45febbad56b26cdf0854e0380e1965.json
+     "input_tokens": 10620,
+     "input_tokens_details": {
+      "cache_write_tokens": 251,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 251
+========
+     "input_tokens": 20621,
+     "input_tokens_details": {
+      "cache_write_tokens": 189,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 189
+>>>>>>>> origin/main:evals/ask/replays/cb90e414df6a66816078fb9154e87033.json
+      },
+      "cached_tokens": 10366
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/9e45febbad56b26cdf0854e0380e1965.json
+     "total_tokens": 10694
+========
+     "total_tokens": 20695
+>>>>>>>> origin/main:evals/ask/replays/cb90e414df6a66816078fb9154e87033.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/9e45febbad56b26cdf0854e0380e1965.json
+     "responseId": "resp_0c89a546a31308bc006b1084596b5887d1982c6858e63093b6",
+========
+     "responseId": "resp_0e346cf1a662a5a7006b11a7d2fa2487d1b1f15e4675281596",
+>>>>>>>> origin/main:evals/ask/replays/cb90e414df6a66816078fb9154e87033.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

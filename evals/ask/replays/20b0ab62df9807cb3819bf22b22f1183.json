@@ -1,0 +1,126 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/62cb39fec3d044999bb0a28d59ec0b7f.json
+ "key": "62cb39fec3d044999bb0a28d59ec0b7f",
+========
+ "key": "20b0ab62df9807cb3819bf22b22f1183",
+>>>>>>>> origin/main:evals/ask/replays/20b0ab62df9807cb3819bf22b22f1183.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/62cb39fec3d044999bb0a28d59ec0b7f.json
+   "id": "msg_0ef5b0cab2e33d3e006b10807495a487d1929cec45f1b83558",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef5b0cab2e33d3e006b10807495a487d1929cec45f1b83558",
+========
+   "id": "msg_08767cc6662cfe8e006b119adfad6887d199a808da989fa172",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08767cc6662cfe8e006b119adfad6887d199a808da989fa172",
+>>>>>>>> origin/main:evals/ask/replays/20b0ab62df9807cb3819bf22b22f1183.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/62cb39fec3d044999bb0a28d59ec0b7f.json
+   "id": "msg_0ef5b0cab2e33d3e006b10807495a487d1929cec45f1b83558",
+   "delta": "Press **Plan & assign** below to go to the plan for the Cedar Plains Health System RFP. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ef5b0cab2e33d3e006b10807495a487d1929cec45f1b83558",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef5b0cab2e33d3e006b10807495a487d1929cec45f1b83558",
+========
+   "id": "msg_08767cc6662cfe8e006b119adfad6887d199a808da989fa172",
+   "delta": "Press **Plan & assign** below to go to the plan for Cedar Plains Health System’s RFP. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08767cc6662cfe8e006b119adfad6887d199a808da989fa172",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08767cc6662cfe8e006b119adfad6887d199a808da989fa172",
+>>>>>>>> origin/main:evals/ask/replays/20b0ab62df9807cb3819bf22b22f1183.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/62cb39fec3d044999bb0a28d59ec0b7f.json
+     "total": 7249,
+     "noCache": 3,
+     "cacheRead": 7018,
+     "cacheWrite": 228
+========
+     "total": 7333,
+     "noCache": 3,
+     "cacheRead": 7191,
+     "cacheWrite": 139
+>>>>>>>> origin/main:evals/ask/replays/20b0ab62df9807cb3819bf22b22f1183.json
+    },
+    "outputTokens": {
+     "total": 59,
+     "text": 59,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/62cb39fec3d044999bb0a28d59ec0b7f.json
+     "input_tokens": 7249,
+     "input_tokens_details": {
+      "cache_write_tokens": 228,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 228
+      },
+      "cached_tokens": 7018
+========
+     "input_tokens": 7333,
+     "input_tokens_details": {
+      "cache_write_tokens": 139,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 139
+      },
+      "cached_tokens": 7191
+>>>>>>>> origin/main:evals/ask/replays/20b0ab62df9807cb3819bf22b22f1183.json
+     },
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/62cb39fec3d044999bb0a28d59ec0b7f.json
+     "total_tokens": 7308
+========
+     "total_tokens": 7392
+>>>>>>>> origin/main:evals/ask/replays/20b0ab62df9807cb3819bf22b22f1183.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/62cb39fec3d044999bb0a28d59ec0b7f.json
+     "responseId": "resp_0ef5b0cab2e33d3e006b1080740d5c87d1badc9c01a29c9632",
+========
+     "responseId": "resp_08767cc6662cfe8e006b119adf000487d1b4d9e681d1357b39",
+>>>>>>>> origin/main:evals/ask/replays/20b0ab62df9807cb3819bf22b22f1183.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

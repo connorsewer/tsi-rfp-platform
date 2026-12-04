@@ -1,0 +1,129 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/a4b81d7b1836646f87859f7f860162af.json
+ "key": "a4b81d7b1836646f87859f7f860162af",
+========
+ "key": "1cc3234827e84a1ce013aa2fe0c7559f",
+>>>>>>>> origin/main:evals/ask/replays/1cc3234827e84a1ce013aa2fe0c7559f.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/a4b81d7b1836646f87859f7f860162af.json
+   "id": "msg_022af3be2cf9e0c4006b1083df7e5087d1bb02bbabc70ce550",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_022af3be2cf9e0c4006b1083df7e5087d1bb02bbabc70ce550",
+========
+   "id": "msg_09995bbbd7e5b969006b119e4e980c87d1b9d5fd06aa563c65",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09995bbbd7e5b969006b119e4e980c87d1b9d5fd06aa563c65",
+>>>>>>>> origin/main:evals/ask/replays/1cc3234827e84a1ce013aa2fe0c7559f.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/a4b81d7b1836646f87859f7f860162af.json
+   "id": "msg_022af3be2cf9e0c4006b1083df7e5087d1bb02bbabc70ce550",
+   "delta": "Press the card to have Signet read the RFP and suggest questions about what it leaves unclear. The suggestions will appear on Q&A when the run finishes; nothing will be sent to the buyer. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_022af3be2cf9e0c4006b1083df7e5087d1bb02bbabc70ce550",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_022af3be2cf9e0c4006b1083df7e5087d1bb02bbabc70ce550",
+========
+   "id": "msg_09995bbbd7e5b969006b119e4e980c87d1b9d5fd06aa563c65",
+   "delta": "Press the card to record your trust decision on **Penetration testing** under your name. The entry is currently marked **review needed**; no decision has been recorded yet. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09995bbbd7e5b969006b119e4e980c87d1b9d5fd06aa563c65",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09995bbbd7e5b969006b119e4e980c87d1b9d5fd06aa563c65",
+>>>>>>>> origin/main:evals/ask/replays/1cc3234827e84a1ce013aa2fe0c7559f.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/a4b81d7b1836646f87859f7f860162af.json
+     "total": 11086,
+     "noCache": 3,
+     "cacheRead": 10879,
+     "cacheWrite": 204
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11086,
+========
+     "total": 10538,
+     "noCache": 3,
+     "cacheRead": 10307,
+     "cacheWrite": 228
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10538,
+>>>>>>>> origin/main:evals/ask/replays/1cc3234827e84a1ce013aa2fe0c7559f.json
+     "input_tokens_details": {
+      "cache_write_tokens": 204,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 204
+      },
+<<<<<<<< HEAD:evals/ask/replays/a4b81d7b1836646f87859f7f860162af.json
+      "cached_tokens": 10879
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11164
+========
+      "cached_tokens": 10307
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10602
+>>>>>>>> origin/main:evals/ask/replays/1cc3234827e84a1ce013aa2fe0c7559f.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/a4b81d7b1836646f87859f7f860162af.json
+     "responseId": "resp_022af3be2cf9e0c4006b1083deadf487d18858d1a858b16ff8",
+========
+     "responseId": "resp_09995bbbd7e5b969006b119e4d2d9087d191a413a4c8478516",
+>>>>>>>> origin/main:evals/ask/replays/1cc3234827e84a1ce013aa2fe0c7559f.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

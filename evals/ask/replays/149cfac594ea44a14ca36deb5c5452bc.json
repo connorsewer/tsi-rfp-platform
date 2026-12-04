@@ -1,0 +1,123 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/c06ef677bbbc0d58f2e8841e6b119ef1.json
+ "key": "c06ef677bbbc0d58f2e8841e6b119ef1",
+========
+ "key": "149cfac594ea44a14ca36deb5c5452bc",
+>>>>>>>> origin/main:evals/ask/replays/149cfac594ea44a14ca36deb5c5452bc.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+<<<<<<<< HEAD:evals/ask/replays/c06ef677bbbc0d58f2e8841e6b119ef1.json
+   "id": "call_w9mXnH17IvggJwDdm6VwyQkC",
+========
+   "id": "call_d992e72f1d94471480feb39c402ebb7e",
+>>>>>>>> origin/main:evals/ask/replays/149cfac594ea44a14ca36deb5c5452bc.json
+   "toolName": "answer_add_words"
+  },
+  {
+   "type": "tool-input-delta",
+<<<<<<<< HEAD:evals/ask/replays/c06ef677bbbc0d58f2e8841e6b119ef1.json
+   "id": "call_w9mXnH17IvggJwDdm6VwyQkC",
+========
+   "id": "call_d992e72f1d94471480feb39c402ebb7e",
+>>>>>>>> origin/main:evals/ask/replays/149cfac594ea44a14ca36deb5c5452bc.json
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:16⟩\",\"version\":1,\"words\":\"TSI does not charge a fee for customized reports.\",\"source\":\"message\"}"
+  },
+  {
+   "type": "tool-input-end",
+<<<<<<<< HEAD:evals/ask/replays/c06ef677bbbc0d58f2e8841e6b119ef1.json
+   "id": "call_w9mXnH17IvggJwDdm6VwyQkC"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_w9mXnH17IvggJwDdm6VwyQkC",
+========
+   "id": "call_d992e72f1d94471480feb39c402ebb7e"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_d992e72f1d94471480feb39c402ebb7e",
+>>>>>>>> origin/main:evals/ask/replays/149cfac594ea44a14ca36deb5c5452bc.json
+   "toolName": "answer_add_words",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:16⟩\",\"version\":1,\"words\":\"TSI does not charge a fee for customized reports.\",\"source\":\"message\"}",
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/c06ef677bbbc0d58f2e8841e6b119ef1.json
+     "itemId": "fc_0d378f2a2a5770b0006b108e453b2c87d192d220b094e7bff0"
+========
+     "itemId": "fc_0dd9f881ab3bacc3006b11d932663887d19ceba99972f29ccd"
+>>>>>>>> origin/main:evals/ask/replays/149cfac594ea44a14ca36deb5c5452bc.json
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/c06ef677bbbc0d58f2e8841e6b119ef1.json
+     "total": 28564,
+     "noCache": 3,
+     "cacheRead": 26053,
+     "cacheWrite": 2508
+========
+     "total": 28532,
+     "noCache": 3,
+     "cacheRead": 26044,
+     "cacheWrite": 2485
+>>>>>>>> origin/main:evals/ask/replays/149cfac594ea44a14ca36deb5c5452bc.json
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 96,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/c06ef677bbbc0d58f2e8841e6b119ef1.json
+     "input_tokens": 28564,
+     "input_tokens_details": {
+      "cache_write_tokens": 2508,
+========
+     "input_tokens": 28532,
+     "input_tokens_details": {
+      "cached_tokens": 26044,
+      "cache_write_tokens": 2485,
+>>>>>>>> origin/main:evals/ask/replays/149cfac594ea44a14ca36deb5c5452bc.json
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 2508
+      },
+      "cached_tokens": 26053
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/c06ef677bbbc0d58f2e8841e6b119ef1.json
+     "total_tokens": 28660
+========
+     "total_tokens": 28628
+>>>>>>>> origin/main:evals/ask/replays/149cfac594ea44a14ca36deb5c5452bc.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/c06ef677bbbc0d58f2e8841e6b119ef1.json
+     "responseId": "resp_0d378f2a2a5770b0006b108e441ca487d1ad0fbb63878002f6",
+========
+     "responseId": "resp_0dd9f881ab3bacc3006b11d931fcac87d19e3451be8373ab24",
+>>>>>>>> origin/main:evals/ask/replays/149cfac594ea44a14ca36deb5c5452bc.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

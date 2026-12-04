@@ -11,6 +11,7 @@ import { clip } from "@/lib/text/clip";
 import { headingOf } from "@/lib/text/rich";
 import { splitHeading, type AddedWords, type Words } from "./added-words";
 import { rowNamer } from "@/lib/extract/row-name";
+import { certificationsForRfp } from "@/lib/governance/certifications-fact";
 
 export { addedWordsIn, addedWordsOf, addedWordsOn, addedWordsShown, headingSaid, HEADING_CHARS, reviewFor, splitHeading, type AddedWords, type Words } from "./added-words";
 
@@ -122,7 +123,7 @@ export function addWordsPreview(db: Db, i: AddWordsInput): ActionPreview | Actio
   const places = placeOptions(a.response_text);
   if (next === null) return refuse("invalid_input", `${named(q)} has no such section. Choose where the words go again.`);
   // D-086: words through Ask never carry a claim TSI cannot make.
-  const blocked = addedBlockedClaims(a.response_text, next);
+  const blocked = addedBlockedClaims(a.response_text, next, certificationsForRfp(db, i.rfp_id));
   if (blocked.length) return refuse("blocked_claim", blockedClaimMessage(blocked));
   return {
     // The words stay out of the sentence: it is the app's, and a request in Today shows it.

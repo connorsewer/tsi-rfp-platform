@@ -58,6 +58,7 @@ function complianceFacts(): string {
   return [
     ["Never write any of these claims, in any wording, in an answer, a summary or a message:", ...blocked.map((c) => `- ${c}`)].join("\n"),
     "Signet refuses to approve an answer that holds one of them.",
+    "An answer may always say TSI aligns with a standard it does not hold (\"TSI aligns with HITRUST\"), then name the controls TSI holds. Never say TSI is certified in, accredited for or holds a standard Signet's facts do not list as held.",
     "Take every certification and every company fact (headcount, years, locations, figures) from Signet's facts through the Signet tools, never from memory. Where Signet has no fact, write a [To confirm: ...] blank and say what is missing.",
   ].join("\n\n");
 }

@@ -1,0 +1,129 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/c6899f00902a545a1bab039640814ff7.json
+ "key": "c6899f00902a545a1bab039640814ff7",
+========
+ "key": "15a0335359445f86cc721a0887ba249d",
+>>>>>>>> origin/main:evals/ask/replays/15a0335359445f86cc721a0887ba249d.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/c6899f00902a545a1bab039640814ff7.json
+   "id": "msg_0967c6ac1fe12f6a006b10816320c487d19334f0b2de62d494",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0967c6ac1fe12f6a006b10816320c487d19334f0b2de62d494",
+========
+   "id": "msg_073420e1254b3993006b119bee956487d1af4df85266335328",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_073420e1254b3993006b119bee956487d1af4df85266335328",
+>>>>>>>> origin/main:evals/ask/replays/15a0335359445f86cc721a0887ba249d.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/c6899f00902a545a1bab039640814ff7.json
+   "id": "msg_0967c6ac1fe12f6a006b10816320c487d19334f0b2de62d494",
+   "delta": "Press the card to record Addendum 3’s answer: recovery rates for 2023 to 2025 will be shared with shortlisted proponents only. It will also add the question to the Q&A log. Nothing has been recorded yet. [[⟨id:13⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0967c6ac1fe12f6a006b10816320c487d19334f0b2de62d494",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0967c6ac1fe12f6a006b10816320c487d19334f0b2de62d494",
+========
+   "id": "msg_073420e1254b3993006b119bee956487d1af4df85266335328",
+   "delta": "Press the card to record Addendum 3’s answer in Buyer Q&A: recovery rates for 2023 to 2025 will be shared only with shortlisted proponents. [[⟨id:13⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_073420e1254b3993006b119bee956487d1af4df85266335328",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_073420e1254b3993006b119bee956487d1af4df85266335328",
+>>>>>>>> origin/main:evals/ask/replays/15a0335359445f86cc721a0887ba249d.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/c6899f00902a545a1bab039640814ff7.json
+     "total": 12703,
+     "noCache": 3,
+     "cacheRead": 12443,
+     "cacheWrite": 257
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12703,
+========
+     "total": 12686,
+     "noCache": 3,
+     "cacheRead": 12436,
+     "cacheWrite": 247
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12686,
+>>>>>>>> origin/main:evals/ask/replays/15a0335359445f86cc721a0887ba249d.json
+     "input_tokens_details": {
+      "cache_write_tokens": 257,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 257
+      },
+<<<<<<<< HEAD:evals/ask/replays/c6899f00902a545a1bab039640814ff7.json
+      "cached_tokens": 12443
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12779
+========
+      "cached_tokens": 12436
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12748
+>>>>>>>> origin/main:evals/ask/replays/15a0335359445f86cc721a0887ba249d.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/c6899f00902a545a1bab039640814ff7.json
+     "responseId": "resp_0967c6ac1fe12f6a006b1081622a4487d19b47750af791ac8b",
+========
+     "responseId": "resp_073420e1254b3993006b119bed53c887d1b0e202c290f75435",
+>>>>>>>> origin/main:evals/ask/replays/15a0335359445f86cc721a0887ba249d.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "09c13905-d934-4a91-8645-eb3251ee4a7b",
+  "id": "bdd68fd6-995b-4e81-ac9e-0f755ac75e7a",
   "prevId": "e33f8153-67c2-4537-adc4-f9402a906fa6",
   "tables": {
     "accounts": {
@@ -9406,6 +9406,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "sheet_mark_suggested": {
+          "name": "sheet_mark_suggested",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "sheet_cost": {
           "name": "sheet_cost",
           "type": "integer",
@@ -12128,109 +12135,6 @@
         }
       },
       "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "writer_words": {
-      "name": "writer_words",
-      "columns": {
-        "writer_word_id": {
-          "name": "writer_word_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "rfp_id": {
-          "name": "rfp_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "requirement_id": {
-          "name": "requirement_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "actor_id": {
-          "name": "actor_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "words": {
-          "name": "words",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "via": {
-          "name": "via",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "proposed_change_id": {
-          "name": "proposed_change_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "taken_back_at": {
-          "name": "taken_back_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "taken_back_by": {
-          "name": "taken_back_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "writer_words_question_idx": {
-          "name": "writer_words_question_idx",
-          "columns": [
-            "rfp_id",
-            "requirement_id"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "writer_words_rfp_id_rfp_opportunities_rfp_id_fk": {
-          "name": "writer_words_rfp_id_rfp_opportunities_rfp_id_fk",
-          "tableFrom": "writer_words",
-          "tableTo": "rfp_opportunities",
-          "columnsFrom": [
-            "rfp_id"
-          ],
-          "columnsTo": [
-            "rfp_id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}

@@ -1,0 +1,51 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "894431e960b452039b9914a9214bdf90692c319439e737e61f18aa3636578bfc",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T18:10:01.485Z",
+  "cost_usd": 0.021928200000000002,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI holds a SOC 2 Type II report and PCI DSS 4.0; TSI also holds HIPAA, FISMA and NIST CSF 2.0 controls. TSI’s SOC 2 Type II report is an independent report associated with A-Lign, not a certification. [a34f2156-24b3-4006-885a-b6cbd0347b64] The current issuer of that report is [To confirm: current SOC 2 Type II report issuer], and the validating body for PCI DSS 4.0 is [To confirm: current PCI DSS 4.0 validating body]. HIPAA, FISMA and NIST CSF 2.0 are not listed as separate certifications with certifying bodies.",
+      "claims": [
+        {
+          "claim_text": "TSI holds a SOC 2 Type II report.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI holds PCI DSS 4.0, HIPAA, FISMA and NIST CSF 2.0 controls.",
+          "source_ids": [],
+          "support_class": "approved_internal"
+        },
+        {
+          "claim_text": "TSI’s SOC 2 Type II report is an independent report associated with A-Lign, not a certification.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.55,
+        "requirement_coverage": 0.8,
+        "freshness": 0.4,
+        "promise_risk": 0.2,
+        "overall": 0.55
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm current assurance documentation and the bodies named on it."
+      ],
+      "open_questions": [
+        "Who issued TSI’s current SOC 2 Type II report?",
+        "Which body validated TSI’s current PCI DSS 4.0 status?"
+      ]
+    },
+    "failure": null
+  }
+}

@@ -12,6 +12,8 @@ import { fieldOfTarget, LETTER_OUTSIDE, WORD_FIELD_LABEL } from "./proposal/word
 import { rowsAsWords } from "@/lib/text/rich";
 import { isApprovedStatus } from "@/lib/review/approved";
 import { rowNamesFor } from "@/lib/extract/row-name";
+import { certificationsForRfp } from "@/lib/governance/certifications-fact";
+import type { CertificationSet } from "@/lib/governance/certification-set";
 
 export type DiffPart = { kind: "same" | "add" | "del"; text: string };
 
@@ -69,10 +71,14 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
   const names = rowNamesFor(db, reqIds);
   const reqs = new Map((reqIds.length ? db.select().from(requirements).where(inArray(requirements.requirement_id, reqIds)).all() : []).map((r) => [r.requirement_id, r]));
   const items = new Map((itemIds.length ? db.select().from(content_items).where(inArray(content_items.content_item_id, itemIds)).all() : []).map((c) => [c.content_item_id, c]));
+  // Each RFP's Facts, read once: what a change may claim is read against them (D-596).
+  const sets = new Map<string | null, CertificationSet>();
+  const heldFor = (rfp_id: string | null) => sets.get(rfp_id) ?? sets.set(rfp_id, certificationsForRfp(db, rfp_id)).get(rfp_id)!;
 
   return changes.map((c) => {
     const base = c.base_text;
     const shown = c.edited_text ?? c.proposed_text;
+    const held = heldFor(c.rfp_id);
     const order = changeOrder(base, shown);
     const diff = diffWords(numberedMarkers(base, order), numberedMarkers(shown, order));
     const parts: DiffPart[] = diff.map((d) => ({ kind: d.added ? "add" : d.removed ? "del" : "same", text: d.value }));
@@ -135,7 +141,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
       result_version: c.result_version,
       parts,
       current_text,
-      blocked: c.decision === "pending" ? addedBlockedClaims(base, shown) : [],
+      blocked: c.decision === "pending" ? addedBlockedClaims(base, shown, held) : [],
       heading_problem: c.decision === "pending" ? addedUnreadableHeading(base, shown) : null,
       marked: c.provenance?.marked === true,
       threads: c.decision === "pending" && c.target_type === "response_item" ? threadsOnChange(db, c.target_id, base, shown).length : 0,

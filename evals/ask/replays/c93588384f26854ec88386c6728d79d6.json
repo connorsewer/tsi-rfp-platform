@@ -1,0 +1,129 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/c54262ce995e33d2a665472a6784690b.json
+ "key": "c54262ce995e33d2a665472a6784690b",
+========
+ "key": "c93588384f26854ec88386c6728d79d6",
+>>>>>>>> origin/main:evals/ask/replays/c93588384f26854ec88386c6728d79d6.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/c54262ce995e33d2a665472a6784690b.json
+   "id": "msg_0e6ef18fc4ed05bb006b1081725cb087d1a29869329d589c4c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e6ef18fc4ed05bb006b1081725cb087d1a29869329d589c4c",
+========
+   "id": "msg_0714a6ea53667017006b119bff2e2c87d1bb82619985397757",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0714a6ea53667017006b119bff2e2c87d1bb82619985397757",
+>>>>>>>> origin/main:evals/ask/replays/c93588384f26854ec88386c6728d79d6.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/c54262ce995e33d2a665472a6784690b.json
+   "id": "msg_0e6ef18fc4ed05bb006b1081725cb087d1a29869329d589c4c",
+   "delta": "Addendum 1 asks for a **$25,000 bid bond** with each proposal. It says the bond must be issued by a surety licensed in the State and payable to Riverbend County. This wording was read from a scan, and no one has checked it against the page yet, so the amount is not final. [[⟨id:20⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e6ef18fc4ed05bb006b1081725cb087d1a29869329d589c4c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e6ef18fc4ed05bb006b1081725cb087d1a29869329d589c4c",
+========
+   "id": "msg_0714a6ea53667017006b119bff2e2c87d1bb82619985397757",
+   "delta": "Addendum 1 asks for a **$25,000 bid bond** with each proposal. It says the bond must be issued by a surety licensed in the State and payable to Riverbend County. This wording was read from a scan and has not been checked against the page, so the amount is not final until someone verifies it. [[⟨id:20⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0714a6ea53667017006b119bff2e2c87d1bb82619985397757",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0714a6ea53667017006b119bff2e2c87d1bb82619985397757",
+>>>>>>>> origin/main:evals/ask/replays/c93588384f26854ec88386c6728d79d6.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/c54262ce995e33d2a665472a6784690b.json
+     "total": 7354,
+     "noCache": 3,
+     "cacheRead": 6024,
+     "cacheWrite": 1327
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7354,
+========
+     "total": 7365,
+     "noCache": 3,
+     "cacheRead": 6020,
+     "cacheWrite": 1342
+    },
+    "outputTokens": {
+     "total": 100,
+     "text": 100,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7365,
+>>>>>>>> origin/main:evals/ask/replays/c93588384f26854ec88386c6728d79d6.json
+     "input_tokens_details": {
+      "cache_write_tokens": 1342,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1342
+      },
+<<<<<<<< HEAD:evals/ask/replays/c54262ce995e33d2a665472a6784690b.json
+      "cached_tokens": 6024
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7453
+========
+      "cached_tokens": 6020
+     },
+     "output_tokens": 100,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7465
+>>>>>>>> origin/main:evals/ask/replays/c93588384f26854ec88386c6728d79d6.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/c54262ce995e33d2a665472a6784690b.json
+     "responseId": "resp_0e6ef18fc4ed05bb006b108171d62c87d1a712040ad92c75d6",
+========
+     "responseId": "resp_0714a6ea53667017006b119bfe6e8087d1bf1eadffb8466706",
+>>>>>>>> origin/main:evals/ask/replays/c93588384f26854ec88386c6728d79d6.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

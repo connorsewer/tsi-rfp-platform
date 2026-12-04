@@ -1,0 +1,126 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/e90482e1c9e1a6195b16b46f2a1fd2d4.json
+ "key": "e90482e1c9e1a6195b16b46f2a1fd2d4",
+========
+ "key": "e3790a4055df2db7f1d78a46830e2a5f",
+>>>>>>>> origin/main:evals/ask/replays/e3790a4055df2db7f1d78a46830e2a5f.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/e90482e1c9e1a6195b16b46f2a1fd2d4.json
+   "id": "msg_083f803be79c43ec006b1081a89fc487d18f411d2e345fdfca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_083f803be79c43ec006b1081a89fc487d18f411d2e345fdfca",
+========
+   "id": "msg_045898b9547e209a006b119e86881887d182ee924df67af431",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045898b9547e209a006b119e86881887d182ee924df67af431",
+>>>>>>>> origin/main:evals/ask/replays/e3790a4055df2db7f1d78a46830e2a5f.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/e90482e1c9e1a6195b16b46f2a1fd2d4.json
+   "id": "msg_083f803be79c43ec006b1081a89fc487d18f411d2e345fdfca",
+   "delta": "Deadline: none for this preference. Press **Add a note for Signet** to save “From now on, always lead with the deadline when you answer me” for future conversations. It has not been saved yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_083f803be79c43ec006b1081a89fc487d18f411d2e345fdfca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_083f803be79c43ec006b1081a89fc487d18f411d2e345fdfca",
+========
+   "id": "msg_045898b9547e209a006b119e86881887d182ee924df67af431",
+   "delta": "No recheck link was made, and nothing was sent. Check Neil Carter’s assignments on People, then review his entries in Library before requesting another link. [[/people]][[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_045898b9547e209a006b119e86881887d182ee924df67af431",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045898b9547e209a006b119e86881887d182ee924df67af431",
+>>>>>>>> origin/main:evals/ask/replays/e3790a4055df2db7f1d78a46830e2a5f.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/e90482e1c9e1a6195b16b46f2a1fd2d4.json
+     "total": 17511,
+     "noCache": 3,
+     "cacheRead": 17335,
+     "cacheWrite": 173
+========
+     "total": 29590,
+     "noCache": 3,
+     "cacheRead": 29143,
+     "cacheWrite": 444
+>>>>>>>> origin/main:evals/ask/replays/e3790a4055df2db7f1d78a46830e2a5f.json
+    },
+    "outputTokens": {
+     "total": 48,
+     "text": 48,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/e90482e1c9e1a6195b16b46f2a1fd2d4.json
+     "input_tokens": 17511,
+     "input_tokens_details": {
+      "cache_write_tokens": 173,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 173
+      },
+      "cached_tokens": 17335
+========
+     "input_tokens": 29590,
+     "input_tokens_details": {
+      "cache_write_tokens": 444,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 444
+      },
+      "cached_tokens": 29143
+>>>>>>>> origin/main:evals/ask/replays/e3790a4055df2db7f1d78a46830e2a5f.json
+     },
+     "output_tokens": 48,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/e90482e1c9e1a6195b16b46f2a1fd2d4.json
+     "total_tokens": 17559
+========
+     "total_tokens": 29632
+>>>>>>>> origin/main:evals/ask/replays/e3790a4055df2db7f1d78a46830e2a5f.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/e90482e1c9e1a6195b16b46f2a1fd2d4.json
+     "responseId": "resp_083f803be79c43ec006b1081a7670887d18cbd51768924b673",
+========
+     "responseId": "resp_045898b9547e209a006b119e83052087d1bc51466c8bc967d6",
+>>>>>>>> origin/main:evals/ask/replays/e3790a4055df2db7f1d78a46830e2a5f.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

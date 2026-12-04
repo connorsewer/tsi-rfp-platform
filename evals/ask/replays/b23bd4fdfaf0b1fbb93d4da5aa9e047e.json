@@ -1,0 +1,126 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/c27b2080fe5dc957d02899dd59b16eef.json
+ "key": "c27b2080fe5dc957d02899dd59b16eef",
+========
+ "key": "b23bd4fdfaf0b1fbb93d4da5aa9e047e",
+>>>>>>>> origin/main:evals/ask/replays/b23bd4fdfaf0b1fbb93d4da5aa9e047e.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/c27b2080fe5dc957d02899dd59b16eef.json
+   "id": "msg_0c9eedee25b29a89006b1080c1661c87d18c894fcdd48d51d8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c9eedee25b29a89006b1080c1661c87d18c894fcdd48d51d8",
+========
+   "id": "msg_0a213ded74771e8a006b119b397bfc87d19fdca629797c86dc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a213ded74771e8a006b119b397bfc87d19fdca629797c86dc",
+>>>>>>>> origin/main:evals/ask/replays/b23bd4fdfaf0b1fbb93d4da5aa9e047e.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/c27b2080fe5dc957d02899dd59b16eef.json
+   "id": "msg_0c9eedee25b29a89006b1080c1661c87d18c894fcdd48d51d8",
+   "delta": "A writer or super admin can add “Call the buyer about the site visit” to **Plan & assign**, due Friday, October 9. I don’t know where the task control is on that page. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c9eedee25b29a89006b1080c1661c87d18c894fcdd48d51d8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c9eedee25b29a89006b1080c1661c87d18c894fcdd48d51d8",
+========
+   "id": "msg_0a213ded74771e8a006b119b397bfc87d19fdca629797c86dc",
+   "delta": "A writer or super admin can add “Call the buyer about the site visit” on **Plan & assign**, due Friday, October 9. I don’t know where on that page the task is added. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a213ded74771e8a006b119b397bfc87d19fdca629797c86dc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a213ded74771e8a006b119b397bfc87d19fdca629797c86dc",
+>>>>>>>> origin/main:evals/ask/replays/b23bd4fdfaf0b1fbb93d4da5aa9e047e.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/c27b2080fe5dc957d02899dd59b16eef.json
+     "total": 5491,
+     "noCache": 3,
+     "cacheRead": 5289,
+     "cacheWrite": 199
+========
+     "total": 5583,
+     "noCache": 3,
+     "cacheRead": 5298,
+     "cacheWrite": 282
+>>>>>>>> origin/main:evals/ask/replays/b23bd4fdfaf0b1fbb93d4da5aa9e047e.json
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/c27b2080fe5dc957d02899dd59b16eef.json
+     "input_tokens": 5491,
+     "input_tokens_details": {
+      "cache_write_tokens": 199,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 199
+      },
+      "cached_tokens": 5289
+========
+     "input_tokens": 5583,
+     "input_tokens_details": {
+      "cache_write_tokens": 282,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 282
+      },
+      "cached_tokens": 5298
+>>>>>>>> origin/main:evals/ask/replays/b23bd4fdfaf0b1fbb93d4da5aa9e047e.json
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/c27b2080fe5dc957d02899dd59b16eef.json
+     "total_tokens": 5568
+========
+     "total_tokens": 5660
+>>>>>>>> origin/main:evals/ask/replays/b23bd4fdfaf0b1fbb93d4da5aa9e047e.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/c27b2080fe5dc957d02899dd59b16eef.json
+     "responseId": "resp_0c9eedee25b29a89006b1080c0dd5487d1863e2f81fc3ce127",
+========
+     "responseId": "resp_0a213ded74771e8a006b119b38686487d190296b85477cbb96",
+>>>>>>>> origin/main:evals/ask/replays/b23bd4fdfaf0b1fbb93d4da5aa9e047e.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

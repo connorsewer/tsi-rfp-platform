@@ -1,0 +1,123 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/fd33f72f39648c9991c7c10fb8e355a6.json
+ "key": "fd33f72f39648c9991c7c10fb8e355a6",
+========
+ "key": "93e409ef3a4d4d5251569786dc12658c",
+>>>>>>>> origin/main:evals/ask/replays/93e409ef3a4d4d5251569786dc12658c.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/fd33f72f39648c9991c7c10fb8e355a6.json
+   "id": "msg_0852b326299c9744006b1083ff2a0087d1bf4af02e5c2a4fe4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0852b326299c9744006b1083ff2a0087d1bf4af02e5c2a4fe4",
+========
+   "id": "msg_06bcf83bab4723fe006b119cea9c4487d1b753a98760a668a1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06bcf83bab4723fe006b119cea9c4487d1b753a98760a668a1",
+>>>>>>>> origin/main:evals/ask/replays/93e409ef3a4d4d5251569786dc12658c.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/fd33f72f39648c9991c7c10fb8e355a6.json
+   "id": "msg_0852b326299c9744006b1083ff2a0087d1bf4af02e5c2a4fe4",
+   "delta": "Closed the Cedar Plains Health System RFP as withdrawn, with the note “We withdrew from this RFP.” Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0852b326299c9744006b1083ff2a0087d1bf4af02e5c2a4fe4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0852b326299c9744006b1083ff2a0087d1bf4af02e5c2a4fe4",
+========
+   "id": "msg_06bcf83bab4723fe006b119cea9c4487d1b753a98760a668a1",
+   "delta": "Removed row #3, “Questions due October 9, 2026,” from Requirements. [[⟨id:5⟩]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06bcf83bab4723fe006b119cea9c4487d1b753a98760a668a1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06bcf83bab4723fe006b119cea9c4487d1b753a98760a668a1",
+>>>>>>>> origin/main:evals/ask/replays/93e409ef3a4d4d5251569786dc12658c.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/fd33f72f39648c9991c7c10fb8e355a6.json
+     "total": 10646,
+     "noCache": 3,
+     "cacheRead": 10409,
+     "cacheWrite": 234
+========
+     "total": 20583,
+     "noCache": 3,
+     "cacheRead": 20350,
+     "cacheWrite": 230
+>>>>>>>> origin/main:evals/ask/replays/93e409ef3a4d4d5251569786dc12658c.json
+    },
+    "outputTokens": {
+     "total": 33,
+     "text": 33,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/fd33f72f39648c9991c7c10fb8e355a6.json
+     "input_tokens": 10646,
+========
+     "input_tokens": 20583,
+>>>>>>>> origin/main:evals/ask/replays/93e409ef3a4d4d5251569786dc12658c.json
+     "input_tokens_details": {
+      "cache_write_tokens": 230,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 230
+      },
+<<<<<<<< HEAD:evals/ask/replays/fd33f72f39648c9991c7c10fb8e355a6.json
+      "cached_tokens": 10409
+========
+      "cached_tokens": 20350
+>>>>>>>> origin/main:evals/ask/replays/93e409ef3a4d4d5251569786dc12658c.json
+     },
+     "output_tokens": 33,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/fd33f72f39648c9991c7c10fb8e355a6.json
+     "total_tokens": 10679
+========
+     "total_tokens": 20640
+>>>>>>>> origin/main:evals/ask/replays/93e409ef3a4d4d5251569786dc12658c.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/fd33f72f39648c9991c7c10fb8e355a6.json
+     "responseId": "resp_0852b326299c9744006b1083fe76d087d1b2782f195ef4f0ae",
+========
+     "responseId": "resp_06bcf83bab4723fe006b119ce9a5f887d1b911c90cd3bc7db5",
+>>>>>>>> origin/main:evals/ask/replays/93e409ef3a4d4d5251569786dc12658c.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

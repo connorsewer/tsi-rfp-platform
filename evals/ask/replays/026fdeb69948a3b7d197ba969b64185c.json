@@ -1,0 +1,129 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/ac54f9744abd3d8c780e14d28b00e5b6.json
+ "key": "ac54f9744abd3d8c780e14d28b00e5b6",
+========
+ "key": "026fdeb69948a3b7d197ba969b64185c",
+>>>>>>>> origin/main:evals/ask/replays/026fdeb69948a3b7d197ba969b64185c.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/ac54f9744abd3d8c780e14d28b00e5b6.json
+   "id": "msg_0bbfcf69be5ed830006b1081ca99a087d1826bfd34fa016768",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bbfcf69be5ed830006b1081ca99a087d1826bfd34fa016768",
+========
+   "id": "msg_0d502e6346dedabf006b119c362a4087d18665546c4e4bcd5a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d502e6346dedabf006b119c362a4087d18665546c4e4bcd5a",
+>>>>>>>> origin/main:evals/ask/replays/026fdeb69948a3b7d197ba969b64185c.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/ac54f9744abd3d8c780e14d28b00e5b6.json
+   "id": "msg_0bbfcf69be5ed830006b1081ca99a087d1826bfd34fa016768",
+   "delta": "See **Key dates** on **Plan & assign**, beside the plan. The dates are confirmed on **Fields**. [[/rfps/⟨id:1⟩/plan]]\n\nFor this RFP, the questions deadline is not recorded there. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bbfcf69be5ed830006b1081ca99a087d1826bfd34fa016768",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bbfcf69be5ed830006b1081ca99a087d1826bfd34fa016768",
+========
+   "id": "msg_0d502e6346dedabf006b119c362a4087d18665546c4e4bcd5a",
+   "delta": "Press the card to keep your date-format preference for future conversations. I’ll use dates like **Oct 14**, not **10/14**."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d502e6346dedabf006b119c362a4087d18665546c4e4bcd5a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d502e6346dedabf006b119c362a4087d18665546c4e4bcd5a",
+>>>>>>>> origin/main:evals/ask/replays/026fdeb69948a3b7d197ba969b64185c.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/ac54f9744abd3d8c780e14d28b00e5b6.json
+     "total": 21956,
+     "noCache": 3,
+     "cacheRead": 21774,
+     "cacheWrite": 179
+    },
+    "outputTokens": {
+     "total": 109,
+     "text": 109,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21956,
+========
+     "total": 8891,
+     "noCache": 3,
+     "cacheRead": 8709,
+     "cacheWrite": 179
+    },
+    "outputTokens": {
+     "total": 34,
+     "text": 34,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8891,
+>>>>>>>> origin/main:evals/ask/replays/026fdeb69948a3b7d197ba969b64185c.json
+     "input_tokens_details": {
+      "cache_write_tokens": 179,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 179
+      },
+<<<<<<<< HEAD:evals/ask/replays/ac54f9744abd3d8c780e14d28b00e5b6.json
+      "cached_tokens": 21774
+     },
+     "output_tokens": 109,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22065
+========
+      "cached_tokens": 8709
+     },
+     "output_tokens": 34,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8925
+>>>>>>>> origin/main:evals/ask/replays/026fdeb69948a3b7d197ba969b64185c.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/ac54f9744abd3d8c780e14d28b00e5b6.json
+     "responseId": "resp_0bbfcf69be5ed830006b1081c9167087d1bebde2d612df32af",
+========
+     "responseId": "resp_0d502e6346dedabf006b119c35707887d1871e939f368b6a3a",
+>>>>>>>> origin/main:evals/ask/replays/026fdeb69948a3b7d197ba969b64185c.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
