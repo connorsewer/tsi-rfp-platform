@@ -39,6 +39,7 @@ describe("updateRfpDetails", () => {
   it("edits the fields that used to come only from Zoho, and logs both sides", () => {
     const { db, base } = seed();
     db.insert(S.people).values({ person_id: "avery.writer", name: "Avery Writer" }).run();
+    db.insert(S.accounts).values({ person_id: "avery.writer", actor_id: "avery.writer", role: "writer" }).run();
     const r = updateRfpDetails(db, {
       ...base,
       account_type: "existing_client",
