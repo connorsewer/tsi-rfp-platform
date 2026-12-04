@@ -14,6 +14,8 @@ import { setCompanyValue, undoCompanyValue } from "./company-value";
 import { deleteFact, undoFactDelete } from "./delete";
 import { factsFor, REGISTRY_SUBJECT, type FactSubject } from "./resolve";
 import { factValues, removeFactValue } from "./fact-home";
+import { shownLabel } from "@/lib/activity/undid";
+import { certificationSetRows, libraryFactRows } from "./registry-rows";
 
 let n = 0;
 const as = (actor_id: string): Principal => ({ person_id: actor_id, actor_id, role: "writer", via: "button", correlation_id: `c-${++n}` });
@@ -177,6 +179,35 @@ describe("D-602 a U.S. set and a TSI Canada set of certifications", () => {
     const db = seeded();
     expect(factsFor(db, CANADA).map((c) => c.label)).not.toContain("FISMA");
     expect(factsFor(db, REGISTRY_SUBJECT).map((c) => c.label)).toContain("FISMA");
+  });
+
+  it("each set's row on Facts counts only its own answers: a Canada conflict is never shown as a U.S. one (Design MUST 2)", () => {
+    const db = seeded();
+    setCompanyCertification(db, as("writer.one"), { company: "TSI_CANADA", standard: "soc_2", status: "not_held", version: null, valid_through: null, where: "Canada security lead" });
+    const claim = "TSI holds a SOC 2 Type II report.";
+    const entry = (title: string, tags: string[]) =>
+      db.insert(S.content_items).values({ title, content_type: "atomic_answer", content_text_or_reference: claim, content_hash: contentHash(title, claim), origin: "responsive_export", line_of_business_tags: tags }).run();
+    entry("Security (Canada)", ["ARM", "TSI_CANADA"]);
+    entry("Security", ["ARM"]);
+    entry("Security, second", ["ARM"]);
+    refreshFactLinks(db);
+    const fact_id = factOf(db, "soc_2");
+    const rows = libraryFactRows(db);
+    const us = rows.find((r) => r.fact_id === fact_id)!;
+    expect(us.library).toEqual({ answers: 2, disagree: 0 });
+    expect(us.disagreeing ?? []).toEqual([]);
+    const canada = certificationSetRows(db, rows)[0].rows.find((r) => r.fact_id === fact_id)!;
+    expect(canada.library).toEqual({ answers: 1, disagree: 1 });
+    expect(canada.disagreeing?.map((a) => a.title)).toEqual(["Security (Canada)"]);
+  });
+
+  it("Activity names the set a change was made in", () => {
+    const db = seeded();
+    setCompanyCertification(db, as("writer.one"), { company: "TSI_CANADA", standard: "soc_2", status: "held", version: null, valid_through: null, where: "" });
+    const last = () => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "fact.company_value_set")).all().at(-1)!;
+    expect(shownLabel(last())).toBe("Set SOC 2 Type II to Held for TSI Canada");
+    setCompanyValue(db, as("writer.one"), { fact_id: factOf(db, "soc_2"), company: "TSI_CANADA", value_text: null, where: "" });
+    expect(shownLabel(last())).toBe("Took SOC 2 Type II off TSI Canada's set");
   });
 
   it("a TSI Canada bid naming FISMA, which only the U.S. set has, is flagged and never reads Held (Design MUST 2)", () => {

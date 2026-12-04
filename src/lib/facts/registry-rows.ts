@@ -13,12 +13,15 @@ export function libraryFactRows(db: Db, now = Date.now()): RegistryRow[] {
   const steward = factStewardship(db, now);
   const certs = certificationsShown(db);
   const standards = certificationStandards(db);
+  // D-602: a certification's row counts only the answers that read TSI's (U.S.) set; TSI Canada's rows count their own.
+  const usLinks = standards.size ? factLinkCounts(db, "TSI") : library;
+  const usDisagreeing = standards.size ? disagreeingAnswers(db, "TSI") : disagreeing;
   return factsInForce(db).map((r) => ({
     ...r,
     proof: proofOf(r),
     used: [],
-    library: library.get(r.fact_id),
-    disagreeing: disagreeing.get(r.fact_id),
+    library: (standards.has(r.fact_id) ? usLinks : library).get(r.fact_id),
+    disagreeing: (standards.has(r.fact_id) ? usDisagreeing : disagreeing).get(r.fact_id),
     steward: steward.get(r.fact_id)!,
     ...(certs.has(r.fact_id) ? { certification: certs.get(r.fact_id) } : standards.has(r.fact_id) ? { certification_elsewhere: true as const } : {}),
   }));
@@ -38,12 +41,14 @@ export function certificationSetRows(db: Db, rows: readonly RegistryRow[]): Cert
   return OWN_CERTIFICATION_SETS.map((company) => {
     const shown = companyCertificationsShown(db, company);
     const name = companyName(company);
+    const links = factLinkCounts(db, company);
+    const disagreeing = disagreeingAnswers(db, company);
     return {
       company,
       name,
       rows: rows.flatMap((r) => {
         const position = shown.get(r.fact_id);
-        return position ? [{ ...r, certification: position, certification_elsewhere: undefined, set: { company, name, position } }] : [];
+        return position ? [{ ...r, certification: position, certification_elsewhere: undefined, library: links.get(r.fact_id), disagreeing: disagreeing.get(r.fact_id), set: { company, name, position } }] : [];
       }),
       missing: us.filter((r) => !shown.has(r.fact_id)).map((r) => r.certification!.name),
     };

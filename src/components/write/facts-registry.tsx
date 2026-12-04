@@ -351,7 +351,7 @@ export function FactsRegistryView({
                   <Fragment key={s.key}>
                     <CertificationSetHeading cols={cols} name={s.name} add={s.add} />
                     {s.rows.map((r) => row(r, `${s.key}:${r.fact_id}`))}
-                    {s.missing && <TableFullRow colSpan={cols}><span className="text-meta text-muted-foreground">{s.missing}</span></TableFullRow>}
+                    {s.missing && <TableFullRow colSpan={cols}><span className="block text-meta text-pretty text-muted-foreground">{s.missing}</span></TableFullRow>}
                   </Fragment>
                 ))}
                 {certifications?.foot && <TableFullRow colSpan={cols}>{certifications.foot}</TableFullRow>}
@@ -624,7 +624,7 @@ function PhoneKeeping({ steward, owner, next: showNext }: { steward: Stewardship
 function SetBy({ position }: { position: { set_by: string; set_at: string; source: string | null } }) {
   const zone = useZone();
   return (
-    <span className="block min-w-0 truncate" title={position.source ?? undefined}>
+    <span className="block min-w-0 text-pretty">
       Set by {actorName(position.set_by)}, {monthDay(position.set_at, zone)}
       {position.source && <span className="text-muted-foreground"> · from {position.source}</span>}
     </span>
@@ -649,8 +649,9 @@ export interface CertificationSetView {
 function CertificationSetHeading({ cols, name, add }: { cols: number; name: string; add?: React.ReactNode }) {
   return (
     <TableFullRow colSpan={cols}>
-      <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-table font-medium text-muted-foreground">
-        <span>{name}</span>
+      <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-table">
+        {/* Design SHOULD 2: the set reads as a heading, as "Certifications" does, not as a fact. */}
+        <span className="font-semibold text-foreground">{name}</span>
         {add && <span className="font-normal">{add}</span>}
       </span>
     </TableFullRow>

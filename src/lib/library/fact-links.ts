@@ -8,7 +8,8 @@ import { certificationSetOf, certificationsFact, readCertificationRows, type Cer
 import type { CertificationSet } from "@/lib/governance/certification-set";
 import { STANDARDS } from "@/lib/governance/standards";
 import { extractNumbers, flagFor, unregisteredFlag, type NumberMention } from "@/lib/governance/numbers";
-import { effectiveFacts, factsFor, forSubject, isCompanyValue, REGISTRY_SUBJECT, rowsFor, subjectOfEntry, type FactCandidate, type FactCompany, type FactRow } from "@/lib/facts/resolve";
+import { effectiveFacts, factsFor, forSubject, isCompanyValue, keepsOwnCertifications, REGISTRY_SUBJECT, rowsFor, subjectOfEntry, type FactCandidate, type FactCompany, type FactRow } from "@/lib/facts/resolve";
+import type { Entity } from "@/lib/domain/enums";
 import { rawClient } from "@/lib/retrieve/fts";
 import { keptFlags } from "./facts-flags";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
@@ -319,8 +320,17 @@ export interface FactLinkCount {
   disagree: number;
 }
 
-/** Per fact id, the answers in use that state it, on their current text. A superseded row's links count toward the row that replaced it. */
-export function factLinkCounts(db: Db): Map<string, FactLinkCount> {
+/** D-602: the certification set an entry reads: its company's own (TSI Canada), else TSI's. */
+export const setOfEntry = (tags: string | null): Entity => {
+  const { company } = subjectOfEntry(JSON.parse(tags || "[]") as string[]);
+  return keepsOwnCertifications(company) ? company : "TSI";
+};
+
+/**
+ * Per fact id, the answers in use that state it, on their current text. A superseded row's links count toward the row that replaced it.
+ * D-602: with `set`, only the answers that read that certification set, so each set's row counts its own answers.
+ */
+export function factLinkCounts(db: Db, set?: Entity): Map<string, FactLinkCount> {
   const effective = new Map<string, string>();
   for (const c of factsFor(db, REGISTRY_SUBJECT)) {
     effective.set(c.fact.fact_id, c.fact.fact_id);
@@ -328,14 +338,15 @@ export function factLinkCounts(db: Db): Map<string, FactLinkCount> {
   }
   const links = rawClient(db)
     .prepare(
-      `SELECT l.fact_id, l.content_item_id AS id, max(l.verdict IN ('red', 'blocked')) AS bad FROM fact_links l
+      `SELECT l.fact_id, l.content_item_id AS id, max(l.verdict IN ('red', 'blocked')) AS bad, c.line_of_business_tags AS tags FROM fact_links l
        JOIN content_items c ON c.content_item_id = l.content_item_id AND c.content_hash = l.content_hash
        WHERE c.trust_status NOT IN (${RETIRED_TRUST.map(() => "?").join(", ")})
        GROUP BY l.fact_id, l.content_item_id`,
     )
-    .all(...RETIRED_TRUST) as Array<{ fact_id: string; id: string; bad: number }>;
+    .all(...RETIRED_TRUST) as Array<{ fact_id: string; id: string; bad: number; tags: string | null }>;
   const per = new Map<string, Map<string, boolean>>();
   for (const l of links) {
+    if (set && setOfEntry(l.tags) !== set) continue;
     const id = effective.get(l.fact_id) ?? l.fact_id;
     const m = per.get(id) ?? per.set(id, new Map()).get(id)!;
     m.set(l.id, (m.get(l.id) ?? false) || l.bad === 1);
@@ -347,8 +358,8 @@ export function factLinkCounts(db: Db): Map<string, FactLinkCount> {
  * Per fact id, the answers counted as disagreeing in `factLinkCounts`, by id and title, so "2 disagree"
  * opens those two entries rather than a filter that may hold none of them.
  */
-export function disagreeingAnswers(db: Db): Map<string, Array<{ id: string; title: string }>> {
-  return answersPerFact(db, true);
+export function disagreeingAnswers(db: Db, set?: Entity): Map<string, Array<{ id: string; title: string }>> {
+  return answersPerFact(db, true, set);
 }
 
 /** Per fact id, every answer counted in `factLinkCounts`, by id and title: what a fact that cannot be deleted lists (D-539). */
@@ -356,7 +367,7 @@ export function statingAnswers(db: Db): Map<string, Array<{ id: string; title: s
   return answersPerFact(db, false);
 }
 
-function answersPerFact(db: Db, onlyDisagreeing: boolean): Map<string, Array<{ id: string; title: string }>> {
+function answersPerFact(db: Db, onlyDisagreeing: boolean, set?: Entity): Map<string, Array<{ id: string; title: string }>> {
   const effective = new Map<string, string>();
   for (const c of factsFor(db, REGISTRY_SUBJECT)) {
     effective.set(c.fact.fact_id, c.fact.fact_id);
@@ -364,14 +375,15 @@ function answersPerFact(db: Db, onlyDisagreeing: boolean): Map<string, Array<{ i
   }
   const rows = rawClient(db)
     .prepare(
-      `SELECT DISTINCT l.fact_id, c.content_item_id AS id, c.title FROM fact_links l
+      `SELECT DISTINCT l.fact_id, c.content_item_id AS id, c.title, c.line_of_business_tags AS tags FROM fact_links l
        JOIN content_items c ON c.content_item_id = l.content_item_id AND c.content_hash = l.content_hash
        WHERE ${onlyDisagreeing ? "l.verdict IN ('red', 'blocked') AND " : ""}c.trust_status NOT IN (${RETIRED_TRUST.map(() => "?").join(", ")})
        ORDER BY c.title`,
     )
-    .all(...RETIRED_TRUST) as Array<{ fact_id: string; id: string; title: string }>;
+    .all(...RETIRED_TRUST) as Array<{ fact_id: string; id: string; title: string; tags: string | null }>;
   const out = new Map<string, Array<{ id: string; title: string }>>();
   for (const r of rows) {
+    if (set && setOfEntry(r.tags) !== set) continue;
     const key = effective.get(r.fact_id) ?? r.fact_id;
     const list = out.get(key) ?? out.set(key, []).get(key)!;
     if (!list.some((e) => e.id === r.id)) list.push({ id: r.id, title: r.title });
