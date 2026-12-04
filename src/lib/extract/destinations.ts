@@ -16,6 +16,7 @@ import { actorName } from "@/lib/shell/people";
 import { isSpreadsheet } from "./context";
 import { fileOfRows } from "./list-confirm";
 import { headingPaths, inDocumentOrder, isHeading } from "./outline";
+import { RowsLeaseLost, stillHoldsRows } from "@/lib/chain/rows-lease";
 
 /**
  * D-243. Where each answer goes: our Word response, the buyer's spreadsheet (filled in place, or worked
@@ -644,6 +645,7 @@ export async function readPlaces(db: Db, gateway: Pick<AiGateway, "generate">, r
       .from(requirements)
       .where(and(eq(requirements.rfp_id, rfp_id), isNotNull(requirements.place_read)))
       .all();
+    stillHoldsRows(db);
     db.transaction((tx) => {
       clearReads(tx, rfp_id);
       for (const [id, place] of kept) tx.update(requirements).set({ place_read: place }).where(eq(requirements.requirement_id, id)).run();
@@ -654,6 +656,7 @@ export async function readPlaces(db: Db, gateway: Pick<AiGateway, "generate">, r
     const changed = sig(before.map((r) => [r.id, r.place_read])) !== sig(kept);
     return { status: "ok", placed: kept.length, changed, message, ai_run_id };
   } catch (err) {
+    if (err instanceof RowsLeaseLost) throw err;
     const reason = plainError(err);
     record(db, rfp_id, correlation_id, by, { placed: 0, dropped: 0, ai_run_id, failed: reason });
     return { status: "failed", placed: 0, message: `The instructions were not read. ${reason}`, ai_run_id };

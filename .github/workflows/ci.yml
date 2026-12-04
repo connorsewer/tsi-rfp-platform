@@ -181,6 +181,13 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=4096
       - run: npm run lint -- --cache --cache-strategy content --cache-location ~/.cache/eslint/
+      # D-604: the model of one read of an RFP's rows at a time holds, and each config that takes a safeguard out
+      # breaks it (models/rfp-reads). TLC is a pinned jar, checked by its sha256; Java is on the runner. About 20 seconds.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/tla
+          key: tla-v1.7.4
+      - run: npm run verify:reads
       # G-31: the app's token pairs keep their WCAG contrast (docs/ui/check-contrast.py; a LOW line fails).
       - run: python3 docs/ui/check-contrast.py src/app/globals.css
       - run: npm run build

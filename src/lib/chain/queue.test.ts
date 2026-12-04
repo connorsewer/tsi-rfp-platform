@@ -8,6 +8,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { draftsLeft } from "@/lib/draft/batch";
 import { startJob } from "@/lib/extract/jobs";
+import { stillHoldsRows } from "./rows-lease";
 import { CAPACITY, claimNext, defineJobKind, drain, enqueue, interruptStale, isPassingFailure, MAX_ATTEMPTS, RESTARTED, startWorker, STALE_MS, vouch } from "./queue";
 
 const offline = { generate: async () => { throw new Error("offline"); }, judge: async () => { throw new Error("offline"); } } as unknown as AiGateway;
@@ -24,6 +25,17 @@ defineJobKind("t_once", { run: async () => {} });
 let heldRuns: Array<() => void> = [];
 defineJobKind("t_limited", { limit: 2, run: () => new Promise<void>((resolve) => { heldRuns.push(resolve); }) });
 defineJobKind("t_one", { limit: 1, run: async () => {} });
+defineJobKind("t_rows", { rows: true, run: async () => {} });
+defineJobKind("t_rows_too", { rows: true, run: async () => {} });
+let readerWaits: Array<() => void> = [];
+defineJobKind("t_rows_writer", {
+  rows: true,
+  run: async ({ db, job }) => {
+    await new Promise<void>((resolve) => readerWaits.push(resolve));
+    stillHoldsRows(db);
+    db.insert(S.requirements).values({ rfp_id: job.rfp_id!, ordinal: 9, source_label: "9", category: "security", requirement_text: "late", normalized_requirement: "late" }).run();
+  },
+});
 
 const row = (db: Db, id: string) => db.select().from(S.jobs).where(eq(S.jobs.job_id, id)).get()!;
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
@@ -261,3 +273,44 @@ describe("the places, counted from the rows", () => {
     expect(row(db, job.job_id)).toMatchObject({ status: "queued", claimed_at: null });
   });
 });
+
+describe("one read of an RFP's rows at a time (D-604)", () => {
+  const rfpIn = (db: Db) => db.insert(S.rfp_opportunities).values({ rfp_name: "B", issuer_name: "I", lifecycle_state: "drafting" }).returning().get().rfp_id;
+  const job = (db: Db, kind: string, rfp_id: string, status: "queued" | "running", ms: number) =>
+    db.insert(S.jobs).values({ kind, rfp_id, correlation_id: kind, status, created_at: ago(ms), heartbeat_at: ago(0), claimed_at: status === "running" ? ago(0) : null }).returning().get();
+
+  it("claims no rows read of an RFP while another runs, and takes the next RFP's meanwhile", () => {
+    const { db, rfp } = seed();
+    const other = rfpIn(db);
+    const scan = job(db, "t_rows", rfp.rfp_id, "running", 3_000);
+    const readAgain = job(db, "t_rows_too", rfp.rfp_id, "queued", 2_000);
+    const elsewhere = job(db, "t_rows_too", other, "queued", 1_000);
+
+    expect(claimNext(db, ["t_rows", "t_rows_too"])?.job_id).toBe(elsewhere.job_id);
+    expect(claimNext(db, ["t_rows", "t_rows_too"])).toBeUndefined();
+    db.update(S.jobs).set({ status: "succeeded" }).where(eq(S.jobs.job_id, scan.job_id)).run();
+    expect(claimNext(db, ["t_rows", "t_rows_too"])?.job_id).toBe(readAgain.job_id);
+  });
+
+  it("lets other work on the RFP run beside its rows read", () => {
+    const { db, rfp } = seed();
+    job(db, "t_rows", rfp.rfp_id, "running", 2_000);
+    const other = job(db, "t_once", rfp.rfp_id, "queued", 1_000);
+    expect(claimNext(db, ["t_rows", "t_once"])?.job_id).toBe(other.job_id);
+  });
+
+  it("stops a stalled read that lost the rows before it writes", async () => {
+    const { db, rfp } = seed();
+    readerWaits = [];
+    const run = enqueue(db, { kind: "t_rows_writer", rfp_id: rfp.rfp_id, correlation_id: "r", progress_message: "Reading" }, { gateway: offline });
+    await vi.waitFor(() => expect(readerWaits.length).toBe(1));
+    expect(row(db, run.job_id).status).toBe("running");
+    db.update(S.jobs).set({ heartbeat_at: ago(STALE_MS + 1_000) }).where(eq(S.jobs.job_id, run.job_id)).run();
+    interruptStale(db, ago(STALE_MS));
+    expect(row(db, run.job_id).status).not.toBe("running");
+    readerWaits.forEach((go) => go());
+    await drain(db);
+    expect(db.select().from(S.requirements).all().some((r) => r.requirement_text === "late")).toBe(false);
+  });
+});
+

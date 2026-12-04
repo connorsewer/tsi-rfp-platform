@@ -1,13 +1,14 @@
 import { backgroundRunFailed, backgroundRunWorked } from "@/lib/shell/background-health";
 import { log } from "@/lib/log/logger";
-import { and, asc, eq, gte, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lt, lte, notInArray, or, sql } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { chargeOfPayload, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { Tx } from "@/lib/domain/tx";
 import { jobs } from "@/lib/domain/schema";
-import { failJobIfOpen, type JobRow } from "@/lib/extract/jobs";
+import { holdingRows, RowsLeaseLost } from "./rows-lease";
+import { failJobIfOpen, STALE_MS, type JobRow } from "@/lib/extract/jobs";
 
 /**
  * One small durable queue for every background run. A run is a `jobs` row first
@@ -49,6 +50,10 @@ export interface JobKind {
    * place. Runs a caller opened itself (`startJob`) count toward it too.
    */
   limit?: number;
+  /** D-604: it writes its RFP's requirement rows, so it runs only while no other such job of the RFP runs. */
+  rows?: true;
+  /** At start-up with recovery on: puts in line what a restart left without a run (D-604). Never throws to the caller. */
+  recover?(db: Db): void;
 }
 
 const KINDS = new Map<string, JobKind>();
@@ -67,11 +72,8 @@ const BACKOFF_MS = [30_000, 120_000] as const;
  */
 export const CAPACITY = 6;
 const TICK_MS = 15_000;
-/**
- * A running row nobody has vouched for in this long lost its worker. It holds no place, so a
- * worker that died holds its places for at most this long.
- */
-export const STALE_MS = 5 * 60_000;
+/** A running row nobody has vouched for in this long lost its worker, and holds no place or lock. */
+export { STALE_MS };
 
 export const RESTARTED = "The site restarted while this ran.";
 
@@ -107,6 +109,20 @@ function going(db: Db | Tx, now: Date): { claimed: number; byKind: Map<string, n
   return { claimed: rows.reduce((sum, r) => sum + r.claimed, 0), byKind: new Map(rows.map((r) => [r.kind, r.n])) };
 }
 
+const ROWS_KINDS = () => [...KINDS].filter(([, k]) => k.rows).map(([kind]) => kind);
+
+/** D-604: the RFPs whose requirement rows a running job writes now. The running row is the lock. */
+function readingRfps(db: Db | Tx): string[] {
+  const kinds = ROWS_KINDS();
+  if (!kinds.length) return [];
+  return db
+    .selectDistinct({ rfp_id: jobs.rfp_id })
+    .from(jobs)
+    .where(and(eq(jobs.status, "running"), inArray(jobs.kind, kinds)))
+    .all()
+    .flatMap((r) => (r.rfp_id ? [r.rfp_id] : []));
+}
+
 /**
  * Takes the oldest queued row whose wait is over, of a kind this worker knows that has room under
  * its own limit, and marks it running. The count and the claim are one IMMEDIATE transaction, so
@@ -127,10 +143,19 @@ export function claimNext(db: Db, kinds: readonly string[], opts: { now?: Date; 
         return limit === undefined || (byKind.get(k) ?? 0) < limit;
       });
       if (!open.length) return undefined;
+      const reading = readingRfps(tx);
       const next = tx
         .select({ id: jobs.job_id })
         .from(jobs)
-        .where(and(eq(jobs.status, "queued"), inArray(jobs.kind, open), or(isNull(jobs.run_after), lte(jobs.run_after, now)), opts.since ? gte(jobs.created_at, opts.since) : undefined))
+        .where(
+          and(
+            eq(jobs.status, "queued"),
+            inArray(jobs.kind, open),
+            or(isNull(jobs.run_after), lte(jobs.run_after, now)),
+            opts.since ? gte(jobs.created_at, opts.since) : undefined,
+            reading.length ? or(notInArray(jobs.kind, ROWS_KINDS()), isNull(jobs.rfp_id), notInArray(jobs.rfp_id, reading)) : undefined,
+          ),
+        )
         .orderBy(asc(jobs.created_at))
         .limit(1);
       return tx
@@ -244,7 +269,8 @@ function tick(w: Worker): void {
     const local = w.local.get(job.job_id);
     launch(w, job.job_id, async () => {
       const gateway = local?.gateway ?? w.gateway ?? (await liveGateway());
-      await def.run({ db: w.db, gateway, job, deps: local?.deps });
+      const run = () => def.run({ db: w.db, gateway, job, deps: local?.deps });
+      await (def.rows && job.claimed_at ? holdingRows({ job_id: job.job_id, claimed_at: job.claimed_at }, run) : run());
     });
   }
 }
@@ -268,6 +294,8 @@ function launch(w: Worker, job_id: string, work: () => Promise<unknown>): void {
     try {
       await work();
     } catch (err) {
+      // D-604: the row is no longer this run's; the queue already put it back in line or closed it.
+      if (err instanceof RowsLeaseLost) return void w.local.delete(job_id);
       failure = plainError(err);
     }
     try {
@@ -320,6 +348,40 @@ export function enqueue(
 }
 
 /**
+ * D-604: opens a running row for a rows read a caller runs inline (`startJob`), only while no other read of the
+ * RFP's rows runs. Only scripts run a rows read inline; a person's read goes through the queue and waits its turn.
+ */
+export function startRowsJob(database: Db, values: { kind: string; rfp_id: string; correlation_id: string; progress_message: string }): JobRow {
+  return database.transaction(
+    (tx) => {
+      if (readingRfps(tx).includes(values.rfp_id)) throw new Error("Another read of this RFP's requirements is running. Run this again when it finishes.");
+      const at = iso();
+      return tx.insert(jobs).values({ ...values, status: "running", progress: 0, attempts: 1, started_at: at, heartbeat_at: at, claimed_at: at }).returning().get();
+    },
+    { behavior: "immediate" },
+  );
+}
+
+/**
+ * D-604: puts a run of this kind for this RFP in line unless one already waits there. The check and the insert are
+ * one IMMEDIATE transaction, so two callers at once queue it once. Returns the new row, or null.
+ */
+export function enqueueOnce(database: Db, values: { kind: string; rfp_id: string; correlation_id: string; progress_message: string; payload?: Record<string, unknown> }): JobRow | null {
+  if (!KINDS.has(values.kind)) throw new Error(`No background kind "${values.kind}".`);
+  const job = database.transaction(
+    (tx) => {
+      const waiting = tx.select({ id: jobs.job_id }).from(jobs).where(and(eq(jobs.kind, values.kind), eq(jobs.rfp_id, values.rfp_id), eq(jobs.status, "queued"))).get();
+      if (waiting) return null;
+      return tx.insert(jobs).values({ ...values, payload: values.payload ?? {}, status: "queued", progress: 0, heartbeat_at: iso() }).returning().get();
+    },
+    { behavior: "immediate" },
+  );
+  if (!job) return null;
+  safeTick(workerFor(database));
+  return get(database, job.job_id) ?? job;
+}
+
+/**
  * For a caller that opened its own running row (`startJob`) and hands over the work: the worker
  * vouches for it and settles it like any other run, and a passing failure runs again through its
  * kind.
@@ -354,6 +416,13 @@ export function startWorker(database: Db, gateway: AiGateway, opts: { recover: b
   const w = workerFor(database);
   w.gateway = gateway;
   const r = opts.recover ? interruptStale(database, iso(opts.bootAt ?? new Date()), { exclude: new Set(w.active.keys()) }) : { closed: 0, resumed: [] };
+  if (opts.recover)
+    for (const [kind, def] of KINDS)
+      try {
+        def.recover?.(database);
+      } catch (err) {
+        log.error("queue", "recovery failed", { kind, err });
+      }
   tick(w);
   return r;
 }

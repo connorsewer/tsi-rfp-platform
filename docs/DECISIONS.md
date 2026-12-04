@@ -466,6 +466,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-596 | 2026-12-03 | An answer may always say TSI aligns with a standard; every certification check reads Facts | here | Connor, Nikki call 12-03; amends D-014, D-050, D-086, D-553 |
 | D-602 | 2026-12-03 | Certifications per company: a U.S. set and a TSI Canada set | here | Connor, from Nikki 12-03; amends D-547, D-553 |
 | D-603 | 2026-12-04 | Read again keeps every row a person's work rests on, from two exhaustive maps | here | Connor (repeated mistakes thread); amends D-383 |
+| D-604 | 2026-12-04 | One read of an RFP's rows at a time, held by the job queue | here | Connor (repeated mistakes thread, decision card 12-04); amends D-374, D-545 |
 | D-605 | 2026-12-04 | An RFP is worked once a person did anything on it in Signet, so the CRM sync no longer undoes a receipt, an outcome or a named writer (bid fix) | here | Amends D-497 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -2575,6 +2576,7 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** No change. Nothing a person sees changes, so no What is new line.
 
 ## D-374 · 2026-11-04 · Read again waits while a scanned-page job reads the requirements itself
+- **Replaced by D-604:** the note and its 60-minute lease are gone. The scanned pages' read is its own queued job, and the queue runs one read of an RFP's rows at a time.
 - **Why.** State of Minnesota, 4 Nov (Connor): "The read of the RFP stopped: FOREIGN KEY constraint failed". At 02:57:18Z the scanned-page job that reads list numbers drawn as pictures (D-351) finished and read the file's requirements again inside its own run (`readAfterScan`). That read is not a live job, so Connor's Read the RFP again, four seconds later, started too. Both replaced the same rows; the scanned-page read finished at 03:04:05Z and Connor's failed at 03:04:52Z. The list was left as the scanned-page read wrote it.
 - **Now.** While `readAfterScan` reads, its job's result carries `reading_requirements` (the time it started), taken off when the read ends however it ends. `startStep` refuses a Read again, a Read this file again and a first read while one is there: "The requirements of the scanned pages of <file> are being read now. Read again once that finishes." A note from before the process started (a restart or deploy cut that read short), or older than an hour, holds nothing. The note is written with no await between the check for a live read and the note. Three or more files read name two, then "and N more files". The other way round was already held: `readAfterScan` does not read while a read job is queued or running.
 - **Ask.** No change: Ask's read acts start through `startStep` and get the same sentence.
@@ -4018,4 +4020,14 @@ Connor, 12-04: make each repeated mistake impossible instead of documenting it. 
 - **The write-back stays as it was.** `planCrmWriteBack` reads `handWorkedRfpIds`, D-497's first rule (a file, questions, a detail edited, a stage set by hand), plus receipts, outcomes and passes as before. Reading the wider rule there would start writing Signet's stage and dates (and, with owned writes on, lead and analyst) to live CRM records where a person only named a writer or recorded a decision, with no press. That is an outward change for Connor to decide, not part of a bid fix. So the two rules now differ on purpose: the sync keeps more than the write-back sends.
 - **Speed.** Read per RFP through `workflow_events_rfp_idx`, stopping at the first person's act: 31 ms for 1,500 RFPs and 300,000 events.
 - No migration, schema, enum or policy change. Tests: `src/lib/rfp/zoho-import.test.ts`, `src/lib/rfp/worked.test.ts`, `src/lib/crm/write-back.test.ts` (D-605).
+## D-604 · 2026-12-04 · One read of an RFP's rows at a time, held by the job queue
+
+Connor, 12-04, chose this on the decision card in the repeated mistakes thread. Two reads that write one RFP's requirement rows at once failed State of Minnesota on 4 Nov ("FOREIGN KEY constraint failed", D-374). The rule "one read at a time" lived in four checks, two of them outside the queue, and a formal model found three ways past them on main: two scanned files finishing together, the read of files that waited (it left no note), and a scan read past the 60-minute lease. Amends D-374 and D-545.
+
+- **The lock is the running job row.** A job kind that writes an RFP's rows says `rows: true`: extraction, inventory, Read again, and the new `scan_rows`. `claimNext` takes no such job of an RFP while another runs, in the same IMMEDIATE transaction as the claim, and takes other work meanwhile. A crash frees it when the queue sweeps the row (`STALE_MS`, 5 minutes, now one rule with the job list's expiry).
+- **A stalled read stops before it writes.** Each stretch of a read's writes first checks that its row still runs with its own claim (`stillHoldsRows`), and stops without writing if the queue gave the rows to another read.
+- **The scanned pages' read is its own job.** A finished scanned-page job flags its file and puts `scan_rows` in line once for the RFP (`enqueueOnce`). A read of the rows that ends does the same for files that waited. After a restart, every RFP with a file waiting gets its read in line.
+- **Nobody is refused (D-545).** Read again pressed while the scanned pages' requirements are read waits its turn and says so. Only a script that runs a first read inline is refused while another read runs.
+- **The model is in CI.** `models/rfp-reads/RfpRowsLock.tla`, checked by `npm run verify:reads` with a pinned TLC: the design holds, and taking out the lock, the check before writing, or the restart step each breaks it. A test keeps the names in the model in step with the code.
+- No migration, schema, enum or contract change.
 

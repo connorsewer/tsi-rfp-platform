@@ -10,13 +10,14 @@ import { assessGates, type AssessGatesResult } from "./gates";
 import { sortRequiredForms, unsortedForms, type SortResult } from "./required-forms";
 import { readPlaces } from "./destinations";
 import { startOutlineRead, writeOutlineRead } from "./outline-step";
-import { vouch } from "@/lib/chain/queue";
-import { failJobIfOpen, startJob } from "./jobs";
+import { startRowsJob, vouch } from "@/lib/chain/queue";
+import { failJobIfOpen } from "./jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { recordEvent } from "@/lib/domain/events";
 import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { count } from "@/lib/format/count";
 import type { StepKind } from "@/lib/chain/steps";
+import { RowsLeaseLost } from "@/lib/chain/rows-lease";
 
 /**
  * WO-extract item 6. metadata -> requirements -> gates, with a `jobs` row the
@@ -157,7 +158,7 @@ export async function runExtraction(
   correlation_id: string,
   opts: RunExtractionOptions = {},
 ): Promise<RunExtractionResult> {
-  const job_id = opts.job_id ?? startJob(db, { kind: "extraction" satisfies StepKind, rfp_id, correlation_id, progress_message: "Reading the package" }).job_id;
+  const job_id = opts.job_id ?? startRowsJob(db, { kind: "extraction" satisfies StepKind, rfp_id, correlation_id, progress_message: "Reading the package" }).job_id;
   const job = { job_id };
   let stopVouching: (() => void) | null = null;
 
@@ -167,6 +168,7 @@ export async function runExtraction(
 
   // Fields, then requirements, save as they are read: a failure after the fields keeps what came before.
   let kept = false;
+  let lost = false;
   try {
     // A row opened here runs inline, so this call vouches for it; a handed-in row has its worker.
     if (!opts.job_id) stopVouching = vouch(db, job_id);
@@ -252,12 +254,16 @@ export async function runExtraction(
     finish({ status: "succeeded", progress: 1, progress_message: `${result.requirements} requirements, ${result.gates} gates${readNote(requirementsResult)}${forms?.status === "failed" ? "; the required forms were not sorted" : ""}`, result });
     return { ok: true, job_id: job.job_id, metadata, requirements: requirementsResult, gates, forms, cost_usd };
   } catch (err) {
+    if (err instanceof RowsLeaseLost) {
+      lost = true;
+      throw err;
+    }
     const plain = plainError(err);
     const message = kept ? `${plain.split(/,? (?:so|and) nothing was saved/)[0]}. What was read before it stopped is kept; run extraction again to finish.` : plain;
     finish({ status: "failed", progress: 0, progress_message: "Extraction failed", error: message });
     return { ok: false, job_id: job.job_id, reason: message, cost_usd: 0 };
   } finally {
     stopVouching?.();
-    failJobIfOpen(db, job.job_id, "Extraction stopped without finishing.");
+    if (!lost) failJobIfOpen(db, job.job_id, "Extraction stopped without finishing.");
   }
 }

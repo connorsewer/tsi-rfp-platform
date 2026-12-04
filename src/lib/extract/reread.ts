@@ -21,6 +21,7 @@ import { heldRows, movedRows } from "./row-holds";
 import { startOutlineRead, writeOutlineRead } from "./outline-step";
 import { applyReadingRules } from "./reading-rules";
 import { rowsFromFile, rowsFromUnreadFiles } from "./sources";
+import { RowsLeaseLost, stillHoldsRows } from "@/lib/chain/rows-lease";
 
 /**
  * Read an RFP's requirements again with the current reader.
@@ -112,6 +113,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     if (opts.file && replacing.size > 0 && written === 0 && seenAgain.size === 0) throw new Error(read.reason ?? "The read found no requirements in this file, so the rows from it stay as they were.");
     note = readNote(read);
   } catch (err) {
+    if (err instanceof RowsLeaseLost) throw err;
     // Take back what this read wrote, so the old list stands whole.
     const had = new Set(before);
     const fresh = db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => r.id).filter((id) => !had.has(id));
@@ -121,6 +123,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     throw err;
   }
 
+  stillHoldsRows(db);
   const gone = [...replacing];
   const work = carryUntouched(db, rfp_id, correlation_id, { actor_id, correlation_id, via: opts.via ?? "task" }, old.filter((r) => replacing.has(r.requirement_id)), new Set(before));
   if (gone.length) {
@@ -144,8 +147,10 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   });
 
   await assessGates(db, gateway, rfp_id, correlation_id);
+  stillHoldsRows(db);
   // D-248: the rows are new, so read again where the RFP's instructions say their answers go. Never throws.
   await readPlaces(db, gateway, rfp_id, correlation_id, { type: isPersonActor(db, actor_id) ? "user" : "system", id: actor_id });
+  stillHoldsRows(db);
   // The new rows get the same reading rules a first read gives them (R1, R2a).
   applyReadingRules(db, { rfp_id, correlation_id });
   // Read again proposes only answers for rows nothing places yet (proposeFromRead). Never throws.

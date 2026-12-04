@@ -23,6 +23,7 @@ import { staysFurniture } from "./page-furniture";
 import { count } from "@/lib/format/count";
 import { runInTitle, sameTitle, titleSplit } from "./title-split";
 import { REMOVED_STATUS } from "./outline";
+import { stillHoldsRows } from "@/lib/chain/rows-lease";
 
 /**
  * WO-extract item 4, parsing step 2 ("the app owns the words"). Each file
@@ -285,6 +286,7 @@ export async function decomposeRequirements(
       if (s && (!offList.has(s) || second.get(s) === "question")) groups.set(s, [...(groups.get(s) ?? []), id]);
     }
     const sheets = await sheetsFor(db, item.package_item_id, item.name);
+    stillHoldsRows(db);
     const cellsByPerson = readsSheets(sheets) ? cellsSetByPeople(db, rfp_id) : new Set<string>();
     const rowOf = new Map<string, string>();
     // Places in the reading order are given here, in the file's order, so a kept row met again stands among the new ones.

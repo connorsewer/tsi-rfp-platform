@@ -15,6 +15,7 @@ import { personGatedRows } from "./gate-mark";
 import { GATEABLE_KINDS } from "./gateable";
 import { lessonsFor, type Lessons } from "./learned";
 import { sameKey } from "./requirements";
+import { stillHoldsRows } from "@/lib/chain/rows-lease";
 
 export type GateFinalDisposition = (typeof GATE_FINAL_DISPOSITION)[number];
 
@@ -145,6 +146,7 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
     registryFacts(db, rfp_id).map((f) => f.text),
     { rfp_id, correlation_id },
   );
+  stillHoldsRows(db);
   const accept = policy.decision.gate_judge_accept.value;
   // A shrug is not a gate, unless Jev reads the facts as settling it: then a person sees it.
   // Before, the assessor's own low confidence dropped it before Jev read it.
