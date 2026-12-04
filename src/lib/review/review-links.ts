@@ -240,11 +240,13 @@ function linkStateOf(db: Db, request: ReviewRequestRow, now: Date, expires_at = 
 }
 
 /**
- * D-612: a closed RFP takes no more work, from an expert's link too. Only the kinds an expert answers on an RFP (a
- * question, an answer to review) close with it; a go/no-go summary is only read, and a Library entry has no RFP.
+ * D-612: a closed RFP takes no more review. Only an answer to review closes with it: approving or editing it would
+ * change words on a bid that is not going out. A question to an expert stays open, because an answer that comes in
+ * after the bid closed is still material for the Library (D-545). A go/no-go summary is only read, and a Library
+ * entry has no RFP.
  */
 function closedRfp(db: Db, request: ReviewRequestRow): boolean {
-  if (!request.rfp_id || !DESK_TARGETS.includes(request.target_type)) return false;
+  if (!request.rfp_id || request.target_type !== "response_item") return false;
   const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, request.rfp_id)).get();
   return !!rfp && isClosed(rfp.s);
 }
@@ -386,7 +388,6 @@ export function recordExpertAnswer(db: Db, input: { token: string; answer_text: 
   if (link.state === "unknown" || link.request?.target_type !== "sme_question") return { ok: false, message: "This link does not match an open question. Ask the person who sent it." };
   if (link.state === "revoked") return { ok: false, message: closedByApprovalWords(db, link.request.target_id) ?? "This link was withdrawn. Ask the person who sent it for a new one." };
   if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
-  if (link.state === "closed") return { ok: false, message: RFP_CLOSED_FOR_EXPERT };
   if (link.state === "completed") return { ok: false, message: "Your answer is already recorded. A new answer needs a new link." };
   const request = link.request;
   // D-271: on a gate, the expert says for themselves whether TSI meets it; words alone never decide.

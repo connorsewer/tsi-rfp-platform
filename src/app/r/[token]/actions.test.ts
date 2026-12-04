@@ -59,8 +59,8 @@ describe("acts through a link (D-341)", () => {
   });
 });
 
-describe("Send from a tab left open after the RFP closed (D-612)", () => {
-  it("says the RFP is closed and records nothing", async () => {
+describe("an expert question on an RFP that closed (D-612)", () => {
+  it("still records the expert's answer, which is material for the Library", async () => {
     const db = getDb();
     delete jar.cookies[SESSION_COOKIE];
     const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Closed bid", issuer_name: "Issuer", line_of_business: "HCRCM" }).returning().get();
@@ -78,9 +78,7 @@ describe("Send from a tab left open after the RFP closed (D-612)", () => {
     const entry = entryRef(made.token, review.review_id);
     db.update(rfp_opportunities).set({ lifecycle_state: "lost_closed" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
 
-    const closed = { ok: false, message: "This RFP is closed, so nothing more is needed here. Thank you." };
-    expect(await recordExpertAnswerAction(entry, "Nightly.")).toEqual(closed);
-    expect(await sendFileAction(entry, rfp.rfp_id, ["f"], {})).toEqual(closed);
-    expect(db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, q.sme_question_id)).get()!.answer_text).toBeNull();
+    expect(await recordExpertAnswerAction(entry, "Nightly.")).toEqual({ ok: true, message: "Thanks, Dana. Your answer is recorded." });
+    expect(db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, q.sme_question_id)).get()!.answer_text).toBe("Nightly.");
   });
 });
