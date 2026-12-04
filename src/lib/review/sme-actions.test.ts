@@ -414,16 +414,18 @@ describe("an expert question's due date, link and answer", () => {
     const s = await drafted();
     const EXPERT = REGISTRY.sme_question_expert_set as unknown as ActionDef;
     const { asAsk } = turnOf(s.db, s.rfp_id);
+    const asked = questions(s.db)[0].sme_person_id;
+    const actor_id = atButton.actor_id;
     const gone = "Paul Goske cannot be asked any more. Choose someone else.";
     expect(await EXPERT.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: "p-paul" }, { db: s.db, principal: asAsk })).toMatchObject({ ok: false, code: "not_allowed", message: gone });
     expect(await runAction(EXPERT, atButton, { rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: "p-paul" }, { db: s.db })).toMatchObject({ ok: false });
-    expect(setQuestionExpert(s.db, { sme_question_id: s.id, sme_person_id: "p-paul", actor_id: "joana.neal" })).toEqual({ ok: false, error: gone });
+    expect(setQuestionExpert(s.db, { sme_question_id: s.id, sme_person_id: "p-paul", actor_id })).toEqual({ ok: false, error: gone });
     s.db.update(S.people).set({ away_until: "2099-10-14" }).where(eq(S.people.person_id, "p-wyn")).run();
-    expect(setQuestionExpert(s.db, { sme_question_id: s.id, sme_person_id: "p-wyn", actor_id: "joana.neal" })).toEqual({
+    expect(setQuestionExpert(s.db, { sme_question_id: s.id, sme_person_id: "p-wyn", actor_id })).toEqual({
       ok: false,
       error: "Wyn Okafor is away through Oct 14. Choose someone else, or pass it to them once they are back.",
     });
-    expect(questions(s.db)[0].sme_person_id).toBe("p-neil");
+    expect(questions(s.db)[0].sme_person_id).toBe(asked);
   });
 
   it("says on Ask's always-human card what approving sends and to whom, and refuses a question that needs no link (WO-ask step 3)", async () => {
