@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-12-04", place: "Library › From RFPs", text: "A sent answer is offered as an update of an entry only when it answers the same question and the check says it is the same answer. An answer to another question is no longer offered.", topic: "library-from-rfps", ...writers },
   { date: "2026-12-03", place: "Draft › Answers", text: "More › Redraft answers nobody has changed writes new drafts for the answers the older drafter wrote that no person has edited, approved or commented on. Undo puts back what was there.", topic: "draft", ...writers },
   { date: "2026-12-03", place: "Requirements", text: "Read again now keeps every row you worked on in the compliance matrix, a checkbox question's marked boxes, and rows with an exhibit tied to them. Before, Read again could remove these rows.", topic: "reread", ...writers },
   { date: "2026-12-03", place: "Today", text: "The CRM no longer changes an RFP after someone records its receipt, its result or its writer in Signet, even before files are added. When the CRM says something different, Today asks a person.", topic: "crm", ...writers },
