@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-12-04", place: "Submit › Export", text: "An answer set to go in the buyer's spreadsheet that has no cell there now stays in the Word file. Before, it was in neither file.", topic: "export", ...writers },
+  { date: "2026-12-04", place: "Submit › Export", text: "When you change a question's words or number, the next Word download shows the new words. Before, it could give you the earlier file again.", topic: "export", ...writers },
   { date: "2026-12-04", place: "Settings", text: "When a person is turned off, work they started that is still waiting in line no longer starts. Its line says why, and someone else can start it again.", topic: "invite", ...admins },
   { date: "2026-12-04", place: "Requirements", text: "When you press Read again while Signet is still reading the RFP's requirements (from the files or from scanned pages), Read again now waits for that read and then runs. Before, it asked you to try again later.", topic: "reread", ...writers },
   { date: "2026-12-04", place: "Submit › Export", text: "A numbered list at the end of a section no longer pulls the next section under it in the Word file, even when every heading has the same level.", topic: "headings", ...writers },
