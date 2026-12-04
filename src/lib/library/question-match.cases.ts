@@ -1,5 +1,5 @@
 /**
- * D-597. Question pairs from the first re-match dry run on live data (12-04), each labelled by hand: `same` when the
+ * D-597. Question pairs from the first re-match dry run on live data, each labelled by hand: `same` when the
  * sent question asks what the entry's title names. Texts are as the report printed them (cut at 90 and 70 characters).
  * `question-match.test.ts` holds the question test to these.
  */
