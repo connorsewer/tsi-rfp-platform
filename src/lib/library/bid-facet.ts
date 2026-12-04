@@ -27,7 +27,7 @@ export function entryBids(db: Db): Map<string, string[]> {
 
 const day = (on: string) => new Date(`${on.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-/** Each bid's name as the filter shows it: a Signet bid's name and due day, a proposal's buyer and the day it went. */
+/** Each bid's name as the filter shows it: a Signet bid's name and due day, a proposal's buyer and the day it was sent (never the day it was added). */
 export function bidNames(db: Db): Record<string, string> {
   const rfps = new Set<string>();
   const keys = new Set<string>();
@@ -47,5 +47,12 @@ export function bidNames(db: Db): Record<string, string> {
   if (keys.size)
     for (const r of db.selectDistinct({ key: shipped_answers.bid_key, buyer: shipped_answers.buyer, on: shipped_answers.shipped_on }).from(shipped_answers).where(inArray(shipped_answers.bid_key, [...keys])).all())
       out[bidValue(`${DOWNLOAD}${r.key}`)] ??= `${r.buyer}, ${day(r.on)}`;
+  // Two bids to one buyer on one day would read alike, so each after the first gets a number.
+  const seen = new Map<string, number>();
+  for (const [value, name] of Object.entries(out).sort(([a], [b]) => a.localeCompare(b))) {
+    const n = (seen.get(name) ?? 0) + 1;
+    seen.set(name, n);
+    if (n > 1) out[value] = `${name} (${n})`;
+  }
   return out;
 }

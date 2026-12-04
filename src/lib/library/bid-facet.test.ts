@@ -87,4 +87,12 @@ describe("the Library's Bid filter (D-616)", () => {
     expect(names[bidValue(`download:${s.proposal}`)]).toBe("Treasury, Office of Collections, Nov 4, 2026");
     expect(names[s.sent]).toBe("Northfield Collections, Oct 20, 2026");
   });
+
+  it("tells apart two bids to one buyer on one day", () => {
+    const s = seed();
+    const one = entry(s.db, "Dispute handling");
+    piece(s.db, "Government/Harbor Port 1", "Harbor Port", "2026-09-30", one);
+    piece(s.db, "Government/Harbor Port 2", "Harbor Port", "2026-09-30", one);
+    expect(Object.values(bidNames(s.db)).filter((n) => n.startsWith("Harbor Port")).sort()).toEqual(["Harbor Port, Sep 30, 2026", "Harbor Port, Sep 30, 2026 (2)"]);
+  });
 });
