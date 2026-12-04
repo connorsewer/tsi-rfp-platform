@@ -25,8 +25,8 @@ const US_SET_NAME = "TSI U.S.";
 /**
  * D-602. A certification fact's position in each set: TSI U.S. and each company that keeps its own (TSI
  * Canada). A set with no position says so, with Add; a company's position says who set it and where it
- * comes from, with Change. Each save offers Undo on its toast. TSI U.S.'s own status is changed with
- * "Change status" below, as before; here it can only be added, on a standard only another set has.
+ * comes from, with Change. Each save offers Undo on its toast. TSI U.S. is changed here as well, so a
+ * person finds every set, and the company they mean, in one place.
  */
 export function CertificationSets({ data }: { data: FactEvidence }) {
   const [editing, setEditing] = useState<string | null>(null);
@@ -93,12 +93,10 @@ export function CertificationSets({ data }: { data: FactEvidence }) {
                 ) : (
                   <span className="text-muted-foreground">Not in this set</span>
                 )}
-                {/* TSI U.S.'s own status keeps its "Change status" below; a missing one is added here. */}
-                {(s.company || !s.position) && (
-                  <button type="button" disabled={pending} className={LINK} onClick={() => setEditing(s.key)} aria-label={`${s.position ? "Change" : "Add"} ${standard.name} for ${s.name}`}>
-                    {s.position ? "Change" : "Add"}
-                  </button>
-                )}
+                {/* Every set, TSI U.S. included, is added to or changed here: the one place a certification changes. */}
+                <button type="button" disabled={pending} className={LINK} onClick={() => setEditing(s.key)} aria-label={`${s.position ? "Change" : "Add"} ${standard.name} for ${s.name}`}>
+                  {s.position ? "Change" : "Add"}
+                </button>
               </span>
               {s.by && <span className="text-meta text-muted-foreground">{s.by}</span>}
             </dd>
