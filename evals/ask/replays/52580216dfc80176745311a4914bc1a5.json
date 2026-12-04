@@ -1,0 +1,77 @@
+{
+ "key": "52580216dfc80176745311a4914bc1a5",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05dfdc4fad94bd2a006b120cdc603c87d19e46b789292b98a2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05dfdc4fad94bd2a006b120cdc603c87d19e46b789292b98a2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05dfdc4fad94bd2a006b120cdc603c87d19e46b789292b98a2",
+   "delta": "The file mentions three submission forms:\n\n- **Appendix A: Questionnaire**, to be returned in its original format. [[⟨id:9⟩]]\n- **Appendix B: Form of Proposal**, to be signed. [[⟨id:9⟩]]\n- **Appendix C: Pricing Schedule**, to be completed. [[⟨id:9⟩]]\n\nIt also says the successful proponent will need to sign the City’s non-disclosure agreement. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05dfdc4fad94bd2a006b120cdc603c87d19e46b789292b98a2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05dfdc4fad94bd2a006b120cdc603c87d19e46b789292b98a2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20265,
+     "noCache": 3,
+     "cacheRead": 19600,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 181,
+     "text": 181,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20265,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 662
+      },
+      "cached_tokens": 19600
+     },
+     "output_tokens": 181,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20446
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05dfdc4fad94bd2a006b120cdb6b1087d193183e7d55ce80f7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
