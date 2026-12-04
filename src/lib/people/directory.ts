@@ -53,18 +53,26 @@ export interface PickPerson {
   writes: boolean;
 }
 
+/** A working writer or super admin sign-in: the writing team, and who the writer pickers offer. */
+const writes = () => sql<number>`coalesce(${accounts.role} in ('writer', 'super_admin') and ${accounts.turned_off_at} is null, 0)`.mapWith(Boolean);
+
 /** Everyone on People, in name order (Nikki, 10-07), marked with who can write. */
 export function pickerRoster(db: Db): PickPerson[] {
   return db
     .select({
       person_id: people.person_id,
       name: people.name,
-      writes: sql<number>`coalesce(${accounts.role} in ('writer', 'super_admin') and ${accounts.turned_off_at} is null, 0)`.mapWith(Boolean),
+      writes: writes(),
     })
     .from(people)
     .leftJoin(accounts, eq(accounts.person_id, people.person_id))
     .all()
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+}
+
+/** D-614. Whether this person is on the writing team, by the same rule the writer pickers use. */
+export function onWritingTeam(db: Db, person_id: string): boolean {
+  return !!db.select({ writes: writes() }).from(people).leftJoin(accounts, eq(accounts.person_id, people.person_id)).where(eq(people.person_id, person_id)).get()?.writes;
 }
 
 /** Away through `away_until`, inclusive. */

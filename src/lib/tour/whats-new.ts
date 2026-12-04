@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-12-04", place: "Plan & assign", text: "The writer of an RFP is now always someone on the writing team. Ask and the details form say so when you choose someone who does not write in Signet.", topic: "assign", ...writers },
   { date: "2026-12-04", place: "Send", text: "The Send checklist now reads every answer going out, approved or not, and names any answer that says TSI holds a certification it does not hold.", topic: "facts", ...writers },
   { date: "2026-12-04", place: "Library", text: "Filter › Bid shows every entry that went out in one bid, named by its buyer or RFP and the day it was sent. An entry made from an answer approved on a Signet RFP now counts that bid in Used once the bid is sent.", topic: "library-bid", ...anyone },
   { date: "2026-12-04", place: "Submit › Export", text: "An answer set to go in the buyer's spreadsheet that has no cell there now stays in the Word file. Before, it was in neither file.", topic: "export", ...writers },
