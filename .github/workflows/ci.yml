@@ -208,7 +208,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.full == 'true'
     runs-on: ubuntu-latest
-    # About 12 minutes a shard on 12-01 (21 minutes unsharded).
+    # About 12 minutes a shard on 12-01 (21 minutes unsharded), before most files shared one module graph (vitest.config.ts).
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -219,7 +219,7 @@ jobs:
       - uses: ./.github/actions/setup
       # Vitest leaves one core for itself by default, which is one worker on a 2-core runner; the same
       # tests on both cores take about 40% less time.
-      - run: npx vitest run --project unit --maxWorkers=100% --shard=${{ matrix.shard }}/2
+      - run: npx vitest run --project unit --project unit-shared --maxWorkers=100% --shard=${{ matrix.shard }}/2
 
   evals:
     needs: plan
