@@ -19,6 +19,14 @@ async function document(page: Page) {
   return rfp;
 }
 const toast = (page: Page) => page.locator("[data-sonner-toast][data-front=true]");
+// The six seconds are the test's: the clock stops at the first press and goes on only for the reload, so a slow runner's
+// Undo never lands after the held act was written.
+test.beforeEach(({ page }) => page.clock.install());
+const stopTime = (page: Page) => page.clock.pauseAt(Date.now() + 1_000);
+async function reload(page: Page) {
+  await page.clock.resume();
+  await page.reload();
+}
 
 for (const width of [1280, 400]) {
   test(`at ${width} px: Accept waits with Undo, a move keeps it, and Undo leaves the change waiting`, async ({ page }) => {
@@ -27,6 +35,7 @@ for (const width of [1280, 400]) {
     const accept = page.getByRole("button", { name: "Accept", exact: true }).first();
     await accept.scrollIntoViewIfNeeded();
     const before = await page.getByRole("button", { name: "Accept", exact: true }).count();
+    await stopTime(page);
     await accept.click();
     await expect(toast(page)).toContainText("Change accepted");
     await expect(page.getByText("Accepting. Undo keeps the answer as it is.")).toBeVisible();
@@ -36,7 +45,7 @@ for (const width of [1280, 400]) {
     await toast(page).getByRole("button", { name: "Undo" }).click();
     await expect(page.getByRole("button", { name: "Accept", exact: true })).toHaveCount(before);
     // Nothing was written: the change still waits after a fresh read.
-    await page.reload();
+    await reload(page);
     await expect(page.getByRole("button", { name: "Accept", exact: true })).toHaveCount(before);
   });
 }
@@ -45,32 +54,35 @@ test("Keep on a best guess waits with Undo, and Undo keeps the guess waiting", a
   await document(page);
   const keep = page.getByRole("button", { name: "Keep", exact: true }).first();
   await keep.scrollIntoViewIfNeeded();
+  await stopTime(page);
   await keep.click();
   await expect(toast(page)).toContainText("Kept as your edit");
   await toast(page).getByRole("button", { name: "Undo" }).click();
-  await page.reload();
+  await reload(page);
   await expect(page.getByRole("button", { name: "Keep", exact: true })).toHaveCount(1);
 });
 
 // An Accept queues the answer's checks, which no browser check may do (teardown.ts), so the order is shown with two Rejects.
-test("Reject, then Reject another change at once: the first is written now, and Undo still takes back the second", async ({ page }) => {
+test("Reject, then Reject another change at once: the first is written now, and Undo still takes back the second", async ({ page, browser }) => {
   await document(page);
   await expect(page.getByRole("button", { name: "Reject", exact: true })).toHaveCount(2);
   const first = page.getByRole("button", { name: "Reject", exact: true }).first();
   await first.scrollIntoViewIfNeeded();
+  await stopTime(page);
   await first.click();
   await expect(toast(page)).toContainText("Change rejected");
-  // A press that writes writes the held Reject now, well before its six seconds.
-  const started = Date.now();
+  // A press that writes writes the held Reject now: the clock is stopped, so its six seconds never end.
   await page.getByRole("button", { name: "Reject", exact: true }).first().click();
   await expect(page.getByText("Rejecting. Undo keeps the change waiting.")).toBeVisible();
-  // Read from a second page, so this page's held Reject stays held: the first is already on the record.
-  const other = await page.context().newPage();
+  // One second on, well inside the six: the first Reject's toast finishes leaving, so the toast in front is the second's.
+  await page.clock.runFor(1_000);
+  // Read on another device, so this page's held Reject stays held: the first is already on the record.
+  const elsewhere = await browser.newContext({ storageState: JOANNA });
+  const other = await elsewhere.newPage();
   await open(other, page.url());
   await expect(other.getByRole("button", { name: "Reject", exact: true })).toHaveCount(1);
-  expect(Date.now() - started).toBeLessThan(6_000);
-  await other.close();
+  await elsewhere.close();
   await toast(page).getByRole("button", { name: "Undo" }).click();
-  await page.reload();
+  await reload(page);
   await expect(page.getByRole("button", { name: "Reject", exact: true })).toHaveCount(1);
 });
