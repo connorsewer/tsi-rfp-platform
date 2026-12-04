@@ -7,6 +7,7 @@ import { chargeOfPayload, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { Tx } from "@/lib/domain/tx";
 import { jobs } from "@/lib/domain/schema";
+import { jobStopped } from "@/lib/actions/principal";
 import { holdingRows, outsideRows, RowsLeaseLost } from "./rows-lease";
 import { failJobIfOpen, STALE_MS, type JobRow } from "@/lib/extract/jobs";
 
@@ -266,6 +267,13 @@ function tick(w: Worker): void {
   for (;;) {
     const job = claimNext(w.db, kinds, { since: w.since });
     if (!job) break;
+    // D-609: a run whose person was turned off after they pressed it closes in words and never starts.
+    const stopped = jobStopped(w.db, job);
+    if (stopped) {
+      failJobIfOpen(w.db, job.job_id, stopped.message);
+      w.local.delete(job.job_id);
+      continue;
+    }
     const def = KINDS.get(job.kind)!;
     const local = w.local.get(job.job_id);
     launch(w, job.job_id, async () => {
