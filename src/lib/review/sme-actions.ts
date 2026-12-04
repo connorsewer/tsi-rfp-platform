@@ -20,7 +20,7 @@ import { dayInZone, endOfDayOrNull, instantMs, teamZone } from "@/lib/time/zone"
 import { expertMovedMessage, makeExpertRequest, moveQuestionToExpert } from "./expert-desk";
 import { hasOpenPage, linkAgain } from "./expert-page";
 import { dueInput, dueRefusal, dueSentence, sendDueAt } from "./due-choice";
-import { approveDispatch, draftSmeQuestion, pickedDue, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, recipientFor, rowArea, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
+import { answerRefusal, approveDispatch, draftSmeQuestion, pickedDue, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, recipientFor, rowArea, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
 import { readSmeReply } from "./sme-check";
 import { expertEmailWords, sendToExpert } from "./send-to-expert";
 import { askOnGates, planGateAsk, type GateAskSkipped } from "./gate-ask";
@@ -684,7 +684,8 @@ export const SME_ACTIONS = {
     preview: (i, { db }) => {
       const q = questionOn(db, i);
       if (!q) return refuse("invalid_input", NO_SME_QUESTION);
-      if (q.status === "withdrawn") return refuse("invalid_input", "This question is withdrawn, so it takes no answer.");
+      const notAsked = answerRefusal(q.status);
+      if (notAsked) return refuse("invalid_input", notAsked);
       if (!i.answer_text.trim()) return refuse("invalid_input", "Paste what the expert said.");
       const files = filesForRecord(db, { rfp_id: i.rfp_id, sme_question_id: q.sme_question_id, expert_file_read_ids: i.expert_file_read_ids ?? [] });
       if ("ok" in files) return refuse("invalid_input", files.message);
