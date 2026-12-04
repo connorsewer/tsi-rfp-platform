@@ -4,7 +4,7 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { content_items, workflow_events } from "@/lib/domain/schema";
+import { content_items, verification_ledger, workflow_events } from "@/lib/domain/schema";
 import { importDocuments } from "@/lib/retrieve/import/documents";
 import { addLibraryDocument, uploadFacts } from "./document-upload";
 
@@ -66,6 +66,8 @@ describe("addLibraryDocument", () => {
     expect(was.trust_status).toBe("superseded");
     expect(was.metadata).toMatchObject({ superseded_by: next.id });
     expect(item(db, next.id).trust_status).toBe("imported_unreviewed");
+    // D-613: the person's call is in the verification history, as every trust change is.
+    expect(db.select().from(verification_ledger).where(eq(verification_ledger.content_item_id, old.id)).all()).toMatchObject([{ from_trust_status: "imported_unreviewed", to_trust_status: "superseded", actor_id: "neil.brooks" }]);
     // The old one's later valid-through date doesn't flip it back to current.
     await addLibraryDocument(db, { file_name: "unrelated.txt", buffer: txt("x"), actor_id: "neil.brooks", storeDir }, NOW);
     expect(item(db, old.id).trust_status).toBe("superseded");

@@ -13,7 +13,7 @@ import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MB, UPLOAD_TYPES } from "./upload-types";
 import { statements, writeRow } from "@/lib/retrieve/import/index";
 import { recordEvent } from "@/lib/domain/events";
 import { tsiDay } from "@/lib/time/days";
-import { refreshAnswerLinks } from "@/lib/library/fact-links";
+import { moveTrustStatus } from "@/lib/domain/trust";
 
 /**
  * D-097. A document added in the app: a certificate, an insurance form, a resume or bio. It lands
@@ -158,7 +158,7 @@ export async function addLibraryDocument(db: Db, input: DocumentUploadInput, now
   });
 
   if (replaced) retireReplaced(db, { old: replaced, by: id, actor_id: actor, correlation_id });
-  markSuperseded(db);
+  markSuperseded(db, { actor_id: actor, actor_type: "user", correlation_id });
 
   const unread = text.status === "text" ? "" : ` ${text.note ?? ""}`;
   return {
@@ -189,23 +189,15 @@ export function sameFile(db: Db, sha: string): { id: string; title: string } | n
 function retireReplaced(db: Db, input: { old: typeof content_items.$inferSelect; by: string; actor_id: string; correlation_id: string }) {
   const meta = { ...(input.old.metadata as Record<string, unknown>), superseded_by: input.by, replaced_in_app: { by: input.actor_id, at: new Date().toISOString() } };
   const retire = input.old.trust_status !== "archived" && input.old.trust_status !== "superseded";
-  db.update(content_items)
-    .set({ metadata: meta, ...(retire ? { trust_status: "superseded" as const } : {}) })
-    .where(eq(content_items.content_item_id, input.old.content_item_id))
-    .run();
-  if (retire) refreshAnswerLinks(db, [input.old.content_item_id]);
-  if (retire) {
-    recordEvent(db, {
-      correlation_id: input.correlation_id,
-      event_type: "content.trust_status_changed",
-      actor_type: "user",
+  db.update(content_items).set({ metadata: meta }).where(eq(content_items.content_item_id, input.old.content_item_id)).run();
+  if (retire)
+    moveTrustStatus(db, {
+      content_item_id: input.old.content_item_id,
+      to: "superseded",
       actor_id: input.actor_id,
-      previous_state: input.old.trust_status,
-      new_state: "superseded",
-      reason: "Replaced by a newer copy added in the app.",
-      related_object_type: "content_item",
-      related_object_id: input.old.content_item_id,
+      actor_type: "user",
+      note: "Replaced by a newer copy added in the app.",
+      correlation_id: input.correlation_id,
       metadata: { superseded_by: input.by, before: { trust_status: input.old.trust_status } },
     });
-  }
 }
