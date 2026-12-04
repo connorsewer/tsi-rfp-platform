@@ -25,6 +25,13 @@ defineJobKind("t_once", { run: async () => {} });
 let heldRuns: Array<() => void> = [];
 defineJobKind("t_limited", { limit: 2, run: () => new Promise<void>((resolve) => { heldRuns.push(resolve); }) });
 defineJobKind("t_one", { limit: 1, run: async () => {} });
+const startedFor: string[] = [];
+defineJobKind("t_for", {
+  run: async ({ db, job }) => {
+    startedFor.push(String(job.payload.actor_id ?? "nobody"));
+    db.update(S.jobs).set({ status: "succeeded", progress: 1, finished_at: new Date().toISOString() }).where(eq(S.jobs.job_id, job.job_id)).run();
+  },
+});
 defineJobKind("t_rows", { rows: true, run: async () => {} });
 defineJobKind("t_rows_too", { rows: true, run: async () => {} });
 let readerWaits: Array<() => void> = [];
@@ -324,3 +331,31 @@ describe("one read of an RFP's rows at a time (D-604)", () => {
   });
 });
 
+describe("who a run acts for", () => {
+  it("never starts a run for a person whose account was turned off after they pressed it (D-609)", async () => {
+    const { db } = seed();
+    const dana = db.insert(S.people).values({ name: "Dana Ford" }).returning().get();
+    const lee = db.insert(S.people).values({ name: "Lee Off" }).returning().get();
+    db.insert(S.accounts).values([
+      { person_id: dana.person_id, actor_id: "dana.ford", role: "writer" },
+      { person_id: lee.person_id, actor_id: "lee.off", role: "writer" },
+    ]).run();
+    // Runs waiting in line, as after a restart or behind a full queue.
+    const queued = (correlation_id: string, payload: Record<string, unknown>) => db.insert(S.jobs).values({ kind: "t_for", correlation_id, status: "queued", payload }).returning().get();
+    const theirs = queued("a", { actor_id: "lee.off" });
+    const hers = queued("b", { actor_id: "dana.ford" });
+    // A step Signet starts on its own names no person, and a name with no account is not a reason to stop.
+    const signets = queued("c", { actor_id: "chain.reread" });
+    const nobodys = queued("d", {});
+    // Lee is turned off while the run waits in line.
+    db.update(S.accounts).set({ turned_off_at: new Date().toISOString() }).where(eq(S.accounts.actor_id, "lee.off")).run();
+    startedFor.length = 0;
+
+    startWorker(db, offline, { recover: false });
+    await drain(db);
+
+    expect(startedFor.sort()).toEqual(["chain.reread", "dana.ford", "nobody"]);
+    expect(row(db, theirs.job_id)).toMatchObject({ status: "failed", error: "Nothing more was done: the person who started this cannot sign in any more. Someone who can should start it again." });
+    for (const j of [hers, signets, nobodys]) expect(row(db, j.job_id).status).toBe("succeeded");
+  });
+});
