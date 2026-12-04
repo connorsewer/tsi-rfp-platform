@@ -30,11 +30,22 @@ const writer: Principal = { person_id: "p-writer", actor_id: "writer.one", role:
 const texts = (db: Db, rfp_id: string) => inDocumentOrder(db, rfp_id).map((r) => r.requirement_text);
 const words = (s: string) => s.split(/\s+/).filter(Boolean);
 
+/** Each generated case opens its own database; it is closed when the case ends. */
+const open: Db[] = [];
+const fresh = () => {
+  const db = openDb(":memory:");
+  open.push(db);
+  return db;
+};
+const closeAll = () => {
+  for (const db of open.splice(0)) db.$client.close();
+};
+
 describe("Join rows, for any rows", () => {
   it("joins any picked rows whatever their length, keeps every word and line in list order, and Undo restores them", () => {
     fc.assert(
       fc.property(case_, ([rows, picked]) => {
-        const db = openDb(":memory:");
+        const db = fresh();
         db.insert(people).values({ person_id: "writer.one", name: "Writer One" }).run();
         const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Invented bid", issuer_name: "Invented County", lifecycle_state: "drafting" }).returning().get();
         const ids = rows.map(
@@ -55,7 +66,7 @@ describe("Join rows, for any rows", () => {
 
         expect(unjoinRows(db, writer, { rfp_id: rfp.rfp_id, batch: r.batch! }).ok).toBe(true);
         expect(texts(db, rfp.rfp_id)).toEqual(before);
-      }),
+      }).afterEach(closeAll),
       { numRuns: 60 },
     );
   });
@@ -63,14 +74,13 @@ describe("Join rows, for any rows", () => {
   it("splits any row at any word, however long the row, and the two parts hold the row's words", () => {
     fc.assert(
       fc.property(
-        text.chain((t) => {
-          const starts = [...t.matchAll(/\s(?=\S)/g)].map((m) => m.index + 1);
-          return fc.tuple(fc.constant(t), starts.length ? fc.constantFrom(...starts) : fc.constant(null));
-        }),
+        // A row of one word has nowhere to split, so every row here has two words or more.
+        text
+          .filter((t) => /\S\s+\S/.test(t))
+          .chain((t) => fc.tuple(fc.constant(t), fc.constantFrom(...[...t.matchAll(/\s(?=\S)/g)].map((m) => m.index + 1)))),
         fc.constantFrom("instruction", "question", "boilerplate"),
         ([t, at], kind) => {
-          if (at === null) return;
-          const db = openDb(":memory:");
+          const db = fresh();
           db.insert(people).values({ person_id: "writer.one", name: "Writer One" }).run();
           const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Invented bid", issuer_name: "Invented County", lifecycle_state: "drafting" }).returning().get();
           const row = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: t, normalized_requirement: t, category: "general", kind: "instruction", mandatory_level: "mandatory" }).returning().get();
@@ -80,7 +90,7 @@ describe("Join rows, for any rows", () => {
           expect(parts).toHaveLength(2);
           expect(parts.flatMap(words)).toEqual(words(t));
         },
-      ),
+      ).afterEach(closeAll),
       { numRuns: 100 },
     );
   });
