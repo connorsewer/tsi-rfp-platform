@@ -320,9 +320,19 @@ export interface FactLinkCount {
   disagree: number;
 }
 
+/** An entry's line tags as stored; tags that do not read as a list count as none, so one bad row never fails a page. */
+const tagsOf = (tags: string | null): string[] => {
+  try {
+    const v: unknown = JSON.parse(tags || "[]");
+    return Array.isArray(v) ? v.filter((t): t is string => typeof t === "string") : [];
+  } catch {
+    return [];
+  }
+};
+
 /** D-602: the certification set an entry reads: its company's own (TSI Canada), else TSI's. */
 export const setOfEntry = (tags: string | null): Entity => {
-  const { company } = subjectOfEntry(JSON.parse(tags || "[]") as string[]);
+  const { company } = subjectOfEntry(tagsOf(tags));
   return keepsOwnCertifications(company) ? company : "TSI";
 };
 
