@@ -137,12 +137,13 @@ function unlinked(db: Db, rfp_id: string): Set<string> {
 /**
  * The word links of the last few question sets, by everything they are worked out from (each question's id, parent
  * and words). Comparing every pair is the square of the questions: about 90 ms for a 750-question RFP, on every
- * Draft page, for links that change only when a question does.
+ * Draft page, for links that change only when a question does. Every caller shares the held links, so each link is
+ * frozen: a caller copies a link to change it.
  */
-const heldWordLinks = new Map<string, Link[]>();
+const heldWordLinks = new Map<string, readonly Link[]>();
 const HELD_SETS = 32;
 
-function wordLinksOf(qs: QuestionText[]): Link[] {
+function wordLinksOf(qs: QuestionText[]): readonly Link[] {
   const key = createHash("sha1")
     .update(qs.map((q) => `${q.requirement_id}\u0000${q.parent_requirement_id ?? ""}\u0000${q.text}`).join("\u0001"))
     .digest("hex");
@@ -153,7 +154,7 @@ function wordLinksOf(qs: QuestionText[]): Link[] {
     heldWordLinks.set(key, hit);
     return hit;
   }
-  const links = wordLinks(qs);
+  const links = Object.freeze(wordLinks(qs).map((l) => Object.freeze(l)));
   heldWordLinks.set(key, links);
   if (heldWordLinks.size > HELD_SETS) heldWordLinks.delete(heldWordLinks.keys().next().value!);
   return links;
