@@ -1,0 +1,76 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "57188b928231b115cec7203e9fa6e698311a6d5c32f0b38b25bbaf875de8abd5",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T01:14:03.524Z",
+  "cost_usd": 0.0299185,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI provides debt collection services in Canada across multiple sectors and recovery stages. [1a1ac97e-ec63-422f-86f6-83c9c024ea93]\n\n# Canadian Experience\n\nTSI has provided debt collection services in Canada for [To confirm: number of years and whether TSI meets the five-year minimum].\n\n# Types of Services\n\nTSI specializes in third-party accounts receivable management for government, education, healthcare, financial institutions, telecommunications and utilities; third-party collections account for approximately 95% of its business. [1a1ac97e-ec63-422f-86f6-83c9c024ea93] TSI Canada provides recovery services for 1st, 2nd, 3rd, 4th and Warehouse portfolios. [1a1ac97e-ec63-422f-86f6-83c9c024ea93] TSI Canada develops and implements an individual collection work plan based on each client's requirements and portfolio. [450ee2d1-5902-411d-857e-193a5c8ec52f] TSI accepts consumer payments by mail, phone and online, including checks, money orders, credit and debit cards, wires and ACH. [5d79a59f-9549-499e-92e8-0c4681a5d0a6] TSI will apply its portfolio-specific collection approach and payment channels to Saskatchewan Government Insurance's debt collection requirements.",
+      "claims": [
+        {
+          "claim_text": "TSI provides debt collection services in Canada across multiple sectors and recovery stages.",
+          "source_ids": [
+            "1a1ac97e-ec63-422f-86f6-83c9c024ea93"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI has provided debt collection services in Canada for [To confirm: number of years and whether TSI meets the five-year minimum].",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI specializes in third-party accounts receivable management for government, education, healthcare, financial institutions, telecommunications and utilities; third-party collections account for approximately 95% of its business.",
+          "source_ids": [
+            "1a1ac97e-ec63-422f-86f6-83c9c024ea93"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI Canada provides recovery services for 1st, 2nd, 3rd, 4th and Warehouse portfolios.",
+          "source_ids": [
+            "1a1ac97e-ec63-422f-86f6-83c9c024ea93"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI Canada develops and implements an individual collection work plan based on each client's requirements and portfolio.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI accepts consumer payments by mail, phone and online, including checks, money orders, credit and debit cards, wires and ACH.",
+          "source_ids": [
+            "5d79a59f-9549-499e-92e8-0c4681a5d0a6"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply its portfolio-specific collection approach and payment channels to Saskatchewan Government Insurance's debt collection requirements.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.78,
+        "requirement_coverage": 0.72,
+        "freshness": 0.65,
+        "promise_risk": 0.12,
+        "overall": 0.7
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm TSI's years of debt collection service provision in Canada and whether it meets the five-year minimum."
+      ],
+      "open_questions": [
+        "How many years has TSI provided debt collection services in Canada, and does that meet the five-year minimum?"
+      ]
+    },
+    "failure": null
+  }
+}

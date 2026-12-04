@@ -1,0 +1,77 @@
+{
+ "key": "6e86b0c2781861cb0c2766ed7e341634",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a9e0331bfaa5401006b120dd7b3d487d1af132b0df3d33e8c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a9e0331bfaa5401006b120dd7b3d487d1af132b0df3d33e8c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a9e0331bfaa5401006b120dd7b3d487d1af132b0df3d33e8c",
+   "delta": "Question 4.3 requires TSI to store **all City data in Canada**. The answer needs to address that requirement, but there is no draft or supporting confirmation on this question yet. [[⟨id:2⟩]]\n\nI saved your drafting note: “call the client the City of Maple Ridge in every answer.” New drafts will follow it. Undo this turn reverses the note."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a9e0331bfaa5401006b120dd7b3d487d1af132b0df3d33e8c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a9e0331bfaa5401006b120dd7b3d487d1af132b0df3d33e8c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19523,
+     "noCache": 3,
+     "cacheRead": 19260,
+     "cacheWrite": 260
+    },
+    "outputTokens": {
+     "total": 100,
+     "text": 100,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19523,
+     "input_tokens_details": {
+      "cache_write_tokens": 260,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 260
+      },
+      "cached_tokens": 19260
+     },
+     "output_tokens": 100,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19623
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a9e0331bfaa5401006b120dd5fba487d18856a944911f25be",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "6b601c85b4cccbe7411e2fda8d3bc1d007a80ebb05a6fe13fc34a77165e973bd",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T01:15:59.039Z",
+  "cost_usd": 0.0087492,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "| Primary placements: |  |\n| Secondary placements: |  |\n| Accounts transferred from the current agency: |  |\n| Legal and garnishment: |  |",
+      "claims": [],
+      "confidence_profile": {
+        "source_support": 0,
+        "requirement_coverage": 0.25,
+        "freshness": 0,
+        "promise_risk": 0,
+        "overall": 0.25
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Pricing approval"
+      ],
+      "open_questions": [
+        "Confirm the percentage of the amount collected to charge for primary placements.",
+        "Confirm the percentage of the amount collected to charge for secondary placements.",
+        "Confirm the percentage of the amount collected to charge for accounts transferred from the current agency.",
+        "Confirm the percentage of the amount collected to charge for legal and garnishment."
+      ]
+    },
+    "failure": null
+  }
+}
