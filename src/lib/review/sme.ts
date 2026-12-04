@@ -9,7 +9,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { smeQuestionDrafterTask } from "@/lib/ai-gateway/tasks/sme-question-drafter";
 import { domain_owners, people, requirements, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
-import { coverFor, rfpLob } from "@/lib/people/directory";
+import { coverFor, notAskable, rfpLob, shortDay } from "@/lib/people/directory";
 import type { SmeReplyRead } from "./sme-check";
 import { plainText } from "@/lib/text/rich";
 import { dayInZone, endOfDayOrNull, instantMs, teamZone } from "@/lib/time/zone";
@@ -451,6 +451,17 @@ export function setQuestionWords(db: Db, input: { sme_question_id: string; subje
   return { ok: true, question, changed: true, sent };
 }
 
+/**
+ * D-614. Why a question cannot be passed to this person, in the words the page shows, or null. The
+ * same rule as drafting a question to them (`notAskable`), so one dialog never takes whom another refuses.
+ */
+export function passRefusal(db: Db, person: { person_id: string; name: string }, now: Date = new Date()): string | null {
+  const not = notAskable(db, person.person_id, now);
+  if (not?.why === "gone") return `${person.name} cannot be asked any more. Choose someone else.`;
+  if (not?.why === "away") return `${person.name} is away through ${shortDay(not.until)}. Choose someone else, or pass it to them once they are back.`;
+  return null;
+}
+
 /** What `setQuestionExpert` hands back: the question, and how many open links stopped because they were made for the earlier expert. */
 export type ExpertUpdate = { ok: true; question: SmeQuestionRow; changed: boolean; links_stopped: number } | { ok: false; error: string };
 
@@ -468,6 +479,8 @@ export function setQuestionExpert(db: Db, input: { sme_question_id: string; sme_
   const person = db.select().from(people).where(eq(people.person_id, input.sme_person_id)).get();
   if (!person) return { ok: false, error: "Choose someone on People." };
   if (existing.sme_person_id === person.person_id) return { ok: true, question: existing, changed: false, links_stopped: 0 };
+  const not = passRefusal(db, person);
+  if (not) return { ok: false, error: not };
 
   const question = db.update(sme_questions).set({ sme_person_id: person.person_id }).where(eq(sme_questions.sme_question_id, existing.sme_question_id)).returning().get();
   const at = new Date().toISOString();
