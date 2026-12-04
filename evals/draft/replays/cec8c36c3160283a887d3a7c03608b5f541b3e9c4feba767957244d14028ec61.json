@@ -1,0 +1,52 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "cec8c36c3160283a887d3a7c03608b5f541b3e9c4feba767957244d14028ec61",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T01:15:56.231Z",
+  "cost_usd": 0.0168417,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI provides two health-system client references, with each contact, the work performed and the number of years served listed below. [eval-s2-132-client-references]\n\n| Client Name | Northwind Health System [eval-s2-132-client-references] |\n| Contact Name, Title, Phone, and Email | Dana Reyes, Director of Patient Financial Services; 555-0142; dreyes@northwind.example [eval-s2-132-client-references] |\n| Project Description | TSI handles early-out self-pay and bad debt placements across 12 hospitals. [eval-s2-132-client-references] |\n| Number of Years Served | 6 years [eval-s2-132-client-references] |\n\n| Client Name | Lakeside Medical Group [eval-s2-132-client-references] |\n| Contact Name, Title, Phone, and Email | Sam Ortiz, Revenue Cycle Manager; 555-0187; sortiz@lakeside.example [eval-s2-132-client-references] |\n| Project Description | TSI runs secondary placements of delinquent accounts for 40 clinics. [eval-s2-132-client-references] |\n| Number of Years Served | 3 years [eval-s2-132-client-references] |",
+      "claims": [
+        {
+          "claim_text": "TSI provides two health-system client references, with each contact, the work performed and the number of years served listed below.",
+          "source_ids": [
+            "eval-s2-132-client-references"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "Northwind Health System; Dana Reyes, Director of Patient Financial Services; 555-0142; dreyes@northwind.example; TSI handles early-out self-pay and bad debt placements across 12 hospitals; 6 years served.",
+          "source_ids": [
+            "eval-s2-132-client-references"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "Lakeside Medical Group; Sam Ortiz, Revenue Cycle Manager; 555-0187; sortiz@lakeside.example; TSI runs secondary placements of delinquent accounts for 40 clinics; 3 years served.",
+          "source_ids": [
+            "eval-s2-132-client-references"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.7,
+        "requirement_coverage": 1,
+        "freshness": 0.4,
+        "promise_risk": 0.5,
+        "overall": 0.65
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Reference owner to verify that both clients are currently served, confirm the contact details and approve sharing them. The supplied email addresses use example domains."
+      ],
+      "open_questions": [
+        "Are both references current, and are the listed names, titles, phone numbers and email addresses accurate and approved for this proposal?"
+      ]
+    },
+    "failure": null
+  }
+}
