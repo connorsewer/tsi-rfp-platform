@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import JSZip from "jszip";
 import type { Db } from "@/lib/domain/db";
 import { document_imports, exhibit_versions, rfp_exhibits, rfp_opportunities, word_pictures } from "@/lib/domain/schema";
@@ -185,7 +185,3 @@ export async function decideWordPicture(db: Db, input: { picture_id: string; rfp
   decided(added.exhibit_id);
   return { ok: true, message: put.message };
 }
-
-/** The pictures still waiting on an upload, for its line and Accept all. */
-export const pendingPictures = (db: Db, document_import_id: string) =>
-  db.select({ id: word_pictures.picture_id }).from(word_pictures).where(and(eq(word_pictures.document_import_id, document_import_id), eq(word_pictures.decision, "pending"))).all().length;

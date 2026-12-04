@@ -33,5 +33,3 @@ export function debriefPage(db: Db, rfp_id: string, canEdit: boolean) {
   const leftToFill = !outcome || !debrief || answers.some((a) => !a.mark);
   return { rfp, roster, outcome, resolution, all, awardReads, debrief, answers, marked, receipt, notes, leftToFill };
 }
-
-export type DebriefPage = NonNullable<ReturnType<typeof debriefPage>>;

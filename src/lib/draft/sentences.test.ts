@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerSentences, bestPassage, bestPassageIn, contentWords, isNewText, bracketMarkers, citedPassages, passageIndex } from "./sentences";
+import { answerSentences, bestPassage, bestPassageIn, contentWords, bracketMarkers, citedPassages, passageIndex } from "./sentences";
 
 describe("answerSentences", () => {
   it("D-424: never reads a heading as a sentence to check", () => {
@@ -31,7 +31,6 @@ describe("bestPassage", () => {
   it("reports no overlap when nothing matches, which marks new text", () => {
     const p = bestPassage("We guarantee a 40% lift in recovery rates.", "Access is granted by role.");
     expect(p.overlap).toBe(0);
-    expect(isNewText(p.overlap)).toBe(true);
   });
 
   it("ignores words that carry no claim", () => {

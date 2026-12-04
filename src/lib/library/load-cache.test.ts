@@ -89,4 +89,18 @@ describe("loadLibraryRows, cached per content fingerprint", () => {
     expect(loadLibraryRows(b)).toHaveLength(3);
     expect(loadLibraryRows(a)).toHaveLength(2);
   });
+
+  it("shows an entry's new first words after its body or title changes, and keeps the others' as they were", () => {
+    const db = seed();
+    const opening = (title: string) => loadLibraryRows(db).find((r) => r.title === title)?.opening;
+    expect(opening("MFA")).toBe("Body text");
+    db.update(S.content_items).set({ content_text_or_reference: "Codes are sent by text message." }).where(eq(S.content_items.title, "MFA")).run();
+    expect(opening("MFA")).toBe("Codes are sent by text message.");
+    expect(opening("RBAC")).toBe("Body text");
+    // A heading line that repeats the question goes, so the title is part of what the first words are made from.
+    db.update(S.content_items).set({ content_text_or_reference: "Roles\nEach person gets one role." }).where(eq(S.content_items.title, "RBAC")).run();
+    expect(opening("RBAC")).toBe("Roles. Each person gets one role.");
+    db.update(S.content_items).set({ title: "Roles" }).where(eq(S.content_items.title, "RBAC")).run();
+    expect(opening("Roles")).toBe("Each person gets one role.");
+  });
 });

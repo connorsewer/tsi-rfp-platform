@@ -1,0 +1,77 @@
+{
+ "key": "5a37787f0b9543201c431debf5b887fb",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0af4c42462d536e2006b11c722cf6087d1b9bc7c46c3735cc7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af4c42462d536e2006b11c722cf6087d1b9bc7c46c3735cc7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0af4c42462d536e2006b11c722cf6087d1b9bc7c46c3735cc7",
+   "delta": "Go to **Export** and press **Download branded .docx**. It downloads the proposal cover, letter, executive summary, and answers as a Word document. [[/rfps/⟨id:1⟩/export]]\n\nThis proposal is still in Draft, with 5 answers not drafted and 16 not approved. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0af4c42462d536e2006b11c722cf6087d1b9bc7c46c3735cc7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af4c42462d536e2006b11c722cf6087d1b9bc7c46c3735cc7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21779,
+     "noCache": 3,
+     "cacheRead": 21610,
+     "cacheWrite": 166
+    },
+    "outputTokens": {
+     "total": 122,
+     "text": 122,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21779,
+     "input_tokens_details": {
+      "cache_write_tokens": 166,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 166
+      },
+      "cached_tokens": 21610
+     },
+     "output_tokens": 122,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21901
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0af4c42462d536e2006b11c72190b087d1a8fab22f2b4b2737",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

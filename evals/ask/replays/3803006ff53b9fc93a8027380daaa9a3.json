@@ -1,0 +1,77 @@
+{
+ "key": "3803006ff53b9fc93a8027380daaa9a3",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_gKAtvlZf3HY4K1QDWHACSeop",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_gKAtvlZf3HY4K1QDWHACSeop",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Add a sentence on payment options to this answer.\",\"entry_ids\":[\"⟨id:26⟩\"]}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_gKAtvlZf3HY4K1QDWHACSeop"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_gKAtvlZf3HY4K1QDWHACSeop",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Add a sentence on payment options to this answer.\",\"entry_ids\":[\"⟨id:26⟩\"]}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_041036ce0989914e006b120db35a1887d1916d70e78dc32f1e"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22761,
+     "noCache": 3,
+     "cacheRead": 22293,
+     "cacheWrite": 465
+    },
+    "outputTokens": {
+     "total": 118,
+     "text": 118,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22761,
+     "input_tokens_details": {
+      "cache_write_tokens": 465,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 465
+      },
+      "cached_tokens": 22293
+     },
+     "output_tokens": 118,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22879
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_041036ce0989914e006b120db24d4c87d18807aa8d19e09d1d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

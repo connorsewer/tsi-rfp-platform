@@ -8,4 +8,4 @@ memoryDb.opened = (db) => seedPeople(db, ...FIXTURE_PEOPLE);
 
 // Property tests draw the same cases on every run, so a test that passes today never goes red on an unrelated PR.
 // To replay a failure's printed seed, or to explore new cases, run with FC_SEED=<number>.
-fc.configureGlobal({ seed: Number(process.env.FC_SEED ?? 20261204) });
+fc.configureGlobal({ seed: Number(process.env.FC_SEED) || 20261204 });

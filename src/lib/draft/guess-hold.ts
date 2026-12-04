@@ -10,6 +10,8 @@ import { proposed_changes } from "@/lib/domain/schema";
  */
 /** Who a guess set aside by the system names as its decider: `writeBestGuess`, when the answer moved on since the guess. */
 export const GUESS_SET_ASIDE_BY = "draft.writeBestGuess";
+/** Who first drafts wrote a best guess as, before D-595 sent every gap to the drafter. Redraft untouched answers reads it. */
+export const FIRST_DRAFTS_GUESS_BY = "signet.first_drafts";
 
 export function heldByGuess(db: Db, rfp_id: string): Set<string> {
   return new Set(

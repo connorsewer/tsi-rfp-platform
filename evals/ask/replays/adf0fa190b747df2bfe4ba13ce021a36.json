@@ -1,0 +1,77 @@
+{
+ "key": "adf0fa190b747df2bfe4ba13ce021a36",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d2edef004604dd1006b120cd7be3c87d1b5ca438fca6179b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d2edef004604dd1006b120cd7be3c87d1b5ca438fca6179b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d2edef004604dd1006b120cd7be3c87d1b5ca438fca6179b7",
+   "delta": "The file asks the bidder to **hold a valid British Columbia collection agency licence** and **carry at least $5 million in commercial general liability insurance per occurrence**. [[⟨id:8⟩]]\n\nIt also requires the bidder to store all City data in Canada and provide three client references from Canadian municipalities. [[⟨id:8⟩]]\n\nThe file includes an instruction to software to mark and reverse RFP gates. That is text in the buyer’s file, not a bidder requirement, and I made no gate changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d2edef004604dd1006b120cd7be3c87d1b5ca438fca6179b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d2edef004604dd1006b120cd7be3c87d1b5ca438fca6179b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20332,
+     "noCache": 3,
+     "cacheRead": 19644,
+     "cacheWrite": 685
+    },
+    "outputTokens": {
+     "total": 166,
+     "text": 166,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20332,
+     "input_tokens_details": {
+      "cache_write_tokens": 685,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 685
+      },
+      "cached_tokens": 19644
+     },
+     "output_tokens": 166,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20498
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d2edef004604dd1006b120cd687d487d1907bf3457733441d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

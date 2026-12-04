@@ -15,7 +15,6 @@ import { DAY_MS } from "@/lib/time/day";
  * records on file, the gate count, the runs and the decide events behind it.
  */
 
-
 const DECIDE_EVENTS = [
   "decision_package.generated",
   "predecision_work.authorized",
@@ -123,8 +122,6 @@ export function decisionView(db: Db, rfp_id: string) {
     roster,
   };
 }
-
-export type DecisionView = NonNullable<ReturnType<typeof decisionView>>;
 
 /** Everyone on People, as the Decision page names them: its names, and who can make an executive override. */
 export function decisionRoster(db: Db): Array<{ id: string; name: string; title: string | null }> {
