@@ -152,14 +152,14 @@ export class WordingIndex {
       }
     }
   }
-  /** The entry sharing the most of this text's wording, or null. */
-  best(text: string): EntryMatch | null {
+  /** The entry sharing the most of this text's wording, among those `accept` takes when given, or null. */
+  best(text: string, accept?: (content_item_id: string) => boolean): EntryMatch | null {
     const g = grams(text);
     if (!g.size) return null;
     const counts = new Map<string, number>();
     for (const x of g) for (const id of this.byGram.get(x) ?? []) counts.set(id, (counts.get(id) ?? 0) + 1);
     let top: EntryMatch | null = null;
-    for (const [id, n] of counts) if (!top || n > top.share * g.size) top = { content_item_id: id, share: n / g.size };
+    for (const [id, n] of counts) if ((!accept || accept(id)) && (!top || n > top.share * g.size)) top = { content_item_id: id, share: n / g.size };
     return top;
   }
 }
@@ -291,8 +291,12 @@ export function importShipped(
   db.transaction((tx) => {
     for (const p of pieces) {
       if (!bidRfp.has(p.bid_key)) bidRfp.set(p.bid_key, matchBid(db, p.buyer, p.shipped_on));
-      const best = index.best(p.answer);
-      const kind = best ? matchKind(best.share, p.shipped_on, asOf.get(best.content_item_id) ?? "", sameQuestion(titles.get(best.content_item_id) ?? "", pieceQuestion(p))) : "new";
+      // A verbatim copy is its entry's whatever the question; otherwise the closest wording among entries that answer the same question.
+      const q = pieceQuestion(p);
+      const asks = (id: string) => sameQuestion(titles.get(id) ?? "", q);
+      const top = index.best(p.answer);
+      const best = top && top.share < SAME_SHARE && !asks(top.content_item_id) ? (index.best(p.answer, asks) ?? top) : top;
+      const kind = best ? matchKind(best.share, p.shipped_on, asOf.get(best.content_item_id) ?? "", asks(best.content_item_id)) : "new";
       if (kind === "newer" && best) newer.add(best.content_item_id);
       report.by_match[kind]++;
       const piece_hash = sha256Hex(`${p.question}\n${p.answer}`);

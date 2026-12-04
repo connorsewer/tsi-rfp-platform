@@ -60,4 +60,13 @@ describe("re-match of sent answers (D-597)", () => {
       { threshold: 0.5, removed: 0, updates_lost: 1, updates: 1 },
     ]);
   });
+
+  it("leaves a row a person decided after the apply as they left it on revert", () => {
+    const { db, row } = seed();
+    const wrong = row("Describe the employee benefits package.");
+    const applied = applyRematch(db, "script.rematch-shipped");
+    db.insert(S.workflow_events).values({ correlation_id: "c", event_type: "content.created", actor_type: "user", actor_id: "writer.one", metadata: { candidate: `shipped_answer:${wrong.shipped_answer_id}` } }).run();
+    expect(revertRematch(db, applied.event_id, "script.rematch-shipped")).toEqual({ ok: true, restored: 0, skipped: 1 });
+    expect(state(db)[0]).toMatchObject({ match: "new", content_item_id: null });
+  });
 });

@@ -120,10 +120,13 @@ export function revertRematch(db: Db, event_id: string, actor_id: string): { ok:
   const reverses = sql`json_extract(${workflow_events.metadata}, '$.reverses')`;
   if (db.select({ id: workflow_events.event_id }).from(workflow_events).where(and(eq(workflow_events.event_type, REMATCH_REVERTED), eq(reverses, event_id))).get()) return { ok: false, message: "That re-match is already reverted." };
   const rows = ((e.metadata as { rows?: Array<{ id: string; match: "newer" | "older"; content_item_id: string }> } | null)?.rows ?? []);
+  // A row a person decided since the apply (Add, Not for the Library) stays as they left it.
+  const decided = decidedIds(db);
   return db.transaction((t) => {
     const tx = txDb(t);
     let restored = 0;
     for (const r of rows) {
+      if (decided.has(`shipped_answer:${r.id}`)) continue;
       const done = tx
         .update(shipped_answers)
         .set({ match: r.match, content_item_id: r.content_item_id })
