@@ -100,6 +100,8 @@ const rowsWhere =
 const SIGNETS_OWN = { never: "Signet's own act; the next read makes it again." };
 
 // D-427: the read's own title row is not a person's; a re-read that carried Signet's draft (D-521) is not either.
+// Signet's acts count here, unlike the other named events: a row Signet set to a question after the read (place-settle)
+// is not what the next read makes, so replacing the row would undo it. The read's own adds are cut_title or byReread.
 const changedRows = named(["requirement.added", "requirement.edited", "requirement.removed"], "anyone");
 
 export const EVENT_HOLDS: Record<RequirementEvent, Hold> = {
