@@ -473,6 +473,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-607 | 2026-12-04 | A certification claim is read across the whole sentence and in every spelling, so "aligned" no longer hides "certified" (bid fix) | here | Amends D-596 |
 | D-608 | 2026-12-04 | A numbered list ending a section never takes the next section, even when every heading read at one level | here | Found by a property test (bid fix); amends D-174 |
 | D-609 | 2026-12-04 | A queued run never starts for a person whose account was turned off after they pressed it | here | Invariants audit; follows D-604 |
+| D-613 | 2026-12-04 | Only the current version's approval counts when Signet credits or counts approved answers | here | Invariants audit G3 (Connor approved 12-04); applies D-480 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4079,3 +4080,10 @@ A property test of the outline walk found it: when a read gives every heading on
 - **What does not stop a run.** A run that names nobody, and a name with no account (a step Signet starts itself, such as `chain.reread`), still run. The queue is not where a missing account is judged, and stopping those would stop Signet's own work. `principalForJob` and `jobStopped` read the account through one function, so the two cannot disagree.
 - **Not in this step.** A run already going when the account is turned off finishes. Stopping it would need a check inside every kind's run; the audit report lists it.
 - No migration, schema, enum or policy change. Test: `src/lib/chain/queue.test.ts` (D-609).
+
+## D-613 · 2026-12-04 · Only the current version's approval counts when Signet credits or counts approved answers
+- **Why.** The invariants audit (rule 13, Connor approved G3 on 12-04) found four readers that took any approved version of a question, not only its current one. An answer approved as v1 and then rewritten as v2 still counted: its Library sources were credited as sent in a bid (`shippedEvidence`, `sentBefore`), From RFPs said the bid had approved answers waiting for a receipt (`approvalsAwaitingReceipt`), and a cancelled bid was picked as the bid to start from (`reuseSource`). A question with two approved versions was also counted twice.
+- **The rule.** `APPROVED_CURRENT` in `lib/domain/latest-version.ts` is the one test: the version is the question's latest, and a person approved it (`APPROVED_STATUSES`, D-480). Every reader that credits or counts approvals uses it. `latestResponses(..., { approvedOnly })` reads the same statuses through `isApprovedStatus`.
+- **Left as before.** A receipt's list of shipped versions (D-566) is what went out and stays the first source where there is one. The Library inbox already ranks among the versions sent.
+- **Not in this step.** Signet has three readers of "what went out in a bid": `shippedAnswers` (write/last-time.ts: receipt, then exports), `shippedSources` (outcomes/signals.ts: receipt, then current approved) and the in-app part of `bidsByEntry` (library/shipped.ts: current approved only). One shared reader is a separate proposal for Connor.
+- No migration, schema, enum or policy change. Tests: `library/shipped.test.ts`, `library/sent-before.test.ts`, `library/inbox.test.ts`, `write/last-time.test.ts` (D-613).
