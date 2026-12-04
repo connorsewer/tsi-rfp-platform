@@ -73,8 +73,8 @@ function build({ first, top, levelSteps, listDrop }: Outline): Built {
     }
     siblings.push(s.children.map((c) => `h${c.number.join("_")}`));
     for (const c of s.children) visit(c, here);
-    // A list never reaches the outline's next top number: "3." after "2." under section 2 reads as either.
-    for (let i = 1; i <= Math.min(s.list, s.number[0]); i++) {
+    // A list may reach or pass the outline's next top number; "3." itself may read either way, but the real "3" after it holds its own.
+    for (let i = 1; i <= s.list; i++) {
       rows.push({ requirement_id: `l${++n}`, kind: "heading", heading_level: Math.min(levelAt(s.number.length) + listDrop, 4), requirement_text: `Item ${n}`, source_label: `${i}.` });
       rows.push({ requirement_id: `lq${++n}`, kind: "question", heading_level: null, requirement_text: `lq${n}` });
     }

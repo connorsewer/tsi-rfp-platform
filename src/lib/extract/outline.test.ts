@@ -87,6 +87,15 @@ describe("headingPaths", () => {
     expect(levels.get("S32")).toBe(levels.get("S31"));
   });
 
+  it("keeps a section's own subsections under it after a list that reaches its number, every heading at one level (D-608)", () => {
+    const at = (id: string, label: string): OutlineRow => ({ ...row(id, "heading", 1), source_label: label });
+    const ids = (outline: OutlineRow[], id: string) => headingPaths(outline).get(id)!.map((h) => h.requirement_id);
+    const reaches = [at("S1", "1"), at("S11", "1.1"), at("L1", "1."), at("L2", "2."), at("S2", "2"), at("S21", "2.1"), row("q1", "question")];
+    expect(ids(reaches, "q1")).toEqual(["S2", "S21"]);
+    const passes = [at("S1", "1"), at("S2", "2"), at("S21", "2.1"), at("L1", "1."), at("L2", "2."), at("L3", "3."), at("S3", "3"), at("S31", "3.1"), row("q1", "question")];
+    expect(ids(passes, "q1")).toEqual(["S3", "S31"]);
+  });
+
   it("never reads a two-part number as a list, so \"4.1\" under \"3\" still holds \"4.1.1\" when \"4\" was missed", () => {
     const at = (id: string, level: number, label: string | null): OutlineRow => ({ ...row(id, "heading", level), source_label: label });
     const paths = headingPaths([at("H3", 1, "3"), at("H41", 2, "4.1"), at("H411", 2, "4.1.1"), row("q1", "question")]);
