@@ -190,7 +190,7 @@ const DATE_ONLY = /^date(\s+(requested|received|issued|asked|answered|submitted)
 const ANSWER_HEADER = /substantiation|answer|response|vendor comment|proponent comment|explanation|^comments?\b|evidence/i;
 const YES_NO_HEADER = /yes\s*\/\s*no|\(y\/n\)|fully meets|compliance|comply/i;
 // PECO (D-461): "QUESTION NUMBER".
-const ID_HEADER = /^(id|#|no\.?|ref|(item|question)(\s*(#|no\.?|number))?|number)$/i;
+const ID_HEADER = /^(id|#|no\.?|ref|item(\s*(#|no\.?|number))?|question\s*(#|no\.?|number)|number)$/i;
 /** A column that lists the buyer's choices (PECO: "RESPONSE OPTIONS" beside "RESPONSE TO QUESTION") describes the answer; it is never where the answer goes. */
 const OPTIONS_HEADER = /\boptions?\b|\bchoices?\b/i;
 /** A mark the buyer asks for beside the answer (UCLA: "Does Not Meet Qualification" / "Meets Qualification"; NJNG: "YES (PARTIAL)", "YES (FULLY)", "NO", "ADDITIONAL COST"): never the answer's cell. */
