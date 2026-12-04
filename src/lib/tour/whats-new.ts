@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-12-04", place: "RFPs", text: "When two people on People have the same name, the CRM import no longer guesses which one it means. It leaves the field empty for you to choose, unless only one of them can sign in.", topic: "crm", ...anyone },
   { date: "2026-12-04", place: "Send", text: "The Send checklist now reads every answer going out, approved or not, and names any answer that says TSI holds a certification it does not hold.", topic: "facts", ...writers },
   { date: "2026-12-04", place: "Library", text: "Filter › Bid shows every entry that went out in one bid, named by its buyer or RFP and the day it was sent. An entry made from an answer approved on a Signet RFP now counts that bid in Used once the bid is sent.", topic: "library-bid", ...anyone },
   { date: "2026-12-04", place: "Submit › Export", text: "An answer set to go in the buyer's spreadsheet that has no cell there now stays in the Word file. Before, it was in neither file.", topic: "export", ...writers },
