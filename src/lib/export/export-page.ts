@@ -88,5 +88,3 @@ export function exportPage(db: Db, rfp_id: string) {
   const separate = appendixLines(db, rfp_id).filter((l) => l.place === "upload" && !l.same_file_as);
   return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, marks, emptyFields, docx, filled: fills, copyOut, csv, preview, uploads, approvedCount, places, separate };
 }
-
-export type ExportPage = NonNullable<ReturnType<typeof exportPage>>;

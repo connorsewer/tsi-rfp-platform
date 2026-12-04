@@ -31,7 +31,7 @@ export interface LibraryOption {
   restricted?: string;
 }
 
-/** The file types an exhibit takes, for the picker (`EXHIBIT_ACCEPT` in lib/exhibits/store). */
+/** The file types an exhibit takes, for the picker: keep in step with `EXHIBIT_TYPES` in lib/exhibits/store. */
 export const ACCEPT = ".pdf,.docx,.doc,.xlsx,.xls,.pptx,.png,.jpg,.jpeg,.csv,.txt";
 
 export const KindIcon = ({ kind, className }: { kind: ExhibitView["kind"]; className?: string }) =>

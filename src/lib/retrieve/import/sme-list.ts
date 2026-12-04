@@ -3,27 +3,6 @@ import { cellText } from "@/lib/ingest/text/workbook";
 import type { LineOfBusiness } from "@/lib/domain/enums";
 import { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
 
-/**
- * SME and contributor list (WO-retrieve item 5). Row 1 is a title, row 2 is the
- * header, rows 3-56 are the 54 people (recon §6). The `Title ` header carries a
- * trailing space in the source, so headers are matched trimmed.
- *
- * `RFP Responsibility` (or the `Subject Area` of the by-subject layout) is free text, so
- * domains are keyword-mapped. The table below is the whole mapping — edit it here, it is
- * meant to be read by a human. A row's `Backup` becomes a backup owner for the same domains.
- */
-
-export interface SmePerson {
-  name: string;
-  title: string | null;
-  department: string | null;
-  phone: string | null;
-  email: string | null;
-  rfp_responsibility: string | null;
-  /** Content-taxonomy domains this person answers for, in taxonomy order. */
-  domains: string[];
-}
-
 /** Content taxonomy domain -> phrases that mean it, matched against `RFP Responsibility` + `Department`. */
 const DOMAIN_KEYWORDS: Record<string, string[]> = {
   information_security: ["infosec", "data security", "it security", "security questionnaire", "security technical", "cyber", "security"],

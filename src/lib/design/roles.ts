@@ -27,5 +27,3 @@ export const ROLE = {
   /** A page's name. */
   page: "text-page-title font-semibold",
 } as const;
-
-export type Role = keyof typeof ROLE;
