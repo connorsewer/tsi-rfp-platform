@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-12-04", place: "Outcome", text: "An outcome recorded on an RFP that TSI did not pursue is kept, and the RFP stays closed as not pursued. Before, a won or lost outcome changed it to won or lost.", topic: "close-rfp", ...writers },
   { date: "2026-12-04", place: "Settings", text: "When a person is turned off, work they started that is still waiting in line no longer starts. Its line says why, and someone else can start it again.", topic: "invite", ...admins },
   { date: "2026-12-04", place: "Requirements", text: "When you press Read again while Signet is still reading the RFP's requirements (from the files or from scanned pages), Read again now waits for that read and then runs. Before, it asked you to try again later.", topic: "reread", ...writers },
   { date: "2026-12-04", place: "Submit › Export", text: "A numbered list at the end of a section no longer pulls the next section under it in the Word file, even when every heading has the same level.", topic: "headings", ...writers },
