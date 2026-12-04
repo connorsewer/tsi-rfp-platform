@@ -79,5 +79,7 @@ describe("whole-response read (D-119)", () => {
     const events = db.select().from(S.workflow_events).all().filter((e) => e.event_type === "final_qa.read");
     expect(events).toHaveLength(1);
     expect(events[0].reason).toBe("Nothing found");
+    // D-615: the read names the run that made it.
+    expect(events[0].metadata).toMatchObject({ ai_run_id: "r" });
   });
 });
