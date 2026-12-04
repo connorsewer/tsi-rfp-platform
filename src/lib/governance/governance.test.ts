@@ -210,8 +210,16 @@ describe("certificationCheck", () => {
       "TSI aligns with HITRUST and is certified to PCI DSS.",
       "TSI aligns with ISO 27001; its SOC 2 Type II report and PCI DSS certification are current.",
       "TSI aligns with ISO 27001 and is HIPAA compliant.",
+      // A holding word that is negated, still to come, or about people or another credential says nothing TSI holds.
+      "While TSI is not certified, its controls are aligned to ISO 27001.",
+      "TSI's controls align with HITRUST, and TSI is working toward certification.",
+      "TSI aligns with ISO 27001, and its analysts hold CISSP certifications.",
+      "TSI's program is aligned with HITRUST CSF, and certified staff review each control.",
+      "TSI aligns with ISO 27001; certification is in progress.",
     ])
       expect(blocked(text), text).toEqual([]);
+    // The "aligned" mention stays allowed. "ISO 27001 certification" itself was flagged before D-607 too (a claim word next to the standard).
+    expect(blocked("TSI does not hold ISO 27001 certification; its ISMS is aligned to ISO 27001.")).toEqual(["ISO 27001 certification"]);
   });
 
   it("blocks every D3 variant", () => {

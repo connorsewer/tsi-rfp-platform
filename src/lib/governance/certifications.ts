@@ -105,18 +105,38 @@ export function claimWords(text: string): string {
 /** A word that says TSI holds something. "Compliant" is left out: "aligned to ISO 27001 and HIPAA compliant" is true. */
 const HOLDING_WORD = /\b(?:certified|certification|certifications|certificate|accredited|accreditation)\b/gi;
 
+/** Words that, just before a holding word, say TSI does not hold it: "not certified", "without certification". */
+const NOT_HELD = /\b(?:not|no|never|without|nor|lacks?|isn't|is\s*n't|doesn't|does\s*n't)\b/i;
+/** Words that say it is still to come: "working toward certification", "certification is in progress". */
+const PENDING = /\b(?:toward|towards|pursu\w*|seek\w*|working|plans?|planned|planning|intends?|aims?|progress|pending|underway|future|obtain\w*|achiev\w*|pursuit)\b/i;
+/** Words that say it belongs to people or to another credential, not to TSI: "certified staff", "CISSP certifications". */
+const NOT_TSI = /\b(?:staff|analysts?|personnel|employees?|collectors?|agents?|members?|people|professionals?|auditors?|individuals?|engineers?|specialists?|managers?|technicians?|cissp|cisa|cism|cpa|pmp|ccsp|cipp|insurance)\b/i;
+
+/** The few words before and after a holding word, where "not", "toward" or "staff" changes what it says. */
+const around = (sentence: string, at: number, length: number) => ({
+  before: sentence.slice(0, at).split(/\s+/).filter(Boolean).slice(-4).join(" "),
+  after: sentence.slice(at + length).split(/\s+/).filter(Boolean).slice(0, 3).join(" "),
+});
+
 /**
- * D-607. A holding word in the sentence that no standard TSI holds claims for itself: "aligned to ISO 27001 and
- * independently certified", "In alignment with ISO 27001, TSI is certified". Then "aligned" excuses no mention in it.
- * A held standard owns a holding word a few words before it ("PCI DSS 4.0 certification", "SOC 2 Type II attestation
- * and certification") or just after it ("certified to PCI DSS").
+ * D-607. Does the sentence say TSI holds something no held standard owns? ("aligned to ISO 27001 and independently
+ * certified", "In alignment with ISO 27001, TSI is certified".) Then "aligned" excuses no mention in it.
+ * A holding word says so only when all of these are true:
+ * - no held standard owns it, a few words before ("PCI DSS 4.0 certification") or just after ("certified to PCI DSS");
+ * - it is not negated in the four words before ("not certified", "does not hold ISO 27001 certification");
+ * - it is not still to come ("working toward certification", "certification is in progress");
+ * - it is not about people or another credential ("certified staff", "analysts hold CISSP certifications").
  */
 function claimsInSentence(sentence: string, held: CertificationSet): boolean {
   const mentions = STANDARDS.filter((s) => positionOf(held, s.key)?.status === "held").map((s) => s.mention).join("|");
-  if (!mentions) return new RegExp(HOLDING_WORD.source, "i").test(sentence);
-  const heldBefore = new RegExp(String.raw`\b(?:${mentions})\b(?:[\s,-]+[\w./:]+){0,4}[\s,-]+$`, "i");
-  const heldAfter = new RegExp(String.raw`^(?:[\s-]+(?:to|by|under|in|for|with|the|a|an))*[\s-]+(?:${mentions})\b`, "i");
-  return [...sentence.matchAll(HOLDING_WORD)].some((w) => !heldBefore.test(sentence.slice(0, w.index)) && !heldAfter.test(sentence.slice(w.index + w[0].length)));
+  const heldBefore = mentions ? new RegExp(String.raw`\b(?:${mentions})\b(?:[\s,-]+[\w./:]+){0,4}[\s,-]+$`, "i") : null;
+  const heldAfter = mentions ? new RegExp(String.raw`^(?:[\s-]+(?:to|by|under|in|for|with|the|a|an))*[\s-]+(?:${mentions})\b`, "i") : null;
+  return [...sentence.matchAll(HOLDING_WORD)].some((w) => {
+    const at = w.index;
+    if (heldBefore?.test(sentence.slice(0, at)) || heldAfter?.test(sentence.slice(at + w[0].length))) return false;
+    const { before, after } = around(sentence, at, w[0].length);
+    return !NOT_HELD.test(before) && !PENDING.test(before) && !PENDING.test(after) && !NOT_TSI.test(before) && !NOT_TSI.test(after);
+  });
 }
 
 /** Sentences, so a mention is read with the words around it and no further. */
