@@ -45,7 +45,6 @@ const TaskFailureSchema = z.object({
   missing_inputs: z.array(z.string()),
   required_human_action: z.string(),
 });
-export type TaskFailure = z.infer<typeof TaskFailureSchema>;
 
 /** Wraps a result schema so a task can decline safely. */
 export function taskOutput<T extends z.ZodTypeAny>(result: T) {

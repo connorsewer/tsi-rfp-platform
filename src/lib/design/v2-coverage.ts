@@ -99,7 +99,7 @@ export const ASK_HAND_BUILT: string[] = ["components/ask/turn-view.tsx"];
 /** A component of its own named `Card`: one card component draws every card. */
 export const OWN_CARD_COMPONENTS: string[] = [];
 
-/** Sections laid straight on the panel under a `SectionHeading`, where v2 puts each unit of work in a card. */
+/** Sections laid straight on the panel under a heading, where v2 puts each unit of work in a card. */
 export const FLAT_SECTIONS: string[] = [];
 
 /** A colour that is not a token in globals.css: a Tailwind palette name the theme doesn't define, or a literal in brackets. */

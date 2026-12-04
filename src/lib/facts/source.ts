@@ -13,8 +13,6 @@ export function hasNoSource(row: { source: string; note: string | null; set_in_a
   return setHere && !row.note?.trim();
 }
 
-export const companyValueHasNoSource = (v: { reason: string | null }): boolean => !v.reason?.trim();
-
 /** The filter's value for facts that need a source; a separate test from Proof, since a Verified fact may still need one. */
 export const NEEDS_SOURCE = "source";
 

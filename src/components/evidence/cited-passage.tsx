@@ -16,7 +16,6 @@ export const citePassage = (content_item_id: string, passage: string | undefined
   else wanted.delete(content_item_id);
   for (const l of listeners) l();
 };
-export const citedPassageFor = (content_item_id: string) => wanted.get(content_item_id);
 const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => void listeners.delete(l);

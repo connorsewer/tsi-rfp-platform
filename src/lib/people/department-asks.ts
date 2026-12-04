@@ -387,11 +387,6 @@ export function departmentParties(db: Db, rfp_id: string): Map<string, Array<{ d
   return out;
 }
 
-/** Whether any department item, open or ended, points at a requirement row: such a row is kept on Read again, Undo and Not a gate. */
-export function rowHasDepartmentItem(db: Db, requirement_id: string): boolean {
-  return !!db.select({ id: department_asks.department_ask_id }).from(department_asks).where(eq(department_asks.requirement_id, requirement_id)).get();
-}
-
 export interface DepartmentReminder {
   department_id: string;
   name: string;
