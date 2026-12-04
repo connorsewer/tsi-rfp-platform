@@ -116,7 +116,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 /**
  * In CI, an eval that is not scored fails the build. A changed prompt with no stored output for it leaves its eval
  * checking nothing, and as a warning that went unseen: the drafting eval was not scored on main until it was
- * recorded again (D-595). Each line already names the command that records it.
+ * recorded again (D-595). A line for a missing recording names the command that records it.
  */
 export const NOT_SCORED = "Not scored: ";
 
