@@ -3,6 +3,9 @@ import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { updateRfpDetails, wallInput } from "./details";
+import type { ActionDef } from "@/lib/actions/define";
+import type { Principal } from "@/lib/actions/principal";
+import { REGISTRY } from "@/lib/actions/registry";
 import { assignRfpOwners } from "./owner";
 
 function seed() {
@@ -49,6 +52,24 @@ describe("an RFP's writer is on the writing team (D-614)", () => {
     expect(assignRfpOwners(db, { ...choice(rfp.rfp_id, ""), lead: "p-sam" })).toMatchObject({ ok: true });
     expect(assignRfpOwners(db, choice(rfp.rfp_id, "none"))).toMatchObject({ ok: true });
     expect(row().proposal_writer_ids).toEqual([]);
+  });
+
+  it("keeps a writer the RFP already has when the form sends all three, even one with no writer sign-in (D-545)", () => {
+    const { db, rfp, row } = seed();
+    expect(assignRfpOwners(db, { ...choice(rfp.rfp_id, "p-crm"), owner: "p-sam" })).toMatchObject({ ok: true });
+    expect(row()).toMatchObject({ opportunity_owner_id: "p-sam", proposal_writer_ids: ["p-crm"] });
+  });
+
+  it("says no on Ask's card before anything runs", async () => {
+    const { db, rfp } = seed();
+    const act = REGISTRY.rfp_assign_owner as unknown as ActionDef;
+    const principal: Principal = { person_id: "p-avery", actor_id: "avery.writer", role: "writer", via: "ask", correlation_id: "t-1" };
+    expect(await act.preview!({ rfp_id: rfp.rfp_id, owner_id: null, lead_id: null, writer_id: "p-sam" }, { db, principal })).toMatchObject({
+      ok: false,
+      code: "not_allowed",
+      message: expect.stringContaining("Sam Sales is not on the writing team"),
+    });
+    expect(await act.preview!({ rfp_id: rfp.rfp_id, owner_id: "p-sam", lead_id: null, writer_id: "p-crm" }, { db, principal })).toMatchObject({ says: expect.stringContaining("make Sam Sales the owner") });
   });
 
   it("refuses the same on the details form, and keeps a writer the RFP already has", () => {
