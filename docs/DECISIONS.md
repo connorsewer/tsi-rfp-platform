@@ -469,6 +469,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-603 | 2026-12-04 | Read again keeps every row a person's work rests on, from two exhaustive maps | here | Connor (repeated mistakes thread); amends D-383 |
 | D-605 | 2026-12-04 | An RFP is worked once a person did anything on it in Signet, so the CRM sync no longer undoes a receipt, an outcome or a named writer (bid fix) | here | Amends D-497 |
 | D-606 | 2026-12-04 | One cell the buyer's spreadsheet cannot take never stops the Excel file: it is left out and named (bid fix) | here | Applies D-545 |
+| D-607 | 2026-12-04 | A certification claim is read across the whole sentence and in every spelling, so "aligned" no longer hides "certified" (bid fix) | here | Amends D-596 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3984,6 +3985,7 @@ Nikki's reset (call, 2026-12-03): Signet is a first-draft engine; the team finis
 - Never blocks a bid (D-545). No migration. The drafting eval and the Ask scenarios whose prompts carry the drafter are recorded again.
 
 ## D-596 · 2026-12-03 · An answer may always say TSI aligns with a standard
+- **Amended by D-607:** "aligned" excuses a mention only when no other word in the sentence says TSI holds something a held standard does not own.
 
 Connor, 2026-12-03 (Nikki call follow-up): take the training wheels off. When an RFP asks how TSI aligns with a standard, Signet says TSI is aligned with it and speaks to the controls TSI holds, even where Facts say TSI has no part in it (HITRUST). Amends D-014, D-050, D-086 and D-553 ("aligned is better left out", "HITRUST in any way is flagged").
 
@@ -4033,3 +4035,18 @@ Connor, 12-04: make each repeated mistake impossible instead of documenting it. 
 - **Update waits for the read.** The Inbox offers a rewording as the entry's next version only on the stored interchangeable read (D-156's Jev read). Until it is read it counts as unread, and "Check which are the same answer" reads it; one read as another answer is not offered.
 - **Past matches.** `scripts/rematch-shipped.ts` (`lib/library/rematch.ts`): the dry run prints what would change and, at 0.20, 0.34 and 0.50, how many rows change and how many of the rows a person took as Update would be lost, so the value is checked against live data before Connor applies it. `--apply` sets those rows to new and records one event with each row's old match; `--revert <event_id>` puts every row back. A row a person decided is listed and never changed.
 - Two event types (`content.shipped_rematched`, `content.shipped_rematch_reverted`). No migration, schema or policy change. Tests: `src/lib/library/shipped.test.ts`, `src/lib/library/rematch.test.ts`.
+
+## D-607 · 2026-12-04 · A certification claim is read across the whole sentence and in every spelling, so "aligned" no longer hides "certified" (bid fix)
+- **Why.** The invariants audit (Connor, 12-04) ran the check with today's Facts. These raised no flag: "TSI's ISMS is aligned to ISO 27001 and independently certified", "TSI is aligned to HITRUST and certified", "HITRUST-aligned and certified controls", "In alignment with ISO 27001, TSI is certified", "ISO-IEC 27001 certified", "**HITRUST** certified". D-596 allowed "aligned" about the mention, and the claim words had to sit next to the standard.
+- **The rule.** `certificationCheck` (`lib/governance/certifications.ts`): in a sentence where a holding word (certified, certification, certificate, accredited, accreditation) says TSI holds something, "aligned" excuses no mention of a standard TSI does not hold, so the mention is blocked. "Compliant" is not a holding word here: "aligned to ISO 27001 and HIPAA compliant" stays allowed.
+- **What a holding word must look like to cancel "aligned".** All four must be true, or "aligned" stays allowed (Connor 12-03: "aligned to X" is always allowed):
+  1. No held standard owns it, up to four words before it ("PCI DSS 4.0 certification") or just after it ("certified to PCI DSS").
+  2. It is not negated in the four words before it ("not certified", "without certification", "does not hold ISO 27001 certification").
+  3. It is not still to come, in the four words before or three after ("working toward certification", "certification is in progress", "pursuing certification"). Past forms are held, not pending: "has achieved certification", "obtained", "pursued".
+  4. It is not about people or another credential, in the four words before or three after ("certified staff", "analysts hold CISSP certifications", "certificate of insurance"). A person after "by" or "from" is who certified TSI, so it does not count: "certified by its auditors" is a claim.
+  Do not widen this to "any holding word in the sentence": that blocks the honest answer a writer is told to give when TSI does not hold a standard.
+- **Spellings.** `claimWords` reads the text with Markdown marks as spaces, every dash as a hyphen, "ISO-IEC" as "ISO/IEC" and "SOC II" as "SOC 2". It keeps the text's length, so each flag quotes the writer's own words.
+- **Known limit.** The word lists in rules 2 to 4 are short lists, so a sentence they do not cover ("TSI aligns with HITRUST, and its vendors are certified") is still flagged. The flag is a record a person reads, never a stop (D-545). A mention with a claim word next to it ("does not hold ISO 27001 certification") was flagged before D-607 and still is.
+- **Not in this step.** Standards the catalogue does not list (CSA STAR, ISAE 3402, GDPR), and showing check flags in the Excel and proposal exports. Both are in the audit report as follow-ups.
+- No migration, schema, enum, prompt or policy change. Test: `src/lib/governance/governance.test.ts` (D-607).
+
