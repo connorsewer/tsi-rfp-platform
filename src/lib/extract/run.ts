@@ -17,7 +17,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { count } from "@/lib/format/count";
 import type { StepKind } from "@/lib/chain/steps";
-import { RowsLeaseLost } from "@/lib/chain/rows-lease";
+import { holdingRows, RowsLeaseLost } from "@/lib/chain/rows-lease";
 
 /**
  * WO-extract item 6. metadata -> requirements -> gates, with a `jobs` row the
@@ -158,7 +158,18 @@ export async function runExtraction(
   correlation_id: string,
   opts: RunExtractionOptions = {},
 ): Promise<RunExtractionResult> {
-  const job_id = opts.job_id ?? startRowsJob(db, { kind: "extraction" satisfies StepKind, rfp_id, correlation_id, progress_message: "Reading the package" }).job_id;
+  if (opts.job_id) return extractInto(db, gateway, rfp_id, correlation_id, opts, opts.job_id, false);
+  // D-604: a run opened here (a script) holds the rows through its own row, as a queued run does, or gets no row at all.
+  let row: { job_id: string; claimed_at: string | null };
+  try {
+    row = startRowsJob(db, { kind: "extraction" satisfies StepKind, rfp_id, correlation_id, progress_message: "Reading the package" });
+  } catch (err) {
+    return { ok: false, job_id: "", reason: err instanceof Error ? err.message : String(err), cost_usd: 0 };
+  }
+  return holdingRows({ job_id: row.job_id, claimed_at: row.claimed_at! }, () => extractInto(db, gateway, rfp_id, correlation_id, opts, row.job_id, true));
+}
+
+async function extractInto(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, opts: RunExtractionOptions, job_id: string, inline: boolean): Promise<RunExtractionResult> {
   const job = { job_id };
   let stopVouching: (() => void) | null = null;
 
@@ -171,7 +182,7 @@ export async function runExtraction(
   let lost = false;
   try {
     // A row opened here runs inline, so this call vouches for it; a handed-in row has its worker.
-    if (!opts.job_id) stopVouching = vouch(db, job_id);
+    if (inline) stopVouching = vouch(db, job_id);
     const refusal = extractionRefusal(db, rfp_id, { anyway: opts.anyway });
     if (!refusal) markPackageReady(db, rfp_id, correlation_id, "extract.runExtraction");
     if (refusal) {

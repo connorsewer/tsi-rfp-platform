@@ -23,6 +23,9 @@ const lease = new AsyncLocalStorage<RowsLease>();
 
 export const holdingRows = <T>(held: RowsLease, work: () => T): T => lease.run(held, work);
 
+/** A run started from inside a rows read (a job it puts in line) holds no rows of its own: it must not inherit the lease. */
+export const outsideRows = <T>(work: () => T): T => lease.exit(work);
+
 /** Throws `RowsLeaseLost` when the run in progress no longer holds the rows. Outside a queued rows run, nothing. */
 export function stillHoldsRows(db: Db): void {
   const held = lease.getStore();

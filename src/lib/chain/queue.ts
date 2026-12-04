@@ -7,7 +7,7 @@ import { chargeOfPayload, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { Tx } from "@/lib/domain/tx";
 import { jobs } from "@/lib/domain/schema";
-import { holdingRows, RowsLeaseLost } from "./rows-lease";
+import { holdingRows, outsideRows, RowsLeaseLost } from "./rows-lease";
 import { failJobIfOpen, STALE_MS, type JobRow } from "@/lib/extract/jobs";
 
 /**
@@ -198,13 +198,14 @@ export interface Recovery {
 /**
  * Running rows nobody has vouched for since `before`: the process running them is gone. A kind
  * that can resume goes back in line (at most three attempts in all); anything else is closed with
- * a sentence saying to run it again. `since` leaves alone rows last seen before it.
+ * a sentence saying to run it again. `since` leaves alone rows last seen before it, except a rows read's (D-604):
+ * its running row locks the RFP's rows, so it is always swept, or a read a person puts in line would wait for good.
  */
 export function interruptStale(db: Db, before: string, opts: { exclude?: ReadonlySet<string>; since?: string | null } = {}): Recovery {
   const rows = db
     .select()
     .from(jobs)
-    .where(and(eq(jobs.status, "running"), lt(seenAt, before), opts.since ? gte(seenAt, opts.since) : undefined))
+    .where(and(eq(jobs.status, "running"), lt(seenAt, before), opts.since ? or(gte(seenAt, opts.since), inArray(jobs.kind, ROWS_KINDS())) : undefined))
     .all()
     .filter((j) => !opts.exclude?.has(j.job_id));
   const out: Recovery = { closed: 0, resumed: [] };
@@ -270,7 +271,7 @@ function tick(w: Worker): void {
     launch(w, job.job_id, async () => {
       const gateway = local?.gateway ?? w.gateway ?? (await liveGateway());
       const run = () => def.run({ db: w.db, gateway, job, deps: local?.deps });
-      await (def.rows && job.claimed_at ? holdingRows({ job_id: job.job_id, claimed_at: job.claimed_at }, run) : run());
+      await (def.rows && job.claimed_at ? holdingRows({ job_id: job.job_id, claimed_at: job.claimed_at }, run) : outsideRows(run));
     });
   }
 }
@@ -294,8 +295,13 @@ function launch(w: Worker, job_id: string, work: () => Promise<unknown>): void {
     try {
       await work();
     } catch (err) {
-      // D-604: the row is no longer this run's; the queue already put it back in line or closed it.
-      if (err instanceof RowsLeaseLost) return void w.local.delete(job_id);
+      // D-604: the row is no longer this run's; the queue already put it back in line (a later run of it may have
+      // claimed it here already, with these stand-ins) or closed it.
+      if (err instanceof RowsLeaseLost) {
+        const now = get(w.db, job_id)?.status;
+        if (now !== "queued" && now !== "running") w.local.delete(job_id);
+        return;
+      }
       failure = plainError(err);
     }
     try {
@@ -304,7 +310,8 @@ function launch(w: Worker, job_id: string, work: () => Promise<unknown>): void {
       log.error("queue", "finish failed", { job_id, err });
     }
   }).finally(() => {
-    w.active.delete(job_id);
+    // A run that lost its rows can end after a later run of the same row started here: that one's entry stays.
+    if (w.active.get(job_id) === done) w.active.delete(job_id);
     // The next queued run starts as soon as there's room.
     setImmediate(() => safeTick(w));
   });
@@ -350,6 +357,7 @@ export function enqueue(
 /**
  * D-604: opens a running row for a rows read a caller runs inline (`startJob`), only while no other read of the
  * RFP's rows runs. Only scripts run a rows read inline; a person's read goes through the queue and waits its turn.
+ * Its `claimed_at` is its claim for the fence (`stillHoldsRows`), so it also takes one of the queue's places while it runs.
  */
 export function startRowsJob(database: Db, values: { kind: string; rfp_id: string; correlation_id: string; progress_message: string }): JobRow {
   return database.transaction(

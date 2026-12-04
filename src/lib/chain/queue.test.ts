@@ -312,5 +312,15 @@ describe("one read of an RFP's rows at a time (D-604)", () => {
     await drain(db);
     expect(db.select().from(S.requirements).all().some((r) => r.requirement_text === "late")).toBe(false);
   });
+
+  it("frees the rows of a read whose process is gone, even for a worker that leaves older rows alone", () => {
+    const { db, rfp } = seed();
+    const gone = job(db, "t_rows", rfp.rfp_id, "running", 60 * 60_000);
+    db.update(S.jobs).set({ heartbeat_at: ago(60 * 60_000) }).where(eq(S.jobs.job_id, gone.job_id)).run();
+    const readAgain = job(db, "t_rows_too", rfp.rfp_id, "queued", 1_000);
+    interruptStale(db, ago(STALE_MS), { since: ago(10 * 60_000) });
+    expect(row(db, gone.job_id).status).not.toBe("running");
+    expect(claimNext(db, ["t_rows_too"])?.job_id).toBe(readAgain.job_id);
+  });
 });
 

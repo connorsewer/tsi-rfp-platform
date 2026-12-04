@@ -133,9 +133,12 @@ async function readScanRows(db: Db, gateway: AiGateway, rfp_id: string, correlat
   const waiting = deferredFiles(db, rfp_id);
   const files = [...new Set(waiting.map((d) => d.package_item_id))];
   if (!files.length) return "No scanned pages wait for their requirements to be read.";
-  const settle = (line: string) => {
+  // Each file's scanned-page job gets its own line, and its flag is cleared only once its file was read or refused.
+  const settle = (lineOf: (file: string) => string | undefined) => {
     stillHoldsRows(db);
     for (const d of waiting) {
+      const line = lineOf(d.package_item_id);
+      if (line === undefined) continue;
       const message = `${typeof d.result.message === "string" ? d.result.message : ""} ${line}`.trim();
       db.update(jobs).set({ progress_message: message, result: { ...d.result, message, read_pending: false } }).where(eq(jobs.job_id, d.job_id)).run();
     }
@@ -144,31 +147,33 @@ async function readScanRows(db: Db, gateway: AiGateway, rfp_id: string, correlat
   if (!db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get()) {
     // The chain's first read takes every file. One already in line or running reads them, and puts this in line again when it ends.
     if (!continueChain(db, gateway, rfp_id, "inventory")) return READ_WHEN_DONE;
-    settle("The RFP's requirements are being read.");
+    settle(() => "The RFP's requirements are being read.");
     return "The RFP's requirements are being read.";
   }
   const { readFilePlan, readOneFile } = await import("@/lib/extract/read-file");
-  const lines: string[] = [];
+  const lines = new Map<string, string>();
   // D-375: set before a requirements read starts, so a read that replaced rows and then stopped still reads the library again.
   // An addendum read adds no rows to the list, so the library read stands.
   let replaced = false;
-  try {
-    for (const file of files) {
-      const plan = readFilePlan(db, rfp_id, file);
-      if (plan.refusal) lines.push(`Its requirements were not read from the scanned pages: ${plan.refusal}`);
-      else {
-        if (plan.kind !== "addendum") replaced = true;
-        lines.push(await readOneFile(db, gateway, rfp_id, file, correlation_id, "chain.ocr"));
-      }
+  for (const file of files) {
+    const plan = readFilePlan(db, rfp_id, file);
+    if (plan.refusal) {
+      lines.set(file, `Its requirements were not read from the scanned pages: ${plan.refusal}`);
+      continue;
     }
-  } catch (err) {
-    if (err instanceof RowsLeaseLost) throw err;
-    lines.push(`Its requirements were not read from the scanned pages (${err instanceof Error ? err.message : String(err)}). Read this file again to do it.`);
-  } finally {
-    if (replaced) readLibraryAgainIfOnFile(db, gateway, rfp_id);
+    if (plan.kind !== "addendum") replaced = true;
+    try {
+      lines.set(file, await readOneFile(db, gateway, rfp_id, file, correlation_id, "chain.ocr"));
+    } catch (err) {
+      // Another read took the rows: this one writes nothing more, the library read included. The flags stay for it.
+      if (err instanceof RowsLeaseLost) throw err;
+      // One file's read that fails leaves the next files to read.
+      lines.set(file, `Its requirements were not read from the scanned pages (${err instanceof Error ? err.message : String(err)}). Read this file again to do it.`);
+    }
   }
-  settle(lines.join(" "));
-  return lines.join(" ");
+  if (replaced) readLibraryAgainIfOnFile(db, gateway, rfp_id);
+  settle((file) => lines.get(file));
+  return [...lines.values()].join(" ");
 }
 
 defineJobKind(SCAN_ROWS_KIND, {
