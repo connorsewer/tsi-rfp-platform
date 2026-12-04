@@ -3,14 +3,14 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { people, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { createReviewRequest } from "./review-links";
-import { markOverdue, setQuestionDue } from "./sme";
+import { markOverdue, recordAnswer, setQuestionDue } from "./sme";
 
 // Noon Eastern on Sep 23.
 const T0 = new Date("2026-09-23T16:00:00.000Z");
 // End of Sep 30 on TSI's clock (EDT, UTC-4).
 const SEP_30 = "2026-10-01T03:59:00.000Z";
 
-function seed(status: "pending_dispatch_approval" | "awaiting_response" | "answered" = "pending_dispatch_approval") {
+function seed(status: "draft" | "pending_dispatch_approval" | "awaiting_response" | "answered" | "withdrawn" = "pending_dispatch_approval") {
   const db: Db = openDb(":memory:");
   const rfp = db.insert(rfp_opportunities).values({ rfp_name: "SGI", issuer_name: "SGI" }).returning().get();
   const dani = db.insert(people).values({ name: "Danielle (Dani) Smathers", department: "Client Audits" }).returning().get();
@@ -74,5 +74,24 @@ describe("Expert question due date", () => {
       ok: false,
       error: "This question is answered, so it has no due date to move.",
     });
+  });
+});
+
+describe("An expert question takes an answer only once it was asked (D-613)", () => {
+  it("refuses an answer on a draft, a question waiting for approval, or a withdrawn one, and records nothing", () => {
+    for (const status of ["draft", "pending_dispatch_approval", "withdrawn"] as const) {
+      const { db, q, dani } = seed(status);
+      const r = recordAnswer(db, { sme_question_id: q.sme_question_id, answer_text: "Yes, everywhere.", actor_id: dani.person_id });
+      expect([status, r.ok]).toEqual([status, false]);
+      expect(question(db, q.sme_question_id)).toMatchObject({ status, answer_text: null });
+      expect(eventsOf(db, "sme_question.answered")).toEqual([]);
+    }
+  });
+
+  it("records an answer on a question sent and waiting, and a later answer on one answered", () => {
+    const { db, q, dani } = seed("awaiting_response");
+    expect(recordAnswer(db, { sme_question_id: q.sme_question_id, answer_text: "Yes, everywhere.", actor_id: dani.person_id }).ok).toBe(true);
+    expect(recordAnswer(db, { sme_question_id: q.sme_question_id, answer_text: "Yes, on every system.", actor_id: dani.person_id }).ok).toBe(true);
+    expect(question(db, q.sme_question_id)).toMatchObject({ status: "answered", answer_text: "Yes, on every system." });
   });
 });
