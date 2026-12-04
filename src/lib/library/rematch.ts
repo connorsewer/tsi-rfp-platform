@@ -24,7 +24,7 @@ export interface RematchRow {
   buyer: string;
   question: string;
   entry_title: string;
-  match: string;
+  match: "newer" | "older";
   content_item_id: string;
   share: number;
 }
@@ -60,7 +60,7 @@ export function planRematch(db: Db, thresholds: readonly number[] = [0.2, QUESTI
       buyer: s.buyer,
       question: pieceQuestion(s),
       entry_title: title,
-      match: s.match,
+      match: s.match as "newer" | "older",
       content_item_id: s.content_item_id!,
       share: Math.round(questionShare(title, pieceQuestion(s)) * 100) / 100,
     }));
