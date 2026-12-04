@@ -2,15 +2,6 @@
 
 import { serverAction } from "@/lib/actions/server";
 
-/**
- * The debrief's acts, defined once in `lib/outcomes/debrief-actions.ts`.
- * They work on a closed RFP, and from Ask each goes on a card the person presses.
- */
-export interface DebriefActionResult {
-  ok: boolean;
-  message: string;
-}
-
 const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 /** D-194 3c: the award, as the form sends it. An empty bidder count is none; anything else is checked as a number. */
 const award = (fd: FormData) => {

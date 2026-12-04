@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, facts_registry, rfp_opportunities, shipped_answers } from "@/lib/domain/schema";
-import { countGrouped } from "@/lib/format/count";
 import { extractNumbers, normalizeUnit } from "@/lib/governance/numbers";
 import { COMPANY_VALUE, companyName, effectiveFacts, forSubject, isCompanyValue, isFactCompany, subjectOfEntry, type FactCandidate, type FactRow } from "@/lib/facts/resolve";
 import { editContentItem } from "@/lib/library/edit";
@@ -246,13 +245,6 @@ export function factEdits(db: Db): FactEditGroup[] {
 }
 
 export const factEditCount = (db: Db) => factEdits(db).reduce((n, g) => n + g.edits.length, 0);
-
-/** "Company headcount: 12 answers say 4,900. The registry says 10,000+." */
-export function factEditSummary(g: Pick<FactEditGroup, "label" | "value_text" | "stated" | "edits"> & { company?: string | null }): string {
-  const said = g.stated.length === 1 ? g.stated[0] : `${g.stated.slice(0, -1).join(", ")} or ${g.stated.at(-1)}`;
-  const source = g.company ? `The ${g.company} value is ${g.value_text}.` : `The registry says ${g.value_text}.`;
-  return `${countGrouped(g.edits.length, "answer")} ${g.edits.length === 1 ? "says" : "say"} ${said}. ${source}`;
-}
 
 export type FactEditDecision = { as: "accept" } | { as: "dismiss"; note?: string };
 

@@ -9,7 +9,7 @@ import { readChoice, readNoul } from "@/lib/ai-gateway/judge-read";
 import { policy } from "@/config/policy";
 import { readStaleness } from "@/lib/library/stale-read";
 import { staleText } from "@/lib/library/staleness";
-import type { LibraryItemSummarizerInput, LibraryItemSummaryOutputT } from "@/lib/ai-gateway/tasks";
+import type { LibraryItemSummarizerInput, LibraryItemSummaryOutputT } from "@/lib/ai-gateway/tasks/library-item-summarizer";
 import { shelfOf } from "@/lib/library/shelves";
 import { CONTENT_DOMAIN_KEYWORDS, domainDescription } from "./domains";
 import { ensureFts, indexContentItem, metadataTagText, tagText } from "./fts";
