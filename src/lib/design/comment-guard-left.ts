@@ -641,7 +641,7 @@ export const WORDS_LEFT: Record<string, number> = {
   "src/lib/library/coverage.test.ts:name": 3,
   "src/lib/library/coverage.ts:name": 10,
   "src/lib/library/delete.test.ts:name": 9,
-  "src/lib/library/document-upload.test.ts:name": 11,
+  "src/lib/library/document-upload.test.ts:name": 10,
   "src/lib/library/downloads.test.ts:name": 13,
   "src/lib/library/edit-proposals.test.ts:name": 7,
   "src/lib/library/edit.test.ts:name": 17,

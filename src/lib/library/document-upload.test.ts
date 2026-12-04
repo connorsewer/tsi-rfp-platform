@@ -58,16 +58,17 @@ describe("addLibraryDocument", () => {
 
   it("retires the document it replaces, and the folder's version rule leaves that call alone", async () => {
     const { db, storeDir } = setup();
-    const old = await addLibraryDocument(db, { file_name: "PCI AOC TSI - exp 2027-06-30.txt", buffer: txt("old attestation"), actor_id: "neil.brooks", storeDir }, NOW);
+    const actor_id = "neil.brooks";
+    const old = await addLibraryDocument(db, { file_name: "PCI AOC TSI - exp 2027-06-30.txt", buffer: txt("old attestation"), actor_id, storeDir }, NOW);
     if (!old.ok) throw new Error(old.message);
-    const next = await addLibraryDocument(db, { file_name: "AOC signed.txt", buffer: txt("new attestation"), actor_id: "neil.brooks", replaces: old.id, storeDir }, NOW);
+    const next = await addLibraryDocument(db, { file_name: "AOC signed.txt", buffer: txt("new attestation"), actor_id, replaces: old.id, storeDir }, NOW);
     if (!next.ok) throw new Error(next.message);
     const was = item(db, old.id);
     expect(was.trust_status).toBe("superseded");
     expect(was.metadata).toMatchObject({ superseded_by: next.id });
     expect(item(db, next.id).trust_status).toBe("imported_unreviewed");
     // D-613: the person's call is in the verification history, as every trust change is.
-    expect(db.select().from(verification_ledger).where(eq(verification_ledger.content_item_id, old.id)).all()).toMatchObject([{ from_trust_status: "imported_unreviewed", to_trust_status: "superseded", actor_id: "neil.brooks" }]);
+    expect(db.select().from(verification_ledger).where(eq(verification_ledger.content_item_id, old.id)).all()).toMatchObject([{ from_trust_status: "imported_unreviewed", to_trust_status: "superseded", actor_id }]);
     // The old one's later valid-through date doesn't flip it back to current.
     await addLibraryDocument(db, { file_name: "unrelated.txt", buffer: txt("x"), actor_id: "neil.brooks", storeDir }, NOW);
     expect(item(db, old.id).trust_status).toBe("superseded");
