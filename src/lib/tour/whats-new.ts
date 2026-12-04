@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-12-04", place: "Expert questions", text: "On a closed RFP, a link to review an answer says the RFP is closed and records nothing until it is reopened. An expert can still answer a question, so the answer can go to the Library.", topic: "expert", ...writers },
   { date: "2026-12-04", place: "Files", text: "A copy back from Word or Excel no longer goes to a closed RFP. Files still go in, for example the debrief notes, but Signet does not read them until the RFP is reopened.", topic: "close-rfp", ...writers },
   { date: "2026-12-04", place: "Send", text: "The Send checklist now reads every answer going out, approved or not, and names any answer that says TSI holds a certification it does not hold.", topic: "facts", ...writers },
   { date: "2026-12-04", place: "Library", text: "Filter › Bid shows every entry that went out in one bid, named by its buyer or RFP and the day it was sent. An entry made from an answer approved on a Signet RFP now counts that bid in Used once the bid is sent.", topic: "library-bid", ...anyone },
