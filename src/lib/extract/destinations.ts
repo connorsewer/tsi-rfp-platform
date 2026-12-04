@@ -645,8 +645,8 @@ export async function readPlaces(db: Db, gateway: Pick<AiGateway, "generate">, r
       .from(requirements)
       .where(and(eq(requirements.rfp_id, rfp_id), isNotNull(requirements.place_read)))
       .all();
-    stillHoldsRows(db);
     db.transaction((tx) => {
+      stillHoldsRows(tx);
       clearReads(tx, rfp_id);
       for (const [id, place] of kept) tx.update(requirements).set({ place_read: place }).where(eq(requirements.requirement_id, id)).run();
     });

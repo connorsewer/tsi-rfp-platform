@@ -21,6 +21,7 @@ import { decomposeRequirements } from "./requirements";
 import { rereadRequirements } from "./reread";
 import { COLUMN_HOLDS, EVENT_HOLDS, REQUIREMENT_FIELDS, type RequirementEvent } from "./row-holds";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
+import { holdingRows, RowsLeaseLost } from "@/lib/chain/rows-lease";
 
 const WRITER: Principal = { person_id: "p-wyn", actor_id: "wyn.okafor", role: "writer", via: "button", correlation_id: "c-1" };
 
@@ -228,5 +229,19 @@ describe("every way a person's work can name a requirement row is in row-holds.t
   it("holds a row for every event a person's column is set by", () => {
     const events = [...new Set(Object.values(REQUIREMENT_FIELDS).filter((f): f is keyof typeof EVENT_HOLDS => typeof f === "string" && f !== "read"))];
     expect(events.filter((e) => typeof EVENT_HOLDS[e] !== "function")).toEqual([]);
+  });
+});
+
+describe("a Read again whose rows the queue gave to another read (D-604)", () => {
+  it("writes nothing, and the list stands as it was", async () => {
+    const s = await readOnce();
+    const at = new Date().toISOString();
+    const job = s.db.insert(S.jobs).values({ kind: "reread", rfp_id: s.rfp_id, correlation_id: "c2", status: "running", started_at: at, heartbeat_at: at, claimed_at: at }).returning().get();
+    const rows = () => s.db.select().from(S.requirements).all();
+    const before = rows();
+    // The queue swept the stalled run's row and put it back in line.
+    s.db.update(S.jobs).set({ status: "queued" }).where(eq(S.jobs.job_id, job.job_id)).run();
+    await expect(holdingRows({ job_id: job.job_id, claimed_at: at }, () => readAgain(s.db, s.rfp_id))).rejects.toBeInstanceOf(RowsLeaseLost);
+    expect(rows()).toEqual(before);
   });
 });

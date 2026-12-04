@@ -84,4 +84,20 @@ describe("a person's Read again while the scanned pages' requirements are read (
     expect(out).toMatchObject({ ok: true, message: expect.stringContaining("once the scanned pages' requirements are read") });
     expect(db.select().from(jobs).where(and(eq(jobs.kind, "reread"), eq(jobs.rfp_id, rfp_id))).get()?.status).toBe("queued");
   });
+
+  it("is never refused during the first read: it waits for it, says so, and runs after it (D-545)", async () => {
+    const { db, rfp_id } = rfpWith("drafting", true);
+    const first = running(db, rfp_id, "extraction");
+    startWorker(db, createExtractStubGateway(), { recover: false });
+    const out = startStep(db, createExtractStubGateway(), rfp_id, "reread", { actor_id: "connor.l" });
+    expect(out).toMatchObject({ ok: true, message: expect.stringContaining("once the files are read") });
+    const reread = () => db.select().from(jobs).where(and(eq(jobs.kind, "reread"), eq(jobs.rfp_id, rfp_id))).get();
+    await drain(db);
+    expect(reread()?.status).toBe("queued");
+    db.update(jobs).set({ status: "succeeded", finished_at: stamp() }).where(eq(jobs.job_id, first)).run();
+    startWorker(db, createExtractStubGateway(), { recover: false });
+    await drain(db);
+    expect(reread()?.status).not.toBe("queued");
+    expect(reread()?.started_at).toBeTruthy();
+  });
 });
