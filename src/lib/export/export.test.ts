@@ -581,6 +581,7 @@ describe("submission", () => {
       questions_approved: false,
       answers_checked: true,
       no_blanks: true,
+      certification_claims: true,
       no_guess_blanks: true,
       final_qa: false,
       submit_checks: true,

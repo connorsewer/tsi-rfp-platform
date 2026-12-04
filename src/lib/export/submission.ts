@@ -28,6 +28,7 @@ import { placeholderField } from "./proposal/build";
 import { appendixLines, separateFiles } from "@/lib/exhibits/separate-files";
 import { versionBytes } from "@/lib/exhibits/store";
 import { formPointers } from "./places";
+import { certificationClaimsOut } from "./claims-out";
 import { log } from "@/lib/log/logger";
 import { SUBMIT_CHECK, sendChecksAtApproval } from "./send-rules";
 import { openWork, sendStopChecks } from "@/lib/rfp/open-work";
@@ -227,6 +228,21 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
               .filter(Boolean)
               .join(" "),
     },
+    // D-611: every answer going out, read now for a certification TSI does not hold. Never blocking (D-545): the writer edits it out.
+    ...(() => {
+      if (!confirm.answers) return [];
+      const claims = certificationClaimsOut(db, rfp_id);
+      const n = claims.length;
+      return [
+        {
+          key: "certification_claims",
+          label: "No answer going out says TSI holds a certification it does not hold",
+          ok: n === 0,
+          blocking: false,
+          detail: n === 0 ? "No answer going out claims a certification TSI does not hold." : `${n === 1 ? "1 answer says" : `${n} answers say`} TSI holds a certification it does not hold: ${refList(claims.map((c) => `${c.ref} (${c.claims.join(", ")})`))}. Edit the claim out before the bid goes.`,
+        },
+      ];
+    })(),
     // D-426: a section whose question points to the buyer's form says so in the Word files; a person checks the form goes with the bid.
     ...(() => {
       const forms = formPointers(db, rfp_id);

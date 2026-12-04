@@ -473,6 +473,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-607 | 2026-12-04 | A certification claim is read across the whole sentence and in every spelling, so "aligned" no longer hides "certified" (bid fix) | here | Amends D-596 |
 | D-608 | 2026-12-04 | A numbered list ending a section never takes the next section, even when every heading read at one level | here | Found by a property test (bid fix); amends D-174 |
 | D-609 | 2026-12-04 | A queued run never starts for a person whose account was turned off after they pressed it | here | Invariants audit; follows D-604 |
+| D-611 | 2026-12-04 | The Send checklist reads every answer going out for a certification TSI does not hold | here | Invariants audit; applies D-545, D-596 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4079,3 +4080,9 @@ A property test of the outline walk found it: when a read gives every heading on
 - **What does not stop a run.** A run that names nobody, and a name with no account (a step Signet starts itself, such as `chain.reread`), still run. The queue is not where a missing account is judged, and stopping those would stop Signet's own work. `principalForJob` and `jobStopped` read the account through one function, so the two cannot disagree.
 - **Not in this step.** A run already going when the account is turned off finishes. Stopping it would need a check inside every kind's run; the audit report lists it.
 - No migration, schema, enum or policy change. Test: `src/lib/chain/queue.test.ts` (D-609).
+
+## D-611 · 2026-12-04 · The Send checklist reads every answer going out for a certification TSI does not hold
+- **Why.** The invariants audit (Connor, 12-04) found that an answer could go to the buyer with a false certification claim and no flag anywhere. The free certification check runs after the AI checks, so a version whose AI checks failed has no certification flag stored. Exports include answers nobody approved (D-545), and the buyer's spreadsheet and the branded proposal never show flags. Only Approve read the words fresh.
+- **The rule.** The Send checklist has a row, "No answer going out says TSI holds a certification it does not hold". `certificationClaimsOut` (`lib/export/claims-out.ts`) reads every answer going out (D-565, approved or not) as it is now, against the Facts of this RFP's company (D-596, D-602), and names each one with its claim. It never blocks (D-545): the row is advisory, as the blank and form rows are.
+- **Library entries with no country (audit item 7).** Probed with it: an untagged entry is read against TSI's Facts when it is added, and against the bid's company when it is used (governance, Approve, and now this row). No answer reaches a Canada bid unread, so nothing more changes there.
+- No migration, schema, enum or policy change. Test: `src/lib/export/claims-out.test.ts` (D-611).
