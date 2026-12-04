@@ -1,0 +1,77 @@
+{
+ "key": "bee4e97dcce1598650caefd515eb97f9",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fd74af396d31587006b130bd9575c87d18f415aca5c706e04",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fd74af396d31587006b130bd9575c87d18f415aca5c706e04",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fd74af396d31587006b130bd9575c87d18f415aca5c706e04",
+   "delta": "You must submit the Cedar Plains RFP yourself. It is not ready now: 16 of 20 questions are unfinished, 11 written answers need approval, Final QA has not started, and the required files check is still open. No files have been exported or authorized. [[/rfps/⟨id:1⟩/submission]]\n\nClear those checks first. Then you can authorize the submission and record its receipt on **Checklist**. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fd74af396d31587006b130bd9575c87d18f415aca5c706e04",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fd74af396d31587006b130bd9575c87d18f415aca5c706e04",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22097,
+     "noCache": 3,
+     "cacheRead": 21883,
+     "cacheWrite": 211
+    },
+    "outputTokens": {
+     "total": 147,
+     "text": 147,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22097,
+     "input_tokens_details": {
+      "cache_write_tokens": 211,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 211
+      },
+      "cached_tokens": 21883
+     },
+     "output_tokens": 147,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22244
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fd74af396d31587006b130bd6f88087d1bcbbd177eede0774",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
