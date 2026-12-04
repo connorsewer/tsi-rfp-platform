@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-12-04", place: "Triage › Requirements", text: "A spreadsheet whose question column is headed only \"Question\", with no number column, now has its questions read. Read the file again to bring them in.", topic: "requirements", ...writers },
+  { date: "2026-12-04", place: "Library › From RFPs", text: "A sent answer is offered as an update of an entry only when it answers the same question and the check says it is the same answer. An answer to another question is no longer offered.", topic: "library-from-rfps", ...writers },
   { date: "2026-12-04", place: "Answers", text: "Signet now flags \"aligned to ISO 27001 and independently certified\": a sentence that says TSI aligns with a standard may not also say TSI is certified. It also reads spellings such as ISO-IEC 27001.", topic: "facts", ...writers },
   { date: "2026-12-04", place: "Submit › Export", text: "When an answer cannot go in its cell of the buyer's spreadsheet, for example because the cell is merged or holds a formula, Signet still makes the file with every other answer. It lists the answers to type in by hand.", topic: "export", ...writers },
   { date: "2026-12-03", place: "Draft › Answers", text: "More › Redraft answers nobody has changed writes new drafts for the answers the older drafter wrote that no person has edited, approved or commented on. Undo puts back what was there.", topic: "draft", ...writers },
