@@ -4,7 +4,7 @@ import * as S from "@/lib/domain/schema";
 import { factStewardship } from "@/lib/facts/stewardship";
 import { verdictsToConfirm } from "./expert-verdicts";
 import { loadLibraryRows } from "./load";
-import { libraryNeeds, NEED_FLAGS } from "./needs";
+import { libraryNeeds, needsFor, needsOfNobody, NEED_FLAGS } from "./needs";
 import { rechecksDue } from "./review-cadence";
 
 const NOW = new Date("2026-11-18T15:00:00Z");
@@ -105,5 +105,16 @@ describe("D-548 needs a person: every old reader's item is found once, and the c
     // One entry, two reasons, in the fixed order.
     expect(items.find((i) => i.key === `entry:${ids.twoReasons}`)?.reasons).toEqual(["cleanup", "recheck"]);
     expect(items.find((i) => i.key === `entry:${ids.verdict}`)?.reasons).toEqual(["expert_verdict", "review_needed"]);
+  });
+
+  it("splits the whole list between people and nobody, with no item counted twice", () => {
+    const { db, people } = fixture();
+    const items = libraryNeeds(db, NOW);
+    const owners = [...new Set(items.map((i) => i.owner).filter((o): o is string => !!o))];
+    const total = owners.reduce((n, o) => n + needsFor(items, [o]).length, 0) + needsOfNobody(items).length;
+    expect(total).toBe(items.length);
+
+    // A viewer goes by two ids (actor id and People row); either matches, nothing counts twice.
+    expect(needsFor(items, ["ana.owner", people.ana]).length).toBe(needsFor(items, [people.ana]).length);
   });
 });

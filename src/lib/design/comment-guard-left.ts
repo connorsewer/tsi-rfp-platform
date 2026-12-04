@@ -670,7 +670,7 @@ export const WORDS_LEFT: Record<string, number> = {
   "src/lib/library/loop-health.ts:name": 6,
   "src/lib/library/markdown-export.test.ts:name": 2,
   "src/lib/library/needs.test.ts:name": 1,
-  "src/lib/library/never-cycle.test.ts:name": 27,
+  "src/lib/library/never-cycle.test.ts:name": 29,
   "src/lib/library/one-client.test.ts:name": 5,
   "src/lib/library/owner-reason.ts:name": 1,
   "src/lib/library/owner-suggest.test.ts:name": 11,
