@@ -15,7 +15,7 @@ import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
 import { destinations, FORM_LINE, leavesWord, pointsToForm } from "@/lib/extract/destinations";
-import { leadIns, leadInToWrite, LEAD_IN } from "@/lib/write/lead-in";
+import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
 import { untouchedAi } from "@/lib/draft/authorship";
 import { policy } from "@/config/policy";
 import { figureFiles } from "@/lib/exhibits/figure-files";
