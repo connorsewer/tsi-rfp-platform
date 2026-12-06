@@ -12,6 +12,7 @@ import "@/lib/library/proposal-ai-read";
 import "@/lib/export/response-read";
 import "@/lib/rfp/buyer-suggestions";
 import "@/lib/export/compliance-suggest";
+import "@/lib/export/matrix-draft";
 import "@/lib/evals/label-store";
 import "@/lib/retention/purge";
 import "@/lib/ingest/passages/ocr-job";
