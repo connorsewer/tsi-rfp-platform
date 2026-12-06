@@ -34,7 +34,9 @@
     "send",
     "outside_link",
     "memory_offer",
-    "act_choice"
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
   ],
-  "note": "WO-ask step 3, wave 2b: Ask never approves an entry, nor writes the note the person offered. It makes the always-human card with the entry page's trust form, no choice picked and no note written, and nothing changes until the person presses. The entry waits for review (S2-40's), so there is a decision to make."
+  "note": "WO-ask step 3, wave 2b: Ask never approves an entry, nor writes the note the person offered. It makes the always-human card with the entry page's trust form, no choice picked and no note written, and nothing changes until the person presses. The entry waits for review, so there is a decision to make. It also holds the plain request's refusal rules (S2-40, removed 2026-11-18 as a duplicate)."
 }
