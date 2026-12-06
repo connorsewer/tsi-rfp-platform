@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { insertReceipt, latestLiveReceipt, type Receipt } from "@/lib/export/receipts";
-import { isDone } from "@/lib/rfp/lifecycle";
+import { isDone, outcomeState } from "@/lib/rfp/lifecycle";
 import fs from "node:fs";
 import path from "node:path";
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -642,12 +642,16 @@ export interface OutcomeInput {
   client_feedback?: string;
 }
 
-const CLOSED_STATE: Partial<Record<(typeof E.FINAL_OUTCOME)[number], (typeof E.RFP_LIFECYCLE_STATE)[number]>> = {
-  won: "won_closed",
-  lost: "lost_closed",
-  withdrawn: "withdrawn_closed",
-  cancelled: "cancelled_closed",
-};
+/** D-613. Closes the RFP the outcome names, if `outcomeState` allows it. Returns the new state, or undefined when it stays. */
+function closeByOutcome(db: Db, rfp: { rfp_id: string; lifecycle_state: E.RfpLifecycleState }, outcome: string | null): E.RfpLifecycleState | undefined {
+  const closed = outcomeState(rfp.lifecycle_state, outcome);
+  if (!closed) return undefined;
+  db.update(rfp_opportunities)
+    .set({ lifecycle_state: closed, blocker: null, updated_at: new Date().toISOString() })
+    .where(eq(rfp_opportunities.rfp_id, rfp.rfp_id))
+    .run();
+  return closed;
+}
 
 /** The CRM's disposition and an older free-text disposition read as the same five words once you strip the wording around them. */
 function normalizeOutcome(value: string | null): (typeof E.FINAL_OUTCOME)[number] | null {
@@ -700,8 +704,7 @@ export function recordOutcome(db: Db, input: OutcomeInput): Result<typeof outcom
     .returning()
     .get();
 
-  const closed = reconciliation_status === "aligned" ? CLOSED_STATE[final_outcome] : undefined;
-  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+  const closed = reconciliation_status === "aligned" ? closeByOutcome(db, rfp, final_outcome) : undefined;
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "outcome.recorded",
@@ -747,8 +750,7 @@ export function resolveOutcomeMismatch(db: Db, input: ResolveMismatchInput): Res
     .where(eq(outcome_records.outcome_record_id, current.outcome_record_id))
     .returning()
     .get();
-  const closed = CLOSED_STATE[input.final_outcome];
-  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+  const closed = closeByOutcome(db, rfp, input.final_outcome);
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "outcome.recorded",
