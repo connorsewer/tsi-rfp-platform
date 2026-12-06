@@ -40,6 +40,11 @@ describe("comments only (D-617)", () => {
     expect(commentsOnly("a.ts", "export const x = 1;\n", "// @ts-nocheck\nexport const x = 1;\n")).toMatchObject({ same: false });
   });
 
+  it("fails a removed triple-slash reference and a removed pure mark", () => {
+    expect(commentsOnly("a.ts", '/// <reference types="node" />\nexport const x = 1;\n', "export const x = 1;\n")).toMatchObject({ same: false });
+    expect(commentsOnly("a.ts", "export const x = /*#__PURE__*/ f();\n", "export const x = f();\n")).toMatchObject({ same: false });
+  });
+
   it("counts comment lines, not a regular expression or JSX text that looks like one", () => {
     expect(commentLines("a.tsx", "// one\n/* two\n three */\nconst r = /\\/\\/x/;\nexport const R = () => <p>// text {/* four */}</p>;\n")).toBe(4);
   });

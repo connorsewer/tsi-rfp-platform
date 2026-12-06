@@ -7,7 +7,7 @@ import { comments } from "./comment-guard";
  * "eslint-disable", "istanbul ignore"). `scripts/comments-only.ts` runs it over a PR's files.
  */
 
-const DIRECTIVE = /^(@|eslint[- ]|eslint$|istanbul |c8 |v8 |webpack[A-Z]|biome-|prettier-|global |jshint )/;
+const DIRECTIVE = /^(@|#__PURE__|\/ <(reference|amd)|eslint[- ]|eslint$|istanbul |c8 |v8 |webpack[A-Z]|biome-|prettier-|global |jshint )/;
 
 function code(path: string, text: string): string {
   const kind = path.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
