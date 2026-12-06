@@ -253,6 +253,12 @@ function workerFor(db: Db): Worker {
   return w;
 }
 
+function stopWorker(w: Worker): void {
+  if (w.timer) clearInterval(w.timer);
+  w.timer = null;
+  workers.delete(w.db);
+}
+
 const liveGateway = async (): Promise<AiGateway> => (await import("@/lib/ai-gateway/index")).gateway;
 
 /** Vouches for the rows this worker runs, sweeps the ones nobody vouches for, and starts what fits. */
@@ -285,6 +291,8 @@ function tick(w: Worker): void {
 }
 
 function safeTick(w: Worker): void {
+  // A closed database (an eval's or a test's, done with) has nothing left to run: the worker ends with it.
+  if (!w.db.$client.open) return stopWorker(w);
   try {
     tick(w);
     backgroundRunWorked(w.db, "job_queue");
