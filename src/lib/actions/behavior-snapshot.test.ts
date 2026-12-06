@@ -236,6 +236,8 @@ describe("behavior snapshot (D-617)", () => {
         } catch (e) {
           read = { threw: e instanceof Error ? e.message : String(e) };
         }
+        // Help's release notes grow with nearly every UI PR: content, not behavior, so a refactor's snapshot leaves them out.
+        if (read && typeof read === "object" && "data" in read && read.data && typeof read.data === "object" && "what_is_new" in read.data) read.data.what_is_new = "<release notes>";
         out[rfp ? `${view.route} (${rfp})` : view.route] = stable(read);
       }
     }
