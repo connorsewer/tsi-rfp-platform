@@ -1,15 +1,12 @@
 /**
- * Nikki (Nov 9): "How do I work the milestones? This is not linking me to anything." A plan task or
- * milestone opens the page where its work is done. The model writes `task_type` and `milestone_type`
- * as free text (AI-TASK-008), so this is one explicit table of the types it writes, and a type that
- * is not in it gets no link: a wrong page is worse than none. The status is still kept by hand; a
- * status read from the work itself is a separate proposal.
+ * Nikki (Nov 9): a plan row opens the page where its work is done. The model writes types as free text (AI-TASK-008),
+ * so a type not in the table gets no link: a wrong page is worse than none.
  */
 
 export interface PlanGoTo {
   /** Path under /rfps/<rfp_id>/, with any filter. */
   path: string;
-  /** The page by the name it shows: "Stage › View". */
+  /** "Stage › View" */
   place: string;
 }
 
@@ -26,13 +23,8 @@ const BUYER_QA: PlanGoTo = { path: "qa", place: "Plan & assign › Buyer Q&A" };
 
 const REQUIREMENTS: PlanGoTo = { path: "requirements", place: "Triage › Requirements" };
 
-/**
- * Task types, as the plan writes them: every type on live on 9 Nov (61), plus the stub plan's. The types in
- * `NO_PAGE` are known and have no page that does their work (the kick-off and owners are on Plan itself;
- * pricing and legal work has no page of its own). A task a person added (`added_by_hand`) is not here either.
- */
+/** Every task type on live on 9 Nov plus the stub plan's. `NO_PAGE` types have no page of their own. */
 const TASK: Record<string, PlanGoTo> = {
-  // Gates and compliance: Requirements with the open gates.
   gates: REQUIREMENTS_GATES,
   gate_review: REQUIREMENTS_GATES,
   review_gate: REQUIREMENTS_GATES,
@@ -43,14 +35,11 @@ const TASK: Record<string, PlanGoTo> = {
   compliance: REQUIREMENTS_GATES,
   compliance_mapping: REQUIREMENTS_GATES,
   compliance_planning: REQUIREMENTS_GATES,
-  // Reading the RFP's questions.
   requirements_mapping: REQUIREMENTS,
   requirements_analysis: REQUIREMENTS,
   requirements_planning: REQUIREMENTS,
-  // Facts and dates read from the RFP.
   verification: FIELDS,
   deadline_verification: FIELDS,
-  // Writing the answers and their evidence.
   drafting: ANSWERS,
   response_drafting: ANSWERS,
   evidence_and_drafting: ANSWERS,
@@ -61,12 +50,10 @@ const TASK: Record<string, PlanGoTo> = {
   source_validation: ANSWERS,
   revision: ANSWERS,
   response_assembly: ANSWERS,
-  // Experts.
   domain_review: EXPERT_QUESTIONS,
   sme_review: EXPERT_QUESTIONS,
   sme_input: EXPERT_QUESTIONS,
   domain_response_coordination: EXPERT_QUESTIONS,
-  // Approving answers.
   approval: TO_APPROVE,
   required_approval: TO_APPROVE,
   review: TO_APPROVE,
@@ -76,13 +63,10 @@ const TASK: Record<string, PlanGoTo> = {
   review_preparation: TO_APPROVE,
   review_remediation: TO_APPROVE,
   final_release_review: TO_APPROVE,
-  // Final QA.
   final_qa: FINAL_QA,
   final_quality_control: FINAL_QA,
-  // Forms, buyer questions.
   forms: FORMS,
   buyer_questions: BUYER_QA,
-  // The package and the submission.
   package: CHECKLIST,
   package_assembly: CHECKLIST,
   package_approval: CHECKLIST,
@@ -94,14 +78,13 @@ const TASK: Record<string, PlanGoTo> = {
   submission_compliance: CHECKLIST,
   submission_contingency: CHECKLIST,
   receipt_verification: CHECKLIST,
-  // Entering it in the buyer's portal: the files to upload.
   submission: EXPORT,
   portal_entry: EXPORT,
   portal_readiness: EXPORT,
   portal_finalization: EXPORT,
 };
 
-/** Milestone types: every type on live on 9 Nov (29), plus the stub plan's. */
+/** Every milestone type on live on 9 Nov plus the stub plan's. */
 const MILESTONE: Record<string, PlanGoTo> = {
   gates: REQUIREMENTS_GATES,
   gate_clearance: REQUIREMENTS_GATES,
@@ -135,18 +118,17 @@ const MILESTONE: Record<string, PlanGoTo> = {
   portal_ready: EXPORT,
 };
 
-/** Types on live that are known and on purpose get no link. The test holds every live type to one of the two lists. */
+/** The test holds every live type to one of the two lists. */
 export const NO_PAGE = {
   task: ["kickoff", "kickoff_question", "kickoff_planning", "ownership_validation", "owner_validation", "resource_validation", "pricing", "pricing_preparation", "pricing_coordination", "legal_preparation", "integration", "remediation", "contingency"],
   milestone: ["kickoff", "plan_baseline"],
 } as const;
 
-/** Where a plan row's work is done, or null for a type not in the table. */
 export function planGoTo(kind: "task" | "milestone", type: string | null | undefined, rfp_id: string): { href: string; place: string } | null {
   if (!type) return null;
   const table = kind === "task" ? TASK : MILESTONE;
   const key = type.trim().toLowerCase();
-  // Own keys only: a type such as "constructor" must not reach the object's prototype.
+  // Own keys only: "constructor" must not reach the prototype.
   const to = Object.hasOwn(table, key) ? table[key] : null;
   return to ? { href: `/rfps/${rfp_id}/${to.path}`, place: to.place } : null;
 }

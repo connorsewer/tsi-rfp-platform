@@ -17,30 +17,20 @@ import { isSettledField } from "@/lib/extract/field-value";
 import { daysLeft } from "@/lib/time/zone";
 
 /**
- * The go/no-go summary (design: project file go-no-go-brief/design.md). One page for a sales or
- * executive reader, recommendation first, made from records the app already keeps: the decision
- * package's cited lines (AI-TASK-006), the fields extraction read, the gates, the library read
- * (D-069), similar past bids (D-108) and the bid decision with any override (D-091, D-137).
- *
- * It selects and orders; it writes nothing new and calls no model. Every line carries the
- * sources it came from, and a line with nothing to cite stays out: the package's executive
- * summary is uncited prose, so it is left out. A field that is missing or conflicting is an open
- * question, never a fact. `goNoGoInputs` reads; `buildGoNoGo` is pure, so a frozen copy can be
- * rebuilt and tested without a database.
+ * The go/no-go summary (project file go-no-go-brief/design.md). It selects and orders records the app keeps and calls no
+ * model. Every line cites its sources and a line with none stays out. `buildGoNoGo` is pure, so a frozen copy can be rebuilt.
  */
 
 export const GO_NO_GO_VERSION = 1;
 
-/** One source, as the evidence panel opens it (`?ev=`), with what a reader sees in print. */
+/** One source, as the evidence panel opens it (`?ev=`). */
 export interface Cite {
   ev: string;
-  /** "p. 14", "Questions, row 2". */
   label: string;
   file: string | null;
 }
 
 export interface GoNoGoLine {
-  /** "Factor", "Concern", "Possible blocker", "Condition", "Risk". */
   kind: string;
   text: string;
   cites: Cite[];
@@ -50,7 +40,6 @@ export interface GoNoGoFact {
   key: string;
   label: string;
   value: string;
-  /** A person confirmed it, rather than the model reading it. */
   confirmed: boolean;
   cites: Cite[];
   /** Where a value without a document source came from: "Decision package", "The CRM", "Kick-off". */
@@ -64,10 +53,9 @@ export type Headline =
       source: string;
       decided_by: string;
       decided_at: string;
-      /** The system's suggestion when the person went another way (BR-005 keeps both). */
+      /** BR-005 keeps the suggestion beside the person's choice. */
       suggested: string | null;
       conditions: string[];
-      /** The person's own words. */
       rationale: string;
     }
   | {
@@ -81,7 +69,7 @@ export type Headline =
 
 export interface GoNoGoSummary {
   version: typeof GO_NO_GO_VERSION;
-  /** `entity`: D-202, the company that bids (rfp/entity.ts `biddingEntity`); absent on versions made before it. */
+  /** D-202 (rfp/entity.ts); absent on versions made before it. */
   rfp: { rfp_id: string; name: string; buyer: string; line_of_business: string; entity?: string; rfx_type: string | null; practice: boolean };
   read_at: string;
   package: {
@@ -89,17 +77,17 @@ export interface GoNoGoSummary {
     version: number;
     generated_at: string;
     ai_run_id: string | null;
-    /** A field or gate changed after the package was made, so its analysis may be behind the records. */
+    /** A field or gate changed after the package was made. */
     stale: boolean;
   } | null;
   headline: Headline;
-  /** D-194: what the team said, in their words, oldest first. Absent on summaries made before it. */
+  /** D-194; absent on summaries made before it. */
   team?: TeamNote[];
   glance: GoNoGoFact[];
   fit: {
     level: string | null;
     lines: GoNoGoLine[];
-    /** Similar past bids, counted the way Decide counts them (D-108, D-109). */
+    /** Counted as Decide counts them (D-108, D-109). */
     past: { all: Tally; issuer: Tally; line: Tally; since: string | null; bids: number } | null;
     library: { approved: number; total: number } | null;
   };
@@ -111,9 +99,9 @@ export interface GoNoGoSummary {
     questions: number;
     mandatory: number;
     deadline: string | null;
-    /** Calendar days left on the deadline's clock when the summary was read (`read_at`); versions before 11-14 froze hours over 24, rounded up. */
+    /** Days left when read; versions before 11-14 froze hours over 24, rounded up. */
     days_left: number | null;
-    /** The deadline's own zone. Absent on versions made before 11-14. */
+    /** Absent on versions made before 11-14. */
     timezone?: string | null;
     tier: { value: string; assigned: boolean } | null;
   };
@@ -121,18 +109,16 @@ export interface GoNoGoSummary {
 }
 
 const GLANCE_FIELDS = ["solicitation_number", "contract_term", "incumbent", "submission_method", "questions_deadline", "pre_bid_datetime"] as const;
-/** Fields the summary depends on: missing or conflicting, each is an open question. */
+/** Missing or conflicting, each is an open question. */
 const WANTED_FIELDS = ["submission_deadline", "questions_deadline", "contract_term", "estimated_value", "incumbent", "submission_method"] as const;
-/** D-485's settled rule; "confirmed" is how the decision inputs mark a field a person confirmed (context.ts). */
+/** D-485's settled rule; "confirmed" is how the decision inputs mark a field a person confirmed. */
 const settled = (status: string) => status === "confirmed" || isSettledField(status);
-/** A gate nobody has settled yet. */
 const OPEN_GATE = "unresolved";
 
 export interface GoNoGoInputs {
   rfp: typeof rfp_opportunities.$inferSelect;
   practice: boolean;
   pkg: DecisionPackageRow | null;
-  /** A field or gate changed after the package was made. */
   changed_since_package: boolean;
   decision: (typeof bid_decisions.$inferSelect) | null;
   team: TeamNote[];
@@ -140,9 +126,7 @@ export interface GoNoGoInputs {
   gates: GateLine[];
   questions: number;
   mandatory: number;
-  /** Source reference id -> its locator and file. */
   refs: Map<string, { label: string; file: string | null; chunk: boolean }>;
-  /** Package item id -> its file name, for the package's chunk citations. */
   files: Map<string, string>;
   past: GoNoGoSummary["fit"]["past"];
   library: GoNoGoSummary["fit"]["library"];
@@ -203,10 +187,7 @@ function goNoGoInputs(db: Db, rfp_id: string, now = new Date()): GoNoGoInputs {
   };
 }
 
-/**
- * Whether what the package read moved after it was made: a field read again or confirmed, or a gate
- * settled. A note from the team after it counts too (D-194), and is read beside this. The bid decision comes after the package by design, so it doesn't count.
- */
+/** A field read again or confirmed, or a gate settled, after the package. The bid decision comes after by design, so it does not count. */
 function changedSince(db: Db, rfp_id: string, at: string): boolean {
   const field = db
     .select({ id: extracted_fields.extracted_field_id })
@@ -221,7 +202,6 @@ function changedSince(db: Db, rfp_id: string, at: string): boolean {
     .get();
 }
 
-/** The package items the package's citations name, so their file names can be read. */
 function packageCiteItems(pkg: DecisionPackageRow | null): string[] {
   if (!pkg) return [];
   return allFactors(pkg).flatMap((l) => l.cites.map((c) => c.ev.split(":")[1]!));
@@ -246,13 +226,13 @@ function allFactors(pkg: DecisionPackageRow) {
   ];
 }
 
-/** Package lines keep only the citations that resolve, and a line with none is dropped (the citation rule). */
+/** A line with no citation that resolves is dropped (the citation rule). */
 function cited(kind: string, list: unknown, files: Map<string, string>): GoNoGoLine[] {
   return factorLines(kind, list)
     .map((l) => ({
       kind: l.kind,
       text: l.text,
-      // Only this RFP's own files: `files` is read for this RFP, so an id from anywhere else drops out.
+      // `files` holds only this RFP's files, so an id from anywhere else drops out.
       cites: l.cites.flatMap((c) => {
         const file = files.get(c.ev.split(":")[1]!);
         return file ? [{ ev: c.ev, label: c.label, file }] : [];
@@ -268,10 +248,7 @@ function fieldCites(f: FieldLine, refs: GoNoGoInputs["refs"]): Cite[] {
   });
 }
 
-/**
- * A field reads as a fact when it is settled and either a person confirmed it or a document backs
- * it. A model's read with no source behind it is left out.
- */
+/** A fact is settled and confirmed or backed by a document. A model's read with no source stays out. */
 function fact(f: FieldLine | undefined, refs: GoNoGoInputs["refs"]): GoNoGoFact | null {
   if (!f || !settled(f.status) || !f.value?.trim()) return null;
   const cites = fieldCites(f, refs);
@@ -310,11 +287,10 @@ function buildGoNoGo(i: GoNoGoInputs): GoNoGoSummary {
   if (rfp.estimated_annual_value_usd != null) value.push({ key: "annual_value", label: "Estimated annual value", value: String(rfp.estimated_annual_value_usd), confirmed: false, cites: [], from: rfp.value_source ?? "The RFP's details" });
   if (rfp.estimated_total_value_usd != null) value.push({ key: "total_value", label: "Estimated total value", value: String(rfp.estimated_total_value_usd), confirmed: false, cites: [], from: rfp.value_source ?? "The RFP's details" });
   if (i.tcv_usd != null) value.push({ key: "tcv", label: "TCV", value: String(i.tcv_usd), confirmed: false, cites: [], from: "The CRM" });
-  // Strategic value is set by a person on the RFP's details, never read from the documents.
+  // Strategic value is set by a person, never read from the documents.
   if (rfp.strategic_value !== "unknown") value.push({ key: "strategic_value", label: "Strategic value", value: rfp.strategic_value, confirmed: true, cites: [], from: "The RFP's details" });
 
   const deadline = rfp.submission_deadline;
-  // A wanted field is open when it isn't a fact: missing, unclear, disputed, or read with no page behind it.
   const openFields = WANTED_FIELDS.flatMap((n) => {
     const f = byName.get(n);
     if (fact(f, i.refs)) return [];
@@ -357,7 +333,7 @@ function buildGoNoGo(i: GoNoGoInputs): GoNoGoSummary {
       questions: i.questions,
       mandatory: i.mandatory,
       deadline,
-      // Calendar days on the deadline's own clock, as the header counts them (D-053, D-288).
+      // D-053, D-288
       days_left: daysLeft(deadline, i.now, rfp.submission_timezone),
       timezone: rfp.submission_timezone ?? null,
       tier: i.tier,
@@ -371,7 +347,6 @@ function buildGoNoGo(i: GoNoGoInputs): GoNoGoSummary {
   };
 }
 
-/** Gates a person ruled "not a gate" don't count. */
 function gateCounts(gates: GateLine[]) {
   const real = gates.filter((g) => g.final_disposition !== "not_a_gate");
   return { total: real.length, open: real.filter((g) => g.final_disposition === OPEN_GATE).length };
@@ -381,12 +356,12 @@ export function goNoGoSummary(db: Db, rfp_id: string, now = new Date()): GoNoGoS
   return buildGoNoGo(goNoGoInputs(db, rfp_id, now));
 }
 
-/** A summary can be made once there is something to say: a decision package, or a decision recorded without one (D-169). */
+/** D-169: a package, or a decision recorded without one. */
 export function canMakeGoNoGo(db: Db, rfp_id: string): boolean {
   return !!latestPackage(db, rfp_id) || decisionHistory(db, rfp_id).length > 0;
 }
 
-/** D-202. The bidder, named only when it isn't TSI itself. */
+/** D-202. Named only when it is not TSI itself. */
 function bidderOf(rfp: { entity: string | null; line_of_business: string }): { entity?: string } {
   const bidder = biddingEntity(rfp.entity, rfp.line_of_business);
   return bidder === "TSI" ? {} : { entity: bidder };

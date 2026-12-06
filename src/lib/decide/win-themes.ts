@@ -8,41 +8,35 @@ import { clip } from "@/lib/text/clip";
 import { rowNamer } from "@/lib/extract/row-name";
 
 /**
- * Win themes drafted into the plan: two to four lines the response should keep
- * coming back to, for this buyer. They ride on the plan's own call (AI-TASK-008), so they cost
- * no extra call, and they are drafted only from what TSI has on file: the notes of similar past
- * bids (outcome reason, debrief) and the scoring weights extraction read from this RFP. With
- * neither, nothing is drafted and the plan says so. They land as the suggested answer to the
- * kick-off question on key themes, where a person edits or clears them before saving.
+ * Win themes ride on the plan's own call (AI-TASK-008) and are drafted only from past-bid notes and this RFP's scoring
+ * weights. With neither, nothing is drafted. They land as a suggested kick-off answer a person edits.
  */
 
 export const WIN_THEMES_MAX = 4;
-/** Past bids and weighted questions sent with the plan call. Enough to see a pattern, short enough to stay cheap. */
+/** Enough to see a pattern, short enough to stay cheap. */
 const WIN_THEME_BIDS_MAX = 6;
 const WIN_THEME_WEIGHTS_MAX = 8;
-/** The kick-off question the themes answer: "What key themes should our response include?" */
+/** "What key themes should our response include?" */
 export const WIN_THEMES_QUESTION = 8;
 
-/** Words that say a requirement describes how the response is scored. Same reading as the kick-off prefill. */
+/** Same reading as the kick-off prefill. */
 export const EVALUATION = /evaluation criteria|evaluated (on|against|based)|scoring (criteria|matrix)|points? (will be )?award/i;
 
 export interface WinTheme {
   theme: string;
-  /** What in the inputs it rests on, in a few words: "the 2023 SGI debrief", "technical approach, 40 points". */
+  /** "the 2023 SGI debrief", "technical approach, 40 points" */
   drawn_from: string;
 }
 
 export interface WinThemeInputs {
-  /** TSI's own notes on similar past bids, closest first. Trusted: the app's records. */
+  /** Trusted: the app's records. */
   bids: Array<{ rfp_name: string; issuer_name: string; outcome: string; year: string | null; same_buyer: boolean; notes: string }>;
-  /** This RFP's weighted questions, heaviest first. The text is the buyer's, so it is fenced. */
+  /** The buyer's text, so fenced. */
   weights: Array<{ label: string; weight: number; text: string }>;
   /** With no weights, the requirements that describe the scoring. Fenced. */
   criteria: string[];
 }
 
-
-/** What the plan call reads to draft themes. Empty lists mean there is nothing to draft from. */
 export function winThemeInputs(db: Db, rfp_id: string): WinThemeInputs {
   const bids = trackRecord(db, rfp_id, Infinity)
     .lines.map((l) => {
@@ -82,21 +76,16 @@ export function winThemeInputs(db: Db, rfp_id: string): WinThemeInputs {
 
 const hasWinThemeInputs = (i: WinThemeInputs) => i.bids.length + i.weights.length + i.criteria.length > 0;
 
-/** The weights and criteria as fenced text for the plan call. */
 export function scoringText(i: WinThemeInputs): UntrustedText[] {
   const text = i.weights.length ? i.weights.map((w) => `${w.label} (weight ${w.weight}): ${w.text}`).join("\n") : i.criteria.join("\n\n");
   return text ? [{ source_object_type: "requirement", source_object_id: "scoring", text }] : [];
 }
 
-/** The past bids as the trusted half reads them. */
 export function pastBidNotes(i: WinThemeInputs): string[] {
   return i.bids.map((b) => `${b.rfp_name} (${b.issuer_name}${b.same_buyer ? ", this buyer" : ""}${b.year ? `, ${b.year}` : ""}): ${b.outcome}. ${b.notes}`);
 }
 
-/**
- * What the app keeps of the model's themes: at most four, each one line, and none at all when
- * there was nothing to draft from, whatever came back.
- */
+/** At most four, one line each, and none when there was nothing to draft from, whatever came back. */
 export function keepWinThemes(raw: ReadonlyArray<Partial<WinTheme>> | null | undefined, inputs: WinThemeInputs): WinTheme[] {
   if (!hasWinThemeInputs(inputs)) return [];
   const seen = new Set<string>();
@@ -114,12 +103,11 @@ export function keepWinThemes(raw: ReadonlyArray<Partial<WinTheme>> | null | und
 
 export interface PlanWinThemes {
   themes: WinTheme[];
-  /** How many past bids and scoring lines they were drafted from. */
   bids: number;
   scoring: number;
 }
 
-/** The themes the latest plan drafted, or null for a plan drafted before themes were. */
+/** Null for a plan drafted before themes were. */
 export function latestWinThemes(db: Db, rfp_id: string): PlanWinThemes | null {
   const ev = db
     .select({ metadata: workflow_events.metadata })
@@ -132,7 +120,6 @@ export function latestWinThemes(db: Db, rfp_id: string): PlanWinThemes | null {
   return { themes: m.win_themes, bids: m.win_theme_basis?.bids ?? 0, scoring: m.win_theme_basis?.scoring ?? 0 };
 }
 
-/** The kick-off answer the themes suggest, as a list a person edits. */
 export function winThemesAnswer(themes: WinTheme[]): string {
   return themes.map((t) => `- ${t.theme}${t.drawn_from ? ` (${t.drawn_from})` : ""}`).join("\n");
 }

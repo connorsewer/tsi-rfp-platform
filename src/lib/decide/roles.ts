@@ -1,10 +1,6 @@
 import { label } from "@/lib/rfp/labels";
 
-/**
- * Owner roles the plan assigns, spelled the way the team says them. `label()` is the shared
- * sentence-case helper and turns `rfp_lead` into "Rfp lead"; these acronyms read right here.
- * In lib so a card's sentence names a role as the plan page does.
- */
+/** `label()` turns `rfp_lead` into "Rfp lead"; these acronyms read right. */
 const ROLE_OVERRIDES: Record<string, string> = {
   rfp_lead: "RFP lead",
   sme_infosec: "InfoSec expert",
