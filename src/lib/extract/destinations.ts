@@ -60,6 +60,11 @@ export interface Destination {
   inSheet?: boolean;
   /** D-587: a person put that question in our Word too (its own place is Word), so the Word files print it. `by` and `at` say who and when. */
   inWord?: boolean;
+  /**
+   * D-610: a question a person sent to the buyer's spreadsheet that has no cell there. The spreadsheet cannot take
+   * its answer, so the Word files keep it, and the answer is in one file, never in neither.
+   */
+  noCell?: boolean;
 }
 
 type Row = typeof requirements.$inferSelect;
@@ -188,6 +193,9 @@ function work(db: Db, rfp_id: string): Worked {
   return { rows, paths, suggestion, inSheet };
 }
 
+/** D-610: a question sent to the spreadsheet with no answer cell there. A heading has no cell of its own, so it never is one. */
+const withoutCell = (r: Row, value: string) => (r.kind === "question" && (value === "spreadsheet" || value === "spreadsheet_via_word") && !r.answer_slot ? { noCell: true as const } : {});
+
 function resolve(w: Worked, roster?: Map<string, string>): Map<string, Destination> {
   const paths = w.paths;
   const out = new Map<string, Destination>();
@@ -201,14 +209,14 @@ function resolve(w: Worked, roster?: Map<string, string>): Map<string, Destinati
       continue;
     }
     if (r.destination) {
-      out.set(r.requirement_id, { ...base, value: r.destination, from: "own", by: r.destination_by ? actorName(r.destination_by, roster) : null, at: r.destination_at, ...(r.destination_by === PLACE_SET_ACTOR && { bySignet: true }) });
+      out.set(r.requirement_id, { ...base, value: r.destination, from: "own", by: r.destination_by ? actorName(r.destination_by, roster) : null, at: r.destination_at, ...(r.destination_by === PLACE_SET_ACTOR && { bySignet: true }), ...withoutCell(r, r.destination) });
       continue;
     }
     // The nearest heading above with a value; a heading's own path ends with itself, so it is skipped.
     const above = (paths.get(r.requirement_id) ?? []).filter((h) => h.requirement_id !== r.requirement_id);
     const h = [...above].reverse().find((x) => x.destination);
     if (h?.destination) {
-      out.set(r.requirement_id, { ...base, value: h.destination, from: "section", by: h.destination_by ? actorName(h.destination_by, roster) : null, at: h.destination_at, heading: { id: h.requirement_id, text: h.requirement_text }, ...(h.destination_by === PLACE_SET_ACTOR && { bySignet: true }) });
+      out.set(r.requirement_id, { ...base, value: h.destination, from: "section", by: h.destination_by ? actorName(h.destination_by, roster) : null, at: h.destination_at, heading: { id: h.requirement_id, text: h.requirement_text }, ...(h.destination_by === PLACE_SET_ACTOR && { bySignet: true }), ...withoutCell(r, h.destination) });
       continue;
     }
     out.set(r.requirement_id, { ...base, value: s.value, from: "suggested" });
@@ -229,9 +237,10 @@ export const fillsSheet = (d: Destination | undefined) => d?.value === "spreadsh
  * Only where a person (on the row or its heading) set a place other than Word, never on a suggestion alone,
  * the rule the spreadsheet fill already follows. A File upload question stays in, as before, unless the
  * buyer's spreadsheet holds its words (D-587): then the sheet asks it and the file answers it. That is a fact of
- * the file it was read from, and a person who puts it in Word (`inWord`) still decides.
+ * the file it was read from, and a person who puts it in Word (`inWord`) still decides. A question sent to the
+ * spreadsheet with no cell there stays in (D-610): the spreadsheet cannot take it.
  */
-export const leavesWord = (d: Destination | undefined) => !!d && (((d.from === "own" || d.from === "section") && d.value !== "word") || (d.from === "file" && !!d.inSheet && !d.inWord));
+export const leavesWord = (d: Destination | undefined) => !!d && !d.noCell && (((d.from === "own" || d.from === "section") && d.value !== "word") || (d.from === "file" && !!d.inSheet && !d.inWord));
 
 /**
  * D-426: a question a person sent to the buyer's form. Its answer leaves Word, but the Word files for the buyer

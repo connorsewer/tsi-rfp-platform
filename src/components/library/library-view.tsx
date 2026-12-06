@@ -22,7 +22,7 @@ import type { LibraryHealth } from "@/lib/library/load";
 import type { LibraryReviewProgress } from "@/lib/library/progress";
 import type { LibrarySearch } from "@/lib/library/search";
 import { PREVIEW_COPY_ID } from "./copy-answer";
-import { FILTER_TRIGGER_ID, FilterChips, FilterMenu, ViewMenu } from "./filter-menus";
+import { FILTER_TRIGGER_ID, FilterChips, FilterMenu, MENU_FACETS, ViewMenu } from "./filter-menus";
 import { cn } from "@/lib/utils";
 import { HealthStrip } from "./health-strip";
 import { countGrouped } from "@/lib/format/count";
@@ -46,18 +46,14 @@ const SNIPPET_BATCH = 200;
 
 
 const list = parseAsArrayOf(parseAsString).withDefault([]);
+/** One URL param per facet, so a facet added to `FACET_KEYS` is read, saved and cleared with the rest. */
+const FACET_PARAMS = Object.fromEntries(FACET_KEYS.map((k) => [k, list])) as Record<FacetKey, typeof list>;
+const FACETS_CLEARED = Object.fromEntries(FACET_KEYS.map((k) => [k, null])) as Record<FacetKey, null>;
+/** The facets the chips show; Clear filters there keeps the cleanup list, which the View menu sets. */
+const MENU_CLEARED = Object.fromEntries(MENU_FACETS.map((k) => [k, null])) as Record<(typeof MENU_FACETS)[number], null>;
 const PARAMS = {
   q: parseAsString.withDefault(""),
-  list: list,
-  shelf: list,
-  trust: list,
-  sent: list,
-  cleanup: list,
-  lob: list,
-  topic: list,
-  owner: list,
-  type: list,
-  origin: list,
+  ...FACET_PARAMS,
   queue: parseAsStringLiteral(QUEUES),
   sort: parseAsStringLiteral([...SORTS, "match"] as const),
   cols: parseAsArrayOf(parseAsStringLiteral(OPTIONAL_COLUMNS)).withDefault([]),
@@ -73,6 +69,8 @@ export interface LibraryViewProps {
   /** The library's one review count (`libraryReviewProgress`), for the count line. */
   progress: LibraryReviewProgress;
   roster: Record<string, string>;
+  /** D-616: each bid's name, for the Bid filter (bid-facet.ts). */
+  bidNames?: Record<string, string>;
   /** Server time, so the expiring queue reads the same on server and client. */
   nowIso: string;
   initialSearch: LibrarySearch | null;
@@ -89,7 +87,7 @@ export interface LibraryViewProps {
 }
 
 /** content-home.md. Filters, sort, search and the selected item all live in the URL. */
-export function LibraryView({ rows, health, progress, roster, nowIso, initialSearch, adds, pendingChanges, cleanup, initialLayout = "list", views }: LibraryViewProps) {
+export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, initialSearch, adds, pendingChanges, cleanup, initialLayout = "list", views }: LibraryViewProps) {
   const router = useRouter();
   const addActs = useAddActs(adds);
   // A viewer searches and reads; picking, bulk changes and find and replace are a writer's.
@@ -147,10 +145,14 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
   // While a new query loads, the last results stay on screen.
   const searching = !!p.q && search?.q !== p.q && !failed;
 
+  // The facets' values as one key, so a search or a column change keeps the same filters object and its counts.
+  const facetKey = FACET_KEYS.map((k) => p[k].join(",")).join("|");
   const filters: LibraryFilters = useMemo(
-    () => ({ list: p.list, shelf: p.shelf, trust: p.trust, sent: p.sent, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, all: p.all === "1" }),
-    [p.list, p.shelf, p.trust, p.sent, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.all],
+    () => ({ ...(Object.fromEntries(FACET_KEYS.map((k) => [k, p[k]])) as Record<FacetKey, string[]>), queue: p.queue, all: p.all === "1" }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- facetKey stands for every facet's values.
+    [facetKey, p.queue, p.all],
   );
+  const names = useMemo(() => ({ people: roster, bids: bidNames }), [roster, bidNames]);
   const hitMap = useMemo(() => (search && p.q ? new Map(search.hits.map((h) => [h.id, h])) : null), [search, p.q]);
   const [more, setMore] = useState<{ q: string; map: Record<string, string> }>({ q: "", map: {} });
   const base = useMemo(() => (hitMap ? rows.filter((r) => hitMap.has(r.id)) : rows), [rows, hitMap]);
@@ -205,13 +207,10 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
   const onlyList = p.list.length > 0 && !p.q && !p.queue && FACET_KEYS.every((k) => k === "list" || !filters[k]?.length);
   // D-264: a saved view is on when the URL holds exactly its params; picking one sets them and nothing else.
   const [viewDialog, setViewDialog] = useState<ViewDialogMode | null>(null);
-  const nowParams = useMemo(
-    () => paramsOf({ list: p.list, shelf: p.shelf, trust: p.trust, sent: p.sent, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, sort: p.sort, all: p.all }),
-    [p.list, p.shelf, p.trust, p.sent, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.sort, p.all],
-  );
+  const nowParams = useMemo(() => paramsOf({ ...filters, all: p.all, sort: p.sort }), [filters, p.all, p.sort]);
   const savedViews = useMemo(() => (views?.all ?? []).map((v) => ({ ...v, count: filterRows(rows, parseLibraryParams(v.params).filters, now).length })), [views?.all, rows, now]);
   const activeView = savedViews.find((v) => sameParams(v.params, nowParams)) ?? null;
-  const viewCleared = { ...(Object.fromEntries(FACET_KEYS.map((k) => [k, null])) as Record<FacetKey, null>), queue: null, sort: null, all: null };
+  const viewCleared = { ...FACETS_CLEARED, queue: null, sort: null, all: null };
   const pickView = (v: SavedView) =>
     void setP({
       ...viewCleared,
@@ -223,7 +222,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
   // A cleanup list is a view like the saved ones: All entries or a list starts clean, and the menu counts each with no other filter on.
   const pickList = (l: string | null) => void setP({ ...viewCleared, list: l ? [l] : null });
   const listCounts = useMemo(() => facetCounts(rows, {}, now).list, [rows, now]);
-  const clearFilters = () => void setP({ list: null, shelf: null, trust: null, sent: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null, queue: null });
+  const clearFilters = () => void setP({ ...FACETS_CLEARED, queue: null });
   const toggleFacet = (k: FacetKey, v: string) => {
     const cur = p[k];
     void setP({ [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] });
@@ -575,7 +574,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
                   }
                 }
               />
-              {views && <ViewDialog mode={viewDialog} views={views} names={roster} counts={counts} onClose={() => setViewDialog(null)} />}
+              {views && <ViewDialog mode={viewDialog} views={views} names={names} counts={counts} onClose={() => setViewDialog(null)} />}
               {searchBox(false)}
               {/* The total is in the title row; the toolbar counts only what a search or filter narrowed it to. */}
               {/* Says which entry opened after a settle moved the preview on. */}
@@ -624,7 +623,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
                 </button>
               )}
               <span className="ml-auto" />
-              <FilterMenu counts={counts} names={roster} selected={filters} onToggle={toggleFacet} />
+              <FilterMenu counts={counts} names={names} selected={filters} onToggle={toggleFacet} />
               <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : baseSort) ? null : v })} />
               <LayoutMenu value={layout} onChange={chooseLayout} />
               {asTable && <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />}
@@ -639,7 +638,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
               )}
             </div>
             )}
-            <FilterChips counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={() => void setP({ shelf: null, trust: null, sent: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null })} />
+            <FilterChips counts={counts} names={names} selected={filters} onToggle={toggleFacet} onClear={() => void setP(MENU_CLEARED)} />
             {view.length === 0 ? (
               <EmptyState icon={Search} hue="orchid"
                 className="px-(--gutter) py-6"

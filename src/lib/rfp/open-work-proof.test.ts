@@ -68,6 +68,7 @@ const CHECK_KIND = {
   submit_checks: "portal_checks",
   final_qa: "final_qa_not_signed_off",
   no_blanks: "advisory",
+  certification_claims: "advisory",
   form_pointers: "advisory",
   deadline_confirmed: "advisory",
   branded_proposal: "advisory",

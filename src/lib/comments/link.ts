@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { answer_comments, people, response_items, sme_questions } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
-import { resolveReviewLink, type ReviewRequestRow } from "@/lib/review/review-links";
+import { resolveReviewLink, RFP_CLOSED_FOR_EXPERT, type ReviewRequestRow } from "@/lib/review/review-links";
 import { firstName } from "@/lib/text/first-name";
 import { labelOf, threadsByQuestion, type ThreadView } from "./comments";
 import { COMMENT_MAX } from "./limits";
@@ -78,6 +78,7 @@ export function replyOnLink(db: Db, input: { token: string; thread_id: string; b
   if (link.state === "revoked") return { ok: false, message: "This link was withdrawn. Ask the person who sent it for a new one." };
   if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
   if (link.state === "completed") return { ok: false, message: "This link closed when your review was recorded. Ask the person who sent it for a new one." };
+  if (link.state === "closed") return { ok: false, message: RFP_CLOSED_FOR_EXPERT };
   const request = link.request;
   const q = linkQuestion(db, request);
   if (!q) return { ok: false, message: "There are no comments on this link." };

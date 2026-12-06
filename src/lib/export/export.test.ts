@@ -201,6 +201,18 @@ describe("exportBuyerDocx", () => {
     await exportBuyerDocx(db, rfp.rfp_id, "t", { reuse: true });
     expect(made()).toBe(2);
   });
+
+  it("makes a new file when a question's words or number change, so a reused file never prints old words (D-610)", async () => {
+    const { db, rfp } = seed([{ text: "Done." }]);
+    const xml = (file: string) => execFileSync("unzip", ["-p", file, "word/document.xml"], { encoding: "utf8" });
+    expect(xml(await exportBuyerDocx(db, rfp.rfp_id, "t", { reuse: true }))).toContain("Requirement 0");
+    db.update(requirements).set({ requirement_text: "Describe your access control." }).run();
+    const edited = xml(await exportBuyerDocx(db, rfp.rfp_id, "t", { reuse: true }));
+    expect(edited).toContain("Describe your access control.");
+    expect(edited).not.toContain("Requirement 0");
+    db.update(requirements).set({ source_label: "7.1" }).run();
+    expect(xml(await exportBuyerDocx(db, rfp.rfp_id, "t", { reuse: true }))).toContain("7.1");
+  });
 });
 
 describe("AI-drafted, unchanged answers in the Word export", () => {
@@ -581,6 +593,7 @@ describe("submission", () => {
       questions_approved: false,
       answers_checked: true,
       no_blanks: true,
+      certification_claims: true,
       no_guess_blanks: true,
       final_qa: false,
       submit_checks: true,

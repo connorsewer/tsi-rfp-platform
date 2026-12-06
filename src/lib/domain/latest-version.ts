@@ -1,7 +1,8 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "./db";
 import { momentWords } from "@/lib/format/date";
 import { FORMER_COLLEAGUE, FORMER_PREFIX } from "@/lib/shell/people";
+import { APPROVED_STATUSES, isApprovedStatus } from "@/lib/review/approved";
 import { accounts, agent_keys, people, response_items, workflow_events } from "./schema";
 
 export type ResponseItem = typeof response_items.$inferSelect;
@@ -10,7 +11,13 @@ export type ResponseItem = typeof response_items.$inferSelect;
  * Speed: only each requirement's latest version is read, through the (requirement_id, version) index, so an
  * answer saved many times does not load every older version's words to throw them away.
  */
-const IS_LATEST = sql`${response_items.version} = (select max(v.version) from response_items v where v.requirement_id = ${response_items.requirement_id})`;
+export const IS_LATEST = sql`${response_items.version} = (select max(v.version) from response_items v where v.requirement_id = ${response_items.requirement_id})`;
+
+/**
+ * D-613. An approved answer, for anything that credits or counts approvals: only the current version's
+ * approval counts. An approved v1 under a newer v2 is not approved words; the v2 is what the question says now.
+ */
+export const APPROVED_CURRENT = and(IS_LATEST, inArray(response_items.status, [...APPROVED_STATUSES]))!;
 
 /**
  * The latest `response_items` version per requirement for one RFP, keyed by requirement_id.
@@ -20,7 +27,7 @@ const IS_LATEST = sql`${response_items.version} = (select max(v.version) from re
 export function latestResponses(db: Db, rfp_id: string, opts: { approvedOnly?: boolean } = {}): Map<string, ResponseItem> {
   const latest = new Map<string, ResponseItem>();
   for (const row of db.select().from(response_items).where(and(eq(response_items.rfp_id, rfp_id), IS_LATEST)).all()) latest.set(row.requirement_id, row);
-  if (opts.approvedOnly) for (const [id, row] of latest) if (row.status !== "approved") latest.delete(id);
+  if (opts.approvedOnly) for (const [id, row] of latest) if (!isApprovedStatus(row.status)) latest.delete(id);
   return latest;
 }
 
