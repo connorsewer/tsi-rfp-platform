@@ -7,9 +7,12 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { ASK_FIXTURE_NOW, seedAskFixture, type AskFixture, type AskRfp } from "@/lib/ask/eval/fixture";
 import { readView, VIEWS } from "@/lib/ask/views";
 import { openDb, type Db } from "@/lib/domain/db";
+import { exportPage } from "@/lib/export/export-page";
+import { requirementsView } from "@/lib/extract/requirements-view";
+import { answersPage } from "@/lib/write/answers-page";
 
 /**
- * D-617 step 1. What every act (its preview and its run) and every Ask view does today, written to a file the PR diff shows. A refactor that
+ * D-617 step 1. What every act (its preview and its run) every Ask view and the bid pages' loaders do today, written to a file the PR diff shows. A refactor that
  * claims to change no behavior leaves both files byte for byte equal; a change that means to alter behavior updates
  * them with `vitest -u`, and the reviewer reads the difference. Each act runs on its own copy of the Ask fixture, at
  * the fixture's clock, as the super admin at a button, with an input filled from its schema and the fixture's ids.
@@ -181,7 +184,8 @@ function refusalReason(result: unknown): string {
   if (/no network/.test(said)) return "network";
   if (/mail/i.test(said)) return "email";
   if (typeof r.threw === "string") return "threw";
-  return typeof r.code === "string" ? `input (${r.code})` : "input";
+  // invalid_input: the filled input did not fit the schema. Anything else: it fit, and the act refused what the first fixture row holds.
+  return r.code === "invalid_input" ? "schema" : typeof r.code === "string" ? `domain (${r.code})` : "domain";
 }
 
 const defs = (Object.values(REGISTRY) as unknown as ActionDef[]).slice().sort((a, b) => a.name.localeCompare(b.name));
@@ -235,5 +239,26 @@ describe("behavior snapshot (D-617)", () => {
     }
     db.$client.close();
     await expect(JSON.stringify(out, null, 1) + "\n").toMatchFileSnapshot("./__behavior__/views.json");
+  });
+
+  it("the bid pages' loaders: Requirements, Answers and Export on each fixture RFP", { timeout: 300_000 }, async () => {
+    const db = copy();
+    const viewer = { personId: fx.people.SA.person_id, actorId: fx.people.SA.actor_id };
+    const out: Record<string, unknown> = {};
+    for (const rfp of RFP_ORDER) {
+      const rfp_id = fx.rfps[rfp];
+      const read = async (make: () => unknown): Promise<unknown> => {
+        try {
+          return stable(await make());
+        } catch (e) {
+          return { threw: e instanceof Error ? e.message : String(e) };
+        }
+      };
+      out[`requirements (${rfp})`] = await read(() => requirementsView(db, rfp_id));
+      out[`drafting (${rfp})`] = await read(() => answersPage(db, rfp_id, viewer, {}, "all", ASK_FIXTURE_NOW));
+      out[`export (${rfp})`] = await read(() => exportPage(db, rfp_id));
+    }
+    db.$client.close();
+    await expect(JSON.stringify(out, null, 1) + "\n").toMatchFileSnapshot("./__behavior__/loaders.json");
   });
 });
