@@ -5,7 +5,7 @@ import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { alreadyReversed } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
-import { currentResponse } from "@/lib/domain/latest-version";
+import { currentResponse, nextVersionNumber } from "@/lib/domain/latest-version";
 import { requirements, workflow_events, type response_items } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
 import { answerVersion, NO_QUESTION, questionOf, versionOf } from "@/lib/draft/drafting-previews";
@@ -61,10 +61,10 @@ export function fieldSetPreview(db: Db, i: { rfp_id: string; requirement_id: str
   return {
     // The card shows the value now in the cell beside the new one, as a change of any other value does.
     says: !after
-      ? `Empty ${fieldName(field)} for ${named(q)}, now “${clipAtWord(before, 120)}”, as version ${a.version + 1}`
+      ? `Empty ${fieldName(field)} for ${named(q)}, now “${clipAtWord(before, 120)}”, as version ${nextVersionNumber(db, a, a.version)}`
       : before
-        ? `Change ${fieldName(field)} for ${named(q)} from “${clipAtWord(before, 120)}” to “${clipAtWord(after, 120)}”, as version ${a.version + 1}`
-        : `Put “${clipAtWord(after, 120)}” in ${fieldName(field)} for ${named(q)}, which is empty now, as version ${a.version + 1}`,
+        ? `Change ${fieldName(field)} for ${named(q)} from “${clipAtWord(before, 120)}” to “${clipAtWord(after, 120)}”, as version ${nextVersionNumber(db, a, a.version)}`
+        : `Put “${clipAtWord(after, 120)}” in ${fieldName(field)} for ${named(q)}, which is empty now, as version ${nextVersionNumber(db, a, a.version)}`,
     shows: { question: named(q), field: field.label, cell: field.cell, before, after },
     versions: { ...answerVersion(q, a), [`response_items:${a.response_item_id}`]: digest(a.version, a.fields ?? null) },
     // The field's name is the buyer's header.

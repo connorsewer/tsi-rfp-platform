@@ -4,7 +4,7 @@ import { checkboxOptions, chosenIn } from "@/lib/write/checkbox-options";
 import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { keepFigures, withoutFigures } from "@/lib/exhibits/figures";
-import { currentResponse, writeVersion } from "@/lib/domain/latest-version";
+import { currentResponse, nextVersionNumber, writeVersion } from "@/lib/domain/latest-version";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
 import { bidContext, hasBidContext } from "./bid-context";
@@ -515,7 +515,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       .values({
         rfp_id: input.rfp_id,
         requirement_id: input.requirement_id,
-        version: (previous?.version ?? 0) + 1,
+        version: nextVersionNumber(db, input, previous?.version),
         response_text,
         // D-563: a redraft writes the words; the row's other cells keep what a person filled in.
         ...carriedFields(previous),

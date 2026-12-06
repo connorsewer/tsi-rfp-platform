@@ -40,6 +40,7 @@ import { txDb } from "@/lib/domain/tx";
 import { peopleNames } from "@/lib/people/roster";
 import { tsiDay } from "@/lib/time/days";
 import { APPROVED_STATUSES } from "@/lib/review/approved";
+import { APPROVED_CURRENT } from "@/lib/domain/latest-version";
 import { sentAnswerIds } from "./sent-answers";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { receiptIsNext } from "@/lib/rfp/past-deadline";
@@ -47,6 +48,7 @@ import { undoneDecisionIds } from "./inbox-undo";
 import { newBatchId } from "./bulk";
 import type { FromRfps } from "./edit";
 import { rowNamesFor } from "@/lib/extract/row-name";
+import { entryBody, entryTitle } from "./new-entry";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -520,7 +522,7 @@ export function approvalsAwaitingReceipt(db: Db, now: Date = new Date()): Awaiti
     .from(response_items)
     .where(
       and(
-        inArray(response_items.status, [...APPROVED_STATUSES]),
+        APPROVED_CURRENT,
         sql`${response_items.rfp_id} not in ${rfpsWithLiveReceipt}`,
         notPractice(response_items.rfp_id),
         notDuplicate(response_items.rfp_id),
@@ -720,8 +722,8 @@ export function writeDecision(
   }
 
   const r = createContentItem(db, {
-    title: ctx.title?.trim() || c.question,
-    body,
+    title: ctx.title?.trim() || entryTitle(c.question),
+    body: entryBody(body),
     domain_tags: c.domains,
     line_of_business_tags: c.lob && c.lob !== "OTHER" ? [c.lob] : [],
     actor_id: ctx.actor_id,

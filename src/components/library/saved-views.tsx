@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { REVIEW_DUE_DAYS, FACET_KEYS, type FacetKey, type FacetOption } from "@/lib/library/facets";
 import { cleanParams, type SavedView } from "@/lib/library/view-params";
-import { FACET_TITLES, facetLabel, fmt } from "./labels";
+import { FACET_TITLES, facetLabel, fmt, type FacetNames } from "./labels";
 
 /**
  * D-264. Saved Library views with a person on them. The View menu lists them; this is the one dialog that
@@ -47,7 +47,7 @@ export function paramsOf(p: Partial<Record<string, string[] | string | null>>): 
 }
 
 /** What a view keeps, one part per value in the chips' words, with what each matches now like a chip ("Cleanup: Likely out of date · 0"). */
-export function viewParts(params: Record<string, string>, names?: Record<string, string>, counts?: Partial<Record<FacetKey, FacetOption[]>>): string[] {
+export function viewParts(params: Record<string, string>, names?: FacetNames, counts?: Partial<Record<FacetKey, FacetOption[]>>): string[] {
   const parts = FACET_KEYS.flatMap((k) =>
     params[k]
       ? params[k].split(",").map((v) => {
@@ -70,7 +70,7 @@ export type ViewDialogMode = { kind: "save"; params: Record<string, string> } | 
 
 const NOBODY = "nobody";
 
-export function ViewDialog({ mode, views, names, counts, onClose }: { mode: ViewDialogMode | null; views: SavedViewsProps; names?: Record<string, string>; counts?: Partial<Record<FacetKey, FacetOption[]>>; onClose: () => void }) {
+export function ViewDialog({ mode, views, names, counts, onClose }: { mode: ViewDialogMode | null; views: SavedViewsProps; names?: FacetNames; counts?: Partial<Record<FacetKey, FacetOption[]>>; onClose: () => void }) {
   return (
     <Dialog open={!!mode} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">{mode && views.acts && <ViewForm key={mode.kind === "save" ? "save" : `${mode.kind}:${mode.view.id}`} mode={mode} views={views} acts={views.acts} names={names} counts={counts} onClose={onClose} />}</DialogContent>
@@ -78,7 +78,7 @@ export function ViewDialog({ mode, views, names, counts, onClose }: { mode: View
   );
 }
 
-function ViewForm({ mode, views, acts, names, counts, onClose }: { mode: ViewDialogMode; views: SavedViewsProps; acts: ViewActs; names?: Record<string, string>; counts?: Partial<Record<FacetKey, FacetOption[]>>; onClose: () => void }) {
+function ViewForm({ mode, views, acts, names, counts, onClose }: { mode: ViewDialogMode; views: SavedViewsProps; acts: ViewActs; names?: FacetNames; counts?: Partial<Record<FacetKey, FacetOption[]>>; onClose: () => void }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);

@@ -4,12 +4,13 @@ import { stewardCounts } from "@/lib/facts/stewardship";
 import { cleanupStatus } from "@/lib/library/cleanup-run";
 import { FACET_KEYS, NONE, defaultSort, facetCounts, filterRows, parseLibraryParams, sortRows } from "@/lib/library/facets";
 import { libraryHealth, loadLibraryRows } from "@/lib/library/load";
+import { bidNames } from "@/lib/library/bid-facet";
 import { listViews } from "@/lib/library/views";
 import { ownerSuggestions } from "@/lib/library/owner-suggest";
 import { MARK_CLOSE, MARK_OPEN, librarySnippets, searchLibrary } from "@/lib/library/search";
 import { actorName } from "@/lib/shell/people";
 import { snippetText } from "@/lib/text/rich";
-import { outside } from "../untrusted";
+import { outside, typed } from "../untrusted";
 import { defineView } from "../view";
 
 /**
@@ -51,6 +52,7 @@ export const libraryView = defineView({
     const shown = sorted.slice(0, LIST_MAX);
     const snippets = q && shown.length ? librarySnippets(db, q, shown.map((r) => r.id)) : {};
     const counts = facetCounts(base, filters, now);
+    const bids = bidNames(db);
 
     const health = libraryHealth(db, now);
     const facts = stewardCounts(db);
@@ -86,7 +88,15 @@ export const libraryView = defineView({
       },
       changes_from_word: fromWord ? { import_id: fromWord.document_import_id, to_review: fromWord.pending } : null,
       facets: Object.fromEntries(
-        FACET_KEYS.map((k) => [k, k === "owner" ? counts.owner.map((o) => ({ owner_id: o.value, name: o.value === NONE ? null : name(o.value), entries: o.count })) : Object.fromEntries(counts[k].map((o) => [o.value, o.count]))]),
+        FACET_KEYS.map((k) => [
+          k,
+          k === "owner"
+            ? counts.owner.map((o) => ({ owner_id: o.value, name: o.value === NONE ? null : name(o.value), entries: o.count }))
+            : // D-616: a bid's value is an id; its name is typed onto the record (a buyer's or an RFP's), so it comes back marked.
+              k === "bid"
+              ? counts.bid.map((o) => ({ bid: o.value, name: typed(bids[o.value] ?? null), entries: o.count }))
+              : Object.fromEntries(counts[k].map((o) => [o.value, o.count])),
+        ]),
       ),
       matched: filtered.length,
       // D-049: retired entries and folded copies stay out of the list until asked for.

@@ -11,12 +11,14 @@ import { Card } from "@/components/tsi/card";
 import { Frame, Notice, firstName, isPast } from "./frame";
 import { recordRouteAnswerAction } from "./actions";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
+import type { FoundLink } from "@/lib/review/review-links";
 
 /**
  * D-176. A routed intake item, for the person it went to: everything the team knows about it,
  * the files, and one question. No account; the link is the credential and closes once answered.
  */
-export function IntakeRouteView({ db, token, request, state, locked = false }: { db: Db; token: string; request: ReviewRequestRow; state: "open" | "completed" | "revoked" | "expired"; locked?: boolean }) {
+export function IntakeRouteView({ db, token, request, state, locked = false }: { db: Db; token: string; request: ReviewRequestRow; state: FoundLink["state"]; locked?: boolean }) {
+  // "closed" (D-612) is only for a question or an answer on an RFP; an intake item has no RFP, so it never reaches here.
   const requester = actorName(request.requested_by);
   const from = firstName(requester);
   if (state === "revoked") {

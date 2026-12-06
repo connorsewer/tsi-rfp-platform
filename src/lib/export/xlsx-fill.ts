@@ -201,7 +201,7 @@ export async function fillQuestionnaire(
         requirement_id: requirement.requirement_id,
         source_label: requirement.source_label,
         requirement_text: rowsAsWords(requirement.requirement_text),
-        reason: slot ? `The spreadsheet has no sheet named "${slot.sheet}".` : "This requirement has no answer slot, so it belongs in the Word document.",
+        reason: slot ? `The spreadsheet has no sheet named "${slot.sheet}".` : placed?.noCell ? "It is set to go in the spreadsheet, but it has no cell there, so it is in the Word document." : "This requirement has no answer slot, so it belongs in the Word document.",
       });
       continue;
     }
