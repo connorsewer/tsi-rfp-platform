@@ -5547,10 +5547,10 @@
    "rfp": "DRAFT",
    "input": {},
    "preview": {
-    "says": "Run the library cleanup: check for duplicates, tag 98 entries, about $0.02, and read flagged dates again",
+    "says": "Run the library cleanup: check for duplicates, tag 98 entries, about $0.17, and read flagged dates again",
     "shows": {
      "entries": 98,
-     "usd": 0.01675995,
+     "usd": 0.1675995,
      "reread": 0
     },
     "versions": {
@@ -7210,10 +7210,10 @@
     "rfp_id": "<id 1>"
    },
    "preview": {
-    "says": "Draft notes for 3 rows with no answer yet. Cost: about $0.07. Each note waits for a person to approve it",
+    "says": "Draft notes for 3 rows with no answer yet. Cost: about $0.14. Each note waits for a person to approve it",
     "shows": {
      "rows": 3,
-     "cost": "$0.07"
+     "cost": "$0.14"
     },
     "versions": {
      "matrix_notes:<id 1>": "<stamp>"

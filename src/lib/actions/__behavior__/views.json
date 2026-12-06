@@ -32,7 +32,7 @@
     "last_tagged_at": null,
     "next_run": {
      "entries": 98,
-     "cost_usd": 0.01675995
+     "cost_usd": 0.1675995
     },
     "run": null
    },
@@ -9213,7 +9213,7 @@
    "run": {
     "drafting": null,
     "without_a_draft": 10,
-    "draft_cost_each_usd": 0.024,
+    "draft_cost_each_usd": 0.048,
     "library_could_not_answer": 0,
     "expert_questions_first_drafts_wrote": 0,
     "best_guesses_waiting": 0,
@@ -11181,7 +11181,7 @@
   },
   "data": {
    "template": "TSI · ARM, Healthcare RCM and CX BPO",
-   "draft_cost_each_usd": 0.024,
+   "draft_cost_each_usd": 0.048,
    "sections": [
     {
      "section": "1",
@@ -11358,7 +11358,7 @@
   },
   "data": {
    "template": "TSI · ARM, Healthcare RCM and CX BPO",
-   "draft_cost_each_usd": 0.024,
+   "draft_cost_each_usd": 0.048,
    "sections": []
   }
  },
@@ -24538,7 +24538,7 @@
    "run": {
     "drafting": null,
     "without_a_draft": 10,
-    "draft_cost_each_usd": 0.024,
+    "draft_cost_each_usd": 0.048,
     "library_could_not_answer": 0,
     "expert_questions_first_drafts_wrote": 0,
     "best_guesses_waiting": 0,
@@ -29777,18 +29777,16 @@
    "demo_copy": true,
    "models": {
     "fast": {
-     "provider": "openai",
-     "model": "gpt-6-luna"
+     "provider": "anthropic",
+     "model": "claude-haiku-4-5-20251001"
     },
     "reasoning": {
-     "provider": "openai",
-     "model": "gpt-6-sol"
+     "provider": "anthropic",
+     "model": "claude-opus-5-5"
     },
-    "working_provider": "openai"
+    "working_provider": "anthropic"
    },
-   "providers_with_a_key": [
-    "openai"
-   ],
+   "providers_with_a_key": [],
    "spend": {
     "since": "2026-10-05T04:00:00.000Z",
     "total_usd": 1.1471,
@@ -29806,11 +29804,11 @@
      {
       "provider": "openai",
       "spent_usd": 0.77,
-      "ceiling_usd": 10,
-      "ceiling_from": "env",
+      "ceiling_usd": 410,
+      "ceiling_from": "per_user",
       "reached": false,
       "people_usd": 0.36,
-      "people_limit_usd": 7.5
+      "people_limit_usd": 307.5
      },
      {
       "provider": "azure",

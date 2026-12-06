@@ -37,6 +37,8 @@ let seeded: Buffer;
 let fx: AskFixture;
 
 beforeAll(() => {
+  // A provider setting changes prices and tiers the pages read, so none reaches the snapshot from the machine it runs on.
+  for (const key of Object.keys(process.env)) if (/^(AI_|OPENAI_|ANTHROPIC_|AZURE_|GOOGLE_|TYPESAFE_)/.test(key)) vi.stubEnv(key, undefined);
   vi.stubEnv("ASK", "on");
   vi.stubEnv("ASK_ACTS", "on");
   vi.stubEnv("CRM_WRITE", "off");
