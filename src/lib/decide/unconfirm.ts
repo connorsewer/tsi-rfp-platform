@@ -9,37 +9,30 @@ import { emit, loadRfp, transition } from "./context";
 import { currentTierAssignment, withdrawTierAssignment } from "./tier";
 
 /**
- * D-558. Undo of "Confirm tier and plan" (plan_unconfirm), a way back act like Reopen is for Close.
- * The confirm records one `plan.confirmed` event with what it found (`before`) and the tier assignment
- * it made. Undo reads the newest confirm not yet undone and puts back the state, the next action and,
- * while the confirm's assignment is still the one in force, the tier. Drafts stay, the kick-off waiver
- * stays on the record, and plan edits made since stay. A first-drafts or plan job the confirm started
- * that is still waiting its turn is cancelled; one already running finishes, and what it writes stays.
+ * D-558. Undo of Confirm tier and plan: puts back the state, the next action and, while its assignment is in force, the
+ * tier. Drafts, the waiver and later plan edits stay. A job the confirm started is cancelled only while still waiting.
  */
 
 export const CONFIRMED_EVENT = "plan.confirmed" satisfies E.WorkflowEventType;
 const UNCONFIRMED_EVENT = "plan.unconfirmed" satisfies E.WorkflowEventType;
 
-/** The metadata of a `plan.confirmed` event. */
 export interface ConfirmedRecord {
   outcome: "approved" | "replan";
   before: {
     lifecycle_state: E.RfpLifecycleState;
     support_tier: (typeof E.SUPPORT_TIER)[number] | null;
-    /** The assignment in force before the confirm, or null when there was none. */
     assignment_id: string | null;
-    /** Only on confirms recorded before D-481 step 5, which wrote the stage's next step; nothing reads them now. */
+    /** Only on confirms before D-481 step 5; nothing reads them now. */
     next_action?: string | null;
     next_action_due_at?: string | null;
   };
-  /** The assignment the confirm made, or null when it kept the tier on record. */
+  /** Null when the confirm kept the tier on record. */
   assignment_id: string | null;
 }
 
-/** The job the confirm started (first drafts, or the plan redraw) carries the confirm's event id, so Undo cancels that job and no other. */
+/** The job carries the confirm's event id, so Undo cancels that job and no other. */
 export const BY_CONFIRM = "by_confirm";
 
-/** Tags the job a confirm started, so its Undo can find it while it is still waiting. */
 export function tagConfirmJob(db: Db, job_id: string, confirmed_event_id: string): void {
   db.update(jobs)
     .set({ payload: sql`json_set(${jobs.payload}, ${`$.${BY_CONFIRM}`}, ${confirmed_event_id})` })
@@ -49,7 +42,6 @@ export function tagConfirmJob(db: Db, job_id: string, confirmed_event_id: string
 
 type Confirmed = { sequence: number; event_id: string; record: ConfirmedRecord };
 
-/** The newest confirm on the RFP that no Undo has taken back yet, or null. */
 export function lastConfirm(db: Db, rfp_id: string): Confirmed | null {
   const [last] = db
     .select({ sequence: workflow_events.sequence, event_id: workflow_events.event_id, event_type: workflow_events.event_type, metadata: workflow_events.metadata })
@@ -58,18 +50,17 @@ export function lastConfirm(db: Db, rfp_id: string): Confirmed | null {
     .orderBy(desc(workflow_events.sequence))
     .limit(1)
     .all();
-  // Each Undo takes back the newest confirm, so the newest of the two events says whether one is left to undo.
+  // The newest of the two events says whether a confirm is left to undo.
   if (!last || last.event_type !== CONFIRMED_EVENT) return null;
   return { sequence: last.sequence, event_id: last.event_id, record: last.metadata as unknown as ConfirmedRecord };
 }
 
-/** Why Undo cannot run now, in one sentence, or null when it can. */
 export function unconfirmRefusal(db: Db, rfp_id: string): string | null {
   const rfp = loadRfp(db, rfp_id);
   if (isClosed(rfp.lifecycle_state)) return "This RFP is closed. Reopen it first.";
   const confirm = lastConfirm(db, rfp_id);
   if (!confirm) return "There is no Confirm tier and plan to undo on this RFP.";
-  // The confirm left the RFP drafting (approved) or with its tier recorded (replan). Any move since is someone else's.
+  // Any move since the confirm is someone else's.
   const moved = db
     .select({ n: workflow_events.sequence })
     .from(workflow_events)
@@ -88,7 +79,7 @@ export interface UnconfirmResult {
   message: string;
 }
 
-/** Undo of Confirm tier and plan. One transaction; a second tab that moved the RFP on loses cleanly. */
+/** One transaction; a second tab that moved the RFP on loses cleanly. */
 export function unconfirmTierAndPlan(db: Db, input: { rfp_id: string; actor_id: string }): UnconfirmResult {
   const refusal = unconfirmRefusal(db, input.rfp_id);
   if (refusal) return { ok: false, message: refusal };
@@ -112,7 +103,6 @@ export function unconfirmTierAndPlan(db: Db, input: { rfp_id: string; actor_id: 
       });
     }
 
-    // The tier goes back only while the confirm's assignment is still the one in force: a tier set since stays.
     let tier: "back" | "kept" | "none" = "none";
     if (record.assignment_id) {
       const current = currentTierAssignment(db, input.rfp_id);
@@ -134,7 +124,6 @@ export function unconfirmTierAndPlan(db: Db, input: { rfp_id: string; actor_id: 
       } else tier = "kept";
     }
 
-    // The job the confirm started: cancelled while it waits its turn; a running one finishes and its drafts stay.
     const started = db
       .select({ job_id: jobs.job_id, status: jobs.status, kind: jobs.kind })
       .from(jobs)
