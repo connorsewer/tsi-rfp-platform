@@ -162,7 +162,8 @@ export interface LeaverWork {
 /** RFPs whose writing is over: a question there no longer needs an owner. */
 const DONE: RfpLifecycleState[] = states(DONE_STATES);
 
-const areaKey = (r: Pick<OwnerRow, "domain" | "subdomain" | "line_of_business">) => `${r.domain}|${r.subdomain ?? ""}|${r.line_of_business ?? ""}`;
+/** A subject area: its topic, subject and line. Every writer of `domain_owners` keys an area this way. */
+export const areaKey = (r: Pick<OwnerRow, "domain" | "subdomain" | "line_of_business">) => `${r.domain}|${r.subdomain ?? ""}|${r.line_of_business ?? ""}`;
 
 /**
  * Subject areas with no current owner (including ones whose owner left) and owned areas with
