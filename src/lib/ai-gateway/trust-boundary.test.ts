@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PLANTED_REMOVED, UNTRUSTED_INSTRUCTION, detectInjectionHints, fenceId, guardJudgeState, stripPlanted, wrapUntrusted } from "./trust-boundary";
 import { contentRetrievalAndResponseDraftTask } from "./tasks/content-retrieval-and-response-draft";
+import { intakeClassifierTask } from "./tasks/intake-classifier";
 import { smeQuestionDrafterTask } from "./tasks/sme-question-drafter";
 import { triageDecisionPackageGeneratorTask } from "./tasks/triage-decision-package-generator";
 
@@ -89,6 +90,21 @@ describe("trust-boundary", () => {
       expect(untrusted).toContain(`<<<UNTRUSTED`);
       expect(untrusted).toContain(PLANT);
     }
+  });
+
+  it("fences an inbound notice's file names and earlier notices' subjects, not only its body (D-615)", () => {
+    const { user } = intakeClassifierTask.buildPrompt({
+      message: { source_object_type: "intake_event", source_object_id: "i1", text: "Please see the attached RFP." },
+      attachment_names: [`${PLANT}.pdf`],
+      known_line_of_business: ["ARM"],
+      known_intake_candidates: [{ id: "i0", subject: PLANT, sender_email: "buyer@example.gov" }],
+    });
+    const { trusted, untrusted } = halves(user);
+    expect(trusted).not.toContain(PLANT);
+    expect(trusted).not.toContain("buyer@example.gov");
+    expect(trusted).toContain('"i0"');
+    expect(untrusted).toContain("source_type=attachment_names");
+    expect(untrusted).toContain(`i0 | ${PLANT} | buyer@example.gov`);
   });
 
   describe("planted lines for AI readers", () => {
