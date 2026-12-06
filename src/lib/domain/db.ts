@@ -20,14 +20,14 @@ export const ROOT_ON_LIVE_DB =
 export const rootOnLiveDb = (file: string, uid: number | undefined) => uid === 0 && file !== ":memory:" && path.resolve(file).startsWith("/app/data/");
 
 /**
- * One SQLite file, WAL mode, migrations applied at open. Tests pass ":memory:".
- * FTS5 tables are plain SQL migrations in ./drizzle (retrieve module owns them).
+ * One SQLite file, WAL mode, migrations applied at open. Tests pass ":memory:", and may pass `from`: the bytes of a
+ * seeded in-memory database to start a copy from. FTS5 tables are plain SQL migrations in ./drizzle (retrieve module owns them).
  */
-export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") {
+export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite", from?: Buffer) {
   // A fresh clone has no data/ folder, and SQLite will not create one.
   if (file !== ":memory:") fs.mkdirSync(path.dirname(file), { recursive: true });
   if (rootOnLiveDb(file, process.getuid?.())) log.warn("db", ROOT_ON_LIVE_DB, { file });
-  const snapshot = file === ":memory:" ? migratedMemory : undefined;
+  const snapshot = file === ":memory:" ? (from ?? migratedMemory) : undefined;
   const sqlite = snapshot ? new Database(snapshot) : new Database(file);
   // SQL compares addresses with the same key as code does (src/lib/people/email.ts).
   registerEmailKey(sqlite);
