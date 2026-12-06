@@ -384,6 +384,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-450 | 2026-11-09 | Phase 0 measures: how long a bid took, the fixes its question list needed, how much of the first AI draft people kept, and the bid replay | here |  |
 | D-452 | 2026-11-09 | Rows a person joined print in the branded proposal as the RFP laid them out: a line each, one bullet each, one answer box | here | Amends D-282 |
 | D-431 | 2026-11-07 | Export never offers a workbook Signet no longer has, and a download that cannot be made comes back to Export instead of saving a note | here | |
+| D-463 | 2026-11-10 | Merged cells in answer tables: `<` and `^` cells in the stored lines, Merge cells and Split cell in the table bar, kept in Word and the branded proposal | here | Amends D-278 |
 | D-459 | 2026-11-10 | Pictures in the answer editor: Picture on the toolbar, one picture pasted or dropped, a line for pictures a Word paste could not bring, and one rule set for a picture in an answer | here | Follows D-233 |
 | D-470 | 2026-11-10 | Send gates names the person choice "A person" and says it makes a link; a send to someone who already has a link hands that link back | here | Amends D-409, D-273 |
 | D-482 | 2026-11-11 | Which part of the work an RFP is in is said once: `span` in `lib/rfp/lifecycle.ts`; Leadership's stages follow the stage bar | here | Extends D-087 |
@@ -3082,6 +3083,16 @@ Connor approved Phase 0 of the ambition roadmap (measure before building) on 202
 - **One word.** "Picture" on the button, the More item ("Put a picture in"), captions ("Picture · name · version N"), the Changes from Word rows ("New picture in the answer", "Picture taken out") and refusals. Ask still reads a picture as "[Graphic: …]".
 - **Ask.** No new act: `answer_figure_insert` already puts a picture in. The manual and help lines name Picture and Put a picture in, and the act titles say picture. Key mover: re-recorded in the merge slot.
 - No migration, schema, enum or event change. `src/lib/exhibits/{figure-rules,figure-work,pasted-pictures,read}.ts`, `src/lib/review/states.ts`, `src/components/exhibits/{editor-pictures,picture-choice,put-picture,figure-slot,word-pictures}.tsx`, `src/components/tsi/rich-text-editor.tsx`, `src/app/rfps/[rfp_id]/exhibits/actions.ts`; tests in `figure-acts.test.ts`, `pasted-pictures.test.ts`, `tests/e2e/answer-pictures.spec.ts`.
+
+## D-463 · 2026-11-10 · Merged cells in answer tables
+
+Nikki (Oakland, Barb's table): a title across the whole header row and a module two rows tall. D-278 split every merged cell at paste, and Changes from Word split them again (D-462 fixed the columns moving).
+
+- **Stored form.** The D-278 lines stay a rectangle. A cell that is exactly `<` joins the cell to its left; one that is exactly `^` joins the cell above. A writer's own lone `<` or `^` is stored `\<` or `\^`. A merged cell is a rectangle and never joins the header row to the rows under it; marks that do not make one read as empty cells.
+- **One reader.** `src/lib/text/table-spans.ts` (`readSpans`) is the only code that reads marks; `tableAt` gives `TableBlock.merges` and leaves covered cells empty, so plain text, `rowsAsWords`, search and Excel read the table as before. Readers that draw it take `rowSlots`: the editor (colspan, rowspan), the answer view, the Word copy and the branded proposal (`w:gridSpan`, `w:vMerge`). Changes from Word reads them back (`fromRuns`).
+- **Editor.** One table bar button: Merge cells when cells are selected, Split cell in a merged cell. Pressed with one cell, it says to drag across cells; across the header row and the body, it says why not. A merge that joins the header row to the body (pasted, or by Header row) is redrawn split with a toast.
+- **Live answers.** Before merge, Connor ran a read-only count on live (13 Nov) of stored table cells that are exactly `<`, `^`, `\<` or `\^`: 0. No stored answer changes meaning, so there is no migration.
+- **Not here.** Ask and the drafter see marks in stored answer text but are not taught to make them (no prompt or manual change). Library import keeps "(as above)". Column widths.
 
 ## D-470 · 2026-11-10 · Send gates names the person choice "A person" and says it makes a link; a send to someone who already has a link hands that link back
 - **Why.** Nikki (10 Nov, Minnesota) could not find how to make an expert link. Since D-409 the Send gates window lists the departments first and the person path as "Someone else", and only the person path makes a link. The send-gates help topic, which ⌘K and Ask read, still named the old "Make links for # gates" button. Connor approved the expert engagement plan the same day (`/mnt/project-files/expert-engagement/strategy-and-plan.md`, item 0.2); this is its first step.
