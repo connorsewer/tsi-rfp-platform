@@ -22,6 +22,9 @@ import { acceptApproveRfpChange, approveCleanAnswersAction, decideRfpChange, dra
 import { pendingFor } from "@/lib/changes/proposed";
 import { changeRows, type ChangeRow } from "@/lib/export/changes-view";
 import { answerMarks } from "@/lib/write/answer-marks";
+import { needsOrder, SHOW_FILTERS, stepFrom, type ShowFilter } from "@/lib/write/answer-mark";
+import type { DocumentAnswer } from "@/lib/write/document";
+import { FocusCard } from "@/components/write/focus-card";
 import { guessView } from "@/lib/write/best-guess-view";
 import type { GuessView } from "@/lib/write/best-guess-view";
 import { uploadEditedCopy } from "../../export/actions";
@@ -35,6 +38,7 @@ import { seesRfpEdits } from "@/lib/shell/who-can";
 import { commentPeople, threadsByQuestion } from "@/lib/comments/comments";
 import { placementState } from "@/lib/export/compliance-suggest";
 import { suggestPlacementsAction } from "../../submission/actions";
+import { chosenFile } from "@/lib/write/document-file";
 
 /** The brand templates' face (assets/proposal-templates, all Poppins), for "As in Word". */
 const poppins = Poppins({ variable: "--font-print", subsets: ["latin"], weight: ["400", "500", "600", "900"], display: "swap" });
@@ -49,7 +53,7 @@ export const dynamic = "force-dynamic";
  * hands a section to review ("Mark 3.3 ready"). Selecting words in an answer brings up the
  * selection bar (W2 part 3) for anyone who can write.
  */
-export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]/drafting/document">) {
+export default async function DocumentPage({ params, searchParams }: PageProps<"/rfps/[rfp_id]/drafting/document">) {
   await showViewerTimes();
   const { rfp_id } = await params;
   const db = getDb();
@@ -80,6 +84,37 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
     const target = new Map(waiting.map((c) => [c.proposed_change_id, c.target_id]));
     for (const row of changeRows(db, waiting)) (changes[target.get(row.change_id)!] ??= []).push(row);
   }
+  // P3: Needs you opens on the first answer that needs a person, or the one a link (?a=) names, in any filter (Code).
+  const query = (await searchParams) as Record<string, string | undefined>;
+  const running = isJobLive(latestDraftingJob(db, rfp_id));
+  const answers = sections.flatMap((s) => s.blocks).filter((b): b is DocumentAnswer => b.kind === "answer");
+  // D-590: with one file shown, Needs you walks that file's answers only.
+  const file = chosenFile(files, query.file);
+  const shown = file ? answers.filter((b) => b.file === file) : answers;
+  const order = needsOrder(shown, marked.marks, { mineFirst: signed.role === "writer", running });
+  const show: ShowFilter = SHOW_FILTERS.includes(query.show as ShowFilter) ? (query.show as ShowFilter) : order.length ? "needs" : "all";
+  const focusId = shown.find((b) => b.requirement_id === query.a)?.requirement_id ?? (show === "needs" ? (order[0] ?? null) : null);
+  const focusAnswer = focusId ? answers.find((b) => b.requirement_id === focusId)! : null;
+  const hrefTo = (id: string | null) => (id ? `/rfps/${rfp_id}/drafting/document?a=${encodeURIComponent(id)}${file ? `&file=${encodeURIComponent(file)}` : ""}` : null);
+  const focus = focusAnswer ? (
+    <FocusCard
+      db={db}
+      rfpId={rfp_id}
+      a={focusAnswer}
+      mark={marked.marks.get(focusAnswer.requirement_id)}
+      position={Math.max(order.indexOf(focusAnswer.requirement_id), 0) + 1}
+      total={order.length}
+      nextHref={hrefTo(stepFrom(order, focusAnswer.requirement_id, 1))}
+      skipHref={hrefTo(stepFrom(order, focusAnswer.requirement_id, 1))}
+      running={running}
+      canWrite={canWrite}
+      me={signed.name}
+      role={signed.role}
+      perDraft={perDraft}
+      guess={canWrite ? (guesses[focusAnswer.requirement_id] ?? null) : null}
+      changes={changes[focusAnswer.requirement_id] ?? []}
+    />
+  ) : null;
   return (
     <FiguresProvider rfpId={rfp_id} figures={figuresOf(db, rfp_id)}>
     <div className={poppins.variable}>
@@ -97,6 +132,7 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
         me={signed.name}
         people={canWrite ? commentPeople(db, [signed.personId, signed.actorId]) : []}
         marks={Object.fromEntries(marked.marks)}
+        needs={{ show, order, focusId, focus, running }}
         guesses={canWrite ? { views: guesses, me: signed.name, cost: perDraft ? `About ${usd(perDraft)}.` : null, decide: decideRfpChange, write: writeBestGuessAction } : null}
         changes={canWrite ? { rows: changes, decide: decideRfpChange.bind(null, rfp_id), acceptApprove: acceptApproveRfpChange.bind(null, rfp_id), redo: redoRfpChange.bind(null, rfp_id), place: placeChangeAction.bind(null, rfp_id), placeFact: placeFactAction.bind(null, rfp_id) } : null}
         approve={canWrite ? { clean: marked.clean, run: approveCleanAnswersAction } : null}

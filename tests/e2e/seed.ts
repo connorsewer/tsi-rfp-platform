@@ -11,6 +11,7 @@ import "./seed-marks";
 import "./seed-second-person";
 import "./seed-forms";
 import "./seed-held";
+import "./seed-needs";
 import "./seed-replaces";
 import "./seed-deal-owner";
 import "./seed-fact-keeping";

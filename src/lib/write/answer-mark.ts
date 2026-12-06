@@ -63,11 +63,55 @@ export const MARK_WORDS: Record<AnswerMark, { mark: string | null; act: string |
   approved: { mark: null, act: null },
 };
 
-/** The Show filter: which marks each option keeps. */
-export type ShowFilter = "all" | "best_guess" | "to_confirm" | "not_approved" | "mine";
-export function shows(filter: ShowFilter, mark: AnswerMark | undefined, mine: boolean): boolean {
+/**
+ * Upload-to-draft P3: Draft's filter. Needs you is every question a person still has to read or settle: not clean and
+ * not approved. A question with no mark yet needs a person too. Clean is reached only from the clean line's Review
+ * them. Needs you, clean and approved add up to All, because every mark is in exactly one of them.
+ */
+export type ShowFilter = "needs" | "all" | "approved" | "clean";
+export const SHOW_FILTERS: readonly ShowFilter[] = ["needs", "all", "approved", "clean"];
+export const needsYou = (mark: AnswerMark | undefined): boolean => mark !== "clean" && mark !== "approved";
+export function shows(filter: ShowFilter, mark: AnswerMark | undefined): boolean {
   if (filter === "all") return true;
-  if (filter === "mine") return mine;
-  if (filter === "not_approved") return mark !== "approved";
+  if (filter === "needs") return needsYou(mark);
   return mark === filter;
+}
+
+/** The filter's three numbers and the clean count, from the marks, with approvals held for Undo read as approved (D-100). */
+export function filterCounts(marks: ReadonlyMap<string, AnswerMark>, held: ReadonlySet<string> = new Set()): { needs: number; all: number; approved: number; clean: number } {
+  let needs = 0;
+  let approved = 0;
+  let clean = 0;
+  for (const [id, m] of marks) {
+    const mark = held.has(id) ? "approved" : m;
+    if (mark === "approved") approved++;
+    else if (mark === "clean") clean++;
+    else needs++;
+  }
+  return { needs, all: marks.size, approved, clean };
+}
+
+/**
+ * P3: the order Needs you walks, J to K: the buyer's reading order, the person's own sections first when asked
+ * (as `#start` lands), and while Signet drafts the rest, the rows it is about to write last (Code), so "Draft this
+ * answer" is not offered on a row the run is writing. An approval held for Undo has left the list.
+ */
+export function needsOrder(
+  answers: ReadonlyArray<{ requirement_id: string; mine: boolean }>,
+  marks: ReadonlyMap<string, AnswerMark>,
+  opts: { mineFirst?: boolean; running?: boolean; held?: ReadonlySet<string> } = {},
+): string[] {
+  const open = answers.filter((a) => needsYou(marks.get(a.requirement_id)) && !opts.held?.has(a.requirement_id));
+  const rank = (a: { requirement_id: string; mine: boolean }) => (opts.running && marks.get(a.requirement_id) === "not_drafted" ? 2 : 0) + (opts.mineFirst && !a.mine ? 1 : 0);
+  return open
+    .map((a, i) => ({ a, i }))
+    .sort((x, y) => rank(x.a) - rank(y.a) || x.i - y.i)
+    .map(({ a }) => a.requirement_id);
+}
+
+/** The answer J (by 1) or K (by -1) moves to from `id`, or null at the end. An id no longer in the list starts from the top. */
+export function stepFrom(order: readonly string[], id: string | null, by: 1 | -1): string | null {
+  const at = id ? order.indexOf(id) : -1;
+  if (at < 0) return order[0] ?? null;
+  return order[at + by] ?? null;
 }

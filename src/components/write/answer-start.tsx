@@ -16,7 +16,7 @@ import { LINK_QUIET, TextLink } from "@/components/tsi/text-link";
  * The link is drawn in ink so the drafted answers stay the strongest shape on a mostly empty sheet;
  * its accessible name adds the row's number, so a screen reader's list of them isn't one name repeated.
  */
-export function AnswerStart({ rfpId, requirementId, label, cost, declined, held, heldWords = false, heldList = false, answersHref }: { rfpId: string; requirementId: string; label?: string; cost: string | null; declined: string | null; held?: string | null; heldWords?: boolean; heldList?: boolean; answersHref: string }) {
+export function AnswerStart({ rfpId, requirementId, label, cost, declined, held, heldWords = false, heldList = false, answersHref, lead = false }: { rfpId: string; requirementId: string; label?: string; cost: string | null; declined: string | null; held?: string | null; heldWords?: boolean; heldList?: boolean; answersHref: string; /** Upload-to-draft P3: on Draft's focus card the draft press shows at once and is the card's one dark button. */ lead?: boolean }) {
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(false);
   const router = useRouter();
@@ -42,7 +42,7 @@ export function AnswerStart({ rfpId, requirementId, label, cost, declined, held,
         </div>
       </div>
     );
-  if (!declined && !open)
+  if (!declined && !open && !lead)
     return (
       <p className="text-table">
         <button type="button" onClick={() => setOpen(true)} aria-label={label ? `Start this answer ${label}` : undefined} className={LINK_QUIET}>
@@ -54,7 +54,7 @@ export function AnswerStart({ rfpId, requirementId, label, cost, declined, held,
     <div className="flex flex-col gap-2">
       {declined ? <p className="text-table text-pretty text-tertiary">{declined}</p> : <p className="text-table text-tertiary italic">Not drafted yet</p>}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-meta">
-        <Button ref={first} variant="outline" size="sm" onClick={draft} disabled={pending}>
+        <Button ref={first} variant={lead ? "default" : "outline"} size={lead ? "default" : "sm"} onClick={draft} disabled={pending}>
           {pending && <Spinner />}
           {pending ? "Drafting…" : declined ? "Try drafting again" : "Draft from the library"}
           {!pending && cost && <span className="text-tertiary">{cost}</span>}
