@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { insertReceipt, latestLiveReceipt, type Receipt } from "@/lib/export/receipts";
-import { isDone } from "@/lib/rfp/lifecycle";
+import { isDone, outcomeState } from "@/lib/rfp/lifecycle";
 import fs from "node:fs";
 import path from "node:path";
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -28,6 +28,7 @@ import { placeholderField } from "./proposal/build";
 import { appendixLines, separateFiles } from "@/lib/exhibits/separate-files";
 import { versionBytes } from "@/lib/exhibits/store";
 import { formPointers } from "./places";
+import { certificationClaimsOut } from "./claims-out";
 import { log } from "@/lib/log/logger";
 import { SUBMIT_CHECK, sendChecksAtApproval } from "./send-rules";
 import { openWork, sendStopChecks } from "@/lib/rfp/open-work";
@@ -227,6 +228,25 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
               .filter(Boolean)
               .join(" "),
     },
+    // D-611: every answer going out, read now for a certification the company does not hold. Signet's read, so advisory (D-269), never blocking (D-545).
+    ...(() => {
+      if (!confirm.answers) return [];
+      const { company, claims } = certificationClaimsOut(db, rfp_id);
+      const n = claims.length;
+      return [
+        {
+          key: "certification_claims",
+          label: `No answer going out says ${company} holds a certification it does not hold`,
+          ok: n === 0,
+          blocking: false,
+          advisory: true,
+          detail:
+            n === 0
+              ? `No answer going out claims a certification ${company} does not hold.`
+              : `${n === 1 ? "1 answer says" : `${n} answers say`} ${company} holds a certification it does not hold: ${refList(claims.map((c) => `${c.ref} (${c.claims.join(", ")})`))}. Edit the claim out, or say "aligned to" the standard. If ${company} does hold it, record it in Facts.`,
+        },
+      ];
+    })(),
     // D-426: a section whose question points to the buyer's form says so in the Word files; a person checks the form goes with the bid.
     ...(() => {
       const forms = formPointers(db, rfp_id);
@@ -622,12 +642,16 @@ export interface OutcomeInput {
   client_feedback?: string;
 }
 
-const CLOSED_STATE: Partial<Record<(typeof E.FINAL_OUTCOME)[number], (typeof E.RFP_LIFECYCLE_STATE)[number]>> = {
-  won: "won_closed",
-  lost: "lost_closed",
-  withdrawn: "withdrawn_closed",
-  cancelled: "cancelled_closed",
-};
+/** D-613. Closes the RFP the outcome names, if `outcomeState` allows it. Returns the new state, or undefined when it stays. */
+function closeByOutcome(db: Db, rfp: { rfp_id: string; lifecycle_state: E.RfpLifecycleState }, outcome: string | null): E.RfpLifecycleState | undefined {
+  const closed = outcomeState(rfp.lifecycle_state, outcome);
+  if (!closed) return undefined;
+  db.update(rfp_opportunities)
+    .set({ lifecycle_state: closed, blocker: null, updated_at: new Date().toISOString() })
+    .where(eq(rfp_opportunities.rfp_id, rfp.rfp_id))
+    .run();
+  return closed;
+}
 
 /** The CRM's disposition and an older free-text disposition read as the same five words once you strip the wording around them. */
 function normalizeOutcome(value: string | null): (typeof E.FINAL_OUTCOME)[number] | null {
@@ -680,8 +704,7 @@ export function recordOutcome(db: Db, input: OutcomeInput): Result<typeof outcom
     .returning()
     .get();
 
-  const closed = reconciliation_status === "aligned" ? CLOSED_STATE[final_outcome] : undefined;
-  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+  const closed = reconciliation_status === "aligned" ? closeByOutcome(db, rfp, final_outcome) : undefined;
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "outcome.recorded",
@@ -727,8 +750,7 @@ export function resolveOutcomeMismatch(db: Db, input: ResolveMismatchInput): Res
     .where(eq(outcome_records.outcome_record_id, current.outcome_record_id))
     .returning()
     .get();
-  const closed = CLOSED_STATE[input.final_outcome];
-  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+  const closed = closeByOutcome(db, rfp, input.final_outcome);
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "outcome.recorded",

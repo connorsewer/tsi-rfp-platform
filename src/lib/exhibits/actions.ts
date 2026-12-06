@@ -6,7 +6,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import { fileBytes, ownFile } from "@/lib/attached/files";
 import type { Db } from "@/lib/domain/db";
-import { currentResponse } from "@/lib/domain/latest-version";
+import { currentResponse, nextVersionNumber } from "@/lib/domain/latest-version";
 import { content_items, exhibit_ties, exhibit_versions, requirements } from "@/lib/domain/schema";
 import { formatBytes } from "@/lib/ingest/upload-limits";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
@@ -137,13 +137,13 @@ function figurePreview(db: Db, i: { rfp_id: string; requirement_id: string; exhi
     const words = wordParagraphs(a.response_text).length;
     const after = typeof where === "number" ? Math.max(0, Math.min(where, words)) : words;
     const spot = after === 0 ? "before its first paragraph" : after >= words ? "at its end" : `after paragraph ${after} of ${words}`;
-    return { says: `Put ${quoted(name)} in ${where_}, ${spot}, as version ${a.version + 1}`, shows: { graphic: name, answer: req.label, after }, versions };
+    return { says: `Put ${quoted(name)} in ${where_}, ${spot}, as version ${nextVersionNumber(db, a, a.version)}`, shows: { graphic: name, answer: req.label, after }, versions };
   }
   if (!inIt) return nope(`Nothing changed: ${quoted(name)} is not in ${where_}.`);
-  if (act === "remove") return { says: `Take ${quoted(name)} out of ${where_}, as version ${a.version + 1}; it stays on the RFP`, shows: { graphic: name, answer: req.label }, versions };
+  if (act === "remove") return { says: `Take ${quoted(name)} out of ${where_}, as version ${nextVersionNumber(db, a, a.version)}; it stays on the RFP`, shows: { graphic: name, answer: req.label }, versions };
   const way = where === "down" ? "down" : "up";
   if (!canMove(a.response_text, i.exhibit_id, way)) return nope(`Nothing changed: ${quoted(name)} is already at the ${way === "up" ? "top" : "end"} of ${where_}.`);
-  return { says: `Move ${quoted(name)} ${way} one paragraph in ${where_}, as version ${a.version + 1}`, shows: { graphic: name, answer: req.label, way }, versions };
+  return { says: `Move ${quoted(name)} ${way} one paragraph in ${where_}, as version ${nextVersionNumber(db, a, a.version)}`, shows: { graphic: name, answer: req.label, way }, versions };
 }
 
 export const EXHIBIT_ACTIONS = {

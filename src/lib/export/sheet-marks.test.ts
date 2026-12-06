@@ -357,15 +357,19 @@ describe("a mark in one cell, chosen from the buyer's dropdown list (D-593)", ()
     }
   });
 
-  it("gives a cell a person set its row's marks on a read of the file again, and keeps the cell theirs", async () => {
+  it("gives a cell a person set its row's marks on a read of the file again, keeps the cell theirs, and fills the mark", async () => {
     const db = openDb(":memory:");
     const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Example list", issuer_name: "Example", lifecycle_state: "drafting", submission_deadline: "2099-01-01T00:00:00.000Z" }).returning().get();
     const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "sheet-marks-hand-")), "Vendor Questions.xlsx");
     dirs.push(path.dirname(file));
-    fs.writeFileSync(file, await complianceListWorkbook());
-    db.insert(package_items)
-      .values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename: "Vendor Questions.xlsx", normalized_display_name: "Vendor Questions.xlsx", captured_by: "test", storage_reference: file, checksum: "f".repeat(64), mime_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", document_type: "questionnaire" })
-      .run();
+    const bytes = await complianceListWorkbook();
+    fs.writeFileSync(file, bytes);
+    dirs.push(exportDir(rfp.rfp_id));
+    const item = db
+      .insert(package_items)
+      .values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename: "Vendor Questions.xlsx", normalized_display_name: "Vendor Questions.xlsx", captured_by: "test", storage_reference: file, checksum: sha(bytes), mime_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", document_type: "questionnaire" })
+      .returning()
+      .get();
     await decomposeRequirements(db, createExtractStubGateway(), rfp.rfp_id, "c-read");
     const rowAt = (cell: string) => db.select().from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).all().find((r) => r.answer_slot?.sheet === COMPLIANCE_LIST.answers && r.answer_slot.cell === cell)!;
     // As a person left them on Edit before the list was read as marks: the same cell, and another in a column that is not the answer's.
@@ -378,9 +382,20 @@ describe("a mark in one cell, chosen from the buyer's dropdown list (D-593)", ()
     expect(slotOf(same.requirement_id)).toEqual({ sheet: COMPLIANCE_LIST.answers, cell: "D8" });
 
     await decomposeRequirements(db, createExtractStubGateway(), rfp.rfp_id, "c-again");
-    expect(slotOf(same.requirement_id)).toEqual({ sheet: COMPLIANCE_LIST.answers, cell: "D8", marks: { fully: "C8", partial: "C8", no: "C8", one_cell: true, words: { fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" } } });
+    // The marks were read from these exact bytes, so the slot carries this read's checksum, as a read cell does.
+    expect(slotOf(same.requirement_id)).toEqual({ sheet: COMPLIANCE_LIST.answers, cell: "D8", checksum: sha(bytes), marks: { fully: "C8", partial: "C8", no: "C8", one_cell: true, words: { fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" } } });
     // A cell outside the answer column stays as the person chose it, with no marks.
     expect(slotOf(elsewhere.requirement_id)).toEqual({ sheet: COMPLIANCE_LIST.answers, cell: "B9" });
+
+    // The person's mark goes in the final file and in a working copy, so a mark chosen in Excel can come back.
+    expect(setSheetMark(db, { ...WRITER, actor_id: "former.writer" }, { rfp_id: rfp.rfp_id, requirement_id: same.requirement_id, mark: "fully" }).ok).toBe(true);
+    db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: same.requirement_id, response_text: "We accept the terms.", status: "approved" }).run();
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
+    expect(fill.unslotted.map((u) => u.reason)).not.toContain(MARK_READ_AGAIN);
+    expect((await cellsOf(fill.path))(COMPLIANCE_LIST.answers, "C8")).toBe("Fully Compliant");
+    await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id, "former.writer", { mode: "working" });
+    const copy = db.select().from(workflow_events).where(eq(workflow_events.event_type, "export.xlsx_working_copy")).get()!;
+    expect((copy.metadata as { working_marks: Array<{ requirement_id: string; cells: string[] }> }).working_marks).toContainEqual(expect.objectContaining({ requirement_id: same.requirement_id, cells: ["C8"] }));
   });
 
   it("offers the marks in the buyer's list order and words", () => {
