@@ -11,7 +11,7 @@ import {
   rfp_opportunities,
   workflow_events,
 } from "@/lib/domain/schema";
-import { writeVersion } from "@/lib/domain/latest-version";
+import { APPROVED_CURRENT, writeVersion } from "@/lib/domain/latest-version";
 import { draftingRefusal, draftedCheck } from "@/lib/draft/draft";
 import { recordEvent } from "@/lib/export/paths";
 import { QUESTION_STOP_WORDS } from "@/lib/text/stop-words";
@@ -21,7 +21,7 @@ import { duplicateIds } from "@/lib/rfp/duplicates";
 import { heldByList } from "@/lib/extract/list-gate";
 import { refusal as refusal_ } from "@/lib/actions/refusals";
 import { withoutFigures } from "@/lib/exhibits/figures";
-import { APPROVED_STATUSES, isApprovedStatus } from "@/lib/review/approved";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-025. Start from last time. Public-sector clients rebid on a cycle. When TSI has submitted
@@ -128,7 +128,7 @@ function lastCancelled(db: Db, rfp_id: string): Dated | null {
     db
       .select({ rfp_id: response_items.rfp_id })
       .from(response_items)
-      .where(and(inArray(response_items.rfp_id, cancelled.map(({ o }) => o.rfp_id)), inArray(response_items.status, [...APPROVED_STATUSES])))
+      .where(and(inArray(response_items.rfp_id, cancelled.map(({ o }) => o.rfp_id)), APPROVED_CURRENT))
       .all()
       .map((r) => r.rfp_id),
   );

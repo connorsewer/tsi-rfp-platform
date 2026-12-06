@@ -476,6 +476,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-610 | 2026-12-04 | Every answer is in one file: an answer set to the spreadsheet with no cell there stays in Word, and a reused Word file never prints old question words | here | Invariants audit; amends D-250 |
 | D-611 | 2026-12-04 | The Send checklist reads every answer going out for a certification TSI does not hold | here | Invariants audit; applies D-545, D-596 |
 | D-612 | 2026-12-04 | One RFP check for every write: files and copies back never reach someone else's practice RFP, and a closed RFP takes files but starts nothing | here | Invariants audit; applies D-132, D-181 |
+| D-613 | 2026-12-04 | Only the current version's approval counts when Signet credits or counts approved answers | here | Invariants audit G3 (Connor approved 12-04); applies D-480 |
 | D-616 | 2026-12-04 | The Library filters by the bid an entry went out in | here | Nikki's ask via Connor |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -4106,6 +4107,13 @@ A property test of the outline walk found it: when a read gives every heading on
 - **A copy back from Word or Excel to a closed RFP is refused,** as the acts that edit answers already refuse a closed RFP. It is not a new stop. A Word copy with no RFP named only proposes changes; each is checked when a person accepts it (D-218).
 - **An expert's link on a closed RFP (part 2).** A link to review an answer reads "closed" once its RFP closes (`linkStateOf` in `lib/review/review-links.ts`): the page says "This RFP is closed", and an approval or edit sent on it records nothing, because it would change words on a bid that is not going out. A question to an expert stays open, because an answer that comes in after the bid closed is still material for the Library (D-545). A link already done stays done.
 - No migration, schema, enum or policy change. Tests: `src/lib/actions/rfp-gate.test.ts`, `src/lib/review/review-links.test.ts` and `src/app/r/[token]/actions.test.ts` (D-612).
+
+## D-613 · 2026-12-04 · Only the current version's approval counts when Signet credits or counts approved answers
+- **Why.** The invariants audit (rule 13, Connor approved G3 on 12-04) found four readers that took any approved version of a question, not only its current one. An answer approved as v1 and then rewritten as v2 still counted: its Library sources were credited as sent in a bid (`shippedEvidence`, `sentBefore`), From RFPs said the bid had approved answers waiting for a receipt (`approvalsAwaitingReceipt`), and a cancelled bid was picked as the bid to start from (`reuseSource`). A question with two approved versions was also counted twice.
+- **The rule.** `APPROVED_CURRENT` in `lib/domain/latest-version.ts` is the one test: the version is the question's latest, and a person approved it (`APPROVED_STATUSES`, D-480). Every reader that credits or counts approvals uses it. `latestResponses(..., { approvedOnly })` reads the same statuses through `isApprovedStatus`.
+- **Left as before.** A receipt's list of shipped versions (D-566) is what went out and stays the first source where there is one. The Library inbox already ranks among the versions sent.
+- **Not in this step.** Signet has three readers of "what went out in a bid": `shippedAnswers` (write/last-time.ts: receipt, then exports), `shippedSources` (outcomes/signals.ts: receipt, then current approved) and the in-app part of `bidsByEntry` (library/shipped.ts: current approved only). One shared reader is a separate proposal for Connor. It should key on the version that was sent (the package or the receipt), not the newest approved one: today an answer edited after the bid went out (a v2 made later, for the Library) stops that bid counting, though v1 is what was sent.
+- No migration, schema, enum or policy change. Tests: `library/shipped.test.ts`, `library/sent-before.test.ts`, `library/inbox.test.ts`, `write/last-time.test.ts` (D-613).
 
 ## D-616 · 2026-12-04 · The Library filters by the bid an entry went out in
 - **Why.** Nikki asked how to review everything one bid put in the Library (the Bureau of the Fiscal Service proposal, 88 answers, added already approved). The list had no way to show one bid's entries; Ask could list them, the Library could not.
