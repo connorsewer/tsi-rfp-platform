@@ -176,6 +176,15 @@ describe("using the same answer", () => {
     expect(copySameAnswer(db, { rfp_id, requirement_id: hours.requirement_id, actor_id: NIKKI }).ok).toBe(false);
   });
 
+  it("keeps the run the copied words came from, so their open questions and claims stay traced (D-615)", () => {
+    const { db, rfp_id, checks, hours } = seed();
+    const person = db.insert(S.people).values({ name: "Pat Writer" }).returning().get();
+    db.insert(S.accounts).values({ person_id: person.person_id, actor_id: "pat.writer", role: "writer" }).run();
+    const first = answer(db, rfp_id, checks.requirement_id, "TSI runs a seven-year criminal check on every hire.");
+    db.update(S.response_items).set({ ai_run_id: "run-1" }).where(eq(S.response_items.response_item_id, first.response_item_id)).run();
+    expect(copySameAnswer(db, { rfp_id, requirement_id: hours.requirement_id, actor_id: "pat.writer" }).response_item).toMatchObject({ ai_run_id: "run-1" });
+  });
+
   it("says when the answers drift apart, or the first moved on after the copy", () => {
     const { db, rfp_id, checks, hours } = seed();
     const first = answer(db, rfp_id, checks.requirement_id, "TSI runs a seven-year criminal check on every hire.");
