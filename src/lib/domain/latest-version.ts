@@ -3,7 +3,7 @@ import type { Db } from "./db";
 import { momentWords } from "@/lib/format/date";
 import { FORMER_COLLEAGUE, FORMER_PREFIX } from "@/lib/shell/people";
 import { APPROVED_STATUSES, isApprovedStatus } from "@/lib/review/approved";
-import { accounts, agent_keys, people, response_items } from "./schema";
+import { accounts, agent_keys, people, response_items, workflow_events } from "./schema";
 
 export type ResponseItem = typeof response_items.$inferSelect;
 
@@ -65,6 +65,37 @@ export function latestStatuses(db: Db, rfp_id: string): Map<string, LatestStatus
 /** The highest version of one requirement's answer. */
 export function currentResponse(db: Db, requirement_id: string): ResponseItem | undefined {
   return db.select().from(response_items).where(eq(response_items.requirement_id, requirement_id)).orderBy(desc(response_items.version)).get();
+}
+
+/**
+ * D-613. The number the question's next version takes: one past `read`, the latest version the writer read, and one
+ * past every version Undo or a take back withdrew (`response_item.draft_withdrawn` keeps its number). A number names
+ * one set of words forever, so a comment, a ready section or an event that names v3 never points at other words.
+ * It counts from what the writer read, not from the table now, so two saves from the same version still meet the
+ * unique index and `writeVersion` tells the second who saved first.
+ */
+export function nextVersionNumber(db: Db, w: { rfp_id: string; requirement_id: string }, read: number | undefined): number {
+  const withdrawn =
+    db
+      .select({ v: sql<number | null>`max(cast(json_extract(${workflow_events.metadata}, '$.version') as integer))` })
+      .from(workflow_events)
+      .where(
+        and(
+          eq(workflow_events.rfp_id, w.rfp_id),
+          eq(workflow_events.event_type, "response_item.draft_withdrawn"),
+          sql`json_extract(${workflow_events.metadata}, '$.requirement_id') = ${w.requirement_id}`,
+        ),
+      )
+      .get()?.v ?? 0;
+  return Math.max(read ?? 0, withdrawn) + 1;
+}
+
+/**
+ * The number a write that only starts an answer takes. When someone wrote a version meanwhile it is that version's
+ * own number, so the insert meets the unique index and `writeVersion` says who saved first; else `nextVersionNumber`.
+ */
+export function firstVersion(db: Db, w: { rfp_id: string; requirement_id: string }): number {
+  return currentResponse(db, w.requirement_id)?.version ?? nextVersionNumber(db, w, undefined);
 }
 
 /**

@@ -2,7 +2,7 @@ import type { ACTOR_TYPE, SME_QUESTION_STATUS, WorkflowEventType } from "@/lib/d
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { txDb, type Tx } from "@/lib/domain/tx";
-import { currentResponse, savedMeanwhile, writeVersion, type SavedFirst } from "@/lib/domain/latest-version";
+import { currentResponse, firstVersion, nextVersionNumber, savedMeanwhile, writeVersion, type SavedFirst } from "@/lib/domain/latest-version";
 import { expert_desks, people, requirements, response_items, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { openPageFor, pageLapsed } from "./expert-page";
 import { rfpIs } from "@/lib/rfp/state-words";
@@ -239,7 +239,7 @@ function nextVersion(
             }),
         response_item_id: crypto.randomUUID(),
         created_at: at,
-        version: latest.version + 1,
+        version: nextVersionNumber(db, latest, latest.version),
         response_text: input.response_text,
         edited_by: input.actor_id,
         edited_at: at,
@@ -293,7 +293,7 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
       .values({
         rfp_id: input.rfp_id,
         requirement_id: input.requirement_id,
-        version: 1,
+        version: firstVersion(db, input),
         response_text: text,
         status: "drafted",
         edited_by: input.actor_id,
