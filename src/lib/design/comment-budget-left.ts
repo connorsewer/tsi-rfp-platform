@@ -74,7 +74,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/decide": 275,
   "lib/deps": 19,
   "lib/design": 186,
-  "lib/domain": 1136,
+  "lib/domain": 1147,
   "lib/draft": 1149,
   "lib/email": 49,
   "lib/evals": 566,

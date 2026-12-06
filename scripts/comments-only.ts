@@ -9,7 +9,7 @@ import { commentsOnly } from "../src/lib/design/comments-only";
  */
 const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" });
 const [ref, ...paths] = process.argv.slice(2);
-const base = ref ?? git("merge-base", "HEAD", "origin/main").trim();
+const base = git("rev-parse", ref ?? git("merge-base", "HEAD", "origin/main").trim()).trim();
 const changed = (filter: string) =>
   git("diff", "--name-only", `--diff-filter=${filter}`, base, "--", ...(paths.length ? paths : ["."]))
     .split("\n")
