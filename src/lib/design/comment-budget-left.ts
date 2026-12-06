@@ -57,7 +57,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "instrumentation-client.ts": 2,
   "instrumentation.ts": 42,
   "lib": 11,
-  "lib/actions": 887,
+  "lib/actions": 886,
   "lib/activity": 83,
   "lib/agent": 549,
   "lib/ai-gateway": 1027,
