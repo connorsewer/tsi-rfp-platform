@@ -1,5 +1,6 @@
 import type BetterSqlite3 from "better-sqlite3";
 import { and, ne, sql, type SQL } from "drizzle-orm";
+import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { accounts, people, workflow_events } from "./schema";
 import type { Db } from "./db";
 import type { Tx } from "./tx";
@@ -22,19 +23,7 @@ export const KIND_TYPE: Record<ActorKind, "user" | "integration" | "system"> = {
 
 export const isAgentActor = (actor_id: string) => actor_id.startsWith("agent.");
 
-/**
- * The first part of Signet's own ids (`module.function`): every `src/lib` folder, plus the few that are not
- * one. A person's sign-in id never starts with one, so it can never be read as Signet's or an agent's.
- * `actor-kind.test.ts` holds this to the folders.
- */
-export const MODULE_PREFIXES: ReadonlySet<string> = new Set([
-  "actions", "activity", "agent", "ai-gateway", "ask-notes", "ask", "attached", "auth", "backup", "chain", "changes", "comments", "crm",
-  "decide", "deps", "design", "domain", "draft", "email", "evals", "evidence", "exhibits", "export", "extract", "facts", "feedback",
-  "format", "freshness", "go-no-go", "governance", "ingest", "insights", "intake", "keys", "library", "log", "media", "outcomes",
-  "people", "policy", "portals", "radar", "retention", "retrieve", "review", "rfp", "settings", "shell", "text", "time", "today",
-  "tour", "tsi", "write", "confidential", "forms", "measures", "proc", "walk", "scripts", "system", "former", "jobs", "response",
-]);
-export const startsWithModule = (actor_id: string) => MODULE_PREFIXES.has(actor_id.split(".")[0]) && actor_id.includes(".");
+export { MODULE_PREFIXES, startsWithModule } from "./actor-ids";
 
 /** Every id that is a person, read once for a page or a read, never once per row. */
 export function actorKinds(db: Db | Tx): ReadonlySet<string> {
@@ -105,7 +94,7 @@ export const notSignetsOwn = () => and(ne(workflow_events.actor_type, "system"),
  * Rows written before D-447 can carry another word; a reader uses this, never `actor_type`. `actor-kind.test.ts`
  * holds it to `kindOf` on every kind of id.
  */
-export const typeByRule = (actor_id: SQL | typeof workflow_events.actor_id = workflow_events.actor_id) =>
+export const typeByRule = (actor_id: SQL | AnySQLiteColumn = workflow_events.actor_id) =>
   sql<"user" | "integration" | "system">`(case
     when substr(${actor_id}, 1, 6) = 'agent.' then 'integration'
     when substr(${actor_id}, 1, 7) = 'former.' or ${actor_id} in (${sql.join([...LEGACY_PERSON_IDS].map((id) => sql`${id}`), sql`, `)})
@@ -113,6 +102,9 @@ export const typeByRule = (actor_id: SQL | typeof workflow_events.actor_id = wor
       or exists (select 1 from people where people.person_id = ${actor_id}) then 'user'
     when substr(${actor_id}, 1, 4) = 'crm.' then 'integration'
     else 'system' end)`;
+
+/** A row a person, an agent or the CRM wrote, by the rule: Signet's own rows (an import, a move by rule) left out. */
+export const notBySignet = (actor_id: SQL | AnySQLiteColumn) => ne(typeByRule(actor_id), "system");
 
 /**
  * With sign-in off every press is written as DEMO_ACTOR_ID. She is a person only when an account or People row
