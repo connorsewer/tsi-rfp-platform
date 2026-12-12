@@ -312,7 +312,7 @@ export async function decomposeRequirements(
           // D-561: a cell a person set or took off stays as they left it, whatever this read finds.
           const gains = !kept?.answer_slot && !!slot;
           // D-593: a cell a person set still takes the buyer's marks for its row from this read; the cell stays theirs.
-          const next = cellsByPerson.has(existing) ? kept?.answer_slot && withMarks(kept.answer_slot, marksForCell(sheets, kept.answer_slot.sheet, kept.answer_slot.cell)) : kept?.answer_slot || gains ? slot : undefined;
+          const next = cellsByPerson.has(existing) ? kept?.answer_slot && withMarks(kept.answer_slot, marksForCell(sheets, kept.answer_slot.sheet, kept.answer_slot.cell), item.checksum) : kept?.answer_slot || gains ? slot : undefined;
           if (next !== undefined && JSON.stringify(kept?.answer_slot ?? null) !== JSON.stringify(next)) db.update(requirements).set({ answer_slot: next }).where(eq(requirements.requirement_id, existing)).run();
         }
         for (const p of passage_ids) owner.set(p, existing);

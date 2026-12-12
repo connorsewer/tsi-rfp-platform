@@ -7,11 +7,7 @@ import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { project_milestones, rfp_opportunities, tasks } from "@/lib/domain/schema";
 
-/**
- * The reverse of each plan edit, for Undo this turn (`@/lib/actions/reverse`).
- * An edit that changed fields in place goes back by the same kind of event, before and after
- * swapped; a task added comes off as `task.removed`, and one removed goes back as `task.added`.
- */
+/** The reverse of each plan edit, for Undo this turn (`@/lib/actions/reverse`). */
 
 type Task = typeof tasks.$inferSelect;
 type Milestone = typeof project_milestones.$inferSelect;
@@ -22,12 +18,7 @@ const stays = (name: string): Reversal => ({ ok: false, why: `${name} has change
 const gone = (name: string): Reversal => ({ ok: false, why: `${name} is no longer on the plan, so there is nothing to put back.` });
 const unread = (name: string): Reversal => ({ ok: false, why: `The record does not say what ${name} was before, so it stays as it is now.` });
 
-/**
- * One field the event changed: the row's column, the metadata key holding what the event left, and
- * the key holding what was there before. An `optional` field is one the event changes only sometimes
- * (a due date moves its start date only when the start would land after it): both keys are absent
- * when it didn't.
- */
+/** An `optional` field is one the event changes only sometimes; both keys are absent when it did not. */
 type Field<R> = { column: keyof R & string; after: string; before: string; optional?: true };
 
 interface FieldReverse<R> {
@@ -35,7 +26,6 @@ interface FieldReverse<R> {
   set: (db: Db, id: string, values: Partial<R>) => void;
   related: "task" | "milestone";
   fields: Field<R>[];
-  /** Fields the reversing event carries beside the swapped ones, as the act's own event does. */
   keep?: (row: R) => Record<string, unknown>;
 }
 
@@ -47,10 +37,7 @@ const setMilestone = (db: Db, id: string, values: Partial<Milestone>) => void db
 const onTask = (fields: Field<Task>[], keep?: FieldReverse<Task>["keep"]): FieldReverse<Task> => ({ load: taskRow, set: setTask, related: "task", fields, keep });
 const onMilestone = (fields: Field<Milestone>[]): FieldReverse<Milestone> => ({ load: milestoneRow, set: setMilestone, related: "milestone", fields });
 
-/**
- * An edit that changed fields in place goes back by the same kind of event, with before and after
- * swapped: only when every field it changed still holds what it left.
- */
+/** Before and after swapped, only when every field it changed still holds what it left. */
 function fieldReverse<R extends { title: string }>(spec: FieldReverse<R>): Reverser {
   return (db, e, by) => {
     const m = meta(e);
@@ -83,7 +70,7 @@ function fieldReverse<R extends { title: string }>(spec: FieldReverse<R>): Rever
   };
 }
 
-/** A task Ask added comes off, while it is still exactly the row that went on. */
+/** Only while it is still exactly the row that went on. */
 const reverseAdded: Reverser = (db, e, by) => {
   const id = e.related_object_id ?? "";
   const row = taskRow(db, id);
@@ -104,7 +91,7 @@ const reverseAdded: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
-/** A task Ask took off goes back as it was, id and all, while its RFP is still on file and nothing took its place. */
+/** Id and all, while its RFP is on file and nothing took its place. */
 const reverseRemoved: Reverser = (db, e, by) => {
   const row = meta(e).row as Task | undefined;
   if (!row || row.task_id !== e.related_object_id) return unread(titled(e));
@@ -123,7 +110,6 @@ const reverseRemoved: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
-/** Each plan event Undo this turn can reverse, by type: what the seven plan acts Ask runs write. */
 export const PLAN_REVERSERS = {
   "task.owner_assigned": fieldReverse(onTask([{ column: "owner_id", after: "owner_id", before: "previous_owner_id" }], (t) => ({ owner_role: t.owner_role }))),
   "task.status_changed": fieldReverse(

@@ -7,7 +7,7 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import type { Db } from "@/lib/domain/db";
-import { currentResponse, writeVersion, type ResponseItem } from "@/lib/domain/latest-version";
+import { currentResponse, nextVersionNumber, writeVersion, type ResponseItem } from "@/lib/domain/latest-version";
 import { jobs, requirements, response_items, workflow_events } from "@/lib/domain/schema";
 import { draftingRefusal, draftedCheck } from "@/lib/draft/draft";
 import { turnPerson } from "@/lib/domain/charge";
@@ -425,7 +425,7 @@ export function copySameAnswer(
       .values({
         rfp_id: input.rfp_id,
         requirement_id: input.requirement_id,
-        version: (previous?.version ?? 0) + 1,
+        version: nextVersionNumber(db, input, previous?.version),
         response_text: from.response_text,
         // D-563: the linked question's words, and this question's own cells beside them, as a person left them.
         ...carriedFields(previous),

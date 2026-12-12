@@ -4,7 +4,7 @@ import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import type { DraftingSpeed, Via } from "@/lib/domain/enums";
-import { currentResponse } from "@/lib/domain/latest-version";
+import { currentResponse, nextVersionNumber } from "@/lib/domain/latest-version";
 import { proposed_changes, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { isJobLive } from "@/lib/extract/jobs";
@@ -77,8 +77,8 @@ export async function draftPreview(db: Db, i: { rfp_id: string; requirement_id: 
   const each = await estimatedDraftCostUsd(db, i.rfp_id);
   const cost = each ? usdFine(each) : null;
   return {
-    says: `${a ? `Draft version ${a.version + 1} of ${named(q)}` : `Draft ${named(q)}`} from the library${cost ? `, about ${cost}` : ""}, charged to you`,
-    shows: { question: named(q), version: (a?.version ?? 0) + 1, replaces: a ? a.version : null, cost },
+    says: `${a ? `Draft version ${nextVersionNumber(db, a, a.version)} of ${named(q)}` : `Draft ${named(q)}`} from the library${cost ? `, about ${cost}` : ""}, charged to you`,
+    shows: { question: named(q), version: nextVersionNumber(db, q, a?.version), replaces: a ? a.version : null, cost },
     versions: answerVersion(q, a),
   };
 }
@@ -138,8 +138,8 @@ export function restorePreview(db: Db, i: { rfp_id: string; requirement_id: stri
   if (!older) return nope(`Version ${from.from_version} of ${named(q)} is gone.`);
   if (older.response_text === newest.response_text) return nope(`Version ${newest.version} of ${named(q)} already has version ${from.from_version}'s words.`);
   return {
-    says: `Bring back version ${from.from_version}'s words for ${named(q)}, as version ${newest.version + 1}`,
-    shows: { question: named(q), from_version: from.from_version, version: newest.version + 1 },
+    says: `Bring back version ${from.from_version}'s words for ${named(q)}, as version ${nextVersionNumber(db, newest, newest.version)}`,
+    shows: { question: named(q), from_version: from.from_version, version: nextVersionNumber(db, newest, newest.version) },
     versions: answerVersion(q, newest),
   };
 }
@@ -157,8 +157,8 @@ export function copyPreview(db: Db, i: { rfp_id: string; requirement_id: string 
   if (a && a.response_text.trim() === from.response_text.trim()) return nope("This answer already says the same.");
   const primary = questionOf(db, i.rfp_id, g.primary_id);
   return {
-    says: `Use ${primary ? named(primary) : "the linked question"}'s answer as version ${(a?.version ?? 0) + 1} of ${named(q)}`,
-    shows: { question: named(q), from: primary ? named(primary) : null, from_version: from.version, version: (a?.version ?? 0) + 1 },
+    says: `Use ${primary ? named(primary) : "the linked question"}'s answer as version ${nextVersionNumber(db, q, a?.version)} of ${named(q)}`,
+    shows: { question: named(q), from: primary ? named(primary) : null, from_version: from.version, version: nextVersionNumber(db, q, a?.version) },
     versions: { ...answerVersion(q, a), [`response_items:${from.response_item_id}`]: from.version },
   };
 }
