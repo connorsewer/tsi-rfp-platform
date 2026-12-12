@@ -74,7 +74,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/crm": 324,
   "lib/decide": 275,
   "lib/deps": 19,
-  "lib/design": 187,
+  "lib/design": 189, // D-617: the reasons beside the raised numbers below
   "lib/domain": 1157,
   "lib/draft": 1154,
   "lib/email": 49,
@@ -107,7 +107,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/response": 228,
   "lib/retention": 34,
   "lib/retrieve": 1046,
-  "lib/review": 1543,
+  "lib/review": 1544, // D-613: notes on the new invariant
   "lib/rfp": 1427,
   "lib/settings": 41,
   "lib/shell": 842,
