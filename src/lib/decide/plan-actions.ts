@@ -19,21 +19,16 @@ import { tagConfirmJob, unconfirmTierAndPlan } from "./unconfirm";
 import { addTask, editMilestone, editTask, removeTask, setMilestoneStatus } from "./plan-edits";
 import * as P from "./plan-previews";
 
-/**
- * Plan & assign, defined once (the tracer bullet). The page's buttons serve these
- * through `serverAction` in `app/rfps/[rfp_id]/plan/actions.ts`; Ask and outside agents will run the
- * same definitions. Each act that touches an RFP refuses a closed one before it runs.
- */
+/** Plan & assign acts. Each act that touches an RFP refuses a closed one before it runs. */
 type Said = { ok: boolean; message: string };
 
-// What each field is, and where its id is found: the words Ask's tools carry.
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 const task_id = z.string().min(1).describe("The task's id, from the RFP's Plan & assign page.");
 const milestone_id = z.string().min(1).describe("The milestone's id, from the RFP's Plan & assign page.");
 const day = (what: string) => z.string().describe(`${what}, as YYYY-MM-DD.`);
 
 export const PLAN_ACTIONS = {
-  /** D-067: the plan runs as a background job; the stage bar carries its progress. */
+  /** D-067: a background job; the stage bar carries its progress. */
   plan_draw: defineAction({
     name: "plan_draw",
     title: "Draft the plan",
@@ -50,7 +45,7 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /** D-150: "Sort these forms". One fast read while the person waits; a failure leaves them unsorted. */
+  /** D-150: one fast read; a failure leaves the forms unsorted. */
   plan_sort_forms: defineAction({
     name: "plan_sort_forms",
     title: "Sort the forms",
@@ -67,7 +62,7 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /** D-167: a writer moves one between Forms and Exhibits; no later read moves it back. */
+  /** D-167: no later read moves it back. */
   plan_move_form: defineAction({
     name: "plan_move_form",
     title: "Move a form",
@@ -81,7 +76,7 @@ export const PLAN_ACTIONS = {
     run: (i, { db, principal }): Said => setFormKind(db, { ...i, actor_id: principal.actor_id }),
   }),
 
-  /** D-250, D-419: whether an exhibit goes to the buyer as a separate file or inside the Word file. */
+  /** D-250, D-419: a separate file or inside the Word file. */
   exhibit_place_set: defineAction({
     name: "exhibit_place_set",
     title: "Set where an exhibit goes out",
@@ -98,7 +93,7 @@ export const PLAN_ACTIONS = {
     run: (i, { db, principal }): Said => setExhibitPlace(db, principal, i),
   }),
 
-  /** D-210: a writer corrects a form's name, when it is due, or its case; no later sort changes it back. */
+  /** D-210: no later sort changes it back. */
   plan_edit_form: defineAction({
     name: "plan_edit_form",
     title: "Correct a form",
@@ -117,7 +112,7 @@ export const PLAN_ACTIONS = {
     run: (i, { db, principal }): Said => editForm(db, { ...i, actor_id: principal.actor_id }),
   }),
 
-  /** D-210: a row the sort folded into another as a repeat goes back on the list as its own row. */
+  /** D-210 */
   plan_unmerge_form: defineAction({
     name: "plan_unmerge_form",
     title: "Separate a form from a repeat",
@@ -130,13 +125,7 @@ export const PLAN_ACTIONS = {
     run: (i, { db, principal }): Said => unmergeForm(db, { ...i, actor_id: principal.actor_id }),
   }),
 
-  /**
-   * "Confirm tier and plan", one act. The tier is recorded (an override with its
-   * reason) and the plan approved together; a tier the plan wasn't drafted for is recorded and
-   * the plan redrawn for it, to be confirmed when it's back. A tier override is on the always-human
-   * list (AGENTS.md rule 12), so this is a confirm act: on Ask's card the tier and the reasons are the
-   * person's, asked as the page's form asks them.
-   */
+  /** A tier override is always-human (AGENTS.md rule 12), so this is a confirm act. */
   plan_confirm: defineAction({
     name: "plan_confirm",
     title: "Confirm tier and plan",
@@ -149,7 +138,6 @@ export const PLAN_ACTIONS = {
     input: z.object({ rfp_id, tier: z.enum(SUPPORT_TIER, { error: "Choose a tier." }), override_reason: z.string(), kickoff_waiver_reason: z.string() }),
     person: [
       { name: "tier", label: "Support tier", kind: "choice", required: true, options: SUPPORT_TIER.map((t) => ({ value: t, label: label(t), hint: TIER_SUMMARY[t] })) },
-      // A tier other than the suggestion is an override, recorded with its reason (rule 12).
       { name: "override_reason", label: "Why this differs from the suggestion", kind: "words", when: { field: "tier", differs: true } },
       { name: "kickoff_waiver_reason", label: "Why there was no kick-off", kind: "line" },
     ],
@@ -161,7 +149,7 @@ export const PLAN_ACTIONS = {
           tier: i.tier,
           confirmed_by: principal.actor_id,
           override_reason: i.override_reason,
-          // D-066: the waiver reason is optional. With kick-off answers recorded there is no waiver.
+          // D-066: the waiver reason is optional.
           kickoff_waiver_reason: i.kickoff_waiver_reason.trim() || undefined,
           correlation_id: `decide-${i.rfp_id}-${Date.now()}`,
         });
@@ -172,7 +160,7 @@ export const PLAN_ACTIONS = {
           if (redraw.ok) tagConfirmJob(db, redraw.job_id, result.confirmed_event_id);
           return { ok: true, message: `${recorded}. ${redraw.ok ? "The plan is being redrawn for it; confirm it here when it is back." : redraw.message}` };
         }
-        // D-506: first drafts start now if they are not already going, each checked as it lands.
+        // D-506: first drafts start now if not already going.
         const auto = await startFirstDrafts(db, gateway, i.rfp_id, "plan").catch(() => null);
         if (auto?.started) tagConfirmJob(db, auto.job_id, result.confirmed_event_id);
         const drafts = auto?.started ? ` ${firstDraftsLine(auto)}` : drafterLive(latestDraftingJob(db, i.rfp_id)) ? " Drafting is already underway." : "";
@@ -184,10 +172,7 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /**
-   * D-558. Undo of Confirm tier and plan, the way back for plan_confirm (like Reopen for Close). It puts back the
-   * state, the next action and the tier the confirm found; drafts, the kick-off record and plan edits stay.
-   */
+  /** D-558. Puts back what plan_confirm found; drafts, the kick-off record and plan edits stay. */
   plan_unconfirm: defineAction({
     name: "plan_unconfirm",
     title: "Undo Confirm tier and plan",
@@ -208,10 +193,7 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /**
-   * D-220. The tier on its own, once the plan is past confirming: it stays editable until the package goes out.
-   * Picking a tier is the person's, and one other than the suggestion is an override (rule 12), so this is a confirm act.
-   */
+  /** D-220. A confirm act: one tier other than the suggestion is an override (rule 12). */
   plan_set_tier: defineAction({
     name: "plan_set_tier",
     title: "Set the support tier",
@@ -236,7 +218,7 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /** Answers come by question id, with the questions the form showed (D-113). */
+  /** D-113 */
   plan_save_kickoff_answers: defineAction({
     name: "plan_save_kickoff_answers",
     title: "Save the kick-off answers",
@@ -254,10 +236,7 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /**
-   * D-113. A super admin changes the kick-off questions every plan asks. Answers already
-   * recorded keep their question (kickoff.ts), so nothing moves between questions.
-   */
+  /** D-113. Answers already recorded keep their question (kickoff.ts). */
   plan_set_kickoff_questions: defineAction({
     name: "plan_set_kickoff_questions",
     title: "Change the kick-off questions",
@@ -268,7 +247,6 @@ export const PLAN_ACTIONS = {
     input: z.object({ questions: z.array(z.object({ id: z.string().nullable(), text: z.string() })) }),
     preview: (i, { db }) => P.kickoffQuestionsPreview(db, i),
     lasting: "Every plan asks the new questions from now on; answers already saved keep their own question's words.",
-    // Every RFP's plan asks these questions.
     refresh: () => ["/rfps"],
     run: (i, { db, principal }): Said => {
       const result = setKickoffQuestions(db, { questions: i.questions, actor_id: principal.actor_id });
@@ -309,7 +287,6 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /** A person adds a task the model didn't plan. */
   plan_add_task: defineAction({
     name: "plan_add_task",
     title: "Add a task",
@@ -326,7 +303,6 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /** A new name, a new due date, or both, saved in place on the row. */
   plan_edit_task: defineAction({
     name: "plan_edit_task",
     title: "Edit a task",
@@ -360,7 +336,6 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /** A milestone renamed or re-dated in place on the timeline. */
   plan_edit_milestone: defineAction({
     name: "plan_edit_milestone",
     title: "Edit a milestone",

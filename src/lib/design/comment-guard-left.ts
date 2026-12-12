@@ -294,7 +294,7 @@ export const WORDS_LEFT: Record<string, number> = {
   "src/lib/decide/days-left-agree.test.ts:name": 1,
   "src/lib/decide/decide.test.ts:name": 45,
   "src/lib/decide/decision-actions.test.ts:name": 70,
-  "src/lib/decide/decision-record.ts:name": 4,
+  "src/lib/decide/decision-record.ts:name": 3,
   "src/lib/decide/go-no-go.test.ts:name": 8,
   "src/lib/decide/kickoff.test.ts:name": 29,
   "src/lib/decide/plan-actions.test.ts:name": 42,

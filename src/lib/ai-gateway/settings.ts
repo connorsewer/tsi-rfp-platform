@@ -45,8 +45,6 @@ const KEYS = {
  *   are 0.05x ($0.10), fetched 2026-10-12.
  *   Haiku 5.5 (fetched 2026-10-12) is priced by prompt length: $0.10 / $0.50 up to 100,000 input tokens, five
  *   times that above it.
- *   Fable 5.2 costs $8 / $40, cache reads 0.025x ($0.20), 5-minute writes $10: cheaper than
- *   Fable 5.1. Picker only.
  * OpenAI: https://developers.openai.com/api/docs/pricing (standard tier), fetched 2026-09-22.
  *   GPT-6 Luna ($0.10 / $0.50) is the fast tier and GPT-6 Sol ($2 / $10) the reasoning tier (D-015).
  *   GPT-6 Astra is retired from this app; its old ai_runs rows keep the cost they recorded.
@@ -54,11 +52,7 @@ const KEYS = {
  *   tier stays on GPT-6 Sol until a person switches it. There is no GPT-6.1 Luna on our key yet.
  *   GPT-6.1 Terra ($1 / $5, cached input $0.05, fetched 2026-11-02) sits between Luna and Sol, at half Sol's
  *   price. Picker only.
- *   GPT-6.2 Sol ($2 / $10, cached input $0.10) and GPT-6.2 Astra ($8 / $40, cached $0.40).
- *   GPT-6.3 Astra keeps GPT-6.2 Astra's prices. Picker only.
- *   Prompts over 272,000 tokens cost more; no Signet prompt is that long. Picker only.
- *   GPT-5 nano is shut down (OpenAI now answers model_not_found) and left the picker; its old ai_runs
- *   rows keep the cost they recorded.
+ *   Fable 5.2, GPT-6.2 Sol, GPT-6.2 Astra and GPT-6.3 Astra are picker only. GPT-5 nano is shut down and left the picker.
  * Azure deployment names are per account and Google has no seed, so both take a typed model id.
  */
 export interface CatalogModel extends PriceEntry {
