@@ -52,7 +52,8 @@ const KEYS = {
  *   tier stays on GPT-6 Sol until a person switches it. There is no GPT-6.1 Luna on our key yet.
  *   GPT-6.1 Terra ($1 / $5, cached input $0.05, fetched 2026-11-02) sits between Luna and Sol, at half Sol's
  *   price. Picker only.
- *   GPT-5 nano shuts down 2026-12-11 (OpenAI deprecations page, replacement GPT-5.6 Luna); no tier names it.
+ *   GPT-5 nano shut down 2026-12-11 (OpenAI now answers model_not_found) and left the picker; its old ai_runs
+ *   rows keep the cost they recorded.
  * Azure deployment names are per account and Google has no seed, so both take a typed model id.
  */
 export interface CatalogModel extends PriceEntry {
@@ -82,7 +83,6 @@ export const MODEL_CATALOG: Record<AiProvider, CatalogModel[]> = {
     { model_id: "gpt-6-sol", label: "GPT-6 Sol", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 2.5 },
     { model_id: "gpt-6.1-sol", label: "GPT-6.1 Sol", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 2.5 },
     { model_id: "gpt-6.1-terra", label: "GPT-6.1 Terra", input_per_million_usd: 1, output_per_million_usd: 5, cache_read_per_million_usd: 0.05, cache_write_per_million_usd: 1.25 },
-    { model_id: "gpt-5-nano", label: "GPT-5 nano", input_per_million_usd: 0.05, output_per_million_usd: 0.4 },
   ],
   azure: [],
   google: [],
