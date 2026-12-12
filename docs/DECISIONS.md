@@ -3951,7 +3951,7 @@ Nikki (via Connor, 11-30): the gates report showed categories that were not the 
 - **Facts registry.** The registry's value (Library › Facts) still wins over a figure in a writer's word, an answer or a library entry, as D-589 set it.
 - **Records.** RFP delete removes the rows with the RFP; erasure rewrites who said, who took back, and any name in the words.
 - **Amends D-420:** a writer's own word is a source for their rewrite. An agent's or a routine's is not, and a blocked claim is never proposed.
-- Migration 0124 (`writer_words`). The manual and the drafter changed, so Ask replays and drafting evals were recorded again. Evals S2-183, S2-184 and R-347.
+- Migration 0126 (`writer_words`). The manual and the drafter changed, so Ask replays and drafting evals were recorded again. Evals S2-183, S2-184 and R-347.
 
 ## D-592 · 2026-12-02 · A form table's labels are one question each, with the cell beside them
 - **Why.** Joana (2 Dec, CommonSpirit, Vendor Questions_Nov.26.xlsx): the vendor profile table on "Vendor Info & Instructions" puts two label and answer pairs on each row (label in A, answer in B, label in C, answer in D). Signet read each row as one question joining both labels, and gave it the cell in the same row of the other sheet ("Vendor Questions & Answers" D12 to D15). Her filled B12:B15 and D12:D15 came back as "Typed outside the answers".
