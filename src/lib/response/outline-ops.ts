@@ -338,11 +338,7 @@ function run(db: Db, principal: Principal, rfp_id: string, ops: OutlineOp[]): Ou
   return { ok: true, message: `The outline took ${count(ops.length, "change")}.${fromRows ? " It is stored now, starting from the RFP's rows." : ""}`, ids: Object.fromEntries(keys) };
 }
 
-/**
- * D-613. Whether an item this Undo brings back has lost its place since: another live answer now holds its question
- * (it would print twice), or another item now stands at its position under the same parent (two items in one place).
- * The step's own items are left out; they all move back together.
- */
+/** D-613: true when another live item now holds a question or a place this Undo would bring back. */
 function takenSince(db: Db, rfp_id: string, entries: ReadonlyArray<Entry<ItemSnap>>): boolean {
   const back = entries.flatMap((x) => (x.before && !x.before.removed_at ? [x.before] : []));
   if (!back.length) return false;
