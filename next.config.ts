@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
   // CI runs `npm run typecheck` on the same tree just before it builds and sets CI_TYPECHECKED, so the
   // build doesn't type-check a second time (D-237). Every other build, Railway's included, still does.
   typescript: { ignoreBuildErrors: process.env.CI_TYPECHECKED === "1" },
+  // exceljs is loaded from node_modules at run time, not bundled: its unzipper names an optional
+  // S3 client that the bundler would otherwise try to resolve.
+  serverExternalPackages: ["exceljs"],
   experimental: {
     serverActions: { bodySizeLimit: `${UPLOAD_LIMIT_MB}mb` },
     proxyClientMaxBodySize: `${UPLOAD_LIMIT_MB}mb`,
