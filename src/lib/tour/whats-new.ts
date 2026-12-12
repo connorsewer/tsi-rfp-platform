@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-12-04", place: "Library", text: "A document's history now lists every change to its status: replaced by a newer copy, by a person or by the folder import, and current again.", topic: "library-review", ...writers },
   { date: "2026-12-04", place: "Outcome", text: "An outcome recorded on an RFP that TSI did not pursue is kept, and the RFP stays closed as not pursued. Before, a won or lost outcome changed it to won or lost.", topic: "close-rfp", ...writers },
   { date: "2026-12-04", place: "Draft", text: "When Undo takes back an answer's newest version, the next version takes a new number. A version number always means the same words, so a comment or a history line about version 3 never points at other words.", topic: "revise", ...writers },
   { date: "2026-12-04", place: "Library", text: "When an approved answer is rewritten, only the new version counts. The old approval no longer counts a Library entry as sent in that bid, and From RFPs no longer says the bid has an approved answer waiting.", topic: "library-from-rfps", ...writers },
