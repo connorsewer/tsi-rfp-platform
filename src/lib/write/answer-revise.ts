@@ -31,10 +31,7 @@ import { askWords, mayGiveWord, recordWord, settleWords } from "./writer-word";
  * already waits, when it has no words yet, and when the drafter's rewrite reads the same, declines,
  * or would add a claim TSI can't make (D-086): Ask never proposes one, so no review has to catch it.
  *
- * D-591: what a writer says TSI does is a source for their rewrite. Their own messages since Ask last rewrote this
- * question are recorded as their word (write/writer-word.ts), frozen with the answer's sources, and kept only when
- * the new words cite it; the review shows whose word each cited sentence rests on. A claim TSI can't make is still
- * never proposed, whoever says it. This amends D-420.
+ * D-591 (amends D-420): the writer's own messages are a source the rewrite may cite (write/writer-word.ts).
  *
  * A conversation that read text from outside TSI (marked) can carry that text into the note. Then
  * the note loses any planted line, as a buyer's text does, says what the conversation read, and the
@@ -117,7 +114,6 @@ export async function reviseAnswer(db: Db, principal: Principal, input: ReviseIn
     !input.carried_words && mayGiveWord(principal)
       ? recordWord(db, { rfp_id: input.rfp_id, requirement_id: input.requirement_id, actor_id: principal.actor_id, words: principal.turn_id ? askWords(db, principal.turn_id, input.requirement_id) : input.note, via: principal.turn_id ? "ask" : "page", marked: !!principal.marked })
       : null;
-  // Whatever way this ends, a word recorded here stays only if the rewrite that waits cites it.
   const kept: Kept = { cited: [], change_id: null };
   try {
     return await proposeRewrite(db, principal, { input, label, current, waiting, asked, entries: entries?.ok ? entries.items.map((i) => i.content_item_id) : [], words: [...(recorded ? [recorded] : []), ...carried], kept }, draft);

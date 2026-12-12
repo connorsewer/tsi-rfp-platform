@@ -2708,13 +2708,7 @@ export const held_matches = sqliteTable(
   (t) => [primaryKey({ columns: [t.name, t.key] }), index("held_matches_put_idx").on(t.name, t.put_at)],
 );
 
-/**
- * D-591. What a writer told Signet TSI does, will do or is, in their own words, for one question: the person's
- * own messages in Ask, or what they typed into Revise on Answers, never a model's wording. A rewrite cites it as
- * a source outside the library (retrieve/writer-words.ts). The words never change, so a frozen copy stays true.
- * Whether it still counts is read from its rewrite and the answer, never stored twice: it waits while its rewrite
- * waits, ends if that rewrite is rejected, and joins later drafts while the question's answer cites it.
- */
+/** D-591. A writer's own words for one question, cited as a source outside the library (retrieve/writer-words.ts). */
 export const writer_words = sqliteTable(
   "writer_words",
   {
@@ -2723,14 +2717,11 @@ export const writer_words = sqliteTable(
       .notNull()
       .references(() => rfp_opportunities.rfp_id),
     requirement_id: text().notNull(),
-    /** The person who said it. */
     actor_id: text().notNull(),
     words: text().notNull(),
     via: text({ enum: ["ask", "page"] }).notNull(),
-    /** The rewrite that cites it. */
     proposed_change_id: text(),
     created_at: now().notNull(),
-    /** The writer took it back (Undo puts it back). */
     taken_back_at: text(),
     taken_back_by: text(),
   },

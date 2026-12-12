@@ -6,22 +6,12 @@ import { ask_parts, ask_turns, response_items, writer_words } from "@/lib/domain
 import { clip } from "@/lib/text/clip";
 import { writerWordId, writerWordRowId, WRITER_WORD_PREFIX } from "@/lib/retrieve/writer-words";
 
-/**
- * D-591. A writer's word is written only from what a person typed, never from a model's wording: in Ask, the
- * person's own messages, read here from the conversation; on Answers, the note they typed into Revise. It is
- * recorded before the drafter runs, so the frozen set can hold it, and kept only when the new words cite it:
- * every other way out deletes it, so a word stands only beside an answer that uses it.
- */
+/** D-591. A writer's word is recorded only from what a person typed, and kept only when the new words cite it. */
 
-/** How much of what a person said one word keeps. */
 export const WORD_CHARS = 1500;
-/** How many of the person's messages back one word reaches, at most. */
 const TURNS_BACK = 4;
 
-/**
- * Only a person, writer and up, speaking for themselves in Signet gives a word: never an agent's key, a routine
- * or a job, whose words are not a person's.
- */
+/** Only a person, writer and up, speaking for themselves (never an agent's key or a job), gives a word. */
 export const mayGiveWord = (p: Principal): boolean => p.role !== "viewer" && !p.on_behalf_of && (p.via === "ask" || p.via === "button");
 
 const textOf = (parts: Array<{ part: unknown }>) =>
@@ -38,10 +28,7 @@ const revised = (parts: Array<{ part: unknown }>, requirement_id: string) =>
     return part.type === "tool-answer_revise" && part.input?.requirement_id === requirement_id;
   });
 
-/**
- * The person's own messages in this conversation since Ask last rewrote this question, oldest first, ending with
- * the message of `turn_id`: so "yes" on its own still carries what they said a turn before.
- */
+/** The person's own messages since Ask last rewrote this question, oldest first, so a bare "yes" carries what came before. */
 export function askWords(db: Db, turn_id: string, requirement_id: string): string {
   const turn = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get();
   if (!turn) return "";
@@ -51,7 +38,6 @@ export function askWords(db: Db, turn_id: string, requirement_id: string): strin
     .where(and(eq(ask_turns.conversation_id, turn.conversation_id), lte(ask_turns.ordinal, turn.ordinal)))
     .orderBy(asc(ask_turns.ordinal))
     .all();
-  // A message the person edited away, replaced by a later turn, is not what they said.
   const replaced = new Set(all.map((t) => t.replaces).filter(Boolean));
   const turns = all.filter((t) => !replaced.has(t.id)).slice(-TURNS_BACK);
   const parts = db
@@ -63,7 +49,6 @@ export function askWords(db: Db, turn_id: string, requirement_id: string): strin
   const said: string[] = [];
   for (const t of [...turns].reverse()) {
     const own = parts.filter((p) => p.turn === t.id);
-    // An earlier rewrite of this question already took what came before it.
     if (t.id !== turn_id && revised(own.filter((p) => p.role === "assistant"), requirement_id)) break;
     // Only the person's own messages: a shared conversation may hold someone else's.
     if (t.actor !== turn.actor_id) continue;
@@ -82,11 +67,7 @@ export function recordWord(db: Db, input: { rfp_id: string; requirement_id: stri
   return writerWordId(row.writer_word_id);
 }
 
-/**
- * After the drafter: a word the new words cite stays, tied to the rewrite that waits (or to none, when the words
- * became a version on the page). A word they do not cite, or a draft that proposed nothing, deletes the word it
- * recorded. A word recorded earlier, carried by a redo, is only tied to the new rewrite.
- */
+/** After the drafter: keep a cited word tied to its rewrite; delete one recorded here and not cited. */
 export function settleWords(db: Db, input: { recorded: string | null; carried: readonly string[]; cited: readonly string[]; proposed_change_id: string | null }): void {
   const cited = new Set(input.cited.filter((id) => id.startsWith(WRITER_WORD_PREFIX)));
   for (const id of [...(input.recorded ? [input.recorded] : []), ...input.carried]) {
@@ -98,7 +79,6 @@ export function settleWords(db: Db, input: { recorded: string | null; carried: r
   }
 }
 
-/** Whether any version of its question's answer cites the word, so its row is the record behind those words. */
 function citedByAnswer(db: Db, id: string): boolean {
   const row = db.select({ q: writer_words.requirement_id }).from(writer_words).where(eq(writer_words.writer_word_id, writerWordRowId(id))).get();
   if (!row) return false;

@@ -9,15 +9,7 @@ import { actorName } from "@/lib/shell/people";
 import { teamZone } from "@/lib/time/zone";
 import type { SearchHit } from "./search";
 
-/**
- * D-591. A writer's word: what a writer told Signet TSI does, will do or is, for one question, in their own
- * words. A rewrite may cite it as a source outside the library, so the answer says what the writer asked and
- * the review shows whose word it is. It is never a library entry and never reviewed trust.
- *
- * Its id in a snapshot is `writer_word_<writer_word_id>`: no colon, so evidence refs keep their shape.
- * The words never change, so the hash is of the words alone and a frozen copy stays true; the name is only
- * the title, read now.
- */
+/** D-591. A writer's word for one question, cited as a source outside the library by id `writer_word_<id>`. */
 
 export const WRITER_WORD_PREFIX = "writer_word_";
 export const WRITER_WORD_ORIGIN = "writer_word";
@@ -33,7 +25,6 @@ export interface WriterWord {
   id: string;
   row: Row;
   title: string;
-  /** What the drafter and the checks read. */
   body: string;
   hash: string;
   by: string;
@@ -66,11 +57,7 @@ export function writerWord(db: Db, id: string): WriterWord | null {
   return row ? toWord(db, row) : null;
 }
 
-/**
- * The words for this question that a later draft carries: not taken back, and cited by the question's
- * answer as it stands now. A rewrite that was rejected, or an accept that was undone, leaves the answer
- * not citing them, so they drop out with no flag to keep in step.
- */
+/** Words a later draft carries: not taken back, and cited by the answer as it stands. */
 export function writerWordSources(db: Db, input: { rfp_id: string; requirement_id: string }): SearchHit[] {
   const cited = new Set(currentResponse(db, input.requirement_id)?.source_content_item_ids ?? []);
   if (![...cited].some((id) => id.startsWith(WRITER_WORD_PREFIX))) return [];
@@ -85,7 +72,6 @@ export function writerWordSources(db: Db, input: { rfp_id: string; requirement_i
     .map((r) => writerWordHit(toWord(db, r)));
 }
 
-/** A word as a retrieval hit, for the top of a frozen set. */
 export const writerWordHit = (w: WriterWord): SearchHit => ({
   content_item_id: w.id,
   title: w.title,

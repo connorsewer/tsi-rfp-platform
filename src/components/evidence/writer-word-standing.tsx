@@ -10,10 +10,7 @@ import { cn } from "@/lib/utils";
 import { useCanWrite } from "@/components/shell/who-can";
 import { clearEvidenceCache } from "./evidence-cache";
 
-/**
- * D-591. Under a writer's words in an answer's evidence: Take back, or Put back once taken back. The toast's Undo
- * runs the other, so either is one press away from where it was.
- */
+/** D-591. Take back, or Put back, under a writer's words; the toast's Undo runs the other. */
 export function WriterWordStanding({ rfpId, wordId, takenBack }: { rfpId: string; wordId: string; takenBack: boolean }) {
   const [pending, start] = useTransition();
   const router = useRouter();

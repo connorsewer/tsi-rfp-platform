@@ -35,7 +35,6 @@ export interface ContentRetrievalAndResponseDraftInput {
     restricted?: string;
     /** The source names a TSI company other than the bidder (rfp/entity.ts). */
     names_other_company?: string;
-    /** D-591: the source is what a TSI writer said for this question, not a library entry. */
     writer_word?: true;
   }>;
   bidder?: string;

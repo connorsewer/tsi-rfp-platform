@@ -5,34 +5,23 @@ import { EXPERT_REPLY_ORIGIN, EXPERT_REPLY_PREFIX, expertReply, expertReplySourc
 import { WRITER_WORD_ORIGIN, WRITER_WORD_PREFIX, writerWord, writerWordRowId, writerWordSources } from "./writer-words";
 import type { SearchHit } from "./search";
 
-/**
- * Sources a draft may cite that are not library entries: an expert's recorded reply (D-114), a writer's
- * word (D-591), and any later kind. Each is frozen into a snapshot by an id with its kind's prefix (no colon, so
- * evidence refs keep their shape), read now through `outsideSource`, and never a library entry.
- * Snapshot loading, the trust check, the evidence panel and the drafter read every kind through
- * this one door.
- */
+/** Non-library sources a draft may cite (expert replies D-114, writer words D-591), read through one door. */
 
 export interface OutsideSource {
   id: string;
   title: string;
-  /** What the drafter and the checks read. */
   body: string;
   hash: string;
   rfp_id: string;
   requirement_id: string | null;
-  /** For the evidence panel, in a library entry's shape. */
   content_type: string;
   origin: string;
   origin_ref: string;
-  /** Who said it, shown as the panel's owner. */
   by: string | null;
-  /** The panel's words: the tag over the title, and the label beside who said it. */
   tag: string;
   by_label: string;
   /** Why it no longer counts for later drafts, in words, or null while it does. */
   taken_back: string | null;
-  /** The trust check's line for an answer that cites it. */
   trust_detail: string;
 }
 
@@ -44,9 +33,7 @@ interface Kind {
   load: (db: Db, id: string) => OutsideSource | null;
   /** The ones for this question on this RFP that go to the top of a first draft's frozen set. */
   hits: (db: Db, input: { rfp_id: string; requirement_id: string }) => SearchHit[];
-  /** What a source reference to one names, from its id alone. */
   object: (id: string) => { type: CitedObjectType; id: string };
-  /** The RFP it belongs to, even when it can no longer be read. */
   rfpOf: (db: Db, id: string) => string | null;
   /** What the panel and the trust check say when it can no longer be read. */
   gone: { title: string; panel: string; trust: string };
@@ -133,7 +120,6 @@ export function sourceObjectFor(id: string): { source_object_type: CitedObjectTy
 
 export const outsideSourceRfp = (db: Db, id: string): string | null => kindOf(id)?.rfpOf(db, id) ?? null;
 
-/** The words for one that can no longer be read. */
 export const outsideSourceGone = (id: string) => kindOf(id)?.gone ?? null;
 
 /** An id of the same kind that no row carries, so a hidden one reads exactly as a missing one. */

@@ -31,10 +31,7 @@ export const REDRAFT_KEPT = "Redraft untouched answers wrote no new draft here, 
 /** The reason one brought back carries. */
 export const REDRAFT_BACK = "Undo of Redraft untouched answers brought this version back.";
 
-/**
- * The first drafter under D-595's rule. A later prompt change that keeps the rule (a minor version, such as D-591's
- * writer words) makes no draft worth paying for again, so "older" is measured against this, not the task's version now.
- */
+/** D-595's first drafter: a later minor prompt change redrafts nothing. */
 export const RULE_DRAFTER = "2.0.0";
 
 /** Whether a drafter version came before D-595's rule, as numbers: "1.14.0" is older than "2.0.0". */

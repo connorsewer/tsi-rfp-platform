@@ -11,11 +11,7 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import { writer_words } from "@/lib/domain/schema";
 import { writerWord, writerWordRowId, WRITER_WORD_PREFIX } from "@/lib/retrieve/writer-words";
 
-/**
- * D-591. A writer takes back words given as a source: the answer that cites them keeps its words, its review says
- * they were taken back, and no later draft of the question draws on them. Put back undoes it. Anyone who edits may
- * do either, as anyone may edit an answer; the record names who did. Each is the other's Undo.
- */
+/** D-591. Take back or put back a writer's words; each is the other's Undo, and anyone who edits may do either. */
 
 export const WORD_TAKEN_BACK = "writer_word.taken_back" as const;
 export const WORD_PUT_BACK = "writer_word.put_back" as const;
@@ -27,7 +23,6 @@ type Taken = { taken_back_at: string | null; taken_back_by: string | null };
 const snapshotId = (id: string) => (id.startsWith(WRITER_WORD_PREFIX) ? id : `${WRITER_WORD_PREFIX}${id}`);
 const rowOf = (db: Db, id: string): Row | undefined => db.select().from(writer_words).where(eq(writer_words.writer_word_id, writerWordRowId(snapshotId(id)))).get();
 
-/** Why the words can't be set so, or null. */
 function cannot(row: Row | undefined, input: { rfp_id: string; taken_back: boolean }): string | null {
   if (!row || row.rfp_id !== input.rfp_id) return "Those words are not on this RFP.";
   if (input.taken_back && row.taken_back_at) return "Those words were already taken back.";
@@ -35,7 +30,6 @@ function cannot(row: Row | undefined, input: { rfp_id: string; taken_back: boole
   return null;
 }
 
-/** Takes the words back or puts them back, and records which. */
 function set(
   db: Db,
   principal: Pick<Principal, "actor_id" | "correlation_id" | "via">,
