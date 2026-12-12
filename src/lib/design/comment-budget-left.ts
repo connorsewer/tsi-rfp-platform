@@ -98,7 +98,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/measures": 58,
   "lib/media": 60,
   "lib/outcomes": 220,
-  "lib/people": 333,
+  "lib/people": 338,
   "lib/policy": 61,
   "lib/portals": 171,
   "lib/proc": 20,
