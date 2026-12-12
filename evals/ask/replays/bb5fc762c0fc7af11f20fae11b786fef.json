@@ -1,0 +1,77 @@
+{
+ "key": "bb5fc762c0fc7af11f20fae11b786fef",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e659caaccc9bd81006b1244ecf9a087d1aad96a9e74555d47",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e659caaccc9bd81006b1244ecf9a087d1aad96a9e74555d47",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e659caaccc9bd81006b1244ecf9a087d1aad96a9e74555d47",
+   "delta": "Gate 3.09 has not been sent to Finance, so there is no department item to take back. Finance is only Signet’s suggested department for this open gate. I made no change. [[⟨id:49⟩]][[/people/departments/⟨id:53⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e659caaccc9bd81006b1244ecf9a087d1aad96a9e74555d47",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e659caaccc9bd81006b1244ecf9a087d1aad96a9e74555d47",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27419,
+     "noCache": 3,
+     "cacheRead": 27188,
+     "cacheWrite": 228
+    },
+    "outputTokens": {
+     "total": 106,
+     "text": 106,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27419,
+     "input_tokens_details": {
+      "cache_write_tokens": 228,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 228
+      },
+      "cached_tokens": 27188
+     },
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27525
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e659caaccc9bd81006b1244ebf21487d1b2fd7932cd8721ff",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

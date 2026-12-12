@@ -1,0 +1,77 @@
+{
+ "key": "3255d66b1d4e7739f7bfaba0d4bde424",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ae920d3ee10d244006b12475fab4c87d1a189d0780ecf1494",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ae920d3ee10d244006b12475fab4c87d1a189d0780ecf1494",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ae920d3ee10d244006b12475fab4c87d1a189d0780ecf1494",
+   "delta": "Xena’s recovery-plan question is due October 8. The app records your approval for dispatch today, not yesterday, and says nothing was sent from the app. [[⟨id:12⟩]][[/today?view=waiting]]\n\nYou can follow up in your own email now. Today offers **Copy reminder** when her answer is due within a day or late. [[/today?view=waiting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ae920d3ee10d244006b12475fab4c87d1a189d0780ecf1494",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ae920d3ee10d244006b12475fab4c87d1a189d0780ecf1494",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20071,
+     "noCache": 3,
+     "cacheRead": 19739,
+     "cacheWrite": 329
+    },
+    "outputTokens": {
+     "total": 105,
+     "text": 105,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20071,
+     "input_tokens_details": {
+      "cache_write_tokens": 329,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 329
+      },
+      "cached_tokens": 19739
+     },
+     "output_tokens": 105,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20176
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ae920d3ee10d244006b12475ecb7c87d1820fc76c9e5d26c9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

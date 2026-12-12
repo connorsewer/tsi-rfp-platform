@@ -1,5 +1,5 @@
 {
- "acts": 336,
+ "acts": 337,
  "ran": 97,
  "refusal_only": {
   "addendum_answer_drop": "domain",
@@ -240,7 +240,8 @@
   "undo_redraft": "domain",
   "use_expert_copy": "domain",
   "use_expert_copy_undo": "domain",
-  "word_picture_decide": "domain"
+  "word_picture_decide": "domain",
+  "writer_word_set_standing": "domain"
  },
  "by_act": {
   "addendum_answer_drop": {
@@ -10549,6 +10550,26 @@
    "result": {
     "ok": false,
     "message": "That picture is not on this RFP's upload any more. Reload and try again."
+   },
+   "events": [],
+   "rows": {}
+  },
+  "writer_word_set_standing": {
+   "rfp": "TRIAGE",
+   "input": {
+    "rfp_id": "<id 1>",
+    "word_id": "not-there",
+    "taken_back": false
+   },
+   "preview": {
+    "ok": false,
+    "code": "invalid_input",
+    "error": "Those words are not on this RFP.",
+    "message": "Those words are not on this RFP."
+   },
+   "result": {
+    "ok": false,
+    "message": "Those words are not on this RFP."
    },
    "events": [],
    "rows": {}
