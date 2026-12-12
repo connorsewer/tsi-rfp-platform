@@ -4,7 +4,7 @@ import { takeOffExhibitAction, uploadPicture } from "../exhibits/actions";
 import { ClipboardCheck, PenLine } from "lucide-react";
 import { Card } from "@/components/tsi/card";
 import { AnswerExhibits, UploadSlot } from "@/components/exhibits/answer-exhibits";
-import { exhibitsOf, figuresOf, questionsOf } from "@/lib/exhibits/read";
+import { exhibitsOf, figuresOf } from "@/lib/exhibits/read";
 import { AnswerFigures, FiguresProvider } from "@/components/exhibits/answer-figure";
 import { plainText } from "@/lib/text/rich";
 import { Spinner } from "@/components/ui/spinner";
@@ -21,16 +21,14 @@ import { label } from "@/components/rfp/labels";
 import { AutoRefresh } from "@/components/extract/auto-refresh";
 import { currentResponse, savedFirst } from "@/lib/domain/latest-version";
 import { Settle } from "@/components/write/settle";
-import { encodeFlag } from "@/components/tsi/governance-map";
 import {
-  ActionBar,
   ActsProvider,
   AskExpertLink,
   DraftThisAnswer,
   EditableBody,
-  type OverriddenFlag,
 } from "@/components/write/answer-acts";
 import { AnswerBody } from "@/components/write/answer-body";
+import { AnswerActionBar } from "@/components/write/answer-action-bar";
 import { flagPhrase, stripMarkers, unbackedSentences } from "@/components/write/citations";
 import { AnswerList } from "@/components/write/answer-list";
 import { CommentOnAnswer, CommentThreads } from "@/components/write/comment-threads";
@@ -71,14 +69,11 @@ import { getDb } from "@/lib/domain/db";
 import { writingTeam } from "@/lib/write/owners";
 import { AskBuyer } from "@/components/write/ask-buyer";
 import { askBuyerAction } from "../qa/actions";
-import { setQuestionPrintAction } from "../requirements/actions";
 import { ANSWER_ONLY_LINE } from "@/lib/extract/question-print-words";
-import { destinations, leavesWord } from "@/lib/extract/destinations";
 import { expertLine } from "@/lib/draft/batch";
 import { takesWord } from "@/lib/export/takes-word";
 import { me as signedIn } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
-import { openSentAskNames } from "@/lib/review/states";
 import type { AnswerFilter } from "@/lib/write/answers";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { setPersonAway } from "@/app/today/directory-actions";
@@ -93,16 +88,10 @@ import { guessRefused } from "@/lib/draft/best-guess";
 import { QuestionBoxes } from "@/components/write/question-boxes";
 import { withChoice } from "@/lib/write/checkbox-options";
 import { assignQuestionOwner } from "./owner-actions";
-import { runGovernanceChecks } from "./governance-actions";
-import { createReviewLink } from "./review-link-actions";
 import {
-  approveAnswer,
   approveQuestionDispatch,
-  approveWithoutExpert,
   draftQuestion,
-  restoreAnswer,
   saveEdit,
-  sendAnswerBack,
   writeAnswer,
 } from "../review/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -434,16 +423,6 @@ export default async function WriteAnswersPage({
       ]
     : [];
 
-  const overrides: OverriddenFlag[] = (item?.flags ?? [])
-    .filter(
-      (f): f is typeof f & { verdict: "blocked" | "red" } =>
-        f.verdict === "blocked" || f.verdict === "red",
-    )
-    .map((f) => ({
-      claim_text: stripMarkers(f.claim_text),
-      verdict: f.verdict,
-      label: encodeFlag(f).label,
-    }));
 
   return (
     <FiguresProvider rfpId={rfp_id} figures={figures}>
@@ -821,47 +800,7 @@ export default async function WriteAnswersPage({
             </div>
 
             {item && canWrite && (
-              <ActionBar
-                rfpId={rfp_id}
-                responseItemId={item.response_item_id}
-                requirementId={r.requirement_id}
-                label={r.label}
-                version={item.version}
-                latestVersion={detail.latestVersion ?? item.version}
-                status={item.status}
-                overrides={overrides}
-                askTo={askTo}
-                chosenTo={chosenTo}
-                nextHref={nextHref}
-                domains={domains}
-                approve={approveAnswer.bind(null, rfp_id)}
-                save={saveEdit.bind(null, rfp_id)}
-                restore={restoreAnswer.bind(null, rfp_id)}
-                restorable={detail.restorable}
-                latestApproved={isApprovedStatus(detail.versions[0]?.status)}
-                sendBack={sendAnswerBack.bind(null, rfp_id)}
-                askExpert={draftQuestion.bind(null, rfp_id)}
-                linkQuestion={approveQuestionDispatch.bind(null, rfp_id)}
-                withoutExpert={{
-                  act: approveWithoutExpert.bind(null, rfp_id),
-                  // Signet Lite B5: the questions already sent for this answer and not yet answered.
-                  asks: openSentAskNames(db, r.requirement_id),
-                }}
-                runChecks={runGovernanceChecks}
-                checkingNow={checkingNow}
-                checked={checked}
-                drafterWords={approveView && aiUntouched}
-                people={roster}
-                createLink={createReviewLink.bind(null, rfp_id, item.response_item_id)}
-                extras={{
-                  redraft: { cost: perDraft ? `about ${usd(perDraft)}` : null, run: draftOneAnswer },
-                  tie: { req: reqOption, others: otherExhibits, questions: questionsOf(db, rfp_id) },
-                  graphic: { text: item.response_text },
-                  // D-342: not offered when a person sent the answer outside the Word response, unless its words are already left out.
-                  ...(canWrite && (!r.question_print || !leavesWord(destinations(db, rfp_id).get(r.requirement_id))) ? { questionWords: { print: r.question_print, set: setQuestionPrintAction } } : {}),
-                  ...(takesWord(signed.role) ? { wordHref: `/rfps/${rfp_id}/export/word?requirement=${r.requirement_id}` } : {}),
-                }}
-              />
+              <AnswerActionBar db={db} rfpId={rfp_id} detail={detail} checked={checked} checkingNow={checkingNow} nextHref={nextHref} drafterWords={approveView && aiUntouched} routing={{ domains, askTo, chosenTo }} roster={roster} perDraft={perDraft} role={signed.role} />
             )}
           </div>
         </ActsProvider>

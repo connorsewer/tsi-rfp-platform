@@ -371,6 +371,18 @@ export interface ActionBarProps {
   /** D-018: reviewers who can get a review link, and the bound action that makes one. */
   people?: Array<{ id: string; name: string; department: string | null }>;
   createLink?: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<{ ok: boolean; message: string; path?: string; expires_at?: string }>;
+  /**
+   * Upload-to-draft P3: "quiet" draws Approve and Edit at normal weight, so the one dark button on Draft's focus card
+   * is the answer's own next step. Default "approve": Answers' look.
+   */
+  lead?: "approve" | "quiet";
+  /**
+   * Upload-to-draft P3 (Design MUST 2, 3): a change to the answer waits on the card above the bar. Its block has the
+   * one Edit and the one Reject, so the bar hides Edit answer (and E) and moves Send back into More.
+   */
+  changeWaiting?: boolean;
+  /** P3 (Design MUST 2): the card shows the answer's edit as its own step (Fill the blank, Read again); the bar hides Edit answer. E still edits. */
+  editShown?: boolean;
   /** The answer's other acts, in More above the bar's own: each opens its own dialog, or downloads. */
   extras?: {
     redraft?: { cost: string | null; run: (rfp_id: string, requirement_id?: string) => Promise<{ ok: boolean; message: string }> };
@@ -424,6 +436,8 @@ export function ActionBar(props: ActionBarProps) {
 
   // An approval held for Undo reads as approved here too (D-100).
   const heldApproval = useHeld(`approve:${props.requirementId}`);
+  const quiet = props.lead === "quiet";
+  const changeWaiting = !!props.changeWaiting;
   const approved = isApprovedStatus(status) || heldApproval;
   const isLatest = version === latestVersion;
   const canApprove = !approved && isLatest;
@@ -580,7 +594,14 @@ export function ActionBar(props: ActionBarProps) {
         },
       },
       { keys: "escape", moves: true, label: mode === "edit" ? "Stop editing" : "Cancel", enabled: mode !== "idle", run: () => void leave() },
-      { keys: "e", moves: true, label: "Edit the answer", enabled: mode === "idle" && isLatest, run: () => setMode("edit") },
+      { keys: "e", moves: true, label: "Edit the answer", enabled: mode === "idle" && isLatest && !changeWaiting, run: () => setMode("edit") },
+      // P3 (Code): A is the approve path only, the same function, state and sentence as the button; a blocked claim says why.
+      {
+        keys: "a",
+        label: "Approve the answer",
+        enabled: mode === "idle" && canApprove,
+        run: () => (mustEdit ? void toast.error(blockedLine) : approve()),
+      },
       {
         keys: "c",
         label: "Run the checks (press twice)",
@@ -599,7 +620,7 @@ export function ActionBar(props: ActionBarProps) {
       ? []
       : [
           ...(canApprove && !mustEdit ? [{ id: "approve", label: overrideCount > 0 ? `Approve answer over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer", shortcut: "⌘↵", run: approve }] : []),
-          ...(isLatest ? [{ id: "edit", label: "Edit answer", shortcut: "E", run: () => setMode("edit") }] : []),
+          ...(isLatest && !changeWaiting ? [{ id: "edit", label: "Edit answer", shortcut: "E", run: () => setMode("edit") }] : []),
           ...(canRestore ? [{ id: "restore", label: `Restore version ${version}`, run: restore }] : []),
           ...(!checking && !props.checked ? [{ id: "checks", label: "Run checks", shortcut: "C", run: runChecks }] : []),
           ...(!approved && isLatest ? [{ id: "sendback", label: "Send back", run: () => (act.setError(null), setMode("sendback")) }] : []),
@@ -657,7 +678,7 @@ export function ActionBar(props: ActionBarProps) {
       <div className="flex flex-wrap items-center gap-2 px-6 py-2.5 @max-xl/acts:px-4">
         {mode === "idle" && (
           <>
-            {!approved && isLatest && (
+            {!approved && isLatest && !changeWaiting && (
               <Button variant="outline" onClick={() => (act.setError(null), setMode("sendback"))} className={WIDE}>
                 <Undo2 aria-hidden />
                 Send back
@@ -688,7 +709,7 @@ export function ActionBar(props: ActionBarProps) {
                   )}
                   {extras && Object.keys(extras).length > 0 && <DropdownMenuSeparator />}
                   <DropdownMenuItem onClick={() => ask()}>Ask an expert</DropdownMenuItem>
-                  {narrow && !approved && isLatest && (
+                  {(narrow || changeWaiting) && !approved && isLatest && (
                     <DropdownMenuItem onClick={() => (act.setError(null), setMode("sendback"))}>Send back</DropdownMenuItem>
                   )}
                   {!props.checked && (
@@ -717,10 +738,10 @@ export function ActionBar(props: ActionBarProps) {
             {canApprove && !mustEdit && props.drafterWords && (
               <p className="max-w-md text-table text-pretty text-muted-foreground @max-xl/acts:order-first @max-xl/acts:w-full @max-xl/acts:max-w-none">{DRAFTER_WORDS_LINE}</p>
             )}
-            {isLatest && (
+            {isLatest && !changeWaiting && !props.editShown && (
               <Tip text={approved ? `Edit · E. Change the words yourself. Saving writes version ${nextVersion} and clears this approval.` : `Edit · E. Change the words yourself. Saving writes version ${nextVersion}.`}><Button
                 ref={editRef}
-                variant={canApprove && !mustEdit ? "outline" : "default"}
+                variant={canApprove && !mustEdit || quiet ? "outline" : "default"}
                 onClick={() => setMode("edit")}
                 aria-describedby={mustEdit ? "blocked-line" : undefined}
               >
@@ -739,11 +760,13 @@ export function ActionBar(props: ActionBarProps) {
             )}
             {canApprove && !mustEdit && (
               <Tip text={notRead ? (checking ? "The checks are still reading this version. Approving now records that." : "The checks have not read this version. Approving now records that.") : undefined}><Button
+                variant={quiet ? "outline" : "default"}
                 onClick={approve}
                 pending={act.pending}
               >
                 <Morph>{overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}</Morph>
-                <KbdHint className={HINT} onDark>⌘↵</KbdHint>
+                {/* DESIGN rule 11: a key is drawn only on the page's one primary submit. Draft's focus card names A in its keys line. */}
+                {!props.lead && <KbdHint className={HINT} onDark>⌘↵</KbdHint>}
               </Button></Tip>
             )}
             {canApprove && !mustEdit && !!withoutExpert?.asks.length && (
