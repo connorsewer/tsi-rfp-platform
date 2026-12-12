@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { openDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { closedOkAllowed, defineAction, runAction, TOKEN_KEYS } from "./define";
+import { closedOkAllowed, defineAction, runAction, TOKEN_KEYS, type ActionDef } from "./define";
 import type { Principal } from "./principal";
 import { cardable } from "./cards";
 import { definitions } from "./registry";
@@ -89,7 +89,7 @@ describe("a confirm act's result in Ask (S2e review)", () => {
     for (const [name, value] of [["ASK_ACTS", "on"], ["ASK", "on"], ["CSP", "enforce"]]) vi.stubEnv(name, value);
     const { db, rfp_id } = setup();
     const result = { ok: true, message: "Link made.", path: "/r/tok", links: ["/r/tok"], packets: [{ path: "/r/tok" }] };
-    const confirm = defineAction({ ...noteDef, name: "test_share", class: "confirm", run: () => result });
+    const confirm = defineAction({ ...noteDef, name: "test_share", class: "confirm", run: () => result } as unknown as ActionDef);
     expect(await runAction(confirm, { ...as("writer"), via: "ask" }, { rfp_id, text: "x" }, { db })).toEqual({ ok: true, message: "Link made." });
     expect(await runAction(confirm, as("writer"), { rfp_id, text: "x" }, { db })).toEqual(result);
     // Every caller but the person's button, an outside agent's key included (D-189).
@@ -121,14 +121,14 @@ describe("closedOk", () => {
 
 // An act that proposes words is a show act that changes nothing until a person accepts.
 describe("proposes", () => {
-  const proposing = defineAction({ ...noteDef, name: "test_propose", class: "show", proposes: true, run: () => ({ left: { label: "3.3", why: "It's approved, so it stays as it is." } }) });
+  const proposing = defineAction({ ...noteDef, name: "test_propose", class: "show", proposes: true, run: () => ({ left: { label: "3.3", why: "It's approved, so it stays as it is." } }) } as unknown as ActionDef);
 
   it("is only for a show act with no reverse, no lasting consequence and no preview", () => {
     expect(proposing.proposes).toBe(true);
-    expect(() => defineAction({ ...noteDef, name: "test_do_propose", proposes: true })).toThrow(/cannot set proposes/);
-    expect(() => defineAction({ ...noteDef, name: "test_rev_propose", class: "show", undo: "reversed", proposes: true })).toThrow(/cannot set proposes/);
-    expect(() => defineAction({ ...noteDef, name: "test_last_propose", class: "show", lasting: "It stays.", proposes: true })).toThrow(/cannot set proposes/);
-    expect(() => defineAction({ ...noteDef, name: "test_prev_propose", class: "show", preview: () => ({ says: "x", versions: {} }), proposes: true })).toThrow(/cannot set proposes/);
+    expect(() => defineAction({ ...noteDef, name: "test_do_propose", proposes: true } as unknown as ActionDef)).toThrow(/cannot set proposes/);
+    expect(() => defineAction({ ...noteDef, name: "test_rev_propose", class: "show", undo: "reversed", proposes: true } as unknown as ActionDef)).toThrow(/cannot set proposes/);
+    expect(() => defineAction({ ...noteDef, name: "test_last_propose", class: "show", lasting: "It stays.", proposes: true } as unknown as ActionDef)).toThrow(/cannot set proposes/);
+    expect(() => defineAction({ ...noteDef, name: "test_prev_propose", class: "show", preview: () => ({ says: "x", versions: {} }), proposes: true } as unknown as ActionDef)).toThrow(/cannot set proposes/);
   });
 
   it("never goes on a card", () => {

@@ -1840,7 +1840,7 @@ export interface ProposalProvenance {
   retrieval_snapshot_id: string | null;
   source_content_item_ids: string[];
   /** The source_references rows to write when it is accepted. */
-  sources: Array<{ source_object_type: "content_item" | "sme_question"; source_object_id: string; locator_value: string; checksum: string | null }>;
+  sources: Array<{ source_object_type: "content_item" | "sme_question" | "writer_word"; source_object_id: string; locator_value: string; checksum: string | null }>;
   claims: Array<{ claim_text: string; source_ids: string[]; support_class: string }>;
   unsupported_inferences: string[];
   /** Proposed in an Ask conversation that had read text from outside TSI, so the review says so. */
@@ -2706,4 +2706,24 @@ export const held_matches = sqliteTable(
     put_at: integer().notNull(),
   },
   (t) => [primaryKey({ columns: [t.name, t.key] }), index("held_matches_put_idx").on(t.name, t.put_at)],
+);
+
+/** D-591. A writer's own words for one question, cited as a source outside the library (retrieve/writer-words.ts). */
+export const writer_words = sqliteTable(
+  "writer_words",
+  {
+    writer_word_id: uuid().primaryKey(),
+    rfp_id: text()
+      .notNull()
+      .references(() => rfp_opportunities.rfp_id),
+    requirement_id: text().notNull(),
+    actor_id: text().notNull(),
+    words: text().notNull(),
+    via: text({ enum: ["ask", "page"] }).notNull(),
+    proposed_change_id: text(),
+    created_at: now().notNull(),
+    taken_back_at: text(),
+    taken_back_by: text(),
+  },
+  (t) => [index("writer_words_question_idx").on(t.rfp_id, t.requirement_id)],
 );

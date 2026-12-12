@@ -201,6 +201,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     suggestMarksAction: ["writer"],
     sheetCostAction: ["writer"],
     setFieldAction: ["writer"],
+    setWordStandingAction: ["writer"],
     takeFieldOffAction: ["writer"],
     putFieldBackAction: ["writer"],
   },

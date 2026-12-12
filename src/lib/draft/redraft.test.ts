@@ -31,7 +31,8 @@ vi.mock("./check-answer", () => ({ checkAnswer: vi.fn(async () => ({ citations: 
 
 const DRAFTED: string[] = [];
 const DECLINE = new Set<string>();
-const { redraftable, putBackRedrafted, olderDrafter } = await import("./redraft");
+const { redraftable, putBackRedrafted, olderDrafter, RULE_DRAFTER } = await import("./redraft");
+const { contentRetrievalAndResponseDraftTask } = await import("@/lib/ai-gateway/tasks/content-retrieval-and-response-draft");
 const { startRedraft } = await import("./redraft-run");
 
 const WRITER = { actor_id: "writer.one", via: "button" as const, correlation_id: "press-1" };
@@ -67,6 +68,13 @@ describe("Redraft untouched answers (D-595)", () => {
     expect(olderDrafter("1.9.0", "1.14.0")).toBe(true);
     expect(olderDrafter("2.0.0", "2.0.0")).toBe(false);
     expect(olderDrafter("10.0.0", "2.0.0")).toBe(false);
+  });
+
+  it("measures older against D-595's rule drafter, so a later prompt change redrafts nothing it wrote", () => {
+    expect(contentRetrievalAndResponseDraftTask.version).not.toBe(RULE_DRAFTER);
+    expect(olderDrafter("2.0.0")).toBe(false);
+    expect(olderDrafter(contentRetrievalAndResponseDraftTask.version)).toBe(false);
+    expect(olderDrafter("1.14.0")).toBe(true);
   });
 
   it("redrafts only Signet's untouched older work, sets a waiting guess aside, is safe to press twice, and Undo puts it all back", async () => {

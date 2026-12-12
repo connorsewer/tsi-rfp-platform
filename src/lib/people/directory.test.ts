@@ -117,6 +117,35 @@ describe("gaps and leavers", () => {
   });
 });
 
+describe("a leaver's work moves whole, to their own area (D-614)", () => {
+  it("counts the questions a writer took under their sign-in id with those named by their person id", () => {
+    const { db } = seed();
+    const lee = person(db, "Lee Left");
+    db.insert(S.accounts).values({ person_id: lee.person_id, actor_id: "lee.left", email: "lee@example.com", role: "writer" } as typeof S.accounts.$inferInsert).run();
+    owns(db, lee, "pricing", "contributor", "Pricing: rate cards", { effective_to: "2026-09-20T00:00:00Z" });
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Live", issuer_name: "I", lifecycle_state: "drafting" }).returning().get();
+    const ask = (i: number, owner: string) =>
+      db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, requirement_text: `Q${i}`, normalized_requirement: `q${i}`, category: "pricing", kind: "question", ordinal: i, proposed_domain_owner_id: owner }).returning().get();
+    const byPerson = ask(0, lee.person_id);
+    const bySignIn = ask(1, "lee.left");
+    const [l] = leaversWithWork(db);
+    expect(l.questions.map((q) => q.requirement_id).sort()).toEqual([byPerson.requirement_id, bySignIn.requirement_id].sort());
+  });
+
+  it("hands the work to their own subject area's backup, never to another area's owner in the topic", () => {
+    const { db, shivam } = seed();
+    const lee = person(db, "Lee Left");
+    const kit = person(db, "Kit Backup");
+    owns(db, lee, "pricing", "primary", "Pricing: freight", { effective_to: "2026-09-20T00:00:00Z" });
+    owns(db, kit, "pricing", "backup", "Pricing: freight");
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Live", issuer_name: "I", lifecycle_state: "drafting" }).returning().get();
+    db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, requirement_text: "Freight?", normalized_requirement: "freight", category: "pricing", kind: "question", ordinal: 0, proposed_domain_owner_id: lee.person_id }).run();
+    const [l] = leaversWithWork(db);
+    expect(l.successor?.person_id).toBe(kit.person_id);
+    expect(l.successor?.person_id).not.toBe(shivam.person_id);
+  });
+});
+
 describe("leaversWithWork with more than one leaver", () => {
   it("keeps each leaver's questions and open expert questions to themselves", () => {
     const { db } = seed();
