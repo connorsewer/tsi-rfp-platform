@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { content_items, fact_links, facts_registry, rfp_opportunities } from "@/lib/domain/schema";
 import { contentHash } from "@/lib/retrieve/import";
-import { applyFactEdit, decideFactEdits, factEditParts, factEdits, factEditSummary, knownClients, replacementFor, statesSameThing } from "./edits";
+import { applyFactEdit, decideFactEdits, factEditParts, factEdits, knownClients, replacementFor, statesSameThing } from "./edits";
 
 function seed() {
   const db = openDb(":memory:");
@@ -47,7 +47,6 @@ describe("a fact change proposes the edits (D-123)", () => {
     // Links on the superseded row are read against the value that won.
     expect(g).toMatchObject({ label: "Employees", value_text: "10,000+", stated: ["4,900 employees"] });
     expect(g.edits.map((e) => e.title)).toEqual(["Company overview", "Headcount"]);
-    expect(factEditSummary(g)).toBe("2 answers say 4,900 employees. The registry says 10,000+.");
 
     const r = decideFactEdits(db, { ids: g.edits.map((e) => e.id), decision: { as: "accept" }, actor_id: "nikki.parker" });
     expect(r).toMatchObject({ ok: true, message: "Updated 2 answers. 1 goes back to To review.", demoted: true });

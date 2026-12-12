@@ -191,7 +191,8 @@ describe("what the scanned pages' words open (parsing step 4)", () => {
     expect(done.map((j) => j.status)).toEqual(["succeeded", "succeeded"]);
     // Each file was read for requirements once, never two reads at the same time on the same rows.
     expect(gateway.calls.filter((c) => c.task_id === "AI-TASK-036")).toHaveLength(2);
-    expect(done.filter((j) => String(j.progress_message).includes("after the RFP's other scanned pages"))).toHaveLength(1);
+    // Each file's line says what its read found, none still waiting on it.
+    expect(done.filter((j) => String(j.progress_message).includes("Its requirements are read next."))).toHaveLength(0);
     expect(done.filter((j) => (j.result as { read_pending?: boolean }).read_pending)).toHaveLength(0);
     for (const file of [item.package_item_id, second.package_item_id]) {
       const scanned = passagesOf(db, file).filter((p) => (p.style as { ocr?: unknown }).ocr).map((p) => p.passage_id);

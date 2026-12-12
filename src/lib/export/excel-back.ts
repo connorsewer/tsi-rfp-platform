@@ -19,6 +19,7 @@ import { matchSheet, sameWords, type SheetMatch } from "./excel-match";
 import { plainText } from "@/lib/text/rich";
 import type { WorkingCell, WorkingMark } from "./xlsx-fill";
 import { markIn, marksOf } from "./sheet-marks";
+import { rfpRefusal } from "@/lib/actions/rfp-gate";
 
 /**
  * D-505. An Excel working copy coming back. Signet finds the copy it made (by the id the file
@@ -92,7 +93,6 @@ function wordsIn(book: ExcelJS.Workbook, skip: Set<string> = new Set()): Set<str
   return out;
 }
 
-
 /** Excel's own kind of value in a cell: words come back, a formula, date or number is listed. */
 function isText(cell: ExcelJS.Cell): boolean {
   if (cell.formula) return false;
@@ -116,6 +116,9 @@ export type ExcelRead = { ok: true; copy: CopyMade; read: Read; checksum: string
 /** Reads an edited working copy and records one proposed change per answer whose words changed. */
 export async function importExcelCopy(db: Db, input: ExcelBackInput & { actor_id: string; now?: Date }): Promise<ExcelBackResult> {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to bring the file back." };
+  // D-612: only to an RFP this person may change, as a Word copy (`importEditedDocument`).
+  const refused = rfpRefusal(db, input.rfp_id, input.actor_id);
+  if (refused) return { ok: false, message: refused.message };
   const r = await readExcelCopy(db, input);
   if (!r.ok) return r;
   const { copy, read, checksum } = r;
@@ -428,16 +431,6 @@ function overlap(before: string, after: string): number {
   if (!was.size) return 1;
   const now = new Set(sameWords(plainText(after)).split(" "));
   return [...was].filter((w) => now.has(w)).length / was.size;
-}
-
-/** The buyer's workbook a working copy came from, and its name, for the page and Ask. */
-export function excelImportsFor(db: Db, rfp_id: string) {
-  return db
-    .select()
-    .from(document_imports)
-    .where(and(eq(document_imports.rfp_id, rfp_id), eq(document_imports.kind, "excel")))
-    .orderBy(desc(document_imports.uploaded_at))
-    .all();
 }
 
 /** What each listed cell says on the review page, in Signet's words: why it did not come back as a change. */

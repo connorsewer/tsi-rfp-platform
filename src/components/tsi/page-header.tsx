@@ -92,33 +92,3 @@ export function PageHeader({
     </header>
   );
 }
-
-/** A titled group inside a page: 16/22 semibold, an optional count or fact, optional actions. */
-export function SectionHeading({
-  title,
-  meta,
-  actions,
-  id,
-  as: Tag = "h2",
-  className,
-}: {
-  title: React.ReactNode;
-  meta?: React.ReactNode;
-  actions?: React.ReactNode;
-  id?: string;
-  as?: "h2" | "h3";
-  className?: string;
-}) {
-  return (
-    <div className={cn("flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1", className)}>
-      {/* The facts wrap under the title when both don't fit, rather than squeezing it onto two lines. */}
-      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <Tag id={id} className={cn("font-semibold", Tag === "h2" ? "text-title-sm" : "text-table")}>
-          {title}
-        </Tag>
-        {meta && <span className="text-meta text-muted-foreground tabular-nums">{meta}</span>}
-      </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
-    </div>
-  );
-}

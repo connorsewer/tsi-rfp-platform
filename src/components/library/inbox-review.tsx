@@ -20,6 +20,7 @@ import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import type { InboxCandidate } from "@/lib/library/inbox";
 import { holdOf } from "@/lib/library/inbox-hold";
+import { entryTitle } from "@/lib/library/new-entry";
 import { Checkbox } from "@/components/ui/checkbox";
 import { HIT_AREA } from "@/components/ui/hit-area";
 import { useUndo } from "@/components/shell/undo";
@@ -65,7 +66,7 @@ function Candidate({ c, decide, undo, onDone, batched, picking }: { c: InboxCand
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
-  const [title, setTitle] = useState(c.question);
+  const [title, setTitle] = useState(entryTitle(c.question));
   const [text, setText] = useState(c.text);
   const [headingProblem, setHeadingProblem] = useState<string | null>(null);
   // Once editing, the words are checked again when they're added; before that, the flags hold.

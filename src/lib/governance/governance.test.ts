@@ -191,6 +191,42 @@ describe("certificationCheck", () => {
     expect(certificationCheck("We provide a SOC 1 Type II report under SSAE 18.", D).some((f) => /SSAE 18 in 2017/.test(f.detail))).toBe(false);
   });
 
+  it("reads a holding word anywhere in the sentence, and every spelling of a standard (D-607)", () => {
+    const blocked = (text: string) => certificationCheck(text, D).filter((f) => f.verdict === "blocked").map((f) => f.claim_text);
+    expect(blocked("TSI's ISMS is aligned to ISO 27001 and independently certified.")).toEqual(["ISO 27001"]);
+    expect(blocked("TSI is aligned to HITRUST and certified.")).toEqual(["HITRUST"]);
+    expect(blocked("HITRUST-aligned and certified controls.")).toEqual(["HITRUST"]);
+    expect(blocked("In alignment with ISO 27001, TSI is certified.")).toEqual(["ISO 27001"]);
+    // A past form is held, and a person after "by" or "from" is the certifier, not the holder.
+    expect(blocked("TSI aligns with ISO 27001 and has achieved certification.")).toEqual(["ISO 27001"]);
+    expect(blocked("TSI aligns with ISO 27001 and has obtained certification.")).toEqual(["ISO 27001"]);
+    expect(blocked("TSI is aligned to ISO 27001 and is fully certified by its auditors.")).toEqual(["ISO 27001"]);
+    expect(blocked("TSI is aligned to ISO 27001 and was certified by an independent auditor.")).toEqual(["ISO 27001"]);
+    // Claim text is the writer's own words, so the page can point at them.
+    expect(blocked("TSI is ISO-IEC 27001 certified.")).toEqual(["ISO-IEC 27001 certified"]);
+    expect(blocked("TSI is **HITRUST** certified.")).toEqual(["HITRUST** certified"]);
+    const amber = (text: string) => certificationCheck(text, D).filter((f) => f.verdict === "amber").map((f) => f.claim_text);
+    expect(amber("TSI is SOC II Type 2 certified.")).toEqual(["SOC II Type 2 certified"]);
+    expect(amber("TSI is SOC 2\u2013certified.")).toEqual(["SOC 2\u2013certified"]);
+    // A holding word a held standard owns, before or after it, leaves "aligned" allowed.
+    for (const text of [
+      "TSI aligns with ISO 27001.",
+      "TSI aligns with ISO 27001 and holds PCI DSS 4.0 certification.",
+      "TSI aligns with HITRUST and is certified to PCI DSS.",
+      "TSI aligns with ISO 27001; its SOC 2 Type II report and PCI DSS certification are current.",
+      "TSI aligns with ISO 27001 and is HIPAA compliant.",
+      // A holding word that is negated, still to come, or about people or another credential says nothing TSI holds.
+      "While TSI is not certified, its controls are aligned to ISO 27001.",
+      "TSI's controls align with HITRUST, and TSI is working toward certification.",
+      "TSI aligns with ISO 27001, and its analysts hold CISSP certifications.",
+      "TSI's program is aligned with HITRUST CSF, and certified staff review each control.",
+      "TSI aligns with ISO 27001; certification is in progress.",
+    ])
+      expect(blocked(text), text).toEqual([]);
+    // The "aligned" mention stays allowed. "ISO 27001 certification" itself was flagged before D-607 too (a claim word next to the standard).
+    expect(blocked("TSI does not hold ISO 27001 certification; its ISMS is aligned to ISO 27001.")).toEqual(["ISO 27001 certification"]);
+  });
+
   it("blocks every D3 variant", () => {
     const text = "TSI is HITRUST certified, HITRUST-certified, holds HITRUST CSF certification, is ISO 27001 certified and ISO/IEC 27001 certified.";
     const blocked = certificationCheck(text, D).filter((f) => f.verdict === "blocked");

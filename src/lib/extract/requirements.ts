@@ -23,6 +23,7 @@ import { staysFurniture } from "./page-furniture";
 import { count } from "@/lib/format/count";
 import { runInTitle, sameTitle, titleSplit } from "./title-split";
 import { REMOVED_STATUS } from "./outline";
+import { stillHoldsRows } from "@/lib/chain/rows-lease";
 
 /**
  * WO-extract item 4, parsing step 2 ("the app owns the words"). Each file
@@ -285,6 +286,7 @@ export async function decomposeRequirements(
       if (s && (!offList.has(s) || second.get(s) === "question")) groups.set(s, [...(groups.get(s) ?? []), id]);
     }
     const sheets = await sheetsFor(db, item.package_item_id, item.name);
+    stillHoldsRows(db);
     const cellsByPerson = readsSheets(sheets) ? cellsSetByPeople(db, rfp_id) : new Set<string>();
     const rowOf = new Map<string, string>();
     // Places in the reading order are given here, in the file's order, so a kept row met again stands among the new ones.
@@ -310,7 +312,7 @@ export async function decomposeRequirements(
           // D-561: a cell a person set or took off stays as they left it, whatever this read finds.
           const gains = !kept?.answer_slot && !!slot;
           // D-593: a cell a person set still takes the buyer's marks for its row from this read; the cell stays theirs.
-          const next = cellsByPerson.has(existing) ? kept?.answer_slot && withMarks(kept.answer_slot, marksForCell(sheets, kept.answer_slot.sheet, kept.answer_slot.cell)) : kept?.answer_slot || gains ? slot : undefined;
+          const next = cellsByPerson.has(existing) ? kept?.answer_slot && withMarks(kept.answer_slot, marksForCell(sheets, kept.answer_slot.sheet, kept.answer_slot.cell), item.checksum) : kept?.answer_slot || gains ? slot : undefined;
           if (next !== undefined && JSON.stringify(kept?.answer_slot ?? null) !== JSON.stringify(next)) db.update(requirements).set({ answer_slot: next }).where(eq(requirements.requirement_id, existing)).run();
         }
         for (const p of passage_ids) owner.set(p, existing);
@@ -628,16 +630,6 @@ export function isNoise(text: string): boolean {
 function isPageFurniture(text: string): boolean {
   const t = text.trim();
   return !t || /P\s?a\s?g\s?e\b|^proprietary and confidential\b|\bpage \d+ of \d+\b/i.test(t) || /^\d+$/.test(t);
-}
-
-/** The items of the lists in a window, one per line as the Word reader writes them ("- x", "3. x"). */
-export function listItemKeys(text: string): Set<string> {
-  const keys = new Set<string>();
-  for (const line of text.split("\n")) {
-    const m = /^\s*(?:-|\d+[.)]|[a-z][.)])\s+(.+)$/i.exec(line);
-    if (m) keys.add(sameKey(m[1]));
-  }
-  return keys;
 }
 
 function nextOrdinal(db: Db, rfp_id: string): number {

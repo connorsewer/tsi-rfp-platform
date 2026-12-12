@@ -42,7 +42,7 @@ function setup() {
   const qB2 = row("question", "Payments and records", { source_label: "B.2.3", question_print: false });
   const tabC = row("heading", "Tab C: Forms", { source_label: "C" });
   const qForm = row("question", "Sign the bid affidavit.", { source_label: "C.1" });
-  const qSheet = row("question", "Fill in the price sheet.", { source_label: "C.2" });
+  const qSheet = row("question", "Fill in the price sheet.", { source_label: "C.2", answer_slot: { sheet: "Price", cell: "B2" } });
   const tabD = row("heading", "Tab D: Other", { source_label: "D" });
   const qD = row("question", "Anything else?", { source_label: "D.1" });
   setDestination(db, NIKKI, { rfp_id, requirement_id: qForm.requirement_id, destination: "buyer_form" });

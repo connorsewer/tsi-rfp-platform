@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { fact_certifications, facts_registry, requirements, response_items } from "@/lib/domain/schema";
+import { facts_registry, requirements, response_items } from "@/lib/domain/schema";
+import { hasCertificationFacts } from "@/lib/facts/certification";
 import { CERTIFICATIONS_LABEL } from "./certifications-fact";
 import { APP_SOURCE } from "@/lib/facts/terms";
 import { hasNoSource } from "@/lib/facts/source";
@@ -65,7 +66,7 @@ export function registryOverlayView(db: Db): RegistryViewRow[] {
  */
 export function factsInForce(db: Db): RegistryViewRow[] {
   // D-553: once there is one fact per certification, the old one-line list (the overlay's and the KB's) is retired the same way.
-  const listRetired = !!db.select({ id: fact_certifications.fact_id }).from(fact_certifications).get();
+  const listRetired = hasCertificationFacts(db);
   return registryOverlayView(db).filter((r) => !r.superseded_by && !(listRetired && r.label === CERTIFICATIONS_LABEL));
 }
 

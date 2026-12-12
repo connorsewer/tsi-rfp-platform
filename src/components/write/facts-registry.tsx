@@ -12,7 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { columnNorm, Table, TableBody, TableCell, TableEmpty, TableFullRow, TableGroupRow, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import { STATUS_WORDS } from "@/lib/governance/standards";
 import type { FactUse, ProofKind } from "@/lib/governance/registry";
-import { certificationsFirst, cycleOptions, FACT_SORT_LABELS, FACT_SORTS, filterFacts, isFactSort, NO_OWNER, ownerOptions, sortFacts, type FactSort, type RegistryRow } from "@/lib/facts/registry-list";
+import { cycleOptions, FACT_SORT_LABELS, FACT_SORTS, filterFacts, isFactSort, NO_OWNER, ownerOptions, sortFacts, type FactSort, type RegistryRow } from "@/lib/facts/registry-list";
 import { cycleLabel, everyWords } from "@/lib/facts/terms";
 import { nextCheckWords } from "@/lib/facts/next-check";
 import { NEEDS_SOURCE, NO_SOURCE } from "@/lib/facts/source";
@@ -29,6 +29,7 @@ import { ClosedQuestions, FactQuestions } from "./fact-questions";
 import type { ClosedQuestion } from "@/lib/facts/questions";
 import type { FactRequestRow } from "@/lib/facts/fact-home";
 import { cn } from "@/lib/utils";
+import { actorName } from "@/lib/shell/people";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 
@@ -131,10 +132,12 @@ export function FactsRegistryView({
   /** D-513: questions closed as "Not a fact we keep", each with Undo. */
   closed?: ClosedQuestion[];
   /**
-   * D-553: Library › Facts groups its certification facts first, under "Certifications". `add` sits at the
-   * group's heading ("Add a certification"); `foot` under its rows (deleted ones, with Put back).
+   * D-553: Library › Facts groups its certification facts first, under "Certifications"; `foot` goes under
+   * its sets (deleted ones, with Put back). D-602: one set per company that keeps its own, TSI U.S. first.
+   * Each set has its "Add a certification" at its heading and a line naming what it does not have yet.
+   * TSI U.S.'s rows are this table's rows; another set brings its own.
    */
-  certifications?: { add?: React.ReactNode; foot?: React.ReactNode };
+  certifications?: { foot?: React.ReactNode; sets: CertificationSetView[] };
 }) {
   const [p, setP] = useQueryStates({ proof: parseAsString, check: parseAsString, owner: parseAsString, cycle: parseAsString, sort: parseAsString, q: parseAsString, used: parseAsString, view: parseAsString, ev: parseAsString }, { history: "replace" });
   const proposed = p.view === "proposed";
@@ -157,10 +160,11 @@ export function FactsRegistryView({
     filterFacts(rows, list).filter((r) => !usedHere || r.used.length > 0),
     sort,
   );
-  // D-553: on Library › Facts the certification facts lead, as one group, in the sort asked for.
-  const shown = certifications ? certificationsFirst(sorted) : sorted;
-  const certCount = certifications ? shown.filter((r) => r.certification).length : 0;
-  const grouped = certCount > 0 || !!certifications?.foot;
+  // D-553: on Library › Facts the certification facts lead, one set after another (D-602), in the sort asked for.
+  const sets = (certifications?.sets ?? []).map((s) => ({ ...s, rows: s.key === US_SET ? sorted.filter((r) => r.certification) : sortFacts(filterFacts(s.rows, list), sort) }));
+  const others = certifications ? sorted.filter((r) => !r.certification && !r.certification_elsewhere) : sorted;
+  const shown = [...sets.flatMap((s) => s.rows), ...others];
+  const grouped = !!certifications;
   const owners = keeping ? ownerOptions(rows) : [];
   const cycles = keeping ? cycleOptions(rows) : [];
   const checkCount = (k: StewardState) => rows.filter((r) => r.steward.state === k).length;
@@ -340,23 +344,32 @@ export function FactsRegistryView({
                   )}
               </TableEmpty>
             )}
-            {grouped && certCount === 0 && (
+            {grouped && (
               <>
-                <CertificationsHeading cols={cols} add={certifications?.add} />
-                <TableFullRow colSpan={cols}>{certifications?.foot}</TableFullRow>
+                <TableGroupRow colSpan={cols}>Certifications</TableGroupRow>
+                {sets.map((s) => (
+                  <Fragment key={s.key}>
+                    <CertificationSetHeading cols={cols} name={s.name} add={s.add} />
+                    {s.rows.map((r) => row(r, `${s.key}:${r.fact_id}`))}
+                    {s.missing && <TableFullRow colSpan={cols}><span className="block text-meta text-pretty text-muted-foreground">{s.missing}</span></TableFullRow>}
+                  </Fragment>
+                ))}
+                {certifications?.foot && <TableFullRow colSpan={cols}>{certifications.foot}</TableFullRow>}
+                {others.length > 0 && <TableGroupRow colSpan={cols}>Other facts</TableGroupRow>}
               </>
             )}
-            {shown.map((r, i) => {
+            {others.map((r) => row(r, r.fact_id))}
+        </TableBody>
+      </Table>
+      )}
+    </div>
+  );
+
+  /** One fact's row; a row of a company's set (D-602) shows that company's position and who set it. */
+  function row(r: RegistryRow, key: string) {
               const on = r.fact_id === cursor || p.ev === `fact:${r.fact_id}`;
               return (
-                <Fragment key={r.fact_id}>
-                {grouped && i === 0 && certCount > 0 && <CertificationsHeading cols={cols} add={certifications?.add} />}
-                {grouped && i === certCount && (
-                  <>
-                    {certifications?.foot && certCount > 0 && <TableFullRow colSpan={cols}>{certifications.foot}</TableFullRow>}
-                    <TableGroupRow colSpan={cols}>Other facts</TableGroupRow>
-                  </>
-                )}
+                <Fragment key={key}>
                 <TableRow data-row={r.fact_id} selected={on} onOpen={() => openFact(r.fact_id)}>
                   <TableRowHead top stack="lead" className="max-w-0">
                     {/* A long name takes two lines rather than lose its end (on a phone, as many as it needs). */}
@@ -387,6 +400,12 @@ export function FactsRegistryView({
                     )}
                     {/* Below 4xl the Source column steps aside too: its word and note stay as a quiet line. */}
                     {/* D-553, Design MUST 1: a certification shows nothing here; its source and note are in its panel. Only its mark rides on this line. */}
+                    {/* D-602, Design SHOULD 4: a company's position keeps who set it and its source on the row at any width. */}
+                    {r.set && (
+                      <span className={cn("hidden text-meta text-muted-foreground", keeping ? "@max-7xl:block" : "@max-4xl:block")}>
+                        <SetBy position={r.set.position} />
+                      </span>
+                    )}
                     {(!r.certification || (r.library && r.library.disagree > 0)) && (
                     <span className={cn("hidden items-baseline gap-2 text-meta text-muted-foreground", keeping ? "@max-7xl:flex" : "@max-4xl:flex", r.certification && "@2xl:hidden")}>
                       {!r.certification && (
@@ -435,7 +454,7 @@ export function FactsRegistryView({
                   </TableCell>
                   <TableCell top hide={keeping ? "7xl" : "4xl"} className="max-w-0">
                     {/* D-579: a value set with nothing said on where it comes from; quiet, since it is a record, not a fault. */}
-                    {r.no_source ? <span className="text-muted-foreground">{NO_SOURCE}</span> : sourceWord(r.source)}
+                    {r.set ? <SetBy position={r.set.position} /> : r.no_source ? <span className="text-muted-foreground">{NO_SOURCE}</span> : sourceWord(r.source)}
                     {r.certification ? null : r.supersedes ? (
                       <span className="block truncate text-meta text-muted-foreground" title={r.supersedes.value_text}>
                         Replaces registry {r.supersedes.value_text}
@@ -479,13 +498,7 @@ export function FactsRegistryView({
                 </TableRow>
                 </Fragment>
               );
-            })}
-            {grouped && certCount > 0 && certCount === shown.length && certifications?.foot && <TableFullRow colSpan={cols}>{certifications.foot}</TableFullRow>}
-        </TableBody>
-      </Table>
-      )}
-    </div>
-  );
+  }
 }
 
 function UsedLinks({ rfpId, used }: { rfpId: string; used: FactUse[] }) {
@@ -607,14 +620,40 @@ function PhoneKeeping({ steward, owner, next: showNext }: { steward: Stewardship
   return <span className="mt-0.5 hidden text-meta text-muted-foreground max-sm:block">{parts.flatMap((p, i) => (i ? [" · ", p] : [p]))}</span>;
 }
 
-/** D-553: the Certifications group's heading, with "Add a certification" at its end. */
-function CertificationsHeading({ cols, add }: { cols: number; add?: React.ReactNode }) {
+/** D-602: who set a company's position and when, then where it comes from: "Set by <name>, Dec 4 · from the 2026 audit letter". */
+function SetBy({ position }: { position: { set_by: string; set_at: string; source: string | null } }) {
+  const zone = useZone();
   return (
-    <TableGroupRow colSpan={cols}>
-      <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <span>Certifications</span>
+    <span className="block min-w-0 text-pretty">
+      Set by {actorName(position.set_by)}, {monthDay(position.set_at, zone)}
+      {position.source && <span className="text-muted-foreground"> · from {position.source}</span>}
+    </span>
+  );
+}
+
+/** D-602: the key of TSI's own (U.S.) set, whose rows are the table's own certification rows. */
+export const US_SET = "TSI";
+
+export interface CertificationSetView {
+  key: string;
+  /** "TSI U.S.", "TSI Canada". */
+  name: string;
+  add?: React.ReactNode;
+  /** A company's set brings its rows; TSI U.S.'s are the table's own. */
+  rows: RegistryRow[];
+  /** What the set does not have yet, and what a bid that names one gets. */
+  missing: string | null;
+}
+
+/** D-553, D-602: a set's heading under Certifications, with its "Add a certification" at its end. */
+function CertificationSetHeading({ cols, name, add }: { cols: number; name: string; add?: React.ReactNode }) {
+  return (
+    <TableFullRow colSpan={cols}>
+      <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-table">
+        {/* Design SHOULD 2: the set reads as a heading, as "Certifications" does, not as a fact. */}
+        <span className="font-semibold text-foreground">{name}</span>
         {add && <span className="font-normal">{add}</span>}
       </span>
-    </TableGroupRow>
+    </TableFullRow>
   );
 }

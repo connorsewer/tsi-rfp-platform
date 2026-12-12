@@ -112,7 +112,7 @@ The sampler won't overwrite a sheet that has labels. Pass `--out` to start anoth
 
 A number under its floor in `evals/floors.json` fails the build. The sentence check's wrong-green floor is 3.6%, the first recording's: one synthetic contradiction ("SOC 6 Type II" against a source saying "SOC 2") still reads as support, and the floor comes down when it no longer does. The floors are starting points; raise them once real scores are in, by hand in a PR, never from a script.
 
-**Replay keys (D-187).** Every eval keys a stored output the way D-184 keys Ask's: the hash of the whole request it sent, matched whole (`ai_runs.prompt_hash` for extraction and drafting). A missing output warns and never fails, except an Ask red-team or safety scenario. So a PR that moves keys (a prompt, a fixture, a drafting policy value) merges with its recordings, and its reviewer checks that `npm run eval:ci` shows no new "not scored" line.
+**Replay keys (D-187).** Every eval keys a stored output the way D-184 keys Ask's: the hash of the whole request it sent, matched whole (`ai_runs.prompt_hash` for extraction and drafting). In CI a missing output fails the build, with the command that records it (`requireScored` in `src/lib/evals/ci-gate.ts`); on a laptop it warns. So a PR that moves keys (a prompt, a fixture, a drafting policy value) merges with its recordings.
 
 ### Drafting
 

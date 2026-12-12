@@ -1,7 +1,7 @@
 import { mayEdit } from "@/lib/auth/may";
 import { LibraryFactsView } from "@/components/write/library-facts-view";
 import { registryFacts } from "@/lib/facts/registry-facts";
-import { libraryFactRows } from "@/lib/facts/registry-rows";
+import { certificationSetRows, libraryFactRows } from "@/lib/facts/registry-rows";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { getDb } from "@/lib/domain/db";
 import { department_members, people } from "@/lib/domain/schema";
@@ -22,10 +22,13 @@ import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 import { AddCertification, DeletedCertifications } from "@/components/write/certification-tools";
 import { deletedCertifications } from "@/lib/facts/delete";
 import { STANDARDS } from "@/lib/governance/standards";
+import { US_SET } from "@/components/write/facts-registry";
+import { US_SET_NAME } from "@/lib/facts/company-value-words";
 import { FactsDownloadItems } from "@/components/library/library-downloads";
 
 export const metadata = { title: "Facts · Library · Signet" };
 export const dynamic = "force-dynamic";
+
 
 /**
  * D-101. The facts registry for the whole library: every fact, who keeps it true, when it was
@@ -60,13 +63,30 @@ export default async function LibraryFactsPage() {
         left: g.left,
       }))
     : [];
-  // D-553: the standards with no fact yet, for "Add a certification"; deleted ones keep Put back after the toast.
-  const kept = new Set(rows.flatMap((r) => (r.certification ? [r.certification.standard] : [])));
-  const addable = STANDARDS.filter((s) => !kept.has(s.key)).map((s) => ({ key: s.key, name: s.name, versioned: !!s.versioned }));
+  // D-553: each set's "Add a certification" offers the standards it has no position on; deleted ones keep Put back after the toast.
+  // D-602: TSI U.S. first, then each company that keeps its own set. Each says what it does not have yet; a flag is a record, never a stop.
+  const addable = (kept: ReadonlySet<string>) => STANDARDS.filter((s) => !kept.has(s.key)).map((s) => ({ key: s.key, name: s.name, versioned: !!s.versioned }));
   const deleted = edits ? deletedCertifications(db).filter((d) => !rows.some((r) => r.label === d.name)) : [];
+  const companySets = certificationSetRows(db, rows);
+  const onlyElsewhere = rows.filter((r) => r.certification_elsewhere).map((r) => r.label);
   const certifications = {
-    add: edits ? <AddCertification standards={addable} /> : undefined,
     foot: deleted.length ? <DeletedCertifications deleted={deleted} /> : undefined,
+    sets: [
+      {
+        key: US_SET,
+        name: US_SET_NAME,
+        add: edits ? <AddCertification set={US_SET_NAME} standards={addable(new Set(rows.flatMap((r) => (r.certification ? [r.certification.standard] : []))))} /> : undefined,
+        rows: [],
+        missing: notInSetYet(US_SET_NAME, "A U.S. bid", onlyElsewhere),
+      },
+      ...companySets.map((c) => ({
+        key: c.company,
+        name: c.name,
+        add: edits ? <AddCertification set={c.name} company={c.company} standards={addable(new Set(c.rows.map((r) => r.set!.position.standard)))} /> : undefined,
+        rows: c.rows,
+        missing: notInSetYet(c.name, `A ${c.name} bid`, c.missing),
+      })),
+    ],
   };
   // D-513: questions from sent bids, and the departments this person is in, so the list opens on theirs.
   const requests = openFactRequests(db);
@@ -93,3 +113,9 @@ function usedWords(n: number | null): string | null {
 }
 
 const sameYear = (iso: string) => new Date(iso).getUTCFullYear() === new Date().getUTCFullYear();
+
+/** D-602, Design MUST 2: the standards a set does not have yet, and what a bid that names one gets: a flag on the answer, never a stop. */
+function notInSetYet(set: string, bid: string, names: string[]): string | null {
+  if (!names.length) return null;
+  return `Not in the ${set} set yet: ${names.join(", ")}. ${bid} that names one gets a flag on that answer until it is added. The answer still drafts, sends and exports.`;
+}

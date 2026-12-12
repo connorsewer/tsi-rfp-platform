@@ -52,6 +52,21 @@ describe("finding reworded questions", () => {
     expect(groups.has(screening.requirement_id)).toBe(false);
   });
 
+  it("drops a word-for-word link as soon as a question's words or its place change, though the links are kept between reads", () => {
+    const { db, rfp_id, checks, hours } = seed();
+    const again = seed();
+    expect(sameQuestions(db, rfp_id).has(hours.requirement_id)).toBe(true);
+    // Another RFP with the same questions has its own ids, so its own links.
+    expect(sameQuestions(again.db, again.rfp_id).get(again.hours.requirement_id)?.primary_id).toBe(again.checks.requirement_id);
+    db.update(S.requirements).set({ requirement_text: "Describe your parking for visitors." }).where(eq(S.requirements.requirement_id, hours.requirement_id)).run();
+    expect(sameQuestions(db, rfp_id).has(hours.requirement_id)).toBe(false);
+    db.update(S.requirements).set({ requirement_text: hours.requirement_text }).where(eq(S.requirements.requirement_id, hours.requirement_id)).run();
+    expect(sameQuestions(db, rfp_id).has(hours.requirement_id)).toBe(true);
+    // A sub-question is never the same as the question it sits under.
+    db.update(S.requirements).set({ parent_requirement_id: checks.requirement_id }).where(eq(S.requirements.requirement_id, hours.requirement_id)).run();
+    expect(sameQuestions(db, rfp_id).has(hours.requirement_id)).toBe(false);
+  });
+
   it("asks the judge about close pairs, links what it calls the same, and reads each pair once", async () => {
     const { db, rfp_id, checks, screening, hours, newTraining, oldTraining } = seed();
     const calls = { judge: 0 };

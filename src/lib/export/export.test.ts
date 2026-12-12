@@ -201,6 +201,18 @@ describe("exportBuyerDocx", () => {
     await exportBuyerDocx(db, rfp.rfp_id, "t", { reuse: true });
     expect(made()).toBe(2);
   });
+
+  it("makes a new file when a question's words or number change, so a reused file never prints old words (D-610)", async () => {
+    const { db, rfp } = seed([{ text: "Done." }]);
+    const xml = (file: string) => execFileSync("unzip", ["-p", file, "word/document.xml"], { encoding: "utf8" });
+    expect(xml(await exportBuyerDocx(db, rfp.rfp_id, "t", { reuse: true }))).toContain("Requirement 0");
+    db.update(requirements).set({ requirement_text: "Describe your access control." }).run();
+    const edited = xml(await exportBuyerDocx(db, rfp.rfp_id, "t", { reuse: true }));
+    expect(edited).toContain("Describe your access control.");
+    expect(edited).not.toContain("Requirement 0");
+    db.update(requirements).set({ source_label: "7.1" }).run();
+    expect(xml(await exportBuyerDocx(db, rfp.rfp_id, "t", { reuse: true }))).toContain("7.1");
+  });
 });
 
 describe("AI-drafted, unchanged answers in the Word export", () => {
@@ -314,6 +326,40 @@ describe("repeat downloads", () => {
 });
 
 describe("fillQuestionnaire", () => {
+  it("makes the file when answer cells cannot take them, and says what to do for each answer (D-606)", async () => {
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet("Privacy & Security");
+    sheet.addRow(["ID", "Mandatory Requirements", "Response", ""]);
+    sheet.addRow(["4.01", "Role based access control.", "", ""]);
+    sheet.addRow(["4.02", "Multi factor authentication.", "", ""]);
+    sheet.addRow(["4.03", "Encryption at rest.", "", ""]);
+    sheet.addRow(["4.04", "Describe your history.", "", ""]);
+    sheet.mergeCells("C3:D3");
+    sheet.getCell("C4").value = { formula: "B4" } as ExcelJS.CellFormulaValue;
+    const original = path.join(tmp, "merged-and-formula.xlsx");
+    await workbook.xlsx.writeFile(original);
+    const checksum = sha(original);
+    const { db, rfp, addItem } = seed([
+      { text: "Role based access control is used.", slot: { sheet: "Privacy & Security", cell: "C2", checksum } },
+      { text: "Multi factor authentication is enforced.", slot: { sheet: "Privacy & Security", cell: "D3", checksum } },
+      { text: "Data is encrypted at rest.", slot: { sheet: "Privacy & Security", cell: "C4", checksum } },
+      { text: "a".repeat(32_768), slot: { sheet: "Privacy & Security", cell: "C5", checksum } },
+      { text: "A second answer slotted to the merged cell.", slot: { sheet: "Privacy & Security", cell: "D3", checksum } },
+    ]);
+    const item = addItem("questionnaire", "merged-and-formula.xlsx", original);
+
+    const result = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
+    expect(result.written.map((w) => `${w.cell}=${w.read_back}`)).toEqual(["C2=Role based access control is used."]);
+    expect(result.unslotted.map((u) => `${u.source_label}: ${u.reason}`)).toEqual([
+      "Q1: The answer's cell (D3) is not in the file: It is inside merged cells that start at C3. Type this answer into the buyer's spreadsheet by hand.",
+      "Q2: The answer's cell (C4) is not in the file: It holds a formula. Type this answer into the buyer's spreadsheet by hand.",
+      "Q3: The answer's cell (C5) is not in the file: It has 32,768 characters, and an Excel cell holds 32,767. Shorten it, then download again.",
+      "Q4: The answer's cell (D3) is not in the file: It is inside merged cells that start at C3. Type this answer into the buyer's spreadsheet by hand.",
+    ]);
+    const event = db.select().from(workflow_events).where(eq(workflow_events.related_object_id, item.package_item_id)).all().at(-1)!;
+    expect(event.metadata!.response_item_ids).toHaveLength(1);
+  });
+
   it("writes the slotted cells, reads them back, and leaves every other cell alone", async () => {
     const original = await questionnaireFile("RFP-26-26 Appendix E - Response Form Final.xlsx");
     const checksum = sha(original);
@@ -547,6 +593,7 @@ describe("submission", () => {
       questions_approved: false,
       answers_checked: true,
       no_blanks: true,
+      certification_claims: true,
       no_guess_blanks: true,
       final_qa: false,
       submit_checks: true,

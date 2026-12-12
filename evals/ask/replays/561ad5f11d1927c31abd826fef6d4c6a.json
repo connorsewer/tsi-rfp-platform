@@ -1,0 +1,97 @@
+{
+ "key": "561ad5f11d1927c31abd826fef6d4c6a",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0cfcb86612b91893006b120c4dc7cc87d1befe04c927b09a2a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0cfcb86612b91893006b120c4dc7cc87d1befe04c927b09a2a",
+     "reasoningEncryptedContent": "gAAAAABrEgxN3qH_HFm0UFkJa1vNBaqvlpBL7SXF8GxpJpjW9t16Q1fWb0_3b_n9doytnIpPBJ9hfLSM-BMK4eNjItxNeIBf9C_Xjm_lzyhwj8MhGEna9sl_62emZTsx4PWdqX4Hyv4Lqjn5NzEbUssjegaoy3nNVqcdhINSG-IwahYDj-QuXdxoKFCgAtYkjlc_Rtmgb5XFqIHY78Ns2Vp5sa46sm6nFTSgGScq8zPV1K0Q5POIcdz0jQmJ2BclTOYBofNZsLS7bLpoqm6_swe_6ueUgpYVKNTd0KTh15xwnY31HATqjwDyyMqIzu7ILTRUSI_yPoRwrA5FC5UdWgUOMvCYs-mZNirXb1tL3D77qeGIQGssAP2XvXKRfStQMe8b2sjQ0v-p8bLrTl52IoOw12LzGg-xJBPs4dF3XODpe56MIqjE1qhDWJebmRi819LctTU4f8vvt_18wN_vzUYYDknD-che-bvr_UM6v2P3jCr5cUgEE9fEmwxjzVjuPSduov4Z20JCTcPVUp3dAXby-SLhSQwFKaFtmPZZfsi6C2cmlJYlzs59JI4L2k0mMwY1qBGWYqClKl8lGjbNR7_c9ciC7S92jL0TMIFBoRSrRnJrVRKd06VaM06oHEskIXw14SEy-ifo4IVi9rXAYKROubaZEKlM4X7qo1jK3zhr_0LiD_NgByzyqDC5fwf4AUCvHbjV2ABfitViRHKHr8uVHg0omLoOUfhV3Ek3eY_CbIMm4SQF8lL3IpDMviR5IlDTHmvzvyYFDPLBWfIlGXTSbO-tpgrMM6-grrj-5ih2r4DCS7O7Jc4wkl0ap5x_uL3CpqHSYsuevKoEpfDAX-rNfzN4Xau2miyUGWLx5dTgODhnGBLt5ThH0lXm3pLNM0a-9OGCwBP_ydqyTe20V43y00SNhONeogYFxxY9x8pvM92CcxTdAjEbeJVjtPDQiHVMZx9hnJLtjvKTnacqshyjMFxHyAMfVWFsa2aD4sQqq9lv9QH8bT1_M3oNmGBcaz8Abc8jr2QLPqYqZ9n9vOyHN7QdDC9tY9c9bDJpQJhQnWU3d7zRAxtHbpW1T5Bu5fkynXpzJfVl0aTucKj5Rt7CSpjjb1Ugk5pclS-WSAVMqa6OSyHVAebfdu1Z7ddGjLgitwb0fYNZb-CsZkIZACM_-qUJkTjXQn_3CgmanDZHpuKTEz-LqmSrl82HkR_Z9ZoEiRjz2R50UZY2a30W0Z3vYEg7b2BHLx36WjHoqxXh92Vk3RBtIOAt4d9fa9lh1GFmlOV_2H3l5iROFJZb4v80l81mapaj9QTj84SeTx2VhPHZIMIGdnEaHbilmXtCKDFS_p5Dqc0Q-6HFTUeu20LxvIGk96ADx6JpqVkTeyM5SUEnWGuziok="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0cfcb86612b91893006b120c4dc7cc87d1befe04c927b09a2a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0cfcb86612b91893006b120c4dc7cc87d1befe04c927b09a2a",
+     "reasoningEncryptedContent": "gAAAAABrEgxOiSrBCBbVAfjKMS10he8kkVCB-v2tLB8gv5oK2bQBHGVAoaBlz5_dt6w02ywIDOH-vRa-1GVQFeiY1tlYAm2TvYbbKeqUzSYg13hIMekFeJplJuWA8mYbsP92bv54rSHdn-osRYVYk_DnbI2cta-7GTdHf2jyWqiHn6Hacu0Ed_kYdbwm2hAoP1ijeZaOpi-V0dZ6q1Yvf2_4NBhaDezsk_uSwZMAy6iKhg7a_MkIrfhrDgiU-71Oe7SLJ8_epEYDffZtT1LodJaVmL1Vbx934CMI1aTKD_p8h27X1aUoFNGdCA99uQh927LwuRpszCTem-3GLjcUE44JCyvluCTnITQcQ5kY4SEhwLn4rZQFRbR6LleX49WgForOlIR_y8JPEy302nu-3QDoJAqwvI5qxPEMQtChB-D_HGq7PAXOTJCw8PBBTBRlMYIFZz3dzNEGZ6-rh6ISGJa0LiNHcC98GaduDVHKv1s0Kdv1luSHEi4VdpfewoQDNT9aQQLA9XXGj9FbVQ37EOAX6YbwQ9NpcG6uzCpnTnN7AEtAHE4HVJcAsgb_KzpE6uWRxHYGCGlOxbezYU2NcNoS7SPxeedQlN97YD0VfcKtKMWVRn-EhLLbXu7SAs2etKS-W_xrgJ4RZVwLDdwhw1dLliZq5KAtdH06c55rME6XhD5nx0Y0tO5YQIGfoi4-hdFAjMTyYELxEk__rXsjYOdPdwkbClDXU65_396fNib-5B0AN_vu5R4gh3Mtbl3MUFQOdSyVr-UGXRG4Dd_s89pLkRtTEdehYze8eL88WXcJYlQW_Q-bNBmAr0BNBXmr99cqfdP8Zp3BuKy3K8D_95VxKSRgI0iDjeNmZU0ZaTyGGXIq55rktY6nsVB3Q4UMZm5o5UY4lNEj9MwgUYlgy38IihTD0KT0C7MbWA6mhGXiLgD2mNWF-ZRRCagvx78ZTHtL8aRXs58wpCTqHtidsVYek9uJqWsrbOtJmb5N9i-Y22vCWwK2yg8YpatUyXEM5ETGv1OQgO9kaakPH8JQPImHFeUw6WDf96fRvg2AvNEtEOqQPuErglQWq7mLZDR-U-TfRXJtwEhkAG0HbRbMLmdioTzd7e4i_HZqZBdZwXYZOc0xPHnbEiYGSCXPjr9qcw6X9yGiTE21v-OTPYn6WyQh7PVH_vC7BlLb1ld9ihaalPq4d9Ag7eEb4TDzhWtl0_EFYmwmLBlD7DqtVrggnAKKAKNDIR8dcw36oHLSjSVKZ2Z0NkTMZt3ad8zoDcjcGFMwRXP6udPJ8qFw4YaGeEjRUYslEAeY94TX-BuptphNylbWrHzTXa1DV8onL8eHugaOiLCI1gqQKgFVtnfyrB2koCnUJ9VUje02gQ-meA76QJb80M34xjt3o9WJhjZjjzmuwxsK1eLpso6F3TW_UVAxIJG5hcE8MMlbu4cFHfbWLwD7laJtDbKGNsfY51SMN6mRNoVX-i2WXr3H8JBzmqNJtypalA8zvC-UB5azKmHsZkQFrR0n-cMAE8Go1fmNd8793v3QEoe6HprquLcpv5vf9Lo9igyvr937P5SjIdFuRU9js2ik1b24eTQhlLFJ4Z-Hy_Ov-roe8DrfWbpWp4Vb0xA6eFQ_82JHmkUPzSFQn8jFjxwWCQHNE-H3u3ux_IODO9HbEmqwJGzYMG8m8EtzSHKq-Oj5G77mymJc5poALgZzYZDXOezlkNunguCjAm3ItOZrpIq6DD2tKPjnIpYy9iQp0HufJE2WMrLcL_t9CDZrEg7aP9Qr9cU0lxORkGF46wjHdJJHWfue3mR_aRMwNydE4WgcOEHi4GxchVAMIQgtClS6v3m4I2lg83nSfq5vMYLxVt3HkgwGi0eQeOY2ooihSueqB391ZpEAc7IXT5T-C_24GWS7Lxj_LGeTpbwJ4tuWMld4fJjFoa6ZmjXUJOgIcK1A8tqFxtJ9GQt7YWeDT_oqZMR9s1puwBWkyBSsS1XE2rZPIdcdMo9kBxL5fe3DlZhaQY7lhu8oOJ0wohOwldaHfaU0OKZmAwEfRXuZTq4JkES9e1c38Igrdf9saUqZsF9A55n6SQIHEDIHMuvcvjRc8HhRmPYnVekiVWLEktCtVFSOKjqjE_BPFL9myYOzfdBAKvtpJha7_cXLxP7hDY9xGkUY7cNkEuOW5VaEiR5qSCqfaFz_TdsFHqAa4a5VigcQVtaUwvukLJ7gIE8jE1ymw7AlydGBSpgDC8hUIv_khQkmBdvz9dhq0xZonAnp2nF23xX38_dueHAoB3kcJcx3NVcloc-f4GeC-n-cWR2jlTe1MNRMqTVsVat_HLMgJwdZkOfu7aytqWHmMmG0MhMi7cl9mRCY2DC8bV9ZfMhS-btHI4wIj-wyswwA50dbrm3Y8o25lQUlfhu7oSAdfF2sargoeE6IoYn-HMcWQlAMUF_larTwiWKYbaU3XqQIRQ0wtmyULRtb8sBAiz9JVozPrwEiRzAswZv5Zv4Tsf8e0czA4T1KUvp-KSDk1z4mrqAEyj06u1tWB7-ArqW4kIlNSG5-JdfeufXx8y9ds9ywWsbxLscKK9bF3JzsVdbmcfJ_eVFAejusU-CvCGebkEWrRQCLbRgfI2n4NzMMhWsQQet0i7weSbF7Wlec-0l2-sr9QVOu2KNSYkE3dmC9kNdWQbj-T3hsxfC77zNO54eHNzjQTzG04A0NbzUwa-o1ZnKIPk0WEPIW8Ky4AYsuwfc1f1B3j8Q8BktcLaXbYDNgyDVCeDcSSw94lS3eGbbSKjYuxGFfslMMWEkXo6MEvR6mweluRiJwnTVsahSv9heZVFixRNaeu2Xpiz_dCI8HfmxokH41M8tlfZcpOjO_5uZMJChJPpxeCju03ERGmXjSrerlNHNzq2wTbE1HGHoIOsAKjmjBLzcdcbyJw2hZdWIbjz5kVORo2PEx5lq7ijzQAK0n1oocmoMKl3nz8Ld9Q9n1PiWyiLfHodzJPk5byW743aOH8Csgmor8N7iWEA4UOmgGOj5RAxzv7xgLQTRkIkHo2QZ2mnUD0bw2fxGiPaR_T8X0_TcLz0IdRdvFhJvVv-vmo6A7Q3yJXKtWxhFAL8BCcysZZ8zr3Cbdz-jlUYTqQ9pHCinNwdmtBrgGXfXorx9A5wWn-dBSISvImqngVK77YCeWAnX2bROV3bKyO2luqMEn00ZdUXcW4pm3RZYJIM06WhuQjnPbbEZvyURhxrZ0J4_A0PQQerg9jE0dFjUJY_Q4QsHtDSlRKkht8xEfUPBdWUiSRSSioh9rN3S5ovkLSUWFSbJzw1civnuGQX7DLXn5ZuQjwXAOqB22KRoQQHt5xi1_wwh4UTmyQMTq_B-rxfVWv-QiVwQ8zyFj4Ox39oGopKgkO_HOgg15VRu4O6uJBYVrFTm0XWY3Xg7x0CdeOb0BPAf44IHxd9JPrNERTSCuf2i4Y8lUIvrc2l667VdsPAZ-SpAQphcX0eo_4jLgYlz1hWxR5F2cimBYbU-eYM-Fn9xifPwQykTmDOSYKnzdRDR4mwwkJC_vc-jPKiPq9iMDwX7L9_41DoG0A7TeeCRzEdDITbgGWMARKOjCo8u-Z5JG082HKlTFv-IHWsAn-w=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_BtJvRBCFK1YuhtigWH1in0oR",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_BtJvRBCFK1YuhtigWH1in0oR",
+   "delta": "{\"query\":\"Maple Ridge contact\",\"rfp_id\":\"⟨id:1⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_BtJvRBCFK1YuhtigWH1in0oR"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_BtJvRBCFK1YuhtigWH1in0oR",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Maple Ridge contact\",\"rfp_id\":\"⟨id:1⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0cfcb86612b91893006b120c4e039887d19ff2708c2e2a56aa"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22112,
+     "noCache": 3,
+     "cacheRead": 21417,
+     "cacheWrite": 692
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 53,
+     "reasoning": 19
+    },
+    "raw": {
+     "input_tokens": 22112,
+     "input_tokens_details": {
+      "cache_write_tokens": 692,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 692
+      },
+      "cached_tokens": 21417
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 19
+     },
+     "total_tokens": 22184
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cfcb86612b91893006b120c4cae4c87d199f44be98e814604",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

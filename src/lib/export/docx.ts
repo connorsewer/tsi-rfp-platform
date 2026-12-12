@@ -15,7 +15,7 @@ import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
 import { destinations, FORM_LINE, leavesWord, pointsToForm } from "@/lib/extract/destinations";
-import { leadIns, leadInToWrite, LEAD_IN } from "@/lib/write/lead-in";
+import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
 import { untouchedAi } from "@/lib/draft/authorship";
 import { policy } from "@/config/policy";
 import { figureFiles } from "@/lib/exhibits/figure-files";
@@ -88,9 +88,14 @@ export async function exportBuyerDocx(db: Db, rfp_id: string, actor_id = "export
   const seeOf = new Map<string, string[]>();
   for (const e of exhibits) for (const r of e.requirement_ids) seeOf.set(r, [...(seeOf.get(r) ?? []), nameOf(e)]);
   const exhibitPictures = figureFiles(db, rfp_id, exhibits.filter((e) => e.kind === "image").map((e) => e.exhibit_id));
-  const headingKey = ordered.filter((r) => r.kind === "heading" || r.kind === LEAD_IN).map((h) => `${h.requirement_id}:${h.kind}:${h.heading_level}:${h.source_label ?? ""}:${h.requirement_text}:${prints.get(h.requirement_id)?.value ?? ""}`);
-  // "headings:2": D-416 prints a heading without its trailing colon, so a file made before it is not reused.
-  const key = exportKey(["headings:2", rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${approvalWords(r.answer.status)}`), "boxes", ...[...rows.map((r) => r.requirement), ...open].filter((r) => r.response_type === "checkbox").map((r) => `${r.requirement_id}:${questionWords(r)}`), "open", ...open.map((r) => r.requirement_id), "forms", ...forms.map((r) => `${r.requirement_id}:${questionWords(r)}`), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`), "exhibits", ...exhibits.map((e) => `${e.number}:${e.exhibit_id}:${e.sha256}:${e.name}:${e.requirement_ids.join(",")}`), "separate", ...separateFiles(lines).map((l) => `${l.file.exhibit_id ?? ""}:${l.title}:${l.file_name}`)]);
+  // D-610: the file is reused only when every row it reads is the same. Each row goes into the key whole, so a
+  // question's words, number, level or place can never print as they were; a change that prints nothing only
+  // costs a new file. "rows:1": a file keyed before D-610 is not reused.
+  const rowKey = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.requirement_id)).all().map((r) => JSON.stringify(r));
+  // A heading's print can come from another RFP (D-261 carried), so it is keyed as it reads, not from the row.
+  const printKey = [...prints].map(([id, p]) => `${id}:${p.value}`);
+  const placeKey = [...places].map(([id, d]) => `${id}:${d.value}:${d.from}:${d.noCell ? "no-cell" : ""}`).sort();
+  const key = exportKey(["rows:1", rfp.rfp_name, rfp.issuer_name ?? "", ...rowKey, "prints", ...printKey, "places", ...placeKey, "answers", ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${approvalWords(r.answer.status)}`), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`), "exhibits", ...exhibits.map((e) => `${e.number}:${e.exhibit_id}:${e.sha256}:${e.name}:${e.requirement_ids.join(",")}`), "separate", ...separateFiles(lines).map((l) => `${l.file.exhibit_id ?? ""}:${l.title}:${l.file_name}`)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.docx_created", key);
     if (last) return last.file;

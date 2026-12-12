@@ -63,8 +63,6 @@ export function packagePage(db: Db, rfp_id: string) {
   return { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults, readsRequirements, readsBefore, fromUnread, markedSinceRead, years };
 }
 
-export type PackagePage = NonNullable<ReturnType<typeof packagePage>>;
-
 /**
  * Who attested the package, and when. D-151: the Triage attestation, not a later stage's check, is who attested the package.
  * An older or seeded attestation with no checklist row still says who attested and when.

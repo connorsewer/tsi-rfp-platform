@@ -3,7 +3,7 @@ import type { ActionPreview, PersonOption } from "@/lib/actions/define";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { addedBlockedClaims, blockedClaimMessage } from "@/lib/changes/proposed";
 import type { Db } from "@/lib/domain/db";
-import { currentResponse } from "@/lib/domain/latest-version";
+import { currentResponse, nextVersionNumber } from "@/lib/domain/latest-version";
 import { sme_questions } from "@/lib/domain/schema";
 import { isChecking } from "@/lib/draft/check-answer";
 import { answerVersion, versionOf } from "@/lib/draft/drafting-previews";
@@ -127,8 +127,8 @@ export function addWordsPreview(db: Db, i: AddWordsInput): ActionPreview | Actio
   if (blocked.length) return refuse("blocked_claim", blockedClaimMessage(blocked));
   return {
     // The words stay out of the sentence: it is the app's, and a request in Today shows it.
-    says: `Add your words to ${named(q)}, as version ${a.version + 1}`,
-    shows: { question: named(q), version: a.version + 1, words: words.body, ...(words.heading ? { heading: words.heading } : {}) },
+    says: `Add your words to ${named(q)}, as version ${nextVersionNumber(db, a, a.version)}`,
+    shows: { question: named(q), version: nextVersionNumber(db, a, a.version), words: words.body, ...(words.heading ? { heading: words.heading } : {}) },
     versions: answerVersion(q, a),
     // One place is no choice: the card says where they go. Several are asked, with none picked.
     offers: { place: places.length > 1 ? { options: places, suggested: AT_END } : { asked: false, told: "They go at the end of the answer." } },

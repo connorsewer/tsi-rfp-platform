@@ -1,22 +1,22 @@
 {
   "task_id": "AI-TASK-009",
-  "task_version": "2.1.0",
+  "task_version": "2.0.0",
   "prompt_hash": "a097fb07b6cd5843f05a66e2724c2f6673f14aa759057e982872afbbbde7e70f",
   "provider": "openai",
-  "recorded_at": "2026-12-04T03:33:41.693Z",
-  "cost_usd": 0.0166017,
+  "recorded_at": "2026-12-04T01:14:32.235Z",
+  "cost_usd": 0.0140217,
   "output": {
     "status": "ok",
     "result": {
-      "response_text": "TSI will host Saskatchewan Government Insurance’s data in Canada at [To confirm: the Canadian hosting location and data-residency arrangements]. TSI Canada limits access to client information to personnel who need it to perform their duties. [cbe78870-e8a0-451e-b266-82ff6ee3e31b] TSI will apply that access control to your hosted data.",
+      "response_text": "TSI will meet Saskatchewan Government Insurance’s requirement to host its data in Canada. [To confirm: the Canadian hosting location for this bid] TSI limits access to client information to personnel who need it to perform their duties. [cbe78870-e8a0-451e-b266-82ff6ee3e31b] TSI will apply that access control to your hosted data.",
       "claims": [
         {
-          "claim_text": "TSI will host Saskatchewan Government Insurance’s data in Canada at [To confirm: the Canadian hosting location and data-residency arrangements].",
+          "claim_text": "TSI will meet Saskatchewan Government Insurance’s requirement to host its data in Canada.",
           "source_ids": [],
           "support_class": "application"
         },
         {
-          "claim_text": "TSI Canada limits access to client information to personnel who need it to perform their duties.",
+          "claim_text": "TSI limits access to client information to personnel who need it to perform their duties.",
           "source_ids": [
             "cbe78870-e8a0-451e-b266-82ff6ee3e31b"
           ],
@@ -31,16 +31,16 @@
       "confidence_profile": {
         "source_support": 0.25,
         "requirement_coverage": 0.65,
-        "freshness": 0.3,
-        "promise_risk": 0.85,
-        "overall": 0.35
+        "freshness": 0.5,
+        "promise_risk": 0.8,
+        "overall": 0.4
       },
       "unsupported_inferences": [],
       "required_domain_reviews": [
-        "Confirm Canadian hosting and data-residency arrangements with TSI Canada's infrastructure or security owner."
+        "Confirm the Canadian hosting arrangement before submission."
       ],
       "open_questions": [
-        "Confirm that TSI will host Saskatchewan Government Insurance’s data in Canada, including the hosting location and data-residency arrangements."
+        "What is the Canadian hosting location for this bid?"
       ]
     },
     "failure": null

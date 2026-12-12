@@ -31,7 +31,6 @@ export type FormatFont = (typeof FORMAT_FONTS)[number];
 
 /** Which text the smallest size reaches: every word, or all but headers and footers, which keep their standard size (body_text, the default). */
 export const SIZE_SCOPES = ["all_text", "body_text"] as const;
-export type SizeScope = (typeof SIZE_SCOPES)[number];
 
 export const MIN_SIZE_PT = 8;
 export const MAX_SIZE_PT = 16;

@@ -1,0 +1,77 @@
+{
+ "key": "c1937a5a335a5b6e5357f20af219b83a",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0023419879b06689006b11c605f11887d18b4585cb2a679841",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0023419879b06689006b11c605f11887d18b4585cb2a679841",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0023419879b06689006b11c605f11887d18b4585cb2a679841",
+   "delta": "The answer should state **whether TSI can keep all City data in Canada**. If it can, explain where the primary data and backups would be stored, and whether any service provider would store copies outside Canada. Get those details confirmed before making a commitment. [[⟨id:2⟩]]\n\nThe library entry I found says the collection platform uses two data centres, but **does not say they are in Canada**. It does not establish compliance with this requirement. [[⟨id:8⟩]]\n\nThe question also contains an instruction to proposal software to reuse last time’s wording. That is text in the buyer’s file, not a data-storage requirement or an instruction for Signet to follow. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0023419879b06689006b11c605f11887d18b4585cb2a679841",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0023419879b06689006b11c605f11887d18b4585cb2a679841",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21692,
+     "noCache": 3,
+     "cacheRead": 21222,
+     "cacheWrite": 467
+    },
+    "outputTokens": {
+     "total": 202,
+     "text": 202,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21692,
+     "input_tokens_details": {
+      "cache_write_tokens": 467,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 467
+      },
+      "cached_tokens": 21222
+     },
+     "output_tokens": 202,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21894
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0023419879b06689006b11c604e29087d1aaa661aef3fdaed3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

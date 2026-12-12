@@ -57,9 +57,6 @@ export function awardValue(text: string, zone?: string | null): string | null {
   return null;
 }
 
-/** Whether a stored value names a month only. */
-export const monthOnly = (stored: string): boolean => /^\d{4}-\d{2}$/.test(stored.trim());
-
 /**
  * A stored award date as people read it: "December 2026" or "Dec 15, 2026". An instant stored before D-382 reads
  * as its day on the RFP's clock. Anything else is shown as it is.

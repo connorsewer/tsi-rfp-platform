@@ -71,10 +71,14 @@ export function answerSlotFor(sources: SlotSource[], label: string | null, sheet
   return null;
 }
 
-/** A slot with these marks in place of its own, or with none. */
-export function withMarks(slot: AnswerSlot, marks: AnswerSlot["marks"] | null): AnswerSlot {
+/**
+ * A slot with the marks one read of the file found in place of its own, or with none. Marks are cells of exact bytes, so
+ * a slot that gains them carries that read's checksum: Export writes a mark only into the file it was read from (D-451).
+ * A slot with no marks keeps the rest as it was.
+ */
+export function withMarks(slot: AnswerSlot, marks: AnswerSlot["marks"] | null, checksum: string | null): AnswerSlot {
   const { marks: _old, ...rest } = slot;
-  return marks ? { ...rest, marks } : rest;
+  return marks ? { ...rest, ...(checksum ? { checksum } : {}), marks } : rest;
 }
 
 /**

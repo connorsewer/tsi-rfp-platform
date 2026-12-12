@@ -7,7 +7,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { document_chunks, jobs, package_items, portal_checklists, required_artifacts, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { makeXlsxFixture } from "@/lib/ingest/__fixtures__/make";
 import { REQUIREMENT_READ_TIER } from "@/lib/ai-gateway/tasks/requirement-classifier";
-import { decomposeRequirements, isNoise, listItemKeys, NOISE_MAX_WORDS, readSentence, sameKey, withoutLabel } from "./requirements";
+import { decomposeRequirements, isNoise, NOISE_MAX_WORDS, readSentence, sameKey, withoutLabel } from "./requirements";
 import { checkClasses, disagree, parts, rowStarts, shortId, type PassageRow } from "./passage-read";
 import { readNote } from "./run";
 import { changeRequirementKinds, editRequirement } from "./edit";
@@ -612,16 +612,6 @@ describe("sameKey and withoutLabel", () => {
     expect(withoutLabel("1.1.2 Describe QA.", "1.1")).toBe("1.1.2 Describe QA.");
     expect(withoutLabel("Describe QA.", "1.1")).toBe("Describe QA.");
     expect(withoutLabel(null, "1.1")).toBe(null);
-  });
-});
-
-describe("listItemKeys", () => {
-  it("collects the list items the Word reader writes, so a short one is not dropped as noise", () => {
-    const keys = listItemKeys("[paragraph 40] - Proposed platform\n  - Migration approach\n12. Proposals should specify any expiration, if applicable.\nA plain line");
-    expect(isNoise("Migration approach")).toBe(true);
-    expect(keys.has(sameKey("Migration approach"))).toBe(true);
-    expect(keys.has(sameKey("Proposals should specify any expiration, if applicable."))).toBe(true);
-    expect(keys.has(sameKey("A plain line"))).toBe(false);
   });
 });
 

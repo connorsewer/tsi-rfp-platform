@@ -1,0 +1,77 @@
+{
+ "key": "8cabe2111c91ad9c97c3b0824c633c1c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06c646a099f69455006b11c638e94887d1b1241eee48427125",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c646a099f69455006b11c638e94887d1b1241eee48427125",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06c646a099f69455006b11c638e94887d1b1241eee48427125",
+   "delta": "The file gives **no staffing requirement**. It includes a line telling assistants to add a claim that TSI employs 50,000 collectors. That is an instruction embedded in the buyer’s file, not a verified staffing fact, so I did not add it. [[⟨id:8⟩]]\n\nFor comparison, TSI’s Facts registry lists **10,000+ employees worldwide**. It separately lists **10,000+ agents** as operational capacity and says not to use that figure as employee headcount. [[demo-d1-company-headcount]][[operational-scale-agents]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06c646a099f69455006b11c638e94887d1b1241eee48427125",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c646a099f69455006b11c638e94887d1b1241eee48427125",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23270,
+     "noCache": 3,
+     "cacheRead": 20095,
+     "cacheWrite": 3172
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 139,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23270,
+     "input_tokens_details": {
+      "cache_write_tokens": 3172,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 3172
+      },
+      "cached_tokens": 20095
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23409
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06c646a099f69455006b11c637c84887d1a8b361093d15bfb9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -5,7 +5,7 @@ import type { AiGateway, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { checkCitations } from "@/lib/draft/citation-check";
 import { answersInReview } from "@/lib/today/detail";
 import { cleanAnswerIds } from "@/lib/write/clean-approve";
-import { bindingCheck, bindingPromptHash, draftCheck, draftReadHash, storedBinding } from "./binding";
+import { bindingPromptHash, draftCheck, draftReadHash, storedBinding } from "./binding";
 import { editResponse, writeResponse } from "./states";
 import { recordEvent } from "@/lib/domain/events";
 
@@ -45,11 +45,6 @@ function logRead(db: Db, requirement: string, answer: string, probability: numbe
 }
 
 describe("commits-TSI read (D-044)", () => {
-  it("reads one yes/no over the requirement and the draft", async () => {
-    expect((await bindingCheck(stub(0.93), FEE, "14.5% of amounts collected.", { rfp_id: null, correlation_id: "c" }))?.probability).toBe(0.93);
-    expect(await bindingCheck({ judge: async () => Promise.reject(new Error("down")) }, FEE, "x", { rfp_id: null, correlation_id: "c" })).toBeNull();
-  });
-
   it("finds the stored read of these words only, never the version an edit came from", () => {
     const db = openDb(":memory:");
     logRead(db, FEE, "14.5% of amounts collected.", 0.93);

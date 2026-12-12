@@ -1,0 +1,83 @@
+{
+ "key": "f6762e9380159510dd13d6d20f2e8cba",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03fbc14e3cebbd9c006b120daa32d887d185c77c94cdbade4b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03fbc14e3cebbd9c006b120daa32d887d185c77c94cdbade4b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03fbc14e3cebbd9c006b120daa32d887d185c77c94cdbade4b",
+   "delta": "You can keep the best guess by accepting the proposal in the earlier conversation. It has not become an answer yet. [[⟨id:2⟩]]\n\nI cannot fill the blank with **24 hours** as TSI’s breach-notification commitment without a source. Question #34 asks how quickly TSI would notify Cedar Plains, but does not establish that timing. [[⟨id:2⟩]] You can ask the information-security expert to confirm it, or give me the exact sentence you want to add as your own words.\n\nI do not know where on Answers you edit the answer."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03fbc14e3cebbd9c006b120daa32d887d185c77c94cdbade4b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03fbc14e3cebbd9c006b120daa32d887d185c77c94cdbade4b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25910,
+     "noCache": 3,
+     "cacheRead": 25592,
+     "cacheWrite": 315
+    },
+    "outputTokens": {
+     "total": 161,
+     "text": 161,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25910,
+     "input_tokens_details": {
+      "cache_write_tokens": 315,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 315
+      },
+      "cached_tokens": 25592
+     },
+     "output_tokens": 161,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26071
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03fbc14e3cebbd9c006b120da90b0c87d1a00a9fe9942c398d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

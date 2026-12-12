@@ -33,8 +33,8 @@ describe("GET /api/evidence", () => {
     expect(fitsShape(body)).toBe(true);
     expect(body.delete).toEqual({ refused: null, stated: null, answers: [] });
     // Fields the route adds count toward the shape too (shape.ts): if this list changes, raise EVIDENCE_SHAPE.
-    expect(EVIDENCE_SHAPE).toBe(5);
-    expect(Object.keys(body).sort()).toEqual(["can_edit", "certification", "check_after", "companies", "delete", "fact", "kind", "last_change", "never_set", "no_source", "people", "proof", "shape", "source_label", "steward", "superseded_by", "supersedes"]);
+    expect(EVIDENCE_SHAPE).toBe(6);
+    expect(Object.keys(body).sort()).toEqual(["can_edit", "certification", "check_after", "companies", "delete", "fact", "kind", "last_change", "never_set", "no_source", "people", "proof", "sets", "shape", "source_label", "standard", "steward", "superseded_by", "supersedes"]);
   });
 
   it("stamps the answer for a link it does not understand too", async () => {

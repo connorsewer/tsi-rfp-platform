@@ -11,7 +11,7 @@ import { factsFor, REGISTRY_SUBJECT } from "@/lib/facts/resolve";
 import { extractNumbers } from "@/lib/governance/numbers";
 import { CERTIFICATIONS_LABEL } from "@/lib/governance/certifications-fact";
 import { fanOutFactChanges, linkNewFact, statingAnswers } from "@/lib/library/fact-links";
-import { standardFor } from "./certification";
+import { certificationStandards, hasCertificationFacts, standardFor } from "./certification";
 
 /**
  * D-539. A fact nobody needs, deleted from Library › Facts or by Ask, with Undo.
@@ -99,8 +99,8 @@ export function factDeletePreview(db: Db, fact_id: string): FactDeletePreview | 
     goes,
     name_stays: db.select({ id: facts_registry.fact_id }).from(facts_registry).where(eq(facts_registry.label, fact.label)).all().some((r) => r.id !== fact_id),
     uncovers: uncovers ? { fact_id: uncovers.fact_id, value_text: uncovers.value_text } : null,
-    check_after: s.certification ? checkAfter(s.certification.standard, new Set(db.select({ id: fact_certifications.fact_id }).from(fact_certifications).all().map((r) => r.id)).size === 1) : null,
-    check_reads_it: fact.label.trim().toLowerCase() === CERTIFICATIONS_LABEL.toLowerCase() && !db.select({ id: fact_certifications.fact_id }).from(fact_certifications).get(),
+    check_after: s.certifications?.length ? checkAfter(s.certifications[0].standard, certificationStandards(db).size === 1) : null,
+    check_reads_it: fact.label.trim().toLowerCase() === CERTIFICATIONS_LABEL.toLowerCase() && !hasCertificationFacts(db),
   };
 }
 
@@ -300,7 +300,7 @@ export function deletedCertifications(db: Db): Array<{ batch: string; name: stri
     .filter((e) => e.event_type === FACT_DELETED)
     .flatMap((e) => {
       const s = snapshotIn(e as WorkflowEventRow);
-      return s?.certification ? [{ batch: e.correlation_id, name: s.fact.label, at: e.event_at, by: e.actor_id }] : [];
+      return s?.certification || s?.certifications?.length ? [{ batch: e.correlation_id, name: s.fact.label, at: e.event_at, by: e.actor_id }] : [];
     })
     .reverse();
 }

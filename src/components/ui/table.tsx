@@ -87,7 +87,8 @@ const STACKED = {
   end: "max-sm:col-start-3 max-sm:row-span-3 max-sm:row-start-1 max-sm:block max-sm:-mt-1.5! max-sm:-mr-2! max-sm:pl-2!",
   drop: "max-sm:hidden",
   // A full-width row (a group heading, an opened note, the empty line) keeps the phone's whole width, not a shrunk table's.
-  full: "max-sm:block max-sm:w-full",
+  // A full row (a note, a set's heading) takes the height its words need on a phone: a fixed row height clipped a wrapped line.
+  full: "max-sm:block max-sm:h-auto max-sm:w-full",
 } as const
 
 export type TableStack = "lead" | "body" | "meta" | "pick" | "end"
