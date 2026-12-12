@@ -6,7 +6,7 @@ import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
-import { content_items, domain_owners, people } from "@/lib/domain/schema";
+import { content_items, domain_owners, people, verification_ledger } from "@/lib/domain/schema";
 import { makeDocxFixture } from "@/lib/ingest/__fixtures__/make";
 import { setDocumentDetails } from "@/lib/library/document-details";
 import { shelfOf } from "@/lib/library/shelves";
@@ -208,6 +208,9 @@ describe("importDocuments", () => {
     expect(fs.existsSync(path.join(store, file.stored))).toBe(true);
 
     expect(byRef.get("Compliance and Certifications/PCI AOC - TSI - 2025.pdf")!.trust_status).toBe("superseded");
+    // D-613: the version rule's move is in the verification history too.
+    const older = byRef.get("Compliance and Certifications/PCI AOC - TSI - 2025.pdf")!;
+    expect(db.select().from(verification_ledger).where(eq(verification_ledger.content_item_id, older.content_item_id)).all()).toMatchObject([{ from_trust_status: "imported_unreviewed", to_trust_status: "superseded", actor_id: "retrieve.importDocuments" }]);
     expect(byRef.get("Compliance and Certifications/Archive/SOC 2 Report 2023.pdf")!.trust_status).toBe("archived");
     const coi = byRef.get("Insurance and W-9/Certificate of Insurance - TSI Canada - exp 2025-01-31.pdf")!;
     expect(coi.trust_status).toBe("stale");
