@@ -24,7 +24,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "app/work": 12,
   "components/activity": 23,
   "components/agents": 15,
-  "components/ask": 1315,
+  "components/ask": 573,
   "components/auth": 11,
   "components/brand": 5,
   "components/decide": 200,

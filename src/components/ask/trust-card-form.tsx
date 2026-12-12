@@ -6,17 +6,13 @@ import { TrustDecisionForm, trustMissing } from "@/components/library/trust-deci
 import type { BeforeApprove } from "@/lib/library/before-approve";
 import { ENTRY_CHOICES, TRUST_CHOICE_SPEC, entryChoiceSpec, trustNoteNeeded, type EntryChoice, type TrustChoice } from "@/lib/library/trust-decision";
 
-/** What a trust decision's preview gives its card: the checks on the entry's current text and an expert's verdict, as its page shows them. */
 export interface TrustDrawn {
   checks: BeforeApprove | null;
   suggested: { choice: TrustChoice; from: string } | null;
 }
 
-/**
- * "one decision has one form", on an always-human card: the entry page's trust decision, hosted as its sheet
- * hosts it. The checks first, then the expert's verdict as a suggestion (never picked, and never filled in), the six choices,
- * conditions when the choice takes them, why, "Records as" and the button named by the choice. Its submit is the card's press.
- */
+/** "One decision has one form": the entry page's trust decision on an always-human card. The expert's verdict is a
+ * suggestion, never picked or filled in. */
 export function TrustCardForm({ checks, suggested, recordsAs, press }: TrustDrawn & { recordsAs: string; press: (input: { choice: string; note: string; conditions: string }) => Promise<{ ok: boolean; message: string }> }) {
   const [choice, setChoice] = useState<EntryChoice | null>(null);
   const [note, setNote] = useState("");
@@ -24,7 +20,6 @@ export function TrustCardForm({ checks, suggested, recordsAs, press }: TrustDraw
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const spec = choice ? entryChoiceSpec(choice) : null;
-  // Approving over a blocked claim or a contradicted figure needs a reason, as on the entry's page.
   const noteNeeded = trustNoteNeeded(spec, choice, !!checks?.blocking);
   const missing = trustMissing(spec, { conditions, note, noteNeeded });
 
@@ -37,7 +32,6 @@ export function TrustCardForm({ checks, suggested, recordsAs, press }: TrustDraw
         if (!choice || missing || pending) return;
         setError(null);
         start(async () => {
-          // Conditions go only with the choice that takes them, as the card asks for them.
           const r = await press({ choice, note, conditions: spec?.needs === "conditions" ? conditions : "" });
           if (!r.ok) setError(r.message);
         });
