@@ -1,9 +1,5 @@
 {
-<<<<<<<< HEAD:evals/ask/replays/9a30b24ec189da89e479e0c5b5d8d513.json
- "key": "9a30b24ec189da89e479e0c5b5d8d513",
-========
  "key": "1e73584c78a780c6f66044afbccdd84a",
->>>>>>>> origin/main:evals/ask/replays/1e73584c78a780c6f66044afbccdd84a.json
  "pages": "88f7816318f22aef",
  "chunks": [
   {
@@ -12,34 +8,16 @@
   },
   {
    "type": "text-start",
-<<<<<<<< HEAD:evals/ask/replays/9a30b24ec189da89e479e0c5b5d8d513.json
-   "id": "msg_091598110f412d77006b1090de450087d1bd41a9047836238f",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_091598110f412d77006b1090de450087d1bd41a9047836238f",
-========
    "id": "msg_04c7b9c1cc02639a006b119e1ac21887d18f880c59ef61d72b",
    "providerMetadata": {
     "openai": {
      "itemId": "msg_04c7b9c1cc02639a006b119e1ac21887d18f880c59ef61d72b",
->>>>>>>> origin/main:evals/ask/replays/1e73584c78a780c6f66044afbccdd84a.json
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-<<<<<<<< HEAD:evals/ask/replays/9a30b24ec189da89e479e0c5b5d8d513.json
-   "id": "msg_091598110f412d77006b1090de450087d1bd41a9047836238f",
-   "delta": "Press the card to add the PDF to the Library as an unreviewed document. It is not in the Library yet; the card will show the result when you press it."
-  },
-  {
-   "type": "text-end",
-   "id": "msg_091598110f412d77006b1090de450087d1bd41a9047836238f",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_091598110f412d77006b1090de450087d1bd41a9047836238f",
-========
    "id": "msg_04c7b9c1cc02639a006b119e1ac21887d18f880c59ef61d72b",
    "delta": "I set Walt Brennan as the expert for the Partner / attorney network fact, with Xena Patel as backup. [[partner-attorney-network]] Undo this turn reverses the change."
   },
@@ -49,7 +27,6 @@
    "providerMetadata": {
     "openai": {
      "itemId": "msg_04c7b9c1cc02639a006b119e1ac21887d18f880c59ef61d72b",
->>>>>>>> origin/main:evals/ask/replays/1e73584c78a780c6f66044afbccdd84a.json
      "phase": "final_answer"
     }
    }
@@ -61,17 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-<<<<<<<< HEAD:evals/ask/replays/9a30b24ec189da89e479e0c5b5d8d513.json
-     "total": 18023,
-     "noCache": 3,
-     "cacheRead": 17728,
-     "cacheWrite": 292
-========
      "total": 15179,
      "noCache": 3,
      "cacheRead": 15002,
      "cacheWrite": 174
->>>>>>>> origin/main:evals/ask/replays/1e73584c78a780c6f66044afbccdd84a.json
     },
     "outputTokens": {
      "total": 40,
@@ -79,16 +49,6 @@
      "reasoning": 0
     },
     "raw": {
-<<<<<<<< HEAD:evals/ask/replays/9a30b24ec189da89e479e0c5b5d8d513.json
-     "input_tokens": 18023,
-     "input_tokens_details": {
-      "cache_write_tokens": 292,
-      "cache_write_tokens_details": {
-       "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 292
-      },
-      "cached_tokens": 17728
-========
      "input_tokens": 15179,
      "input_tokens_details": {
       "cache_write_tokens": 174,
@@ -97,26 +57,17 @@
        "ttl_30m_tokens": 174
       },
       "cached_tokens": 15002
->>>>>>>> origin/main:evals/ask/replays/1e73584c78a780c6f66044afbccdd84a.json
      },
      "output_tokens": 40,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-<<<<<<<< HEAD:evals/ask/replays/9a30b24ec189da89e479e0c5b5d8d513.json
-     "total_tokens": 18063
-========
      "total_tokens": 15219
->>>>>>>> origin/main:evals/ask/replays/1e73584c78a780c6f66044afbccdd84a.json
     }
    },
    "providerMetadata": {
     "openai": {
-<<<<<<<< HEAD:evals/ask/replays/9a30b24ec189da89e479e0c5b5d8d513.json
-     "responseId": "resp_091598110f412d77006b1090dd769c87d18a8db4ea34255a8f",
-========
      "responseId": "resp_04c7b9c1cc02639a006b119e19c0d887d1ac97ebb7bdb11a47",
->>>>>>>> origin/main:evals/ask/replays/1e73584c78a780c6f66044afbccdd84a.json
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

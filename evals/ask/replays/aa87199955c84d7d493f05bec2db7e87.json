@@ -1,9 +1,5 @@
 {
-<<<<<<<< HEAD:evals/ask/replays/0409d3dbeb888f51e7ef201720667ede.json
- "key": "0409d3dbeb888f51e7ef201720667ede",
-========
  "key": "aa87199955c84d7d493f05bec2db7e87",
->>>>>>>> origin/main:evals/ask/replays/aa87199955c84d7d493f05bec2db7e87.json
  "pages": "88f7816318f22aef",
  "chunks": [
   {
@@ -12,34 +8,16 @@
   },
   {
    "type": "text-start",
-<<<<<<<< HEAD:evals/ask/replays/0409d3dbeb888f51e7ef201720667ede.json
-   "id": "msg_0f8044317997f3db006b10905bd33087d1ad9d9ef54e7d3ed6",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_0f8044317997f3db006b10905bd33087d1ad9d9ef54e7d3ed6",
-========
    "id": "msg_04da06079d5b6d7e006b119c0993d087d187aed59ce016c25c",
    "providerMetadata": {
     "openai": {
      "itemId": "msg_04da06079d5b6d7e006b119c0993d087d187aed59ce016c25c",
->>>>>>>> origin/main:evals/ask/replays/aa87199955c84d7d493f05bec2db7e87.json
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-<<<<<<<< HEAD:evals/ask/replays/0409d3dbeb888f51e7ef201720667ede.json
-   "id": "msg_0f8044317997f3db006b10905bd33087d1ad9d9ef54e7d3ed6",
-   "delta": "The team also recorded 11 completed items today, including writer assignments for Cedar Plains questions and an import of RFPs from Zoho. [[/today?view=done]]"
-  },
-  {
-   "type": "text-end",
-   "id": "msg_0f8044317997f3db006b10905bd33087d1ad9d9ef54e7d3ed6",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_0f8044317997f3db006b10905bd33087d1ad9d9ef54e7d3ed6",
-========
    "id": "msg_04da06079d5b6d7e006b119c0993d087d187aed59ce016c25c",
    "delta": "The questions table is on your Insights under Mine. It updates from the Requirements page when you open it. Undo this turn reverses the change."
   },
@@ -49,7 +27,6 @@
    "providerMetadata": {
     "openai": {
      "itemId": "msg_04da06079d5b6d7e006b119c0993d087d187aed59ce016c25c",
->>>>>>>> origin/main:evals/ask/replays/aa87199955c84d7d493f05bec2db7e87.json
      "phase": "final_answer"
     }
    }
@@ -61,17 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-<<<<<<<< HEAD:evals/ask/replays/0409d3dbeb888f51e7ef201720667ede.json
-     "total": 12341,
-     "noCache": 3,
-     "cacheRead": 11992,
-     "cacheWrite": 346
-========
      "total": 27213,
      "noCache": 3,
      "cacheRead": 27033,
      "cacheWrite": 177
->>>>>>>> origin/main:evals/ask/replays/aa87199955c84d7d493f05bec2db7e87.json
     },
     "outputTokens": {
      "total": 33,
@@ -79,41 +49,25 @@
      "reasoning": 0
     },
     "raw": {
-<<<<<<<< HEAD:evals/ask/replays/0409d3dbeb888f51e7ef201720667ede.json
-     "input_tokens": 12341,
-========
      "input_tokens": 27213,
->>>>>>>> origin/main:evals/ask/replays/aa87199955c84d7d493f05bec2db7e87.json
      "input_tokens_details": {
-      "cache_write_tokens": 346,
+      "cache_write_tokens": 177,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 346
+       "ttl_30m_tokens": 177
       },
-<<<<<<<< HEAD:evals/ask/replays/0409d3dbeb888f51e7ef201720667ede.json
-      "cached_tokens": 11992
-========
       "cached_tokens": 27033
->>>>>>>> origin/main:evals/ask/replays/aa87199955c84d7d493f05bec2db7e87.json
      },
      "output_tokens": 33,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-<<<<<<<< HEAD:evals/ask/replays/0409d3dbeb888f51e7ef201720667ede.json
-     "total_tokens": 12381
-========
      "total_tokens": 27246
->>>>>>>> origin/main:evals/ask/replays/aa87199955c84d7d493f05bec2db7e87.json
     }
    },
    "providerMetadata": {
     "openai": {
-<<<<<<<< HEAD:evals/ask/replays/0409d3dbeb888f51e7ef201720667ede.json
-     "responseId": "resp_0f8044317997f3db006b10905b065887d19cf1f783223de00d",
-========
      "responseId": "resp_04da06079d5b6d7e006b119c08370887d1b71bc3af0676d330",
->>>>>>>> origin/main:evals/ask/replays/aa87199955c84d7d493f05bec2db7e87.json
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

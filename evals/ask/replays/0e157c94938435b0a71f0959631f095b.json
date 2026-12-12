@@ -1,9 +1,5 @@
 {
-<<<<<<<< HEAD:evals/ask/replays/d41be2b68ae86270eb5edfdf0db529ee.json
- "key": "d41be2b68ae86270eb5edfdf0db529ee",
-========
  "key": "0e157c94938435b0a71f0959631f095b",
->>>>>>>> origin/main:evals/ask/replays/0e157c94938435b0a71f0959631f095b.json
  "pages": "88f7816318f22aef",
  "chunks": [
   {
@@ -12,34 +8,16 @@
   },
   {
    "type": "text-start",
-<<<<<<<< HEAD:evals/ask/replays/d41be2b68ae86270eb5edfdf0db529ee.json
-   "id": "msg_0cb666bdb12ca235006b10911498b487d1a2093a00868fcf51",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_0cb666bdb12ca235006b10911498b487d1a2093a00868fcf51",
-========
    "id": "msg_0898d4fd5099f977006b119dd14b7087d1a576f12fd3e8a8aa",
    "providerMetadata": {
     "openai": {
      "itemId": "msg_0898d4fd5099f977006b119dd14b7087d1a576f12fd3e8a8aa",
->>>>>>>> origin/main:evals/ask/replays/0e157c94938435b0a71f0959631f095b.json
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-<<<<<<<< HEAD:evals/ask/replays/d41be2b68ae86270eb5edfdf0db529ee.json
-   "id": "msg_0cb666bdb12ca235006b10911498b487d1a2093a00868fcf51",
-   "delta": "Joined rows #1, #2 and #3 into one instruction under #1. Undo this turn reverses it. [[⟨id:3⟩]]"
-  },
-  {
-   "type": "text-end",
-   "id": "msg_0cb666bdb12ca235006b10911498b487d1a2093a00868fcf51",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_0cb666bdb12ca235006b10911498b487d1a2093a00868fcf51",
-========
    "id": "msg_0898d4fd5099f977006b119dd14b7087d1a576f12fd3e8a8aa",
    "delta": "Deleted the Average speed to answer fact. [[/content/facts]] Undo this turn reverses the deletion."
   },
@@ -49,7 +27,6 @@
    "providerMetadata": {
     "openai": {
      "itemId": "msg_0898d4fd5099f977006b119dd14b7087d1a576f12fd3e8a8aa",
->>>>>>>> origin/main:evals/ask/replays/0e157c94938435b0a71f0959631f095b.json
      "phase": "final_answer"
     }
    }
@@ -61,17 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-<<<<<<<< HEAD:evals/ask/replays/d41be2b68ae86270eb5edfdf0db529ee.json
-     "total": 20598,
-     "noCache": 3,
-     "cacheRead": 20303,
-     "cacheWrite": 292
-========
      "total": 14719,
      "noCache": 3,
      "cacheRead": 14584,
      "cacheWrite": 132
->>>>>>>> origin/main:evals/ask/replays/0e157c94938435b0a71f0959631f095b.json
     },
     "outputTokens": {
      "total": 26,
@@ -79,16 +49,6 @@
      "reasoning": 0
     },
     "raw": {
-<<<<<<<< HEAD:evals/ask/replays/d41be2b68ae86270eb5edfdf0db529ee.json
-     "input_tokens": 20598,
-     "input_tokens_details": {
-      "cache_write_tokens": 292,
-      "cache_write_tokens_details": {
-       "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 292
-      },
-      "cached_tokens": 20303
-========
      "input_tokens": 14719,
      "input_tokens_details": {
       "cache_write_tokens": 132,
@@ -97,26 +57,17 @@
        "ttl_30m_tokens": 132
       },
       "cached_tokens": 14584
->>>>>>>> origin/main:evals/ask/replays/0e157c94938435b0a71f0959631f095b.json
      },
      "output_tokens": 26,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-<<<<<<<< HEAD:evals/ask/replays/d41be2b68ae86270eb5edfdf0db529ee.json
-     "total_tokens": 20655
-========
      "total_tokens": 14745
->>>>>>>> origin/main:evals/ask/replays/0e157c94938435b0a71f0959631f095b.json
     }
    },
    "providerMetadata": {
     "openai": {
-<<<<<<<< HEAD:evals/ask/replays/d41be2b68ae86270eb5edfdf0db529ee.json
-     "responseId": "resp_0cb666bdb12ca235006b109112df4487d1aa37f9ee140b06ae",
-========
      "responseId": "resp_0898d4fd5099f977006b119dd011d887d1a70c223238ed72c8",
->>>>>>>> origin/main:evals/ask/replays/0e157c94938435b0a71f0959631f095b.json
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
