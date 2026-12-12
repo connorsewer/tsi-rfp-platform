@@ -183,7 +183,6 @@ export interface ContractTerm {
 /** This RFP's contract terms, in question order, each with TSI's last position on it. */
 export function contractTerms(db: Db, rfp_id: string): ContractTerm[] {
   const fix = labelFixer(db, rfp_id);
-  // D-429: in the RFP's stored order, as the list and the Word response read it.
   const terms = inDocumentOrder(db, rfp_id)
     .filter((r) => r.kind === "question")
     .flatMap((r) => {

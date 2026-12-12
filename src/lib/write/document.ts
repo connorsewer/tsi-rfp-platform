@@ -191,7 +191,6 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
 
   // With no headings set, each answer carries its labels' section ("Section 4"), as Answers groups them; the page keeps the file's order.
   const headed = rows.some(isHeading);
-  // D-429: a row with no number sits in the section of the row above it.
   const groups = headed ? new Map<string, string>() : labelSections(inOrder, (r) => fix(r.source_label));
   for (const q of rows) {
     if (isHeading(q)) continue;

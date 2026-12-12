@@ -160,8 +160,6 @@ export function seedUiFixture(db: Db): UiFixture {
     .run();
 
   const reqIds: string[] = [];
-  // D-429: the prototype lists section 3 before section 2; the stored order (which every page reads) goes
-  // by section, as the questionnaire numbers them. Rows keep their sheet rows.
   const section = (r: Json) => Number(String(r.label).split(".")[0]);
   const place = new Map([...(D.reqs as Array<Json>)].sort((a, b) => section(a) - section(b)).map((r, i) => [r, i] as const));
   (D.reqs as Array<Json>).forEach((r, n) => {

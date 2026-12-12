@@ -63,10 +63,6 @@ export function sectionOf(label: string | null): string {
   return m ? `Section ${m[1]}` : "Other";
 }
 
-/**
- * D-429. Each row's section on an RFP with no headings, in the order the rows read: a numbered row's from
- * its label ("4.01" is Section 4), a row with no number the section of the row above it, "Other" before any.
- */
 export function labelSections<T extends { requirement_id: string; source_label: string | null }>(rows: readonly T[], label: (r: T) => string | null = (r) => r.source_label): Map<string, string> {
   const out = new Map<string, string>();
   let last = "Other";
