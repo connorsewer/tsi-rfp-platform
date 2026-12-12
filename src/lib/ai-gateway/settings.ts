@@ -55,6 +55,7 @@ const KEYS = {
  *   GPT-6.1 Terra ($1 / $5, cached input $0.05, fetched 2026-11-02) sits between Luna and Sol, at half Sol's
  *   price. Picker only.
  *   GPT-6.2 Sol ($2 / $10, cached input $0.10) and GPT-6.2 Astra ($8 / $40, cached $0.40).
+ *   GPT-6.3 Astra keeps GPT-6.2 Astra's prices. Picker only.
  *   Prompts over 272,000 tokens cost more; no Signet prompt is that long. Picker only.
  *   GPT-5 nano is shut down (OpenAI now answers model_not_found) and left the picker; its old ai_runs
  *   rows keep the cost they recorded.
@@ -90,6 +91,7 @@ export const MODEL_CATALOG: Record<AiProvider, CatalogModel[]> = {
     { model_id: "gpt-6.1-terra", label: "GPT-6.1 Terra", input_per_million_usd: 1, output_per_million_usd: 5, cache_read_per_million_usd: 0.05, cache_write_per_million_usd: 1.25 },
     { model_id: "gpt-6.2-sol", label: "GPT-6.2 Sol", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 2.5 },
     { model_id: "gpt-6.2-astra", label: "GPT-6.2 Astra", input_per_million_usd: 8, output_per_million_usd: 40, cache_read_per_million_usd: 0.4, cache_write_per_million_usd: 10 },
+    { model_id: "gpt-6.3-astra", label: "GPT-6.3 Astra", input_per_million_usd: 8, output_per_million_usd: 40, cache_read_per_million_usd: 0.4, cache_write_per_million_usd: 10 },
   ],
   azure: [],
   google: [],
