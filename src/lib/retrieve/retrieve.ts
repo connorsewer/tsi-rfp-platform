@@ -7,7 +7,7 @@ import { inArray } from "drizzle-orm";
 import { UNUSABLE_TRUST, type SearchHit, type TrustStatus } from "./search";
 import { POOL_SIZE, findCandidates, type MeaningSearch, type PoolHit } from "./candidates";
 import { ownAnswerIds } from "./own-answers";
-import { expertReplySources } from "./expert-replies";
+import { outsideSourceHits } from "./outside-sources";
 import { rerankWithJudge } from "./rerank";
 import { createRetrievalSnapshot, loadSnapshotSources, type SnapshotRow, type SnapshotSource } from "./snapshot";
 import { recordEvent } from "@/lib/domain/events";
@@ -103,7 +103,7 @@ export async function retrieveForRequirement(
     query: input.requirement_text,
     filters,
     // Gaps item 1: the expert's replies about this question, not yet in the library, come first.
-    hits: [...expertReplySources(db, { rfp_id: input.rfp_id, requirement_id: input.requirement_id }), ...ranked],
+    hits: [...outsideSourceHits(db, { rfp_id: input.rfp_id, requirement_id: input.requirement_id }), ...ranked],
   });
   recordEvent(db, {
     correlation_id,

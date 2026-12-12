@@ -1,0 +1,77 @@
+{
+ "key": "32fb370cf0e0de23bc13132819746193",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_rTMIPgczG1ZPQO3t3SIFihhO",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_rTMIPgczG1ZPQO3t3SIFihhO",
+   "delta": "{\"query\":\"data stored within Canada data residency Canadian data centers backups\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_rTMIPgczG1ZPQO3t3SIFihhO"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_rTMIPgczG1ZPQO3t3SIFihhO",
+   "toolName": "library_search",
+   "input": "{\"query\":\"data stored within Canada data residency Canadian data centers backups\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0bb4188cf5ad334c006b1d795f2b0c87d197a238507e583c3c"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21154,
+     "noCache": 3,
+     "cacheRead": 19550,
+     "cacheWrite": 1601
+    },
+    "outputTokens": {
+     "total": 31,
+     "text": 31,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21154,
+     "input_tokens_details": {
+      "cache_write_tokens": 1601,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1601
+      },
+      "cached_tokens": 19550
+     },
+     "output_tokens": 31,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21185
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bb4188cf5ad334c006b1d795e16f087d1a6f84ec349aaac0f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
