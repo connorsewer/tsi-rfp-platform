@@ -88,6 +88,19 @@ describe("importing shipped pieces (D-152)", () => {
     expect(db.select().from(S.workflow_events).all().filter((e) => e.event_type === "content.shipped_imported")).toHaveLength(2);
   });
 
+  it("D-613: credits an entry only for the current version's approval, not an approved version replaced since", () => {
+    const db = openDb(":memory:");
+    const lic = entry(db, "Licenses", LICENSES);
+    const sec = entry(db, "Security", SECURITY);
+    const bid = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "City of Springfield", lifecycle_state: "awaiting_outcome", submission_deadline: "2026-07-20T16:00:00.000Z" }).returning().get();
+    const q = db.insert(S.requirements).values({ rfp_id: bid.rfp_id, requirement_text: "Q", normalized_requirement: "q", category: "general" }).returning().get();
+    db.insert(S.response_items).values({ rfp_id: bid.rfp_id, requirement_id: q.requirement_id, version: 1, response_text: LICENSES, status: "approved", source_content_item_ids: [lic.content_item_id] }).run();
+    db.insert(S.response_items).values({ rfp_id: bid.rfp_id, requirement_id: q.requirement_id, version: 2, response_text: SECURITY, status: "drafted", source_content_item_ids: [sec.content_item_id] }).run();
+    expect(shippedEvidence(db).size).toBe(0);
+    db.insert(S.response_items).values({ rfp_id: bid.rfp_id, requirement_id: q.requirement_id, version: 3, response_text: SECURITY, status: "approved", source_content_item_ids: [sec.content_item_id] }).run();
+    expect([...shippedEvidence(db).keys()]).toEqual([sec.content_item_id]);
+  });
+
   it("keeps what was sent when its entry is deleted, and stops counting it", () => {
     const db = openDb(":memory:");
     const lic = entry(db, "Licenses", LICENSES);

@@ -1,18 +1,7 @@
 /**
- * `npx tsx src/lib/decide/selfcheck.ts`
- *
- * Walks the Saskatchewan RFP in `data/rfp.sqlite` through the whole decision
- * path: package, re-rank, pursue decision with an override, pre-decision
- * authorization, a White Glove override of a Standard recommendation, plan,
- * approval.
- *
- * Providers (AGENTS.md §"Provider usage"):
- *   - `generate` goes to the real gateway first. The Anthropic key has no credit
- *     today, so it fails; the failure is printed as `blocked: <error>` and the
- *     deterministic stub takes over. The path still runs end to end.
- *   - `judge` always goes to the real gateway. TypeSafe works and the dimension
- *     scoring is the point of item 1, so it is never stubbed here.
- *   - `DECIDE_SELFCHECK_PROVIDER=openai|anthropic` forces one provider for `generate`.
+ * `npx tsx src/lib/decide/selfcheck.ts`: walks the Saskatchewan RFP in `data/rfp.sqlite` through the decision path.
+ * `generate` falls back to the stub when the real gateway fails; `judge` always runs for real.
+ * `DECIDE_SELFCHECK_PROVIDER=openai|anthropic` forces one provider for `generate`.
  */
 process.loadEnvFile?.(".env"); // AGENTS.md: keys live only in .env; standalone tsx scripts load it themselves.
 import { eq, like } from "drizzle-orm";
@@ -35,10 +24,6 @@ import { instantMs } from "@/lib/time/zone";
 const ACTOR = "nikki.parker";
 const blocked: string[] = [];
 
-/**
- * Real `generate` with the stub behind it, and the real `judge` in front always.
- * One wrapper so every call site in the module stays unaware of it.
- */
 function resilientGateway(real: AiGateway | null, provider: AiProvider | undefined): AiGateway {
   const stub = createDecideStubGateway();
   return {
@@ -46,8 +31,7 @@ function resilientGateway(real: AiGateway | null, provider: AiProvider | undefin
       if (real) {
         try {
           const run = await real.generate(task, input, provider ? { ...opts, provider } : opts);
-          // A structured refusal is as blocking as a thrown error: the task
-          // returned no result, so the stub carries the path from here.
+          // A structured refusal blocks like a thrown error, so the stub carries the path.
           const out = run.output as { status?: string; failure?: { reason_code?: string; summary?: string } | null };
           if (out?.status === "ok") return run;
           const why = out?.failure ? `${out.failure.reason_code}: ${out.failure.summary}` : `returned ${out?.status ?? "no status"}`;
@@ -98,13 +82,7 @@ function lastSequence(db: Db, rfp_id: string): number {
   return rows.length ? rows[rows.length - 1].sequence : 0;
 }
 
-/**
- * The plan back-plans from the submission deadline, and the extraction stub does
- * not parse dates, so the demo row has none. Confirm one the way the extraction
- * page does — extract's own `confirmField`, which writes the RFP column and its
- * event. The date is a self-check stand-in and is printed as one: it was not
- * read from the solicitation and nobody should quote it.
- */
+/** The extraction stub does not parse dates, so confirm a stand-in deadline, printed as one: nobody should quote it. */
 function ensureDeadline(db: Db, rfp_id: string): void {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
   if (rfp.submission_deadline) return;
@@ -135,9 +113,7 @@ async function main() {
   const correlation_id = `decide-selfcheck-${Date.now()}`;
   console.log(`RFP: ${rfp.rfp_name}\n  state: ${rfp.lifecycle_state} | tier: ${rfp.support_tier ?? "none"} | deadline: ${rfp.submission_deadline ?? "not extracted"}`);
 
-  // Nobody writes package_acquisition -> package_ready yet (the coordinator is
-  // adding it to ingest's attestPackage), and the decide module's transitions
-  // start at analysis_in_progress. Set it directly and say so.
+  // Nothing writes package_acquisition -> package_ready yet, so set it directly.
   if (rfp.lifecycle_state !== "analysis_in_progress") {
     console.log(`  [selfcheck] lifecycle_state ${rfp.lifecycle_state} -> analysis_in_progress, set directly. The decide module's own transitions start there; this one belongs to ingest and extract.`);
     db.update(rfp_opportunities).set({ lifecycle_state: "analysis_in_progress" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
@@ -150,7 +126,6 @@ async function main() {
   let seq = lastSequence(db, rfp_id);
   let cost = 0;
 
-  // The decision package, with the judge's dimension scores.
   console.log("\n1. Decision package (AI-TASK-006 + judge score questions)");
   const pkg = await generateDecisionPackage(db, gateway, rfp_id, correlation_id);
   cost += pkg.cost_usd;
@@ -166,7 +141,6 @@ async function main() {
   console.log(`  missing information: ${p.missing_information.length} item(s) | assumptions: ${p.material_assumptions.length}`);
   seq = printEvents(db, rfp_id, seq, "events:");
 
-  // Re-rank under two weight sets. No model call.
   console.log("\n2. Re-rank (pure, no model call)");
   const equal = policy.decision.dimension_weights.value;
   const eligibilityLed = { eligibility: 3, attractiveness: 1, delivery_feasibility: 1 };
@@ -175,7 +149,6 @@ async function main() {
     console.log(`  ${name}: ${ranked.recommendation}${ranked.weighted_score === null ? "" : ` at ${ranked.weighted_score.toFixed(2)} of 5`} — ${ranked.explanation}`);
   }
 
-  // Pre-decision work: 8 hours, authorized by a person.
   console.log("\n3. Pre-decision work authorization");
   const auth = authorizePreDecisionWork(db, { rfp_id, authorized_by: ACTOR, effort_cap_hours: 8, correlation_id });
   console.log(`  ${auth.authorization.effort_cap_hours} hours to ${auth.authorization.decision_due_at}, escalates to ${auth.authorization.escalation_owner_id} | cap is ${policy.decision.pre_decision_effort_cap_hours.status}`);
@@ -183,7 +156,6 @@ async function main() {
   console.log(`  prohibited: ${auth.authorization.prohibited_task_types.join(", ")}`);
   seq = printEvents(db, rfp_id, seq, "events:");
 
-  // The pursue decision, overriding the package.
   console.log("\n4. Bid decision (a person, a rationale, the recommendation kept)");
   const decision = recordBidDecision(db, {
     rfp_id,
@@ -200,7 +172,6 @@ async function main() {
   console.log(`  ${decision.previous_state} -> ${decision.new_state}`);
   seq = printEvents(db, rfp_id, seq, "events:");
 
-  // Tier: White Glove over a Standard recommendation.
   console.log("\n5. Support tier (AI-TASK-007 recommends, a person assigns)");
   const rec = await recommendTier(db, gateway, rfp_id, correlation_id);
   cost += rec.cost_usd;
@@ -216,7 +187,6 @@ async function main() {
   console.log(`  ${tier.previous_state} -> ${tier.new_state}`);
   seq = printEvents(db, rfp_id, seq, "events:");
 
-  // Plan, back-planned from the deadline, then approved.
   console.log("\n6. Project plan (AI-TASK-008, back-planned) and approval");
   const plan = await generatePlan(db, gateway, rfp_id, correlation_id);
   cost += plan.cost_usd;

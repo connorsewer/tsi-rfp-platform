@@ -236,6 +236,18 @@ export function ReviewEntry({
       </Frame>
     );
   }
+  if (link.state === "closed") {
+    return (
+      <Frame>
+        {back}
+        {/* D-612: the RFP closed after this was sent, so nothing more is recorded on it. */}
+        <Notice title="This RFP is closed.">
+          Nothing more is needed here. Thank you. If you still want to tell the
+          team something, reply to the message that sent you this link.
+        </Notice>
+      </Frame>
+    );
+  }
   if (link.state === "expired") {
     return (
       <Frame>

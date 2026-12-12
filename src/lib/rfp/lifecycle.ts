@@ -27,6 +27,19 @@ export const wentOut = has(WENT_OUT_STATES);
 /** Still being worked: the RFPs list opens on these, and every work view reads only these. */
 export const isLive = (s: string | null | undefined) => !isDone(s);
 
+const OUTCOME_STATE = { won: "won_closed", lost: "lost_closed", withdrawn: "withdrawn_closed", cancelled: "cancelled_closed" } as const satisfies Record<string, RfpLifecycleState>;
+
+/**
+ * D-613. The state an outcome closes an RFP into, or null when the RFP stays where it is: an unknown outcome closes
+ * nothing, and an RFP TSI passed on stays passed on, because there was no bid to win, lose, withdraw or see cancelled.
+ * The outcome itself is still recorded (D-545). Between the other closed states an outcome moves freely: a person
+ * correcting lost to won is the point of resolving a mismatch.
+ */
+export function outcomeState(from: RfpLifecycleState, outcome: string | null | undefined): RfpLifecycleState | null {
+  if (from === "no_pursue_closed") return null;
+  return OUTCOME_STATE[outcome as keyof typeof OUTCOME_STATE] ?? null;
+}
+
 /** For `notInArray` / `inArray` in queries. */
 export const states = (set: ReadonlySet<string>): RfpLifecycleState[] => [...set] as RfpLifecycleState[];
 
