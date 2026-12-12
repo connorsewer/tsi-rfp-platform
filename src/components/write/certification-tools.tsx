@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { deleteFactAction, setCertificationAction, undoFactDeleteAction } from "@/app/content/facts/actions";
+import { deleteFactAction, setCertificationAction, undoCompanyValueAction, undoFactDeleteAction, undoFactValueAction } from "@/app/content/facts/actions";
 import { withAdmin } from "@/components/shell/admin-prompt";
 import { useUndo } from "@/components/shell/undo";
 import { useZone } from "@/components/shell/zone";
@@ -15,8 +15,11 @@ import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { CertificationForm, type StandardChoice } from "./certification-form";
 
-/** D-553: "Add a certification", a quiet link at the Certifications heading (the standards with no fact yet). */
-export function AddCertification({ standards }: { standards: StandardChoice[] }) {
+/**
+ * D-553: "Add a certification", a quiet link at a set's heading (the standards that set has no position on).
+ * D-602: `set` names the set; `company` adds to a company's own set (TSI Canada) instead of TSI U.S.
+ */
+export function AddCertification({ standards, set, company }: { standards: StandardChoice[]; set: string; company?: string }) {
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -24,13 +27,13 @@ export function AddCertification({ standards }: { standards: StandardChoice[] })
   if (standards.length === 0) return null;
   return (
     <>
-      <button type="button" className={cn(LINK_ALONE, "text-table")} onClick={() => setOpen(true)}>
+      <button type="button" className={cn(LINK_ALONE, "text-table")} onClick={() => setOpen(true)} aria-label={`Add a certification, ${set}`}>
         Add a certification
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Add a certification</DialogTitle>
+            <DialogTitle>Add a certification for {set}</DialogTitle>
           </DialogHeader>
           {open && (
             <CertificationForm
@@ -40,15 +43,27 @@ export function AddCertification({ standards }: { standards: StandardChoice[] })
               onCancel={() => setOpen(false)}
               onSave={(v) =>
                 start(async () => {
-                  const r = await withAdmin(() => setCertificationAction(v))();
+                  const r = await withAdmin(() => setCertificationAction({ ...v, company: company ?? null }))();
                   if (!r.ok) return void toast.error(r.message);
                   const added = r.fact_id;
+                  const batch = r.batch;
                   // Undo anywhere: a first add has no earlier value, so its Undo is the delete, which keeps its own Put back.
                   if (added)
                     offer({
                       message: r.message,
                       undo: async () => {
                         const u = await withAdmin(() => deleteFactAction(added))();
+                        clearEvidenceCache();
+                        router.refresh();
+                        return u;
+                      },
+                    });
+                  // D-602: a position on a fact that already exists (another set's) takes back only that position.
+                  else if (batch)
+                    offer({
+                      message: r.message,
+                      undo: async () => {
+                        const u = await withAdmin(() => (company ? undoCompanyValueAction(batch) : undoFactValueAction(batch)))();
                         clearEvidenceCache();
                         router.refresh();
                         return u;

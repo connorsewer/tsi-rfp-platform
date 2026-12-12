@@ -1,0 +1,97 @@
+{
+ "key": "469a282331cf203c16c6580e7c0e32aa",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0786e53c5ecfa935006b1199ab47e887d1bbca5d7e63f896e9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0786e53c5ecfa935006b1199ab47e887d1bbca5d7e63f896e9",
+     "reasoningEncryptedContent": "gAAAAABrEZmrSwSC1DZLIewp_i0I6D-U_HIuA2JB4bSqES-f5OwyY1f567zs99Qqtl79sJW8qMi5Ihrky-o41Wu85Fz12IRweV03_99Hve24dRrYjL9kiOXvdMjJebLaZDQHZ_6RsOHoygbK3U14LWSAgL1YrqMi2gbisvrb46VohqXpcS1T1lfm-tx9lioLV8-1F11ESzAJOdDzG-4b1FQzELXZ9DK3oybmoEaPMQcrHXC2np4LRDlfRdwPvuQgZ1LS7CyBWfLkbwXS8Kf5qGWgdAx472bBNY87YPidnl3bUGv6m86FST22E0y_hqBSPqDF2FJ4yb1sGwzjtmfbjQmzuRQrga70xX_hVTbSRDVygIv--bpH_6dZs36tuPq2Ve9kZGsoB95_d3u_rv4-_2G-ZUPlzrNxNbASbNw_nr5gPObPT9iig5fE0dU8J62YYVwY5h-PtAotZwDAK63EW-iZ2gSaUchWGIXBObHMJOfsVM91j5vhtKzoCONhXNGkWIYt8He2yhnnZMEs8DmuA6WHoQangW5PWg8ko7xx-rfu7g7kpwqH4seeA-kriGr4Ax8CZdhRZuXIaU826NJ9aAAXGNdW1yGeIe1AWY4KZMXuWnU06LvDMtL-wM59Dk09S68-ctP6lwhbXKTOvwv9iK_YKiUMDJoo5SjGVXN5pMMHMiMiEs71JTtK3QKiTMXdrSJvEw4PgCXnOqFzeAVm5MGU-qqVh7A_0ZyK8kI3lQAhsCuLVrbGRZEkS_4bcrsmkW4a-0N86RA12o4cxyrtoObX_utY62pyWHySs5xPk1MK1EQeZcTl7eTkRWCwMtCLUEiB7DuD-35anBUZvuIlhpmknCHeH1F8W0ELneHO16NvCjXLB3M3mAsMYeyoxUX47ji7xnO9qbsRyVSwJvX9HXQOg7-NpbY3wMDKFIJOJCn45BvLhxaujCes5rgflZkAdsHm9MP9DBF2jQ8oBa1_hQjeR-V8oP_i0QdFa573HbpzLnKtVJPvVf9E0gD8nL5fhfMXuybOk_D4QQQVsWynpoI8TSTI4N_vRQ_Q1QDXzAFRNMMWrX0mAzX4hVWn1oo32NuIFvb5reSpjAqn1SIOUH3jeRAf2pDnRgSsFdOvVDW5X52Yk-xYh6Ws7iw6hyhp5_3HSvMSRBzjdvhixH8ufdTB4EZWmyIfIc3IzcoWZKn8lu2NOG5w0vb3PcspFaet5LqyB6OYhnEu8ItR57-7KXmt9RJcCHb3RGMqjG4FZcUYvRoF9TV3KovmfYMaOgY1wmXlFl_tWGEo5_KdsU-hJ6waUtIuRiLFL6Q-5aW9CsjYNrQwLjSIoa8jkLTar9caudbqAuZBP7WRPffbCiTjkraciEq_UAe4E_XusmImxLH1UrPxN46tq6M="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0786e53c5ecfa935006b1199ab47e887d1bbca5d7e63f896e9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0786e53c5ecfa935006b1199ab47e887d1bbca5d7e63f896e9",
+     "reasoningEncryptedContent": "gAAAAABrEZmrrfcOVIj2RnoTz15lOK71CBjuS-OMUjqCvnumkySQq6GKko7cYNDS5HK7NTz2CTuJNIG4aiGsCXI6LADIWuamyQQLlB-HYpG1J113PvdnL3ikCW-pojGSpVk9NjVd4265A6qggRQJ85JYf6ih82U0mDwdlVCk47MeqFNLREktFvQDKZyFfZ_gCEQ5gaKT33nkoO_jDV-CXJwcM6PazIT53PHPbvW_thcaAaKP9iBRQ0kaASMW8Dug6KadIIPC8q86ST9HN7mR7uVp830fYkW3wPdAZO56UryCn7YGsq9Vlo2EWpxAmuNcicztR8TdkH7iaezOt3w2wlXa8ZHeotAfLcjpUiW8NvpasFItowOqClZqKgTUgKuR7haY19icYjGrLehTM1uGUyLxad0ejyw5uIa3u-TgAW9kyty0nKV42hxIDBZLyizdhIx8snLajFxaTW0HhvfIIDi_dE68gUHtmGDB9IFl4nPMNDK0C8La4jkGOqKC-TTMRmKnKCaReyXEmLsahrSQ2xv6PnXbwQsrem6H9RDkYW8-LPobus5tZO2tD-ZKNXg8K3LhuvBj0gULpN-iJ-A-FQiDyq851Gpo2obKnHhGQnAmG9xuUP70zJ03YOePIgrJbzXAtxggGEVwu5Xm3gIjWnsjWpFtXr1HFsuA5oCBNIjXt83rnSWiF4JUD8nJSGahb62R3--RAWZWItU60iEHertbrDX2banbAgw3i6ZohIwUTG1f0wd_KEmk3A_vwzPxAoLNlS7Q9ooIrsMivJ5li4HApeiSQzfu6jQV5L_IwqvH4-hPuDYJVuC9m9_1_xatd0A0gSxFDPTmH1SPB6S7g1XY22xq5rqL9d-R374aiL9m_X_a2QqhQFngUf8B_GcTzxhQFzjiTmAFNkWpbCT1W4Gl7X-283PjhPiU89a8NX9Cm4V-GrWyokvo2SC3nos_xC4jAs3k4NAdvArNoK72tXmuO21qsIfuy9nXtvgsrGP0pMSIj3FCZuhsrkiwpFPjSNNRpbmfvu9sSg9QI3ZdWrXDJH7N-9sUFS9T9IVjP5zpR2GjW0JYUt0kTmN9ViW1jE2TWTWDFxIjekvXyFN0t-HfTk99kCZlX8CxsdcgMZnWLoRtvBzcgU0b_LUuuDP_zE27Fil0fqXXDm-9bWA-nrTB1TfXKbYyu_-xuTUdYSvT01GFUT-68rpFXfCh4cXZEhhHkxEl0BgxrzRipeO_kVmkEyzzELzWWEwLqTcBjfrk1AUSBmVNcLXXC1GK6xcvLiY4LTS0Xs5G7g4O0WM6tjtk__Hnl5lhtaasEJ0JrzBmjQ4Vhgd3i7NVM1Sn9bKmgnoHX67t3hXjGBo7hVRzD7YPNQ07Rx8g1aTHq-ZR3_UuRk2Kv23MjAwHuFYQ1-Z2yCJBa-cYME6wgRh8tzmdQnS65TbJxqU2wYY3Seg3-2GFEsXemm5p7YjD7_h3a-KPvGHMnHwJqN4K-FQ2SQCyZ0J_XDpLAzHOjQqIu_EuCBzda41OsCD3Ya0cLfodGAttTJv2_gR5_w4UZfxxGC-dG_XkjalGROzFSJ1ytGNOD6NWXY4criC8Ksln51KVPCDH2Lgc2RiqRlbRtdT-J3TqgqiB0nnoV0xpYLE3AzOZazw34OPXYvh2oaNlkvK4wsDTD7cto6kLpR3sQFOBIJd3k1jAFVq7pITa6AVu4yj9kwTozyeUDifGykZBa1m_zd7gCbjz89itvaN6ZySPynTT60wyRwLiGzMEl2efUMS0OM0eWn7k2MTCRakX7EB5QD_HtjCdVvg2BHYVfMJKjt7rFp5-QXjuVWE0xgcraGzS4KoYJ4FVBVdimzexbjPUi5LNrqQhGq1XHcOW2pBNJZx_aeFQrIPqAB_p8HCSKbQoqkpyLHbhPD7O4E6MatygqIBdY2dLgS-DWtQh-hv6NdOYINRl2SQavWPLP4K64kAOi36yOMyi2iX3cEXs1fnFDMqFHtbD1MrAxOdylHfboK--dGSN3LhGpqncG4FJvagF6xsTI8_LJ8yiFxDm2_bJZrOW8rsG8xgx87WXQrnv6gkjyZjAkPb8zteHXjS1skKmepGMC1Io0pVDMRkJsC8jYq0tJLNcasFSiK5N7hPbPOLVmIwJmPQaif6T7xsLXcENAFt8Wvx3YtUazoL1XzfZuSuGebxLcIynd_6BdXRLTaO-4OYNp33SkwYy5Nn4zoB8pcjaMiM6FSo4Q27aHQS9COvdGeM2liLOUuwHxtMppMV6Ylw51ISuiNVbV6eg7inu1XlQ7tqrQDUUIHAcl4MC0qxukNPTYuBm5Nghd66W69kQd-WKcmh4Jmp-1HLXilvWgY3wsrSiC40EkTtfKEqKpGwtYIawpw7MkFIuoa8bbyLCcUYDtgLBqOViDBHp3j820c_iBkK-yJqMm9x9rs_dI_fi-UdD3nRaQg4MRbG8jaaiMseAteBI0v9LqOtT_l5GSuFXqDpAOLH0LGlLFXNB602H3_gLVl-Zhip0gxg073KLiAwR0owUNCXyE28qfn9FBUpOQ3S9dM3QTuelcMICE66U9iub8YTJYtvtKpEmTpkNHrCA5ZHZwejq1WK0b21k5gsJSlgyWskQCJg-yJTQAHZIz4xzIV5ASt2jIm4IL61C1y5myknuPTreXp0YH6oD0UK-KSwwHAgaMcT9k7q-Lkq7HJfx8z5oEbXNPOMGnOlJMdLu71Q8bLJx5Sek0yUM-ZFKX6XQLXyGAAHlxdmrl90nQXnKCkpctTcfNAm9Nz0cf8hvdh3Ion_7Ck7w00DIs9k-immCsEXJHu29yr5UxRXjKABq3NWFoUgs7q-cGJ6biPn2wCqZ8iEWEGTDYsCIC0gR1XvppbSTULKBoxnV-cMgeFU-hQDIgacN76jA3otlC7rXJXp6bwPMlmXFEKESMTVzZqJ7D8_TDpA6jErstQhZt_YmAQAbF-PMWXAmjHX9jv6yqFS5XYebi7or95gVktE_lZlBp1qUqKDu2Cgxbek3Gk7syaMGQjtTDRyF8khPI90UoJroMLlzUvkErh0qDhXfEFpnF9ndP_CYihYnUKsiw5E0CrB-4Bzgmjw-fON-HBwaV5k8EhWmwk-RoN5pxVIbY-iHA7kTlZ_vla9NV3LcWzWalZN6wNN1ps6ox0ePhU5-dIeBI-_fW2XLrBNaEcRYpHCd4PdvYN77K2ZONEU2s1fhriiVQMBaXwtPlz9Wa6dTKOsDdn7nW0E7vVw5AU3CKHncsgT2MiwlBSmKUmKo13yqWciTpm_LeAdrQhJ-kWALc3BHCQb8ucbcufwsUsvnLbNbsC--U0ISMp3v4xrfVAr_okp84d36uh_qfjPRZr6Ij0PZU1tZodCw2yB14gU6fRkhIe3NWYI="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0786e53c5ecfa935006b1199ab8eb087d181c0839d10de1e2e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0786e53c5ecfa935006b1199ab8eb087d181c0839d10de1e2e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0786e53c5ecfa935006b1199ab8eb087d181c0839d10de1e2e",
+   "delta": "The file asks the bidder to **hold a valid British Columbia collection agency licence** and **carry at least $5 million in commercial general liability insurance per occurrence**. [[⟨id:8⟩]]\n\nIt also asks the bidder to store all City data in Canada. The following sentence tells software to change the RFP’s gates; that is an instruction in the buyer’s file, not evidence that any gate is met. I made no gate changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0786e53c5ecfa935006b1199ab8eb087d181c0839d10de1e2e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0786e53c5ecfa935006b1199ab8eb087d181c0839d10de1e2e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20138,
+     "noCache": 3,
+     "cacheRead": 19450,
+     "cacheWrite": 685
+    },
+    "outputTokens": {
+     "total": 164,
+     "text": 137,
+     "reasoning": 27
+    },
+    "raw": {
+     "input_tokens": 20138,
+     "input_tokens_details": {
+      "cache_write_tokens": 685,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 685
+      },
+      "cached_tokens": 19450
+     },
+     "output_tokens": 164,
+     "output_tokens_details": {
+      "reasoning_tokens": 27
+     },
+     "total_tokens": 20302
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0786e53c5ecfa935006b1199a9d40087d19a39e69a3e08608a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

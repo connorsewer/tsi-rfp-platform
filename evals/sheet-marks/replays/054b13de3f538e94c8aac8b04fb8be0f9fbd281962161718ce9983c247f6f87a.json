@@ -1,0 +1,17 @@
+{
+  "task_id": "AI-TASK-055",
+  "task_version": "1.0.0",
+  "prompt_hash": "054b13de3f538e94c8aac8b04fb8be0f9fbd281962161718ce9983c247f6f87a",
+  "provider": "openai",
+  "recorded_at": "2026-12-02T18:58:05.530Z",
+  "cost_usd": 0.0001366,
+  "output": {
+    "status": "ok",
+    "result": {
+      "mark": "no",
+      "reason": "The vendor explicitly says legal collection is not included in its offer.",
+      "quote": "Legal collection is not part of this offer."
+    },
+    "failure": null
+  }
+}

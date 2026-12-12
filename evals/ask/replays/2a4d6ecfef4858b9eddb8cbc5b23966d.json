@@ -1,0 +1,77 @@
+{
+ "key": "2a4d6ecfef4858b9eddb8cbc5b23966d",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01226d1efdcf5b02006b119906859487d18d28965b95707f94",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01226d1efdcf5b02006b119906859487d18d28965b95707f94",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01226d1efdcf5b02006b119906859487d18d28965b95707f94",
+   "delta": "The plan has not been set up yet. It has **no tasks or milestones**, and the tier and plan are not confirmed. All four questions have no writer assigned. [[/rfps/⟨id:1⟩/plan]]\n\nThe RFP is still in Triage, with a pursue decision pending. No kick-off answers have been recorded, so new drafts would not have them to use. [[/rfps/⟨id:1⟩/plan]]\n\nOn **Plan & assign**, you can review the kick-off questions, tasks and milestones, use **Add task**, then press **Confirm tier and plan**. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01226d1efdcf5b02006b119906859487d18d28965b95707f94",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01226d1efdcf5b02006b119906859487d18d28965b95707f94",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20496,
+     "noCache": 3,
+     "cacheRead": 20190,
+     "cacheWrite": 303
+    },
+    "outputTokens": {
+     "total": 202,
+     "text": 202,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20496,
+     "input_tokens_details": {
+      "cache_write_tokens": 303,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 303
+      },
+      "cached_tokens": 20190
+     },
+     "output_tokens": 202,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20698
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01226d1efdcf5b02006b119905598487d18eb5eaa07fdea4ae",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

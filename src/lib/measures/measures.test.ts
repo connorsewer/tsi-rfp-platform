@@ -3,7 +3,9 @@ import { openDb } from "@/lib/domain/db";
 import { recordEvent, recordEvents } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { clearFixturePeople } from "@/test/people";
-import { calibration, draftSurvival, measureAll, measureRfp, personIds, survival, words } from "./measures";
+import { calibration, draftSurvival, finalSurvival, measureAll, measureRfp, personIds, questionOverlap, SAME_QUESTION_SHARE, survival, words } from "./measures";
+import { REMOVED_STATUS } from "@/lib/extract/outline";
+import { eq } from "drizzle-orm";
 
 type EventIn = Parameters<typeof recordEvent>[1];
 
@@ -104,5 +106,40 @@ describe("the measures", () => {
       .values({ rfp_id: rfp.rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "fit", system_recommendation: "no_pursue", override_flag: true, next_action: "plan" })
       .run();
     expect(calibration(db)).toEqual([{ rfp_id: rfp.rfp_id, rfp_name: "Harbor County", recommended: null, decided: "pursue", overridden: true, outcome: null }]);
+  });
+});
+
+describe("D-595 baseline: the first draft against the final the team sent", () => {
+  it("pairs each question with its sent piece and reads both ways, Word work included", () => {
+    const { db, rfp, requirement, version } = seeded();
+    const q = requirement("Describe your skip tracing process.");
+    const other = requirement("How do you handle complaints from patients?");
+    version(q.requirement_id, 1, "alpha beta gamma delta", "drafted", "run-1");
+    version(other.requirement_id, 1, "one two", "drafted", null); // written by hand: not a first AI draft
+    const sent = (question: string, answer_text: string, ordinal: number) =>
+      db.insert(S.shipped_answers).values({ rfp_id: rfp.rfp_id, bid_key: "Harbor", buyer: "Harbor", shipped_on: "2026-12-01", kind: "question", question, answer_text, piece_hash: `h${ordinal}`, source_file: "final.docx", ordinal }).run();
+    sent("1.2 Describe your skip tracing process", "alpha beta epsilon zeta eta theta iota kappa", 1);
+    sent("How do you handle complaints from patients?", "one two three", 2);
+    sent("Describe your payment plans.", "anything", 3);
+    // Never approved in Signet, so D-450's survival sees nothing; the final still does.
+    expect(draftSurvival(db, rfp.rfp_id)).toEqual([]);
+    expect(finalSurvival(db, rfp.rfp_id)).toEqual([{ requirement_id: q.requirement_id, kept: 0.5, covered: 0.25 }]);
+    expect(measureRfp(db, rfp, personIds(db)).final).toEqual({ paired: 1, kept_mean: 0.5, covered_mean: 0.25 });
+  });
+
+  it("a sent piece pairs with the closest question once, never by chance, and never with a removed question", () => {
+    const { db, rfp, requirement, version } = seeded();
+    const exact = requirement("Describe your skip tracing process.");
+    const near = requirement("Describe your skip tracing process for patients who moved.");
+    const removed = requirement("Describe your skip tracing process.");
+    db.update(S.requirements).set({ status: REMOVED_STATUS }).where(eq(S.requirements.requirement_id, removed.requirement_id)).run();
+    for (const r of [exact, near, removed]) version(r.requirement_id, 1, "alpha beta", "drafted", "run-1");
+    const sent = (question: string, ordinal: number) =>
+      db.insert(S.shipped_answers).values({ rfp_id: rfp.rfp_id, bid_key: "Harbor", buyer: "Harbor", shipped_on: "2026-12-01", kind: "question", question, answer_text: "alpha beta", piece_hash: `h${ordinal}`, source_file: "final.docx", ordinal }).run();
+    sent("Describe your skip tracing process", 1);
+    sent("Skip tracing", 2); // a short piece inside both questions: not the same question as either
+    expect(finalSurvival(db, rfp.rfp_id).map((p) => p.requirement_id)).toEqual([exact.requirement_id]);
+    expect(questionOverlap("Skip tracing", "Describe your skip tracing process for patients who moved.")).toBeLessThan(SAME_QUESTION_SHARE);
+    expect(questionOverlap("", "anything")).toBe(0);
   });
 });

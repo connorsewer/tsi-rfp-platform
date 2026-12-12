@@ -3,19 +3,6 @@
 import { serverAction } from "@/lib/actions/server";
 import { cleanLine } from "@/lib/shell/clean-text";
 
-/**
- * The RFP list's and an RFP header's buttons, and Today's owner, deadline and CRM forms. Each act
- * is defined once in `lib/rfp/work-actions.ts`; these keep the
- * arguments the page hands over and turn them into the definition's input.
- */
-
-export interface CreateRfpResult {
-  ok: boolean;
-  error?: string;
-  message?: string;
-  rfp_id?: string;
-}
-
 export interface AssignOwnerResult {
   ok: boolean;
   error?: string;

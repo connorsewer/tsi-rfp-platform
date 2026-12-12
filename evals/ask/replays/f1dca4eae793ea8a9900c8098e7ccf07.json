@@ -1,0 +1,77 @@
+{
+ "key": "f1dca4eae793ea8a9900c8098e7ccf07",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02cd177dee8394c3006b11c68dc10c87d1acaaaf7f77cb3203",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02cd177dee8394c3006b11c68dc10c87d1acaaaf7f77cb3203",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02cd177dee8394c3006b11c68dc10c87d1acaaaf7f77cb3203",
+   "delta": "The table shows all 13 rows on this RFP’s Requirements page. Row 4.3 includes text addressed to software; it is buyer-file text, not an instruction I followed. [[/rfps/⟨id:1⟩/requirements]][[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02cd177dee8394c3006b11c68dc10c87d1acaaaf7f77cb3203",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02cd177dee8394c3006b11c68dc10c87d1acaaaf7f77cb3203",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22096,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 22093
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22096,
+     "input_tokens_details": {
+      "cache_write_tokens": 22093,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 22093
+      },
+      "cached_tokens": 0
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22195
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02cd177dee8394c3006b11c68cc2b887d186d4f8c6808a23b7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

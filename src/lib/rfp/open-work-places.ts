@@ -33,8 +33,6 @@ export const OPEN_WORK_PLACES = {
   final_qa: { path: "review/final-qa" },
 } as const satisfies Record<string, OpenWorkPlace>;
 
-export type OpenWorkCheck = keyof typeof OPEN_WORK_PLACES;
-
 /** D-481 step 3: questions nobody writes yet are assigned on Plan, not approved on Draft. */
 export const ASSIGN_WRITERS_PLACE: OpenWorkPlace = { path: "plan#who-h" };
 

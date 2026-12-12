@@ -1,0 +1,17 @@
+{
+  "task_id": "AI-TASK-055",
+  "task_version": "1.0.0",
+  "prompt_hash": "bf3d5396cdc99a6a4a16458659e3df9a7fd3472eefb4666cc6ed47528cdd592f",
+  "provider": "openai",
+  "recorded_at": "2026-12-02T18:58:02.281Z",
+  "cost_usd": 0.0001562,
+  "output": {
+    "status": "ok",
+    "result": {
+      "mark": "partial",
+      "reason": "The vendor sends email reminders now, but text message reminders are only planned for a future quarter.",
+      "quote": "TSI sends email reminders today. Text message reminders are planned for the third quarter of next year."
+    },
+    "failure": null
+  }
+}

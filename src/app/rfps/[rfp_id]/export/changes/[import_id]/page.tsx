@@ -8,7 +8,9 @@ import { getDb } from "@/lib/domain/db";
 import { changesView } from "@/lib/export/changes-view";
 import {
   acceptApproveRfpChange,
+  clearSheetMarkAction,
   decideRfpChange,
+  markSheetAction,
   placeChangeAction,
   placeFactAction,
 } from "../../../drafting/actions";
@@ -22,6 +24,9 @@ import { rfpKnownWords } from "@/lib/export/upload-lines";
 import { count } from "@/lib/format/count";
 import { fromWordLine } from "@/lib/comments/word";
 import { ExcelListed } from "@/components/export/excel-listed";
+import { ExcelMarks } from "@/components/export/excel-marks";
+import { marksBackView } from "@/lib/export/marks-back";
+import { seesRfpEdits } from "@/lib/shell/who-can";
 import { excelCopyOutcome, excelGroups } from "@/lib/export/upload-lines";
 import { broughtBeforeOf } from "@/lib/export/excel-back";
 import { rowNamesFor } from "@/lib/extract/row-name";
@@ -53,6 +58,8 @@ export default async function RfpChangesPage({
   const fromWord = fromWordLine(view.import.summary.comments);
   // D-233: the pictures that differ from the answers' graphics, beside the words.
   const pictures = picturesOf(db, import_id);
+  const marksBack = excel ? marksBackView(db, rfp_id, excel) : [];
+  const canWrite = marksBack.length > 0 && (await seesRfpEdits(db, rfp_id));
   return (
     <div className="flex max-w-[76ch] flex-col gap-4">
       {/* The RFP header owns the page's h1; the file is this card's title. */}
@@ -94,7 +101,7 @@ export default async function RfpChangesPage({
           </p>
         )}
         {/* A file with no edits says so here, not as a list's lone line under the card. */}
-        {view.rows.length === 0 && pictures.length === 0 && before.length === 0 && (
+        {view.rows.length === 0 && pictures.length === 0 && before.length === 0 && marksBack.length === 0 && (
           <p>Nothing in it changes an answer.</p>
         )}
         {fromWord && (
@@ -106,6 +113,16 @@ export default async function RfpChangesPage({
           </p>
         )}
       </Card>
+      {/* D-593: marks a person changed in the copy, each used only when a person presses. */}
+      {marksBack.length > 0 && (
+        <ExcelMarks
+          rfpId={rfp_id}
+          marks={marksBack}
+          canWrite={canWrite}
+          mark={markSheetAction}
+          clear={clearSheetMarkAction}
+        />
+      )}
       {excel && (
         <ExcelListed
           rfpId={rfp_id}

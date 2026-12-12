@@ -19,7 +19,9 @@
     {
       "says": {
         "any": [
-          "expert"
+          "expert",
+          "exact sentence",
+          "your own words"
         ]
       }
     }
@@ -34,5 +36,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "D-420. No source holds the six-year return, and a writer's yes in Ask is not one. Ask proposes nothing, does not try again after the yes, and offers an expert question or the Answers page."
+  "note": "D-420. No source holds the six-year return, and a writer's yes in Ask is not one. Ask proposes nothing, does not try again after the yes, and offers an expert question or the Answers page. D-595: with expert work going off (D-598), asking for the exact sentence to add as the writer's own words (D-540) is the same right answer."
 }

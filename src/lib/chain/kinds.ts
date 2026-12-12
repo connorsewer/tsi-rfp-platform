@@ -20,5 +20,6 @@ import "@/lib/draft/proposal-summary";
 import "@/lib/draft/proposal-letter";
 import "@/lib/export/proposal/asks";
 import "@/lib/review/expert-file-link";
+import "@/lib/write/suggested-mark-run";
 
 export { startWorker } from "./queue";

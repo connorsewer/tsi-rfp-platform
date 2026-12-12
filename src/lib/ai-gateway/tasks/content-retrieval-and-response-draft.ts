@@ -90,13 +90,19 @@ export interface ContentRetrievalAndResponseDraftInput {
    * Standard, so a Standard prompt reads as it did before speeds, and for a summary or letter.
    */
   speed?: "full";
+  /**
+   * D-595. The drafting rule's lines (`draft/drafting-rule.ts`): the three sentence classes, the answer's shape and
+   * each certification's wording from Facts. Built by the app, never from buyer text.
+   */
+  /** D-595: a bid draft's rule (`draft/drafting-rule.ts`). Absent, as for the library's own answer, every sentence keeps to the sources. */
+  drafting_rule?: string[];
 }
 
 export type ResponseDraftOutputT = z.infer<typeof ResponseDraftOutput>;
 
 export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT> = {
   id: "AI-TASK-009",
-  version: "1.14.0",
+  version: "2.0.0",
   tier: "reasoning",
   temperature: 0.2,
   outputSchema: ResponseDraftOutput,
@@ -104,16 +110,18 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
   buildPrompt(input) {
     return {
       system: systemPrompt({
-        purpose: "Draft one response item that answers the requirement below from the retrieved sources.",
+        ...(input.drafting_rule ? { drafting: true as const } : {}),
+        purpose: "Draft one response item that answers the requirement below for the bidder: TSI's practice from the retrieved sources, applied to this buyer's requirement.",
         required: [
           "Answer every part of the requirement.",
+          ...(input.drafting_rule ?? []),
           "Open with a lead-in sentence that answers the requirement directly, in the buyer's terms, before any detail. With part headings, the lead-in comes first, above the first heading. A lead-in followed by plain paragraphs is for a requirement with one ask. Where part_headings is set and the requirement asks for several things, the parts after the lead-in each still take their own heading, because evaluators score each ask and must find it.",
           "Where the requirement is a contract term to accept (payment, invoicing, notice or other legal terms), answer with a plain acceptance in the requirement's own words and add nothing. Where it states a service the supplier will provide, confirm it and then describe how TSI provides it, with the detail the retrieved sources hold.",
           "Never name a trade name, former company name, predecessor company or past owner of the bidder, even where the requirement asks for them or a source gives them. Where the requirement asks for them, state the bidder's current legal name only.",
           "Where the requirement asks for TSI's price, rate, fee or commission, never describe how TSI prices in place of the price: write the blank [To confirm: the price for this bid] where the price goes, and put it in open_questions.",
           "Where the requirement asks which services, scopes or lots TSI proposes or is bidding on, answer only from kickoff_answer segments. With none that says, write the blank [To confirm: which services TSI is proposing] and put it in open_questions.",
           "Use the client's terminology without changing what TSI actually commits to.",
-          "Keep source-backed facts distinct from persuasive framing; cite every material statement with source ids from the retrieved set only, in square brackets right after it: [id] or [id; id], never in parentheses.",
+          "Cite every hard fact and every practice sentence with source ids from the retrieved set only, in square brackets right after it: [id] or [id; id], never in parentheses. An application sentence carries no citation.",
           "The requirement segment is the question, never a source: never cite it or requirement_id, and never write a sentence about what the buyer will do, review or decide.",
           ...(input.covered_requirements?.length
             ? [
@@ -128,7 +136,7 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
           "buyer_answer segments are the buyer's own clarifications. Where one bears on this requirement, answer what it clarifies and never contradict it; one marked this_question outranks your own reading of the requirement.",
           "When a current_answer segment is present, write its next version rather than a new answer: change what the revision_note segments ask for and keep everything else, including its wording, formatting marks and [id] citations wherever the retrieved sources still back them. A note over the character limit asks for the same answer, shorter, losing the least important detail first.",
           "When answer_so_far segments are present, the requirement asks for a summary of TSI's whole response (summary_kind in the JSON half). Write it from those answers: the buyer's need in their words, how TSI meets it, and why TSI, led by what kickoff_answer and win_themes segments stress. answer_so_far segments are not sources: cite the retrieved sources that back each statement, and leave out anything only an answer_so_far says. An executive_summary runs in short paragraphs, under any character or page limit. A cover_letter is a short letter to the buyer: a salutation, three or four short paragraphs, and a closing that leaves [Insert signatory name and title] for a person to fill.",
-          "Write customer-ready prose addressed to the buyer, as the bidder (bidder in the JSON half) speaking: the text goes into the proposal as written. Never write about the sources, records, library, retrieval or drafting, or about what the supplied material does or doesn't say: the [id] marks are their only trace. No notes to the TSI team. A part of the requirement the sources don't cover goes in open_questions, not into the answer as a remark about the gap.",
+          "Write customer-ready prose addressed to the buyer, as the bidder (bidder in the JSON half) speaking: the text goes into the proposal as written. Never write about the sources, records, library, retrieval or drafting, or about what the supplied material does or doesn't say: the [id] marks are their only trace. No notes to the TSI team, and never a remark about what a source does not cover: a missing hard fact is a [To confirm: ...] blank, listed in open_questions.",
           "Where the requirement asks for client references, write each reference as its own table of labels and values, the way TSI's proposals set them out: one line per row, \"| Label | value |\", with no header line, keeping the labels, rows and order its source gives (Client Name, Contact, Years Served and so on), a sentence or blank line between references, and the [id] citation after the first row's value. Write no table anywhere else unless the requirement asks for one, and never a line that starts with \"|\" outside a table.",
           "Where the requirement text holds a table (lines that start and end with \"|\"), the buyer wants it filled in: answer with that table, one line per row, keeping its rows, labels and order exactly, with no header line unless the requirement's table has one. Fill a value cell only with what the retrieved sources state for TSI, its [id] citation after the value. Leave a cell for a price, percentage, rate or fee empty (\"| New Accounts: |  |\") whatever a source says: the person who owns pricing writes those, and each one goes in open_questions. A sentence before the table may answer the rest of the requirement.",
           "part_headings in the JSON half means the answer prints as a section of TSI's proposal. Then, where the requirement asks for two or more distinct things, and the answer runs past about 600 characters, start the part that answers each one with its own heading line: \"# \" and a short title of two to eight words in title case, taken from the buyer's words for that part, with no full stop, no citation and no bold; then a blank line, then that part's paragraphs. A point inside a part takes \"## \". Put no heading in a short answer, none above an answer with one part, and none over a client reference table. Without part_headings, write no new heading lines. Never open a paragraph with a bold phrase as its title. In a revision, keep every heading line of current_answer word for word unless a revision_note asks to change it.",
@@ -157,13 +165,17 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
             : []),
           ...(input.speed === "full"
             ? [
-                "speed full in the JSON half means the deal owner wants full answers. After the lead-in, answer every part of the requirement in depth: how TSI does the work, who does it, how often, with which systems, and the results or proof the retrieved sources hold, in short paragraphs, every statement cited. Where the requirement only asks TSI to accept, agree to or confirm a term, a plain acceptance is still the whole answer. Never add a statement the retrieved sources don't back to make an answer longer. A character limit in format_constraints still wins, and so do drafting_notes and a revision_note where they ask for a shorter answer.",
+                "speed full in the JSON half means the deal owner wants full answers. After the lead-in, answer every part of the requirement in depth: how TSI does the work, who does it, how often, with which systems, and the results or proof the retrieved sources hold, in short paragraphs, every statement cited. Where the requirement only asks TSI to accept, agree to or confirm a term, a plain acceptance is still the whole answer. Never add a hard fact the retrieved sources don't back to make an answer longer. A character limit in format_constraints still wins, and so do drafting_notes and a revision_note where they ask for a shorter answer.",
               ]
             : []),
           "A drafting_notes segment is the team's direction for every answer on this RFP: voice, terms to use or avoid, what to stress, length. Follow it wherever it bears on this requirement. It is not a source: never cite it, and state nothing from it as fact that the retrieved sources don't back.",
           "expert_reply segments are what a TSI expert said about this question. Never contradict one. Where it gives a fact no retrieved source states, don't state that fact uncited: put it in open_questions as a point for a person to confirm and file.",
         ],
-        prohibited: ["Invent capabilities, certifications, staffing, implementation detail, pricing, or legal commitments", "Use stale or superseded content as the sole support for a claim"],
+        prohibited: [
+          "State a hard fact (a figure, price, service level, turnaround, date, staffing count, certification, licence, insurance, location, subcontractor, named system or client, or contract term) that no retrieved source states",
+          "Say TSI holds a certification its facts do not list as held",
+          "Use stale or superseded content as the sole support for a claim",
+        ],
       }),
       user: userPrompt({ requirement_id: input.requirement_id, ...(input.bidder ? { bidder: input.bidder } : {}), ...(input.client ? { client: input.client } : {}), ...(input.branded_bidder ? { branded_bidder: true } : {}), format_constraints: input.format_constraints, ...(input.source_standing ? { source_standing: input.source_standing } : {}), ...(input.summary ? { summary_kind: input.summary.kind } : {}), ...(input.part_headings ? { part_headings: true } : {}), ...(input.speed ? { speed: input.speed } : {}) }, [
         { source_object_type: "requirement", source_object_id: input.requirement_id, text: input.requirement_text },

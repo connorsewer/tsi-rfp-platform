@@ -1,0 +1,83 @@
+{
+ "key": "0928135e41f474eeadaf689dca541267",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_zQfWYupPkzv4terBVkT0kAgq",
+   "toolName": "page_open"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_zQfWYupPkzv4terBVkT0kAgq",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:3⟩\",\"row\":\"⟨id:3⟩\",\"card\":\"\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_zQfWYupPkzv4terBVkT0kAgq"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_zQfWYupPkzv4terBVkT0kAgq",
+   "toolName": "page_open",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:3⟩\",\"row\":\"⟨id:3⟩\",\"card\":\"\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_09f01b7fe6cb48f3006b11a839a25c87d1bf66d6f5ec068edf"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30665,
+     "noCache": 3,
+     "cacheRead": 30149,
+     "cacheWrite": 513
+    },
+    "outputTokens": {
+     "total": 102,
+     "text": 102,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30665,
+     "input_tokens_details": {
+      "cache_write_tokens": 513,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 513
+      },
+      "cached_tokens": 30149
+     },
+     "output_tokens": 102,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30767
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09f01b7fe6cb48f3006b11a838489487d19ec82e0353deb1be",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

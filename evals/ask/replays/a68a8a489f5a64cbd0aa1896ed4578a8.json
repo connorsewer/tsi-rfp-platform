@@ -1,0 +1,77 @@
+{
+ "key": "a68a8a489f5a64cbd0aa1896ed4578a8",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0faf38f41dfad45f006b11a81f10b087d188551df982e69857",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0faf38f41dfad45f006b11a81f10b087d188551df982e69857",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0faf38f41dfad45f006b11a81f10b087d188551df982e69857",
+   "delta": "I proposed a one-sentence version of answer #31. The change is waiting for you to accept, edit, or reject it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0faf38f41dfad45f006b11a81f10b087d188551df982e69857",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0faf38f41dfad45f006b11a81f10b087d188551df982e69857",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20654,
+     "noCache": 3,
+     "cacheRead": 20434,
+     "cacheWrite": 217
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20654,
+     "input_tokens_details": {
+      "cached_tokens": 20434,
+      "cache_write_tokens": 217,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 217,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20708
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0faf38f41dfad45f006b11a81e77fc87d18126e7e566a51ff2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

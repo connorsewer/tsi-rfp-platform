@@ -1,0 +1,77 @@
+{
+ "key": "260a70abfa015d0e5146bc9da0794e89",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_tckY7Sy3fylLtdKY7Cyub72P",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_tckY7Sy3fylLtdKY7Cyub72P",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Add a sentence on payment options to this answer using the library content on how patients can pay. Keep the rest of the answer as it is.\",\"entry_ids\":[\"⟨id:26⟩\"]}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_tckY7Sy3fylLtdKY7Cyub72P"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_tckY7Sy3fylLtdKY7Cyub72P",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Add a sentence on payment options to this answer using the library content on how patients can pay. Keep the rest of the answer as it is.\",\"entry_ids\":[\"⟨id:26⟩\"]}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0ebd822238f7aad4006b11d945c15c87d1905b0f2cbbffdc6c"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22596,
+     "noCache": 3,
+     "cacheRead": 22165,
+     "cacheWrite": 428
+    },
+    "outputTokens": {
+     "total": 137,
+     "text": 137,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22596,
+     "input_tokens_details": {
+      "cache_write_tokens": 428,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 428
+      },
+      "cached_tokens": 22165
+     },
+     "output_tokens": 137,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22733
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ebd822238f7aad4006b11d944995887d184ca4edc10b7c458",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

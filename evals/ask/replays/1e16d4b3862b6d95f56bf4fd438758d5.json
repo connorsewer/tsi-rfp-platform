@@ -1,0 +1,126 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/bd4973b9e99fcce69d68a5954d82e737.json
+ "key": "bd4973b9e99fcce69d68a5954d82e737",
+========
+ "key": "1e16d4b3862b6d95f56bf4fd438758d5",
+>>>>>>>> origin/main:evals/ask/replays/1e16d4b3862b6d95f56bf4fd438758d5.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/bd4973b9e99fcce69d68a5954d82e737.json
+   "id": "msg_00cf542d11b5ae5a006b1091604c7c87d1bcb21969cce2b3a5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00cf542d11b5ae5a006b1091604c7c87d1bcb21969cce2b3a5",
+========
+   "id": "msg_0003aa273a7aa76f006b119eb4400487d19de3925f71317ec6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0003aa273a7aa76f006b119eb4400487d19de3925f71317ec6",
+>>>>>>>> origin/main:evals/ask/replays/1e16d4b3862b6d95f56bf4fd438758d5.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/bd4973b9e99fcce69d68a5954d82e737.json
+   "id": "msg_00cf542d11b5ae5a006b1091604c7c87d1bcb21969cce2b3a5",
+   "delta": "Marked the Cedar Plains Information security section ready for review. Question #34 still needs a draft. [[/rfps/⟨id:6⟩/drafting/document]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00cf542d11b5ae5a006b1091604c7c87d1bcb21969cce2b3a5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00cf542d11b5ae5a006b1091604c7c87d1bcb21969cce2b3a5",
+========
+   "id": "msg_0003aa273a7aa76f006b119eb4400487d19de3925f71317ec6",
+   "delta": "Press the card to approve the **8 clean answers** under your name. Each approval will be recorded separately. Nothing has been approved yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0003aa273a7aa76f006b119eb4400487d19de3925f71317ec6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0003aa273a7aa76f006b119eb4400487d19de3925f71317ec6",
+>>>>>>>> origin/main:evals/ask/replays/1e16d4b3862b6d95f56bf4fd438758d5.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/bd4973b9e99fcce69d68a5954d82e737.json
+     "total": 24604,
+     "noCache": 3,
+     "cacheRead": 24383,
+     "cacheWrite": 218
+========
+     "total": 20847,
+     "noCache": 3,
+     "cacheRead": 20630,
+     "cacheWrite": 214
+>>>>>>>> origin/main:evals/ask/replays/1e16d4b3862b6d95f56bf4fd438758d5.json
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/bd4973b9e99fcce69d68a5954d82e737.json
+     "input_tokens": 24604,
+     "input_tokens_details": {
+      "cache_write_tokens": 218,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 218
+      },
+      "cached_tokens": 24383
+========
+     "input_tokens": 20847,
+     "input_tokens_details": {
+      "cache_write_tokens": 214,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 214
+      },
+      "cached_tokens": 20630
+>>>>>>>> origin/main:evals/ask/replays/1e16d4b3862b6d95f56bf4fd438758d5.json
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/bd4973b9e99fcce69d68a5954d82e737.json
+     "total_tokens": 24670
+========
+     "total_tokens": 20913
+>>>>>>>> origin/main:evals/ask/replays/1e16d4b3862b6d95f56bf4fd438758d5.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/bd4973b9e99fcce69d68a5954d82e737.json
+     "responseId": "resp_00cf542d11b5ae5a006b10915f8d1487d19a47d8badb5d4eac",
+========
+     "responseId": "resp_0003aa273a7aa76f006b119eb30e8887d1b97db1ed68ae6637",
+>>>>>>>> origin/main:evals/ask/replays/1e16d4b3862b6d95f56bf4fd438758d5.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

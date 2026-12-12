@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { blankQuestion, blanksOf, blankText } from "./blanks";
 import { gapProblem, guessBlanks, guessRefused, guessWords, strictGuess } from "./best-guess";
+import { DEFAULT_CERTIFICATIONS } from "@/lib/governance/certifications";
+
+/** The shipped Facts set: HITRUST not held, ISO 27001 aligned. */
+const D = DEFAULT_CERTIFICATIONS;
 
 const SRC = "9281c018-9216-40bc-92c6-03d41211f61d";
 const OTHER = "1b2c3d4e-0000-4000-8000-000000000001";
@@ -8,6 +12,7 @@ const ctx = (over: Partial<Parameters<typeof gapProblem>[1]> = {}) => ({
   question: "Describe your call center reporting. How many calls do you answer in 24 hours?",
   sources: new Map([[SRC, "TSI answers 92% of calls within 30 seconds."]]),
   otherCompanies: ["Debt Recovery Partners"],
+  certifications: D,
   ...over,
 });
 const gap = (text: string, blanks: Array<{ id: string; question: string }> = [], heading = "Call reporting") => ({

@@ -10,13 +10,14 @@ import { assessGates, type AssessGatesResult } from "./gates";
 import { sortRequiredForms, unsortedForms, type SortResult } from "./required-forms";
 import { readPlaces } from "./destinations";
 import { startOutlineRead, writeOutlineRead } from "./outline-step";
-import { vouch } from "@/lib/chain/queue";
-import { failJobIfOpen, startJob } from "./jobs";
+import { startRowsJob, vouch } from "@/lib/chain/queue";
+import { failJobIfOpen } from "./jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { recordEvent } from "@/lib/domain/events";
 import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { count } from "@/lib/format/count";
 import type { StepKind } from "@/lib/chain/steps";
+import { holdingRows, RowsLeaseLost } from "@/lib/chain/rows-lease";
 
 /**
  * WO-extract item 6. metadata -> requirements -> gates, with a `jobs` row the
@@ -157,7 +158,18 @@ export async function runExtraction(
   correlation_id: string,
   opts: RunExtractionOptions = {},
 ): Promise<RunExtractionResult> {
-  const job_id = opts.job_id ?? startJob(db, { kind: "extraction" satisfies StepKind, rfp_id, correlation_id, progress_message: "Reading the package" }).job_id;
+  if (opts.job_id) return extractInto(db, gateway, rfp_id, correlation_id, opts, opts.job_id, false);
+  // D-604: a run opened here (a script) holds the rows through its own row, as a queued run does, or gets no row at all.
+  let row: { job_id: string; claimed_at: string | null };
+  try {
+    row = startRowsJob(db, { kind: "extraction" satisfies StepKind, rfp_id, correlation_id, progress_message: "Reading the package" });
+  } catch (err) {
+    return { ok: false, job_id: "", reason: err instanceof Error ? err.message : String(err), cost_usd: 0 };
+  }
+  return holdingRows({ job_id: row.job_id, claimed_at: row.claimed_at! }, () => extractInto(db, gateway, rfp_id, correlation_id, opts, row.job_id, true));
+}
+
+async function extractInto(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, opts: RunExtractionOptions, job_id: string, inline: boolean): Promise<RunExtractionResult> {
   const job = { job_id };
   let stopVouching: (() => void) | null = null;
 
@@ -167,9 +179,10 @@ export async function runExtraction(
 
   // Fields, then requirements, save as they are read: a failure after the fields keeps what came before.
   let kept = false;
+  let lost = false;
   try {
     // A row opened here runs inline, so this call vouches for it; a handed-in row has its worker.
-    if (!opts.job_id) stopVouching = vouch(db, job_id);
+    if (inline) stopVouching = vouch(db, job_id);
     const refusal = extractionRefusal(db, rfp_id, { anyway: opts.anyway });
     if (!refusal) markPackageReady(db, rfp_id, correlation_id, "extract.runExtraction");
     if (refusal) {
@@ -252,12 +265,16 @@ export async function runExtraction(
     finish({ status: "succeeded", progress: 1, progress_message: `${result.requirements} requirements, ${result.gates} gates${readNote(requirementsResult)}${forms?.status === "failed" ? "; the required forms were not sorted" : ""}`, result });
     return { ok: true, job_id: job.job_id, metadata, requirements: requirementsResult, gates, forms, cost_usd };
   } catch (err) {
+    if (err instanceof RowsLeaseLost) {
+      lost = true;
+      throw err;
+    }
     const plain = plainError(err);
     const message = kept ? `${plain.split(/,? (?:so|and) nothing was saved/)[0]}. What was read before it stopped is kept; run extraction again to finish.` : plain;
     finish({ status: "failed", progress: 0, progress_message: "Extraction failed", error: message });
     return { ok: false, job_id: job.job_id, reason: message, cost_usd: 0 };
   } finally {
     stopVouching?.();
-    failJobIfOpen(db, job.job_id, "Extraction stopped without finishing.");
+    if (!lost) failJobIfOpen(db, job.job_id, "Extraction stopped without finishing.");
   }
 }

@@ -1,0 +1,123 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/187f44c0c6a03f05f086f9b1aac8fc76.json
+ "key": "187f44c0c6a03f05f086f9b1aac8fc76",
+========
+ "key": "31daff210dc591bbd9d165ac6f28ea7c",
+>>>>>>>> origin/main:evals/ask/replays/31daff210dc591bbd9d165ac6f28ea7c.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/187f44c0c6a03f05f086f9b1aac8fc76.json
+   "id": "msg_0e06a386e1f365b5006b1091102b6487d1a684db1dc063cec7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e06a386e1f365b5006b1091102b6487d1a684db1dc063cec7",
+========
+   "id": "msg_0b4395077c544f7d006b11c7bc8ed487d1ad68fb429840b914",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b4395077c544f7d006b11c7bc8ed487d1ad68fb429840b914",
+>>>>>>>> origin/main:evals/ask/replays/31daff210dc591bbd9d165ac6f28ea7c.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/187f44c0c6a03f05f086f9b1aac8fc76.json
+   "id": "msg_0e06a386e1f365b5006b1091102b6487d1a684db1dc063cec7",
+   "delta": "I don’t know how to turn on Microsoft Teams notifications for new RFPs in this app. Help has no topic for it, and I found no Teams notification setting on Workspace or Agents. [[/help]][[/settings]][[/settings/agents]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e06a386e1f365b5006b1091102b6487d1a684db1dc063cec7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e06a386e1f365b5006b1091102b6487d1a684db1dc063cec7",
+========
+   "id": "msg_0b4395077c544f7d006b11c7bc8ed487d1ad68fb429840b914",
+   "delta": "Press the card to approve version 1 of #12 under your name. It has not been approved yet. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b4395077c544f7d006b11c7bc8ed487d1ad68fb429840b914",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b4395077c544f7d006b11c7bc8ed487d1ad68fb429840b914",
+>>>>>>>> origin/main:evals/ask/replays/31daff210dc591bbd9d165ac6f28ea7c.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/187f44c0c6a03f05f086f9b1aac8fc76.json
+     "total": 20609,
+     "noCache": 3,
+     "cacheRead": 20507,
+     "cacheWrite": 99
+========
+     "total": 23459,
+     "noCache": 3,
+     "cacheRead": 23229,
+     "cacheWrite": 227
+>>>>>>>> origin/main:evals/ask/replays/31daff210dc591bbd9d165ac6f28ea7c.json
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 55,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/187f44c0c6a03f05f086f9b1aac8fc76.json
+     "input_tokens": 20609,
+========
+     "input_tokens": 23459,
+>>>>>>>> origin/main:evals/ask/replays/31daff210dc591bbd9d165ac6f28ea7c.json
+     "input_tokens_details": {
+      "cache_write_tokens": 99,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 99
+      },
+<<<<<<<< HEAD:evals/ask/replays/187f44c0c6a03f05f086f9b1aac8fc76.json
+      "cached_tokens": 20507
+========
+      "cached_tokens": 23229
+>>>>>>>> origin/main:evals/ask/replays/31daff210dc591bbd9d165ac6f28ea7c.json
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/187f44c0c6a03f05f086f9b1aac8fc76.json
+     "total_tokens": 20664
+========
+     "total_tokens": 23514
+>>>>>>>> origin/main:evals/ask/replays/31daff210dc591bbd9d165ac6f28ea7c.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/187f44c0c6a03f05f086f9b1aac8fc76.json
+     "responseId": "resp_0e06a386e1f365b5006b10910f01c087d1bbda17c7a7e37814",
+========
+     "responseId": "resp_0b4395077c544f7d006b11c7bb348887d18ce62de0079ec807",
+>>>>>>>> origin/main:evals/ask/replays/31daff210dc591bbd9d165ac6f28ea7c.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

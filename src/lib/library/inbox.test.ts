@@ -12,6 +12,10 @@ import { libraryStamp } from "./fingerprint";
 import { setRefreshScheduler, type Step } from "./held-matches";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { teamViewer } from "@/lib/today/viewer";
+import { DEFAULT_CERTIFICATIONS } from "@/lib/governance/certifications";
+
+/** The shipped Facts set: HITRUST not held, ISO 27001 aligned. */
+const D = DEFAULT_CERTIFICATIONS;
 
 /** A Jev stand-in that stores its read the way the real adapter does, so the Inbox finds it. */
 function storingJudge(db: Db, p: number, calls: { n: number }): InboxJudge {
@@ -116,6 +120,10 @@ describe("libraryInbox", () => {
     const id = `response_item:${hours.response_item_id}`;
     expect(libraryInbox(db).open.some((c) => c.id === id)).toBe(false);
     expect(approvalsAwaitingReceipt(db)).toMatchObject([{ rfp_id: rfp.rfp_id, approved: 1, receipt_next: false }]);
+    // D-613: only the current version's approval counts. A newer draft over it leaves nothing approved to wait.
+    const redraft = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, version: 2, response_text: "Agents answer calls all day.", status: "drafted" }).returning().get();
+    expect(approvalsAwaitingReceipt(db)).toEqual([]);
+    db.delete(response_items).where(eq(response_items.response_item_id, redraft.response_item_id)).run();
     ship(db, rfp.rfp_id, [hours.response_item_id]);
     expect(libraryInbox(db).open.some((c) => c.id === id)).toBe(true);
     expect(approvalsAwaitingReceipt(db)).toEqual([]);
@@ -256,7 +264,7 @@ describe("libraryInbox", () => {
     expect(refused.ok).toBe(false);
     expect(refused.message).toContain("10,000");
     const fixed = "TSI has 4,900 employees across every site we operate in the United States.";
-    expect(openClaimFlags(fixed, [red])).toEqual([]);
+    expect(openClaimFlags(fixed, [red], D)).toEqual([]);
     expect(decideCandidate(db, { candidate_id: c.id, decision: { as: "new" }, actor_id: "nikki.parker", text: fixed }).ok).toBe(true);
   });
 

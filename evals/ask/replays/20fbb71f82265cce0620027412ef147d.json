@@ -1,0 +1,97 @@
+{
+ "key": "20fbb71f82265cce0620027412ef147d",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_033b7c8b7ec58fbc006b119cdcb68887d1b79d0c780bfc9e8b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_033b7c8b7ec58fbc006b119cdcb68887d1b79d0c780bfc9e8b",
+     "reasoningEncryptedContent": "gAAAAABrEZzcPX3nuS9ccnsOkqL3execGtlpguaLf3CP7u6TH7nIizHzelGNiZdxT95D7v5gpZuX3MEGMSeFOLXQ-UxCCjo7kOKpACFxUF9S8comzxFGmGyi7UX75fBLuK9_kZDv_Q5kZCdu9A6GbwiD1BajXNVxVzcwiTt8weAvMG7ci1SBeepfTP7TkXu4n_kYYJ21O-BKH9Z9Twr2I7JKGBIQekSAk-UiAdhBnDCOBKMH2lhh4kgjxGUKt2EHD2uxH42Ckdna0Px_NGJNyk7JEUq8RPdfO3dpWTsQ9ie3VD_YFHsx98_3UQE6fzHR_PV0YOIsiODqW7Q3W4RPPYdZecFn-XXlEC8JMqIuxBGGg3yxczP-BpwSgy0RhjGK8TVCfnOou7EInuAK0yc_Hk45VocikvGtDKDfZbr6EN3VCXnBc1glrAIsr6ewmcQ3iFP-FekLATQ9PJ33YTZj6HEJD1HqcwnYPVkH0tiBx74mgPxFEdIPYNMRK4GBy3a4NfeFdBmNEXQcyu0YYJU15aC2FeRmvN9yXWjUilGWTEt8rNlnfNIqXaVDsFQa2HcygxqqyRSO8F8Cv7F01j2Fwyh6sHDGBxTHknABs6SLmS7xc_fsppK16I7jXjMqz2qtX-u-l_2mTFDMzO-7dTT4v0vnjZqUGqSxJSgkFSq8JNCBJ-tYu34ooF_KmCJsPtLds9YZlrbRYTsTZrAMUQpjd0gVZ7Vhl3pm-u63Qh93jPBCUaI8QRlyS8twW7KSV3gkZnYG-Uj8AmaKqrUJfR7Ps88Kb-idHJbVCfzbnbakzaI_hvnehuqPdQTwFt5klsrRLtay2FQOmMexN1o4Aq_FUgFOcUwcyu9xYyo68-8_M6oSOIyjPNi6omfqsjz1NhXuAWVgS6zpSHcl4YQw6xeDpfZ3sTwRNI4mXbPPIXeHA4ODsyXixaeMeOLXJx1MPSSIlmsWEro0r3VJBBgYqETHUmDTh62p1NjVkMIUtFZBOq8K02H1qscnCeZrrZU7p_I-P3rzRyBmVH-NtBAskXj2RCtHdv1mxG3O0ljMFLb5aS_XPIqvyWmPe0TxuujUz0owL6BZe4vn6lhfy8uymGINYAqJRKwVz-SHa-76M0goyRf29zd9ue7d1mNJIJzcKgncAKHWZt6HZJOza-SoqY6an3kDYV-VROzou0oKs8Xqku4fZ75ORgiemMuMrHuTs9HpKa8Vppgo5o4ToKOw24IuYXWNf6lk9TpgOM86QpbDvwIeJcwYu1q0pANbbmxH6-TApFwfyBk8BNg90hmcyqnu7ihcTFNyGNbwQ-KDGqL4L9u16BE9fwzV6C83MnE0Vv3K9G-ZVIJAUuh7zn4mZVVdgVtUJd5wi7Y8GFqTP0zbsifKbQK_vkXTG4A="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_033b7c8b7ec58fbc006b119cdcb68887d1b79d0c780bfc9e8b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_033b7c8b7ec58fbc006b119cdcb68887d1b79d0c780bfc9e8b",
+     "reasoningEncryptedContent": "gAAAAABrEZzd7dT7L7kzusndDnaPrEYqEywuRVlb2wTYisH1t8lW3_LkLCQVIdNvpCxT5KBwzCR-m9OaAI93aD_Tl3tT81HLuA4NRRPIP7BjDI3fkO0_Pm99DlO_B84RF2KTXUcOh2cTeYDJ60bYQZ3t_Em3UsyoKCjU-SxlDO55a0k89Dqs0KNnKmq-9yQn3iZyzV1BTl1w0gKgc8_xoewDbI-q-qoVdzmHPjo4GP_xZb4RGuNxHkJDoAZek6OzBcZ36iwd05nW-ielwofs976njIUwdey72DrYvNlbGKSr0Ucx4ye-gQhcMI_-1lOzzc6nFfBbUCbuGdNIg6-j17WfAWVPstVBq_6m3ee3lzp0F6XOQ8aAg38treWd2GRoPdOLsBtYR8UIoWy6GfgKF1RAw9X0wwV8R4Pf5_rAmNFzw2mnBxG8PWGJYq3TpAOaUzthRNZKtTBLLgDzNbHR35wqxjRMS7VkDyw9Bt8q-kMN4G2siBg5bYHhIiAR8_iRsU70FvdFRF_FftCWBP4BxKmOnHtfUFJFdZ_PWNtCjPTrChPZWDDUJdq-iQ7QZSS5k-kwJ4HPPq65nT1ZLb5b1nlav2fN9KeMs_nJOdr3tq-SAjEk_cBXCREipnRIumm9XUA33HtrSrqcsb4ZsPzWZEqNPTuUwQGbYlvZwxK6MRSJ3OTXCYt-9VW9WvkoU4czAn_iw0PRKIdArOzJMYTMwcw0Vj3l2YumbtZY_Su43_me6ellwcXB9LaZXz6v3hJJoqYd8YrGwFZC3MXEezxXqg-TwXUvmJNQJABdGXv5B6oAEl6kTONhTyR0E6imhiKG-kU-cMKLTtWotkZrFOnyXyybFHBFUGgNZQDOS6asD2XQjpgG36TmIlsz23ro-Id018t39EZ6wuDuJGfsMGfux_lp6BOzyz4L9mvGfKYzcHZbwNwdB6pyLpfUFxdnPx8cZarXFDCtba3A4w3AlIcOipuE19S2XLuwqKN5WaxYIVccRAHGrmYI_YUvkOFpJAD12G6WuMRZHIHpbMcPEl2WGKruLbBwv2sXMBPfXBahD7lLhnrHTAruiv1CINcSkNo_YhD41ainyCCkKam4yQCP9pawtyPtefRPpWXoPylA_kiyvkzFCewixmEbaGrbvbkPrfFtfFPjOoGP1cu6qkUWJeww8Fm5u3M6cAua3UGlMpZfpTVYWOfFOoIZGMIAAkW5I0kZdwatDvQvH756UR1Y8jPfhjeYTWHRDijCI_-l5lerZYM_pGOvt6pZvPQTRkpKjI_PM3kT9fyvmTOD06AbWqjKLueB_uGk7fPAae6zPNO9c8bR17skamnMDHGSJcdjg4rF2IALHMeXFxMUG-wip1YKAohCQaynLh38TZ0n9MXMF_ikXznjKdTnJ2kiE9Rp3b4wJUHnCqNWYAtqRSdMkM4TZRFL5OY_umKBZeiIc4z69SUFaHsIf9r2zen4du4qX0SL-xgqO2a-fyYERxm_u85ORL4oOJQUuLDuqqy3OVxW-vKrgUJV3zKMz9FoJ5NfOuZNLrctrW3-07nj2kSfich_iU3_jf2pFKa9KClHQgkO7W2sfTVNVpXiU6PTU_6sARbcT413fwJMVLS2lqI79o2SSJCaZbP6T7mxR2S1e0QDRyab-grHV4Q21-dlxjT18wKUNaGmzskhpt0CXpZuBd96no9cRwJ1XuNTXabkXOncJ4cxCqPgHBV5pw1gOISqa_Kjsdlm_Q1AUPJnkQq0J2q3VOiSJHsYzbGnzwSeotkFqJFzxF9eKGDctBNFxFeCl3XGEGHg3zAqYLU32eVlznQcwG1qWsfco7Z5giFDg8c53gQ51XEc0m7QrKHKijmos81P5eynHGYrSWbJBU_t4qFyJPZH_M06OXj3XbqzeMLMmRsoEKyfqTX7XgtBKHDLX8wKvLfzR32iP2Atb7iSktLGkX7BM8JaK3B4Bhd4medM38NkiuVEnmj6HozNIj1Qz5Fv8YwhJG43GcrqGjFj7oRpYqufyXdai_ezyCCbt9WkntPUzWzd7DtJm72hpVqCawPHGb01lNaxfqo8m8PH0Y4A2XiUP01TD8R_mAUXJftSPSzGFjzMe047OSBAy5U5AStpIA_t-sa_Eb8hA5lhyOoEAsKGlF41D-IGW71wc2lQXt599Ov4oqe5CDUQxNAnr7Hj49001TLJlrhdiRqXZ_X-dvWYOQJCe1e0IIg0vq4-ffpsPJ1vi3E54zkyEtbSrxuQxbyNyUx50hCJmh8vUNektiDk3XMXOc7sZ9MiBq7KTlTJGetus7ZywE_EuOph-yV_7FmCDgUrIrjdi774wK7HiVQI9HkOyAhHlXB5Vpsp5DCraH1h_BCjwwdF2iC4Rs6o5b-2s5HDydFBXeoSwERCsBahXbeoEzbkM4-0a3c0WWjW_fsgBwWSJsMe8a0ouOGSf_dK0_E1lNUO1-Zz2i_cwVbmXnNkTZcS0ZrxJvCzU_wgIPlQi4ahOh_nhUO4UsxzTIv82i4I4J_XHsLkUYTAoecJhpf_u-iFsCFLRtZeV-8s376hLCNnscswp6BAA2lqayraaVm0RP-zAoYADvQ5aWO6t8ztz9KMhAXTCvUDa0Vdf0aXwGoKpzywKm4fhQfESaCGAVHki-hmfbbAVIJ7eAul2EL1H2vEHWLsfTjQG9Nm1gvO_Umt7OK29JVLXl0iKeZk5qP2YCbQceH2hskakfGKO_EwPaTRghrLuwX9ElM1dXx0MnkCEa6WCU5XafyW2Kj4nd1AZvMSTYQQyhFawR93DMiGbCwb2XZ3h0ypwQnD9dafqhSW2K2nSBkcRjxo-1jJQlQMdkf2Em75uVLdC8w7A6F4x94yQPRTkH4Od3dlgg8FR34GG06pirJMgJn8aK3314FpWSzE714ryNXjCCG7jQtw4zm_W9Q147FEgxEFsbvbc6xaptx7sb9rSwQ1lP5RFgWatFC2I8RLsBNvhdnpiQ0zIdW_Z_mGrG0ZfFNl9HxB0Cv0dmiHFzP0oEQMhEIsyOv5CJQ1wO61uRQG8YUeGB9PdKFNo4bc3ihPC46FMPuKKwSMidgUEaZd_cdcMQnDUauu4VcFXH00r89c681uv3hOMIV2r7MmkDIkiVl5Rk8e83JILlfFej6QbuWwtKFN2krHw6jhQmWh1IjezfFhubsBAhDpcbsxse2la-sfn9JxiF8UlZHUOuUX2LZkGKZwYYBK7sSgmpWZ9h_jvA6bw_vmhqvkUjtL-UxuQ-GsP6rsmfFecI4Ckoul_crf2HGBC2OgP1cOa6j1JJa9nWq6UWET38_peetL-HQPf6XfcnNiA5Rdny_uHCv2J65tP9nfDboVWfK-dps4I8OykEt5F2JKpBDH8k9qU9QT0v1m5LUiEYXYNJTitWzppjoRc9UJbbhUXtg8koU1n2oFj1xpxrDF_96D_Ul147-2D1VYT3Iba-27ZAkwXTGdiXmLY8crdO6qX_IheiJu3UrPvhc-557-bp-FSgkdDT3TzgAigi7s-G9Vg2IQo4022c-DnMRJzmEkTstk_x4eLZnFgbAiLlhmVIyQnN6igWah5SHHEm5pud6Nn6QIbmsbKlmpkqJn_37rAfWreAiL9wmbzwciYcoVV_yfzyaHSa3R7E9XANhG4VuQvrmDKwkVpWMBnh7aMj81NIwkRYsuBidy60J0jueAVc25aGzQ8SOdbSTH3FlbrveAOeXyggyMKdqr5vhwizbJFMK1ut0uAMZVaU94ps9auwFERsXpQ6NuWOF0arQO7AU="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_s6khcPv7avumPsXVEeGCdYye",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_s6khcPv7avumPsXVEeGCdYye",
+   "delta": "{\"words\":\"set up CRM connection on CRM page\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_s6khcPv7avumPsXVEeGCdYye"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_s6khcPv7avumPsXVEeGCdYye",
+   "toolName": "app_help",
+   "input": "{\"words\":\"set up CRM connection on CRM page\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_033b7c8b7ec58fbc006b119cdd06f087d18bdda4a28f6aa9e6"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8734,
+     "noCache": 3,
+     "cacheRead": 8598,
+     "cacheWrite": 133
+    },
+    "outputTokens": {
+     "total": 50,
+     "text": 26,
+     "reasoning": 24
+    },
+    "raw": {
+     "input_tokens": 8734,
+     "input_tokens_details": {
+      "cache_write_tokens": 133,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 133
+      },
+      "cached_tokens": 8598
+     },
+     "output_tokens": 50,
+     "output_tokens_details": {
+      "reasoning_tokens": 24
+     },
+     "total_tokens": 8784
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_033b7c8b7ec58fbc006b119cdbe56887d1a831abdec27c18f6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

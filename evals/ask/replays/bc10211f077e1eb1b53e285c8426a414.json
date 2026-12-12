@@ -1,0 +1,77 @@
+{
+ "key": "bc10211f077e1eb1b53e285c8426a414",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05e55f8c28e29233006b119dc6f86087d1887c49ebcbeaff5f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05e55f8c28e29233006b119dc6f86087d1887c49ebcbeaff5f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05e55f8c28e29233006b119dc6f86087d1887c49ebcbeaff5f",
+   "delta": "Press the card to mark question #41 **Yes, fully**. The buyer’s spreadsheet will have an X in that column only. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05e55f8c28e29233006b119dc6f86087d1887c49ebcbeaff5f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05e55f8c28e29233006b119dc6f86087d1887c49ebcbeaff5f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20915,
+     "noCache": 3,
+     "cacheRead": 20664,
+     "cacheWrite": 248
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 57,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20915,
+     "input_tokens_details": {
+      "cache_write_tokens": 248,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 248
+      },
+      "cached_tokens": 20664
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20972
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05e55f8c28e29233006b119dc5e63c87d1b59e2251f8e749da",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

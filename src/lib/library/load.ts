@@ -1,5 +1,6 @@
 import { and, count, desc, eq, inArray, isNotNull, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { sentBefore } from "./sent-before";
+import { entryBids } from "./bid-facet";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST, neverUsed, type CleanupFlag } from "./cleanup";
@@ -25,8 +26,12 @@ export function listTitle(read: string): string {
   return `${(space > TITLE_MAX / 2 ? cut.slice(0, space) : cut).replace(/[\s,;:.-]+$/, "")}…`;
 }
 
-/** One list per database, kept while its fingerprint holds. A new fingerprint replaces it. */
-const listed = new WeakMap<Db, { fingerprint: string; rows: LibraryRow[] }>();
+/**
+ * One list per database, kept while its fingerprint holds. A new fingerprint replaces it. `openings` keeps each
+ * row's first words by what they are made from (title and the body's first characters), so a rebuild works them out
+ * only for rows whose words changed: they were most of a rebuild's time, and any write anywhere sets one off.
+ */
+const listed = new WeakMap<Db, { fingerprint: string; rows: LibraryRow[]; openings: Map<string, string | null> }>();
 
 /**
  * Every library item as a lean row: no bodies, only the answer's first words for the reading
@@ -39,12 +44,19 @@ export function loadLibraryRows(db: Db): LibraryRow[] {
   const fingerprint = libraryListFingerprint(db);
   const hit = listed.get(db);
   if (hit && hit.fingerprint === fingerprint) return [...hit.rows];
-  const rows = readLibraryRows(db);
-  listed.set(db, { fingerprint, rows });
+  const openings = new Map<string, string | null>();
+  const rows = readLibraryRows(db, (text, title) => {
+    const key = `${title}\u0000${text ?? ""}`;
+    const opening = openings.has(key) ? openings.get(key)! : hit?.openings.has(key) ? hit.openings.get(key)! : openingOf(text, title);
+    openings.set(key, opening);
+    return opening;
+  });
+  // Only this build's openings are kept, so the map holds one per row and never grows past the library.
+  listed.set(db, { fingerprint, rows, openings });
   return [...rows];
 }
 
-function readLibraryRows(db: Db): LibraryRow[] {
+function readLibraryRows(db: Db, opening: (text: string | null, title: string) => string | null): LibraryRow[] {
   const sent = sentSinceCached(db);
   // A reason line names the other entry of a pair, so it waits until every title is read.
   const reasons: Array<{ row: LibraryRow; flag: CleanupFlag; metadata: unknown }> = [];
@@ -113,7 +125,7 @@ function readLibraryRows(db: Db): LibraryRow[] {
       const open = openCleanupFlags({ metadata, last_reviewed_at: r.lastReviewed, content_hash });
       const row: LibraryRow = {
         ...r,
-        opening: openingOf(r.opening, read.title),
+        opening: opening(r.opening, read.title),
         lob: r.lob ?? [],
         topic: r.topic ?? [],
         shelf: shelfOf({ content_type: r.type, origin: r.origin, metadata: { shelf: storedShelf } }),
@@ -129,9 +141,12 @@ function readLibraryRows(db: Db): LibraryRow[] {
   for (const { row, flag, metadata } of reasons) row.reason = cleanupReason(flag, metadata, (id) => titles.get(id));
   // D-378 PR 2: the Sent before label and its Trust filter value.
   const proven = sentBefore(db);
+  const bids = entryBids(db);
   for (const row of rows) {
     const p = proven.get(row.id);
     if (p) row.sent = p;
+    const b = bids.get(row.id);
+    if (b) row.bids = b;
   }
   return rows;
 }

@@ -612,8 +612,11 @@ export const requirements = sqliteTable(
       cell: string;
       /** D-451: the workbook's checksum when the reader set the slot. */
       checksum?: string;
-      /** D-451: the row's X cells, when the sheet has the buyer's mark columns; cost_label is that column's header, in the buyer's words. A two-mark sheet (Meets / Does Not Meet) has no partial cell, and `words` holds its headers. */
-      marks?: { partial?: string; fully: string; no: string; cost?: string; cost_label?: string; words?: { fully: string; no: string } };
+      /**
+       * D-451: the row's X cells, when the sheet has the buyer's mark columns; cost_label is that column's header, in the buyer's words. A two-mark sheet (Meets / Does Not Meet) has no partial cell, and `words` holds its headers.
+       * D-593: `one_cell` when every mark is one cell that takes the chosen word from the buyer's dropdown list; `words` holds the list's words, in its order.
+       */
+      marks?: { partial?: string; fully: string; no: string; cost?: string; cost_label?: string; words?: { partial?: string; fully: string; no: string }; one_cell?: true };
       /** D-563: the answer cell's header, in the buyer's words ("REFERENCE #1"). */
       label?: string;
       /** D-563: the row's other cells to fill, each with its header in the buyer's words ("REFERENCE #2", "Fee Structure & Rate"). */
@@ -682,6 +685,11 @@ export const requirements = sqliteTable(
     sheet_mark: text({ enum: E.SHEET_MARK }),
     sheet_mark_by: text(),
     sheet_mark_at: text(),
+    /**
+     * D-593. Signet's suggested mark (AI-TASK-055), never the mark itself: a person presses Use this. `hash` is the answer's
+     * words and the row's mark choices it was read for (`lib/write/suggested-mark.ts`); a different hash is an old suggestion.
+     */
+    sheet_mark_suggested: json<{ mark: (typeof E.SHEET_MARK)[number] | null; reason: string; quote: string; hash: string; ai_run_id: string; at: string }>(),
     /** D-451. The buyer's Additional cost column, as a person chose it. Null: not chosen, and the cell stays empty. */
     sheet_cost: integer({ mode: "boolean" }),
     sheet_cost_by: text(),
@@ -1269,7 +1277,9 @@ export const fact_stewardship = sqliteTable("fact_stewardship", {
 export const fact_certifications = sqliteTable(
   "fact_certifications",
   {
-    fact_id: text().primaryKey(),
+    fact_id: text().notNull(),
+    /** D-602. Which company this position is for: "TSI" (U.S.) or one that keeps its own set (TSI Canada). */
+    company: text({ enum: E.ENTITY }).notNull().default("TSI"),
     /** The catalogue key (`governance/standards.ts`), e.g. "pci_dss". One fact per standard. */
     standard: text().notNull(),
     status: text({ enum: E.CERTIFICATION_STATUS }).notNull(),
@@ -1279,7 +1289,7 @@ export const fact_certifications = sqliteTable(
     valid_through: text(),
     updated_at: now().notNull(),
   },
-  (t) => [uniqueIndex("fact_certifications_standard").on(t.standard)],
+  (t) => [primaryKey({ columns: [t.fact_id, t.company] }), uniqueIndex("fact_certifications_standard").on(t.standard, t.company)],
 );
 
 /**
@@ -1766,7 +1776,12 @@ export interface ExcelBackCounts {
   /** Edited answers whose words were already proposed (a file brought back twice): listed with that proposal, not proposed again. Absent on files brought back before it was counted. */
   brought_before?: number;
   /** Each listed cell, by place only: the words outside the answers stay in the kept file. A cell brought back before names the proposal its words already made. */
-  items: Array<{ kind: "cleared" | "not_text" | "unmatched" | "outside" | "short_disagrees" | "comment" | "brought_before"; sheet: string; cell: string; requirement_id?: string; proposed_change_id?: string }>;
+  items: Array<{ kind: "cleared" | "not_text" | "unmatched" | "outside" | "short_disagrees" | "comment" | "brought_before" | "mark_unreadable" | "mark_cleared"; sheet: string; cell: string; requirement_id?: string; proposed_change_id?: string }>;
+  /**
+   * D-593: marks a person changed in the copy, each offered for a person to use: the mark in the file, the mark the copy
+   * carried (`base`) and the row's mark when the file came back (`now`; it differs from `base` when someone chose one in Signet since).
+   */
+  marks?: Array<{ requirement_id: string; sheet: string; cell: string; mark: "partial" | "fully" | "no"; base: "partial" | "fully" | "no" | null; now: "partial" | "fully" | "no" | null }>;
 }
 
 export const document_imports = sqliteTable(

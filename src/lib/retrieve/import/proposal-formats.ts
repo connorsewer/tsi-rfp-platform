@@ -54,13 +54,14 @@ const word: ProposalFormat = {
  * gives nothing and the result names it.
  */
 export async function splitWorkbook(filePath: string): Promise<ProposalSplit> {
-  const { sheets, left_out } = await openWorkbook(filePath, "This workbook");
+  const wb = await openWorkbook(filePath, "This workbook");
+  const { sheets, left_out } = wb;
   const pieces: ProposalPiece[] = [];
   const used = new Set<string>();
   const unsure: string[] = [];
   let ordinal = 0;
   for (const sheet of sheets) {
-    const layout = sheetLayout(sheet);
+    const layout = sheetLayout(sheet, (r, c) => wb.choices(sheet, r, c));
     if (layout?.answer_by === "header_ambiguous") unsure.push(sheet.name);
     if (!layout || layout.answer_by !== "header" || !layout.answer_column) continue;
     const { answer_column, question_column, id_column } = layout;

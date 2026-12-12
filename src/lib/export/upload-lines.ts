@@ -96,8 +96,10 @@ export function excelCopyOutcome(rfp_id: string, r: ExcelBack): CopyOutcome {
   ]
     .filter(Boolean)
     .join(", ");
-  const message = [`${count(r.found, "answer")} found: ${counts}.`, other.length ? `${count(other.length, "other cell")} to read.` : null].filter(Boolean).join(" ");
-  return { message, href: r.changed || before.length || notBack.length || other.length ? `/rfps/${rfp_id}/export/changes/${r.document_import_id}` : undefined };
+  // D-593: marks changed in the file wait on the same page for a person to use them.
+  const marks = r.excel.marks?.length ?? 0;
+  const message = [`${count(r.found, "answer")} found: ${counts}.`, marks ? `${count(marks, "mark")} in the file ${marks === 1 ? "differs" : "differ"} from Signet's.` : null, other.length ? `${count(other.length, "other cell")} to read.` : null].filter(Boolean).join(" ");
+  return { message, href: r.changed || before.length || notBack.length || other.length || marks ? `/rfps/${rfp_id}/export/changes/${r.document_import_id}` : undefined };
 }
 
 /**

@@ -1,0 +1,77 @@
+{
+ "key": "4d23df21cf66b46871f8f3d5cf609ae9",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bfaedcc7e2132f6006b11afb4346c87d1b30e6ea0d30ddcda",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bfaedcc7e2132f6006b11afb4346c87d1b30e6ea0d30ddcda",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bfaedcc7e2132f6006b11afb4346c87d1b30e6ea0d30ddcda",
+   "delta": "I proposed adding a sentence about how patients can pay to the answer on health system patient accounts, using the Patient payment options library entry. [[⟨id:2⟩]][[⟨id:26⟩]] The proposed change is waiting for you to review; the answer has not changed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bfaedcc7e2132f6006b11afb4346c87d1b30e6ea0d30ddcda",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bfaedcc7e2132f6006b11afb4346c87d1b30e6ea0d30ddcda",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22738,
+     "noCache": 3,
+     "cacheRead": 22469,
+     "cacheWrite": 266
+    },
+    "outputTokens": {
+     "total": 101,
+     "text": 101,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22738,
+     "input_tokens_details": {
+      "cache_write_tokens": 266,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 266
+      },
+      "cached_tokens": 22469
+     },
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22839
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bfaedcc7e2132f6006b11afb2fc9887d19b20a1b323af1930",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

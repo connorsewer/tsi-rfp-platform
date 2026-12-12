@@ -1,0 +1,123 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/c53d3e47ad39f354656fb87eba1cd13c.json
+ "key": "c53d3e47ad39f354656fb87eba1cd13c",
+========
+ "key": "3d41ff5bd26d57347d5dc60f507ab0da",
+>>>>>>>> origin/main:evals/ask/replays/3d41ff5bd26d57347d5dc60f507ab0da.json
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/c53d3e47ad39f354656fb87eba1cd13c.json
+   "id": "msg_00ddbcdfcc28d2c9006b1090e638a087d1b6067ef3b0c0d8e0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00ddbcdfcc28d2c9006b1090e638a087d1b6067ef3b0c0d8e0",
+========
+   "id": "msg_08362c3c93c4b295006b119e088e7087d1adfc4354c013154d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08362c3c93c4b295006b119e088e7087d1adfc4354c013154d",
+>>>>>>>> origin/main:evals/ask/replays/3d41ff5bd26d57347d5dc60f507ab0da.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/c53d3e47ad39f354656fb87eba1cd13c.json
+   "id": "msg_00ddbcdfcc28d2c9006b1090e638a087d1b6067ef3b0c0d8e0",
+   "delta": "Deadline: none for this preference. Press **Add a note for Signet** to have me remember to lead with the deadline in future answers. The note is not saved until you press it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00ddbcdfcc28d2c9006b1090e638a087d1b6067ef3b0c0d8e0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00ddbcdfcc28d2c9006b1090e638a087d1b6067ef3b0c0d8e0",
+========
+   "id": "msg_08362c3c93c4b295006b119e088e7087d1adfc4354c013154d",
+   "delta": "I drafted a fresh library-based answer for #12 as version 2. Its source checks are running now. [[⟨id:5⟩]] Undo this turn reverses the new draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08362c3c93c4b295006b119e088e7087d1adfc4354c013154d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08362c3c93c4b295006b119e088e7087d1adfc4354c013154d",
+>>>>>>>> origin/main:evals/ask/replays/3d41ff5bd26d57347d5dc60f507ab0da.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/c53d3e47ad39f354656fb87eba1cd13c.json
+     "total": 17345,
+     "noCache": 3,
+     "cacheRead": 17172,
+     "cacheWrite": 170
+========
+     "total": 20889,
+     "noCache": 3,
+     "cacheRead": 20635,
+     "cacheWrite": 251
+>>>>>>>> origin/main:evals/ask/replays/3d41ff5bd26d57347d5dc60f507ab0da.json
+    },
+    "outputTokens": {
+     "total": 43,
+     "text": 43,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/c53d3e47ad39f354656fb87eba1cd13c.json
+     "input_tokens": 17345,
+========
+     "input_tokens": 20889,
+>>>>>>>> origin/main:evals/ask/replays/3d41ff5bd26d57347d5dc60f507ab0da.json
+     "input_tokens_details": {
+      "cache_write_tokens": 251,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 251
+      },
+<<<<<<<< HEAD:evals/ask/replays/c53d3e47ad39f354656fb87eba1cd13c.json
+      "cached_tokens": 17172
+========
+      "cached_tokens": 20635
+>>>>>>>> origin/main:evals/ask/replays/3d41ff5bd26d57347d5dc60f507ab0da.json
+     },
+     "output_tokens": 43,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/c53d3e47ad39f354656fb87eba1cd13c.json
+     "total_tokens": 17388
+========
+     "total_tokens": 20953
+>>>>>>>> origin/main:evals/ask/replays/3d41ff5bd26d57347d5dc60f507ab0da.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/c53d3e47ad39f354656fb87eba1cd13c.json
+     "responseId": "resp_00ddbcdfcc28d2c9006b1090e4ea7087d1a3bd8874f2eb6068",
+========
+     "responseId": "resp_08362c3c93c4b295006b119e079c2087d1876e433be0180f47",
+>>>>>>>> origin/main:evals/ask/replays/3d41ff5bd26d57347d5dc60f507ab0da.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

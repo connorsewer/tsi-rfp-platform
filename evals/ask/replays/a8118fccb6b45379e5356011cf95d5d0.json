@@ -1,0 +1,77 @@
+{
+ "key": "a8118fccb6b45379e5356011cf95d5d0",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_033b7c8b7ec58fbc006b119ce08ce487d19f65d58f6fb5ef32",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_033b7c8b7ec58fbc006b119ce08ce487d19f65d58f6fb5ef32",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_033b7c8b7ec58fbc006b119ce08ce487d19f65d58f6fb5ef32",
+   "delta": "Harborview has not been added again. The CRM page shows that the connection is not set up, and I could not find a deleted CRM-linked RFP under that name. [[/settings/crm]]\n\nA super admin needs to set up the CRM connection. Then, on **CRM**, use **Sync now › Add it again** beside Harborview’s record. The next sync will add a new RFP, but its old work will not return. [[/settings/crm]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_033b7c8b7ec58fbc006b119ce08ce487d19f65d58f6fb5ef32",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_033b7c8b7ec58fbc006b119ce08ce487d19f65d58f6fb5ef32",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8983,
+     "noCache": 3,
+     "cacheRead": 8829,
+     "cacheWrite": 151
+    },
+    "outputTokens": {
+     "total": 102,
+     "text": 102,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8983,
+     "input_tokens_details": {
+      "cache_write_tokens": 151,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 151
+      },
+      "cached_tokens": 8829
+     },
+     "output_tokens": 102,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9085
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_033b7c8b7ec58fbc006b119cdfc74887d184370e6e159fd832",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

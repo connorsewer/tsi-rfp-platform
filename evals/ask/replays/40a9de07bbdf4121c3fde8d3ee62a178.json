@@ -1,0 +1,77 @@
+{
+ "key": "40a9de07bbdf4121c3fde8d3ee62a178",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00c05d1c0401d9d5006b120d177d2087d18ac0e38592e153b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00c05d1c0401d9d5006b120d177d2087d18ac0e38592e153b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00c05d1c0401d9d5006b120d177d2087d18ac0e38592e153b2",
+   "delta": "I drafted a question asking how hosted-system uptime is calculated, whether it is reported quarterly rather than monthly, and what exclusions apply. It is waiting for review. Undo this turn reverses the draft. [[⟨id:28⟩]]\n\nPress the card to approve sending it to Xena Patel. It has not been sent yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00c05d1c0401d9d5006b120d177d2087d18ac0e38592e153b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00c05d1c0401d9d5006b120d177d2087d18ac0e38592e153b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22060,
+     "noCache": 3,
+     "cacheRead": 21777,
+     "cacheWrite": 280
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22060,
+     "input_tokens_details": {
+      "cache_write_tokens": 280,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 280
+      },
+      "cached_tokens": 21777
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22148
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00c05d1c0401d9d5006b120d16412087d192ba1fc0587dd29d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

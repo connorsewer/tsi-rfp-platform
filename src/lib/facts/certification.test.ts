@@ -58,7 +58,7 @@ describe("one fact per certification (D-553)", () => {
     expect(db.select().from(S.facts_registry).all().some((f) => f.label === "Certifications")).toBe(false);
     expect(certificationCheck("TSI is HITRUST certified.", held).map((f) => f.verdict)).toEqual(["blocked"]);
     expect(certificationCheck("TSI is ISO 27001 certified.", held).map((f) => f.verdict)).toEqual(["blocked"]);
-    expect(certificationCheck("TSI is aligned with ISO 27001.", held).map((f) => f.verdict)).toEqual(["amber"]);
+    expect(certificationCheck("TSI is aligned with ISO 27001.", held)).toEqual([]); // D-596: aligned raises no flag
     // The check's flags name the fact they rest on.
     expect(certificationCheck("TSI is HITRUST certified.", held)[0].fact_id).toBe(factOf(db, "hitrust"));
   });

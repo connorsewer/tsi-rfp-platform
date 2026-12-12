@@ -257,7 +257,7 @@ export function deskEntries(db: Db, desk: DeskScope, token: string, now: Date = 
     const title = q ? expertQuestionText(q.subject) : label ? `Check the answer to ${label}` : "Check an answer";
     return [{ token: ref, title, link, kind: r.target_type === "sme_question" ? "question" : "answer", due_at: r.due_at, path: `${preview?.base ?? reviewPath(token)}?entry=${r.review_id}`, ...(shut ? { closed: { by: shut.by, at: shut.at } } : {}) }];
   });
-  const rank = (e: Omit<DeskEntry, "index">) => (e.link.state === "completed" ? 2 : e.link.state === "expired" || (e.link.state !== "unknown" && e.link.superseded) ? 1 : 0);
+  const rank = (e: Omit<DeskEntry, "index">) => (e.link.state === "completed" || e.link.state === "closed" ? 2 : e.link.state === "expired" || (e.link.state !== "unknown" && e.link.superseded) ? 1 : 0);
   entries.sort((a, b) => rank(a) - rank(b) || (a.due_at ?? "9").localeCompare(b.due_at ?? "9"));
   return entries.map((e, i) => ({ ...e, index: i + 1 }));
 }

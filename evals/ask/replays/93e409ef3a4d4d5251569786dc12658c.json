@@ -1,0 +1,77 @@
+{
+ "key": "93e409ef3a4d4d5251569786dc12658c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06bcf83bab4723fe006b119cea9c4487d1b753a98760a668a1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06bcf83bab4723fe006b119cea9c4487d1b753a98760a668a1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06bcf83bab4723fe006b119cea9c4487d1b753a98760a668a1",
+   "delta": "Removed row #3, “Questions due October 9, 2026,” from Requirements. [[⟨id:5⟩]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06bcf83bab4723fe006b119cea9c4487d1b753a98760a668a1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06bcf83bab4723fe006b119cea9c4487d1b753a98760a668a1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20583,
+     "noCache": 3,
+     "cacheRead": 20350,
+     "cacheWrite": 230
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 57,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20583,
+     "input_tokens_details": {
+      "cache_write_tokens": 230,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 230
+      },
+      "cached_tokens": 20350
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20640
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06bcf83bab4723fe006b119ce9a5f887d1b911c90cd3bc7db5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

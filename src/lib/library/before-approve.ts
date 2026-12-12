@@ -39,7 +39,7 @@ const NOTES: Partial<Record<CleanupFlag, string>> = {
 type Entry = Pick<typeof content_items.$inferSelect, "content_text_or_reference" | "metadata" | "last_reviewed_at"> & { content_hash?: string };
 
 /** Pure over the row and the certifications row; `beforeApprove` reads the row from the db. */
-export function beforeApproveFor(item: Entry, certifications?: CertificationSet): BeforeApprove {
+export function beforeApproveFor(item: Entry, certifications: CertificationSet): BeforeApprove {
   const body = item.content_text_or_reference ?? "";
   const meta = (item.metadata ?? {}) as { facts_check?: FactsCheckMark };
   const stored = meta.facts_check;
@@ -74,7 +74,7 @@ export function beforeApproveMany(db: Db, items: Array<Entry & { content_item_id
   const certsFor = (id: string) => {
     const subject = subjectOfEntry(tags.get(id));
     if (!certs.has(subject.company)) certs.set(subject.company, readCertificationSet(db, subject));
-    return certs.get(subject.company);
+    return certs.get(subject.company)!;
   };
   return new Map(items.map((i) => [i.content_item_id, beforeApproveFor(i, certsFor(i.content_item_id))] as const));
 }

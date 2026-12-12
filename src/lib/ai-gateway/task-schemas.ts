@@ -13,6 +13,7 @@ import {
   REQUIRED_FORM_KIND,
   REQUIRED_FORM_TIMING,
   RESPONSE_TYPE,
+  SHEET_MARK,
   SUPPORT_TIER,
   VERSION_STATUS,
 } from "@/lib/domain/enums";
@@ -44,7 +45,6 @@ const TaskFailureSchema = z.object({
   missing_inputs: z.array(z.string()),
   required_human_action: z.string(),
 });
-export type TaskFailure = z.infer<typeof TaskFailureSchema>;
 
 /** Wraps a result schema so a task can decline safely. */
 export function taskOutput<T extends z.ZodTypeAny>(result: T) {
@@ -714,6 +714,17 @@ const ProposalBlockLabelSchema = z.object({
 });
 export const ProposalBlockLabelOutput = taskOutput(ProposalBlockLabelSchema);
 
+// AI-TASK-055 sheet_mark_suggester (D-593)
+/** The mark the answer supports, as the generic kind (D-451, D-562); the app maps it to the buyer's own words. Null: the answer does not say. */
+const SheetMarkSuggestSchema = z.object({
+  mark: z.enum(SHEET_MARK).nullable(),
+  /** One sentence on why, for the person who decides. */
+  reason: z.string().max(300),
+  /** The answer's own words the mark rests on, copied exactly; empty when mark is null. */
+  quote: z.string().max(300),
+});
+export const SheetMarkSuggestOutput = taskOutput(SheetMarkSuggestSchema);
+
 // AI-TASK-047 best_guess_writer (D-423)
 const BestGuessSchema = z.object({
   /** The parts of the question the current answer does not answer, in the question's words; all of them when there is no answer. */
@@ -782,4 +793,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-048": OutlineReadOutput,
   "AI-TASK-052": BacktestGradeOutput,
   "AI-TASK-053": ProposalBlockLabelOutput,
+  "AI-TASK-055": SheetMarkSuggestOutput,
 } as const;

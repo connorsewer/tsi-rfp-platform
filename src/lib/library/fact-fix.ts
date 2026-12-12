@@ -1,4 +1,5 @@
 import { certificationCheck } from "@/lib/governance/certifications";
+import type { CertificationSet } from "@/lib/governance/certification-set";
 
 /**
  * TSI holds neither ISO 27001 nor HITRUST, and SOC 2 is a report, not a
@@ -32,20 +33,20 @@ const OTHER_STANDARD = /\b(?:SOC\s?[123]|PCI|HIPAA|NIST|FISMA|FedRAMP|StateRAMP|
 /** About what someone else holds or must hold, not a claim about TSI. */
 const ABOUT_OTHERS = /\b(?:subcontract\w*|vendors?|suppliers?|third[\s-]part(?:y|ies)|partners?|providers?|hosting|data cent(?:er|re)s?|AWS|Azure|Microsoft|colocation)\b/i;
 
-const isIsoHitrustBlock = (sentence: string) =>
-  certificationCheck(sentence).some((f) => f.verdict === "blocked" && /ISO|H[\s-]?I[\s-]?T/i.test(f.claim_text));
+const isIsoHitrustBlock = (sentence: string, held: CertificationSet) =>
+  certificationCheck(sentence, held).some((f) => f.verdict === "blocked" && /ISO|H[\s-]?I[\s-]?T/i.test(f.claim_text));
 
 /**
  * "based on ISO 27001:2022 standards" describes how the program is built, and the rest of the
  * sentence still says something true. Name the standards generically instead of losing it.
  */
-function generalize(sentence: string): string | null {
+function generalize(sentence: string, held: CertificationSet): string | null {
   const out = sentence.replace(new RegExp(String.raw`\b(based on|built on|modell?ed on|designed around|follows|following)\s+(?:the\s+)?${TOKEN}\s+(?:standards?|framework|controls|guidelines|principles)`, "gi"), "$1 industry-standard security frameworks");
-  return out !== sentence && !isIsoHitrustBlock(out) ? out : null;
+  return out !== sentence && !isIsoHitrustBlock(out, held) ? out : null;
 }
 
 /** Takes the ISO 27001 / HITRUST item out of a list of standards; null when it isn't in one. */
-function removeFromList(sentence: string): string | null {
+function removeFromList(sentence: string, held: CertificationSet): string | null {
   if (!OTHER_STANDARD.test(sentence)) return null;
   let out = sentence;
   const patterns = [
@@ -56,7 +57,7 @@ function removeFromList(sentence: string): string | null {
     new RegExp(String.raw`${TOKEN}\s+(?:and|or|&)\s+`, "gi"),
   ];
   for (const re of patterns) out = out.replace(re, "");
-  if (out === sentence || isIsoHitrustBlock(out)) return null;
+  if (out === sentence || isIsoHitrustBlock(out, held)) return null;
   // "SOC 2, and PCI" after a middle item went: tidy the comma.
   return out.replace(/,\s*,/g, ",").replace(/\s{2,}/g, " ");
 }
@@ -75,7 +76,8 @@ function socWording(sentence: string): string {
 /** Sentences with the space after them, so joining them back gives the same text. */
 const pieces = (line: string) => line.match(/[^.!?]+(?:[.!?]+|$)\s*/g) ?? [line];
 
-export function fixFacts(body: string): FixResult {
+/** `held` is the Facts set the sentences are read against (D-596). */
+export function fixFacts(body: string, held: CertificationSet): FixResult {
   const changes: FixChange[] = [];
   const kept: string[] = [];
   const lines = body.split("\n").map((line) => {
@@ -83,10 +85,10 @@ export function fixFacts(body: string): FixResult {
       const trail = /\s*$/.exec(piece)![0];
       const sentence = piece.slice(0, piece.length - trail.length);
       let now = sentence;
-      if (isIsoHitrustBlock(now)) {
+      if (isIsoHitrustBlock(now, held)) {
         if (ABOUT_OTHERS.test(now)) kept.push(now.trim());
         else {
-          const listed = generalize(now) ?? removeFromList(now);
+          const listed = generalize(now, held) ?? removeFromList(now, held);
           changes.push({ rule: "iso_hitrust_removed", before: now.trim(), after: listed?.trim() ?? "" });
           if (listed === null) return "";
           now = listed;

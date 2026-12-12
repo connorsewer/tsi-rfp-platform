@@ -1,0 +1,74 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "f073642d4718b9e31037186554cc780bfd5826590e931d425fa26f753634f70f",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T18:08:59.469Z",
+  "cost_usd": 0.0192882,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will support Saskatchewan Government Insurance customers contacted for debt recovery through the confirmed support channels, hours, response times, live-representative access and languages set out below. TSI uses work-at-home associates to maintain customer contact when emergencies affect physical call centres. [feb55e0f-986f-4ab2-b50c-192a7f5d1058] TSI Canada limits access to customer information to associates who need it for their work. [bab5c30e-7767-41ed-9eea-0ed00a0f0b84]\n\nFor your customers, TSI will provide support through [To confirm: available channels, including whether toll-free telephone, email and chat are offered]. Support will be available [To confirm: hours of availability], with [To confirm: support response times]. Customers will have [To confirm: whether and when a live representative can be reached]. TSI will provide support in [To confirm: available languages].",
+      "claims": [
+        {
+          "claim_text": "TSI will support Saskatchewan Government Insurance customers contacted for debt recovery through the confirmed support channels, hours, response times, live-representative access and languages set out below.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI uses work-at-home associates to maintain customer contact when emergencies affect physical call centres.",
+          "source_ids": [
+            "feb55e0f-986f-4ab2-b50c-192a7f5d1058"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI Canada limits access to customer information to associates who need it for their work.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "For your customers, TSI will provide support through [To confirm: available channels, including whether toll-free telephone, email and chat are offered].",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "Support will be available [To confirm: hours of availability], with [To confirm: support response times].",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "Customers will have [To confirm: whether and when a live representative can be reached].",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI will provide support in [To confirm: available languages].",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.35,
+        "requirement_coverage": 0.5,
+        "freshness": 0.4,
+        "promise_risk": 0.2,
+        "overall": 0.38
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Customer support operations: confirm channels, hours, response times, live-representative access and languages."
+      ],
+      "open_questions": [
+        "Which support channels are available to contacted customers, and are toll-free telephone, email and chat offered?",
+        "What are the hours of availability?",
+        "What are the support response times?",
+        "Can a live representative be reached, and when?",
+        "Which support languages are available?"
+      ]
+    },
+    "failure": null
+  }
+}

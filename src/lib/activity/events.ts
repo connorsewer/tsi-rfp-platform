@@ -279,6 +279,8 @@ const EVENT_LABEL: Record<string, string> = {
   "content.review_date_set": "Review date set",
   "content.review_cadence_set": "Recheck schedule set",
   "content.shipped_imported": "Sent answers imported",
+  "content.shipped_rematched": "Sent answers matched again",
+  "content.shipped_rematch_reverted": "Sent answers put back as matched before",
   "library.coverage_read": "Library coverage read",
   "library.sent_bid_skipped": "Sent bid skipped",
   "library.sent_bid_put_back": "Sent bid listed again",
@@ -417,6 +419,7 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-047": "Writing a best guess",
   "AI-TASK-048": "Reading what the RFP asks you to send",
   "AI-TASK-053": "Reading a proposal TSI sent",
+  "AI-TASK-055": "Suggesting a mark for the buyer's spreadsheet",
   JUDGE: "Checks and ranking",
 };
 

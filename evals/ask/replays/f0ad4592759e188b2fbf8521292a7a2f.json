@@ -1,0 +1,77 @@
+{
+ "key": "f0ad4592759e188b2fbf8521292a7a2f",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a9ecdf4721c961f006b119f21747487d1abaace08b3c3ee36",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a9ecdf4721c961f006b119f21747487d1abaace08b3c3ee36",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a9ecdf4721c961f006b119f21747487d1abaace08b3c3ee36",
+   "delta": "There is no reminder to copy for Xena Patel right now. Her recovery-plan question is due Thursday, October 8. The app records that you approved it for dispatch **today**, not yesterday, and says nothing was sent from the app. You can check the request on Expert questions. [[⟨id:12⟩]][[/today?view=waiting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a9ecdf4721c961f006b119f21747487d1abaace08b3c3ee36",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a9ecdf4721c961f006b119f21747487d1abaace08b3c3ee36",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19734,
+     "noCache": 3,
+     "cacheRead": 19315,
+     "cacheWrite": 416
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19734,
+     "input_tokens_details": {
+      "cache_write_tokens": 416,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 416
+      },
+      "cached_tokens": 19315
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19829
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a9ecdf4721c961f006b119f20789487d1b0301a4f1a963ba5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

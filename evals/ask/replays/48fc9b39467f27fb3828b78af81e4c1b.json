@@ -1,0 +1,77 @@
+{
+ "key": "48fc9b39467f27fb3828b78af81e4c1b",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04f27142354692fd006b119ec995d487d19d4247954659cbfb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04f27142354692fd006b119ec995d487d19d4247954659cbfb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04f27142354692fd006b119ec995d487d19d4247954659cbfb",
+   "delta": "The card lets you choose the pursue decision, enter your rationale and next steps, and record it under your name. Nothing has been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04f27142354692fd006b119ec995d487d19d4247954659cbfb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04f27142354692fd006b119ec995d487d19d4247954659cbfb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10578,
+     "noCache": 3,
+     "cacheRead": 10315,
+     "cacheWrite": 260
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10578,
+     "input_tokens_details": {
+      "cache_write_tokens": 260,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 260
+      },
+      "cached_tokens": 10315
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10642
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04f27142354692fd006b119ec8bfe087d19dcf3211f5644b62",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

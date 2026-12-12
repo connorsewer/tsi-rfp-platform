@@ -1,0 +1,77 @@
+{
+ "key": "296f1971fb6a294de4044401b0e4ac27",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_L7olZjtLD5it1lsa3gjuaNsE",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_L7olZjtLD5it1lsa3gjuaNsE",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Add a sentence on payment options to this answer using the library content on how patients can pay.\",\"entry_ids\":[\"⟨id:26⟩\"]}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_L7olZjtLD5it1lsa3gjuaNsE"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_L7olZjtLD5it1lsa3gjuaNsE",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Add a sentence on payment options to this answer using the library content on how patients can pay.\",\"entry_ids\":[\"⟨id:26⟩\"]}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0e91b97437e14533006b11b5da348c87d1856bbb8f8a3d72f4"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22379,
+     "noCache": 3,
+     "cacheRead": 21948,
+     "cacheWrite": 428
+    },
+    "outputTokens": {
+     "total": 127,
+     "text": 127,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22379,
+     "input_tokens_details": {
+      "cache_write_tokens": 428,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 428
+      },
+      "cached_tokens": 21948
+     },
+     "output_tokens": 127,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22506
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e91b97437e14533006b11b5d8e8e087d19bf1552fafdd9040",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

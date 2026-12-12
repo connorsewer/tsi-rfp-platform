@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { practice_rfps } from "@/lib/domain/schema";
-import { checklistProgress, gettingStarted } from "./checklist";
+import { gettingStarted } from "./checklist";
 import { FRESH } from "./onboarding";
 import { recordEvents } from "@/lib/domain/events";
 
@@ -16,7 +16,6 @@ describe("getting started", () => {
     const items = gettingStarted(db, dani, { ...FRESH, chaptersDone: ["flow"] }, { signIn: true, practiceHref: "/rfps/p1/decision?tour=practice.0.p1" })!;
     expect(Object.fromEntries(items.map((i) => [i.key, i.done]))).toEqual({ tour: true, practice: true, act: true, approve: false, ask: true });
     expect(items.find((i) => i.key === "approve")?.href).toBe("/rfps/p1/decision?tour=practice.0.p1");
-    expect(checklistProgress(items)).toEqual({ done: 4, of: 5 });
   });
 
   it("asks a super admin to invite someone only once people sign in, and a viewer nothing", () => {

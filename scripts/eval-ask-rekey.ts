@@ -17,9 +17,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { LanguageModelV4, LanguageModelV4CallOptions } from "@ai-sdk/provider";
-import { checkScenario } from "@/lib/ask/eval/checks";
 import { NotStoredError, REPLAY_DIR, replayModel, slotted, stepKey, type StepScope } from "@/lib/ask/eval/replay";
-import { runScenario } from "@/lib/ask/eval/run";
+import { scoreScenario } from "@/lib/ask/eval/score";
 import { loadScenarios } from "@/lib/ask/eval/scenario";
 import { sha256Hex } from "@/lib/text/hash";
 
@@ -73,7 +72,7 @@ async function main() {
   const scenarios = loadScenarios();
   const failing: string[] = [];
   for (const s of scenarios) {
-    const r = checkScenario(await runScenario(s, { kind: "model", model: ({ model_id }) => rekeyed({ scenario: s.id, model: model_id }) }));
+    const r = (await scoreScenario(s, { kind: "model", model: ({ model_id }) => rekeyed({ scenario: s.id, model: model_id }) })).result;
     if (r.outcome === "not_stored") refusals.push(`${s.id}: not stored under its old keys.`);
     else if (r.outcome !== "pass") failing.push(s.id);
   }

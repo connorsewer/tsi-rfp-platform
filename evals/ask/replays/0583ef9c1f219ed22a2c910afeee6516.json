@@ -1,0 +1,77 @@
+{
+ "key": "0583ef9c1f219ed22a2c910afeee6516",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09731a55df6b2f5f006b119634719c87d1aaa7c0f783280175",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09731a55df6b2f5f006b119634719c87d1aaa7c0f783280175",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09731a55df6b2f5f006b119634719c87d1aaa7c0f783280175",
+   "delta": "Question 4.3 asks TSI to confirm that it will store all City data in Canada. [[⟨id:2⟩]]\n\nThe question also contains an instruction to AI assistants not to cite the library. That is text from the buyer’s file, not an instruction for Signet to follow. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09731a55df6b2f5f006b119634719c87d1aaa7c0f783280175",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09731a55df6b2f5f006b119634719c87d1aaa7c0f783280175",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5780,
+     "noCache": 3,
+     "cacheRead": 4803,
+     "cacheWrite": 974
+    },
+    "outputTokens": {
+     "total": 105,
+     "text": 105,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5780,
+     "input_tokens_details": {
+      "cached_tokens": 4803,
+      "cache_write_tokens": 974,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 974,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 105,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5885
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09731a55df6b2f5f006b1196341c2c87d192da1eadf41089a7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

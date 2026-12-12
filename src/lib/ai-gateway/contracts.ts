@@ -47,6 +47,7 @@ const AI_TASK_IDS = [
   "AI-TASK-048", // outline_reader (what the RFP asks TSI to send: deliverables and the response outline, by passage id)
   "AI-TASK-052", // backtest_grader (D-512: a draft from today's Library graded against the answer TSI sent; the backtest only, never the app)
   "AI-TASK-053", // proposal_block_labeller (D-552: what each block of a PDF or Excel proposal TSI sent is, by id; the app copies the words)
+  "AI-TASK-055", // sheet_mark_suggester (D-593: the mark a buyer's spreadsheet asks for, suggested from the answer; a person presses it)
 ] as const;
 export type AiTaskId = (typeof AI_TASK_IDS)[number];
 

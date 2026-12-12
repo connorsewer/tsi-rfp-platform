@@ -30,7 +30,7 @@ import { factEditCount } from "@/lib/facts/edits";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
 import { isRetired } from "@/lib/domain/trust-sets";
-import { lastAppEdits, trueAsOf } from "./shipped";
+import { lastAppEdits, pieceQuestion, trueAsOf } from "./shipped";
 import { ADDED_BID_PREFIX, isAddedBid } from "./proposal-upload";
 import { libraryStamp } from "./fingerprint";
 import { heldMatches, inSlices } from "./held-matches";
@@ -40,6 +40,7 @@ import { txDb } from "@/lib/domain/tx";
 import { peopleNames } from "@/lib/people/roster";
 import { tsiDay } from "@/lib/time/days";
 import { APPROVED_STATUSES } from "@/lib/review/approved";
+import { APPROVED_CURRENT } from "@/lib/domain/latest-version";
 import { sentAnswerIds } from "./sent-answers";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { receiptIsNext } from "@/lib/rfp/past-deadline";
@@ -47,6 +48,7 @@ import { undoneDecisionIds } from "./inbox-undo";
 import { newBatchId } from "./bulk";
 import type { FromRfps } from "./edit";
 import { rowNamesFor } from "@/lib/extract/row-name";
+import { entryBody, entryTitle } from "./new-entry";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -160,7 +162,7 @@ type Raw = Omit<InboxCandidate, "kind" | "match" | "parts" | "names_client" | "d
  * finds now (free), and each contradicted figure or expanded promise the answer was approved over,
  * while its words are still in the text. Editing them out clears them.
  */
-export function openClaimFlags(text: string, stored: GovernanceFlag[], certifications?: CertificationSet): GovernanceFlag[] {
+export function openClaimFlags(text: string, stored: GovernanceFlag[], certifications: CertificationSet): GovernanceFlag[] {
   const blocked = certificationCheck(text, certifications).filter((f) => f.verdict === "blocked");
   const held = stored.filter((f) => {
     if (f.verdict !== "red") return false;
@@ -288,6 +290,7 @@ function shippedRewordings(db: Db, decided: Set<string>): Array<{ raw: Raw; matc
   return [...latest.values()]
     .filter(({ s }) => !decided.has(`shipped_answer:${s.shipped_answer_id}`))
     .map(({ s, e }) => ({
+      // D-597: the question the piece answers, or its section's heading, so the read compares it with the entry's.
       raw: {
         id: `shipped_answer:${s.shipped_answer_id}`,
         source: "shipped_answer" as const,
@@ -296,7 +299,7 @@ function shippedRewordings(db: Db, decided: Set<string>): Array<{ raw: Raw; matc
         bid: isAddedBid(s.bid_key) ? s.bid_key : null,
         requirement_id: null,
         label: s.section || null,
-        question: s.question,
+        question: pieceQuestion(s),
         text: withoutFigures(s.answer_text),
         by: null,
         at: s.shipped_on,
@@ -305,8 +308,16 @@ function shippedRewordings(db: Db, decided: Set<string>): Array<{ raw: Raw; matc
         issuer: s.buyer,
         stored: [],
       },
-      match: { content_item_id: e.content_item_id, title: e.title, body: e.content_text_or_reference, version: e.version, trust_status: e.trust_status, similarity: s.match_score ?? 0 },
-    }));
+      match: { content_item_id: e.content_item_id, title: e.title, body: e.content_text_or_reference, version: e.version, trust_status: e.trust_status, similarity: s.match_score ?? 0 } as InboxMatch,
+    }))
+    .map((r) => {
+      // D-597: Update is offered on the Inbox's stored read that the two are the same answer. Until it is read, the
+      // rewording waits as unread (Check which are the same answer reads it); one read as another answer is not offered.
+      const stored = storedJudgeRead(db, pairState(r.match, r.raw), [interchangeableQuestion()]);
+      r.match.same = stored ? readNoul(stored, "interchangeable") : null;
+      return r;
+    })
+    .filter(({ match }) => match.same == null || match.same >= policy.library.fold_accept.value);
 }
 
 /** Shorter than this, an unmatched piece is a label or a one-word reply, not an answer worth an entry. */
@@ -408,7 +419,7 @@ function diffParts(from: string, to: string): DiffPart[] {
 const pick = ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, question, text, by, at, lob }: Raw) => ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, question, text, by, at, lob });
 
 /** One answer as the Inbox offers it: the next version of its closest entry, or a new entry. */
-function asCandidate(raw: Raw, match: InboxMatch | null, certifications: CertificationSet | undefined): InboxCandidate {
+function asCandidate(raw: Raw, match: InboxMatch | null, certifications: CertificationSet): InboxCandidate {
   // In the middle band Jev's read, when there is one, says whether it is the same answer.
   const revise = match !== null && match.similarity >= JUDGE_BAND_MIN && (match.same == null || match.same >= policy.library.fold_accept.value);
   return {
@@ -492,6 +503,7 @@ function offered(db: Db, fresh: Fresh = false): Offered {
     out.push({ raw, match });
   }
   const rewordings = shippedRewordings(db, decided).filter(({ raw }) => qualityFlags(raw.text).length === 0);
+  unread += rewordings.filter(({ match }) => match.same === null).length;
   return { offered: out, rewordings, unread, in_library };
 }
 
@@ -510,7 +522,7 @@ export function approvalsAwaitingReceipt(db: Db, now: Date = new Date()): Awaiti
     .from(response_items)
     .where(
       and(
-        inArray(response_items.status, [...APPROVED_STATUSES]),
+        APPROVED_CURRENT,
         sql`${response_items.rfp_id} not in ${rfpsWithLiveReceipt}`,
         notPractice(response_items.rfp_id),
         notDuplicate(response_items.rfp_id),
@@ -559,9 +571,11 @@ export type InboxJudge = (state: Record<string, unknown>, questions: ReturnType<
  * Inbox reads the stored verdicts from then on.
  */
 function inboxReadTodo(db: Db, fresh = false) {
-  const raws = inboxRaws(db, decidedIds(db));
+  const decided = decidedIds(db);
+  const raws = inboxRaws(db, decided);
   const closest = closestFor(db, fresh);
-  return raws.map((raw) => ({ raw, match: closest(raw) })).filter((x) => x.match?.same === null);
+  const rewordings = shippedRewordings(db, decided).filter(({ raw, match }) => match.same === null && qualityFlags(raw.text).length === 0);
+  return [...raws.map((raw) => ({ raw, match: closest(raw), rewording: false })), ...rewordings.map((r) => ({ ...r, rewording: true }))].filter((x) => x.match?.same === null);
 }
 
 /** Tokens Jev reads around the pair: the question and its instructions. */
@@ -600,7 +614,7 @@ export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id
   await Promise.all(Array.from({ length: Math.min(8, slice.length) }, worker));
   // The stored reads change what these matches say, so they are worked out again before the page reads them.
   try {
-    matches.refreshNow(db, slice.map((x) => x.raw));
+    matches.refreshNow(db, slice.filter((x) => !x.rewording).map((x) => x.raw));
   } catch (err) {
     // The reads are stored; the background pass works these matches out at the next library change.
     log.error("library", "inbox matches not worked out after the reads", { err });
@@ -673,7 +687,7 @@ export function writeDecision(
 
   const body = (ctx.text ?? c.text).trim();
   // A flagged claim is taken out before the words reach the library, where drafting reuses them, unless a person vouches for it.
-  const still = openClaimFlags(body, c.flags);
+  const still = openClaimFlags(body, c.flags, readCertificationSet(db));
   if (still.length && !ctx.vouched) {
     return { ok: false, message: `Take out ${flagNames(still).join(", ")} first. ${still.length === 1 ? "It is" : "They are"} flagged on this answer. Edit the words, then add them.` };
   }
@@ -708,8 +722,8 @@ export function writeDecision(
   }
 
   const r = createContentItem(db, {
-    title: ctx.title?.trim() || c.question,
-    body,
+    title: ctx.title?.trim() || entryTitle(c.question),
+    body: entryBody(body),
     domain_tags: c.domains,
     line_of_business_tags: c.lob && c.lob !== "OTHER" ? [c.lob] : [],
     actor_id: ctx.actor_id,

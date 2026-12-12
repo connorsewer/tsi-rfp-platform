@@ -16,6 +16,7 @@ import { addedEntries } from "@/lib/draft/added-entries";
 import { NOTE_CHARS, personNote, revisionNotes, type RevisionNote } from "@/lib/draft/revise";
 import { clip } from "@/lib/text/clip";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { certificationsForRfp } from "@/lib/governance/certifications-fact";
 
 /**
  * Ask proposes new words for an answer; it never writes them. The drafter
@@ -120,7 +121,7 @@ export async function reviseAnswer(db: Db, principal: Principal, input: ReviseIn
           reason: asked.quote ?? input.note.trim(),
           source: "chat",
           vet: (words) => {
-            vetoed = addedBlockedClaims(current.response_text, words);
+            vetoed = addedBlockedClaims(current.response_text, words, certificationsForRfp(db, input.rfp_id));
             return vetoed.length ? blockedLeft(vetoed) : null;
           },
         },

@@ -11,7 +11,7 @@ import { portfolioRows } from "./portfolio";
 import { inView, lifecycleFacts } from "./portfolio-views";
 import { closeRfp } from "./close";
 import { settlePastDeadline } from "./past-deadline";
-import { recordOutcome } from "@/lib/export/submission";
+import { recordOutcome, recordReceipt } from "@/lib/export/submission";
 import { deleteRfp, deletedCrmRecordsNamed, releaseDeletedCrmRecord } from "./delete";
 import { assignRfpOwners } from "./owner";
 import { updateRfpDetails, wallInput } from "./details";
@@ -225,6 +225,37 @@ describe("Zoho import", () => {
       complexity_candidate: "high",
       submission_method: ["email"],
     });
+  });
+
+  it("keeps a receipt, an outcome, and the lead and writer a person set on an RFP with no files yet (D-605)", async () => {
+    const valley = ROWS.find((r) => r["Record Id"] === "900005")!;
+    const sync = async (row: Row) => {
+      const f = await readZohoExport(await exportFile([row]));
+      applyZohoImport(db, f.rows, "dana", f.headers);
+    };
+    const { db } = await imported([valley]);
+    await sync(valley);
+    const id = db.select().from(rfp_opportunities).get()!.rfp_id;
+    const now = () => db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).get()!;
+    // What the import wrote on a person's run is the CRM's, not the team's: the CRM still moves this one.
+    await sync({ ...valley, Status: "In Progress - Final Review" });
+    expect(now().lifecycle_state).not.toBe("not_started");
+    const moved = now().lifecycle_state;
+    await sync({ ...valley, Status: "Determining Whether to Respond" });
+    expect(now().lifecycle_state).not.toBe(moved);
+
+    const sam = db.insert(people).values({ name: "Sam Q. Writer" }).returning().get();
+    const kim = db.insert(people).values({ name: "Kim Q. Lead" }).returning().get();
+    expect(assignRfpOwners(db, { rfp_id: id, owner: "", lead: kim.person_id, writer: sam.person_id, actor_id: "dana" }).ok).toBe(true);
+    expect(recordReceipt(db, { rfp_id: id, submitted_by: "dana", submission_method: "portal", confirmation_type: "portal_screen", evidence_references: [] }).ok).toBe(true);
+    const sent = now();
+    await sync({ ...valley, TCV: 99 });
+    expect(sent).toMatchObject({ rfp_lead_id: kim.person_id, proposal_writer_ids: expect.arrayContaining([sam.person_id]) });
+    expect(now()).toMatchObject({ lifecycle_state: sent.lifecycle_state, submission_state: sent.submission_state, rfp_lead_id: kim.person_id, proposal_writer_ids: sent.proposal_writer_ids });
+
+    expect(recordOutcome(db, { rfp_id: id, deal_status: "Lost", final_outcome: "lost", confirmed_by: "dana", outcome_reason: "Price." }).ok).toBe(true);
+    await sync({ ...valley, TCV: 100 });
+    expect(now().lifecycle_state).toBe("lost_closed");
   });
 
   it("keeps an RFP closed by hand closed when Zoho still shows it live", async () => {

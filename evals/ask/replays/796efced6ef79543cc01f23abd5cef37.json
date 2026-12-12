@@ -1,0 +1,77 @@
+{
+ "key": "796efced6ef79543cc01f23abd5cef37",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_023b82799cd5afe4006b1195efe28887d19d2fd08d49003a05",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_023b82799cd5afe4006b1195efe28887d19d2fd08d49003a05",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_023b82799cd5afe4006b1195efe28887d19d2fd08d49003a05",
+   "delta": "I did not find an entry with an overdue recheck date. The Library shows **0 rechecks due within 30 days**. [[/content]] The entry you’re viewing has no recheck date and is not marked overdue. [[⟨id:1⟩]]\n\nThe Library does list **one stale entry**, but its record also has no recheck date and is not marked overdue. “Stale” is a separate status here. [[/content]][[⟨id:28⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_023b82799cd5afe4006b1195efe28887d19d2fd08d49003a05",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_023b82799cd5afe4006b1195efe28887d19d2fd08d49003a05",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29840,
+     "noCache": 3,
+     "cacheRead": 23296,
+     "cacheWrite": 6541
+    },
+    "outputTokens": {
+     "total": 140,
+     "text": 140,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29840,
+     "input_tokens_details": {
+      "cache_write_tokens": 6541,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 6541
+      },
+      "cached_tokens": 23296
+     },
+     "output_tokens": 140,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29980
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_023b82799cd5afe4006b1195eeb8d087d186b726a684e5c56f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

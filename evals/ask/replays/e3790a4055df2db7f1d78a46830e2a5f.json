@@ -1,0 +1,77 @@
+{
+ "key": "e3790a4055df2db7f1d78a46830e2a5f",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_045898b9547e209a006b119e86881887d182ee924df67af431",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045898b9547e209a006b119e86881887d182ee924df67af431",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_045898b9547e209a006b119e86881887d182ee924df67af431",
+   "delta": "No recheck link was made, and nothing was sent. Check Neil Carter’s assignments on People, then review his entries in Library before requesting another link. [[/people]][[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_045898b9547e209a006b119e86881887d182ee924df67af431",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045898b9547e209a006b119e86881887d182ee924df67af431",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29590,
+     "noCache": 3,
+     "cacheRead": 29143,
+     "cacheWrite": 444
+    },
+    "outputTokens": {
+     "total": 42,
+     "text": 42,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29590,
+     "input_tokens_details": {
+      "cache_write_tokens": 444,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 444
+      },
+      "cached_tokens": 29143
+     },
+     "output_tokens": 42,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29632
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_045898b9547e209a006b119e83052087d1bc51466c8bc967d6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

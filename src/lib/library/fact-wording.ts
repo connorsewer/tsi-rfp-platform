@@ -179,7 +179,7 @@ function certificationRules(fact: Fact, set: CertificationSet, on: { soc: boolea
       let text = first.body;
       const changes = [...first.changes];
       if (!namesIsoOrHitrust) {
-        const fixed = fixFacts(text);
+        const fixed = fixFacts(text, set);
         text = fixed.changes.length ? fixed.body : text;
         changes.push(...fixed.changes.map((c) => ({ rule: c.rule === "soc2_wording" ? ("soc_report" as const) : ("iso_hitrust_removed" as const), before: c.before, after: c.after })));
       }

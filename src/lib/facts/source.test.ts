@@ -16,7 +16,7 @@ import { keptFactFields } from "./details";
 import { registryFacts } from "./registry-facts";
 import { filterFacts, type RegistryRow } from "./registry-list";
 import { undoFactValue } from "./registry-undo";
-import { companyValueHasNoSource, hasNoSource, NEEDS_SOURCE } from "./source";
+import { hasNoSource, NEEDS_SOURCE } from "./source";
 import { addFact, changeFactValue, factStewardship } from "./stewardship";
 
 let n = 0;
@@ -137,7 +137,7 @@ describe("D-579 where a value comes from is a record, never a gate", () => {
 
     const set = setCompanyValue(db, as("neil.ortiz"), { fact_id, company: "TSI_CANADA", value_text: "300", where: "" });
     expect(set.ok).toBe(true);
-    expect(companyValueHasNoSource(companyValues(db, fact_id)[0])).toBe(true);
+    expect(companyValues(db, fact_id)[0].reason?.trim() ?? "").toBe("");
     const link = () => db.select().from(S.fact_links).where(and(eq(S.fact_links.content_item_id, entry.content_item_id), eq(S.fact_links.fact_id, fact_id))).get();
     const before = link();
     const reads = () => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "library.facts_changed")).all().length;

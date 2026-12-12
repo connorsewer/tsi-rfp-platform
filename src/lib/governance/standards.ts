@@ -41,8 +41,8 @@ export const STANDARDS: readonly Standard[] = [
     key: "hitrust",
     name: "HITRUST",
     mention: String.raw`H[\s-]?I[\s-]?T[\s-]?R[\s-]?U[\s-]?S[\s-]?T`,
-    claim: String.raw`\bH[\s-]?I[\s-]?T[\s-]?R[\s-]?U[\s-]?S[\s-]?T\b(?:[\s-]+(?:CSF|r2|i1|e1|validated|validation|certified|certification|assessed|assessment|status))*`,
-    claim_word: "(?:r2|i1|e1|validated|validation|certified|certification|assessed|assessment|status)$",
+    claim: String.raw`\bH[\s-]?I[\s-]?T[\s-]?R[\s-]?U[\s-]?S[\s-]?T\b(?:[\s-]+(?:CSF|r2|i1|e1|validated|validation|certified|certification|accredited|accreditation|compliant|compliance|assessed|assessment|status))*`,
+    claim_word: "(?:r2|i1|e1|validated|validation|certified|certification|accredited|accreditation|compliant|compliance|assessed|assessment|status)$",
     default_status: "not_held",
   },
   {

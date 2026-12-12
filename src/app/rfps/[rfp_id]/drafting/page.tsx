@@ -11,7 +11,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { monthDay, weekdayMonthDay } from "@/lib/format/date";
 import { SheetMarks, type SheetMarksView } from "@/components/write/sheet-marks";
 import { AnswerFields, SLOT_HEADER } from "@/components/write/answer-fields";
-import { usd } from "@/lib/format/money";
+import { usd, usdFine } from "@/lib/format/money";
+import { suggestCostUsd } from "@/lib/write/suggested-mark-run";
 import Link from "@/components/ui/link";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
@@ -82,7 +83,9 @@ import type { AnswerFilter } from "@/lib/write/answers";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { setPersonAway } from "@/app/today/directory-actions";
 import { putBackPreview, takeBackPreview } from "@/lib/draft/take-back";
-import { setDraftingSpeedAction, applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, takeBackFirstDrafts, putBackFirstDrafts, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction, markSheetAction, clearSheetMarkAction, sheetCostAction, setFieldAction, takeFieldOffAction, putFieldBackAction } from "./actions";
+import { setDraftingSpeedAction, applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, takeBackFirstDrafts, putBackFirstDrafts, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction, markSheetAction, clearSheetMarkAction, sheetCostAction, takeSuggestedMarkAction, suggestMarkAction, setFieldAction, takeFieldOffAction, putFieldBackAction, redraftUntouchedAnswers, undoRedraft } from "./actions";
+import { redraftLine, redraftPreview } from "@/lib/draft/redraft-run";
+import { redraftBackPreview } from "@/lib/draft/redraft";
 import { BestGuessBlock, LibraryGap, WriteBestGuess } from "@/components/write/best-guess";
 import { fromGuess, guessView } from "@/lib/write/best-guess-view";
 import { blanksOf } from "@/lib/draft/blanks";
@@ -223,6 +226,11 @@ export default async function WriteAnswersPage({
   // D-506b: and what was taken back can be put back, so a take back is not final either.
   const putBack = !drafting && canWrite ? putBackPreview(db, rfp_id) : null;
   const firstDraftsPutBack = putBack?.ok ? { changes: putBack.drafts + putBack.guesses, run: putBackFirstDrafts } : null;
+  // D-595: answers only the older drafter wrote can be drafted again, and the newest redraft undone.
+  const redraftView = !drafting && canWrite ? await redraftPreview(db, rfp_id) : null;
+  const redraft = redraftView && redraftView.fits > 0 ? { fits: redraftView.fits, line: redraftLine(redraftView), run: redraftUntouchedAnswers, undo: undoRedraft } : null;
+  const redraftBack = !drafting && canWrite ? redraftBackPreview(db, rfp_id) : null;
+  const undoRedraftView = redraftBack?.ok && redraftBack.back > 0 ? { back: redraftBack.back, run: undoRedraft } : null;
 
   const r = detail.requirement;
   // D-222: the RFP's exhibits, split into the ones tied to this answer and the rest.
@@ -240,6 +248,8 @@ export default async function WriteAnswersPage({
   const guess = canWrite || item ? guessView(db, r.requirement_id, detail.latestVersion ?? null, now) : null;
   const noGuess = guessRefused(r.category);
   const guessCost = perDraft ? `About ${usd(perDraft)}.` : null;
+  // D-593 PR C: what one suggested mark costs, said beside Suggest a mark and Suggest again.
+  const markCost = detail?.requirement.sheet_marks ? await suggestCostUsd(db, rfp_id) : null;
   const asksForChange: NoteLine[] = revisionAsks.map((n) => ({
     key: n.id,
     who:
@@ -488,6 +498,8 @@ export default async function WriteAnswersPage({
               scope={libraryScopeLine(db, rfp_id)}
               takeBack={firstDraftsBack}
               putBack={firstDraftsPutBack}
+              redraft={redraft}
+              undoRedraft={undoRedraftView}
             />
             {canWrite && !approveView && (
             <DraftingNotes
@@ -583,6 +595,10 @@ export default async function WriteAnswersPage({
                       mark={markSheetAction}
                       clear={clearSheetMarkAction}
                       cost={sheetCostAction}
+                      takeSuggested={takeSuggestedMarkAction}
+                      suggest={suggestMarkAction}
+                      hasAnswer={!!item}
+                      suggestCost={markCost ? `(about ${usdFine(markCost)})` : null}
                     />
                   )}
                   <ExpertThread asks={asks} reviews={reviews} hasDraft={!!item} />
@@ -861,7 +877,7 @@ const answerLength = (text: string) => stripMarkers(plainText(text)).length;
 
 /** D-451: the Draft row's marks as the person sees them, with who chose last and when ("Neil chose this, Nov 10"). */
 function sheetMarksView(
-  m: { mark: SheetMarksView["mark"]; mark_by: string | null; mark_at: string | null; cost: boolean | null; cost_by: string | null; cost_at: string | null; cost_label: string | null; choices: SheetMarksView["choices"] },
+  m: { mark: SheetMarksView["mark"]; mark_by: string | null; mark_at: string | null; cost: boolean | null; cost_by: string | null; cost_at: string | null; cost_label: string | null; choices: SheetMarksView["choices"]; suggested: SheetMarksView["suggested"] },
   rosterNames: Parameters<typeof actorName>[1],
 ): SheetMarksView {
   const latest = [m.mark ? { by: m.mark_by, at: m.mark_at } : null, m.cost !== null ? { by: m.cost_by, at: m.cost_at } : null]
@@ -872,6 +888,7 @@ function sheetMarksView(
     choices: m.choices,
     cost: m.cost,
     cost_label: m.cost_label,
+    suggested: m.suggested,
     chose: latest ? `${latest.by ? actorName(latest.by, rosterNames) : "Someone"} chose this, ${monthDay(latest.at!)}` : null,
   };
 }

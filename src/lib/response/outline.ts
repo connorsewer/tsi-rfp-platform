@@ -5,7 +5,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { deliverables, outline_items, requirement_links, requirements } from "@/lib/domain/schema";
 import { destinations, FORM_LINE, leavesWord, pointsToForm } from "@/lib/extract/destinations";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
-import { joinedRows } from "@/lib/extract/joined";
+import { linedRows } from "@/lib/extract/lined";
 import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf, printedHeading, printedOutline } from "@/lib/extract/outline";
 import type { DocumentFormat } from "@/lib/export/format/format";
 import { printedMatrix } from "@/lib/export/matrix";
@@ -47,6 +47,7 @@ export interface OutlineItem {
   level: number | null;
   inside: number | null;
   bullet: boolean;
+  /** A person set its lines (joined rows, D-452, or a typed line break, D-594), so it prints line by line. */
   joined: boolean;
   /** The RFP rows it covers, as stated: its row's compliance matrix links, or, with no row, its own list. */
   covers: string[];
@@ -117,7 +118,7 @@ export function rowOutline(db: Db, rfp_id: string, matrix = printedMatrix(db, rf
   const printed = printedLabels(db, rfp_id);
   const { paths, levels, inside } = printedOutline(rows, printOf(headingPrints(db, rfp_id, { rows })));
   const bullets = bulletRows(db, rows);
-  const joined = joinedRows(db, rfp_id);
+  const joined = linedRows(db, rfp_id);
   const leads = leadIns(rows, fix);
   const places = destinations(db, rfp_id);
   const written = new Set<string>();

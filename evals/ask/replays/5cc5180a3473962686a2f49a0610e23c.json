@@ -1,0 +1,102 @@
+{
+ "key": "5cc5180a3473962686a2f49a0610e23c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_O8XgluKk5plNkoSFn4MKSfdt",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_O8XgluKk5plNkoSFn4MKSfdt",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:5⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_O8XgluKk5plNkoSFn4MKSfdt"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_O8XgluKk5plNkoSFn4MKSfdt",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:5⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a32c78deefcd32e006b1199d25b7487d1a48c8130e8dae0df"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_g53l3TfWqlclhLx7qSDfkpPL",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_g53l3TfWqlclhLx7qSDfkpPL",
+   "delta": "{\"query\":\"Describe your access controls and use of multi-factor authentication\",\"rfp_id\":\"⟨id:1⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_g53l3TfWqlclhLx7qSDfkpPL"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_g53l3TfWqlclhLx7qSDfkpPL",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Describe your access controls and use of multi-factor authentication\",\"rfp_id\":\"⟨id:1⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a32c78deefcd32e006b1199d25b8087d18d4e5923e16362fe"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10773,
+     "noCache": 3,
+     "cacheRead": 10183,
+     "cacheWrite": 587
+    },
+    "outputTokens": {
+     "total": 148,
+     "text": 148,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10773,
+     "input_tokens_details": {
+      "cache_write_tokens": 587,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 587
+      },
+      "cached_tokens": 10183
+     },
+     "output_tokens": 148,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10921
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a32c78deefcd32e006b1199cff12087d19907dd0a2d0d3b30",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

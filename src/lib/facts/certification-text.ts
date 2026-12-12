@@ -66,7 +66,7 @@ export function statusChangeLine(standard: Pick<Standard, "name">, from: Certifi
       ? `Signet will stop flagging "${n} certified" in answers.`
       : to === "aligned"
         ? `Signet will flag any answer that says TSI holds ${n}, and accept "${n} aligned".`
-        : `Signet will flag any answer that claims ${n}.`;
+        : `Signet will flag any answer that says TSI holds ${n}, and accept "aligned with ${n}".`;
   return `${what} Your name is recorded with this change, and Undo puts it back.`;
 }
 
@@ -82,4 +82,11 @@ export interface CertificationShown {
   extras: string;
   /** The words a person added after Signet's sentence, which the form gives back to edit. */
   note: string;
+}
+
+/** D-602: a company's own position (TSI Canada), with who set it, when, and where it comes from. */
+export interface CompanyCertificationShown extends CertificationShown {
+  set_by: string;
+  set_at: string;
+  source: string | null;
 }

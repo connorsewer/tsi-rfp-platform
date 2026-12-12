@@ -11,7 +11,6 @@ import { appHref } from "./markdown";
 
 /** The kinds of block the panel can draw. Tables are the only kind so far; the catalog grows a kind at a time. */
 export const BLOCK_KINDS = ["table"] as const;
-export type BlockKind = (typeof BLOCK_KINDS)[number];
 
 /** What a cell holds, as the view returns it (`ColumnType`, lib/ask/view.ts). */
 export const COLUMN_TYPES = ["text", "number", "date", "state", "id", "outside"] as const;

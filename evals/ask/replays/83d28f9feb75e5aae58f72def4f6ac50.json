@@ -1,0 +1,77 @@
+{
+ "key": "83d28f9feb75e5aae58f72def4f6ac50",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0554b677bee3452f006b119ad3c8cc87d1a0542e5de41c0e01",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0554b677bee3452f006b119ad3c8cc87d1a0542e5de41c0e01",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0554b677bee3452f006b119ad3c8cc87d1a0542e5de41c0e01",
+   "delta": "Addendum 2 makes four changes:\n\n- Questions now close **October 9, 2026, at 2:00 PM Saskatchewan time**. [[⟨id:8⟩]]\n- Requirement 1.02 now requires proof of a Saskatchewan collection agency licence **with the proposal**, rather than on award. [[⟨id:9⟩]]\n- Proponents must describe how they would collect from debtors who have moved outside Canada. [[⟨id:10⟩]]\n- Each Appendix E answer is limited to **2,000 characters**. [[⟨id:11⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0554b677bee3452f006b119ad3c8cc87d1a0542e5de41c0e01",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0554b677bee3452f006b119ad3c8cc87d1a0542e5de41c0e01",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7767,
+     "noCache": 3,
+     "cacheRead": 7226,
+     "cacheWrite": 538
+    },
+    "outputTokens": {
+     "total": 195,
+     "text": 195,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7767,
+     "input_tokens_details": {
+      "cached_tokens": 7226,
+      "cache_write_tokens": 538,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 538,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 195,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7962
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0554b677bee3452f006b119ad304a887d1878fd59898bc0a5c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "07ad5e477e707d5c14f8e099a7a01669fda42e2f89d041ac2e055183fe7ee574",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T18:09:39.437Z",
+  "cost_usd": 0.0141232,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will remit all debt collected to Saskatchewan Government Insurance on a timely and frequent basis and will address commission invoice disputes.\n\nTSI will record collections, reconcile remittances against collection records, and provide remittance details to support your account reconciliation. TSI proposes a remittance schedule of [To confirm: proposed remittance frequency and timing].\n\nTSI will review disputed commission invoices against the corresponding collection and remittance records, investigate discrepancies, and communicate the resolution and any corrections to you.",
+      "claims": [
+        {
+          "claim_text": "TSI will remit all debt collected to Saskatchewan Government Insurance on a timely and frequent basis and will address commission invoice disputes.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI will record collections, reconcile remittances against collection records, and provide remittance details to support your account reconciliation.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI proposes a remittance schedule of [To confirm: proposed remittance frequency and timing].",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI will review disputed commission invoices against the corresponding collection and remittance records, investigate discrepancies, and communicate the resolution and any corrections to you.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0,
+        "requirement_coverage": 0.75,
+        "freshness": 0,
+        "promise_risk": 0.6,
+        "overall": 0.35
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm that the proposed remittance and commission invoice dispute processes match TSI Canada's operating practice."
+      ],
+      "open_questions": [
+        "What remittance frequency and timing does TSI propose for this bid?",
+        "Confirm TSI Canada's current remittance process and the details to be provided with each remittance.",
+        "Confirm TSI Canada's current process for investigating and resolving commission invoice disputes."
+      ]
+    },
+    "failure": null
+  }
+}

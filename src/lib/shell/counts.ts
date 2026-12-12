@@ -2,7 +2,7 @@ import { notPracticeRaw } from "@/lib/tour/practice-scope";
 import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { inboxCount } from "@/lib/library/inbox";
-import { libraryReviewProgress } from "@/lib/library/review-progress";
+import { libraryToReview } from "@/lib/library/review-progress";
 import { openActs, type Act, type Viewer } from "@/lib/today/acts";
 import { DONE_STATES } from "@/lib/rfp/lifecycle";
 import { dataToFix } from "@/lib/insights/data-fix";
@@ -139,7 +139,7 @@ export function railCounts(db: Db, viewer: Viewer, now: Date = new Date(), acts?
     // The same rule as the Intake page's "waiting on a person": no outcome recorded yet.
     intake: one(sql`select count(*) as n from intake_events where review_outcome is null`),
     // D-049: the Library's To review tab, from the one library review count (review-progress.ts).
-    review: part("review", () => libraryReviewProgress(db).toReview),
+    review: part("review", () => libraryToReview(db)),
     // D-028: approved and expert answers waiting to be offered to the library.
     inbox: part("inbox", () => inboxCount(db)),
     fix: part("fix", () => fixCount(db, now)),

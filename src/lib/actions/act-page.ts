@@ -91,6 +91,10 @@ export const ACT_PAGE: Record<string, string> = {
   sheet_mark: "/rfps/[rfp_id]/drafting",
   sheet_mark_clear: "/rfps/[rfp_id]/drafting",
   sheet_cost: "/rfps/[rfp_id]/drafting",
+  // D-593 PR C: Signet's suggested mark, under the mark on the Draft row.
+  sheet_mark_use_suggested: "/rfps/[rfp_id]/drafting",
+  sheet_mark_suggest: "/rfps/[rfp_id]/drafting",
+  sheet_marks_suggest: "/rfps/[rfp_id]/drafting",
   // D-563: the row's other cells in the buyer's spreadsheet, under the answer on the Draft row.
   answer_field_set: "/rfps/[rfp_id]/drafting",
   answer_field_off: "/rfps/[rfp_id]/drafting",

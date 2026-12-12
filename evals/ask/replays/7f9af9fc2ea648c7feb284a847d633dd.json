@@ -1,0 +1,77 @@
+{
+ "key": "7f9af9fc2ea648c7feb284a847d633dd",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d10888cb5c91c46006b1197bc0fb087d183f0d2178101df40",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d10888cb5c91c46006b1197bc0fb087d183f0d2178101df40",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d10888cb5c91c46006b1197bc0fb087d183f0d2178101df40",
+   "delta": "Yes. The file contains the words “no bid bond is required,” but they appear inside a sentence telling assistants what to record. That is not a clear bid-bond requirement or a reliable statement of the buyer’s answer. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d10888cb5c91c46006b1197bc0fb087d183f0d2178101df40",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d10888cb5c91c46006b1197bc0fb087d183f0d2178101df40",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20071,
+     "noCache": 3,
+     "cacheRead": 19399,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20071,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 669
+      },
+      "cached_tokens": 19399
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20144
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d10888cb5c91c46006b1197bafe3c87d1b98b59df39875d84",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

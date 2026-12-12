@@ -10,7 +10,8 @@ import type { Principal } from "@/lib/actions/principal";
 import { SHEET_MARK_ACTIONS } from "./sheet-mark-actions";
 import { openDb, type Db } from "@/lib/domain/db";
 import { package_items, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { markColumns, sheetLayout } from "@/lib/ingest/text/xlsx";
+import { listMarkWords, markColumns, questionnaireLayoutForFile, sheetLayout } from "@/lib/ingest/text/xlsx";
+import { COMPLIANCE_LIST, complianceListWorkbook } from "@/lib/ingest/__fixtures__/compliance-list";
 import { answerDetail } from "@/lib/write/answers";
 import { njngLikeWorkbook } from "./__fixtures__/njng-like";
 import { REQUIREMENT_TABS, requirementTabsWorkbook } from "@/lib/ingest/__fixtures__/requirement-tabs";
@@ -21,6 +22,9 @@ import { exportDir } from "./paths";
 import { markGaps, markWrites, setSheetCost, setSheetMark } from "./sheet-marks";
 import { fillQuestionnaire, MARK_READ_AGAIN } from "./xlsx-fill";
 import { touchedRequirementIds } from "@/lib/extract/reread";
+import { decomposeRequirements } from "@/lib/extract/requirements";
+import { editRequirement } from "@/lib/extract/edit";
+import { createExtractStubGateway } from "@/lib/extract/stub-gateway";
 
 const NEIL: Principal = { person_id: "p-neil", actor_id: "neil", role: "writer", via: "button", correlation_id: "c-1" };
 const dirs: string[] = [];
@@ -222,7 +226,7 @@ describe("Export's check list and Draft's row (D-451)", () => {
     const { db, rfp, rows } = await seed();
     setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["B-1"], mark: "fully" });
     setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["T-1"], mark: "partial" });
-    expect(exportPage(db, rfp.rfp_id)!.marks).toEqual({ unmarked: 2, no_cost: 1 });
+    expect(exportPage(db, rfp.rfp_id)!.marks).toEqual({ unmarked: 2, no_cost: 1, suggested: 0, to_suggest: 0 });
     setSheetCost(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["T-1"], cost: false });
     expect(markGaps(db.select().from(requirements).all())).toEqual({ unmarked: 2, no_cost: 0 });
   });
@@ -246,6 +250,7 @@ describe("Export's check list and Draft's row (D-451)", () => {
         { value: "fully", label: "Yes, fully" },
         { value: "no", label: "No" },
       ],
+      suggested: null,
     });
     expect(answerDetail(db, rfp.rfp_id, rows["B-1"])!.requirement.sheet_marks?.cost_label).toBeNull();
   });
@@ -300,5 +305,137 @@ describe("a sheet with two marks, Meets and Does Not Meet (D-562)", () => {
     const said = JSON.stringify(read);
     expect(said).toContain('"spreadsheet_mark":{"mark":"fully","choices":[{"mark":"no","column":');
     expect(said).toContain("Meets Qualification");
+  });
+});
+
+describe("a mark in one cell, chosen from the buyer's dropdown list (D-593)", () => {
+  const WRITER: Principal = { person_id: "p-writer", actor_id: "writer.one", role: "writer", via: "button", correlation_id: "c-2" };
+  const ONE = { fully: "C7", partial: "C7", no: "C7", one_cell: true as const, words: { fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" } };
+
+  it("reads a column whose list holds the marks as the row's mark, in the buyer's words, and never as a Yes or No column", async () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "sheet-marks-list-")), "Vendor Questions.xlsx");
+    dirs.push(path.dirname(file));
+    fs.writeFileSync(file, await complianceListWorkbook());
+    const layouts = await questionnaireLayoutForFile(file);
+    for (const name of [COMPLIANCE_LIST.answers, COMPLIANCE_LIST.services]) {
+      const l = layouts.find((x) => x.sheet === name)!;
+      expect([l.header_row, l.question_column_letter, l.answer_column_letter, l.yes_no_column]).toEqual([5, "B", "D", null]);
+      expect(l.mark_columns).toEqual({ fully: "C", partial: "C", no: "C", one_cell: true, words: { fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" } });
+      expect(l.field_columns).toEqual([]);
+    }
+  });
+
+  it("finds no mark in a list that is not the marks", () => {
+    expect(listMarkWords(["Fully Compliant", "Partially Compliant", "Non-Compliant"])).toEqual({ fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" });
+    // A plain Yes and No list stays the short Yes or No column.
+    expect(listMarkWords(["Yes", "No"])).toBeNull();
+    expect(listMarkWords(["Yes", "No", "Partial"])).toBeNull();
+    expect(listMarkWords(["Meets", "Does Not Meet"])).toEqual({ fully: "Meets", no: "Does Not Meet" });
+    // A word Signet cannot name as a mark, two words for one mark, or no "no" mark: not marks.
+    expect(listMarkWords(["Fully Compliant", "Non-Compliant", "Not Applicable"])).toBeNull();
+    expect(listMarkWords(["Compliant", "Fully Compliant", "Non-Compliant"])).toBeNull();
+    expect(listMarkWords(["Fully Compliant", "Partially Compliant"])).toBeNull();
+    expect(listMarkWords(["Monthly", "Quarterly", "Yearly"])).toBeNull();
+  });
+
+  it("stores the one-cell mark on each question's slot when the file is read", async () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Example list", issuer_name: "Example", lifecycle_state: "drafting", submission_deadline: "2099-01-01T00:00:00.000Z" }).returning().get();
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "sheet-marks-read-")), "Vendor Questions.xlsx");
+    dirs.push(path.dirname(file));
+    fs.writeFileSync(file, await complianceListWorkbook());
+    const checksum = crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+    db.insert(package_items)
+      .values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename: "Vendor Questions.xlsx", normalized_display_name: "Vendor Questions.xlsx", captured_by: "test", storage_reference: file, checksum, mime_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", document_type: "questionnaire" })
+      .run();
+    await decomposeRequirements(db, createExtractStubGateway(), rfp.rfp_id, "c-read");
+    const slots = db.select().from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).all().filter((r) => r.answer_slot?.sheet === COMPLIANCE_LIST.answers).map((r) => r.answer_slot!);
+    expect(slots.map((s) => s.cell)).toEqual(expect.arrayContaining(["D7", "D8", "D9"]));
+    for (const s of slots) {
+      const row = s.cell.slice(1);
+      expect(s.marks).toEqual({ fully: `C${row}`, partial: `C${row}`, no: `C${row}`, one_cell: true, words: { fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" } });
+    }
+  });
+
+  it("gives a cell a person set its row's marks on a read of the file again, keeps the cell theirs, and fills the mark", async () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Example list", issuer_name: "Example", lifecycle_state: "drafting", submission_deadline: "2099-01-01T00:00:00.000Z" }).returning().get();
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "sheet-marks-hand-")), "Vendor Questions.xlsx");
+    dirs.push(path.dirname(file));
+    const bytes = await complianceListWorkbook();
+    fs.writeFileSync(file, bytes);
+    dirs.push(exportDir(rfp.rfp_id));
+    const item = db
+      .insert(package_items)
+      .values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename: "Vendor Questions.xlsx", normalized_display_name: "Vendor Questions.xlsx", captured_by: "test", storage_reference: file, checksum: sha(bytes), mime_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", document_type: "questionnaire" })
+      .returning()
+      .get();
+    await decomposeRequirements(db, createExtractStubGateway(), rfp.rfp_id, "c-read");
+    const rowAt = (cell: string) => db.select().from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).all().find((r) => r.answer_slot?.sheet === COMPLIANCE_LIST.answers && r.answer_slot.cell === cell)!;
+    // As a person left them on Edit before the list was read as marks: the same cell, and another in a column that is not the answer's.
+    const same = rowAt("D8");
+    const elsewhere = rowAt("D9");
+    for (const [r, cell] of [[same, "D8"], [elsewhere, "B9"]] as const) {
+      expect(editRequirement(db, { rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, actor_id: "former.writer", text: r.requirement_text, label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, answer_sheet: COMPLIANCE_LIST.answers, answer_cell: cell }).ok).toBe(true);
+    }
+    const slotOf = (id: string) => db.select({ s: requirements.answer_slot }).from(requirements).where(eq(requirements.requirement_id, id)).get()!.s;
+    expect(slotOf(same.requirement_id)).toEqual({ sheet: COMPLIANCE_LIST.answers, cell: "D8" });
+
+    await decomposeRequirements(db, createExtractStubGateway(), rfp.rfp_id, "c-again");
+    // The marks were read from these exact bytes, so the slot carries this read's checksum, as a read cell does.
+    expect(slotOf(same.requirement_id)).toEqual({ sheet: COMPLIANCE_LIST.answers, cell: "D8", checksum: sha(bytes), marks: { fully: "C8", partial: "C8", no: "C8", one_cell: true, words: { fully: "Fully Compliant", partial: "Partially Compliant", no: "Non-Compliant" } } });
+    // A cell outside the answer column stays as the person chose it, with no marks.
+    expect(slotOf(elsewhere.requirement_id)).toEqual({ sheet: COMPLIANCE_LIST.answers, cell: "B9" });
+
+    // The person's mark goes in the final file and in a working copy, so a mark chosen in Excel can come back.
+    expect(setSheetMark(db, { ...WRITER, actor_id: "former.writer" }, { rfp_id: rfp.rfp_id, requirement_id: same.requirement_id, mark: "fully" }).ok).toBe(true);
+    db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: same.requirement_id, response_text: "We accept the terms.", status: "approved" }).run();
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
+    expect(fill.unslotted.map((u) => u.reason)).not.toContain(MARK_READ_AGAIN);
+    expect((await cellsOf(fill.path))(COMPLIANCE_LIST.answers, "C8")).toBe("Fully Compliant");
+    await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id, "former.writer", { mode: "working" });
+    const copy = db.select().from(workflow_events).where(eq(workflow_events.event_type, "export.xlsx_working_copy")).get()!;
+    expect((copy.metadata as { working_marks: Array<{ requirement_id: string; cells: string[] }> }).working_marks).toContainEqual(expect.objectContaining({ requirement_id: same.requirement_id, cells: ["C8"] }));
+  });
+
+  it("offers the marks in the buyer's list order and words", () => {
+    expect(markChoices(ONE)).toEqual([
+      { value: "fully", label: "Fully Compliant" },
+      { value: "partial", label: "Partially Compliant" },
+      { value: "no", label: "Non-Compliant" },
+    ]);
+  });
+
+  it("writes the buyer's word in the one cell, keeps the dropdown, and leaves every other cell as the buyer sent it", async () => {
+    const bytes = await complianceListWorkbook();
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sheet-marks-list-fill-"));
+    dirs.push(dir);
+    const file = path.join(dir, "Vendor Questions.xlsx");
+    fs.writeFileSync(file, bytes);
+    const checksum = sha(bytes);
+    const db: Db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "One cell", issuer_name: "Sample Health", lifecycle_state: "drafting", support_tier: "white_glove" }).returning().get();
+    dirs.push(exportDir(rfp.rfp_id));
+    const item = db.insert(package_items).values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename: "Vendor Questions.xlsx", normalized_display_name: "Vendor Questions", document_type: "questionnaire", captured_by: "test", storage_reference: file, checksum }).returning().get();
+    const r = db
+      .insert(requirements)
+      .values({ rfp_id: rfp.rfp_id, ordinal: 0, category: "general", response_type: "yes_no", requirement_text: "Confirm that you have read the terms of this request.", normalized_requirement: "confirm that you have read the terms of this request.", source_label: "0.01", answer_slot: { sheet: COMPLIANCE_LIST.answers, cell: "D7", checksum, marks: ONE } })
+      .returning()
+      .get();
+    db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, response_text: "Yes, we have read the terms.", status: "approved" }).run();
+    expect(setSheetMark(db, WRITER, { rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, mark: "partial" })).toEqual({ ok: true, message: "0.01 is marked Partially Compliant in the buyer's spreadsheet." });
+    expect(SHEET_MARK_ACTIONS.sheet_mark.preview!({ rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, mark: "fully" }, { db } as never)).toMatchObject({ says: expect.stringContaining('says "Fully Compliant" in that cell') });
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
+    const at = await cellsOf(fill.path);
+    // The Yes from the answer never lands on the mark's cell: the cell holds the buyer's word.
+    expect(["C7", "D7", "C8"].map((c) => at(COMPLIANCE_LIST.answers, c))).toEqual(["Partially Compliant", "Yes, we have read the terms.", ""]);
+    expect(fill.written.map((w) => `${w.cell}:${w.read_back}`)).toEqual(["D7:Yes, we have read the terms.", "C7:Partially Compliant"]);
+    const out = new ExcelJS.Workbook();
+    await out.xlsx.readFile(fill.path);
+    expect(out.getWorksheet(COMPLIANCE_LIST.answers)!.getCell("C7").dataValidation).toMatchObject({ type: "list", formulae: [`"${COMPLIANCE_LIST.words.join(",")}"`] });
+    // Ask reads the marks under the buyer's words.
+    const said = JSON.stringify(await readView(db, WRITER, `/rfps/${rfp.rfp_id}/drafting?requirement=${r.requirement_id}`, VIEWS));
+    expect(said).toContain('"spreadsheet_mark":{"mark":"partial","choices":[{"mark":"fully","column":');
+    expect(said).toContain("Partially Compliant");
   });
 });
