@@ -336,14 +336,9 @@ export function approveDispatch(db: Db, input: { sme_question_id: string; approv
   return { ok: true, question };
 }
 
-/**
- * D-613. A question takes an answer only once it was asked: approved to send, waiting, overdue, or answered (a
- * later answer replaces the earlier one). An answer on a draft would reach the Library as an expert's reply that
- * no expert was asked for; a withdrawn question asks nothing.
- */
+/** D-613: the statuses that take an answer (asked and not withdrawn); a later answer replaces the earlier one. */
 export const ANSWERABLE: ReadonlySet<(typeof SME_QUESTION_STATUS)[number]> = new Set(["approved_for_dispatch", "awaiting_response", "overdue", "answered"]);
 
-/** Why a question takes no answer now, in words for the person, or null. */
 export function answerRefusal(status: (typeof SME_QUESTION_STATUS)[number]): string | null {
   if (ANSWERABLE.has(status)) return null;
   if (status === "withdrawn") return "This question is withdrawn, so it takes no answer.";
