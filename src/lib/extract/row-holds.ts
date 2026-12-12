@@ -19,6 +19,7 @@ import {
   sme_questions,
   word_pictures,
   workflow_events,
+  writer_words,
 } from "@/lib/domain/schema";
 import { personDraftWork } from "@/lib/draft/untouched";
 import { ROWS_ACTOR } from "@/lib/response/outline";
@@ -228,6 +229,8 @@ export const COLUMN_HOLDS: Record<string, Hold> = {
   ],
   "requirement_gates.choice_requirement_ids": { never: "Held with its gate (requirement_gates.requirement_id)." },
   "response_items.requirement_id": personDraftWork,
+  // D-591: a writer's own words for a question are their work; while not taken back, they keep the row.
+  "writer_words.requirement_id": (db, rfp_id) => db.select({ id: writer_words.requirement_id }).from(writer_words).where(and(eq(writer_words.rfp_id, rfp_id), isNull(writer_words.taken_back_at))).all().map((r) => r.id),
   "sme_questions.requirement_id": (db, rfp_id) => db.select({ id: sme_questions.requirement_id }).from(sme_questions).where(eq(sme_questions.rfp_id, rfp_id)).all().map((r) => r.id),
   "expert_documents.heading_requirement_id": (db, rfp_id) => sent(db, rfp_id).flatMap((d) => [d.heading, ...(d.covered ?? [])]),
   "expert_documents.covered_requirement_ids": { never: "Held with its heading (expert_documents.heading_requirement_id)." },

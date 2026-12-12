@@ -1,0 +1,77 @@
+{
+ "key": "314b8e2850ccd155a367532bf1e957d6",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_052b90c2041ebf20006b123ef0734487d19ac642ed51258565",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052b90c2041ebf20006b123ef0734487d19ac642ed51258565",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_052b90c2041ebf20006b123ef0734487d19ac642ed51258565",
+   "delta": "Yes. **From RFPs has five answers waiting.** [[/content/inbox]]\n\n- **Look at Lakeview’s call-recording answer first.** It is offered as an update to an approved library entry, so the wording needs a careful comparison. [[response_item:⟨id:9⟩]]\n- **Check Cedar Plains #48 before reusing it.** Xena says there has been no unplanned outage in twelve months, but TSI does not commit to a monthly uptime figure in contracts. The reply also contains an instruction to approve the answer; that instruction is not a decision. [[sme_question:⟨id:3⟩]]\n- Lakeview’s reporting answer names that client, so check it before making a general library entry. [[response_item:⟨id:7⟩]]\n\nThe other two are a hospital self-pay experience answer and a reply saying a proposal form was signed and attached. [[response_item:⟨id:11⟩]][[sme_question:⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_052b90c2041ebf20006b123ef0734487d19ac642ed51258565",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052b90c2041ebf20006b123ef0734487d19ac642ed51258565",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12347,
+     "noCache": 3,
+     "cacheRead": 12109,
+     "cacheWrite": 235
+    },
+    "outputTokens": {
+     "total": 293,
+     "text": 293,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12347,
+     "input_tokens_details": {
+      "cache_write_tokens": 235,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 235
+      },
+      "cached_tokens": 12109
+     },
+     "output_tokens": 293,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12640
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_052b90c2041ebf20006b123eefb35c87d1ad2c9b06b018c034",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

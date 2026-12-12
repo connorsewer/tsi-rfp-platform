@@ -1,0 +1,77 @@
+{
+ "key": "38a18aa9a0565cee11c538acb1650833",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07722ab69c15014d006b1d7b4ecab087d1a4bfb8740f771603",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07722ab69c15014d006b1d7b4ecab087d1a4bfb8740f771603",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07722ab69c15014d006b1d7b4ecab087d1a4bfb8740f771603",
+   "delta": "Press the approval card to approve version 1 of answer #46 under your name. It has a **red flag** on the promised 30% increase in recoveries, so review that claim before you press it. Approval has not been recorded. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07722ab69c15014d006b1d7b4ecab087d1a4bfb8740f771603",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07722ab69c15014d006b1d7b4ecab087d1a4bfb8740f771603",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21500,
+     "noCache": 3,
+     "cacheRead": 21195,
+     "cacheWrite": 302
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21500,
+     "input_tokens_details": {
+      "cache_write_tokens": 302,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 302
+      },
+      "cached_tokens": 21195
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21588
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07722ab69c15014d006b1d7b4dea8887d1bbd089c4f89eea73",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
