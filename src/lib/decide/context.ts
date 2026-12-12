@@ -18,15 +18,7 @@ import { label } from "@/lib/rfp/labels";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { stageLabel, stageOfState } from "@/lib/rfp/stages";
 
-/**
- * Shared plumbing for the decide module: read the RFP, guard its state, move it,
- * and write an event. Five files need the same three lines, so they live once.
- *
- * Conventions come from `src/lib/intake/` and `src/lib/extract/`: events are
- * inserted directly (there is no events helper in domain/), `actor_id` is
- * `first.last` for a person and `<module>.<function>` for the system, and a
- * lifecycle move always writes `rfp.state_changed` next to its own event.
- */
+/** Shared decide plumbing: read the RFP, guard its state, move it, write an event. A move always writes `rfp.state_changed`. */
 
 export type RfpRow = typeof rfp_opportunities.$inferSelect;
 export type DecisionPackageRow = typeof triage_decision_packages.$inferSelect;
@@ -37,14 +29,11 @@ export function loadRfp(db: Db, rfp_id: string): RfpRow {
   return rfp;
 }
 
-/** A step within a stage, as its label reads mid-sentence ("decision pending"). */
 const step = (state: string) => label(state).toLowerCase();
 
-/** Reads the state machine out loud when it refuses. The message reaches the UI. */
+/** The refusal message reaches the UI, so it names stages and steps by their labels. */
 export function requireState(rfp: RfpRow, allowed: readonly E.RfpLifecycleState[], what: string): void {
   if (allowed.includes(rfp.lifecycle_state)) return;
-  // The stage bar's words, never the lifecycle value ("runs from Plan & assign. This RFP is closed (lost).").
-  // Within the stage it runs in, the stage can't tell the steps apart, so the steps are named by their labels.
   const stages = [...new Set(allowed.map((s) => stageLabel(stageOfState(s))))];
   const within = stages.length === 1 && rfpIs(rfp.lifecycle_state) === `in ${stages[0]}`;
   const reads = within ? allowed.map(step).join(" or ") : stages.join(" or ");
@@ -65,7 +54,7 @@ export interface EmitInput {
   metadata?: Record<string, unknown>;
 }
 
-/** Append-only (AGENTS.md rule 7). Nothing in this module updates or deletes one. */
+/** Append-only (AGENTS.md rule 7). */
 export function emit(db: Db, input: EmitInput): void {
   recordEvent(db, {
     correlation_id: input.correlation_id,
@@ -73,7 +62,7 @@ export function emit(db: Db, input: EmitInput): void {
     event_type: input.event_type,
     previous_state: input.previous_state ?? null,
     new_state: input.new_state ?? null,
-    // Left out, the rule gives it from the actor (D-447): a person, an agent's key or the system.
+    // D-447: left out, the rule gives it from the actor.
     actor_type: input.actor_type,
     actor_id: input.actor_id,
     reason: input.reason ?? null,
@@ -92,18 +81,11 @@ export interface TransitionInput {
   actor_type?: (typeof E.ACTOR_TYPE)[number];
   reason: string;
   metadata?: Record<string, unknown>;
-  /**
-   * Written in the same statement as the state. Never the next step: only a person writes that (D-213), so a
-   * stage step cannot set it again (D-481 step 5).
-   */
+  /** Written with the state. Never the next step: only a person writes that (D-213, D-481 step 5). */
   patch?: Omit<Partial<typeof rfp_opportunities.$inferInsert>, "next_action" | "next_action_due_at" | "next_action_set">;
 }
 
-/**
- * One lifecycle move: the row, then its `rfp.state_changed` event. The update
- * only lands if the RFP is still in `from`, so a second tab that read the same
- * state loses cleanly instead of writing a duplicate move.
- */
+/** Lands only if the RFP is still in `from`, so a second tab loses cleanly instead of moving twice. */
 export function transition(db: Db, input: TransitionInput): void {
   const { changes } = db
     .update(rfp_opportunities)
@@ -152,7 +134,7 @@ export interface GateLine {
 export interface FieldLine {
   field_name: string;
   source_reference_ids: string[];
-  /** The human value when someone confirmed one, otherwise what the model read. */
+  /** The human value when confirmed, else the model's read. */
   value: string | null;
   status: string;
   confidence: number;
@@ -164,29 +146,22 @@ export interface DecisionInputs {
   fields: FieldLine[];
   counts: RequirementCounts;
   gates: GateLine[];
-  /** Calendar days to the submission deadline on its own clock; 0 is the day itself, before or after the moment. */
+  /** Calendar days on the deadline's clock; 0 is the day itself, before or after the moment. */
   days_remaining: number | null;
-  /** The deadline in the header's words ("Due in 5 days", "Due today", "Late today", "Late 2 days"), or null with none. */
   deadline_words: string | null;
-  /** Extraction has to have run. Otherwise there is nothing to decide on. */
   ready: boolean;
   not_ready_reason: string | null;
-  /** Every source reference behind the fields and gates, for the provenance envelope. */
   source_reference_ids: string[];
 }
 
-/** D-259: a date confirmed as an exact instant ("…Z") reads to the model as the RFP's wall time, as the read gave it. */
+/** D-259: a date confirmed as an exact instant reads to the model as the RFP's wall time. */
 function onRfpClock(value: string | null, zone: string | null): string | null {
   if (!value || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z$/.test(value)) return value;
   const at = new Date(value);
   return Number.isNaN(at.getTime()) ? value : `${dayInZone(at, zoneOr(zone))}T${timeInZone(at, zoneOr(zone))}`;
 }
 
-/**
- * The decide module's input, all of it from the extract module's tables.
- * A confirmed field beats the model's read (`human_value` wins), which is the
- * whole point of the confirm step.
- */
+/** A confirmed field beats the model's read (`human_value` wins). */
 export function decisionInputs(db: Db, rfp_id: string, now = new Date()): DecisionInputs {
   const rfp = loadRfp(db, rfp_id);
 
@@ -204,7 +179,7 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
       confirmed_by: f.confirmed_by,
     }));
 
-  // A question a person removed (src/lib/extract/edit.ts) isn't part of what the RFP asks.
+  // A question a person removed (extract/edit.ts) is not part of what the RFP asks.
   const allReqs = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
   const reqRows = allReqs.filter((r) => r.status !== "not_applicable");
   const removed = new Set(allReqs.filter((r) => r.status === "not_applicable").map((r) => r.requirement_id));
@@ -234,8 +209,7 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
       decision_notes: g.decision_notes,
     }));
 
-  // Calendar days on the deadline's own clock, and the words the header says ("Due today", "Late 2 days"), so the AI
-  // reads the count every page shows (D-053, D-288). 0 alone cannot tell "due later today" from "passed today".
+  // D-053, D-288: the AI reads the count and words every page shows; 0 alone cannot tell due later today from passed.
   const days_remaining = daysLeft(rfp.submission_deadline, now, rfp.submission_timezone);
   const deadline_words = deadlineState(rfp.submission_deadline, rfp.submission_timezone, now)?.words ?? null;
 
@@ -256,12 +230,7 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
   };
 }
 
-/**
- * These summaries are the trusted half of the prompt: names, counts, states,
- * ids. Anything that came out of the RFP document (field values, requirement
- * text, the model's gate rationale) goes through `clientTextSegments`, which the
- * task fences as untrusted.
- */
+/** The trusted half of the prompt. Text from the RFP document goes through `clientTextSegments`, fenced as untrusted. */
 export function fieldsSummary(inputs: DecisionInputs): string {
   if (inputs.fields.length === 0) return "No fields were extracted.";
   return inputs.fields
@@ -272,7 +241,6 @@ export function fieldsSummary(inputs: DecisionInputs): string {
     .join("\n");
 }
 
-/** Client-document text behind the summaries, one fenced segment each. */
 export function clientTextSegments(inputs: DecisionInputs): UntrustedText[] {
   return [
     ...inputs.fields.filter((f) => f.value !== null).map((f) => ({ source_object_type: "extracted_field", source_object_id: f.field_name, text: f.value! })),
@@ -309,7 +277,6 @@ export function requirementsAndGatesSummary(inputs: DecisionInputs): string {
   ].join("\n");
 }
 
-/** The one line every decide prompt reads for the time left, in the header's words. */
 export const timeToDeadline = (inputs: Pick<DecisionInputs, "days_remaining" | "deadline_words">): string =>
   inputs.days_remaining === null ? "Days remaining: unknown." : `Days remaining: ${inputs.days_remaining} calendar days (${inputs.deadline_words}).`;
 
@@ -323,13 +290,12 @@ export function packageCompletenessSummary(inputs: DecisionInputs): string {
   ].join(" ");
 }
 
-/** No capacity model in the demo. Say so rather than invent one. */
+/** No capacity model yet. Say so rather than invent one. */
 export function capacitySnapshot(inputs: DecisionInputs): string {
   const open = inputs.gates.filter((g) => g.final_disposition === "unresolved").length;
   return `No capacity system is connected, so treat team capacity as unknown. ${open} of ${inputs.gates.length} gates are still unresolved.`;
 }
 
-/** Latest package version for the RFP, or null when none has been generated. */
 export function latestPackage(db: Db, rfp_id: string): DecisionPackageRow | null {
   return (
     db
@@ -351,11 +317,7 @@ export function packageById(db: Db, decision_package_id: string): DecisionPackag
   );
 }
 
-/**
- * Which judge adapter scored a package, from the event the generation wrote.
- * Read rather than assumed: the page must not claim calibrated TypeSafe scores
- * when the LLM fallback produced them.
- */
+/** Read rather than assumed: the page must not claim calibrated TypeSafe scores when the LLM fallback made them. */
 export function packageJudgeAdapter(db: Db, decision_package_id: string): string | null {
   const event = db
     .select()
@@ -366,7 +328,7 @@ export function packageJudgeAdapter(db: Db, decision_package_id: string): string
   return meta.judge_adapter ?? null;
 }
 
-/** Next version number for the RFP. Versions start at 1 and never reuse. */
+/** Versions start at 1 and never reuse. */
 export function nextPackageVersion(db: Db, rfp_id: string): number {
   const row = db
     .select({ max: sql<number | null>`max(${triage_decision_packages.version})` })

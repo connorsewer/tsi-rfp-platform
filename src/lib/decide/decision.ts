@@ -8,34 +8,22 @@ import { pursueWaitsOnTriage, stageRefusal, stageStatus } from "@/lib/ingest/sta
 import { reasonOrNone } from "@/lib/domain/reasons";
 
 /**
- * WO-decide item 3. The pursue decision. AGENTS.md rule 12 and vault BR-002:
- * this is a form a person submits, with an actor and a rationale, every time.
- * There is no code path here that decides on its own, and the system's
- * recommendation is copied onto the row and kept even when it is overridden
- * (BR-005) so the override is still legible a year later.
+ * WO-decide item 3. The pursue decision is a form a person submits, every time (rule 12, BR-002). The system's
+ * recommendation is kept on the row even when overridden (BR-005).
  */
 
 export type PursuitDecision = (typeof E.PURSUIT_DECISION)[number];
 export type DecisionSource = (typeof E.DECISION_SOURCE)[number];
 export type BidDecisionRow = typeof bid_decisions.$inferSelect;
 
-/**
- * D-545. A decision can be recorded from any state before the decision, with a decision package or
- * without one: the package is advice, never a gate. Pre-decision work may be running; that is the
- * point of that state. Pursuing rests on the Triage checks only while D-520's switch is turned back.
- */
+/** D-545: recorded from any state before the decision, with or without a package; the package is advice, never a gate. */
 const DECIDABLE_STATES = BEFORE_DECISION;
-/** Whether the RFP waits on its pursue decision, so Decision offers the form. */
 export const canDecide = (state: string) => (DECIDABLE_STATES as readonly string[]).includes(state);
 
-/**
- * D-091. A super admin may revise a recorded decision until the plan starts. Later, closing and
- * reopening the RFP is the way back. A revision is a new row; the one it replaces stays.
- */
+/** D-091: a super admin revises until the plan starts; a revision is a new row and the old one stays. */
 const REVISABLE_STATES = [...span("pursue_approved", "kickoff_pending"), "no_pursue_closed"] as const satisfies readonly E.RfpLifecycleState[];
 export const canRevise = (state: string) => (REVISABLE_STATES as readonly string[]).includes(state);
 
-/** Where a revision lands: a pursue keeps its tier and kickoff, a reopened no-pursue starts at pursue approved. */
 function revisionLanding(decision: PursuitDecision, from: E.RfpLifecycleState): E.RfpLifecycleState {
   if (decision === "no_pursue") return "no_pursue_closed";
   if (decision === "needs_diligence" || decision === "park_pending_information") return "decision_pending";
@@ -44,7 +32,7 @@ function revisionLanding(decision: PursuitDecision, from: E.RfpLifecycleState): 
 
 const CONDITIONS = "Conditions to decide:";
 
-/** Which lifecycle state each decision lands in. `null` = the RFP stays where it is. */
+/** `null`: the RFP stays where it is. */
 const LANDING: Record<PursuitDecision, E.RfpLifecycleState | null> = {
   pursue: "pursue_approved",
   conditional_pursue: "pursue_approved",
@@ -61,7 +49,7 @@ const DECISION_STATE: Record<PursuitDecision, (typeof E.DECISION_STATE)[number]>
   park_pending_information: "parked_pending_information",
 };
 
-/** What happens after each decision. The form prefills it; the person can change it. */
+/** The form prefills it; the person can change it. */
 export const NEXT_ACTION: Record<PursuitDecision, string> = {
   pursue: "Confirm tier and plan",
   conditional_pursue: "Confirm tier and plan, and decide the conditions",
@@ -74,19 +62,16 @@ export interface RecordBidDecisionInput {
   rfp_id: string;
   decision: PursuitDecision;
   decision_source: DecisionSource;
-  /** Always a person. Never defaulted, never inferred (BR-002). */
+  /** Always a person, never inferred (BR-002). */
   decision_owner_id: string;
   rationale: string;
   conditions?: string[];
-  /** Defaults to the latest package for the RFP. */
   decision_package_id?: string | null;
-  /** Required when the decision differs from the package's recommendation. */
   override_reason?: string | null;
   evidence_reference_ids?: string[];
-  /** What the person says happens next. Falls back to the decision's default next step. */
   next_action?: string | null;
   correlation_id?: string;
-  /** D-091. Set when a super admin revises the decision in force; the gate is the caller's. */
+  /** D-091; the gate is the caller's. */
   revises?: boolean;
 }
 
@@ -102,7 +87,7 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
   if (!E.DECISION_SOURCE.includes(input.decision_source)) throw new Error("Say where the decision came from.");
   const decision_owner_id = input.decision_owner_id?.trim();
   if (!decision_owner_id) throw new Error("A bid decision needs the person who made it. Nothing is recorded without one.");
-  // D-545 (NB-4): the rationale is the person's words, or "No reason given." when they wrote none.
+  // D-545 (NB-4)
   const rationale = reasonOrNone(input.rationale);
 
   const rfp = loadRfp(db, input.rfp_id);
@@ -114,15 +99,14 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
     requireState(rfp, DECIDABLE_STATES, "A bid decision");
   }
 
-  // D-151, D-520: with the switch on, pursuing rests on a record of what the portal held. A no-pursue or a wait never does.
+  // D-151, D-520: with the switch on, pursuing rests on a record of what the portal held.
   if ((input.decision === "pursue" || input.decision === "conditional_pursue") && pursueWaitsOnTriage(db, input.rfp_id)) {
     throw new Error(`${stageRefusal(stageStatus(db, input.rfp_id, "triage")) ?? "Confirm the Triage checks before recording a pursue decision."} They are on Triage › Files and checks.`);
   }
 
   const pkg = input.decision_package_id ? packageById(db, input.decision_package_id) : latestPackage(db, input.rfp_id);
 
-  // With no package there is no suggestion to override: the row carries the decision itself as
-  // the recommendation (the column is required) and the event says no package was read.
+  // With no package, the row carries the decision itself as the required recommendation.
   const system_recommendation = pkg?.recommended_decision ?? input.decision;
   const override_flag = input.decision !== system_recommendation;
   const override_reason = reasonOrNone(input.override_reason);
@@ -154,7 +138,7 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
     event_type: "bid_decision.recorded",
     actor_id: decision_owner_id,
     actor_type: "user",
-    // The decision's own state, not the RFP's lifecycle — `rfp.state_changed` carries that.
+    // The decision's own state; `rfp.state_changed` carries the lifecycle.
     previous_state: rfp.decision_state,
     new_state: DECISION_STATE[input.decision],
     reason: rationale,
@@ -210,20 +194,17 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
       },
     });
   } else {
-    // needs_diligence and park_pending_information leave the RFP where it is, and so does a
-    // revision between pursue and conditional pursue: only the decision state moves (its next action stays on the decision record, D-481 step 5).
+    // Some decisions and revisions move only the decision state (D-481 step 5).
     db.update(rfp_opportunities)
       .set({
         decision_state,
         updated_at: new Date().toISOString(),
-        // A revision swaps the conditions line and leaves any other blocker alone.
         ...(revised && (input.decision === "conditional_pursue" || rfp.blocker?.startsWith(CONDITIONS)) ? { blocker: input.decision === "conditional_pursue" && row.conditions.length > 0 ? `${CONDITIONS} ${row.conditions.join("; ")}` : null } : {}),
       })
       .where(eq(rfp_opportunities.rfp_id, input.rfp_id))
       .run();
   }
 
-  // An open pre-decision authorization has served its purpose once a decision exists.
   db.update(pre_decision_work_authorizations)
     .set({ status: "decision_reached" })
     .where(and(eq(pre_decision_work_authorizations.rfp_id, input.rfp_id), eq(pre_decision_work_authorizations.status, "active")))
@@ -237,7 +218,6 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
   };
 }
 
-/** Every decision for the RFP, newest first. The page shows the recommendation each one overrode. */
 export function decisionHistory(db: Db, rfp_id: string): BidDecisionRow[] {
   return db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, rfp_id)).orderBy(desc(bid_decisions.decided_at), sql`rowid desc`).all();
 }

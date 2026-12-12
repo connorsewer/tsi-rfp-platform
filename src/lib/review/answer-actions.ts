@@ -6,7 +6,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { chargedToStarter } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
-import { currentResponse, type SavedFirst } from "@/lib/domain/latest-version";
+import { currentResponse, nextVersionNumber, type SavedFirst } from "@/lib/domain/latest-version";
 import { savedFirstView, type SavedFirstView } from "./saved-first";
 import { checkInBackground, isChecking } from "@/lib/draft/check-answer";
 import { answerVersion, NO_QUESTION, versionOf } from "@/lib/draft/drafting-previews";
@@ -68,8 +68,8 @@ function restorePreview(db: Db, i: { rfp_id: string; requirement_id: string; ver
   if (newest.response_item_id === a.response_item_id) return refuse("invalid_input", `Version ${a.version} is already the newest of ${named(q)}.`);
   if (newest.response_text === a.response_text && sameFields(newest.fields, a.fields)) return refuse("invalid_input", `Version ${newest.version} of ${named(q)} already has version ${a.version}'s words.`);
   return {
-    says: `Bring back version ${a.version}'s ${newest.response_text === a.response_text ? "cells beside the answer" : "words"} for ${named(q)}, as version ${newest.version + 1}`,
-    shows: { question: named(q), from_version: a.version, version: newest.version + 1 },
+    says: `Bring back version ${a.version}'s ${newest.response_text === a.response_text ? "cells beside the answer" : "words"} for ${named(q)}, as version ${nextVersionNumber(db, newest, newest.version)}`,
+    shows: { question: named(q), from_version: a.version, version: nextVersionNumber(db, newest, newest.version) },
     versions: answerVersion(q, newest),
   };
 }
