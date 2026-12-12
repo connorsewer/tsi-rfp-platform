@@ -1,0 +1,77 @@
+{
+ "key": "fe0e69b869585c651b1ffc218e5d35a0",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cc683cb2b5af6a4006b1243eb6bec87d1b83d2ee5327e808b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cc683cb2b5af6a4006b1243eb6bec87d1b83d2ee5327e808b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cc683cb2b5af6a4006b1243eb6bec87d1b83d2ee5327e808b",
+   "delta": "To assign the **RFP’s writer**, choose the RFP, then go to **Plan & assign → Who works on it → Change**. [[/rfps]][[/rfps/[rfp_id]/plan]]\n\nIf you mean assigning **individual questions** to a writer, use **Assign questions** on Plan & assign or Answers. [[/rfps/[rfp_id]/plan]][[/rfps/[rfp_id]/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cc683cb2b5af6a4006b1243eb6bec87d1b83d2ee5327e808b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cc683cb2b5af6a4006b1243eb6bec87d1b83d2ee5327e808b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18368,
+     "noCache": 3,
+     "cacheRead": 18122,
+     "cacheWrite": 243
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18368,
+     "input_tokens_details": {
+      "cache_write_tokens": 243,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 243
+      },
+      "cached_tokens": 18122
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18463
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cc683cb2b5af6a4006b1243ea9e0087d1b51fcc6d0012f97d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

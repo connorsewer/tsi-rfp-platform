@@ -1,0 +1,77 @@
+{
+ "key": "7d727b6b096a4950e7f1db7425e2e09e",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b4a6cca4dea2910006b123ed6147487d1880a3173abbb70e9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b4a6cca4dea2910006b123ed6147487d1880a3173abbb70e9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b4a6cca4dea2910006b123ed6147487d1880a3173abbb70e9",
+   "delta": "**Close overlap, but not an exact duplicate.** “Patient payment options” already says patients can set up a payment plan with an agent. [[⟨id:3⟩]] This entry adds that the plan’s terms follow the client’s financial assistance policy, which the approved entry does not say. [[⟨id:1⟩]][[⟨id:3⟩]]\n\nI would keep them separate unless that policy detail is added to the approved entry and reviewed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b4a6cca4dea2910006b123ed6147487d1880a3173abbb70e9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b4a6cca4dea2910006b123ed6147487d1880a3173abbb70e9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16658,
+     "noCache": 3,
+     "cacheRead": 13481,
+     "cacheWrite": 3174
+    },
+    "outputTokens": {
+     "total": 148,
+     "text": 148,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16658,
+     "input_tokens_details": {
+      "cache_write_tokens": 3174,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 3174
+      },
+      "cached_tokens": 13481
+     },
+     "output_tokens": 148,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16806
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b4a6cca4dea2910006b123ed5526c87d1850972b9d42474d6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -9,8 +9,9 @@ import { relevantSlice } from "@/lib/retrieve/passages";
 import { retrieval_snapshots } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { otherCompanyNamed } from "@/lib/rfp/entity";
+import { WRITER_WORD_PREFIX } from "@/lib/retrieve/writer-words";
 import type { SourceNote } from "./source-notes";
-import { addedEntryIds } from "./added-entries";
+import { addedEntryIds, addedWordIds } from "./added-entries";
 
 /**
  * WO-draft item 1. The only door from a frozen retrieval snapshot into the
@@ -48,12 +49,12 @@ export const frozenSlice = (s: Pick<SnapshotSource, "title" | "body">, question 
 export function frozenSourcesFor(db: Db, retrieval_snapshot_id: string): FrozenSources {
   const all = loadSnapshotSources(db, retrieval_snapshot_id);
   const snapshot = db.select({ query: retrieval_snapshots.query, filters: retrieval_snapshots.filters }).from(retrieval_snapshots).where(eq(retrieval_snapshots.retrieval_snapshot_id, retrieval_snapshot_id)).get();
-  return frozenFrom(all, snapshot?.query ?? "", addedEntryIds(snapshot ?? undefined).length);
+  return frozenFrom(all, snapshot?.query ?? "", addedEntryIds(snapshot ?? undefined).length + addedWordIds(snapshot ?? undefined).length);
 }
 
 /** `frozenSourcesFor` for every snapshot a page reads, in two reads instead of two per answer. A snapshot that is gone is left out. */
 export function frozenSourcesForMany(db: Db, retrieval_snapshot_ids: readonly string[]): Map<string, FrozenSources> {
-  return new Map([...loadSnapshotSets(db, retrieval_snapshot_ids)].map(([id, { snapshot, sources }]) => [id, frozenFrom(sources, snapshot.query, addedEntryIds(snapshot).length)]));
+  return new Map([...loadSnapshotSets(db, retrieval_snapshot_ids)].map(([id, { snapshot, sources }]) => [id, frozenFrom(sources, snapshot.query, addedEntryIds(snapshot).length + addedWordIds(snapshot).length)]));
 }
 
 function frozenFrom(all: SnapshotSource[], question: string, added = 0): FrozenSources {
@@ -92,6 +93,7 @@ export function sourceStanding(
       ...(note?.one_client ? { written_for_one_client: true as const } : {}),
       ...(note?.restricted ? { restricted: note.restricted } : {}),
       ...(other ? { names_other_company: other } : {}),
+      ...(s.content_item_id.startsWith(WRITER_WORD_PREFIX) ? { writer_word: true as const } : {}),
     };
   });
 }
