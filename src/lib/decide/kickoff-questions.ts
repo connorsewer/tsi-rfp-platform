@@ -4,20 +4,14 @@ import type { Db } from "@/lib/domain/db";
 import { policy_values } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
 
-/**
- * D-113 (gap 13). The kick-off questions every plan asks. The template's thirteen
- * are the default; a super admin changes the list on the Plan page, and the list is kept as one
- * `policy_values` row (no migration). Each question has an id that never changes, so a rename
- * keeps its answers, and answers are recorded by id with the question's words beside them
- * (kickoff.ts), so no edit to the list moves an answer onto another question.
- */
+/** D-113. Kept as one `policy_values` row. A question's id never changes, so a rename keeps its answers. */
 
 export interface KickoffQuestion {
   id: string;
   text: string;
 }
 
-/** The template's kick-off questions, verbatim in order. Not model output. */
+/** Verbatim from the template. Not model output. */
 export const DEFAULT_KICKOFF_QUESTIONS: readonly KickoffQuestion[] = [
   { id: "services", text: "Describe the services we are bidding on." },
   { id: "incumbent", text: "Are we an incumbent or is this new business?" },
@@ -34,7 +28,7 @@ export const DEFAULT_KICKOFF_QUESTIONS: readonly KickoffQuestion[] = [
   { id: "pricing_legal", text: "Has the RFx been submitted to the pricing committee and legal?" },
 ];
 
-/** Where the list is kept: a path /policy never lists, since it isn't a value in policy.ts. */
+/** A path /policy never lists, since it is not a value in policy.ts. */
 const KICKOFF_QUESTIONS_PATH = "lists.kickoff_questions";
 const MAX_KICKOFF_QUESTIONS = 30;
 const MAX_QUESTION_CHARS = 300;
@@ -42,7 +36,6 @@ const MAX_QUESTION_CHARS = 300;
 const isQuestion = (v: unknown): v is KickoffQuestion =>
   !!v && typeof v === "object" && typeof (v as KickoffQuestion).id === "string" && typeof (v as KickoffQuestion).text === "string";
 
-/** The questions asked now, in order: the saved list, else the template's. */
 export function kickoffQuestions(db: Db): KickoffQuestion[] {
   const row = db.select().from(policy_values).where(eq(policy_values.path, KICKOFF_QUESTIONS_PATH)).get();
   const saved = row?.value_json;
@@ -52,16 +45,11 @@ export function kickoffQuestions(db: Db): KickoffQuestion[] {
 
 export type QuestionsResult = { ok: true; changed: boolean; questions: KickoffQuestion[]; summary: string } | { ok: false; error: string };
 
-/** What saving a list would do, before anything is saved: the list as it would stand, and what moved. */
 export type QuestionsPlan =
   | { ok: true; before: KickoffQuestion[]; next: KickoffQuestion[]; added: KickoffQuestion[]; renamed: { id: string; from: string; to: string }[]; removed: KickoffQuestion[]; reordered: boolean; changed: boolean; summary: string }
   | { ok: false; error: string };
 
-/**
- * A super admin saves the list: questions kept by id (renamed or not), new ones with `id: null`,
- * in the order given. One `kickoff.questions_changed` event with what was added, renamed,
- * removed and whether the order moved. Answers already recorded keep their own question's words.
- */
+/** New questions come with `id: null`. Answers already recorded keep their own question's words. */
 export function setKickoffQuestions(db: Db, input: { questions: { id: string | null; text: string }[]; actor_id: string }, now = new Date()): QuestionsResult {
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, error: "A person has to change the kick-off questions." };
@@ -92,7 +80,7 @@ export function setKickoffQuestions(db: Db, input: { questions: { id: string | n
   return { ok: true, changed: true, questions: next, summary: said };
 }
 
-/** The list a save would leave, checked, and what it adds, renames, removes and reorders. Saves nothing: a card reads it too. */
+/** Saves nothing: a card reads it too. */
 export function planQuestions(db: Db, questions: readonly { id: string | null; text: string }[]): QuestionsPlan {
   const before = kickoffQuestions(db);
   const known = new Map(before.map((q) => [q.id, q] as const));
@@ -108,7 +96,7 @@ export function planQuestions(db: Db, questions: readonly { id: string | null; t
     seenText.add(folded);
     if (q.id !== null && !known.has(q.id)) return { ok: false, error: "The questions changed while you were editing. Reload to see them." };
     if (q.id !== null && next.some((n) => n.id === q.id)) return { ok: false, error: "A question is on the list twice. Reload to see the list." };
-    // A template question typed back in takes its old id, so its answers and suggestions come back with it.
+    // A template question typed back in takes its old id, so its answers come back.
     const template = q.id === null ? DEFAULT_KICKOFF_QUESTIONS.find((d) => d.text.toLowerCase() === folded && !questions.some((o) => o.id === d.id)) : undefined;
     next.push({ id: q.id ?? template?.id ?? `q_${randomBytes(4).toString("hex")}`, text });
   }
@@ -130,7 +118,6 @@ export function planQuestions(db: Db, questions: readonly { id: string | null; t
 
 const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
 
-/** "1 added, 2 renamed and the order changed." */
 function summary(added: number, renamed: number, removed: number, reordered: boolean): string {
   const parts = [added && `${n(added, "question", "questions")} added`, renamed && `${renamed} renamed`, removed && `${removed} removed`, reordered && "the order changed"].filter(Boolean) as string[];
   const words = parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
