@@ -1,18 +1,15 @@
-import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import { askActsOn } from "@/lib/ask/flag";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { getDb, type Db } from "@/lib/domain/db";
-import { rfp_opportunities } from "@/lib/domain/schema";
-import { isClosed } from "@/lib/rfp/lifecycle";
-import { hiddenRfp } from "@/lib/shell/missing";
 import type { UntrustedSource } from "@/lib/ask/untrusted";
 import type { SourceQuote } from "./wording";
 import type { Principal } from "./principal";
 import { once } from "./calls";
 import type { ActionRefusal } from "./refusal";
-import { closedRefusal, refusal } from "./refusals";
+import { refusal } from "./refusals";
+import { rfpRefusal } from "./rfp-gate";
 
 /**
  * Every act in the app is defined once, here, and the page's button, Ask and an
@@ -381,12 +378,9 @@ export function checkAction<S extends z.ZodType>(def: ActionDef<S, unknown>, pri
   if (!mayRun(def.who, principal.role)) return refusal(def.who === "super_admin" ? "role_super_admin" : "role_writer");
 
   const rfp_id = def.rfp?.(input);
-  if (rfp_id) {
-    const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-    // D-132: an RFP no row has, and someone else's practice RFP, are refused alike, before the act reads anything.
-    if (!rfp || hiddenRfp(db, rfp_id, principal.actor_id)) return refusal("act_rfp_missing");
-    if (!def.closedOk && isClosed(rfp.s)) return closedRefusal(rfp.s);
-  }
+  // Before the act reads anything: the one RFP check every write shares (`rfpRefusal`).
+  const refused = rfp_id ? rfpRefusal(db, rfp_id, principal.actor_id, { closedOk: def.closedOk }) : null;
+  if (refused) return refused;
   const theirs = principal.via === "button" ? undefined : def.buttonOnly?.(input);
   if (theirs) return theirs;
   return { ok: true, input };

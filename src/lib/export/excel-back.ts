@@ -19,6 +19,7 @@ import { matchSheet, sameWords, type SheetMatch } from "./excel-match";
 import { plainText } from "@/lib/text/rich";
 import type { WorkingCell, WorkingMark } from "./xlsx-fill";
 import { markIn, marksOf } from "./sheet-marks";
+import { rfpRefusal } from "@/lib/actions/rfp-gate";
 
 /**
  * D-505. An Excel working copy coming back. Signet finds the copy it made (by the id the file
@@ -115,6 +116,9 @@ export type ExcelRead = { ok: true; copy: CopyMade; read: Read; checksum: string
 /** Reads an edited working copy and records one proposed change per answer whose words changed. */
 export async function importExcelCopy(db: Db, input: ExcelBackInput & { actor_id: string; now?: Date }): Promise<ExcelBackResult> {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to bring the file back." };
+  // D-612: only to an RFP this person may change, as a Word copy (`importEditedDocument`).
+  const refused = rfpRefusal(db, input.rfp_id, input.actor_id);
+  if (refused) return { ok: false, message: refused.message };
   const r = await readExcelCopy(db, input);
   if (!r.ok) return r;
   const { copy, read, checksum } = r;

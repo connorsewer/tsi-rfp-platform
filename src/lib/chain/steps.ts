@@ -1,7 +1,7 @@
 import { log } from "@/lib/log/logger";
 import { VIA, type Via } from "@/lib/domain/enums";
 import { count } from "@/lib/format/count";
-import { span } from "@/lib/rfp/lifecycle";
+import { isClosed, span } from "@/lib/rfp/lifecycle";
 import { and, desc, eq, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
@@ -270,6 +270,9 @@ const stateOf = (db: Db, rfp_id: string) => db.select({ s: rfp_opportunities.lif
 export function readyToStart(db: Db, rfp_id: string, kind: StepKind): boolean {
   const state = stateOf(db, rfp_id);
   if (!state) return false;
+  // D-612: nothing starts by itself on a closed RFP. A won or lost bid still takes files (an award letter, the debrief
+  // notes), but the paid reads that follow new files wait for a person to reopen it.
+  if (isClosed(state)) return false;
   switch (kind) {
     case "inventory":
       return true;
