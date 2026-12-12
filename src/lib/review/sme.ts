@@ -1,4 +1,4 @@
-import type { WorkflowEventType } from "@/lib/domain/enums";
+import type { SME_QUESTION_STATUS, WorkflowEventType } from "@/lib/domain/enums";
 import { settleRfp } from "./gate-verdicts";
 import type { EventActor } from "./states";
 import { and, eq, gt, isNotNull, isNull, lt, notInArray } from "drizzle-orm";
@@ -336,6 +336,15 @@ export function approveDispatch(db: Db, input: { sme_question_id: string; approv
   return { ok: true, question };
 }
 
+/** D-613: the statuses that take an answer (asked and not withdrawn); a later answer replaces the earlier one. */
+export const ANSWERABLE: ReadonlySet<(typeof SME_QUESTION_STATUS)[number]> = new Set(["approved_for_dispatch", "awaiting_response", "overdue", "answered"]);
+
+export function answerRefusal(status: (typeof SME_QUESTION_STATUS)[number]): string | null {
+  if (ANSWERABLE.has(status)) return null;
+  if (status === "withdrawn") return "This question is withdrawn, so it takes no answer.";
+  return "This question was not sent to an expert yet. Send it first, or write the answer in the draft.";
+}
+
 /** The answer comes back by whatever means; a person types it here. */
 export function recordAnswer(
   db: Db,
@@ -343,6 +352,8 @@ export function recordAnswer(
 ): SmeUpdate {
   const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
   if (!existing) return { ok: false, error: "No such question." };
+  const refused = answerRefusal(existing.status);
+  if (refused) return { ok: false, error: refused };
   if (!input.answer_text.trim()) return { ok: false, error: "Paste what the expert said." };
 
   const at = new Date().toISOString();

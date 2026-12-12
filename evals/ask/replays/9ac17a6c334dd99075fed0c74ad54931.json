@@ -1,0 +1,77 @@
+{
+ "key": "9ac17a6c334dd99075fed0c74ad54931",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e135868d76b77b1006b1d7874e6d087d1a7c3c18902090e3a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e135868d76b77b1006b1d7874e6d087d1a7c3c18902090e3a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e135868d76b77b1006b1d7874e6d087d1a7c3c18902090e3a",
+   "delta": "The Maple Ridge RFP is still in triage, with its pursue decision pending. The plan has **no milestones or tasks yet**, so there are no tasks to mark done. [[/rfps/⟨id:1⟩/plan]]\n\nNo deal owner, lead, or writer is assigned. All four questions are unassigned, and the kick-off has not been recorded. [[/rfps/⟨id:1⟩/plan]]\n\nThe submission deadline is October 30 at 2:00 p.m. Vancouver time. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e135868d76b77b1006b1d7874e6d087d1a7c3c18902090e3a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e135868d76b77b1006b1d7874e6d087d1a7c3c18902090e3a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20829,
+     "noCache": 3,
+     "cacheRead": 20568,
+     "cacheWrite": 258
+    },
+    "outputTokens": {
+     "total": 184,
+     "text": 184,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20829,
+     "input_tokens_details": {
+      "cache_write_tokens": 258,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 258
+      },
+      "cached_tokens": 20568
+     },
+     "output_tokens": 184,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21013
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e135868d76b77b1006b1d7872f0a487d1b85175ed0a20bd52",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

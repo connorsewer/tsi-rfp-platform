@@ -1,0 +1,77 @@
+{
+ "key": "10e4ba99813b51bf5392ad8e325435e8",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_4066900ddfc34fef9cbb93a75956f297",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_4066900ddfc34fef9cbb93a75956f297",
+   "delta": "{\"words\":\"change deal owner on an RFP\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_4066900ddfc34fef9cbb93a75956f297"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_4066900ddfc34fef9cbb93a75956f297",
+   "toolName": "app_help",
+   "input": "{\"words\":\"change deal owner on an RFP\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_01334ca1fc6046b4006b1d7a4e387087d19a0ef6b7fdc37723"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21151,
+     "noCache": 3,
+     "cacheRead": 18563,
+     "cacheWrite": 2585
+    },
+    "outputTokens": {
+     "total": 24,
+     "text": 24,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21151,
+     "input_tokens_details": {
+      "cached_tokens": 18563,
+      "cache_write_tokens": 2585,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 2585,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 24,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21175
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01334ca1fc6046b4006b1d7a4dc30887d1ad3e923d82c76389",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
