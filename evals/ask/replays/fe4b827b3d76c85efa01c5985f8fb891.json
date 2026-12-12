@@ -1,0 +1,77 @@
+{
+ "key": "fe4b827b3d76c85efa01c5985f8fb891",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_058909f82a32aa3f006b1d77c4cd8087d1bdf2fb74432750b1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_058909f82a32aa3f006b1d77c4cd8087d1bdf2fb74432750b1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_058909f82a32aa3f006b1d77c4cd8087d1bdf2fb74432750b1",
+   "delta": "Row #3, “Questions due October 9, 2026,” is back on the Requirements list. Undo this turn reverses the restoration. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_058909f82a32aa3f006b1d77c4cd8087d1bdf2fb74432750b1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_058909f82a32aa3f006b1d77c4cd8087d1bdf2fb74432750b1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22602,
+     "noCache": 3,
+     "cacheRead": 22375,
+     "cacheWrite": 224
+    },
+    "outputTokens": {
+     "total": 61,
+     "text": 61,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22602,
+     "input_tokens_details": {
+      "cached_tokens": 22375,
+      "cache_write_tokens": 224,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 224,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22663
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_058909f82a32aa3f006b1d77c4649c87d19578b5a86d33e412",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
