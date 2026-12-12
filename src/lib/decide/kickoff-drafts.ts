@@ -7,18 +7,11 @@ import { fieldLabel } from "@/lib/today/fields";
 import { fieldRows, isSettledField, wordsOf } from "@/lib/extract/field-value";
 import { clip } from "@/lib/text/clip";
 
-/**
- * D-117. Most kick-off questions started blank although the RFP answers them:
- * the problem, the pain points, what the buyer asks for and the buyer's own words. Extraction now
- * reads what the buyer says about the bid (CONTEXT_FIELD_NAMES), the plan call drafts those four
- * answers from it at no extra call, and the kick-off form offers them like its other suggestions.
- * Nothing is recorded until a person saves it; once saved, the drafter reads it (D-114).
- */
+/** D-117. The plan call drafts four kick-off answers from the buyer's text at no extra call. Nothing is recorded until a person saves it. */
 
-/** The buyer's text the drafts rest on, in the order the plan reads it. */
 const BUYER_FIELDS = ["background", "objectives", "service_volumes", "service_scope"] as const;
 
-/** The buyer's own words for a field, the person's value first. */
+/** The person's value first. */
 function buyerWords(db: Db, rfp_id: string, names: readonly string[]): Map<string, string> {
   const rows = fieldRows(db, rfp_id, names);
   const out = new Map<string, string>();
@@ -30,7 +23,6 @@ function buyerWords(db: Db, rfp_id: string, names: readonly string[]): Map<strin
   return out;
 }
 
-/** What the buyer wrote about the bid, fenced for the plan call. Empty when extraction found none of it. */
 export function buyerContext(db: Db, rfp_id: string): UntrustedText[] {
   const words = buyerWords(db, rfp_id, BUYER_FIELDS);
   if (!words.has("service_scope")) {
@@ -46,10 +38,7 @@ export function buyerContext(db: Db, rfp_id: string): UntrustedText[] {
 const squash = (s: string) => s.replace(/[\s ]+/g, " ").trim();
 const VERBIAGE_MAX = 6;
 
-/**
- * What the app keeps of the model's drafts: nothing without buyer text to rest on, each answer
- * clipped, and only the phrases that appear word for word in what the buyer wrote.
- */
+/** Each answer clipped, and only phrases that appear word for word in what the buyer wrote. */
 export function keepKickoffDrafts(raw: Partial<KickoffDrafts> | null | undefined, context: readonly UntrustedText[]): KickoffDrafts | null {
   if (!raw || !context.length) return null;
   const haystack = squash(context.map((c) => c.text).join("\n")).toLowerCase();
@@ -78,5 +67,4 @@ export function latestKickoffDrafts(db: Db, rfp_id: string): KickoffDrafts | nul
   return m?.kickoff_drafts ?? null;
 }
 
-/** The verbiage answer as the form shows it: one quoted phrase per line. */
 export const verbiageAnswer = (phrases: readonly string[]) => phrases.map((p) => `- “${p}”`).join("\n");
