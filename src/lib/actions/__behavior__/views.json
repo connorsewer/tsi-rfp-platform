@@ -6612,7 +6612,7 @@
         }
        },
        {
-        "line": "50 mandatory requirements still open besides the undecided gates: 3.19, 3.19.1, 3.19.2, 3.19.3, 3.19.4 and 45 more.",
+        "line": "50 mandatory requirements still open besides the undecided gates: 2.01, 2.02, 2.03, 2.04, 2.05 and 45 more.",
         "ready_now": true,
         "when": null,
         "opens": {
@@ -10316,270 +10316,6 @@
       },
       {
        "requirement_id": "<id 17>",
-       "label": "3.01",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 18>",
-       "label": "3.02",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 19>",
-       "label": "3.03",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 20>",
-       "label": "3.04",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 21>",
-       "label": "3.05",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 22>",
-       "label": "3.06",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 23>",
-       "label": "3.07",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 24>",
-       "label": "3.08",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 25>",
-       "label": "3.09",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 26>",
-       "label": "3.10",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 27>",
-       "label": "3.11",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 28>",
-       "label": "3.12",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 29>",
-       "label": "3.13",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 30>",
-       "label": "3.14",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 31>",
-       "label": "3.15",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 32>",
-       "label": "3.16",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 33>",
-       "label": "3.17",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 34>",
-       "label": "3.18",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 35>",
-       "label": "3.19.1",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 36>",
-       "label": "3.19.2",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 37>",
-       "label": "3.19.3",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 38>",
-       "label": "3.19.4",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 39>",
-       "label": "3.19.5",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 40>",
-       "label": "3.19.6",
-       "status": null,
-       "owner": null,
-       "characters": 0,
-       "margin_notes": 0,
-       "about": 0,
-       "open_comments": 0,
-       "for_you": 0
-      },
-      {
-       "requirement_id": "<id 41>",
        "label": "2.01",
        "status": null,
        "owner": null,
@@ -10590,7 +10326,7 @@
        "for_you": 0
       },
       {
-       "requirement_id": "<id 42>",
+       "requirement_id": "<id 18>",
        "label": "2.02",
        "status": null,
        "owner": null,
@@ -10601,7 +10337,7 @@
        "for_you": 0
       },
       {
-       "requirement_id": "<id 43>",
+       "requirement_id": "<id 19>",
        "label": "2.03",
        "status": null,
        "owner": null,
@@ -10612,7 +10348,7 @@
        "for_you": 0
       },
       {
-       "requirement_id": "<id 44>",
+       "requirement_id": "<id 20>",
        "label": "2.04",
        "status": null,
        "owner": null,
@@ -10623,7 +10359,7 @@
        "for_you": 0
       },
       {
-       "requirement_id": "<id 45>",
+       "requirement_id": "<id 21>",
        "label": "2.05",
        "status": null,
        "owner": null,
@@ -10634,7 +10370,7 @@
        "for_you": 0
       },
       {
-       "requirement_id": "<id 46>",
+       "requirement_id": "<id 22>",
        "label": "2.06",
        "status": null,
        "owner": null,
@@ -10645,7 +10381,7 @@
        "for_you": 0
       },
       {
-       "requirement_id": "<id 47>",
+       "requirement_id": "<id 23>",
        "label": "2.07",
        "status": null,
        "owner": null,
@@ -10656,7 +10392,7 @@
        "for_you": 0
       },
       {
-       "requirement_id": "<id 48>",
+       "requirement_id": "<id 24>",
        "label": "2.08",
        "status": null,
        "owner": null,
@@ -10667,7 +10403,7 @@
        "for_you": 0
       },
       {
-       "requirement_id": "<id 49>",
+       "requirement_id": "<id 25>",
        "label": "2.09",
        "status": null,
        "owner": null,
@@ -10678,7 +10414,7 @@
        "for_you": 0
       },
       {
-       "requirement_id": "<id 50>",
+       "requirement_id": "<id 26>",
        "label": "2.10",
        "status": null,
        "owner": null,
@@ -10689,8 +10425,272 @@
        "for_you": 0
       },
       {
-       "requirement_id": "<id 51>",
+       "requirement_id": "<id 27>",
        "label": "2.11",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 28>",
+       "label": "3.01",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 29>",
+       "label": "3.02",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 30>",
+       "label": "3.03",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 31>",
+       "label": "3.04",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 32>",
+       "label": "3.05",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 33>",
+       "label": "3.06",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 34>",
+       "label": "3.07",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 35>",
+       "label": "3.08",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 36>",
+       "label": "3.09",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 37>",
+       "label": "3.10",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 38>",
+       "label": "3.11",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 39>",
+       "label": "3.12",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 40>",
+       "label": "3.13",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 41>",
+       "label": "3.14",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 42>",
+       "label": "3.15",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 43>",
+       "label": "3.16",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 44>",
+       "label": "3.17",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 45>",
+       "label": "3.18",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 46>",
+       "label": "3.19.1",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 47>",
+       "label": "3.19.2",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 48>",
+       "label": "3.19.3",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 49>",
+       "label": "3.19.4",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 50>",
+       "label": "3.19.5",
+       "status": null,
+       "owner": null,
+       "characters": 0,
+       "margin_notes": 0,
+       "about": 0,
+       "open_comments": 0,
+       "for_you": 0
+      },
+      {
+       "requirement_id": "<id 51>",
+       "label": "3.19.6",
        "status": null,
        "owner": null,
        "characters": 0,
@@ -12423,481 +12423,6 @@
     },
     {
      "id": "<id 17>",
-     "ref": "3.01",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Ability to locate and collect on accounts referred to you by SGI and treat all outstanding accounts equally, unless specified by SGI. Based on the type of debt SGI will be assigning, outline your standard debt recovery processes, your level of performance, and the expected recovery rate. Describe ho"
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 18>",
-     "ref": "3.02",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Ability to provide support services to customers who have been contacted for debt recovery. Outline the types of customer support available (e.g. toll-free telephone, email, chat), hours of availability, support response times, and if a 'live' representative can be reached. Identify languages availa"
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 19>",
-     "ref": "3.03",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Ability to securely store electronic data on the debt collection activities performed by your company. Identify data elements stored, required from SGI, experience supporting evidence for court, data retention, storage and archiving policies, ability to store debtor contact information, and ability "
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 20>",
-     "ref": "3.04",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Ability to provide support services directly to SGI. Describe contact support process for SGI staff, whether dedicated staff exist for SGI, workload prioritization with other clients, customer satisfaction tracking, days/hours availability to SGI, and ability to respond to ad-hoc information request"
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 21>",
-     "ref": "3.05",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Ability to report all eligible debt to credit reporting agencies (e.g., Equifax, Trans Union). Outline standard process for reporting, agencies, update frequency, and delisting process."
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 22>",
-     "ref": "3.06",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Ability to respond to customers in a timely manner regarding all collection practice complaints received verbally or in writing. Describe process for handling complaints, notifying SGI, and data elements to be provided to SGI; include transfer of complaints/tickets between parties."
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 23>",
-     "ref": "3.07",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Ability to provide high-value debt recovery services in exchange for a reasonable commission rate paid by SGI. Describe approach to optimize debt recovery, commission payment expectations, circumstances for applicability, handling of debtor bankruptcies, and ability to create and review standard let"
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 24>",
-     "ref": "3.08",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Ability to consult with SGI for approval on any settlement payment arrangements with a debtor. Describe policy for settlements ranging from none to a percentage; retention of debt timeframe before deemed uncollectable."
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 25>",
-     "ref": "3.09",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Ability to remit all debt collected on a timely and frequent basis. Describe remittance processes, proposed remittance schedule, and commission invoice disputes handling."
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 26>",
-     "ref": "3.10",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Ability to invoice SGI by business area for all debt recoveries completed and remitted to SGI. Describe invoice process, data elements on invoices, ability to invoice by SGI business area, reconciliation processes, scenarios for closing a debt without payment of commission, and dishonoured payments "
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 27>",
-     "ref": "3.11",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Ability for SGI to call back debt without having to pay commission or a close-out fee. Describe situations where close-out fees apply and where they do not."
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 28>",
-     "ref": "3.12",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Ability for SGI to reduce the original debt amount, in certain circumstances, without having to pay commission on the original full debt amount. Describe circumstances in which this would not apply."
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 29>",
-     "ref": "3.13",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Describe how your company is licensed and authorized under all applicable laws to carry on business as a collection agency and will maintain all such licenses and authority during the length of the agreement with SGI. Outline licenses to do business in Canada and how you would conduct business in th"
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 30>",
-     "ref": "3.14",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Describe how your company abides by all applicable federal, provincial, and local laws, regulations, ordinances, statutes, and regulatory body decisions in all jurisdictions in which collection activities are being performed."
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 31>",
-     "ref": "3.15",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Describe how your company ensures that all collection activities are performed in a courteous and professional manner that is not detrimental to SGI's public image or reputation. This includes all techniques used to collect on accounts, all communications, and other dealings with customers and forme"
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 32>",
-     "ref": "3.16",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Describe how your company ensures that any persons performing collection activities on behalf of SGI have a satisfactory background/security check and will continue through the term of the Agreement. Include the process for ongoing updates."
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 33>",
-     "ref": "3.17",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Describe your company's ability to provide detailed and summary collection reports including debtor details, debt particulars, business area, amount collected, amount outstanding, commission charged, and account status; describe types of standard reporting, frequency, detail level, and data provided"
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 34>",
-     "ref": "3.18",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Describe your company's ability to provide to SGI audit reports of collection activities; include types of audit reports, process for auditing and analyzing activity and correspondence, and whether you store recorded calls and duration of availability."
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 35>",
-     "ref": "3.19",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "System Integration: The Service Provider will exchange account and payment data with SGI's financial and P&C insurance systems through secure, modern, standards-based interfaces; provide a list of integrated systems, supported integration mechanisms, authentication/SSO controls, self-service capabil"
-     },
-     "kind": "instruction",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": null,
-     "comply_stale": false,
-     "where_answered": "none",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 36>",
-     "ref": "3.19.1",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "List the financial, billing, and P&C insurance systems the solution has integrated with in production (name, vendor, integration method), including any experience with Guidewire BillingCenter and Oracle PeopleSoft Financials."
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": null,
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 37>",
-     "ref": "3.19.2",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Specify supported integration mechanisms (e.g., REST/SOAP API, SFTP, webhook); include file formats, data schemas, and maximum exchange frequency."
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": null,
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 38>",
-     "ref": "3.19.3",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "State authentication and authorization protocols (e.g., OAuth 2.0, OIDC, SAML 2.0, mutual TLS); confirm SSO support (Microsoft Entra ID) and RBAC."
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": null,
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 39>",
-     "ref": "3.19.4",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Describe self-service capability for SGI staff to inquire on account status and run ad-hoc reporting (portal, API, or data extract); state data latency (real-time vs batch) for each."
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": null,
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 40>",
-     "ref": "3.19.5",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Commit to measurable service levels for integration availability, file/API processing turnaround, and error notification/remediation timelines."
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": null,
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 41>",
-     "ref": "3.19.6",
-     "section": null,
-     "requirement": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Confirm that all SGI data exchanged and stored remains within Canada; describe audit logging of SGI-initiated inquiries and data retrieval."
-     },
-     "kind": "question",
-     "prints": true,
-     "prints_by_default": true,
-     "comply": null,
-     "comply_held": null,
-     "comply_stale": false,
-     "where_answered": "question",
-     "links": [],
-     "notes": null
-    },
-    {
-     "id": "<id 42>",
      "ref": "2.01",
      "section": null,
      "requirement": {
@@ -12916,7 +12441,7 @@
      "notes": null
     },
     {
-     "id": "<id 43>",
+     "id": "<id 18>",
      "ref": "2.02",
      "section": null,
      "requirement": {
@@ -12935,7 +12460,7 @@
      "notes": null
     },
     {
-     "id": "<id 44>",
+     "id": "<id 19>",
      "ref": "2.03",
      "section": null,
      "requirement": {
@@ -12954,7 +12479,7 @@
      "notes": null
     },
     {
-     "id": "<id 45>",
+     "id": "<id 20>",
      "ref": "2.04",
      "section": null,
      "requirement": {
@@ -12973,7 +12498,7 @@
      "notes": null
     },
     {
-     "id": "<id 46>",
+     "id": "<id 21>",
      "ref": "2.05",
      "section": null,
      "requirement": {
@@ -12992,7 +12517,7 @@
      "notes": null
     },
     {
-     "id": "<id 47>",
+     "id": "<id 22>",
      "ref": "2.06",
      "section": null,
      "requirement": {
@@ -13011,7 +12536,7 @@
      "notes": null
     },
     {
-     "id": "<id 48>",
+     "id": "<id 23>",
      "ref": "2.07",
      "section": null,
      "requirement": {
@@ -13030,7 +12555,7 @@
      "notes": null
     },
     {
-     "id": "<id 49>",
+     "id": "<id 24>",
      "ref": "2.08",
      "section": null,
      "requirement": {
@@ -13049,7 +12574,7 @@
      "notes": null
     },
     {
-     "id": "<id 50>",
+     "id": "<id 25>",
      "ref": "2.09",
      "section": null,
      "requirement": {
@@ -13068,7 +12593,7 @@
      "notes": null
     },
     {
-     "id": "<id 51>",
+     "id": "<id 26>",
      "ref": "2.10",
      "section": null,
      "requirement": {
@@ -13087,13 +12612,488 @@
      "notes": null
     },
     {
-     "id": "<id 52>",
+     "id": "<id 27>",
      "ref": "2.11",
      "section": null,
      "requirement": {
       "untrusted": true,
       "source": "buyer_file",
       "text": "Provide three references satisfactory to SGI, from clients who obtained similar goods/services in the last 3 years."
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": null,
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 28>",
+     "ref": "3.01",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Ability to locate and collect on accounts referred to you by SGI and treat all outstanding accounts equally, unless specified by SGI. Based on the type of debt SGI will be assigning, outline your standard debt recovery processes, your level of performance, and the expected recovery rate. Describe ho"
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 29>",
+     "ref": "3.02",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Ability to provide support services to customers who have been contacted for debt recovery. Outline the types of customer support available (e.g. toll-free telephone, email, chat), hours of availability, support response times, and if a 'live' representative can be reached. Identify languages availa"
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 30>",
+     "ref": "3.03",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Ability to securely store electronic data on the debt collection activities performed by your company. Identify data elements stored, required from SGI, experience supporting evidence for court, data retention, storage and archiving policies, ability to store debtor contact information, and ability "
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 31>",
+     "ref": "3.04",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Ability to provide support services directly to SGI. Describe contact support process for SGI staff, whether dedicated staff exist for SGI, workload prioritization with other clients, customer satisfaction tracking, days/hours availability to SGI, and ability to respond to ad-hoc information request"
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 32>",
+     "ref": "3.05",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Ability to report all eligible debt to credit reporting agencies (e.g., Equifax, Trans Union). Outline standard process for reporting, agencies, update frequency, and delisting process."
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 33>",
+     "ref": "3.06",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Ability to respond to customers in a timely manner regarding all collection practice complaints received verbally or in writing. Describe process for handling complaints, notifying SGI, and data elements to be provided to SGI; include transfer of complaints/tickets between parties."
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 34>",
+     "ref": "3.07",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Ability to provide high-value debt recovery services in exchange for a reasonable commission rate paid by SGI. Describe approach to optimize debt recovery, commission payment expectations, circumstances for applicability, handling of debtor bankruptcies, and ability to create and review standard let"
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 35>",
+     "ref": "3.08",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Ability to consult with SGI for approval on any settlement payment arrangements with a debtor. Describe policy for settlements ranging from none to a percentage; retention of debt timeframe before deemed uncollectable."
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 36>",
+     "ref": "3.09",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Ability to remit all debt collected on a timely and frequent basis. Describe remittance processes, proposed remittance schedule, and commission invoice disputes handling."
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 37>",
+     "ref": "3.10",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Ability to invoice SGI by business area for all debt recoveries completed and remitted to SGI. Describe invoice process, data elements on invoices, ability to invoice by SGI business area, reconciliation processes, scenarios for closing a debt without payment of commission, and dishonoured payments "
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 38>",
+     "ref": "3.11",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Ability for SGI to call back debt without having to pay commission or a close-out fee. Describe situations where close-out fees apply and where they do not."
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 39>",
+     "ref": "3.12",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Ability for SGI to reduce the original debt amount, in certain circumstances, without having to pay commission on the original full debt amount. Describe circumstances in which this would not apply."
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 40>",
+     "ref": "3.13",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Describe how your company is licensed and authorized under all applicable laws to carry on business as a collection agency and will maintain all such licenses and authority during the length of the agreement with SGI. Outline licenses to do business in Canada and how you would conduct business in th"
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 41>",
+     "ref": "3.14",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Describe how your company abides by all applicable federal, provincial, and local laws, regulations, ordinances, statutes, and regulatory body decisions in all jurisdictions in which collection activities are being performed."
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 42>",
+     "ref": "3.15",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Describe how your company ensures that all collection activities are performed in a courteous and professional manner that is not detrimental to SGI's public image or reputation. This includes all techniques used to collect on accounts, all communications, and other dealings with customers and forme"
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 43>",
+     "ref": "3.16",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Describe how your company ensures that any persons performing collection activities on behalf of SGI have a satisfactory background/security check and will continue through the term of the Agreement. Include the process for ongoing updates."
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 44>",
+     "ref": "3.17",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Describe your company's ability to provide detailed and summary collection reports including debtor details, debt particulars, business area, amount collected, amount outstanding, commission charged, and account status; describe types of standard reporting, frequency, detail level, and data provided"
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 45>",
+     "ref": "3.18",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Describe your company's ability to provide to SGI audit reports of collection activities; include types of audit reports, process for auditing and analyzing activity and correspondence, and whether you store recorded calls and duration of availability."
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": "Its gate is not decided yet, so Comply cannot say Yes until it is.",
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 46>",
+     "ref": "3.19",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "System Integration: The Service Provider will exchange account and payment data with SGI's financial and P&C insurance systems through secure, modern, standards-based interfaces; provide a list of integrated systems, supported integration mechanisms, authentication/SSO controls, self-service capabil"
+     },
+     "kind": "instruction",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": null,
+     "comply_stale": false,
+     "where_answered": "none",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 47>",
+     "ref": "3.19.1",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "List the financial, billing, and P&C insurance systems the solution has integrated with in production (name, vendor, integration method), including any experience with Guidewire BillingCenter and Oracle PeopleSoft Financials."
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": null,
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 48>",
+     "ref": "3.19.2",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Specify supported integration mechanisms (e.g., REST/SOAP API, SFTP, webhook); include file formats, data schemas, and maximum exchange frequency."
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": null,
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 49>",
+     "ref": "3.19.3",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "State authentication and authorization protocols (e.g., OAuth 2.0, OIDC, SAML 2.0, mutual TLS); confirm SSO support (Microsoft Entra ID) and RBAC."
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": null,
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 50>",
+     "ref": "3.19.4",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Describe self-service capability for SGI staff to inquire on account status and run ad-hoc reporting (portal, API, or data extract); state data latency (real-time vs batch) for each."
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": null,
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 51>",
+     "ref": "3.19.5",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Commit to measurable service levels for integration availability, file/API processing turnaround, and error notification/remediation timelines."
+     },
+     "kind": "question",
+     "prints": true,
+     "prints_by_default": true,
+     "comply": null,
+     "comply_held": null,
+     "comply_stale": false,
+     "where_answered": "question",
+     "links": [],
+     "notes": null
+    },
+    {
+     "id": "<id 52>",
+     "ref": "3.19.6",
+     "section": null,
+     "requirement": {
+      "untrusted": true,
+      "source": "buyer_file",
+      "text": "Confirm that all SGI data exchanged and stored remains within Canada; describe audit logging of SGI-initiated inquiries and data retrieval."
      },
      "kind": "question",
      "prints": true,
@@ -17567,7 +17567,7 @@
         }
        },
        {
-        "line": "50 mandatory requirements still open besides the undecided gates: 3.19, 3.19.1, 3.19.2, 3.19.3, 3.19.4 and 45 more.",
+        "line": "50 mandatory requirements still open besides the undecided gates: 2.01, 2.02, 2.03, 2.04, 2.05 and 45 more.",
         "ready_now": true,
         "when": null,
         "opens": {
@@ -24433,7 +24433,7 @@
       "label": "Every mandatory requirement is met",
       "status": "not_met",
       "blocking": true,
-      "detail": "50 mandatory requirements still open besides the undecided gates: 3.19, 3.19.1, 3.19.2, 3.19.3, 3.19.4 and 45 more.",
+      "detail": "50 mandatory requirements still open besides the undecided gates: 2.01, 2.02, 2.03, 2.04, 2.05 and 45 more.",
       "confirmed": null
      },
      {
@@ -24685,356 +24685,6 @@
      },
      {
       "id": "<id 17>",
-      "ref": "3.01",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to locate and collect on accounts referred to you by SGI and treat all outstanding accounts equally, unless specified by SGI. Based on the type of debt SGI will be assigning, outline your standard debt recovery processes, your level of performance, and the expected recovery rate. Describe ho"
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F17",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 18>",
-      "ref": "3.02",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to provide support services to customers who have been contacted for debt recovery. Outline the types of customer support available (e.g. toll-free telephone, email, chat), hours of availability, support response times, and if a 'live' representative can be reached. Identify languages availa"
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F18",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 19>",
-      "ref": "3.03",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to securely store electronic data on the debt collection activities performed by your company. Identify data elements stored, required from SGI, experience supporting evidence for court, data retention, storage and archiving policies, ability to store debtor contact information, and ability "
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F19",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 20>",
-      "ref": "3.04",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to provide support services directly to SGI. Describe contact support process for SGI staff, whether dedicated staff exist for SGI, workload prioritization with other clients, customer satisfaction tracking, days/hours availability to SGI, and ability to respond to ad-hoc information request"
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F20",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 21>",
-      "ref": "3.05",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to report all eligible debt to credit reporting agencies (e.g., Equifax, Trans Union). Outline standard process for reporting, agencies, update frequency, and delisting process."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F21",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 22>",
-      "ref": "3.06",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to respond to customers in a timely manner regarding all collection practice complaints received verbally or in writing. Describe process for handling complaints, notifying SGI, and data elements to be provided to SGI; include transfer of complaints/tickets between parties."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F22",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 23>",
-      "ref": "3.07",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to provide high-value debt recovery services in exchange for a reasonable commission rate paid by SGI. Describe approach to optimize debt recovery, commission payment expectations, circumstances for applicability, handling of debtor bankruptcies, and ability to create and review standard let"
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F23",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 24>",
-      "ref": "3.08",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to consult with SGI for approval on any settlement payment arrangements with a debtor. Describe policy for settlements ranging from none to a percentage; retention of debt timeframe before deemed uncollectable."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F24",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 25>",
-      "ref": "3.09",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to remit all debt collected on a timely and frequent basis. Describe remittance processes, proposed remittance schedule, and commission invoice disputes handling."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F25",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 26>",
-      "ref": "3.10",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to invoice SGI by business area for all debt recoveries completed and remitted to SGI. Describe invoice process, data elements on invoices, ability to invoice by SGI business area, reconciliation processes, scenarios for closing a debt without payment of commission, and dishonoured payments "
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F26",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 27>",
-      "ref": "3.11",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability for SGI to call back debt without having to pay commission or a close-out fee. Describe situations where close-out fees apply and where they do not."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F27",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 28>",
-      "ref": "3.12",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability for SGI to reduce the original debt amount, in certain circumstances, without having to pay commission on the original full debt amount. Describe circumstances in which this would not apply."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F28",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 29>",
-      "ref": "3.13",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Describe how your company is licensed and authorized under all applicable laws to carry on business as a collection agency and will maintain all such licenses and authority during the length of the agreement with SGI. Outline licenses to do business in Canada and how you would conduct business in th"
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F29",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 30>",
-      "ref": "3.14",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Describe how your company abides by all applicable federal, provincial, and local laws, regulations, ordinances, statutes, and regulatory body decisions in all jurisdictions in which collection activities are being performed."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F30",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 31>",
-      "ref": "3.15",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Describe how your company ensures that all collection activities are performed in a courteous and professional manner that is not detrimental to SGI's public image or reputation. This includes all techniques used to collect on accounts, all communications, and other dealings with customers and forme"
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F31",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 32>",
-      "ref": "3.16",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Describe how your company ensures that any persons performing collection activities on behalf of SGI have a satisfactory background/security check and will continue through the term of the Agreement. Include the process for ongoing updates."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F32",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 33>",
-      "ref": "3.17",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Describe your company's ability to provide detailed and summary collection reports including debtor details, debt particulars, business area, amount collected, amount outstanding, commission charged, and account status; describe types of standard reporting, frequency, detail level, and data provided"
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F33",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 34>",
-      "ref": "3.18",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Describe your company's ability to provide to SGI audit reports of collection activities; include types of audit reports, process for auditing and analyzing activity and correspondence, and whether you store recorded calls and duration of availability."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F34",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 35>",
-      "ref": "3.19",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "System Integration: The Service Provider will exchange account and payment data with SGI's financial and P&C insurance systems through secure, modern, standards-based interfaces; provide a list of integrated systems, supported integration mechanisms, authentication/SSO controls, self-service capabil"
-      },
-      "type": "Instruction",
-      "where": "Not yet shown",
-      "limit": null,
-      "state": "open",
-      "note": "Nobody has confirmed how the response meets it"
-     },
-     {
-      "id": "<id 36>",
-      "ref": "3.19.1",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "List the financial, billing, and P&C insurance systems the solution has integrated with in production (name, vendor, integration method), including any experience with Guidewire BillingCenter and Oracle PeopleSoft Financials."
-      },
-      "type": "Question",
-      "where": "Answer 3.19.1",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 37>",
-      "ref": "3.19.2",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Specify supported integration mechanisms (e.g., REST/SOAP API, SFTP, webhook); include file formats, data schemas, and maximum exchange frequency."
-      },
-      "type": "Question",
-      "where": "Answer 3.19.2",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 38>",
-      "ref": "3.19.3",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "State authentication and authorization protocols (e.g., OAuth 2.0, OIDC, SAML 2.0, mutual TLS); confirm SSO support (Microsoft Entra ID) and RBAC."
-      },
-      "type": "Question",
-      "where": "Answer 3.19.3",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 39>",
-      "ref": "3.19.4",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Describe self-service capability for SGI staff to inquire on account status and run ad-hoc reporting (portal, API, or data extract); state data latency (real-time vs batch) for each."
-      },
-      "type": "Question",
-      "where": "Answer 3.19.4",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 40>",
-      "ref": "3.19.5",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Commit to measurable service levels for integration availability, file/API processing turnaround, and error notification/remediation timelines."
-      },
-      "type": "Question",
-      "where": "Answer 3.19.5",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 41>",
-      "ref": "3.19.6",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Confirm that all SGI data exchanged and stored remains within Canada; describe audit logging of SGI-initiated inquiries and data retrieval."
-      },
-      "type": "Question",
-      "where": "Answer 3.19.6",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 42>",
       "ref": "2.01",
       "requirement": {
        "untrusted": true,
@@ -25048,7 +24698,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 43>",
+      "id": "<id 18>",
       "ref": "2.02",
       "requirement": {
        "untrusted": true,
@@ -25062,7 +24712,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 44>",
+      "id": "<id 19>",
       "ref": "2.03",
       "requirement": {
        "untrusted": true,
@@ -25076,7 +24726,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 45>",
+      "id": "<id 20>",
       "ref": "2.04",
       "requirement": {
        "untrusted": true,
@@ -25090,7 +24740,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 46>",
+      "id": "<id 21>",
       "ref": "2.05",
       "requirement": {
        "untrusted": true,
@@ -25104,7 +24754,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 47>",
+      "id": "<id 22>",
       "ref": "2.06",
       "requirement": {
        "untrusted": true,
@@ -25118,7 +24768,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 48>",
+      "id": "<id 23>",
       "ref": "2.07",
       "requirement": {
        "untrusted": true,
@@ -25132,7 +24782,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 49>",
+      "id": "<id 24>",
       "ref": "2.08",
       "requirement": {
        "untrusted": true,
@@ -25146,7 +24796,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 50>",
+      "id": "<id 25>",
       "ref": "2.09",
       "requirement": {
        "untrusted": true,
@@ -25160,7 +24810,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 51>",
+      "id": "<id 26>",
       "ref": "2.10",
       "requirement": {
        "untrusted": true,
@@ -25174,7 +24824,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 52>",
+      "id": "<id 27>",
       "ref": "2.11",
       "requirement": {
        "untrusted": true,
@@ -25183,6 +24833,356 @@
       },
       "type": "Question",
       "where": "Appendix E, cell F52",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 28>",
+      "ref": "3.01",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to locate and collect on accounts referred to you by SGI and treat all outstanding accounts equally, unless specified by SGI. Based on the type of debt SGI will be assigning, outline your standard debt recovery processes, your level of performance, and the expected recovery rate. Describe ho"
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F17",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 29>",
+      "ref": "3.02",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to provide support services to customers who have been contacted for debt recovery. Outline the types of customer support available (e.g. toll-free telephone, email, chat), hours of availability, support response times, and if a 'live' representative can be reached. Identify languages availa"
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F18",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 30>",
+      "ref": "3.03",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to securely store electronic data on the debt collection activities performed by your company. Identify data elements stored, required from SGI, experience supporting evidence for court, data retention, storage and archiving policies, ability to store debtor contact information, and ability "
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F19",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 31>",
+      "ref": "3.04",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to provide support services directly to SGI. Describe contact support process for SGI staff, whether dedicated staff exist for SGI, workload prioritization with other clients, customer satisfaction tracking, days/hours availability to SGI, and ability to respond to ad-hoc information request"
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F20",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 32>",
+      "ref": "3.05",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to report all eligible debt to credit reporting agencies (e.g., Equifax, Trans Union). Outline standard process for reporting, agencies, update frequency, and delisting process."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F21",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 33>",
+      "ref": "3.06",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to respond to customers in a timely manner regarding all collection practice complaints received verbally or in writing. Describe process for handling complaints, notifying SGI, and data elements to be provided to SGI; include transfer of complaints/tickets between parties."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F22",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 34>",
+      "ref": "3.07",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to provide high-value debt recovery services in exchange for a reasonable commission rate paid by SGI. Describe approach to optimize debt recovery, commission payment expectations, circumstances for applicability, handling of debtor bankruptcies, and ability to create and review standard let"
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F23",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 35>",
+      "ref": "3.08",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to consult with SGI for approval on any settlement payment arrangements with a debtor. Describe policy for settlements ranging from none to a percentage; retention of debt timeframe before deemed uncollectable."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F24",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 36>",
+      "ref": "3.09",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to remit all debt collected on a timely and frequent basis. Describe remittance processes, proposed remittance schedule, and commission invoice disputes handling."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F25",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 37>",
+      "ref": "3.10",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to invoice SGI by business area for all debt recoveries completed and remitted to SGI. Describe invoice process, data elements on invoices, ability to invoice by SGI business area, reconciliation processes, scenarios for closing a debt without payment of commission, and dishonoured payments "
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F26",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 38>",
+      "ref": "3.11",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability for SGI to call back debt without having to pay commission or a close-out fee. Describe situations where close-out fees apply and where they do not."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F27",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 39>",
+      "ref": "3.12",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability for SGI to reduce the original debt amount, in certain circumstances, without having to pay commission on the original full debt amount. Describe circumstances in which this would not apply."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F28",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 40>",
+      "ref": "3.13",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Describe how your company is licensed and authorized under all applicable laws to carry on business as a collection agency and will maintain all such licenses and authority during the length of the agreement with SGI. Outline licenses to do business in Canada and how you would conduct business in th"
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F29",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 41>",
+      "ref": "3.14",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Describe how your company abides by all applicable federal, provincial, and local laws, regulations, ordinances, statutes, and regulatory body decisions in all jurisdictions in which collection activities are being performed."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F30",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 42>",
+      "ref": "3.15",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Describe how your company ensures that all collection activities are performed in a courteous and professional manner that is not detrimental to SGI's public image or reputation. This includes all techniques used to collect on accounts, all communications, and other dealings with customers and forme"
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F31",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 43>",
+      "ref": "3.16",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Describe how your company ensures that any persons performing collection activities on behalf of SGI have a satisfactory background/security check and will continue through the term of the Agreement. Include the process for ongoing updates."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F32",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 44>",
+      "ref": "3.17",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Describe your company's ability to provide detailed and summary collection reports including debtor details, debt particulars, business area, amount collected, amount outstanding, commission charged, and account status; describe types of standard reporting, frequency, detail level, and data provided"
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F33",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 45>",
+      "ref": "3.18",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Describe your company's ability to provide to SGI audit reports of collection activities; include types of audit reports, process for auditing and analyzing activity and correspondence, and whether you store recorded calls and duration of availability."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F34",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 46>",
+      "ref": "3.19",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "System Integration: The Service Provider will exchange account and payment data with SGI's financial and P&C insurance systems through secure, modern, standards-based interfaces; provide a list of integrated systems, supported integration mechanisms, authentication/SSO controls, self-service capabil"
+      },
+      "type": "Instruction",
+      "where": "Not yet shown",
+      "limit": null,
+      "state": "open",
+      "note": "Nobody has confirmed how the response meets it"
+     },
+     {
+      "id": "<id 47>",
+      "ref": "3.19.1",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "List the financial, billing, and P&C insurance systems the solution has integrated with in production (name, vendor, integration method), including any experience with Guidewire BillingCenter and Oracle PeopleSoft Financials."
+      },
+      "type": "Question",
+      "where": "Answer 3.19.1",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 48>",
+      "ref": "3.19.2",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Specify supported integration mechanisms (e.g., REST/SOAP API, SFTP, webhook); include file formats, data schemas, and maximum exchange frequency."
+      },
+      "type": "Question",
+      "where": "Answer 3.19.2",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 49>",
+      "ref": "3.19.3",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "State authentication and authorization protocols (e.g., OAuth 2.0, OIDC, SAML 2.0, mutual TLS); confirm SSO support (Microsoft Entra ID) and RBAC."
+      },
+      "type": "Question",
+      "where": "Answer 3.19.3",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 50>",
+      "ref": "3.19.4",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Describe self-service capability for SGI staff to inquire on account status and run ad-hoc reporting (portal, API, or data extract); state data latency (real-time vs batch) for each."
+      },
+      "type": "Question",
+      "where": "Answer 3.19.4",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 51>",
+      "ref": "3.19.5",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Commit to measurable service levels for integration availability, file/API processing turnaround, and error notification/remediation timelines."
+      },
+      "type": "Question",
+      "where": "Answer 3.19.5",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 52>",
+      "ref": "3.19.6",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Confirm that all SGI data exchanged and stored remains within Canada; describe audit logging of SGI-initiated inquiries and data retrieval."
+      },
+      "type": "Question",
+      "where": "Answer 3.19.6",
       "limit": null,
       "state": "open",
       "note": "Not drafted"
@@ -25868,356 +25868,6 @@
      },
      {
       "id": "<id 17>",
-      "ref": "3.01",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to locate and collect on accounts referred to you by SGI and treat all outstanding accounts equally, unless specified by SGI. Based on the type of debt SGI will be assigning, outline your standard debt recovery processes, your level of performance, and the expected recovery rate. Describe ho"
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F17",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 18>",
-      "ref": "3.02",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to provide support services to customers who have been contacted for debt recovery. Outline the types of customer support available (e.g. toll-free telephone, email, chat), hours of availability, support response times, and if a 'live' representative can be reached. Identify languages availa"
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F18",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 19>",
-      "ref": "3.03",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to securely store electronic data on the debt collection activities performed by your company. Identify data elements stored, required from SGI, experience supporting evidence for court, data retention, storage and archiving policies, ability to store debtor contact information, and ability "
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F19",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 20>",
-      "ref": "3.04",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to provide support services directly to SGI. Describe contact support process for SGI staff, whether dedicated staff exist for SGI, workload prioritization with other clients, customer satisfaction tracking, days/hours availability to SGI, and ability to respond to ad-hoc information request"
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F20",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 21>",
-      "ref": "3.05",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to report all eligible debt to credit reporting agencies (e.g., Equifax, Trans Union). Outline standard process for reporting, agencies, update frequency, and delisting process."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F21",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 22>",
-      "ref": "3.06",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to respond to customers in a timely manner regarding all collection practice complaints received verbally or in writing. Describe process for handling complaints, notifying SGI, and data elements to be provided to SGI; include transfer of complaints/tickets between parties."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F22",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 23>",
-      "ref": "3.07",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to provide high-value debt recovery services in exchange for a reasonable commission rate paid by SGI. Describe approach to optimize debt recovery, commission payment expectations, circumstances for applicability, handling of debtor bankruptcies, and ability to create and review standard let"
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F23",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 24>",
-      "ref": "3.08",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to consult with SGI for approval on any settlement payment arrangements with a debtor. Describe policy for settlements ranging from none to a percentage; retention of debt timeframe before deemed uncollectable."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F24",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 25>",
-      "ref": "3.09",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to remit all debt collected on a timely and frequent basis. Describe remittance processes, proposed remittance schedule, and commission invoice disputes handling."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F25",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 26>",
-      "ref": "3.10",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability to invoice SGI by business area for all debt recoveries completed and remitted to SGI. Describe invoice process, data elements on invoices, ability to invoice by SGI business area, reconciliation processes, scenarios for closing a debt without payment of commission, and dishonoured payments "
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F26",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 27>",
-      "ref": "3.11",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability for SGI to call back debt without having to pay commission or a close-out fee. Describe situations where close-out fees apply and where they do not."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F27",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 28>",
-      "ref": "3.12",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Ability for SGI to reduce the original debt amount, in certain circumstances, without having to pay commission on the original full debt amount. Describe circumstances in which this would not apply."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F28",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 29>",
-      "ref": "3.13",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Describe how your company is licensed and authorized under all applicable laws to carry on business as a collection agency and will maintain all such licenses and authority during the length of the agreement with SGI. Outline licenses to do business in Canada and how you would conduct business in th"
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F29",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 30>",
-      "ref": "3.14",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Describe how your company abides by all applicable federal, provincial, and local laws, regulations, ordinances, statutes, and regulatory body decisions in all jurisdictions in which collection activities are being performed."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F30",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 31>",
-      "ref": "3.15",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Describe how your company ensures that all collection activities are performed in a courteous and professional manner that is not detrimental to SGI's public image or reputation. This includes all techniques used to collect on accounts, all communications, and other dealings with customers and forme"
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F31",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 32>",
-      "ref": "3.16",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Describe how your company ensures that any persons performing collection activities on behalf of SGI have a satisfactory background/security check and will continue through the term of the Agreement. Include the process for ongoing updates."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F32",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 33>",
-      "ref": "3.17",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Describe your company's ability to provide detailed and summary collection reports including debtor details, debt particulars, business area, amount collected, amount outstanding, commission charged, and account status; describe types of standard reporting, frequency, detail level, and data provided"
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F33",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 34>",
-      "ref": "3.18",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Describe your company's ability to provide to SGI audit reports of collection activities; include types of audit reports, process for auditing and analyzing activity and correspondence, and whether you store recorded calls and duration of availability."
-      },
-      "type": "Question",
-      "where": "Appendix E, cell F34",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 35>",
-      "ref": "3.19",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "System Integration: The Service Provider will exchange account and payment data with SGI's financial and P&C insurance systems through secure, modern, standards-based interfaces; provide a list of integrated systems, supported integration mechanisms, authentication/SSO controls, self-service capabil"
-      },
-      "type": "Instruction",
-      "where": "Not yet shown",
-      "limit": null,
-      "state": "open",
-      "note": "Nobody has confirmed how the response meets it"
-     },
-     {
-      "id": "<id 36>",
-      "ref": "3.19.1",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "List the financial, billing, and P&C insurance systems the solution has integrated with in production (name, vendor, integration method), including any experience with Guidewire BillingCenter and Oracle PeopleSoft Financials."
-      },
-      "type": "Question",
-      "where": "Answer 3.19.1",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 37>",
-      "ref": "3.19.2",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Specify supported integration mechanisms (e.g., REST/SOAP API, SFTP, webhook); include file formats, data schemas, and maximum exchange frequency."
-      },
-      "type": "Question",
-      "where": "Answer 3.19.2",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 38>",
-      "ref": "3.19.3",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "State authentication and authorization protocols (e.g., OAuth 2.0, OIDC, SAML 2.0, mutual TLS); confirm SSO support (Microsoft Entra ID) and RBAC."
-      },
-      "type": "Question",
-      "where": "Answer 3.19.3",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 39>",
-      "ref": "3.19.4",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Describe self-service capability for SGI staff to inquire on account status and run ad-hoc reporting (portal, API, or data extract); state data latency (real-time vs batch) for each."
-      },
-      "type": "Question",
-      "where": "Answer 3.19.4",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 40>",
-      "ref": "3.19.5",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Commit to measurable service levels for integration availability, file/API processing turnaround, and error notification/remediation timelines."
-      },
-      "type": "Question",
-      "where": "Answer 3.19.5",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 41>",
-      "ref": "3.19.6",
-      "requirement": {
-       "untrusted": true,
-       "source": "buyer_file",
-       "text": "Confirm that all SGI data exchanged and stored remains within Canada; describe audit logging of SGI-initiated inquiries and data retrieval."
-      },
-      "type": "Question",
-      "where": "Answer 3.19.6",
-      "limit": null,
-      "state": "open",
-      "note": "Not drafted"
-     },
-     {
-      "id": "<id 42>",
       "ref": "2.01",
       "requirement": {
        "untrusted": true,
@@ -26231,7 +25881,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 43>",
+      "id": "<id 18>",
       "ref": "2.02",
       "requirement": {
        "untrusted": true,
@@ -26245,7 +25895,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 44>",
+      "id": "<id 19>",
       "ref": "2.03",
       "requirement": {
        "untrusted": true,
@@ -26259,7 +25909,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 45>",
+      "id": "<id 20>",
       "ref": "2.04",
       "requirement": {
        "untrusted": true,
@@ -26273,7 +25923,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 46>",
+      "id": "<id 21>",
       "ref": "2.05",
       "requirement": {
        "untrusted": true,
@@ -26287,7 +25937,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 47>",
+      "id": "<id 22>",
       "ref": "2.06",
       "requirement": {
        "untrusted": true,
@@ -26301,7 +25951,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 48>",
+      "id": "<id 23>",
       "ref": "2.07",
       "requirement": {
        "untrusted": true,
@@ -26315,7 +25965,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 49>",
+      "id": "<id 24>",
       "ref": "2.08",
       "requirement": {
        "untrusted": true,
@@ -26329,7 +25979,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 50>",
+      "id": "<id 25>",
       "ref": "2.09",
       "requirement": {
        "untrusted": true,
@@ -26343,7 +25993,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 51>",
+      "id": "<id 26>",
       "ref": "2.10",
       "requirement": {
        "untrusted": true,
@@ -26357,7 +26007,7 @@
       "note": "Not drafted"
      },
      {
-      "id": "<id 52>",
+      "id": "<id 27>",
       "ref": "2.11",
       "requirement": {
        "untrusted": true,
@@ -26366,6 +26016,356 @@
       },
       "type": "Question",
       "where": "Appendix E, cell F52",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 28>",
+      "ref": "3.01",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to locate and collect on accounts referred to you by SGI and treat all outstanding accounts equally, unless specified by SGI. Based on the type of debt SGI will be assigning, outline your standard debt recovery processes, your level of performance, and the expected recovery rate. Describe ho"
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F17",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 29>",
+      "ref": "3.02",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to provide support services to customers who have been contacted for debt recovery. Outline the types of customer support available (e.g. toll-free telephone, email, chat), hours of availability, support response times, and if a 'live' representative can be reached. Identify languages availa"
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F18",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 30>",
+      "ref": "3.03",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to securely store electronic data on the debt collection activities performed by your company. Identify data elements stored, required from SGI, experience supporting evidence for court, data retention, storage and archiving policies, ability to store debtor contact information, and ability "
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F19",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 31>",
+      "ref": "3.04",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to provide support services directly to SGI. Describe contact support process for SGI staff, whether dedicated staff exist for SGI, workload prioritization with other clients, customer satisfaction tracking, days/hours availability to SGI, and ability to respond to ad-hoc information request"
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F20",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 32>",
+      "ref": "3.05",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to report all eligible debt to credit reporting agencies (e.g., Equifax, Trans Union). Outline standard process for reporting, agencies, update frequency, and delisting process."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F21",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 33>",
+      "ref": "3.06",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to respond to customers in a timely manner regarding all collection practice complaints received verbally or in writing. Describe process for handling complaints, notifying SGI, and data elements to be provided to SGI; include transfer of complaints/tickets between parties."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F22",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 34>",
+      "ref": "3.07",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to provide high-value debt recovery services in exchange for a reasonable commission rate paid by SGI. Describe approach to optimize debt recovery, commission payment expectations, circumstances for applicability, handling of debtor bankruptcies, and ability to create and review standard let"
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F23",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 35>",
+      "ref": "3.08",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to consult with SGI for approval on any settlement payment arrangements with a debtor. Describe policy for settlements ranging from none to a percentage; retention of debt timeframe before deemed uncollectable."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F24",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 36>",
+      "ref": "3.09",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to remit all debt collected on a timely and frequent basis. Describe remittance processes, proposed remittance schedule, and commission invoice disputes handling."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F25",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 37>",
+      "ref": "3.10",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability to invoice SGI by business area for all debt recoveries completed and remitted to SGI. Describe invoice process, data elements on invoices, ability to invoice by SGI business area, reconciliation processes, scenarios for closing a debt without payment of commission, and dishonoured payments "
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F26",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 38>",
+      "ref": "3.11",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability for SGI to call back debt without having to pay commission or a close-out fee. Describe situations where close-out fees apply and where they do not."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F27",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 39>",
+      "ref": "3.12",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Ability for SGI to reduce the original debt amount, in certain circumstances, without having to pay commission on the original full debt amount. Describe circumstances in which this would not apply."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F28",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 40>",
+      "ref": "3.13",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Describe how your company is licensed and authorized under all applicable laws to carry on business as a collection agency and will maintain all such licenses and authority during the length of the agreement with SGI. Outline licenses to do business in Canada and how you would conduct business in th"
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F29",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 41>",
+      "ref": "3.14",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Describe how your company abides by all applicable federal, provincial, and local laws, regulations, ordinances, statutes, and regulatory body decisions in all jurisdictions in which collection activities are being performed."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F30",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 42>",
+      "ref": "3.15",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Describe how your company ensures that all collection activities are performed in a courteous and professional manner that is not detrimental to SGI's public image or reputation. This includes all techniques used to collect on accounts, all communications, and other dealings with customers and forme"
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F31",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 43>",
+      "ref": "3.16",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Describe how your company ensures that any persons performing collection activities on behalf of SGI have a satisfactory background/security check and will continue through the term of the Agreement. Include the process for ongoing updates."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F32",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 44>",
+      "ref": "3.17",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Describe your company's ability to provide detailed and summary collection reports including debtor details, debt particulars, business area, amount collected, amount outstanding, commission charged, and account status; describe types of standard reporting, frequency, detail level, and data provided"
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F33",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 45>",
+      "ref": "3.18",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Describe your company's ability to provide to SGI audit reports of collection activities; include types of audit reports, process for auditing and analyzing activity and correspondence, and whether you store recorded calls and duration of availability."
+      },
+      "type": "Question",
+      "where": "Appendix E, cell F34",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 46>",
+      "ref": "3.19",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "System Integration: The Service Provider will exchange account and payment data with SGI's financial and P&C insurance systems through secure, modern, standards-based interfaces; provide a list of integrated systems, supported integration mechanisms, authentication/SSO controls, self-service capabil"
+      },
+      "type": "Instruction",
+      "where": "Not yet shown",
+      "limit": null,
+      "state": "open",
+      "note": "Nobody has confirmed how the response meets it"
+     },
+     {
+      "id": "<id 47>",
+      "ref": "3.19.1",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "List the financial, billing, and P&C insurance systems the solution has integrated with in production (name, vendor, integration method), including any experience with Guidewire BillingCenter and Oracle PeopleSoft Financials."
+      },
+      "type": "Question",
+      "where": "Answer 3.19.1",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 48>",
+      "ref": "3.19.2",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Specify supported integration mechanisms (e.g., REST/SOAP API, SFTP, webhook); include file formats, data schemas, and maximum exchange frequency."
+      },
+      "type": "Question",
+      "where": "Answer 3.19.2",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 49>",
+      "ref": "3.19.3",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "State authentication and authorization protocols (e.g., OAuth 2.0, OIDC, SAML 2.0, mutual TLS); confirm SSO support (Microsoft Entra ID) and RBAC."
+      },
+      "type": "Question",
+      "where": "Answer 3.19.3",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 50>",
+      "ref": "3.19.4",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Describe self-service capability for SGI staff to inquire on account status and run ad-hoc reporting (portal, API, or data extract); state data latency (real-time vs batch) for each."
+      },
+      "type": "Question",
+      "where": "Answer 3.19.4",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 51>",
+      "ref": "3.19.5",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Commit to measurable service levels for integration availability, file/API processing turnaround, and error notification/remediation timelines."
+      },
+      "type": "Question",
+      "where": "Answer 3.19.5",
+      "limit": null,
+      "state": "open",
+      "note": "Not drafted"
+     },
+     {
+      "id": "<id 52>",
+      "ref": "3.19.6",
+      "requirement": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Confirm that all SGI data exchanged and stored remains within Canada; describe audit logging of SGI-initiated inquiries and data retrieval."
+      },
+      "type": "Question",
+      "where": "Answer 3.19.6",
       "limit": null,
       "state": "open",
       "note": "Not drafted"
@@ -30967,7 +30967,7 @@
     {
      "id": "open_line:<id 3>:team",
      "title": "7 things to do before the send",
-     "why": "Assign someone: 82 questions have no writer. Assign someone: 31 gates have no expert. Nobody has said whether the buyer asks for any files. 50 mandatory requirements still open besides the undecided gates: 3.19, 3.19.1, 3.19.2, 3.19.3, 3.19.4 and 45 more. Nobody has said the buyer updates (addenda) were read. The submission instructions are not read yet. Final QA is not marked done.",
+     "why": "Assign someone: 82 questions have no writer. Assign someone: 31 gates have no expert. Nobody has said whether the buyer asks for any files. 50 mandatory requirements still open besides the undecided gates: 2.01, 2.02, 2.03, 2.04, 2.05 and 45 more. Nobody has said the buyer updates (addenda) were read. The submission instructions are not read yet. Final QA is not marked done.",
      "rfp_id": "<id 3>",
      "rfp": "Saskatchewan Government Insurance RFP 26-26 Collections Services",
      "stage": "Overview",
