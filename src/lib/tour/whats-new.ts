@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-12-13", place: "Requirements", text: "A row you split, add below another row or move to the top now stays where you put it, on the list, in Draft and in the Word response. Rows below it with no number can get a new # name; the message says how many.", topic: "split", ...writers },
   { date: "2026-12-12", place: "Submit › Export", text: "Undo of an outline change now does nothing when another item took that place since. Before, an answer could show twice in the Word file.", topic: "export", ...writers },
   { date: "2026-12-12", place: "Expert questions", text: "An expert answer can be recorded only on a question that was sent. Before, an answer on a draft could reach the Library as an expert's reply.", topic: "expert-questions", ...writers },
   { date: "2026-12-12", place: "Ask", text: "When you tell Signet what TSI does and ask for it in an answer, the new words now say it, marked as your word for the reviewer. You can take your words back from the answer's sources.", topic: "writer-word", ...writers },
@@ -115,7 +116,6 @@ export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-18", place: "Answers", text: "First drafts now open with a lead-in sentence, keep headings for long answers only, and leave a blank for a price or for which services you propose, for a person to fill.", topic: "draft", ...writers },
   { date: "2026-11-18", place: "Facts", text: "Facts from TSI's sent bids now wait as questions for each department, under Show › Questions from sent bids. Add one as a fact with the value you vouch for, or close it, with Undo.", topic: "facts", ...writers },
   { date: "2026-11-18", place: "Answers", text: "Words you add to an answer through Ask no longer go to an expert by themselves. They stay marked as your words with no source, and Approve clean leaves the answer for you to read and approve.", topic: "add-words", ...writers },
-  { date: "2026-11-18", place: "Requirements", text: "A row you split, add below another row or move to the top now stays where you put it, on the list, in Draft and in the Word response. Rows below it with no number can get a new # name; the message says how many.", topic: "split", ...writers },
   { date: "2026-11-18", place: "Send", text: "In Lite, each thing still open before the send now says who it waits on, such as \"Waiting on Neil: 3 questions.\" Questions with no writer say \"Assign someone\" and take you to Plan.", href: "/rfps", ...writers },
   { date: "2026-11-17", place: "Export", text: "Send lists fewer things: answers whose checks never read them or whose Library source changed after approval, Submission instructions read, an unread addendum and missing required files.", topic: "final-qa", ...writers },
   { date: "2026-11-17", place: "Library", text: "Facts shows each fact once, with the figure TSI uses now. An older figure it replaced no longer shows in the list.", topic: "facts", ...anyone },
