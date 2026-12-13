@@ -70,6 +70,26 @@ export function pickerRoster(db: Db): PickPerson[] {
 /** Away through `away_until`, inclusive. */
 export const isAway = (p: Pick<Contact, "away_until">, today: string) => !!p.away_until && p.away_until >= today;
 
+/** "Oct 14": a day as People shows who is away. */
+export const shortDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+/** Why an expert question cannot go to this person now, or null when it can. */
+export type NotAskable = { why: "gone" } | { why: "away"; until: string };
+
+/**
+ * D-614. The one rule for who can be asked an expert question, whether it is drafted to them or
+ * passed to them: someone on People whose sign-in, if they have one, is not turned off, and who
+ * is not away today. Experts with no sign-in answer on their link, so no sign-in is fine.
+ */
+export function notAskable(db: Db, person_id: string, now: Date = new Date()): NotAskable | null {
+  const person = db.select().from(people).where(eq(people.person_id, person_id)).get();
+  if (!person) return { why: "gone" };
+  const off = db.select({ at: accounts.turned_off_at }).from(accounts).where(eq(accounts.person_id, person_id)).get()?.at;
+  if (off) return { why: "gone" };
+  if (isAway(person, isoDay(now))) return { why: "away", until: person.away_until! };
+  return null;
+}
+
 /** One person's name and how to reach them, or null when they are not on People. */
 export function contactOf(db: Db, person_id: string): Contact | null {
   const p = db.select().from(people).where(eq(people.person_id, person_id)).get();

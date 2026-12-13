@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-12-13", place: "Expert questions", text: "A question is no longer passed to someone who is away or whose sign-in is turned off. Signet says why, so you can choose someone else.", topic: "expert-questions", ...writers },
   { date: "2026-12-13", place: "Requirements", text: "A row you split, add below another row or move to the top now stays where you put it, on the list, in Draft and in the Word response. Rows below it with no number can get a new # name; the message says how many.", topic: "split", ...writers },
   { date: "2026-12-12", place: "Submit › Export", text: "Undo of an outline change now does nothing when another item took that place since. Before, an answer could show twice in the Word file.", topic: "export", ...writers },
   { date: "2026-12-12", place: "Expert questions", text: "An expert answer can be recorded only on a question that was sent. Before, an answer on a draft could reach the Library as an expert's reply.", topic: "expert-questions", ...writers },

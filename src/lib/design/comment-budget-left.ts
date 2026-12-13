@@ -99,7 +99,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/measures": 58,
   "lib/media": 60,
   "lib/outcomes": 220,
-  "lib/people": 340, // D-614: notes on the new invariant
+  "lib/people": 347, // D-614: notes on the new invariant
   "lib/policy": 61,
   "lib/portals": 171,
   "lib/proc": 20,
@@ -107,7 +107,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/response": 229, // D-613: notes on the new invariant
   "lib/retention": 34,
   "lib/retrieve": 1048, // D-614: notes on the new invariant
-  "lib/review": 1544, // D-613: notes on the new invariant
+  "lib/review": 1547, // D-613 and D-614: notes on the new invariants
   "lib/rfp": 1427,
   "lib/settings": 41,
   "lib/shell": 842,
