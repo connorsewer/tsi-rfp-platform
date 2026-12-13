@@ -1,0 +1,83 @@
+{
+ "key": "fce5975f0a767f34022f64a927ff78b6",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f1627d6df51eb41006b1243db1fd087d1b66d5ca8ad13e56d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1627d6df51eb41006b1243db1fd087d1b66d5ca8ad13e56d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f1627d6df51eb41006b1243db1fd087d1b66d5ca8ad13e56d",
+   "delta": "Riverbend County’s current support tier is **standard**. [[/rfps/⟨id:1⟩/plan]] Press the card below to change the tier under your name. The change has not been made yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f1627d6df51eb41006b1243db1fd087d1b66d5ca8ad13e56d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1627d6df51eb41006b1243db1fd087d1b66d5ca8ad13e56d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12779,
+     "noCache": 3,
+     "cacheRead": 12542,
+     "cacheWrite": 234
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12779,
+     "input_tokens_details": {
+      "cache_write_tokens": 234,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 234
+      },
+      "cached_tokens": 12542
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12846
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f1627d6df51eb41006b1243da56f487d18439b633c284dd10",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
