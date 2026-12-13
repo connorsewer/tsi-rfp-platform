@@ -217,7 +217,7 @@ export const WORDS_LEFT: Record<string, number> = {
   "src/lib/ai-gateway/judge.ts:name": 14,
   "src/lib/ai-gateway/prompts.test.ts:name": 3,
   "src/lib/ai-gateway/settings-events.test.ts:name": 10,
-  "src/lib/ai-gateway/settings.ts:date": 8,
+  "src/lib/ai-gateway/settings.ts:date": 7,
   "src/lib/ai-gateway/spend-owner.test.ts:name": 37,
   "src/lib/ai-gateway/spend-window.test.ts:name": 3,
   "src/lib/ai-gateway/spend.ts:name": 6,
