@@ -15,7 +15,7 @@ import { recordOutcome, recordReceipt } from "@/lib/export/submission";
 import { deleteRfp, deletedCrmRecordsNamed, releaseDeletedCrmRecord } from "./delete";
 import { assignRfpOwners } from "./owner";
 import { updateRfpDetails, wallInput } from "./details";
-import { applyZohoImport, placeZohoRecord, planZohoImport, readZohoExport, zohoInstant } from "./zoho-import";
+import { applyZohoImport, personMatcher, placeZohoRecord, planZohoImport, readZohoExport, zohoInstant } from "./zoho-import";
 import { trackedOnlyRfpIds } from "./crm-tracked";
 import { teamViewer } from "@/lib/today/viewer";
 import { actorId } from "@/lib/people/ids";
@@ -611,5 +611,19 @@ describe("Zoho import", () => {
       { name: "Sam Writer", live: 1, due_soon: 1, submitted_12m: 0 },
       { name: "Avery Q. Analyst", live: 0, due_soon: 0, submitted_12m: 3 },
     ]);
+  });
+});
+
+describe("personMatcher (D-614)", () => {
+  it("finds a person by name whether or not they have a sign-in, and picks nobody when two people could fit", () => {
+    const match = personMatcher([
+      { person_id: "p-ana", name: "Ana Ruiz" },
+      { person_id: "p-max", name: "Max A. Stone" },
+      { person_id: "p-max2", name: "Max B. Stone" },
+    ]);
+    expect(match("ana ruiz")).toBe("p-ana");
+    expect(match("Max A. Stone")).toBe("p-max");
+    expect(match("Max Stone")).toBeNull();
+    expect(match("Nobody Here")).toBeNull();
   });
 });

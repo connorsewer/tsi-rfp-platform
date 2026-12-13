@@ -264,6 +264,14 @@ describe("People page acts", () => {
     markRejoined(db, { person_id: shivam.person_id, actor_id: NIKKI });
     expect(coverFor(db, "pricing", { now: NOW }).owner?.name).toBe(jo.name);
   });
+
+  it("refuses to mark someone left who covers no subject area, and changes nothing (D-614)", () => {
+    const { db } = seed();
+    const r = addPerson(db, { name: "Ana Ruiz", actor_id: NIKKI });
+    const res = markLeft(db, { person_id: r.person_id!, actor_id: NIKKI }, NOW);
+    expect(res).toMatchObject({ ok: false, message: "Ana Ruiz does not cover any subject area, so there is nothing to hand over." });
+    expect(directoryView(db).people.find((p) => p.person_id === r.person_id)?.left).toBe(false);
+  });
 });
 
 describe("pickerRoster", () => {
