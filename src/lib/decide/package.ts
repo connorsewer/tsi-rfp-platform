@@ -25,23 +25,17 @@ import { actorName } from "@/lib/shell/people";
 import { packageNotes, teamNotes } from "./team-notes";
 
 /**
- * WO-decide item 1. AI-TASK-006 writes the decision package; one `judge` call
- * scores the same state on three dimensions so the weight sliders can re-rank
- * it later without another model call (plan §5d).
- *
- * The package is analysis, not a decision. Nothing here sets `decision_state`
- * and nothing here closes an RFP — `decision.ts` does that, and only with a
- * person's name on it (AGENTS.md rule 12, BR-002).
+ * WO-decide item 1. AI-TASK-006 writes the package and one `judge` call scores it so weights re-rank it without another
+ * run (plan §5d). The package is analysis: only `decision.ts` decides, with a person's name (rule 12).
  */
 
 export const ACTOR_ID = "decide.generateDecisionPackage";
 
-/** Runs from analysis; re-runs from the decision states and bump the version. */
+/** Re-runs from the decision states bump the version. */
 const RUNNABLE_STATES = span("analysis_in_progress", "work_started_decision_pending");
 
 const SCALE_LABELS = ["disqualifying", "serious doubt", "mixed", "solid", "strong"];
 
-/** One score question per dimension, on the state the model just saw. */
 function dimensionQuestions(): JudgeQuestion[] {
   const scale = { min: 1, max: 5, labels: SCALE_LABELS };
   return [
@@ -66,7 +60,7 @@ function dimensionQuestions(): JudgeQuestion[] {
   ];
 }
 
-/** The judge sees the same facts the model saw, and nothing else. */
+/** The same facts the model saw, and nothing else. */
 function judgeState(inputs: DecisionInputs): Record<string, unknown> {
   return {
     rfp_name: inputs.rfp.rfp_name,
@@ -95,7 +89,7 @@ export interface GenerateDecisionPackageResult {
   status: "ok" | "skipped";
   reason?: string;
   decision_package: DecisionPackageRow | null;
-  /** Null when the judge was unavailable. The package still stands. */
+  /** Null when the judge was unavailable; the package still stands. */
   judge_adapter: string | null;
   judge_blocked_reason: string | null;
   dimension_scores: Partial<Record<DimensionName, number>>;
@@ -122,12 +116,12 @@ export async function generateDecisionPackage(
     };
   }
 
-  // D-194: what the team said, weighed as their judgment; the words go fenced like the RFP's own.
+  // D-194
   const notes = packageNotes(teamNotes(db, rfp_id), (id) => actorName(id));
   const taskInput: TriageDecisionPackageInput = {
     package_completeness_summary: packageCompletenessSummary(inputs),
     extracted_fields_summary: fieldsSummary(inputs),
-    // D-069: what the library already answers, when the read has run.
+    // D-069
     requirements_and_gates_summary: [requirementsAndGatesSummary(inputs), coverageSummary(db, rfp_id)].filter(Boolean).join("\n\n"),
     owner_input: notes.owner_input,
     capacity_snapshot: capacitySnapshot(inputs),
@@ -155,8 +149,7 @@ export async function generateDecisionPackage(
   }
   const result = out.result;
 
-  // The judge is a second opinion on the same state. It degrades to no scores
-  // rather than blocking the package — the same shape retrieve's rerank uses.
+  // The judge degrades to no scores rather than blocking the package.
   let dimension_scores: Partial<Record<DimensionName, number>> = {};
   let judge_adapter: string | null = null;
   let judge_blocked_reason: string | null = null;
@@ -224,8 +217,7 @@ export async function generateDecisionPackage(
     },
   });
 
-  // analysis -> package ready -> pending a person's decision. Two moves, both
-  // recorded, because the board shows "ready" and "pending" differently.
+  // Two recorded moves: the board shows "ready" and "pending" differently.
   if (inputs.rfp.lifecycle_state === "analysis_in_progress") {
     transition(db, {
       rfp_id,
@@ -258,7 +250,7 @@ export async function generateDecisionPackage(
   };
 }
 
-/** What the prompt is told about the decision model. Every number is unapproved. */
+/** Every number is unapproved. */
 function decisionModelConfiguration(): string {
   const w = policy.decision.dimension_weights.value;
   return [

@@ -163,6 +163,7 @@ const SOURCES: Record<string, Source[]> = {
 
 /** Ids an act takes that no view or search returns, each with where it comes from instead. */
 const ELSEWHERE: Record<string, string> = {
+  word_id: "A writer's words are a source an answer cites (writer_word_...), named in the answer's sources on the Draft page and in get_answer (D-591).",
   keep_rfp_id: "An RFP's id from the RFP list (rfp_id); the close refuses one the header's Close form would not offer and names those it would, with their ids (D-568).",
   scope_id: "A fact value's scope is an RFP's id or a line of business, both read on Facts beside the value.",
   to: "Only a person picked with @ in the person's own message (S2d-3); a found or read id is refused.",
