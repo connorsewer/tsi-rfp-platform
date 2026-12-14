@@ -1,3 +1,4 @@
+import { jobActor } from "@/lib/actions/principal";
 import { createHash } from "node:crypto";
 import { and, asc, desc, eq } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -197,7 +198,7 @@ export function startResponseRead(db: Db, gateway: AiGateway, rfp_id: string, ac
 defineJobKind(READ_KIND, {
   run: async ({ db, gateway, job }) => {
     if (!job.rfp_id) throw new Error("No RFP.");
-    const read = await readWholeResponse(db, gateway, job.rfp_id, String((job.payload as { actor_id?: string }).actor_id ?? "system"), job.correlation_id);
+    const read = await readWholeResponse(db, gateway, job.rfp_id, jobActor(job) ?? "system", job.correlation_id);
     db.update(jobs)
       .set({ status: "succeeded", progress: 1, progress_message: read.findings.length ? `${read.findings.length} to look at` : "Nothing found", finished_at: new Date().toISOString() })
       .where(eq(jobs.job_id, job.job_id))

@@ -4109,7 +4109,7 @@ A property test of the outline walk found it: when a read gives every heading on
 ## D-609 · 2026-12-04 · A queued run never starts for a person whose account was turned off after they pressed it
 - **Why.** The invariants audit (Connor, 12-04) found that `principalForJob` (`lib/actions/principal.ts`) was written to read the starter's account again when a job runs, but nothing called it. A run that waited in line, or ran again after a restart or a passing failure, started for a person a super admin had turned off since.
 - **The rule.** When the queue claims a run (`tick` in `lib/chain/queue.ts`), it asks `jobStopped`. If the person the run's payload names (`actor_id`) has a turned-off account now, the run never starts: its row closes as failed with the refusal's words ("Nothing more was done: the person who started this cannot sign in any more. Someone who can should start it again."). Every run again goes through a claim, so a retry is checked too.
-- **What does not stop a run.** A run that names nobody, and a name with no account (a step Signet starts itself, such as `chain.reread`), still run. The queue is not where a missing account is judged, and stopping those would stop Signet's own work. `principalForJob` and `jobStopped` read the account through one function, so the two cannot disagree.
+- **What does not stop a run.** A run that names nobody, and a name with no account (a step Signet starts itself, such as `chain.reread`), still run. The queue is not where a missing account is judged, and stopping those would stop Signet's own work. `jobStopped` reads the account (D-629: `principalForJob` removed, never called).
 - **Not in this step.** A run already going when the account is turned off finishes. Stopping it would need a check inside every kind's run; the audit report lists it.
 - No migration, schema, enum or policy change. Test: `src/lib/chain/queue.test.ts` (D-609).
 
@@ -4190,3 +4190,9 @@ A property test of the outline walk found it: when a read gives every heading on
 - **Overview (X-42).** The person's own next step leads, the same act the header's chip names on the RFP's other pages; only with none does open work's next line lead.
 - **Smaller.** Draft › Proposal's Type shows "RFP" as a value when none is chosen, not a grey placeholder; "(default)" did not fit the narrow select (W-42). At phone width a page header's More is its dots alone (X-43). Files and checks keeps Signet's read in the norm line; the app never says "System", so no band of its own (E-44).
 - No migration, schema, enum or policy change. Tests: `extract/gate-cell.test.ts`, `facts/certification-company.test.ts`, `tests/e2e/header-acts.spec.ts`.
+
+## D-629 · 2026-12-14 · A job acts for the person its payload names, read in one place
+
+- **What.** `jobActor(job)` (`lib/actions/principal.ts`) is the one read of who a background job acts for: the payload's `actor_id`, or null for a job Signet started itself. The queue's stop check (`jobStopped`, D-609) and every job that records an actor (compliance placements, the whole-response read, consistency, the chain's re-read) read it, each keeping its own name for Signet's own work (`system`, `chain.reread`).
+- **Removed.** `principalForJob` and its two refusals (`job_no_actor`, `job_no_account`). Nothing called it, and its rules contradicted D-609: it refused a job that names nobody or a name with no account, which the queue deliberately runs. A job never acts with a role: the act was checked when the person pressed it, and D-609 stops the run if they are turned off since. This supersedes the `principalForJob` lines of D-609 and WO-ask.
+- Test: `src/lib/actions/principal.test.ts`.
