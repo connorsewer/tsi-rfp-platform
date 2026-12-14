@@ -5,11 +5,11 @@
  * This file is not counted, so a reason here never raises `lib/design`.
  */
 export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
-  // D-591 raised ten folders by 47 lines in all: the writer-word modules, after cutting 87.
+  // D-591 raised ten folders by 47 lines in all: the writer-word modules, after cutting 87. D-619 raised config, lib/rfp and lib/shell by 7: the team features switch.
   "app": 35,
   "app/.well-known": 1,
   "app/api": 181,
-  "app/content": 231,
+  "app/content": 240, // D-627: the From RFPs page opens one bid
   "app/feedback": 16,
   "app/help": 3,
   "app/insights": 21,
@@ -39,7 +39,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/help": 26,
   "components/insights": 178,
   "components/intake": 86,
-  "components/library": 665,
+  "components/library": 680, // D-627: the From RFPs bid list
   "components/matrix": 32,
   "components/package": 167,
   "components/people": 103,
@@ -55,7 +55,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/ui": 199,
   "components/work": 20,
   "components/write": 1197,
-  "config": 88,
+  "config": 89,
   "instrumentation-client.ts": 2,
   "instrumentation.ts": 42,
   "lib": 11,
@@ -90,12 +90,12 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/forms": 95,
   "lib/freshness": 8,
   "lib/go-no-go": 116,
-  "lib/governance": 310, // D-615: the approver note is read at call time
+  "lib/governance": 314, // D-615: approver note read at call time; D-622: which words claim a certificate
   "lib/ingest": 1408,
   "lib/insights": 277,
   "lib/intake": 428,
   "lib/keys": 45,
-  "lib/library": 2653,
+  "lib/library": 2670, // D-627: one grouping for the bid list and its cards
   "lib/log": 129,
   "lib/measures": 58,
   "lib/media": 60,
@@ -109,9 +109,9 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/retention": 34,
   "lib/retrieve": 1048, // D-614: notes on the new invariant
   "lib/review": 1547, // D-613 and D-614: notes on the new invariants
-  "lib/rfp": 1435, // D-614: notes on the new invariant
+  "lib/rfp": 1438, // D-614: notes on the new invariant
   "lib/settings": 41,
-  "lib/shell": 842,
+  "lib/shell": 845,
   "lib/text": 313,
   "lib/time": 109,
   "lib/today": 345,

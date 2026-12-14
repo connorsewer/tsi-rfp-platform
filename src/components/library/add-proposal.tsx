@@ -1,5 +1,6 @@
 "use client";
 
+import { bidHref } from "@/lib/library/inbox-bids";
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
@@ -18,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { PROPOSAL_TYPES } from "@/lib/library/upload-types";
 
 /** D-380: `lines` and `batch_ids` come back when the person said TSI approved it before it was sent. D-533: `found` says what the reader found and left out. */
-export type AddProposalResult = { ok: boolean; message: string; found?: string; lines?: string[]; batch_ids?: string[]; held?: Held[] };
+export type AddProposalResult = { ok: boolean; message: string; found?: string; lines?: string[]; batch_ids?: string[]; held?: Held[]; bid_key?: string };
 type Held = { id: string; title: string; why: string };
 const HELD_SHOWN = 5;
 type AddProposal = (fd: FormData) => Promise<AddProposalResult>;
@@ -55,6 +56,7 @@ export function AddProposal({
   const [sentOn, setSentOn] = useState(initial?.sent_on ?? "");
   const [approved, setApproved] = useState(false);
   const [found, setFound] = useState<string | null>(null);
+  const [bidKey, setBidKey] = useState<string | null>(null);
   const [lines, setLines] = useState<string[]>([]);
   const [batches, setBatches] = useState<string[]>([]);
   const [held, setHeld] = useState<Held[]>([]);
@@ -72,6 +74,7 @@ export function AddProposal({
     setSentOn(initial?.sent_on ?? "");
     setApproved(false);
     setFound(null);
+    setBidKey(null);
     setLines([]);
     setBatches([]);
     setHeld([]);
@@ -107,6 +110,7 @@ export function AddProposal({
       if (!r.ok) return setError(r.message);
       setDone(r.message);
       setFound(r.found ?? null);
+      setBidKey(r.bid_key ?? null);
       setLines(r.lines ?? []);
       setBatches(r.batch_ids ?? []);
       setHeld(r.held ?? []);
@@ -176,7 +180,7 @@ export function AddProposal({
               <Button type="button" variant="outline" onClick={() => close(false)}>
                 Close
               </Button>
-              <Link href="/content/inbox" onClick={() => close(false)} className={buttonVariants()}>
+              <Link href={bidKey ? bidHref(`bid:${bidKey}`) : "/content/inbox"} onClick={() => close(false)} className={buttonVariants()}>
                 Open From RFPs
               </Link>
             </DialogFooter>

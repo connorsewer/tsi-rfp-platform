@@ -59,7 +59,11 @@ export function PageHeader({
 }) {
   const rest = (secondary || more) && (
     <>
-      {more && <MoreMenu label={moreLabel} size="default" pending={morePending}>{more}</MoreMenu>}
+      {more && (
+        <MoreMenu label={moreLabel} dotsOnPhone={!!(primary || secondary)} size="default" pending={morePending}>
+          {more}
+        </MoreMenu>
+      )}
       {secondary}
     </>
   );
