@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { liteMoreViews, LITE_TABS, shownLiteTabs, shownStageIndex, shownStages, STAGES } from "@/lib/rfp/stages";
+import { NAV_PLACES } from "@/lib/shell/nav";
+import { goToEntries } from "@/lib/shell/palette-entries";
+import { isTeamPlace, isTeamView, teamPageInstead, TEAM_RFP_PAGES } from "@/lib/shell/team-features";
+import { policy } from "@/config/policy";
+
+const RFP = "/rfps/r1";
+/** The team's five steps: upload, mark the structure, draft, export, upload the final. */
+const BID_PATH = ["package", "requirements", "extraction", "drafting", "drafting/document", "drafting/library", "drafting/registry", "drafting/proposal", "review/approve", "export", "exhibits"];
+
+function barHrefs(team: boolean): string[] {
+  const full = shownStages(team).flatMap((s) => s.sub.map((v) => v.path));
+  const lite = [...shownLiteTabs(team).map((t) => t.path), ...liteMoreViews({ matrix: true }, undefined, team).flatMap((g) => g.views.map((v) => v.path))];
+  return [...full, ...lite].map((p) => `${RFP}/${p}`);
+}
+
+const hidden = (href: string) => teamPageInstead(href.split(/[?#]/)[0], false) !== null;
+
+describe("D-619 team features switch", () => {
+  it("is off on live, approved", () => {
+    expect(policy.workspace.team_features.value).toBe(false);
+    expect(policy.workspace.team_features.status).toBe("approved");
+  });
+
+  it("off: no bar, rail or palette link opens a hidden page", () => {
+    const inBars = (href: string) => isTeamView(href.split(`${RFP}/`)[1] ?? "") || isTeamPlace(href);
+    const links = [...barHrefs(false), ...NAV_PLACES.filter((p) => !isTeamPlace(p.href)).map((p) => p.href), ...goToEntries(`${RFP}/drafting`, false).map((e) => e.href)];
+    expect(links.filter((l) => hidden(l) || inBars(l))).toEqual([]);
+    expect(goToEntries("/today", false).map((e) => e.href)).not.toContain("/insights");
+  });
+
+  it("off: every bid-path page is still on both bars, and none redirects", () => {
+    const shown = new Set(barHrefs(false));
+    for (const p of BID_PATH) {
+      expect(shown.has(`${RFP}/${p}`), p).toBe(true);
+      expect(teamPageInstead(`${RFP}/${p}`, false), p).toBeNull();
+    }
+  });
+
+  it("off: a hidden page opens the Document, Insights opens Today, and a file under a hidden page still serves", () => {
+    for (const p of TEAM_RFP_PAGES) if (p !== "plan" && p !== "submission") expect(teamPageInstead(`${RFP}/${p}`, false)).toBe(`${RFP}/drafting/document`);
+    expect(teamPageInstead("/insights", false)).toBe("/today");
+    expect(teamPageInstead(`${RFP}/submission/matrix`, false)).toBeNull();
+    expect(teamPageInstead(`${RFP}/decision/summary/file`, false)).toBeNull();
+    expect(teamPageInstead("/insights/export", false)).toBeNull();
+  });
+
+  it("off: a bid can still be marked as sent and a form given its file, and no outside link is redirected", () => {
+    expect(teamPageInstead(`${RFP}/submission`, false)).toBeNull();
+    expect(teamPageInstead(`${RFP}/plan`, false)).toBeNull();
+    expect(teamPageInstead("/r/abc123", false)).toBeNull();
+    expect(teamPageInstead("/r/abc123/review", false)).toBeNull();
+  });
+
+  it("off: the bars drop Plan and assign, Debrief, Sign-off and Go or no-go, and the dot moves to the next stage shown", () => {
+    const stages = shownStages(false);
+    expect(stages.map((s) => s.key)).toEqual(["triage", "draft", "review", "submit"]);
+    expect(shownLiteTabs(false).map((t) => t.key)).toEqual(["start", "draft", "send"]);
+    expect(stages[shownStageIndex(stages, "plan")].key).toBe("draft");
+    expect(stages[shownStageIndex(stages, "debrief")].key).toBe("submit");
+    expect(stages.flatMap((s) => s.sub).some((v) => isTeamView(v.path))).toBe(false);
+  });
+
+  it("on: everything shows, as before", () => {
+    expect(shownStages(true)).toBe(STAGES);
+    expect(shownLiteTabs(true)).toBe(LITE_TABS);
+    expect(barHrefs(true).filter(hidden).length).toBeGreaterThan(0);
+    for (const p of TEAM_RFP_PAGES) expect(teamPageInstead(`${RFP}/${p}`, true)).toBeNull();
+    expect(teamPageInstead("/insights", true)).toBeNull();
+  });
+});
