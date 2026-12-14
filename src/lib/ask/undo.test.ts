@@ -212,6 +212,14 @@ const CASES: Record<
   { before?: (s: Setup, asAsk: Principal) => Promise<void>; input: (s: Setup) => Record<string, unknown>; changes?: number; role?: Principal["role"]; pages?: (s: Setup) => string[]; gateway?: () => ReturnType<typeof createExtractStubGateway> }
 > = {
   plan_assign_task: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" }) },
+  // D-591: another writer took back a writer's word by hand, earlier: undoing Ask's put back marks it taken back by them again, at the same time.
+  writer_word_set_standing: {
+    before: async (s) => {
+      const word = s.db.insert(S.writer_words).values({ writer_word_id: "w-1", rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, actor_id: "wren.okafor", words: "TSI reports every month.", via: "ask" }).returning().get();
+      await run(s.db, "writer_word_set_standing", { person_id: "p-wren", actor_id: "wren.okafor", role: "writer", via: "button", correlation_id: "b-1" }, { rfp_id: s.rfp_id, word_id: word.writer_word_id, taken_back: true });
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, word_id: "writer_word_w-1", taken_back: false }),
+  },
   plan_set_task_status: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.planned.task_id, status: "complete" }) },
   plan_add_task: { input: (s) => ({ rfp_id: s.rfp_id, title: "Send the questions", due: "2026-10-20" }) },
   // A due date before the start brings the start back with it, so both come back.
@@ -446,7 +454,7 @@ const CASES: Record<
   buyer_suggestion_drop: { before: async (s) => suggested(s), input: (s) => ({ rfp_id: s.rfp_id, key: "s1" }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
   addendum_answer_drop: { before: async (s) => addendumRead(s), input: (s) => ({ rfp_id: s.rfp_id, key: "a1" }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
   // The RFP header and the expert directory.
-  rfp_assign_owner: { input: (s) => ({ rfp_id: s.rfp_id, owner_id: "p-neil", lead_id: null, writer_id: "p-walt" }), pages: () => ["/rfps"] },
+  rfp_assign_owner: { input: (s) => ({ rfp_id: s.rfp_id, owner_id: "p-walt", lead_id: null, writer_id: "p-neil" }), pages: () => ["/rfps"] },
   rfp_save_details: { input: (s) => ({ rfp_id: s.rfp_id, rfp_name: "WR Berkley RFP 2027", client_short_name: "WRB", submission_deadline: "2026-11-02T17:00" }), role: "super_admin", pages: () => ["/rfps"] },
   person_set_away: { input: () => ({ person_id: "p-walt", until: "2099-01-15" }), pages: () => ["/people"] },
   directory_name_person: { input: () => ({ domain: "claims", subject: "Medical billing", line_of_business: null, role: "backup", person_id: "p-walt" }), pages: () => ["/people"] },

@@ -30,6 +30,13 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-12-14", place: "RFPs", text: "When two people on People have the same name, the CRM import no longer guesses which one it means. It leaves the field empty for you to choose, unless only one of them can sign in.", topic: "crm", ...anyone },
+  { date: "2026-12-13", place: "Plan & assign", text: "The writer of an RFP is now always someone on the writing team. Ask and the details form say so when you choose someone who does not write in Signet.", topic: "assign", ...writers },
+  { date: "2026-12-13", place: "Expert questions", text: "A question is no longer passed to someone who is away or whose sign-in is turned off. Signet says why, so you can choose someone else.", topic: "expert-questions", ...writers },
+  { date: "2026-12-13", place: "Requirements", text: "A row you split, add below another row or move to the top now stays where you put it, on the list, in Draft and in the Word response. Rows below it with no number can get a new # name; the message says how many.", topic: "split", ...writers },
+  { date: "2026-12-12", place: "Submit › Export", text: "Undo of an outline change now does nothing when another item took that place since. Before, an answer could show twice in the Word file.", topic: "export", ...writers },
+  { date: "2026-12-12", place: "Expert questions", text: "An expert answer can be recorded only on a question that was sent. Before, an answer on a draft could reach the Library as an expert's reply.", topic: "expert-questions", ...writers },
+  { date: "2026-12-12", place: "Ask", text: "When you tell Signet what TSI does and ask for it in an answer, the new words now say it, marked as your word for the reviewer. You can take your words back from the answer's sources.", topic: "writer-word", ...writers },
   { date: "2026-12-04", place: "Library", text: "A document's history now lists every change to its status: replaced by a newer copy, by a person or by the folder import, and current again.", topic: "library-review", ...writers },
   { date: "2026-12-04", place: "Outcome", text: "An outcome recorded on an RFP that TSI did not pursue is kept, and the RFP stays closed as not pursued. Before, a won or lost outcome changed it to won or lost.", topic: "close-rfp", ...writers },
   { date: "2026-12-04", place: "Draft", text: "When Undo takes back an answer's newest version, the next version takes a new number. A version number always means the same words, so a comment or a history line about version 3 never points at other words.", topic: "revise", ...writers },
