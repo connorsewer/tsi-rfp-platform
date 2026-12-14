@@ -125,8 +125,17 @@ export function grams(text: string): Set<string> {
   return out;
 }
 
-/** Share of the piece's wording found in the entry, at which the piece just repeats the entry. */
 export const SAME_SHARE = 0.8;
+
+const NUMBER_WORDS = new Set("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion".split(" "));
+const figures = (text: string) => new Set(words(text).filter((w) => /^\d/.test(w) || NUMBER_WORDS.has(w)));
+
+/** `of` repeats `within`: SAME_SHARE of its wording is there, and no figure `within` lacks, as written ("seven" is not "7"; that only offers an update to dismiss). */
+export function repeatsWording(of: string, within: string): boolean {
+  if (wordingShare(of, within) < SAME_SHARE) return false;
+  const has = figures(within);
+  return [...figures(of)].every((f) => has.has(f));
+}
 
 /** D-378. Share of `of`'s five-grams that `within` also has: 1 when every run of five words in `of` went out in `within`. */
 export function wordingShare(of: string, within: string): number {
@@ -230,9 +239,9 @@ export const sameQuestion = (entryTitle: string, question: string) => questionSh
  * D-597: a rewording counts only when the piece answers the entry's question; shared boilerplate under another
  * question is a new answer, so it is never offered as the entry's next version nor counted as sent with it.
  */
-export function matchKind(share: number, shippedOn: string, entryAsOf: string, sameQ: boolean): "same" | "newer" | "older" | "new" {
-  if (share >= SAME_SHARE) return "same";
-  if (share >= REWORD_SHARE && sameQ) return shippedOn > entryAsOf ? "newer" : "older";
+export function matchKind(share: number, shippedOn: string, entryAsOf: string, sameQ: boolean, newFigure = false): "same" | "newer" | "older" | "new" {
+  if (share >= SAME_SHARE && !newFigure) return "same";
+  if (share >= SAME_SHARE || (share >= REWORD_SHARE && sameQ)) return shippedOn > entryAsOf ? "newer" : "older";
   return "new";
 }
 
@@ -309,6 +318,7 @@ export function importShipped(
   const edits = lastAppEdits(db);
   const asOf = new Map(entries.map((e) => [e.content_item_id, trueAsOf(e, edits.get(e.content_item_id) ?? null)]));
   const titles = new Map(entries.map((e) => [e.content_item_id, e.title]));
+  const bodies = new Map(entries.map((e) => [e.content_item_id, e.body]));
   const index = new WordingIndex(entries.map((e) => ({ content_item_id: e.content_item_id, text: e.body })));
 
   const bidRfp = new Map<string, string | null>();
@@ -323,7 +333,8 @@ export function importShipped(
       const asks = (id: string) => sameQuestion(titles.get(id) ?? "", q);
       const top = index.best(p.answer);
       const best = top && top.share < SAME_SHARE && !asks(top.content_item_id) ? (index.best(p.answer, asks) ?? top) : top;
-      const kind = best ? matchKind(best.share, p.shipped_on, asOf.get(best.content_item_id) ?? "", asks(best.content_item_id)) : "new";
+      const newFigure = !!best && best.share >= SAME_SHARE && !repeatsWording(p.answer, bodies.get(best.content_item_id) ?? "");
+      const kind = best ? matchKind(best.share, p.shipped_on, asOf.get(best.content_item_id) ?? "", asks(best.content_item_id), newFigure) : "new";
       if (kind === "newer" && best) newer.add(best.content_item_id);
       report.by_match[kind]++;
       const piece_hash = sha256Hex(`${p.question}\n${p.answer}`);
