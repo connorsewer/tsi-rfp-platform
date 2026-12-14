@@ -46,6 +46,12 @@ test("at phone width More is its dots alone, so a primary and two acts keep one 
   expect(boxes[0]!.width).toBeLessThan(boxes[0]!.height * 1.5);
 });
 
+test("where More is the only act at phone width it keeps its word (D-618)", async ({ page }) => {
+  await page.goto("/content/facts");
+  await expect(page.locator("#main header").first().getByRole("button", { name: "More" }).first()).toContainText("More");
+  await expect(page.locator("#main header").first().getByText("More", { exact: true }).first()).toBeVisible();
+});
+
 test("a long title keeps three fifths of the row and the acts wrap under it", async ({ page }) => {
   await page.goto("/intake");
   const header = page.locator("#main header").first();

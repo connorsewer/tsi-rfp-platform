@@ -2,6 +2,7 @@
 
 import { Ellipsis } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 /**
@@ -15,6 +16,7 @@ export function MoreMenu({
   size = "sm",
   pending = false,
   finalFocus,
+  dotsOnPhone = false,
   children,
 }: {
   label?: React.ReactNode;
@@ -24,13 +26,15 @@ export function MoreMenu({
   pending?: boolean;
   /** Where focus goes when the menu closes; false leaves it where an item put it (an editor the item opened). */
   finalFocus?: () => boolean;
+  /** D-618: below md the trigger is its dots alone, 44 px wide on touch; its name stays "More" for a screen reader. */
+  dotsOnPhone?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" size={size} pending={pending} className="shrink-0 data-popup-open:bg-surface-hover" />}>
+      <DropdownMenuTrigger render={<Button variant="outline" size={size} pending={pending} className={cn("shrink-0 data-popup-open:bg-surface-hover", dotsOnPhone && "@max-md:pointer-coarse:min-w-11")} />}>
         {!pending && <Ellipsis aria-hidden />}
-        {label}
+        {dotsOnPhone ? <span className="@max-md:sr-only">{label}</span> : label}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-44" finalFocus={finalFocus}>
         {children}

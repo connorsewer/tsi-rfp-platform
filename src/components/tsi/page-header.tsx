@@ -60,7 +60,7 @@ export function PageHeader({
   const rest = (secondary || more) && (
     <>
       {more && (
-        <MoreMenu label={<span className="@max-md:sr-only">{moreLabel ?? "More"}</span>} size="default" pending={morePending}>
+        <MoreMenu label={moreLabel} dotsOnPhone={!!(primary || secondary)} size="default" pending={morePending}>
           {more}
         </MoreMenu>
       )}

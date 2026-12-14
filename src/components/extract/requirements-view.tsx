@@ -889,7 +889,7 @@ export function RequirementsView({
   );
   const norms = [
     ...(place !== "word" ? [{ column: "Goes in", usual: DESTINATION_WORDS[place], say: `Goes in ${placeInSentence(place)} unless the row shows a different place` }] : []),
-    ...(openQuiet ? [{ column: "Gate", usual: "Open · Not sent", say: suggests ? `Gate is open and not sent, and Signet suggests ${suggestWord}, unless the row shows more` : "Gate is open and not sent unless the row shows more" }] : suggests ? [{ column: "Gate", usual: suggestWord!, say: `Signet suggests ${suggestWord} for ${usualGate.n} of ${count(usualGate.of, "open gate")}` }] : []),
+    ...(openQuiet ? [{ column: "Gate", usual: "Open · Not sent", say: suggests ? `Gates are open and not sent, and Signet suggests ${suggestWord}, unless a row shows more` : "Gates are open and not sent unless a row shows more" }] : suggests ? [{ column: "Gate", usual: suggestWord!, say: `Signet suggests ${suggestWord} for ${usualGate.n} of ${count(usualGate.of, "open gate")}` }] : []),
   ];
 
   return (

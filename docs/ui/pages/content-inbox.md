@@ -23,7 +23,7 @@ Offer each answer the Library does not have yet, so a person adds it, updates th
 | State | What renders |
 |---|---|
 | Empty, a receipt waits | "Nothing waiting." then "<bid> has 2 approved answers that join when its receipt is recorded." (and "and 1 more bid waits the same way." when more do), and one act: "Record the receipt", to that bid's Submit page. A bid counts when its receipt is Today's next step (`receiptIsNext`: marked sent, or open past its deadline) and it has approved answers, latest due first (`approvalsAwaitingReceipt`, D-581). Closed, no-bid, withdrawn and undated bids are never named. |
-| Empty, nothing waits | "Nothing waiting." and the sentence (with a bid named, the sentence stays in Help only). No act. More holds only Compare edits, since it can fill the page (D-618). |
+| Empty, nothing waits | "Nothing waiting." and the sentence (with a bid named, the sentence stays in Help only). No act. More holds only Compare edits, since it can fill the page; it stays in More, not a button, because it is an occasional check and not the page's act, and the title row then reads the same in every state (D-618). |
 | Answers waiting | The regions above. The check-in's From RFPs pass draws this from `scripts/seed-sent-bid-shots.ts`, one invented sent bid with two approved answers, on its own fixture, never with the 50-page baseline (it adds a bid to Today, RFPs and Insights). |
 | Viewer | Sees what waits; deciding is a writer's ("Only writers … " line once). |
 | Blocked by a claim | The blocker sits under the question, above the answer; Add explains why it cannot. |
