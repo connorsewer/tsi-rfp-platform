@@ -8,7 +8,7 @@ import { atLeast } from "./how";
  *
  * Every PR that changes what a person sees adds one line at the top of `LINES` (AGENTS.md): one change a person
  * can see, not a PR title. `WHATS_NEW` sorts by date, and `.gitattributes` merges this file as a union, so two PRs
- * that each add a line never conflict. `whats-new.test.ts` holds the words and links to the plain-words rules.
+ * that each add a line never conflict; a PR rewords only its own line, since a union keeps both rewordings of one.
  */
 export interface WhatsNewLine {
   /** The day it went live, as YYYY-MM-DD (Eastern). */

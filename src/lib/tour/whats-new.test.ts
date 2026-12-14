@@ -25,24 +25,28 @@ describe("What is new (D-345)", () => {
 
   it("lets two PRs that each add a line at the top merge with no conflict", () => {
     const dir = mkdtempSync(join(tmpdir(), "whats-new-"));
-    const git = (...args: string[]) => execFileSync("git", ["-C", dir, "-c", "user.name=t", "-c", "user.email=t@t", ...args], { stdio: "pipe" });
+    const git = (...args: string[]) => execFileSync("git", ["-C", dir, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args], { stdio: "pipe" });
     const file = "src/lib/tour/whats-new.ts";
     mkdirSync(join(dir, "src/lib/tour"), { recursive: true });
     copyFileSync(".gitattributes", join(dir, ".gitattributes"));
     const write = (lines: string[]) => writeFileSync(join(dir, file), ["const LINES = [", ...lines, "];", ""].join("\n"));
-    git("init", "-q", "-b", "main");
-    write(['  { date: "2026-12-01" },']);
-    git("add", "-A");
-    git("commit", "-qm", "base");
-    git("checkout", "-qb", "one");
-    write(['  { date: "2026-12-03" },', '  { date: "2026-12-01" },']);
-    git("commit", "-qam", "one");
-    git("checkout", "-q", "main");
-    write(['  { date: "2026-12-02" },', '  { date: "2026-12-01" },']);
-    git("commit", "-qam", "two");
-    git("merge", "-q", "--no-edit", "one");
-    const merged = readFileSync(join(dir, file), "utf8");
-    rmSync(dir, { recursive: true, force: true });
+    let merged: string;
+    try {
+      git("init", "-q", "-b", "main");
+      write(['  { date: "2026-12-01" },']);
+      git("add", "-A");
+      git("commit", "-qm", "base");
+      git("checkout", "-qb", "one");
+      write(['  { date: "2026-12-03" },', '  { date: "2026-12-01" },']);
+      git("commit", "-qam", "one");
+      git("checkout", "-q", "main");
+      write(['  { date: "2026-12-02" },', '  { date: "2026-12-01" },']);
+      git("commit", "-qam", "two");
+      git("merge", "-q", "--no-edit", "one");
+      merged = readFileSync(join(dir, file), "utf8");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
     for (const d of ["2026-12-01", "2026-12-02", "2026-12-03"]) expect(merged.split(d).length - 1, d).toBe(1);
     expect(merged).not.toMatch(/^[<=>]{7}/m);
   });
