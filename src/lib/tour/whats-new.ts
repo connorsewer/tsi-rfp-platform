@@ -6,9 +6,9 @@ import { atLeast } from "./how";
  * when the team began using Signet (Connor, 30 Oct). The Help page shows it, and Ask reads it through
  * `app_help`, so both say the same thing.
  *
- * Every PR that changes what a person sees adds one line here (AGENTS.md). One line is one change a person
- * can see, not a PR title. `whats-new.test.ts` holds the words to the plain-words rules and each link to a
- * real help topic or page.
+ * Every PR that changes what a person sees adds one line at the top of `LINES` (AGENTS.md): one change a person
+ * can see, not a PR title. `WHATS_NEW` sorts by date, and `.gitattributes` merges this file as a union, so two PRs
+ * that each add a line never conflict; a PR rewords only its own line, since a union keeps both rewordings of one.
  */
 export interface WhatsNewLine {
   /** The day it went live, as YYYY-MM-DD (Eastern). */
@@ -29,7 +29,23 @@ const anyone = { who: "viewer" } as const;
 const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
-export const WHATS_NEW: WhatsNewLine[] = [
+const LINES: WhatsNewLine[] = [
+  { date: "2026-12-14", place: "Library › From RFPs", text: "Choose a proposal you added before in Add a submitted proposal, and Signet reads it again. New answers wait in From RFPs, and answers it no longer has leave. Answers someone decided stay.", topic: "library-from-rfps", ...writers },
+  { date: "2026-12-14", place: "RFPs", text: "The RFP bar is shorter. Go or no-go, Plan and assign, Buyer Q&A, expert questions, Final QA, Debrief and Insights are hidden. Nothing is deleted, and an administrator can switch them back on.", ...anyone },
+  { date: "2026-12-14", place: "Library", text: "Add a submitted proposal now reads a numbered item followed by \"TSI Response\" as its own question, and a heading before the next question no longer ends the answer above it.", topic: "library-add-proposal", ...writers },
+  { date: "2026-12-14", place: "Library › From RFPs", text: "From RFPs now lists the bids with answers to decide, one line each with its count. Choose a bid to see only its answers. Add a submitted proposal is at the top of the page, for any proposal TSI sent.", topic: "library-from-rfps", ...writers },
+  { date: "2026-12-14", place: "Library › From RFPs", text: "An answer with a claim to check now shows Add to library, not Edit to add. Check the claim first and change it with Edit if it is not true. Signet records who added it.", topic: "library-from-rfps", ...writers },
+  { date: "2026-12-14", place: "Requirements", text: "Each gate now fits on one line. A department Signet suggests shows its name with the dashed suggested tag, and the line over the list says once that gates are open and not sent.", topic: "gates", ...writers },
+  { date: "2026-12-14", place: "Library › Facts", text: "Certifications now show in one place, under TSI U.S. and TSI Canada. A set with none says No certifications yet.", topic: "facts", ...anyone },
+  { date: "2026-12-14", place: "Overview", text: "Overview now leads with the same next step as the blue chip on the RFP's other pages.", href: "/rfps", ...anyone },
+  { date: "2026-12-14", place: "Draft › Answers", text: "You can now approve an answer, or accept a change, that makes a claim our checks blocked. Signet asks you to check it first and records that you did. A Library entry also no longer needs a note to be approved.", topic: "approve", ...writers },
+  { date: "2026-12-14", place: "Library › From RFPs", text: "A sent final that changes a number in an entry, such as seven years where the entry says three, is now offered as an update of that entry. The card also shows the day the final was sent, not the day before.", topic: "library-from-rfps", ...writers },
+  { date: "2026-12-14", place: "RFPs", text: "When two people on People have the same name, the CRM import no longer guesses which one it means. It leaves the field empty for you to choose, unless only one of them can sign in.", topic: "crm", ...anyone },
+  { date: "2026-12-13", place: "Plan & assign", text: "The writer of an RFP is now always someone on the writing team. Ask and the details form say so when you choose someone who does not write in Signet.", topic: "assign", ...writers },
+  { date: "2026-12-13", place: "Expert questions", text: "A question is no longer passed to someone who is away or whose sign-in is turned off. Signet says why, so you can choose someone else.", topic: "expert-questions", ...writers },
+  { date: "2026-12-13", place: "Requirements", text: "A row you split, add below another row or move to the top now stays where you put it, on the list, in Draft and in the Word response. Rows below it with no number can get a new # name; the message says how many.", topic: "split", ...writers },
+  { date: "2026-12-12", place: "Submit › Export", text: "Undo of an outline change now does nothing when another item took that place since. Before, an answer could show twice in the Word file.", topic: "export", ...writers },
+  { date: "2026-12-12", place: "Expert questions", text: "An expert answer can be recorded only on a question that was sent. Before, an answer on a draft could reach the Library as an expert's reply.", topic: "expert-questions", ...writers },
   { date: "2026-12-12", place: "Ask", text: "When you tell Signet what TSI does and ask for it in an answer, the new words now say it, marked as your word for the reviewer. You can take your words back from the answer's sources.", topic: "writer-word", ...writers },
   { date: "2026-12-04", place: "Library", text: "A document's history now lists every change to its status: replaced by a newer copy, by a person or by the folder import, and current again.", topic: "library-review", ...writers },
   { date: "2026-12-04", place: "Outcome", text: "An outcome recorded on an RFP that TSI did not pursue is kept, and the RFP stays closed as not pursued. Before, a won or lost outcome changed it to won or lost.", topic: "close-rfp", ...writers },
@@ -292,6 +308,10 @@ export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-10-19", place: "Settings", text: "A change in Settings that reaches everyone shows a review step first.", topic: "settings", ...admins },
 ];
 
+export const byNewest = (lines: readonly WhatsNewLine[]) => [...lines].sort((a, b) => b.date.localeCompare(a.date));
+
+export const WHATS_NEW: readonly WhatsNewLine[] = byNewest(LINES);
+
 /** The lines this role sees, newest first. */
 export const whatsNewFor = (role: Role, lines: readonly WhatsNewLine[] = WHATS_NEW) => lines.filter((l) => atLeast(role, l.who));
 
@@ -299,4 +319,4 @@ export const whatsNewFor = (role: Role, lines: readonly WhatsNewLine[] = WHATS_N
 export const whatsNewHref = (l: WhatsNewLine) => (l.topic ? `/help#${l.topic}` : (l.href ?? null));
 
 /** The newest day in the list, for the dot on Help. */
-export const LATEST_NEW = WHATS_NEW.reduce((a, l) => (l.date > a ? l.date : a), "");
+export const LATEST_NEW = WHATS_NEW[0]?.date ?? "";

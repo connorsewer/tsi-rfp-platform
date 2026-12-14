@@ -8,7 +8,7 @@ import { undoBulk } from "@/app/content/bulk-actions";
 import { confirmLeave } from "@/components/tsi/unsaved-guard";
 import { useKeys } from "@/components/shell/keymap";
 import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, type BulkTrustChoice } from "@/lib/library/bulk-choices";
-import { trustNoteNeeded } from "@/lib/library/trust-decision";
+import { trustReasonAsked } from "@/lib/library/trust-decision";
 import { TrustDecisionForm, trustMissing } from "./trust-decision-form";
 
 type RecordFn = (content_item_id: string, input: { choice: string; note?: string; conditions?: string }) => Promise<{ ok: boolean; message: string; batch_id?: string }>;
@@ -17,7 +17,7 @@ type RecordFn = (content_item_id: string, input: { choice: string; note?: string
  * D-049. The decision under the entry on the review page, through the one trust
  * decision form. 1 to 6 pick, ⌘↵ records and opens the next entry. The toast offers Undo for ten seconds, which brings the entry back.
  */
-export function ReviewCard({ id, title, nextHref, actorName, record, blocking = false }: { id: string; title: string; nextHref: string | null; actorName: string; record: RecordFn; /** Approving needs a note. */ blocking?: boolean }) {
+export function ReviewCard({ id, title, nextHref, actorName, record, blocking = false }: { id: string; title: string; nextHref: string | null; actorName: string; record: RecordFn; /** Approving asks for a note. */ blocking?: boolean }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [choice, setChoice] = useState<BulkTrustChoice | null>(null);
@@ -27,9 +27,9 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
   const [pending, start] = useTransition();
   const { offer } = useUndo();
   const spec = choice ? BULK_TRUST_SPEC[choice] : null;
-  const noteNeeded = trustNoteNeeded(spec, choice, blocking);
+  const reasonAsked = trustReasonAsked(spec, choice, blocking);
 
-  const missing = trustMissing(spec, { conditions, note, noteNeeded });
+  const missing = trustMissing(spec, { conditions });
 
   useKeys(
     [
@@ -101,7 +101,7 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
         onConditions={setConditions}
         note={note}
         onNote={setNote}
-        noteNeeded={noteNeeded}
+        reasonAsked={reasonAsked}
         missing={missing}
         pending={pending}
         error={error}

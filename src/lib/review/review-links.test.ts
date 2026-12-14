@@ -91,17 +91,15 @@ describe("review links (D-018)", () => {
     expect(eventsOf(db, "review_request.recorded")).toHaveLength(0);
   });
 
-  it("refuses every approve outcome, edits included, while our checks block a claim, and still takes what's wrong (D-253)", () => {
+  it("takes an expert's approval over a blocked claim and records the claim they vouched for (D-632)", () => {
     const { db, answer, make } = seed();
     db.update(response_items).set({ governance_flags: [{ kind: "citation_check", verdict: "blocked", claim_text: "We use MFA.", detail: "No source says so." }] }).where(eq(response_items.response_item_id, answer.response_item_id)).run();
     const { token } = make();
-    expect(recordReview(db, { token, action: "approve_accurate", now: days(1) })).toMatchObject({ ok: false, message: expect.stringMatching(/blocked a claim/) });
-    expect(recordReview(db, { token, action: "approve_with_conditions", reason: "Fine if fixed.", conditions: "Drop HITRUST.", now: days(1) })).toMatchObject({ ok: false, message: expect.stringMatching(/blocked a claim/) });
-    expect(recordReview(db, { token, action: "edit_and_approve", reason: "Dropped HITRUST.", edited_text: "We use MFA everywhere.", now: days(1) })).toMatchObject({ ok: false, message: expect.stringMatching(/blocked a claim/) });
-    expect(recordReview(db, { token, action: "return_for_clarification", reason: "Which MFA?", now: days(1) }).ok).toBe(true);
+    expect(recordReview(db, { token, action: "approve_accurate", now: days(1) }).ok).toBe(true);
+    expect(eventsOf(db, "review_request.recorded").at(-1)?.metadata).toMatchObject({ action: "approve_accurate", vouched: ["We use MFA."] });
   });
 
-  it("lets a plain approve stand over a contradicted claim; only blocked claims refuse it", () => {
+  it("lets a plain approve stand over a contradicted claim, and records no vouched claim", () => {
     const { db, answer, make } = seed();
     db.update(response_items).set({ governance_flags: [{ kind: "citation_check", verdict: "red", claim_text: "We use MFA.", detail: "A source says otherwise." }] }).where(eq(response_items.response_item_id, answer.response_item_id)).run();
     const { token } = make();

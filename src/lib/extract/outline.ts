@@ -6,9 +6,9 @@ import { requirements } from "@/lib/domain/schema";
  * D-174. The RFP's own outline: headings at four levels (D-178), in the order the RFP reads, so the
  * response can be organized the way the buyer wrote it.
  *
- * Document order is `ordinal`, then the order rows were written. A heading a person inserts
- * takes the ordinal of the row above it and so lands just after that row, without renumbering
- * anything: "#70" stays "#70".
+ * Document order is `ordinal`, then the order rows were written (a last guard: each row has its own
+ * ordinal). D-429: every page reads this order, and a row a person adds or splits off takes its own
+ * ordinal right where it goes (`./place`).
  */
 
 export const HEADING_LEVELS = [1, 2, 3, 4] as const;

@@ -247,15 +247,13 @@ describe("a trust decision on Ask's always-human card (library_entry_decide_trus
     expect(entry("ci-policy").trust_status).toBe("approved_with_conditions");
   });
 
-  it("leaves the note to the run, as the page does: needed for the choice or over the checks, and the card waits", async () => {
+  it("never needs a note, as the page does: with none, over the checks too, it records \"No reason given.\" (D-632)", async () => {
     const { db, card } = setup();
     const id = await minted(db, DECIDE, { content_item_id: "ci-policy" });
-    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { choice: "approve_trusted" } })).toMatchObject({ ok: false, message: "Approve as trusted needs a note. Writers can use it as is. Say why it can be trusted." });
-    expect(card(id).decision).toBe("pending");
+    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { choice: "approve_trusted" } })).toMatchObject({ ok: true });
+    expect(card(id).decision).toBe("accepted");
     const flagged = await minted(db, DECIDE, { content_item_id: "ci-hitrust" });
-    expect(await press(db, maker, { card_id: flagged, decision: "accepted", edits: { choice: "approve_conditions", conditions: "Never in healthcare." } })).toMatchObject({ ok: false, message: expect.stringMatching(/^This entry makes a claim that is blocked/) });
-    // Nothing the person's words need here: no rationale to say where it came from.
-    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { choice: "reference_only" } })).toMatchObject({ ok: true });
+    expect(await press(db, maker, { card_id: flagged, decision: "accepted", edits: { choice: "approve_conditions", conditions: "Never in healthcare." } })).toMatchObject({ ok: true });
   });
 
   it("is stale once the entry moved after the card was made", async () => {

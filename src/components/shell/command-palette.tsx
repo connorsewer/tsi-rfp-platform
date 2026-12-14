@@ -9,6 +9,7 @@ import { KbdHint, PlatformKeys } from "@/components/tsi/kbd-hint";
 import { ACT_ICON } from "@/components/today/act-parts";
 import { openAsk, type AskOpening } from "@/components/ask/open-ask";
 import { NAV_GROUPS } from "./nav";
+import { useTeamFeatures } from "./team-features-provider";
 import type { ActKind } from "@/lib/today/acts";
 import { askRow, goToEntries, helpOffer, matchesQuery, type PaletteEntry } from "@/lib/shell/palette-entries";
 import type { PaletteResults } from "@/lib/shell/palette";
@@ -109,7 +110,8 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
     setOpen(next);
   };
 
-  const goTo = useMemo(() => goToEntries(pathname).filter((e) => matchesQuery(query, e.label, e.detail)), [pathname, query]);
+  const team = useTeamFeatures();
+  const goTo = useMemo(() => goToEntries(pathname, team).filter((e) => matchesQuery(query, e.label, e.detail)), [pathname, query, team]);
   const shownActs = acts.filter((a) => matchesQuery(query, a.label));
   // Read when the palette opens (never on the server: it starts closed).
   const recent = useMemo(() => (open ? readRecent() : []), [open]);

@@ -1,14 +1,15 @@
 /**
  * D-617. The most comment lines each folder of src may hold (tests left out). Cutting comments lowers a folder's
- * number in the same PR. A PR that must add comments raises its folder's number here, with a one-line reason
- * beside it; this never blocks a bid fix (D-545).
+ * number in the same PR. A PR that must add comments raises its folder's number here to the next multiple of ten,
+ * with a one-line reason beside it, so stacked PRs seldom edit the same line; this never blocks a bid fix (D-545).
+ * This file is not counted, so a reason here never raises `lib/design`.
  */
 export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
-  // D-591 raised ten folders by 47 lines in all: the writer-word modules, after cutting 87.
+  // D-591 raised ten folders by 47 lines in all: the writer-word modules, after cutting 87. D-619 raised config, lib/rfp and lib/shell by 7: the team features switch.
   "app": 35,
   "app/.well-known": 1,
   "app/api": 181,
-  "app/content": 231,
+  "app/content": 240, // D-627: the From RFPs page opens one bid
   "app/feedback": 16,
   "app/help": 3,
   "app/insights": 21,
@@ -24,7 +25,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "app/work": 12,
   "components/activity": 23,
   "components/agents": 15,
-  "components/ask": 573,
+  "components/ask": 574,
   "components/auth": 11,
   "components/brand": 5,
   "components/decide": 200,
@@ -38,7 +39,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/help": 26,
   "components/insights": 178,
   "components/intake": 86,
-  "components/library": 665,
+  "components/library": 690, // D-627: the From RFPs bid list; D-626: Read again in the dialog
   "components/matrix": 32,
   "components/package": 167,
   "components/people": 103,
@@ -54,14 +55,14 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/ui": 199,
   "components/work": 20,
   "components/write": 1197,
-  "config": 88,
+  "config": 89,
   "instrumentation-client.ts": 2,
   "instrumentation.ts": 42,
   "lib": 11,
   "lib/actions": 886,
   "lib/activity": 83,
   "lib/agent": 549,
-  "lib/ai-gateway": 1027,
+  "lib/ai-gateway": 1031, // D-615: notes on the new invariant
   "lib/ask": 2279,
   "lib/ask-notes": 33,
   "lib/attached": 72,
@@ -74,14 +75,14 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/crm": 324,
   "lib/decide": 275,
   "lib/deps": 19,
-  "lib/design": 187,
+  "lib/design": 184,
   "lib/domain": 1157,
   "lib/draft": 1154,
   "lib/email": 49,
   "lib/evals": 566,
   "lib/evidence": 80,
   "lib/exhibits": 274,
-  "lib/export": 2004,
+  "lib/export": 2005, // D-615: notes on the new invariant
   "lib/extract": 2841,
   "lib/facts": 740,
   "lib/feedback": 42,
@@ -89,35 +90,35 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/forms": 95,
   "lib/freshness": 8,
   "lib/go-no-go": 116,
-  "lib/governance": 300,
+  "lib/governance": 314, // D-615: approver note read at call time; D-622: which words claim a certificate
   "lib/ingest": 1408,
   "lib/insights": 277,
   "lib/intake": 428,
   "lib/keys": 45,
-  "lib/library": 2653,
+  "lib/library": 2730, // D-627: one grouping for the bid list and its cards; D-626: read an added proposal again
   "lib/log": 129,
   "lib/measures": 58,
   "lib/media": 60,
   "lib/outcomes": 220,
-  "lib/people": 334,
+  "lib/people": 349, // D-614: notes on the new invariant
   "lib/policy": 61,
   "lib/portals": 171,
   "lib/proc": 20,
   "lib/radar": 51,
-  "lib/response": 228,
+  "lib/response": 229, // D-613: notes on the new invariant
   "lib/retention": 34,
-  "lib/retrieve": 1046,
-  "lib/review": 1543,
-  "lib/rfp": 1427,
+  "lib/retrieve": 1048, // D-614: notes on the new invariant
+  "lib/review": 1547, // D-613 and D-614: notes on the new invariants
+  "lib/rfp": 1438, // D-614: notes on the new invariant
   "lib/settings": 41,
-  "lib/shell": 842,
+  "lib/shell": 845,
   "lib/text": 313,
   "lib/time": 109,
   "lib/today": 345,
   "lib/tour": 161,
   "lib/tsi": 35,
   "lib/walk": 24,
-  "lib/write": 1017,
+  "lib/write": 1018, // D-615: notes on the new invariant
   "proxy.ts": 23,
   "test": 22,
 };
