@@ -516,7 +516,7 @@ export const FACT_HOME_ACTIONS = {
     name: "fact_propose",
     title: "Propose a fact on a gate",
     describe:
-      "Proposes a new registry fact, and what holds it, on a gate TSI's evidence cannot meet yet, for a super admin to confirm on Facts.",
+      "Proposes a new registry fact, and what holds it, on a gate TSI's evidence cannot meet yet, for a writer to confirm on Facts.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -533,14 +533,14 @@ export const FACT_HOME_ACTIONS = {
       const why = proposeRefusal(db, i);
       if (why) return nope(why);
       return {
-        says: `Propose “${i.statement.trim()}” (${HOLDER_WORDS[i.holder].toLowerCase()} holds it) for a super admin to confirm on Facts`,
+        says: `Propose “${i.statement.trim()}” (${HOLDER_WORDS[i.holder].toLowerCase()} holds it) for a writer to confirm on Facts`,
         shows: { statement: i.statement.trim(), holds_it: HOLDER_WORDS[i.holder], said_by: i.said_by?.trim() || null },
         versions: { [`requirement_gates:${i.gate_id}`]: digest(db.select({ d: requirement_gates.final_disposition }).from(requirement_gates).where(eq(requirement_gates.gate_id, i.gate_id)).get()?.d ?? null) },
       };
     },
     run: (i, { db, principal }): FactHomeResult => {
       const r = proposeFact(db, principal, i);
-      return r.ok ? { ok: true, message: "Sent to a super admin to confirm on Facts. Nothing changes until they do." } : r;
+      return r.ok ? { ok: true, message: "Sent to Facts. A writer confirms it there, and you can too." } : r;
     },
   }),
   fact_request_decide: defineAction({
