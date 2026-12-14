@@ -90,7 +90,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/forms": 95,
   "lib/freshness": 8,
   "lib/go-no-go": 116,
-  "lib/governance": 301, // D-615: notes on the new invariant
+  "lib/governance": 310, // D-615: the approver note is read at call time
   "lib/ingest": 1408,
   "lib/insights": 277,
   "lib/intake": 428,
