@@ -4,7 +4,7 @@
  * beside it; this never blocks a bid fix (D-545).
  */
 export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
-  // D-591 raised ten folders by 47 lines in all: the writer-word modules, after cutting 87.
+  // D-591 raised ten folders by 47 lines in all: the writer-word modules, after cutting 87. D-619 raised config, lib/rfp and lib/shell by 7: the team features switch.
   "app": 35,
   "app/.well-known": 1,
   "app/api": 181,
@@ -54,7 +54,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/ui": 199,
   "components/work": 20,
   "components/write": 1197,
-  "config": 88,
+  "config": 89,
   "instrumentation-client.ts": 2,
   "instrumentation.ts": 42,
   "lib": 11,
@@ -108,9 +108,9 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/retention": 34,
   "lib/retrieve": 1048, // D-614: notes on the new invariant
   "lib/review": 1547, // D-613 and D-614: notes on the new invariants
-  "lib/rfp": 1435, // D-614: notes on the new invariant
+  "lib/rfp": 1438, // D-614: notes on the new invariant
   "lib/settings": 41,
-  "lib/shell": 842,
+  "lib/shell": 845,
   "lib/text": 313,
   "lib/time": 109,
   "lib/today": 345,
