@@ -56,11 +56,16 @@ flow("Requirements: Add a row under a row on a list with no headings", "After Ad
   }
 });
 
-flow("Requirements: Move a numbered row to the top", "After Move under, Top of the list, the row does not stay at the top of Requirements.", async (page) => {
+flow("Requirements: Move a numbered row to the top", "After More, Move…, Top of the list, the row does not stay at the top of Requirements.", async (page) => {
   await requirements(page);
   await page.getByRole("checkbox", { name: "Select 2.01", exact: true }).click();
-  await page.getByRole("button", { name: "Move under…" }).click();
-  await page.getByRole("menuitem", { name: "Top of the list" }).click();
+  // D-582: Move… is under the selection bar's More and opens a dialog.
+  await page.getByRole("toolbar", { name: "Change the selected requirements" }).getByRole("button", { name: "More for 1" }).click();
+  await page.getByRole("menuitem", { name: "Move…" }).click();
+  const dialog = page.getByRole("dialog", { name: /^Move / });
+  await dialog.getByRole("option", { name: "Top of the list" }).click();
+  await dialog.getByRole("button", { name: "Move", exact: true }).click();
+  await expect(dialog).toBeHidden({ timeout: 20_000 });
   // D-429: the list reads the stored order, so 2.01 stays first, also after a reload.
   for (const again of [false, true]) {
     if (again) await page.reload();
