@@ -109,6 +109,13 @@ export function shownStageIndex(stages: Stage[], key: StageKey): number {
   return next >= 0 ? next : stages.length - 1;
 }
 
+/** D-619. The stage an RFP reads as in words, by the same rule as the bar's dot. Rules use `stageOfState`. */
+export function shownStageKey(key: StageKey, team: boolean): StageKey {
+  const stages = shownStages(team);
+  return stages[shownStageIndex(stages, key)].key;
+}
+export const shownStageOf = (state: RfpLifecycleState | string | null | undefined, team: boolean): StageKey => shownStageKey(stageOfState(state), team);
+
 /** Activity sits beside the stages, not among them: it is the record, not a step. */
 export const ACTIVITY_PATH = "timeline";
 

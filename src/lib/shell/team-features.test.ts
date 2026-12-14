@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { liteMoreViews, LITE_TABS, shownLiteTabs, shownStageIndex, shownStages, STAGES } from "@/lib/rfp/stages";
+import { liteMoreViews, LITE_TABS, shownLiteTabs, shownStageIndex, shownStageOf, shownStages, stageOfState, STAGES } from "@/lib/rfp/stages";
+import { lifecycleWord, rfpIs } from "@/lib/rfp/state-words";
+import { RFP_LIFECYCLE_STATE } from "@/lib/domain/enums";
 import { NAV_PLACES } from "@/lib/shell/nav";
 import { goToEntries } from "@/lib/shell/palette-entries";
 import { isTeamPlace, isTeamView, teamPageInstead, TEAM_RFP_PAGES } from "@/lib/shell/team-features";
@@ -68,5 +70,26 @@ describe("D-619 team features switch", () => {
     expect(barHrefs(true).filter(hidden).length).toBeGreaterThan(0);
     for (const p of TEAM_RFP_PAGES) expect(teamPageInstead(`${RFP}/${p}`, true)).toBeNull();
     expect(teamPageInstead("/insights", true)).toBeNull();
+  });
+});
+
+describe("D-619 stage words agree with the shorter bar", () => {
+  const hidden = STAGES.filter((s) => !shownStages(false).some((t) => t.key === s.key)).map((s) => s.label);
+
+  it("with the switch off, every lifecycle state reads as a shown stage", () => {
+    const shown = new Set(shownStages(false).map((s) => s.key));
+    for (const s of RFP_LIFECYCLE_STATE) expect(shown, s).toContain(shownStageOf(s, false));
+  });
+
+  it("with the switch off, no stage word names a hidden stage", () => {
+    expect(hidden.length).toBeGreaterThan(0);
+    for (const s of RFP_LIFECYCLE_STATE) {
+      const words = [lifecycleWord(s, false), rfpIs(s, false)];
+      for (const h of hidden) for (const w of words) expect(w, s).not.toContain(h);
+    }
+  });
+
+  it("with the switch on, stage words are the lifecycle's own", () => {
+    for (const s of RFP_LIFECYCLE_STATE) expect(shownStageOf(s, true)).toBe(stageOfState(s));
   });
 });

@@ -8,7 +8,7 @@ import { fadeMask, useTabStrip } from "./use-tab-strip";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_PATH, currentStage, locate, OVERVIEW_PATH, shownStageIndex, shownStages, stageProgress, type StageFacts, type StageKey } from "./stages";
-import { useTeamFeatures } from "@/components/shell/team-features-provider";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { OpenCount } from "./open-work-chip";
 import { Tip } from "@/components/tsi/tip";
 

@@ -9,7 +9,7 @@ import { KbdHint, PlatformKeys } from "@/components/tsi/kbd-hint";
 import { ACT_ICON } from "@/components/today/act-parts";
 import { openAsk, type AskOpening } from "@/components/ask/open-ask";
 import { NAV_GROUPS } from "./nav";
-import { useTeamFeatures } from "./team-features-provider";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import type { ActKind } from "@/lib/today/acts";
 import { askRow, goToEntries, helpOffer, matchesQuery, type PaletteEntry } from "@/lib/shell/palette-entries";
 import type { PaletteResults } from "@/lib/shell/palette";

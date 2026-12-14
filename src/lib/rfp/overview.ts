@@ -33,7 +33,8 @@ import { crmLine } from "@/lib/rfp/crm-tracked";
 import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
 import { label } from "@/lib/rfp/labels";
 import { CLOSED_STATES, DONE_STATES } from "@/lib/rfp/lifecycle";
-import { currentStage, STAGES, stageLabel, stageOfState, type StageKey } from "@/lib/rfp/stages";
+import { currentStage, shownStageKey, STAGES, stageLabel, stageOfState, type StageKey } from "@/lib/rfp/stages";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { closedHow, labelInSentence } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
@@ -686,13 +687,13 @@ function runSentence(i: {
   }
   const started = i.starts.get(i.here) ?? rfp.created_at;
   const dayN = Math.max(1, Math.floor((startOf(i.now.toISOString()) - startOf(started)) / DAY_MS) + 1);
-  if (!i.frame.decision) return { lead: `Day ${dayN} in ${stageLabel(i.here)}.`, rest: "The plan is drawn once a pursue decision is recorded." };
+  if (!i.frame.decision) return { lead: `Day ${dayN} in ${stageLabel(shownStageKey(i.here, teamFeaturesOn()))}.`, rest: "The plan is drawn once a pursue decision is recorded." };
   if (i.pace && i.today !== null && i.total > 0) {
     const share = Math.max(0, Math.min(1, (i.today - i.pace.from) / Math.max(1, i.pace.to - i.pace.from)));
     const expected = Math.round(share * i.total);
     const gap = expected - i.done;
     const left = rfp.submission_deadline ? daysLeft(rfp.submission_deadline, i.now, rfp.submission_timezone) : null;
-    const where = `Day ${dayN} in ${stageLabel(i.here)}.`;
+    const where = `Day ${dayN} in ${stageLabel(shownStageKey(i.here, teamFeaturesOn()))}.`;
     const sent = DONE_STATES.has(rfp.lifecycle_state);
     const when = sent ? "submitted" : left === null ? "no due date yet" : left < 0 ? "due date passed" : left === 0 ? "due today" : `${count(left, "day")} to the due date`;
     const tally = `${i.done} of ${i.total} done, ${when}.`;
@@ -700,7 +701,7 @@ function runSentence(i: {
     const lead = gap > 0 ? `${count(gap, "question")} behind the plan’s pace.` : gap < 0 ? `${count(-gap, "question")} ahead of the plan’s pace.` : "On the plan’s pace.";
     return { lead, rest: `${where} ${tally}` };
   }
-  return { lead: `Day ${dayN} in ${stageLabel(i.here)}.`, rest: null };
+  return { lead: `Day ${dayN} in ${stageLabel(shownStageKey(i.here, teamFeaturesOn()))}.`, rest: null };
 }
 
 type Summary = Record<string, unknown> & { classification?: string; level?: string };
