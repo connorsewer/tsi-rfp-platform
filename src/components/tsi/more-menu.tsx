@@ -26,7 +26,6 @@ export function MoreMenu({
   pending?: boolean;
   /** Where focus goes when the menu closes; false leaves it where an item put it (an editor the item opened). */
   finalFocus?: () => boolean;
-  /** D-618: below md the trigger is its dots alone, 44 px wide on touch; its name stays "More" for a screen reader. */
   dotsOnPhone?: boolean;
   children: React.ReactNode;
 }) {
