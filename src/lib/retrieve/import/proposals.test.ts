@@ -74,6 +74,17 @@ describe("proposal pieces", () => {
     expect(pieces[1].answer).toBe("TSI uses secure EHR access.");
   });
 
+  it("D-623: in a file with no question styles, a numbered item TSI answers is a question, and the section keeps its kind", async () => {
+    const pieces = await parseProposalXml(
+      doc(p("5.2 Scope", "Heading1"), p("TSI covers all claims."), p("5.2.2. Use encoder references."), p("TSI Response. We use them."), p("Staff", "Heading2"), p("Ten coders.")),
+    );
+    expect(pieces.map((x) => [x.kind, x.question])).toEqual([
+      ["section", "5.2 Scope"],
+      ["question", "5.2.2. Use encoder references."],
+      ["section", "Staff"],
+    ]);
+  });
+
   it("drops a question with no answer", async () => {
     const pieces = await parseProposalXml(doc(p("Q1?", "TSIQuestionwithoutNumber"), p("Q2?", "TSIQuestionwithoutNumber"), p("Yes.")));
     expect(pieces.map((x) => x.question)).toEqual(["Q2?"]);

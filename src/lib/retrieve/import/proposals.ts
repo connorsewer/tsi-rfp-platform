@@ -64,12 +64,12 @@ async function* proposalPieces(children: AsyncIterable<BodyChild>, byQuestion: b
   let ordinal = 0;
   const flush = (): ProposalPiece[] => {
     if (!open) return [];
-    const kind: ProposalPieceKind = byQuestion ? "question" : "section";
+    const opened: ProposalPieceKind = byQuestion ? "question" : "section";
     const at = open.section;
     const pieces = split(open.question, open.lines)
-      .map((o) => ({ question: o.question, answer: o.lines.map((l) => (l.heading ? `\n${l.text}` : l.text)).join("\n").trim() }))
+      .map((o, i) => ({ kind: i === 0 ? opened : ("question" as const), question: o.question, answer: o.lines.map((l) => (l.heading ? `\n${l.text}` : l.text)).join("\n").trim() }))
       .filter((o) => o.answer)
-      .map((o) => ({ kind, question: o.question, section: at, answer: o.answer, ordinal: ++ordinal }));
+      .map((o) => ({ kind: o.kind, question: o.question, section: at, answer: o.answer, ordinal: ++ordinal }));
     open = null;
     return pieces;
   };
