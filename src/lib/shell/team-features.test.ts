@@ -24,8 +24,9 @@ describe("D-619 team features switch", () => {
   });
 
   it("off: no bar, rail or palette link opens a hidden page", () => {
+    const inBars = (href: string) => isTeamView(href.split(`${RFP}/`)[1] ?? "") || isTeamPlace(href);
     const links = [...barHrefs(false), ...NAV_PLACES.filter((p) => !isTeamPlace(p.href)).map((p) => p.href), ...goToEntries(`${RFP}/drafting`, false).map((e) => e.href)];
-    expect(links.filter(hidden)).toEqual([]);
+    expect(links.filter((l) => hidden(l) || inBars(l))).toEqual([]);
     expect(goToEntries("/today", false).map((e) => e.href)).not.toContain("/insights");
   });
 
@@ -38,11 +39,18 @@ describe("D-619 team features switch", () => {
   });
 
   it("off: a hidden page opens the Document, Insights opens Today, and a file under a hidden page still serves", () => {
-    for (const p of TEAM_RFP_PAGES) expect(teamPageInstead(`${RFP}/${p}`, false)).toBe(`${RFP}/drafting/document`);
+    for (const p of TEAM_RFP_PAGES) if (p !== "plan" && p !== "submission") expect(teamPageInstead(`${RFP}/${p}`, false)).toBe(`${RFP}/drafting/document`);
     expect(teamPageInstead("/insights", false)).toBe("/today");
     expect(teamPageInstead(`${RFP}/submission/matrix`, false)).toBeNull();
     expect(teamPageInstead(`${RFP}/decision/summary/file`, false)).toBeNull();
     expect(teamPageInstead("/insights/export", false)).toBeNull();
+  });
+
+  it("off: a bid can still be marked as sent and a form given its file, and no outside link is redirected", () => {
+    expect(teamPageInstead(`${RFP}/submission`, false)).toBeNull();
+    expect(teamPageInstead(`${RFP}/plan`, false)).toBeNull();
+    expect(teamPageInstead("/r/abc123", false)).toBeNull();
+    expect(teamPageInstead("/r/abc123/review", false)).toBeNull();
   });
 
   it("off: the bars drop Plan and assign, Debrief, Sign-off and Go or no-go, and the dot moves to the next stage shown", () => {

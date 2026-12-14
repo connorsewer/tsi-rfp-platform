@@ -151,6 +151,21 @@ describe("openActs", () => {
     expect(off.filter(hiddenHref)).toEqual([]);
     expect(off.length).toBe(on.filter((a) => !hiddenHref(a)).length);
   });
+  it("D-619: with the team features off, a bid can still be marked as sent", () => {
+    vi.stubEnv("TEAM_FEATURES", "off");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    const sent = seed();
+    const late = seed();
+    const drafting = (s: ReturnType<typeof seed>) => s.db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.lifecycle_state, "drafting")).get()!.rfp_id;
+    const [sentId, lateId] = [drafting(sent), drafting(late)];
+    const kinds = (s: ReturnType<typeof seed>, id: string) => openActs(s.db, teamViewer(), NOW).filter((a) => a.rfpId === id).map((a) => a.kind);
+    sent.db.update(S.rfp_opportunities).set({ lifecycle_state: "submitted" }).where(eq(S.rfp_opportunities.rfp_id, sentId)).run();
+    late.db.update(S.rfp_opportunities).set({ submission_deadline: at(-1) }).where(eq(S.rfp_opportunities.rfp_id, lateId)).run();
+    expect(kinds(sent, sentId)).toEqual(["record_receipt"]);
+    expect(kinds(late, lateId)).toEqual(["confirm_sent"]);
+  });
   it("derives every kind from current rows", () => {
     const { db } = seed();
     // renew_documents needs a library file close to its valid-through date (D-021).

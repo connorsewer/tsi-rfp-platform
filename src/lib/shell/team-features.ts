@@ -1,5 +1,7 @@
-/** D-619. The features the team does not use, hidden while `workspace.team_features` is off. Pages only: files served under them stay reachable. */
+/** D-619. The features the team does not use, hidden while `workspace.team_features` is off. Pages only: files served under them stay reachable, and so do the bid steps that still live on hidden pages (D-545). */
 export const TEAM_RFP_PAGES: ReadonlySet<string> = new Set(["decision", "decision/summary", "plan", "qa", "review", "review/final-qa", "submission", "submission/debrief"]);
+
+const BID_STEP_PAGES: ReadonlySet<string> = new Set(["plan", "submission"]);
 
 export const TEAM_PLACES: ReadonlySet<string> = new Set(["/insights"]);
 
@@ -15,5 +17,5 @@ export function teamPageInstead(pathname: string, team: boolean): string | null 
   if (team) return null;
   if (isTeamPlace(pathname)) return PLACE_INSTEAD;
   const rfp = /^\/rfps\/([^/]+)\/(.+?)\/?$/.exec(pathname);
-  return rfp && isTeamView(rfp[2]) ? `/rfps/${rfp[1]}/${RFP_INSTEAD}` : null;
+  return rfp && isTeamView(rfp[2]) && !BID_STEP_PAGES.has(rfp[2]) ? `/rfps/${rfp[1]}/${RFP_INSTEAD}` : null;
 }
