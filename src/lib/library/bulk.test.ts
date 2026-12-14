@@ -89,10 +89,10 @@ describe("bulk trust decision", () => {
     expect(ledger.map((l) => [l.content_item_id, l.actor_id, l.note]).sort()).toEqual([[a, NIKKI, "Checked with Danielle"], [b, NIKKI, "Checked with Danielle"]].sort());
   });
 
-  it("retires with a required note, and caps approvals at the policy limit", () => {
+  it("retires with or without a note (D-632), and caps approvals at the policy limit", () => {
     const { db, a, b } = seed();
-    expect(bulkTrustDecision(db, { ids: [a], choice: "archive", actor_id: NIKKI })).toMatchObject({ ok: false, message: /note/ });
-    expect(bulkTrustDecision(db, { ids: [a, b], choice: "archive", note: "Old product", actor_id: NIKKI })).toMatchObject({ ok: true, changed: 2 });
+    expect(bulkTrustDecision(db, { ids: [a], choice: "archive", actor_id: NIKKI })).toMatchObject({ ok: true, changed: 1 });
+    expect(bulkTrustDecision(db, { ids: [a, b], choice: "archive", note: "Old product", actor_id: NIKKI })).toMatchObject({ ok: true, changed: 1 });
     expect(item(db, a).trust_status).toBe("archived");
     const many = Array.from({ length: 101 }, (_, i) => `id-${i}`);
     expect(bulkTrustDecision(db, { ids: many, choice: "approve_trusted", note: "Checked", actor_id: NIKKI })).toMatchObject({ ok: false, message: /up to 100/ });

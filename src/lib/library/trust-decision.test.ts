@@ -51,9 +51,19 @@ describe("recordTrustDecisionCore", () => {
 
   it("retires an entry from its own page with a note, as bulk does", () => {
     const { db, id } = seed();
-    expect(recordTrustDecisionCore(db, { content_item_id: id, choice: "archive", actor_id: "nikki.parker" })).toMatchObject({ ok: false, message: expect.stringMatching(/^Retire needs a note/) });
     expect(recordTrustDecisionCore(db, { content_item_id: id, choice: "archive", actor_id: "nikki.parker", note: "Product retired" })).toMatchObject({ ok: true, message: "Retired", to: "archived" });
     expect(counts(db, id).item.trust_status).toBe("archived");
+  });
+
+  it.each([
+    ["return_review", "review_needed"],
+    ["reject", "rejected"],
+    ["approve_trusted", "approved_trusted"],
+    ["archive", "archived"],
+  ] as const)("records %s with no reason as \"No reason given.\" (D-545, D-632)", (choice, to) => {
+    const { db, id } = seed();
+    expect(recordTrustDecisionCore(db, { content_item_id: id, choice, actor_id: "nikki.parker", note: " " })).toMatchObject({ ok: true, to });
+    expect(counts(db, id).ledger[0].note).toBe("No reason given.");
   });
 
   it("keeps the conditions in the ledger note and the item page reads them back", () => {
@@ -68,10 +78,6 @@ describe("recordTrustDecisionCore", () => {
   it.each([
     ["an empty actor", { choice: "approve_trusted", actor_id: "  " }, /named person/],
     ["no choice", { choice: "", actor_id: "nikki.parker" }, /Choose a decision/],
-    ["return to review without a note", { choice: "return_review", actor_id: "nikki.parker", note: " " }, /needs a note/],
-    ["reject without a reason", { choice: "reject", actor_id: "nikki.parker" }, /needs a note/],
-    // Promoting to trusted always takes a reason.
-    ["approve as trusted without a reason", { choice: "approve_trusted", actor_id: "nikki.parker" }, /Approve as trusted needs a note/],
     ["conditions left empty", { choice: "approve_conditions", actor_id: "nikki.parker", note: "fine" }, /needs the conditions/],
   ])("refuses %s and writes nothing", (_name, input, message) => {
     const { db, id } = seed();

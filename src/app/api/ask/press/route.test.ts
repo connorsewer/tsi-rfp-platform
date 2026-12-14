@@ -119,12 +119,11 @@ describe("POST /api/ask/press", () => {
     expect(await (await post({ card_id: change().card_id, decision: "accepted" })).json()).not.toHaveProperty("touched");
   });
 
-  it("refuses to keep a claim TSI can't make, naming it, with its status (blocked_claim)", async () => {
+  it("keeps a claim the person accepts, though our checks block it, and records it as theirs (D-632)", async () => {
     const { card_id } = change("We use role-based access control and are HITRUST certified.");
     const r = await post({ card_id, decision: "accepted" });
-    expect(r.status).toBe(422);
-    expect(await r.json()).toMatchObject({ ok: false, code: "blocked_claim", message: expect.stringContaining("“HITRUST certified”") });
-    expect(getDb().select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, card_id)).get()!.decision).toBe("pending");
+    expect(r.status).toBe(200);
+    expect(getDb().select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, card_id)).get()!.decision).toBe("accepted");
   });
 
   it("refuses a stale card with the sentence the card already shows, and makes a fresh card in its place", async () => {
