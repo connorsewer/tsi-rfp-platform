@@ -130,7 +130,7 @@ export const SAME_SHARE = 0.8;
 const NUMBER_WORDS = new Set("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion".split(" "));
 const figures = (text: string) => new Set(words(text).filter((w) => /^\d/.test(w) || NUMBER_WORDS.has(w)));
 
-/** `of` repeats `within`: SAME_SHARE of its wording is there, and it states no figure `within` lacks ("seven years" never repeats "three years"). */
+/** `of` repeats `within`: SAME_SHARE of its wording is there, and no figure `within` lacks, as written ("seven" is not "7"; that only offers an update to dismiss). */
 export function repeatsWording(of: string, within: string): boolean {
   if (wordingShare(of, within) < SAME_SHARE) return false;
   const has = figures(within);

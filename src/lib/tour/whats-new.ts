@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
+  { date: "2026-12-14", place: "Library › From RFPs", text: "A sent final that changes a number in an entry, such as seven years where the entry says three, is now offered as an update of that entry. The card also shows the day the final was sent, not the day before.", topic: "library-from-rfps", ...writers },
   { date: "2026-12-14", place: "RFPs", text: "When two people on People have the same name, the CRM import no longer guesses which one it means. It leaves the field empty for you to choose, unless only one of them can sign in.", topic: "crm", ...anyone },
   { date: "2026-12-13", place: "Plan & assign", text: "The writer of an RFP is now always someone on the writing team. Ask and the details form say so when you choose someone who does not write in Signet.", topic: "assign", ...writers },
   { date: "2026-12-13", place: "Expert questions", text: "A question is no longer passed to someone who is away or whose sign-in is turned off. Signet says why, so you can choose someone else.", topic: "expert-questions", ...writers },
