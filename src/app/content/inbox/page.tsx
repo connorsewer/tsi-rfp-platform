@@ -1,6 +1,6 @@
 import { Inbox } from "lucide-react";
 import { InboxRead, InboxReview } from "@/components/library/inbox-review";
-import { CompareEdits, RepeatedEdits } from "@/components/library/repeated-edits";
+import { CompareEditsItem, RepeatedEdits } from "@/components/library/repeated-edits";
 import { FactEdits } from "@/components/library/fact-edits";
 import { LoopHealthCard } from "@/components/library/loop-health";
 import { OthersApprovals } from "@/components/library/others-approvals";
@@ -71,8 +71,15 @@ export default async function LibraryInboxPage() {
     <PageFrame width="full">
       <PageHeader
         title="From RFPs"
-        // D-581: nothing to download from an empty list, so More shows only beside one. Compare edits stays: it can fill the page.
-        more={lists ? <LibraryDownloadItems tab="inbox" /> : undefined}
+        // D-618: one menu; the downloads only beside a list.
+        more={
+          canWrite || lists ? (
+            <>
+              {canWrite && <CompareEditsItem again={!!swept_at} compare={compareEdits} />}
+              {lists && <LibraryDownloadItems tab="inbox" />}
+            </>
+          ) : undefined
+        }
         meta={
           [
             waiting || in_library ? (parts.length ? parts.join(" · ") : "Nothing to decide") : null,
@@ -82,7 +89,6 @@ export default async function LibraryInboxPage() {
             .filter(Boolean)
             .join(" · ") || undefined
         }
-        secondary={canWrite ? <CompareEdits again={!!swept_at} compare={compareEdits} /> : undefined}
       />
       <SentBidsToAdd bids={sent} since={LIBRARY_SEEDED_ON} acts={canWrite ? { add: addProposal, skip: skipSentBid } : null} buyers={buyers} />
       <OthersApprovals batches={batches} summaries={batches.map((b) => batchSummary(b.items))} confirm={confirmCarried} />

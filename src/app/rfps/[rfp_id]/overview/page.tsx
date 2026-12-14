@@ -45,13 +45,13 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
   const acts = await myRfpActs(rfp_id);
   const ov = rfpOverview(db, rfp_id, { frame, yours: acts });
   if (!ov) notFound();
-  // D-481 step 3: from drafting to the send, the lead is open work's next line and the list is its lines,
-  // the same words the header's chip, the RFP list and Today read.
+  // D-481, D-618: the person's own move (the header chip's act) leads; without one, from drafting to the send,
+  // open work's next line does.
   const viewer = await myViewer();
   const ids = new Set(typeof viewer === "string" ? [] : viewer.ids);
   const open = !ov.closed && listsOpenWork(frame.rfp.lifecycle_state) ? rfpOpenWork(db, rfp_id, { viewer: ids }) : null;
-  const lead = open ? openLead(open.lines, open.next, ids) : null;
-  const move = ov.closed || open ? null : yourMove(ov.next);
+  const move = ov.closed ? null : yourMove(ov.next);
+  const lead = open && !move ? openLead(open.lines, open.next, ids) : null;
   // The rest of the person's queue on this RFP is Today's: the lead counts it and links there.
   const more = move ? acts.filter((a) => a.rfpId === rfp_id && isMyMove(a) && a.id !== move.id).length : 0;
   // With no move of theirs, the RFP's next open act leads, quiet, as a link; waiting on others, that line does.
