@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
   { date: "2026-12-14", place: "Library", text: "Add a submitted proposal now reads a numbered item followed by \"TSI Response\" as its own question, and a heading before the next question no longer ends the answer above it.", topic: "library-add-proposal", ...writers },
+  { date: "2026-12-14", place: "Library › From RFPs", text: "An answer with a claim to check now shows Add to library, not Edit to add. Check the claim first and change it with Edit if it is not true. Signet records who added it.", topic: "library-from-rfps", ...writers },
   { date: "2026-12-14", place: "Requirements", text: "Each gate now fits on one line. A department Signet suggests shows its name with the dashed suggested tag, and the line over the list says once that gates are open and not sent.", topic: "gates", ...writers },
   { date: "2026-12-14", place: "Library › Facts", text: "Certifications now show in one place, under TSI U.S. and TSI Canada. A set with none says No certifications yet.", topic: "facts", ...anyone },
   { date: "2026-12-14", place: "Overview", text: "Overview now leads with the same next step as the blue chip on the RFP's other pages.", href: "/rfps", ...anyone },
