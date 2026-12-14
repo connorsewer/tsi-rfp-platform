@@ -111,11 +111,13 @@ export function CompareEditsItem({ again, compare }: { again: boolean; compare: 
     <DropdownMenuItem
       onClick={() => {
         const id = toast.loading("Comparing edits…");
-        void compare().then((r) => {
-          if (r.ok) toast(r.message, { id });
-          else toast.error(r.message, { id });
-          router.refresh();
-        });
+        void compare()
+          .then((r) => {
+            if (r.ok) toast(r.message, { id });
+            else toast.error(r.message, { id });
+            router.refresh();
+          })
+          .catch(() => toast.error("Could not compare edits. Try again.", { id }));
       }}
     >
       <GitCompare aria-hidden />
