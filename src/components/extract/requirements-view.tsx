@@ -331,12 +331,21 @@ function GroupLine({ rfpId, row, departments, zone, mark, setGroup, unsetGroup }
   );
 }
 
-/** D-584: "· Finance", "· Suggested: IT" or "· IT (archived)", after a gate's state. A suggestion never reads as a choice. */
-function GroupWord({ group, wrap = false }: { group: GroupWordsOf; /** On a phone the words wrap, so a long department name never widens the table. */ wrap?: boolean }) {
+/** D-584, D-618: a gate's department; Signet's suggestion carries the dashed tag (rule 2). */
+function GroupWords({ group, wrap = false, tag = true }: { group: GroupWordsOf; /** On a phone the words wrap, so a long department name never widens the table. */ wrap?: boolean; tag?: boolean }) {
   return (
-    <span className="flex min-w-0 items-baseline gap-1.5 text-meta">
+    <span className={cn("flex min-w-0 items-center gap-1.5 text-meta", group.state === "chosen" ? "text-foreground" : "text-muted-foreground")}>
+      <span className={wrap ? "min-w-0 whitespace-normal break-words" : "truncate"}>{group.state === "archived" ? `${group.name} (archived)` : group.name}</span>
+      {tag && group.state === "suggested" && <SuggestedTag className="shrink-0" />}
+    </span>
+  );
+}
+
+function GroupWord({ group, wrap = false }: { group: GroupWordsOf; wrap?: boolean }) {
+  return (
+    <span className="flex min-w-0 items-center gap-1.5 text-meta">
       <span aria-hidden className="text-tertiary">·</span>
-      <span className={cn(wrap ? "min-w-0 whitespace-normal break-words" : "truncate", group.state === "chosen" ? "text-foreground" : "text-muted-foreground")}>{group.state === "suggested" ? `Suggested: ${group.name}` : group.state === "archived" ? `${group.name} (archived)` : group.name}</span>
+      <GroupWords group={group} wrap={wrap} />
     </span>
   );
 }
@@ -357,17 +366,19 @@ function plainOpen(gate: NonNullable<RequirementView["gate"]>, usualClass?: stri
 }
 
 /** A settled gate carries its verdict hue. An open one is the column's normal, so it reads quiet and the suggestion carries the row. */
-export function GateCell({ gate, narrow = false, usualClass, quiet = false, group = null }: { gate: RequirementView["gate"]; narrow?: boolean; usualClass?: string; /** D-356: the norm line says "open", so a plain open gate draws blank (the word stays for a screen reader). */ quiet?: boolean; /** D-584: the gate's group, or Signet's suggestion, marked so. */ group?: GroupWordsOf | null }) {
+export function GateCell({ gate, narrow = false, usualClass, quiet = false, blank = false, group = null }: { gate: RequirementView["gate"]; narrow?: boolean; usualClass?: string; /** D-356, D-618: the norm line says "open and not sent", so a gate leaves those words out. */ quiet?: boolean; blank?: boolean; /** D-584: the gate's group, or Signet's suggestion, marked so. */ group?: GroupWordsOf | null }) {
   if (!gate) return null;
   // D-584 (Design): quiet means muted, not missing. A plain open gate in a quiet list says only its group.
   if (quiet && plainOpen(gate, usualClass))
     return group ? (
-      <span className="flex min-w-0 items-baseline">
+      <span className="flex min-w-0 items-center">
         <span className="sr-only">Open gate</span>
-        <span className={cn("truncate text-meta", group.state === "chosen" ? "text-foreground" : "text-muted-foreground")}>{group.state === "suggested" ? `Suggested: ${group.name}` : group.state === "archived" ? `${group.name} (archived)` : group.name}</span>
+        <GroupWords group={group} />
       </span>
-    ) : (
+    ) : blank ? (
       <span className="sr-only">Open gate</span>
+    ) : (
+      <span className="text-meta text-muted-foreground">Open</span>
     );
   // A suggestion a person took off is no longer a gate, so it carries no verdict chip: the words say what happened and who.
   if (gate.disposition === "not_a_gate")
@@ -390,10 +401,16 @@ export function GateCell({ gate, narrow = false, usualClass, quiet = false, grou
   if (narrow)
     return (
       <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 whitespace-normal">
-        <span className="shrink-0 text-meta text-muted-foreground">Open gate</span>
-        {group && <GroupWord group={group} wrap />}
+        {quiet && group ? (
+          <GroupWords group={group} wrap />
+        ) : (
+          <>
+            <span className="shrink-0 text-meta text-muted-foreground">Open gate</span>
+            {group && <GroupWord group={group} wrap />}
+          </>
+        )}
         {/* D-578 (Design): on a phone "Not sent" is never the part cut off; who made the gate is in the row's pane. */}
-        {notSent(gate) ? <NotSentWord /> : <GateBy gate={gate} />}
+        {notSent(gate) ? !quiet && <NotSentWord /> : <GateBy gate={gate} />}
       </span>
     );
   // The usual suggestion is said once in the count line; only a row that differs, or has an expert out, says more.
@@ -402,13 +419,23 @@ export function GateCell({ gate, narrow = false, usualClass, quiet = false, grou
   const told = asked?.cannot || !gate.made_by ? asked?.text : undefined;
   // The system's read is a suggestion, so it reads as one: the class, then the dashed "suggested" tag (DESIGN rule 2).
   const suggestion = !told && !gate.made_by && gate.classification !== usualClass ? encode("gate_classification", gate.classification).label : null;
-  // D-584: the group and Signet's read can both be there; they wrap to a second line rather than cut each other off.
-  return (
-    <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+  // D-618: under the norm line a cell leaves out "Open" and "Not sent". The department is never cut; the class wraps under it, and is the part cut.
+  const tag = !suggestion;
+  const lead = quiet ? (group ? <GroupWords group={group} tag={tag} wrap /> : <span className="text-muted-foreground">Open</span>) : (
+    <>
       <span className="text-muted-foreground">Open</span>
-      {group && <GroupWord group={group} />}
-      {/* D-578: marking and sending are separate, so an open gate says when nobody has been asked yet, at every width. */}
-      {notSent(gate) && <NotSentWord />}
+      {group && (
+        <span className="flex min-w-0 items-center gap-1.5 text-meta">
+          <span aria-hidden className="text-tertiary">·</span>
+          <GroupWords group={group} tag={tag} wrap />
+        </span>
+      )}
+    </>
+  );
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
+      {lead}
+      {notSent(gate) && !quiet && <NotSentWord />}
       {told ? (
         // D-578 (Design): an expert's "not as written" is their answer, said as quietly as "asked", never as a stop.
         <span className="flex min-w-0 items-baseline gap-1.5 text-meta text-tertiary @max-2xl:hidden">
@@ -418,11 +445,11 @@ export function GateCell({ gate, narrow = false, usualClass, quiet = false, grou
       ) : suggestion ? (
         <span className="flex min-w-0 items-center gap-1.5 self-center text-meta text-muted-foreground @max-2xl:hidden">
           <span aria-hidden className="text-tertiary">·</span>
-          <span className="truncate">{suggestion}</span>
+          <span className="min-w-0 truncate">{suggestion}</span>
           <SuggestedTag />
         </span>
       ) : (
-        <GateBy gate={gate} className="@max-2xl:hidden" dot={notSent(gate)} />
+        <GateBy gate={gate} className="@max-2xl:hidden" dot />
       )}
     </span>
   );
@@ -809,7 +836,10 @@ export function RequirementsView({
   const gateWide = data.rows.some((r) => r.gate && !plainOpen(r.gate, usualGate.classification ?? undefined));
   // D-356: where every row shown is a gate (the Gates view) and most only say "Open", the norm line says it once and those
   // cells draw blank, at every width. With other rows shown a blank would also mean "no gate", so the word stays.
-  const openQuiet = matches.length >= 3 && matches.every((r) => r.gate) && matches.filter((r) => plainOpen(r.gate!, usualGate.classification ?? undefined)).length * 2 > matches.length;
+  // D-618: wherever most gates shown are plain open; a blank cell only where every row is a gate.
+  const gatesShown = matches.filter((r) => r.gate);
+  const openQuiet = gatesShown.length >= 3 && gatesShown.filter((r) => plainOpen(r.gate!, usualGate.classification ?? undefined)).length * 2 > gatesShown.length;
+  const openBlank = openQuiet && gatesShown.length === matches.length;
   // D-391: Type, Requirement level and Answer type say the usual value on every row, in grey, so a blank cell never reads as
   // "not set" (Nikki and Joana, State of Minnesota: a row marked Informational looked unmarked). Rows that differ keep their chip.
   // D-297: most gates are Signet's suggestions, so the Gate column names a person only where one made the gate.
@@ -835,8 +865,8 @@ export function RequirementsView({
   );
   const canSend = !!(experts?.send && experts.targets);
   const look = useMemo<RowLook>(
-    () => ({ rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies: { mandatory: varies.mandatory, response: varies.response }, paged, people, departments: departments ?? NO_DEPARTMENTS, canSend, grouped: groupStart.size > 0 }),
-    [rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies.mandatory, varies.response, paged, people, departments, canSend, groupStart.size],
+    () => ({ rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies: { mandatory: varies.mandatory, response: varies.response }, paged, people, departments: departments ?? NO_DEPARTMENTS, canSend, grouped: groupStart.size > 0 }),
+    [rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies.mandatory, varies.response, paged, people, departments, canSend, groupStart.size],
   );
   const latest = useRef({ phone, picking, togglePick, pickInList, openRow, setP });
   useLayoutEffect(() => {
@@ -859,7 +889,7 @@ export function RequirementsView({
   );
   const norms = [
     ...(place !== "word" ? [{ column: "Goes in", usual: DESTINATION_WORDS[place], say: `Goes in ${placeInSentence(place)} unless the row shows a different place` }] : []),
-    ...(openQuiet ? [{ column: "Gate", usual: "Open · Not sent", say: "Gate is open and not sent unless the row shows more" }] : suggests ? [{ column: "Gate", usual: suggestWord!, say: `Signet suggests ${suggestWord} for ${usualGate.n} of ${count(usualGate.of, "open gate")}` }] : []),
+    ...(openQuiet ? [{ column: "Gate", usual: "Open · Not sent", say: suggests ? `Gates are open and not sent, and Signet suggests ${suggestWord}, unless a row shows more` : "Gates are open and not sent unless a row shows more" }] : suggests ? [{ column: "Gate", usual: suggestWord!, say: `Signet suggests ${suggestWord} for ${usualGate.n} of ${count(usualGate.of, "open gate")}` }] : []),
   ];
 
   return (
@@ -1138,6 +1168,7 @@ interface RowLook {
   phone: boolean;
   longPress: ReturnType<typeof useLongPress>;
   openQuiet: boolean;
+  openBlank: boolean;
   usualGate: { classification: string | undefined };
   usual: { kind: string | undefined; mandatory: string | undefined; response: string | undefined };
   place: ReturnType<typeof usualPlace>;
@@ -1170,7 +1201,7 @@ interface RowActs {
  * picking a row or moving the cursor draws that row again, not the whole list.
  */
 const RequirementRow = memo(function RequirementRow({ row: r, above, below, active, current, picked, field, fileLabel, look, acts }: { row: RequirementView; above: RequirementView | null; below: RequirementView | null; active: boolean; current: boolean; picked: boolean; /** Rows of one form question: the field, named first. */ field: FormField | undefined; /** D-393: the file's name where the row names it, else null. */ fileLabel: string | null; look: RowLook; acts: RowActs }) {
-  const { rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies, paged, people, departments, canSend } = look;
+  const { rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies, paged, people, departments, canSend } = look;
   // D-584: the gate's group, or Signet's suggestion, for the Gate column.
   const groupOfRow = r.gate && r.gate.disposition !== "not_a_gate" ? gateGroupWords(r, groupWordsFrom(departments), (id) => departments.find((d) => d.id === id)?.key) : null;
   // Shift on the box, between its click and its change.
@@ -1229,11 +1260,11 @@ const RequirementRow = memo(function RequirementRow({ row: r, above, below, acti
         {/* On a phone the gate reads beside the label ("1.04 · Open gate"), with the kind where it isn't the usual one.
             Between a phone and @2xl it sits under the requirement (D-297), where it has the width to say who. */}
         {/* D-356: a plain open gate in the Gates view says nothing here, not even the dot (the norm line says it). */}
-        {r.gate && openQuiet && !groupOfRow && plainOpen(r.gate, usualGate.classification ?? undefined) ? (
+        {r.gate && openBlank && !groupOfRow && plainOpen(r.gate, usualGate.classification ?? undefined) ? (
           <span className="hidden max-sm:inline max-sm:sr-only">Open gate</span>
         ) : r.gate && (
           <span className="hidden overflow-hidden font-sans max-sm:inline-flex max-sm:max-w-full max-sm:items-center max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
-            <GateCell gate={r.gate} narrow quiet={openQuiet} usualClass={usualGate.classification ?? undefined} group={groupOfRow} />
+            <GateCell gate={r.gate} narrow quiet={openQuiet} blank={openBlank} usualClass={usualGate.classification ?? undefined} group={groupOfRow} />
           </span>
         )}
         {kindColumn && r.kind !== usual.kind && r.kind !== "heading" && (
@@ -1285,7 +1316,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, above, below, acti
             <span className="contents max-sm:hidden">
               {/* Queried on the table's frame, not this column's: the gate drops under the words only when the Gate column itself is hidden. */}
               <span className="order-last hidden min-w-0 basis-full overflow-hidden @max-2xl/table:flex">
-                <GateCell gate={r.gate} narrow quiet={openQuiet} usualClass={usualGate.classification ?? undefined} group={groupOfRow} />
+                <GateCell gate={r.gate} narrow quiet={openQuiet} blank={openBlank} usualClass={usualGate.classification ?? undefined} group={groupOfRow} />
               </span>
             </span>
           )}
@@ -1334,7 +1365,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, above, below, acti
         <ExpertCell expert={OWNABLE_KINDS.includes(r.kind) && !look.grouped ? r.expert : undefined} />
       </TableCell>
       <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
-        <GateCell gate={r.gate} usualClass={usualGate.classification ?? undefined} quiet={openQuiet} group={groupOfRow} />
+        <GateCell gate={r.gate} usualClass={usualGate.classification ?? undefined} quiet={openQuiet} blank={openBlank} group={groupOfRow} />
       </TableCell>
       <TableCell stack="end" className="py-0" onClick={(e) => e.stopPropagation()}>
         <RowTick rfpId={rfpId} row={r} set={edit?.check} />

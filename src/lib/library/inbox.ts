@@ -95,6 +95,7 @@ export interface InboxCandidate {
   bid: string | null;
   requirement_id: string | null;
   label: string | null;
+  place: number | null;
   question: string;
   text: string;
   by: string | null;
@@ -217,6 +218,7 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
       bid: null,
       requirement_id: q.requirement_id,
       label: names.get(q.requirement_id)!,
+      place: q.ordinal,
       question: q.requirement_text,
       // The drafter's citation markers point at this RFP's sources; the library copy reads clean.
       // D-233: a graphic is the RFP's own exhibit, never the library's words.
@@ -254,6 +256,7 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
       bid: null,
       requirement_id: s.requirement_id,
       label: q ? names.get(q.requirement_id)! : null,
+      place: q?.ordinal ?? null,
       question: q?.requirement_text ?? s.subject,
       text: withoutFigures(s.answer_text ?? ""),
       by: name,
@@ -299,6 +302,7 @@ function shippedRewordings(db: Db, decided: Set<string>): Array<{ raw: Raw; matc
         bid: isAddedBid(s.bid_key) ? s.bid_key : null,
         requirement_id: null,
         label: s.section || null,
+        place: null,
         question: pieceQuestion(s),
         text: withoutFigures(s.answer_text),
         by: null,
@@ -342,6 +346,7 @@ function addedNewAnswers(db: Db, decided: Set<string>): Raw[] {
       bid: s.bid_key,
       requirement_id: null,
       label: s.section || null,
+      place: null,
       question: s.question,
       text: withoutFigures(s.answer_text),
       by: null,
@@ -416,7 +421,7 @@ function diffParts(from: string, to: string): DiffPart[] {
   return diffWords(from, to).map((p) => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value }));
 }
 
-const pick = ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, question, text, by, at, lob }: Raw) => ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, question, text, by, at, lob });
+const pick = ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, place, question, text, by, at, lob }: Raw) => ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, place, question, text, by, at, lob });
 
 /** One answer as the Inbox offers it: the next version of its closest entry, or a new entry. */
 function asCandidate(raw: Raw, match: InboxMatch | null, certifications: CertificationSet): InboxCandidate {
