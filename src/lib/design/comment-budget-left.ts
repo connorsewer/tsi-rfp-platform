@@ -1,7 +1,8 @@
 /**
  * D-617. The most comment lines each folder of src may hold (tests left out). Cutting comments lowers a folder's
- * number in the same PR. A PR that must add comments raises its folder's number here, with a one-line reason
- * beside it; this never blocks a bid fix (D-545).
+ * number in the same PR. A PR that must add comments raises its folder's number here to the next multiple of ten,
+ * with a one-line reason beside it, so stacked PRs seldom edit the same line; this never blocks a bid fix (D-545).
+ * This file is not counted, so a reason here never raises `lib/design`.
  */
 export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   // D-591 raised ten folders by 47 lines in all: the writer-word modules, after cutting 87.
@@ -74,7 +75,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/crm": 324,
   "lib/decide": 275,
   "lib/deps": 19,
-  "lib/design": 196, // D-617: the reasons beside the raised numbers below
+  "lib/design": 184,
   "lib/domain": 1157,
   "lib/draft": 1154,
   "lib/email": 49,
