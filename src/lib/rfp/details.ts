@@ -5,6 +5,7 @@ import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { dayInZone, instantOrNull, readInstant, timeInZone, validZone, zoneOr } from "@/lib/time/zone";
 import { recordEvent } from "@/lib/domain/events";
 import { cleanLine } from "@/lib/shell/clean-text";
+import { writerRefusal } from "./owner";
 
 /**
  * The RFP's own details, edited by a person from the header: name, issuer, solicitation
@@ -116,6 +117,11 @@ export function planRfpDetails(db: Db, input: Omit<RfpDetailsInput, "actor_id">)
     // A writer already on the RFP stays, even one the roster no longer lists.
     const known = new Set([...rfp.proposal_writer_ids, ...db.select({ id: people.person_id }).from(people).where(inArray(people.person_id, writers)).all().map((p) => p.id)]);
     if (writers.some((w) => !known.has(w))) return { ok: false, message: "Pick proposal writers from the roster." };
+    // D-614: a writer added here is on the writing team, as on the header.
+    for (const w of writers) {
+      const notWriter = rfp.proposal_writer_ids.includes(w) ? null : writerRefusal(db, w);
+      if (notWriter) return { ok: false, message: notWriter };
+    }
   }
 
   const next = {

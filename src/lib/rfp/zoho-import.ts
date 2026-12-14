@@ -2,7 +2,7 @@ import ExcelJS from "exceljs";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { Entity, LineOfBusiness, RfpLifecycleState, RfxType } from "@/lib/domain/enums";
-import { bid_decisions, outcome_records, people, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
+import { accounts, bid_decisions, outcome_records, people, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
 import { cellText } from "@/lib/ingest/text/workbook";
 import { storedInstant, validZone } from "@/lib/time/zone";
 import { readRfxType } from "./rfx-type";
@@ -344,23 +344,71 @@ const norm = (s: string | null | undefined) =>
 /** "RFP-26-26" in Zoho is "26-26" on the package: a leading solicitation type isn't part of the number. */
 const normSolicitation = (s: string | null | undefined) => norm(s).replace(/^(rfp|rfq|rfi|rfx|rfs|itb|ifb)\s+(?=\S)/, "");
 
-/** "Neil Bryan Reforsado" finds "Neil Reforsado": first and last word, when the full name misses. */
-export function personMatcher(roster: ReadonlyArray<{ person_id: string; name: string }>) {
-  const full = new Map<string, string>();
-  const ends = new Map<string, string | null>();
+/** A person as the CRM's names are matched to them: `signs_in` when they have a sign-in that is not turned off. */
+export interface NamedPerson {
+  person_id: string;
+  name: string;
+  signs_in?: boolean;
+}
+
+/** Finds the person a CRM name means, or null; `known` says whether People has anyone by that name at all. */
+export interface PersonMatch {
+  (name: string | null | undefined): string | null;
+  known(name: string | null | undefined): boolean;
+}
+
+/**
+ * "Neil Bryan Reforsado" finds "Neil Reforsado": first and last word, when the full name misses.
+ * D-614: a CRM name matches one person. Two people with one name match nobody, unless exactly one
+ * of them can sign in (the other is then an old copy of the same person). A name matched to nobody
+ * that People still has is known, so the import never adds a third person by that name.
+ */
+export function personMatcher(roster: ReadonlyArray<NamedPerson>): PersonMatch {
+  const full = new Map<string, NamedPerson[]>();
+  const ends = new Map<string, NamedPerson[]>();
+  const add = (m: Map<string, NamedPerson[]>, key: string, p: NamedPerson) => {
+    const list = m.get(key) ?? m.set(key, []).get(key)!;
+    if (!list.some((q) => q.person_id === p.person_id)) list.push(p);
+  };
   for (const p of roster) {
     const n = norm(p.name);
-    if (!full.has(n)) full.set(n, p.person_id);
     const w = n.split(" ");
-    const key = `${w[0]} ${w[w.length - 1]}`;
-    ends.set(key, ends.has(key) && ends.get(key) !== p.person_id ? null : p.person_id);
+    add(full, n, p);
+    add(ends, `${w[0]} ${w[w.length - 1]}`, p);
   }
-  return (name: string | null | undefined): string | null => {
-    const n = norm(name);
-    if (!n) return null;
-    const w = n.split(" ");
-    return full.get(n) ?? ends.get(`${w[0]} ${w[w.length - 1]}`) ?? null;
+  const one = (list: NamedPerson[] | undefined): string | null => {
+    if (!list?.length) return null;
+    if (list.length === 1) return list[0].person_id;
+    const signed = list.filter((p) => p.signs_in);
+    return signed.length === 1 ? signed[0].person_id : null;
   };
+  const keys = (name: string | null | undefined) => {
+    const n = norm(name);
+    const w = n.split(" ");
+    return n ? { full: full.get(n), ends: ends.get(`${w[0]} ${w[w.length - 1]}`) } : null;
+  };
+  const match = (name: string | null | undefined): string | null => {
+    const k = keys(name);
+    if (!k) return null;
+    return k.full?.length ? one(k.full) : one(k.ends);
+  };
+  return Object.assign(match, { known: (name: string | null | undefined) => !!(keys(name)?.full?.length || keys(name)?.ends?.length) });
+}
+
+/** People as the CRM's names are matched to them (`personMatcher`), with how to reach each. */
+export function matchRoster(db: Db) {
+  return db
+    .select({
+      person_id: people.person_id,
+      name: people.name,
+      title: people.title,
+      email: people.email,
+      phone: people.phone,
+      signs_in: sql<number>`coalesce(${accounts.person_id} is not null and ${accounts.turned_off_at} is null, 0)`.mapWith(Boolean),
+    })
+    .from(people)
+    .leftJoin(accounts, eq(accounts.person_id, people.person_id))
+    .all();
 }
 
 type RfpRow = typeof rfp_opportunities.$inferSelect;
@@ -488,7 +536,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
   const deleted = deletedCrmRecordIds(db);
   const held = releasedCrmRecordIds(db);
   const imported = new Map(db.select().from(zoho_rfp_records).all().map((z) => [z.zoho_record_id, z] as const));
-  const roster = db.select({ person_id: people.person_id, name: people.name }).from(people).all();
+  const roster = matchRoster(db);
   const match = personMatcher(roster);
   const nameOf = new Map(roster.map((p) => [p.person_id, p.name] as const));
   const ownerSet = ownerSetByPerson(db);
@@ -527,7 +575,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     if (!placement) return skip(`The CRM status "${record.status}" is not one this import knows`);
 
     for (const name of [record.proposal_lead, record.analyst, dealOwnerName(record)]) {
-      if (name && !NOT_A_PERSON.test(name) && !match(name)) newPeople.add(name);
+      if (name && !NOT_A_PERSON.test(name) && !match.known(name)) newPeople.add(name);
     }
 
     // A solicitation number alone isn't enough: "RFP 26-26" was both MassBay's and SGI's. The issuers must share a name too.
@@ -657,7 +705,7 @@ export function applyZohoImport(
       tx.insert(people).values({ name }).run();
       people_added++;
     }
-    const match = personMatcher(tx.select({ person_id: people.person_id, name: people.name }).from(people).all());
+    const match = personMatcher(matchRoster(txDb(tx)));
 
     let created = 0;
     let updated = 0;

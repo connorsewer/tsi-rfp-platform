@@ -89,7 +89,7 @@ function PacketIndex({ db, packet, entries }: { db: Db; packet: string; entries:
   const done = entries.filter((e) => e.link.state === "completed").length;
   const due = request?.due_at ? formatDeadline(request.due_at, null) : null;
   const state = (e: PacketEntry) =>
-    e.link.state === "completed" ? "Done" : e.link.state === "expired" ? "Expired" : e.link.state === "revoked" ? "Withdrawn" : e.link.state !== "unknown" && e.link.superseded ? "Changed since" : "To review";
+    e.link.state === "completed" ? "Done" : e.link.state === "expired" ? "Expired" : e.link.state === "revoked" ? "Withdrawn" : e.link.state === "closed" ? "Closed" : e.link.state !== "unknown" && e.link.superseded ? "Changed since" : "To review";
   // D-048: a packet sent from the Library in bulk carries the sender's ask instead of the recheck wording.
   const recheck = !request || request.requested_action?.startsWith(RECHECK_ASK);
   const ask = request?.requested_action?.replace(/\s*It is \d+ of \d+ in this review\.$/, "");

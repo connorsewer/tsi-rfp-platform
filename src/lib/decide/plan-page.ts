@@ -20,11 +20,7 @@ import { outlineFor } from "@/lib/write/answers";
 
 const APPROVED_STATES = span("planning", "awaiting_outcome");
 
-/**
- * What Plan & assign shows one person: the page renders it, and Ask reads
- * it through the plan's view. Null when the RFP doesn't exist. `frame` is the RFP header's
- * reading, passed by the page so it shares the layout's (`rfpFrameForPage`).
- */
+/** The page renders it and Ask reads it. `frame` is passed so the header and page share one reading (`rfpFrameForPage`). */
 export function planPage(db: Db, rfp_id: string, viewer: Pick<Me, "actorId" | "name" | "role">, frame: typeof rfpFrame = rfpFrame) {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return null;
@@ -32,27 +28,24 @@ export function planPage(db: Db, rfp_id: string, viewer: Pick<Me, "actorId" | "n
   const tasksDone = tasks.filter((t) => t.status === "complete").length;
   const forms = requiredFormsView(db, rfp_id);
   const shownTier = tier ?? planned ?? suggested;
-  // The header's reading of the deadline, offset included, so the two never disagree.
+  // The header's reading, so the two never disagree.
   const deadlineSource = frame(db, rfp_id)?.deadlineSource ?? null;
-  // The deadline day on the RFP's clock is the latest day a plan date picker offers.
   const deadlineAt = readInstant(rfp.submission_deadline, rfp.submission_timezone);
   const deadlineMs = deadlineAt ? deadlineAt.getTime() : null;
   const lastDay = deadlineAt ? dayInZone(deadlineAt, zoneOr(rfp.submission_timezone)) : null;
-  // A viewer sees the plan without the row menus; the acts refuse them anyway.
+  // The acts refuse a viewer anyway.
   const canEdit = viewer.role !== "viewer";
-  // A waived kick-off folds to one line; the questions stay one click away.
   const waived = kickoff ? null : kickoffWaiver(db, rfp_id);
   const roster = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all();
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
   const owners = [{ id: viewer.actorId, name: `${viewer.name} (you)` }, ...roster];
-  // Found in the package but not yet on the RFP: read as a suggestion, not as fact.
+  // Found in the package but not on the RFP: a suggestion, not a fact.
   const methodFound = rfp.submission_method.length ? null : foundField(db, rfp_id, "submission_method");
   const questionsFound = rfp.questions_deadline ? null : foundField(db, rfp_id, "questions_deadline");
   const questionsFoundAt = questionsFound ? isoOrNull(questionsFound, rfp.submission_timezone) : null;
 
   const load = rfpAssignments(db, rfp_id);
-  // The bulk owner sheet groups questions by section, as the Answers list does.
-  // D-174: by the RFP's own headings once it has them.
+  // D-174
   const outline = outlineFor(db, rfp_id);
   const sections = [
     ...db
@@ -102,11 +95,7 @@ export function planPage(db: Db, rfp_id: string, viewer: Pick<Me, "actorId" | "n
   };
 }
 
-/**
- * What "Confirm tier and plan" stands on: the plan, the tier on record and the one suggested, the tier the plan
- * was drafted for, whether it can be confirmed now, and the kick-off answers. Plan & assign and the act's always-human card on
- * Ask both read it here, so the card offers what the page offers.
- */
+/** Plan & assign and its always-human card both read this, so the card offers what the page offers. */
 export function tierAndPlan(db: Db, rfp: typeof rfp_opportunities.$inferSelect) {
   const { milestones, tasks } = planFor(db, rfp.rfp_id);
   const history = tierHistory(db, rfp.rfp_id);
@@ -117,11 +106,11 @@ export function tierAndPlan(db: Db, rfp: typeof rfp_opportunities.$inferSelect) 
   const pursued = rfp.lifecycle_state === "pursue_approved" || rfp.lifecycle_state === "tier_assigned";
   const approved = APPROVED_STATES.includes(rfp.lifecycle_state);
   const planRunning = isJobLive(latestStepJob(db, rfp.rfp_id, "plan"));
-  // D-545: no plan drafted yet and no tier suggestion yet stop nothing; the person confirms what is there.
+  // D-545
   const canConfirm = pursued;
-  // D-220. Past confirming, the tier stays the person's to set until the package goes out.
+  // D-220
   const canSetTier = (TIER_CHANGE_STATES as readonly string[]).includes(rfp.lifecycle_state);
-  // D-113: the questions every plan asks; a super admin changes them on the page.
+  // D-113
   const questions = kickoffQuestions(db);
   const kickoff = kickoffAnswers(db, rfp.rfp_id, questions);
   return { milestones, tasks, history, tier, tierRec, suggested, planned, pursued, approved, planRunning, canConfirm, canSetTier, questions, kickoff };

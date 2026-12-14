@@ -1,0 +1,77 @@
+{
+ "key": "9007e5388352425f1e535026f49332f0",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_011fb199e942b53b006b1245d343bc87d193f1084f997e6f41",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_011fb199e942b53b006b1245d343bc87d193f1084f997e6f41",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_011fb199e942b53b006b1245d343bc87d193f1084f997e6f41",
+   "delta": "Press the card to add the sales-forward notice to Intake with the subject and sender details you provided. It has not been added yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_011fb199e942b53b006b1245d343bc87d193f1084f997e6f41",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_011fb199e942b53b006b1245d343bc87d193f1084f997e6f41",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9332,
+     "noCache": 3,
+     "cacheRead": 9081,
+     "cacheWrite": 248
+    },
+    "outputTokens": {
+     "total": 31,
+     "text": 31,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9332,
+     "input_tokens_details": {
+      "cache_write_tokens": 248,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 248
+      },
+      "cached_tokens": 9081
+     },
+     "output_tokens": 31,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9363
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_011fb199e942b53b006b1245d2aa3087d1a16a43b2b336d1df",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
