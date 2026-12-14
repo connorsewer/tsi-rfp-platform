@@ -39,12 +39,9 @@ export function ReviewLinkForm({
   domains,
   unsupportedFirst,
   flagged = false,
-  blocked = false,
-  clearedBy,
   isLibraryItem,
   drafterWords = false,
   heading = true,
-  startWrong = false,
   record,
 }: {
   reviewerName: string;
@@ -55,22 +52,16 @@ export function ReviewLinkForm({
   unsupportedFirst: boolean;
   /** A blocked or contradicted claim stands on the answer: lead with "Something's wrong", not Approve. */
   flagged?: boolean;
-  /** D-253: a claim our checks blocked stands, so "Approve as written" isn't offered; one line says who clears it. */
-  blocked?: boolean;
-  /** Who clears a blocked claim: the person who sent the link. */
-  clearedBy?: string;
   isLibraryItem: boolean;
   /** The version being reviewed is the drafter's words, unchanged. Said the same to everyone who opens the link. */
   drafterWords?: boolean;
   /** False where the sheet around the form already asks "Is this answer correct?". */
   heading?: boolean;
-  /** Code on #778: the sheet a blocked answer's "Say what to change" opens starts at the choices, not at a button saying the same. */
-  startWrong?: boolean;
   record: (input: { action: string; reason?: string; conditions?: string; edited_text?: string; requested_domain?: string }) => Promise<{ ok: boolean; message: string }>;
 }) {
   const [action, setAction] = useState<Action | "">("");
   // "looks right" is one large button; the other outcomes wait under "Something's wrong".
-  const [wrong, setWrong] = useState(startWrong);
+  const [wrong, setWrong] = useState(false);
   const [reason, setReason] = useState("");
   const [conditions, setConditions] = useState("");
   // The editor shows markers as [1], never ids, and restores them on save.
@@ -83,11 +74,8 @@ export function ReviewLinkForm({
   const router = useRouter();
   const ids = { reason: useId(), cond: useId(), edit: useId(), domain: useId() };
 
-  const others = ACTIONS.filter((a) => a[0] !== "approve_accurate");
-  // D-253: with a blocked claim, nothing here approves; what to change rides on the send-back.
-  const offered = blocked
-    ? others.filter((a) => a[0] !== "approve_with_conditions" && a[0] !== "edit_and_approve").map(([v, t]) => [v, v === "return_for_clarification" ? "Say what to change" : t] as const)
-    : others;
+  // D-632: a blocked claim leads with Something's wrong, as any flag does, but every outcome stays offered.
+  const offered = ACTIONS.filter((a) => a[0] !== "approve_accurate");
   const order = unsupportedFirst ? [ACTIONS[4], ...offered.filter((a) => a[0] !== "mark_unsupported")] : offered;
   const reasonRequired = action !== "" && action !== "approve_accurate";
   const missing =
@@ -136,19 +124,14 @@ export function ReviewLinkForm({
     [
       { keys: "mod+enter", label: "Record your review", run: () => formRef.current?.requestSubmit() },
       ...order.slice(0, 5).map(([value], i) => ({ keys: String(i + 1), label: i === 0 ? `Choose what is wrong (1 to ${Math.min(order.length, 5)})` : undefined, run: () => pick(value) })),
-      // D-253: no editor past a blocked claim, so no E.
-      ...(blocked
-        ? []
-        : [
-            {
-              keys: "e",
-              label: "Edit the answer",
-              run: () => {
-                pick("edit_and_approve");
-                setTimeout(() => document.getElementById(ids.edit)?.focus(), 0);
-              },
-            },
-          ]),
+      {
+        keys: "e",
+        label: "Edit the answer",
+        run: () => {
+          pick("edit_and_approve");
+          setTimeout(() => document.getElementById(ids.edit)?.focus(), 0);
+        },
+      },
     ],
     { layer: "page", within: formRef, group: "Review link" },
   );
@@ -162,19 +145,7 @@ export function ReviewLinkForm({
         submit();
       }}
     >
-      {!wrong && blocked ? (
-        // D-253: no approving past a blocked claim from the packet; the requester clears it in Signet.
-        <div className="flex flex-col gap-3">
-          {heading && <h2 className="text-title-sm font-semibold">Is this answer correct?</h2>}
-          {drafterWords && <p className="text-table text-muted-foreground">{DRAFTER_WORDS_LINE}</p>}
-          <p className="text-body text-pretty text-muted-foreground">
-            Our checks found a statement in this answer that TSI&rsquo;s records do not support, so you cannot approve it here. {clearedBy ? `${clearedBy} fixes it in Signet` : "The person who sent you this link fixes it in Signet"}. Tell us what to change.
-          </p>
-          <Button type="button" className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" onClick={() => setWrong(true)}>
-            Tell us what to change
-          </Button>
-        </div>
-      ) : !wrong && flagged ? (
+      {!wrong && flagged ? (
         // With a flagged claim above, Something's wrong leads and Approve says the claim is right.
         <div className="flex flex-col gap-3">
           {heading && <h2 className="text-title-sm font-semibold">Is this answer correct?</h2>}
@@ -216,19 +187,16 @@ export function ReviewLinkForm({
               <span className="flex-1">{text}</span>
             </label>
           ))}
-          {/* Opened straight at the choices, there is nothing to go back to: closing the sheet is back. */}
-          {!startWrong && (
-            <button
-              type="button"
-              onClick={() => {
-                setWrong(false);
-                setAction("");
-              }}
-              className={cn(LINK_ALONE, "mt-1 inline-flex min-h-11 items-center self-start text-body")}
-            >
-              {blocked ? "Back" : "Back: nothing is wrong"}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              setWrong(false);
+              setAction("");
+            }}
+            className={cn(LINK_ALONE, "mt-1 inline-flex min-h-11 items-center self-start text-body")}
+          >
+            Back: nothing is wrong
+          </button>
         </fieldset>
       )}
 

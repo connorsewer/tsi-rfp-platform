@@ -7,7 +7,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 /**
  * The expert page's reply, always in reach: a bar pinned to the bottom of the screen from the first
  * view, with the page's one primary act, which opens the reply as a sheet from the bottom. The line
- * beside the button says what the reply is, or why approving isn't offered (a blocked claim).
+ * beside the button says what the reply is.
  * The page keeps room at its foot so the bar never covers the last words.
  */
 export function ReplyBar({ line, act, title, children, defaultOpen = false }: { line: ReactNode; act: string; title: string; children: ReactNode; /** D-337: open at once, when a file the expert sent is waiting to be sent. */ defaultOpen?: boolean }) {

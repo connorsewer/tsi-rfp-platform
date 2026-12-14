@@ -87,7 +87,8 @@ const wordsIn = (parts: DiffPart[], kind: DiffPart["kind"]) => parts.filter((p) 
 function stateOf(row: ChangeRow): string {
   if (row.decision === "accepted") return "Accepted";
   if (row.decision === "rejected") return "Rejected";
-  if (row.blocked.length || row.heading_problem) return "Cannot accept without changes";
+  if (row.heading_problem) return "Cannot accept without changes";
+  if (row.blocked.length) return "Check the claim before you accept";
   if (row.current_text !== null) return `The ${noun(row)} moved on`;
   return `+${wordsIn(row.parts, "add")} −${wordsIn(row.parts, "del")} words`;
 }
@@ -464,7 +465,7 @@ function ChangeCard({
           <p className="font-semibold text-gov-blocked">
             {`This change adds ${row.blocked.length === 1 ? "a claim" : "claims"} TSI cannot make: ${row.blocked.map((c) => `“${c}”`).join(", ")}.`}
           </p>
-          <p className="text-muted-foreground">Edit {row.blocked.length === 1 ? "it" : "them"} out before accepting, or reject the change. Accept all leaves it.</p>
+          <p className="text-muted-foreground">Check {row.blocked.length === 1 ? "it" : "them"} before you accept. Accepting records that you checked {row.blocked.length === 1 ? "it" : "them"}. Accept all leaves it.</p>
         </div>
       )}
       {/* D-425: said once, in the row; Accept stays live, and the edit box is where the word is changed. */}
@@ -477,20 +478,20 @@ function ChangeCard({
         <p className="flex min-h-8 items-center text-table text-muted-foreground">{HELD_LINE[heldAs](row.threads)}</p>
       ) : row.decision === "pending" ? (
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim()) || (!editing && row.blocked.length > 0)} pending={on("accepted")} onClick={() => (row.outside && !editing ? takeAsLetter() : act("accepted"))}>
+          <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim())} pending={on("accepted")} onClick={() => (row.outside && !editing ? takeAsLetter() : act("accepted"))}>
             {!on("accepted") && <Check aria-hidden className="size-3.5" />}
             {editing ? "Accept with my edits" : row.outside ? "Use as the letter body" : "Accept"}
           </Button>
           {/* D-250: only on a change to approved words, so they aren't approved twice; the edit box offers plain Accept. */}
           {acceptApprove && row.approved && !editing && (
-            <Button size="sm" variant="outline" disabled={locked || (busy && !on("approved")) || row.blocked.length > 0} pending={on("approved")} onClick={acceptAndApprove}>
+            <Button size="sm" variant="outline" disabled={locked || (busy && !on("approved"))} pending={on("approved")} onClick={acceptAndApprove}>
               {!on("approved") && <CheckCheck aria-hidden className="size-3.5" />}
               Accept and approve
             </Button>
           )}
           {/* Shown only when the change rewrites words an open thread is on; the edit box reads its own words, so it offers plain Accept. */}
           {resolves && row.threads > 0 && !editing && (
-            <Button size="sm" variant="outline" disabled={locked || busy || row.blocked.length > 0} onClick={acceptAndResolve}>
+            <Button size="sm" variant="outline" disabled={locked || busy} onClick={acceptAndResolve}>
               <Check aria-hidden className="size-3.5" />
               Accept and resolve
             </Button>
@@ -601,7 +602,7 @@ export function ChangesReview({
     return list.length ? <ChangeHomes homes={list} lead={leadFor(placed)} /> : null;
   };
   const open = rows.filter((r) => r.decision === "pending");
-  // A change whose answer moved on since is read on its own, and one that adds a blocked claim (D-086) is never kept: Accept all leaves both.
+  // A change whose answer moved on since is read on its own, and one that adds a blocked claim is accepted on its own, so a person checks it (D-632): Accept all leaves both.
   // D-414: a letter typed outside its box in Word is a person's choice, one at a time.
   const ready = open.filter((r) => r.current_text === null && r.blocked.length === 0 && !r.outside && !r.redo);
   const redone = open.filter((r) => r.redo).length;
@@ -611,7 +612,7 @@ export function ChangesReview({
   const left = [
     movedOn ? `the ${movedOn} that moved on since; read ${movedOn === 1 ? "it" : "each"} first` : null,
     redone ? `the ${redone} whose answer changed since` : null,
-    blockedCount ? `the ${blockedCount} that would add a claim TSI cannot make; edit ${blockedCount === 1 ? "it" : "each"} out or reject ${blockedCount === 1 ? "it" : "them"}` : null,
+    blockedCount ? `the ${blockedCount} that would add a claim TSI cannot make; check and accept ${blockedCount === 1 ? "it" : "each"} on its own` : null,
     outsideCount ? "the letter typed outside the Letter box; choose it yourself" : null,
   ].filter(Boolean);
 
