@@ -113,7 +113,7 @@ function Candidate({ c, decide, undo, onDone, batched, picking }: { c: InboxCand
     c.source === "approved_answer"
       ? `Approved${c.by ? ` by ${c.by}` : ""}${c.at ? ` ${shortDate(c.at)}` : ""}`
       : c.source === "shipped_answer"
-        ? `Sent to ${c.rfp_name}${c.at ? ` ${c.bid ? shortDate(c.at) : monthYear(c.at)}` : ""}${c.bid ? " · Added from a Word file" : ""}`
+        ? `Sent to ${c.rfp_name}${c.at ? ` ${c.bid ? shortDate(c.at) : monthYear(c.at)}` : ""}${c.bid ? " · Added from an uploaded file" : ""}`
         : `Answered by ${c.by ?? "an expert"}${c.at ? ` ${shortDate(c.at)}` : ""}`;
   const where = !c.rfp_id ? null : c.requirement_id ? `/rfps/${c.rfp_id}/drafting?requirement=${c.requirement_id}` : `/rfps/${c.rfp_id}`;
 
@@ -424,7 +424,8 @@ export function InboxReview({
     g.items.push(c);
     byRfp.set(key, g);
   }
-  const groups = [...byRfp.values()];
+  // D-618: in the bid's order.
+  const groups = [...byRfp.values()].map((g) => ({ ...g, items: g.items.toSorted((a, b) => (a.place ?? Infinity) - (b.place ?? Infinity)) }));
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   // The order the rows are drawn in, for a Shift range.
   const order = groups.flatMap((g) => [...g.items.filter((c) => c.kind === "revise"), ...g.items.filter((c) => c.kind === "create")]);
@@ -504,10 +505,7 @@ export function InboxReview({
                 g.rfp_name
               )
             }
-            meta={g.items.length}
             actions={<PickAll items={g.items} picked={picked} name={g.rfp_id ? g.rfp_name : null} onPick={() => pickGroup(g.items)} />}
-            // A long RFP name wraps inside the band and the count stays at its inline end.
-            className="[&>div:first-child]:flex-nowrap [&>div:first-child>div:first-child]:flex-1"
           >
             {gi === 0 && lead && <div className="flex flex-col gap-1 border-b border-divider px-4 py-3">{lead}</div>}
             {parts.map((p) => (
@@ -563,11 +561,11 @@ export function InboxReview({
 function PickAll({ items, picked, name, onPick }: { items: InboxCandidate[]; picked: ReadonlySet<string>; name: string | null; onPick: () => void }) {
   const n = items.filter((c) => picked.has(c.id)).length;
   const all = n === items.length;
-  const label = all ? "Clear" : `Select all ${items.length.toLocaleString("en-US")}${name ? ` from ${name}` : ""}`;
+  const named = `Select all ${items.length.toLocaleString("en-US")}${name ? ` from ${name}` : ""}`;
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-2 text-meta text-muted-foreground sm:min-h-0">
-      <Checkbox className={HIT_AREA} checked={all} indeterminate={n > 0 && !all} onCheckedChange={onPick} />
-      <span className="max-w-64 truncate">{label}</span>
+      <Checkbox className={HIT_AREA} checked={all} indeterminate={n > 0 && !all} onCheckedChange={onPick} aria-label={all ? `Clear ${named.slice("Select all ".length)}` : named} />
+      <span className="whitespace-nowrap">{all ? "Clear" : "Select all"}</span>
     </label>
   );
 }

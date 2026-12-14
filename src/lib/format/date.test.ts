@@ -79,3 +79,12 @@ describe("plannedLateDays (D-332)", () => {
     expect(plannedLateDays("2026-10-23T15:00:00Z", new Date("2026-10-23T16:00:00Z"), zone)).toBe(0);
   });
 });
+
+describe("a bare calendar day", () => {
+  it("reads as that day in every zone, never the day before", () => {
+    expect(monthDay("2026-11-12", "America/New_York")).toBe("Nov 12");
+    expect(weekdayMonthDay("2026-11-12", "America/Los_Angeles")).toBe("Thu, Nov 12");
+    expect(monthDayYear("2026-11-12", "America/Chicago")).toBe("Nov 12, 2026");
+    expect(monthDay("2026-11-12T03:00:00Z", "America/New_York")).toBe("Nov 11");
+  });
+});

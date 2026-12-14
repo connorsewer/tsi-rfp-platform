@@ -161,8 +161,8 @@ export function FactsRegistryView({
     sort,
   );
   // D-553: on Library › Facts the certification facts lead, one set after another (D-602), in the sort asked for.
-  const sets = (certifications?.sets ?? []).map((s) => ({ ...s, rows: s.key === US_SET ? sorted.filter((r) => r.certification) : sortFacts(filterFacts(s.rows, list), sort) }));
-  const others = certifications ? sorted.filter((r) => !r.certification && !r.certification_elsewhere) : sorted;
+  const sets = (certifications?.sets ?? []).map((s) => ({ ...s, rows: s.key === US_SET ? sorted.filter((r) => r.certification || r.certification_list) : sortFacts(filterFacts(s.rows, list), sort) }));
+  const others = certifications ? sorted.filter((r) => !r.certification && !r.certification_elsewhere && !r.certification_list) : sorted;
   const shown = [...sets.flatMap((s) => s.rows), ...others];
   const grouped = !!certifications;
   const owners = keeping ? ownerOptions(rows) : [];
@@ -349,7 +349,7 @@ export function FactsRegistryView({
                 <TableGroupRow colSpan={cols}>Certifications</TableGroupRow>
                 {sets.map((s) => (
                   <Fragment key={s.key}>
-                    <CertificationSetHeading cols={cols} name={s.name} add={s.add} />
+                    <CertificationSetHeading cols={cols} name={s.name} add={s.add} empty={!s.rows.length} />
                     {s.rows.map((r) => row(r, `${s.key}:${r.fact_id}`))}
                     {s.missing && <TableFullRow colSpan={cols}><span className="block text-meta text-pretty text-muted-foreground">{s.missing}</span></TableFullRow>}
                   </Fragment>
@@ -645,13 +645,16 @@ export interface CertificationSetView {
   missing: string | null;
 }
 
-/** D-553, D-602: a set's heading under Certifications, with its "Add a certification" at its end. */
-function CertificationSetHeading({ cols, name, add }: { cols: number; name: string; add?: React.ReactNode }) {
+/** D-553, D-602, D-618: a set's heading, "No certifications yet" while empty, and its "Add a certification" under the name. */
+function CertificationSetHeading({ cols, name, add, empty }: { cols: number; name: string; add?: React.ReactNode; empty: boolean }) {
   return (
     <TableFullRow colSpan={cols}>
-      <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-table">
-        {/* Design SHOULD 2: the set reads as a heading, as "Certifications" does, not as a fact. */}
-        <span className="font-semibold text-foreground">{name}</span>
+      <span className="flex flex-col items-start gap-1 text-table">
+        <span className="flex flex-wrap items-baseline gap-x-3">
+          {/* Design SHOULD 2: the set reads as a heading, as "Certifications" does, not as a fact. */}
+          <span className="font-semibold text-foreground">{name}</span>
+          {empty && <span className="text-muted-foreground">No certifications yet</span>}
+        </span>
         {add && <span className="font-normal">{add}</span>}
       </span>
     </TableFullRow>
