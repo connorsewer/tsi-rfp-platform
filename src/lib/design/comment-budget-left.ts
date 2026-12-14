@@ -82,7 +82,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/evals": 566,
   "lib/evidence": 80,
   "lib/exhibits": 274,
-  "lib/export": 2004,
+  "lib/export": 2005, // D-615: notes on the new invariant
   "lib/extract": 2841,
   "lib/facts": 740,
   "lib/feedback": 42,
@@ -118,7 +118,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/tour": 161,
   "lib/tsi": 35,
   "lib/walk": 24,
-  "lib/write": 1017,
+  "lib/write": 1018, // D-615: notes on the new invariant
   "proxy.ts": 23,
   "test": 22,
 };
