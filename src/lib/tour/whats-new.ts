@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
+  { date: "2026-12-14", place: "RFPs", text: "The RFP bar is shorter. Go or no-go, Plan and assign, Buyer Q&A, expert questions, Final QA, Debrief and Insights are hidden. Nothing is deleted, and an administrator can switch them back on.", ...anyone },
   { date: "2026-12-14", place: "Library", text: "Add a submitted proposal now reads a numbered item followed by \"TSI Response\" as its own question, and a heading before the next question no longer ends the answer above it.", topic: "library-add-proposal", ...writers },
   { date: "2026-12-14", place: "Library › From RFPs", text: "An answer with a claim to check now shows Add to library, not Edit to add. Check the claim first and change it with Edit if it is not true. Signet records who added it.", topic: "library-from-rfps", ...writers },
   { date: "2026-12-14", place: "Requirements", text: "Each gate now fits on one line. A department Signet suggests shows its name with the dashed suggested tag, and the line over the list says once that gates are open and not sent.", topic: "gates", ...writers },

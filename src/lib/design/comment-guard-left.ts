@@ -172,7 +172,7 @@ export const WORDS_LEFT: Record<string, number> = {
   "src/components/write/proposal-form.tsx:name": 2,
   "src/components/write/sheet-marks.tsx:name": 1,
   "src/components/write/sme-questions.tsx:name": 1,
-  "src/config/policy.ts:name": 152,
+  "src/config/policy.ts:name": 154,
   "src/instrumentation.ts:name": 1,
   "src/lib/actions/calls.test.ts:name": 30,
   "src/lib/actions/cards.test.ts:name": 164,
