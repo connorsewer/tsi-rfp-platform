@@ -480,6 +480,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-612 | 2026-12-04 | One RFP check for every write: files and copies back never reach someone else's practice RFP, and a closed RFP takes files but starts nothing | here | Invariants audit; applies D-132, D-181 |
 | D-613 | 2026-12-04 | Only the current version's approval counts when Signet credits or counts approved answers | here | Invariants audit G3 (Connor approved 12-04); applies D-480 |
 | D-614 | 2026-12-04 | One rule for each question about people: who owns an area, who can be asked, who can write, who a CRM name is | here | Invariants audit G5 (Connor approved 12-04) |
+| D-615 | 2026-12-04 | Outside text stays fenced, a model's rows name their run, and policy is read when the code runs | here | Invariants audit G6 (Connor approved 12-04); applies AGENTS.md rules 6 and 9 |
 | D-616 | 2026-12-04 | The Library filters by the bid an entry went out in | here | Nikki's ask via Connor |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -4157,6 +4158,14 @@ A property test of the outline walk found it: when a read gives every heading on
   - The CRM's RFP Analyst becomes the RFP's writer when the name matches someone on People, with or without a writer sign-in: the CRM is the record, and the import never blocks a bid (D-545). Choosing a writer by hand in Signet still takes someone on the writing team (part 4). The analyst needs a writer sign-in only to edit in Signet.
   - People holds one row per name: Add person refuses a name already there. When two rows still share a name, the CRM import matches nobody unless exactly one of them can sign in (part 5), so it never picks the wrong person (`zoho-import.test.ts`).
 - No migration, schema, enum or policy change. Tests: `retrieve/import/documents.test.ts`, `people/directory.test.ts`, `review/sme-actions.test.ts`, `rfp/owner.test.ts`, `rfp/zoho-import.test.ts`.
+
+## D-615 · 2026-12-04 · Outside text stays fenced, a model's rows name their run, and policy is read when the code runs
+- **Why.** The invariants audit (group G6, Connor approved on 12-04) found three rules from AGENTS.md that one place each did not keep.
+- **Outside text is fenced (part 1, rule 32, #1285).** The intake classifier (AI-TASK-001) put an inbound notice's file names and earlier notices' subjects and senders in the prompt's JSON, outside the untrusted fence. `outsideText` now fences them; the JSON keeps only counts, lines of business and ids. Task version 1.2.0.
+- **A row a model made names its run (part 2, rule 31, #1286).** The `final_qa.read` event carries `ai_run_id`, and `copySameAnswer` copies `ai_run_id` from the answer it copies.
+- **Policy is read when the code runs (part 3, rule 34, #1287).** The certification approver was a module-level constant. Nothing changed it while the app ran, so it was not stale in practice; it is now read at call time, and the guard `policy/call-time.test.ts` fails on any module-level constant that holds a policy value.
+- **Not in this step.** Rule 30 (an answer cites only its frozen source set, and an edit keeps its sources) waits on a product question for Connor: what counts as an answer's source after a person edits it.
+- No migration, schema, enum or policy change. Tests: `ai-gateway/trust-boundary.test.ts`, `export/response-read.test.ts`, `write/reworded.test.ts`, `policy/call-time.test.ts`.
 
 ## D-616 · 2026-12-04 · The Library filters by the bid an entry went out in
 - **Why.** Nikki asked how to review everything one bid put in the Library (the Bureau of the Fiscal Service proposal, 88 answers, added already approved). The list had no way to show one bid's entries; Ask could list them, the Library could not.
