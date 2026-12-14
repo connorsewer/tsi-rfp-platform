@@ -26,6 +26,8 @@ export interface SentVersions {
 }
 
 const EXPORTS = ["export.docx_created", "export.xlsx_filled"] as const;
+/** Ids per read, well under SQLite's bound-value limit as the history grows. */
+const CHUNK = 500;
 
 /**
  * D-630. The answer versions each bid sent, keyed on the version that went out, never the newest approved one: an
@@ -37,8 +39,12 @@ export function sentVersions(db: Db | Tx, rfp_ids: readonly string[]): Map<strin
   const out = new Map<string, SentVersions>();
   if (!rfp_ids.length) return out;
 
+  // Only the newest receipt counts; one that names no versions (kept before D-566) sends the read on to the exports.
+  const seen = new Set<string>();
   for (const r of liveReceipts(db, { rfp_ids })) {
-    if (!out.has(r.rfp_id) && r.shipped_response_item_ids.length) out.set(r.rfp_id, { ids: new Set(r.shipped_response_item_ids), from: "receipt" });
+    if (seen.has(r.rfp_id)) continue;
+    seen.add(r.rfp_id);
+    if (r.shipped_response_item_ids.length) out.set(r.rfp_id, { ids: new Set(r.shipped_response_item_ids), from: "receipt" });
   }
 
   const left = () => rfp_ids.filter((id) => !out.has(id));
@@ -82,9 +88,11 @@ export function sentSources(db: Db | Tx, rfp_ids: readonly string[]): Map<string
   const owner = new Map<string, string>();
   for (const [rfp_id, s] of sent) for (const id of s.ids) owner.set(id, rfp_id);
   const out = new Map<string, Set<string>>(rfp_ids.map((id) => [id, new Set<string>()]));
-  if (!owner.size) return out;
-  for (const r of db.select({ id: response_items.response_item_id, sources: response_items.source_content_item_ids }).from(response_items).where(inArray(response_items.response_item_id, [...owner.keys()])).all()) {
-    for (const s of r.sources ?? []) out.get(owner.get(r.id)!)!.add(s);
+  const ids = [...owner.keys()];
+  for (let i = 0; i < ids.length; i += CHUNK) {
+    for (const r of db.select({ id: response_items.response_item_id, sources: response_items.source_content_item_ids }).from(response_items).where(inArray(response_items.response_item_id, ids.slice(i, i + CHUNK))).all()) {
+      for (const s of r.sources ?? []) out.get(owner.get(r.id)!)!.add(s);
+    }
   }
   return out;
 }
