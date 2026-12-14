@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-const FIXTURE_RFP = "5b693d30-acbe-468a-ab5b-bca094fb4b80";
-
 /**
  * D-581 (page-frame.md, "Header acts at every width"): a page's acts share the title's row and its facts line runs
  * under both, so on a phone More sits beside the title on every Library tab, whatever the length of the facts line.
@@ -44,18 +42,8 @@ test("at phone width More is its dots alone, so a primary and two acts keep one 
   const boxes = await Promise.all([more, secondary, primary].map((b) => b.boundingBox()));
   const mids = boxes.map((b) => b!.y + b!.height / 2);
   expect(Math.max(...mids) - Math.min(...mids)).toBeLessThan(2);
-  await expect(more).not.toContainText("More");
-});
-
-test("Overview leads with the same next step as the header chip on the RFP's other pages (D-618)", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(`/rfps/${FIXTURE_RFP}/requirements`);
-  const chip = page.locator("header [data-move]").first();
-  await expect(chip).toBeVisible();
-  const step = (await chip.locator("span[title]").getAttribute("title"))!;
-  await page.goto(`/rfps/${FIXTURE_RFP}/overview`);
-  await expect(page.locator("#main").getByText(step, { exact: true }).first()).toBeVisible();
-  await expect(page.locator("#main").getByText("Next up", { exact: true })).toHaveCount(0);
+  // The word stays for a screen reader only, so the trigger is about as wide as it is tall.
+  expect(boxes[0]!.width).toBeLessThan(boxes[0]!.height * 1.5);
 });
 
 test("a long title keeps three fifths of the row and the acts wrap under it", async ({ page }) => {

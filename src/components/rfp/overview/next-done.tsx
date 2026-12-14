@@ -6,11 +6,18 @@ import { Card } from "@/components/tsi/card";
 import { TextLink } from "@/components/tsi/text-link";
 import { monthDay } from "@/lib/format/date";
 import type { DoneItem, NextItem, RfpOverview } from "@/lib/rfp/overview";
+import { openLead, type OpenLead, type OpenLine } from "@/lib/rfp/open-work-lines";
 import { cn } from "@/lib/utils";
 
 /** The viewer's first own act on this RFP, in Today's order: the "Your move" card. */
 export function yourMove(next: RfpOverview["next"]): NextItem | null {
   return next.items.find((a) => a.yours) ?? null;
+}
+
+/** D-481, D-618: what leads Overview. The person's own move (the header chip's act) first; without one, open work's next line. */
+export function overviewLead(next: RfpOverview["next"], closed: boolean, open: { lines: readonly OpenLine[]; next: OpenLine | null } | null, viewer: ReadonlySet<string>): { move: NextItem | null; lead: OpenLead | null } {
+  const move = closed ? null : yourMove(next);
+  return { move, lead: open && !move ? openLead(open.lines, open.next, viewer) : null };
 }
 
 /**

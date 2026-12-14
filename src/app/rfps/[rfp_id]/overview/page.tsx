@@ -2,10 +2,10 @@ import { notFound } from "next/navigation";
 import { Properties } from "@/components/rfp/overview/brief";
 import { onRecord } from "@/components/rfp/on-record";
 import { Measures } from "@/components/rfp/overview/measures";
-import { Lead, leadSub, RecentActivity, yourMove } from "@/components/rfp/overview/next-done";
+import { Lead, leadSub, overviewLead, RecentActivity } from "@/components/rfp/overview/next-done";
 import { Noticed } from "@/components/rfp/overview/noticed";
 import { OpenWorkCard } from "@/components/rfp/overview/open-work";
-import { lineNames, lineSub, listsOpenWork, NOTHING_OPEN, openLead, rfpOpenWork } from "@/lib/rfp/open-work-lines";
+import { lineNames, lineSub, listsOpenWork, NOTHING_OPEN, rfpOpenWork } from "@/lib/rfp/open-work-lines";
 import { RunChartView, RunSentence, runHeld } from "@/components/rfp/overview/run-chart";
 import { PageFrame } from "@/components/tsi/page-header";
 import { latestPackage } from "@/lib/decide/context";
@@ -45,13 +45,10 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
   const acts = await myRfpActs(rfp_id);
   const ov = rfpOverview(db, rfp_id, { frame, yours: acts });
   if (!ov) notFound();
-  // D-481, D-618: the person's own move (the header chip's act) leads; without one, from drafting to the send,
-  // open work's next line does.
   const viewer = await myViewer();
   const ids = new Set(typeof viewer === "string" ? [] : viewer.ids);
   const open = !ov.closed && listsOpenWork(frame.rfp.lifecycle_state) ? rfpOpenWork(db, rfp_id, { viewer: ids }) : null;
-  const move = ov.closed ? null : yourMove(ov.next);
-  const lead = open && !move ? openLead(open.lines, open.next, ids) : null;
+  const { move, lead } = overviewLead(ov.next, ov.closed, open, ids);
   // The rest of the person's queue on this RFP is Today's: the lead counts it and links there.
   const more = move ? acts.filter((a) => a.rfpId === rfp_id && isMyMove(a) && a.id !== move.id).length : 0;
   // With no move of theirs, the RFP's next open act leads, quiet, as a link; waiting on others, that line does.
