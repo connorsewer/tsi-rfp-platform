@@ -72,7 +72,7 @@ export async function decideCandidates(
         continue;
       }
       const update = c.kind === "revise" && !!c.match;
-      const r = writeDecision(t, c, { as: update ? "update" : "new" }, { batch_id, actor_id: input.actor_id, via: input.via, vouched: input.anyway });
+      const r = writeDecision(t, c, { as: update ? "update" : "new" }, { batch_id, actor_id: input.actor_id, via: input.via });
       if (!r.ok) {
         held.push({ id: c.id, why: r.message });
         continue;
