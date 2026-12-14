@@ -4162,10 +4162,8 @@ A property test of the outline walk found it: when a read gives every heading on
 ## D-615 · 2026-12-04 · Outside text stays fenced, a model's rows name their run, and policy is read when the code runs
 - **Why.** The invariants audit (group G6, Connor approved on 12-04) found three rules from AGENTS.md that one place each did not keep.
 - **Outside text is fenced (part 1, rule 32, #1285).** The intake classifier (AI-TASK-001) put an inbound notice's file names and earlier notices' subjects and senders in the prompt's JSON, outside the untrusted fence. `outsideText` now fences them; the JSON keeps only counts, lines of business and ids. Task version 1.2.0.
-- **A row a model made names its run (part 2, rule 31, #1286).** The `final_qa.read` event carries `ai_run_id`, and `copySameAnswer` copies `ai_run_id` from the answer it copies.
-- **Policy is read when the code runs (part 3, rule 34, #1287).** The certification approver was a module-level constant. Nothing changed it while the app ran, so it was not stale in practice; it is now read at call time, and the guard `policy/call-time.test.ts` fails on any module-level constant that holds a policy value.
-- **Not in this step.** Rule 30 (an answer cites only its frozen source set, and an edit keeps its sources) waits on a product question for Connor: what counts as an answer's source after a person edits it.
-- No migration, schema, enum or policy change. Tests: `ai-gateway/trust-boundary.test.ts`, `export/response-read.test.ts`, `write/reworded.test.ts`, `policy/call-time.test.ts`.
+- **Not in this step.** Parts 2 (rule 31, #1286) and 3 (rule 34, #1287) add their bullets here when they merge. Rule 30 (an answer cites only its frozen source set, and an edit keeps its sources) is a later step that takes the simplest rule: an edited answer keeps the sources it had, and a source a person adds is marked as theirs.
+- No migration, schema, enum or policy change. Tests: `ai-gateway/trust-boundary.test.ts`.
 
 ## D-616 · 2026-12-04 · The Library filters by the bid an entry went out in
 - **Why.** Nikki asked how to review everything one bid put in the Library (the Bureau of the Fiscal Service proposal, 88 answers, added already approved). The list had no way to show one bid's entries; Ask could list them, the Library could not.
