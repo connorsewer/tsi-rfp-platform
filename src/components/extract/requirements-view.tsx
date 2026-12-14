@@ -332,11 +332,11 @@ function GroupLine({ rfpId, row, departments, zone, mark, setGroup, unsetGroup }
 }
 
 /** D-584, D-618: a gate's department; Signet's suggestion carries the dashed tag (rule 2). */
-function GroupWords({ group, wrap = false }: { group: GroupWordsOf; /** On a phone the words wrap, so a long department name never widens the table. */ wrap?: boolean }) {
+function GroupWords({ group, wrap = false, tag = true }: { group: GroupWordsOf; /** On a phone the words wrap, so a long department name never widens the table. */ wrap?: boolean; tag?: boolean }) {
   return (
     <span className={cn("flex min-w-0 items-center gap-1.5 text-meta", group.state === "chosen" ? "text-foreground" : "text-muted-foreground")}>
       <span className={wrap ? "min-w-0 whitespace-normal break-words" : "truncate"}>{group.state === "archived" ? `${group.name} (archived)` : group.name}</span>
-      {group.state === "suggested" && <SuggestedTag className="shrink-0" />}
+      {tag && group.state === "suggested" && <SuggestedTag className="shrink-0" />}
     </span>
   );
 }
@@ -401,8 +401,14 @@ export function GateCell({ gate, narrow = false, usualClass, quiet = false, blan
   if (narrow)
     return (
       <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 whitespace-normal">
-        <span className="shrink-0 text-meta text-muted-foreground">Open gate</span>
-        {group && <GroupWord group={group} wrap />}
+        {quiet && group ? (
+          <GroupWords group={group} wrap />
+        ) : (
+          <>
+            <span className="shrink-0 text-meta text-muted-foreground">Open gate</span>
+            {group && <GroupWord group={group} wrap />}
+          </>
+        )}
         {/* D-578 (Design): on a phone "Not sent" is never the part cut off; who made the gate is in the row's pane. */}
         {notSent(gate) ? !quiet && <NotSentWord /> : <GateBy gate={gate} />}
       </span>
@@ -413,11 +419,17 @@ export function GateCell({ gate, narrow = false, usualClass, quiet = false, blan
   const told = asked?.cannot || !gate.made_by ? asked?.text : undefined;
   // The system's read is a suggestion, so it reads as one: the class, then the dashed "suggested" tag (DESIGN rule 2).
   const suggestion = !told && !gate.made_by && gate.classification !== usualClass ? encode("gate_classification", gate.classification).label : null;
-  // D-618: one line per cell; under the norm line it leaves out "Open" and "Not sent".
-  const lead = quiet ? (group ? <GroupWords group={group} /> : <span className="text-muted-foreground">Open</span>) : (
+  // D-618: one line per cell; under the norm line it leaves out "Open" and "Not sent". Two suggestions share one tag.
+  const tag = !suggestion;
+  const lead = quiet ? (group ? <GroupWords group={group} tag={tag} /> : <span className="text-muted-foreground">Open</span>) : (
     <>
       <span className="text-muted-foreground">Open</span>
-      {group && <GroupWord group={group} />}
+      {group && (
+        <span className="flex min-w-0 items-center gap-1.5 text-meta">
+          <span aria-hidden className="text-tertiary">·</span>
+          <GroupWords group={group} tag={tag} />
+        </span>
+      )}
     </>
   );
   return (

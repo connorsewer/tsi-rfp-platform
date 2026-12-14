@@ -50,7 +50,7 @@ export function RfxTypeChoice({ rfpId, value, set, undo }: { rfpId: string; valu
         Type
       </label>
       {set ? (
-        <ChoiceSelect id={id} value={value ?? "rfp"} onValueChange={save} options={value ? RFX_TYPE_OPTIONS : RFX_TYPE_OPTIONS.map((o) => (o.value === "rfp" ? { ...o, label: `${o.label} (default)` } : o))} />
+        <ChoiceSelect id={id} value={value ?? "rfp"} onValueChange={save} options={RFX_TYPE_OPTIONS} />
       ) : (
         <p className="flex h-8 items-center text-table">{rfxTypeLabel(value) ?? "RFP"}</p>
       )}
