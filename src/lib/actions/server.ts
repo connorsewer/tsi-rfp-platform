@@ -27,8 +27,8 @@ export async function principalFromRequest(who: Who, name: string): Promise<Prin
   return { ok: true, principal: { person_id: personId, actor_id: actorId, role, via: "button", correlation_id: `${name}-${randomUUID()}` } };
 }
 
-type InputOf<N extends ActionName> = Registry[N] extends ActionDef<infer S, unknown> ? z.input<S> : never;
-type ResultOf<N extends ActionName> = Registry[N] extends ActionDef<z.ZodType, infer R> ? Awaited<R> : never;
+type InputOf<N extends ActionName> = Registry[N] extends { readonly input: infer S extends z.ZodType } ? z.input<S> : never;
+type ResultOf<N extends ActionName> = Registry[N] extends { run(...args: never[]): infer R } ? Awaited<R> : never;
 /** The button hands over every field of the input; the definition's schema checks the values. */
 type Fields<T> = { [K in keyof T]: unknown };
 

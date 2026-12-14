@@ -31,8 +31,11 @@ export const REDRAFT_KEPT = "Redraft untouched answers wrote no new draft here, 
 /** The reason one brought back carries. */
 export const REDRAFT_BACK = "Undo of Redraft untouched answers brought this version back.";
 
-/** Whether a drafter version is older than the current one, as numbers: "1.14.0" is older than "2.0.0". */
-export function olderDrafter(version: string, current = contentRetrievalAndResponseDraftTask.version): boolean {
+/** D-595's first drafter: a later minor prompt change redrafts nothing. */
+export const RULE_DRAFTER = "2.0.0";
+
+/** Whether a drafter version came before D-595's rule, as numbers: "1.14.0" is older than "2.0.0". */
+export function olderDrafter(version: string, current = RULE_DRAFTER): boolean {
   const parts = (v: string) => v.split(".").map((n) => Number.parseInt(n, 10) || 0);
   const [a, b] = [parts(version), parts(current)];
   for (let i = 0; i < Math.max(a.length, b.length); i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) < (b[i] ?? 0);

@@ -10,10 +10,7 @@ import { isPast } from "@/lib/rfp/dates";
 import { daysLeft } from "@/lib/time/zone";
 import { DAY_MS } from "@/lib/time/day";
 
-/**
- * decide.md Decision (WO-UI-24). One read for the numbered column: the package, the
- * records on file, the gate count, the runs and the decide events behind it.
- */
+/** decide.md Decision (WO-UI-24): one read for the numbered column. */
 
 const DECIDE_EVENTS = [
   "decision_package.generated",
@@ -24,10 +21,8 @@ const DECIDE_EVENTS = [
 ] as const;
 
 export interface FactorLine {
-  /** "Factor", "Concern", "Risk", "Possible blocker", "Condition": the word leads the line. */
   kind: string;
   text: string;
-  /** `chunk:<package_item_id>:<locator>` for each package citation, with its locator as the label. */
   cites: Array<{ ev: string; label: string }>;
 }
 
@@ -36,10 +31,7 @@ interface RawFactor {
   citations?: Array<{ source_object_type?: string; source_object_id?: string; locator_value?: string }>;
 }
 
-/**
- * A locator as a person reads it: "Questions!B2" is "Questions, row 2". Page and
- * paragraph locators already read, so they pass through.
- */
+/** "Questions!B2" reads "Questions, row 2"; page and paragraph locators pass through. */
 export function readableLocator(locator: string): string {
   const cell = /^'?(.+?)'?!\$?[A-Z]{1,3}\$?(\d+)$/.exec(locator.trim());
   return cell ? `${cell[1]}, row ${cell[2]}` : locator;
@@ -55,22 +47,18 @@ export function factorLines(kind: string, list: unknown): FactorLine[] {
       kind,
       text: f.text!.trim(),
       cites: (f.citations ?? [])
-        // A model sometimes names a section ("gates") where the file id goes: no link to nothing (end-to-end run).
+        // A model sometimes names a section where the file id goes.
         .filter((c) => c.source_object_type === "package_item" && c.source_object_id && UUID.test(c.source_object_id) && c.locator_value)
         .map((c) => ({ ev: `chunk:${c.source_object_id}:${c.locator_value}`, label: readableLocator(c.locator_value!) })),
     }));
 }
 
-/**
- * Section 2's consequence line: what waiting costs the plan, or how the decision landed against its due time.
- * The plan's days are calendar days on the deadline's clock (`zone`), as the header counts them (D-053, D-288).
- * A decision due later today is not yet due; it was due once its moment has passed.
- */
+/** Calendar days on the deadline's clock (D-053, D-288). A decision due later today is not yet due. */
 export function slaConsequence(input: { due: string | null; deadline: string | null; decidedAt: string | null; now: Date; fmt: (iso: string) => string; zone?: string | null; slaPending?: boolean }): string {
   const { due, deadline, decidedAt, now, fmt, zone, slaPending = false } = input;
   if (decidedAt) {
     if (!due) return `Decided ${fmt(decidedAt)}.`;
-    // Elapsed whole days after the due moment, rounded up: a decision an hour late is a day late. Not a "days left" count.
+    // Rounded up: a decision an hour late is a day late.
     const late = Math.ceil((Date.parse(decidedAt) - Date.parse(due)) / DAY_MS);
     return late > 0 ? `Decided ${fmt(decidedAt)}, ${late} day${late === 1 ? "" : "s"} after it was due.` : `Decided ${fmt(decidedAt)}, inside the ${slaPending ? "proposed " : ""}SLA.`;
   }
@@ -123,33 +111,26 @@ export function decisionView(db: Db, rfp_id: string) {
   };
 }
 
-/** Everyone on People, as the Decision page names them: its names, and who can make an executive override. */
 export function decisionRoster(db: Db): Array<{ id: string; name: string; title: string | null }> {
   return db.select({ id: people.person_id, name: people.name, title: people.title }).from(people).all();
 }
 
-/** The props the Decision page gives its pursue form (`DecisionForm`), all but the person and the submit. */
 export interface PursueForm {
-  /** The package's suggestion, the form's dashed mark; null with no package. */
+  /** The form's dashed mark; null with no package. */
   systemRecommendation: PursuitDecision | null;
   decisionPackageId: string | null;
   executives: Array<{ id: string; name: string; title: string | null }>;
-  /** The package's sections, offered as "Evidence considered"; none with no package. */
   evidence: Array<{ value: string; label: string }>;
   nextActions: Record<PursuitDecision, string>;
-  /** The decisions offered: only no-pursue before a package exists. */
+  /** Only no-pursue before a package exists. */
   decisions: readonly PursuitDecision[];
 }
 
-/**
- * What the Decision page's pursue form is drawn from: the latest package's suggestion and id, who can make an executive
- * override, the package's sections as evidence, the next step each decision leads to, and the decisions offered. The page and
- * the always-human card on Ask both draw the form from this, so the card asks what the page asks.
- */
+/** The page and Ask's always-human card both draw the pursue form from this, so the card asks what the page asks. */
 export function pursueForm(v: { pkg: DecisionPackageRow | null; roster: ReturnType<typeof decisionRoster> }): PursueForm {
   const { pkg } = v;
   const executives = v.roster.map((p) => ({ id: p.id, name: p.name, title: p.title }));
-  // D-545: with no package every decision is offered, with nothing to override.
+  // D-545: with no package every decision is offered.
   if (!pkg) return { systemRecommendation: null, decisionPackageId: null, executives, evidence: [], nextActions: NEXT_ACTION, decisions: PURSUIT_DECISION };
   const id = pkg.decision_package_id;
   return {

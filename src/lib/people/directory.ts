@@ -53,13 +53,16 @@ export interface PickPerson {
   writes: boolean;
 }
 
+/** A working writer or super admin sign-in: the writing team, and who the writer pickers offer. */
+const writes = () => sql<number>`coalesce(${accounts.role} in ('writer', 'super_admin') and ${accounts.turned_off_at} is null, 0)`.mapWith(Boolean);
+
 /** Everyone on People, in name order (Nikki, 10-07), marked with who can write. */
 export function pickerRoster(db: Db): PickPerson[] {
   return db
     .select({
       person_id: people.person_id,
       name: people.name,
-      writes: sql<number>`coalesce(${accounts.role} in ('writer', 'super_admin') and ${accounts.turned_off_at} is null, 0)`.mapWith(Boolean),
+      writes: writes(),
     })
     .from(people)
     .leftJoin(accounts, eq(accounts.person_id, people.person_id))
@@ -67,8 +70,33 @@ export function pickerRoster(db: Db): PickPerson[] {
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
 }
 
+/** D-614. Whether this person is on the writing team, by the same rule the writer pickers use. */
+export function onWritingTeam(db: Db, person_id: string): boolean {
+  return !!db.select({ writes: writes() }).from(people).leftJoin(accounts, eq(accounts.person_id, people.person_id)).where(eq(people.person_id, person_id)).get()?.writes;
+}
+
 /** Away through `away_until`, inclusive. */
 export const isAway = (p: Pick<Contact, "away_until">, today: string) => !!p.away_until && p.away_until >= today;
+
+/** "Oct 14": a day as People shows who is away. */
+export const shortDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+/** Why an expert question cannot go to this person now, or null when it can. */
+export type NotAskable = { why: "gone" } | { why: "away"; until: string };
+
+/**
+ * D-614. The one rule for who can be asked an expert question, whether it is drafted to them or
+ * passed to them: someone on People whose sign-in, if they have one, is not turned off, and who
+ * is not away today. Experts with no sign-in answer on their link, so no sign-in is fine.
+ */
+export function notAskable(db: Db, person_id: string, now: Date = new Date()): NotAskable | null {
+  const person = db.select().from(people).where(eq(people.person_id, person_id)).get();
+  if (!person) return { why: "gone" };
+  const off = db.select({ at: accounts.turned_off_at }).from(accounts).where(eq(accounts.person_id, person_id)).get()?.at;
+  if (off) return { why: "gone" };
+  if (isAway(person, isoDay(now))) return { why: "away", until: person.away_until! };
+  return null;
+}
 
 /** One person's name and how to reach them, or null when they are not on People. */
 export function contactOf(db: Db, person_id: string): Contact | null {
@@ -162,7 +190,8 @@ export interface LeaverWork {
 /** RFPs whose writing is over: a question there no longer needs an owner. */
 const DONE: RfpLifecycleState[] = states(DONE_STATES);
 
-const areaKey = (r: Pick<OwnerRow, "domain" | "subdomain" | "line_of_business">) => `${r.domain}|${r.subdomain ?? ""}|${r.line_of_business ?? ""}`;
+/** A subject area: its topic, subject and line. Every writer of `domain_owners` keys an area this way. */
+export const areaKey = (r: Pick<OwnerRow, "domain" | "subdomain" | "line_of_business">) => `${r.domain}|${r.subdomain ?? ""}|${r.line_of_business ?? ""}`;
 
 /**
  * Subject areas with no current owner (including ones whose owner left) and owned areas with
@@ -208,6 +237,9 @@ export function leaversWithWork(db: Db): LeaverWork[] {
   const leftIds = whoLeft(all);
   if (!leftIds.length) return [];
   const roster = peopleById(db, leftIds);
+  // D-614: a question's owner is a person id, or the sign-in id of a writer who took it themself, so both name the leaver.
+  const personOf = new Map<string, string>(leftIds.map((id) => [id, id] as const));
+  for (const a of db.select({ actor_id: accounts.actor_id, person_id: accounts.person_id }).from(accounts).where(inArray(accounts.person_id, leftIds)).all()) personOf.set(a.actor_id, a.person_id);
   // One read each for everyone who left, grouped by person, rather than two per person.
   const questionsBy = new Map<string, Array<{ requirement_id: string; rfp_id: string }>>();
   for (const { owner, ...q } of db
@@ -215,9 +247,11 @@ export function leaversWithWork(db: Db): LeaverWork[] {
     .from(requirements)
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, requirements.rfp_id))
     // D-132: practice RFPs stay out of a leaver's work.
-    .where(and(inArray(requirements.proposed_domain_owner_id, leftIds), eq(requirements.kind, "question"), notInArray(rfp_opportunities.lifecycle_state, DONE), notPractice(requirements.rfp_id)))
-    .all())
-    (questionsBy.get(owner!) ?? questionsBy.set(owner!, []).get(owner!)!).push(q);
+    .where(and(inArray(requirements.proposed_domain_owner_id, [...personOf.keys()]), eq(requirements.kind, "question"), notInArray(rfp_opportunities.lifecycle_state, DONE), notPractice(requirements.rfp_id)))
+    .all()) {
+    const who = personOf.get(owner!)!;
+    (questionsBy.get(who) ?? questionsBy.set(who, []).get(who)!).push(q);
+  }
   const expertBy = new Map<string, Array<{ requirement_id: string; rfp_id: string }>>();
   for (const { expert, ...r } of db
     .select({ expert: requirements.expert_person_id, requirement_id: requirements.requirement_id, rfp_id: requirements.rfp_id })
@@ -243,10 +277,20 @@ export function leaversWithWork(db: Db): LeaverWork[] {
     if (!questions.length && !sme && !expert_rows.length) continue;
     // Their successor: whoever now covers the first area they held.
     const theirs = all.find((r) => r.person_id === id && r.role_type === "primary") ?? all.find((r) => r.person_id === id);
-    const cover = theirs ? coverFor(db, theirs.domain, { lob: theirs.line_of_business }) : null;
-    out.push({ person_id: id, name: p.name, questions, sme_questions: sme, expert_rows, successor: cover?.ask ?? null });
+    out.push({ person_id: id, name: p.name, questions, sme_questions: sme, expert_rows, successor: theirs ? successorFor(db, theirs) : null });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * D-614. Who takes a leaver's work: that subject area's owner now, else its backup. Only an area with neither falls
+ * back to whoever covers the topic, so the work never goes to another subject area's expert while its own has someone.
+ */
+function successorFor(db: Db, held: OwnerRow): Contact | null {
+  const area = currentRows(db, held.domain).filter((r) => sameArea(r, { domain: held.domain, subject: held.subdomain, line_of_business: held.line_of_business }));
+  const row = area.find((r) => r.role_type === "primary") ?? area.find((r) => r.role_type === "backup");
+  const p = row ? peopleById(db, [row.person_id]).get(row.person_id) : null;
+  return p ? contact(p) : (coverFor(db, held.domain, { lob: held.line_of_business, subject: held.subdomain }).ask ?? null);
 }
 
 /**

@@ -1,0 +1,77 @@
+{
+ "key": "992e8f7d03e7801d07b4131a8208ecd0",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_051b4116ef22c0b6006b1da63f2b5887d1a4f05e1ae19791e9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_051b4116ef22c0b6006b1da63f2b5887d1a4f05e1ae19791e9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_051b4116ef22c0b6006b1da63f2b5887d1a4f05e1ae19791e9",
+   "delta": "Start on **Intake**. If the email has arrived there, open its item and choose **Outcome › Convert to an RFP**. That makes the RFP with the item’s files. [[/intake]]\n\nIf the email is not there, use **Import emails…** for a saved email file, or **New intake** to record it by hand. Then open the item and convert it. [[/intake]]\n\nYou can also create an RFP directly from **RFPs › Add RFP**. [[/rfps]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_051b4116ef22c0b6006b1da63f2b5887d1a4f05e1ae19791e9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_051b4116ef22c0b6006b1da63f2b5887d1a4f05e1ae19791e9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17395,
+     "noCache": 3,
+     "cacheRead": 17333,
+     "cacheWrite": 59
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17395,
+     "input_tokens_details": {
+      "cache_write_tokens": 59,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 59
+      },
+      "cached_tokens": 17333
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17511
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_051b4116ef22c0b6006b1da63dfda887d1973179a9ce9a869c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

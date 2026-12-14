@@ -11,7 +11,7 @@ import {
   rfp_opportunities,
   workflow_events,
 } from "@/lib/domain/schema";
-import { writeVersion } from "@/lib/domain/latest-version";
+import { APPROVED_CURRENT, firstVersion, writeVersion } from "@/lib/domain/latest-version";
 import { draftingRefusal, draftedCheck } from "@/lib/draft/draft";
 import { recordEvent } from "@/lib/export/paths";
 import { QUESTION_STOP_WORDS } from "@/lib/text/stop-words";
@@ -21,7 +21,7 @@ import { duplicateIds } from "@/lib/rfp/duplicates";
 import { heldByList } from "@/lib/extract/list-gate";
 import { refusal as refusal_ } from "@/lib/actions/refusals";
 import { withoutFigures } from "@/lib/exhibits/figures";
-import { APPROVED_STATUSES, isApprovedStatus } from "@/lib/review/approved";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-025. Start from last time. Public-sector clients rebid on a cycle. When TSI has submitted
@@ -128,7 +128,7 @@ function lastCancelled(db: Db, rfp_id: string): Dated | null {
     db
       .select({ rfp_id: response_items.rfp_id })
       .from(response_items)
-      .where(and(inArray(response_items.rfp_id, cancelled.map(({ o }) => o.rfp_id)), inArray(response_items.status, [...APPROVED_STATUSES])))
+      .where(and(inArray(response_items.rfp_id, cancelled.map(({ o }) => o.rfp_id)), APPROVED_CURRENT))
       .all()
       .map((r) => r.rfp_id),
   );
@@ -367,7 +367,7 @@ export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: str
         .values({
           rfp_id: input.rfp_id,
           requirement_id: m.requirement_id,
-          version: 1,
+          version: firstVersion(db, { rfp_id: input.rfp_id, requirement_id: m.requirement_id }),
           // D-233: the graphics were the other RFP's exhibits, so only the words come along.
           response_text: withoutFigures(prior.response_text),
           status: "drafted",
@@ -393,7 +393,7 @@ export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: str
         related_object_id: row.response_item_id,
         metadata: {
           requirement_id: m.requirement_id,
-          version: 1,
+          version: row.version,
           source: "last_time",
           from_rfp_id: m.from.rfp_id,
           from_rfp_name: m.from.rfp_name,

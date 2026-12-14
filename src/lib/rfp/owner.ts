@@ -4,7 +4,8 @@ import { canonical } from "@/lib/actions/preview";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
-import { rfp_opportunities } from "@/lib/domain/schema";
+import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { onWritingTeam } from "@/lib/people/directory";
 
 /**
  * WO item 5. An RFP's owner, lead and writer, from its header or Today. Each choice is a person's
@@ -32,6 +33,16 @@ export function ownersAfter(rfp: Pick<typeof rfp_opportunities.$inferSelect, "op
   };
 }
 
+/**
+ * D-614. An RFP's writer is on the writing team (a working writer or super admin sign-in), as the
+ * header's writer picker offers them; the words that refuse anyone else, or null.
+ */
+export function writerRefusal(db: Db, writer: string): string | null {
+  if (!writer || writer === "none" || onWritingTeam(db, writer)) return null;
+  const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, writer)).get()?.name;
+  return `${name ?? "That person"} is not on the writing team, so they cannot be the writer. Choose someone who writes in Signet.`;
+}
+
 export function assignRfpOwners(db: Db, c: OwnerChoice, now: Date = new Date()): OwnerResult {
   const owner = c.owner.trim();
   const lead = c.lead.trim();
@@ -40,6 +51,8 @@ export function assignRfpOwners(db: Db, c: OwnerChoice, now: Date = new Date()):
   if (!owner && !lead && !writer) return { ok: false, message: "Name an owner, a lead or a writer." };
   const before = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, c.rfp_id)).get();
   if (!before) return { ok: false, message: "That RFP does not exist." };
+  const notWriter = writer !== before.proposal_writer_ids[0] ? writerRefusal(db, writer) : null;
+  if (notWriter) return { ok: false, message: notWriter };
   const after = ownersAfter(before, { owner, lead, writer });
   const changed = canonical(after) !== canonical({ opportunity_owner_id: before.opportunity_owner_id, rfp_lead_id: before.rfp_lead_id, proposal_writer_ids: before.proposal_writer_ids });
   const stamp = now.toISOString();
