@@ -656,15 +656,15 @@ export type Decided = { ok: true; message: string; content_item_id?: string; dem
 
 /**
  * One From RFPs decision on one candidate, written under the batch it belongs to (D-566), so the batch's Undo takes it
- * back. `text` and `title` are the words as a person edited them; by default the candidate's. A flagged claim stops
- * the words unless a person vouched for them over the flags (`vouched`, the bulk list's Add anyway), which the event
- * records. The caller owns the transaction.
+ * back. `text` and `title` are the words as a person edited them; by default the candidate's. A flagged claim never
+ * stops the words (D-621, D-545): the person who adds them read the flags on the card, and the event records each one
+ * still open as vouched for. The caller owns the transaction.
  */
 export function writeDecision(
   db: Db,
   c: InboxCandidate,
   decision: InboxDecision,
-  ctx: { batch_id: string; actor_id: string; via?: "app" | "ask"; text?: string; title?: string; vouched?: boolean },
+  ctx: { batch_id: string; actor_id: string; via?: "app" | "ask"; text?: string; title?: string },
 ): Decided {
   const [type, source_id] = c.id.split(":");
   const from =
@@ -691,11 +691,8 @@ export function writeDecision(
   }
 
   const body = (ctx.text ?? c.text).trim();
-  // A flagged claim is taken out before the words reach the library, where drafting reuses them, unless a person vouches for it.
+  // D-621: a flag is a warning a person read, never a stop. The claims still open go on the record with the add.
   const still = openClaimFlags(body, c.flags, readCertificationSet(db));
-  if (still.length && !ctx.vouched) {
-    return { ok: false, message: `Take out ${flagNames(still).join(", ")} first. ${still.length === 1 ? "It is" : "They are"} flagged on this answer. Edit the words, then add them.` };
-  }
   const shipped = c.source === "shipped_answer" ? db.select().from(shipped_answers).where(eq(shipped_answers.shipped_answer_id, source_id)).get() : undefined;
   const from_rfps: FromRfps = {
     batch_id: ctx.batch_id,
