@@ -443,9 +443,9 @@ export function GateCell({ gate, narrow = false, usualClass, quiet = false, blan
           <span className={cn("truncate", asked?.cannot && "text-muted-foreground")}>{told}</span>
         </span>
       ) : suggestion ? (
-        <span className="flex min-w-0 items-center gap-1.5 self-center text-meta text-muted-foreground @max-2xl:hidden">
+        <span className="flex shrink-0 items-center gap-1.5 self-center text-meta text-muted-foreground @max-2xl:hidden">
           <span aria-hidden className="text-tertiary">·</span>
-          <span className="truncate">{suggestion}</span>
+          <span>{suggestion}</span>
           <SuggestedTag />
         </span>
       ) : (
