@@ -39,7 +39,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/help": 26,
   "components/insights": 178,
   "components/intake": 86,
-  "components/library": 680, // D-627: the From RFPs bid list
+  "components/library": 690, // D-627: the From RFPs bid list; D-626: Read again in the dialog
   "components/matrix": 32,
   "components/package": 167,
   "components/people": 103,
@@ -95,7 +95,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/insights": 277,
   "lib/intake": 428,
   "lib/keys": 45,
-  "lib/library": 2670, // D-627: one grouping for the bid list and its cards
+  "lib/library": 2730, // D-627: one grouping for the bid list and its cards; D-626: read an added proposal again
   "lib/log": 129,
   "lib/measures": 58,
   "lib/media": 60,
