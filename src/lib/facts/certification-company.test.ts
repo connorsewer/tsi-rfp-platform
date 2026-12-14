@@ -233,3 +233,15 @@ describe("D-602 a U.S. set and a TSI Canada set of certifications", () => {
     expect(certificationOf(db, fact_id, "TSI_CANADA")).toMatchObject({ status: "not_held" });
   });
 });
+
+describe("D-618 certifications have one home on Library › Facts", () => {
+  it("lists the old one-line list in the U.S. set while the check reads it, and not at all once a certification has its own fact", () => {
+    const db = openDb(":memory:");
+    db.insert(S.people).values({ person_id: "approver.one", name: "approver.one" }).onConflictDoNothing().run();
+    db.insert(S.facts_registry).values({ fact_id: "certs", label: "Certifications", value_text: "SOC 2 Type II; ISO 27001 aligned (not certified)", source: "registry", governance: "verified", as_of: "2026-01-01" }).run();
+    expect(libraryFactRows(db).find((r) => r.fact_id === "certs")?.certification_list).toBe(true);
+    seedCertifications(db, { owner_id: null, actor_id: "approver.one", apply: true });
+    expect(libraryFactRows(db).some((r) => r.fact_id === "certs")).toBe(false);
+    expect(libraryFactRows(db).some((r) => r.certification_list)).toBe(false);
+  });
+});

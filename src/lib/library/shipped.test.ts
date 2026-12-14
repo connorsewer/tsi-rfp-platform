@@ -6,7 +6,7 @@ import { deleteContentItem } from "./delete";
 import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches, type InboxJudge } from "./inbox";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";
-import { importShipped, matchBid, matchKind, RESPONSIVE_FROZEN_ON, shippedEvidence, trueAsOf, WordingIndex, type ShippedPiece } from "./shipped";
+import { importShipped, matchBid, matchKind, repeatsWording, RESPONSIVE_FROZEN_ON, shippedEvidence, trueAsOf, WordingIndex, type ShippedPiece } from "./shipped";
 
 const LICENSES =
   "TSI maintains collection agency licenses and registrations in every state that requires them, tracked by a dedicated licensing team that renews each one before it lapses and reports status to compliance every month.";
@@ -57,6 +57,23 @@ describe("matching a piece to the Library", () => {
     expect(matchKind(0.1, "2026-08-01", "2026-03-01", true)).toBe("new");
     // D-597: shared wording under another question is a new answer.
     expect(matchKind(0.5, "2026-08-01", "2026-03-01", false)).toBe("new");
+  });
+  it("never calls a piece that changes a figure a repeat", () => {
+    const three = "TSI has served the county for three years, with a dedicated team of 12 collectors and a recovery rate above the national average every quarter since the contract began.";
+    const seven = three.replace("three years", "seven years");
+    expect(repeatsWording(three, three)).toBe(true);
+    expect(repeatsWording(seven, three)).toBe(false);
+    expect(repeatsWording(three.replace("12", "15"), three)).toBe(false);
+    // An excerpt that leaves a figure out still repeats the entry.
+    expect(repeatsWording(three.split(", with")[0] + ", with a dedicated team of collectors and a recovery rate above the national average every quarter.", three)).toBe(true);
+    expect(matchKind(0.9, "2026-08-01", "2026-03-01", false, true)).toBe("newer");
+    expect(matchKind(0.9, "2026-02-01", "2026-03-01", false, true)).toBe("older");
+
+    const db = openDb(":memory:");
+    const e = entry(db, "Years serving the county", three);
+    const r = importShipped(db, [piece("City of Springfield", seven)]);
+    expect(r.by_match).toMatchObject({ same: 0, newer: 1 });
+    expect(db.select().from(S.shipped_answers).all()[0]).toMatchObject({ match: "newer", content_item_id: e.content_item_id });
   });
 });
 

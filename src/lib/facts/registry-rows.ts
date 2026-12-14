@@ -5,6 +5,7 @@ import type { RegistryRow } from "./registry-list";
 import { factStewardship } from "./stewardship";
 import { certificationStandards, certificationsShown, companyCertificationsShown } from "./certification";
 import { companyName, OWN_CERTIFICATION_SETS, type CertificationCompany } from "./resolve";
+import { CERTIFICATIONS_LABEL } from "@/lib/governance/certifications-fact";
 
 /** Library › Facts's rows: every registry fact with its proof, its library answers and who keeps it (D-101). Its CSV reads the same (D-534). */
 export function libraryFactRows(db: Db, now = Date.now()): RegistryRow[] {
@@ -24,6 +25,7 @@ export function libraryFactRows(db: Db, now = Date.now()): RegistryRow[] {
     disagreeing: (standards.has(r.fact_id) ? usDisagreeing : disagreeing).get(r.fact_id),
     steward: steward.get(r.fact_id)!,
     ...(certs.has(r.fact_id) ? { certification: certs.get(r.fact_id) } : standards.has(r.fact_id) ? { certification_elsewhere: true as const } : {}),
+    ...(r.label === CERTIFICATIONS_LABEL ? { certification_list: true as const } : {}),
   }));
 }
 

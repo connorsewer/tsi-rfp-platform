@@ -5,7 +5,7 @@ import { states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { beforeApproveMany } from "./before-approve";
 import { approvalHoldFrom, cleanupFlags } from "./cleanup";
-import { lastAppEdits, SAME_SHARE, wordingShare } from "./shipped";
+import { lastAppEdits, repeatsWording } from "./shipped";
 import { APPROVED_CURRENT } from "@/lib/domain/latest-version";
 
 /**
@@ -18,7 +18,7 @@ import { APPROVED_CURRENT } from "@/lib/domain/latest-version";
  * A bid counts when, inside the window:
  *  - a shipped proposal repeats the entry's words (`shipped_answers.match` "same", D-152); or
  *  - an RFP sent from Signet has an approved or final answer that cites the entry and holds its words
- *    (at least `SAME_SHARE` of the entry's wording is in the answer).
+ *    (the answer repeats the entry's wording and figures, `repeatsWording`).
  * A bid from before a person last changed the entry's words no longer proves the words it has now.
  */
 
@@ -134,7 +134,7 @@ export function sentBefore(db: Db, opts: { ids?: readonly string[]; now?: Date }
     const per = new Map<string, string>();
     for (const s of seen.get(e.id) ?? []) {
       if (changed && changed >= s.at) continue;
-      if (s.text !== undefined && wordingShare(e.body, s.text) < SAME_SHARE) continue;
+      if (s.text !== undefined && !repeatsWording(e.body, s.text)) continue;
       if ((per.get(s.bid) ?? "") < s.at) per.set(s.bid, s.at);
     }
     if (per.size >= SENT_BEFORE_BIDS) bids.set(e.id, per);
