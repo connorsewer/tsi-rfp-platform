@@ -90,9 +90,9 @@ export function attachLibraryDocument(
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
   if (!item || item.origin !== DOCUMENT_ORIGIN) return { ok: false, message: "That file is not in the library any more. Reload and choose another." };
   const doc = libraryDocuments(db).find((d) => d.content_item_id === input.content_item_id)!;
+  // D-632: an expired or replaced file still attaches; the message and the row say so, and the event records it.
   const state = docState(doc, tsiDay(now));
-  if (state === "replaced") return { ok: false, message: `${doc.title} has been replaced by a newer version. Attach the current one.` };
-  if (state === "expired") return { ok: false, message: `${doc.title} expired on ${doc.valid_through}. Load the renewed file into the library first.` };
+  const warning = state === "replaced" ? ` It has a newer version in the Library.` : state === "expired" ? ` It expired on ${doc.valid_through}. Attach the renewed file when you have it.` : "";
 
   const after: ProvidedState = { provided: true, content_item_id: doc.content_item_id, provided_by: input.actor_id, provided_at: now.toISOString(), exhibit_id: null };
   db.update(required_artifacts).set(after).where(eq(required_artifacts.required_artifact_id, a.required_artifact_id)).run();
@@ -106,9 +106,9 @@ export function attachLibraryDocument(
     new_state: "provided",
     related_object_type: "required_artifact",
     related_object_id: a.required_artifact_id,
-    metadata: { artifact: a.name, source: "library", content_item_id: doc.content_item_id, file: doc.title, valid_through: doc.valid_through, content_version: item.version, before: providedState(a), after },
+    metadata: { artifact: a.name, source: "library", content_item_id: doc.content_item_id, file: doc.title, valid_through: doc.valid_through, content_version: item.version, ...(warning ? { state } : {}), before: providedState(a), after },
   });
-  return { ok: true, message: `${doc.title} attached.` };
+  return { ok: true, message: `${doc.title} attached.${warning}` };
 }
 
 /**

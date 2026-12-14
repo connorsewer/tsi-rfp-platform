@@ -103,7 +103,8 @@ export function ArtifactRow({
   const teamAttached = team && a.provided ? team.attached : [];
   const teamStale = teamAttached.filter((f) => f.state !== "current");
   const outdated = (a.attached && (a.attached.state === "expired" || a.attached.state === "replaced")) || teamStale.length > 0;
-  const usable = !team && a.suggestion && a.suggestion.state !== "expired" ? a.suggestion : null;
+  const usable = !team && a.suggestion ? a.suggestion : null;
+  const renewal = usable && usable.state !== "expired" ? usable : null;
   const choose = (label: string) => act(a.work ? `${label} people…` : label, () => setChoosing(true), null, "outline");
 
   const due = whenDue(a);
@@ -158,9 +159,9 @@ export function ArtifactRow({
       <>
         <span className="text-attention">
           {a.attached.title} {a.attached.state === "replaced" ? "has a newer version" : `has ${validity(a.attached)}`}.
-          {usable ? ` Attach ${usable.title} instead.` : " Load the renewed file into the library."}
+          {renewal ? ` Attach ${renewal.title} instead.` : " Load the renewed file into the library."}
         </span>
-        {usable && attach(usable)}
+        {renewal && attach(renewal)}
       </>
     );
   } else if (a.provided && a.expert_copy) {
@@ -189,14 +190,12 @@ export function ArtifactRow({
   } else if (usable) {
     line = (
       <>
-        <span>
+        <span className={usable.state === "expired" || usable.state === "expiring" ? "text-attention" : undefined}>
           In the library: {usable.title}, {validity(usable)}
         </span>
         {attach(usable)}
       </>
     );
-  } else if (a.suggestion) {
-    line = <FormError inline quiet>The library&rsquo;s {a.suggestion.title} {validity(a.suggestion)}. Load the renewed file first.</FormError>;
   } else {
     line = (
       <>

@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
+  { date: "2026-12-14", place: "Requirements", text: "You can now attach a Library file that has expired or has a newer version. Signet says so when you attach it, and the row stays flagged until you attach the current file.", topic: "requirements", ...writers },
   { date: "2026-12-14", place: "Library › From RFPs", text: "Choose a proposal you added before in Add a submitted proposal, and Signet reads it again. New answers wait in From RFPs, and answers it no longer has leave. Answers someone decided stay.", topic: "library-from-rfps", ...writers },
   { date: "2026-12-14", place: "RFPs", text: "The RFP bar is shorter. Go or no-go, Plan and assign, Buyer Q&A, expert questions, Final QA, Debrief and Insights are hidden. Nothing is deleted, and an administrator can switch them back on.", ...anyone },
   { date: "2026-12-14", place: "Library", text: "Add a submitted proposal now reads a numbered item followed by \"TSI Response\" as its own question, and a heading before the next question no longer ends the answer above it.", topic: "library-add-proposal", ...writers },
