@@ -4155,7 +4155,7 @@ A property test of the outline walk found it: when a read gives every heading on
 - **Three people rules, settled as the app already works (Connor 12-13: keep it simple).**
   - Mark as left is for someone who covers a subject area: it ends their areas so new questions stop going to them. Someone with no area is refused, and nothing changes. To stop their work, turn their sign-in off on People, and pass any open question of theirs to someone else by hand (`directory.test.ts`).
   - The CRM's RFP Analyst becomes the RFP's writer when the name matches someone on People, with or without a writer sign-in: the CRM is the record, and the import never blocks a bid (D-545). Choosing a writer by hand in Signet still takes someone on the writing team (part 4). The analyst needs a writer sign-in only to edit in Signet.
-  - People holds one row per name: Add person refuses a name already there. The CRM import matches the full name first; a first-and-last-name match that fits two people matches nobody, so it never picks the wrong person (`zoho-import.test.ts`).
+  - People holds one row per name: Add person refuses a name already there. When two rows still share a name, the CRM import matches nobody unless exactly one of them can sign in (part 5), so it never picks the wrong person (`zoho-import.test.ts`).
 - No migration, schema, enum or policy change. Tests: `retrieve/import/documents.test.ts`, `people/directory.test.ts`, `review/sme-actions.test.ts`, `rfp/owner.test.ts`, `rfp/zoho-import.test.ts`.
 
 ## D-616 · 2026-12-04 · The Library filters by the bid an entry went out in
