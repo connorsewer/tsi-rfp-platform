@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { liteMoreViews, LITE_TABS, shownLiteTabs, shownStageIndex, shownStageOf, shownStages, stageOfState, STAGES } from "@/lib/rfp/stages";
 import { lifecycleWord, rfpIs } from "@/lib/rfp/state-words";
 import { RFP_LIFECYCLE_STATE } from "@/lib/domain/enums";
 import { NAV_PLACES } from "@/lib/shell/nav";
+import { ACT_PAGE, actPagePath } from "@/lib/actions/act-page";
 import { goToEntries } from "@/lib/shell/palette-entries";
 import { isTeamPlace, isTeamView, teamPageInstead, TEAM_RFP_PAGES } from "@/lib/shell/team-features";
 import { policy } from "@/config/policy";
@@ -91,5 +92,22 @@ describe("D-619 stage words agree with the shorter bar", () => {
 
   it("with the switch on, stage words are the lifecycle's own", () => {
     for (const s of RFP_LIFECYCLE_STATE) expect(shownStageOf(s, true)).toBe(stageOfState(s));
+  });
+});
+
+describe("D-619 no link opens a hidden page", () => {
+  it("with the switch off, an act's page is shown or not linked, and bid steps keep theirs", () => {
+    vi.stubEnv("TEAM_FEATURES", "off");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    const ids = { rfp_id: "r1" };
+    for (const name of Object.keys(ACT_PAGE)) {
+      const href = actPagePath(name, ids);
+      if (href) expect(teamPageInstead(href.split(/[?#]/)[0], false), name).toBeNull();
+    }
+    expect(actPagePath("go_no_go_link", ids)).toBeNull();
+    expect(actPagePath("submission_record_receipt", ids)).toBe("/rfps/r1/submission");
+    expect(actPagePath("plan_set_tier", ids)).toBe("/rfps/r1/plan");
   });
 });

@@ -1,3 +1,6 @@
+import { shownHref } from "@/lib/shell/team-features";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
+
 /**
  * Where a person takes each defined act Ask doesn't run for everyone: the line and confirm acts, and
  * a super admin's. By the page's route. Ask's manual lists it under Who does it, and an agent's
@@ -237,5 +240,5 @@ export function actPageName(name: string): string | null {
 export function actPagePath(name: string, ids: string | null | undefined | Readonly<Record<string, unknown>>): string | null {
   const route = ACT_PAGE[name];
   if (!route) return null;
-  return fillRoute(route, typeof ids === "object" && ids ? ids : { rfp_id: ids });
+  return shownHref(fillRoute(route, typeof ids === "object" && ids ? ids : { rfp_id: ids }), teamFeaturesOn());
 }

@@ -34,6 +34,7 @@ import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
 import { label } from "@/lib/rfp/labels";
 import { CLOSED_STATES, DONE_STATES } from "@/lib/rfp/lifecycle";
 import { currentStage, shownStageKey, STAGES, stageLabel, stageOfState, type StageKey } from "@/lib/rfp/stages";
+import { shownHref } from "@/lib/shell/team-features";
 import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { closedHow, labelInSentence } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
@@ -304,6 +305,8 @@ export function rfpOverview(db: Db, rfp_id: string, opts: OverviewOptions = {}):
   const runs = db.select({ task_id: ai_runs.task_id, cost: ai_runs.cost_usd, at: ai_runs.generated_at }).from(ai_runs).where(eq(ai_runs.rfp_id, rfp_id)).all();
   const starts = stageStarts(rfp.created_at, events);
   const spend = spendByStage(runs, starts);
+  const team = teamFeaturesOn();
+  const shown = <T extends { href: string }>(xs: T[]) => xs.filter((x) => shownHref(x.href, team) !== null);
 
   return {
     rfp_id,
@@ -312,11 +315,11 @@ export function rfpOverview(db: Db, rfp_id: string, opts: OverviewOptions = {}):
     stage,
     brief: brief(db, frame),
     verdict: verdict(db, frame, pkg, events, who),
-    measures: measures(db, frame, spend, now),
+    measures: shown(measures(db, frame, spend, now)),
     spend,
     run: runChart(db, frame, events, starts, now),
     analysis: analysis(db, frame, pkg, summary, who),
-    noticed: closed ? [] : noticed(db, frame, now),
+    noticed: closed ? [] : shown(noticed(db, frame, now)),
     next: closed ? { items: [], more: 0, waiting: null } : nextUp(db, frame, opts.yours ?? [], now, roster),
     done: done(events, root, who),
     decidedAt: [...events].reverse().find((e) => e.event_type === "bid_decision.recorded" || e.event_type === "bid_decision.revised")?.event_at ?? frame.decision?.decided_at ?? null,
