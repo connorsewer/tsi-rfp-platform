@@ -92,7 +92,7 @@ const KEPT = new Set([
   "src/lib/design/comment-guard-left.ts",
 ]);
 
-function sources(root: string, dir: string): string[] {
+export function sources(root: string, dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory())
@@ -107,7 +107,7 @@ function sources(root: string, dir: string): string[] {
 export function comments(
   file: string,
   text: string,
-): Array<{ line: number; text: string }> {
+): Array<{ line: number; text: string; raw: string }> {
   const kind = /\.[cm]?jsx?$/.test(file)
     ? file.endsWith("x")
       ? ts.ScriptKind.JSX
@@ -123,22 +123,23 @@ export function comments(
     kind,
   );
   const found = new Map<number, string>();
+  // JSX text that reads like a comment ("<p>// a</p>") is trailing trivia to the scanner, so it is dropped after the walk.
+  const jsxText: Array<[number, number]> = [];
   const visit = (node: ts.Node) => {
     const kids = node.getChildren(sf);
     if (kids.length === 0) {
       if (
         node.kind === ts.SyntaxKind.JsxText ||
         node.kind === ts.SyntaxKind.JsxTextAllWhiteSpaces
-      )
+      ) {
+        jsxText.push([node.pos, node.end]);
         return;
+      }
       for (const r of [
         ...(ts.getLeadingCommentRanges(text, node.getFullStart()) ?? []),
         ...(ts.getTrailingCommentRanges(text, node.getEnd()) ?? []),
       ]) {
-        found.set(
-          r.pos,
-          text.slice(r.pos, r.end).replace(/\s*\n\s*\*?\s*/g, " "),
-        );
+        found.set(r.pos, text.slice(r.pos, r.end));
       }
       return;
     }
@@ -146,10 +147,12 @@ export function comments(
   };
   visit(sf);
   return [...found]
+    .filter(([pos]) => !jsxText.some(([from, to]) => pos >= from && pos < to))
     .sort(([a], [b]) => a - b)
-    .map(([pos, body]) => ({
+    .map(([pos, raw]) => ({
       line: sf.getLineAndCharacterOfPosition(pos).line + 1,
-      text: body,
+      text: raw.replace(/\s*\n\s*\*?\s*/g, " "),
+      raw,
     }));
 }
 

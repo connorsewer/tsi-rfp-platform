@@ -1,5 +1,6 @@
 import { and, asc, eq, gt, inArray, isNotNull, max } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { notBySignet } from "@/lib/domain/actor-kind";
 import { content_items, people, review_requests, verification_ledger } from "@/lib/domain/schema";
 import type { TrustChoice } from "./trust-decision";
 import { RECHECK_ASK } from "./recheck-packets";
@@ -58,13 +59,13 @@ function load(db: Db, where: ReturnType<typeof and>) {
     .all();
 }
 
-/** The latest trust decision on each entry, read once for many (the ledger's newest `at`). */
+/** The latest trust decision on each entry, read once for many (the ledger's newest `at`). Signet's own moves decide nothing for the expert. */
 function lastDecisions(db: Db, ids: string[]): Map<string, string> {
   if (!ids.length) return new Map();
   const rows = db
     .select({ id: verification_ledger.content_item_id, at: max(verification_ledger.at) })
     .from(verification_ledger)
-    .where(inArray(verification_ledger.content_item_id, ids))
+    .where(and(inArray(verification_ledger.content_item_id, ids), notBySignet(verification_ledger.actor_id)))
     .groupBy(verification_ledger.content_item_id)
     .all();
   return new Map(rows.filter((r) => r.at).map((r) => [r.id, r.at!] as const));
@@ -79,7 +80,7 @@ function toVerdict(db: Db, r: typeof review_requests.$inferSelect, reviewer: str
     : db
         .select({ at: verification_ledger.at })
         .from(verification_ledger)
-        .where(and(eq(verification_ledger.content_item_id, r.target_id), gt(verification_ledger.at, completed)))
+        .where(and(eq(verification_ledger.content_item_id, r.target_id), gt(verification_ledger.at, completed), notBySignet(verification_ledger.actor_id)))
         .get();
   // A recheck packet's plain approval is the recheck itself (D-029); nothing is left to confirm.
   const recheck = !!r.requested_action?.startsWith(RECHECK_ASK) && r.action === "approve_accurate";

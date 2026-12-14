@@ -19,6 +19,7 @@ import { appWords, readWordExtras, type WordComment } from "./word-extras";
 import { figureOfAlt } from "@/lib/exhibits/figure-files";
 import { withoutFigures } from "@/lib/exhibits/figures";
 import { picturesToDecide, recordPictures } from "@/lib/exhibits/word-pictures";
+import { rfpRefusal } from "@/lib/actions/rfp-gate";
 
 /**
  * An edited Word document coming back. Each tagged content control is read as it would
@@ -461,6 +462,9 @@ export async function importEditedDocument(
   input: { rfp_id: string | null; file_name: string; buffer: Buffer; actor_id: string; now?: Date },
 ): Promise<UploadResult> {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to upload the document." };
+  // D-612: a copy for one RFP comes back only to an RFP this person may change. A copy with no RFP only proposes changes, each checked when a person accepts it.
+  const refused = input.rfp_id ? rfpRefusal(db, input.rfp_id, input.actor_id) : null;
+  if (refused) return { ok: false, message: refused.message };
   let read: Awaited<ReturnType<typeof readTaggedDocx>>;
   try {
     read = await readTaggedDocx(input.buffer);
