@@ -57,7 +57,7 @@ export async function addDocument(fd: FormData): Promise<{ ok: boolean; message:
  * counted toward their entries, the new and reworded ones left in From RFPs for a person.
  * D-380: with "TSI approved this proposal before it was sent", the press is the person's approval.
  */
-export async function addProposal(fd: FormData): Promise<{ ok: boolean; message: string; found?: string; lines?: string[]; batch_ids?: string[]; held?: Array<{ id: string; title: string; why: string }> }> {
+export async function addProposal(fd: FormData): Promise<{ ok: boolean; message: string; found?: string; lines?: string[]; batch_ids?: string[]; held?: Array<{ id: string; title: string; why: string }>; bid_key?: string }> {
   const gate = await writer();
   if (!gate.ok) return gate;
   const file = fd.get("file");
@@ -77,7 +77,7 @@ export async function addProposal(fd: FormData): Promise<{ ok: boolean; message:
   revalidatePath("/content");
   revalidatePath("/content/inbox");
   revalidatePath("/content/review");
-  return { ok: true, message: r.message, ...(r.approved ? { found: r.found, lines: r.lines, batch_ids: r.approved.batch_ids, held: r.approved.held } : {}) };
+  return { ok: true, message: r.message, ...("bid_key" in r ? { bid_key: r.bid_key } : {}), ...(r.approved ? { found: r.found, lines: r.lines, batch_ids: r.approved.batch_ids, held: r.approved.held } : {}) };
 }
 
 /** An edited copy of library entries back from Word. Each change waits for a person. */

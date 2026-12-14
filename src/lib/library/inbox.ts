@@ -95,6 +95,7 @@ export interface InboxCandidate {
   bid: string | null;
   requirement_id: string | null;
   label: string | null;
+  place: number | null;
   question: string;
   text: string;
   by: string | null;
@@ -217,6 +218,7 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
       bid: null,
       requirement_id: q.requirement_id,
       label: names.get(q.requirement_id)!,
+      place: q.ordinal,
       question: q.requirement_text,
       // The drafter's citation markers point at this RFP's sources; the library copy reads clean.
       // D-233: a graphic is the RFP's own exhibit, never the library's words.
@@ -254,6 +256,7 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
       bid: null,
       requirement_id: s.requirement_id,
       label: q ? names.get(q.requirement_id)! : null,
+      place: q?.ordinal ?? null,
       question: q?.requirement_text ?? s.subject,
       text: withoutFigures(s.answer_text ?? ""),
       by: name,
@@ -299,6 +302,7 @@ function shippedRewordings(db: Db, decided: Set<string>): Array<{ raw: Raw; matc
         bid: isAddedBid(s.bid_key) ? s.bid_key : null,
         requirement_id: null,
         label: s.section || null,
+        place: null,
         question: pieceQuestion(s),
         text: withoutFigures(s.answer_text),
         by: null,
@@ -342,6 +346,7 @@ function addedNewAnswers(db: Db, decided: Set<string>): Raw[] {
       bid: s.bid_key,
       requirement_id: null,
       label: s.section || null,
+      place: null,
       question: s.question,
       text: withoutFigures(s.answer_text),
       by: null,
@@ -416,7 +421,7 @@ function diffParts(from: string, to: string): DiffPart[] {
   return diffWords(from, to).map((p) => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value }));
 }
 
-const pick = ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, question, text, by, at, lob }: Raw) => ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, question, text, by, at, lob });
+const pick = ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, place, question, text, by, at, lob }: Raw) => ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, place, question, text, by, at, lob });
 
 /** One answer as the Inbox offers it: the next version of its closest entry, or a new entry. */
 function asCandidate(raw: Raw, match: InboxMatch | null, certifications: CertificationSet): InboxCandidate {
@@ -651,15 +656,15 @@ export type Decided = { ok: true; message: string; content_item_id?: string; dem
 
 /**
  * One From RFPs decision on one candidate, written under the batch it belongs to (D-566), so the batch's Undo takes it
- * back. `text` and `title` are the words as a person edited them; by default the candidate's. A flagged claim stops
- * the words unless a person vouched for them over the flags (`vouched`, the bulk list's Add anyway), which the event
- * records. The caller owns the transaction.
+ * back. `text` and `title` are the words as a person edited them; by default the candidate's. A flagged claim never
+ * stops the words (D-621, D-545): the person who adds them read the flags on the card, and the event records each one
+ * still open as vouched for. The caller owns the transaction.
  */
 export function writeDecision(
   db: Db,
   c: InboxCandidate,
   decision: InboxDecision,
-  ctx: { batch_id: string; actor_id: string; via?: "app" | "ask"; text?: string; title?: string; vouched?: boolean },
+  ctx: { batch_id: string; actor_id: string; via?: "app" | "ask"; text?: string; title?: string },
 ): Decided {
   const [type, source_id] = c.id.split(":");
   const from =
@@ -686,11 +691,8 @@ export function writeDecision(
   }
 
   const body = (ctx.text ?? c.text).trim();
-  // A flagged claim is taken out before the words reach the library, where drafting reuses them, unless a person vouches for it.
+  // D-621: a flag is a warning a person read, never a stop. The claims still open go on the record with the add.
   const still = openClaimFlags(body, c.flags, readCertificationSet(db));
-  if (still.length && !ctx.vouched) {
-    return { ok: false, message: `Take out ${flagNames(still).join(", ")} first. ${still.length === 1 ? "It is" : "They are"} flagged on this answer. Edit the words, then add them.` };
-  }
   const shipped = c.source === "shipped_answer" ? db.select().from(shipped_answers).where(eq(shipped_answers.shipped_answer_id, source_id)).get() : undefined;
   const from_rfps: FromRfps = {
     batch_id: ctx.batch_id,

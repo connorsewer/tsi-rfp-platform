@@ -15,6 +15,8 @@ import { KbdHint } from "@/components/tsi/kbd-hint";
 import { IconTile } from "@/components/tsi/icon-tile";
 import { PLACE_HUE } from "@/lib/design/identity";
 import { NAV_GROUPS, type NavItem, type RailCountKey } from "./nav";
+import { useTeamFeatures } from "./team-features-provider";
+import { isTeamPlace } from "@/lib/shell/team-features";
 import { RAIL_GROUPS, WAITING_WORDS } from "@/lib/shell/nav";
 import type { RailRfp } from "@/lib/shell/rail-rfps";
 import type { RailConversation } from "@/lib/shell/state";
@@ -56,6 +58,7 @@ function isActive(item: NavItem, pathname: string, search: string) {
 export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], actorName, account, collapsed, density, onToggleCollapsed, onToggleDensity, onNavigate, inSheet }: RailProps) {
   const pathname = useAddress();
   const search = useSearchParams().toString();
+  const team = useTeamFeatures();
   const narrow = collapsed && !inSheet;
   // One aria-current in Main. On an RFP with a row of its own, the row is current and the RFPs place isn't.
   const onRfp = /^\/rfps\/([^/]+)/.exec(pathname)?.[1] ?? null;
@@ -111,7 +114,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
               {group.label && !narrow && <p className="px-2 pt-3 pb-1 text-label-xs font-medium text-tertiary">{group.label}</p>}
               {group.label && narrow && <div aria-hidden className="mx-2 my-2 h-px bg-border" />}
               <ul aria-label={group.label ?? "Work"} className="flex flex-col gap-0.5">
-                {group.items.map((item) => {
+                {group.items.filter((item) => team || !isTeamPlace(item.href)).map((item) => {
                   const active = !(rowRfp && item.href === "/rfps") && isActive(item, pathname, search);
                   const count = item.count ? counts[item.count] : undefined;
                   const showCount = count !== undefined && (count > 0 || item.count === "review");

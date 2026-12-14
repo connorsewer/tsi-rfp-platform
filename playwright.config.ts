@@ -71,6 +71,8 @@ export default defineConfig({
       ASK_BLOCKS: "on",
       CSP: "enforce",
       ASK_ACTS: "",
+      // D-619: live hides the team features; the specs still cover their pages, and team-features.test.ts covers the switch off.
+      TEAM_FEATURES: "on",
       SITE_PASSWORD: process.env.E2E_SITE_PASSWORD,
       ADMIN_PASSWORD: "",
       FIXTURE_SEED_EXTRA: "tests/e2e/seed.ts",

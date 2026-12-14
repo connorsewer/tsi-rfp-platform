@@ -20,9 +20,9 @@ const RUNTIME = /^(PATH|HOME|USER|SHELL|LANG|LC_\w+|TERM|PWD|TMPDIR|TMP|TEMP|Sys
  * - a ceiling the fixture's made-up spend can't reach, so a turn stops only at its own meter;
  * - UTC, for anything formatted in the machine's zone;
  * - library search on words alone: the meaning vectors are built by a background call a replay
- *   can't make, so a live run would draft from other sources than its replay reads.
+ *   can't make, so a live run would draft from other sources than its replay reads; every team feature showing (D-619).
  */
-export const PINNED_ENV = { OPENAI_SPEND_CEILING_USD: "1000", TZ: "UTC", EMBEDDINGS: "off" } as const;
+export const PINNED_ENV = { OPENAI_SPEND_CEILING_USD: "1000", TZ: "UTC", EMBEDDINGS: "off", TEAM_FEATURES: "on" } as const;
 
 /**
  * What an acts scenario (`acts: true`) runs with on top: Ask on, its acts on, under an enforced
