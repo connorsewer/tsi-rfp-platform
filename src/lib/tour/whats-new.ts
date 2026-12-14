@@ -6,9 +6,9 @@ import { atLeast } from "./how";
  * when the team began using Signet (Connor, 30 Oct). The Help page shows it, and Ask reads it through
  * `app_help`, so both say the same thing.
  *
- * Every PR that changes what a person sees adds one line here (AGENTS.md). One line is one change a person
- * can see, not a PR title. `whats-new.test.ts` holds the words to the plain-words rules and each link to a
- * real help topic or page.
+ * Every PR that changes what a person sees adds one line at the top of `LINES` (AGENTS.md): one change a person
+ * can see, not a PR title. `WHATS_NEW` sorts by date, and `.gitattributes` merges this file as a union, so two PRs
+ * that each add a line never conflict. `whats-new.test.ts` holds the words and links to the plain-words rules.
  */
 export interface WhatsNewLine {
   /** The day it went live, as YYYY-MM-DD (Eastern). */
@@ -29,7 +29,7 @@ const anyone = { who: "viewer" } as const;
 const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
-export const WHATS_NEW: WhatsNewLine[] = [
+const LINES: WhatsNewLine[] = [
   { date: "2026-12-14", place: "RFPs", text: "When two people on People have the same name, the CRM import no longer guesses which one it means. It leaves the field empty for you to choose, unless only one of them can sign in.", topic: "crm", ...anyone },
   { date: "2026-12-13", place: "Plan & assign", text: "The writer of an RFP is now always someone on the writing team. Ask and the details form say so when you choose someone who does not write in Signet.", topic: "assign", ...writers },
   { date: "2026-12-13", place: "Expert questions", text: "A question is no longer passed to someone who is away or whose sign-in is turned off. Signet says why, so you can choose someone else.", topic: "expert-questions", ...writers },
@@ -298,6 +298,10 @@ export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-10-19", place: "Settings", text: "A change in Settings that reaches everyone shows a review step first.", topic: "settings", ...admins },
 ];
 
+export const byNewest = (lines: readonly WhatsNewLine[]) => [...lines].sort((a, b) => b.date.localeCompare(a.date));
+
+export const WHATS_NEW: readonly WhatsNewLine[] = byNewest(LINES);
+
 /** The lines this role sees, newest first. */
 export const whatsNewFor = (role: Role, lines: readonly WhatsNewLine[] = WHATS_NEW) => lines.filter((l) => atLeast(role, l.who));
 
@@ -305,4 +309,4 @@ export const whatsNewFor = (role: Role, lines: readonly WhatsNewLine[] = WHATS_N
 export const whatsNewHref = (l: WhatsNewLine) => (l.topic ? `/help#${l.topic}` : (l.href ?? null));
 
 /** The newest day in the list, for the dot on Help. */
-export const LATEST_NEW = WHATS_NEW.reduce((a, l) => (l.date > a ? l.date : a), "");
+export const LATEST_NEW = WHATS_NEW[0]?.date ?? "";

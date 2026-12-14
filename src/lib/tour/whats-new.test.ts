@@ -1,17 +1,50 @@
+import { execFileSync } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { atLeast } from "./how";
 import { HELP_GROUPS, HELP_TOPICS, helpGroups } from "./help";
-import { LATEST_NEW, WHATS_NEW, whatsNewFor, whatsNewHref } from "./whats-new";
+import { LATEST_NEW, WHATS_NEW, byNewest, whatsNewFor, whatsNewHref } from "./whats-new";
 import { hasNew, isNew, todayEastern } from "@/lib/shell/whats-new-seen";
 
 describe("What is new (D-345)", () => {
-  it("is dated from Oct 19, newest first", () => {
+  it("is dated from Oct 19, with the newest day on the dot", () => {
     for (const l of WHATS_NEW) expect(l.date, l.text).toMatch(/^2026-\d\d-\d\d$/);
     expect(WHATS_NEW.every((l) => l.date >= "2026-10-19")).toBe(true);
-    expect(WHATS_NEW.map((l) => l.date)).toEqual([...WHATS_NEW.map((l) => l.date)].sort().reverse());
     expect(LATEST_NEW).toBe(WHATS_NEW[0].date);
     // A line dated after today (Eastern) keeps Help's dot on after What is new is opened, since opening it stores today.
     expect(LATEST_NEW <= todayEastern(), `newest line ${LATEST_NEW} is after today`).toBe(true);
+  });
+
+  it("shows lines newest first, whatever order a merge left them in", () => {
+    const line = (date: string, text: string) => ({ date, text, place: "Library", who: "viewer" as const });
+    const merged = [line("2026-12-12", "a"), line("2026-12-14", "b"), line("2026-12-12", "c"), line("2026-12-13", "d")];
+    expect(byNewest(merged).map((l) => l.text)).toEqual(["b", "d", "a", "c"]);
+  });
+
+  it("lets two PRs that each add a line at the top merge with no conflict", () => {
+    const dir = mkdtempSync(join(tmpdir(), "whats-new-"));
+    const git = (...args: string[]) => execFileSync("git", ["-C", dir, "-c", "user.name=t", "-c", "user.email=t@t", ...args], { stdio: "pipe" });
+    const file = "src/lib/tour/whats-new.ts";
+    mkdirSync(join(dir, "src/lib/tour"), { recursive: true });
+    copyFileSync(".gitattributes", join(dir, ".gitattributes"));
+    const write = (lines: string[]) => writeFileSync(join(dir, file), ["const LINES = [", ...lines, "];", ""].join("\n"));
+    git("init", "-q", "-b", "main");
+    write(['  { date: "2026-12-01" },']);
+    git("add", "-A");
+    git("commit", "-qm", "base");
+    git("checkout", "-qb", "one");
+    write(['  { date: "2026-12-03" },', '  { date: "2026-12-01" },']);
+    git("commit", "-qam", "one");
+    git("checkout", "-q", "main");
+    write(['  { date: "2026-12-02" },', '  { date: "2026-12-01" },']);
+    git("commit", "-qam", "two");
+    git("merge", "-q", "--no-edit", "one");
+    const merged = readFileSync(join(dir, file), "utf8");
+    rmSync(dir, { recursive: true, force: true });
+    for (const d of ["2026-12-01", "2026-12-02", "2026-12-03"]) expect(merged.split(d).length - 1, d).toBe(1);
+    expect(merged).not.toMatch(/^[<=>]{7}/m);
   });
 
   it("says each change in one or two short plain sentences", () => {
