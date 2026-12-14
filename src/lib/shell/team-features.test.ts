@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { requireState, type RfpRow } from "@/lib/decide/context";
 import { liteMoreViews, LITE_TABS, shownLiteTabs, shownStageIndex, shownStageOf, shownStages, stageOfState, STAGES } from "@/lib/rfp/stages";
 import { lifecycleWord, rfpIs } from "@/lib/rfp/state-words";
 import { RFP_LIFECYCLE_STATE } from "@/lib/domain/enums";
@@ -88,6 +89,24 @@ describe("D-619 stage words agree with the shorter bar", () => {
       const words = [lifecycleWord(s, false), rfpIs(s, false)];
       for (const h of hidden) for (const w of words) expect(w, s).not.toContain(h);
     }
+  });
+
+  it("with the switch off, a refusal for the wrong stage names no hidden stage", () => {
+    vi.stubEnv("TEAM_FEATURES", "off");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    for (const s of RFP_LIFECYCLE_STATE)
+      for (const allowed of RFP_LIFECYCLE_STATE) {
+        if (allowed === s) continue;
+        let said = "";
+        try {
+          requireState({ lifecycle_state: s } as RfpRow, [allowed], "This");
+        } catch (e) {
+          said = (e as Error).message;
+        }
+        for (const h of hidden) expect(said, `${s} / ${allowed}`).not.toContain(h);
+      }
   });
 
   it("with the switch on, stage words are the lifecycle's own", () => {
