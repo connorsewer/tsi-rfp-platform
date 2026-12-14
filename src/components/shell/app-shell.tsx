@@ -16,7 +16,8 @@ import { useDragSheet } from "@/components/tsi/drag-sheet";
 import { usePlatformKeys } from "@/components/tsi/kbd-hint";
 import { matches, parseChord } from "@/lib/keys/chord";
 import { cn } from "@/lib/utils";
-import { STAGES } from "@/components/rfp/stages";
+import { shownStages } from "@/components/rfp/stages";
+import { useTeamFeatures } from "./team-features-provider";
 import { Rail, type RailProps } from "./rail";
 import { clampEvidenceWidth, EVIDENCE_WIDTH, PREF_COOKIES, readPref, setPref, type Density, type Screen } from "./prefs";
 import { CommandPalette } from "./command-palette";
@@ -35,7 +36,6 @@ import type { ShellState } from "@/lib/shell/state";
 import { SectionTabs } from "./section-tabs";
 
 /** Nikki's six stages in key order (shell.md Keyboard: 1 to 6 inside an RFP), each at its first view. */
-const STAGE_SEGMENTS = STAGES.map((s) => s.sub[0].path);
 
 // The latest Back or Forward and the place it went to, noted as the press happens. A capture
 // listener on window runs ahead of the router's own, so the render that brings that URL can tell a
@@ -106,6 +106,7 @@ export function AppShell({ initialState, ...props }: AppShellProps) {
 
 function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, initialScreen, ask = false, topBar, banner, children }: Omit<AppShellProps, "initialState">) {
   const shellState = useShellState();
+  const team = useTeamFeatures();
   const rail = { ...railProps, counts: shellState.counts, rfps: shellState.railRfps, rfpsAll: shellState.railRfpsAll, conversations: ask ? shellState.railConversations : [] };
   // While something in Ask waits on the person, opening Ask (the button with its dot, or ⌘J) opens that conversation.
   const waiting = shellState.askWaiting;
@@ -272,9 +273,10 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     }
   };
 
-  const stageKeys = STAGE_SEGMENTS.map((segment, i) => ({
+  const stageSegments = shownStages(team).map((s) => s.sub[0].path);
+  const stageKeys = stageSegments.map((segment, i) => ({
     keys: String(i + 1),
-    label: i === 0 ? "Go to a stage (1 to 6)" : undefined,
+    label: i === 0 ? `Go to a stage (1 to ${stageSegments.length})` : undefined,
     enabled: /^\/rfps\/[^/]+/.test(pathname),
     run: () => {
       const m = /^\/rfps\/([^/]+)/.exec(pathname);

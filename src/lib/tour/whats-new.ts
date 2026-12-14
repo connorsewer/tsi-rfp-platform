@@ -30,6 +30,12 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
+  { date: "2026-12-14", place: "RFPs", text: "The RFP bar is shorter. Go or no-go, Plan and assign, Buyer Q&A, expert questions, Final QA, Debrief and Insights are hidden. Nothing is deleted, and an administrator can switch them back on.", ...anyone },
+  { date: "2026-12-14", place: "Library", text: "Add a submitted proposal now reads a numbered item followed by \"TSI Response\" as its own question, and a heading before the next question no longer ends the answer above it.", topic: "library-add-proposal", ...writers },
+  { date: "2026-12-14", place: "Library › From RFPs", text: "An answer with a claim to check now shows Add to library, not Edit to add. Check the claim first and change it with Edit if it is not true. Signet records who added it.", topic: "library-from-rfps", ...writers },
+  { date: "2026-12-14", place: "Requirements", text: "Each gate now fits on one line. A department Signet suggests shows its name with the dashed suggested tag, and the line over the list says once that gates are open and not sent.", topic: "gates", ...writers },
+  { date: "2026-12-14", place: "Library › Facts", text: "Certifications now show in one place, under TSI U.S. and TSI Canada. A set with none says No certifications yet.", topic: "facts", ...anyone },
+  { date: "2026-12-14", place: "Overview", text: "Overview now leads with the same next step as the blue chip on the RFP's other pages.", href: "/rfps", ...anyone },
   { date: "2026-12-14", place: "Library › From RFPs", text: "A sent final that changes a number in an entry, such as seven years where the entry says three, is now offered as an update of that entry. The card also shows the day the final was sent, not the day before.", topic: "library-from-rfps", ...writers },
   { date: "2026-12-14", place: "RFPs", text: "When two people on People have the same name, the CRM import no longer guesses which one it means. It leaves the field empty for you to choose, unless only one of them can sign in.", topic: "crm", ...anyone },
   { date: "2026-12-13", place: "Plan & assign", text: "The writer of an RFP is now always someone on the writing team. Ask and the details form say so when you choose someone who does not write in Signet.", topic: "assign", ...writers },

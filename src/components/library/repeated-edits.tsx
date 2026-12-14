@@ -11,6 +11,8 @@ import { DismissWhy, decidedToast } from "./inbox-review";
 import { shortDate } from "./labels";
 import type { EditProposal } from "@/lib/library/edit-proposals";
 import { Card } from "@/components/tsi/card";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { GitCompare } from "lucide-react";
 
 type Decide = (input: { proposal_id: string; as: "accept" | "dismiss"; note?: string }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }>;
 
@@ -102,24 +104,28 @@ export function RepeatedEdits({ proposals, decide }: { proposals: EditProposal[]
   );
 }
 
-/** The title row's act: compare drafted answers with the words people left now (free). When it last ran is in the fact line. */
-export function CompareEdits({ again, compare }: { again: boolean; compare: () => Promise<{ ok: boolean; message: string }> }) {
+let comparing: Promise<unknown> | null = null;
+
+/** More's item (D-618): compare drafted answers with people's words (free). The menu drops its items on close, so `comparing` holds a run. */
+export function CompareEditsItem({ again, compare }: { again: boolean; compare: () => Promise<{ ok: boolean; message: string }> }) {
   const router = useRouter();
-  const [pending, start] = useTransition();
   return (
-    <Button
-      variant="outline"
-      pending={pending}
-      onClick={() =>
-        start(async () => {
-          const r = await compare();
-          if (r.ok) toast(r.message);
-          else toast.error(r.message);
-          router.refresh();
-        })
-      }
+    <DropdownMenuItem
+      onClick={() => {
+        if (comparing) return;
+        const id = toast.loading("Comparing edits…");
+        comparing = compare()
+          .then((r) => {
+            if (r.ok) toast(r.message, { id });
+            else toast.error(r.message, { id });
+            router.refresh();
+          })
+          .catch(() => toast.error("Could not compare edits. Try again.", { id }))
+          .finally(() => (comparing = null));
+      }}
     >
+      <GitCompare aria-hidden />
       {again ? "Compare edits again" : "Compare edits"}
-    </Button>
+    </DropdownMenuItem>
   );
 }

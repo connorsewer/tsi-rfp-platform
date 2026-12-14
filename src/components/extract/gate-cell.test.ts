@@ -103,3 +103,36 @@ describe("the gate's detail says who made it, and waits for a person only while 
     expect(html).not.toContain("waits for a person");
   });
 });
+
+describe("an open gate's cell under the norm line is one line, and a suggested department looks suggested (D-618)", () => {
+  const plain: GateView = { ...madeByNikki, made_by: null, classification: "pass_candidate" };
+  const quiet = (gate: GateView, group: { name: string; state: "chosen" | "suggested" | "archived" } | null, blank = false) =>
+    renderToStaticMarkup(createElement(GateCell, { gate, usualClass: "pass_candidate", quiet: true, blank, group }));
+
+  it("says Signet's department with the dashed suggested tag, never as 'Suggested:' words, and leaves Open and Not sent to the norm line", () => {
+    const html = quiet(plain, { name: "Compliance and legal", state: "suggested" });
+    expect(html).toContain("Compliance and legal");
+    expect(html).toContain("border-dashed");
+    expect(html).not.toContain("Suggested:");
+    expect(html).not.toContain("Not sent");
+  });
+
+  it("says a department a person chose as its name, with no tag", () => {
+    const html = quiet(plain, { name: "Finance", state: "chosen" });
+    expect(html).toContain("Finance");
+    expect(html).not.toContain("border-dashed");
+  });
+
+  it("keeps the word Open among rows that are not gates, and draws blank only where every row is a gate", () => {
+    expect(quiet(plain, null)).toContain(">Open<");
+    expect(quiet(plain, null, true)).toBe('<span class="sr-only">Open gate</span>');
+  });
+
+  it("never cuts the department: with a differing class beside the longest name, the class is the part that wraps or is cut", () => {
+    const html = quiet({ ...plain, classification: "conditional_candidate" }, { name: "Compliance and legal", state: "suggested" });
+    expect(html).toMatch(/^<span class="[^"]*flex-wrap/);
+    expect(html).toMatch(/<span class="[^"]*whitespace-normal[^"]*">Compliance and legal<\/span>/);
+    expect(html).toMatch(/<span class="[^"]*truncate[^"]*">Conditional[^<]*<\/span>/);
+    expect(html).not.toContain("Not sent");
+  });
+});
