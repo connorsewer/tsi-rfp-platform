@@ -88,7 +88,7 @@ function stateOf(row: ChangeRow): string {
   if (row.decision === "accepted") return "Accepted";
   if (row.decision === "rejected") return "Rejected";
   if (row.heading_problem) return "Cannot accept without changes";
-  if (row.blocked.length) return "Check the claim before you accept";
+  if (row.blocked.length) return `Check the ${row.blocked.length === 1 ? "claim" : "claims"} before you accept`;
   if (row.current_text !== null) return `The ${noun(row)} moved on`;
   return `+${wordsIn(row.parts, "add")} −${wordsIn(row.parts, "del")} words`;
 }
