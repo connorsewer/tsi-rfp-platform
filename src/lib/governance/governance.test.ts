@@ -320,6 +320,21 @@ describe("certificationCheck", () => {
     }
   });
 
+  it("D-622: for a standard other than HITRUST and ISO 27001, only a claim of holding it is blocked", () => {
+    const noHipaa = setFromList("SOC 2 Type II; HIPAA aligned; PCI DSS not held");
+    const blockedIn = (text: string) => certificationCheck(text, noHipaa).filter((f) => f.verdict === "blocked").map((f) => f.claim_text);
+    expect(blockedIn("TSI will operate under controls, including applicable HIPAA, CMS, coding and billing requirements.")).toEqual([]);
+    expect(blockedIn("TSI confirms the capability to support HL7 and HIPAA-compliant EDI transactions.")).toEqual([]);
+    expect(blockedIn("TSI is compliant with HIPAA.")).toEqual([]);
+    expect(blockedIn("TSI is HIPAA certified.")).toEqual(["HIPAA certified"]);
+    expect(blockedIn("TSI holds HIPAA certification.")).not.toEqual([]);
+    // A mention of a certificate TSI does not hold claims nothing; "compliant" with it still does.
+    expect(blockedIn("Payments follow applicable PCI DSS requirements.")).toEqual([]);
+    expect(blockedIn("TSI is PCI DSS compliant.")).toEqual(["PCI DSS compliant"]);
+    // HITRUST and ISO 27001 keep the D3 reading: a mention not described as aligned is still a claim.
+    expect(blockedIn("TSI follows HITRUST.")).toEqual(["HITRUST"]);
+  });
+
   it("follows the fact: a held standard is no longer blocked, and aligned stays allowed whatever the position", () => {
     expect(certificationCheck("TSI is HITRUST aligned.", setFromList("HITRUST aligned, ISO 27001 aligned"))).toEqual([]);
     expect(certificationCheck("TSI is HITRUST certified.", setFromList("HITRUST aligned")).map((f) => f.verdict)).toEqual(["blocked"]);

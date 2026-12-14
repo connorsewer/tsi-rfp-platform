@@ -2,7 +2,7 @@ import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
 import type { GovernanceFlag } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import { positionOf, setFromList, VERSIONED, type CertificationSet, type StandardPosition } from "./certification-set";
-import { claimPattern, claimsHolding, standardOf, STANDARDS, type Standard } from "./standards";
+import { claimPattern, claimsHolding, mentionIsClaim, saysHeld, standardOf, STANDARDS, type Standard } from "./standards";
 
 /**
  * WO-governance item 2. D3: the certification claims TSI may not assert, and the
@@ -81,6 +81,8 @@ const CONTROLS_AFTER = new RegExp(String.raw`^(?::\d{4})?(?:[\s-]+aligned)?(?:${
 const ALIGNED_AFTER = /^[\s-]+aligned\b/i;
 /** A word right before the mention that says TSI holds it: "certified to HITRUST", "holds ISO 27001", "accredited by". */
 const HOLDING_BEFORE = /\b(?:certified|certification|accredited|accreditation|validated|validation|compliant|holds?|held|achieved|attained|earned|awarded)\s+(?:(?:to|by|in|with|for|under|the|a|an|its|our)\s+)*$/i;
+/** The same, without "compliant", for a law: "compliant with HIPAA" claims no certificate (D-622). */
+const HELD_BEFORE = /\b(?:certified|certification|accredited|accreditation|validated|validation|holds?|held|achieved|attained|earned|awarded)\s+(?:(?:to|by|in|with|for|under|the|a|an|its|our)\s+)*$/i;
 
 const alignedAbout = (sentence: string, at: number, length: number): boolean => {
   const before = sentence.slice(0, at);
@@ -146,8 +148,8 @@ function claimsInSentence(sentence: string, held: CertificationSet): boolean {
   });
 }
 
-/** Sentences, so a mention is read with the words around it and no further. */
-const sentences = (text: string) => [...text.matchAll(/[^.!?\n]+(?:[.!?](?=\s|$)|$)?/g)].map((m) => ({ text: m[0], start: m.index }));
+/** Sentences, so a mention is read with the words around it and no further. A point inside a number ("PCI DSS 4.0") ends none. */
+const sentences = (text: string) => [...text.matchAll(/(?:[^.!?\n]|[.!?](?![\s]|$))+(?:[.!?](?=\s|$))?/g)].map((m) => ({ text: m[0], start: m.index }));
 
 /** The standard a policy phrase is about ("HITRUST certified" is HITRUST). */
 const standardInPhrase = (phrase: string) => STANDARDS.find((s) => new RegExp(`\\b(?:${s.mention})\\b`, "i").test(phrase)) ?? null;
@@ -159,7 +161,7 @@ const withFact = (flag: GovernanceFlag, position: StandardPosition | undefined):
  * D-553. Every certification claim in `text`, read against TSI's position on each standard in Facts. Pure.
  * - A standard TSI does not hold, or is only aligned to: a claim of holding it is blocked. Saying TSI aligns with it,
  *   about that mention, is allowed and raises no flag (D-596: "aligned" is always allowed, HITRUST included,
- *   followed by the controls TSI holds). A bare mention with no "aligned" is still blocked.
+ *   followed by the controls TSI holds). A bare mention is blocked only for HITRUST and ISO 27001 (D-622).
  * - A held standard claimed the wrong way ("HIPAA certified", "SOC 2 certification"): amber.
  * - A standard Facts says nothing about: amber, Compliance confirms it.
  * - A version other than the one held: amber (D-051).
@@ -188,6 +190,7 @@ export function certificationCheck(writer: string, held: CertificationSet): Gove
     for (const { standard, position } of notHeld) {
       for (const hit of sentence.matchAll(claimPattern(standard))) {
         if (!claimed && !claimsHolding(standard, hit[0]) && alignedAbout(sentence, hit.index, hit[0].length)) aligned(hit[0], start + hit.index);
+        else if (!mentionIsClaim(standard) && !claimed && !saysHeld(standard, hit[0]) && !(standard.law ? HELD_BEFORE : HOLDING_BEFORE).test(sentence.slice(0, hit.index))) aligned(hit[0], start + hit.index);
         else block(hit[0], start + hit.index, standard, position);
       }
     }
