@@ -41,6 +41,50 @@ describe("proposal pieces", () => {
     ]);
   });
 
+  it("D-623: a numbered item TSI answers on the next line is its own question (West Virginia DHF 5.2)", async () => {
+    const pieces = await parseProposalXml(
+      doc(
+        p("5.2.1. Vendor shall code all claims.", "TSIQuestionNumber"),
+        p("TSI Response. TSI codes every claim."),
+        p("5.2.2. Utilizing encoder references to minimize coding errors."),
+        p("TSI Response. TSI will use encoder tools and a 5% audit."),
+        p("5.2.3. Vendor shall submit an audit report monthly."),
+        p("TSI Response. TSI will provide a monthly report."),
+        p("Steps 1.2 and 1.3 run each month."),
+      ),
+    );
+    expect(pieces.map((x) => x.question)).toEqual(["5.2.1. Vendor shall code all claims.", "5.2.2. Utilizing encoder references to minimize coding errors.", "5.2.3. Vendor shall submit an audit report monthly."]);
+    expect(pieces[1].answer).toBe("TSI Response. TSI will use encoder tools and a 5% audit.");
+    expect(pieces[2].answer).toBe("TSI Response. TSI will provide a monthly report.\nSteps 1.2 and 1.3 run each month.");
+    expect(pieces.map((x) => x.ordinal)).toEqual([1, 2, 3]);
+  });
+
+  it("D-623: a heading just before the next question heads it, not the answer before (Rhode Island HCA)", async () => {
+    const pieces = await parseProposalXml(
+      doc(
+        p("Describe coding outcomes.", "TSIQuestionNumber"),
+        p("Outcomes", "TSIHeading2"),
+        p("Accuracy rose to 96.9%."),
+        p("C. Data Security and Compliance", "TSIHeading1"),
+        p("Explain the systems used for audit documentation.", "TSIQuestionNumber"),
+        p("TSI uses secure EHR access."),
+      ),
+    );
+    expect(pieces[0].answer).toBe("Outcomes\nAccuracy rose to 96.9%.");
+    expect(pieces[1].answer).toBe("TSI uses secure EHR access.");
+  });
+
+  it("D-623: in a file with no question styles, a numbered item TSI answers is a question, and the section keeps its kind", async () => {
+    const pieces = await parseProposalXml(
+      doc(p("5.2 Scope", "Heading1"), p("TSI covers all claims."), p("5.2.2. Use encoder references."), p("TSI Response. We use them."), p("Staff", "Heading2"), p("Ten coders.")),
+    );
+    expect(pieces.map((x) => [x.kind, x.question])).toEqual([
+      ["section", "5.2 Scope"],
+      ["question", "5.2.2. Use encoder references."],
+      ["section", "Staff"],
+    ]);
+  });
+
   it("drops a question with no answer", async () => {
     const pieces = await parseProposalXml(doc(p("Q1?", "TSIQuestionwithoutNumber"), p("Q2?", "TSIQuestionwithoutNumber"), p("Yes.")));
     expect(pieces.map((x) => x.question)).toEqual(["Q2?"]);
