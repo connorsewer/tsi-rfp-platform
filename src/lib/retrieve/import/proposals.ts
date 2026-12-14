@@ -9,9 +9,9 @@ import { bodyChildren, docxLinks, docxNumbering, ListCounter, paragraphText, tab
 
 /**
  * The library intake gate, step 2 (library-intake/standard.md): a shipped proposal split into
- * pieces. TSI's Word template styles each buyer question `TSIQuestionAlpha`, `TSIQuestionNumber`
- * or `TSIQuestionwithoutNumber`; the answer runs until the next question or the next section
- * heading (`Heading1`). A file with no question styles is read by its section headings instead,
+ * pieces. TSI's Word template styles each buyer question `TSIQuestion*`; the answer runs until the next
+ * question, a plain numbered item followed by "TSI Response" (D-623), or the next section heading (`Heading1`),
+ * less any headings at its end. A file with no question styles is read by its section headings instead,
  * so narrative sections (executive summary, approach) still come through, marked "section".
  * No model calls. A piece is what TSI sent, not Library content: the gate's later steps decide that.
  */
@@ -38,47 +38,67 @@ const HEADING_STYLE = /^(?:Heading[1-3]|TSIHeading[1-3])$/;
 const SKIP_STYLE = /^(?:TOC\d|TOCHeading|TSICover|TSIHeader|TSIFooter|TSIContact|TSIEyebrow)/;
 const CONTENTS_HEADING = /^\s*(?:table of )?contents\s*$/i;
 
+const NUMBERED_ITEM = /^\d+(?:\.\d+)+\.?\s+\S/;
+const TSI_RESPONSE = /^TSI(?:'s)? Response\b/i;
+
+interface Line {
+  text: string;
+  heading: boolean;
+}
+
+function split(question: string, lines: readonly Line[]): Array<{ question: string; lines: Line[] }> {
+  const out: Array<{ question: string; lines: Line[] }> = [{ question, lines: [] }];
+  lines.forEach((line, i) => {
+    const next = lines[i + 1];
+    if (!line.heading && NUMBERED_ITEM.test(line.text) && next && TSI_RESPONSE.test(next.text)) out.push({ question: line.text, lines: [] });
+    else out[out.length - 1].lines.push(line);
+  });
+  for (const o of out) while (o.lines.length && o.lines[o.lines.length - 1].heading) o.lines.pop();
+  return out;
+}
+
 /** Pieces from a body-child stream. `byQuestion` false reads sections instead of questions. */
 async function* proposalPieces(children: AsyncIterable<BodyChild>, byQuestion: boolean): AsyncGenerator<ProposalPiece> {
   let section = "";
-  let open: { question: string; section: string; parts: string[]; images: string[] } | null = null;
+  let open: { question: string; section: string; lines: Line[]; images: string[] } | null = null;
   let ordinal = 0;
-  const flush = (): ProposalPiece | null => {
-    if (!open) return null;
-    const answer = open.parts.join("\n").trim();
-    const piece = answer ? { kind: (byQuestion ? "question" : "section") as ProposalPieceKind, question: open.question, section: open.section, answer, ordinal: ++ordinal } : null;
+  const flush = (): ProposalPiece[] => {
+    if (!open) return [];
+    const kind: ProposalPieceKind = byQuestion ? "question" : "section";
+    const at = open.section;
+    const pieces = split(open.question, open.lines)
+      .map((o) => ({ question: o.question, answer: o.lines.map((l) => (l.heading ? `\n${l.text}` : l.text)).join("\n").trim() }))
+      .filter((o) => o.answer)
+      .map((o) => ({ kind, question: o.question, section: at, answer: o.answer, ordinal: ++ordinal }));
     open = null;
-    return piece;
+    return pieces;
   };
 
   for await (const child of children) {
     if (child.kind === "tbl") {
-      if (open) open.parts.push(tableAnswerText(child, open.images));
+      if (open) open.lines.push({ text: tableAnswerText(child, open.images), heading: false });
       continue;
     }
     const text = child.text.trim();
     if (SKIP_STYLE.test(child.style)) continue;
     if (SECTION_STYLE.test(child.style) || (!byQuestion && HEADING_STYLE.test(child.style))) {
       if (!text) continue;
-      const done = flush();
-      if (done) yield done;
+      yield* flush();
       if (SECTION_STYLE.test(child.style)) section = CONTENTS_HEADING.test(text) ? "" : text;
-      if (!byQuestion && !CONTENTS_HEADING.test(text)) open = { question: text, section, parts: [], images: [] };
+      if (!byQuestion && !CONTENTS_HEADING.test(text)) open = { question: text, section, lines: [], images: [] };
       continue;
     }
     if (byQuestion && QUESTION_STYLE.test(child.style)) {
       if (!text) continue;
-      const done = flush();
-      if (done) yield done;
-      open = { question: text, section, parts: [], images: [] };
+      yield* flush();
+      open = { question: text, section, lines: [], images: [] };
       continue;
     }
     if (!open) continue;
     const line = paragraphText(child, open.images);
-    if (line) open.parts.push(HEADING_STYLE.test(child.style) ? `\n${line}` : line);
+    if (line) open.lines.push({ text: line, heading: HEADING_STYLE.test(child.style) });
   }
-  const last = flush();
-  if (last) yield last;
+  yield* flush();
 }
 
 /** Whether a document.xml uses the template's question styles at all. */
