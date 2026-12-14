@@ -109,5 +109,6 @@ describe("the rules", () => {
       comments("sample.ts", sample).flatMap((c) => tagHits(c.text)),
     ).toEqual(["Audit <id>", "WO-<name> step"]);
     expect(TAG_RULES.length).toBeGreaterThan(0);
+    expect(comments("a.tsx", "const p = <p>// Audit A5-09 {/* kept */}</p>;").map((c) => c.text)).toEqual(["/* kept */"]);
   });
 });

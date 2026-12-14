@@ -4,25 +4,18 @@ import { pre_decision_work_authorizations } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import { emit, loadRfp, requireState, transition } from "./context";
 
-/**
- * WO-decide item 4. Work before a decision is allowed, but only when a person
- * authorizes it, with a cap, a deadline and an escalation owner (vault BR-006).
- * The RFP moves into `work_started_decision_pending` so the board never shows
- * this work as if the decision were already made.
- */
+/** WO-decide item 4. A person authorizes work before a decision with a cap, a deadline and an escalation owner (BR-006). */
 
 export type PreDecisionAuthRow = typeof pre_decision_work_authorizations.$inferSelect;
 
 export interface AuthorizePreDecisionWorkInput {
   rfp_id: string;
-  /** A person. The authorization is theirs. */
   authorized_by: string;
   effort_cap_hours?: number;
   decision_due_at?: string;
   permitted_task_types?: string[];
   prohibited_task_types?: string[];
   escalation_owner_id?: string;
-  /** Why the work starts before the decision. Carried on the event. */
   rationale?: string;
   correlation_id?: string;
 }
@@ -57,7 +50,6 @@ export function authorizePreDecisionWork(db: Db, input: AuthorizePreDecisionWork
       permitted_task_types: input.permitted_task_types ?? [...policy.decision.pre_decision_permitted_task_types.value],
       prohibited_task_types: input.prohibited_task_types ?? [...policy.decision.pre_decision_prohibited_task_types.value],
       effort_cap_hours,
-      // The authorization expires when the decision is due. Nothing runs past it.
       expiration_at: decision_due_at,
       escalation_owner_id,
       status: "active",
@@ -103,7 +95,6 @@ export function authorizePreDecisionWork(db: Db, input: AuthorizePreDecisionWork
   return { authorization: row, previous_state: "decision_pending", new_state: "work_started_decision_pending" };
 }
 
-/** The active authorization, or the most recent one. The page shows the cap against it. */
 export function latestAuthorization(db: Db, rfp_id: string): PreDecisionAuthRow | null {
   return (
     db

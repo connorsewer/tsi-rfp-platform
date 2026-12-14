@@ -16,6 +16,7 @@ const EVIDENCE_FROM: Record<(typeof SOURCE_OBJECT_TYPE)[number], UntrustedSource
   sme_question: "expert_reply",
   content_item: "library_import",
   transcript: "library_import",
+  writer_word: "library_import",
   other: "library_import",
 };
 

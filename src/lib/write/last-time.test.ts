@@ -246,6 +246,14 @@ describe("a bid the client cancelled before it went out (D-224)", () => {
     expect(reusedFrom(db, item.response_item_id)).toMatchObject({ rfp_id: fau.rfp_id, year: "2026", went_out: false });
   });
 
+  it("D-613: an approved answer under a newer draft does not make the cancelled bid the one to start from", () => {
+    const { db, now, exp } = reissue();
+    const fauExp = db.select().from(S.response_items).where(eq(S.response_items.status, "approved")).all().find((r) => r.response_text.includes("45 cities"))!;
+    db.insert(S.response_items).values({ rfp_id: fauExp.rfp_id, requirement_id: fauExp.requirement_id, version: 2, response_text: "TSI has collected for 46 cities.", status: "drafted" }).run();
+    expect(exp.rfp_id).toBe(now.rfp_id);
+    expect(reuseSource(db, now.rfp_id)).toMatchObject({ year: "2023", went_out: true });
+  });
+
   it("falls back to the last submission for a question the cancelled bid has no approved answer to", () => {
     const { db, now, fau, approved, draft, exp, rates, staff } = reissue();
     db.update(S.response_items).set({ status: "drafted" }).where(eq(S.response_items.response_item_id, approved.response_item_id)).run();

@@ -1,0 +1,77 @@
+{
+ "key": "852a270787d179611e843bcd890aad1c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0470db50f7d153d3006b1240feb54c87d19e33154d9c7c3279",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0470db50f7d153d3006b1240feb54c87d19e33154d9c7c3279",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0470db50f7d153d3006b1240feb54c87d19e33154d9c7c3279",
+   "delta": "Yes. **From RFPs** has five answers waiting for a library decision: two expert replies and three approved RFP answers. None is marked as held by you specifically. [[/content/inbox]]\n\nOne of the approved answers is offered as an update to the existing **Call recording consent** entry; the other four are offered as new entries. [[response_item:⟨id:9⟩]][[/content/inbox]]\n\nYou can review them on **From RFPs** and choose **Add to library** or **Update the entry** for each answer. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0470db50f7d153d3006b1240feb54c87d19e33154d9c7c3279",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0470db50f7d153d3006b1240feb54c87d19e33154d9c7c3279",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12099,
+     "noCache": 3,
+     "cacheRead": 11879,
+     "cacheWrite": 217
+    },
+    "outputTokens": {
+     "total": 140,
+     "text": 140,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12099,
+     "input_tokens_details": {
+      "cache_write_tokens": 217,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 217
+      },
+      "cached_tokens": 11879
+     },
+     "output_tokens": 140,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12239
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0470db50f7d153d3006b1240fdfaf487d1ab3b992e0114986c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
