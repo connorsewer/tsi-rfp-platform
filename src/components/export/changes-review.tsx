@@ -612,7 +612,7 @@ export function ChangesReview({
   const left = [
     movedOn ? `the ${movedOn} that moved on since; read ${movedOn === 1 ? "it" : "each"} first` : null,
     redone ? `the ${redone} whose answer changed since` : null,
-    blockedCount ? `the ${blockedCount} that would add a claim TSI cannot make; check and accept ${blockedCount === 1 ? "it" : "each"} on its own` : null,
+    blockedCount ? `the ${blockedCount} that would add a claim TSI cannot make; check and accept ${blockedCount === 1 ? "it" : "each"} separately` : null,
     outsideCount ? "the letter typed outside the Letter box; choose it yourself" : null,
   ].filter(Boolean);
 

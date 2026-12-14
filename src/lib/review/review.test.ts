@@ -175,10 +175,10 @@ describe("response states", () => {
     const id = items[0].item.response_item_id;
 
     expect(approveResponse(db, { response_item_id: id, actor_id: "nikki.parker" })).toEqual({ ok: false, error: RED_ON_REVIEW });
-    const r = approveResponse(db, { response_item_id: id, actor_id: "nikki.parker", override_reason: "Budish cleared the aligned wording on 2026-09-19.", over_doubts: true });
+    const r = approveResponse(db, { response_item_id: id, actor_id: "nikki.parker", override_reason: "Compliance cleared the aligned wording.", over_doubts: true });
     expect(r.ok && r.response_item.status).toBe("approved");
     const ev = db.select().from(workflow_events).all().find((e) => e.event_type === "response_item.approved");
-    expect(ev?.metadata).toMatchObject({ overridden_flags: ["TSI is HITRUST certified"], override_reason: "Budish cleared the aligned wording on 2026-09-19." });
+    expect(ev?.metadata).toMatchObject({ overridden_flags: ["TSI is HITRUST certified"], override_reason: "Compliance cleared the aligned wording." });
   });
 
   it("approves a contradicted statement with the person's reason, or records no reason given (D-545)", () => {
