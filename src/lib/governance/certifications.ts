@@ -79,10 +79,12 @@ const JOIN = String.raw`(?:\s*,\s*(?:and\s+|or\s+)?|\s+and\s+|\s+or\s+)`;
 const SUPPORTED_BEFORE = new RegExp(String.raw`\bsupported\s+by\s+(?:the\s+|our\s+|its\s+)?(?:${ITEM}${JOIN}(?:the\s+)?){0,6}$`, "i");
 const CONTROLS_AFTER = new RegExp(String.raw`^(?::\d{4})?(?:[\s-]+aligned)?(?:${JOIN}${ITEM}){0,6}[\s-]+controls\b`, "i");
 const ALIGNED_AFTER = /^[\s-]+aligned\b/i;
-/** A word right before the mention that says TSI holds it: "certified to HITRUST", "holds ISO 27001", "accredited by". */
-const HOLDING_BEFORE = /\b(?:certified|certification|accredited|accreditation|validated|validation|compliant|holds?|held|achieved|attained|earned|awarded)\s+(?:(?:to|by|in|with|for|under|the|a|an|its|our)\s+)*$/i;
-/** The same, without "compliant", for a law: "compliant with HIPAA" claims no certificate (D-622). */
-const HELD_BEFORE = /\b(?:certified|certification|accredited|accreditation|validated|validation|holds?|held|achieved|attained|earned|awarded)\s+(?:(?:to|by|in|with|for|under|the|a|an|its|our)\s+)*$/i;
+/** Words right before a mention that say TSI holds it: "certified to HITRUST", "holds ISO 27001", "accredited by". */
+const HELD_WORDS = "certified|certification|accredited|accreditation|validated|validation|holds?|held|achieved|attained|earned|awarded";
+const holdingBefore = (words: string) => new RegExp(String.raw`\b(?:${words})\s+(?:(?:to|by|in|with|for|under|the|a|an|its|our)\s+)*$`, "i");
+const HOLDING_BEFORE = holdingBefore(`${HELD_WORDS}|compliant`);
+/** The same without "compliant", for a law: "compliant with HIPAA" claims no certificate (D-622). */
+const HELD_BEFORE = holdingBefore(HELD_WORDS);
 
 const alignedAbout = (sentence: string, at: number, length: number): boolean => {
   const before = sentence.slice(0, at);
@@ -161,7 +163,7 @@ const withFact = (flag: GovernanceFlag, position: StandardPosition | undefined):
  * D-553. Every certification claim in `text`, read against TSI's position on each standard in Facts. Pure.
  * - A standard TSI does not hold, or is only aligned to: a claim of holding it is blocked. Saying TSI aligns with it,
  *   about that mention, is allowed and raises no flag (D-596: "aligned" is always allowed, HITRUST included,
- *   followed by the controls TSI holds). A bare mention is blocked only for HITRUST and ISO 27001 (D-622).
+ *   followed by the controls TSI holds). A bare mention of a law (HIPAA, FISMA) is not a claim (D-622).
  * - A held standard claimed the wrong way ("HIPAA certified", "SOC 2 certification"): amber.
  * - A standard Facts says nothing about: amber, Compliance confirms it.
  * - A version other than the one held: amber (D-051).

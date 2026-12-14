@@ -76,8 +76,8 @@ export const claimPattern = (s: Standard): RegExp => new RegExp(s.claim ?? Strin
 /** True when the matched words claim TSI holds it ("certified"), not only name it. */
 export const claimsHolding = (s: Standard, words: string): boolean => new RegExp(s.claim_word ?? `(?:${CLAIM_WORDS})$`, "i").test(words);
 
-/** D-622. A plain mention is a claim only for a standard with a safe default (HITRUST, ISO 27001: D3). */
-export const mentionIsClaim = (s: Standard): boolean => !!s.default_status;
+/** D-622. A plain mention of a law ("applicable HIPAA") claims nothing; of any other standard it is a claim unless aligned. */
+export const mentionIsClaim = (s: Standard): boolean => !s.law || !!s.default_status;
 const HOLDS_LAW = /\b(?:certified|certification|accredited|accreditation|validated|validation)$/i;
 /** D-622. The matched words say TSI holds `s`: a claim word, where for a law "compliant" is not one ("HIPAA-compliant"). */
 export const saysHeld = (s: Standard, words: string): boolean => (s.law ? HOLDS_LAW.test(words) : claimsHolding(s, words));

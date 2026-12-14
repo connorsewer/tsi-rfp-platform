@@ -320,7 +320,7 @@ describe("certificationCheck", () => {
     }
   });
 
-  it("D-622: for a standard other than HITRUST and ISO 27001, only a claim of holding it is blocked", () => {
+  it("D-622: a plain mention of a law is not a claim; words of holding it still are", () => {
     const noHipaa = setFromList("SOC 2 Type II; HIPAA aligned; PCI DSS not held");
     const blockedIn = (text: string) => certificationCheck(text, noHipaa).filter((f) => f.verdict === "blocked").map((f) => f.claim_text);
     expect(blockedIn("TSI will operate under controls, including applicable HIPAA, CMS, coding and billing requirements.")).toEqual([]);
@@ -328,11 +328,26 @@ describe("certificationCheck", () => {
     expect(blockedIn("TSI is compliant with HIPAA.")).toEqual([]);
     expect(blockedIn("TSI is HIPAA certified.")).toEqual(["HIPAA certified"]);
     expect(blockedIn("TSI holds HIPAA certification.")).not.toEqual([]);
-    // A mention of a certificate TSI does not hold claims nothing; "compliant" with it still does.
-    expect(blockedIn("Payments follow applicable PCI DSS requirements.")).toEqual([]);
+    // Only laws are exempt: a certificate TSI does not hold stays blocked on a bare mention, unless aligned (D-596).
+    expect(blockedIn("Payments follow applicable PCI DSS requirements.")).not.toEqual([]);
     expect(blockedIn("TSI is PCI DSS compliant.")).toEqual(["PCI DSS compliant"]);
+    expect(blockedIn("TSI is PCI DSS aligned.")).toEqual([]);
     // HITRUST and ISO 27001 keep the D3 reading: a mention not described as aligned is still a claim.
     expect(blockedIn("TSI follows HITRUST.")).toEqual(["HITRUST"]);
+  });
+
+  it("D-622: a claim about a certificate TSI does not hold stays blocked, whatever word it uses", () => {
+    const notHeld = setFromList("SOC 2 Type II; FedRAMP not held; StateRAMP not held; SOC 3 not held; PCI DSS not held");
+    for (const sentence of [
+      "TSI is FedRAMP authorized.",
+      "Our FedRAMP authorization covers the service.",
+      "We hold a current StateRAMP authorization.",
+      "TSI is a PCI DSS Level 1 service provider.",
+      "We maintain our SOC 3 report.",
+      "Our FedRAMP Moderate environment hosts the data.",
+    ]) {
+      expect(certificationCheck(sentence, notHeld).map((f) => f.verdict), sentence).toContain("blocked");
+    }
   });
 
   it("follows the fact: a held standard is no longer blocked, and aligned stays allowed whatever the position", () => {
