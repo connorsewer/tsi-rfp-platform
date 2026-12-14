@@ -19,6 +19,7 @@ export type RegistryRow = RegistryViewRow & { proof: Proof; used: FactUse[]; lib
   certification?: CertificationShown;
   /** D-602: a certification fact only another company's set has (TSI Canada); it is listed in that set, not among other facts. */
   certification_elsewhere?: true;
+  certification_list?: true;
   /** D-602: on a row of a company's own set, that company and its position. */
   set?: { company: string; name: string; position: CompanyCertificationShown };
 };
