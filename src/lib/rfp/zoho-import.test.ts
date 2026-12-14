@@ -2,7 +2,7 @@ import ExcelJS from "exceljs";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { bid_decisions, outcome_records, package_items, people, practice_rfps, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { accounts, bid_decisions, outcome_records, package_items, people, practice_rfps, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { funnel } from "@/lib/insights/leadership";
 import { bidLoad } from "@/lib/insights/team";
 import { winRate } from "@/lib/outcomes/outcomes";
@@ -15,7 +15,7 @@ import { recordOutcome, recordReceipt } from "@/lib/export/submission";
 import { deleteRfp, deletedCrmRecordsNamed, releaseDeletedCrmRecord } from "./delete";
 import { assignRfpOwners } from "./owner";
 import { updateRfpDetails, wallInput } from "./details";
-import { applyZohoImport, placeZohoRecord, planZohoImport, readZohoExport, zohoInstant } from "./zoho-import";
+import { applyZohoImport, personMatcher, placeZohoRecord, planZohoImport, readZohoExport, zohoInstant } from "./zoho-import";
 import { trackedOnlyRfpIds } from "./crm-tracked";
 import { teamViewer } from "@/lib/today/viewer";
 import { actorId } from "@/lib/people/ids";
@@ -245,6 +245,7 @@ describe("Zoho import", () => {
     expect(now().lifecycle_state).not.toBe(moved);
 
     const sam = db.insert(people).values({ name: "Sam Q. Writer" }).returning().get();
+    db.insert(accounts).values({ person_id: sam.person_id, actor_id: "sam.writer", role: "writer" }).run();
     const kim = db.insert(people).values({ name: "Kim Q. Lead" }).returning().get();
     expect(assignRfpOwners(db, { rfp_id: id, owner: "", lead: kim.person_id, writer: sam.person_id, actor_id: "dana" }).ok).toBe(true);
     expect(recordReceipt(db, { rfp_id: id, submitted_by: "dana", submission_method: "portal", confirmation_type: "portal_screen", evidence_references: [] }).ok).toBe(true);
@@ -610,5 +611,19 @@ describe("Zoho import", () => {
       { name: "Sam Writer", live: 1, due_soon: 1, submitted_12m: 0 },
       { name: "Avery Q. Analyst", live: 0, due_soon: 0, submitted_12m: 3 },
     ]);
+  });
+});
+
+describe("personMatcher (D-614)", () => {
+  it("finds a person by name whether or not they have a sign-in, and picks nobody when two people could fit", () => {
+    const match = personMatcher([
+      { person_id: "p-ana", name: "Ana Ruiz" },
+      { person_id: "p-max", name: "Max A. Stone" },
+      { person_id: "p-max2", name: "Max B. Stone" },
+    ]);
+    expect(match("ana ruiz")).toBe("p-ana");
+    expect(match("Max A. Stone")).toBe("p-max");
+    expect(match("Max Stone")).toBeNull();
+    expect(match("Nobody Here")).toBeNull();
   });
 });
