@@ -1,6 +1,8 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { isAgentActor } from "@/lib/domain/actor-kind";
 import { landsOnPath } from "@/lib/actions/cards";
+import { shownHref } from "@/lib/shell/team-features";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { ACT_PAGE, actPageName, actPagePath } from "@/lib/actions/act-page";
 import { checkAction, type ActionDef } from "@/lib/actions/define";
 import { isActionRefusal } from "@/lib/actions/refusal";
@@ -348,7 +350,7 @@ function actView(db: Db, row: AgentRequestRow) {
       pressable: false,
       stale: now.stale,
       page: actPageName(asked.name),
-      href: actPagePath(asked.name, { ...(row.act_input ?? {}), rfp_id: row.rfp_id }) ?? requestHref(row),
+      href: shownHref(actPagePath(asked.name, { ...(row.act_input ?? {}), rfp_id: row.rfp_id }), teamFeaturesOn()) ?? requestHref(row),
     };
   }
   const card = cardOf(db, row);
