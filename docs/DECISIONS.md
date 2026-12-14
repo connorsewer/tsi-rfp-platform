@@ -482,6 +482,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-614 | 2026-12-04 | One rule for each question about people: who owns an area, who can be asked, who can write, who a CRM name is | here | Invariants audit G5 (Connor approved 12-04) |
 | D-615 | 2026-12-04 | Outside text stays fenced, a model's rows name their run, and policy is read when the code runs | here | Invariants audit G6 (Connor approved 12-04); applies AGENTS.md rules 6 and 9 |
 | D-616 | 2026-12-04 | The Library filters by the bid an entry went out in | here | Nikki's ask via Connor |
+| D-618 | 2026-12-14 | Design cohesion batch of 12-14: one line per gate cell, one home for certifications, one next step per RFP | here | Design check-in 12-14 (Connor approved pick 6) |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4180,6 +4181,15 @@ A property test of the outline walk found it: when a read gives every heading on
 - **Comment cuts (step 2).** A comment cut changes no code, and `npx tsx scripts/comments-only.ts [base] [paths]` proves it: each file prints the same once comments are dropped, and keeps every directive comment (`@ts-expect-error`, `eslint-disable`, test environment pragmas). `comment-budget.test.ts` holds each `src` folder at or under its count in `comment-budget-left.ts`; a cut lowers its folder's number, and a PR that needs more comments raises it with a one-line reason, so the budget never blocks a bid fix (D-545). A kept comment says why, not what; a D-number stays as a short pointer.
 - **Act shapes (step 3).** `ActionDef` is a union of `DoAct`, `ConfirmAct`, `ShowAct` and `LineAct` on `class`, with an undo shape that lets only an act Undo cannot reverse name a way back or a lasting consequence. A field its class may not carry is typed `?: never`, so code that only reads it still compiles. `define.types.test.ts` holds the rules at compile time; `defineAction` keeps its runtime checks for a def built by spread, helper or cast.
 - **Budget grain (retro 12-14).** `comment-budget-left.ts` is not counted, so a reason there never raises `lib/design`, and a raise goes to the next multiple of ten (`raisedTo`), so stacked PRs seldom edit one line twice. The price: a raised folder can hold up to nine more comment lines with no reason given. Tests: `src/lib/design/comment-budget.test.ts`.
+
+## D-618 · 2026-12-14 · Design cohesion batch of 12-14: one line per gate cell, one home for certifications, one next step per RFP
+- **Why.** The 12-14 design check-in carried eight findings; Connor approved the batch (retro pick 6). Each fix removes a copy of a fact, a word or a button where it can.
+- **Requirements gate cell (E-45).** The Gate norm ("Gates are open and not sent unless a row shows more") holds wherever most gates shown are plain open, not only in the Gates view, and says Signet's usual suggestion with it. Each cell is one line. A department Signet suggests reads as its name with the dashed "suggested" tag, as every system suggestion does (rule 2); a department a person chose is its name.
+- **From RFPs (L-38, L-39, L-36 c).** A bid's band has no count (the facts line counts) and says "Select all"; the name keeps the full row where both do not fit. Answers sit in the bid's order (`InboxCandidate.place`, the requirement's ordinal). Compare edits is More's first item, so the title row holds one menu on every state.
+- **Library › Facts (L-40, L-41).** While no certification has its own fact, the old one-line Certifications fact (what the check reads until then, D-553) lists under TSI U.S., never under Other facts (`RegistryRow.certification_list`). An empty set says "No certifications yet"; Add a certification sits under the set's name.
+- **Overview (X-42).** The person's own next step leads, the same act the header's chip names on the RFP's other pages; only with none does open work's next line lead.
+- **Smaller.** Draft › Proposal's Type shows "RFP" as a value when none is chosen, not a grey placeholder; "(default)" did not fit the narrow select (W-42). At phone width a page header's More is its dots alone (X-43). Files and checks keeps Signet's read in the norm line; the app never says "System", so no band of its own (E-44).
+- No migration, schema, enum or policy change. Tests: `extract/gate-cell.test.ts`, `facts/certification-company.test.ts`, `tests/e2e/header-acts.spec.ts`.
 
 ## D-631 · 2026-12-14 · A reply's place and an exhibit's version number each name one row
 

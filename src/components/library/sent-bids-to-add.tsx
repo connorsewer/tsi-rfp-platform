@@ -62,13 +62,29 @@ function Bid({ b, acts, buyers }: { b: SentBid; acts: SentBidActs | null; buyers
  * D-566. The bids TSI sent since the Library was seeded that it does not have yet. Each opens Add a submitted
  * proposal with the buyer and the day filled in; the answers it finds then wait in From RFPs. Skip takes off a bid
  * whose proposal does not belong in the Library, with Undo; the bid itself is untouched. Nothing shows at 0.
+ * D-627: one line until Show, so the bids with answers to decide come first.
  */
 export function SentBidsToAdd({ bids, since, acts, buyers }: { bids: SentBid[]; since: string; acts: SentBidActs | null; buyers: readonly string[] }) {
   const [all, setAll] = useState(false);
+  const [open, setOpen] = useState(false);
   if (!bids.length) return null;
+  // One sentence for the fold and the open panel.
+  const line = `${countGrouped(bids.length, "bid")} sent since ${shortDate(since)} ${bids.length === 1 ? "is" : "are"} not in the Library yet.`;
+  const toggle = (
+    <Button size="sm" variant="link" className="h-auto px-0 pointer-coarse:h-11" aria-expanded={open} aria-controls="sent-bids-to-add" onClick={() => setOpen((o) => !o)}>
+      {open ? "Hide" : "Show"}
+    </Button>
+  );
+  if (!open)
+    return (
+      <p className="flex flex-wrap items-center gap-x-2 px-1 text-table">
+        <span>{line}</span>
+        {toggle}
+      </p>
+    );
   const shown = all ? bids : bids.slice(0, SHOWN);
   return (
-    <Card id="sent-bids-to-add" title="Sent bids to add" lead={`${countGrouped(bids.length, "bid")} sent since ${shortDate(since)} ${bids.length === 1 ? "is" : "are"} not in the Library yet.`}>
+    <Card id="sent-bids-to-add" title="Sent bids to add" lead={line} actions={toggle}>
       <ul className="@container divide-y divide-divider">
         {shown.map((b) => (
           <Bid key={b.rfp_id} b={b} acts={acts} buyers={buyers} />

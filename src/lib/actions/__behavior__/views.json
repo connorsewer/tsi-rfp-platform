@@ -4254,7 +4254,7 @@
   "path": "/policy",
   "data": {
    "waiting_approval": 62,
-   "of": 73,
+   "of": 74,
    "filter": null,
    "values": [
     {
@@ -5713,6 +5713,30 @@
      "approved": {
       "by": "Connor Laughlin",
       "at": "2026-11-18T02:27:34Z",
+      "note": null
+     },
+     "code_proposed": null
+    },
+    {
+     "path": "workspace.team_features",
+     "group": "Workspace",
+     "setting": "Team features",
+     "effect": "On: Go or no-go, Plan and assign, Buyer Q&A, expert questions, Final QA, the Submit checklist, Debrief and Insights show. Off: they are hidden and their records stay.",
+     "value": "Off",
+     "number": null,
+     "items": null,
+     "status": "approved",
+     "approvers": [
+      "Connor Laughlin"
+     ],
+     "note": "Zoom-out review: hide the features the team does not use, with a way to switch them back on. The team uploads the RFP, marks its structure, drafts, exports and uploads the final.",
+     "used_on": [
+      "RFP",
+      "Insights"
+     ],
+     "approved": {
+      "by": "Connor Laughlin",
+      "at": "2026-12-14T15:39:00Z",
       "note": null
      },
      "code_proposed": null

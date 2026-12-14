@@ -6,6 +6,7 @@
 
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { CLOSED_STATES } from "./lifecycle";
+import { isTeamView } from "@/lib/shell/team-features";
 
 export type StageKey = "triage" | "plan" | "draft" | "review" | "submit" | "debrief";
 
@@ -95,6 +96,19 @@ export const STAGES: Stage[] = [
   { key: "debrief", label: "Debrief", about: "Record the outcome and what to reuse next time", sub: [{ path: "submission/debrief", label: "Debrief", lite: "send" }] },
 ];
 
+/** D-619. The stages and views that show: with the team features off, their views go, and so does a stage left with none. */
+export function shownStages(team: boolean): Stage[] {
+  if (team) return STAGES;
+  return STAGES.map((s) => ({ ...s, sub: s.sub.filter((v) => !isTeamView(v.path)) })).filter((s) => s.sub.length > 0);
+}
+
+/** Where the RFP's stage sits among the stages shown: a hidden stage reads as the next one shown, or the last. */
+export function shownStageIndex(stages: Stage[], key: StageKey): number {
+  const at = indexOf(key);
+  const next = stages.findIndex((s) => indexOf(s.key) >= at);
+  return next >= 0 ? next : stages.length - 1;
+}
+
 /** Activity sits beside the stages, not among them: it is the record, not a step. */
 export const ACTIVITY_PATH = "timeline";
 
@@ -161,6 +175,9 @@ export const LITE_TABS: LiteTab[] = [
   { key: "decide", label: "Go or no-go", path: "decision", apart: true },
 ];
 
+/** D-619. The Lite tabs that show: a tab whose own page is a hidden team feature goes. */
+export const shownLiteTabs = (team: boolean): LiteTab[] => (team ? LITE_TABS : LITE_TABS.filter((t) => !isTeamView(t.path)));
+
 /** The Overview and Activity sit apart from the stages, but each still lights a Lite tab. */
 export const APART_VIEWS: SubView[] = [
   { path: START_PATH, label: "Start", lite: "start" },
@@ -184,9 +201,9 @@ export function liteTabViews(key: LiteTabKey): SubView[] {
  * Lite tab it lights, so any view is two presses away (open the menu, choose the view). A tab's own page is the tab
  * itself, so it is not listed again; a view that shows only while the RFP has it (the matrix) follows `has`.
  */
-export function liteMoreViews(has: { matrix?: boolean } = {}, current?: LiteTabKey): { tab: LiteTab; views: SubView[] }[] {
-  const all = [...APART_VIEWS, ...STAGES.flatMap((s) => s.sub)];
-  const groups = LITE_TABS.map((tab) => ({
+export function liteMoreViews(has: { matrix?: boolean } = {}, current?: LiteTabKey, team = true): { tab: LiteTab; views: SubView[] }[] {
+  const all = [...APART_VIEWS, ...shownStages(team).flatMap((s) => s.sub)];
+  const groups = shownLiteTabs(team).map((tab) => ({
     tab,
     views: all.filter((v) => v.lite === tab.key && v.path !== tab.path && (!v.only || has[v.only])),
   })).filter((g) => g.views.length > 0);
