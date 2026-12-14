@@ -53,9 +53,10 @@ test.describe("a review link, signed out", () => {
   test("an act the new build doesn't have is held, and the typed reason stays", async ({ page }) => {
     const path = fs.readFileSync(E2E.reviewLinkFile, "utf8").trim();
     await page.goto(path);
-    // The fixture's answer has a statement the records do not support, so the reviewer starts at the choices.
-    await page.getByRole("button", { name: "Say what to change" }).click();
-    await page.getByRole("radio", { name: "Say what to change" }).check();
+    // The fixture's answer has a statement the records do not support, so Something's wrong leads (D-632).
+    await page.getByRole("button", { name: "Review this answer" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Something’s wrong" }).click();
+    await page.getByRole("radio", { name: "Send back with a question" }).check();
     const reason = page.getByRole("textbox", { name: /^Reason/ });
     await reason.fill("Is the 2024 figure still current?");
     // What the server answers when the action's id is not in its build.
@@ -92,8 +93,9 @@ test.describe("a review link, signed out", () => {
     const page = await context.newPage();
     const path = fs.readFileSync(E2E.reviewLinkFile, "utf8").trim();
     await page.goto(E2E.baseURL + path);
-    await page.getByRole("button", { name: "Say what to change" }).click();
-    await page.getByRole("radio", { name: "Say what to change" }).check();
+    await page.getByRole("button", { name: "Review this answer" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Something’s wrong" }).click();
+    await page.getByRole("radio", { name: "Send back with a question" }).check();
     await page.getByRole("textbox", { name: /^Reason/ }).fill("Is the 2024 figure still current?");
     await expect(async () => {
       await page.evaluate(() => void fetch(location.href, { method: "POST", headers: { "next-action": "00deadbeef" }, body: "[]" }));

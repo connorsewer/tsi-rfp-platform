@@ -271,9 +271,7 @@ export function ReviewEntry({
   const flaggedNow = !!answer?.flags.some(
     (f) => f.verdict === "blocked" || f.verdict === "red",
   );
-  // D-253: a blocked claim stands, so nothing on the link approves; the requester clears it in Signet.
   const usual = usualTrust(packet.sources);
-  const blocked = library ? 0 : (answer?.flags.filter((f) => f.verdict === "blocked").length ?? 0);
 
   // After recording, the next open entry in the packet is one tap away.
   const next = nextOpen(nav);
@@ -453,17 +451,12 @@ export function ReviewEntry({
       ) : answer && !locked ? (
         // The brief: the reply is pinned to the bottom from the first view, the page's one primary.
         <ReplyBar
-          line={
-            blocked
-              ? `${blocked === 1 ? "One statement in this answer is" : `${blocked} statements in this answer are`} not supported by TSI's records. ${firstName(requester)} must fix ${blocked === 1 ? "it" : "them"} before anyone can approve the answer.`
-              : "Is this answer correct?"
-          }
-          act={blocked ? "Say what to change" : "Review this answer"}
-          title={blocked ? "Say what to change" : "Is this answer correct?"}
+          line="Is this answer correct?"
+          act="Review this answer"
+          title="Is this answer correct?"
         >
           <ReviewLinkForm
             heading={false}
-            startWrong={!!blocked}
             reviewerName={reviewer}
             answerText={answer.text}
             sources={packet.sources.map((x) => ({
@@ -476,8 +469,6 @@ export function ReviewEntry({
               request.target_type === "response_item"
             }
             flagged={flaggedNow}
-            blocked={!!blocked}
-            clearedBy={firstName(requester)}
             isLibraryItem={library}
             drafterWords={answer.untouched_ai}
             record={recordReviewAction.bind(null, token)}

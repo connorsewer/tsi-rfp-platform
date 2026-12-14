@@ -254,10 +254,10 @@ function closedRfp(db: Db, request: ReviewRequestRow): boolean {
 /** What an expert reads when they open or send on a link whose RFP has closed. */
 export const RFP_CLOSED_FOR_EXPERT = "This RFP is closed, so nothing more is needed here. Thank you.";
 
-/** A claim in the answer's current words that our checks blocked (verdict "blocked"; contradicted claims don't count). */
-function blocksAClaim(db: Db, response_item_id: string): boolean {
+/** The claims in the answer's current words that our checks blocked (verdict "blocked"; contradicted claims don't count). */
+function blockedClaims(db: Db, response_item_id: string): string[] {
   const row = db.select({ flags: response_items.governance_flags }).from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
-  return !!row?.flags?.some((f) => f.verdict === "blocked");
+  return [...new Set((row?.flags ?? []).filter((f) => f.verdict === "blocked").map((f) => f.claim_text))];
 }
 
 export type RecordResult = { ok: true; request: ReviewRequestRow; message: string } | { ok: false; message: string };
@@ -266,7 +266,7 @@ export type RecordResult = { ok: true; request: ReviewRequestRow; message: strin
  * Records the reviewer's disposition. The actor is always the named reviewer on the request,
  * whoever holds the link. A reason is required for every action except a plain approve; an
  * edit needs its text and a change rationale. An answer edit writes a new version (never an
- * approval), and every approve outcome is refused while our checks block a claim in the answer (D-253); a library edit writes the entry's next version and never promotes it to trusted.
+ * approval), and an approve over a claim our checks blocked records those claims as vouched (D-632); a library edit writes the entry's next version and never promotes it to trusted.
  */
 export function recordReview(
   db: Db,
@@ -293,9 +293,6 @@ export function recordReview(
   if (action !== "approve_accurate" && !reason) return { ok: false, message: "Say why. The reason stays on the record with your name." };
   if (action === "approve_with_conditions" && !conditions) return { ok: false, message: "Write the conditions for sending this answer." };
   if (action === "ask_other_domain" && !domain) return { ok: false, message: "Choose the domain that should review this too." };
-  // D-253: no approval of any kind from the packet while our checks block a claim in the words; the requester clears it in Signet.
-  if ((action === "approve_accurate" || action === "approve_with_conditions" || action === "edit_and_approve") && link.request.target_type === "response_item" && blocksAClaim(db, link.request.target_id))
-    return { ok: false, message: "Our checks blocked a claim in this answer, so it cannot be approved here. Tell us what to change; the person who sent the link clears it in Signet." };
 
   const request = link.request;
   const reviewer = request.reviewer_person_id;
@@ -334,6 +331,9 @@ export function recordReview(
     .returning()
     .get();
   if (!done) return { ok: false, message: "This review is already recorded." };
+  // D-632: an expert's approval is never refused over a blocked claim; the claims they vouched for stay on the record.
+  const approving = action === "approve_accurate" || action === "approve_with_conditions" || action === "edit_and_approve";
+  const vouched = approving && done.target_type === "response_item" ? blockedClaims(db, resultId ?? done.target_id) : [];
   event(db, done, "review_request.recorded", reviewer, "open", reason || null, {
     via: "review_link",
     action,
@@ -342,6 +342,7 @@ export function recordReview(
     result_response_item_id: resultId,
     result_content_version: libraryVersion,
     edited: action === "edit_and_approve",
+    ...(vouched.length ? { vouched } : {}),
   });
   // D-029: approving a recheck-packet entry is the recheck; its next date moves on.
   afterRecheckReview(db, done, now);

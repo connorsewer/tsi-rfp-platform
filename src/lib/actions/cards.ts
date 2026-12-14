@@ -28,6 +28,8 @@ import type { Principal, RationaleFrom } from "./principal";
 import { isActionRefusal, refuse, type ActionRefusal } from "./refusal";
 import { closedRefusal, movedOn, refusal } from "./refusals";
 import { REGISTRY } from "./registry";
+import { bidHref } from "@/lib/library/inbox-bids";
+import { addedBidKey } from "@/lib/library/proposal-upload";
 import { MESSAGE, resolveSource, sameQuote, theirWords, type SourceQuote } from "./wording";
 
 /**
@@ -652,7 +654,7 @@ function reopen(db: Db, card_id: string) {
  * refresh the whole RFP), so each act Ask puts on a card names its page here, and `acts.test.ts`
  * holds every one to a page with a view. Any other act lands on its first refresh path.
  */
-const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
+const LANDS_ON: Record<string, (rfp_id: string | null, input: Record<string, unknown> | null) => string | null> = {
   plan_draw: (r) => r && `/rfps/${r}/plan`,
   plan_sort_forms: (r) => r && `/rfps/${r}/plan`,
   plan_move_form: (r) => r && `/rfps/${r}/plan`,
@@ -696,7 +698,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   gates_export: (r) => r && `/rfps/${r}/requirements`,
   rfp_read_file: (r) => r && `/rfps/${r}/package`,
   library_add_document: () => "/content",
-  library_add_proposal: () => "/content/inbox",
+  library_add_proposal: (_, i) => (typeof i?.buyer === "string" && typeof i?.sent_on === "string" && i.sent_on.trim() ? bidHref(`bid:${addedBidKey(i.buyer, i.sent_on.trim())}`, false) : "/content/inbox"),
   package_add_files: (r) => r && `/rfps/${r}/package`,
   library_upload_copy: () => "/content",
   rfp_upload_edited_copy: (r) => r && `/rfps/${r}/export`,
@@ -792,7 +794,7 @@ export function landsOnPath(def: ActionDef, input: Record<string, unknown> | nul
 
 function landsOn(def: ActionDef, input: Record<string, unknown> | null, rfp_id: string | null): string | null {
   const own = LANDS_ON[def.name];
-  if (own) return own(rfp_id);
+  if (own) return own(rfp_id, input);
   const taken = (page: string | null | undefined) => (page ? fillRoute(page, { ...(input ?? {}), rfp_id }) : null);
   const page = confirmable(def) ? taken(ACT_PAGE[def.name]) : null;
   if (page) return page;
