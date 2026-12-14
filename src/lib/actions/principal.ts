@@ -37,6 +37,8 @@ export type RationaleFrom = "typed" | "list";
 /** One Ask tool call: its idempotency key (`<turn>:<call id>`) and the act it ran. */
 export type ToolCall = { id: string; act: string };
 
+export type PrincipalResult = { ok: true; principal: Principal } | ActionRefusal;
+
 type JobLike = { payload: Record<string, unknown> };
 
 /** D-629. The person a background job acts for: the `actor_id` its payload names (`chain/steps.ts` puts it there), or null for a job Signet started itself. */
