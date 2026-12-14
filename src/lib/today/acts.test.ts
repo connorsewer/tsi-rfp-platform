@@ -15,6 +15,7 @@ import { backgroundRunFailed } from "@/lib/shell/background-health";
 import { markSectionReady, reopenSection } from "@/lib/write/sections";
 import { teamViewer, viewerOf } from "@/lib/today/viewer";
 import { personId, actorId } from "@/lib/people/ids";
+import { teamPageInstead } from "@/lib/shell/team-features";
 
 const NIKKI = "nikki.parker";
 // Noon UTC keeps "today" the same calendar day in every zone from UTC-11 to UTC+11.
@@ -137,6 +138,19 @@ function seed() {
 }
 
 describe("openActs", () => {
+  it("D-619: with the team features off, no act opens a hidden page", () => {
+    const { db } = seed();
+    const hiddenHref = (a: Act) => teamPageInstead(a.href.split(/[?#]/)[0], false) !== null;
+    const on = openActs(db, teamViewer(), NOW);
+    expect(on.some(hiddenHref)).toBe(true);
+    vi.stubEnv("TEAM_FEATURES", "off");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    const off = openActs(db, teamViewer(), NOW);
+    expect(off.filter(hiddenHref)).toEqual([]);
+    expect(off.length).toBe(on.filter((a) => !hiddenHref(a)).length);
+  });
   it("derives every kind from current rows", () => {
     const { db } = seed();
     // renew_documents needs a library file close to its valid-through date (D-021).

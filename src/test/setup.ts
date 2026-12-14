@@ -11,6 +11,7 @@ memoryDb.opened = (db) => seedPeople(db, ...FIXTURE_PEOPLE);
 // Test files share one module graph per worker (vitest.config.ts), so each starts from the code's policy values and the
 // default team zone, whatever the file before it approved or chose.
 layProposedValues();
+process.env.TEAM_FEATURES ??= "on";
 setTeamZone(null);
 
 // Property tests draw the same cases on every run, so a test that passes today never goes red on an unrelated PR.
