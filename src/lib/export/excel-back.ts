@@ -51,7 +51,7 @@ export const UNSAFE = `Signet cannot open this file safely. ${SAVE_AS_XLSX}`;
 export const NOT_A_COPY = `This file is not a working copy Signet made. ${DOWNLOAD_AGAIN}`;
 export const BLANK_ORIGINAL = `This is the buyer's blank spreadsheet, not a working copy. ${DOWNLOAD_AGAIN}`;
 export const FINAL_FILE = `This is the final file made for the buyer, not a working copy. ${DOWNLOAD_AGAIN}`;
-export const TOO_DIFFERENT = `Most answers in this file differ from the copy it came from, so Signet brought nothing back rather than propose a page of changes. Check that this is the right file. ${DOWNLOAD_AGAIN}`;
+export const TOO_DIFFERENT = "Most answers in this file differ from the copy it came from. Check that this is the right file before you accept the changes.";
 
 /** The legacy Office header: an .xls, or an .xlsx Excel locked with a password. */
 const OLE = Buffer.from([0xd0, 0xcf, 0x11, 0xe0]);
@@ -205,7 +205,6 @@ export async function readExcelCopy(db: Db, input: ExcelBackInput): Promise<Exce
   const kept = new ExcelJS.Workbook();
   await kept.xlsx.readFile(copy.file);
   const read = readBack(db, input.rfp_id, copy, kept, back);
-  if (read.tooDifferent) return { ok: false, message: TOO_DIFFERENT };
   return { ok: true, copy, read, checksum };
 }
 
@@ -228,7 +227,6 @@ export interface Read {
   unchanged: number;
   proposals: Proposal[];
   excel: ExcelBackSummary;
-  tooDifferent: boolean;
 }
 
 function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook, back: ExcelJS.Workbook): Read {
@@ -416,10 +414,10 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
     items,
     ...(marks.changed.length ? { marks: marks.changed } : {}),
   };
-  // Most answers are gone, or most share almost no words with the answer the copy carried: the wrong file, not a page of edits.
+  // Most answers are gone or share almost no words with the copy's: maybe the wrong file, still brought back with a warning (D-632).
   const unlike = proposals.filter((p) => p.base_version && overlap(p.base_text, p.proposed_text) < UNLIKE).length;
-  const tooDifferent = carried >= 4 && (unlike > carried / 2 || excel.unmatched > carried / 2);
-  return { found, unchanged, proposals, excel, tooDifferent };
+  if (carried >= 4 && (unlike > carried / 2 || excel.unmatched > carried / 2)) excel.too_different = true;
+  return { found, unchanged, proposals, excel };
 }
 
 /** Below this share of the copy's words still in the answer, the answer reads as another answer, not an edit of it. */
