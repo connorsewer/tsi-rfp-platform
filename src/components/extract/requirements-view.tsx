@@ -419,21 +419,21 @@ export function GateCell({ gate, narrow = false, usualClass, quiet = false, blan
   const told = asked?.cannot || !gate.made_by ? asked?.text : undefined;
   // The system's read is a suggestion, so it reads as one: the class, then the dashed "suggested" tag (DESIGN rule 2).
   const suggestion = !told && !gate.made_by && gate.classification !== usualClass ? encode("gate_classification", gate.classification).label : null;
-  // D-618: one line per cell; under the norm line it leaves out "Open" and "Not sent". Two suggestions share one tag.
+  // D-618: under the norm line a cell leaves out "Open" and "Not sent". The department is never cut; the class wraps under it, and is the part cut.
   const tag = !suggestion;
-  const lead = quiet ? (group ? <GroupWords group={group} tag={tag} /> : <span className="text-muted-foreground">Open</span>) : (
+  const lead = quiet ? (group ? <GroupWords group={group} tag={tag} wrap /> : <span className="text-muted-foreground">Open</span>) : (
     <>
       <span className="text-muted-foreground">Open</span>
       {group && (
         <span className="flex min-w-0 items-center gap-1.5 text-meta">
           <span aria-hidden className="text-tertiary">·</span>
-          <GroupWords group={group} tag={tag} />
+          <GroupWords group={group} tag={tag} wrap />
         </span>
       )}
     </>
   );
   return (
-    <span className="flex min-w-0 items-center gap-x-1.5">
+    <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
       {lead}
       {notSent(gate) && !quiet && <NotSentWord />}
       {told ? (
@@ -443,9 +443,9 @@ export function GateCell({ gate, narrow = false, usualClass, quiet = false, blan
           <span className={cn("truncate", asked?.cannot && "text-muted-foreground")}>{told}</span>
         </span>
       ) : suggestion ? (
-        <span className="flex shrink-0 items-center gap-1.5 self-center text-meta text-muted-foreground @max-2xl:hidden">
+        <span className="flex min-w-0 items-center gap-1.5 self-center text-meta text-muted-foreground @max-2xl:hidden">
           <span aria-hidden className="text-tertiary">·</span>
-          <span>{suggestion}</span>
+          <span className="min-w-0 truncate">{suggestion}</span>
           <SuggestedTag />
         </span>
       ) : (

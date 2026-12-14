@@ -128,9 +128,11 @@ describe("an open gate's cell under the norm line is one line, and a suggested d
     expect(quiet(plain, null, true)).toBe('<span class="sr-only">Open gate</span>');
   });
 
-  it("never wraps a gate that differs to a second line", () => {
+  it("never cuts the department: with a differing class beside the longest name, the class is the part that wraps or is cut", () => {
     const html = quiet({ ...plain, classification: "conditional_candidate" }, { name: "Compliance and legal", state: "suggested" });
-    expect(html).not.toMatch(/^<span class="[^"]*flex-wrap/);
+    expect(html).toMatch(/^<span class="[^"]*flex-wrap/);
+    expect(html).toMatch(/<span class="[^"]*whitespace-normal[^"]*">Compliance and legal<\/span>/);
+    expect(html).toMatch(/<span class="[^"]*truncate[^"]*">Conditional[^<]*<\/span>/);
     expect(html).not.toContain("Not sent");
   });
 });

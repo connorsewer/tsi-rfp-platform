@@ -104,20 +104,24 @@ export function RepeatedEdits({ proposals, decide }: { proposals: EditProposal[]
   );
 }
 
-/** More's item (D-618): compare drafted answers with the words people left now (free). When it last ran is in the fact line. */
+let comparing: Promise<unknown> | null = null;
+
+/** More's item (D-618): compare drafted answers with people's words (free). The menu drops its items on close, so `comparing` holds a run. */
 export function CompareEditsItem({ again, compare }: { again: boolean; compare: () => Promise<{ ok: boolean; message: string }> }) {
   const router = useRouter();
   return (
     <DropdownMenuItem
       onClick={() => {
+        if (comparing) return;
         const id = toast.loading("Comparing edits…");
-        void compare()
+        comparing = compare()
           .then((r) => {
             if (r.ok) toast(r.message, { id });
             else toast.error(r.message, { id });
             router.refresh();
           })
-          .catch(() => toast.error("Could not compare edits. Try again.", { id }));
+          .catch(() => toast.error("Could not compare edits. Try again.", { id }))
+          .finally(() => (comparing = null));
       }}
     >
       <GitCompare aria-hidden />
