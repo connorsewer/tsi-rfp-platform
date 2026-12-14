@@ -651,7 +651,7 @@ export const WORDS_LEFT: Record<string, number> = {
   "src/lib/library/families.test.ts:name": 2,
   "src/lib/library/families.ts:name": 4,
   "src/lib/library/inbox-decide.ts:name": 1,
-  "src/lib/library/inbox.test.ts:name": 20,
+  "src/lib/library/inbox.test.ts:name": 19,
   "src/lib/library/inbox.ts:name": 7,
   "src/lib/library/keeping-terms.ts:date": 1,
   "src/lib/library/keeping-terms.ts:name": 1,
