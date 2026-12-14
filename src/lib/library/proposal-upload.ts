@@ -149,15 +149,46 @@ export function proposalFacts(db: Db, input: { buyer: string; sent_on?: string |
 /** Where an added proposal's file is kept, by its content hash: files are never deleted, and one file is kept once. */
 export const PROPOSAL_DIR = path.join("data", "uploads", "proposals");
 
-/** The bid a file with these bytes was already added as, or is being read for now, whatever buyer or day it was filed under then. */
-export function addedBefore(db: Db, checksum: string, opts: { imports_only?: boolean } = {}): { buyer: string; sent_on: string; reading: boolean } | null {
+/** A file already added as a proposal, as its first import recorded it (D-626 reads it again from here). */
+export interface AddedFile {
+  buyer: string;
+  sent_on: string;
+  bid_key: string;
+  /** The file's name when it was added: its pieces carry it as their source file. */
+  file: string;
+  /** The kept file, relative to the app's folder. */
+  file_path: string;
+  added_at: string;
+  reader: "rules" | "ai";
+  ai_run_ids: string[];
+}
+
+/** The first import of a file with these bytes, or null. */
+export function addedFile(db: Db, checksum: string): AddedFile | null {
   const row = db
-    .select({ metadata: workflow_events.metadata })
+    .select({ metadata: workflow_events.metadata, at: workflow_events.event_at })
     .from(workflow_events)
     .where(and(eq(workflow_events.event_type, "content.shipped_imported"), sql`json_extract(${workflow_events.metadata}, '$.checksum') = ${checksum}`))
+    .orderBy(asc(workflow_events.sequence))
     .get();
-  const m = row?.metadata as { buyer?: string; sent_on?: string } | undefined;
-  if (m?.buyer && m.sent_on) return { buyer: m.buyer, sent_on: m.sent_on, reading: false };
+  const m = (row?.metadata ?? {}) as { buyer?: string; sent_on?: string; bid_key?: string; file?: string; file_path?: string; reader?: string; ai_run_ids?: unknown };
+  if (!row || !m.buyer || !m.sent_on) return null;
+  return {
+    buyer: m.buyer,
+    sent_on: m.sent_on,
+    bid_key: m.bid_key ?? addedBidKey(m.buyer, m.sent_on),
+    file: m.file ?? "",
+    file_path: m.file_path ?? "",
+    added_at: row.at,
+    reader: m.reader === "ai" ? "ai" : "rules",
+    ai_run_ids: Array.isArray(m.ai_run_ids) ? m.ai_run_ids.filter((x): x is string => typeof x === "string") : [],
+  };
+}
+
+/** The bid a file with these bytes was already added as, or is being read for now, whatever buyer or day it was filed under then. */
+export function addedBefore(db: Db, checksum: string, opts: { imports_only?: boolean } = {}): { buyer: string; sent_on: string; reading: boolean } | null {
+  const added = addedFile(db, checksum);
+  if (added) return { buyer: added.buyer, sent_on: added.sent_on, reading: false };
   if (opts.imports_only) return null;
   // D-552: a file the AI reader has queued or is reading has no import yet, and would be read twice.
   const job = db
@@ -289,7 +320,7 @@ export interface ReaderNote {
 /** The steps after the read, whichever reader read it: the pieces are kept with their bid, matched, and approved when the person said so (D-380). */
 export function importRead(
   db: Db,
-  i: { read: ProposalRead; facts: ProposalFacts; kept: string; checksum: string; file_name: string; actor_id: string; via: "ask" | null; approved_before_sent: boolean; reader?: ReaderNote },
+  i: { read: ProposalRead; facts: ProposalFacts; kept: string; checksum: string; file_name: string; actor_id: string; via: "ask" | null; approved_before_sent: boolean; reader?: ReaderNote; /** D-626: the batch of a read again, kept on the import so Activity names it. */ read_again?: string },
 ): ProposalAdded {
   const { read, facts } = i;
   const brand = brandOf(i.file_name);
@@ -322,6 +353,7 @@ export function importRead(
       pricing_left_out: read.pricing,
       ...(i.reader ? { reader: i.reader.reader, ...(i.reader.fallback ? { fallback: i.reader.fallback } : {}), ...(i.reader.ai_run_ids?.length ? { ai_run_ids: i.reader.ai_run_ids } : {}) } : {}),
       ...(i.approved_before_sent ? { approved_before_sent: true } : {}),
+      ...(i.read_again ? { read_again: i.read_again } : {}),
       ...(i.via ? { via: i.via } : {}),
     },
   });

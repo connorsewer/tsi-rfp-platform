@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
+  { date: "2026-12-14", place: "Library › From RFPs", text: "Choose a proposal you added before in Add a submitted proposal, and Signet reads it again. New answers wait in From RFPs, and answers it no longer has leave. Answers someone decided stay.", topic: "library-from-rfps", ...writers },
   { date: "2026-12-14", place: "RFPs", text: "The RFP bar is shorter. Go or no-go, Plan and assign, Buyer Q&A, expert questions, Final QA, Debrief and Insights are hidden. Nothing is deleted, and an administrator can switch them back on.", ...anyone },
   { date: "2026-12-14", place: "Library", text: "Add a submitted proposal now reads a numbered item followed by \"TSI Response\" as its own question, and a heading before the next question no longer ends the answer above it.", topic: "library-add-proposal", ...writers },
   { date: "2026-12-14", place: "Library › From RFPs", text: "From RFPs now lists the bids with answers to decide, one line each with its count. Choose a bid to see only its answers. Add a submitted proposal is at the top of the page, for any proposal TSI sent.", topic: "library-from-rfps", ...writers },

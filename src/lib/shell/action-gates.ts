@@ -52,6 +52,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     skipSentBid: ["writer"],
     decideLibraryChange: ["writer"],
     decideRepeatedEdit: ["writer"],
+    proposalAddedBefore: ["writer"],
     readInboxWithJev: ["writer"],
     runLibraryCleanup: ["writer"],
     saveLibraryView: ["writer"],
