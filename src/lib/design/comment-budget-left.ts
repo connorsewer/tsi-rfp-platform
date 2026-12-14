@@ -1,7 +1,8 @@
 /**
  * D-617. The most comment lines each folder of src may hold (tests left out). Cutting comments lowers a folder's
- * number in the same PR. A PR that must add comments raises its folder's number here, with a one-line reason
- * beside it; this never blocks a bid fix (D-545).
+ * number in the same PR. A PR that must add comments raises its folder's number here to the next multiple of ten,
+ * with a one-line reason beside it, so stacked PRs seldom edit the same line; this never blocks a bid fix (D-545).
+ * This file is not counted, so a reason here never raises `lib/design`.
  */
 export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   // D-591 raised ten folders by 47 lines in all: the writer-word modules, after cutting 87. D-619 raised config, lib/rfp and lib/shell by 7: the team features switch.
@@ -74,14 +75,14 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/crm": 324,
   "lib/decide": 275,
   "lib/deps": 19,
-  "lib/design": 194, // D-617: the reasons beside the raised numbers below
+  "lib/design": 184,
   "lib/domain": 1157,
   "lib/draft": 1154,
   "lib/email": 49,
   "lib/evals": 566,
   "lib/evidence": 80,
   "lib/exhibits": 274,
-  "lib/export": 2004,
+  "lib/export": 2005, // D-615: notes on the new invariant
   "lib/extract": 2841,
   "lib/facts": 740,
   "lib/feedback": 42,
@@ -89,7 +90,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/forms": 95,
   "lib/freshness": 8,
   "lib/go-no-go": 116,
-  "lib/governance": 300,
+  "lib/governance": 310, // D-615: the approver note is read at call time
   "lib/ingest": 1408,
   "lib/insights": 277,
   "lib/intake": 428,
@@ -117,7 +118,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/tour": 161,
   "lib/tsi": 35,
   "lib/walk": 24,
-  "lib/write": 1017,
+  "lib/write": 1018, // D-615: notes on the new invariant
   "proxy.ts": 23,
   "test": 22,
 };
