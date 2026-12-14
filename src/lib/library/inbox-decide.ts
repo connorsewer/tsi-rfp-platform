@@ -15,7 +15,7 @@ import { undoneDecisionIds } from "./inbox-undo";
  * D-566. Many From RFPs answers decided at once: all rejected, or all added (a `revise` answer as its entry's next
  * version, any other as a new entry). One batch id is the correlation id of every event, so the batch reads as one
  * act and its Undo takes it back. Add holds the answers a person should look at first and lists each with why; one
- * press on its row adds it anyway (`anyway`), and that press records the vouch. Reject never holds anything.
+ * press on its row adds it anyway (`anyway`). `anyway` only skips this look: nothing refuses an add (D-621).
  */
 
 export interface Held {
