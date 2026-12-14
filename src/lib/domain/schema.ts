@@ -910,7 +910,7 @@ export const answer_comments = sqliteTable(
     document_import_id: text(),
     word_key: text(),
   },
-  (t) => [index("answer_comments_rfp_idx").on(t.rfp_id, t.requirement_id), index("answer_comments_thread_idx").on(t.thread_id, t.ordinal)],
+  (t) => [index("answer_comments_rfp_idx").on(t.rfp_id, t.requirement_id), uniqueIndex("answer_comments_thread_idx").on(t.thread_id, t.ordinal)],
 );
 
 /**
@@ -2526,7 +2526,7 @@ export const exhibit_versions = sqliteTable(
     added_by: text().notNull(),
     added_at: now().notNull(),
   },
-  (t) => [index("exhibit_versions_exhibit_idx").on(t.exhibit_id, t.n)],
+  (t) => [uniqueIndex("exhibit_versions_exhibit_idx").on(t.exhibit_id, t.n)],
 );
 
 /** D-222. An exhibit tied to a requirement it answers. Untying keeps the row, with who untied it and when. */
