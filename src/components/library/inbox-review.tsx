@@ -20,6 +20,8 @@ import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import type { InboxCandidate } from "@/lib/library/inbox";
 import { holdOf } from "@/lib/library/inbox-hold";
+import { inboxBids } from "@/lib/library/inbox-bids";
+import { BidDone, type BidRow } from "./inbox-bids";
 import { entryTitle } from "@/lib/library/new-entry";
 import { Checkbox } from "@/components/ui/checkbox";
 import { HIT_AREA } from "@/components/ui/hit-area";
@@ -366,6 +368,7 @@ export function DismissWhy({
  * change on the page slow. Each card's count is still its whole count.
  */
 const PAGE = 50;
+const NONE: ReadonlySet<string> = new Set();
 export function InboxReview({
   candidates,
   decide,
@@ -373,6 +376,7 @@ export function InboxReview({
   undo,
   lead,
   batched,
+  done,
 }: {
   candidates: InboxCandidate[];
   decide: Decide;
@@ -380,10 +384,16 @@ export function InboxReview({
   undo: UndoDecision;
   lead?: React.ReactNode;
   batched?: ReadonlySet<string>;
+  /** D-627: one open bid. Once its answers are all decided it says so, named while this view still knows it, with the next bid. */
+  done?: { name: string | null; next: BidRow | null };
 }) {
   const router = useRouter();
   const { offer } = useUndo();
-  const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
+  // The answers decided here, hidden until the server's list catches up. A new list (after a refresh) starts empty,
+  // so an Undo that brings an answer back shows it again.
+  const [hidden, setHidden] = useState<{ of: InboxCandidate[]; ids: ReadonlySet<string> }>({ of: candidates, ids: new Set() });
+  const gone = hidden.of === candidates ? hidden.ids : NONE;
+  const setGone = (next: (was: ReadonlySet<string>) => ReadonlySet<string>) => setHidden((h) => ({ of: candidates, ids: next(h.of === candidates ? h.ids : NONE) }));
   const [shown, setShown] = useState(PAGE);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const last = useRef<string | null>(null);
@@ -403,24 +413,11 @@ export function InboxReview({
     }
     setGone((g) => new Set(g).add(id));
   };
-  // D-156: rewordings from shipped proposals sit together, since each comes from a different bid.
-  // D-254: a proposal a person added is one bid, so its answers sit under it.
-  const byRfp = new Map<string, { key: string; rfp_id: string | null; rfp_name: string; items: InboxCandidate[] }>();
-  for (const c of candidates) {
-    if (gone.has(c.id)) continue;
-    const key = c.bid ? `bid:${c.bid}` : c.source === "shipped_answer" ? "shipped" : (c.rfp_id ?? c.id);
-    const g =
-      byRfp.get(key) ??
-      (c.bid
-        ? { key, rfp_id: c.rfp_id, rfp_name: `Proposal sent to ${c.rfp_name}${c.at ? `, ${shortDate(c.at)}` : ""}`, items: [] }
-        : c.source === "shipped_answer"
-          ? { key, rfp_id: null, rfp_name: "Reworded in proposals TSI sent", items: [] }
-          : { key, rfp_id: c.rfp_id, rfp_name: c.rfp_name, items: [] });
-    g.items.push(c);
-    byRfp.set(key, g);
-  }
-  // D-618: in the bid's order.
-  const groups = [...byRfp.values()].map((g) => ({ ...g, items: g.items.toSorted((a, b) => (a.place ?? Infinity) - (b.place ?? Infinity)) }));
+  // D-627: the page's grouping, so a card is the bid the list names (D-156, D-254 keys).
+  const groups = inboxBids(candidates.filter((c) => !gone.has(c.id))).map((g) => ({
+    ...g,
+    rfp_name: g.sent_at ? `Proposal sent to ${g.name}, ${shortDate(g.sent_at)}` : g.name,
+  }));
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   // The order the rows are drawn in, for a Shift range.
   const order = groups.flatMap((g) => [...g.items.filter((c) => c.kind === "revise"), ...g.items.filter((c) => c.kind === "create")]);
@@ -471,22 +468,11 @@ export function InboxReview({
       router.refresh();
     });
   };
-  let left = shown;
+  if (total === 0 && done) return <BidDone name={inboxBids(hidden.of)[0]?.name ?? done.name} next={done.next} />;
+  const drawnGroups = drawUpTo(groups, shown);
   return (
     <div className="flex flex-col gap-card-gap">
-      {groups.map((g, gi) => {
-        if (left <= 0) return null;
-        // The part headings show when the card holds both kinds, drawn or not yet drawn.
-        const split = g.items.some((c) => c.kind === "revise") && g.items.some((c) => c.kind === "create");
-        const parts = [];
-        for (const p of [
-          { key: "revise", title: "Updates to library entries", items: g.items.filter((c) => c.kind === "revise") },
-          { key: "create", title: "New answers", items: g.items.filter((c) => c.kind === "create") },
-        ]) {
-          const drawn = p.items.slice(0, Math.max(0, left));
-          left -= drawn.length;
-          if (drawn.length) parts.push({ key: p.key, title: p.title, count: p.items.length, drawn });
-        }
+      {drawnGroups.map(({ g, split, parts }, gi) => {
         return (
           <Card
             key={g.key}
@@ -550,6 +536,26 @@ export function InboxReview({
       )}
     </div>
   );
+}
+
+/** The first `shown` answers, in order across the cards, each card split into updates and new answers. */
+function drawUpTo<G extends { items: InboxCandidate[] }>(groups: G[], shown: number) {
+  let left = shown;
+  return groups.flatMap((g) => {
+    if (left <= 0) return [];
+    // The part headings show when the card holds both kinds, drawn or not yet drawn.
+    const split = g.items.some((c) => c.kind === "revise") && g.items.some((c) => c.kind === "create");
+    const parts = [];
+    for (const p of [
+      { key: "revise", title: "Updates to library entries", items: g.items.filter((c) => c.kind === "revise") },
+      { key: "create", title: "New answers", items: g.items.filter((c) => c.kind === "create") },
+    ]) {
+      const drawn = p.items.slice(0, Math.max(0, left));
+      left -= drawn.length;
+      if (drawn.length) parts.push({ key: p.key, title: p.title, count: p.items.length, drawn });
+    }
+    return [{ g, split, parts }];
+  });
 }
 
 /** A card's head: every answer from this RFP picked at once, or none. */

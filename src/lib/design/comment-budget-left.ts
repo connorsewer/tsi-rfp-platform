@@ -9,7 +9,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "app": 35,
   "app/.well-known": 1,
   "app/api": 181,
-  "app/content": 231,
+  "app/content": 240, // D-627: the From RFPs page opens one bid
   "app/feedback": 16,
   "app/help": 3,
   "app/insights": 21,
@@ -39,7 +39,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/help": 26,
   "components/insights": 178,
   "components/intake": 86,
-  "components/library": 665,
+  "components/library": 680, // D-627: the From RFPs bid list
   "components/matrix": 32,
   "components/package": 167,
   "components/people": 103,
@@ -95,7 +95,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/insights": 277,
   "lib/intake": 428,
   "lib/keys": 45,
-  "lib/library": 2653,
+  "lib/library": 2670, // D-627: one grouping for the bid list and its cards
   "lib/log": 129,
   "lib/measures": 58,
   "lib/media": 60,
