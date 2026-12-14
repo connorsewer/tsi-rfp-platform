@@ -9,7 +9,7 @@ import { countGrouped } from "@/lib/format/count";
 import { newBatchId } from "./bulk";
 import { decidedIds, freshenCandidates, libraryInbox, writeDecision, type InboxCandidate } from "./inbox";
 import { holdOf } from "./inbox-hold";
-import { undoneDecisionIds } from "./inbox-undo";
+import { personDecided, undoneDecisionIds } from "./inbox-undo";
 
 /**
  * D-566. Many From RFPs answers decided at once: all rejected, or all added (a `revise` answer as its entry's next
@@ -108,7 +108,7 @@ function batchEvents(db: Db, batch_id: string): WorkflowEventRow[] {
   return db
     .select()
     .from(workflow_events)
-    .where(and(inArray(workflow_events.event_type, ["content.candidate_dismissed", "content.created", "content.edited"]), sql`json_extract(${workflow_events.metadata}, '$.from_rfps') = ${batch_id}`))
+    .where(and(inArray(workflow_events.event_type, ["content.candidate_dismissed", "content.candidate_replaced", "content.candidate_offered", "content.created", "content.edited"]), sql`json_extract(${workflow_events.metadata}, '$.from_rfps') = ${batch_id}`))
     .orderBy(asc(workflow_events.sequence))
     .all() as WorkflowEventRow[];
 }
@@ -133,10 +133,25 @@ export function undoCandidateBatch(db: Db, principal: Principal, input: { batch_
   const done = db.transaction((tx) =>
     reverseChanges(tx, changes.values(), { principal, undoes_turn: input.batch_id, reason: "Undo in From RFPs put this back." }, { what: (es) => titleOf(es[0]), independent: true }),
   );
+  if (open.some(readAgainEvent)) return readAgainUndone(db, open);
   const back = done.reversed.length;
   const kept = done.kept.length;
   const why = [...new Set(done.kept.map((k) => k.why.replace(/^“[^”]*” stays: /, "").replace(/\.$/, "")))];
   const rest = kept ? ` ${n(kept)} ${kept === 1 ? "stays" : "stay"}: ${why.join("; ")}.` : "";
   if (!back) return { ok: false, message: `Nothing came back.${rest}`, back, kept };
   return { ok: true, message: `Put back ${countGrouped(back, "answer")} in From RFPs.${rest}`, back, kept };
+}
+
+/** D-626: the events a read again wrote, which its Undo words in the read's own terms. */
+const readAgainEvent = (e: WorkflowEventRow) => e.event_type === "content.candidate_replaced" || e.event_type === "content.candidate_offered";
+
+/** "Undone. 2 answers brought back. 1 stays, since someone decided it." */
+function readAgainUndone(db: Db, events: readonly WorkflowEventRow[]): { ok: boolean; message: string; back: number; kept: number } {
+  const undone = undoneDecisionIds(db);
+  const back = events.filter((e) => e.event_type !== "content.candidate_offered" && undone.has(e.event_id)).length;
+  const candidate = (e: WorkflowEventRow) => String((e.metadata as { candidate?: unknown } | null)?.candidate ?? "");
+  const kept = events.filter((e) => !undone.has(e.event_id) && personDecided(db, candidate(e))).length;
+  const head = back ? `Undone. ${countGrouped(back, "answer")} brought back.` : "Undone.";
+  const rest = kept ? ` ${n(kept)} ${kept === 1 ? "stays, since someone decided it" : "stay, since someone decided them"}.` : "";
+  return { ok: true, message: `${head}${rest}`, back, kept };
 }
