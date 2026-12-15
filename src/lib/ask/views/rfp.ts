@@ -8,7 +8,8 @@ import { rfpFrame } from "@/lib/rfp/frame";
 import { rfpLanding } from "@/lib/rfp/landing";
 import { rfpViewOfPerson } from "@/lib/rfp/rfp-view";
 import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
-import { currentStage, STAGES, stageProgress } from "@/lib/rfp/stages";
+import { currentStage, shownStages, stageProgress } from "@/lib/rfp/stages";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { actorName } from "@/lib/shell/people";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
@@ -73,8 +74,8 @@ export const rfpView = defineView({
       tier: rfp.support_tier ? { tier: rfp.support_tier, ...(tier?.override_flag ? { assigned_by: name(tier.assigned_by), suggested: tier.recommended_tier } : {}) } : null,
       decision: decision ? { decision: decision.decision, by: name(decision.decision_owner_id), at: decision.decided_at, against_suggestion: decision.system_recommendation !== decision.decision ? decision.system_recommendation : null } : null,
       stage: currentStage(facts),
-      stages: STAGES.map((s) => {
-        const p = stageProgress(s.key, facts);
+      stages: shownStages(teamFeaturesOn()).map((s) => {
+        const p = stageProgress(s.key, facts, teamFeaturesOn());
         return { stage: s.key, label: s.label, done: p.done, progress: p.text };
       }),
       counts: frame.counts,

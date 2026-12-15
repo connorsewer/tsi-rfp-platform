@@ -1,6 +1,6 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { requireState, type RfpRow } from "@/lib/decide/context";
-import { liteMoreViews, LITE_TABS, shownLiteTabs, shownStageIndex, shownStageOf, shownStages, stageOfState, STAGES } from "@/lib/rfp/stages";
+import { liteMoreViews, LITE_TABS, shownLiteTabs, shownStageIndex, shownStageOf, shownStages, stageOfState, stageProgress, STAGES, type StageFacts } from "@/lib/rfp/stages";
 import { lifecycleWord, rfpIs } from "@/lib/rfp/state-words";
 import { RFP_LIFECYCLE_STATE } from "@/lib/domain/enums";
 import { NAV_PLACES } from "@/lib/shell/nav";
@@ -57,13 +57,32 @@ describe("D-619 team features switch", () => {
     expect(teamPageInstead("/r/abc123/review", false)).toBeNull();
   });
 
-  it("off: the bars drop Plan and assign, Debrief, Sign-off and Go or no-go, and the dot moves to the next stage shown", () => {
+  it("off: the bars drop Plan and assign, Review, Debrief, Sign-off and Go or no-go; hidden stages fold to Draft or Submit", () => {
     const stages = shownStages(false);
-    expect(stages.map((s) => s.key)).toEqual(["triage", "draft", "review", "submit"]);
+    expect(stages.map((s) => s.label)).toEqual(["Triage", "Draft", "Submit"]);
+    expect(stages[shownStageIndex(stages, "review")].key).toBe("draft");
     expect(shownLiteTabs(false).map((t) => t.key)).toEqual(["start", "draft", "send"]);
     expect(stages[shownStageIndex(stages, "plan")].key).toBe("draft");
     expect(stages[shownStageIndex(stages, "debrief")].key).toBe("submit");
     expect(stages.flatMap((s) => s.sub).some((v) => isTeamView(v.path))).toBe(false);
+  });
+
+  it("off: an RFP in review has its dot on Draft, Draft is not done, and Draft carries the count to approve", () => {
+    const f: StageFacts = { state: "owner_review", triageWaits: false, extracted: true, hasDecision: true, hasTier: true, questions: 10, drafted: 10, done: 4, approved: 4, toApprove: 6, submitted: false, hasOutcome: false, hasOwner: true };
+    expect(shownStageOf(f.state, false)).toBe("draft");
+    expect(stageProgress("draft", f, false)).toEqual({ done: false, text: "6 to approve", behind: false });
+    expect(stageProgress("triage", f, false).done).toBe(true);
+    expect(stageProgress("draft", f, true).done).toBe(true);
+    expect(stageProgress("draft", f, true).text).toBeNull();
+  });
+
+  it("To approve is reachable from the Full bar or Lite's views, with the switch off and on", () => {
+    for (const team of [false, true]) {
+      const full = shownStages(team).flatMap((s) => s.sub.map((v) => v.path));
+      const lite = liteMoreViews({}, undefined, team).flatMap((g) => g.views.map((v) => v.path));
+      expect(full, String(team)).toContain("review/approve");
+      expect(full.includes("review/approve") || lite.includes("review/approve")).toBe(true);
+    }
   });
 
   it("on: everything shows, as before", () => {

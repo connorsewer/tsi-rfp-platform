@@ -1,0 +1,102 @@
+{
+ "key": "5f5614b8a58fce0a69ef23b0f486883d",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b24e6107ac05c99006b2093323eac87d2823a5988b1156753",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b24e6107ac05c99006b2093323eac87d2823a5988b1156753",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b24e6107ac05c99006b2093323eac87d2823a5988b1156753",
+   "delta": "There are 83 requirements marked both mandatory and question. [[/rfps/⟨id:1⟩/requirements]]\n"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b24e6107ac05c99006b2093323eac87d2823a5988b1156753",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b24e6107ac05c99006b2093323eac87d2823a5988b1156753",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_yQGII07PfaeYgoGiHMLwXi2o",
+   "toolName": "ask_show"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_yQGII07PfaeYgoGiHMLwXi2o",
+   "delta": "{\"block\":\"table\",\"from\":\"/rfps/⟨id:1⟩/requirements?mandatory=mandatory&kind=question\",\"list\":\"rows\",\"columns\":[\"label\",\"text\",\"gate\"],\"title\":\"Mandatory questions\",\"sort\":{\"by\":\"label\",\"dir\":\"asc\"},\"limit\":25}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_yQGII07PfaeYgoGiHMLwXi2o"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_yQGII07PfaeYgoGiHMLwXi2o",
+   "toolName": "ask_show",
+   "input": "{\"block\":\"table\",\"from\":\"/rfps/⟨id:1⟩/requirements?mandatory=mandatory&kind=question\",\"list\":\"rows\",\"columns\":[\"label\",\"text\",\"gate\"],\"title\":\"Mandatory questions\",\"sort\":{\"by\":\"label\",\"dir\":\"asc\"},\"limit\":25}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0b24e6107ac05c99006b209333486c87d29d77e866ce6d1651"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20961,
+     "noCache": 3,
+     "cacheRead": 15984,
+     "cacheWrite": 4974
+    },
+    "outputTokens": {
+     "total": 134,
+     "text": 134,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20961,
+     "input_tokens_details": {
+      "cache_write_tokens": 4974,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 4974
+      },
+      "cached_tokens": 15984
+     },
+     "output_tokens": 134,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21095
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b24e6107ac05c99006b20933057bc87d2bfcfd1491bdf73c1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
