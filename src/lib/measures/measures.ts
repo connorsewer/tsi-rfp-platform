@@ -113,6 +113,32 @@ export function questionOverlap(a: string, b: string): number {
   return nx && ny ? shared / Math.max(nx, ny) : 0;
 }
 
+/**
+ * Each question paired with at most one sent piece, and each piece with at most one question: the one whose words it
+ * shares most, at SAME_QUESTION_SHARE or more, best pairs first so a close match is never taken by a looser one. The
+ * one pairing rule for a final against a bid's questions (D-595's measure and the final's pairs, library/final-pairs.ts).
+ */
+export function pairByQuestion(questions: ReadonlyArray<{ id: string; text: string }>, pieces: ReadonlyArray<{ id: string; text: string }>): Array<{ question: string; piece: string }> {
+  const pairs: Array<{ question: string; piece: string; score: number }> = [];
+  for (const q of questions) {
+    for (const p of pieces) {
+      const score = questionOverlap(q.text, p.text);
+      if (score >= SAME_QUESTION_SHARE) pairs.push({ question: q.id, piece: p.id, score });
+    }
+  }
+  pairs.sort((a, b) => b.score - a.score);
+  const usedQ = new Set<string>();
+  const usedP = new Set<string>();
+  const out: Array<{ question: string; piece: string }> = [];
+  for (const { question, piece } of pairs) {
+    if (usedQ.has(question) || usedP.has(piece)) continue;
+    usedQ.add(question);
+    usedP.add(piece);
+    out.push({ question, piece });
+  }
+  return out;
+}
+
 export interface FinalSurvival {
   requirement_id: string;
   /** Share of the first AI version's words that are in the final the team sent. */
@@ -135,25 +161,12 @@ export function finalSurvival(db: Db, rfp_id: string): FinalSurvival[] {
   for (const v of db.select({ req: response_items.requirement_id, text: response_items.response_text, ai: response_items.ai_run_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).orderBy(asc(response_items.version)).all()) {
     if (v.ai && asked.has(v.req) && !firstAi.has(v.req)) firstAi.set(v.req, v.text);
   }
-  // Best pairs first, so a close match is never taken by a looser one.
-  const pairs: Array<{ req: string; piece: (typeof sent)[number]; score: number }> = [];
-  for (const [req] of firstAi) {
-    const text = asked.get(req) ?? "";
-    for (const piece of sent) {
-      const score = questionOverlap(text, piece.question || piece.section);
-      if (score >= SAME_QUESTION_SHARE) pairs.push({ req, piece, score });
-    }
-  }
-  pairs.sort((a, b) => b.score - a.score);
-  const usedReq = new Set<string>();
-  const usedPiece = new Set<string>();
   const out: FinalSurvival[] = [];
-  for (const { req, piece } of pairs) {
-    if (usedReq.has(req) || usedPiece.has(piece.id)) continue;
-    usedReq.add(req);
-    usedPiece.add(piece.id);
-    const first = firstAi.get(req)!;
-    out.push({ requirement_id: req, kept: survival(first, piece.answer), covered: survival(piece.answer, first) });
+  const pieces = new Map(sent.map((p) => [p.id, p]));
+  const questions = [...firstAi.keys()].map((id) => ({ id, text: asked.get(id) ?? "" }));
+  for (const { question, piece } of pairByQuestion(questions, sent.map((p) => ({ id: p.id, text: p.question || p.section })))) {
+    const first = firstAi.get(question)!;
+    out.push({ requirement_id: question, kept: survival(first, pieces.get(piece)!.answer), covered: survival(pieces.get(piece)!.answer, first) });
   }
   return out;
 }

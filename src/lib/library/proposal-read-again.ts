@@ -129,7 +129,7 @@ export async function applyReadAgain(
 ): Promise<ReadAgainDone> {
   const { added } = i;
   const { hashes: others, unsure } = await piecesOfOtherFiles(db, added.bid_key, i.checksum);
-  const facts = proposalFacts(db, { buyer: added.buyer, sent_on: added.sent_on }, i.read);
+  const facts = proposalFacts(db, { buyer: added.buyer, sent_on: added.sent_on, rfp_id: added.rfp_id }, i.read);
   // The first add checked these; a file filed under them before is read under them again.
   const kept_facts = "error" in facts ? { buyer: added.buyer, sent_on: added.sent_on, bid_key: added.bid_key, rfp: null } : { ...facts, bid_key: added.bid_key };
   const batch_id = i.batch_id ?? newBatchId();

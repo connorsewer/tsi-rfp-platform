@@ -17,6 +17,7 @@ import { brandOf, type ProposalPiece } from "@/lib/retrieve/import/proposals";
 import { dayInZone, teamZone } from "@/lib/time/zone";
 import { aiReaderFor } from "./ai-reader-switch";
 import { approvedSentLines, approveSentProposal, approvingOnUploadIsOn, type ApprovedSentReport } from "./approved-sent";
+import { liveReceipts } from "@/lib/export/receipts";
 import { importShipped, matchBid, type ShippedImportReport, type ShippedPiece } from "./shipped";
 import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MB } from "./upload-types";
 
@@ -128,12 +129,18 @@ export interface ProposalFacts {
   buyer: string;
   sent_on: string;
   bid_key: string;
-  /** The RFP the CRM or Signet has for this bid, when one is found by buyer and date. */
+  /** The RFP the CRM or Signet has for this bid, when one is found by buyer and date, or the RFP the final was added from. */
   rfp: { rfp_id: string; rfp_name: string } | null;
+  /** Zoom-out step 5: the person added it from its RFP, so the bid is that RFP's and nothing is guessed. */
+  pinned?: true;
 }
 
-/** The buyer and date as they will be kept, and the bid they match, or why they can't be. */
-export function proposalFacts(db: Db, input: { buyer: string; sent_on?: string | null }, read: Pick<ProposalRead, "saved_on">, now: Date = new Date()): ProposalFacts | { error: string } {
+/**
+ * The buyer and date as they will be kept, and the bid they match, or why they can't be. A final added from its RFP
+ * (`rfp_id`, zoom-out step 5) is that RFP's bid: the buyer is its issuer and the day is its receipt's, else its due day.
+ */
+export function proposalFacts(db: Db, input: { buyer: string; sent_on?: string | null; rfp_id?: string | null }, read: Pick<ProposalRead, "saved_on">, now: Date = new Date()): ProposalFacts | { error: string } {
+  if (input.rfp_id) return pinnedFacts(db, input.rfp_id, input.sent_on);
   const buyer = input.buyer.trim().replace(/\s+/g, " ");
   if (!buyer) return { error: "Say which buyer it went to." };
   if (buyer.length > BUYER_MAX) return { error: `Keep the buyer's name under ${BUYER_MAX} characters.` };
@@ -146,11 +153,22 @@ export function proposalFacts(db: Db, input: { buyer: string; sent_on?: string |
   return { buyer, sent_on, bid_key: addedBidKey(buyer, sent_on), rfp };
 }
 
+function pinnedFacts(db: Db, rfp_id: string, sent_on?: string | null): ProposalFacts | { error: string } {
+  const rfp = db.select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name, buyer: rfp_opportunities.issuer_name, due: rfp_opportunities.submission_deadline }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) return { error: "That RFP does not exist." };
+  const buyer = rfp.buyer.trim().replace(/\s+/g, " ") || rfp.rfp_name;
+  const day = sent_on?.trim() || liveReceipts(db, { rfp_id })[0]?.submitted_at?.slice(0, 10) || rfp.due?.slice(0, 10);
+  if (!day) return { error: "Say when it was submitted. The RFP has no receipt or due date." };
+  return { buyer, sent_on: day, bid_key: addedBidKey(buyer, day), rfp: { rfp_id: rfp.rfp_id, rfp_name: rfp.rfp_name }, pinned: true };
+}
+
 /** Where an added proposal's file is kept, by its content hash: files are never deleted, and one file is kept once. */
 export const PROPOSAL_DIR = path.join("data", "uploads", "proposals");
 
 /** A file already added as a proposal, as its first import recorded it (D-626 reads it again from here). */
 export interface AddedFile {
+  /** The RFP it was added from (zoom-out step 5), so reading it again keeps the bid. */
+  rfp_id: string | null;
   buyer: string;
   sent_on: string;
   bid_key: string;
@@ -171,9 +189,10 @@ export function addedFile(db: Db, checksum: string): AddedFile | null {
     .where(and(eq(workflow_events.event_type, "content.shipped_imported"), sql`json_extract(${workflow_events.metadata}, '$.checksum') = ${checksum}`))
     .orderBy(asc(workflow_events.sequence))
     .get();
-  const m = (row?.metadata ?? {}) as { buyer?: string; sent_on?: string; bid_key?: string; file?: string; file_path?: string; reader?: string; ai_run_ids?: unknown };
+  const m = (row?.metadata ?? {}) as { rfp_id?: string; buyer?: string; sent_on?: string; bid_key?: string; file?: string; file_path?: string; reader?: string; ai_run_ids?: unknown };
   if (!row || !m.buyer || !m.sent_on) return null;
   return {
+    rfp_id: m.rfp_id ?? null,
     buyer: m.buyer,
     sent_on: m.sent_on,
     bid_key: m.bid_key ?? addedBidKey(m.buyer, m.sent_on),
@@ -238,6 +257,8 @@ export type AddProposalInput = {
   file_name: string;
   buffer: Buffer;
   buyer: string;
+  /** Zoom-out step 5: the final is added from this RFP (the buyer and day come from it). */
+  rfp_id?: string | null;
   sent_on?: string | null;
   actor_id: string;
   via?: "ask" | null;
@@ -282,6 +303,7 @@ export async function addSubmittedProposal(db: Db, input: AddProposalInput, now:
         checksum,
         buyer: facts.buyer,
         sent_on: facts.sent_on,
+        ...(facts.pinned ? { rfp_id: facts.rfp!.rfp_id } : {}),
         actor_id: input.actor_id,
         ...(input.approved_before_sent ? { approved_before_sent: true } : {}),
         ...(input.via ? { proposal_via: input.via } : {}),
@@ -338,6 +360,7 @@ export function importRead(
     answer: p.answer,
     file: i.file_name,
     ordinal: p.ordinal,
+    ...(facts.pinned ? { rfp_id: facts.rfp!.rfp_id } : {}),
   }));
   const report = importShipped(db, pieces, {
     actor_type: "user",
@@ -349,6 +372,7 @@ export function importRead(
       file: i.file_name,
       file_path: path.relative(process.cwd(), i.kept),
       checksum: i.checksum,
+      ...(facts.pinned ? { rfp_id: facts.rfp!.rfp_id } : {}),
       format: read.format,
       pricing_left_out: read.pricing,
       ...(i.reader ? { reader: i.reader.reader, ...(i.reader.fallback ? { fallback: i.reader.fallback } : {}), ...(i.reader.ai_run_ids?.length ? { ai_run_ids: i.reader.ai_run_ids } : {}) } : {}),
