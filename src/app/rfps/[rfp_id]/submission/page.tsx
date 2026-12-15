@@ -428,7 +428,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             </Quiet>
           ))}
           {/* Zoom-out step 5: after the receipt, the final the team submitted, so the Library learns the Word edits. */}
-          {receipt && !added.length && canWrite && <AddFinal rfpId={rfp_id} skipped={finalSkipped} add={addProposal} skip={skipSentBid} />}
+          {receipt && canWrite && <AddFinal rfpId={rfp_id} added={added.length > 0} skipped={finalSkipped} add={addProposal} skip={skipSentBid} />}
           {/* D-545: a receipt needs no authorization in Signet; one recorded without says "Authorized outside Signet". D-572: after a take back the form stays folded. */}
           {canWrite ? (
             <Later open={!receipt && !takenBack} summary={receipt ? "Record another receipt" : "Record receipt"}>

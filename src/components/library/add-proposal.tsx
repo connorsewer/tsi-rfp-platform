@@ -253,7 +253,7 @@ export function AddProposal({
                 {approved ? "Answers it adds or repeats become approved entries under your name." : "No library entry changes until you decide."}
               </DialogDescription>
             </DialogHeader>
-            <FormField label="Final response" hint={again ? (again.reading ? "Still being read. It joins From RFPs when it is done." : `Added ${again.added_on}.`) : "The Word, Excel or PDF file TSI sent. Pricing is left out."}>
+            <FormField label="Final response" hint={again ? (again.reading ? "Still being read. It joins From RFPs when it is done." : `Added ${again.added_on}.`) : rfp ? "The Word, Excel or PDF file you submitted. Pricing is left out." : "The Word, Excel or PDF file TSI sent. Pricing is left out."}>
               <FilePicker key={round} id={ids.file} name="file" accept={PROPOSAL_TYPES.join(",")} label="Choose the file" onFiles={(files) => choose(files[0] ?? null)} />
             </FormField>
             {!again && !rfp && (
