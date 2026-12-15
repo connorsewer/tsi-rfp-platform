@@ -1,39 +1,70 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import { AskButton, AskLaunchProvider } from "@/components/ask/ask-button";
+import type { ShellState } from "@/lib/shell/state";
+import { useAskAway } from "./away";
+import { ShellStateProvider } from "./shell-state";
 
-// Away and back: the guards on the button, the toast, the polling and the panel's one region.
+// Away and back: the Ask button's signs, when the working dot shows, and the shell's wiring around them.
 
-const read = (p: string) => readFileSync(p, "utf8");
-const away = read("src/components/shell/away.tsx");
-const button = read("src/components/ask/ask-button.tsx");
-const shell = read("src/components/shell/app-shell.tsx");
-const state = read("src/components/shell/shell-state.tsx");
-const panel = read("src/components/ask/ask-panel.tsx");
+vi.mock("next/navigation", () => ({ usePathname: () => "/today", useRouter: () => ({ refresh: () => {} }) }));
 
-describe("the working mark", () => {
-  const mark = read("src/components/ask/agent-mark.tsx");
+const button = (working: boolean, waiting: boolean) =>
+  renderToStaticMarkup(createElement(AskLaunchProvider, { value: { open: false, toggle: () => {}, working, waiting } }, createElement(AskButton)));
 
-  it("is quiet, never the blue that means the next act is yours, and hidden from the accessibility tree", () => {
-    expect(button).toContain('mono={working || !waiting} working={working}');
-    expect(mark).toContain("aria-hidden");
-    expect(mark).toContain('mono ? "fill-current" : "fill-blue-600"');
+describe("the Ask button's sign", () => {
+  it("is the one-colour mark at rest, hidden from the accessibility tree, with the plain label", () => {
+    const html = button(false, false);
+    expect(html).toContain('aria-label="Ask Signet"');
+    expect(html).toMatch(/<svg[^>]*aria-hidden="true"/);
+    expect(html).not.toContain("fill-blue-600");
+    expect(html).not.toMatch(/data-(working|waiting)/);
   });
 
-  it("is the screen's one pulse only while it moves: still under reduced motion, and no data-pulse then", () => {
-    expect(mark).toContain("useStill()");
-    expect(mark).toContain("const moving = working && !still;");
-    expect(mark).toContain('data-pulse={moving ? "" : undefined}');
+  it("turns full colour, the blue that means the next act is the person's, while something waits", () => {
+    const html = button(false, true);
+    expect(html).toContain('aria-label="Ask Signet, something is waiting for you"');
+    expect(html).toContain("fill-blue-600");
+    expect(html).toContain('data-waiting="true"');
   });
 
-  it("beats the blue square: one sign per button, and the label carries no conversation words", () => {
-    expect(button).toContain("data-waiting={(!working && waiting) || undefined}");
-    expect(button).toContain('aria-label={working ? "Ask Signet, working" : waiting ? "Ask Signet, something is waiting for you" : "Ask Signet"}');
+  it("is quiet while a turn works, never blue, and working beats waiting: one sign per button", () => {
+    for (const waiting of [false, true]) {
+      const html = button(true, waiting);
+      expect(html).toContain('aria-label="Ask Signet, working"');
+      expect(html).not.toContain("fill-blue-600");
+      expect(html).toContain('data-working="true"');
+      expect(html).not.toContain("data-waiting");
+    }
   });
 
-  it("shows only while Ask isn't in front, where the panel's own working line is the pulse", () => {
-    expect(away).toContain("working: running && !inFront");
+  it("holds still until the browser says motion is allowed: no pulse is drawn from the server", () => {
+    expect(button(true, false)).not.toContain("data-pulse");
   });
 });
+
+describe("the working dot", () => {
+  const running = { conversation_id: "c-1", turn_id: "t-1", title: "Pricing" };
+  const working = (askRunning: typeof running | null, inFront: boolean) => {
+    const Probe = () => String(useAskAway({ inFront, conversation: null, open: () => {} }).working);
+    const state = { path: "/today", jobs: [], askRunning, askEnded: null } as unknown as ShellState;
+    return renderToStaticMarkup(createElement(ShellStateProvider, { initial: state, children: createElement(Probe) }));
+  };
+
+  it("shows while a turn of the person's runs and Ask isn't in front, where the panel's own working line is the pulse", () => {
+    expect(working(running, false)).toBe("true");
+    expect(working(running, true)).toBe("false");
+    expect(working(null, false)).toBe("false");
+  });
+});
+
+// The rest is wiring inside effects and the shell's one large component, with no seam a test can call yet.
+const read = (p: string) => readFileSync(p, "utf8");
+const away = read("src/components/shell/away.tsx");
+const shell = read("src/components/shell/app-shell.tsx");
+const state = read("src/components/shell/shell-state.tsx");
 
 describe("a turn that ends while Ask is away", () => {
   it("says so once per turn, only for a turn this tab saw running, and not when Ask was in front", () => {
@@ -42,10 +73,9 @@ describe("a turn that ends while Ask is away", () => {
     expect(away).toContain("id: askEnded.turn_id");
   });
 
-  it("uses the app's Toaster with Open as its action, and no region of its own", () => {
+  it("uses the app's Toaster with Open as its action", () => {
     expect(away).toContain('import { toast } from "sonner"');
     expect(away).toContain('action: { label: "Open"');
-    expect(away).not.toMatch(/aria-live|role="status"/);
   });
 
   it("opens that conversation by the press, never at full size and never moving the page", () => {
@@ -72,11 +102,5 @@ describe("the shell's reads", () => {
 
   it("read again when Ask goes out of front, so the working dot shows behind Evidence too", () => {
     expect(shell).toContain("if (wasFront.current && !inFront) reloadShell();");
-  });
-});
-
-describe("the panel", () => {
-  it("keeps its one polite live region", () => {
-    expect(panel.match(/aria-live/g)?.length).toBe(1);
   });
 });

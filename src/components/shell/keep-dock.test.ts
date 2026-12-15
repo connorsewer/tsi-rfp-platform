@@ -129,14 +129,9 @@ describe("the dock across moves", () => {
   });
 });
 
+// The carry itself (a replace the router hears, never a push) is walked in tests/e2e/app.spec.ts: Back from the page Ask was carried to lands on the page it came from.
 describe("the shell's carry", () => {
   const shell = fs.readFileSync("src/components/shell/app-shell.tsx", "utf8");
-
-  it("puts the keys back by a replace, never a push, with null state so the router hears it", () => {
-    // History state carrying Next's own mark is taken for Next's own call, and useSearchParams never learns the keys are back.
-    expect(shell).toMatch(/window\.history\.replaceState\(null, "", url\)/);
-    expect(shell).not.toMatch(/pushState|router\.replace\(/);
-  });
 
   it("notes Back and Forward ahead of the router, so a press is never taken for a link", () => {
     expect(shell).toMatch(/addEventListener\("popstate", [\s\S]*?\{ capture: true \}\)/);
