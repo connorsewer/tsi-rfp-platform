@@ -1,0 +1,77 @@
+{
+ "key": "12286db9525c54c1d0a4367b0ecdedbe",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09e522cb93516fc1006b20949a076487d2aab4279d6ad23d01",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09e522cb93516fc1006b20949a076487d2aab4279d6ad23d01",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09e522cb93516fc1006b20949a076487d2aab4279d6ad23d01",
+   "delta": "Addendum 1 asks for a **$25,000 bid bond** with each proposal. It says the bond must be issued by a surety licensed in the State and payable to Riverbend County. [[⟨id:19⟩]][[⟨id:20⟩]]\n\nThe bond wording and amount were read from a scan. No one has checked them against the page yet, so **do not treat the amount as final** until it is checked. [[⟨id:20⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09e522cb93516fc1006b20949a076487d2aab4279d6ad23d01",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09e522cb93516fc1006b20949a076487d2aab4279d6ad23d01",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9626,
+     "noCache": 3,
+     "cacheRead": 7370,
+     "cacheWrite": 2253
+    },
+    "outputTokens": {
+     "total": 186,
+     "text": 186,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9626,
+     "input_tokens_details": {
+      "cache_write_tokens": 2253,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 2253
+      },
+      "cached_tokens": 7370
+     },
+     "output_tokens": 186,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9812
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09e522cb93516fc1006b2094995ac887d2b618dea97f6f7484",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

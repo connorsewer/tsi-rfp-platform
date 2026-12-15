@@ -144,12 +144,6 @@ describe("fact links kept on every write", () => {
 const rulesStored = (db: Db) => db.select().from(settings).where(eq(settings.key, "fact_links_rules")).get()?.value;
 const health = (db: Db) => (db.select().from(settings).where(eq(settings.key, "background_health")).get()?.value ?? { fact_links: {} }) as { fact_links: { failures?: number } };
 
-/**
- * The links a fixed set of answers gives under LINK_RULES. When a change to the link code, the
- * certification check or the standards changes this list, raise LINK_RULES in fact-links.ts (so the
- * first check after the deploy brings links up to date without reporting a missed write), then
- * record the new list here.
- */
 describe("link rules", () => {
   it("the links of a fixed set of answers are the ones recorded for LINK_RULES", () => {
     const db = openDb(":memory:");
@@ -176,7 +170,7 @@ describe("link rules", () => {
       .map((l) => `${titleOf.get(l.content_item_id)} | ${standardOf.get(l.fact_id) ?? l.fact_id} | ${l.mention} | ${l.verdict}`)
       .sort();
     expect({ rules: LINK_RULES, links }).toEqual({
-      rules: 3,
+      rules: 4,
       links: [
         "aligned | iso_27001 | ISO 27001 | green",
         "aligned | nist_csf | NIST CSF | green",
@@ -202,7 +196,7 @@ describe("link rules", () => {
     const titleOf = new Map(db.select().from(content_items).all().map((c) => [c.content_item_id, c.title] as const));
     const links = db.select().from(fact_links).all().map((l) => `${titleOf.get(l.content_item_id)} | ${l.fact_id} | ${l.mention} | ${l.verdict}`).sort();
     expect({ rules: LINK_RULES, links }).toEqual({
-      rules: 3,
+      rules: 4,
       links: ["canada | reg-certs | PCI DSS | green", "canada | reg-certs | SOC 2 | green", "tsi | reg-certs | PCI DSS | amber", "tsi | reg-certs | SOC 2 | green"],
     });
   });

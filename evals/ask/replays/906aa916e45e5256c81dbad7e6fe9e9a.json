@@ -1,0 +1,77 @@
+{
+ "key": "906aa916e45e5256c81dbad7e6fe9e9a",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0088520063563277006b209471644487d28df45be2a6f5e26a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0088520063563277006b209471644487d28df45be2a6f5e26a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0088520063563277006b209471644487d28df45be2a6f5e26a",
+   "delta": "I proposed using “Transworld Systems” instead of “TSI” in section 1’s drafted answer, #12. The proposed words are waiting for you to review; the answer has not changed. The proposal also leaves the specific scope and duration of health-system experience unconfirmed. [[⟨id:5⟩]]\n\nAnswers #10 and #11 are approved, so they stayed as they are. You can review those two answers on Answers. [[⟨id:3⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0088520063563277006b209471644487d28df45be2a6f5e26a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0088520063563277006b209471644487d28df45be2a6f5e26a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32626,
+     "noCache": 3,
+     "cacheRead": 32397,
+     "cacheWrite": 226
+    },
+    "outputTokens": {
+     "total": 159,
+     "text": 159,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32626,
+     "input_tokens_details": {
+      "cache_write_tokens": 226,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 226
+      },
+      "cached_tokens": 32397
+     },
+     "output_tokens": 159,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32785
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0088520063563277006b209470124087d29580adcfeecb8062",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
