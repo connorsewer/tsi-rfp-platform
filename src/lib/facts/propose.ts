@@ -47,7 +47,7 @@ export function proposable(g: Pick<typeof requirement_gates.$inferSelect, "syste
   return HELD_CATEGORIES.has(rowCategory.toLowerCase()) && (g.system_classification === "unresolved" || g.system_classification === "likely_fail_candidate") && g.final_disposition === "unresolved";
 }
 
-/** A proposal still waiting on a super admin, as the gate it was made on shows it. */
+/** A proposal still waiting for a writer to confirm it on Facts, as the gate it was made on shows it. */
 export interface OpenProposal {
   statement: string;
   by: string;
