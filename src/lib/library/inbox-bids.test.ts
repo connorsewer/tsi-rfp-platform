@@ -29,6 +29,11 @@ describe("D-627: From RFPs as a list of bids", () => {
     expect(ri.sent_at).toBe("2026-11-12T00:00:00Z");
   });
 
+  it("a final added from its RFP joins that RFP's row (zoom-out step 5)", () => {
+    const bids = inboxBids([...list, c("f1", { source: "shipped_answer", bid: "b2", rfp_id: "r-wv", rfp_name: "Harbor County Health System", at: "2026-12-03T00:00:00Z" })]);
+    expect(bids.filter((b) => b.rfp_id === "r-wv").map((b) => [b.key, b.items.length, b.sent_at])).toEqual([["r-wv", 3, null]]);
+  });
+
   it("the header's total is the sum of the rows, after every decision", () => {
     let open = [...list];
     while (open.length) {

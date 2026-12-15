@@ -1,6 +1,6 @@
 "use client";
 
-import { bidHref } from "@/lib/library/inbox-bids";
+import { addedBidRow, bidHref } from "@/lib/library/inbox-bids";
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useUndo } from "@/components/shell/undo";
@@ -234,7 +234,7 @@ export function AddProposal({
               <Button type="button" variant="outline" onClick={() => close(false)}>
                 Close
               </Button>
-              <Link href={bidKey ? bidHref(`bid:${bidKey}`) : "/content/inbox"} onClick={() => close(false)} className={buttonVariants()}>
+              <Link href={bidKey ? bidHref(addedBidRow(bidKey, rfp?.rfp_id ?? null)) : "/content/inbox"} onClick={() => close(false)} className={buttonVariants()}>
                 Open From RFPs
               </Link>
             </DialogFooter>

@@ -161,6 +161,7 @@ export function offerFinal(db: Db, i: { rfp_id: string; bid_key: string; file: s
 
 /** What a final's add found, in plain words: how many answers changed in Word, and how many matched nothing that was sent. */
 export function finalLine(total: number, changed: number, unpaired: number): string {
-  const head = changed ? `${changed} of ${count(total, "answer")} changed in Word. They are in From RFPs.` : `None of the ${count(total, "answer")} changed in Word.`;
-  return unpaired ? `${head} ${unpaired} could not be matched with what you submitted. They are in From RFPs as new.` : head;
+  const they = (n: number) => (n === 1 ? "It is" : "They are");
+  const head = changed ? `${changed} of ${count(total, "answer")} changed in Word. ${they(changed)} in From RFPs.` : `None of the ${count(total, "answer")} changed in Word.`;
+  return unpaired ? `${head} ${unpaired} could not be matched with what you submitted. ${they(unpaired)} in From RFPs as new.` : head;
 }

@@ -275,6 +275,13 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
     }));
 }
 
+/** Zoom-out step 5: a proposal tied to an RFP is that RFP's bid, so its answers carry the RFP's name (inbox-bids.ts). */
+function rfpNamesOf(db: Db, rows: ReadonlyArray<{ rfp_id: string | null; bid_key: string }>): (s: { rfp_id: string | null; bid_key: string; buyer: string }) => string {
+  const ids = [...new Set(rows.flatMap((r) => (r.rfp_id && isAddedBid(r.bid_key) ? [r.rfp_id] : [])))];
+  const names = new Map(ids.length ? db.select({ id: rfp_opportunities.rfp_id, name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(inArray(rfp_opportunities.rfp_id, ids)).all().map((r) => [r.id, r.name]) : []);
+  return (s) => (s.rfp_id && isAddedBid(s.bid_key) && names.get(s.rfp_id)) || s.buyer;
+}
+
 /**
  * D-156. Shipped proposals that reworded an entry after it was last true: one per entry, the
  * latest bid's words. The entry's date is worked out now, so an edit since the import (or
@@ -298,6 +305,7 @@ function shippedRewordings(db: Db, decided: Set<string>, finals: Finals): Array<
     const prev = latest.get(r.e.content_item_id);
     if (!prev || r.s.shipped_on > prev.s.shipped_on || (r.s.shipped_on === prev.s.shipped_on && (r.s.match_score ?? 0) > (prev.s.match_score ?? 0))) latest.set(r.e.content_item_id, r);
   }
+  const nameOf = rfpNamesOf(db, [...latest.values()].map(({ s }) => s));
   return [...latest.values()]
     .filter(({ s }) => !decided.has(`shipped_answer:${s.shipped_answer_id}`) && !finals.repeats.has(s.shipped_answer_id))
     .map(({ s, e }) => ({
@@ -306,7 +314,7 @@ function shippedRewordings(db: Db, decided: Set<string>, finals: Finals): Array<
         id: `shipped_answer:${s.shipped_answer_id}`,
         source: "shipped_answer" as const,
         rfp_id: s.rfp_id,
-        rfp_name: s.buyer,
+        rfp_name: nameOf(s),
         bid: isAddedBid(s.bid_key) ? s.bid_key : null,
         ...(finals.changed.has(s.shipped_answer_id) && { changed_in_word: true as const }),
         requirement_id: null,
@@ -341,17 +349,19 @@ const ADDED_MIN_CHARS = 40;
  * Each is matched the way an approved answer is, so a paraphrase still reads as an entry's next version.
  */
 function addedNewAnswers(db: Db, decided: Set<string>, finals: Finals): Raw[] {
-  return db
+  const rows = db
     .select()
     .from(shipped_answers)
     .where(and(eq(shipped_answers.match, "new"), like(shipped_answers.bid_key, `${ADDED_BID_PREFIX}%`)))
-    .all()
+    .all();
+  const nameOf = rfpNamesOf(db, rows);
+  return rows
     .filter((s) => !decided.has(`shipped_answer:${s.shipped_answer_id}`) && !finals.repeats.has(s.shipped_answer_id) && plainText(s.answer_text).trim().length >= ADDED_MIN_CHARS)
     .map((s) => ({
       id: `shipped_answer:${s.shipped_answer_id}`,
       source: "shipped_answer" as const,
       rfp_id: s.rfp_id,
-      rfp_name: s.buyer,
+      rfp_name: nameOf(s),
       bid: s.bid_key,
       ...(finals.changed.has(s.shipped_answer_id) && { changed_in_word: true as const }),
       requirement_id: null,

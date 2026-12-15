@@ -9,6 +9,7 @@ import { finalPairs, offerFinal, rfpsWithFinal } from "./final-pairs";
 import { undoCandidateBatch } from "./inbox-decide";
 import { sentBidsToAdd } from "./sent-bids";
 import { libraryInbox } from "./inbox";
+import { inboxBids } from "./inbox-bids";
 import { ADDED_BID_PREFIX } from "./proposal-upload";
 import { importShipped, type ShippedPiece } from "./shipped";
 
@@ -125,9 +126,11 @@ describe("a Signet bid's final against what the bid sent (zoom-out step 5)", () 
 
     final(db, rfp.rfp_id);
     const added = offerFinal(db, { rfp_id: rfp.rfp_id, bid_key: `${ADDED_BID_PREFIX}lakeshore health|2026-12-01`, file: "Lakeshore final.docx", actor_id: "lee.rivera", via: null });
-    expect(added.line).toBe("1 of 3 answers changed in Word. They are in From RFPs. 1 could not be matched with what you submitted. They are in From RFPs as new.");
+    expect(added.line).toBe("1 of 3 answers changed in Word. It is in From RFPs. 1 could not be matched with what you submitted. It is in From RFPs as new.");
     expect(rfpsWithFinal(db).has(rfp.rfp_id)).toBe(true);
     expect(listed()).toEqual([]);
+    // Design MUST: the final's answers and the bid's own are one row in From RFPs, under the RFP's name.
+    expect(inboxBids(libraryInbox(db).open).map((x) => [x.key, x.name, x.sent_at])).toEqual([[rfp.rfp_id, rfp.rfp_name, null]]);
 
     const undo = undoCandidateBatch(db, PAT, { batch_id: added.batch_id! });
     expect(undo.ok).toBe(true);
