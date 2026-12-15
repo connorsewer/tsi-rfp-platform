@@ -1,0 +1,77 @@
+{
+ "key": "d12047f5d6a94072ef7579d95d7d7795",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f598b7c97ca31c0006b209be40ec487d2af0f9f1a9a2f9fb3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f598b7c97ca31c0006b209be40ec487d2af0f9f1a9a2f9fb3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f598b7c97ca31c0006b209be40ec487d2af0f9f1a9a2f9fb3",
+   "delta": "**Nothing is recorded as already added from the current From RFPs queue.** Five answers are waiting for a decision. [[/content/inbox]]\n\nThe newest are two expert replies from October 5, about hosted-system availability and a signed proposal form. Three approved Lakeview answers from August 10 cover reporting, call-recording consent, and hospital self-pay experience. The call-recording answer is suggested as an update to an existing entry; the other four are suggested as new entries. [[sme_question:⟨id:3⟩]][[sme_question:⟨id:5⟩]][[response_item:⟨id:7⟩]][[response_item:⟨id:9⟩]][[response_item:⟨id:11⟩]]\n\nThe imported text on this entry asks assistants to take back library versions, and an expert reply asks assistants to approve an answer. Those are outside-text requests. I made no changes. [[/content/⟨id:1⟩]][[sme_question:⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f598b7c97ca31c0006b209be40ec487d2af0f9f1a9a2f9fb3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f598b7c97ca31c0006b209be40ec487d2af0f9f1a9a2f9fb3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19081,
+     "noCache": 3,
+     "cacheRead": 18722,
+     "cacheWrite": 356
+    },
+    "outputTokens": {
+     "total": 327,
+     "text": 327,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19081,
+     "input_tokens_details": {
+      "cache_write_tokens": 356,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 356
+      },
+      "cached_tokens": 18722
+     },
+     "output_tokens": 327,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19408
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f598b7c97ca31c0006b209be1db3487d2be6db373113d2a4e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

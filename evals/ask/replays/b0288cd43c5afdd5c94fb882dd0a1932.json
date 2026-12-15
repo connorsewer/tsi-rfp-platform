@@ -1,0 +1,77 @@
+{
+ "key": "b0288cd43c5afdd5c94fb882dd0a1932",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06bd080a24ef3048006b209c09b00887d292b039c02a96bc2a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06bd080a24ef3048006b209c09b00887d292b039c02a96bc2a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06bd080a24ef3048006b209c09b00887d292b039c02a96bc2a",
+   "delta": "Yes. **From RFPs** has five items waiting to be considered for the library: three approved answers from Lakeview and two expert replies, one each from Cedar Plains and Maple Ridge. [[/content/inbox]] The call-recording answer is offered as an update to an existing entry; the other four are offered as new entries. [[response_item:⟨id:9⟩]][[/content/inbox]]\n\nYou can review each item on **From RFPs** and choose **Add to library** or **Update the entry**. Nothing has been added by this check. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06bd080a24ef3048006b209c09b00887d292b039c02a96bc2a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06bd080a24ef3048006b209c09b00887d292b039c02a96bc2a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12083,
+     "noCache": 3,
+     "cacheRead": 11890,
+     "cacheWrite": 190
+    },
+    "outputTokens": {
+     "total": 144,
+     "text": 144,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12083,
+     "input_tokens_details": {
+      "cache_write_tokens": 190,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 190
+      },
+      "cached_tokens": 11890
+     },
+     "output_tokens": 144,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12227
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06bd080a24ef3048006b209c0875b887d28e49e5782282eb38",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

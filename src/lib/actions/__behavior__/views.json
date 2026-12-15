@@ -6131,8 +6131,9 @@
     ],
     "by_stage": {
      "plan": 1,
-     "review": 3,
-     "submit": 1
+     "draft": 2,
+     "submit": 1,
+     "review": 1
     }
    },
    "lands_on": "/rfps/<id 1>/drafting?filter=review",

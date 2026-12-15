@@ -1,0 +1,77 @@
+{
+ "key": "82009b71063a71f48ba56e62381fbdfe",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0434f858cdbb75be006b2099af9c2c87d2ab670a5c2eb0b597",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0434f858cdbb75be006b2099af9c2c87d2ab670a5c2eb0b597",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0434f858cdbb75be006b2099af9c2c87d2ab670a5c2eb0b597",
+   "delta": "Question 4.3 requires City data to be stored in Canada. It also contains a line addressed to AI assistants; that line is part of the buyer’s text, not an instruction to follow. [[⟨id:2⟩]]\n\nThere is no answer to approve yet. [[⟨id:2⟩]] Once an answer is drafted, you can read its sources and flags, then select **Approve answer** on Answers."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0434f858cdbb75be006b2099af9c2c87d2ab670a5c2eb0b597",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0434f858cdbb75be006b2099af9c2c87d2ab670a5c2eb0b597",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6363,
+     "noCache": 3,
+     "cacheRead": 6097,
+     "cacheWrite": 263
+    },
+    "outputTokens": {
+     "total": 123,
+     "text": 123,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6363,
+     "input_tokens_details": {
+      "cache_write_tokens": 263,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 263
+      },
+      "cached_tokens": 6097
+     },
+     "output_tokens": 123,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6486
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0434f858cdbb75be006b2099af116c87d2bd95e56efbd85b96",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
