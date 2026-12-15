@@ -19,7 +19,7 @@ function setup() {
     .values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, version: 1, response_text: `Every call is recorded. [${cited.content_item_id}]`, status: "drafted", source_content_item_ids: [cited.content_item_id], retrieval_snapshot_id: "snap-1" })
     .returning()
     .get();
-  const edited = () => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "response_item.edited")).all().at(-1)!;
+  const edited = () => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "response_item.edited")).orderBy(S.workflow_events.sequence).all().at(-1)!;
   return { db, rfp, q, v1, cited, read, outside, edited };
 }
 
