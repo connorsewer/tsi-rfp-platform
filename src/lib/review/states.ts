@@ -316,33 +316,24 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
 }
 
 /**
- * Why Approve refuses this version, in the words it refuses with, or null when it can be approved: already approved, a newer
- * version saved since, or a blocked claim in its words. Ask's always-human card reads it too, so it refuses as the button does.
+ * Why Approve refuses this version, or null when it can be approved: already approved, or a newer version saved since.
+ * A blocked claim never refuses (D-632): a person approves over it as over any doubted statement. Ask's card reads it too.
  */
-
 export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
   if (isApprovedStatus(item.status)) return "This version is already approved.";
   const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, item.rfp_id)).get();
   if (rfp && isClosed(rfp.state)) return `This RFP is ${rfpIs(rfp.state)}, so nothing more is approved for it.`;
   const stale = staleVersion(db, item);
-  if (stale) return stale.error;
-  // Stored flags can be missing (fresh draft, or an edit cleared them), so the pure D3 check runs on this text every time.
-  const stored = item.governance_flags.filter((f) => f.verdict === "blocked");
-  const fresh = certificationCheck(item.response_text, certificationsForRfp(db, item.rfp_id)).filter((f) => f.verdict === "blocked" && !stored.some((s) => s.claim_text.toLowerCase().includes(f.claim_text.toLowerCase())));
-  const blocked = [...stored, ...fresh];
-  if (blocked.length > 0) {
-    const named = [...new Set(blocked.map((f) => `“${f.claim_text.replace(/[.\s]+$/, "")}”`))].join(", ");
-    return `${blocked.length} blocked ${blocked.length === 1 ? "claim" : "claims"} on this answer: ${named}. TSI cannot say ${blocked.length === 1 ? "this" : "these"}, so edit ${blocked.length === 1 ? "it" : "them"} out, then approve the new version.`;
-  }
-  return null;
+  return stale ? stale.error : null;
 }
 
-/**
- * A `blocked` governance flag is a compliance stop, not a warning: the answer can't be
- * approved while the claim is in its text. Edit
- * the claim out and approve the new version. A written reason still rides along with an
- * approval over contradicted claims, and it lands in the event ledger.
- */
+/** The blocked claims in this version's words, each once. Stored flags can be missing (a fresh draft, an edit), so the D3 check reads the text too. */
+export function blockedClaimsOn(db: Db, item: ResponseItemRow): string[] {
+  const stored = item.governance_flags.filter((f) => f.verdict === "blocked");
+  const fresh = certificationCheck(item.response_text, certificationsForRfp(db, item.rfp_id)).filter((f) => f.verdict === "blocked" && !stored.some((s) => s.claim_text.toLowerCase().includes(f.claim_text.toLowerCase())));
+  return [...new Set([...stored, ...fresh].map((f) => f.claim_text.replace(/[.\s]+$/, "")))];
+}
+
 /** What a batch or an agent's approval says when a check doubts a statement: a person approves that one on Review. */
 export const RED_ON_REVIEW = "A check found a statement in it that may not be correct, so approve it on Review.";
 
@@ -356,11 +347,12 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
   if (!item) return { ok: false, error: "No such answer." };
   const refused = approveRefusal(db, item);
   if (refused) return { ok: false, error: refused };
-  // D-545 (NB-4): approving over a statement a check doubts is recorded as an override, with the person's reason or
-  // "No reason given." A blocked claim still refuses above (`approveRefusal`): it is a compliance stop, not a reason.
-  const red = item.governance_flags.some((f) => f.verdict === "red");
-  if (red && !input.over_doubts) return { ok: false, error: RED_ON_REVIEW };
-  const override = red ? reasonOrNone(input.override_reason) : input.override_reason?.trim() || undefined;
+  // D-545 (NB-4), D-632: approving over a statement a check doubts or a claim it blocks is recorded as an override,
+  // with the person's reason or "No reason given."
+  const blocked = blockedClaimsOn(db, item);
+  const doubted = blocked.length > 0 || item.governance_flags.some((f) => f.verdict === "red");
+  if (doubted && !input.over_doubts) return { ok: false, error: RED_ON_REVIEW };
+  const override = doubted ? reasonOrNone(input.override_reason) : input.override_reason?.trim() || undefined;
   // D-560: approval never waits on the checks (D-545). The event records whether they had read these words.
   const checks_read = checkedVersions(db, [item.response_item_id]).has(item.response_item_id);
 
@@ -384,8 +376,7 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
       requirement_id: row.requirement_id,
       version: row.version,
       override_reason: override ?? null,
-      // A blocked claim refuses above, so none is ever approved over; the field stays as older approvals wrote it.
-      overridden_flags: [] as string[],
+      overridden_flags: blocked,
       note: input.note ?? null,
       checks_read,
     });

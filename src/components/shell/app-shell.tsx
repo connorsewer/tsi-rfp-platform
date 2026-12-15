@@ -17,7 +17,7 @@ import { usePlatformKeys } from "@/components/tsi/kbd-hint";
 import { matches, parseChord } from "@/lib/keys/chord";
 import { cn } from "@/lib/utils";
 import { shownStages } from "@/components/rfp/stages";
-import { useTeamFeatures } from "./team-features-provider";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { Rail, type RailProps } from "./rail";
 import { clampEvidenceWidth, EVIDENCE_WIDTH, PREF_COOKIES, readPref, setPref, type Density, type Screen } from "./prefs";
 import { CommandPalette } from "./command-palette";

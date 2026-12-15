@@ -90,7 +90,7 @@ export function BeforeApproveBlock({ checks, className, quiet = false }: { check
           {numbers} {clean ? "Certification wording was checked now and is clean." : "Certification wording was checked now."}
         </p>
       )}
-      {checks.blocking && <p className="text-muted-foreground">Approving it anyway needs a note saying why.</p>}
+      {checks.blocking && <p className="text-muted-foreground">You can approve it anyway. Say why in the note.</p>}
     </section>
   );
 }

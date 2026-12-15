@@ -1775,6 +1775,7 @@ export interface ExcelBackCounts {
   comments: number;
   /** Edited answers whose words were already proposed (a file brought back twice): listed with that proposal, not proposed again. Absent on files brought back before it was counted. */
   brought_before?: number;
+  too_different?: true;
   /** Each listed cell, by place only: the words outside the answers stay in the kept file. A cell brought back before names the proposal its words already made. */
   items: Array<{ kind: "cleared" | "not_text" | "unmatched" | "outside" | "short_disagrees" | "comment" | "brought_before" | "mark_unreadable" | "mark_cleared"; sheet: string; cell: string; requirement_id?: string; proposed_change_id?: string }>;
   /**

@@ -124,7 +124,7 @@ export interface Inbox {
   in_library: number;
 }
 
-const DECIDED_EVENTS = ["content.created", "content.edited", "content.candidate_dismissed"] as const;
+const DECIDED_EVENTS = ["content.created", "content.edited", "content.candidate_dismissed", "content.candidate_replaced"] as const;
 const GENERIC = new Set(["the", "of", "and", "for", "county", "city", "state", "department", "dept", "office", "agency", "authority", "district", "board", "commission", "services", "service", "health", "university", "college", "inc", "llc", "corp", "corporation", "company", "group", "public", "government", "division", "bureau"]);
 
 /** A distinctive word of the issuer's name that the text uses, e.g. "Maricopa" in "Maricopa County". */
