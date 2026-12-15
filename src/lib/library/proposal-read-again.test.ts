@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -63,8 +64,8 @@ function addAsOldReaderDid(db: Db, buffer: Buffer, pieces = [MERGED_A, MERGED_B]
 }
 
 /** A database with the two invented writers these tests act as. */
-function seeded(): Db {
-  const db = openDb(":memory:");
+function seeded(file = ":memory:"): Db {
+  const db = openDb(file);
   db.insert(S.people).values([{ person_id: "pat.morgan", name: "Pat Morgan" }, { person_id: "lee.rivera", name: "Lee Rivera" }]).run();
   return db;
 }
@@ -201,4 +202,33 @@ describe("reading an added proposal again (D-626)", () => {
     expect(r.message).toContain("Lakeview Water District, sent Oct 22");
     expect(new Set(db.select().from(S.shipped_answers).all().map((x) => x.bid_key)).size).toBe(1);
   });
+
+  it("the script's dry run waits for the live app's write instead of failing with database is locked", async () => {
+    // The live site writes to the same file while the script runs: here another process holds the write lock, writes,
+    // and commits a moment later. A transaction that read first and wrote second failed with SQLITE_BUSY_SNAPSHOT.
+    const file = path.join(store, `live-${Date.now()}.sqlite`);
+    const db = seeded(file);
+    addAsOldReaderDid(db, await docx(BODY));
+    (db as unknown as { $client: { exec: (sql: string) => void } }).$client.exec("create table app_write (x)");
+    const app = spawn(
+      process.execPath,
+      [
+        "-e",
+        `const D = require("better-sqlite3"); const d = new D(process.argv[1]); d.pragma("busy_timeout = 5000");
+         d.exec("BEGIN IMMEDIATE"); d.exec("insert into app_write values (1)"); console.log("locked");
+         setTimeout(() => { d.exec("COMMIT"); d.close(); }, 1500);`,
+        file,
+      ],
+      { cwd: process.cwd() },
+    );
+    await new Promise<void>((ok, fail) => {
+      app.stdout.on("data", (b: Buffer) => b.toString().includes("locked") && ok());
+      app.on("error", fail);
+    });
+    const n = events(db);
+    const dry = await readAgainSince(db, "2026-01-01", { apply: false, actor_id: "lee.rivera" });
+    expect(dry[0].line).toContain("4 new or changed answers to decide");
+    expect(events(db)).toBe(n);
+    await new Promise((ok) => app.on("exit", ok));
+  }, 20_000);
 });
