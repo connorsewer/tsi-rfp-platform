@@ -1896,7 +1896,7 @@ function finalAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { rf
     ...base,
     id: `add_final:${rfp.rfp_id}`,
     kind: "add_final",
-    title: `Add the final you submitted for ${short}`,
+    title: "Add the final you submitted",
     objectLabel: `${short} · receipt recorded, no final yet`,
     dueAt: null,
     dueLabel: null,
