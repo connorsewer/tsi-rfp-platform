@@ -130,6 +130,10 @@ export const RULE_GUARDS: Record<
     rule: "D-206",
     reads: ["src/app/globals.css"],
   },
+  "src/lib/library/link-rules-guard.test.ts": {
+    rule: "D-085",
+    reads: ["src/lib/library/fact-link-rules.ts", "src/lib/governance/certifications.ts", "src/lib/governance/standards.ts", "src/lib/governance/certification-set.ts", "src/lib/governance/certifications-fact.ts", "src/lib/facts/resolve.ts"],
+  },
   "src/lib/text/ligature-fix.test.ts": {
     rule: "D-281",
     reads: ["src/lib/ingest/passages/pdf-runs-worker.mjs"],

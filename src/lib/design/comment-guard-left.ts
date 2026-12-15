@@ -179,7 +179,6 @@ export const WORDS_LEFT: Record<string, number> = {
   "src/lib/actions/define.test.ts:name": 4,
   "src/lib/actions/define.ts:name": 1,
   "src/lib/actions/human-word.ts:name": 2,
-  "src/lib/actions/principal.test.ts:name": 14,
   "src/lib/actions/refusals-change-nothing.test.ts:name": 13,
   "src/lib/actions/refusals.test.ts:name": 3,
   "src/lib/actions/server.ts:name": 1,

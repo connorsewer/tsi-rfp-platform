@@ -1,0 +1,83 @@
+{
+ "key": "a2e6ce6da9a67d6c77d19cafc059de23",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08fdd7f93ae95f7a006b2094fb600087d29b09839659852427",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08fdd7f93ae95f7a006b2094fb600087d29b09839659852427",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08fdd7f93ae95f7a006b2094fb600087d29b09839659852427",
+   "delta": "Set the filters you want on **Library**, then choose **View › Save this view…**. In **Assign to**, leave it for yourself or name who works it. The saved view will be in the View menu when you return. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08fdd7f93ae95f7a006b2094fb600087d29b09839659852427",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08fdd7f93ae95f7a006b2094fb600087d29b09839659852427",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16501,
+     "noCache": 3,
+     "cacheRead": 16442,
+     "cacheWrite": 56
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16501,
+     "input_tokens_details": {
+      "cached_tokens": 16442,
+      "cache_write_tokens": 56,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 56,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16557
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08fdd7f93ae95f7a006b2094fafc9087d2b74522d2be9877bc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

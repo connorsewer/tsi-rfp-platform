@@ -1,0 +1,77 @@
+{
+ "key": "af59569a935272045d260ff33f3c37f6",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0be0f8ec6cc2d106006b20954cd95887d29448b4b549f2a1c7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0be0f8ec6cc2d106006b20954cd95887d29448b4b549f2a1c7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0be0f8ec6cc2d106006b20954cd95887d29448b4b549f2a1c7",
+   "delta": "Press the card to add **Recovery test schedule 2026.pdf** to Xena Patel’s open question about recovery-plan testing. It will not record an answer. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0be0f8ec6cc2d106006b20954cd95887d29448b4b549f2a1c7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0be0f8ec6cc2d106006b20954cd95887d29448b4b549f2a1c7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17164,
+     "noCache": 3,
+     "cacheRead": 16873,
+     "cacheWrite": 288
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17164,
+     "input_tokens_details": {
+      "cache_write_tokens": 288,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 288
+      },
+      "cached_tokens": 16873
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17227
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0be0f8ec6cc2d106006b20954b3fb887d28c1e6dfbde9f0b8b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
