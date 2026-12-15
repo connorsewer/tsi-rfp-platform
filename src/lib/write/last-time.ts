@@ -1,5 +1,6 @@
-import { and, asc, desc, eq, inArray, lte, ne } from "drizzle-orm";
-import { latestLiveReceipt, liveReceipts } from "@/lib/export/receipts";
+import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
+import { liveReceipts } from "@/lib/export/receipts";
+import { sentVersions } from "@/lib/library/sent-answers";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import {
@@ -186,48 +187,11 @@ export function wordSimilarity(wa: Set<string>, wb: Set<string>): number {
 /** How close a question must be to count as the same one asked last time. */
 export const SAME_QUESTION = 0.8;
 
-/**
- * The answer versions a past RFP went out with, the one answer to
- * "what went out".
- * 1. The latest submission receipt names them (recordReceipt fills `shipped_response_item_ids`).
- * 2. A receipt from before those were kept, or none: each package export records the versions it
- *    wrote. The package is the last Word export and the last fill of each questionnaire up to the
- *    submission's authorization (the files it covers), or up to now when it went out without one.
- * Null when neither recorded them: a bid sent outside the app, or exported before exports kept them.
- */
+/** The answer versions a past RFP went out with (D-630, `sentVersions`); null when no receipt or export recorded them. */
 export function shippedAnswers(db: Db, rfp_id: string): Set<string> | null {
-  const receipt = latestLiveReceipt(db, rfp_id);
-  if (receipt?.shipped_response_item_ids.length) return new Set(receipt.shipped_response_item_ids);
-  const authorized = db
-    .select({ sequence: workflow_events.sequence })
-    .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "submission.authorized")))
-    .orderBy(desc(workflow_events.sequence))
-    .get();
-  const exports = db
-    .select()
-    .from(workflow_events)
-    .where(
-      and(
-        eq(workflow_events.rfp_id, rfp_id),
-        inArray(workflow_events.event_type, ["export.docx_created", "export.xlsx_filled"]),
-        ...(authorized ? [lte(workflow_events.sequence, authorized.sequence)] : []),
-      ),
-    )
-    .orderBy(desc(workflow_events.sequence))
-    .all();
-  const files = new Set<string>();
-  let shipped: Set<string> | null = null;
-  for (const e of exports) {
-    const file = e.event_type === "export.docx_created" ? "docx" : `xlsx:${e.related_object_id}`;
-    if (files.has(file)) continue;
-    files.add(file);
-    const ids = (e.metadata as { response_item_ids?: unknown }).response_item_ids;
-    if (!Array.isArray(ids)) continue;
-    shipped ??= new Set();
-    for (const id of ids) if (typeof id === "string") shipped.add(id);
-  }
-  return shipped;
+  const sent = sentVersions(db, [rfp_id]).get(rfp_id)!;
+  // No receipt and no export: matchBid keeps its own rule, the newest approved version of each question.
+  return sent.from === "approved" ? null : sent.ids;
 }
 
 export interface LastTimeMatch {

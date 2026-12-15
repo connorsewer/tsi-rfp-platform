@@ -9,8 +9,8 @@ import { sha256Hex } from "@/lib/text/hash";
 import { plainText } from "@/lib/text/rich";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { clientKey } from "@/lib/write/last-time";
+import { sentSources } from "./sent-answers";
 import { recordEvent } from "@/lib/domain/events";
-import { APPROVED_CURRENT } from "@/lib/domain/latest-version";
 import { DAY_MS } from "@/lib/time/day";
 
 /**
@@ -83,15 +83,14 @@ export function bidsByEntry(db: Db): Map<string, Map<string, { at: string; won: 
   }
 
   const sent = states(WENT_OUT_STATES);
-  const inApp = db
-    .select({ rfp: rfp_opportunities.rfp_id, due: rfp_opportunities.submission_deadline, created: rfp_opportunities.created_at, sources: response_items.source_content_item_ids })
-    .from(response_items)
-    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
-    .where(and(inArray(rfp_opportunities.lifecycle_state, sent), notPractice(rfp_opportunities.rfp_id), APPROVED_CURRENT))
+  const bids = db
+    .select({ rfp: rfp_opportunities.rfp_id, due: rfp_opportunities.submission_deadline, created: rfp_opportunities.created_at })
+    .from(rfp_opportunities)
+    .where(and(inArray(rfp_opportunities.lifecycle_state, sent), notPractice(rfp_opportunities.rfp_id)))
     .all();
-  for (const r of inApp) {
-    for (const item of r.sources ?? []) add(item, r.rfp, (r.due ?? r.created).slice(0, 10), won.has(r.rfp));
-  }
+  // D-630: the entries the sent versions cited, not the newest approved ones.
+  const cited = sentSources(db, bids.map((b) => b.rfp));
+  for (const b of bids) for (const item of cited.get(b.rfp) ?? []) add(item, b.rfp, (b.due ?? b.created).slice(0, 10), won.has(b.rfp));
 
   // An entry made from an RFP's approved answer (carry.ts, or the Inbox) went out in that bid, though no answer cites it.
   for (const r of db

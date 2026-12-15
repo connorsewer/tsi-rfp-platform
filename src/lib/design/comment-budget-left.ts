@@ -95,7 +95,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/insights": 277,
   "lib/intake": 428,
   "lib/keys": 45,
-  "lib/library": 2730, // D-627: one grouping for the bid list and its cards; D-626: read an added proposal again
+  "lib/library": 2750, // D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads
   "lib/log": 129,
   "lib/measures": 58,
   "lib/media": 60,
