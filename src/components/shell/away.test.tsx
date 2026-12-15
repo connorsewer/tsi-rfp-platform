@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { AskButton, AskLaunchProvider } from "@/components/ask/ask-button";
@@ -12,7 +11,11 @@ import { ShellStateProvider } from "./shell-state";
 vi.mock("next/navigation", () => ({ usePathname: () => "/today", useRouter: () => ({ refresh: () => {} }) }));
 
 const button = (working: boolean, waiting: boolean) =>
-  renderToStaticMarkup(createElement(AskLaunchProvider, { value: { open: false, toggle: () => {}, working, waiting } }, createElement(AskButton)));
+  renderToStaticMarkup(
+    <AskLaunchProvider value={{ open: false, toggle: () => {}, working, waiting }}>
+      <AskButton />
+    </AskLaunchProvider>,
+  );
 
 describe("the Ask button's sign", () => {
   it("is the one-colour mark at rest, hidden from the accessibility tree, with the plain label", () => {
@@ -50,7 +53,11 @@ describe("the working dot", () => {
   const working = (askRunning: typeof running | null, inFront: boolean) => {
     const Probe = () => String(useAskAway({ inFront, conversation: null, open: () => {} }).working);
     const state = { path: "/today", jobs: [], askRunning, askEnded: null } as unknown as ShellState;
-    return renderToStaticMarkup(createElement(ShellStateProvider, { initial: state, children: createElement(Probe) }));
+    return renderToStaticMarkup(
+      <ShellStateProvider initial={state}>
+        <Probe />
+      </ShellStateProvider>,
+    );
   };
 
   it("shows while a turn of the person's runs and Ask isn't in front, where the panel's own working line is the pulse", () => {
