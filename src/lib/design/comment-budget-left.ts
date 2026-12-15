@@ -95,7 +95,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/insights": 277,
   "lib/intake": 428,
   "lib/keys": 45,
-  "lib/library": 2796, // D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent)
+  "lib/library": 2797, // D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent)
   "lib/log": 129,
   "lib/measures": 62, // zoom-out step 5: one pairing for finals
   "lib/media": 60,
@@ -112,9 +112,9 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/rfp": 1439, // D-614: notes on the new invariant
   "lib/settings": 41,
   "lib/shell": 846,
-  "lib/text": 313,
+  "lib/text": 328, // zoom-out step 5: the question pairing moved here from lib/measures
   "lib/time": 109,
-  "lib/today": 350, // zoom-out step 5: the final the team submitted
+  "lib/today": 351, // zoom-out step 5: the final the team submitted
   "lib/tour": 161,
   "lib/tsi": 35,
   "lib/walk": 24,

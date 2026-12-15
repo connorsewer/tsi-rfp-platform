@@ -281,9 +281,8 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
  * taking these words) drops it. Once a person decides an entry's latest rewording, older bids'
  * words for it aren't offered; a later bid's are.
  */
-function shippedRewordings(db: Db, decided: Set<string>): Array<{ raw: Raw; match: InboxMatch }> {
+function shippedRewordings(db: Db, decided: Set<string>, finals: Finals): Array<{ raw: Raw; match: InboxMatch }> {
   // Zoom-out step 5: a piece of a final that only repeats the version Signet sent is that version, offered once.
-  const finals = finalOverrides(db);
   const rows = db
     .select({ s: shipped_answers, e: content_items })
     .from(shipped_answers)
@@ -461,8 +460,7 @@ export function approvedCandidate(db: Db, response_item_id: string): (InboxCandi
 }
 
 /** Every answer the Inbox could offer and nobody decided: approved, an expert's, and an added proposal's new ones. */
-function inboxRaws(db: Db, decided: Set<string>): Raw[] {
-  const finals = finalOverrides(db);
+function inboxRaws(db: Db, decided: Set<string>, finals: Finals = finalOverrides(db)): Raw[] {
   const answers = approvedAnswers(db, undefined, finals);
   const approvedReqs = new Set(answers.map((a) => a.requirement_id!));
   return [...answers, ...smeAnswers(db, approvedReqs), ...addedNewAnswers(db, decided, finals)].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
@@ -503,7 +501,9 @@ interface Offered {
 
 function offered(db: Db, fresh: Fresh = false): Offered {
   const decided = decidedIds(db);
-  const raws = inboxRaws(db, decided);
+  // Zoom-out step 5: what the finals override, worked out once for this read.
+  const finals = finalOverrides(db);
+  const raws = inboxRaws(db, decided, finals);
   let in_library = 0;
   let unread = 0;
   const out: Offered["offered"] = [];
@@ -519,7 +519,7 @@ function offered(db: Db, fresh: Fresh = false): Offered {
     if (match?.same === null) unread++;
     out.push({ raw, match });
   }
-  const rewordings = shippedRewordings(db, decided).filter(({ raw }) => qualityFlags(raw.text).length === 0);
+  const rewordings = shippedRewordings(db, decided, finals).filter(({ raw }) => qualityFlags(raw.text).length === 0);
   unread += rewordings.filter(({ match }) => match.same === null).length;
   return { offered: out, rewordings, unread, in_library };
 }
@@ -589,9 +589,10 @@ export type InboxJudge = (state: Record<string, unknown>, questions: ReturnType<
  */
 function inboxReadTodo(db: Db, fresh = false) {
   const decided = decidedIds(db);
-  const raws = inboxRaws(db, decided);
+  const finals = finalOverrides(db);
+  const raws = inboxRaws(db, decided, finals);
   const closest = closestFor(db, fresh);
-  const rewordings = shippedRewordings(db, decided).filter(({ raw, match }) => match.same === null && qualityFlags(raw.text).length === 0);
+  const rewordings = shippedRewordings(db, decided, finals).filter(({ raw, match }) => match.same === null && qualityFlags(raw.text).length === 0);
   return [...raws.map((raw) => ({ raw, match: closest(raw), rewording: false })), ...rewordings.map((r) => ({ ...r, rewording: true }))].filter((x) => x.match?.same === null);
 }
 

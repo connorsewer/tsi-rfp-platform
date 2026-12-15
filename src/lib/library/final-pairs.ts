@@ -6,7 +6,7 @@ import { requirements, response_items, shipped_answers } from "@/lib/domain/sche
 import { count } from "@/lib/format/count";
 import { withoutFigures } from "@/lib/exhibits/figures";
 import { stripMarkers } from "@/lib/export/word-tags";
-import { pairByQuestion } from "@/lib/measures/measures";
+import { pairByQuestion } from "@/lib/text/question-pairs";
 import { ADDED_BID_PREFIX } from "./added-bid";
 import { FINAL_ADDED, readerHidden } from "./inbox-undo";
 import { sentVersions } from "./sent-answers";

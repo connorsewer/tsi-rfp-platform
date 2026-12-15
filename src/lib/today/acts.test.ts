@@ -247,7 +247,7 @@ describe("openActs", () => {
     db.insert(S.package_items).values({ rfp_id: sent.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: NIKKI, storage_reference: "x" }).run();
     db.insert(S.zoho_rfp_records).values({ zoho_record_id: "z-won", rfp_id: sent.rfp_id, status: "Submitted", disposition: "Won" }).run();
     // add_final needs a receipt on the record and no final added (zoom-out step 5).
-    db.insert(S.submission_receipts).values({ rfp_id: sent.rfp_id, submitted_by: "writer.one", submitted_at: at(-3), submission_method: "email", confirmation_type: "portal_email" }).run();
+    db.insert(S.submission_receipts).values({ rfp_id: sent.rfp_id, submitted_by: "writer.one", submitted_at: at(0), submission_method: "email", confirmation_type: "portal_email" }).run();
     const keys = ["CRM_CLIENT_ID", "CRM_CLIENT_SECRET", "CRM_REFRESH_TOKEN"] as const;
     for (const k of keys) process.env[k] = "x";
     const kinds = new Set(openActs(db, teamViewer(), NOW).map((a) => a.kind));
@@ -279,10 +279,14 @@ describe("openActs", () => {
     // Zoho or a person marks SGI submitted: the fields, gates, reviews and SME asks are moot.
     db.update(S.rfp_opportunities).set({ lifecycle_state: "submitted" }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
     expect(openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === rfp_id).map((a) => a.kind)).toEqual(["record_receipt"]);
-    db.insert(S.submission_receipts).values({ rfp_id, submitted_by: NIKKI, submitted_at: at(-1), submission_method: "email", confirmation_type: "portal_email" }).run();
+    db.insert(S.submission_receipts).values({ rfp_id, submitted_by: NIKKI, submitted_at: at(0), submission_method: "email", confirmation_type: "portal_email" }).run();
     db.update(S.rfp_opportunities).set({ lifecycle_state: "awaiting_outcome" }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
     // Zoom-out step 5: then the final the team submitted, until it is added or skipped.
     expect(openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === rfp_id).map((a) => a.kind)).toEqual(["add_final"]);
+    // A receipt from before the Library was seeded asks for nothing: that bid is in the Library already.
+    db.update(S.submission_receipts).set({ submitted_at: "2026-09-01T12:00:00.000Z" }).where(eq(S.submission_receipts.rfp_id, rfp_id)).run();
+    expect(openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === rfp_id)).toEqual([]);
+    db.update(S.submission_receipts).set({ submitted_at: at(0) }).where(eq(S.submission_receipts.rfp_id, rfp_id)).run();
     setBidSkipped(db, { actor_id: "writer.one", correlation_id: "skip-1", via: "button" }, { rfp_id, skip: true });
     expect(openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === rfp_id)).toEqual([]);
     // The rail counts what the RFPs list opens on, so a sent bid leaves it too.
