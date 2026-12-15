@@ -1,0 +1,77 @@
+{
+ "key": "b64503e04b7da5318eb00e64900db972",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0279207947b3b646006b209d3b951887d2af742281785434c7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0279207947b3b646006b209d3b951887d2af742281785434c7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0279207947b3b646006b209d3b951887d2af742281785434c7",
+   "delta": "I drafted a question for Xena Patel asking how hosted-system availability is calculated, what counts as downtime, and whether planned maintenance is excluded. It waits on Expert questions for a person to approve sending it. [[⟨id:28⟩]]\n\nUndo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0279207947b3b646006b209d3b951887d2af742281785434c7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0279207947b3b646006b209d3b951887d2af742281785434c7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22047,
+     "noCache": 3,
+     "cacheRead": 21685,
+     "cacheWrite": 359
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22047,
+     "input_tokens_details": {
+      "cache_write_tokens": 359,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 359
+      },
+      "cached_tokens": 21685
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22126
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0279207947b3b646006b209d3a5a8087d29556adf96db25d99",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
