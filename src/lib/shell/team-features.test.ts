@@ -1,8 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { liteMoreViews, LITE_TABS, shownLiteTabs, shownStageIndex, shownStages, STAGES } from "@/lib/rfp/stages";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { requireState, type RfpRow } from "@/lib/decide/context";
+import { liteMoreViews, LITE_TABS, shownLiteTabs, shownStageIndex, shownStageOf, shownStages, stageOfState, STAGES } from "@/lib/rfp/stages";
+import { lifecycleWord, rfpIs } from "@/lib/rfp/state-words";
+import { RFP_LIFECYCLE_STATE } from "@/lib/domain/enums";
 import { NAV_PLACES } from "@/lib/shell/nav";
+import { ACT_PAGE, actPagePath } from "@/lib/actions/act-page";
 import { goToEntries } from "@/lib/shell/palette-entries";
-import { isTeamPlace, isTeamView, teamPageInstead, TEAM_RFP_PAGES } from "@/lib/shell/team-features";
+import { isTeamPlace, isTeamView, shownHref, teamPageInstead, TEAM_RFP_PAGES } from "@/lib/shell/team-features";
 import { policy } from "@/config/policy";
 
 const RFP = "/rfps/r1";
@@ -68,5 +72,57 @@ describe("D-619 team features switch", () => {
     expect(barHrefs(true).filter(hidden).length).toBeGreaterThan(0);
     for (const p of TEAM_RFP_PAGES) expect(teamPageInstead(`${RFP}/${p}`, true)).toBeNull();
     expect(teamPageInstead("/insights", true)).toBeNull();
+  });
+});
+
+describe("D-619 stage words agree with the shorter bar", () => {
+  const hidden = STAGES.filter((s) => !shownStages(false).some((t) => t.key === s.key)).map((s) => s.label);
+
+  it("with the switch off, every lifecycle state reads as a shown stage", () => {
+    const shown = new Set(shownStages(false).map((s) => s.key));
+    for (const s of RFP_LIFECYCLE_STATE) expect(shown, s).toContain(shownStageOf(s, false));
+  });
+
+  it("with the switch off, no stage word names a hidden stage", () => {
+    expect(hidden.length).toBeGreaterThan(0);
+    for (const s of RFP_LIFECYCLE_STATE) {
+      const words = [lifecycleWord(s, false), rfpIs(s, false)];
+      for (const h of hidden) for (const w of words) expect(w, s).not.toContain(h);
+    }
+  });
+
+  it("with the switch off, a refusal for the wrong stage names no hidden stage", () => {
+    vi.stubEnv("TEAM_FEATURES", "off");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    for (const s of RFP_LIFECYCLE_STATE)
+      for (const allowed of RFP_LIFECYCLE_STATE) {
+        if (allowed === s) continue;
+        let said = "";
+        try {
+          requireState({ lifecycle_state: s } as RfpRow, [allowed], "This");
+        } catch (e) {
+          said = (e as Error).message;
+        }
+        for (const h of hidden) expect(said, `${s} / ${allowed}`).not.toContain(h);
+      }
+  });
+
+  it("with the switch on, stage words are the lifecycle's own", () => {
+    for (const s of RFP_LIFECYCLE_STATE) expect(shownStageOf(s, true)).toBe(stageOfState(s));
+  });
+});
+
+describe("D-619 no link opens a hidden page", () => {
+  it("with the switch off, an act's page is shown or not linked, and bid steps keep theirs", () => {
+    const page = (name: string) => shownHref(actPagePath(name, { rfp_id: "r1" }), false);
+    for (const name of Object.keys(ACT_PAGE)) {
+      const href = page(name);
+      if (href) expect(teamPageInstead(href.split(/[?#]/)[0], false), name).toBeNull();
+    }
+    expect(page("go_no_go_link")).toBeNull();
+    expect(page("submission_record_receipt")).toBe("/rfps/r1/submission");
+    expect(page("plan_set_tier")).toBe("/rfps/r1/plan");
   });
 });

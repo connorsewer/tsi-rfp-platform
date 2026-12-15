@@ -24,8 +24,6 @@ import { getDb } from "@/lib/domain/db";
 import { SLOW_READ_MS, timed } from "@/lib/log/timed";
 import { PolicyProvider } from "@/components/policy/policy-provider";
 import { EmailProvider } from "@/components/shell/email-provider";
-import { TeamFeaturesProvider } from "@/components/shell/team-features-provider";
-import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { emailOn } from "@/lib/email/setting";
 import { SignedInProvider } from "@/components/shell/signed-in";
 import { AddressProvider } from "@/components/shell/address";
@@ -122,36 +120,34 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <NuqsAdapter>
               <PolicyProvider values={clientPolicy()}>
                 <EmailProvider on={emailOn(getDb())}>
-                  <TeamFeaturesProvider on={teamFeaturesOn()}>
-                  <InsightsAddProvider on={signInOn() && askBlocksOn()}>
-                  <SignedInProvider name={name}>
-                    <AddressProvider path={path}>
-                    <TooltipProvider>
-                      <Suspense>
-                        <AppShell
-                          rail={{ actorName: name, account }}
-                          initialState={shell}
-                          initialCollapsed={collapsed}
-                          initialDensity={density}
-                          initialEvidenceWidth={evidenceWidth}
-                          initialScreen={screen}
-                          ask={askOn()}
-                          banner={
-                            <>
-                              {viewAs && <ViewAsBanner />}
-                              <UpdateNotice build={currentBuild()} />
-                            </>
-                          }
-                          topBar={<TopBar staging={isStagingCopy()} />}
-                        >
-                          {children}
-                        </AppShell>
-                      </Suspense>
-                    </TooltipProvider>
-                    </AddressProvider>
-                  </SignedInProvider>
-                  </InsightsAddProvider>
-                  </TeamFeaturesProvider>
+                <InsightsAddProvider on={signInOn() && askBlocksOn()}>
+                <SignedInProvider name={name}>
+                  <AddressProvider path={path}>
+                  <TooltipProvider>
+                    <Suspense>
+                      <AppShell
+                        rail={{ actorName: name, account }}
+                        initialState={shell}
+                        initialCollapsed={collapsed}
+                        initialDensity={density}
+                        initialEvidenceWidth={evidenceWidth}
+                        initialScreen={screen}
+                        ask={askOn()}
+                        banner={
+                          <>
+                            {viewAs && <ViewAsBanner />}
+                            <UpdateNotice build={currentBuild()} />
+                          </>
+                        }
+                        topBar={<TopBar staging={isStagingCopy()} />}
+                      >
+                        {children}
+                      </AppShell>
+                    </Suspense>
+                  </TooltipProvider>
+                  </AddressProvider>
+                </SignedInProvider>
+                </InsightsAddProvider>
                 </EmailProvider>
               </PolicyProvider>
             </NuqsAdapter>

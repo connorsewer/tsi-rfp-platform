@@ -16,7 +16,8 @@ import * as E from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
 import { label } from "@/lib/rfp/labels";
 import { rfpIs } from "@/lib/rfp/state-words";
-import { stageLabel, stageOfState } from "@/lib/rfp/stages";
+import { shownStageOf, stageLabel } from "@/lib/rfp/stages";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 
 /** Shared decide plumbing: read the RFP, guard its state, move it, write an event. A move always writes `rfp.state_changed`. */
 
@@ -34,7 +35,8 @@ const step = (state: string) => label(state).toLowerCase();
 /** The refusal message reaches the UI, so it names stages and steps by their labels. */
 export function requireState(rfp: RfpRow, allowed: readonly E.RfpLifecycleState[], what: string): void {
   if (allowed.includes(rfp.lifecycle_state)) return;
-  const stages = [...new Set(allowed.map((s) => stageLabel(stageOfState(s))))];
+  const team = teamFeaturesOn();
+  const stages = [...new Set(allowed.map((s) => stageLabel(shownStageOf(s, team))))];
   const within = stages.length === 1 && rfpIs(rfp.lifecycle_state) === `in ${stages[0]}`;
   const reads = within ? allowed.map(step).join(" or ") : stages.join(" or ");
   throw new Error(`${what} runs from ${reads}. This RFP is ${within ? step(rfp.lifecycle_state) : rfpIs(rfp.lifecycle_state)}.`);
