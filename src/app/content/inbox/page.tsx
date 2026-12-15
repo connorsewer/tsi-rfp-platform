@@ -28,10 +28,9 @@ import { WhoCan } from "@/components/shell/who-can";
 import { LibraryDownloadItems } from "@/components/library/library-downloads";
 import { SentBidsToAdd } from "@/components/library/sent-bids-to-add";
 import { knownBuyers, LIBRARY_SEEDED_ON, sentBidsToAdd } from "@/lib/library/sent-bids";
-import { bidHref, inboxBids } from "@/lib/library/inbox-bids";
+import { inboxBids, openBidKey } from "@/lib/library/inbox-bids";
 import { bidName } from "@/lib/library/inbox-bid-name";
-import { AddSubmittedProposal, AlsoWaiting, BidList } from "@/components/library/inbox-bids";
-import { redirect } from "next/navigation";
+import { AddSubmittedProposal, AlsoWaiting, BidList, NameOpenBid } from "@/components/library/inbox-bids";
 
 export const metadata = { title: "From RFPs · Library · Signet" };
 export const dynamic = "force-dynamic";
@@ -45,12 +44,12 @@ export const dynamic = "force-dynamic";
  * Step 5: first, other people's approvals the viewer can confirm for the library, a batch per person and RFP.
  * D-566: an RFP's approved answers come here once its submission receipt names them, never while the bid is drafted.
  * D-566 PR B: first, the bids sent since the Library was seeded that it does not have, each with Add the proposal.
- * D-627: a list of bids, one open at a time (`?bid=`, the newest when none is named); the other decisions fold
- * to one line under the list. A bid whose answers are all decided stays open, so Undo puts them back in view.
+ * D-627: a list of bids, one open at a time (`?bid=`, else the newest, opened in place and named in the address by
+ * NameOpenBid, since a redirect after content/loading.tsx streams lands late); the other decisions fold to one line
+ * under the list. A bid whose answers are all decided stays open, so Undo puts them back in view.
  */
 export default async function LibraryInboxPage({ searchParams }: PageProps<"/content/inbox">) {
   const asked = (await searchParams).bid;
-  const bidKey = typeof asked === "string" ? asked : null;
   await showViewerTimes();
   // A viewer sees what is waiting; deciding it is a writer's.
   const canWrite = await seesWriterEdits();
@@ -65,7 +64,7 @@ export default async function LibraryInboxPage({ searchParams }: PageProps<"/con
   const sent = sentBidsToAdd(db);
   const buyers = canWrite ? knownBuyers(db) : [];
   const bids = inboxBids(open);
-  if (!bidKey && bids.length) redirect(bidHref(bids[0].key, false));
+  const bidKey = openBidKey(bids, typeof asked === "string" ? asked : null);
   const picked = bids.find((b) => b.key === bidKey) ?? null;
   const rows = bids.map((b) => ({ key: b.key, name: b.name, sent_at: b.sent_at, count: b.items.length }));
   const lastRead = sweep?.report.contradictions ? { at: sweep.at, read: sweep.report.contradictions } : null;
@@ -109,6 +108,7 @@ export default async function LibraryInboxPage({ searchParams }: PageProps<"/con
       ) : waiting || batches.length || bidKey ? (
         <>
           <BidList bids={rows} open={bidKey} />
+          {bidKey && typeof asked !== "string" && <NameOpenBid bidKey={bidKey} />}
           <AlsoWaiting
             parts={[
               factCount ? { key: "facts", line: `${countGrouped(factCount, "figure")} to update`, body: <FactEdits groups={facts} decide={decideFactEditsAction} /> } : null,

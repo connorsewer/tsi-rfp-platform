@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { InboxCandidate } from "./inbox";
 import { openDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { inboxBids, SHIPPED_NAME } from "./inbox-bids";
+import { inboxBids, openBidKey, SHIPPED_NAME } from "./inbox-bids";
 import { bidName } from "./inbox-bid-name";
 
 const c = (id: string, over: Partial<InboxCandidate>): InboxCandidate => ({
@@ -42,6 +42,14 @@ describe("D-627: From RFPs as a list of bids", () => {
     const bids = inboxBids(list);
     expect(bids.map((b) => b.key)).toEqual(["r-wv", "bid:b1", "shipped"]);
     expect(bids[2]).toMatchObject({ name: SHIPPED_NAME, rfp_id: null, sent_at: null });
+  });
+
+  it("opens the newest bid in place when none is named, and keeps a named bid open after its last answer leaves", () => {
+    const bids = inboxBids(list);
+    expect(openBidKey(bids, null)).toBe("r-wv");
+    expect(openBidKey(bids, "bid:b1")).toBe("bid:b1");
+    expect(openBidKey(inboxBids(list.filter((x) => x.bid !== "b1")), "bid:b1")).toBe("bid:b1");
+    expect(openBidKey([], null)).toBeNull();
   });
 });
 
