@@ -910,7 +910,7 @@ export const answer_comments = sqliteTable(
     document_import_id: text(),
     word_key: text(),
   },
-  (t) => [index("answer_comments_rfp_idx").on(t.rfp_id, t.requirement_id), index("answer_comments_thread_idx").on(t.thread_id, t.ordinal)],
+  (t) => [index("answer_comments_rfp_idx").on(t.rfp_id, t.requirement_id), uniqueIndex("answer_comments_thread_idx").on(t.thread_id, t.ordinal)],
 );
 
 /**
@@ -1775,6 +1775,7 @@ export interface ExcelBackCounts {
   comments: number;
   /** Edited answers whose words were already proposed (a file brought back twice): listed with that proposal, not proposed again. Absent on files brought back before it was counted. */
   brought_before?: number;
+  too_different?: true;
   /** Each listed cell, by place only: the words outside the answers stay in the kept file. A cell brought back before names the proposal its words already made. */
   items: Array<{ kind: "cleared" | "not_text" | "unmatched" | "outside" | "short_disagrees" | "comment" | "brought_before" | "mark_unreadable" | "mark_cleared"; sheet: string; cell: string; requirement_id?: string; proposed_change_id?: string }>;
   /**
@@ -2526,7 +2527,7 @@ export const exhibit_versions = sqliteTable(
     added_by: text().notNull(),
     added_at: now().notNull(),
   },
-  (t) => [index("exhibit_versions_exhibit_idx").on(t.exhibit_id, t.n)],
+  (t) => [uniqueIndex("exhibit_versions_exhibit_idx").on(t.exhibit_id, t.n)],
 );
 
 /** D-222. An exhibit tied to a requirement it answers. Untying keeps the row, with who untied it and when. */

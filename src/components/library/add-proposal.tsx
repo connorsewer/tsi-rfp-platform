@@ -3,7 +3,9 @@
 import { bidHref } from "@/lib/library/inbox-bids";
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
+import { useUndo } from "@/components/shell/undo";
 import { useId, useState, useTransition } from "react";
+import { proposalAddedBefore, undoInboxDecision } from "@/app/content/actions";
 import { undoBulk } from "@/app/content/bulk-actions";
 import { DatePicker } from "@/components/tsi/date-picker";
 import { FilePicker } from "@/components/tsi/file-picker";
@@ -16,10 +18,11 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import type { AddedBeforeNote } from "@/lib/library/proposal-read-again";
 import { PROPOSAL_TYPES } from "@/lib/library/upload-types";
 
 /** D-380: `lines` and `batch_ids` come back when the person said TSI approved it before it was sent. D-533: `found` says what the reader found and left out. */
-export type AddProposalResult = { ok: boolean; message: string; found?: string; lines?: string[]; batch_ids?: string[]; held?: Held[]; bid_key?: string };
+export type AddProposalResult = { ok: boolean; message: string; found?: string; lines?: string[]; batch_ids?: string[]; held?: Held[]; bid_key?: string; read_again?: { batch_id: string | null } };
 type Held = { id: string; title: string; why: string };
 const HELD_SHOWN = 5;
 type AddProposal = (fd: FormData) => Promise<AddProposalResult>;
@@ -33,7 +36,16 @@ type AddProposal = (fd: FormData) => Promise<AddProposalResult>;
  * never preselected, makes the press the person's approval of the new answers, the newer wordings and
  * the undecided entries it repeats, under their name; the checks still hold what they flag, and the
  * result names those entries. It offers one Undo for every approval it made.
+ *
+ * D-626: a file added before is read again, never refused. Choosing it says when it was added and the button reads
+ * "Read again"; the result names what changed, with one Undo for the read.
  */
+
+/** The file's SHA-256, as the server keys an added proposal. */
+async function checksumOf(file: File): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 export function AddProposal({
   add,
   buyers,
@@ -51,7 +63,10 @@ export function AddProposal({
   initial?: { buyer: string; sent_on: string };
 }) {
   const router = useRouter();
+  const { offer } = useUndo();
   const [file, setFile] = useState<File | null>(null);
+  const [before, setBefore] = useState<{ of: File; note: AddedBeforeNote } | null>(null);
+  const [readAgain, setReadAgain] = useState<string | null>(null);
   const [buyer, setBuyer] = useState(initial?.buyer ?? "");
   const [sentOn, setSentOn] = useState(initial?.sent_on ?? "");
   const [approved, setApproved] = useState(false);
@@ -70,6 +85,8 @@ export function AddProposal({
 
   const reset = () => {
     setFile(null);
+    setBefore(null);
+    setReadAgain(null);
     setBuyer(initial?.buyer ?? "");
     setSentOn(initial?.sent_on ?? "");
     setApproved(false);
@@ -85,14 +102,32 @@ export function AddProposal({
   };
   const close = (next: boolean) => {
     if (pending) return;
+    // A read again's Undo outlives the dialog: closing hands it to the shared Undo, with the same words.
+    if (!next && readAgain && done) {
+      const batch_id = readAgain;
+      offer({ message: done, undo: () => undoInboxDecision({ batch_id }) });
+    }
     onOpenChange(next);
     if (!next) reset();
+  };
+
+  // Only the note for the file now chosen: a slow check of an earlier choice never labels this one.
+  const again = before && before.of === file ? before.note : null;
+  const choose = (f: File | null) => {
+    setFile(f);
+    if (!f) return;
+    void checksumOf(f)
+      .then(proposalAddedBefore)
+      .then((note) => setBefore(note ? { of: f, note } : null))
+      .catch(() => setBefore(null));
   };
 
   // D-100: the submit stays live; pressed early, this line says what's still needed.
   const missing = !file
     ? "Choose the response file first."
-    : !buyer.trim()
+    : again
+      ? null
+      : !buyer.trim()
       ? "Say which buyer it went to."
       : approved && !sentOn
         ? "Give the date it was sent. The approval names that date."
@@ -103,12 +138,13 @@ export function AddProposal({
     fd.set("file", file);
     fd.set("buyer", buyer);
     fd.set("sent_on", sentOn);
-    if (approved) fd.set("approved_before_sent", "1");
+    if (approved && !again) fd.set("approved_before_sent", "1");
     setError(null);
     start(async () => {
       const r = await add(fd);
       if (!r.ok) return setError(r.message);
       setDone(r.message);
+      setReadAgain(r.read_again?.batch_id ?? null);
       setFound(r.found ?? null);
       setBidKey(r.bid_key ?? null);
       setLines(r.lines ?? []);
@@ -118,7 +154,18 @@ export function AddProposal({
     });
   };
   const undo = () => {
-    if (pending || !batches.length) return;
+    if (pending) return;
+    if (readAgain) {
+      const batch_id = readAgain;
+      return start(async () => {
+        const r = await undoInboxDecision({ batch_id });
+        if (!r.ok) return setError(r.message);
+        setReadAgain(null);
+        setUndone(r.message);
+        router.refresh();
+      });
+    }
+    if (!batches.length) return;
     start(async () => {
       let left = batches;
       for (const b of batches) {
@@ -142,7 +189,7 @@ export function AddProposal({
         {done ? (
           <div className="grid min-w-0 gap-4">
             <DialogHeader>
-              <DialogTitle>Proposal added</DialogTitle>
+              <DialogTitle>{done.startsWith("Read again") ? "Read again" : "Proposal added"}</DialogTitle>
               <DialogDescription className="text-table text-pretty">{done}</DialogDescription>
             </DialogHeader>
             {found && <p className="text-table text-pretty text-muted-foreground">{found}</p>}
@@ -172,7 +219,7 @@ export function AddProposal({
             {undone && <p className="text-table text-pretty">{undone}</p>}
             {error && <FormError>{error}</FormError>}
             <DialogFooter>
-              {batches.length > 0 && (
+              {(batches.length > 0 || readAgain) && (
                 <Button type="button" variant="outline" onClick={undo} pending={pending}>
                   Undo
                 </Button>
@@ -199,10 +246,11 @@ export function AddProposal({
                 {approved ? "Answers it adds or repeats become approved entries under your name." : "No library entry changes until you decide."}
               </DialogDescription>
             </DialogHeader>
-            <FormField label="Final response" hint="The Word, Excel or PDF file TSI sent. Pricing is left out.">
-              <FilePicker key={round} id={ids.file} name="file" accept={PROPOSAL_TYPES.join(",")} label="Choose the file" onFiles={(files) => setFile(files[0] ?? null)} />
+            <FormField label="Final response" hint={again ? (again.reading ? "Still being read. It joins From RFPs when it is done." : `Added ${again.added_on}.`) : "The Word, Excel or PDF file TSI sent. Pricing is left out."}>
+              <FilePicker key={round} id={ids.file} name="file" accept={PROPOSAL_TYPES.join(",")} label="Choose the file" onFiles={(files) => choose(files[0] ?? null)} />
             </FormField>
-            <div className="grid gap-4">
+            {!again && (
+              <div className="grid gap-4">
               <FormField label="Buyer">
                 <Input value={buyer} onChange={(e) => setBuyer(e.target.value)} list={buyers.length ? ids.buyers : undefined} autoComplete="off" placeholder="Denver Health" />
               </FormField>
@@ -210,6 +258,7 @@ export function AddProposal({
                 <DatePicker value={sentOn} onChange={setSentOn} className="w-full" />
               </FormField>
             </div>
+            )}
             {buyers.length > 0 && (
               <datalist id={ids.buyers}>
                 {buyers.map((b) => (
@@ -217,7 +266,7 @@ export function AddProposal({
                 ))}
               </datalist>
             )}
-            {approver !== null && (
+            {approver !== null && !again && (
               <label htmlFor={ids.approved} className="flex min-h-11 items-center gap-2.5 text-table">
                 <Checkbox id={ids.approved} checked={approved} onCheckedChange={(v) => setApproved(v === true)} />
                 TSI approved this proposal before it was sent
@@ -229,7 +278,7 @@ export function AddProposal({
                 Cancel
               </Button>
               <SubmitButton missing={missing} pending={pending} primary={false} hintBefore className="max-sm:order-last">
-                {approved ? "Add and approve" : "Add proposal"}
+                {again ? (again.ai_usd != null ? `Read again (about $${again.ai_usd.toFixed(2)})` : "Read again") : approved ? "Add and approve" : "Add proposal"}
               </SubmitButton>
               {/* Directly under the button: on a phone's reversed column the button goes last (top) and this sits
                   between it and Cancel; on a wider row this is its own line under the buttons. */}

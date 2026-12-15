@@ -5,7 +5,7 @@
  * This file is not counted, so a reason here never raises `lib/design`.
  */
 export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
-  // D-591 raised ten folders by 47 lines in all: the writer-word modules, after cutting 87. D-619 raised config, lib/rfp and lib/shell by 7: the team features switch.
+  // D-591 raised ten folders by 47 lines in all: the writer-word modules, after cutting 87. D-619 raised config, lib/rfp and lib/shell by 7: the team features switch; PR 2 raised lib/rfp, lib/shell and components/policy by 1 each (shown stage, shown link, switch hook).
   "app": 35,
   "app/.well-known": 1,
   "app/api": 181,
@@ -39,11 +39,11 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/help": 26,
   "components/insights": 178,
   "components/intake": 86,
-  "components/library": 680, // D-627: the From RFPs bid list
+  "components/library": 690, // D-627: the From RFPs bid list; D-626: Read again in the dialog
   "components/matrix": 32,
   "components/package": 167,
   "components/people": 103,
-  "components/policy": 40,
+  "components/policy": 41,
   "components/qa": 19,
   "components/radar": 7,
   "components/review-link": 129,
@@ -95,7 +95,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/insights": 277,
   "lib/intake": 428,
   "lib/keys": 45,
-  "lib/library": 2680, // D-630: what the one sent-versions reader reads, in order (D-627 before)
+  "lib/library": 2750, // D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads
   "lib/log": 129,
   "lib/measures": 58,
   "lib/media": 60,
@@ -109,9 +109,9 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/retention": 34,
   "lib/retrieve": 1048, // D-614: notes on the new invariant
   "lib/review": 1547, // D-613 and D-614: notes on the new invariants
-  "lib/rfp": 1438, // D-614: notes on the new invariant
+  "lib/rfp": 1439, // D-614: notes on the new invariant
   "lib/settings": 41,
-  "lib/shell": 845,
+  "lib/shell": 846,
   "lib/text": 313,
   "lib/time": 109,
   "lib/today": 345,
