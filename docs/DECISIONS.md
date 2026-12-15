@@ -4207,3 +4207,11 @@ A property test of the outline walk found it: when a read gives every heading on
 - **Live data checked first.** The live event log (40,888 events) holds no `comment.replied` and no `exhibit.version_added`, so every thread has only its root and every exhibit only version 1: no row can share a number, and the migration cannot fail on the deploy.
 - **Left out.** Expert statements, expert links and other rows of the features D-619 hides get no new index: hardening hidden features is not worth a migration. Writer words keep several rows per question on purpose.
 - Test: `src/lib/domain/unique-ordinals.test.ts`.
+
+## D-630 · 2026-12-14 · One reader says which answer versions a bid sent
+
+- **What.** `sentVersions` (`lib/library/sent-answers.ts`, beside D-566's `sentAnswerIds`) is the one answer to "what went out" in a bid, keyed on the version sent: the newest live receipt's list; else the last export of each file up to the send authorization; else each question's current approved version. `sentSources` reads the library entries those versions cited, for many bids in one read.
+- **Readers moved onto it.** `shippedAnswers` (last time, which keeps its own approved rule when neither a receipt nor an export recorded the bid), the search prior's won and lost counts (`outcomes/signals.ts`, which now also reads exports), and the in-app part of `bidsByEntry` (`library/shipped.ts`, which counted only the current approved version).
+- **Fixed.** An answer edited and approved after its bid went out (a v2 made later, for the Library) took the bid's credit from the entry v1 cited. The bid now credits what it sent.
+- **Unchanged.** From RFPs and the carry still read receipts only (D-566). The reader never refuses (D-545). The zoom-out plan's prompt to upload finals reads it too.
+- Test: `src/lib/library/shipped.test.ts` (D-630 case).
