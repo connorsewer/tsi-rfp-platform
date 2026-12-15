@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
-import { endedWord } from "./lifecycle-pill";
+import { endedWord } from "@/lib/rfp/state-words";
 
 describe("a closed RFP's ending", () => {
   it("reads how it ended in a word, never the state's own words", () => {

@@ -15,7 +15,7 @@ import { KbdHint } from "@/components/tsi/kbd-hint";
 import { IconTile } from "@/components/tsi/icon-tile";
 import { PLACE_HUE } from "@/lib/design/identity";
 import { NAV_GROUPS, type NavItem, type RailCountKey } from "./nav";
-import { useTeamFeatures } from "./team-features-provider";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { isTeamPlace } from "@/lib/shell/team-features";
 import { RAIL_GROUPS, WAITING_WORDS } from "@/lib/shell/nav";
 import type { RailRfp } from "@/lib/shell/rail-rfps";

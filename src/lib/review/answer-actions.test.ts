@@ -163,15 +163,6 @@ describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", (
     const cases: [string | RegExp, () => void, Record<string, unknown>][] = [
       ["4.2 has no version 9.", () => {}, at(s, 9)],
       [/^Signet drafted version 2 on .+, after version 1 was opened\. Read version 2 first, then try again\.$/, () => checked(s, 1), at(s, 1)],
-      [
-        "1 blocked claim on this answer: “We hold SOC 2”. TSI cannot say this, so edit it out, then approve the new version.",
-        () => {
-          s.db.delete(S.jobs).run();
-          checked(s);
-          flagged(s, "blocked", "We hold SOC 2.");
-        },
-        at(s),
-      ],
     ];
     for (const [message, arrange, input] of cases) {
       arrange();
@@ -179,6 +170,8 @@ describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", (
       expect(await approve.preview!(input, { db: s.db, principal: asAsk }), String(message)).toMatchObject({ ok: false, code: "invalid_input", message: said });
       expect(await runAction(approve, atButton, { ...input, override_reason: null }, { db: s.db }), String(message)).toMatchObject({ ok: false, message: said });
     }
+    s.db.delete(S.jobs).run();
+    checked(s);
     flagged(s, "green");
     expect(await runAction(approve, atButton, { ...at(s), override_reason: null }, { db: s.db })).toEqual({ ok: true, message: "Approved version 2." });
     expect(await approve.preview!(at(s), { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "This version is already approved." });
@@ -253,9 +246,12 @@ describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", (
     });
   });
 
-  it("still refuse a blocked claim the checks have not read", async () => {
+  it("approve a blocked claim the checks have not read, recording it as the person's (D-632)", async () => {
     const s = setup();
     s.db.update(S.response_items).set({ response_text: "We are HITRUST certified." }).where(eq(S.response_items.response_item_id, item(s, 2).response_item_id)).run();
-    expect(await runAction(act("answer_approve"), atButton, { ...at(s), override_reason: null }, { db: s.db })).toMatchObject({ ok: false, message: expect.stringContaining("TSI cannot say") });
+    expect(await approve.preview!(at(s), { db: s.db, principal: asAsk })).toMatchObject({ shows: { contradicted: ["HITRUST certified"] }, offers: { override_reason: { asked: true } } });
+    expect(await runAction(act("answer_approve"), atButton, { ...at(s), override_reason: null }, { db: s.db })).toMatchObject({ ok: true });
+    const event = s.db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "response_item.approved")).get()!;
+    expect(event.metadata).toMatchObject({ overridden_flags: ["HITRUST certified"], override_reason: "No reason given." });
   });
 });
