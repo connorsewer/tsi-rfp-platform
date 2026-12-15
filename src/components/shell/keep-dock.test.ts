@@ -129,7 +129,8 @@ describe("the dock across moves", () => {
   });
 });
 
-// The carry itself (a replace the router hears, never a push) is walked in tests/e2e/app.spec.ts: Back from the page Ask was carried to lands on the page it came from.
+// The carry itself is walked in tests/e2e/app.spec.ts: Back from the page Ask was carried to lands on the page it came from (a replace,
+// never a push), and Ask's composer shows there (the router heard the keys come back, which the null state is for).
 describe("the shell's carry", () => {
   const shell = fs.readFileSync("src/components/shell/app-shell.tsx", "utf8");
 

@@ -80,9 +80,10 @@ describe("a turn that ends while Ask is away", () => {
     expect(away).toContain("id: askEnded.turn_id");
   });
 
-  it("uses the app's Toaster with Open as its action", () => {
+  it("uses the app's Toaster with Open as its action, and no region of its own", () => {
     expect(away).toContain('import { toast } from "sonner"');
     expect(away).toContain('action: { label: "Open"');
+    expect(away).not.toMatch(/aria-live|role="status"/);
   });
 
   it("opens that conversation by the press, never at full size and never moving the page", () => {
