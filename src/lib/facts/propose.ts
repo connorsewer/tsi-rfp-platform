@@ -47,7 +47,7 @@ export function proposable(g: Pick<typeof requirement_gates.$inferSelect, "syste
   return HELD_CATEGORIES.has(rowCategory.toLowerCase()) && (g.system_classification === "unresolved" || g.system_classification === "likely_fail_candidate") && g.final_disposition === "unresolved";
 }
 
-/** A proposal still waiting on a super admin, as the gate it was made on shows it. */
+/** A proposal still waiting for a writer to confirm it on Facts, as the gate it was made on shows it. */
 export interface OpenProposal {
   statement: string;
   by: string;
@@ -101,7 +101,7 @@ export function proposeRefusal(db: Db, i: ProposeInput): string | null {
   const found = gateOn(db, i.rfp_id, i.gate_id);
   if (!found) return "That gate is not on this RFP.";
   if (!proposable(found.gate, found.category)) return "Facts are proposed on a gate about something TSI holds (a certification, insurance, a licence, a security or compliance control) that the system cannot read as met and nobody has decided.";
-  if (openProposalsByGate(db, i.rfp_id).has(i.gate_id)) return "A fact proposed on this gate is already waiting for a super admin on Facts.";
+  if (openProposalsByGate(db, i.rfp_id).has(i.gate_id)) return "A fact proposed on this gate is already waiting on Facts for a writer to confirm it.";
   const statement = i.statement.trim();
   if (!statement) return "Say what is true first.";
   if (statement.length > STATEMENT_MAX) return `Keep what is true under ${STATEMENT_MAX} characters.`;
@@ -111,7 +111,7 @@ export function proposeRefusal(db: Db, i: ProposeInput): string | null {
     .from(fact_requests)
     .where(and(eq(fact_requests.status, "open"), eq(fact_requests.value_text, statement)))
     .all();
-  if (open.length) return "That fact is already waiting for a super admin to confirm it on Facts.";
+  if (open.length) return "That fact is already waiting on Facts for a writer to confirm it.";
   return null;
 }
 
@@ -200,7 +200,7 @@ export const withdrawProposal: Reverser = (db, e, by) => {
   const request_id = typeof meta(e).request_id === "string" ? (meta(e).request_id as string) : null;
   const r = request_id ? db.select().from(fact_requests).where(eq(fact_requests.request_id, request_id)).get() : undefined;
   if (!r) return { ok: false, why: "That proposal is gone." };
-  if (r.status !== "open") return { ok: false, why: "A super admin has already answered that proposal, so it stays as they left it." };
+  if (r.status !== "open") return { ok: false, why: "Someone has already answered that proposal, so it stays as they left it." };
   db.transaction((tx) => {
     // The request Ask made goes again, unanswered; the pair of events keeps that it was proposed and withdrawn.
     tx.delete(fact_requests).where(eq(fact_requests.request_id, r.request_id)).run();

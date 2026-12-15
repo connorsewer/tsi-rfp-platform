@@ -237,7 +237,7 @@ export function openFactRequests(db: Db): FactRequestRow[] {
         const d = details.get(r.fact_id) ?? { bids: 0, differ: false, why: null, seen: [] };
         return [{ ...row, label: p.label, value_text: "", proposed: null, question: { ...d, department_id: p.department_id, department: p.department, flag: r.value_text ? questionFlag(db, r.value_text) : null } }];
       }
-      // A proposal that doesn't say what holds it stays listed, so a super admin can close it; adding it refuses.
+      // A proposal that does not say what holds it stays listed, so a writer can close it; adding it refuses.
       const proposed = isActionRefusal(p) ? { holder: null, holder_words: "Not recorded", held_by: "What holds it was not recorded", said_by: null } : { holder: p.holder, said_by: p.said_by, holder_words: HOLDER_WORDS[p.holder], held_by: HELD_BY[p.holder] };
       return [{ ...row, label: "New fact", value_text: "", proposed }];
     }
@@ -516,7 +516,7 @@ export const FACT_HOME_ACTIONS = {
     name: "fact_propose",
     title: "Propose a fact on a gate",
     describe:
-      "Proposes a new registry fact, and what holds it, on a gate TSI's evidence cannot meet yet, for a super admin to confirm on Facts.",
+      "Proposes a new registry fact, and what holds it, on a gate TSI's evidence cannot meet yet, for a writer to confirm on Facts.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -533,14 +533,14 @@ export const FACT_HOME_ACTIONS = {
       const why = proposeRefusal(db, i);
       if (why) return nope(why);
       return {
-        says: `Propose “${i.statement.trim()}” (${HOLDER_WORDS[i.holder].toLowerCase()} holds it) for a super admin to confirm on Facts`,
+        says: `Propose “${i.statement.trim()}” (${HOLDER_WORDS[i.holder].toLowerCase()} holds it) for a writer to confirm on Facts`,
         shows: { statement: i.statement.trim(), holds_it: HOLDER_WORDS[i.holder], said_by: i.said_by?.trim() || null },
         versions: { [`requirement_gates:${i.gate_id}`]: digest(db.select({ d: requirement_gates.final_disposition }).from(requirement_gates).where(eq(requirement_gates.gate_id, i.gate_id)).get()?.d ?? null) },
       };
     },
     run: (i, { db, principal }): FactHomeResult => {
       const r = proposeFact(db, principal, i);
-      return r.ok ? { ok: true, message: "Sent to a super admin to confirm on Facts. Nothing changes until they do." } : r;
+      return r.ok ? { ok: true, message: "Sent to Facts. A writer confirms it there, and you can too." } : r;
     },
   }),
   fact_request_decide: defineAction({
