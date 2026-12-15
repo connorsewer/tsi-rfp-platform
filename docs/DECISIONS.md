@@ -4215,3 +4215,10 @@ A property test of the outline walk found it: when a read gives every heading on
 - **Fixed.** An answer edited and approved after its bid went out (a v2 made later, for the Library) took the bid's credit from the entry v1 cited. The bid now credits what it sent.
 - **Unchanged.** From RFPs and the carry still read receipts only (D-566). The reader never refuses (D-545). The zoom-out plan's prompt to upload finals reads it too.
 - Test: `src/lib/library/shipped.test.ts` (D-630 case).
+
+## D-628 · 2026-12-14 · An edit keeps its sources, and a source a person cites is marked as theirs (rule 30)
+
+- **Rule.** An answer cites the sources its draft read (its frozen set). An edit keeps the version's sources and snapshot, as it did. A citation in the new words that the version never had (not among its sources, its snapshot or its old words: a pasted pill, or one typed in) is the person's own. The edit's event names it (`response_item.edited`, metadata `added_sources`), and so does the event of an answer a person writes with no draft (`response_item.written`).
+- **Never a gate (D-545).** The edit saves as before. The person's source does not join `source_content_item_ids`, so the drafter's sources, the citation check and the Library's counts read only what the draft read. No new screen: the pill already shows "source" with no number for an id outside the set.
+- **Why this rule.** It is the simplest one that matches how Signet already works (Connor 12-13: threads pick the simplest rule). Dropping a pasted citation would change a person's words; refusing the save would block a bid.
+- Code: `src/lib/write/added-sources.ts`, called from `nextVersion` and `writeResponse` (`review/states.ts`). Test: `src/lib/write/added-sources.test.ts`.

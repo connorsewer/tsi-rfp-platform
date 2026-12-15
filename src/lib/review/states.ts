@@ -17,6 +17,7 @@ import { figuresRefusal } from "@/lib/exhibits/figure-rules";
 import { asksAboutGate } from "./gate-verdicts";
 import { CHECKS_NOT_READ, isApprovedStatus } from "@/lib/review/approved";
 import type { AddedWords } from "@/lib/write/added-words";
+import { addedSourceIds } from "@/lib/write/added-sources";
 import { reopenWhenUndone, startWhenDone } from "@/lib/export/final-qa-start";
 import { reasonOrNone } from "@/lib/domain/reasons";
 import { carriedFields, sameFields } from "@/lib/write/field-values";
@@ -213,6 +214,7 @@ function nextVersion(
   // D-563: a restore of older words keeps the newest version's fields, so a value set since is never emptied; only a
   // restore for the fields alone (the same words) brings back the older version's fields.
   const fieldsFrom = input.restored && !sameWords ? latest : from;
+  const added_sources = sameWords ? [] : addedSourceIds(db, from, input.response_text);
   // Two saves in the same instant both pass the stale check; writeVersion gives the loser the same refusal.
   const written = writeVersion(db, { requirement_id: latest.requirement_id, open: latest.version }, () => {
     const row = db
@@ -256,6 +258,7 @@ function nextVersion(
       ...(input.restored ? { restored_from: from.version, ...restoredInTurn(db, row) } : {}),
       ...(input.figure ? { ...input.figure, ...figureUndo(db, row) } : {}),
       ...(input.added ? { added_words: input.added } : {}),
+      ...(added_sources.length ? { added_sources } : {}),
       ...(input.field ? { field: { cell: input.field.cell, label: input.field.label, before: from.fields?.[input.field.cell] ?? "", after: input.field.value }, ...figureUndo(db, row) } : {}),
     }, input.by);
     if (sameWords && checkedVersions(db, [latest.response_item_id]).has(latest.response_item_id)) carryChecks(db, latest, row);
@@ -286,6 +289,7 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
   const pictures = figuresRefusal(db, { requirement_id: input.requirement_id, before: "", after: text });
   if (pictures) return { ok: false, error: pictures };
 
+  const added = addedSourceIds(db, null, text);
   const at = new Date().toISOString();
   const written = writeVersion(db, { requirement_id: input.requirement_id }, () => {
     const row = db
@@ -308,6 +312,7 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
       requirement_id: row.requirement_id,
       version: row.version,
       characters: row.response_text.length,
+      ...(added.length ? { added_sources: added } : {}),
     }, { actor_type: input.actor_type, correlation_id: input.correlation_id });
     db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, input.requirement_id)).run();
     return row;
