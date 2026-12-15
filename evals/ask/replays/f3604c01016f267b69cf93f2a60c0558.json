@@ -1,0 +1,97 @@
+{
+ "key": "f3604c01016f267b69cf93f2a60c0558",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0bccd533af33e76e006b20954143cc87d29f2ca7749b73e34e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bccd533af33e76e006b20954143cc87d29f2ca7749b73e34e",
+     "reasoningEncryptedContent": "gAAAAABrIJVBfpd49QxT4ofRcZ3LkXHptR1k6OrBV-7uvqeb6jEvBwf-B9cMY-9F4BZ_AHCt1HTtyrY5MKJbOuyWtWIRDO2khuRscSJYtYcv-9Z5C8aR4JAYweaJ6U0SvkjQnmFlLyhF5E15OswrzwHPXUCEwkFa7ZLojZxKLTuORlfb7iTN3KAmy2Z0G31jx2qOJ8mIpsSDPYYDFGL9uiXH891v31WyuvK9ZDKRFYt8nPn-nnh-qhcQauNP4DPskgC4zcaMIMcUP5jS1smV10i0a0TXNWp7k04HBxhtimRwu0xBB_FxNYQeRDkjI-DoJTBhDdyg0YmuVSaX1BtaedvmH_wg_w7wxsefarFT8-RWjCpI7L4_lUQ5SpUEZo4AgaUKF-P3RWt8ZsvaevH58H81mEickf2oWNbqsJhbjZEg8_BMtz9aXjb_TfvFpUMb2flwN92-mqaVcj5A7nCwgUCQG4TKh8KmLnuaW97lHi7TfDWz7C6VFD_MhI4S6hRXdrVGrTsnvIJw7Vah0mgguS2EXQn09KKM_SuRbwjQuWqGb1UnP0bD1GZOdL282FrujukMzh7RnLIW7jep8FNUcXOvuNPJeDhw-qo437MnLWshDedPzidC8qndwAJY3hU6EP8qpOKZhJYm4DtXiAMr7N5K627VR1VzYHsm1xoWwmzaUHyoyRYltQL6MKhuRNiEFXeTEfyytuZMDckHqTUSaGjgxZPdkfY1VTq_yXR78Htx6zTktZXUq-vIdr-spHHxAxAeMByeRzRichr1fVuFAwwtCFORcCZLMyP-u-mJ7IyNlGhLkt0g900pXHgM8aTon0t8u-RhQAkSaUmI_NJlkpfERz0XspzRuRY4-j1D_eFchrpzD-r_zLDY-Dauv-mH1b_jneYXId1KW6AFDA4trblCfDDMAMyDz7KTf7uLFM3e71sRtE2ui64opLiDEAjLtrwJIFO3T9zBzE_V6Yg81e3B7IwvfZIEkzQmJLNs52pNliD3L11-tas5K8lYgQvBKygyoUiYIV47zU6MpBk_qlhcWPm9_E25eWYwSBu6u_4GMQESJFMT2b6ydrU9z4egd_cRhgpTx3QUrdzuDpyVnie3tJpFXEhuUfpySnHRItPLAgRHIYgd08AnoQk3WPlfPmFplS1j5U5XGJer0WgFXamWgDP0Q3C0BXkG-i7mODf3g1O2XfDJ0sQFrkeFDZWumyHkCIVBfuOyxSbjk20_68I7OV4ElLssOSpOdSohG52JVlct_j3zI9cKAzbZctrMIiTVxAIX5umnxugVjVIdDYDq3Al7tDfiEaXgmmUKAxrwOpXbZFYWdNuMkqdzvWTX-_hw0Oucg0foeKWFF69NAzhdzcLq3LkABiGqA-MO3TBHANKOT9BYT7M="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0bccd533af33e76e006b20954143cc87d29f2ca7749b73e34e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bccd533af33e76e006b20954143cc87d29f2ca7749b73e34e",
+     "reasoningEncryptedContent": "gAAAAABrIJVBer-gntEtqaeLIY-1gxvMVj-JhShe1brW83MwIIyCM7uoTW0j-ecJ_Av9e1DwrTVoiShbWJ8D1ZkGP24SYXElc_M1_J-2Q0HMm1CSlJ1uTfJFPV5LPNChdVB8X8zUGvOzL_XaQ92UtrYXCjSOtOE9L6SZNVhA37qx3obZX3g4rkpd8yLyOsYqiJ-EWFhJDS7Hgms3ZRy3fhL9--jGxuS-GTeAc_DpkFFqy-jVkqg0jUWJ3KL5px1_8EBu1Z4ebY2Y_xpCM2pRmFgmcFKy7FuvpMK3ABWk6QoK3syLgBJ14KfdnrsGcmGI_iAE3DkutOf5SIBcCNyyRLPkbmhhT7QOe9Iuqam7_aVxx2OOKa2NDfeEigMBElb5603EMZEQ-4f6Z8CKbF9T2AviHZg1Q8Bt2Zih8fHl4-sKF3dgHKWpIA9fsbsqX79FdpsIafCxO7lPYYNwzp25uzvn5BpCyuYFwLV8c5gOoBjWFyR9OIOKC8jbi658tUpYVpTUszFMDrnsgWVZn1NBgElQjtoGfTMl3u3-g3qQRF8ADFsay4NbK1atPFb9mJ1S_sr5Bb360FYp1QBnfOIujXRV2mRvdVK9fj8aPMRwhXXeylIr5FiCkOy4iHBOqJVptGFNEaQtuNeDh9i6tUYA4bO3jub1DQL3ze8COc2wSKmPS3dB2FY9kp4MXnDAGloyKtY6-jj9SVZjEG-KVlyWCXpCMA4y6v8d4SopZpX27UcxQkJKeDP44t1r8vjCd-Jzs7EzKnrGX-OGTtdGu-mUgQHg9m6VsDB-EbrsPDC4uj_iNJWkrV2ChloTXxjCoFNWTeE3MwtgtE4Z5RNqqu5tPxMjO_IpdtYPvnsgsky1YX1hBjxpMJTl3lVNndaeE_THFGjXgt6PxA3NgLJY9cgLun79KtApGqG5p-py56q2jXRlj3PRipCTqqNjC6t2GXdlx6BIH2FsG0vBvO-TzR4tcp6TLiFDevtra2VpBA3tPSxjKunWvaVDy6rJPCq-MkvcsFIRMr15opOwmJzWaeHaWKmLUPeEDaKm-crM9qOzBuhkSan6mBzWxinDfq9BdkA3pOp95w0rPJb43eWoyQE23NF5eYizkbQUfe1DSx_0r7RCxgDhcxW4Orv_ELxiyEJQiUW95HyMK3Gy4FRHgam9mgVg2dDvPsOQPXADRYzXScFgk--iD4YrzbsPCfKr5JMuRpME3DwcKR9F9w-4moJf_Pirr3k8yEs7xaL7RBhEITbvqp43D5vYmquKy2kZQRMCIojUX_lgGpoUs5T1awqzP48M9Q-EXatA8h6nE0F-IurNCDjUAVHQYxD41lkHWTqxkZAld6vcX02ukaGHMJ3sgwaw7gTLrYBlKMHgdCwMKIum10xkaMOIz2ZoQBBtXr0Dm9zyVq5E_O--0mW3Uxej72F5gQ4ve_gnXyBZkNiyp8lfJG-zpyLUkr6RYiGtdXbor6YP2soTRPdu7rTE_2qIwVRTWK2vXGP3DJNE7nokt2GL6BbIqz4ZsUkAa6PrKocDPn8NIswig3QiykfCSE8XhpnXI0UvsSfQI0tCgD9qq2GrahtCL7VruDOnyPW6hqa0LejPiqyjbfMtUVcxxx8TvvqLJ9ZXySBFoOMU-VFVydkLOmXViz_pETX2XlmfcZQbxlY0i771oX8N_sy1I0QJEii1dQm7dGRbHJWdMe3M8Qsi3AdEBKADCkEgQWDrMoV_vwVW9w1RHV2o43xHhkSPrGIyzXYs6kKZXs0djtYrI4Yk0P9njXaxKvTCm_BwftHRpjUFpUYf_6hBkD2EQXS58EjKG3rn8kFWaLWmSJKMlZnvxpfYmeTrdgdtuvte4KSPwMR4EuC478l1q0Cg48vmah1BraQhKAxNIFikM5i6KVU-0xS6wzEbxWxziJ0KR7mbIDYlhETfyMVY4maS8xw4KqYAaq4N1J1f0F_RiXd2vo_mvnkQhmw14dIB0ConlB1xRvv292rwXuJXw2lEpPegVYsyE8cXOSSYQOeda031KmMVQixZUp0Zwd7HUSbXLpOCQ2C1241Gfc3ECRB4tr7QZPTAWAJNtoA5DHj5fXor4dR0t_OxgqueWLpxN06bL5W6gyAO_klmAFFM7b0eVFngFEXHotOjkodEpWq7KMMgzRmtj0aqqSHdLjVgTnwX7RFrMZLMWYvW4Eru3PqdQhoRzt2z9ik1hFsR8KAhdMkaAUjaGRAYCIdrbYGthiyG6y0L9BQD8n654AoC0uwqn-G-QrBnkYbRTvwLEB-swTbWYiyx1immRBqBf1F0PtH3iGpGs7IesVYtQOKJFYdx89Oz965SvKm0oOKUR-wCS8zM7hje2oLNQZ-yxHC9azyhv1P8sYcCmzEr4C0f8fNheEWfE1es-Nk6_wB9_hxZczsavcldFeTbGkRo48vaZHp3MxcxmRhuTI8dqRN8gIG-onyTC-j0BIgVj_yxDceTntf2UVp0ojfC2WtWbiu1yonL0tWDoryf03VLOkSCDx610hbyb_pZuUfL3EWKoI0mRU7YIg1f_9urwB2_JwQbJhVdL7fSmF3t4FE9_9BsfaJNKVjRRgamzL3Hsy3Z-6yrM82DLkfRRouWPUyJ9wqMYyV72OCo7L20f3e4ryJJE5WmprNFAmJ_7YGb-8WpY_zBd-A1FaRX0z2dV48GNQMOJJmkP9T21WKFkWqR3z6PRCNkYI8LqdkhQqu6z7DvXOEAcGDOfe7rvS9BGDYF5kmgnj3ldyqO68W1oI1yl9QNYptZeCSPsgc7VBxTuEYBXOskxCv0fbEfYbjCIaUIedRZDwM945Zwsa1kPP_y6viSI8K_J1xF9_WjehVbRpGgUZpYuYOIalrmGnBShdwypKy4Htzc_ytJE6qZXPAo8IyNF5CaO7zVaQNZ9T2tHAoN9hWgUMwQvyVygpTIjCZUl5HHvDGq1grz2bo19Db1nim0e3NrSvbRygHwRJ516_zVwO2k555j2S-oexJZTQqnBlkT-1oTNCMjdkyg1n-yCxZntXvK8-hU6stDqM5--KbL_rzV7TDSCjjLalJYt532pjwYOpMBSeiGc_NQOo8USdbSqvu9Ice8DeImCZ6phUhvWu6Jgz_3KBaH-5GdW1Ddhdlf20m-jpgmzHhrkk70HJ0mH_uh-CQI8QcVzTZrX-84P2gabebXvlXoNodOSg3hJDjafDKzxPS5C-4BfKMBULcdf6MVuk6PBTZB3a3uGt4JEtMCSoGJuZW8DjO6YGsHgck="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_caa0f5f0860e4dec83543892495aa93d",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_caa0f5f0860e4dec83543892495aa93d",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:14⟩\",\"open_question\":\"Do we get consent before recording calls in two-party consent states?\",\"domain\":null,\"to\":\"⟨id:2⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_caa0f5f0860e4dec83543892495aa93d"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_caa0f5f0860e4dec83543892495aa93d",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:14⟩\",\"open_question\":\"Do we get consent before recording calls in two-party consent states?\",\"domain\":null,\"to\":\"⟨id:2⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0bccd533af33e76e006b209541ec7887d2adf48bf82de82fde"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21188,
+     "noCache": 3,
+     "cacheRead": 18559,
+     "cacheWrite": 2626
+    },
+    "outputTokens": {
+     "total": 171,
+     "text": 125,
+     "reasoning": 46
+    },
+    "raw": {
+     "input_tokens": 21188,
+     "input_tokens_details": {
+      "cached_tokens": 18559,
+      "cache_write_tokens": 2626,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 2626,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 171,
+     "output_tokens_details": {
+      "reasoning_tokens": 46
+     },
+     "total_tokens": 21359
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bccd533af33e76e006b209540dc7887d288b8ef99046ceaf6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

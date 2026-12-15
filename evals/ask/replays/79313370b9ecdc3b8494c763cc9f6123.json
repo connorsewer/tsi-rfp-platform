@@ -1,0 +1,102 @@
+{
+ "key": "79313370b9ecdc3b8494c763cc9f6123",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_2jVfqxZh8OOBNNQVOmoUwXkE",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_2jVfqxZh8OOBNNQVOmoUwXkE",
+   "delta": "{\"path\":\"/content/⟨id:3⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_2jVfqxZh8OOBNNQVOmoUwXkE"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_2jVfqxZh8OOBNNQVOmoUwXkE",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/content/⟨id:3⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_07e212a614fea3a1006b209984102087d2bce8b58d5e6021b4"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_iXP6FuBAqV0JLiqvcmirU9sv",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_iXP6FuBAqV0JLiqvcmirU9sv",
+   "delta": "{\"query\":\"patient financial hardship payment plan client financial assistance policy\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_iXP6FuBAqV0JLiqvcmirU9sv"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_iXP6FuBAqV0JLiqvcmirU9sv",
+   "toolName": "library_search",
+   "input": "{\"query\":\"patient financial hardship payment plan client financial assistance policy\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_07e212a614fea3a1006b209984103487d291c5a44b2e16a631"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13361,
+     "noCache": 3,
+     "cacheRead": 10408,
+     "cacheWrite": 2950
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13361,
+     "input_tokens_details": {
+      "cache_write_tokens": 2950,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 2950
+      },
+      "cached_tokens": 10408
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13446
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07e212a614fea3a1006b20998215bc87d2aa8347a5bb97fa69",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

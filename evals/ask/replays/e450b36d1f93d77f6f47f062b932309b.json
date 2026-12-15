@@ -1,0 +1,77 @@
+{
+ "key": "e450b36d1f93d77f6f47f062b932309b",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_SzHWrCSHQl0FfkOIAHY5LUqu",
+   "toolName": "act_find"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_SzHWrCSHQl0FfkOIAHY5LUqu",
+   "delta": "{\"query\":\"take back gate sent to department Finance withdraw department send\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_SzHWrCSHQl0FfkOIAHY5LUqu"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_SzHWrCSHQl0FfkOIAHY5LUqu",
+   "toolName": "act_find",
+   "input": "{\"query\":\"take back gate sent to department Finance withdraw department send\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_09509018b5b7bc40006b2095df86d087d291a5668fc5e7b42e"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24762,
+     "noCache": 3,
+     "cacheRead": 24512,
+     "cacheWrite": 247
+    },
+    "outputTokens": {
+     "total": 27,
+     "text": 27,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24762,
+     "input_tokens_details": {
+      "cache_write_tokens": 247,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 247
+      },
+      "cached_tokens": 24512
+     },
+     "output_tokens": 27,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24789
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09509018b5b7bc40006b2095de38a487d2bb3b3a9426722bee",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

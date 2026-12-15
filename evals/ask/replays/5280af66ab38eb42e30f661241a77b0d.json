@@ -1,0 +1,88 @@
+{
+ "key": "5280af66ab38eb42e30f661241a77b0d",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    },
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_052f9d95a6b1cdf6006b2094a4b66887d2a057b5340ca99cc0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052f9d95a6b1cdf6006b2094a4b66887d2a057b5340ca99cc0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_052f9d95a6b1cdf6006b2094a4b66887d2a057b5340ca99cc0",
+   "delta": "The table shows all 20 questions. I kept it on your Insights under Mine. Undo this turn removes it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_052f9d95a6b1cdf6006b2094a4b66887d2a057b5340ca99cc0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052f9d95a6b1cdf6006b2094a4b66887d2a057b5340ca99cc0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27933,
+     "noCache": 3,
+     "cacheRead": 27743,
+     "cacheWrite": 187
+    },
+    "outputTokens": {
+     "total": 27,
+     "text": 27,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27933,
+     "input_tokens_details": {
+      "cache_write_tokens": 187,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 187
+      },
+      "cached_tokens": 27743
+     },
+     "output_tokens": 27,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27960
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_052f9d95a6b1cdf6006b2094a3392487d290eacc01ef1ecb75",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

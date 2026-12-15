@@ -1,0 +1,77 @@
+{
+ "key": "2992e5124f57bfff431963149cea5a4b",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a8695bf5424c086006b20953652e487d2aad8a1e178a387c4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a8695bf5424c086006b20953652e487d2aad8a1e178a387c4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a8695bf5424c086006b20953652e487d2aad8a1e178a387c4",
+   "delta": "Xena has no expert work waiting, so a new link is not needed now. Her Expert page shows one question completed in the last 30 days. [[/people/⟨id:13⟩/expert-page]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a8695bf5424c086006b20953652e487d2aad8a1e178a387c4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a8695bf5424c086006b20953652e487d2aad8a1e178a387c4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18095,
+     "noCache": 3,
+     "cacheRead": 17876,
+     "cacheWrite": 216
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18095,
+     "input_tokens_details": {
+      "cache_write_tokens": 216,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 216
+      },
+      "cached_tokens": 17876
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18162
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a8695bf5424c086006b2095356aa087d2876aea18202b4448",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

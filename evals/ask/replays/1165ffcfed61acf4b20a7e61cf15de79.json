@@ -1,0 +1,77 @@
+{
+ "key": "1165ffcfed61acf4b20a7e61cf15de79",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a26e02bd064cfb9006b209e2129c487d290d67394faaab03f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a26e02bd064cfb9006b209e2129c487d290d67394faaab03f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a26e02bd064cfb9006b209e2129c487d290d67394faaab03f",
+   "delta": "I changed the entry’s last sentence to your wording and saved version 2. [[/content/⟨id:1⟩]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a26e02bd064cfb9006b209e2129c487d290d67394faaab03f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a26e02bd064cfb9006b209e2129c487d290d67394faaab03f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10733,
+     "noCache": 3,
+     "cacheRead": 10478,
+     "cacheWrite": 252
+    },
+    "outputTokens": {
+     "total": 52,
+     "text": 52,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10733,
+     "input_tokens_details": {
+      "cache_write_tokens": 252,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 252
+      },
+      "cached_tokens": 10478
+     },
+     "output_tokens": 52,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10785
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a26e02bd064cfb9006b209e2040fc87d2bb2187680095a719",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

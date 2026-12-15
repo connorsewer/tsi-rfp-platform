@@ -1,0 +1,77 @@
+{
+ "key": "24b52cba698f07606569a64980e56a01",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08657e76292e7430006b2096ec75d087d2850c0aca898b9c63",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08657e76292e7430006b2096ec75d087d2850c0aca898b9c63",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08657e76292e7430006b2096ec75d087d2850c0aca898b9c63",
+   "delta": "Neil has no library entries due for recheck, so no recheck link was made or sent. [[/content]] His People record also has no email address, so email delivery is not available for him. [[/people]] You can check [Today](/today) again when an entry becomes due."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08657e76292e7430006b2096ec75d087d2850c0aca898b9c63",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08657e76292e7430006b2096ec75d087d2850c0aca898b9c63",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 35243,
+     "noCache": 3,
+     "cacheRead": 35021,
+     "cacheWrite": 219
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 35243,
+     "input_tokens_details": {
+      "cache_write_tokens": 219,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 219
+      },
+      "cached_tokens": 35021
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 35309
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08657e76292e7430006b2096eb3b2087d2912799a3b7c6180f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

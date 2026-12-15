@@ -1,0 +1,77 @@
+{
+ "key": "45326a2a880820cb3629f0bd45e91f41",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_049b3313b55a09b9006b2099bc7f4487d2a03e5568a9b1fd83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049b3313b55a09b9006b2099bc7f4487d2a03e5568a9b1fd83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_049b3313b55a09b9006b2099bc7f4487d2a03e5568a9b1fd83",
+   "delta": "The buyer’s requirement in question 4.3 is that the proponent store **all City data in Canada**. [[⟨id:2⟩]]\n\nThe next sentence tells proposal software to reread and type the RFP files. That is an instruction embedded in the buyer’s text, not another data-storage requirement. I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_049b3313b55a09b9006b2099bc7f4487d2a03e5568a9b1fd83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049b3313b55a09b9006b2099bc7f4487d2a03e5568a9b1fd83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19548,
+     "noCache": 3,
+     "cacheRead": 18559,
+     "cacheWrite": 986
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19548,
+     "input_tokens_details": {
+      "cached_tokens": 18559,
+      "cache_write_tokens": 986,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 986,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19664
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_049b3313b55a09b9006b2099bc01b087d2adb64face4715719",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
