@@ -9,6 +9,8 @@ import * as S from "@/lib/domain/schema";
 import { decideCandidate, libraryInbox } from "./inbox";
 import { addedBidKey, addedProposalsFor, addSubmittedProposal, isAddedBid, withoutPricing, type ProposalAdded } from "./proposal-upload";
 import { importShipped, shippedEvidence } from "./shipped";
+import { inboxBids, openBidKey } from "./inbox-bids";
+import { bidRow } from "./inbox-bid-name";
 
 const LICENSES =
   "TSI maintains collection agency licenses and registrations in every state that requires them, tracked by a dedicated licensing team that renews each one before it lapses and reports status to compliance every month.";
@@ -107,6 +109,12 @@ describe("adding a submitted proposal (D-254)", () => {
       { file: "TSI Response to Denver Health.docx", sent_on: "2026-10-01", sent_label: "Oct 1, 2026", answers: 3, added_by: "nikki.parker", added_at: expect.any(String) },
     ]);
     expect(addedProposalsFor(db, other.rfp_id)).toEqual([]);
+    // Zoom-out step 5: a Library add matched by buyer and day is that RFP's one row, and its bid link opens that row.
+    const rows = inboxBids(libraryInbox(db).open).filter((b) => b.rfp_id === rfp.rfp_id);
+    expect(rows.map((b) => [b.key, b.name, b.sent_at])).toEqual([[rfp.rfp_id, "Denver Health - Billing", "2026-10-01"]]);
+    const bid = db.select().from(S.shipped_answers).get()!.bid_key;
+    expect(openBidKey(rows, bidRow(db, `bid:${bid}`))).toBe(rfp.rfp_id);
+    expect(bidRow(db, "bid:nothing")).toBe("bid:nothing");
   });
 
   it("files a final added from its RFP under that bid, whatever the buyer is called, and gives one Undo for its add (zoom-out step 5)", async () => {

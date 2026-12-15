@@ -25,7 +25,7 @@ export const openBidKey = (bids: readonly InboxBid[], named: string | null): str
 
 export const SHIPPED_NAME = "Reworded in proposals TSI sent";
 
-/** An added proposal's row. Zoom-out step 5: one tied to an RFP (the final added from it) is that RFP's bid, so one RFP is one row. */
+/** Zoom-out step 5: an added proposal filed under an RFP (as final-pairs.ts reads it) is that RFP's row (`bidRow` for links). */
 export const addedBidRow = (bid: string, rfp_id: string | null) => rfp_id ?? `bid:${bid}`;
 
 const keyOf = (c: InboxCandidate) => (c.bid ? addedBidRow(c.bid, c.rfp_id) : c.source === "shipped_answer" ? "shipped" : (c.rfp_id ?? c.id));
@@ -35,7 +35,8 @@ export function inboxBids(candidates: readonly InboxCandidate[]): InboxBid[] {
   const by = new Map<string, InboxBid>();
   for (const c of candidates) {
     const key = keyOf(c);
-    const g = by.get(key) ?? { key, rfp_id: c.bid || c.source !== "shipped_answer" ? c.rfp_id : null, name: c.source === "shipped_answer" && !c.bid ? SHIPPED_NAME : c.rfp_name, sent_at: key.startsWith("bid:") ? c.at : null, latest: null, items: [] };
+    const g = by.get(key) ?? { key, rfp_id: c.bid || c.source !== "shipped_answer" ? c.rfp_id : null, name: c.source === "shipped_answer" && !c.bid ? SHIPPED_NAME : c.rfp_name, sent_at: null, latest: null, items: [] };
+    if (c.bid && !g.sent_at) g.sent_at = c.at;
     g.items.push(c);
     if (c.at && (!g.latest || c.at > g.latest)) g.latest = c.at;
     by.set(key, g);

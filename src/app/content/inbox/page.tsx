@@ -29,7 +29,7 @@ import { LibraryDownloadItems } from "@/components/library/library-downloads";
 import { SentBidsToAdd } from "@/components/library/sent-bids-to-add";
 import { knownBuyers, sentBidsToAdd } from "@/lib/library/sent-bids";
 import { inboxBids, openBidKey } from "@/lib/library/inbox-bids";
-import { bidName } from "@/lib/library/inbox-bid-name";
+import { bidName, bidRow } from "@/lib/library/inbox-bid-name";
 import { AddSubmittedProposal, AlsoWaiting, BidList, NameOpenBid } from "@/components/library/inbox-bids";
 
 export const metadata = { title: "From RFPs · Library · Signet" };
@@ -64,7 +64,7 @@ export default async function LibraryInboxPage({ searchParams }: PageProps<"/con
   const sent = sentBidsToAdd(db);
   const buyers = canWrite ? knownBuyers(db) : [];
   const bids = inboxBids(open);
-  const bidKey = openBidKey(bids, typeof asked === "string" ? asked : null);
+  const bidKey = openBidKey(bids, typeof asked === "string" ? bidRow(db, asked) : null);
   const picked = bids.find((b) => b.key === bidKey) ?? null;
   const rows = bids.map((b) => ({ key: b.key, name: b.name, sent_at: b.sent_at, count: b.items.length }));
   const lastRead = sweep?.report.contradictions ? { at: sweep.at, read: sweep.report.contradictions } : null;
