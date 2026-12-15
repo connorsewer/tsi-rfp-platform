@@ -49,6 +49,17 @@ export function BidList({ bids, open }: { bids: readonly BidRow[]; open: string 
   );
 }
 
+/**
+ * The page opened a bid it was not given (the newest): the address names it now, without a navigation (a redirect
+ * from the streamed page lands late), so a revalidate after its last answer is decided keeps it open for Undo.
+ */
+export function NameOpenBid({ bidKey }: { bidKey: string }) {
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("bid")) window.history.replaceState(null, "", bidHref(bidKey, false) + window.location.hash);
+  }, [bidKey]);
+  return null;
+}
+
 /** The open bid after its last answer was decided: it stays, named, so Undo puts the answers back here. */
 export function BidDone({ name, next }: { name: string | null; next: BidRow | null }) {
   return (
