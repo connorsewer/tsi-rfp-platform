@@ -10,6 +10,17 @@ import { findBreaks } from "./overflow";
 const RFP = `/rfps/${SGI}`;
 const bar = (page: Page) => page.getByRole("navigation", { name: "RFP", exact: true });
 
+// A press on More views just after Escape or a move can land while the last menu is still closing, and the menu then
+// never opens. Wait for it to close, then open it until it shows, so the test fails on a missing view, never on timing.
+async function moreViews(page: Page) {
+  const menu = page.getByRole("menu");
+  await expect(async () => {
+    await expect(menu).toBeHidden();
+    await page.getByRole("button", { name: "More views" }).click();
+    await expect(menu).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
+}
+
 async function backToFull(page: Page) {
   if (await bar(page).isVisible()) {
     await page.getByRole("button", { name: /^Use Full/ }).click();
@@ -41,27 +52,27 @@ test("Lite shows four tabs over the same pages, and Full comes back on the same 
     // Submit holds Final QA and Debrief, so nothing in Full is out of reach.
     await bar(page).getByRole("link", { name: "Submit" }).click();
     // Every other view is in More views, grouped by tab, two presses from any page.
-    await page.getByRole("button", { name: "More views" }).click();
+    await moreViews(page);
     await expect(page.getByRole("menuitem", { name: "Facts registry" })).toBeVisible();
     await page.getByRole("menuitem", { name: "Checklist" }).click();
     await expect(page).toHaveURL(/\/submission$/);
     await expect(bar(page).getByRole("link", { name: "Submit" })).toHaveAttribute("aria-current", "page");
     // Every view in More views opens in Lite, two presses from here, and is then marked as the place you are.
-    await page.getByRole("button", { name: "More views" }).click();
+    await moreViews(page);
     await expect(page.getByRole("menuitem", { name: /^Debrief/ })).toBeAttached();
     const names = await page.getByRole("menuitem").allTextContents();
     await page.keyboard.press("Escape");
     expect(names.length).toBeGreaterThanOrEqual(15);
     for (const raw of names) {
       const name = raw.replace("You are here", "").trim();
-      await page.getByRole("button", { name: "More views" }).click();
+      await moreViews(page);
       await page.getByRole("menuitem", { name: new RegExp(`^${name}`) }).click();
       await expect(bar(page)).toBeVisible();
-      await page.getByRole("button", { name: "More views" }).click();
+      await moreViews(page);
       await expect(page.getByRole("menuitem", { name: new RegExp(`^${name}`) })).toHaveAttribute("aria-current", "page");
       await page.keyboard.press("Escape");
     }
-    await page.getByRole("button", { name: "More views" }).click();
+    await moreViews(page);
     await page.getByRole("menuitem", { name: /^Checklist/ }).click();
     // At a computer width a long status ("Drafting 209 answers, 21 done") beside the bar never scrolls a tab out of sight: the status moves to
     // its own line first. The fixture runs no job, so this builds the status row by hand: it proves the bar's layout, not the live status.
