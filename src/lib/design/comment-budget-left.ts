@@ -39,7 +39,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/help": 26,
   "components/insights": 178,
   "components/intake": 86,
-  "components/library": 690, // D-627: the From RFPs bid list; D-626: Read again in the dialog
+  "components/library": 691, // D-627: the From RFPs bid list; D-626: Read again in the dialog; zoom-out step 5: the final the team submitted
   "components/matrix": 32,
   "components/package": 167,
   "components/people": 103,
@@ -49,7 +49,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/review-link": 129,
   "components/rfp": 521,
   "components/shell": 611,
-  "components/submission": 86,
+  "components/submission": 90, // zoom-out step 5: the final the team submitted
   "components/today": 228,
   "components/tsi": 800,
   "components/ui": 199,
@@ -60,7 +60,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "instrumentation.ts": 42,
   "lib": 11,
   "lib/actions": 886,
-  "lib/activity": 83,
+  "lib/activity": 84, // zoom-out step 5: the final the team submitted
   "lib/agent": 549,
   "lib/ai-gateway": 1031, // D-615: notes on the new invariant
   "lib/ask": 2279,
@@ -82,7 +82,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/evals": 566,
   "lib/evidence": 80,
   "lib/exhibits": 274,
-  "lib/export": 2005, // D-615: notes on the new invariant
+  "lib/export": 2006, // D-615: notes on the new invariant; zoom-out step 5: the final the team submitted
   "lib/extract": 2841,
   "lib/facts": 740,
   "lib/feedback": 42,
@@ -95,9 +95,9 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/insights": 277,
   "lib/intake": 428,
   "lib/keys": 45,
-  "lib/library": 2750, // D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads
+  "lib/library": 2795, // D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent)
   "lib/log": 129,
-  "lib/measures": 58,
+  "lib/measures": 62, // zoom-out step 5: one pairing for finals
   "lib/media": 60,
   "lib/outcomes": 220,
   "lib/people": 349, // D-614: notes on the new invariant
@@ -114,7 +114,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/shell": 846,
   "lib/text": 313,
   "lib/time": 109,
-  "lib/today": 345,
+  "lib/today": 350, // zoom-out step 5: the final the team submitted
   "lib/tour": 161,
   "lib/tsi": 35,
   "lib/walk": 24,

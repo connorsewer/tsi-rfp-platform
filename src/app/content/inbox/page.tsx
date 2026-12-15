@@ -27,7 +27,7 @@ import { seesWriterEdits } from "@/lib/shell/who-can";
 import { WhoCan } from "@/components/shell/who-can";
 import { LibraryDownloadItems } from "@/components/library/library-downloads";
 import { SentBidsToAdd } from "@/components/library/sent-bids-to-add";
-import { knownBuyers, LIBRARY_SEEDED_ON, sentBidsToAdd } from "@/lib/library/sent-bids";
+import { knownBuyers, sentBidsToAdd } from "@/lib/library/sent-bids";
 import { bidHref, inboxBids } from "@/lib/library/inbox-bids";
 import { bidName } from "@/lib/library/inbox-bid-name";
 import { AddSubmittedProposal, AlsoWaiting, BidList } from "@/components/library/inbox-bids";
@@ -103,7 +103,7 @@ export default async function LibraryInboxPage({ searchParams }: PageProps<"/con
             .join(" · ") || undefined
         }
       />
-      <SentBidsToAdd bids={sent} since={LIBRARY_SEEDED_ON} acts={canWrite ? { add: addProposal, skip: skipSentBid } : null} buyers={buyers} />
+      <SentBidsToAdd bids={sent} acts={canWrite ? { add: addProposal, skip: skipSentBid } : null} buyers={buyers} />
       {waiting && !canWrite ? (
         <WhoCan action="app/content/actions.ts decideInboxCandidate" act="add these answers to the library, update entries with them or dismiss them" />
       ) : waiting || batches.length || bidKey ? (

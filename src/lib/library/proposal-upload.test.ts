@@ -61,7 +61,7 @@ function library() {
 const NOW = new Date("2026-10-19T17:00:00Z");
 const store = fs.mkdtempSync(path.join(os.tmpdir(), "proposals-"));
 afterAll(() => fs.rmSync(store, { recursive: true, force: true }));
-const add = async (db: Db, buffer: Buffer, extra: { buyer?: string; sent_on?: string | null; file_name?: string } = {}) =>
+const add = async (db: Db, buffer: Buffer, extra: { buyer?: string; sent_on?: string | null; file_name?: string; rfp_id?: string } = {}) =>
   // The AI reader is off in these tests, so every add is read at once.
   addSubmittedProposal(db, { file_name: "TSI Response to Denver Health.docx", buffer, buyer: "Denver Health", sent_on: "2026-10-01", actor_id: "nikki.parker", storeDir: store, ...extra }, NOW) as Promise<ProposalAdded | { ok: false; message: string }>;
 
@@ -107,6 +107,17 @@ describe("adding a submitted proposal (D-254)", () => {
       { file: "TSI Response to Denver Health.docx", sent_on: "2026-10-01", sent_label: "Oct 1, 2026", answers: 3, added_by: "nikki.parker", added_at: expect.any(String) },
     ]);
     expect(addedProposalsFor(db, other.rfp_id)).toEqual([]);
+  });
+
+  it("files a final added from its RFP under that bid, whatever the buyer is called, and gives one Undo for its add (zoom-out step 5)", async () => {
+    const { db } = library();
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Denver Health - Billing", issuer_name: "Denver Health and Hospital Authority", lifecycle_state: "submitted", submission_deadline: "2026-10-01T16:00:00.000Z" }).returning().get();
+    const r = await add(db, await proposal(RESPONSE), { buyer: "", sent_on: null, rfp_id: rfp.rfp_id });
+    if (!r.ok) throw new Error(r.message);
+    expect(r.message).toContain("None of the 3 answers changed in Word. 3 could not be matched with what you submitted. They are in From RFPs as new.");
+    expect(r.batch_id).toMatch(/^bulk-/);
+    const rows = db.select().from(S.shipped_answers).all();
+    expect(rows.every((x) => x.rfp_id === rfp.rfp_id && x.bid_key === addedBidKey("Denver Health and Hospital Authority", "2026-10-01"))).toBe(true);
   });
 
   it("adds nothing when the same file is added again, under any buyer or day", async () => {

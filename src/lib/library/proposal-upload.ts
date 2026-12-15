@@ -18,6 +18,7 @@ import { dayInZone, teamZone } from "@/lib/time/zone";
 import { aiReaderFor } from "./ai-reader-switch";
 import { approvedSentLines, approveSentProposal, approvingOnUploadIsOn, type ApprovedSentReport } from "./approved-sent";
 import { liveReceipts } from "@/lib/export/receipts";
+import { offerFinal } from "./final-pairs";
 import { importShipped, matchBid, type ShippedImportReport, type ShippedPiece } from "./shipped";
 import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MB } from "./upload-types";
 
@@ -30,16 +31,9 @@ import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MB } from "./upload-types";
  * like, wait in From RFPs for a person (the Inbox, D-028). Nothing here changes an entry.
  */
 
-/**
- * Bids added from the app are filed under this folder name, which no download has, so the Inbox can
- * offer their new answers without offering every unmatched piece of the past-year import.
- */
-export const ADDED_BID_PREFIX = "Added in Signet/";
+import { ADDED_BID_PREFIX, addedBidKey } from "./added-bid";
 
-export const isAddedBid = (bid_key: string): boolean => bid_key.startsWith(ADDED_BID_PREFIX);
-
-/** One bid per buyer and day, so its response and its executive summary count as one bid, and adding a file again finds its pieces. */
-export const addedBidKey = (buyer: string, sent_on: string) => `${ADDED_BID_PREFIX}${buyer.trim().replace(/\s+/g, " ")} ${sent_on}`;
+export { ADDED_BID_PREFIX, addedBidKey, isAddedBid } from "./added-bid";
 
 /** Price figures stay with the bid and out of the Library and every model's context (standard.md, step 3). */
 const PRICING = /\bpric(?:e|es|ing)\b|\bfee schedule\b|\bcost proposal\b|\brate sheet\b/i;
@@ -242,6 +236,8 @@ export interface ProposalAdded {
   approved?: ApprovedSentReport;
   /** D-380: the result as a short list under `message`. */
   lines?: string[];
+  /** Zoom-out step 5: the batch a final's Undo takes back (`offerFinal`). */
+  batch_id?: string | null;
 }
 
 /** D-552: the file is kept and the AI reader reads it in the background; its answers arrive in From RFPs. */
@@ -382,6 +378,11 @@ export function importRead(
     },
   });
   const found = foundLine(read);
+  // Zoom-out step 5: a final added from its RFP says what changed in Word, with one Undo for the answers it offered.
+  if (facts.pinned && !i.read_again && !i.approved_before_sent) {
+    const final = offerFinal(db, { rfp_id: facts.rfp!.rfp_id, bid_key: facts.bid_key, file: i.file_name, actor_id: i.actor_id, via: i.via });
+    return { ok: true, message: `${found} ${final.line}`, found, bid_key: facts.bid_key, report, batch_id: final.batch_id };
+  }
   // One line: what the reader found, then what the library made of it.
   if (!i.approved_before_sent) return { ok: true, message: `${found} ${proposalLine(facts, report)}`, found, bid_key: facts.bid_key, report };
   // Only this file's pieces: an earlier file sent to the same buyer on the same day keeps its own state.

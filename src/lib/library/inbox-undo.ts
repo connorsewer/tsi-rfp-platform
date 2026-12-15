@@ -17,7 +17,7 @@ import type { FromRfps } from "./edit";
  * longer counts as decided (`undoneDecisionIds`), so its answer is offered again.
  */
 
-type Meta = { from_rfps?: unknown; shipped_before?: FromRfps["shipped_before"] | null; title?: unknown; candidate?: unknown };
+type Meta = { why?: unknown; from_rfps?: unknown; shipped_before?: FromRfps["shipped_before"] | null; title?: unknown; candidate?: unknown };
 const meta = (e: WorkflowEventRow) => (e.metadata ?? {}) as Meta;
 const stays = (why: string): Reversal => ({ ok: false, why });
 
@@ -38,6 +38,21 @@ export function undoneDecisionIds(db: Pick<Db, "select">): Set<string> {
     .where(and(inArray(workflow_events.event_type, [...REVERSING]), sql`json_extract(${workflow_events.metadata}, '$.reverses') is not null`))
     .all();
   return new Set(rows.map((x) => x.r));
+}
+
+/**
+ * Per candidate, the event that hid it as the reader's (`content.candidate_replaced`: a read again, or the Undo of an
+ * add), while no Undo or later read took that back. A hidden piece of a final is as if the final never had it.
+ */
+export function readerHidden(db: Pick<Db, "select">, candidates: readonly string[]): Map<string, string> {
+  if (!candidates.length) return new Map();
+  const undone = undoneDecisionIds(db);
+  const rows = db
+    .select({ id: workflow_events.event_id, c: sql<string>`json_extract(${workflow_events.metadata}, '$.candidate')` })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "content.candidate_replaced"), inArray(sql<string>`json_extract(${workflow_events.metadata}, '$.candidate')`, [...candidates])))
+    .all();
+  return new Map(rows.filter((r) => !undone.has(r.id)).map((r) => [r.c, r.id]));
 }
 
 /** Whether a reversing event already names this decision, so a second way back (the page's, then Ask's) does nothing twice. */
@@ -106,8 +121,11 @@ const unadd: Reverser = (db, e, by) => {
 };
 unadd.takes = fromRfps;
 
+/** Zoom-out step 5: why an answer of a final added from its RFP was offered, so its Undo says so. */
+export const FINAL_ADDED = "final_added";
+
 /**
- * D-626. An answer a read again offered leaves From RFPs while nobody has decided it, so the read reads as never
+ * D-626. An answer a read again (or a final's add, `FINAL_ADDED`) offered leaves From RFPs while nobody has decided it, so the read reads as never
  * made. It is hidden as the reader's, never as a person's rejection (`read_again_undone`).
  */
 const withdrawOffer: Reverser = (db, e, by) => {
@@ -119,10 +137,10 @@ const withdrawOffer: Reverser = (db, e, by) => {
   if (decidedBy(db, candidate, ["content.candidate_replaced"])) return { ok: true };
   appendEvent(db, by.principal, {
     event_type: "content.candidate_replaced",
-    reason: by.reason ?? "Undo took back reading the proposal again.",
+    reason: by.reason ?? (meta(e).why === FINAL_ADDED ? "Undo took back adding the final." : "Undo took back reading the proposal again."),
     related_object_type: e.related_object_type,
     related_object_id: e.related_object_id,
-    metadata: { ...reverses(e, by), candidate, why: "read_again_undone", rfp_id: (e.metadata as { rfp_id?: unknown } | null)?.rfp_id ?? null },
+    metadata: { ...reverses(e, by), candidate, why: "read_again_undone", ...(meta(e).why === FINAL_ADDED && { final: true }), rfp_id: (e.metadata as { rfp_id?: unknown } | null)?.rfp_id ?? null },
   });
   return { ok: true };
 };

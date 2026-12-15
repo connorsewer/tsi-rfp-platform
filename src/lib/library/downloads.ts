@@ -142,10 +142,10 @@ function inbox(db: Db, _query: DownloadQuery, now: Date): ExportTable {
   for (const p of editProposals(db, now).proposals)
     rows.push({ question: p.title, kind: "Repeated edit", text: p.to, entry_text: p.from, from: p.examples.map((x) => x.rfp_name).join("; "), by: p.by.join("; "), at: dayOf(p.last_edit_at), entry: p.title, id: p.id });
   for (const c of libraryInbox(db).open)
-    rows.push({ question: c.question, kind: c.kind === "revise" ? "Update to an entry" : "New answer", text: c.text, entry_text: c.match?.body ?? "", from: `${SOURCE_WORDS[c.source]}: ${c.rfp_name}`, by: c.by ?? "", at: dayOf(c.at), entry: c.match?.title ?? "", id: c.id });
+    rows.push({ question: c.question, kind: c.kind === "revise" ? "Update to an entry" : "New answer", text: c.text, entry_text: c.match?.body ?? "", from: `${c.changed_in_word ? "Changed in Word" : SOURCE_WORDS[c.source]}: ${c.rfp_name}`, by: c.by ?? "", at: dayOf(c.at), entry: c.match?.title ?? "", id: c.id });
   // D-566: a sent bid the Library does not have yet waits for its proposal to be added.
   for (const b of sentBidsToAdd(db))
-    rows.push({ question: b.rfp_name, kind: b.maybe ? "Sent bid, maybe added" : "Sent bid to add", text: "", entry_text: "", from: b.maybe ? `${b.buyer}. Maybe the proposal added for ${b.maybe.buyer} on ${b.maybe.sent_on}` : b.buyer, by: b.lead ?? "", at: b.sent_on, entry: "", id: b.rfp_id });
+    rows.push({ question: b.rfp_name, kind: b.maybe ? "Sent bid, maybe added" : b.signet ? "Sent bid, final to add" : "Sent bid to add", text: "", entry_text: "", from: b.maybe ? `${b.buyer}. Maybe the proposal added for ${b.maybe.buyer} on ${b.maybe.sent_on}` : b.buyer, by: b.lead ?? "", at: b.sent_on, entry: "", id: b.rfp_id });
   const columns: TableColumn[] = [
     { key: "question", label: "Question" },
     { key: "kind", label: "Kind" },

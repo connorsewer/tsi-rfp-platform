@@ -50,7 +50,9 @@ import { documentsToRenew, EXPIRING_DAYS } from "@/lib/library/artifact-match";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { rechecksDue } from "@/lib/library/review-cadence";
 import { sourceChanges } from "@/lib/library/source-changes";
+import { rfpsWithFinal } from "@/lib/library/final-pairs";
 import { inboxCount } from "@/lib/library/inbox";
+import { skippedBids } from "@/lib/library/sent-bids";
 import { sentBefore } from "@/lib/library/sent-before";
 import { VERDICT_WORDS, verdictsToConfirm } from "@/lib/library/expert-verdicts";
 import { policy } from "@/config/policy";
@@ -101,7 +103,7 @@ import { rowNamer, rowNamesFor } from "@/lib/extract/row-name";
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_section", "review_answers",
   "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "open_line", "addendum_review", "send_buyer_questions", "pre_bid_meeting", "buyer_answers_posted", "classify_intake", "routed_intake", "start_final_qa",
-  "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
+  "sign_off_final_qa", "authorize_submission", "record_receipt", "add_final", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
   "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered", "remind_expert",
   "remind_department", "waiting_department", "record_outcome",
 ] as const;
@@ -432,6 +434,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
 
 
   const crm = crmSays(db, rfps);
+  // Zoom-out step 5: the finals already in, and the bids whose final someone skipped, read once for all of them.
+  const finals = { in: rfpsWithFinal(db, rfpIds), skipped: skippedBids(db) };
   // D-481 step 3: open work for the RFPs whose pages list it, read once for all of them.
   const openFor = openWorkMany(db, rfps.filter((r) => listsOpenWork(r.lifecycle_state)).map((r) => r.rfp_id), { viewer: new Set(viewer.ids), now, held });
   const lineNameMap = openFor.size ? lineNames(db) : new Map<string, string>();
@@ -449,6 +453,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     if (AWAITING_STATES.has(rfp.lifecycle_state)) {
       const receipt = receiptAct(db, rfp, base, short, root);
       if (receipt) drafts.push(receipt);
+      const final = finalAct(db, rfp, base, short, root, finals);
+      if (final) drafts.push(final);
       if (said && (said.word === "won" || said.word === "lost")) drafts.push(crmOutcomeAct(rfp, base, short, root, said));
       continue;
     }
@@ -1179,6 +1185,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     }
     const receipt = receiptAct(db, rfp, base, short, root);
     if (receipt) drafts.push(receipt);
+    const final = finalAct(db, rfp, base, short, root, finals);
+    if (final) drafts.push(final);
 
     // approve_dispatch, waiting_sme
     const questions = db.select().from(sme_questions).where(eq(sme_questions.rfp_id, rfp.rfp_id)).all();
@@ -1873,6 +1881,30 @@ function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { 
     stage: "Submit › Checklist",
     formKind: "stage_form",
     priority: "authorization",
+  };
+}
+
+/**
+ * add_final (zoom-out step 5): the receipt is on the record and the final the team submitted is not, so the Library
+ * would learn only the words in Signet, not the last edits made in Word. It leaves when the final is added or skipped.
+ */
+function finalAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string, finals: { in: Set<string>; skipped: Set<string> }): Draft | null {
+  if (finals.in.has(rfp.rfp_id) || finals.skipped.has(rfp.rfp_id)) return null;
+  const receipt = latestLiveReceipt(db, rfp.rfp_id);
+  if (!receipt) return null;
+  return {
+    ...base,
+    id: `add_final:${rfp.rfp_id}`,
+    kind: "add_final",
+    title: `Add the final you submitted for ${short}`,
+    objectLabel: `${short} · receipt recorded, no final yet`,
+    dueAt: null,
+    dueLabel: null,
+    evidenceSummary: `${short} was submitted ${shortDate(receipt.submitted_at)}. Add the file that went out, so the Library learns what changed in Word. Skip it if it does not belong in the Library.`,
+    href: `${root}/submission#s-final`,
+    stage: "Submit › Checklist",
+    formKind: "stage_form",
+    priority: "informational",
   };
 }
 

@@ -1,10 +1,14 @@
+import { randomUUID } from "node:crypto";
 import { and, eq, inArray, like } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { recordEvent } from "@/lib/domain/events";
 import { requirements, response_items, shipped_answers } from "@/lib/domain/schema";
+import { count } from "@/lib/format/count";
 import { withoutFigures } from "@/lib/exhibits/figures";
 import { stripMarkers } from "@/lib/export/word-tags";
 import { pairByQuestion } from "@/lib/measures/measures";
-import { ADDED_BID_PREFIX } from "./proposal-upload";
+import { ADDED_BID_PREFIX } from "./added-bid";
+import { FINAL_ADDED, readerHidden } from "./inbox-undo";
 import { sentVersions } from "./sent-answers";
 import { repeatsWording } from "./shipped";
 
@@ -40,7 +44,10 @@ function finalPieces(db: Db, rfp_ids: readonly string[]) {
     .where(and(inArray(shipped_answers.rfp_id, [...rfp_ids]), like(shipped_answers.bid_key, `${ADDED_BID_PREFIX}%`)))
     .orderBy(shipped_answers.ordinal)
     .all();
+  // A piece the Undo of its add (or a read again) hid is as if the final never had it.
+  const hidden = readerHidden(db, rows.map((r) => `shipped_answer:${r.id}`));
   for (const r of rows) {
+    if (hidden.has(`shipped_answer:${r.id}`)) continue;
     const list = out.get(r.rfp_id!) ?? [];
     list.push({ id: r.id, question: r.question || r.section, answer: r.answer });
     out.set(r.rfp_id!, list);
@@ -48,17 +55,23 @@ function finalPieces(db: Db, rfp_ids: readonly string[]) {
   return out;
 }
 
+/** Every RFP an added proposal was filed under. */
+const addedRfpIds = (db: Db) =>
+  db
+    .selectDistinct({ rfp_id: shipped_answers.rfp_id })
+    .from(shipped_answers)
+    .where(like(shipped_answers.bid_key, `${ADDED_BID_PREFIX}%`))
+    .all()
+    .flatMap((r) => (r.rfp_id ? [r.rfp_id] : []));
+
+/** The RFPs whose final is in: a proposal was added for the bid, and no Undo took its add back. */
+export function rfpsWithFinal(db: Db, rfp_ids?: readonly string[]): Set<string> {
+  return new Set(finalPieces(db, rfp_ids ?? addedRfpIds(db)).keys());
+}
+
 /** Each RFP with a final added: its final's pieces paired with the versions the bid sent. RFPs with no final are left out. */
 export function finalPairs(db: Db, rfp_ids?: readonly string[]): Map<string, FinalPairs> {
-  const ids =
-    rfp_ids ??
-    db
-      .selectDistinct({ rfp_id: shipped_answers.rfp_id })
-      .from(shipped_answers)
-      .where(like(shipped_answers.bid_key, `${ADDED_BID_PREFIX}%`))
-      .all()
-      .flatMap((r) => (r.rfp_id ? [r.rfp_id] : []));
-  const finals = finalPieces(db, ids);
+  const finals = finalPieces(db, rfp_ids ?? addedRfpIds(db));
   const out = new Map<string, FinalPairs>();
   if (!finals.size) return out;
   const sent = sentVersions(db, [...finals.keys()]);
@@ -106,4 +119,48 @@ export function finalOverrides(db: Db): { replaced: Set<string>; repeats: Set<st
     }
   }
   return { replaced, repeats, changed };
+}
+
+export interface FinalOffered {
+  /** The batch the add's Undo takes back (the D-626 reverser); null when the file had no answers. */
+  batch_id: string | null;
+  /** "32 of 60 answers changed in Word. They are in From RFPs." */
+  line: string;
+}
+
+/**
+ * Zoom-out step 5. After a final added from its RFP is imported, every answer of it is recorded under one batch
+ * (`content.candidate_offered`, why `final_added`), so one Undo hides the ones nobody decided: the final then reads as
+ * never added (`finalPairs` and `rfpsWithFinal` leave out a hidden piece) and the bid's sent versions come back.
+ * The line says what changed in Word.
+ */
+export function offerFinal(db: Db, i: { rfp_id: string; bid_key: string; file: string; actor_id: string; via: "ask" | null }): FinalOffered {
+  const mine = db
+    .select({ id: shipped_answers.shipped_answer_id })
+    .from(shipped_answers)
+    .where(and(eq(shipped_answers.bid_key, i.bid_key), eq(shipped_answers.source_file, i.file)))
+    .all();
+  const pairs = finalPairs(db, [i.rfp_id]).get(i.rfp_id) ?? { pairs: [], unpaired: [] };
+  const ids = new Set(mine.map((m) => m.id));
+  const changed = new Set(pairs.pairs.filter((p) => p.changed && ids.has(p.shipped_answer_id)).map((p) => p.shipped_answer_id));
+  const unpaired = pairs.unpaired.filter((id) => ids.has(id));
+  const batch_id = mine.length ? `bulk-${randomUUID()}` : null;
+  for (const m of mine)
+    recordEvent(db, {
+      correlation_id: batch_id!,
+      rfp_id: null,
+      event_type: "content.candidate_offered",
+      actor_type: "user",
+      actor_id: i.actor_id,
+      related_object_type: "shipped_answer",
+      related_object_id: m.id,
+      metadata: { candidate: `shipped_answer:${m.id}`, rfp_id: i.rfp_id, bid_key: i.bid_key, file: i.file, from_rfps: batch_id, why: FINAL_ADDED, ...(i.via ? { via: i.via } : {}) },
+    });
+  return { batch_id, line: finalLine(mine.length, changed.size, unpaired.length) };
+}
+
+/** What a final's add found, in plain words: how many answers changed in Word, and how many matched nothing that was sent. */
+export function finalLine(total: number, changed: number, unpaired: number): string {
+  const head = changed ? `${changed} of ${count(total, "answer")} changed in Word. They are in From RFPs.` : `None of the ${count(total, "answer")} changed in Word.`;
+  return unpaired ? `${head} ${unpaired} could not be matched with what you submitted. They are in From RFPs as new.` : head;
 }
