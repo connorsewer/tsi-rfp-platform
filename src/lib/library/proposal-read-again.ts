@@ -136,6 +136,8 @@ export async function applyReadAgain(
   const fresh = new Set(i.read.pieces.map(hashOf));
   const tally = { offered: 0, replaced: 0, kept: 0 };
   try {
+    // Immediate: the write lock is taken before the first read, so a write the live site commits meanwhile is waited
+    // for (busy_timeout), never a stale snapshot that fails with "database is locked" (SQLITE_BUSY_SNAPSHOT).
     db.transaction((tx) => {
       const t = txDb(tx);
       const before = new Map(
@@ -202,7 +204,7 @@ export async function applyReadAgain(
           });
         on(r, "content.candidate_offered", "read_again", null);
       }
-    });
+    }, { behavior: "immediate" });
   } catch (err) {
     if (err instanceof DryRun) return { ok: true, read_again: true, batch_id: "dry-run", message: readAgainLine(added, { ...tally, batch_id: "dry-run" }), bid_key: added.bid_key, ...tally };
     if (!(err instanceof NothingChanged)) throw err;
@@ -338,8 +340,21 @@ export async function readAgainSince(db: Db, since: string, opts: { apply: boole
       rows.push({ ...row, skipped: read.error });
       continue;
     }
-    const r = await applyReadAgain(db, { added, read, checksum, actor_id: opts.actor_id, via: null, dry: !opts.apply });
+    const r = await whenFree(() => applyReadAgain(db, { added, read, checksum, actor_id: opts.actor_id, via: null, dry: !opts.apply }));
     rows.push({ ...row, line: r.message, batch_id: opts.apply ? r.batch_id : null });
   }
   return rows;
+}
+
+/** The script runs beside the live site: a write that holds the file past busy_timeout is waited out, a few times. */
+async function whenFree<T>(run: () => Promise<T>, tries = 4): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await run();
+    } catch (err) {
+      const busy = (err as { code?: unknown }).code;
+      if (i >= tries || (busy !== "SQLITE_BUSY" && busy !== "SQLITE_BUSY_SNAPSHOT")) throw err;
+      await new Promise((ok) => setTimeout(ok, 2000 * i));
+    }
+  }
 }
