@@ -39,7 +39,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/help": 26,
   "components/insights": 178,
   "components/intake": 86,
-  "components/library": 695, // D-627: the From RFPs bid list; D-626: Read again in the dialog; zoom-out step 5: the final the team submitted
+  "components/library": 697, // D-627: the From RFPs bid list; D-626: Read again in the dialog; zoom-out step 5: the final the team submitted
   "components/matrix": 32,
   "components/package": 167,
   "components/people": 103,
@@ -49,7 +49,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/review-link": 129,
   "components/rfp": 521,
   "components/shell": 611,
-  "components/submission": 90, // zoom-out step 5: the final the team submitted
+  "components/submission": 91, // zoom-out step 5: the final the team submitted
   "components/today": 228,
   "components/tsi": 800,
   "components/ui": 199,
