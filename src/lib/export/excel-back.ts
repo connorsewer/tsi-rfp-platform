@@ -208,7 +208,7 @@ export async function readExcelCopy(db: Db, input: ExcelBackInput): Promise<Exce
   return { ok: true, copy, read, checksum };
 }
 
-const countsOf = (e: ExcelBackSummary) => ({ cleared: e.cleared, not_text: e.not_text, unmatched: e.unmatched, outside: e.outside, short_disagrees: e.short_disagrees, comments: e.comments, brought_before: e.brought_before ?? 0 });
+const countsOf = (e: ExcelBackSummary) => ({ cleared: e.cleared, not_text: e.not_text, unmatched: e.unmatched, outside: e.outside, short_disagrees: e.short_disagrees, comments: e.comments, brought_before: e.brought_before ?? 0, ...(e.too_different ? { too_different: true } : {}) });
 
 /** Whether a final file Signet made for the buyer carried this name. */
 function finalFillNamed(db: Db, rfp_id: string, file_name: string): boolean {

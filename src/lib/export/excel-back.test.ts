@@ -197,6 +197,8 @@ describe("bringing an Excel working copy back", () => {
     expect(r).toMatchObject({ changed: 4, excel: { too_different: true } });
     expect(excelCopyOutcome(rfp_id, r).message).toBe(`${TOO_DIFFERENT} 4 answers found: 4 changed.`);
     expect(changesOf(db)).toHaveLength(4);
+    const uploaded = db.select().from(workflow_events).where(eq(workflow_events.event_type, "document_import.uploaded")).get();
+    expect(uploaded?.metadata).toMatchObject({ too_different: true });
   });
 
   it("lists, and does not propose, a cleared answer, a number, a formula and typing outside the answers", async () => {
