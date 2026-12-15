@@ -58,6 +58,8 @@ export const STAGES: Stage[] = [
     about: "Write every answer from the library and shape the branded proposal",
     sub: [
       { path: "drafting", label: "Answers", lite: "draft" },
+      // Step 2 (D-619): approving is part of writing, as on Lite; its own view keeps Draft lit on a filter change.
+      { path: "review/approve", label: "To approve", lite: "draft" },
       // Writer view W1: the whole proposal as one page in the buyer's reading order.
       { path: "drafting/document", label: "Document", lite: "draft" },
       { path: "drafting/library", label: "Library used", lite: "draft" },
@@ -71,10 +73,8 @@ export const STAGES: Stage[] = [
   {
     key: "review",
     label: "Review",
-    about: "Approve answers, get experts' confirmations, and sign off final QA",
+    about: "Get experts' confirmations and sign off final QA",
     sub: [
-      // Its own view of the answers waiting for approval, so a filter change keeps Review lit.
-      { path: "review/approve", label: "To approve", lite: "draft" },
       // One row for Review.
       { path: "review", label: "Expert questions", lite: "signoff" },
       { path: "review?view=packets", label: "Reviewer packets", lite: "signoff" },
@@ -102,11 +102,17 @@ export function shownStages(team: boolean): Stage[] {
   return STAGES.map((s) => ({ ...s, sub: s.sub.filter((v) => !isTeamView(v.path)) })).filter((s) => s.sub.length > 0);
 }
 
-/** Where the RFP's stage sits among the stages shown: a hidden stage reads as the next one shown, or the last. */
+/** Where a hidden stage's RFP reads as being: its work moved to Draft (Plan, approving) or to Submit (the outcome). */
+const FOLD: Partial<Record<StageKey, StageKey>> = { plan: "draft", review: "draft", debrief: "submit" };
+
+/** Where the RFP's stage sits among the stages shown: its fold target, else the nearest earlier shown stage. */
 export function shownStageIndex(stages: Stage[], key: StageKey): number {
-  const at = indexOf(key);
-  const next = stages.findIndex((s) => indexOf(s.key) >= at);
-  return next >= 0 ? next : stages.length - 1;
+  const at = (k: StageKey) => stages.findIndex((s) => s.key === k);
+  if (at(key) >= 0) return at(key);
+  const fold = FOLD[key];
+  if (fold && at(fold) >= 0) return at(fold);
+  const earlier = stages.findLastIndex((s) => indexOf(s.key) < indexOf(key));
+  return Math.max(earlier, 0);
 }
 
 /** D-619. The stage an RFP reads as in words, by the same rule as the bar's dot. Rules use `stageOfState`. */
@@ -178,7 +184,7 @@ export const LITE_TABS: LiteTab[] = [
   { key: "start", label: "Start", path: START_PATH },
   { key: "draft", label: "Draft", path: "drafting/document" },
   { key: "signoff", label: "Sign-off", path: "review" },
-  { key: "send", label: "Send", path: "export" },
+  { key: "send", label: "Submit", path: "export" },
   { key: "decide", label: "Go or no-go", path: "decision", apart: true },
 ];
 
@@ -303,13 +309,16 @@ function openBehind(key: StageKey, f: StageFacts): number {
  * the RFP is in is done unless its own act still waits (D-200): then it keeps the ring and says how many are
  * open (`behind`). Debrief is done once an outcome is on the record. The text counts what is left.
  */
-export function stageProgress(key: StageKey, f: StageFacts): { done: boolean; text: string | null; behind: boolean } {
-  const open = indexOf(key) < indexOf(currentStage(f)) ? openBehind(key, f) : 0;
-  const done = (indexOf(key) < indexOf(currentStage(f)) && open === 0) || (key === "debrief" && f.hasOutcome);
+export function stageProgress(key: StageKey, f: StageFacts, team: boolean): { done: boolean; text: string | null; behind: boolean } {
+  const here = indexOf(shownStageKey(currentStage(f), team));
+  const open = indexOf(key) < here ? openBehind(key, f) : 0;
+  const done = (indexOf(key) < here && open === 0) || (key === "debrief" && f.hasOutcome);
   if (open > 0) return { done, text: `${open} open`, behind: true };
   switch (key) {
     case "draft":
-      return { done, text: f.questions > 0 && f.drafted < f.questions ? `${f.drafted} of ${f.questions}` : null, behind: false };
+      if (f.questions > 0 && f.drafted < f.questions) return { done, text: `${f.drafted} of ${f.questions}`, behind: false };
+      // With Review hidden, Draft carries the count To approve shows.
+      return { done, text: !team && f.toApprove > 0 ? `${f.toApprove} to approve` : null, behind: false };
     case "review":
       // The count is what To approve shows: drafts still waiting on approval.
       return { done, text: f.toApprove > 0 ? `${f.toApprove} to approve` : null, behind: false };

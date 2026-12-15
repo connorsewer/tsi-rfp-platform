@@ -1864,7 +1864,7 @@ function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { 
     ...base,
     id: `record_receipt:${rfp.rfp_id}`,
     kind: "record_receipt",
-    title: "Record the submission receipt",
+    title: "Record the receipt",
     objectLabel: `${short} · submitted, no receipt yet`,
     dueAt: oneDayPast(rfp.submission_deadline, rfp.submission_timezone),
     dueLabel: null,

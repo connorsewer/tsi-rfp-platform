@@ -25,7 +25,7 @@ test("Lite shows four tabs over the same pages, and Full comes back on the same 
     await expect(bar(page)).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`${RFP}/drafting/registry$`));
     // Start carries its one number: SGI's open gates count there (P2b-2).
-    await expect(bar(page).getByRole("link")).toHaveText([/^Start\d*$/, "Draft", "Sign-off", "Send", "Go or no-go"]);
+    await expect(bar(page).getByRole("link")).toHaveText([/^Start\d*$/, "Draft", "Sign-off", "Submit", "Go or no-go"]);
     // The facts registry sits under Draft; no second row of views, the breadcrumb names it.
     await expect(bar(page).getByRole("link", { name: "Draft" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("navigation", { name: "Draft views" })).toHaveCount(0);
@@ -38,14 +38,14 @@ test("Lite shows four tabs over the same pages, and Full comes back on the same 
     await open(page, `${RFP}/requirements`);
     await expect(bar(page).getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Requirements");
-    // Send holds Final QA and Debrief, so nothing in Full is out of reach.
-    await bar(page).getByRole("link", { name: "Send" }).click();
+    // Submit holds Final QA and Debrief, so nothing in Full is out of reach.
+    await bar(page).getByRole("link", { name: "Submit" }).click();
     // Every other view is in More views, grouped by tab, two presses from any page.
     await page.getByRole("button", { name: "More views" }).click();
     await expect(page.getByRole("menuitem", { name: "Facts registry" })).toBeVisible();
     await page.getByRole("menuitem", { name: "Checklist" }).click();
     await expect(page).toHaveURL(/\/submission$/);
-    await expect(bar(page).getByRole("link", { name: "Send" })).toHaveAttribute("aria-current", "page");
+    await expect(bar(page).getByRole("link", { name: "Submit" })).toHaveAttribute("aria-current", "page");
     // Every view in More views opens in Lite, two presses from here, and is then marked as the place you are.
     await page.getByRole("button", { name: "More views" }).click();
     await expect(page.getByRole("menuitem", { name: /^Debrief/ })).toBeAttached();
