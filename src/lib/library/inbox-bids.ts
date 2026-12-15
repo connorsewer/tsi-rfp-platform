@@ -20,7 +20,7 @@ export interface InboxBid {
 /** A bid opened on From RFPs; `scroll` goes to its answers, for a pick (the page's first load starts at the top). */
 export const bidHref = (key: string, scroll = true) => `/content/inbox?bid=${encodeURIComponent(key)}${scroll ? "#bid-answers" : ""}`;
 
-/** The bid From RFPs opens: the one named in `?bid=`, kept when its answers are all decided, else the newest. */
+/** The bid From RFPs opens: the one named in `?bid=` (kept when its answers are all decided, since it is named), else the newest. */
 export const openBidKey = (bids: readonly InboxBid[], named: string | null): string | null => named ?? bids[0]?.key ?? null;
 
 export const SHIPPED_NAME = "Reworded in proposals TSI sent";
