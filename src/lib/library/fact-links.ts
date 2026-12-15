@@ -85,23 +85,16 @@ interface StoredCheck extends StoredLinks {
   rules?: number;
 }
 
-/** An answer's links as the rules give them now (`answerLinks`), from its row as stored. */
 const linksFor = (r: Row, cert: CertificationRead): FactLink[] => answerLinks(r.body, (JSON.parse(r.meta) as { facts_check?: StoredCheck }).facts_check, cert);
 
-/** Each answer's certification read, by its own subject (D-547, D-602). */
 function readsOf(db: Db, registry: readonly FactRow[]): (r: Row) => CertificationRead {
   const of = certificationReads(db, registry);
   return (r) => of(subjectOfRow(r));
 }
 
-/** TSI's certification read: which facts are certifications, and whether the old list is still what the check reads. */
 const tsiRead = (db: Db, registry: readonly FactRow[]) => certificationRead(registry, readCertificationRows(db));
 
-/**
- * D-553. The answers that name the standard of any of the certification facts `ids`, linked or not:
- * a change to a standard can link a mention no link names yet, such as a TSI Canada answer's first
- * SOC 2 position. Undefined when none of `ids` is a standard's fact.
- */
+/** D-553. A mention of the standard of any certification fact in `ids`: a change can link a mention no link names yet. */
 function namingStandards(db: Db, ids: ReadonlySet<string>): RegExp | undefined {
   const mentions = [...new Set(readCertificationRows(db).filter((c) => ids.has(c.fact_id)).flatMap((c) => standardByKey(c.standard)?.mention ?? []))];
   return mentions.length ? mentionOf(mentions, "i") : undefined;
@@ -156,13 +149,8 @@ export interface LinksRefresh {
 }
 
 /**
- * The version of the rules that decide an answer's links: fact-link-rules.ts, the certification
- * check and the standards it reads. The "link rules" test in fact-links-writes.test.ts records a
- * fingerprint of that code for this version, so a PR that changes it fails until it raises this.
- * The first backstop check after the deploy then brings every answer's links up to the new rules
- * without reading that as a missed write. The same idea as FACTS_CHECK_RULES for stored facts reads.
- * 3 (D-596): "aligned" beside a standard TSI does not hold links green.
- * 4: the rules in their own file, tied to their code; D-622's plain mention of a law (#1304) counted.
+ * The version of the link rules (fact-link-rules.ts and the certification check). The "link rules" test
+ * fingerprints that code, so a change fails until this is raised; the first check under new rules is quiet.
  */
 export const LINK_RULES = 4;
 const LINK_RULES_KEY = "fact_links_rules";
@@ -212,10 +200,8 @@ export function factLinksFinding(db: Db, ids: readonly string[]): string {
 }
 
 /**
- * D-553. A certification fact just added, or put back: the answers that mention its standard are read
- * again at once, model-free, each against its own company's set (D-602). Their stored certification
- * flags (an amber "not on the list" until now) and their links are replaced, so Facts counts them and
- * the Library filter sees the change.
+ * D-553. A certification fact just added or put back: the answers that mention its standard are read
+ * again, model-free, each against its own company's set (D-602), flags and links.
  */
 export function rereadStandard(db: Db, mention: string): { answers: number } {
   const re = mentionOf([mention], "i");
@@ -463,7 +449,6 @@ function reread(
   const cert = [...ids].some((id) => read.fact_ids.has(id));
   // The old list: a certification it no longer allows was a claim no link named, so every answer's claims are read again.
   const everyAnswer = cert && !!read.list_fact_id;
-  // One fact per standard: the answers that name it, linked or not, since a change can link a mention no link names yet (D-553).
   const naming = cert && !everyAnswer ? namingStandards(db, ids) : undefined;
   const client = rawClient(db);
   const linkedIds = (client.prepare(`SELECT DISTINCT content_item_id AS id FROM fact_links WHERE fact_id IN (${[...ids].map(() => "?").join(", ")})`).all(...ids) as Array<{ id: string }>).map((r) => r.id);
@@ -478,9 +463,8 @@ function reread(
   for (const r of answers) {
     if (how.only && subjectOfRow(r).company !== how.only) continue;
     const mineFact = readFor(r)[0];
-    // A certification is read from the set of the answer's own company, which a change to TSI's set does not reach (D-602).
-    // A figure is read against the value its company reads, when it reads one.
-    if (cert ? !!how.skip && keepsOwnCertifications(subjectOfRow(r).company) : !mineFact || how.skip?.(mineFact)) continue;
+    // A certification is read from each answer's own set below; a figure, against the value its company reads.
+    if (!cert && (!mineFact || how.skip?.(mineFact))) continue;
     const all = linksOf(db, r.id).filter((l) => l.content_hash === r.hash);
     const mine = all.filter((l) => ids.has(l.fact_id));
     const meta = JSON.parse(r.meta) as Record<string, unknown> & { facts_check?: StoredCheck };
@@ -506,7 +490,6 @@ function reread(
     };
     const after = { ...meta, facts_check, fact_change: { label, from: how.from, to: how.to, at } };
     update.run(JSON.stringify(after), r.id);
-    // The links as the rules give them for the read just stored, the same the backstop derives.
     writeLinks(db, r.id, r.hash, linksFor({ ...r, meta: JSON.stringify(after) }, certOf(r)));
     report.answers++;
     if (fresh.some((f) => f.verdict === "red" || f.verdict === "blocked")) report.now_disagree++;

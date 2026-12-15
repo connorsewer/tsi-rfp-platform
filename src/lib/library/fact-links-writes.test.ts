@@ -146,14 +146,7 @@ describe("fact links kept on every write", () => {
 const rulesStored = (db: Db) => db.select().from(settings).where(eq(settings.key, "fact_links_rules")).get()?.value;
 const health = (db: Db) => (db.select().from(settings).where(eq(settings.key, "background_health")).get()?.value ?? { fact_links: {} }) as { fact_links: { failures?: number } };
 
-/**
- * The code that decides an answer's links, and the policy it reads. A change to any of it can change
- * which links the same answers get, so it fails the fingerprint test below until LINK_RULES is raised
- * in fact-links.ts (the first check after the deploy then brings links up to date without reporting a
- * missed write). Raise LINK_RULES by one and record both values. A fixed set of answers alone cannot
- * catch every change: D-622 (#1304) changed links without changing that set's, and the deploy logged
- * a missed write for 50 answers.
- */
+/** The link rule code and the policy it reads. A change fails until LINK_RULES is raised: record both values (D-622 slipped past fixed answers). */
 const LINK_RULE_CODE = ["library/fact-link-rules.ts", "governance/certifications.ts", "governance/standards.ts", "governance/certification-set.ts", "governance/certifications-fact.ts"];
 const linkRuleFingerprint = () =>
   createHash("sha256")
@@ -164,7 +157,7 @@ const linkRuleFingerprint = () =>
 
 describe("link rules", () => {
   it("the link rule code is the code LINK_RULES was recorded for", () => {
-    expect({ rules: LINK_RULES, code: linkRuleFingerprint() }).toEqual({ rules: 4, code: "ab157a177d242c36" });
+    expect({ rules: LINK_RULES, code: linkRuleFingerprint() }).toEqual({ rules: 4, code: "3073691acc4f7e56" });
   });
 
   it("the links of a fixed set of answers are the ones recorded for LINK_RULES", () => {

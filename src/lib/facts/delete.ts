@@ -212,7 +212,6 @@ const reverseFactDelete: Reverser = (db, e, by) => {
   const certs = s.certifications ?? (s.certification ? [s.certification] : []);
   const standardTaken = !!certs[0] && !!db.select({ id: fact_certifications.fact_id }).from(fact_certifications).where(eq(fact_certifications.standard, certs[0].standard)).get();
   if (certs.length && !standardTaken) db.insert(fact_certifications).values(certs).run();
-  // Its standard is checked again: the answers that name it are read against the position put back, as when it was first added (D-553).
   const mention = certs.length && !standardTaken ? standardFor(certs[0].standard)?.mention : undefined;
   if (mention) rereadStandard(db, mention);
   // Requests the deletion closed open again, while nobody has answered them since.

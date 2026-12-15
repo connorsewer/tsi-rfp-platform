@@ -10,12 +10,7 @@ import { setCompanyValue, undoCompanyValue } from "./company-value";
 import { deleteFact, undoFactDelete } from "./delete";
 import { undoFactValue } from "./registry-undo";
 
-/**
- * Every Facts act keeps the fact links of the answers it reaches up to date, so the backstop
- * (`checkFactLinks`) finds nothing after it. The 12-07 sweep: a keeper's certification edits on
- * Facts, for TSI U.S. and for TSI Canada, left the links of 35 and then 48 answers out of date.
- * Each step below is one act or its Undo, read by TSI U.S. answers and TSI Canada answers alike.
- */
+/** Every Facts act and its Undo leaves nothing for the links backstop, for TSI U.S. and TSI Canada answers alike. */
 let n = 0;
 const as = (actor_id: string): Principal => ({ person_id: actor_id, actor_id, role: "writer", via: "button", correlation_id: `c-${++n}` });
 

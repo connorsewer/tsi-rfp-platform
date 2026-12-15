@@ -7,13 +7,7 @@ import { STANDARDS } from "@/lib/governance/standards";
 import { rowsFor, type FactCompany, type FactRow, type FactSubject } from "@/lib/facts/resolve";
 import { textHash32 } from "@/lib/text/hash";
 
-/**
- * The rules that decide an answer's fact links, from its words, its stored facts read and the
- * registry. Every write that keeps links (fact-links.ts, the facts check) derives them here, and the
- * backstop compares against the same. A change here or in the certification check can change which
- * links the same answers get: raise LINK_RULES (the "link rules" test in fact-links-writes.test.ts
- * fails until you do).
- */
+/** The rules that decide an answer's fact links. Every write that keeps links derives them here, as the backstop does (LINK_RULES). */
 
 export interface FactLink {
   fact_id: string;
@@ -66,11 +60,7 @@ export function certificationRead(registry: readonly FactRow[], rows: readonly C
   return { set, list_fact_id, fact_ids };
 }
 
-/**
- * D-547, D-602: the certification read of an answer about `subject`: its company's own set (TSI
- * Canada), else TSI's. Read once per company. The one way a write reads an answer's certifications,
- * so no write reads a TSI Canada answer against TSI's set.
- */
+/** D-547, D-602: the one certification read of an answer about `subject`: its company's own set (TSI Canada), else TSI's. */
 export function certificationReads(db: Db, registry: readonly FactRow[]): (subject: FactSubject) => CertificationRead {
   const rows = readCertificationRows(db);
   const read = new Map<FactCompany | null, CertificationRead>();
@@ -80,7 +70,6 @@ export function certificationReads(db: Db, registry: readonly FactRow[]): (subje
   };
 }
 
-/** A mention of any of these standards' words (`Standard.mention`). */
 export const mentionOf = (mentions: readonly string[], flags = "gi") => new RegExp(`\\b(?:${mentions.join("|")})\\b`, flags);
 
 /** Pure: the links an answer's certification read gives: its flags, and each clean mention of a standard that has a fact. */
@@ -102,11 +91,10 @@ export function certificationLinks(body: string, read: CertificationRead, flags:
   return links;
 }
 
-/** The part of an answer's stored facts read its links come from. */
 export interface StoredLinks {
   text_hash?: string;
   flags?: GovernanceFlag[];
-  /** From D-085: every figure the read matched to a fact, agreeing ones too. */
+  /** D-085: every figure the read matched to a fact. */
   links?: FactLink[];
 }
 
