@@ -483,6 +483,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-615 | 2026-12-04 | Outside text stays fenced, a model's rows name their run, and policy is read when the code runs | here | Invariants audit G6 (Connor approved 12-04); applies AGENTS.md rules 6 and 9 |
 | D-616 | 2026-12-04 | The Library filters by the bid an entry went out in | here | Nikki's ask via Connor |
 | D-618 | 2026-12-14 | Design cohesion batch of 12-14: one line per gate cell, one home for certifications, one next step per RFP | here | Design check-in 12-14 (Connor approved pick 6) |
+| D-632 | 2026-12-14 | A blocked claim is checked and recorded, never refused, when a person approves or accepts it; a reason is never required to approve a Library entry | here | Connor's never-block audit 2; amends D-086, D-253, D-560 and the 30 Sep "approving over flags needs a reason" |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4190,6 +4191,30 @@ A property test of the outline walk found it: when a read gives every heading on
 - **Overview (X-42).** The person's own next step leads, the same act the header's chip names on the RFP's other pages; only with none does open work's next line lead.
 - **Smaller.** Draft › Proposal's Type shows "RFP" as a value when none is chosen, not a grey placeholder; "(default)" did not fit the narrow select (W-42). At phone width a page header's More is its dots alone (X-43). Files and checks keeps Signet's read in the norm line; the app never says "System", so no band of its own (E-44).
 - No migration, schema, enum or policy change. Tests: `extract/gate-cell.test.ts`, `facts/certification-company.test.ts`, `tests/e2e/header-acts.spec.ts`.
+
+## D-632 · 2026-12-14 · A blocked claim is checked and recorded, never refused, when a person approves or accepts it
+- **Why.** Connor asked whether the governor is truly off (audit `no-blockers/audit-2026-12-14.md`). Five stops were left. Part B is the first two: approving an answer, accepting a change and an expert's approve all refused a blocked claim (the certification check, D3), and a Library approval refused without a note. D-545 and AGENTS.md rule 12 say a check is a record and a reason never stops the act.
+- **The rule.** Signet never writes a blocked claim itself (the drafter and Ask's rewrites still leave it out, D-591), but it never refuses a person's own choice to keep one. `approveResponse` treats a blocked claim as it treats a contradicted one: a batch or an agent leaves it for a person (`RED_ON_REVIEW`), and the person's own Approve takes it, with their reason or "No reason given.", and records the claims under `overridden_flags`. `decideProposed` accepts a change that adds one and records `vouched` on `proposed_change.accepted`, as From RFPs records `vouched` (D-621). The expert's link approves over one and records `vouched` on `review_request.recorded`. A Library trust decision never needs a note: a blank one, where a reason is asked for, records "No reason given."; Approve with conditions still needs its conditions, because they are the choice.
+- **Left as before.** Accept all on Draft › Changes still leaves a change that adds a blocked claim for its own Accept, and bulk approval still leaves a flagged entry for its own page: both are lists, never refusals. Ask's Add your words keeps refusing a blocked claim (D-591, Connor 12-02: "blocked claims stay out" of what Ask writes); the person can type the words in the answer. `NEVER_BLOCK_LEFT` (part A) loses its four lines.
+- **Part C: a very different Excel copy still comes back.** When most answers in a working copy differ from the copy Signet made (`tooDifferent`, maybe the wrong file), Signet used to bring nothing back. Now it brings every change back, each waiting for a person as always, and the summary records `too_different: true` (`ExcelBackCounts`, no migration). The count line on the page and Ask's card start with the warning `TOO_DIFFERENT`. Rejecting the changes leaves every answer as it was.
+- **Part D: an expired or replaced Library file still attaches.** `attachLibraryDocument` and Ask's preview used to refuse one. Now it attaches, the message says it expired or has a newer version, the event records `state`, and Requirements offers an expired suggestion with its date and flags it once attached, as it already flagged a file that expired after it was attached. `NEVER_BLOCK_LEFT` is empty.
+- **Part E: words that said a step was required.** Matrix notes print as they are since D-565, so saving them no longer says they wait for approval. A proposed fact goes to Facts, where any writer confirms it (`fact_request_decide` is `who: writer`), not "a super admin"; the words say so.
+
+
+## D-631 · 2026-12-14 · A reply's place and an exhibit's version number each name one row
+
+- **What.** `answer_comments_thread_idx` (thread, ordinal) and `exhibit_versions_exhibit_idx` (exhibit, n) become unique indexes (migration 0127). Each writer already takes max + 1 in one connection, so nothing they do changes; the database now refuses a second row at the same number, as `response_items_req_version_idx` and the Ask ordinals already do.
+- **Live data checked first.** The live event log (40,888 events) holds no `comment.replied` and no `exhibit.version_added`, so every thread has only its root and every exhibit only version 1: no row can share a number, and the migration cannot fail on the deploy.
+- **Left out.** Expert statements, expert links and other rows of the features D-619 hides get no new index: hardening hidden features is not worth a migration. Writer words keep several rows per question on purpose.
+- Test: `src/lib/domain/unique-ordinals.test.ts`.
+
+## D-630 · 2026-12-14 · One reader says which answer versions a bid sent
+
+- **What.** `sentVersions` (`lib/library/sent-answers.ts`, beside D-566's `sentAnswerIds`) is the one answer to "what went out" in a bid, keyed on the version sent: the newest live receipt's list; else the last export of each file up to the send authorization; else each question's current approved version. `sentSources` reads the library entries those versions cited, for many bids in one read.
+- **Readers moved onto it.** `shippedAnswers` (last time, which keeps its own approved rule when neither a receipt nor an export recorded the bid), the search prior's won and lost counts (`outcomes/signals.ts`, which now also reads exports), and the in-app part of `bidsByEntry` (`library/shipped.ts`, which counted only the current approved version).
+- **Fixed.** An answer edited and approved after its bid went out (a v2 made later, for the Library) took the bid's credit from the entry v1 cited. The bid now credits what it sent.
+- **Unchanged.** From RFPs and the carry still read receipts only (D-566). The reader never refuses (D-545). The zoom-out plan's prompt to upload finals reads it too.
+- Test: `src/lib/library/shipped.test.ts` (D-630 case).
 
 ## D-629 · 2026-12-14 · A job acts for the person its payload names, read in one place
 

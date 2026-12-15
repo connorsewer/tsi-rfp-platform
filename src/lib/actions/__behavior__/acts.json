@@ -7172,7 +7172,7 @@
     "open": 1
    },
    "preview": {
-    "says": "Save new notes for 1.01: \"Snapshot words.\"; they go in the matrix once a person approves them",
+    "says": "Save new notes for 1.01: \"Snapshot words.\"; they go in the matrix as they are",
     "shows": {
      "requirement": "1.01",
      "before": null,
@@ -7184,7 +7184,7 @@
    },
    "result": {
     "ok": true,
-    "message": "Notes saved for 1.01. They go in the matrix once someone approves them."
+    "message": "Notes saved for 1.01. They go in the matrix as they are."
    },
    "events": [
     {

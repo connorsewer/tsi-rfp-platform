@@ -186,14 +186,19 @@ describe("bringing an Excel working copy back", () => {
     expect(changesOf(db).find((c) => c.target_id === ids[2])?.proposed_text).toBe("A2 with more words.");
   });
 
-  it("refuses a file whose answers all read as other answers, though every row matched", async () => {
+  it("brings back a file whose answers all read as other answers, with a warning above the changes (D-632)", async () => {
     const { db, rfp_id, item } = await seed([{ text: "TSI uses role based access control." }, { text: "MFA is enforced for staff." }, { text: "Data is encrypted with AES-256." }, { text: "A firm tests the network yearly." }]);
     const copy = await fillQuestionnaire(db, rfp_id, item.package_item_id, "joana", { mode: "working" });
     const back = await editRewriting(copy.path, (sheet) => {
       for (let r = 2; r <= 5; r++) sheet.getCell(`D${r}`).value = `Something unrelated number ${r}.`;
     });
-    expect(await bringBack(db, rfp_id, back)).toEqual({ ok: false, message: TOO_DIFFERENT });
-    expect(changesOf(db)).toHaveLength(0);
+    const r = await bringBack(db, rfp_id, back);
+    if (!r.ok) throw new Error(r.message);
+    expect(r).toMatchObject({ changed: 4, excel: { too_different: true } });
+    expect(excelCopyOutcome(rfp_id, r).message).toBe(`${TOO_DIFFERENT} 4 answers found: 4 changed.`);
+    expect(changesOf(db)).toHaveLength(4);
+    const uploaded = db.select().from(workflow_events).where(eq(workflow_events.event_type, "document_import.uploaded")).get();
+    expect(uploaded?.metadata).toMatchObject({ too_different: true });
   });
 
   it("lists, and does not propose, a cleared answer, a number, a formula and typing outside the answers", async () => {

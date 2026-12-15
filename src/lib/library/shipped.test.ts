@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { insertReceipt } from "@/lib/export/receipts";
 import { deleteRfp } from "@/lib/rfp/delete";
 import { deleteContentItem } from "./delete";
 import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches, type InboxJudge } from "./inbox";
@@ -116,6 +117,19 @@ describe("importing shipped pieces (D-152)", () => {
     expect(shippedEvidence(db).size).toBe(0);
     db.insert(S.response_items).values({ rfp_id: bid.rfp_id, requirement_id: q.requirement_id, version: 3, response_text: SECURITY, status: "approved", source_content_item_ids: [sec.content_item_id] }).run();
     expect([...shippedEvidence(db).keys()]).toEqual([sec.content_item_id]);
+  });
+
+  it("D-630: credits the entry the sent version cited, though a newer approved version cites another", () => {
+    const db = openDb(":memory:");
+    const lic = entry(db, "Licenses", LICENSES);
+    const sec = entry(db, "Security", SECURITY);
+    const bid = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "City of Springfield", lifecycle_state: "awaiting_outcome", submission_deadline: "2026-07-20T16:00:00.000Z" }).returning().get();
+    const q = db.insert(S.requirements).values({ rfp_id: bid.rfp_id, requirement_text: "Q", normalized_requirement: "q", category: "general" }).returning().get();
+    const v1 = db.insert(S.response_items).values({ rfp_id: bid.rfp_id, requirement_id: q.requirement_id, version: 1, response_text: LICENSES, status: "approved", source_content_item_ids: [lic.content_item_id] }).returning().get();
+    insertReceipt(db, { rfp_id: bid.rfp_id, submitted_at: "2026-07-20T15:00:00.000Z", submission_method: "portal", submitted_by: "admin-1", confirmation_type: "portal_email", shipped_response_item_ids: [v1.response_item_id], delivery_status: "submitted" });
+    // Written after the bid went out, for the Library: v1 is still what this bid sent.
+    db.insert(S.response_items).values({ rfp_id: bid.rfp_id, requirement_id: q.requirement_id, version: 2, response_text: SECURITY, status: "approved", source_content_item_ids: [sec.content_item_id] }).run();
+    expect([...shippedEvidence(db).keys()]).toEqual([lic.content_item_id]);
   });
 
   it("keeps what was sent when its entry is deleted, and stops counting it", () => {

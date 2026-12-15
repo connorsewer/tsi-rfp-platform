@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { teamPageInstead } from "@/lib/shell/team-features";
+import { shownHref } from "@/lib/shell/team-features";
 import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import type { Db } from "@/lib/domain/db";
 import { departments } from "@/lib/domain/schema";
@@ -266,7 +266,7 @@ export function openWorkMany(db: Db, rfp_ids: readonly string[], opts: { viewer?
   const out = new Map<string, { work: OpenWork; lines: OpenLine[]; next: OpenLine | null }>();
   for (const rfp_id of new Set(rfp_ids)) {
     const work = (opts.held ? openWorkHeld : openWork)(db, rfp_id, now);
-    const lines = openLines(work, { rfp_id, names, qaWords: finalQaWords(work.facts.qa.state, startsItself), qaStartsItself: startsItself, viewer: opts.viewer }).filter((l) => teamOn || !l.place || !teamPageInstead(l.place.href.split(/[?#]/)[0], false));
+    const lines = openLines(work, { rfp_id, names, qaWords: finalQaWords(work.facts.qa.state, startsItself), qaStartsItself: startsItself, viewer: opts.viewer }).filter((l) => !l.place || shownHref(l.place.href, teamOn) !== null);
     out.set(rfp_id, { work, lines, next: nextLine(lines, opts.viewer) });
   }
   return out;

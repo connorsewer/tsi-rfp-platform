@@ -1645,7 +1645,7 @@ function Detail({
             {g.experts.length > 0 && <GateExperts experts={g.experts} rfpId={rfpId} />}
             {g.proposed ? (
               <p className="text-meta text-muted-foreground">
-                Proposed by {g.proposed.by}, {monthDay(g.proposed.at, zone)}: &lsquo;{g.proposed.statement}&rsquo; Waiting on a super admin on{" "}
+                Proposed by {g.proposed.by}, {monthDay(g.proposed.at, zone)}: &lsquo;{g.proposed.statement}&rsquo; Waiting for a writer to confirm it on{" "}
                 <TextLink inline href="/content/facts">
                   Facts
                 </TextLink>

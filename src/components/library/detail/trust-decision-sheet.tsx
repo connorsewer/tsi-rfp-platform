@@ -11,7 +11,7 @@ import { submitOnModEnter } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import type { BeforeApprove } from "@/lib/library/before-approve";
-import { ENTRY_CHOICES, TRUST_CHOICE_SPEC, entryChoiceSpec, trustNoteNeeded, type EntryChoice, type TrustChoice } from "@/lib/library/trust-decision";
+import { ENTRY_CHOICES, TRUST_CHOICE_SPEC, entryChoiceSpec, trustReasonAsked, type EntryChoice, type TrustChoice } from "@/lib/library/trust-decision";
 import { BeforeApproveBlock } from "../before-approve";
 import { TrustDecisionForm, trustMissing } from "../trust-decision-form";
 import { useKeys } from "@/components/shell/keymap";
@@ -99,9 +99,9 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   const spec = choice === "replace" ? REPLACE_SPEC : choice ? entryChoiceSpec(choice) : null;
   // Retire sits with the other choices, so the Delete dialog's "retire it instead" has a way.
   const choices: Choice[] = replace && find ? [...ENTRY_CHOICES, "replace"] : [...ENTRY_CHOICES];
-  // Approving over a blocked claim or a contradicted figure needs a reason.
-  const noteNeeded = trustNoteNeeded(spec, choice, !!checks?.blocking);
-  const missing = choice === "replace" && !replacement ? "Choose the entry that replaces this one." : trustMissing(spec, { conditions, note, noteNeeded });
+  // Approving over a blocked claim or a contradicted figure asks for a reason; none records "No reason given."
+  const reasonAsked = trustReasonAsked(spec, choice, !!checks?.blocking);
+  const missing = choice === "replace" && !replacement ? "Choose the entry that replaces this one." : trustMissing(spec, { conditions });
 
   function submit(e?: React.FormEvent) {
     e?.preventDefault();
@@ -153,7 +153,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
               onConditions={setConditions}
               note={note}
               onNote={setNote}
-              noteNeeded={noteNeeded}
+              reasonAsked={reasonAsked}
               missing={missing}
               pending={pending}
               error={error}

@@ -3,6 +3,7 @@ import { appendEvent } from "@/lib/actions/events";
 import { reverses, type Reversal, type Reverser } from "@/lib/actions/reverse";
 import { notSignetsOwn } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
+import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { content_items, shipped_answers, workflow_events } from "@/lib/domain/schema";
 import { contentDeletePreview, erase } from "./delete";
@@ -24,7 +25,7 @@ const stays = (why: string): Reversal => ({ ok: false, why });
 export const fromRfps = (e: WorkflowEventRow) => typeof meta(e).from_rfps === "string";
 
 /** The kinds of event a decision's way back writes. */
-const REVERSING = ["content.candidate_reopened", "content.deleted", "content.edited"] as const;
+const REVERSING = ["content.candidate_reopened", "content.deleted", "content.edited", "content.candidate_replaced"] as const;
 
 /**
  * The decision events an Undo took back: one read of the reversing events, so a decided answer whose decision was
@@ -105,7 +106,46 @@ const unadd: Reverser = (db, e, by) => {
 };
 unadd.takes = fromRfps;
 
+/**
+ * D-626. An answer a read again offered leaves From RFPs while nobody has decided it, so the read reads as never
+ * made. It is hidden as the reader's, never as a person's rejection (`read_again_undone`).
+ */
+const withdrawOffer: Reverser = (db, e, by) => {
+  if (reversedAlready(db, e)) return stays("That answer is out of From RFPs already.");
+  const candidate = typeof meta(e).candidate === "string" ? (meta(e).candidate as string) : null;
+  if (!candidate) return { ok: true };
+  if (personDecided(db, candidate)) return stays("someone decided it");
+  // A later read already hid it: it is out of From RFPs, which is what this Undo wants.
+  if (decidedBy(db, candidate, ["content.candidate_replaced"])) return { ok: true };
+  appendEvent(db, by.principal, {
+    event_type: "content.candidate_replaced",
+    reason: by.reason ?? "Undo took back reading the proposal again.",
+    related_object_type: e.related_object_type,
+    related_object_id: e.related_object_id,
+    metadata: { ...reverses(e, by), candidate, why: "read_again_undone", rfp_id: (e.metadata as { rfp_id?: unknown } | null)?.rfp_id ?? null },
+  });
+  return { ok: true };
+};
+withdrawOffer.takes = fromRfps;
+
+/** Whether one of these events decided this candidate and no Undo took it back. */
+function decidedBy(db: Db, candidate: string, types: readonly WorkflowEventType[]): boolean {
+  const undone = undoneDecisionIds(db);
+  return db
+    .select({ id: workflow_events.event_id })
+    .from(workflow_events)
+    .where(and(inArray(workflow_events.event_type, [...types]), sql`json_extract(${workflow_events.metadata}, '$.candidate') = ${candidate}`))
+    .all()
+    .some((r) => !undone.has(r.id));
+}
+
+/** Whether a person decided this candidate (added, used for an update or rejected it), never a reader's hiding (D-626). */
+export const personDecided = (db: Db, candidate: string) => decidedBy(db, candidate, ["content.created", "content.edited", "content.candidate_dismissed"]);
+
 export const INBOX_REVERSERS = {
   "content.candidate_dismissed": reopen,
+  // D-626: a read again's replaced answer comes back; the answer it offered leaves while undecided.
+  "content.candidate_replaced": reopen,
+  "content.candidate_offered": withdrawOffer,
   "content.created": unadd,
 } satisfies Record<string, Reverser>;
