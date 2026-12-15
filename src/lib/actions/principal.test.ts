@@ -1,64 +1,38 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { accounts, people } from "@/lib/domain/schema";
-import { principalForJob } from "./principal";
-import { isActionRefusal } from "./refusal";
+import { jobActor, jobStopped } from "./principal";
 
-// A job acts for the person in its payload, read again when it runs, never the demo actor.
+// D-629: a job acts for the person its payload names, read in one place; the queue stops it only when that person was turned off (D-609).
 
 function setup() {
   const db = openDb(":memory:");
-  const joana = db.insert(people).values({ name: "Joana Neal" }).returning().get();
+  const ana = db.insert(people).values({ name: "Ana Ruiz" }).returning().get();
   const lee = db.insert(people).values({ name: "Lee Off" }).returning().get();
   db.insert(accounts)
     .values([
-      { person_id: joana.person_id, actor_id: "joana.neal", role: "writer" },
+      { person_id: ana.person_id, actor_id: "ana.ruiz", role: "writer" },
       { person_id: lee.person_id, actor_id: "lee.off", role: "super_admin", turned_off_at: "2026-10-01T00:00:00.000Z" },
     ])
     .run();
-  return { db, joana };
+  return db;
 }
 
-const job = (payload: Record<string, unknown>) => ({ payload, correlation_id: "owner_fill-r1-1" });
+const job = (payload: Record<string, unknown>) => ({ payload });
 
-describe("principalForJob", () => {
-  afterEach(() => vi.unstubAllEnvs());
-
-  it("acts for the person in the payload, with their account's role", () => {
-    const { db, joana } = setup();
-    expect(principalForJob(db, job({ actor_id: "joana.neal" }))).toEqual({
-      ok: true,
-      principal: { person_id: joana.person_id, actor_id: "joana.neal", role: "writer", via: "button", correlation_id: "owner_fill-r1-1" },
-    });
+describe("who a job acts for (D-629)", () => {
+  it("is the person the payload names, or nobody for a job Signet started itself", () => {
+    expect(jobActor(job({ actor_id: " ana.ruiz " }))).toBe("ana.ruiz");
+    expect(jobActor(job({}))).toBeNull();
+    expect(jobActor(job({ actor_id: "  " }))).toBeNull();
+    expect(jobActor(job({ actor_id: 7 }))).toBeNull();
   });
 
-  it("refuses a turned-off account, with sign-in on or off", () => {
-    const { db } = setup();
-    for (const on of ["on", ""]) {
-      vi.stubEnv("SIGN_IN", on);
-      const r = principalForJob(db, job({ actor_id: "lee.off" }));
-      expect(r).toMatchObject({ ok: false, code: "not_allowed" });
-      expect(isActionRefusal(r)).toBe(true);
-    }
-  });
-
-  it("refuses a job with nobody on it", () => {
-    const { db } = setup();
-    expect(principalForJob(db, job({}))).toMatchObject({ ok: false, code: "not_allowed" });
-    expect(principalForJob(db, job({ actor_id: "  " }))).toMatchObject({ ok: false, code: "not_allowed" });
-  });
-
-  it("refuses someone with no account once sign-in is on; with it off they are the demo super admin", () => {
-    const { db } = setup();
-    vi.stubEnv("SIGN_IN", "on");
-    expect(principalForJob(db, job({ actor_id: "nikki.parker" }))).toMatchObject({ ok: false, code: "not_allowed" });
-    vi.stubEnv("SIGN_IN", "");
-    expect(principalForJob(db, job({ actor_id: "nikki.parker" }))).toMatchObject({ ok: true, principal: { actor_id: "nikki.parker", role: "super_admin" } });
-  });
-
-  it("keeps how the act arrived when the payload says", () => {
-    const { db } = setup();
-    expect(principalForJob(db, job({ actor_id: "joana.neal", via: "ask" }))).toMatchObject({ principal: { via: "ask" } });
-    expect(principalForJob(db, job({ actor_id: "joana.neal", via: "anything" }))).toMatchObject({ principal: { via: "button" } });
+  it("stops only a job whose person was turned off; nobody, or a name with no account, still runs", () => {
+    const db = setup();
+    expect(jobStopped(db, job({ actor_id: "lee.off" }))).toMatchObject({ code: "not_allowed" });
+    expect(jobStopped(db, job({ actor_id: "ana.ruiz" }))).toBeNull();
+    expect(jobStopped(db, job({ actor_id: "chain.reread" }))).toBeNull();
+    expect(jobStopped(db, job({}))).toBeNull();
   });
 });
