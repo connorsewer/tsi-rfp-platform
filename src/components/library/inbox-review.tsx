@@ -416,7 +416,7 @@ export function InboxReview({
   // D-627: the page's grouping, so a card is the bid the list names (D-156, D-254 keys).
   const groups = inboxBids(candidates.filter((c) => !gone.has(c.id))).map((g) => ({
     ...g,
-    rfp_name: g.sent_at ? `Proposal sent to ${g.name}, ${shortDate(g.sent_at)}` : g.name,
+    rfp_name: g.sent_at && !g.rfp_id ? `Proposal sent to ${g.name}, ${shortDate(g.sent_at)}` : g.name,
   }));
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   // The order the rows are drawn in, for a Shift range.
