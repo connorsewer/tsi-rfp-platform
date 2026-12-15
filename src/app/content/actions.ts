@@ -10,6 +10,7 @@ import { suggestedEntries, type SuggestedEntry } from "@/lib/library/owner-sugge
 import { acting, reader, superAdmin, writer } from "@/lib/shell/me";
 import { addLibraryDocument } from "@/lib/library/document-upload";
 import { addSubmittedProposal } from "@/lib/library/proposal-upload";
+import { addedBeforeNote, addProposalFile, type AddedBeforeNote } from "@/lib/library/proposal-read-again";
 
 /**
  * The Library's buttons. Each act Ask can take too is defined once in `lib/library/library-actions.ts`;
@@ -57,7 +58,7 @@ export async function addDocument(fd: FormData): Promise<{ ok: boolean; message:
  * counted toward their entries, the new and reworded ones left in From RFPs for a person.
  * D-380: with "TSI approved this proposal before it was sent", the press is the person's approval.
  */
-export async function addProposal(fd: FormData): Promise<{ ok: boolean; message: string; found?: string; lines?: string[]; batch_ids?: string[]; held?: Array<{ id: string; title: string; why: string }>; bid_key?: string }> {
+export async function addProposal(fd: FormData): Promise<{ ok: boolean; message: string; found?: string; lines?: string[]; batch_ids?: string[]; held?: Array<{ id: string; title: string; why: string }>; bid_key?: string; read_again?: { batch_id: string | null } }> {
   const gate = await writer();
   if (!gate.ok) return gate;
   const file = fd.get("file");
@@ -72,12 +73,22 @@ export async function addProposal(fd: FormData): Promise<{ ok: boolean; message:
     const admin = await superAdmin();
     if (!admin.ok) return admin;
   }
-  const r = await addSubmittedProposal(getDb(), { file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()), buyer: field("buyer"), sent_on: field("sent_on") || null, actor_id: gate.me.actorId, approved_before_sent });
+  const input = { file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()), buyer: field("buyer"), sent_on: field("sent_on") || null, actor_id: gate.me.actorId, approved_before_sent };
+  // D-626: without the approval box, a file added before is read again; the approval names a first add only.
+  const r = approved_before_sent ? await addSubmittedProposal(getDb(), input) : await addProposalFile(getDb(), input);
   if (!r.ok) return r;
   revalidatePath("/content");
   revalidatePath("/content/inbox");
   revalidatePath("/content/review");
+  if ("read_again" in r) return { ok: true, message: r.message, bid_key: r.bid_key, read_again: { batch_id: r.batch_id } };
   return { ok: true, message: r.message, ...("bid_key" in r ? { bid_key: r.bid_key } : {}), ...(r.approved ? { found: r.found, lines: r.lines, batch_ids: r.approved.batch_ids, held: r.approved.held } : {}) };
+}
+
+/** D-626: whether the chosen file was added before, so the dialog offers Read again. Reads nothing but the record. */
+export async function proposalAddedBefore(checksum: string): Promise<AddedBeforeNote | null> {
+  const gate = await writer();
+  if (!gate.ok || !/^[0-9a-f]{64}$/.test(checksum)) return null;
+  return addedBeforeNote(getDb(), checksum, gate.me.actorId);
 }
 
 /** An edited copy of library entries back from Word. Each change waits for a person. */

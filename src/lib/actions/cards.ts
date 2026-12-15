@@ -18,6 +18,8 @@ import { sha256Hex } from "@/lib/text/hash";
 import { practiceIds } from "@/lib/tour/practice-scope";
 import { once } from "./calls";
 import { ACT_PAGE, fillRoute } from "./act-page";
+import { shownHref } from "@/lib/shell/team-features";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { checkAction, contextInput, refreshOf, runAction, TOKEN_KEYS, type ActionDef, type ActionPreview, type PersonField, type PersonForm, type PersonKind, type PersonOffer, type PersonOption, type Who } from "./define";
 import { appendEvent } from "./events";
 import { rfpPageTaking } from "./page-acts";
@@ -787,6 +789,10 @@ const LANDS_ON: Record<string, (rfp_id: string | null, input: Record<string, unk
  * names the page the act is taken on, or the RFP page whose button takes it (`rfpPageTaking`).
  */
 export function landsOnPath(def: ActionDef, input: Record<string, unknown> | null, rfp_id: string | null): string | null {
+  return shownHref(landsOn(def, input, rfp_id), teamFeaturesOn());
+}
+
+function landsOn(def: ActionDef, input: Record<string, unknown> | null, rfp_id: string | null): string | null {
   const own = LANDS_ON[def.name];
   if (own) return own(rfp_id, input);
   const taken = (page: string | null | undefined) => (page ? fillRoute(page, { ...(input ?? {}), rfp_id }) : null);

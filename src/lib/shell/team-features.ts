@@ -19,3 +19,6 @@ export function teamPageInstead(pathname: string, team: boolean): string | null 
   const rfp = /^\/rfps\/([^/]+)\/(.+?)\/?$/.exec(pathname);
   return rfp && isTeamView(rfp[2]) && !BID_STEP_PAGES.has(rfp[2]) ? `/rfps/${rfp[1]}/${RFP_INSTEAD}` : null;
 }
+
+/** A link to a page that shows, or null when its page is hidden and would open something else. */
+export const shownHref = (href: string | null, team: boolean): string | null => (href && teamPageInstead(href.split(/[?#]/)[0], team) ? null : href);

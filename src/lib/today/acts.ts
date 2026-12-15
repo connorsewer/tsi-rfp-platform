@@ -1,5 +1,5 @@
 import { expertQuestionText } from "@/lib/governance/expert-text";
-import { teamPageInstead } from "@/lib/shell/team-features";
+import { shownHref } from "@/lib/shell/team-features";
 import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { latestLiveReceipt } from "@/lib/export/receipts";
 import { currentTierAssignment } from "@/lib/decide/tier";
@@ -1667,7 +1667,7 @@ function finishActs(db: Db, viewer: Viewer, { rfps, hidden }: OpenRfps, made: Dr
   const personal = new Set<ActKind>(["draft_assigned", "agent_request", "routed_intake"]);
   const teamOn = teamFeaturesOn();
   return drafts
-    .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role) && (teamOn || !teamPageInstead(d.href.split(/[?#]/)[0], false)))
+    .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role) && shownHref(d.href, teamOn) !== null)
     .map((d): Act => ({
       ...d,
       mine: d.mine ?? (personal.has(d.kind) || (d.rfpId ? (leads.get(d.rfpId) ?? false) : viewer.keeper || d.id.endsWith(`:${viewer.ids[0]}`))),

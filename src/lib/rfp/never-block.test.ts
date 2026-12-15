@@ -74,7 +74,7 @@ const CASES: Record<string, () => Outcome> = {
   },
   "approve an answer that holds a blocked claim": () => {
     const { db, claimed } = worstBid();
-    return approveResponse(db, { response_item_id: claimed.response_item_id, actor_id: WRITER });
+    return approveResponse(db, { response_item_id: claimed.response_item_id, actor_id: WRITER, over_doubts: true });
   },
   "approve an answer over contradicted claims with no reason": () => {
     const { db, rfp, q2 } = worstBid();
