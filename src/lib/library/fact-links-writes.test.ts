@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -14,6 +15,7 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { createContentItem, editContentItem } from "./edit";
 import { checkFactLinks, factLinkCounts, LINK_RULES, refreshFactLinks } from "./fact-links";
 import { putSetting } from "@/lib/settings/put";
+import { policy } from "@/config/policy";
 
 /**
  * The Facts registry counts come from `fact_links`, and every write that changes an answer's words,
@@ -145,12 +147,26 @@ const rulesStored = (db: Db) => db.select().from(settings).where(eq(settings.key
 const health = (db: Db) => (db.select().from(settings).where(eq(settings.key, "background_health")).get()?.value ?? { fact_links: {} }) as { fact_links: { failures?: number } };
 
 /**
- * The links a fixed set of answers gives under LINK_RULES. When a change to the link code, the
- * certification check or the standards changes this list, raise LINK_RULES in fact-links.ts (so the
- * first check after the deploy brings links up to date without reporting a missed write), then
- * record the new list here.
+ * The code that decides an answer's links, and the policy it reads. A change to any of it can change
+ * which links the same answers get, so it fails the fingerprint test below until LINK_RULES is raised
+ * in fact-links.ts (the first check after the deploy then brings links up to date without reporting a
+ * missed write). Raise LINK_RULES by one and record both values. A fixed set of answers alone cannot
+ * catch every change: D-622 (#1304) changed links without changing that set's, and the deploy logged
+ * a missed write for 50 answers.
  */
+const LINK_RULE_CODE = ["library/fact-link-rules.ts", "governance/certifications.ts", "governance/standards.ts", "governance/certification-set.ts", "governance/certifications-fact.ts"];
+const linkRuleFingerprint = () =>
+  createHash("sha256")
+    .update(LINK_RULE_CODE.map((f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8")).join("\u0000"))
+    .update(JSON.stringify(policy.governance.blocked_certification_claims))
+    .digest("hex")
+    .slice(0, 16);
+
 describe("link rules", () => {
+  it("the link rule code is the code LINK_RULES was recorded for", () => {
+    expect({ rules: LINK_RULES, code: linkRuleFingerprint() }).toEqual({ rules: 4, code: "ab157a177d242c36" });
+  });
+
   it("the links of a fixed set of answers are the ones recorded for LINK_RULES", () => {
     const db = openDb(":memory:");
     for (const person_id of ["writer.one", "approver.one"]) db.insert(people).values({ person_id, name: person_id }).onConflictDoNothing().run();
@@ -176,7 +192,7 @@ describe("link rules", () => {
       .map((l) => `${titleOf.get(l.content_item_id)} | ${standardOf.get(l.fact_id) ?? l.fact_id} | ${l.mention} | ${l.verdict}`)
       .sort();
     expect({ rules: LINK_RULES, links }).toEqual({
-      rules: 3,
+      rules: 4,
       links: [
         "aligned | iso_27001 | ISO 27001 | green",
         "aligned | nist_csf | NIST CSF | green",
@@ -202,7 +218,7 @@ describe("link rules", () => {
     const titleOf = new Map(db.select().from(content_items).all().map((c) => [c.content_item_id, c.title] as const));
     const links = db.select().from(fact_links).all().map((l) => `${titleOf.get(l.content_item_id)} | ${l.fact_id} | ${l.mention} | ${l.verdict}`).sort();
     expect({ rules: LINK_RULES, links }).toEqual({
-      rules: 3,
+      rules: 4,
       links: ["canada | reg-certs | PCI DSS | green", "canada | reg-certs | SOC 2 | green", "tsi | reg-certs | PCI DSS | amber", "tsi | reg-certs | SOC 2 | green"],
     });
   });

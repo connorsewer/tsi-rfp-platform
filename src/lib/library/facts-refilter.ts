@@ -2,13 +2,13 @@ import type { Db } from "@/lib/domain/db";
 import { facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
 import type { CertificationSet } from "@/lib/governance/certification-set";
-import { effectiveFacts, type FactRow } from "@/lib/facts/resolve";
+import { effectiveFacts, subjectOfEntry, type FactRow } from "@/lib/facts/resolve";
 import { rawClient } from "@/lib/retrieve/fts";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { textHash32 } from "@/lib/text/hash";
 import { log } from "@/lib/log/logger";
-import { readCertificationRows } from "@/lib/governance/certifications-fact";
-import { certificationLinks, certificationRead, linksFromFlags, writeLinks, type FactLink } from "./fact-links";
+import { writeLinks } from "./fact-links";
+import { answerLinks, certificationReads, linksFromFlags, type FactLink } from "./fact-link-rules";
 import { namedFlags, namesFact, ownWords } from "./fact-words";
 import { FACTS_CHECK_RULES, keptFlags } from "./facts-flags";
 
@@ -70,24 +70,26 @@ export function bringReadsUpToRules(db: Db): { refiltered: number } {
   const client = rawClient(db);
   const rows = client
     .prepare(
-      `SELECT content_item_id AS id, coalesce(content_text_or_reference, '') AS body, content_hash AS hash, metadata AS meta FROM content_items
+      `SELECT content_item_id AS id, coalesce(content_text_or_reference, '') AS body, content_hash AS hash, metadata AS meta, coalesce(line_of_business_tags, '[]') AS tags FROM content_items
        WHERE metadata IS NOT NULL AND json_extract(metadata, '$.facts_check') IS NOT NULL
          AND coalesce(json_extract(metadata, '$.facts_check.rules'), 0) < ? AND trust_status NOT IN (${RETIRED_TRUST.map(() => "?").join(", ")})`,
     )
-    .all(FACTS_CHECK_RULES, ...RETIRED_TRUST) as Array<{ id: string; body: string; hash: string; meta: string }>;
+    .all(FACTS_CHECK_RULES, ...RETIRED_TRUST) as Array<{ id: string; body: string; hash: string; meta: string; tags: string }>;
   if (!rows.length) return { refiltered: 0 };
   const registry = db.select().from(facts_registry).all();
   const rules = wordRules(registry);
-  const cert = certificationRead(registry, readCertificationRows(db));
+  // D-547, D-602: each entry against its own company's certifications, as the facts check reads it.
+  const certOf = certificationReads(db, registry);
   const update = client.prepare(`UPDATE content_items SET metadata = ? WHERE content_item_id = ?`);
   let n = 0;
   client.transaction(() => {
     for (const r of rows) {
       const meta = JSON.parse(r.meta) as Record<string, unknown> & { facts_check: StoredRead };
       if (meta.facts_check.text_hash !== textHash32(r.body)) continue;
+      const cert = certOf(subjectOfEntry(JSON.parse(r.tags) as string[]));
       const next = refiltered(meta.facts_check, r.body, cert.set, rules);
       update.run(JSON.stringify({ ...meta, facts_check: next }), r.id);
-      writeLinks(db, r.id, r.hash, [...(next.links ?? []), ...certificationLinks(r.body, cert)]);
+      writeLinks(db, r.id, r.hash, answerLinks(r.body, next, cert));
       n++;
     }
   })();

@@ -6,10 +6,10 @@ import { content_items, facts_registry, type GovernanceFlag } from "@/lib/domain
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { extractNumbers, numberCheck } from "@/lib/governance/numbers";
-import { factsFor, REGISTRY_SUBJECT, rowsFor, subjectOfEntry, type FactSubject } from "@/lib/facts/resolve";
+import { factsFor, REGISTRY_SUBJECT, subjectOfEntry } from "@/lib/facts/resolve";
 import { rawClient } from "@/lib/retrieve/fts";
-import { certificationLinks, certificationRead, writeLinks, type CertificationRead, type FactLink } from "./fact-links";
-import { readCertificationRows } from "@/lib/governance/certifications-fact";
+import { writeLinks } from "./fact-links";
+import { answerLinks, certificationReads, type FactLink } from "./fact-link-rules";
 import { factKeywords } from "./fact-words";
 import { readOf, refiltered, wordRules } from "./facts-refilter";
 
@@ -84,12 +84,7 @@ export async function checkLibraryFacts(
   const registry = db.select().from(facts_registry).all();
   const keywords = factKeywords(factsFor(db, REGISTRY_SUBJECT));
   // D-547: each entry is read for its own subject (TSI, or the one company it is about); the certifications per company.
-  const certRows = readCertificationRows(db);
-  const certs = new Map<string | null, CertificationRead>();
-  const certFor = (subject: FactSubject) => {
-    if (!certs.has(subject.company)) certs.set(subject.company, certificationRead(rowsFor(db, registry, subject), certRows));
-    return certs.get(subject.company)!;
-  };
+  const certFor = certificationReads(db, registry);
   const rules = wordRules(registry);
 
   const rows = db
@@ -139,7 +134,7 @@ export async function checkLibraryFacts(
         // flags and links are filtered again (facts-refilter.ts). No Jev call.
         const next = refiltered(prev, body, row, rules);
         record(r.id, meta, { ...next, links: next.links ?? [] });
-        writeLinks(db, r.id, r.hash, [...(next.links ?? []), ...certificationLinks(body, cert)]);
+        writeLinks(db, r.id, r.hash, answerLinks(body, next, cert));
         report.refiltered++;
         continue;
       }
@@ -168,7 +163,7 @@ export async function checkLibraryFacts(
         links,
       };
       record(r.id, meta, mark);
-      writeLinks(db, r.id, r.hash, [...links, ...certificationLinks(body, cert, certClaims)]);
+      writeLinks(db, r.id, r.hash, answerLinks(body, mark, cert));
       report.checked++;
       if (report.checked % 200 === 0) opts.onProgress?.(`${report.checked} checked, ${report.flagged} flagged, ${report.judge_calls} the fact checker calls`);
     }
