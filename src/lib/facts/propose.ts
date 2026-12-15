@@ -200,7 +200,7 @@ export const withdrawProposal: Reverser = (db, e, by) => {
   const request_id = typeof meta(e).request_id === "string" ? (meta(e).request_id as string) : null;
   const r = request_id ? db.select().from(fact_requests).where(eq(fact_requests.request_id, request_id)).get() : undefined;
   if (!r) return { ok: false, why: "That proposal is gone." };
-  if (r.status !== "open") return { ok: false, why: "A super admin has already answered that proposal, so it stays as they left it." };
+  if (r.status !== "open") return { ok: false, why: "Someone has already answered that proposal, so it stays as they left it." };
   db.transaction((tx) => {
     // The request Ask made goes again, unanswered; the pair of events keeps that it was proposed and withdrawn.
     tx.delete(fact_requests).where(eq(fact_requests.request_id, r.request_id)).run();

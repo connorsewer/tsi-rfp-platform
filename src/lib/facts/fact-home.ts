@@ -237,7 +237,7 @@ export function openFactRequests(db: Db): FactRequestRow[] {
         const d = details.get(r.fact_id) ?? { bids: 0, differ: false, why: null, seen: [] };
         return [{ ...row, label: p.label, value_text: "", proposed: null, question: { ...d, department_id: p.department_id, department: p.department, flag: r.value_text ? questionFlag(db, r.value_text) : null } }];
       }
-      // A proposal that doesn't say what holds it stays listed, so a super admin can close it; adding it refuses.
+      // A proposal that does not say what holds it stays listed, so a writer can close it; adding it refuses.
       const proposed = isActionRefusal(p) ? { holder: null, holder_words: "Not recorded", held_by: "What holds it was not recorded", said_by: null } : { holder: p.holder, said_by: p.said_by, holder_words: HOLDER_WORDS[p.holder], held_by: HELD_BY[p.holder] };
       return [{ ...row, label: "New fact", value_text: "", proposed }];
     }
