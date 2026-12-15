@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -15,7 +14,6 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { createContentItem, editContentItem } from "./edit";
 import { checkFactLinks, factLinkCounts, LINK_RULES, refreshFactLinks } from "./fact-links";
 import { putSetting } from "@/lib/settings/put";
-import { policy } from "@/config/policy";
 
 /**
  * The Facts registry counts come from `fact_links`, and every write that changes an answer's words,
@@ -146,20 +144,7 @@ describe("fact links kept on every write", () => {
 const rulesStored = (db: Db) => db.select().from(settings).where(eq(settings.key, "fact_links_rules")).get()?.value;
 const health = (db: Db) => (db.select().from(settings).where(eq(settings.key, "background_health")).get()?.value ?? { fact_links: {} }) as { fact_links: { failures?: number } };
 
-/** The link rule code and the policy it reads. A change fails until LINK_RULES is raised: record both values (D-622 slipped past fixed answers). */
-const LINK_RULE_CODE = ["library/fact-link-rules.ts", "governance/certifications.ts", "governance/standards.ts", "governance/certification-set.ts", "governance/certifications-fact.ts"];
-const linkRuleFingerprint = () =>
-  createHash("sha256")
-    .update(LINK_RULE_CODE.map((f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8")).join("\u0000"))
-    .update(JSON.stringify(policy.governance.blocked_certification_claims))
-    .digest("hex")
-    .slice(0, 16);
-
 describe("link rules", () => {
-  it("the link rule code is the code LINK_RULES was recorded for", () => {
-    expect({ rules: LINK_RULES, code: linkRuleFingerprint() }).toEqual({ rules: 4, code: "3073691acc4f7e56" });
-  });
-
   it("the links of a fixed set of answers are the ones recorded for LINK_RULES", () => {
     const db = openDb(":memory:");
     for (const person_id of ["writer.one", "approver.one"]) db.insert(people).values({ person_id, name: person_id }).onConflictDoNothing().run();

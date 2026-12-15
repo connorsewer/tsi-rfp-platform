@@ -238,7 +238,7 @@ export interface FactLinkCount {
 }
 
 /** An entry's line tags as stored; tags that do not read as a list count as none, so one bad row never fails a page. */
-const tagsOf = (tags: string | null): string[] => {
+export const tagsOf = (tags: string | null): string[] => {
   try {
     const v: unknown = JSON.parse(tags || "[]");
     return Array.isArray(v) ? v.filter((t): t is string => typeof t === "string") : [];
@@ -463,8 +463,8 @@ function reread(
   for (const r of answers) {
     if (how.only && subjectOfRow(r).company !== how.only) continue;
     const mineFact = readFor(r)[0];
-    // A certification is read from each answer's own set below; a figure, against the value its company reads.
-    if (!cert && (!mineFact || how.skip?.(mineFact))) continue;
+    // A figure needs a value to read against; TSI's change (`skip`) does not reach a company's own value or own set (D-602).
+    if (cert ? how.skip && (!mineFact || how.skip(mineFact)) : !mineFact || how.skip?.(mineFact)) continue;
     const all = linksOf(db, r.id).filter((l) => l.content_hash === r.hash);
     const mine = all.filter((l) => ids.has(l.fact_id));
     const meta = JSON.parse(r.meta) as Record<string, unknown> & { facts_check?: StoredCheck };
@@ -488,7 +488,8 @@ function reread(
       links: [...(stored?.links ?? []).filter((l) => !ids.has(l.fact_id)), ...(cert ? [] : newLinks)],
       at,
     };
-    const after = { ...meta, facts_check, fact_change: { label, from: how.from, to: how.to, at } };
+    // An answer the facts check never read keeps no read of its own, so the check still reads its figures.
+    const after = { ...meta, ...(stored || !cert ? { facts_check } : {}), fact_change: { label, from: how.from, to: how.to, at } };
     update.run(JSON.stringify(after), r.id);
     writeLinks(db, r.id, r.hash, linksFor({ ...r, meta: JSON.stringify(after) }, certOf(r)));
     report.answers++;

@@ -7,7 +7,7 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { textHash32 } from "@/lib/text/hash";
 import { log } from "@/lib/log/logger";
-import { writeLinks } from "./fact-links";
+import { tagsOf, writeLinks } from "./fact-links";
 import { answerLinks, certificationReads, linksFromFlags, type FactLink } from "./fact-link-rules";
 import { namedFlags, namesFact, ownWords } from "./fact-words";
 import { FACTS_CHECK_RULES, keptFlags } from "./facts-flags";
@@ -86,7 +86,7 @@ export function bringReadsUpToRules(db: Db): { refiltered: number } {
     for (const r of rows) {
       const meta = JSON.parse(r.meta) as Record<string, unknown> & { facts_check: StoredRead };
       if (meta.facts_check.text_hash !== textHash32(r.body)) continue;
-      const cert = certOf(subjectOfEntry(JSON.parse(r.tags) as string[]));
+      const cert = certOf(subjectOfEntry(tagsOf(r.tags)));
       const next = refiltered(meta.facts_check, r.body, cert.set, rules);
       update.run(JSON.stringify({ ...meta, facts_check: next }), r.id);
       writeLinks(db, r.id, r.hash, answerLinks(r.body, next, cert));

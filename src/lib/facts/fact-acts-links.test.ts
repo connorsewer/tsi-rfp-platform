@@ -88,4 +88,13 @@ describe("every Facts act leaves nothing for the fact links backstop", () => {
       expect.soft(refreshFactLinks(db).changed, `${name} left fact links out of date`).toEqual([]);
     }
   });
+
+  it("a change to TSI's SOC 2 reads only the answers that read TSI's set, not TSI Canada's", () => {
+    const db = seeded();
+    setCompanyCertification(db, as("writer.one"), { company: "TSI_CANADA", standard: "soc_2", ...cert("held") });
+    const r = setCertification(db, { standard: "soc_2", ...cert("not_held"), actor_id: "writer.one" });
+    expect(r.message).toContain("2 library answers were read again");
+    const stamped = db.select().from(S.content_items).all().filter((c) => (c.metadata as { fact_change?: { to: string } } | null)?.fact_change?.to.includes("Not held"));
+    expect(stamped.map((c) => c.title).sort()).toEqual(["Answer 1", "Answer 6"]);
+  });
 });
