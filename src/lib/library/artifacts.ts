@@ -90,7 +90,6 @@ export function attachLibraryDocument(
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
   if (!item || item.origin !== DOCUMENT_ORIGIN) return { ok: false, message: "That file is not in the library any more. Reload and choose another." };
   const doc = libraryDocuments(db).find((d) => d.content_item_id === input.content_item_id)!;
-  // D-632: an expired or replaced file still attaches; the message and the row say so, and the event records it.
   const state = docState(doc, tsiDay(now));
   const warning = state === "replaced" ? ` It has a newer version in the Library.` : state === "expired" ? ` It expired on ${doc.valid_through}. Attach the renewed file when you have it.` : "";
 
