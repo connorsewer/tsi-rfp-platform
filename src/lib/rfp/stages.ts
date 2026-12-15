@@ -58,7 +58,6 @@ export const STAGES: Stage[] = [
     about: "Write every answer from the library and shape the branded proposal",
     sub: [
       { path: "drafting", label: "Answers", lite: "draft" },
-      // Step 2 (D-619): approving is part of writing, as on Lite; its own view keeps Draft lit on a filter change.
       { path: "review/approve", label: "To approve", lite: "draft" },
       // Writer view W1: the whole proposal as one page in the buyer's reading order.
       { path: "drafting/document", label: "Document", lite: "draft" },
@@ -317,7 +316,6 @@ export function stageProgress(key: StageKey, f: StageFacts, team: boolean): { do
   switch (key) {
     case "draft":
       if (f.questions > 0 && f.drafted < f.questions) return { done, text: `${f.drafted} of ${f.questions}`, behind: false };
-      // With Review hidden, Draft carries the count To approve shows.
       return { done, text: !team && f.toApprove > 0 ? `${f.toApprove} to approve` : null, behind: false };
     case "review":
       // The count is what To approve shows: drafts still waiting on approval.
