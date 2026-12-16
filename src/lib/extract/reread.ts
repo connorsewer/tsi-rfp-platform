@@ -105,6 +105,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   let written: number;
   let seenAgain: Map<string, number>;
   let note: string;
+  let unread: ReadonlySet<string>;
   try {
     const read = await decomposeRequirements(db, gateway, rfp_id, correlation_id, { replacing, onProgress: opts.onProgress, ...(opts.file ? { package_item_ids: [opts.file] } : {}) });
     written = read.requirements_written;
@@ -112,6 +113,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     // One file's read that finds nothing where it found rows before has failed; its rows stay as they were.
     if (opts.file && replacing.size > 0 && written === 0 && seenAgain.size === 0) throw new Error(read.reason ?? "The read found no requirements in this file, so the rows from it stay as they were.");
     note = readNote(read);
+    unread = new Set(read.unread);
   } catch (err) {
     if (err instanceof RowsLeaseLost) throw err;
     // Take back what this read wrote, so the old list stands whole.
@@ -124,8 +126,10 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   }
 
   stillHoldsRows(db);
-  const gone = [...replacing];
-  const work = carryUntouched(db, rfp_id, correlation_id, { actor_id, correlation_id, via: opts.via ?? "task" }, old.filter((r) => replacing.has(r.requirement_id)), new Set(before));
+  // D-633: a row holding a passage this read left unread stays as it was: nothing new was read in its place.
+  const replaced = old.filter((r) => replacing.has(r.requirement_id) && !r.passage_ids.some((p) => unread.has(p)));
+  const gone = replaced.map((r) => r.requirement_id);
+  const work = carryUntouched(db, rfp_id, correlation_id, { actor_id, correlation_id, via: opts.via ?? "task" }, replaced, new Set(before));
   if (gone.length) {
     // A suggested question for the buyer keeps its words; it just stops pointing at the old row.
     db.update(buyer_questions).set({ requirement_id: null }).where(inArray(buyer_questions.requirement_id, gone)).run();

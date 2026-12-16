@@ -4228,3 +4228,10 @@ A property test of the outline walk found it: when a read gives every heading on
 - **What.** `jobActor(job)` (`lib/actions/principal.ts`) is the one read of who a background job acts for: the payload's `actor_id`, or null for a job Signet started itself. The queue's stop check (`jobStopped`, D-609) and every job that records an actor (compliance placements, the whole-response read, consistency, the chain's re-read) read it, each keeping its own name for Signet's own work (`system`, `chain.reread`).
 - **Removed.** `principalForJob` and its two refusals (`job_no_actor`, `job_no_account`). Nothing called it, and its rules contradicted D-609: it refused a job that names nobody or a name with no account, which the queue deliberately runs. A job never acts with a role: the act was checked when the person pressed it, and D-609 stops the run if they are turned off since. This supersedes the `principalForJob` lines of D-609 and WO-ask.
 - Test: `src/lib/actions/principal.test.ts`.
+
+## D-633 · 2026-12-16 · A requirements part the provider broke off is read again in halves, never failing the read
+
+- **What.** In the requirements read (`decomposeRequirements`), a part whose model call throws `GenerateError` (no answer within the tier's limit, a provider error, an answer that never fit) is read again as two halves, in order (`inHalves`). A half that fails again is counted not read ("read again to finish") and the read goes on. The second read does the same. A read the provider answered nowhere still fails as the call did; a spend refusal still stops it.
+- **Read again.** A row holding a passage the provider broke off on stays as it was (`DecomposeResult.unread`): nothing new was read in its place. A passage the model answered for but left out still replaces its row, as before.
+- **Why.** 12-15: the NY State Tolling (MTA) extraction failed three times. Its AI-TASK-036 parts (reasoning tier) took about 110 s each; three ran past 180 s, and one thrown call ended the whole run (D-545).
+- Test: `src/lib/extract/requirements.test.ts`, `src/lib/extract/reread.test.ts`.
