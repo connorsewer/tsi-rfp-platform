@@ -190,7 +190,11 @@ export async function decomposeRequirements(
   // ahead of the second read's parts, which wait on nothing. A failure that stops the read stops every call
   // still waiting, and the read settles every file before it throws, so no call outlives it.
   const shared = lanes(opts.partsAtOnce ?? PARTS_AT_ONCE);
-  const ask: Ask = (task, input, chain) => shared.run(() => call(task, input), { ahead: chain });
+  const ask: Ask = (task, input, chain) =>
+    shared.run(() => call(task, input), { ahead: chain }).catch((err) => {
+      if (!(err instanceof GenerateError)) shared.stop(err);
+      throw err;
+    });
   const reads: Array<{ item: ReadableFile; candidates: PassageRow[]; read: Promise<FileRead> }> = [];
   const start = ({ item, candidates }: ReturnType<typeof toRead>) => {
     const read = readFile(item, candidates, ask);
@@ -217,252 +221,253 @@ export async function decomposeRequirements(
     }
     return added.length > 0;
   };
-  // Rows are written file by file, in the order the files are read in, as each file's reads finish.
-  for (let at = 0; at < reads.length || (await lookAgain()); at++) {
-    const { item, candidates, read } = reads[at];
-    let fileRead: FileRead;
-    try {
-      fileRead = await read;
-    } catch (err) {
-      await Promise.allSettled(reads.map((r) => r.read));
-      throw err;
-    }
-    const { classes, runOf, artifacts, second, brokenOff, refused } = fileRead;
-    lastLoss = fileRead.lastLoss ?? lastLoss;
-    const all = item.passages;
-    const byShort = new Map(all.map((p) => [shortId(p), p] as const));
+  // Rows are written file by file, in the order the files are read in, as each file's reads finish. Whatever stops
+  // the read (a read that failed, a lost lease, a write) stops the calls still waiting and settles those running.
+  try {
+    for (let at = 0; at < reads.length || (await lookAgain()); at++) {
+      const { item, candidates, read } = reads[at];
+      const fileRead = await read;
+      const { classes, runOf, artifacts, second, brokenOff, refused } = fileRead;
+      lastLoss = fileRead.lastLoss ?? lastLoss;
+      const all = item.passages;
+      const byShort = new Map(all.map((p) => [shortId(p), p] as const));
 
-    // One row per requirement: a passage, with the passages that carry it on. Ids first, so a parent
-    // further down the file still resolves.
-    const order = candidates.map(shortId);
-    const starts = rowStarts(order, classes);
-    // D-347: furniture the passage's own words don't bear out becomes a row, as boilerplate.
-    const offList = new Set([...staysFurniture(candidates, (p) => classes.get(shortId(p))?.kind === "furniture")].map(shortId));
-    const groups = new Map<string, string[]>();
-    for (const id of order) {
-      const s = starts.get(id);
-      if (s && (!offList.has(s) || second.get(s) === "question")) groups.set(s, [...(groups.get(s) ?? []), id]);
-    }
-    const sheets = await sheetsFor(db, item.package_item_id, item.name);
-    stillHoldsRows(db);
-    const cellsByPerson = readsSheets(sheets) ? cellsSetByPeople(db, rfp_id) : new Set<string>();
-    const rowOf = new Map<string, string>();
-    // Places in the reading order are given here, in the file's order, so a kept row met again stands among the new ones.
-    const plan: Array<{ start: string; ids: string[]; requirement_id: string; fresh: boolean; at: number; title?: { requirement_id: string; at: number; words: string; rest: string } }> = [];
-    for (const [start, ids] of groups) {
-      const passage_ids = ids.map((id) => byShort.get(id)!.passage_id);
-      const held = passage_ids.map((p) => owner.get(p)).find(Boolean);
-      const words = held ? undefined : byWords.get(sameKey(bodyOf(ids.map((id) => byShort.get(id)!))));
-      const existing = held ?? words;
-      if (existing) {
-        already_listed += ids.length;
-        if (words) {
-          byWords.delete(sameKey(bodyOf(ids.map((id) => byShort.get(id)!))));
-          db.update(requirements).set({ passage_ids }).where(eq(requirements.requirement_id, existing)).run();
-        }
-        // D-451: a kept row with a cell takes its cell from this read of the spreadsheet, with this file's
-        // checksum, so reading a file again is what lets its fill run after the file changed.
-        if (readsSheets(sheets)) {
-          const slot = answerSlotFor(ids.map((id) => byShort.get(id)!), byShort.get(ids[0])!.label, sheets, item.checksum);
-          const kept = db.select({ answer_slot: requirements.answer_slot }).from(requirements).where(eq(requirements.requirement_id, existing)).get();
-          // A kept row this read finds no cell for loses its old one, so its fill never writes a stale cell. A kept row
-          // with no cell gains the one this read finds.
-          // D-561: a cell a person set or took off stays as they left it, whatever this read finds.
-          const gains = !kept?.answer_slot && !!slot;
-          // D-593: a cell a person set still takes the buyer's marks for its row from this read; the cell stays theirs.
-          const next = cellsByPerson.has(existing) ? kept?.answer_slot && withMarks(kept.answer_slot, marksForCell(sheets, kept.answer_slot.sheet, kept.answer_slot.cell), item.checksum) : kept?.answer_slot || gains ? slot : undefined;
-          if (next !== undefined && JSON.stringify(kept?.answer_slot ?? null) !== JSON.stringify(next)) db.update(requirements).set({ answer_slot: next }).where(eq(requirements.requirement_id, existing)).run();
-        }
-        for (const p of passage_ids) owner.set(p, existing);
-        for (const id of ids) rowOf.set(id, existing);
-        // A row from before, met again: it takes this place in the reading order.
-        if (opts.replacing && !seen_again.has(existing)) seen_again.set(existing, ordinal++);
-        plan.push({ start, ids, requirement_id: existing, fresh: false, at: -1 });
-        continue;
+      // One row per requirement: a passage, with the passages that carry it on. Ids first, so a parent
+      // further down the file still resolves.
+      const order = candidates.map(shortId);
+      const starts = rowStarts(order, classes);
+      // D-347: furniture the passage's own words don't bear out becomes a row, as boilerplate.
+      const offList = new Set([...staysFurniture(candidates, (p) => classes.get(shortId(p))?.kind === "furniture")].map(shortId));
+      const groups = new Map<string, string[]>();
+      for (const id of order) {
+        const s = starts.get(id);
+        if (s && (!offList.has(s) || second.get(s) === "question")) groups.set(s, [...(groups.get(s) ?? []), id]);
       }
-      const requirement_id = crypto.randomUUID();
-      for (const id of ids) rowOf.set(id, requirement_id);
-      for (const p of passage_ids) owner.set(p, requirement_id);
-      // D-427: a bold title in front of a question both reads call a question becomes its own heading row, above it,
-      // with its own place in the order. Not where a person already set the kind for these words, and not on a row with
-      // a cell to answer in.
-      const head = byShort.get(start)!;
-      const cut =
-        ids.length === 1 && classes.get(start)?.kind === "question" && second.get(start) === "question" && !answerSlotFor([head], head.label, sheets, item.checksum)
-          ? titleSplit(runInTitle(head.style), bodyOf([head]))
-          : null;
-      const title = cut && !headingWords.has(sameTitle(cut.title)) && !lessons.kinds.has(sameKey(bodyOf([head]))) ? { requirement_id: crypto.randomUUID(), at: ordinal++, words: cut.title, rest: cut.rest } : undefined;
-      plan.push({ start, ids, requirement_id, fresh: true, at: ordinal++, title });
-    }
+      const sheets = await sheetsFor(db, item.package_item_id, item.name);
+      stillHoldsRows(db);
+      const cellsByPerson = readsSheets(sheets) ? cellsSetByPeople(db, rfp_id) : new Set<string>();
+      const rowOf = new Map<string, string>();
+      // Places in the reading order are given here, in the file's order, so a kept row met again stands among the new ones.
+      const plan: Array<{ start: string; ids: string[]; requirement_id: string; fresh: boolean; at: number; title?: { requirement_id: string; at: number; words: string; rest: string } }> = [];
+      for (const [start, ids] of groups) {
+        const passage_ids = ids.map((id) => byShort.get(id)!.passage_id);
+        const held = passage_ids.map((p) => owner.get(p)).find(Boolean);
+        const words = held ? undefined : byWords.get(sameKey(bodyOf(ids.map((id) => byShort.get(id)!))));
+        const existing = held ?? words;
+        if (existing) {
+          already_listed += ids.length;
+          if (words) {
+            byWords.delete(sameKey(bodyOf(ids.map((id) => byShort.get(id)!))));
+            db.update(requirements).set({ passage_ids }).where(eq(requirements.requirement_id, existing)).run();
+          }
+          // D-451: a kept row with a cell takes its cell from this read of the spreadsheet, with this file's
+          // checksum, so reading a file again is what lets its fill run after the file changed.
+          if (readsSheets(sheets)) {
+            const slot = answerSlotFor(ids.map((id) => byShort.get(id)!), byShort.get(ids[0])!.label, sheets, item.checksum);
+            const kept = db.select({ answer_slot: requirements.answer_slot }).from(requirements).where(eq(requirements.requirement_id, existing)).get();
+            // A kept row this read finds no cell for loses its old one, so its fill never writes a stale cell. A kept row
+            // with no cell gains the one this read finds.
+            // D-561: a cell a person set or took off stays as they left it, whatever this read finds.
+            const gains = !kept?.answer_slot && !!slot;
+            // D-593: a cell a person set still takes the buyer's marks for its row from this read; the cell stays theirs.
+            const next = cellsByPerson.has(existing) ? kept?.answer_slot && withMarks(kept.answer_slot, marksForCell(sheets, kept.answer_slot.sheet, kept.answer_slot.cell), item.checksum) : kept?.answer_slot || gains ? slot : undefined;
+            if (next !== undefined && JSON.stringify(kept?.answer_slot ?? null) !== JSON.stringify(next)) db.update(requirements).set({ answer_slot: next }).where(eq(requirements.requirement_id, existing)).run();
+          }
+          for (const p of passage_ids) owner.set(p, existing);
+          for (const id of ids) rowOf.set(id, existing);
+          // A row from before, met again: it takes this place in the reading order.
+          if (opts.replacing && !seen_again.has(existing)) seen_again.set(existing, ordinal++);
+          plan.push({ start, ids, requirement_id: existing, fresh: false, at: -1 });
+          continue;
+        }
+        const requirement_id = crypto.randomUUID();
+        for (const id of ids) rowOf.set(id, requirement_id);
+        for (const p of passage_ids) owner.set(p, requirement_id);
+        // D-427: a bold title in front of a question both reads call a question becomes its own heading row, above it,
+        // with its own place in the order. Not where a person already set the kind for these words, and not on a row with
+        // a cell to answer in.
+        const head = byShort.get(start)!;
+        const cut =
+          ids.length === 1 && classes.get(start)?.kind === "question" && second.get(start) === "question" && !answerSlotFor([head], head.label, sheets, item.checksum)
+            ? titleSplit(runInTitle(head.style), bodyOf([head]))
+            : null;
+        const title = cut && !headingWords.has(sameTitle(cut.title)) && !lessons.kinds.has(sameKey(bodyOf([head]))) ? { requirement_id: crypto.randomUUID(), at: ordinal++, words: cut.title, rest: cut.rest } : undefined;
+        plan.push({ start, ids, requirement_id, fresh: true, at: ordinal++, title });
+      }
 
-    let fileDisagreements = 0;
-    let readOnce = 0;
-    // The rows of this file in reading order, as written: a lead-in is told by the row after it.
-    const written: Array<{ requirement_id: string; kind: string; text: string; taught: boolean; cut?: boolean } | null> = [];
-    for (const { start, ids, requirement_id, fresh, at, title: planned } of plan) {
-      if (!fresh) {
-        written.push(null);
-        continue;
-      }
-      const c = classes.get(start)!;
-      const ps = ids.map((id) => byShort.get(id)!);
-      const head = ps[0];
-      const other = second.get(start);
-      if (other === undefined) readOnce++;
-      const split = disagree(c.kind, other);
-      if (split) fileDisagreements++;
-      // Where the reads differ, the row is a question until a person says otherwise: a question left
-      // off Draft costs more than one a writer skips.
-      const answer_slot = answerSlotFor(ps, head.label, sheets, item.checksum);
-      if (answer_slot) answer_slots_set++;
-      // D-427: a row with a cell to answer in was never planned a title.
-      const title = planned;
-      const text = title ? title.rest : bodyOf(ps);
-      // A person's kind for the same words on another RFP settles what the reads would (lessonsFor). A row
-      // with a cell to answer in stays a question.
-      const taught = answer_slot ? undefined : lessons.kinds.get(sameKey(text));
-      const read = answer_slot || split ? "question" : c.kind === "furniture" ? "boilerplate" : c.kind;
-      const kind = taught ? (taught.kind as (typeof requirements.$inferSelect)["kind"]) : read;
-      // Carried boilerplate takes a row the reader would have sent to Draft out of the work, so it waits
-      // for a person here too, with the reader's kind one press away.
-      const held = taught && kind === "boilerplate" && (read === "question" || read === "instruction") ? read : null;
-      // D-208: background that tells the bidder what to do waits for a person to say what it is.
-      const obligation = !taught && kind === "boilerplate" && !split && obligationPhrase(text) !== null;
-      const parent_requirement_id = c.parent ? (rowOf.get(c.parent) ?? null) : null;
-      if (title) {
-        // Its level: one below the heading above it, the same at the deepest level, top level with none.
-        const above = c.parent ? classes.get(c.parent) : undefined;
-        const heading_level = above?.kind === "heading" && above.heading_level ? Math.min(above.heading_level + 1, 4) : 1;
+      let fileDisagreements = 0;
+      let readOnce = 0;
+      // The rows of this file in reading order, as written: a lead-in is told by the row after it.
+      const written: Array<{ requirement_id: string; kind: string; text: string; taught: boolean; cut?: boolean } | null> = [];
+      for (const { start, ids, requirement_id, fresh, at, title: planned } of plan) {
+        if (!fresh) {
+          written.push(null);
+          continue;
+        }
+        const c = classes.get(start)!;
+        const ps = ids.map((id) => byShort.get(id)!);
+        const head = ps[0];
+        const other = second.get(start);
+        if (other === undefined) readOnce++;
+        const split = disagree(c.kind, other);
+        if (split) fileDisagreements++;
+        // Where the reads differ, the row is a question until a person says otherwise: a question left
+        // off Draft costs more than one a writer skips.
+        const answer_slot = answerSlotFor(ps, head.label, sheets, item.checksum);
+        if (answer_slot) answer_slots_set++;
+        // D-427: a row with a cell to answer in was never planned a title.
+        const title = planned;
+        const text = title ? title.rest : bodyOf(ps);
+        // A person's kind for the same words on another RFP settles what the reads would (lessonsFor). A row
+        // with a cell to answer in stays a question.
+        const taught = answer_slot ? undefined : lessons.kinds.get(sameKey(text));
+        const read = answer_slot || split ? "question" : c.kind === "furniture" ? "boilerplate" : c.kind;
+        const kind = taught ? (taught.kind as (typeof requirements.$inferSelect)["kind"]) : read;
+        // Carried boilerplate takes a row the reader would have sent to Draft out of the work, so it waits
+        // for a person here too, with the reader's kind one press away.
+        const held = taught && kind === "boilerplate" && (read === "question" || read === "instruction") ? read : null;
+        // D-208: background that tells the bidder what to do waits for a person to say what it is.
+        const obligation = !taught && kind === "boilerplate" && !split && obligationPhrase(text) !== null;
+        const parent_requirement_id = c.parent ? (rowOf.get(c.parent) ?? null) : null;
+        if (title) {
+          // Its level: one below the heading above it, the same at the deepest level, top level with none.
+          const above = c.parent ? classes.get(c.parent) : undefined;
+          const heading_level = above?.kind === "heading" && above.heading_level ? Math.min(above.heading_level + 1, 4) : 1;
+          db.insert(requirements)
+            .values({
+              requirement_id: title.requirement_id,
+              rfp_id,
+              parent_requirement_id,
+              ordinal: title.at,
+              requirement_text: title.words,
+              normalized_requirement: title.words,
+              category: c.category,
+              kind: "heading",
+              heading_level,
+              mandatory_level: "informational",
+              response_type: c.response_type,
+              character_limit: null,
+              page_limit: null,
+              evaluation_weight: null,
+              source_label: head.label,
+              source_reference_ids: writeSourceReferences(db, ps.map((p) => citation(item.package_item_id, p)), CAPTURED_BY),
+              ai_run_id: runOf.get(start) ?? null,
+              passage_ids: ps.map((p) => p.passage_id),
+              second_read_kind: null,
+            })
+            .run();
+          // The row's history says the read cut it, in plain words, under its own correlation id.
+          recordEvent(db, {
+            rfp_id,
+            event_type: "requirement.added",
+            actor_type: "system",
+            actor_id: CAPTURED_BY,
+            correlation_id: crypto.randomUUID(),
+            new_state: "heading",
+            reason: "Signet cut the bold title into its own row.",
+            related_object_type: "requirement",
+            related_object_id: title.requirement_id,
+            metadata: { cut_title: true, from_requirement_id: requirement_id, text: title.words },
+          });
+          requirements_written++;
+          by_kind.heading = (by_kind.heading ?? 0) + 1;
+          written.push({ requirement_id: title.requirement_id, kind: "heading", text: title.words, taught: false, cut: true });
+        }
         db.insert(requirements)
           .values({
-            requirement_id: title.requirement_id,
+            requirement_id,
             rfp_id,
+            // D-427: the question keeps its section, as a person's Split does: scoring weight and the drafter's context
+            // read the parent.
             parent_requirement_id,
-            ordinal: title.at,
-            requirement_text: title.words,
-            normalized_requirement: title.words,
+            ordinal: at,
+            requirement_text: text,
+            normalized_requirement: text,
             category: c.category,
-            kind: "heading",
-            heading_level,
-            mandatory_level: "informational",
+            kind,
+            heading_level: kind === "heading" ? Math.min(Math.max((taught ? taught.heading_level : c.heading_level) ?? 1, 1), 4) : null,
+            mandatory_level: c.mandatory_level,
             response_type: c.response_type,
-            character_limit: null,
-            page_limit: null,
-            evaluation_weight: null,
-            source_label: head.label,
+            character_limit: c.character_limit,
+            page_limit: c.page_limit,
+            evaluation_weight: c.evaluation_weight,
+            source_label: title ? null : head.label,
+            answer_slot,
             source_reference_ids: writeSourceReferences(db, ps.map((p) => citation(item.package_item_id, p)), CAPTURED_BY),
             ai_run_id: runOf.get(start) ?? null,
             passage_ids: ps.map((p) => p.passage_id),
-            second_read_kind: null,
+            second_read_kind: held ?? (taught ? null : split ? ((c.kind === "question" ? other : c.kind) as (typeof requirements.$inferInsert)["second_read_kind"]) : obligation ? "instruction" : null),
           })
           .run();
-        // The row's history says the read cut it, in plain words, under its own correlation id.
-        recordEvent(db, {
-          rfp_id,
-          event_type: "requirement.added",
-          actor_type: "system",
-          actor_id: CAPTURED_BY,
-          correlation_id: crypto.randomUUID(),
-          new_state: "heading",
-          reason: "Signet cut the bold title into its own row.",
-          related_object_type: "requirement",
-          related_object_id: title.requirement_id,
-          metadata: { cut_title: true, from_requirement_id: requirement_id, text: title.words },
-        });
         requirements_written++;
-        by_kind.heading = (by_kind.heading ?? 0) + 1;
-        written.push({ requirement_id: title.requirement_id, kind: "heading", text: title.words, taught: false, cut: true });
+        by_kind[kind] = (by_kind[kind] ?? 0) + 1;
+        written.push({ requirement_id, kind, text, taught: !!taught });
       }
-      db.insert(requirements)
-        .values({
-          requirement_id,
-          rfp_id,
-          // D-427: the question keeps its section, as a person's Split does: scoring weight and the drafter's context
-          // read the parent.
-          parent_requirement_id,
-          ordinal: at,
-          requirement_text: text,
-          normalized_requirement: text,
-          category: c.category,
-          kind,
-          heading_level: kind === "heading" ? Math.min(Math.max((taught ? taught.heading_level : c.heading_level) ?? 1, 1), 4) : null,
-          mandatory_level: c.mandatory_level,
-          response_type: c.response_type,
-          character_limit: c.character_limit,
-          page_limit: c.page_limit,
-          evaluation_weight: c.evaluation_weight,
-          source_label: title ? null : head.label,
-          answer_slot,
-          source_reference_ids: writeSourceReferences(db, ps.map((p) => citation(item.package_item_id, p)), CAPTURED_BY),
-          ai_run_id: runOf.get(start) ?? null,
-          passage_ids: ps.map((p) => p.passage_id),
-          second_read_kind: held ?? (taught ? null : split ? ((c.kind === "question" ? other : c.kind) as (typeof requirements.$inferInsert)["second_read_kind"]) : obligation ? "instruction" : null),
-        })
-        .run();
-      requirements_written++;
-      by_kind[kind] = (by_kind[kind] ?? 0) + 1;
-      written.push({ requirement_id, kind, text, taught: !!taught });
-    }
-    // D-221: boilerplate that ends on a colon right above a question introduces it ("The Contractor shall:"),
-    // so it is a lead-in, carried into the response word for word, not a row to confirm.
-    written.forEach((r, i) => {
-      // A title the read cut from the question (D-427) stands between them and does not count.
-      const next = written.slice(i + 1).find((w) => !w?.cut);
-      if (r?.kind !== "boilerplate" || r.taught || next?.kind !== "question" || !readsAsLeadIn(r.text)) return;
-      db.update(requirements).set({ kind: "lead_in", second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
-      by_kind.boilerplate -= 1;
-      by_kind.lead_in = (by_kind.lead_in ?? 0) + 1;
-    });
-    disagreements += fileDisagreements;
+      // D-221: boilerplate that ends on a colon right above a question introduces it ("The Contractor shall:"),
+      // so it is a lead-in, carried into the response word for word, not a row to confirm.
+      written.forEach((r, i) => {
+        // A title the read cut from the question (D-427) stands between them and does not count.
+        const next = written.slice(i + 1).find((w) => !w?.cut);
+        if (r?.kind !== "boilerplate" || r.taught || next?.kind !== "question" || !readsAsLeadIn(r.text)) return;
+        db.update(requirements).set({ kind: "lead_in", second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+        by_kind.boilerplate -= 1;
+        by_kind.lead_in = (by_kind.lead_in ?? 0) + 1;
+      });
+      disagreements += fileDisagreements;
 
-    for (const a of artifacts) {
-      const name = a.name.trim();
-      if (!name || removedArtifacts.has(normalize(name)) || artifactExists(db, rfp_id, name)) continue;
-      const cited = a.ids.map((id) => byShort.get(id)!);
-      db.insert(required_artifacts)
-        .values({ rfp_id, name, source_reference_ids: writeSourceReferences(db, cited.map((p) => citation(item.package_item_id, p)), CAPTURED_BY), ai_run_id: a.ai_run_id })
-        .run();
-      artifacts_written++;
-    }
+      for (const a of artifacts) {
+        const name = a.name.trim();
+        if (!name || removedArtifacts.has(normalize(name)) || artifactExists(db, rfp_id, name)) continue;
+        const cited = a.ids.map((id) => byShort.get(id)!);
+        db.insert(required_artifacts)
+          .values({ rfp_id, name, source_reference_ids: writeSourceReferences(db, cited.map((p) => citation(item.package_item_id, p)), CAPTURED_BY), ai_run_id: a.ai_run_id })
+          .run();
+        artifacts_written++;
+      }
 
-    // The count: every passage is furniture, a row's, or not read yet.
-    // Passages the first read called furniture and no row took, whether the second read reached them or
-    // not: kept by id so a person can see them, never hidden.
-    const furniture: string[] = [];
-    for (const id of order) {
-      if (classes.get(id)?.kind !== "furniture" || groups.has(id)) continue;
-      furniture.push(byShort.get(id)!.passage_id);
-      if (!second.has(id)) readOnce++;
+      // The count: every passage is furniture, a row's, or not read yet.
+      // Passages the first read called furniture and no row took, whether the second read reached them or
+      // not: kept by id so a person can see them, never hidden.
+      const furniture: string[] = [];
+      for (const id of order) {
+        if (classes.get(id)?.kind !== "furniture" || groups.has(id)) continue;
+        furniture.push(byShort.get(id)!.passage_id);
+        if (!second.has(id)) readOnce++;
+      }
+      const passageKinds: Record<string, number> = {};
+      const tally = (k: string) => (passageKinds[k] = (passageKinds[k] ?? 0) + 1);
+      const unaccounted: string[] = [];
+      for (const p of all) {
+        const id = shortId(p);
+        const c = classes.get(id);
+        if (p.shape === "furniture") tally("furniture");
+        else if (!c) unaccounted.push(p.passage_id);
+        else tally(starts.get(id) !== id ? "joined" : c.kind);
+      }
+      if (readOnce) passageKinds.read_once = readOnce;
+      const complete = unaccounted.length === 0 && readOnce === 0 && item.coverage.complete;
+      const account: FileAccount = {
+        package_item_id: item.package_item_id,
+        name: item.name,
+        passages: all.length,
+        accounted: all.length - unaccounted.length,
+        unaccounted: unaccounted.length,
+        disagreements: fileDisagreements,
+        read_once: readOnce,
+        refused,
+        complete,
+        message: item.coverage.message,
+      };
+      accounts.push(account);
+      unread.push(...unaccounted.filter((p) => brokenOff.has(p)));
+      db.insert(requirement_reads)
+        .values({ rfp_id, package_item_id: item.package_item_id, correlation_id, passage_count: all.length, accounted: account.accounted, unaccounted_ids: unaccounted, furniture_ids: furniture, by_kind: passageKinds, disagreements: fileDisagreements, refused, message: item.coverage.message, complete })
+        .run();
     }
-    const passageKinds: Record<string, number> = {};
-    const tally = (k: string) => (passageKinds[k] = (passageKinds[k] ?? 0) + 1);
-    const unaccounted: string[] = [];
-    for (const p of all) {
-      const id = shortId(p);
-      const c = classes.get(id);
-      if (p.shape === "furniture") tally("furniture");
-      else if (!c) unaccounted.push(p.passage_id);
-      else tally(starts.get(id) !== id ? "joined" : c.kind);
-    }
-    if (readOnce) passageKinds.read_once = readOnce;
-    const complete = unaccounted.length === 0 && readOnce === 0 && item.coverage.complete;
-    const account: FileAccount = {
-      package_item_id: item.package_item_id,
-      name: item.name,
-      passages: all.length,
-      accounted: all.length - unaccounted.length,
-      unaccounted: unaccounted.length,
-      disagreements: fileDisagreements,
-      read_once: readOnce,
-      refused,
-      complete,
-      message: item.coverage.message,
-    };
-    accounts.push(account);
-    unread.push(...unaccounted.filter((p) => brokenOff.has(p)));
-    db.insert(requirement_reads)
-      .values({ rfp_id, package_item_id: item.package_item_id, correlation_id, passage_count: all.length, accounted: account.accounted, unaccounted_ids: unaccounted, furniture_ids: furniture, by_kind: passageKinds, disagreements: fileDisagreements, refused, message: item.coverage.message, complete })
-      .run();
+  } catch (err) {
+    shared.stop(err);
+    await Promise.allSettled(reads.map((r) => r.read));
+    throw err;
   }
 
   // D-633: a read the provider answered nowhere failed; it fails as the call did, so the person reads why.

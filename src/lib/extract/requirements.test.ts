@@ -17,6 +17,7 @@ import { requirementsView } from "./requirements-view";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
 import { recordEvent } from "@/lib/domain/events";
+import { holdingRows, RowsLeaseLost } from "@/lib/chain/rows-lease";
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "extract-req-"));
 afterAll(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
@@ -335,6 +336,9 @@ describe("decomposeRequirements", () => {
         ...stub,
         generate: async (task, input, o) => {
           most = Math.max(most, ++running);
+          // A call waits a few turns of the event loop for the others the lanes let start, so the read fills them.
+          for (let turn = 0; turn < 20 && running < partsAtOnce; turn++) await new Promise((r) => setImmediate(r));
+          most = Math.max(most, running);
           // The first file answers slowest, so the other files' reads finish first.
           const first = (input as { passages: { source_object_id: string } }).passages.source_object_id === files[0];
           await new Promise((r) => setTimeout(r, first ? 12 : task.id === "AI-TASK-036" ? 4 : 1));
@@ -374,6 +378,36 @@ describe("decomposeRequirements", () => {
         expect(starts).toEqual([...starts].sort((a, b) => a - b));
         expect(firsts.slice(1).every((c) => c.prompt.user.includes("Headings already in force"))).toBe(true);
       }
+    });
+
+    it("stops every call when a write fails, here a read of the rows that lost its lease, and leaves none running", async () => {
+      const { db, rfp_id } = setup();
+      const files = ["Alpha", "Bravo", "Charlie"].map((n) => addTextFile(db, rfp_id, `${n}.txt`, longFile(n)));
+      const at = new Date().toISOString();
+      const job = db.insert(jobs).values({ kind: "extraction", rfp_id, correlation_id: "c1", status: "running", started_at: at, heartbeat_at: at, claimed_at: at }).returning().get();
+      const stub = createExtractStubGateway();
+      let running = 0;
+      let asked = 0;
+      const gateway: typeof stub = {
+        ...stub,
+        generate: async (task, input, o) => {
+          asked++;
+          running++;
+          const first = (input as { passages: { source_object_id: string } }).passages.source_object_id === files[0];
+          await new Promise((r) => setTimeout(r, first ? 1 : 8));
+          running--;
+          const out = await stub.generate(task, input, o);
+          // The queue gave the rows to another read once the first file's reads were nearly done.
+          if (first && task.id === "AI-TASK-037") db.update(jobs).set({ status: "queued" }).where(eq(jobs.job_id, job.job_id)).run();
+          return out;
+        },
+      };
+      await expect(holdingRows({ job_id: job.job_id, claimed_at: at }, () => decomposeRequirements(db, gateway, rfp_id, "c1"))).rejects.toBeInstanceOf(RowsLeaseLost);
+      expect(running).toBe(0);
+      const after = asked;
+      await new Promise((r) => setTimeout(r, 40));
+      expect(asked).toBe(after);
+      expect(rowsOf(db, rfp_id)).toEqual([]);
     });
 
     it("stops asking once the spend limit refuses a call, and leaves no call running when the read fails", async () => {
