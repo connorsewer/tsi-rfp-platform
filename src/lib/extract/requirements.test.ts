@@ -9,7 +9,7 @@ import { makeXlsxFixture } from "@/lib/ingest/__fixtures__/make";
 import { REQUIREMENT_READ_TIER } from "@/lib/ai-gateway/tasks/requirement-classifier";
 import { GenerateError } from "@/lib/ai-gateway/gateway";
 import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
-import { decomposeRequirements, isNoise, NOISE_MAX_WORDS, readSentence, sameKey, withoutLabel } from "./requirements";
+import { decomposeRequirements, inHalves, isNoise, NOISE_MAX_WORDS, readSentence, sameKey, withoutLabel } from "./requirements";
 import { checkClasses, disagree, parts, rowStarts, shortId, type PassageRow } from "./passage-read";
 import { readNote } from "./run";
 import { changeRequirementKinds, editRequirement } from "./edit";
@@ -297,6 +297,26 @@ describe("decomposeRequirements", () => {
     expect(r).toMatchObject({ status: "ok", complete: false, files: [{ passages: 4, accounted: 2, unaccounted: 2 }] });
     expect(rowsOf(db, rfp_id).map((x) => x.requirement_text)).toEqual(["SCOPE", "Describe your approach."]);
     expect(readNote(r)).toBe("; 2 passages not read yet; read again to finish");
+  });
+
+  it("splits a failed part once into ordered halves, never splits a half or a one-passage part, and rethrows anything else (D-633)", async () => {
+    const p = (id: string) => ({ passage_id: id }) as unknown as PassageRow;
+    const broke = new GenerateError("run-x", "error", "no answer within 180 seconds", "openai");
+    const asked: string[] = [];
+    const lost: string[] = [];
+    const last = await inHalves(
+      [[p("a"), p("b"), p("c")], [p("d")]],
+      (part) => lost.push(part.map((x) => x.passage_id).join("")),
+      async (part) => {
+        const ids = part.map((x) => x.passage_id).join("");
+        asked.push(ids);
+        if (ids !== "ab") throw broke;
+      },
+    );
+    expect(asked).toEqual(["abc", "ab", "c", "d"]);
+    expect(lost).toEqual(["c", "d"]);
+    expect(last).toBe(broke);
+    await expect(inHalves([[p("a")]], () => undefined, async () => Promise.reject(new Error("other")))).rejects.toThrow("other");
   });
 
   it("still stops the read when the spend limit refuses a part", async () => {

@@ -167,6 +167,23 @@ describe("rereadRequirements", () => {
     expect(db.select().from(requirements).where(eq(requirements.requirement_text, "Migration")).get()!.requirement_id).toBe(migration.requirement_id);
   });
 
+  it("writes no second row from part of a kept row's passages when the lost half cut it (D-633)", async () => {
+    const { db, rfp_id } = setup();
+    await decomposeRequirements(db, reads({ P3: "question", P4: "question", P5: ["P4", "question"] }), rfp_id, "c1");
+    const joined = db.select().from(requirements).all().find((r) => r.passage_ids.length === 2)!;
+    const slow = reads({ P3: "question", P4: "question", P5: ["P4", "question"] });
+    const answer = slow.generate;
+    // The halves are P1-P4 and P5-P8: every call holding P5 times out, so the row P4+P5 is half read.
+    slow.generate = async (task, input, o) => {
+      if (task.id === "AI-TASK-036" && (input as { passage_ids: string[] }).passage_ids.includes("P5")) throw new GenerateError("run-x", "error", "no answer within 180 seconds", "openai");
+      return answer(task, input, o);
+    };
+    await rereadRequirements(db, slow, rfp_id, "c2", "a.writer");
+    // The joined row stays as it was, and no new row repeats its first passage.
+    expect(db.select().from(requirements).all().map((r) => r.requirement_id)).toContain(joined.requirement_id);
+    expect(rows(db).map((x) => x.text)).toEqual(["Proposed platform", expect.stringContaining("Functional capabilities")]);
+  });
+
   it("leaves the list as it was when the provider answers no part at all (D-633)", async () => {
     const { db, rfp_id } = setup();
     await decomposeRequirements(db, reads({ P3: "instruction" }), rfp_id, "c1");

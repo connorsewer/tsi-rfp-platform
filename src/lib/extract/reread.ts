@@ -129,6 +129,11 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   // D-633: a row holding a passage this read left unread stays as it was: nothing new was read in its place.
   const replaced = old.filter((r) => replacing.has(r.requirement_id) && !r.passage_ids.some((p) => unread.has(p)));
   const gone = replaced.map((r) => r.requirement_id);
+  // A kept row's passages stay its own: a new row the read cut from part of them would say its words twice.
+  const keptPassages = new Set(old.filter((r) => replacing.has(r.requirement_id) && !gone.includes(r.requirement_id)).flatMap((r) => r.passage_ids));
+  const had = new Set(before);
+  const twice = keptPassages.size ? db.select({ id: requirements.requirement_id, passage_ids: requirements.passage_ids }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => !had.has(r.id) && r.passage_ids.some((p) => keptPassages.has(p))).map((r) => r.id) : [];
+  if (twice.length) db.delete(requirements).where(inArray(requirements.requirement_id, twice)).run();
   const work = carryUntouched(db, rfp_id, correlation_id, { actor_id, correlation_id, via: opts.via ?? "task" }, replaced, new Set(before));
   if (gone.length) {
     // A suggested question for the buyer keeps its words; it just stops pointing at the old row.
