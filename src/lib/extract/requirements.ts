@@ -4,16 +4,15 @@ import type { Db } from "@/lib/domain/db";
 import { package_items, required_artifacts, requirement_reads, requirements, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway, AiTask } from "@/lib/ai-gateway/contracts";
 import { GenerateError } from "@/lib/ai-gateway/gateway";
-import type { PassageClass } from "@/lib/ai-gateway/task-schemas";
-import { requirementClassifierTask } from "@/lib/ai-gateway/tasks/requirement-classifier";
-import { questionCheckerTask } from "@/lib/ai-gateway/tasks/question-checker";
+import { lanes } from "@/lib/concurrency";
 import { canStartExtraction } from "@/lib/ingest/portal-checklist";
 import { sheetReading } from "@/lib/ingest/text/xlsx";
 import { answerSlotFor, marksForCell, NO_SHEETS, readsSheets, withMarks, type SheetReading } from "./answer-slot";
 import { ensurePassages, passagesOf, type FileCoverage } from "@/lib/ingest/passages/store";
 import { isSpreadsheet, priorityOf, writeSourceReferences } from "./context";
 import { obligationPhrase, readsAsLeadIn } from "./obligation";
-import { checkClasses, checkKinds, disagree, openHeading, parts, renderPart, rowStarts, shortId, type InForce, type PassageRow } from "./passage-read";
+import { disagree, rowStarts, shortId, type PassageRow } from "./passage-read";
+import { plannedCalls, readFile, type Ask, type FileRead } from "./file-read";
 import { NONE_MARKED, requirementFiles } from "./sources";
 import { recordEvent } from "@/lib/domain/events";
 import { withoutReversed } from "@/lib/actions/reverse";
@@ -81,41 +80,10 @@ export interface DecomposeResult {
   seen_again?: Map<string, number>;
 }
 
-/** A failed or declined part is asked once more for the passages it left out. */
-const TRIES = 2;
 /** How many times a read looks again for files added while it ran, once the files it started with are done. */
 const LOOK_AGAIN = 2;
-const SECOND_READ_PART = 200;
-/** The model calls one file's read makes when every part is answered: the first read's parts, then the second read's. */
-export const plannedCalls = (candidates: PassageRow[]): number => (candidates.length ? parts(candidates).length + parts(candidates, { maxPassages: SECOND_READ_PART }).length : 0);
-
-/**
- * D-633. Reads each part in order. A part whose call the provider broke off (no answer in time, an
- * error, an answer that never fit) is read again as two halves, in order: a shorter prompt is a new
- * call that often finishes where the whole one did not. A half that fails again goes to `lost`, so
- * its passages are counted not read and the read goes on. A spend refusal still stops the read.
- * Returns the last failure it absorbed, so a read the provider answered nowhere can still fail as one.
- */
-export async function inHalves(all: PassageRow[][], lost: (part: PassageRow[]) => void, read: (part: PassageRow[]) => Promise<void>): Promise<GenerateError | undefined> {
-  let last: GenerateError | undefined;
-  const queue = all.map((part) => ({ part, half: false }));
-  for (let next = queue.shift(); next; next = queue.shift()) {
-    try {
-      await read(next.part);
-    } catch (err) {
-      if (!(err instanceof GenerateError)) throw err;
-      if (next.half || next.part.length < 2) {
-        last = err;
-        log.warn("extract", "part not read", { passages: next.part.length, half: next.half, err: err.message });
-        lost(next.part);
-        continue;
-      }
-      const mid = Math.ceil(next.part.length / 2);
-      queue.unshift({ part: next.part.slice(0, mid), half: true }, { part: next.part.slice(mid), half: true });
-    }
-  }
-  return last;
-}
+/** D-635: model calls one read has running at once, across its files and both reads. */
+export const PARTS_AT_ONCE = 4;
 
 export async function decomposeRequirements(
   db: Db,
@@ -128,8 +96,9 @@ export async function decomposeRequirements(
    * `package_item_ids`: read only these files (Read this file), not the ones requirements are read from.
    * `onProgress`: called after each model call with the calls made and the calls the read expects in all,
    * so a long read can say how far it is. The total grows when a retry or a file added during the read needs more.
+   * `partsAtOnce`: model calls running at once (D-635), `PARTS_AT_ONCE` unless given.
    */
-  opts: { maxChars?: number; replacing?: ReadonlySet<string>; package_item_ids?: string[]; onProgress?: (done: number, total: number) => void } = {},
+  opts: { maxChars?: number; replacing?: ReadonlySet<string>; package_item_ids?: string[]; onProgress?: (done: number, total: number) => void; partsAtOnce?: number } = {},
 ): Promise<DecomposeResult> {
   const empty = { requirements_written: 0, by_kind: {}, already_listed: 0, artifacts_written: 0, answer_slots_set: 0, windows: 0, ai_run_ids: [], cost_usd: 0, files: [], complete: false, disagreements: 0, unread: [] };
   if (!canStartExtraction(db, rfp_id)) {
@@ -217,102 +186,51 @@ export async function decomposeRequirements(
     return run;
   };
 
+  // D-635: every model call of this read shares a few lanes. A file's first read is a chain, so its next part goes
+  // ahead of the second read's parts, which wait on nothing. A failure that stops the read stops every call
+  // still waiting, and the read settles every file before it throws, so no call outlives it.
+  const shared = lanes(opts.partsAtOnce ?? PARTS_AT_ONCE);
+  const ask: Ask = (task, input, chain) => shared.run(() => call(task, input), { ahead: chain });
+  const reads: Array<{ item: ReadableFile; candidates: PassageRow[]; read: Promise<FileRead> }> = [];
+  const start = ({ item, candidates }: ReturnType<typeof toRead>) => {
+    const read = readFile(item, candidates, ask);
+    read.catch((err) => shared.stop(err));
+    reads.push({ item, candidates, read });
+  };
+  queue.forEach(start);
+
   let lastLoss: GenerateError | undefined;
   const unread: string[] = [];
   let lookedAgain = 0;
-  for (;;) {
-    const next = queue.shift();
-    if (!next) {
-      // D-518: a file that came in while this read ran (added on Files during the read) is read now. Left for later,
-      // it would be in no read at all when it came before the first rows. Once read here it is no addendum
-      // (addendaToCheck); one a person already checked as an addendum stays one.
-      if (opts.package_item_ids || lookedAgain++ >= LOOK_AGAIN) break;
-      const checked = checkedAsAddenda(db, rfp_id);
-      const added = (await readable(db, rfp_id, requirementFiles(db, rfp_id)[pool].filter((id) => !listed.has(id) && !checked.has(id)))).filter((i) => i.passages.length);
-      if (!added.length) break;
-      for (const i of added) {
-        listed.add(i.package_item_id);
-        const q = toRead(i);
-        queue.push(q);
-        expected += plannedCalls(q.candidates);
-      }
-      continue;
+  // D-518: a file that came in while this read ran (added on Files during the read) is read once the files it
+  // started with are read. Left for later, it would be in no read at all when it came before the first rows. Once
+  // read here it is no addendum (addendaToCheck); one a person already checked as an addendum stays one.
+  const lookAgain = async () => {
+    if (opts.package_item_ids || lookedAgain++ >= LOOK_AGAIN) return false;
+    const checked = checkedAsAddenda(db, rfp_id);
+    const added = (await readable(db, rfp_id, requirementFiles(db, rfp_id)[pool].filter((id) => !listed.has(id) && !checked.has(id)))).filter((i) => i.passages.length);
+    for (const i of added) {
+      listed.add(i.package_item_id);
+      const q = toRead(i);
+      expected += plannedCalls(q.candidates);
+      start(q);
     }
-    const { item, candidates } = next;
-    const file = { name: item.name, type: item.document_type };
+    return added.length > 0;
+  };
+  // Rows are written file by file, in the order the files are read in, as each file's reads finish.
+  for (let at = 0; at < reads.length || (await lookAgain()); at++) {
+    const { item, candidates, read } = reads[at];
+    let fileRead: FileRead;
+    try {
+      fileRead = await read;
+    } catch (err) {
+      await Promise.allSettled(reads.map((r) => r.read));
+      throw err;
+    }
+    const { classes, runOf, artifacts, second, brokenOff, refused } = fileRead;
+    lastLoss = fileRead.lastLoss ?? lastLoss;
     const all = item.passages;
     const byShort = new Map(all.map((p) => [shortId(p), p] as const));
-
-    // The first read: what each passage is, part by part, with the headings in force carried over.
-    const classes = new Map<string, PassageClass>();
-    const runOf = new Map<string, string>();
-    const artifacts: Array<{ name: string; ids: string[]; ai_run_id: string }> = [];
-    let refused = 0;
-    let inForce: InForce[] = [];
-    // A part asked again is only one the model answered but left passages out of: a call that failed
-    // whole failed after the gateway's own retries, and asking the same prompt again buys nothing.
-    // A call the provider broke off is asked again in halves instead (inHalves).
-    const failed = new Set<string>();
-    const lost = (part: PassageRow[]) => {
-      for (const p of part) failed.add(shortId(p));
-    };
-    // D-633: passages of a part the provider broke off on. A re-read keeps the rows that hold them.
-    const brokenOff = new Set<string>();
-    let left = candidates;
-    for (let attempt = 0; attempt < TRIES && left.length; attempt++) {
-      const lostToProvider = (part: PassageRow[]) => {
-        lost(part);
-        for (const p of part) brokenOff.add(p.passage_id);
-      };
-      lastLoss = (await inHalves(parts(left), lostToProvider, async (part) => {
-        const ids = part.map(shortId);
-        const above = new Set(inForce.map((h) => h.id));
-        const run = await call(requirementClassifierTask, {
-          file,
-          passage_ids: ids,
-          passages: { source_object_type: "package_item", source_object_id: item.package_item_id, text: renderPart(part, inForce) },
-        });
-        const out = run.output;
-        if (out.status !== "ok" || !out.result) return lost(part);
-        const checked = checkClasses(ids, above, out.result.passages, new Map(part.map((p) => [shortId(p), p.label] as const)));
-        refused += checked.refused;
-        for (const id of ids) {
-          const c = checked.accepted.get(id);
-          if (!c) continue;
-          classes.set(id, c);
-          runOf.set(id, run.ai_run_id);
-          if (c.kind === "heading") inForce = openHeading(inForce, { id, level: c.heading_level ?? 1, text: byShort.get(id)!.text.slice(0, 160) });
-        }
-        for (const a of out.result.required_artifacts) {
-          const named = a.passages.filter((id) => ids.includes(id));
-          refused += a.passages.length - named.length;
-          artifacts.push({ name: a.name, ids: named, ai_run_id: run.ai_run_id });
-        }
-      })) ?? lastLoss;
-      left = left.filter((p) => !classes.has(shortId(p)) && !failed.has(shortId(p)));
-    }
-
-    // The second read, on its own: which passages the response must answer. It reads every passage the
-    // reader didn't mark as page furniture, so one the first read called furniture or a heading still
-    // becomes a row when the second read calls it a question.
-    const second = new Map<string, string>();
-    let toCheck = candidates.filter((p) => classes.has(shortId(p)));
-    const checkFailed = new Set<string>();
-    const checkLost = (part: PassageRow[]) => {
-      for (const p of part) checkFailed.add(shortId(p));
-    };
-    for (let attempt = 0; attempt < TRIES && toCheck.length; attempt++) {
-      lastLoss = (await inHalves(parts(toCheck, { maxPassages: SECOND_READ_PART }), checkLost, async (part) => {
-        const ids = part.map(shortId);
-        const run = await call(questionCheckerTask, { file, passage_ids: ids, passages: { source_object_type: "package_item", source_object_id: item.package_item_id, text: renderPart(part, []) } });
-        const out = run.output;
-        if (out.status !== "ok" || !out.result) return checkLost(part);
-        const checked = checkKinds(ids, out.result.passages);
-        refused += checked.refused;
-        for (const [id, a] of checked.accepted) second.set(id, a.kind);
-      })) ?? lastLoss;
-      toCheck = toCheck.filter((p) => !second.has(shortId(p)) && !checkFailed.has(shortId(p)));
-    }
 
     // One row per requirement: a passage, with the passages that carry it on. Ids first, so a parent
     // further down the file still resolves.
