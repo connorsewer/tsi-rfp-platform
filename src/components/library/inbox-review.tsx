@@ -115,7 +115,7 @@ function Candidate({ c, decide, undo, onDone, batched, picking }: { c: InboxCand
     c.source === "approved_answer"
       ? `Approved${c.by ? ` by ${c.by}` : ""}${c.at ? ` ${shortDate(c.at)}` : ""}`
       : c.source === "shipped_answer"
-        ? `Sent to ${c.rfp_name}${c.at ? ` ${c.bid ? shortDate(c.at) : monthYear(c.at)}` : ""}${c.bid ? " · Added from an uploaded file" : ""}`
+        ? `Sent to ${c.rfp_name}${c.at ? ` ${c.bid ? shortDate(c.at) : monthYear(c.at)}` : ""}${c.changed_in_word ? " · Changed in Word" : c.bid ? " · Added from an uploaded file" : ""}`
         : `Answered by ${c.by ?? "an expert"}${c.at ? ` ${shortDate(c.at)}` : ""}`;
   const where = !c.rfp_id ? null : c.requirement_id ? `/rfps/${c.rfp_id}/drafting?requirement=${c.requirement_id}` : `/rfps/${c.rfp_id}`;
 
@@ -416,7 +416,7 @@ export function InboxReview({
   // D-627: the page's grouping, so a card is the bid the list names (D-156, D-254 keys).
   const groups = inboxBids(candidates.filter((c) => !gone.has(c.id))).map((g) => ({
     ...g,
-    rfp_name: g.sent_at ? `Proposal sent to ${g.name}, ${shortDate(g.sent_at)}` : g.name,
+    rfp_name: g.sent_at && !g.rfp_id ? `Proposal sent to ${g.name}, ${shortDate(g.sent_at)}` : g.name,
   }));
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   // The order the rows are drawn in, for a Shift range.

@@ -41,7 +41,7 @@ describe("sentBidsToAdd", () => {
     bid(db, "Old bid", "Oldtown Agency", { sent: "2026-09-01" });
     // Not sent.
     bid(db, "Passed bid", "Passtown Agency", { state: "not_started" });
-    // Added as a sent proposal, and recorded with a receipt in Signet.
+    // Added as a sent proposal. Recorded with a receipt in Signet: listed on the receipt's day until its final is added (zoom-out step 5).
     const added = bid(db, "Added bid", "Addtown Agency");
     db.insert(shipped_answers).values(piece(added, "Addtown Agency", "2026-10-15")).run();
     const receipted = bid(db, "Signet bid", "Signet Agency");
@@ -49,10 +49,11 @@ describe("sentBidsToAdd", () => {
     // Sent in Signet with no CRM record: its due date stands in.
     bid(db, "Intake bid", "Intake Agency", { sent: null, due: "2026-10-20T17:00:00.000Z" });
 
-    expect(sentBidsToAdd(db).map((b) => [b.rfp_name, b.sent_on, b.lead])).toEqual([
-      ["Lakeview collections", "2026-11-02", null],
-      ["Intake bid", "2026-10-20", null],
-      ["Northfield collections", "2026-10-01", "Writer One"],
+    expect(sentBidsToAdd(db).map((b) => [b.rfp_name, b.sent_on, b.lead, b.signet])).toEqual([
+      ["Lakeview collections", "2026-11-02", null, false],
+      ["Intake bid", "2026-10-20", null, false],
+      ["Signet bid", "2026-10-15", null, true],
+      ["Northfield collections", "2026-10-01", "Writer One", false],
     ]);
   });
 

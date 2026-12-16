@@ -887,7 +887,7 @@ export const WORDS_LEFT: Record<string, number> = {
   "src/lib/time/due-reads-agree.test.ts:date": 1,
   "src/lib/time/due-reads-agree.test.ts:name": 5,
   "src/lib/time/tsi-day.test.ts:name": 9,
-  "src/lib/today/acts.test.ts:name": 168,
+  "src/lib/today/acts.test.ts:name": 162,
   "src/lib/today/acts.ts:date": 3,
   "src/lib/today/acts.ts:name": 5,
   "src/lib/today/detail.ts:name": 1,

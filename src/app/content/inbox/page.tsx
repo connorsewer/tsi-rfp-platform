@@ -27,9 +27,9 @@ import { seesWriterEdits } from "@/lib/shell/who-can";
 import { WhoCan } from "@/components/shell/who-can";
 import { LibraryDownloadItems } from "@/components/library/library-downloads";
 import { SentBidsToAdd } from "@/components/library/sent-bids-to-add";
-import { knownBuyers, LIBRARY_SEEDED_ON, sentBidsToAdd } from "@/lib/library/sent-bids";
+import { knownBuyers, sentBidsToAdd } from "@/lib/library/sent-bids";
 import { inboxBids, openBidKey } from "@/lib/library/inbox-bids";
-import { bidName } from "@/lib/library/inbox-bid-name";
+import { bidName, bidRow } from "@/lib/library/inbox-bid-name";
 import { AddSubmittedProposal, AlsoWaiting, BidList, NameOpenBid } from "@/components/library/inbox-bids";
 
 export const metadata = { title: "From RFPs · Library · Signet" };
@@ -64,7 +64,7 @@ export default async function LibraryInboxPage({ searchParams }: PageProps<"/con
   const sent = sentBidsToAdd(db);
   const buyers = canWrite ? knownBuyers(db) : [];
   const bids = inboxBids(open);
-  const bidKey = openBidKey(bids, typeof asked === "string" ? asked : null);
+  const bidKey = openBidKey(bids, typeof asked === "string" ? bidRow(db, asked) : null);
   const picked = bids.find((b) => b.key === bidKey) ?? null;
   const rows = bids.map((b) => ({ key: b.key, name: b.name, sent_at: b.sent_at, count: b.items.length }));
   const lastRead = sweep?.report.contradictions ? { at: sweep.at, read: sweep.report.contradictions } : null;
@@ -102,7 +102,7 @@ export default async function LibraryInboxPage({ searchParams }: PageProps<"/con
             .join(" · ") || undefined
         }
       />
-      <SentBidsToAdd bids={sent} since={LIBRARY_SEEDED_ON} acts={canWrite ? { add: addProposal, skip: skipSentBid } : null} buyers={buyers} />
+      <SentBidsToAdd bids={sent} acts={canWrite ? { add: addProposal, skip: skipSentBid } : null} buyers={buyers} />
       {waiting && !canWrite ? (
         <WhoCan action="app/content/actions.ts decideInboxCandidate" act="add these answers to the library, update entries with them or dismiss them" />
       ) : waiting || batches.length || bidKey ? (

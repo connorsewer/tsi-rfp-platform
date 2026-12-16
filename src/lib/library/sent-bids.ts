@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, or } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
 import { reverses, withoutReversed, UNDID, type Reverser } from "@/lib/actions/reverse";
@@ -8,6 +8,8 @@ import { rfp_opportunities, shipped_answers, workflow_events, zoho_rfp_records }
 import { liveReceipts } from "@/lib/export/receipts";
 import { notDuplicate } from "@/lib/rfp/duplicates";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { isAddedBid } from "./added-bid";
+import { rfpsWithFinal } from "./final-pairs";
 import { issuerNamedIn } from "./inbox";
 import { DAY_MS } from "@/lib/time/day";
 
@@ -15,9 +17,10 @@ import { DAY_MS } from "@/lib/time/day";
  * D-566 PR B. The bids TSI sent since the Library was seeded that the Library does not have yet, so From RFPs can say
  * how many to add and which. Read-only.
  *
- * Sent: the RFP's submission is confirmed (the CRM's Submitted, Won or Lost, or the bid submitted in Signet), on the
- * CRM's submission date, else its due date, on or after `LIBRARY_SEEDED_ON`.
- * In the Library: a sent proposal was added for that RFP, or its receipt is recorded (its answers wait in From RFPs).
+ * Sent: the RFP's submission is confirmed (the CRM's Submitted, Won or Lost, or the bid submitted in Signet) or a receipt
+ * is recorded, on the receipt's day, else the CRM's submission date, else its due date, on or after `LIBRARY_SEEDED_ON`.
+ * In the Library: a sent proposal was added for that RFP. Zoom-out step 5: a receipt is no longer enough, since the
+ * last edits are made in Word; a Signet bid with a receipt is listed until its final is added (`signet`).
  * Maybe added: a sent proposal for the same buyer within a week of the date that matched no RFP (the buyer typed
  * another way); it is listed apart, with the proposal's buyer and date, rather than as missing.
  * Skipped: a person said the bid does not belong in the Library (lost, not worth reusing, or added under another
@@ -39,6 +42,8 @@ export interface SentBid {
   lead: string | null;
   /** An added proposal that may be this bid, filed under another spelling of the buyer. */
   maybe: { buyer: string; sent_on: string } | null;
+  /** Its receipt is in Signet: what is missing is the final the team submitted. */
+  signet: boolean;
 }
 
 const dayDiff = (a: string, b: string) => Math.abs(Date.parse(a.slice(0, 10)) - Date.parse(b.slice(0, 10))) / DAY_MS;
@@ -113,9 +118,12 @@ export const SENT_BID_REVERSERS = {
 export function sentBidsToAdd(db: Db, opts: { since?: string } = {}): SentBid[] {
   const since = opts.since ?? LIBRARY_SEEDED_ON;
   const crm = new Map(db.select({ rfp_id: zoho_rfp_records.rfp_id, at: zoho_rfp_records.submission_date, lead: zoho_rfp_records.proposal_lead }).from(zoho_rfp_records).all().map((r) => [r.rfp_id, r] as const));
-  const receipts = new Set(liveReceipts(db).map((r) => r.rfp_id));
-  const shipped = db.select({ rfp_id: shipped_answers.rfp_id, buyer: shipped_answers.buyer, sent_on: shipped_answers.shipped_on }).from(shipped_answers).all();
-  const added = new Set(shipped.map((s) => s.rfp_id).filter(Boolean));
+  // The receipt's day, newest receipt per RFP: a bid recorded as submitted in Signet is sent whatever the CRM says.
+  const receipts = new Map(liveReceipts(db, { order: "oldest" }).map((r) => [r.rfp_id, r.submitted_at] as const));
+  const shipped = db.select({ rfp_id: shipped_answers.rfp_id, bid_key: shipped_answers.bid_key, buyer: shipped_answers.buyer, sent_on: shipped_answers.shipped_on }).from(shipped_answers).all();
+  // A final added in Signet counts while no Undo took its add back; a proposal from a download always counts.
+  const added = rfpsWithFinal(db);
+  for (const s of shipped) if (s.rfp_id && !isAddedBid(s.bid_key)) added.add(s.rfp_id);
   const skipped = skippedBids(db);
   const unmatched = [...new Map(shipped.filter((s) => !s.rfp_id).map((s) => [`${s.buyer}|${s.sent_on}`, s] as const)).values()];
 
@@ -123,15 +131,15 @@ export function sentBidsToAdd(db: Db, opts: { since?: string } = {}): SentBid[] 
   for (const r of db
     .select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name, buyer: rfp_opportunities.issuer_name, due: rfp_opportunities.submission_deadline })
     .from(rfp_opportunities)
-    .where(and(eq(rfp_opportunities.submission_state, "confirmed"), notPractice(rfp_opportunities.rfp_id), notDuplicate(rfp_opportunities.rfp_id)))
+    .where(and(or(eq(rfp_opportunities.submission_state, "confirmed"), inArray(rfp_opportunities.rfp_id, [...receipts.keys()])), notPractice(rfp_opportunities.rfp_id), notDuplicate(rfp_opportunities.rfp_id)))
     .all()) {
-    if (added.has(r.rfp_id) || receipts.has(r.rfp_id) || skipped.has(r.rfp_id)) continue;
-    const at = crm.get(r.rfp_id)?.at ?? r.due;
+    if (added.has(r.rfp_id) || skipped.has(r.rfp_id)) continue;
+    const at = receipts.get(r.rfp_id) ?? crm.get(r.rfp_id)?.at ?? r.due;
     if (!at) continue;
     const sent_on = at.slice(0, 10);
     if (sent_on < since) continue;
     const maybe = unmatched.find((s) => sameBuyer(s.buyer, r.buyer) && dayDiff(s.sent_on, sent_on) <= SAME_BID_DAYS);
-    out.push({ rfp_id: r.rfp_id, rfp_name: r.rfp_name, buyer: r.buyer, sent_on, lead: crm.get(r.rfp_id)?.lead?.trim() || null, maybe: maybe ? { buyer: maybe.buyer, sent_on: maybe.sent_on } : null });
+    out.push({ rfp_id: r.rfp_id, rfp_name: r.rfp_name, buyer: r.buyer, sent_on, lead: crm.get(r.rfp_id)?.lead?.trim() || null, maybe: maybe ? { buyer: maybe.buyer, sent_on: maybe.sent_on } : null, signet: receipts.has(r.rfp_id) });
   }
   return out.sort((a, b) => b.sent_on.localeCompare(a.sent_on) || a.buyer.localeCompare(b.buyer));
 }

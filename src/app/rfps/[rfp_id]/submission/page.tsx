@@ -36,6 +36,8 @@ import { pastDeadline } from "@/lib/rfp/past-deadline";
 import { crmSays, crmSentence } from "@/lib/rfp/crm-says";
 import { PastDeadlineForm } from "@/components/today/past-deadline-form";
 import { OpenOnHash } from "@/components/submission/open-on-hash";
+import { AddFinal } from "@/components/submission/add-final";
+import { addProposal, skipSentBid } from "@/app/content/actions";
 import { settlePastDeadlineAction } from "@/app/work/actions";
 
 export const metadata = { title: "Checklist · Signet" };
@@ -108,7 +110,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const canWrite = await seesRfpEdits(db, rfp_id);
   const page = submissionPage(db, rfp_id);
   if (!page) notFound();
-  const { rfp, roster, checklist, lineWords, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, contents, counted, met, added, copyOut, takeBack, takenBack } = page;
+  const { rfp, roster, checklist, lineWords, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, contents, counted, met, added, finalSkipped, copyOut, takeBack, takenBack } = page;
   const closed = isClosed(rfp.lifecycle_state);
   // Submitted or closed (often by the CRM, for a bid sent outside Signet): authorizing is refused from here on, so no form offers it.
   const pastSubmission = isDone(rfp.lifecycle_state);
@@ -144,6 +146,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         sign_off_final_qa: { label: "Sign off final QA", href: finalQaHref },
         authorize: { label: "Authorize submission", href: "#s-authorize" },
         record_receipt: { label: "Record receipt", href: "#s-receipt" },
+        add_final: { label: "Add the final you submitted", href: "#s-final" },
         record_outcome: { label: "Record outcome", href: debriefHref },
       }[page.next];
 
@@ -294,7 +297,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
       )}
       <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
         {/* X-14: the page's one primary is Authorize submission in its card. The rail only routes (a link). */}
-        {next && canWrite && (!pastSubmission || page.next === "record_outcome") && <TextLink href={next.href}>{next.label}</TextLink>}
+        {next && canWrite && (!pastSubmission || page.next === "add_final" || page.next === "record_outcome") && <TextLink href={next.href}>{next.label}</TextLink>}
         <p className="text-meta text-pretty text-muted-foreground">Signet never submits. A person does, and this page is the record of it.</p>
       </div>
     </>
@@ -424,6 +427,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               {x.added_by ? `, added by ${who(x.added_by)}` : ""}. {count(x.answers, "answer")} read from it.
             </Quiet>
           ))}
+          {/* Zoom-out step 5: after the receipt, the final the team submitted, so the Library learns the Word edits. */}
+          {receipt && canWrite && <AddFinal rfpId={rfp_id} added={added.length > 0} skipped={finalSkipped} add={addProposal} skip={skipSentBid} />}
           {/* D-545: a receipt needs no authorization in Signet; one recorded without says "Authorized outside Signet". D-572: after a take back the form stays folded. */}
           {canWrite ? (
             <Later open={!receipt && !takenBack} summary={receipt ? "Record another receipt" : "Record receipt"}>

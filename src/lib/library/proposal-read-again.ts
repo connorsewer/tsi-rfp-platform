@@ -13,7 +13,7 @@ import { proposalFormatOf } from "@/lib/retrieve/import/proposal-formats";
 import { sha256Hex } from "@/lib/text/hash";
 import { newBatchId } from "./bulk";
 import { decidedIds } from "./inbox";
-import { undoneDecisionIds } from "./inbox-undo";
+import { readerHidden } from "./inbox-undo";
 import {
   addedFile,
   addSubmittedProposal,
@@ -102,17 +102,6 @@ async function piecesOfOtherFiles(db: Db, bid_key: string, checksum: string): Pr
   return { hashes: out, unsure: false };
 }
 
-/** Per candidate, the event a read again hid it with, while no Undo or later read took that back. */
-function hiddenByReader(db: Db, candidates: readonly string[]): Map<string, string> {
-  if (!candidates.length) return new Map();
-  const undone = undoneDecisionIds(db);
-  const rows = db
-    .select({ id: workflow_events.event_id, c: sql<string>`json_extract(${workflow_events.metadata}, '$.candidate')` })
-    .from(workflow_events)
-    .where(and(eq(workflow_events.event_type, "content.candidate_replaced"), inArray(sql<string>`json_extract(${workflow_events.metadata}, '$.candidate')`, [...candidates])))
-    .all();
-  return new Map(rows.filter((r) => !undone.has(r.id)).map((r) => [r.c, r.id]));
-}
 
 /** Thrown inside the transaction when the read changed nothing, so nothing it wrote stays. */
 class NothingChanged extends Error {}
@@ -129,7 +118,7 @@ export async function applyReadAgain(
 ): Promise<ReadAgainDone> {
   const { added } = i;
   const { hashes: others, unsure } = await piecesOfOtherFiles(db, added.bid_key, i.checksum);
-  const facts = proposalFacts(db, { buyer: added.buyer, sent_on: added.sent_on }, i.read);
+  const facts = proposalFacts(db, { buyer: added.buyer, sent_on: added.sent_on, rfp_id: added.rfp_id }, i.read);
   // The first add checked these; a file filed under them before is read under them again.
   const kept_facts = "error" in facts ? { buyer: added.buyer, sent_on: added.sent_on, bid_key: added.bid_key, rfp: null } : { ...facts, bid_key: added.bid_key };
   const batch_id = i.batch_id ?? newBatchId();
@@ -159,7 +148,7 @@ export async function applyReadAgain(
       const after = t.select().from(shipped_answers).where(eq(shipped_answers.bid_key, added.bid_key)).all();
       const id = (r: (typeof after)[number]) => `shipped_answer:${r.shipped_answer_id}`;
       // An answer an earlier read again hid is the reader's, never a person's decision: a new read may offer it again.
-      const hidden = hiddenByReader(t, after.map(id));
+      const hidden = readerHidden(t, after.map(id));
       const personDecided = (r: (typeof after)[number]) => decided.has(id(r)) && !hidden.has(id(r));
       // A new answer to decide, one this read moved into From RFPs (a figure that changed now reads as newer, D-620),
       // or one an earlier read hid that this read makes again.

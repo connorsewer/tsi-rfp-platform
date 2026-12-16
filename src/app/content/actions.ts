@@ -58,7 +58,7 @@ export async function addDocument(fd: FormData): Promise<{ ok: boolean; message:
  * counted toward their entries, the new and reworded ones left in From RFPs for a person.
  * D-380: with "TSI approved this proposal before it was sent", the press is the person's approval.
  */
-export async function addProposal(fd: FormData): Promise<{ ok: boolean; message: string; found?: string; lines?: string[]; batch_ids?: string[]; held?: Array<{ id: string; title: string; why: string }>; bid_key?: string; read_again?: { batch_id: string | null } }> {
+export async function addProposal(fd: FormData): Promise<{ ok: boolean; message: string; found?: string; lines?: string[]; batch_ids?: string[]; held?: Array<{ id: string; title: string; why: string }>; bid_key?: string; read_again?: { batch_id: string | null }; final?: { batch_id: string | null } }> {
   const gate = await writer();
   if (!gate.ok) return gate;
   const file = fd.get("file");
@@ -73,7 +73,9 @@ export async function addProposal(fd: FormData): Promise<{ ok: boolean; message:
     const admin = await superAdmin();
     if (!admin.ok) return admin;
   }
-  const input = { file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()), buyer: field("buyer"), sent_on: field("sent_on") || null, actor_id: gate.me.actorId, approved_before_sent };
+  // Zoom-out step 5: a final added from its RFP names the RFP; the buyer and day come from it.
+  const rfp_id = field("rfp_id") || null;
+  const input = { file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()), buyer: field("buyer"), sent_on: field("sent_on") || null, rfp_id, actor_id: gate.me.actorId, approved_before_sent: approved_before_sent && !rfp_id };
   // D-626: without the approval box, a file added before is read again; the approval names a first add only.
   const r = approved_before_sent ? await addSubmittedProposal(getDb(), input) : await addProposalFile(getDb(), input);
   if (!r.ok) return r;
@@ -81,7 +83,8 @@ export async function addProposal(fd: FormData): Promise<{ ok: boolean; message:
   revalidatePath("/content/inbox");
   revalidatePath("/content/review");
   if ("read_again" in r) return { ok: true, message: r.message, bid_key: r.bid_key, read_again: { batch_id: r.batch_id } };
-  return { ok: true, message: r.message, ...("bid_key" in r ? { bid_key: r.bid_key } : {}), ...(r.approved ? { found: r.found, lines: r.lines, batch_ids: r.approved.batch_ids, held: r.approved.held } : {}) };
+  if (rfp_id) revalidatePath(`/rfps/${rfp_id}/submission`);
+  return { ok: true, message: r.message, ...("bid_key" in r ? { bid_key: r.bid_key } : {}), ...("batch_id" in r && rfp_id ? { final: { batch_id: r.batch_id ?? null } } : {}), ...(r.approved ? { found: r.found, lines: r.lines, batch_ids: r.approved.batch_ids, held: r.approved.held } : {}) };
 }
 
 /** D-626: whether the chosen file was added before, so the dialog offers Read again. Reads nothing but the record. */

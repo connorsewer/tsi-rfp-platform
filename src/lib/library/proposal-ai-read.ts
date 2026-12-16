@@ -25,6 +25,8 @@ export interface ProposalAiReadPayload {
   checksum: string;
   buyer: string;
   sent_on: string;
+  /** Zoom-out step 5: the RFP the final was added from. */
+  rfp_id?: string;
   actor_id: string;
   approved_before_sent?: true;
   proposal_via?: "ask";
@@ -91,7 +93,7 @@ export async function runProposalAiRead(db: Db, payload: ProposalAiReadPayload, 
   // Added meanwhile by another path (the same bytes, read by the rules reader): nothing is added twice.
   const before = addedBefore(db, payload.checksum, { imports_only: true });
   if (before) return `This file was already added as the proposal to ${before.buyer}, sent ${before.sent_on}. Nothing was added again.`;
-  const facts = proposalFacts(db, { buyer: payload.buyer, sent_on: payload.sent_on }, read);
+  const facts = proposalFacts(db, { buyer: payload.buyer, sent_on: payload.sent_on, rfp_id: payload.rfp_id ?? null }, read);
   if ("error" in facts) return facts.error;
   const r = importRead(db, {
     read,
