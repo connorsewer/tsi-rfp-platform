@@ -7,6 +7,8 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { document_chunks, jobs, package_items, portal_checklists, required_artifacts, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { makeXlsxFixture } from "@/lib/ingest/__fixtures__/make";
 import { REQUIREMENT_READ_TIER } from "@/lib/ai-gateway/tasks/requirement-classifier";
+import { GenerateError } from "@/lib/ai-gateway/gateway";
+import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
 import { decomposeRequirements, isNoise, NOISE_MAX_WORDS, readSentence, sameKey, withoutLabel } from "./requirements";
 import { checkClasses, disagree, parts, rowStarts, shortId, type PassageRow } from "./passage-read";
 import { readNote } from "./run";
@@ -264,6 +266,50 @@ describe("decomposeRequirements", () => {
     expect(r).toMatchObject({ requirements_written: 0, complete: false, files: [{ passages: 3, accounted: 0, unaccounted: 3 }] });
     // A part that failed whole isn't asked again with the same prompt.
     expect(gateway.calls.filter((c) => c.task_id === "AI-TASK-036")).toHaveLength(1);
+  });
+
+  it("reads a part the provider timed out on again in two halves, and leaves a half that fails again not read, never failing the read (D-633)", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", "SCOPE\n\n1. Describe your approach.\n2. Name your tooling.\n3. Describe your staffing.\n");
+    const stub = createExtractStubGateway();
+    const timedOut = new GenerateError("run-x", "error", "no answer within 180 seconds", "openai");
+    // The whole part times out, then the second half times out again; the first half answers.
+    const failing = new Set(["P1,P2,P3,P4", "P3,P4"]);
+    const gateway: typeof stub = {
+      ...stub,
+      generate: async (task, input, o) => {
+        const ids = (input as { passage_ids?: string[] }).passage_ids?.join(",");
+        if (task.id === "AI-TASK-036" && ids && failing.has(ids)) {
+          stub.calls.push({ task_id: task.id, input, prompt: task.buildPrompt(input) });
+          throw timedOut;
+        }
+        return stub.generate(task, input, o);
+      },
+    };
+
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
+
+    expect(stub.calls.filter((c) => c.task_id === "AI-TASK-036").map((c) => (c.input as { passage_ids: string[] }).passage_ids)).toEqual([
+      ["P1", "P2", "P3", "P4"],
+      ["P1", "P2"],
+      ["P3", "P4"],
+    ]);
+    expect(r).toMatchObject({ status: "ok", complete: false, files: [{ passages: 4, accounted: 2, unaccounted: 2 }] });
+    expect(rowsOf(db, rfp_id).map((x) => x.requirement_text)).toEqual(["SCOPE", "Describe your approach."]);
+    expect(readNote(r)).toBe("; 2 passages not read yet; read again to finish");
+  });
+
+  it("still stops the read when the spend limit refuses a part", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    const stub = createExtractStubGateway();
+    const gateway: typeof stub = {
+      ...stub,
+      generate: async () => {
+        throw new SpendCeilingError("openai", 10, 10);
+      },
+    };
+    await expect(decomposeRequirements(db, gateway, rfp_id, "c1")).rejects.toBeInstanceOf(SpendCeilingError);
   });
 
   it("writes the rows the second read could not reach, but counts them read once and the file not done", async () => {

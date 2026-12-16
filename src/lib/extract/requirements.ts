@@ -3,6 +3,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { package_items, required_artifacts, requirement_reads, requirements, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway, AiTask } from "@/lib/ai-gateway/contracts";
+import { GenerateError } from "@/lib/ai-gateway/gateway";
 import type { PassageClass } from "@/lib/ai-gateway/task-schemas";
 import { requirementClassifierTask } from "@/lib/ai-gateway/tasks/requirement-classifier";
 import { questionCheckerTask } from "@/lib/ai-gateway/tasks/question-checker";
@@ -85,6 +86,30 @@ const LOOK_AGAIN = 2;
 const SECOND_READ_PART = 200;
 /** The model calls one file's read makes when every part is answered: the first read's parts, then the second read's. */
 export const plannedCalls = (candidates: PassageRow[]): number => (candidates.length ? parts(candidates).length + parts(candidates, { maxPassages: SECOND_READ_PART }).length : 0);
+
+/**
+ * D-633. Reads each part in order. A part whose call the provider broke off (no answer in time, an
+ * error, an answer that never fit) is read again as two halves, in order: a shorter prompt is a new
+ * call that often finishes where the whole one did not. A half that fails again goes to `lost`, so
+ * its passages are counted not read and the read goes on. A spend refusal still stops the read.
+ */
+export async function inHalves(all: PassageRow[][], lost: (part: PassageRow[]) => void, read: (part: PassageRow[]) => Promise<void>): Promise<void> {
+  const queue = all.map((part) => ({ part, half: false }));
+  for (let next = queue.shift(); next; next = queue.shift()) {
+    try {
+      await read(next.part);
+    } catch (err) {
+      if (!(err instanceof GenerateError)) throw err;
+      if (next.half || next.part.length < 2) {
+        log.warn("extract", "part not read", { passages: next.part.length, half: next.half, err: err.message });
+        lost(next.part);
+        continue;
+      }
+      const mid = Math.ceil(next.part.length / 2);
+      queue.unshift({ part: next.part.slice(0, mid), half: true }, { part: next.part.slice(mid), half: true });
+    }
+  }
+}
 
 export async function decomposeRequirements(
   db: Db,
@@ -218,10 +243,14 @@ export async function decomposeRequirements(
     let inForce: InForce[] = [];
     // A part asked again is only one the model answered but left passages out of: a call that failed
     // whole failed after the gateway's own retries, and asking the same prompt again buys nothing.
+    // A call the provider broke off is asked again in halves instead (inHalves).
     const failed = new Set<string>();
+    const lost = (part: PassageRow[]) => {
+      for (const p of part) failed.add(shortId(p));
+    };
     let left = candidates;
     for (let attempt = 0; attempt < TRIES && left.length; attempt++) {
-      for (const part of parts(left)) {
+      await inHalves(parts(left), lost, async (part) => {
         const ids = part.map(shortId);
         const above = new Set(inForce.map((h) => h.id));
         const run = await call(requirementClassifierTask, {
@@ -230,10 +259,7 @@ export async function decomposeRequirements(
           passages: { source_object_type: "package_item", source_object_id: item.package_item_id, text: renderPart(part, inForce) },
         });
         const out = run.output;
-        if (out.status !== "ok" || !out.result) {
-          for (const id of ids) failed.add(id);
-          continue;
-        }
+        if (out.status !== "ok" || !out.result) return lost(part);
         const checked = checkClasses(ids, above, out.result.passages, new Map(part.map((p) => [shortId(p), p.label] as const)));
         refused += checked.refused;
         for (const id of ids) {
@@ -248,7 +274,7 @@ export async function decomposeRequirements(
           refused += a.passages.length - named.length;
           artifacts.push({ name: a.name, ids: named, ai_run_id: run.ai_run_id });
         }
-      }
+      });
       left = left.filter((p) => !classes.has(shortId(p)) && !failed.has(shortId(p)));
     }
 
@@ -258,19 +284,19 @@ export async function decomposeRequirements(
     const second = new Map<string, string>();
     let toCheck = candidates.filter((p) => classes.has(shortId(p)));
     const checkFailed = new Set<string>();
+    const checkLost = (part: PassageRow[]) => {
+      for (const p of part) checkFailed.add(shortId(p));
+    };
     for (let attempt = 0; attempt < TRIES && toCheck.length; attempt++) {
-      for (const part of parts(toCheck, { maxPassages: SECOND_READ_PART })) {
+      await inHalves(parts(toCheck, { maxPassages: SECOND_READ_PART }), checkLost, async (part) => {
         const ids = part.map(shortId);
         const run = await call(questionCheckerTask, { file, passage_ids: ids, passages: { source_object_type: "package_item", source_object_id: item.package_item_id, text: renderPart(part, []) } });
         const out = run.output;
-        if (out.status !== "ok" || !out.result) {
-          for (const id of ids) checkFailed.add(id);
-          continue;
-        }
+        if (out.status !== "ok" || !out.result) return checkLost(part);
         const checked = checkKinds(ids, out.result.passages);
         refused += checked.refused;
         for (const [id, a] of checked.accepted) second.set(id, a.kind);
-      }
+      });
       toCheck = toCheck.filter((p) => !second.has(shortId(p)) && !checkFailed.has(shortId(p)));
     }
 
