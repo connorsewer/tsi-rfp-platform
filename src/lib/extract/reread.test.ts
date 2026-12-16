@@ -161,7 +161,7 @@ describe("rereadRequirements", () => {
       if (task.id === "AI-TASK-036" && (input as { passage_ids: string[] }).passage_ids.includes("P6")) throw new GenerateError("run-x", "error", "no answer within 180 seconds", "openai");
       return answer(task, input, o);
     };
-    const r = await rereadRequirements(db, slow, rfp_id, "c2", "nikki.parker");
+    const r = await rereadRequirements(db, slow, rfp_id, "c2", "a.writer");
     expect(r).toMatchObject({ replaced: 1, note: expect.stringContaining("not read yet") });
     expect(rows(db).map((x) => x.text)).toEqual(["Proposed platform", "Migration"]);
     expect(db.select().from(requirements).where(eq(requirements.requirement_text, "Migration")).get()!.requirement_id).toBe(migration.requirement_id);
@@ -174,7 +174,7 @@ describe("rereadRequirements", () => {
     down.generate = async () => {
       throw new GenerateError("run-x", "error", "no answer within 180 seconds", "openai");
     };
-    await expect(rereadRequirements(db, down, rfp_id, "c2", "nikki.parker")).rejects.toBeInstanceOf(GenerateError);
+    await expect(rereadRequirements(db, down, rfp_id, "c2", "a.writer")).rejects.toBeInstanceOf(GenerateError);
     expect(rows(db)).toEqual([{ text: "Proposed platform", kind: "instruction", ordinal: 0 }]);
   });
 
