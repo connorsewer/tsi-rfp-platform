@@ -252,9 +252,7 @@ export const REFUSALS = {
   // A background run a person starts and pays for (D-182)
   run_over_allowance: (a?: { period?: "day" | "week" }) => ({ code: "over_allowance", did: "Nothing was started", why: ownAllowance(a?.period).why, next: ownAllowance(a?.period).next }),
 
-  job_no_actor: () => ({ code: "not_allowed", did: "Nothing was done", why: "nobody is named on this job, so it cannot act for anyone", next: "Start it again from the page." }),
   job_turned_off: () => ({ code: "not_allowed", did: "Nothing more was done", why: "the person who started this cannot sign in any more", next: "Someone who can should start it again." }),
-  job_no_account: () => ({ code: "not_allowed", did: "Nothing more was done", why: "the person who started this has no account", next: "Someone who can sign in should start it again." }),
 
   signed_out: () => ({ code: "not_allowed", did: "Signet cannot answer", why: "you are signed out", next: "Sign in again to use Ask." }),
   conversation_missing: () => ({ code: "not_allowed", did: "That conversation cannot be opened", why: "it is not one of yours, or its link is wrong", next: "What you ask next starts a new one." }),

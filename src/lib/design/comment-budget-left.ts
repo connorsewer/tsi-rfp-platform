@@ -118,7 +118,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/tour": 161,
   "lib/tsi": 35,
   "lib/walk": 24,
-  "lib/write": 1018, // D-615: notes on the new invariant
+  "lib/write": 1030, // D-628: the rule for a source a person cites
   "proxy.ts": 23,
   "test": 22,
 };

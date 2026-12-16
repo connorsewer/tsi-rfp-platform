@@ -76,10 +76,7 @@ export const SOURCE_READERS_LEFT: Record<string, readonly string[]> = {
   "src/components/rfp/record-frame.test.ts": [
     "src/app/rfps/[rfp_id]/submission/debrief/page.tsx",
   ],
-  "src/components/shell/away.test.ts": [
-    "src/components/ask/agent-mark.tsx",
-    "src/components/ask/ask-button.tsx",
-    "src/components/ask/ask-panel.tsx",
+  "src/components/shell/away.test.tsx": [
     "src/components/shell/app-shell.tsx",
     "src/components/shell/away.tsx",
     "src/components/shell/shell-state.tsx",
