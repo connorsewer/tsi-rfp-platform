@@ -4235,3 +4235,9 @@ A property test of the outline walk found it: when a read gives every heading on
 - **Read again.** A row holding a passage the provider broke off on stays as it was (`DecomposeResult.unread`): nothing new was read in its place. A passage the model answered for but left out still replaces its row, as before.
 - **Why.** 12-15: the NY State Tolling (MTA) extraction failed three times. Its AI-TASK-036 parts (reasoning tier) took about 110 s each; three ran past 180 s, and one thrown call ended the whole run (D-545).
 - Test: `src/lib/extract/requirements.test.ts`, `src/lib/extract/reread.test.ts`.
+
+## D-634 · 2026-12-16 · An agent's card opens where its button is
+
+- **What.** An agent request whose own button does the work (Approve answers, or a pressable act card) opens on Today (`/today?act=agent_request:<id>`) from ⌘K's Today group and every list of acts, as a reminder to an expert does. Work done on a page (a confirm act, a plain request) still opens that page. On Today the card's own Open link is the only link to its page.
+- **Why.** 12-16: Connor chose "Run Extraction again" in ⌘K. It opened the RFP's files page, which has no button for the card, so nothing ran and nothing said so.
+- Test: `src/lib/agent/acts.test.ts` ("opens on Today, where its button is").

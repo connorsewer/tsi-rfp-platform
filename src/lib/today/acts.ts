@@ -1384,7 +1384,7 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, w
       dueLabel: null,
       // The agent's own reason is its words, so Today quotes it under the act, never as "Why this is here".
       evidenceSummary: `agent.${r.agent_name} asks you to do this. Only a person can.`,
-      href: r.href,
+      href: r.kind === "approve_answers" || r.act?.pressable ? `/today?act=agent_request:${r.request_id}` : r.href,
       stage: REQUEST_STAGE[r.kind],
       formKind: "agent_request",
       priority: r.kind === "approve_answers" || r.kind === "authorize_submission" ? "authorization" : "content",
