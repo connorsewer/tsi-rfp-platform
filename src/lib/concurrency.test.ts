@@ -16,10 +16,11 @@ describe("lanes", () => {
       running--;
       return name;
     };
-    const done = await Promise.all([shared.run(job("a")), shared.run(job("b")), shared.run(job("c")), shared.run(job("d"), { ahead: true })]);
-    expect(done).toEqual(["a", "b", "c", "d"]);
+    const done = await Promise.all([shared.run(job("a")), shared.run(job("b")), shared.run(job("c")), shared.run(job("d"), { ahead: true }), shared.run(job("e"), { ahead: true })]);
+    expect(done).toEqual(["a", "b", "c", "d", "e"]);
     expect(most).toBe(2);
-    expect(order).toEqual(["a", "b", "d", "c"]);
+    // Calls marked ahead keep their own order among themselves.
+    expect(order).toEqual(["a", "b", "d", "e", "c"]);
   });
 
   it("refuses every waiting call once stopped, and lets a running one finish", async () => {
