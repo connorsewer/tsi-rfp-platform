@@ -3,6 +3,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { package_items, required_artifacts, requirement_reads, requirements, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway, AiTask } from "@/lib/ai-gateway/contracts";
+import { GenerateError } from "@/lib/ai-gateway/gateway";
 import type { PassageClass } from "@/lib/ai-gateway/task-schemas";
 import { requirementClassifierTask } from "@/lib/ai-gateway/tasks/requirement-classifier";
 import { questionCheckerTask } from "@/lib/ai-gateway/tasks/question-checker";
@@ -71,6 +72,8 @@ export interface DecomposeResult {
   complete: boolean;
   /** Rows the two reads disagreed on, marked for a person to confirm. */
   disagreements: number;
+  /** D-633. Passages left unread because the provider broke off (`passage_id`s), so a re-read keeps the rows that hold them. */
+  unread: string[];
   /**
    * A re-read only: rows from before that the reader read again, and the place in its reading
    * order where it found each, so a kept row stands where the RFP has it (reread.ts).
@@ -86,6 +89,34 @@ const SECOND_READ_PART = 200;
 /** The model calls one file's read makes when every part is answered: the first read's parts, then the second read's. */
 export const plannedCalls = (candidates: PassageRow[]): number => (candidates.length ? parts(candidates).length + parts(candidates, { maxPassages: SECOND_READ_PART }).length : 0);
 
+/**
+ * D-633. Reads each part in order. A part whose call the provider broke off (no answer in time, an
+ * error, an answer that never fit) is read again as two halves, in order: a shorter prompt is a new
+ * call that often finishes where the whole one did not. A half that fails again goes to `lost`, so
+ * its passages are counted not read and the read goes on. A spend refusal still stops the read.
+ * Returns the last failure it absorbed, so a read the provider answered nowhere can still fail as one.
+ */
+export async function inHalves(all: PassageRow[][], lost: (part: PassageRow[]) => void, read: (part: PassageRow[]) => Promise<void>): Promise<GenerateError | undefined> {
+  let last: GenerateError | undefined;
+  const queue = all.map((part) => ({ part, half: false }));
+  for (let next = queue.shift(); next; next = queue.shift()) {
+    try {
+      await read(next.part);
+    } catch (err) {
+      if (!(err instanceof GenerateError)) throw err;
+      if (next.half || next.part.length < 2) {
+        last = err;
+        log.warn("extract", "part not read", { passages: next.part.length, half: next.half, err: err.message });
+        lost(next.part);
+        continue;
+      }
+      const mid = Math.ceil(next.part.length / 2);
+      queue.unshift({ part: next.part.slice(0, mid), half: true }, { part: next.part.slice(mid), half: true });
+    }
+  }
+  return last;
+}
+
 export async function decomposeRequirements(
   db: Db,
   gateway: AiGateway,
@@ -100,7 +131,7 @@ export async function decomposeRequirements(
    */
   opts: { maxChars?: number; replacing?: ReadonlySet<string>; package_item_ids?: string[]; onProgress?: (done: number, total: number) => void } = {},
 ): Promise<DecomposeResult> {
-  const empty = { requirements_written: 0, by_kind: {}, already_listed: 0, artifacts_written: 0, answer_slots_set: 0, windows: 0, ai_run_ids: [], cost_usd: 0, files: [], complete: false, disagreements: 0 };
+  const empty = { requirements_written: 0, by_kind: {}, already_listed: 0, artifacts_written: 0, answer_slots_set: 0, windows: 0, ai_run_ids: [], cost_usd: 0, files: [], complete: false, disagreements: 0, unread: [] };
   if (!canStartExtraction(db, rfp_id)) {
     return { status: "skipped", reason: "This RFP is closed, so its package is not read again.", ...empty };
   }
@@ -186,6 +217,8 @@ export async function decomposeRequirements(
     return run;
   };
 
+  let lastLoss: GenerateError | undefined;
+  const unread: string[] = [];
   let lookedAgain = 0;
   for (;;) {
     const next = queue.shift();
@@ -218,10 +251,20 @@ export async function decomposeRequirements(
     let inForce: InForce[] = [];
     // A part asked again is only one the model answered but left passages out of: a call that failed
     // whole failed after the gateway's own retries, and asking the same prompt again buys nothing.
+    // A call the provider broke off is asked again in halves instead (inHalves).
     const failed = new Set<string>();
+    const lost = (part: PassageRow[]) => {
+      for (const p of part) failed.add(shortId(p));
+    };
+    // D-633: passages of a part the provider broke off on. A re-read keeps the rows that hold them.
+    const brokenOff = new Set<string>();
     let left = candidates;
     for (let attempt = 0; attempt < TRIES && left.length; attempt++) {
-      for (const part of parts(left)) {
+      const lostToProvider = (part: PassageRow[]) => {
+        lost(part);
+        for (const p of part) brokenOff.add(p.passage_id);
+      };
+      lastLoss = (await inHalves(parts(left), lostToProvider, async (part) => {
         const ids = part.map(shortId);
         const above = new Set(inForce.map((h) => h.id));
         const run = await call(requirementClassifierTask, {
@@ -230,10 +273,7 @@ export async function decomposeRequirements(
           passages: { source_object_type: "package_item", source_object_id: item.package_item_id, text: renderPart(part, inForce) },
         });
         const out = run.output;
-        if (out.status !== "ok" || !out.result) {
-          for (const id of ids) failed.add(id);
-          continue;
-        }
+        if (out.status !== "ok" || !out.result) return lost(part);
         const checked = checkClasses(ids, above, out.result.passages, new Map(part.map((p) => [shortId(p), p.label] as const)));
         refused += checked.refused;
         for (const id of ids) {
@@ -248,7 +288,7 @@ export async function decomposeRequirements(
           refused += a.passages.length - named.length;
           artifacts.push({ name: a.name, ids: named, ai_run_id: run.ai_run_id });
         }
-      }
+      })) ?? lastLoss;
       left = left.filter((p) => !classes.has(shortId(p)) && !failed.has(shortId(p)));
     }
 
@@ -258,19 +298,19 @@ export async function decomposeRequirements(
     const second = new Map<string, string>();
     let toCheck = candidates.filter((p) => classes.has(shortId(p)));
     const checkFailed = new Set<string>();
+    const checkLost = (part: PassageRow[]) => {
+      for (const p of part) checkFailed.add(shortId(p));
+    };
     for (let attempt = 0; attempt < TRIES && toCheck.length; attempt++) {
-      for (const part of parts(toCheck, { maxPassages: SECOND_READ_PART })) {
+      lastLoss = (await inHalves(parts(toCheck, { maxPassages: SECOND_READ_PART }), checkLost, async (part) => {
         const ids = part.map(shortId);
         const run = await call(questionCheckerTask, { file, passage_ids: ids, passages: { source_object_type: "package_item", source_object_id: item.package_item_id, text: renderPart(part, []) } });
         const out = run.output;
-        if (out.status !== "ok" || !out.result) {
-          for (const id of ids) checkFailed.add(id);
-          continue;
-        }
+        if (out.status !== "ok" || !out.result) return checkLost(part);
         const checked = checkKinds(ids, out.result.passages);
         refused += checked.refused;
         for (const [id, a] of checked.accepted) second.set(id, a.kind);
-      }
+      })) ?? lastLoss;
       toCheck = toCheck.filter((p) => !second.has(shortId(p)) && !checkFailed.has(shortId(p)));
     }
 
@@ -501,11 +541,14 @@ export async function decomposeRequirements(
       message: item.coverage.message,
     };
     accounts.push(account);
+    unread.push(...unaccounted.filter((p) => brokenOff.has(p)));
     db.insert(requirement_reads)
       .values({ rfp_id, package_item_id: item.package_item_id, correlation_id, passage_count: all.length, accounted: account.accounted, unaccounted_ids: unaccounted, furniture_ids: furniture, by_kind: passageKinds, disagreements: fileDisagreements, refused, message: item.coverage.message, complete })
       .run();
   }
 
+  // D-633: a read the provider answered nowhere failed; it fails as the call did, so the person reads why.
+  if (!windows && lastLoss) throw lastLoss;
   // The second read checks only what the first read classed, so it can take fewer parts than planned: the line ends whole.
   if (windows) opts.onProgress?.(windows, windows);
   const complete = accounts.every((a) => a.complete);
@@ -543,6 +586,7 @@ export async function decomposeRequirements(
     files: accounts,
     complete,
     disagreements,
+    unread,
     ...(opts.replacing ? { seen_again } : {}),
   };
 }
