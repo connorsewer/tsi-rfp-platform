@@ -89,6 +89,44 @@ describe("proposal pieces", () => {
     const pieces = await parseProposalXml(doc(p("Q1?", "TSIQuestionwithoutNumber"), p("Q2?", "TSIQuestionwithoutNumber"), p("Yes.")));
     expect(pieces.map((x) => x.question)).toEqual(["Q2?"]);
   });
+
+  it("D-644: a lead-in and its lettered parts, or a question and its If yes, are one question (MetroHealth MVA)", async () => {
+    const Q = "TSIQuestionwithoutNumber";
+    const pieces = await parseProposalXml(
+      doc(
+        p("1.  The Vendor will provide at least two on-site staff. These staff will be responsible for the following duties, including but not limited to:", Q),
+        p("a. Identifying motor vehicle accident victims (MVA) and MVA liability insurance carriers.", Q),
+        p("b. Determining whether the MVA carrier has responsibility for payment.", Q),
+        p("c. Assisting MVA victims with submission of related medical bills to the MVA carrier.", Q),
+        p("TSI will identify MVA victims and applicable carriers.", "TSIBodyText"),
+        p("Does your company create, store, view, maintain or transmit PHI or PII?", Q),
+        p("If yes, or as otherwise requested by MetroHealth, you will be asked to complete MetroHealth's third party risk assessment.", Q),
+        p("Yes. TSI handles PHI and PII.", "TSIBodyText"),
+      ),
+    );
+    expect(pieces.map((x) => x.question.split("\n").length)).toEqual([4, 2]);
+    expect(pieces[0].question).toMatch(/^1\. {2}The Vendor[\s\S]*\nc\. Assisting/);
+    expect(pieces[0].answer).toBe("TSI will identify MVA victims and applicable carriers.");
+    expect(pieces[1].question).toMatch(/PHI or PII\?\nIf yes/);
+  });
+
+  it("D-644: two whole questions are never joined; the one with no answer is dropped (Code MUST 4)", async () => {
+    const Q = "TSIQuestionwithoutNumber";
+    const pieces = await parseProposalXml(doc(p("9. Do attorneys pursue hospital interests?", Q), p("10. Do you join weekly calls?", Q), p("Yes, every week.")));
+    expect(pieces.map((x) => [x.question, x.answer])).toEqual([["10. Do you join weekly calls?", "Yes, every week."]]);
+  });
+
+  it("D-644: a line that starts with e.g. is not a part", async () => {
+    const Q = "TSIQuestionwithoutNumber";
+    const pieces = await parseProposalXml(doc(p("9. Do attorneys pursue hospital interests?", Q), p("e.g. Do you join weekly calls?", Q), p("Yes, every week.")));
+    expect(pieces.map((x) => x.question)).toEqual(["e.g. Do you join weekly calls?"]);
+  });
+
+  it("D-644: lettered parts that each have an answer stay separate questions", async () => {
+    const Q = "TSIQuestionwithoutNumber";
+    const pieces = await parseProposalXml(doc(p("a. Provide itemized statements;", Q), p("TSI prepares them."), p("b. Provide monthly reports;", Q), p("TSI reports monthly.")));
+    expect(pieces.map((x) => x.question)).toEqual(["a. Provide itemized statements;", "b. Provide monthly reports;"]);
+  });
 });
 
 describe("where a file sits", () => {

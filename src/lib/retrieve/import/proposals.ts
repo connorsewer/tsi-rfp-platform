@@ -39,6 +39,13 @@ const SKIP_STYLE = /^(?:TOC\d|TOCHeading|TSICover|TSIHeader|TSIFooter|TSIContact
 const CONTENTS_HEADING = /^\s*(?:table of )?contents\s*$/i;
 
 const NUMBERED_ITEM = /^\d+(?:\.\d+)+\.?\s+\S/;
+const SUB_PART = /^(?:[a-z]\.\s|[ivx]{1,4}\.|\([a-z]{1,4}\)|[a-z]\)|if (?:yes|no)\b|[•▪◦\-–]\s)/i;
+const LEAD_IN = /(?::|\bfollowing)\s*$/i;
+
+/** D-644: a line with no answer above it is part of the question when it is "a.", "ii.", "(a)", "If yes", a bullet, or under a lead-in. */
+function partOf(question: string, next: string): boolean {
+  return SUB_PART.test(next) || LEAD_IN.test(question.split("\n")[0].trim());
+}
 const TSI_RESPONSE = /^TSI(?:'s)? Response\b/i;
 
 interface Line {
@@ -90,6 +97,10 @@ async function* proposalPieces(children: AsyncIterable<BodyChild>, byQuestion: b
     }
     if (byQuestion && QUESTION_STYLE.test(child.style)) {
       if (!text) continue;
+      if (open && !open.lines.length && partOf(open.question, text)) {
+        open.question = `${open.question}\n${text}`;
+        continue;
+      }
       yield* flush();
       open = { question: text, section, lines: [], images: [] };
       continue;
