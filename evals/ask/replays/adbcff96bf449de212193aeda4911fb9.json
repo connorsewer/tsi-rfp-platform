@@ -1,0 +1,77 @@
+{
+ "key": "adbcff96bf449de212193aeda4911fb9",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cd260bec5ac5fd0006b241c4fd09087d1980f5c2d580681d8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd260bec5ac5fd0006b241c4fd09087d1980f5c2d580681d8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cd260bec5ac5fd0006b241c4fd09087d1980f5c2d580681d8",
+   "delta": "Press the card to add Xena’s file to the bid as an exhibit, link it to the signed Form of Proposal (Appendix B), and mark that form provided. The file has not been added yet. [[⟨id:5⟩]][[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cd260bec5ac5fd0006b241c4fd09087d1980f5c2d580681d8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd260bec5ac5fd0006b241c4fd09087d1980f5c2d580681d8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16326,
+     "noCache": 3,
+     "cacheRead": 16026,
+     "cacheWrite": 297
+    },
+    "outputTokens": {
+     "total": 94,
+     "text": 94,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16326,
+     "input_tokens_details": {
+      "cache_write_tokens": 297,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 297
+      },
+      "cached_tokens": 16026
+     },
+     "output_tokens": 94,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16420
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cd260bec5ac5fd0006b241c4e849c87d199ca737341e3069b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

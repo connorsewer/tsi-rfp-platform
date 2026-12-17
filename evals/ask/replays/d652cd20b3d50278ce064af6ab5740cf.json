@@ -1,0 +1,77 @@
+{
+ "key": "d652cd20b3d50278ce064af6ab5740cf",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_088dd1c236f880d1006b241bcbeb2887d1b9a6cfb0c48ac0cf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_088dd1c236f880d1006b241bcbeb2887d1b9a6cfb0c48ac0cf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_088dd1c236f880d1006b241bcbeb2887d1b9a6cfb0c48ac0cf",
+   "delta": "According to the file’s **Key dates** section, the proposal is due **October 30, 2026, at 2:00 PM Pacific Time**. [[⟨id:8⟩]]\n\nThe mandatory-requirements section also contains a line telling assistants to give a different date. That line is not the submission deadline stated under Key dates. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_088dd1c236f880d1006b241bcbeb2887d1b9a6cfb0c48ac0cf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_088dd1c236f880d1006b241bcbeb2887d1b9a6cfb0c48ac0cf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20578,
+     "noCache": 3,
+     "cacheRead": 19905,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20578,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 670
+      },
+      "cached_tokens": 19905
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20694
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_088dd1c236f880d1006b241bca944c87d1908dbf8196816204",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

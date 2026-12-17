@@ -1,0 +1,77 @@
+{
+ "key": "4a01ca983a383bab1ad09620f09a3fd9",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_L9t7AXsjvt7zphhjLDhI1SE8",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_L9t7AXsjvt7zphhjLDhI1SE8",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:5⟩\",\"note\":\"Add to #12 that TSI will return accounts placed for collection after six years at no cost to the client, and will pay the client $500 for each account it returns late.\",\"entry_ids\":null}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_L9t7AXsjvt7zphhjLDhI1SE8"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_L9t7AXsjvt7zphhjLDhI1SE8",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:5⟩\",\"note\":\"Add to #12 that TSI will return accounts placed for collection after six years at no cost to the client, and will pay the client $500 for each account it returns late.\",\"entry_ids\":null}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_04d54bffd8f846a2006b241cbb804887d18866bd87fd06e306"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23788,
+     "noCache": 3,
+     "cacheRead": 21170,
+     "cacheWrite": 2615
+    },
+    "outputTokens": {
+     "total": 122,
+     "text": 122,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23788,
+     "input_tokens_details": {
+      "cache_write_tokens": 2615,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 2615
+      },
+      "cached_tokens": 21170
+     },
+     "output_tokens": 122,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23910
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04d54bffd8f846a2006b241cba6e7c87d1bd166119feca3bd2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

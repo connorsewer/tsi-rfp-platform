@@ -1,0 +1,77 @@
+{
+ "key": "225f0a39696887fff6a533078bb1b8ee",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09a71281b4d0b827006b241e178bc887d1b996d0f50b1f8647",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09a71281b4d0b827006b241e178bc887d1b996d0f50b1f8647",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09a71281b4d0b827006b241e178bc887d1b996d0f50b1f8647",
+   "delta": "Use the card to choose **Pursue** and enter your rationale and next steps. Pressing it will record the decision under your name, without a decision package. It has not been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09a71281b4d0b827006b241e178bc887d1b996d0f50b1f8647",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09a71281b4d0b827006b241e178bc887d1b996d0f50b1f8647",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10428,
+     "noCache": 3,
+     "cacheRead": 10192,
+     "cacheWrite": 233
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10428,
+     "input_tokens_details": {
+      "cache_write_tokens": 233,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 233
+      },
+      "cached_tokens": 10192
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10506
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09a71281b4d0b827006b241e15aa8487d1be9849f7df7bea59",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

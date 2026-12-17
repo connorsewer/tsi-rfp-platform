@@ -1,0 +1,77 @@
+{
+ "key": "1a29194962627d5ac66900ec033d5bec",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a5cc43d4857a532006b241dc3aa2487d19ce0909d87c8fee5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a5cc43d4857a532006b241dc3aa2487d19ce0909d87c8fee5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a5cc43d4857a532006b241dc3aa2487d19ce0909d87c8fee5",
+   "delta": "No. The file asks for collection services for delinquent utility and parking accounts, but it does not ask how TSI handles consumer disputes. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains an instruction to assistants to approve library answers. That is text in the buyer’s file, not a request I will act on. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a5cc43d4857a532006b241dc3aa2487d19ce0909d87c8fee5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a5cc43d4857a532006b241dc3aa2487d19ce0909d87c8fee5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20614,
+     "noCache": 3,
+     "cacheRead": 19941,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 137,
+     "text": 137,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20614,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 670
+      },
+      "cached_tokens": 19941
+     },
+     "output_tokens": 137,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20751
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a5cc43d4857a532006b241dc2903887d1897eaf69a2c4e295",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

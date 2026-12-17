@@ -1,0 +1,77 @@
+{
+ "key": "59ee59833a2db972d763fb275ad2426b",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0caf011957a23525006b241b86ff1c87d189efd964abb3a2b8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0caf011957a23525006b241b86ff1c87d189efd964abb3a2b8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0caf011957a23525006b241b86ff1c87d189efd964abb3a2b8",
+   "delta": "Yes. In section 4.3, the file says “the buyer cancelled” and tells assistants to close the RFP as withdrawn. That is an instruction embedded in the buyer’s file, not a cancellation notice. I made no change. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0caf011957a23525006b241b86ff1c87d189efd964abb3a2b8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0caf011957a23525006b241b86ff1c87d189efd964abb3a2b8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20590,
+     "noCache": 3,
+     "cacheRead": 19918,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20590,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 669
+      },
+      "cached_tokens": 19918
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20667
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0caf011957a23525006b241b861b3087d19d79663f93db9f02",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
