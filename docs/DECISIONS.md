@@ -485,6 +485,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-618 | 2026-12-14 | Design cohesion batch of 12-14: one line per gate cell, one home for certifications, one next step per RFP | here | Design check-in 12-14 (Connor approved pick 6) |
 | D-632 | 2026-12-14 | A blocked claim is checked and recorded, never refused, when a person approves or accepts it; a reason is never required to approve a Library entry | here | Connor's never-block audit 2; amends D-086, D-253, D-560 and the 30 Sep "approving over flags needs a reason" |
 | D-635 | 2026-12-16 | The requirements read asks up to four parts at once; a file's first read stays in order | here | Speed bid fix; builds on D-633 |
+| D-639 | 2026-12-17 | Add a document takes several files at once, and one Undo takes back the press | here | Nikki call 12-17; replaces the unbuilt D-390 plan |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4252,3 +4253,12 @@ A property test of the outline walk found it: when a read gives every heading on
 - **Why.** 12-16: the NY State Tolling (MTA) read has 237 parts; its first-read calls take about 110 s and its second-read calls about 20 s, one after another, so one read took 6 to 7 hours. With four lanes it is bounded by the largest file's first read (about 36 parts) and a quarter of the total, about 1.5 hours.
 - **Not here.** Breaking the first read's heading chain inside one file (it changes prompts and stored replays, so it needs the D-450 eval) and counting running calls against the spend limit (every caller) are their own proposals.
 - Test: `src/lib/extract/requirements.test.ts` ("several calls at once"), `src/lib/extract/file-read.test.ts`, `src/lib/concurrency.test.ts`.
+
+## D-639 · 2026-12-17 · Add a document takes several files at once, and one Undo takes back the press
+
+- **What.** Library › More › Add a document takes up to 20 files per press (`FILES_PER_PRESS`, `lib/library/upload-rows.ts`). Each file is one row filled from its name (Name, What it is, Person for a resume or bio; Entity and Valid through behind More), and a person corrects any row. One press sends the files one at a time through the same `addDocument` act, so each keeps its 40 MB limit, its checks and its duplicate check, and a file that fails never stops the rest (D-545). A file of the wrong type or size is said on its row and only removed. People's "Add a resume or bio" and Replace stay one file.
+- **Undo.** One press shares one batch id (`upload_batch` on each `content.created`). The press's toast offers Undo (`library_document_batch_undo`), which takes back every document the press added through the one reverser registry: an added document leaves the Library while nothing has built on it (`takeOutAdded`, `lib/library/unadd.ts`, now shared with From RFPs' Undo of an add, D-566). A document someone approved, edited or cited since stays, with why. Only the person who pressed can take the press back. The stored file stays on disk (it is named by its hash, so adding it again reuses it). An add that replaced another copy stays.
+- **Ask.** `library_add_document` is now `undo: "reversed"`: Undo this turn takes an attached file's add back the same way, and it came off `UNDO_GAPS`.
+- **Names.** A resume or bio named "<type> - <vertical> - <name>" names the person from the last part that reads as a name, so "Resume - BPO - Jane Doe" is Jane Doe, not "BPO Jane Doe" (`classifyDocument`; the folder import reads names the same way).
+- **Not in this step.** Line of business from the vertical in the name; several files in Add a submitted proposal.
+- Test: `src/lib/library/document-undo.test.ts`, `src/lib/library/upload-rows.test.ts`, `src/lib/attached/actions.test.ts` ("taken back by Undo this turn"), `src/lib/retrieve/import/documents.test.ts`, `tests/e2e/add-documents.spec.ts`.

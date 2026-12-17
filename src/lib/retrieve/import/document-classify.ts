@@ -170,7 +170,20 @@ function typeFor(text: string): DocType | null {
 /** Words that describe the file rather than name the person in it. */
 const NOT_A_NAME = /\b(resum[eé]s?|cvs?|bios?|biography|tsi|canada|updated?|new|old|format|final|draft|copy|version|v\d+|rev\d*|\d+)\b/gi;
 
+/**
+ * A name in "<type> - <vertical> - <name>" is the last part that reads as one, so "Resume - BPO - Jane Doe" names Jane
+ * Doe, not "BPO Jane Doe" (D-639: the writing team's convention). A title with no " - " parts is read whole.
+ */
 function personFrom(title: string): string | null {
+  const parts = title.split(/\s+[-–—]\s+/);
+  if (parts.length > 1) for (const part of [...parts].reverse()) {
+    const name = nameIn(part);
+    if (name) return name;
+  }
+  return nameIn(title);
+}
+
+function nameIn(title: string): string | null {
   const words = title
     .replace(/\([^)]*\)/g, " ")
     .replace(NOT_A_NAME, " ")

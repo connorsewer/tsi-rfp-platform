@@ -20,6 +20,8 @@ import { createStubGateway } from "@/lib/ingest/stub-gateway";
 import { addLibraryDocument } from "@/lib/library/document-upload";
 import { startPractice } from "@/lib/tour/practice";
 import { storeAskFile } from "./files";
+import { undoTurn } from "@/lib/ask/undo";
+import { endTurn, openConversation, startTurn } from "@/lib/ask/store";
 
 // D-218: a file attached in Ask reaches the library, an RFP, Intake or a person's page only through a card
 // its own person presses, held to that page's limits when the card is made and again at the press.
@@ -142,6 +144,23 @@ describe("adding an attached file to the library (library_add_document)", () => 
     // The same bytes again would add nothing, so no card is made for them.
     const again = attach("wendy.one", "copy of capabilities.txt", "What TSI does, in a page.");
     expect(said(await mintCard(db, LIBRARY, WENDY, { file_id: again }))).toBe("This file is already in the library as “Capabilities statement”.");
+  });
+
+  it("is taken back by Undo this turn while nobody built on it: the entry leaves and the record keeps both events (D-639)", async () => {
+    const base: Principal = { ...WENDY, turn_id: undefined, correlation_id: "ask.wendy.one" };
+    const opened = openConversation(db, base, { scope: "library", title: "Files" });
+    if (!opened.ok) throw new Error(opened.message);
+    const started = startTurn(db, base, { conversation_id: opened.conversation.conversation_id, message: [{ type: "text", text: "Add this policy." }], tier: "fast" });
+    if (!started.ok) throw new Error(started.message);
+    endTurn(db, started.turn_id, "done");
+    const inTurn: Principal = { ...base, correlation_id: started.turn_id, turn_id: started.turn_id };
+    const file_id = attach("wendy.one", "Policy on records 2026.txt", "Records are kept seven years.");
+    expect(await runAction(LIBRARY, inTurn, { file_id, doc_type: "policy" }, { db })).toMatchObject({ ok: true });
+    const atButton: Principal = { ...base, via: "button", correlation_id: "undo-wendy" };
+    expect(undoTurn(db, atButton, started.turn_id)).toMatchObject({ ok: true, reversed: [expect.any(String)], kept: [] });
+    expect(db.select().from(content_items).all()).toEqual([]);
+    const kinds = db.select({ t: workflow_events.event_type }).from(workflow_events).all().map((e) => e.t);
+    expect(kinds).toEqual(expect.arrayContaining(["content.created", "content.deleted"]));
   });
 
   it("names the document it replaces, and is refused when that document is not in the library", async () => {

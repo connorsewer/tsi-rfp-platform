@@ -1,5 +1,5 @@
 {
- "acts": 337,
+ "acts": 338,
  "ran": 97,
  "refusal_only": {
   "addendum_answer_drop": "domain",
@@ -134,6 +134,7 @@
   "library_carry_confirm": "schema",
   "library_carry_undo": "schema",
   "library_change_decide": "domain",
+  "library_document_batch_undo": "schema",
   "library_document_set_details": "schema",
   "library_document_set_valid_through": "schema",
   "library_entry_accept_suggestions": "schema",
@@ -5585,6 +5586,21 @@
    "rows": {
     "jobs": 1
    }
+  },
+  "library_document_batch_undo": {
+   "rfp": "TRIAGE",
+   "input": {
+    "batch_id": "not-there"
+   },
+   "preview": null,
+   "result": {
+    "ok": false,
+    "code": "invalid_input",
+    "error": "Nothing in that change can be undone here.",
+    "message": "Nothing in that change can be undone here."
+   },
+   "events": [],
+   "rows": {}
   },
   "library_document_set_details": {
    "rfp": "TRIAGE",

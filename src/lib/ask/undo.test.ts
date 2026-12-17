@@ -672,6 +672,8 @@ const OWN_FILE: Record<string, string> = {
   // D-566: an added entry is erased and a rejected answer offered again, so the record keeps both events.
   library_inbox_decide: "../library/inbox-decide.test.ts",
   library_inbox_decide_many: "../library/inbox-decide.test.ts",
+  // D-639: an added document is erased while nothing built on it; Ask's own file is the one it adds.
+  library_add_document: "../attached/actions.test.ts",
   // A table is kept from a table Signet drew in the person's own turn, on the eval fixture's pages.
   insights_keep_table: "../insights/kept-undo.test.ts",
   insights_remove_table: "../insights/kept-undo.test.ts",

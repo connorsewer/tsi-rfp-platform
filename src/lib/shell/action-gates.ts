@@ -58,6 +58,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     saveLibraryView: ["writer"],
     suggestedEntriesFor: ["reader"],
     undoCarried: ["writer"],
+    undoDocumentBatchAction: ["writer"],
     undoInboxDecision: ["writer"],
     uploadLibraryCopy: ["acting"],
   },

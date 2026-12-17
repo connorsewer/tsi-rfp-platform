@@ -175,6 +175,8 @@ export const ACT_PAGE: Record<string, string> = {
   library_bulk_undo: "/content",
   // D-566: a From RFPs decision's Undo is a line on From RFPs.
   library_inbox_undo: "/content/inbox",
+  // D-639: a press of Add a document taken back, from its line on the Library.
+  library_document_batch_undo: "/content",
 };
 
 /**
