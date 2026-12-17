@@ -79,12 +79,26 @@ describe("trust at Add (D-643)", () => {
     expect(entry(db, r.id!)?.trust_status).toBe("approved_trusted");
   });
 
-  it("words changed before Add were not sent as they are, so they are added unreviewed", async () => {
+  it.each([`${DR} Tests are run by the infrastructure team.`, "TSI tests disaster recovery every week."])("words changed before Add were not sent as they are, so they are added unreviewed: %s", async (text) => {
     const db = openDb(":memory:");
     const candidate_id = seed(db);
-    const r = (await runAction(LIBRARY_ACTIONS.library_inbox_decide, press("button"), { candidate_id, as: "new", trust: "approve_as_sent", text: `${DR} Tests are run by the infrastructure team.` }, { db })) as { ok: boolean; id?: string; message: string };
+    const r = (await runAction(LIBRARY_ACTIONS.library_inbox_decide, press("button"), { candidate_id, as: "new", trust: "approve_as_sent", text }, { db })) as { ok: boolean; id?: string; message: string };
     expect(r).toMatchObject({ ok: true, message: "Added to the library, unreviewed: changed after it was sent." });
     expect(entry(db, r.id!)?.trust_status).toBe("imported_unreviewed");
+    expect(db.select().from(verification_ledger).all()).toHaveLength(0);
+  });
+
+  it("spacing is not a change, and the day is the one the receipt naming this version went out", async () => {
+    const db = openDb(":memory:");
+    const candidate_id = seed(db);
+    const rfp_id = db.select().from(rfp_opportunities).get()!.rfp_id;
+    // A later receipt for the same bid that does not name this version leaves its day as Sep 22.
+    db.insert(submission_receipts)
+      .values({ rfp_id, submitted_at: "2026-10-30T12:00:00.000Z", submission_method: "portal", submitted_by: "writer.one", confirmation_type: "portal_screen", evidence_references: [], shipped_response_item_ids: [], delivery_status: "submitted" })
+      .run();
+    const r = (await runAction(LIBRARY_ACTIONS.library_inbox_decide, press("button"), { candidate_id, as: "new", trust: "approve_as_sent", text: `  ${DR.replace(/ /g, "  ")}\n` }, { db })) as { ok: boolean; id?: string; message: string };
+    expect(r).toMatchObject({ ok: true, message: "Added to the library, approved as sent to Riverbend Authority, Sep 22, 2026." });
+    expect(entry(db, r.id!)?.trust_status).toBe("approved_with_conditions");
   });
 
   it("left unchosen, a writer's Add stays unreviewed and the writer is still named", async () => {

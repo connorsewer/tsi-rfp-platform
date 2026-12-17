@@ -47,7 +47,7 @@ import { rfpShortName } from "@/lib/rfp/short-name";
 import { receiptIsNext } from "@/lib/rfp/past-deadline";
 import { undoneDecisionIds } from "./inbox-undo";
 import { newBatchId, writeTrustBatch } from "./bulk";
-import { CHANGED_AFTER_SENT, asSentCondition, sentLabel, type AddTrust } from "./add-trust";
+import { CHANGED_AFTER_SENT, asSentCondition, sameWords, sentLabel, type AddTrust } from "./add-trust";
 import type { FromRfps } from "./edit";
 import { rowNamesFor } from "@/lib/extract/row-name";
 import { entryBody, entryTitle } from "./new-entry";
@@ -184,9 +184,9 @@ export function openClaimFlags(text: string, stored: GovernanceFlag[], certifica
   return [...blocked, ...held];
 }
 
-function receiptDays(db: Db, rfp_ids: readonly string[]): Map<string, string> {
+function sentDayByVersion(db: Db, rfp_ids: readonly string[]): Map<string, string> {
   const out = new Map<string, string>();
-  for (const r of liveReceipts(db, { rfp_ids: [...new Set(rfp_ids)] })) if (!out.has(r.rfp_id)) out.set(r.rfp_id, r.submitted_at.slice(0, 10));
+  for (const r of liveReceipts(db, { rfp_ids: [...new Set(rfp_ids)] })) for (const id of r.shipped_response_item_ids) if (!out.has(id)) out.set(id, r.submitted_at.slice(0, 10));
   return out;
 }
 
@@ -227,7 +227,7 @@ function approvedAnswers(db: Db, only?: string[], finals: Finals = NO_FINALS): R
     .all();
   const roster = peopleNames(db);
   const names = rowNamesFor(db, rows.map(({ q }) => q.requirement_id));
-  const sentOn = receiptDays(db, rows.map(({ rfp }) => rfp.rfp_id));
+  const sentOn = sentDayByVersion(db, rows.map(({ rfp }) => rfp.rfp_id));
   return rows
     .map(({ r, q, rfp }) => ({
       id: `response_item:${r.response_item_id}`,
@@ -247,7 +247,7 @@ function approvedAnswers(db: Db, only?: string[], finals: Finals = NO_FINALS): R
       lob: rfp.line_of_business,
       cited: [...new Set([...r.source_content_item_ids, ...citedOrder(r.response_text)])],
       issuer: rfp.issuer_name,
-      sent: sentOn.has(rfp.rfp_id) ? { to: rfp.issuer_name, on: sentOn.get(rfp.rfp_id)! } : null,
+      sent: sentOn.has(r.response_item_id) ? { to: rfp.issuer_name, on: sentOn.get(r.response_item_id)! } : null,
       stored: proof(r.governance_flags),
     }));
 }
@@ -780,7 +780,7 @@ export function writeDecision(
   const id = r.item.content_item_id;
   // D-643: only a person's press approves, only unchanged sent words, with bulk's holds, in this decision's batch (one Undo).
   if (decision.trust !== "approve_as_sent" || !c.sent || !ctx.pressed) return { ok: true, message: "Added to the library, unreviewed.", content_item_id: id };
-  if (body !== c.text.trim()) return { ok: true, message: `Added to the library, unreviewed: ${CHANGED_AFTER_SENT}.`, content_item_id: id, held: CHANGED_AFTER_SENT };
+  if (sameWords(body) !== sameWords(c.text)) return { ok: true, message: `Added to the library, unreviewed: ${CHANGED_AFTER_SENT}.`, content_item_id: id, held: CHANGED_AFTER_SENT };
   const t = writeTrustBatch(db, { ids: [id], choice: "approve_conditions", conditions: asSentCondition(c.sent.to, sentLabel(c.sent.on)), actor_id: ctx.actor_id, batch_id: ctx.batch_id });
   const held = t.held[0]?.why;
   if (held) return { ok: true, message: `Added to the library, unreviewed: ${held}.`, content_item_id: id, held };
