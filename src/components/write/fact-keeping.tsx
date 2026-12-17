@@ -148,6 +148,27 @@ export function CyclePick({ factId, label, steward }: { factId: string; label: s
   );
 }
 
+/**
+ * D-640. The last day the fact's value holds (a license's end date), picked in the fact's panel: its next check is then that
+ * day. Anyone who edits sets or clears it, with Undo; everyone else reads the day.
+ */
+export function ValidThroughPick({ factId, label, steward, canEdit }: { factId: string; label: string; steward: Stewardship; canEdit: boolean }) {
+  const zone = useZone();
+  const { pending, run } = useKeep();
+  const day = steward.valid_through ?? "";
+  if (!canEdit) return <span className={cn(!day && "text-tertiary")}>{day ? monthDayYear(`${day}T12:00:00.000Z`, zone) : "None"}</span>;
+  return (
+    <DatePicker
+      aria-label={`Valid through, ${label}`}
+      value={day}
+      placeholder="None"
+      short
+      onChange={(on) => (on || null) !== (steward.valid_through ?? null) && run(() => setFactKeepingAct({ fact_id: factId, valid_through: on || null }), () => setFactKeepingAct({ fact_id: factId, valid_through: steward.valid_through }))}
+      className={cn("-mx-1 h-7 w-fit px-1", pending && "opacity-60")}
+    />
+  );
+}
+
 /** The three pickers, handed to the registry view by Library › Facts only, so the RFP's tab never reaches their acts. */
 export const KEEPING_PICKERS = { OwnerPick, CheckedPick, CyclePick };
 export type KeepingPickers = typeof KEEPING_PICKERS;
