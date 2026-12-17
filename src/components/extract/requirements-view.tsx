@@ -869,8 +869,8 @@ export function RequirementsView({
   );
   const canSend = !!(experts?.send && experts.targets);
   const look = useMemo<RowLook>(
-    () => ({ rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies: { mandatory: varies.mandatory, response: varies.response }, paged, people, departments: departments ?? NO_DEPARTMENTS, canSend, grouped: groupStart.size > 0 }),
-    [rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies.mandatory, varies.response, paged, people, departments, canSend, groupStart.size],
+    () => ({ rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies: { mandatory: varies.mandatory, response: varies.response }, paged, people, departments: departments ?? NO_DEPARTMENTS, canSend, grouped: groupStart.size > 0, team }),
+    [rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies.mandatory, varies.response, paged, people, departments, canSend, groupStart.size, team],
   );
   const latest = useRef({ phone, picking, togglePick, pickInList, openRow, setP });
   useLayoutEffect(() => {
@@ -1185,6 +1185,7 @@ interface RowLook {
   canSend: boolean;
   /** D-523: By expert draws the rows under their expert's heading, so a row does not name its expert again. */
   grouped: boolean;
+  team: boolean;
 }
 
 /** What a row's presses do. One object for the whole list, so a row that did not change is not drawn again. */
@@ -1205,8 +1206,7 @@ interface RowActs {
  * picking a row or moving the cursor draws that row again, not the whole list.
  */
 const RequirementRow = memo(function RequirementRow({ row: r, above, below, active, current, picked, field, fileLabel, look, acts }: { row: RequirementView; above: RequirementView | null; below: RequirementView | null; active: boolean; current: boolean; picked: boolean; /** Rows of one form question: the field, named first. */ field: FormField | undefined; /** D-393: the file's name where the row names it, else null. */ fileLabel: string | null; look: RowLook; acts: RowActs }) {
-  const { rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies, paged, people, departments, canSend } = look;
-  const team = useTeamFeatures();
+  const { rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies, paged, people, departments, canSend, team } = look;
   // D-584: the gate's group, or Signet's suggestion, for the Gate column.
   const groupOfRow = r.gate && r.gate.disposition !== "not_a_gate" ? gateGroupWords(r, groupWordsFrom(departments), (id) => departments.find((d) => d.id === id)?.key) : null;
   // Shift on the box, between its click and its change.
