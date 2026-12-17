@@ -27,7 +27,6 @@ export interface FinalPair {
   shipped_answer_id: string;
   /** The final's words are not the sent version's: an edit made in Word after the export. */
   changed: boolean;
-  /** D-644: the bid's own words for the question, and how much of them the piece's question shares (`questionOverlap`). */
   question: string;
   question_share: number;
 }
@@ -122,17 +121,13 @@ export type SentProof = "receipt" | "final";
 /** A pair this close names a changed piece by the bid's own question, which the Word reader can cut short. */
 export const CONFIDENT_QUESTION_SHARE = 0.8;
 
-/** `replaced`: sent versions a changed piece replaces; `repeats`: pieces that only repeat one; `changed`: pieces changed in Word. */
+/** `replaced`: sent versions a changed piece replaces; `repeats`/`changed`: pieces that repeat one or changed in Word; `questions`: the bid's words on a close pair. */
 export interface FinalOverrides {
   replaced: Set<string>;
   repeats: Set<string>;
   changed: Set<string>;
-  /**
-   * D-644. The one read of what each bid sent, by response_item_id: what a receipt names, and, for a bid with a final and
-   * no receipt, the versions its final's pieces pair with (a final proves only what it holds).
-   */
+  /** D-644: the one read of what each bid sent, by response_item_id (see SentProof). */
   sent: Map<string, SentProof>;
-  /** Changed pieces by id, with the bid's own words for their question on a confident pair. */
   questions: Map<string, string>;
 }
 
