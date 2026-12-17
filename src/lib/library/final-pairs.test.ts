@@ -8,7 +8,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { finalPairs, offerFinal, rfpsWithFinal } from "./final-pairs";
 import { undoCandidateBatch } from "./inbox-decide";
 import { sentBidsToAdd } from "./sent-bids";
-import { libraryInbox } from "./inbox";
+import { decideCandidate, libraryInbox } from "./inbox";
 import { inboxBids } from "./inbox-bids";
 import { bidRow } from "./inbox-bid-name";
 import { ADDED_BID_PREFIX } from "./proposal-upload";
@@ -139,5 +139,49 @@ describe("a Signet bid's final against what the bid sent (zoom-out step 5)", () 
     expect(rfpsWithFinal(db).has(rfp.rfp_id)).toBe(false);
     expect(offered(db).map((t) => t.text).sort()).toEqual([KEPT, SENT_B, SENT_C].sort());
     expect(listed()).toEqual([true]);
+  });
+});
+
+describe("a Signet bid's final with no receipt (D-644)", () => {
+  it("offers only the answers the final holds, each once, and a receipt recorded later keeps decisions and offers each open one once (Code MUSTs 1 and 3)", () => {
+    const db = openDb(":memory:");
+    const { rfp, a, b, c } = seed(db);
+    // The final holds A as sent, B changed in Word, and D new. C was approved but left out of the submission.
+    final(db, rfp.rfp_id);
+
+    const before = offered(db);
+    expect(before.map((t) => t.text).sort()).toEqual([KEPT, NEW_D, WORD_B].sort());
+    expect(before.find((t) => t.text === KEPT)?.source).toBe("approved_answer");
+
+    const kept = libraryInbox(db).open.find((x) => x.text === KEPT)!;
+    expect(kept.id).toBe(`response_item:${a.response_item_id}`);
+    expect(decideCandidate(db, { candidate_id: kept.id, decision: { as: "new" }, actor_id: "lee.rivera" }).ok).toBe(true);
+
+    receipt(db, rfp.rfp_id, [a.response_item_id, b.response_item_id, c.response_item_id]);
+    const after = offered(db).map((t) => t.text);
+    expect(after.sort()).toEqual([NEW_D, SENT_C, WORD_B].sort());
+  });
+
+  it("withdraws the final's offer when the final is taken away", () => {
+    const db = openDb(":memory:");
+    const { rfp } = seed(db);
+    final(db, rfp.rfp_id);
+    db.delete(shipped_answers).where(eq(shipped_answers.rfp_id, rfp.rfp_id)).run();
+    expect(offered(db)).toEqual([]);
+  });
+
+  it("names a changed piece by the bid's own question when the pair is close, and the piece keeps the final's words (Code SHOULD C)", () => {
+    const db = openDb(":memory:");
+    const { rfp } = seed(db);
+    const short = "b. Describe the training a new collector receives before working accounts.";
+    importShipped(
+      db,
+      [{ bid_key: `${ADDED_BID_PREFIX}lakeshore health|2026-12-01`, rfp_id: rfp.rfp_id, buyer: "Lakeshore Health", entity: null, line_of_business: "ARM", shipped_on: "2026-12-01", kind: "question", question: short, section: "", answer: WORD_B, file: "Lakeshore final.docx", ordinal: 0 }],
+      { actor_type: "user", actor_id: "lee.rivera" },
+    );
+    const card = libraryInbox(db).open.find((x) => x.text === WORD_B)!;
+    expect(card.question).toBe(QB);
+    // The piece itself keeps the final's words, so the read can always be traced back.
+    expect(db.select().from(shipped_answers).where(eq(shipped_answers.answer_text, WORD_B)).get()!.question).toBe(short);
   });
 });

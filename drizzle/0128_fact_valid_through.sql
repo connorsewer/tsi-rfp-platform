@@ -1,0 +1,1 @@
+ALTER TABLE `fact_stewardship` ADD `valid_through` text;

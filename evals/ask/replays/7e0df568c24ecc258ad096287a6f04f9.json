@@ -1,5 +1,5 @@
 {
- "key": "7e0df568c24ecc258ad096287a6f04f9",
+ "key": "a801ea063d5ed79086963f1d433ec82c",
  "pages": "88f7816318f22aef",
  "chunks": [
   {
@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_2a3235b9fcdc4b64bac57afc2a1a2764",
+   "id": "call_e2b29c9b29ea4ec881d7315edb999e89",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_2a3235b9fcdc4b64bac57afc2a1a2764",
-   "delta": "{\"words\":\"change deal owner on RFP\"}"
+   "id": "call_e2b29c9b29ea4ec881d7315edb999e89",
+   "delta": "{\"words\":\"what is new expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_2a3235b9fcdc4b64bac57afc2a1a2764"
+   "id": "call_e2b29c9b29ea4ec881d7315edb999e89"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_2a3235b9fcdc4b64bac57afc2a1a2764",
+   "toolCallId": "call_e2b29c9b29ea4ec881d7315edb999e89",
    "toolName": "app_help",
-   "input": "{\"words\":\"change deal owner on RFP\"}",
+   "input": "{\"words\":\"what is new expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0aa147c16bb28a5f006b241eb6e75c87d1bec67c3ad59dbdab"
+     "itemId": "fc_0852fcabb58fe65d006b241aa39bf487d1bb7af5af441ab369"
     }
    }
   },
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 21151,
+     "total": 8448,
      "noCache": 3,
-     "cacheRead": 18563,
-     "cacheWrite": 2585
+     "cacheRead": 0,
+     "cacheWrite": 8445
     },
     "outputTokens": {
      "total": 23,
@@ -49,12 +49,12 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 21151,
+     "input_tokens": 8448,
      "input_tokens_details": {
-      "cached_tokens": 18563,
-      "cache_write_tokens": 2585,
+      "cached_tokens": 0,
+      "cache_write_tokens": 8445,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 2585,
+       "ttl_30m_tokens": 8445,
        "ttl_12h_tokens": 0
       }
      },
@@ -62,12 +62,12 @@
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 21174
+     "total_tokens": 8471
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0aa147c16bb28a5f006b241eb679c887d1b0f9d3187ad84b00",
+     "responseId": "resp_0852fcabb58fe65d006b241aa3052887d18e2f8686ae117a5f",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

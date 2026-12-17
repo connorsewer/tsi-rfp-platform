@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useUndo } from "@/components/shell/undo";
 import { Card } from "@/components/tsi/card";
+import { LateMark } from "@/components/tsi/deadline-chip";
 import { Button } from "@/components/ui/button";
 import type { SentBid } from "@/lib/library/sent-bids";
 import { countGrouped } from "@/lib/format/count";
@@ -35,9 +36,12 @@ function Bid({ b, acts, onAdd }: { b: SentBid; acts: SentBidActs | null; onAdd: 
   return (
     <li className="flex flex-col gap-2 px-4 py-3 @md:flex-row @md:items-center @md:justify-between">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="text-table font-semibold text-pretty">{b.rfp_name}</p>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="text-table font-semibold text-pretty">{b.rfp_name}</span>
+          {b.late && <LateMark size="sm" words={b.late} />}
+        </p>
         <p className="text-meta text-pretty text-muted-foreground">
-          {b.buyer}, sent {shortDate(b.sent_on)}
+          {b.buyer}, sent {shortDate(b.sent_on)}, add by {shortDate(b.add_by)}
           {b.lead && `, lead ${b.lead}`}.
           {b.maybe && ` Maybe added already: the proposal for ${b.maybe.buyer} on ${shortDate(b.maybe.sent_on)}.`}
         </p>
@@ -89,8 +93,9 @@ export function SentBidsToAdd({ bids, acts, buyers }: { bids: SentBid[]; acts: S
 }
 
 function Bids({ bids, acts, all, setAll, open, setOpen, onAdd }: { bids: SentBid[]; acts: SentBidActs | null; all: boolean; setAll: (f: (a: boolean) => boolean) => void; open: boolean; setOpen: (f: (o: boolean) => boolean) => void; onAdd: (b: SentBid) => void }) {
-  // One sentence for the fold and the open panel.
-  const line = `${countGrouped(bids.length, "sent bid")} ${bids.length === 1 ? "has" : "have"} no final added yet.`;
+  // One line for the fold and the open panel.
+  const late = bids.filter((b) => b.late).length;
+  const line = `${countGrouped(bids.length, "sent bid")} ${bids.length === 1 ? "has" : "have"} no final added yet.${late ? ` ${late} ${late === 1 ? "is" : "are"} late.` : ""}`;
   const toggle = (
     <Button size="sm" variant="link" className="h-auto px-0 pointer-coarse:h-11" aria-expanded={open} aria-controls="sent-bids-to-add" onClick={() => setOpen((o) => !o)}>
       {open ? "Hide" : "Show"}

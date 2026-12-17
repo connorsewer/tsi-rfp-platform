@@ -31,7 +31,7 @@ export function goToEntries(pathname: string, team = true): PaletteEntry[] {
     ? [
         ...shownStages(team).map((s) => ({ id: `go:stage:${s.key}`, label: s.label, detail: "This RFP", href: `/rfps/${rfpId}/${s.sub[0].path}` })),
         { id: "go:stage:rfp", label: "The RFP", detail: "This RFP · files, fields, requirements", href: `/rfps/${rfpId}/${team ? "decision" : RFP_INSTEAD}?rfp=1` },
-        ...RFP_VIEWS.map((v) => ({ id: `go:rfp:${v.path}`, label: v.label, detail: `This RFP · ${locate(v.path.split("/")).stage?.label}`, href: `/rfps/${rfpId}/${v.path}` })),
+        ...RFP_VIEWS.map((v) => ({ id: `go:rfp:${v.path}`, label: v.label, detail: `This RFP · ${locate(v.path.split("/"), "", team).stage?.label}`, href: `/rfps/${rfpId}/${v.path}` })),
         // Views besides the stages. Their ids say "view", never "stage": the Review stage is go:stage:review,
         // and Expert questions sharing that id was a duplicate React key in the palette.
         { id: "go:view:overview", label: SEGMENT_LABELS.overview, detail: "This RFP · the brief, the analysis, how far along", href: `/rfps/${rfpId}/overview` },

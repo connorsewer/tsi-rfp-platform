@@ -52,7 +52,7 @@ import { rechecksDue } from "@/lib/library/review-cadence";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { rfpsWithFinal } from "@/lib/library/final-pairs";
 import { inboxCount } from "@/lib/library/inbox";
-import { LIBRARY_SEEDED_ON, skippedBids } from "@/lib/library/sent-bids";
+import { addBy, LIBRARY_SEEDED_ON, sentDay, skippedBids } from "@/lib/library/sent-bids";
 import { sentBefore } from "@/lib/library/sent-before";
 import { VERDICT_WORDS, verdictsToConfirm } from "@/lib/library/expert-verdicts";
 import { policy } from "@/config/policy";
@@ -1892,16 +1892,18 @@ function finalAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { rf
   if (finals.in.has(rfp.rfp_id) || finals.skipped.has(rfp.rfp_id)) return null;
   const receipt = latestLiveReceipt(db, rfp.rfp_id);
   // A bid sent before the Library was seeded is in it already: the same floor as Sent bids to add.
-  if (!receipt || receipt.submitted_at.slice(0, 10) < LIBRARY_SEEDED_ON) return null;
+  const sent_on = receipt && sentDay(receipt.submitted_at);
+  if (!sent_on || sent_on < LIBRARY_SEEDED_ON) return null;
+  const due = addBy(sent_on);
   return {
     ...base,
     id: `add_final:${rfp.rfp_id}`,
     kind: "add_final",
     title: "Add the final you submitted",
     objectLabel: `${short} · receipt recorded, no final yet`,
-    dueAt: null,
+    dueAt: due.due_at,
     dueLabel: null,
-    evidenceSummary: `${short} was submitted ${shortDate(receipt.submitted_at)}. Add the file that went out, so the Library learns what changed in Word. Skip it if it does not belong in the Library.`,
+    evidenceSummary: `${short} was submitted ${shortDate(sent_on)}. Add the file that went out by ${shortDate(due.day)}, so the Library learns what changed in Word. Skip it if it does not belong in the Library.`,
     href: `${root}/submission#s-final`,
     stage: "Submit › Checklist",
     formKind: "stage_form",

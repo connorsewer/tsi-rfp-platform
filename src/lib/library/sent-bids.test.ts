@@ -33,7 +33,7 @@ const piece = (rfp_id: string | null, buyer: string, shipped_on: string) => ({
 });
 
 describe("sentBidsToAdd", () => {
-  it("lists bids sent since the Library was seeded that it does not have, newest first", () => {
+  it("lists bids sent since the Library was seeded that it does not have, the one to add soonest first", () => {
     const db = openDb(":memory:");
     bid(db, "Northfield collections", "Northfield Authority", { sent: "2026-10-01", lead: "Writer One" });
     bid(db, "Lakeview collections", "Lakeview Agency", { sent: "2026-11-02" });
@@ -49,12 +49,20 @@ describe("sentBidsToAdd", () => {
     // Sent in Signet with no CRM record: its due date stands in.
     bid(db, "Intake bid", "Intake Agency", { sent: null, due: "2026-10-20T17:00:00.000Z" });
 
-    expect(sentBidsToAdd(db).map((b) => [b.rfp_name, b.sent_on, b.lead, b.signet])).toEqual([
-      ["Lakeview collections", "2026-11-02", null, false],
-      ["Intake bid", "2026-10-20", null, false],
-      ["Signet bid", "2026-10-15", null, true],
-      ["Northfield collections", "2026-10-01", "Writer One", false],
+    // D-641: each is added within a week of the send; the day the oldest falls due comes first.
+    expect(sentBidsToAdd(db, { now: new Date("2026-11-05T12:00:00.000Z") }).map((b) => [b.rfp_name, b.sent_on, b.lead, b.signet, b.add_by, b.late])).toEqual([
+      ["Northfield collections", "2026-10-01", "Writer One", false, "2026-10-08", "Late 28 days"],
+      ["Signet bid", "2026-10-15", null, true, "2026-10-22", "Late 14 days"],
+      ["Intake bid", "2026-10-20", null, false, "2026-10-27", "Late 9 days"],
+      ["Lakeview collections", "2026-11-02", null, false, "2026-11-09", null],
     ]);
+  });
+
+  it("counts a receipt recorded in the evening on the team's day, not the next UTC day", () => {
+    const db = openDb(":memory:");
+    const id = bid(db, "Evening bid", "Evening Agency", { sent: null });
+    db.insert(submission_receipts).values({ rfp_id: id, submitted_at: "2026-10-16T01:30:00.000Z", submission_method: "portal", submitted_by: "writer.one", confirmation_type: "portal_screen", evidence_references: [], shipped_response_item_ids: [], delivery_status: "submitted" }).run();
+    expect(sentBidsToAdd(db)).toMatchObject([{ sent_on: "2026-10-15", add_by: "2026-10-22" }]);
   });
 
   it("says a proposal added under another spelling of the buyer may be the bid", () => {
