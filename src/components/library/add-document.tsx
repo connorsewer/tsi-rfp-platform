@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { FormError } from "@/components/tsi/form-error";
 import { UPLOAD_MAX_MB, UPLOAD_TYPES } from "@/lib/library/upload-types";
-import { FILES_PER_PRESS, personal, pressLabel, pressMissing, pressSaid, rowFor, toAdd, type UploadRow } from "@/lib/library/upload-rows";
+import { FILES_PER_PRESS, limitSaid, personal, pressLabel, pressMissing, pressSaid, repeats, rowFor, stoppedSaid, toAdd, type UploadRow } from "@/lib/library/upload-rows";
 import type { DocType } from "@/lib/retrieve/import/document-classify";
 import { cn } from "@/lib/utils";
 import { DocumentFields, DocumentRow, mb } from "./add-document-row";
@@ -20,6 +20,17 @@ type Add = (fd: FormData) => Promise<{ ok: boolean; message: string; id?: string
 
 const newKey = () => crypto.randomUUID();
 
+/** The file's sha-256 in hex, or null where the browser cannot read it (a plain-http page). */
+async function shaOf(file: File): Promise<string | null> {
+  if (!globalThis.crypto?.subtle) return null;
+  try {
+    const hash = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+    return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  } catch {
+    return null;
+  }
+}
+
 /**
  * D-097. Add a document to the library: pick a file, check what its name says it is, add it.
  * The dialog reads the name the same way the folder import does (document-classify.ts), so the
@@ -27,6 +38,7 @@ const newKey = () => crypto.randomUUID();
  * retires the one open on the page. With `person`, it adds a resume or bio for that person.
  *
  * D-639: from the Library, several files: one row and one `add` call each, so a failure never stops the rest.
+ * Closing while it adds stops the files not started yet; what was added keeps its Undo.
  */
 export function AddDocument({
   add,
@@ -57,6 +69,8 @@ export function AddDocument({
   const [tried, setTried] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [pending, start] = useTransition();
+  const [run, setRun] = useState({ step: 0, of: 0 });
+  const stop = useRef(false);
   const input = useRef<HTMLInputElement>(null);
   const ids = { file: useId(), hint: useId() };
   const several = !replaces && !person;
@@ -68,11 +82,14 @@ export function AddDocument({
     if (!files.length) return;
     const room = several ? FILES_PER_PRESS - rows.length : 1;
     const taken = files.slice(0, Math.max(0, room));
-    if (files.length > taken.length) setNote(`Add up to ${FILES_PER_PRESS} files at a time.`);
+    if (files.length > taken.length) setNote(several ? limitSaid(taken.length, files.length - taken.length) : null);
     const made = taken.map((f) => rowFor(f, newKey(), { person, replaces }));
     if (!several && made[0]?.refused) return setError(made[0].said);
     setRows((now) => (several ? [...now, ...made] : made));
     if (input.current) input.current.value = "";
+    if (several)
+      for (const row of made)
+        if (!row.refused) void shaOf(row.file).then((sha) => setRows((now) => now.map((r) => (r.key === row.key ? { ...r, sha } : r))));
   };
 
   const reset = () => {
@@ -80,6 +97,7 @@ export function AddDocument({
     setError(null);
     setNote(null);
     setTried(false);
+    setRun({ step: 0, of: 0 });
     if (input.current) input.current.value = "";
   };
 
@@ -115,12 +133,16 @@ export function AddDocument({
     if (!go.length) return;
     setError(null);
     const batch = several ? crypto.randomUUID() : null;
+    stop.current = false;
     start(async () => {
       let added = 0;
       let already = 0;
       let last: string | null = null;
       let lastSaid = "";
+      let sent = 0;
       for (const row of go) {
+        if (stop.current) break;
+        setRun({ step: ++sent, of: go.length });
         setRows((now) => now.map((r) => (r.key === row.key ? { ...r, state: "adding", said: null } : r)));
         const r = await send(row, batch);
         const dup = r.ok && "duplicate" in r && !!r.duplicate;
@@ -133,9 +155,17 @@ export function AddDocument({
         setRows((now) => now.map((x) => (x.key === row.key ? { ...x, state: !r.ok || !r.id ? "failed" : dup ? "already" : "added", said: r.message, id: r.id ?? null } : x)));
       }
       router.refresh();
-      const failed = go.length - added - already;
-      const said = pressSaid(added, already);
+      const failed = sent - added - already;
       const undo = batch && added ? () => undoDocumentBatchAction({ batch_id: batch }) : null;
+      if (stop.current) {
+        // Closed while adding: the dialog is gone, so the line says what happened to the rest.
+        const said = stoppedSaid(added, go.length);
+        if (undo) offer({ message: said, undo });
+        else toast(added ? said : "Nothing was added.");
+        reset();
+        return;
+      }
+      const said = pressSaid(added, already, failed + rows.filter((r) => r.refused).length);
 
       if (rows.length === 1) {
         if (failed || !last) {
@@ -158,14 +188,17 @@ export function AddDocument({
         return;
       }
       if (undo) offer({ message: said, undo });
+      setRun({ step: 0, of: 0 });
       setRows((now) => now.filter((r) => r.state !== "added" && r.state !== "already"));
       setError(failed === 1 ? "1 file was not added. Fix it and press again." : `${failed} files were not added. Fix them and press again.`);
       setTried(false);
     });
   };
 
-  const title = replaces ? "Replace with a newer copy" : person ? `Add a resume or bio for ${person}` : "Add a document";
+  const title = replaces ? "Replace with a newer copy" : person ? `Add a resume or bio for ${person}` : "Add documents";
   const one = rows.length === 1 ? rows[0] : null;
+  const list = !!rows.length && !(one && one.state !== "failed" && one.state !== "already" && one.state !== "added");
+  const same = repeats(rows);
 
   const zone = (small: boolean) => (
     <label
@@ -224,14 +257,15 @@ export function AddDocument({
       <Dialog
         open={open}
         onOpenChange={(next) => {
-          if (pending) return;
+          // Closing while it adds stops the rest; the press ends and resets the rows itself.
+          if (pending && !next) stop.current = true;
           setOpen(next);
-          if (!next) reset();
+          if (!next && !pending) reset();
         }}
       >
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg" bodyClassName={list ? "flex flex-col overflow-hidden" : undefined}>
           <form
-            className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4"
+            className={cn("min-w-0 gap-4", list ? "flex min-h-0 flex-1 flex-col" : "grid grid-cols-[minmax(0,1fr)]")}
             onSubmit={(e) => {
               e.preventDefault();
               // Rendered inside another form (People's person dialog); a portal still bubbles through React.
@@ -248,7 +282,7 @@ export function AddDocument({
 
             {!rows.length ? (
               zone(false)
-            ) : one && one.state !== "failed" && one.state !== "already" && one.state !== "added" ? (
+            ) : one && !list ? (
               <>
                 <div className="flex items-center justify-between gap-3 rounded-sm bg-surface-subtle px-3 py-2 text-table">
                   <span className="min-w-0 truncate" title={one.file.name}>
@@ -263,9 +297,12 @@ export function AddDocument({
               </>
             ) : (
               <>
-                <ul className="grid min-w-0 grid-cols-[minmax(0,1fr)] max-h-[55dvh] overflow-y-auto" aria-label="Files to add">
+                <p aria-live="polite" className="text-meta text-muted-foreground tabular-nums">
+                  {pending && run.of ? `Adding ${run.step} of ${run.of}` : rows.length === 1 ? "1 file" : `${rows.length} files`}
+                </p>
+                <ul className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto overscroll-contain [scrollbar-width:thin]" aria-label="Files to add">
                   {rows.map((r) => (
-                    <DocumentRow key={r.key} row={r} set={setRow(r.key)} remove={() => remove(r.key)} busy={pending} tried={tried} />
+                    <DocumentRow key={r.key} row={r} same={same.get(r.key)} set={setRow(r.key)} remove={() => remove(r.key)} busy={pending} tried={tried} />
                   ))}
                 </ul>
                 {several && rows.length < FILES_PER_PRESS && !pending && zone(true)}
@@ -275,11 +312,19 @@ export function AddDocument({
             {note && <p className="text-meta text-muted-foreground">{note}</p>}
             {error && <FormError>{error}</FormError>}
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={pending}>
-                Cancel
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  if (pending) stop.current = true;
+                  setOpen(false);
+                  if (!pending) reset();
+                }}
+              >
+                {pending ? "Stop" : "Cancel"}
               </Button>
               <SubmitButton missing={missing} pending={pending} primary={false} hintBefore>
-                {replaces ? "Replace" : pressLabel(rows)}
+                {replaces ? "Replace" : pending && run.of > 1 ? `Add ${run.of} documents` : pressLabel(rows)}
               </SubmitButton>
             </DialogFooter>
           </form>

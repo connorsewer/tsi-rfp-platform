@@ -39,7 +39,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/help": 26,
   "components/insights": 178,
   "components/intake": 86,
-  "components/library": 697, // D-627: the From RFPs bid list; D-626: Read again in the dialog; zoom-out step 5: the final the team submitted
+  "components/library": 710, // D-639: Add documents stops on close and reads each file once; D-627: the From RFPs bid list; D-626: Read again in the dialog; zoom-out step 5: the final the team submitted
   "components/matrix": 32,
   "components/package": 167,
   "components/people": 103,
@@ -95,7 +95,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/insights": 277,
   "lib/intake": 428,
   "lib/keys": 45,
-  "lib/library": 2810, // D-639: the shared way back for an added entry and a document press; D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent); one RFP is one From RFPs row, and its bid: links resolve to it
+  "lib/library": 2820, // D-639: the shared way back for an added entry and a document press, and every table a bid uses it through; D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent); one RFP is one From RFPs row, and its bid: links resolve to it
   "lib/log": 129,
   "lib/measures": 62, // zoom-out step 5: one pairing for finals
   "lib/media": 60,

@@ -41,7 +41,7 @@ export function undoDocumentBatch(db: Db, principal: Principal, input: { batch_i
   const back = done.reversed.length;
   const kept = done.kept.length;
   const why = [...new Set(done.kept.map((k) => k.why.replace(/^“[^”]*” stays: /, "").replace(/\.$/, "")))];
-  const rest = kept ? ` ${kept} ${kept === 1 ? "stays" : "stay"}: ${why.join("; ")}.` : "";
+  const rest = kept ? ` ${kept} ${kept === 1 ? "stays" : "stay"}, since ${why.join("; ")}.` : "";
   if (!back) return { ok: false, message: `Nothing was taken out.${rest}`, back, kept };
-  return { ok: true, message: `Took ${countGrouped(back, "document")} back out of the library.${rest}`, back, kept };
+  return { ok: true, message: `Undone. ${countGrouped(back, "document")} removed.${rest}`, back, kept };
 }

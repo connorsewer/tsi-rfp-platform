@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb, type Db } from "@/lib/domain/db";
 import { moveTrustStatus } from "@/lib/domain/trust";
-import { content_items, people, workflow_events } from "@/lib/domain/schema";
+import { content_items, people, required_artifacts, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { addLibraryDocument } from "./document-upload";
 import { undoDocumentBatch } from "./document-batch-undo";
 
@@ -47,7 +47,7 @@ describe("several documents in one press, and its Undo", () => {
     expect(ids(db)).toEqual([earlier.id, added!.ok ? added!.id : ""].sort());
 
     const back = undoDocumentBatch(db, WREN, { batch_id: BATCH });
-    expect(back).toMatchObject({ ok: true, back: 1, kept: 0, message: "Took 1 document back out of the library." });
+    expect(back).toMatchObject({ ok: true, back: 1, kept: 0, message: "Undone. 1 document removed." });
     expect(ids(db)).toEqual([earlier.id]);
     // The earlier copy keeps its file; a reversing event names the add it took back.
     expect(fs.readdirSync(storeDir).length).toBeGreaterThan(0);
@@ -71,8 +71,26 @@ describe("several documents in one press, and its Undo", () => {
     ]);
     if (!a?.ok || !b?.ok) throw new Error("not added");
     moveTrustStatus(db, { content_item_id: a.id, to: "approved_trusted", actor_id: "ida.frost", actor_type: "user", note: "Checked.", correlation_id: "approve-1" });
-    expect(undoDocumentBatch(db, WREN, { batch_id: BATCH })).toMatchObject({ ok: true, back: 1, kept: 1, message: "Took 1 document back out of the library. 1 stays: it has had a trust decision." });
+    expect(undoDocumentBatch(db, WREN, { batch_id: BATCH })).toMatchObject({ ok: true, back: 1, kept: 1, message: "Undone. 1 document removed. 1 stays, since it has had a trust decision." });
     expect(ids(db)).toEqual([a.id]);
+  });
+
+  it("keeps a document a bid uses, and names where", async () => {
+    const { db, storeDir } = setup();
+    const [form, plain] = await press(db, storeDir, [
+      ["Certificate of insurance.txt", "insurance certificate"],
+      ["Policy B.txt", "policy b"],
+    ]);
+    if (!form?.ok || !plain?.ok) throw new Error("not added");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Patient billing", issuer_name: "City Health", line_of_business: "HCRCM", lifecycle_state: "package_ready" }).returning().get();
+    db.insert(required_artifacts).values({ rfp_id: rfp.rfp_id, name: "Insurance certificate", content_item_id: form.id, provided: true }).run();
+    expect(undoDocumentBatch(db, WREN, { batch_id: BATCH })).toMatchObject({
+      ok: true,
+      back: 1,
+      kept: 1,
+      message: "Undone. 1 document removed. 1 stays, since it is attached to “Insurance certificate” on the Patient billing bid.",
+    });
+    expect(ids(db)).toEqual([form.id]);
   });
 
   it("takes back only the presser's own adds", async () => {

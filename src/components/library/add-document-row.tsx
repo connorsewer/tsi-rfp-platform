@@ -9,7 +9,7 @@ import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SHELF_LABELS } from "@/lib/library/shelves";
-import { personal, rowMissing, type UploadRow } from "@/lib/library/upload-rows";
+import { personal, sameFileSaid, rowMissing, type UploadRow } from "@/lib/library/upload-rows";
 import { DOC_TYPES, DOC_TYPE_LABELS, SHELF_FOR_TYPE, type DocType } from "@/lib/retrieve/import/document-classify";
 import { cn } from "@/lib/utils";
 
@@ -76,9 +76,9 @@ export function DocumentFields({ row, set, person, compact = false, tried = fals
 
 const STATE_WORDS: Partial<Record<UploadRow["state"], string>> = { adding: "Adding…" };
 
-export function DocumentRow({ row, set, remove, busy, tried }: { row: UploadRow; set: Set; remove: () => void; busy: boolean; tried: boolean }) {
+export function DocumentRow({ row, same, set, remove, busy, tried }: { row: UploadRow; same: string | undefined; set: Set; remove: () => void; busy: boolean; tried: boolean }) {
   const done = row.state === "added" || row.state === "already";
-  const line = STATE_WORDS[row.state] ?? row.said;
+  const line = same !== undefined && !done ? sameFileSaid(same) : (STATE_WORDS[row.state] ?? row.said);
   return (
     <li className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 border-b border-border py-3 last:border-b-0">
       <div className="flex items-center justify-between gap-3 text-table">
@@ -91,7 +91,12 @@ export function DocumentRow({ row, set, remove, busy, tried }: { row: UploadRow;
           </Button>
         )}
       </div>
-      {!done && !row.refused && <DocumentFields row={row} set={set} compact tried={tried} />}
+      {!done && !row.refused && same === undefined && (
+        // The press sends what the rows held when it was pressed, so nothing changes while it runs.
+        <fieldset disabled={busy} className="contents">
+          <DocumentFields row={row} set={set} compact tried={tried} />
+        </fieldset>
+      )}
       {line && (
         <p role={row.state === "failed" ? "alert" : undefined} className={cn("text-meta text-pretty", row.state === "failed" ? "text-destructive" : "text-muted-foreground")}>
           {line}

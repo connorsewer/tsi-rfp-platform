@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pressLabel, pressMissing, pressSaid, rowFor, toAdd } from "./upload-rows";
+import { limitSaid, pressLabel, pressMissing, pressSaid, repeats, rowFor, stoppedSaid, toAdd } from "./upload-rows";
 
 /** D-639. The rows of Add a document, filled from each file's name and checked before one press adds them all. */
 
@@ -25,10 +25,25 @@ describe("Add a document rows", () => {
     expect(pressLabel([resume])).toBe("Add to library");
   });
 
+  it("adds the same bytes once when two rows hold them", () => {
+    const a = { ...rowFor(file("Policy.pdf"), "a"), sha: "s1" };
+    const b = { ...rowFor(file("Policy copy.pdf"), "b"), sha: "s1" };
+    const c = { ...rowFor(file("Other.pdf"), "c"), sha: "s2" };
+    expect([...repeats([a, b, c])]).toEqual([["b", "Policy.pdf"]]);
+    expect(toAdd([a, b, c]).map((r) => r.key)).toEqual(["a", "c"]);
+    expect(pressLabel([a, b, c])).toBe("Add 2 documents");
+    // Taking the first one off makes the second one the file to add.
+    expect(toAdd([b, c]).map((r) => r.key)).toEqual(["b", "c"]);
+    expect(pressMissing([{ ...a, state: "added" as const }, b])).toBe("Remove the repeated file, or choose another.");
+  });
+
   it("keeps a person's and a newer copy's type, and sums up a press", () => {
     expect(rowFor(file("Jane Doe Bio.pdf"), "a", { person: "Jane Doe" })).toMatchObject({ doc_type: "bio", person: "Jane Doe" });
     expect(rowFor(file("anything.pdf"), "a", { replaces: { doc_type: "w9", entity: "TSI Canada" } })).toMatchObject({ doc_type: "w9", entity: "TSI Canada" });
-    expect(pressSaid(3, 1)).toBe("Added 3 documents to the library as unreviewed. 1 was already in the library.");
+    expect(pressSaid(10, 2, 1)).toBe("Added 10 documents. 2 were already in the library. 1 could not be added.");
+    expect(pressSaid(1, 0)).toBe("Added 1 document.");
+    expect(stoppedSaid(4, 13)).toBe("Added 4 of 13 documents. The rest were not added.");
+    expect(limitSaid(20, 5)).toBe("20 files added to the list. 5 more were not. Add them in another press.");
     expect(pressSaid(0, 2)).toBe("2 were already in the library.");
   });
 });
