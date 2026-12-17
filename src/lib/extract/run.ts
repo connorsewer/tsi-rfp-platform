@@ -152,10 +152,10 @@ export function readNote(r: Pick<DecomposeResult, "status" | "files" | "disagree
   return notes.length ? `; ${notes.join("; ")}` : "";
 }
 
-/** The finished read's line: the list's own count, with rows a stopped read left said apart (MTA 12-17 said 8157 of 10798). */
+/** The finished read's line: the list's own count, with rows already on it (a stopped read's) said apart (MTA 12-17 said 8157 of 10798). */
 export function finishedLine(r: { on_list: number; new_rows: number; gates: number; note: string; forms_failed: boolean }): string {
   const earlier = r.on_list - r.new_rows;
-  const kept = earlier > 0 ? ` (${groupedNumber(r.new_rows)} new; ${groupedNumber(earlier)} kept from a read that stopped before)` : "";
+  const kept = earlier > 0 ? ` (${groupedNumber(r.new_rows)} new; ${groupedNumber(earlier)} already on the list)` : "";
   return `${countGrouped(r.on_list, "requirement")}${kept}, ${count(r.gates, "gate")}${r.note}${r.forms_failed ? "; the required forms were not sorted" : ""}`;
 }
 
@@ -228,7 +228,7 @@ async function extractInto(db: Db, gateway: AiGateway, rfp_id: string, correlati
       if (again.status !== "skipped") metadata = again;
     }
     db.update(jobs)
-      .set({ progress: 0.75, progress_message: `${requirementsResult.requirements_written} requirements. Assessing gates` })
+      .set({ progress: 0.75, progress_message: `${countGrouped(requirementCount(db, rfp_id), "requirement")}. Assessing gates` })
       .where(eq(jobs.job_id, job.job_id))
       .run();
 

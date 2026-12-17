@@ -92,7 +92,7 @@ describe("the line a finished read leaves", () => {
   it("counts the list, and says apart the rows a stopped read left on it", () => {
     // The 12-17 MTA read: two stopped reads left rows, the third wrote only the rest and said its own count.
     expect(finishedLine({ on_list: 10798, new_rows: 6290, gates: 45, note: "; a file was not read whole; Requirements says which", forms_failed: false })).toBe(
-      "10,798 requirements (6,290 new; 4,508 kept from a read that stopped before), 45 gates; a file was not read whole; Requirements says which",
+      "10,798 requirements (6,290 new; 4,508 already on the list), 45 gates; a file was not read whole; Requirements says which",
     );
     expect(finishedLine({ on_list: 12, new_rows: 12, gates: 1, note: "", forms_failed: true })).toBe("12 requirements, 1 gate; the required forms were not sorted");
     // Rows the reading rules took off leave the list shorter than what was written: nothing was kept from before.
