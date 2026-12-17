@@ -197,7 +197,7 @@ export function openLines(work: OpenWork, ctx: LineContext): OpenLine[] {
 /** A line's second sentence on the Overview's lead and on Today: when it is usually done, never that a step refuses (Connor, 18 Nov). */
 export function lineSub(line: Pick<OpenLine, "group">): string {
   if (line.group !== "before_final_qa") return "Usually done before the send.";
-  return teamFeaturesOn() ? "Usually done before final QA starts." : "Usually done before the draft is done.";
+  return teamFeaturesOn() ? "Usually done before final QA starts." : "Usually done while the draft is open.";
 }
 
 /** The lines that stop a step. */
