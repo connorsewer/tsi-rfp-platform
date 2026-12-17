@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
   { date: "2026-12-17", place: "RFPs", text: "Open work has one count now: the header, the step numbers, the Checklist and the Overview all give the same number. Start says how many questions are not drafted yet.", href: "/rfps", ...writers },
+  { date: "2026-12-17", place: "Library › Facts", text: "A fact can now have a Valid through day, such as the day a license ends. Set it in the fact's panel, and its next check is that day.", topic: "fact-valid-through", ...writers },
   { date: "2026-12-17", place: "Library › From RFPs", text: "Each sent bid now says the day to add it by, a week after it was sent, and shows Late after that day. The bid to add soonest is first. On Today, Add the final you submitted is due on the same day.", topic: "library-from-rfps", ...writers },
   { date: "2026-12-17", place: "RFPs", text: "Plan and the Checklist each sit under one step now: Plan under Draft, the Checklist under Submit. Start opens with your next step.", href: "/rfps", ...writers },
   { date: "2026-12-17", place: "RFPs", text: "Expert work and the other hidden team pages are gone from every page and from Help: no links, columns or reminders point to them.", href: "/rfps", ...writers },

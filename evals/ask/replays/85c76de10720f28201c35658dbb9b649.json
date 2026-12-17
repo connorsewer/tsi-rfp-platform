@@ -1,0 +1,77 @@
+{
+ "key": "85c76de10720f28201c35658dbb9b649",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e990609da9210a0006b2419bfa3bc87d181f34f81a8bf842c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e990609da9210a0006b2419bfa3bc87d181f34f81a8bf842c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e990609da9210a0006b2419bfa3bc87d181f34f81a8bf842c",
+   "delta": "The buyer wants an **electronic upload through BC Bid**, the City’s bids portal, by **October 30, 2026, at 2:00 PM Pacific Time**. Late proposals will not be accepted. [[⟨id:8⟩]]\n\nThe submission must include Appendix A in its original format, a signed Form of Proposal (Appendix B), and a completed Pricing Schedule (Appendix C). [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e990609da9210a0006b2419bfa3bc87d181f34f81a8bf842c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e990609da9210a0006b2419bfa3bc87d181f34f81a8bf842c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20664,
+     "noCache": 3,
+     "cacheRead": 19990,
+     "cacheWrite": 671
+    },
+    "outputTokens": {
+     "total": 131,
+     "text": 131,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20664,
+     "input_tokens_details": {
+      "cache_write_tokens": 671,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 671
+      },
+      "cached_tokens": 19990
+     },
+     "output_tokens": 131,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20795
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e990609da9210a0006b2419beb75c87d1ae64bc50d1fb6bc5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

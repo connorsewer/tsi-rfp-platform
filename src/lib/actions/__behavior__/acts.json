@@ -3934,7 +3934,8 @@
     "fact_id": "demo-d3-certifications",
     "owner_id": "<id 1>",
     "backup_id": "not-there",
-    "review_every_days": 1
+    "review_every_days": 1,
+    "valid_through": "Snapshot words."
    },
    "preview": {
     "ok": false,

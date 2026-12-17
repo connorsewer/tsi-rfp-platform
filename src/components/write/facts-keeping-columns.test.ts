@@ -9,6 +9,7 @@ const steward = (s: Partial<Stewardship> = {}): Stewardship => ({
   owner: null,
   backup: null,
   review_every_days: 365,
+  valid_through: null,
   checked_at: null,
   checked_by: null,
   due_at: null,

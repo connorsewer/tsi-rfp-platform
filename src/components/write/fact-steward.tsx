@@ -22,7 +22,8 @@ import { cn } from "@/lib/utils";
 import { useZone } from "@/components/shell/zone";
 import { Tip } from "@/components/tsi/tip";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
-import { CheckedPick } from "@/components/write/fact-keeping";
+import { CheckedPick, ValidThroughPick } from "@/components/write/fact-keeping";
+import { noNextCheck, VALID_THROUGH } from "@/lib/facts/next-check";
 
 type Result = { ok: boolean; message: string; admin?: true };
 
@@ -107,7 +108,7 @@ export function FactSteward({ data }: { data: FactEvidence }) {
       {editing === "owner" ? (
         <OwnerForm data={data} pending={pending} onCancel={() => setEditing(null)} onSave={(v) => run(() => setFactOwnerAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))} />
       ) : (
-        <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-table">
+        <dl className="grid grid-cols-[108px_1fr] gap-x-3 gap-y-1.5 text-table">
           <dt className="text-muted-foreground">Writer</dt>
           <dd className="min-w-0">
             <WriterPick data={data} pending={pending} onPick={(writer_id) => run(() => setFactWriterAct(fact.fact_id, writer_id))} />
@@ -127,16 +128,21 @@ export function FactSteward({ data }: { data: FactEvidence }) {
             <CheckedPick factId={fact.fact_id} label={fact.label} steward={steward} canEdit={data.can_edit === true} />
             {steward.checked_at && steward.checked_by && <span className="text-muted-foreground">by {actorName(steward.checked_by)}</span>}
           </dd>
+          <dt className="text-muted-foreground">{VALID_THROUGH}</dt>
+          <dd className="min-w-0">
+            <ValidThroughPick factId={fact.fact_id} label={fact.label} steward={steward} canEdit={data.can_edit === true} />
+          </dd>
           <dt className="text-muted-foreground">Next check</dt>
           <dd className={cn(overdue && steward.owner && "font-semibold")}>
             {/* D-576: a fact on Never that was checked has no next check. */}
-            {steward.review_every_days === null && steward.checked_at ? (
+            {noNextCheck(steward) ? (
               <>
                 Never
                 {data.never_set && <span className="text-muted-foreground"> · set by {actorName(data.never_set.by)}, {monthDayYear(data.never_set.at, zone)}</span>}
               </>
             ) : overdue ? (steward.due_at ? `Due since ${due}` : "Due now") : due}
-            {steward.review_every_days !== null && <span className="text-muted-foreground"> · {everyWords(steward.review_every_days).toLowerCase()}</span>}
+            {/* D-640: a valid-through day is the next check; the cycle waits until the day is cleared. */}
+            {steward.review_every_days !== null && !steward.valid_through && <span className="text-muted-foreground"> · {everyWords(steward.review_every_days).toLowerCase()}</span>}
           </dd>
         </dl>
       )}
@@ -154,9 +160,12 @@ export function FactSteward({ data }: { data: FactEvidence }) {
       ) : (
         editing === null && (
           <div className="flex flex-wrap items-center gap-2">
-            <Tip text={"Say the value above is still true today"}><Button size="sm" variant={overdue ? "default" : "outline"} disabled={pending} onClick={() => run(() => confirmFactAct(fact.fact_id))}>
-              Confirm still true
-            </Button></Tip>
+            {/* D-640: a fact past its valid-through day stays due until the day changes, so Confirm is hidden there. */}
+            {!(overdue && steward.valid_through) && (
+              <Tip text={"Say the value above is still true today"}><Button size="sm" variant={overdue ? "default" : "outline"} disabled={pending} onClick={() => run(() => confirmFactAct(fact.fact_id))}>
+                Confirm still true
+              </Button></Tip>
+            )}
             {/* D-602: a certification changes in its set, under "By set" above (TSI U.S. too), never as free words. */}
             {!data.standard && (
               <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("value")}>
