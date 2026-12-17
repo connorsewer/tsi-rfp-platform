@@ -486,6 +486,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-632 | 2026-12-14 | A blocked claim is checked and recorded, never refused, when a person approves or accepts it; a reason is never required to approve a Library entry | here | Connor's never-block audit 2; amends D-086, D-253, D-560 and the 30 Sep "approving over flags needs a reason" |
 | D-635 | 2026-12-16 | The requirements read asks up to four parts at once; a file's first read stays in order | here | Speed bid fix; builds on D-633 |
 | D-637 | 2026-12-17 | The team makes its own sections on Library › Facts and moves facts into them | here | Nikki call 12-17 |
+| D-638 | 2026-12-17 | A Word document in the Library keeps every table row, and each paragraph and bullet in a table cell on its own line | here | Bid fix, Nikki call 12-17 (resumes); uses D-278 stored tables |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4263,3 +4264,11 @@ A property test of the outline walk found it: when a read gives every heading on
 - **No seed script.** Add facts opens with its find on the section's name and has Choose all, so the facts named for a section move in one step a person reads first, with Undo. Making the eight sections that way takes the team a few minutes; a script that wrote them on live data would need Connor's go and say less.
 - **Not in this step.** A section's expert for the facts added in it.
 - Test: `src/lib/facts/sections.test.ts`, `src/lib/ask/undo.test.ts` (fact_section_*), `evals/ask/scenarios/R-349.json`, `evals/ask/scenarios/S2-185.json`.
+
+## D-638 · 2026-12-17 · A Word document in the Library keeps every table row, and each paragraph and bullet in a table cell on its own line
+
+- **What.** A Word document added to the Library (Add a document, or the SharePoint folder import) stores each Word table with two rows or more as a stored table (D-278, `tableMd`): a "|" a writer typed in a cell stays in that cell, and each paragraph and list item in a cell is its own line, a bulleted item marked "•". Before, each row was one line of cells split by " | ", so a label like "Name | Title" made its row a cell wider than the rest and it showed as a loose line above the table, and a cell's bullets ran together as one sentence.
+- **Code.** `extractDocxText` (`src/lib/ingest/text/docx.ts`) gives each table chunk its cells (`table`) beside the reader's text. `text` is unchanged, so the RFP reader, expert files and the reading evals read what they read before; only `extractDocumentText` (`src/lib/retrieve/import/documents.ts`) draws the Library's tables from the cells. A merged cell, across or down, keeps its words in its first place and leaves the places it covers empty. A table wider than two columns, or whose first row is a Word header row, has its first row as the header, as the Library read it before. Only the Library asks for cells (`extractDocxText(file, { cells: true })`); the other readers get the same chunks as before. The raw-XML reader (files too large for mammoth) still gives one line per row.
+- **Documents added before.** `scripts/read-word-documents-again.ts` reads every Word document in the Library again (dry run first; `--apply` writes). Words a person edited in the app stay. New text on an approved entry goes back to review, as any re-import does (`writeRow`).
+- **Not here.** A PDF resume keeps the PDF reader's text. A resume's topic (Company info), its line of business from a vertical in the file name, and the person's name read from "Resume - Vertical - Name" (D-639) are separate changes.
+- Test: `src/lib/retrieve/import/documents.test.ts` (D-638 case), `src/lib/ingest/text/docx.test.ts` (merged cells), `src/lib/library/word-documents-again.test.ts`.
