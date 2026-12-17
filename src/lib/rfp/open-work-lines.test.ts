@@ -3,7 +3,8 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { groupedLines, lineSub, linesByView, openWorkMany, rfpOpenWork } from "./open-work-lines";
 import { ASSIGN_WRITERS_PLACE, OPEN_WORK_PLACES, placeWords, viewOf } from "./open-work-places";
-import { LITE_TABS, locateLiteTab } from "./stages";
+import { LITE_TABS, locateLiteTab, shownStages } from "./stages";
+import { sendRowsOpen } from "@/lib/export/submission";
 
 beforeEach(() => {
   vi.stubEnv("FINAL_QA_START", "itself");
@@ -144,6 +145,19 @@ describe("D-636: open work names no hidden stage with the switch off", () => {
     const words = [...groupedLines(lines).map((g) => g.words), ...lines.map(lineSub)];
     expect(words.filter((w) => /final QA/i.test(w))).toEqual([]);
     expect(groupedLines(lines).map((g) => g.words)).toContain("Before the draft is done");
+  });
+});
+
+describe("D-636: one count of open work", () => {
+  it("with the switch off, the header's count is the sum of the shown stages' chips and the Checklist's count", () => {
+    vi.stubEnv("TEAM_FEATURES", "off");
+    const { db, rfp_id } = seed({ drafted: false });
+    const { lines } = rfpOpenWork(db, rfp_id, { now: NOW });
+    const { stages } = linesByView(lines, false);
+    const shown = shownStages(false).map((s) => s.key);
+    expect(Object.keys(stages).filter((k) => !shown.includes(k as never))).toEqual([]);
+    expect(Object.values(stages).reduce((a, b) => a + (b ?? 0), 0)).toBe(lines.length);
+    expect(sendRowsOpen(db, rfp_id, undefined, NOW).map((r) => r.key).sort()).toEqual(lines.map((l) => l.check).filter((c, i, all) => all.indexOf(c) === i).sort());
   });
 });
 
