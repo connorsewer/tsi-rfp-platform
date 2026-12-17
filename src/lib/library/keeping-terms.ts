@@ -78,9 +78,11 @@ export function dueAt(checkedAt: string | null | undefined, cycle: Cycle): strin
 
 /**
  * D-640. A fact's due day: the last day its value holds when it has one (a license's end date), whatever its cycle and
- * however recently it was checked; otherwise the one due-date sum above. Null: never checked, or Never.
+ * however recently it was checked; otherwise the one due-date sum above. Null: never checked (so it waits on a first
+ * check, day or not), or Never.
  */
 export function factDueAt(checkedAt: string | null | undefined, cycle: Cycle, validThrough: string | null | undefined): string | null {
+  if (instant(checkedAt) === null) return null;
   const through = instant(validThrough);
   return through !== null ? new Date(through).toISOString() : dueAt(checkedAt, cycle);
 }

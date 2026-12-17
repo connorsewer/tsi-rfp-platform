@@ -42,6 +42,14 @@ describe("a fact with a valid-through day (D-640)", () => {
     expect(steward(Date.now() + 11 * DAY).state).toBe("due");
   });
 
+  it("waits on a first check when nobody ever checked or dated it, day or not", () => {
+    const db = openDb(":memory:");
+    db.insert(S.people).values([{ person_id: "ana.keeper", name: "Ana Keeper Login" }]).run();
+    const { fact_id } = addFact(db, { label: "Permit number", value_text: "P-1", where: "", owner_id: "ana.keeper", actor_id: "ana.keeper", confirm: false });
+    setFactOwner(db, { fact_id: fact_id!, owner_id: "ana.keeper", backup_id: null, valid_through: day(Date.now() + 300 * DAY), actor_id: "ana.keeper" });
+    expect(factStewardship(db).get(fact_id!)).toMatchObject({ due_at: null, state: "due" });
+  });
+
   it("refuses a day that is not a calendar day, and keeps its day when the act leaves it out", () => {
     const { db, fact_id, steward } = withLicense();
     expect(setFactOwner(db, { fact_id, owner_id: "p-ana", backup_id: null, valid_through: "2027-02-30", actor_id: "ana.keeper" })).toMatchObject({ ok: false });

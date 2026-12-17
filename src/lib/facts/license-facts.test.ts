@@ -13,6 +13,9 @@ const TABLE = [
   "EAST RIDGE | 4410 | Collection Agency Registration | East Ridge Office | Obtained | 2/2/20 | No Expiration | N/A | N/A | N/A",
   "NORTH FORK | Not required | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A",
   "SOUTH BEND | 77 | Debt Collector License | South Bend Office | Obtained | 1/1/26 | N/A for State Level | N/A | N/A | N/A",
+  "LAKE CITY | P-1 | Debt Collector License | Lake City Office | Pending | N/A | N/A | N/A | N/A | N/A",
+  "CITY OF EASTON | 101 | Business License | Easton Office | Obtained | 1/1/26 | 12/31/2026 | N/A | N/A | N/A",
+  "CITY OF EASTON | 202 | Business License | Easton Office | Obtained | 1/1/26 | 3/31/2027 | N/A | N/A | N/A",
 ].join("\n");
 
 function withMatrix(body = TABLE) {
@@ -39,8 +42,12 @@ describe("license facts from a licensing matrix (D-640)", () => {
       ["License: Westland (Business License), Business License", "3503", "2027-12-31", "add"],
       ["License: Port Avery, Collection Agency License", "WA-118", "2027-06-30", "add"],
       ["License: East Ridge, Collection Agency Registration", "4410", null, "add"],
+      // Two licenses of one kind in one place: each keeps its own fact, named with its number.
+      ["License: City of Easton, Business License 101", "101", "2026-12-31", "add"],
+      ["License: City of Easton, Business License 202", "202", "2027-03-31", "add"],
     ]);
-    expect(dry.skipped.map((s) => s.place)).toEqual(["WESTLAND", "NORTH FORK", "SOUTH BEND"]);
+    // A license TSI does not hold yet (Pending) gets no fact.
+    expect(dry.skipped.map((s) => s.place)).toEqual(["WESTLAND", "NORTH FORK", "SOUTH BEND", "LAKE CITY"]);
     // A dry run writes nothing.
     expect(db.select().from(S.facts_registry).all()).toHaveLength(0);
 
@@ -49,7 +56,7 @@ describe("license facts from a licensing matrix (D-640)", () => {
     expect(done.lines.every((l) => l.outcome === "add")).toBe(true);
     const facts = db.select().from(S.facts_registry).all();
     // A license number is no amount, so the number check never reads it as a figure.
-    expect(facts.map((f) => f.value_number)).toEqual([null, null, null]);
+    expect(facts.every((f) => f.value_number === null)).toBe(true);
     expect(facts.every((f) => f.as_of === "2026-11-04" && f.note?.includes("Provide your licensing matrix"))).toBe(true);
     const steward = factStewardship(db);
     const port = facts.find((f) => f.value_text === "WA-118")!;
@@ -60,7 +67,7 @@ describe("license facts from a licensing matrix (D-640)", () => {
     const again = seed(true);
     if ("refused" in again) throw new Error(again.refused);
     expect(again.lines.every((l) => l.outcome === "kept")).toBe(true);
-    expect(db.select().from(S.facts_registry).all()).toHaveLength(3);
+    expect(db.select().from(S.facts_registry).all()).toHaveLength(5);
   });
 
   it("refuses an entry with no license table, and writes nothing", () => {
@@ -78,6 +85,6 @@ describe("a Markdown table", () => {
       .join("\n");
     const read = licenseRows(md);
     if ("refused" in read) throw new Error(read.refused);
-    expect(read.rows.map((r) => r.number)).toEqual(["3503", "WA-118", "4410"]);
+    expect(read.rows.map((r) => r.number)).toEqual(["3503", "WA-118", "4410", "101", "202"]);
   });
 });

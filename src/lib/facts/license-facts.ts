@@ -23,6 +23,8 @@ export type LicenseLine = { label: string; value_text: string; ends: string | nu
 const cells = (line: string) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
 const column = (header: string[], re: RegExp) => header.findIndex((h) => re.test(h));
 const NO_LICENSE = /exempt|not required|^n\/?a$/i;
+/** A status that says TSI holds the license now; any other (pending, expired, revoked) gets no fact. */
+const HELD = /^(obtained|active|held|current|issued|registered|valid)$/i;
 const NO_END = /no expiration|does not expire|none/i;
 
 /** "6/30/26", "06/30/2027" or "2027-06-30" as YYYY-MM-DD; null when it is no day. */
@@ -78,6 +80,10 @@ export function licenseRows(text: string): { rows: LicenseRow[]; skipped: Array<
       skipped.push({ place, why: number || "No license number." });
       continue;
     }
+    if (col.status !== -1 && !HELD.test(c[col.status] ?? "")) {
+      skipped.push({ place, why: `Status "${c[col.status] ?? ""}" is not a license TSI holds.` });
+      continue;
+    }
     const endCell = c[col.ends] ?? "";
     const ends = licenseDay(endCell);
     if (!ends && !NO_END.test(endCell)) {
@@ -102,8 +108,10 @@ export function seedLicenseFacts(db: Db, input: { entry_id: string; owner_id: st
   if ("refused" in read) return read;
   const have = new Set(db.select({ label: facts_registry.label }).from(facts_registry).all().map((f) => f.label.toLowerCase()));
   const where = `From the Library entry "${entry.title.trim().replace(/[.\s]+$/, "")}".`;
+  // Two rows with the same place and kind take their numbers in their names, so neither hides the other.
+  const twice = new Set(read.rows.map(licenseLabel).filter((l, i, all) => all.indexOf(l) !== i));
   const lines = read.rows.map((r): LicenseLine => {
-    const label = licenseLabel(r);
+    const label = twice.has(licenseLabel(r)) ? `${licenseLabel(r)} ${r.number}` : licenseLabel(r);
     const line = { label, value_text: r.number, ends: r.ends };
     if (have.has(label.toLowerCase())) return { ...line, outcome: "kept", why: "Already in Facts." };
     have.add(label.toLowerCase());
