@@ -1,7 +1,8 @@
 "use client";
 
-import { Ellipsis, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Ellipsis } from "lucide-react";
+import Link from "@/components/ui/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { addFactSectionAction, placeFactsAction, removeFactSectionAction, renameFactSectionAction, reorderFactSectionAction, undoFactSectionAction } from "@/app/content/facts/actions";
@@ -105,23 +106,38 @@ function NameDialog({ open, onOpenChange, title, start, submit, pending }: { ope
   );
 }
 
-/** D-637. Library › Facts's toolbar: a heading the team puts facts under. */
+const NEW_PARAM = "new";
+
+/**
+ * D-637. "New section…" in Library › Facts's More menu: used a few times, so it does not take a toolbar button.
+ * The menu closes when an item is pressed, so the item opens the dialog by the address and `NewFactSection` draws it.
+ */
+export function NewFactSectionItem() {
+  const sp = useSearchParams();
+  const q = new URLSearchParams(sp);
+  q.set(NEW_PARAM, "section");
+  return <DropdownMenuItem render={<Link href={`?${q.toString()}`} scroll={false} />}>New section…</DropdownMenuItem>;
+}
+
+/** D-637. The New section dialog, open while the address says so; closing it takes that out of the address. */
 export function NewFactSection() {
-  const [open, setOpen] = useState(false);
+  const sp = useSearchParams();
+  const router = useRouter();
+  const path = usePathname();
+  const open = sp.get(NEW_PARAM) === "section";
+  const close = () => {
+    const q = new URLSearchParams(sp);
+    q.delete(NEW_PARAM);
+    router.replace(q.size ? `${path}?${q.toString()}` : path, { scroll: false });
+  };
   const { pending, run } = useSectionAct();
-  return (
-    <>
-      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-        New section
-      </Button>
-      <NameDialog open={open} onOpenChange={setOpen} title="New section" start="" pending={pending} submit={(name) => run(() => addFactSectionAction(name), () => setOpen(false))} />
-    </>
-  );
+  return <NameDialog open={open} onOpenChange={(v) => !v && close()} title="New section" start="" pending={pending} submit={(name) => run(() => addFactSectionAction(name), close)} />;
 }
 
 /**
  * D-637. A section's heading on Library › Facts: its name and how many facts it holds, and for anyone who edits a
- * menu of its acts. An empty section says so, with Add facts, while no filter hides it.
+ * menu of its acts. The count is of the rows shown, so it adds up with a filter on. An empty section says so, with
+ * Move facts, while no filter hides it.
  */
 export function FactSectionHeading({ cols, section, sections, facts, canEdit }: { cols: number; section: SectionGroup; sections: SectionList; facts: readonly RegistryRow[]; canEdit: boolean }) {
   const [dialog, setDialog] = useState<"rename" | "add" | null>(null);
@@ -132,8 +148,8 @@ export function FactSectionHeading({ cols, section, sections, facts, canEdit }: 
       <TableGroupRow colSpan={cols}>
         <span className="flex items-center gap-2">
           <span className="min-w-0 truncate">{section.name}</span>
-          <span className="font-normal text-muted-foreground tabular-nums" aria-label={count(section.total, "fact")}>
-            · {section.total}
+          <span className="font-normal text-muted-foreground tabular-nums" aria-label={count(section.rows.length, "fact")}>
+            · {section.rows.length}
           </span>
           {canEdit && (
             <DropdownMenu>
@@ -141,7 +157,7 @@ export function FactSectionHeading({ cols, section, sections, facts, canEdit }: 
                 <Ellipsis aria-hidden />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-auto min-w-44">
-                <DropdownMenuItem onClick={() => setDialog("add")}>Add facts</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setDialog("add")}>Move facts here</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setDialog("rename")}>Rename</DropdownMenuItem>
                 {at > 0 && <DropdownMenuItem onClick={() => run(() => reorderFactSectionAction(section.name, at))}>Move up</DropdownMenuItem>}
                 {at < sections.length - 1 && <DropdownMenuItem onClick={() => run(() => reorderFactSectionAction(section.name, at + 2))}>Move down</DropdownMenuItem>}
@@ -162,7 +178,7 @@ export function FactSectionHeading({ cols, section, sections, facts, canEdit }: 
               <>
                 {" "}
                 <button type="button" className={LINK_INLINE} onClick={() => setDialog("add")}>
-                  Add facts
+                  Move facts
                 </button>
               </>
             )}
@@ -172,7 +188,7 @@ export function FactSectionHeading({ cols, section, sections, facts, canEdit }: 
       {canEdit && (
         <>
           <NameDialog open={dialog === "rename"} onOpenChange={(v) => setDialog(v ? "rename" : null)} title="Rename section" start={section.name} pending={pending} submit={(name) => run(() => renameFactSectionAction(section.name, name), () => setDialog(null))} />
-          {dialog === "add" && <AddFactsDialog section={section.name} sections={sections} facts={facts} onClose={() => setDialog(null)} />}
+          {dialog === "add" && <MoveFactsDialog section={section.name} sections={sections} facts={facts} onClose={() => setDialog(null)} />}
         </>
       )}
     </>
@@ -180,10 +196,12 @@ export function FactSectionHeading({ cols, section, sections, facts, canEdit }: 
 }
 
 /**
- * D-637. "Add facts to <section>": the find starts on the section's name, so the facts named for it come first, and
- * "Choose all" takes every fact the find shows. A fact already in another section says so; it moves. Undo on the toast.
+ * D-637. "Move facts to <section>": the find starts on the section's name, so the facts named for it come first.
+ * "Choose all" takes only the facts the find shows that are in no section: a fact in another section says so and is
+ * ticked one at a time, so a bulk link never takes a fact from someone's heading. Certifications are not listed.
+ * Undo on the toast.
  */
-function AddFactsDialog({ section, sections, facts, onClose }: { section: string; sections: SectionList; facts: readonly RegistryRow[]; onClose: () => void }) {
+function MoveFactsDialog({ section, sections, facts, onClose }: { section: string; sections: SectionList; facts: readonly RegistryRow[]; onClose: () => void }) {
   const [find, setFind] = useState(section);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [none, setNone] = useState(false);
@@ -192,6 +210,7 @@ function AddFactsDialog({ section, sections, facts, onClose }: { section: string
   const offered = facts.filter((f) => !f.certification && !f.certification_list && !f.certification_elsewhere && where.get(f.fact_id) !== section);
   const words = find.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = offered.filter((f) => words.every((w) => f.label.toLowerCase().includes(w)));
+  const free = shown.filter((f) => !where.has(f.fact_id));
   const toggle = (id: string, on: boolean) => {
     setNone(false);
     setPicked((p) => {
@@ -205,16 +224,16 @@ function AddFactsDialog({ section, sections, facts, onClose }: { section: string
     <Dialog open onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add facts to {section}</DialogTitle>
+          <DialogTitle>Move facts to {section}</DialogTitle>
         </DialogHeader>
         <Input autoFocus value={find} onChange={(e) => setFind(e.target.value)} aria-label="Find a fact" placeholder="Find…" />
         <p className="text-meta text-muted-foreground">
           {shown.length ? `${count(shown.length, "fact")} ${shown.length === 1 ? "matches" : "match"}` : "No fact matches."}
-          {shown.length > 1 && (
+          {free.length > 1 && (
             <>
               {" · "}
-              <button type="button" className={LINK_INLINE} onClick={() => (setNone(false), setPicked(new Set([...picked, ...shown.map((f) => f.fact_id)])))}>
-                Choose all {shown.length}
+              <button type="button" className={LINK_INLINE} onClick={() => (setNone(false), setPicked(new Set([...picked, ...free.map((f) => f.fact_id)])))}>
+                Choose all {free.length}
               </button>
             </>
           )}
@@ -241,8 +260,7 @@ function AddFactsDialog({ section, sections, facts, onClose }: { section: string
             Cancel
           </Button>
           <Button pending={pending} onClick={() => (picked.size ? run(() => placeFactsAction([...picked], section), onClose) : setNone(true))}>
-            <Plus aria-hidden />
-            {picked.size ? `Add ${count(picked.size, "fact")}` : "Add facts"}
+            {picked.size ? `Move ${count(picked.size, "fact")}` : "Move facts"}
           </Button>
         </DialogFooter>
       </DialogContent>

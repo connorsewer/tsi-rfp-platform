@@ -1,3 +1,5 @@
+-- D-637. fact_section_facts.fact_id has no foreign key: the KB import owns facts_registry and writes it again by the same ids,
+-- so a placement outlives an import, and a placement whose fact is gone is never read (factSections joins facts_registry).
 CREATE TABLE `fact_section_facts` (
 	`fact_id` text PRIMARY KEY NOT NULL,
 	`section_id` text NOT NULL,

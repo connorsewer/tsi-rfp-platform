@@ -25,8 +25,9 @@ import { STANDARDS } from "@/lib/governance/standards";
 import { US_SET } from "@/components/write/facts-registry";
 import { US_SET_NAME } from "@/lib/facts/company-value-words";
 import { FactsDownloadItems } from "@/components/library/library-downloads";
-import { NewFactSection } from "@/components/write/fact-section-tools";
+import { NewFactSection, NewFactSectionItem } from "@/components/write/fact-section-tools";
 import { factSections } from "@/lib/facts/sections";
+import { DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 
 export const metadata = { title: "Facts · Library · Signet" };
 export const dynamic = "force-dynamic";
@@ -98,7 +99,17 @@ export default async function LibraryFactsPage() {
   // The table fills the pane, as the Library table does, so fact names and values stop truncating early.
   return (
     <PageFrame width="full" className="gap-0">
-      <PageHeader title="Facts" meta={<FactsMeta registry={registryFacts(rows)} questions={questions.map((q) => ({ question: q.question && { department_id: q.question.department_id, department: q.question.department } }))} mine={mine} closed={closed.length} />} more={<FactsDownloadItems />} />
+      <PageHeader title="Facts" meta={<FactsMeta registry={registryFacts(rows)} questions={questions.map((q) => ({ question: q.question && { department_id: q.question.department_id, department: q.question.department } }))} mine={mine} closed={closed.length} />} more={
+          <>
+            {edits && (
+              <>
+                <NewFactSectionItem />
+                <DropdownMenuSeparator />
+              </>
+            )}
+            <FactsDownloadItems />
+          </>
+        } />
       <FixWording groups={fix} actorName={me.name} />
       {/* The registry view brings its own 24 px gutter (it fills the RFP pane edge to edge), so it bleeds to the frame's edge here, as the RFP list does. The bleed is #main's own gutter (--page-gutter), so the page never scrolls sideways at any width. */}
       <div className="-mx-(--page-gutter) flex min-h-0 flex-1 flex-col">

@@ -33,7 +33,8 @@ export interface FactSection {
 
 /** Every section in order, with the facts in it. */
 export function factSections(db: Db): FactSection[] {
-  const placed = db.select().from(fact_section_facts).all();
+  // Only facts that still exist: the import owns facts_registry, so a placement has no foreign key to it.
+  const placed = db.select({ fact_id: fact_section_facts.fact_id, section_id: fact_section_facts.section_id }).from(fact_section_facts).innerJoin(facts_registry, eq(facts_registry.fact_id, fact_section_facts.fact_id)).all();
   return ordered(db).map((s) => ({ section_id: s.section_id, name: s.name, position: s.position, fact_ids: placed.filter((p) => p.section_id === s.section_id).map((p) => p.fact_id) }));
 }
 
@@ -175,15 +176,16 @@ export function reorderSection(db: Db, principal: Principal, i: { section: strin
 export function removeSection(db: Db, principal: Principal, i: { section: string }): Said {
   const s = sectionNamed(db, i.section);
   if (!s) return { ok: false, message: missing(i.section) };
-  const fact_ids = db.select({ id: fact_section_facts.fact_id }).from(fact_section_facts).where(eq(fact_section_facts.section_id, s.section_id)).all().map((r) => r.id);
+  const placed = db.select({ fact_id: fact_section_facts.fact_id, placed_at: fact_section_facts.placed_at }).from(fact_section_facts).innerJoin(facts_registry, eq(facts_registry.fact_id, fact_section_facts.fact_id)).where(eq(fact_section_facts.section_id, s.section_id)).all();
+  const fact_ids = placed.map((r) => r.fact_id);
   const order = ordered(db).map((x) => x.section_id);
   inTx(db, (tx) => {
     tx.delete(fact_section_facts).where(eq(fact_section_facts.section_id, s.section_id)).run();
     tx.delete(fact_sections).where(eq(fact_sections.section_id, s.section_id)).run();
     writeOrder(tx, order.filter((id) => id !== s.section_id));
-    appendEvent(tx, principal, { event_type: "fact.section_removed", related_object_type: "fact_section", related_object_id: s.section_id, metadata: { section_id: s.section_id, name: s.name, position: order.indexOf(s.section_id) + 1, created_at: s.created_at, fact_ids } });
+    appendEvent(tx, principal, { event_type: "fact.section_removed", related_object_type: "fact_section", related_object_id: s.section_id, metadata: { section_id: s.section_id, name: s.name, position: order.indexOf(s.section_id) + 1, created_at: s.created_at, fact_ids, placed } });
   });
-  return { ok: true, message: fact_ids.length ? `Section “${s.name}” removed. Its ${count(fact_ids.length, "fact")} ${fact_ids.length === 1 ? "is" : "are"} under Other facts now.` : `Section “${s.name}” removed.` };
+  return { ok: true, message: fact_ids.length ? `Removed ${s.name}. Its ${count(fact_ids.length, "fact")} ${fact_ids.length === 1 ? "is" : "are"} in Other facts.` : `Removed ${s.name}.` };
 }
 
 export function placeFacts(db: Db, principal: Principal, i: { fact_ids: readonly string[]; section: string | null }): Said {
@@ -231,7 +233,7 @@ const reverseRenamed: Reverser = (db, e, by) => {
   const s = sectionById(db, m.section_id);
   if (!s || s.name !== m.to) return changed(m.to);
   const taken = sectionNamed(db, String(m.from));
-  if (taken && taken.section_id !== s.section_id) return { ok: false, why: `Another section is named “${taken.name}” now, so “${s.name}” keeps its name.` };
+  if (taken && taken.section_id !== s.section_id) return { ok: false, why: `A section named ${taken.name} exists now. Rename it, then Undo.` };
   db.update(fact_sections).set({ name: String(m.from) }).where(eq(fact_sections.section_id, s.section_id)).run();
   appendEvent(db, by.principal, { event_type: "fact.section_renamed", reason: by.reason, related_object_type: "fact_section", related_object_id: s.section_id, metadata: { section_id: s.section_id, from: m.to, to: m.from, ...reverses(e, by) } });
   return { ok: true };
@@ -247,9 +249,10 @@ const reverseReordered: Reverser = (db, e, by) => {
 };
 
 const reverseRemoved: Reverser = (db, e, by) => {
-  const m = meta(e) as { section_id: string; name: string; position: number; created_at?: string; fact_ids?: string[] };
+  const m = meta(e) as { section_id: string; name: string; position: number; created_at?: string; fact_ids?: string[]; placed?: Array<{ fact_id: string; placed_at: string }> };
   if (sectionById(db, m.section_id)) return { ok: false, why: `The section “${m.name}” is back already.` };
-  if (sectionNamed(db, m.name)) return { ok: false, why: `Another section is named “${m.name}” now, so the removed one stays removed.` };
+  const taken = sectionNamed(db, m.name);
+  if (taken) return { ok: false, why: `A section named ${taken.name} exists now. Rename it, then Undo.` };
   const order = ordered(db).map((x) => x.section_id);
   db.insert(fact_sections).values({ section_id: m.section_id, name: m.name, position: order.length + 1, ...(m.created_at ? { created_at: m.created_at } : {}) }).run();
   order.splice(Math.min(Math.max(m.position - 1, 0), order.length), 0, m.section_id);
@@ -259,7 +262,8 @@ const reverseRemoved: Reverser = (db, e, by) => {
   const exists = new Set(ids.length ? db.select({ id: facts_registry.fact_id }).from(facts_registry).where(inArray(facts_registry.fact_id, ids)).all().map((r) => r.id) : []);
   const placed = new Set(ids.length ? db.select({ id: fact_section_facts.fact_id }).from(fact_section_facts).where(inArray(fact_section_facts.fact_id, ids)).all().map((r) => r.id) : []);
   const back = ids.filter((id) => exists.has(id) && !placed.has(id));
-  for (const fact_id of back) db.insert(fact_section_facts).values({ fact_id, section_id: m.section_id }).run();
+  const when = new Map((m.placed ?? []).map((p) => [p.fact_id, p.placed_at] as const));
+  for (const fact_id of back) db.insert(fact_section_facts).values({ fact_id, section_id: m.section_id, ...(when.get(fact_id) ? { placed_at: when.get(fact_id) } : {}) }).run();
   appendEvent(db, by.principal, { event_type: "fact.section_added", reason: by.reason, related_object_type: "fact_section", related_object_id: m.section_id, metadata: { section_id: m.section_id, name: m.name, position: m.position, fact_ids: back, ...reverses(e, by) } });
   return { ok: true };
 };

@@ -105,7 +105,7 @@ export async function undoFactValueAction(batch: string): Promise<Result> {
   return r;
 }
 
-/** D-637. Library › Facts's sections: New section, a section's menu (Rename, Move up, Move down, Remove), Add facts, and a fact panel's Section picker; Undo on each toast. */
+/** D-637. Library › Facts's sections: New section, a section's menu (Rename, Move up, Move down, Remove), Move facts, and a fact panel's Section picker; Undo on each toast. */
 export const addFactSectionAction = serverAction("fact_section_add", (name: string) => ({ name }));
 export const renameFactSectionAction = serverAction("fact_section_rename", (section: string, name: string) => ({ section, name }));
 export const reorderFactSectionAction = serverAction("fact_section_reorder", (section: string, position: number) => ({ section, position }));

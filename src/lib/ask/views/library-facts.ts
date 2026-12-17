@@ -29,7 +29,7 @@ export const libraryFactsView = defineView({
     const sections = factSections(db);
     const sectionOf = new Map(sections.flatMap((s) => s.fact_ids.map((id) => [id, s.name] as const)));
     return {
-      sections: sections.map((s) => ({ name: s.name, facts: s.fact_ids.length })),
+      sections: sections.map((s) => ({ name: s.name, position: s.position, facts: s.fact_ids.length })),
       facts: factsInForce(db).map((r) => {
         const s = steward.get(r.fact_id);
         return {

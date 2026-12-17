@@ -5,7 +5,10 @@ import { REGISTRY } from "@/lib/actions/registry";
 import { endTurn, openConversation, startTurn } from "@/lib/ask/store";
 import { undoTurn } from "@/lib/ask/undo";
 import { openDb, type Db } from "@/lib/domain/db";
-import { fact_certifications, facts_registry, people } from "@/lib/domain/schema";
+import { eq } from "drizzle-orm";
+import { fact_certifications, fact_section_facts, facts_registry, people } from "@/lib/domain/schema";
+import { readView } from "@/lib/ask/views";
+import { libraryFactsView } from "@/lib/ask/views/library-facts";
 import { writeFactRows } from "@/lib/retrieve/import";
 import { deleteFact, undoFactDelete } from "./delete";
 import { addSection, factSections, placeFacts, removeSection, renameSection, reorderSection, sectionOf, undoSectionBatch } from "./sections";
@@ -37,7 +40,7 @@ describe("fact sections (D-637)", () => {
     expect(names()).toEqual(["Headcount:hc,hc-us"]);
 
     const p = at();
-    expect(removeSection(db, p, { section: "Headcount" }).message).toBe("Section “Headcount” removed. Its 2 facts are under Other facts now.");
+    expect(removeSection(db, p, { section: "Headcount" }).message).toBe("Removed Headcount. Its 2 facts are in Other facts.");
     expect(names()).toEqual([]);
     expect(db.select().from(facts_registry).all()).toHaveLength(4);
     expect(sectionOf(db, "hc")).toBeNull();
@@ -123,6 +126,50 @@ describe("fact sections (D-637)", () => {
     expect(undoSectionBatch(db, at(), { batch: p.correlation_id }).ok).toBe(false);
     // The press's own move stays too: nothing of it was undone.
     expect(names()).toEqual(["UAS:hc,rev"]);
+  });
+
+  it("Undo of a remove or a rename refuses in plain words when the name is taken since, and never fails on the unique name", () => {
+    const removed = at();
+    addSection(db, at(), { name: "Headcount" });
+    removeSection(db, removed, { section: "Headcount" });
+    addSection(db, at(), { name: "headcount" });
+    expect(undoSectionBatch(db, at(), { batch: removed.correlation_id })).toEqual({ ok: false, message: "A section named headcount exists now. Rename it, then Undo." });
+
+    const renamed = at();
+    addSection(db, at(), { name: "Sites" });
+    renameSection(db, renamed, { section: "Sites", name: "Locations" });
+    addSection(db, at(), { name: "Sites" });
+    expect(undoSectionBatch(db, at(), { batch: renamed.correlation_id })).toEqual({ ok: false, message: "A section named Sites exists now. Rename it, then Undo." });
+    expect(factSections(db).map((s) => s.name)).toEqual(["headcount", "Locations", "Sites"]);
+  });
+
+  it("Undo of a remove keeps the day each fact was placed", () => {
+    addSection(db, at(), { name: "Headcount" });
+    placeFacts(db, at(), { fact_ids: ["hc"], section: "Headcount" });
+    db.update(fact_section_facts).set({ placed_at: "2026-12-01T00:00:00.000Z" }).run();
+    const p = at();
+    removeSection(db, p, { section: "Headcount" });
+    undoSectionBatch(db, at(), { batch: p.correlation_id });
+    expect(db.select().from(fact_section_facts).all()).toMatchObject([{ fact_id: "hc", placed_at: "2026-12-01T00:00:00.000Z" }]);
+  });
+
+  it("a placement whose fact is gone is never counted", () => {
+    addSection(db, at(), { name: "Headcount" });
+    placeFacts(db, at(), { fact_ids: ["hc", "hc-us"], section: "Headcount" });
+    db.delete(facts_registry).where(eq(facts_registry.fact_id, "hc-us")).run();
+    expect(names()).toEqual(["Headcount:hc"]);
+  });
+
+  it("Ask and MCP read every section, empty ones too, in order, and each fact's section", async () => {
+    addSection(db, at(), { name: "Headcount" });
+    addSection(db, at(), { name: "UAS" });
+    placeFacts(db, at(), { fact_ids: ["hc"], section: "Headcount" });
+    const r = await readView(db, at(), "/content/facts", [libraryFactsView]);
+    if (!r.ok) throw new Error(r.message);
+    const data = r.data as { sections: unknown[]; facts: Array<{ id: string; section: string | null }> };
+    expect(data.sections).toEqual([{ name: "Headcount", position: 1, facts: 1 }, { name: "UAS", position: 2, facts: 0 }]);
+    expect(data.facts.find((f) => f.id === "hc")?.section).toBe("Headcount");
+    expect(data.facts.find((f) => f.id === "rev")?.section).toBeNull();
   });
 
   describe("by Ask", () => {

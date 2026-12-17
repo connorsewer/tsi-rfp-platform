@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
-  { date: "2026-12-17", place: "Library › Facts", text: "You can make your own sections on Facts, such as Headcount or DebtNext, and move facts into them. Press New section, then Add facts in the section's menu. Each step has Undo.", topic: "fact-sections", ...writers },
+  { date: "2026-12-17", place: "Library › Facts", text: "You can make your own sections on Facts, such as Headcount or DebtNext, and move facts into them. Use More › New section…, then Move facts here in the section's menu. Each step has Undo.", topic: "fact-sections", ...writers },
   { date: "2026-12-17", place: "Library", text: "A Word file you add with Add a document now keeps its tables as Word shows them. Every row stays, and each bullet in a table cell has a line of its own.", ...writers },
   { date: "2026-12-16", place: "Today", text: "When you choose an agent's request in ⌘K, it now opens on Today, with its button. Press the button there to do what the agent asks.", ...writers },
   { date: "2026-12-15", place: "Submit", text: "After you record the receipt, Signet asks for the final you submitted. Add the file that went out, and the answers you changed in Word wait in From RFPs. Skip it if it does not belong in the Library.", topic: "library-from-rfps", ...writers },
