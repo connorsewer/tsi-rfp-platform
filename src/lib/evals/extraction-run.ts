@@ -202,9 +202,15 @@ export function replayGateway(opts: ReplayOptions): AiGateway {
         opts.ledger.estimate_usd += estimate;
         return notRun(`over-cap-${hash.slice(0, 12)}`);
       }
-      const run = await opts.live.generate(task, input, gen);
+      // The estimate is held while the call runs, so calls running at once (D-635) can't all pass the cap; an unpriced model counts it.
+      opts.ledger.spent_usd += estimate;
+      let run: AiRunResult<TOutput>;
+      try {
+        run = await opts.live.generate(task, input, gen);
+      } finally {
+        opts.ledger.spent_usd -= estimate;
+      }
       opts.ledger.called++;
-      // An unpriced model reports null; count the estimate so the cap still holds.
       opts.ledger.spent_usd += run.usage.cost_usd ?? estimate;
       fs.mkdirSync(folder, { recursive: true });
       const stored: StoredReplay = { task_id: task.id, task_version: task.version, prompt_hash: hash, provider: run.provenance.provider, recorded_at: new Date().toISOString(), cost_usd: run.usage.cost_usd, output: run.output };

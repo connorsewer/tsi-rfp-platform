@@ -484,6 +484,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-616 | 2026-12-04 | The Library filters by the bid an entry went out in | here | Nikki's ask via Connor |
 | D-618 | 2026-12-14 | Design cohesion batch of 12-14: one line per gate cell, one home for certifications, one next step per RFP | here | Design check-in 12-14 (Connor approved pick 6) |
 | D-632 | 2026-12-14 | A blocked claim is checked and recorded, never refused, when a person approves or accepts it; a reason is never required to approve a Library entry | here | Connor's never-block audit 2; amends D-086, D-253, D-560 and the 30 Sep "approving over flags needs a reason" |
+| D-635 | 2026-12-16 | The requirements read asks up to four parts at once; a file's first read stays in order | here | Speed bid fix; builds on D-633 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4241,3 +4242,13 @@ A property test of the outline walk found it: when a read gives every heading on
 - **What.** An agent request whose own button does the work (Approve answers, or a pressable act card) opens on Today (`/today?act=agent_request:<id>`) from ⌘K's Today group and every list of acts, as a reminder to an expert does. Work done on a page (a confirm act, a plain request) still opens that page. On Today the card's own Open link is the only link to its page.
 - **Why.** 12-16: Connor chose "Run Extraction again" in ⌘K. It opened the RFP's files page, which has no button for the card, so nothing ran and nothing said so.
 - Test: `src/lib/agent/acts.test.ts` ("opens on Today, where its button is").
+
+## D-635 · 2026-12-16 · The requirements read asks up to four parts at once; a file's first read stays in order
+
+- **What.** Every model call of one requirements read (`decomposeRequirements`) goes through one set of four lanes (`lanes`, `src/lib/concurrency.ts`; `PARTS_AT_ONCE`). Files are read at the same time. A file's first read (AI-TASK-036) still asks its parts one after another, because each part is shown the headings the parts before it found and may name one as a passage's parent; its next part waits in a line that is served first, in the order the parts asked, so every file's chain moves in turn and the second read's parts take the lanes the chains leave free. The second read's parts (AI-TASK-037) are asked together. Rows are still written file by file, in reading order, as each file's reads finish, so the list, its order and its parents are what a one-at-a-time read writes.
+- **Code.** The model's two reads of one file are `readFile` in `src/lib/extract/file-read.ts` (with `inHalves`, D-633), and write nothing. `decomposeRequirements` starts every file's read, then writes each file's rows in order.
+- **Failure.** A spend refusal (or any error that is not a provider break-off) stops every call still waiting, and the read waits for the calls already running before it fails, so no call outlives the read. Files written before it stay written, as before, but fewer may be: a refusal in a later file also stops an earlier file's waiting calls, where the old loop finished the earlier file first. Run again adds the rest.
+- **Spend limit.** The limit is checked before each call, as before. With four calls running, up to three more can pass the same check, so the limit can be passed by at most three parts' estimates. The gate judge and the field check already run four at once on the same terms.
+- **Why.** 12-16: the NY State Tolling (MTA) read has 237 parts; its first-read calls take about 110 s and its second-read calls about 20 s, one after another, so one read took 6 to 7 hours. With four lanes it is bounded by the largest file's first read (about 36 parts) and a quarter of the total, about 1.5 hours.
+- **Not here.** Breaking the first read's heading chain inside one file (it changes prompts and stored replays, so it needs the D-450 eval) and counting running calls against the spend limit (every caller) are their own proposals.
+- Test: `src/lib/extract/requirements.test.ts` ("several calls at once"), `src/lib/extract/file-read.test.ts`, `src/lib/concurrency.test.ts`.

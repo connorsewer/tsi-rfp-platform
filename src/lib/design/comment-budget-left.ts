@@ -58,7 +58,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "config": 89,
   "instrumentation-client.ts": 2,
   "instrumentation.ts": 42,
-  "lib": 11,
+  "lib": 20, // D-635: shared lanes for model calls
   "lib/actions": 886,
   "lib/activity": 84, // zoom-out step 5: the final the team submitted
   "lib/agent": 549,
