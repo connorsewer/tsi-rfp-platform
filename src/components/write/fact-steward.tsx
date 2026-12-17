@@ -108,7 +108,7 @@ export function FactSteward({ data }: { data: FactEvidence }) {
       {editing === "owner" ? (
         <OwnerForm data={data} pending={pending} onCancel={() => setEditing(null)} onSave={(v) => run(() => setFactOwnerAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))} />
       ) : (
-        <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-table">
+        <dl className="grid grid-cols-[108px_1fr] gap-x-3 gap-y-1.5 text-table">
           <dt className="text-muted-foreground">Writer</dt>
           <dd className="min-w-0">
             <WriterPick data={data} pending={pending} onPick={(writer_id) => run(() => setFactWriterAct(fact.fact_id, writer_id))} />
@@ -160,10 +160,12 @@ export function FactSteward({ data }: { data: FactEvidence }) {
       ) : (
         editing === null && (
           <div className="flex flex-wrap items-center gap-2">
-            {/* D-640: a fact past its valid-through day is due until the day changes, so confirming it is not the lead act there. */}
-            <Tip text={"Say the value above is still true today"}><Button size="sm" variant={overdue && !steward.valid_through ? "default" : "outline"} disabled={pending} onClick={() => run(() => confirmFactAct(fact.fact_id))}>
-              Confirm still true
-            </Button></Tip>
+            {/* D-640: a fact past its valid-through day stays due until the day changes, so Confirm is hidden there. */}
+            {!(overdue && steward.valid_through) && (
+              <Tip text={"Say the value above is still true today"}><Button size="sm" variant={overdue ? "default" : "outline"} disabled={pending} onClick={() => run(() => confirmFactAct(fact.fact_id))}>
+                Confirm still true
+              </Button></Tip>
+            )}
             {/* D-602: a certification changes in its set, under "By set" above (TSI U.S. too), never as free words. */}
             {!data.standard && (
               <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("value")}>

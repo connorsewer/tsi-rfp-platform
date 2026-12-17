@@ -95,6 +95,8 @@ export function licenseRows(text: string): { rows: LicenseRow[]; skipped: Array<
   return { rows, skipped };
 }
 
+class RowRefused extends Error {}
+
 /**
  * The license facts an entry's table makes: each kept by `owner_id`, dated `as_of` (the day the table says it was true) and
  * left unconfirmed, with the entry as its source. A fact whose name is already in the registry is left as it is, so a
@@ -116,11 +118,18 @@ export function seedLicenseFacts(db: Db, input: { entry_id: string; owner_id: st
     if (have.has(label.toLowerCase())) return { ...line, outcome: "kept", why: "Already in Facts." };
     have.add(label.toLowerCase());
     if (!input.apply) return { ...line, outcome: "add" };
-    const added = addFact(db, { label, value_text: r.number, where, owner_id: input.owner_id, actor_id: input.actor_id, confirm: false, as_of: input.as_of, figure: false });
-    if (!added.ok || !added.fact_id) return { ...line, outcome: "refused", why: added.message };
-    if (r.ends) {
-      const set = setFactOwner(db, { fact_id: added.fact_id, owner_id: input.owner_id, backup_id: null, valid_through: r.ends, actor_id: input.actor_id });
-      if (!set.ok) return { ...line, outcome: "refused", why: set.message };
+    // One row is one write: a refused end day takes its fact back, so a rerun never reads a dayless fact as "kept".
+    try {
+      db.transaction(() => {
+        const added = addFact(db, { label, value_text: r.number, where, owner_id: input.owner_id, actor_id: input.actor_id, confirm: false, as_of: input.as_of, figure: false });
+        if (!added.ok || !added.fact_id) throw new RowRefused(added.message);
+        if (!r.ends) return;
+        const set = setFactOwner(db, { fact_id: added.fact_id, owner_id: input.owner_id, backup_id: null, valid_through: r.ends, actor_id: input.actor_id });
+        if (!set.ok) throw new RowRefused(set.message);
+      });
+    } catch (e) {
+      if (e instanceof RowRefused) return { ...line, outcome: "refused", why: e.message };
+      throw e;
     }
     return { ...line, outcome: "add" };
   });
