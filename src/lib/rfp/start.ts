@@ -97,9 +97,10 @@ export function startLead(rfp_id: string, f: LeadFacts): StartLead {
 
 /** D-636 (E-50): the person's next step, the header chip's, leads Start as it leads the Overview; the page's own lead link stays second. */
 export function leadWithMove(lead: StartLead, move: { title: string; href: string; where: string | null } | null): StartLead {
-  if (!move || lead.state === "closed") return lead;
+  if (!move || lead.state === "closed" || lead.state === "taken_back") return lead;
   const second = lead.primary && "href" in lead.primary ? lead.primary : lead.second;
-  return { state: "your_move", title: move.title, line: null, primary: { label: move.where ? `Open ${move.where}` : "Open it", href: move.href }, second };
+  const label = move.where ? `Open ${move.where}` : move.href.startsWith("/today") ? "Open on Today" : "Open it";
+  return { state: "your_move", title: move.title, line: lead.state === "running" || lead.state === "reading" ? lead.line : null, primary: { label, href: move.href }, second };
 }
 
 /** "Read twice, agrees" only when the second read reached every row and the two reads agree. */

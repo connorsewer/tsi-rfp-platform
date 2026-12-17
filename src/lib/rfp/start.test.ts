@@ -98,5 +98,9 @@ describe("D-636 Start leads with the person's next step", () => {
     expect(leadWithMove(ready, null)).toBe(ready);
     const closed = startLead("r", { closed: "Won", takenBack: false, drafting: null, reading: null, refusal: null, files: 1, questions: 1, drafted: 1 });
     expect(leadWithMove(closed, { title: "x", href: "/rfps/r/plan", where: null })).toBe(closed);
+    const back = startLead("r", { closed: null, takenBack: true, drafting: null, reading: null, refusal: null, files: 1, questions: 1, drafted: 0 });
+    expect(leadWithMove(back, { title: "x", href: "/rfps/r/plan", where: "Plan" })).toBe(back);
+    const running = startLead("r", { closed: null, takenBack: false, drafting: "12 of 83", reading: null, refusal: null, files: 1, questions: 83, drafted: 12 });
+    expect(leadWithMove(running, { title: "Did this go out?", href: "/today?act=x", where: null })).toMatchObject({ line: "12 of 83", primary: { label: "Open on Today" } });
   });
 });
