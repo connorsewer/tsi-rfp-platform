@@ -52,8 +52,8 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const rest = pathname.split("/").slice(3).filter(Boolean);
-  const { stage: active, sub: activeSub } = locate(rest, search);
   const team = useTeamFeatures();
+  const { stage: active, sub: activeSub } = locate(rest, search, team);
   const stages = shownStages(team);
   const progress = stages.map((s) => stageProgress(s.key, facts, team));
   // The dot sits on the stage the lifecycle says, the one the RFPs list and Today name too.

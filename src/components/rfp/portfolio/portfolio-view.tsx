@@ -65,8 +65,8 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
 
   const counts = useMemo(() => Object.fromEntries(PORTFOLIO_VIEWS.map((v) => [v.key, rows.filter((r) => inView(r, v.key, now)).length])), [rows, now]);
   // A view with nothing in it isn't offered. All stays, and so does the view you're on.
-  const views = useMemo(() => PORTFOLIO_VIEWS.filter((v) => v.key === "all" || v.key === p.view || counts[v.key] > 0), [counts, p.view]);
   const team = useTeamFeatures();
+  const views = useMemo(() => PORTFOLIO_VIEWS.filter((v) => v.key === "all" || v.key === p.view || (counts[v.key] > 0 && (team || !("team" in v)))), [counts, p.view, team]);
   const stage = shownStages(team).find((s) => s.key === p.stage) ?? null;
   const shown = useMemo(
     () => orderForView(rows.filter((r) => inView(r, p.view, now) && matchesFilter(r, p.q) && (!stage || shownStageOf(r.lifecycle_state, team) === stage.key)), p.view),

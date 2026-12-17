@@ -1,7 +1,7 @@
 import { locate, RFP_VIEWS, shownStages } from "@/lib/rfp/stages";
 import { RFP_INSTEAD, teamPageInstead } from "@/lib/shell/team-features";
 import { LIBRARY_PAGES, NAV_PLACES, SEGMENT_LABELS } from "@/lib/shell/nav";
-import { HELP_TOPICS, asksHow, helpWords, matchHelp, type HelpTopic } from "@/lib/tour/help";
+import { asksHow, helpTopics, helpWords, matchHelp, type HelpTopic } from "@/lib/tour/help";
 import { TOUR_CHAPTERS, TOUR_START } from "@/lib/tour/steps";
 import { withGuide } from "@/lib/tour/guide";
 
@@ -31,7 +31,7 @@ export function goToEntries(pathname: string, team = true): PaletteEntry[] {
     ? [
         ...shownStages(team).map((s) => ({ id: `go:stage:${s.key}`, label: s.label, detail: "This RFP", href: `/rfps/${rfpId}/${s.sub[0].path}` })),
         { id: "go:stage:rfp", label: "The RFP", detail: "This RFP · files, fields, requirements", href: `/rfps/${rfpId}/${team ? "decision" : RFP_INSTEAD}?rfp=1` },
-        ...RFP_VIEWS.map((v) => ({ id: `go:rfp:${v.path}`, label: v.label, detail: `This RFP · ${locate(v.path.split("/")).stage?.label}`, href: `/rfps/${rfpId}/${v.path}` })),
+        ...RFP_VIEWS.map((v) => ({ id: `go:rfp:${v.path}`, label: v.label, detail: `This RFP · ${locate(v.path.split("/"), "", team).stage?.label}`, href: `/rfps/${rfpId}/${v.path}` })),
         // Views besides the stages. Their ids say "view", never "stage": the Review stage is go:stage:review,
         // and Expert questions sharing that id was a duplicate React key in the palette.
         { id: "go:view:overview", label: SEGMENT_LABELS.overview, detail: "This RFP · the brief, the analysis, how far along", href: `/rfps/${rfpId}/overview` },
@@ -79,10 +79,11 @@ const STARTER_TOPICS = ["today", "how-it-works", "add-rfp", "draft", "approve"];
  * Ask when it is on: offered on a question of three words or more, until it answers.
  * "How do I" alone, before a word that names anything, lists the first topics.
  */
-export function helpOffer(query: string, ask: boolean, answered: boolean): { topics: HelpTopic[]; askApp: boolean } {
+export function helpOffer(query: string, ask: boolean, answered: boolean, team = true): { topics: HelpTopic[]; askApp: boolean } {
   const q = query.trim();
+  const shown = helpTopics(team);
   return {
-    topics: !q ? [] : asksHow(q) && helpWords(q).length === 0 ? HELP_TOPICS.filter((t) => STARTER_TOPICS.includes(t.id)) : matchHelp(q),
+    topics: !q ? [] : asksHow(q) && helpWords(q).length === 0 ? shown.filter((t) => STARTER_TOPICS.includes(t.id)) : matchHelp(q, 3, asksHow(q), shown),
     askApp: !ask && !answered && asksHow(query) && query.trim().split(/\s+/).length >= 3,
   };
 }

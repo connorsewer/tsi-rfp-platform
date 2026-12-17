@@ -10,6 +10,8 @@ const PLACE_INSTEAD = "/today";
 
 export const isTeamView = (path: string) => TEAM_RFP_PAGES.has(path.split("?")[0]);
 
+export const isBidStep = (path: string) => BID_STEP_PAGES.has(path.split("?")[0]);
+
 export const isTeamPlace = (href: string) => TEAM_PLACES.has(href.split("?")[0]);
 
 /** The page to open instead of `pathname`, or null when it is shown. */
@@ -17,7 +19,7 @@ export function teamPageInstead(pathname: string, team: boolean): string | null 
   if (team) return null;
   if (isTeamPlace(pathname)) return PLACE_INSTEAD;
   const rfp = /^\/rfps\/([^/]+)\/(.+?)\/?$/.exec(pathname);
-  return rfp && isTeamView(rfp[2]) && !BID_STEP_PAGES.has(rfp[2]) ? `/rfps/${rfp[1]}/${RFP_INSTEAD}` : null;
+  return rfp && isTeamView(rfp[2]) && !isBidStep(rfp[2]) ? `/rfps/${rfp[1]}/${RFP_INSTEAD}` : null;
 }
 
 /** A link to a page that shows, or null when its page is hidden and would open something else. */
