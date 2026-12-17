@@ -16,7 +16,7 @@ import { markSectionReady, reopenSection } from "@/lib/write/sections";
 import { teamViewer, viewerOf } from "@/lib/today/viewer";
 import { personId, actorId } from "@/lib/people/ids";
 import { teamPageInstead } from "@/lib/shell/team-features";
-import { setBidSkipped } from "@/lib/library/sent-bids";
+import { sentBidsToAdd, setBidSkipped } from "@/lib/library/sent-bids";
 
 const NIKKI = "nikki.parker";
 // Noon UTC keeps "today" the same calendar day in every zone from UTC-11 to UTC+11.
@@ -291,6 +291,20 @@ describe("openActs", () => {
     expect(openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === rfp_id)).toEqual([]);
     // The rail counts what the RFPs list opens on, so a sent bid leaves it too.
     expect(railCounts(db, teamViewer(), NOW).rfps).toBe(liveBefore - 1);
+  });
+
+  it("gives a sent bid's final one add-by day, and Today and Sent bids read it late the same way (D-641)", () => {
+    const { db, sgi: { rfp_id } } = seed();
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "awaiting_outcome", submission_state: "confirmed" }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
+    db.insert(S.submission_receipts).values({ rfp_id, submitted_by: NIKKI, submitted_at: "2026-10-01T15:00:00.000Z", submission_method: "email", confirmation_type: "portal_email" }).run();
+    const read = (now: Date) => {
+      const act = openActs(db, teamViewer(), now).find((a) => a.kind === "add_final" && a.rfpId === rfp_id)!;
+      const listed = sentBidsToAdd(db, { now }).find((b) => b.rfp_id === rfp_id)!;
+      return { group: act.group, due: act.dueText, add_by: listed.add_by, late: listed.late };
+    };
+    // Sent Oct 1: add by Oct 8, through the end of that day.
+    expect(read(new Date("2026-10-08T20:00:00.000Z"))).toEqual({ group: "due_today", due: "Today", add_by: "2026-10-08", late: null });
+    expect(read(new Date("2026-10-09T14:00:00.000Z"))).toEqual({ group: "overdue", due: "Late 1 day", add_by: "2026-10-08", late: "Late 1 day" });
   });
 
   it("asks one question of an RFP past its deadline, and settles it three ways (D-088)", () => {

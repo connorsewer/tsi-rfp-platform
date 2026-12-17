@@ -12,6 +12,8 @@ import { isAddedBid } from "./added-bid";
 import { rfpsWithFinal } from "./final-pairs";
 import { issuerNamedIn } from "./inbox";
 import { DAY_MS } from "@/lib/time/day";
+import { endOfDayIn, teamZone } from "@/lib/time/zone";
+import { stepLateWords } from "@/lib/rfp/deadline-state";
 
 /**
  * D-566 PR B. The bids TSI sent since the Library was seeded that the Library does not have yet, so From RFPs can say
@@ -30,6 +32,18 @@ import { DAY_MS } from "@/lib/time/day";
 /** The day the Library was seeded from the Responsive export: bids sent before it are already in the Library. */
 export const LIBRARY_SEEDED_ON = "2026-09-23";
 
+/**
+ * D-641: the team adds a sent bid's final within this many days of the send, so the drafts after it learn its words.
+ * A record, never a gate (D-545): a late bid is marked late and can still be added or skipped.
+ */
+export const ADD_WITHIN_DAYS = 7;
+
+/** The last day to add a bid sent on `sent_on` (YYYY-MM-DD), and its moment: the end of that day on the team's clock. */
+export function addBy(sent_on: string): { day: string; due_at: string } {
+  const day = new Date(Date.parse(`${sent_on.slice(0, 10)}T00:00:00Z`) + ADD_WITHIN_DAYS * DAY_MS).toISOString().slice(0, 10);
+  return { day, due_at: endOfDayIn(day, teamZone()) };
+}
+
 /** How far an added proposal's date may sit from the bid's and still read as the same bid. */
 const SAME_BID_DAYS = 7;
 
@@ -44,6 +58,10 @@ export interface SentBid {
   maybe: { buyer: string; sent_on: string } | null;
   /** Its receipt is in Signet: what is missing is the final the team submitted. */
   signet: boolean;
+  /** D-641: the last day to add it (`addBy`). */
+  add_by: string;
+  /** "Late 3 days" once that day has gone by, in the words Today uses for its act. */
+  late: string | null;
 }
 
 const dayDiff = (a: string, b: string) => Math.abs(Date.parse(a.slice(0, 10)) - Date.parse(b.slice(0, 10))) / DAY_MS;
@@ -114,8 +132,9 @@ export const SENT_BID_REVERSERS = {
   "library.sent_bid_put_back": reverseSkip,
 } satisfies Record<string, Reverser>;
 
-/** Sent bids the Library does not have, newest first. */
-export function sentBidsToAdd(db: Db, opts: { since?: string } = {}): SentBid[] {
+/** Sent bids the Library does not have, the one to add soonest first (D-641). */
+export function sentBidsToAdd(db: Db, opts: { since?: string; now?: Date } = {}): SentBid[] {
+  const now = opts.now ?? new Date();
   const since = opts.since ?? LIBRARY_SEEDED_ON;
   const crm = new Map(db.select({ rfp_id: zoho_rfp_records.rfp_id, at: zoho_rfp_records.submission_date, lead: zoho_rfp_records.proposal_lead }).from(zoho_rfp_records).all().map((r) => [r.rfp_id, r] as const));
   // The receipt's day, newest receipt per RFP: a bid recorded as submitted in Signet is sent whatever the CRM says.
@@ -139,7 +158,18 @@ export function sentBidsToAdd(db: Db, opts: { since?: string } = {}): SentBid[] 
     const sent_on = at.slice(0, 10);
     if (sent_on < since) continue;
     const maybe = unmatched.find((s) => sameBuyer(s.buyer, r.buyer) && dayDiff(s.sent_on, sent_on) <= SAME_BID_DAYS);
-    out.push({ rfp_id: r.rfp_id, rfp_name: r.rfp_name, buyer: r.buyer, sent_on, lead: crm.get(r.rfp_id)?.lead?.trim() || null, maybe: maybe ? { buyer: maybe.buyer, sent_on: maybe.sent_on } : null, signet: receipts.has(r.rfp_id) });
+    const due = addBy(sent_on);
+    out.push({
+      rfp_id: r.rfp_id,
+      rfp_name: r.rfp_name,
+      buyer: r.buyer,
+      sent_on,
+      lead: crm.get(r.rfp_id)?.lead?.trim() || null,
+      maybe: maybe ? { buyer: maybe.buyer, sent_on: maybe.sent_on } : null,
+      signet: receipts.has(r.rfp_id),
+      add_by: due.day,
+      late: stepLateWords(due.due_at, now),
+    });
   }
-  return out.sort((a, b) => b.sent_on.localeCompare(a.sent_on) || a.buyer.localeCompare(b.buyer));
+  return out.sort((a, b) => a.add_by.localeCompare(b.add_by) || a.buyer.localeCompare(b.buyer));
 }
