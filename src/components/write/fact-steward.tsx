@@ -120,6 +120,8 @@ export function FactSteward({ data }: { data: FactEvidence }) {
               Change
             </button>
           </dd>
+          <dt className="text-muted-foreground">Backup</dt>
+          <dd className={cn(!steward.backup && "text-tertiary")}>{steward.backup?.name ?? "None"}</dd>
           {/* D-637: the section it sits in on Library › Facts, shown once the team has made one */}
           {data.section && data.section.names.length > 0 && (
             <>
@@ -129,8 +131,6 @@ export function FactSteward({ data }: { data: FactEvidence }) {
               </dd>
             </>
           )}
-          <dt className="text-muted-foreground">Backup</dt>
-          <dd className={cn(!steward.backup && "text-tertiary")}>{steward.backup?.name ?? "None"}</dd>
           <dt className="text-muted-foreground">Checked</dt>
           {/* L-34: the row's Last checked picker, here too, so a past check can be recorded while the column is not drawn. */}
           <dd className="flex min-w-0 flex-wrap items-baseline gap-x-1">
