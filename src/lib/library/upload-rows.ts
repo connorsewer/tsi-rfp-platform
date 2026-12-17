@@ -92,9 +92,9 @@ export function pressLabel(rows: readonly UploadRow<unknown>[]): string {
 const docs = (n: number) => (n === 1 ? "1 document" : `${n} documents`);
 
 /** What one press did, counted honestly: added, already there, and not added. */
-export function pressSaid(added: number, already: number, failed = 0): string {
+export function pressSaid(added: number, already: number, failed = 0, toPeople = 0): string {
   return [
-    added ? `Added ${docs(added)}.` : "",
+    added ? `Added ${docs(added)}${toPeople && toPeople < added ? ` (${toPeople} to People)` : ""}.` : "",
     already ? `${already} ${already === 1 ? "was" : "were"} already in the library.` : "",
     failed ? `${failed} could not be added.` : "",
   ]

@@ -29,10 +29,10 @@ export function bidUseOf(db: Db, id: string): string | null {
     sql`select r.rfp_name as bid from matrix_notes n join rfp_opportunities r on r.rfp_id = n.rfp_id where exists (select 1 from json_each(n.source_content_item_ids) where value = ${id}) limit 1`,
   );
   if (note) return `a matrix note on the ${note.bid} bid uses it`;
-  const read = first<{ bid: string }>(
-    sql`select coalesce(r.rfp_name, 'a') as bid from retrieval_snapshots s left join rfp_opportunities r on r.rfp_id = s.rfp_id where exists (select 1 from json_each(s.source_set) where json_extract(value, '$.content_item_id') = ${id}) limit 1`,
+  const read = first<{ bid: string | null }>(
+    sql`select r.rfp_name as bid from retrieval_snapshots s left join rfp_opportunities r on r.rfp_id = s.rfp_id where exists (select 1 from json_each(s.source_set) where json_extract(value, '$.content_item_id') = ${id}) limit 1`,
   );
-  if (read) return `a draft on the ${read.bid} bid read it`;
+  if (read) return read.bid ? `a draft on the ${read.bid} bid read it` : "a draft read it";
   return null;
 }
 

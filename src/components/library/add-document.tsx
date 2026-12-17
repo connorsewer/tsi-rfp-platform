@@ -136,6 +136,7 @@ export function AddDocument({
     stop.current = false;
     start(async () => {
       let added = 0;
+      let toPeople = 0;
       let already = 0;
       let last: string | null = null;
       let lastSaid = "";
@@ -150,7 +151,10 @@ export function AddDocument({
         if (r.ok && r.id) {
           last = r.id;
           if (dup) already++;
-          else added++;
+          else {
+            added++;
+            if (personal(row)) toPeople++;
+          }
         }
         setRows((now) => now.map((x) => (x.key === row.key ? { ...x, state: !r.ok || !r.id ? "failed" : dup ? "already" : "added", said: r.message, id: r.id ?? null } : x)));
       }
@@ -165,7 +169,7 @@ export function AddDocument({
         reset();
         return;
       }
-      const said = pressSaid(added, already, failed + rows.filter((r) => r.refused).length);
+      const said = pressSaid(added, already, failed + rows.filter((r) => r.refused).length, toPeople);
 
       if (rows.length === 1) {
         if (failed || !last) {

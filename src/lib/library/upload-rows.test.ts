@@ -42,6 +42,8 @@ describe("Add a document rows", () => {
     expect(rowFor(file("anything.pdf"), "a", { replaces: { doc_type: "w9", entity: "TSI Canada" } })).toMatchObject({ doc_type: "w9", entity: "TSI Canada" });
     expect(pressSaid(10, 2, 1)).toBe("Added 10 documents. 2 were already in the library. 1 could not be added.");
     expect(pressSaid(1, 0)).toBe("Added 1 document.");
+    expect(pressSaid(11, 0, 1, 3)).toBe("Added 11 documents (3 to People). 1 could not be added.");
+    expect(pressSaid(2, 0, 0, 2)).toBe("Added 2 documents.");
     expect(stoppedSaid(4, 13)).toBe("Added 4 of 13 documents. The rest were not added.");
     expect(limitSaid(20, 5)).toBe("20 files added to the list. 5 more were not. Add them in another press.");
     expect(pressSaid(0, 2)).toBe("2 were already in the library.");
