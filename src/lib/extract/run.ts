@@ -15,7 +15,8 @@ import { failJobIfOpen } from "./jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { recordEvent } from "@/lib/domain/events";
 import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
-import { count } from "@/lib/format/count";
+import { count, countGrouped, groupedNumber } from "@/lib/format/count";
+import { requirementCount } from "./outline";
 import type { StepKind } from "@/lib/chain/steps";
 import { holdingRows, RowsLeaseLost } from "@/lib/chain/rows-lease";
 
@@ -151,6 +152,17 @@ export function readNote(r: Pick<DecomposeResult, "status" | "files" | "disagree
   return notes.length ? `; ${notes.join("; ")}` : "";
 }
 
+/**
+ * The job line when the read finishes. The count is the list's own (Requirements and get_rfp: no headings, no removed
+ * rows). A read that finishes one a restart or a failure stopped finds that one's rows already on the list and writes
+ * only the rest, so those are said apart (the 12-17 MTA read said 8157 while the list held 10798).
+ */
+export function finishedLine(r: { on_list: number; new_rows: number; gates: number; note: string; forms_failed: boolean }): string {
+  const earlier = r.on_list - r.new_rows;
+  const kept = earlier > 0 ? ` (${groupedNumber(r.new_rows)} new; ${groupedNumber(earlier)} kept from a read that stopped before)` : "";
+  return `${countGrouped(r.on_list, "requirement")}${kept}, ${count(r.gates, "gate")}${r.note}${r.forms_failed ? "; the required forms were not sorted" : ""}`;
+}
+
 export async function runExtraction(
   db: Db,
   gateway: AiGateway,
@@ -262,7 +274,8 @@ async function extractInto(db: Db, gateway: AiGateway, rfp_id: string, correlati
       gates: gates.gates_written,
       cost_usd,
     };
-    finish({ status: "succeeded", progress: 1, progress_message: `${result.requirements} requirements, ${result.gates} gates${readNote(requirementsResult)}${forms?.status === "failed" ? "; the required forms were not sorted" : ""}`, result });
+    const progress_message = finishedLine({ on_list: requirementCount(db, rfp_id), new_rows: result.requirements - (requirementsResult.by_kind.heading ?? 0), gates: result.gates, note: readNote(requirementsResult), forms_failed: forms?.status === "failed" });
+    finish({ status: "succeeded", progress: 1, progress_message, result });
     return { ok: true, job_id: job.job_id, metadata, requirements: requirementsResult, gates, forms, cost_usd };
   } catch (err) {
     if (err instanceof RowsLeaseLost) {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
-import { extractionRefusal, extractionUnfinished, filesAddedSince, requirementsLine } from "./run";
+import { extractionRefusal, extractionUnfinished, filesAddedSince, finishedLine, requirementsLine } from "./run";
 
 describe("extractionRefusal", () => {
   it("lets extraction run from package ready and during analysis, and says why not otherwise", () => {
@@ -85,5 +85,17 @@ describe("the requirements read's line and the files added during a read", () =>
     expect(filesAddedSince(db, rfp_id, "2026-11-13T17:26:38.000Z")).toBe(false);
     file("2026-11-13T17:29:02.000Z");
     expect(filesAddedSince(db, rfp_id, "2026-11-13T17:26:38.000Z")).toBe(true);
+  });
+});
+
+describe("the line a finished read leaves", () => {
+  it("counts the list, and says apart the rows a stopped read left on it", () => {
+    // The 12-17 MTA read: two stopped reads left rows, the third wrote only the rest and said its own count.
+    expect(finishedLine({ on_list: 10798, new_rows: 6290, gates: 45, note: "; a file was not read whole; Requirements says which", forms_failed: false })).toBe(
+      "10,798 requirements (6,290 new; 4,508 kept from a read that stopped before), 45 gates; a file was not read whole; Requirements says which",
+    );
+    expect(finishedLine({ on_list: 12, new_rows: 12, gates: 1, note: "", forms_failed: true })).toBe("12 requirements, 1 gate; the required forms were not sorted");
+    // Rows the reading rules took off leave the list shorter than what was written: nothing was kept from before.
+    expect(finishedLine({ on_list: 10, new_rows: 12, gates: 0, note: "", forms_failed: false })).toBe("10 requirements, 0 gates");
   });
 });
