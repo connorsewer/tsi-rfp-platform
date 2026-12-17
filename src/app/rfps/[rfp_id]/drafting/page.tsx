@@ -115,6 +115,7 @@ import { leadInOf } from "@/lib/write/lead-in";
 import { LeadInNote } from "@/components/write/lead-in-note";
 import { notDrafted } from "@/lib/write/not-drafted";
 import { teamDay } from "@/lib/time/days";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { isApprovedStatus } from "@/lib/review/approved";
 
 
@@ -576,7 +577,7 @@ export default async function WriteAnswersPage({
                         assign={assignQuestionOwner.bind(null, rfp_id, r.requirement_id)}
                       />
                     </div>
-                    {(chosen || cover) && <ExpertLine key={`expert-${r.requirement_id}`} inline cover={cover} chosen={chosen} today={today} setAway={setPersonAway} />}
+                    {(chosen || cover) && teamFeaturesOn() && <ExpertLine key={`expert-${r.requirement_id}`} inline cover={cover} chosen={chosen} today={today} setAway={setPersonAway} />}
                     {canAskBuyer && canWrite && (
                       <AskBuyer key={`buyer-${r.requirement_id}`} rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} due={questionsDue ? weekdayMonthDay(questionsDue) : null} ask={askBuyerAction} />
                     )}

@@ -485,6 +485,8 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-618 | 2026-12-14 | Design cohesion batch of 12-14: one line per gate cell, one home for certifications, one next step per RFP | here | Design check-in 12-14 (Connor approved pick 6) |
 | D-632 | 2026-12-14 | A blocked claim is checked and recorded, never refused, when a person approves or accepts it; a reason is never required to approve a Library entry | here | Connor's never-block audit 2; amends D-086, D-253, D-560 and the 30 Sep "approving over flags needs a reason" |
 | D-635 | 2026-12-16 | The requirements read asks up to four parts at once; a file's first read stays in order | here | Speed bid fix; builds on D-633 |
+| D-636 | 2026-12-17 | A team feature that is hidden draws no link, act, column or reminder | here | Design check-in picks 1-4 (12-17); part 1 |
+| D-638 | 2026-12-17 | A Word document in the Library keeps every table row, and each paragraph and bullet in a table cell on its own line | here | Bid fix, Nikki call 12-17 (resumes); uses D-278 stored tables |
 | D-639 | 2026-12-17 | Add a document takes several files at once, and one Undo takes back the press | here | Nikki call 12-17; replaces the unbuilt D-390 plan |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -4253,6 +4255,28 @@ A property test of the outline walk found it: when a read gives every heading on
 - **Why.** 12-16: the NY State Tolling (MTA) read has 237 parts; its first-read calls take about 110 s and its second-read calls about 20 s, one after another, so one read took 6 to 7 hours. With four lanes it is bounded by the largest file's first read (about 36 parts) and a quarter of the total, about 1.5 hours.
 - **Not here.** Breaking the first read's heading chain inside one file (it changes prompts and stored replays, so it needs the D-450 eval) and counting running calls against the spend limit (every caller) are their own proposals.
 - Test: `src/lib/extract/requirements.test.ts` ("several calls at once"), `src/lib/extract/file-read.test.ts`, `src/lib/concurrency.test.ts`.
+
+## D-636 · 2026-12-17 · A team feature that is hidden draws no link, act, column or reminder
+
+Connor approved picks 1 to 4 of the 12-17 design check-in. Part 1 (this entry) is pick 1; parts 2 to 4 add their own bullets when they merge.
+
+- **Links.** With the team features off (D-619), `components/ui/link.tsx`, which every link in the app goes through, draws nothing for a link whose page is hidden (`shownHref`). A bid step (Plan, Checklist), a file under a hidden page and a review link still draw. Where words name the hidden page around a link, the page drops them too (`shownNow` on the server, `useTeamFeatures` on the client): Overview's Open Decision, Start's Sign-off and Go or no-go tiles, Plan's tier link, the Checklist's Final QA link and Debrief line, Activity's Opens column, the RFP drawer's Buyer Q&A, the Plan page's expert questions column.
+- **Expert work is off with the team.** Ask an expert (answer acts, a declined draft, a held draft, the Document selection bar), the Requirements Expert column, Expert filter and By expert view, the row's Expert in its detail, sending a section or gates to an expert or department, and the expert line on an answer are not offered. Nikki, 12-03: experts off. A gate keeps its department (D-584): it is shown and set as before.
+- **Writers stay.** Connor, 12-03: keep writer assignment. The Writer field and Assign questions stay. What goes is the nag: open work's line for questions nobody writes says "3 questions are not approved yet." and goes to To approve; gates nobody holds say "1 gate is not decided yet."; Plan's button reads Assign questions; Requirements' No writer view is not listed.
+- **Buyer questions** live on Buyer Q&A, so Ask the buyer is not offered on Draft while that page is hidden (`canAskBuyer`, which Ask's view reads too).
+- **Help.** `helpTopics(team)` is the one list Help, ⌘K, Ask's `app_help` and its help view read. Off, it leaves out the topics that teach team work (`TEAM_TOPICS`: the pursue decision, buyer Q&A, experts, final QA, Insights), and a way that starts on a hidden page starts on the page it opens (the RFP header's menus are on every RFP page). Plan & assign reads Plan and Submit and Debrief reads Submit. The help answerer (AI-TASK-030) still reads every topic, so its stored replays hold; a hidden topic it picks is not offered.
+- **Lists.** The RFPs list's Started before decision, Awaiting decision and Awaiting an expert views, and Settings › System's Insights demo line, show only with the switch on.
+- **Left as they are.** The Library's writer and expert (D-554 check cycle) and Library used's expert line: Library upkeep is the writers', not RFP team work. Ask's own acts (it already opens act pages through `shownHref`). What is new keeps its history; a line's link to a hidden page is not drawn.
+- **Not in this step.** Parts 2 to 4: Plan, the Checklist and Start on the stepper; one count of open work; one primary on Export.
+- Test: `src/components/ui/link.test.tsx`, `src/lib/tour/help.test.ts` ("D-636"), `src/lib/rfp/open-work-lines.test.ts` ("team features hidden").
+
+## D-638 · 2026-12-17 · A Word document in the Library keeps every table row, and each paragraph and bullet in a table cell on its own line
+
+- **What.** A Word document added to the Library (Add a document, or the SharePoint folder import) stores each Word table with two rows or more as a stored table (D-278, `tableMd`): a "|" a writer typed in a cell stays in that cell, and each paragraph and list item in a cell is its own line, a bulleted item marked "•". Before, each row was one line of cells split by " | ", so a label like "Name | Title" made its row a cell wider than the rest and it showed as a loose line above the table, and a cell's bullets ran together as one sentence.
+- **Code.** `extractDocxText` (`src/lib/ingest/text/docx.ts`) gives each table chunk its cells (`table`) beside the reader's text. `text` is unchanged, so the RFP reader, expert files and the reading evals read what they read before; only `extractDocumentText` (`src/lib/retrieve/import/documents.ts`) draws the Library's tables from the cells. A merged cell, across or down, keeps its words in its first place and leaves the places it covers empty. A table wider than two columns, or whose first row is a Word header row, has its first row as the header, as the Library read it before. Only the Library asks for cells (`extractDocxText(file, { cells: true })`); the other readers get the same chunks as before. The raw-XML reader (files too large for mammoth) still gives one line per row.
+- **Documents added before.** `scripts/read-word-documents-again.ts` reads every Word document in the Library again (dry run first; `--apply` writes). Words a person edited in the app stay. New text on an approved entry goes back to review, as any re-import does (`writeRow`).
+- **Not here.** A PDF resume keeps the PDF reader's text. A resume's topic (Company info), its line of business from a vertical in the file name, and the person's name read from "Resume - Vertical - Name" (D-639) are separate changes.
+- Test: `src/lib/retrieve/import/documents.test.ts` (D-638 case), `src/lib/ingest/text/docx.test.ts` (merged cells), `src/lib/library/word-documents-again.test.ts`.
 
 ## D-639 · 2026-12-17 · Add a document takes several files at once, and one Undo takes back the press
 

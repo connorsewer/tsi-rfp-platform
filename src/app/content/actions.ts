@@ -115,10 +115,10 @@ export const skipSentBid = serverAction("library_sent_bid_skip", (input: { rfp_i
 /** D-566: many answers in From RFPs added or rejected at once, as one batch with one Undo. */
 export const decideInboxCandidates = serverAction("library_inbox_decide_many", (input: { ids: string[]; as: "add" | "reject"; note?: string; anyway?: boolean }) => ({ ids: input.ids, as: input.as, note: input.note ?? null, anyway: input.anyway ?? null }));
 
-/** D-566: a From RFPs decision taken back, alone or a whole batch. */
-/** D-639: one press of Add a document taken back. */
+/** D-639: one press of Add documents taken back. */
 export const undoDocumentBatchAction = serverAction("library_document_batch_undo", (input: { batch_id: string }) => ({ batch_id: input.batch_id }));
 
+/** D-566: a From RFPs decision taken back, alone or a whole batch. */
 export const undoInboxDecision = serverAction("library_inbox_undo", (input: { batch_id: string }) => ({ batch_id: input.batch_id }));
 
 /** A repeated edit offered to its library entry. Accepting writes the entry's next version. */

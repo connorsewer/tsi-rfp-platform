@@ -107,4 +107,4 @@ export const stoppedSaid = (added: number, total: number) => `Added ${added} of 
 
 /** More files chosen than one press takes. */
 export const limitSaid = (taken: number, more: number) =>
-  taken ? `${taken} ${taken === 1 ? "file" : "files"} added to the list. ${more} more ${more === 1 ? "was" : "were"} not. Add them in another press.` : `The list holds ${FILES_PER_PRESS} files. Add the rest in another press.`;
+  taken ? `${taken} ${taken === 1 ? "file" : "files"} added to the list. ${more} more ${more === 1 ? "was not. Add it" : "were not. Add them"} in another press.` : `The list holds ${FILES_PER_PRESS} files. Add the rest in another press.`;

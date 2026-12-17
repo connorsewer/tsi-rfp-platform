@@ -195,7 +195,7 @@ export function AddDocument({
     });
   };
 
-  const title = replaces ? "Replace with a newer copy" : person ? `Add a resume or bio for ${person}` : "Add documents";
+  const title = replaces ? "Replace with a newer copy" : person ? `Add a resume or bio for ${person}` : rows.length === 1 ? "Add a document" : "Add documents";
   const one = rows.length === 1 ? rows[0] : null;
   const list = !!rows.length && !(one && one.state !== "failed" && one.state !== "already" && one.state !== "added");
   const same = repeats(rows);
@@ -324,7 +324,7 @@ export function AddDocument({
                 {pending ? "Stop" : "Cancel"}
               </Button>
               <SubmitButton missing={missing} pending={pending} primary={false} hintBefore>
-                {replaces ? "Replace" : pending && run.of > 1 ? `Add ${run.of} documents` : pressLabel(rows)}
+                {replaces ? "Replace" : pending && run.of > 1 ? `Adding ${run.of} documents…` : pressLabel(rows)}
               </SubmitButton>
             </DialogFooter>
           </form>
