@@ -34,7 +34,6 @@ export const OPEN_WORK_PLACES = {
   final_qa: { path: "review/final-qa" },
 } as const satisfies Record<string, OpenWorkPlace>;
 
-/** D-636: with the switch off, a check whose page is hidden but whose work the bid still does is placed where it is done. */
 const TEAM_OFF_PLACES: Readonly<Record<string, OpenWorkPlace>> = { addenda_read: { path: "package" } };
 const placeFor = (check: string, team: boolean): OpenWorkPlace | undefined => (team ? undefined : TEAM_OFF_PLACES[check]) ?? (OPEN_WORK_PLACES as Record<string, OpenWorkPlace>)[check];
 
@@ -84,7 +83,7 @@ export function whereDone(check: string, person: string | null | undefined, team
   return locate(rest, query, team).stage?.key ?? null;
 }
 
-/** D-636: a check done on a hidden page is no open work with the switch off, on any list, chip or Checklist count. */
+/** D-636: a check done on a hidden page (and not moved by TEAM_OFF_PLACES) is no open work with the switch off, on any list, chip or count. */
 export const placeShown = (check: string, team: boolean): boolean => {
   const place = placeFor(check, team);
   return !place || shownHref(`/rfps/_/${place.path}`, team) !== null;
