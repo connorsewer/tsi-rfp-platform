@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
   { date: "2026-12-17", place: "Library › From RFPs", text: "Each sent bid now says the day to add it by, a week after it was sent, and shows Late after that day. The bid to add soonest is first. On Today, Add the final you submitted is due on the same day.", topic: "library-from-rfps", ...writers },
+  { date: "2026-12-17", place: "RFPs", text: "Plan and the Checklist each sit under one step now: Plan under Draft, the Checklist under Submit. Start opens with your next step.", href: "/rfps", ...writers },
   { date: "2026-12-17", place: "RFPs", text: "Expert work and the other hidden team pages are gone from every page and from Help: no links, columns or reminders point to them.", href: "/rfps", ...writers },
   { date: "2026-12-17", place: "Library", text: "A Word file you add with Add a document now keeps its tables as Word shows them. Every row stays, and each bullet in a table cell has a line of its own.", ...writers },
   { date: "2026-12-16", place: "Today", text: "When you choose an agent's request in ⌘K, it now opens on Today, with its button. Press the button there to do what the agent asks.", ...writers },
