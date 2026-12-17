@@ -20,11 +20,12 @@ export const setFactOwnerAct = serverAction("fact_set_owner", (input: { fact_id:
 export const setFactWriterAct = serverAction("fact_set_writer", (fact_id: string, writer_id: string | null) => ({ fact_id, writer_id }));
 
 /** D-534: Library › Facts's Owner and Cycle pickers change one thing each; what the input leaves out keeps what it is. */
-export const setFactKeepingAct = serverAction("fact_set_owner", (input: { fact_id: string; owner_id?: string | null; review_every_days?: number | null }) => ({
+export const setFactKeepingAct = serverAction("fact_set_owner", (input: { fact_id: string; owner_id?: string | null; review_every_days?: number | null; valid_through?: string | null }) => ({
   fact_id: input.fact_id,
   owner_id: input.owner_id === undefined ? null : (input.owner_id ?? "none"),
   backup_id: null,
   review_every_days: input.review_every_days === undefined ? null : everyIn(input.review_every_days),
+  valid_through: input.valid_through === undefined ? null : (input.valid_through ?? "none"),
 }));
 
 /** "Change value", for a fact added in the app. */

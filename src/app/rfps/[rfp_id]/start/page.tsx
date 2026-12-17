@@ -12,12 +12,15 @@ import { startGates } from "@/lib/extract/gate-suggested";
 import { count } from "@/lib/format/count";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
-import { startPage } from "@/lib/rfp/start";
+import { leadWithMove, startPage } from "@/lib/rfp/start";
+import { chainStatus } from "@/lib/chain/status";
+import { locate } from "@/lib/rfp/stages";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { buyerQaCounts } from "@/lib/rfp/buyer-questions";
 import { startUnsure } from "@/lib/rfp/start-unsure";
 import { startCount } from "@/lib/rfp/tab-counts";
 import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
-import { me } from "@/lib/shell/me";
+import { me, myRfpActs, myViewer } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { cn } from "@/lib/utils";
@@ -28,6 +31,14 @@ import { changeKindsEachAction, recordSuggestedGatesAction, rereadAction, unmark
 export const metadata = { title: "Start · Signet" };
 export const dynamic = "force-dynamic";
 
+/** The view an RFP link opens, by the stages shown ("Checklist"), or null for a page apart or another RFP's. */
+function placeLabel(rfp_id: string, href: string): string | null {
+  const root = `/rfps/${rfp_id}/`;
+  if (!href.startsWith(root)) return null;
+  const [path, search = ""] = href.slice(root.length).split("#")[0].split("?");
+  return locate(path.split("/"), search, teamFeaturesOn()).sub?.label ?? null;
+}
+
 /** D-531: Signet Lite's Start tab. A page like any other: it does not read the lens; Lite's tab and landing point here. */
 export default async function StartRoute({ params }: PageProps<"/rfps/[rfp_id]/start">) {
   await showViewerTimes();
@@ -37,7 +48,9 @@ export default async function StartRoute({ params }: PageProps<"/rfps/[rfp_id]/s
   if (!frame) notFound();
   const signed = await me();
   const canEdit = await seesRfpEdits(db, rfp_id);
-  const page = startPage(db, frame);
+  const own = startPage(db, frame);
+  const move = CLOSED_STATES.has(frame.rfp.lifecycle_state) ? null : chainStatus(db, rfp_id, await myViewer(), new Date(), await myRfpActs(rfp_id)).waiting;
+  const page = { ...own, lead: leadWithMove(own.lead, move && { ...move, where: placeLabel(rfp_id, move.href) }) };
   const { lead } = page;
   // Taken back: Put back is the primary, with its count, as Draft's More menu has it; a reader gets the draft instead.
   const back = lead.state === "taken_back" && canEdit ? putBackPreview(db, rfp_id) : null;

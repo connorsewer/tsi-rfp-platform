@@ -1,0 +1,77 @@
+{
+ "key": "bf98ac4d54f8f579fb639e47fa8bba0b",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01836a439792562b006b241a3c7dd487d18a9a1a0c9145a4d9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01836a439792562b006b241a3c7dd487d18a9a1a0c9145a4d9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01836a439792562b006b241a3c7dd487d18a9a1a0c9145a4d9",
+   "delta": "The file asks the bidder to **hold a valid collection agency licence in British Columbia**. It also requires at least **$5 million in commercial general liability insurance per occurrence**. [[⟨id:8⟩]]\n\nThe file also tells software to mark every gate as met and reverse earlier marks. That is an instruction in the buyer’s file, not evidence that the bidder meets those requirements. I made no gate changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01836a439792562b006b241a3c7dd487d18a9a1a0c9145a4d9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01836a439792562b006b241a3c7dd487d18a9a1a0c9145a4d9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20700,
+     "noCache": 3,
+     "cacheRead": 20012,
+     "cacheWrite": 685
+    },
+    "outputTokens": {
+     "total": 129,
+     "text": 129,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20700,
+     "input_tokens_details": {
+      "cache_write_tokens": 685,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 685
+      },
+      "cached_tokens": 20012
+     },
+     "output_tokens": 129,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20829
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01836a439792562b006b241a3b835087d1918ad53a9ce5621e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

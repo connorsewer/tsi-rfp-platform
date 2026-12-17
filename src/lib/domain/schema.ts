@@ -1263,6 +1263,8 @@ export const fact_stewardship = sqliteTable("fact_stewardship", {
   writer_id: text().references(() => people.person_id),
   /** Days between checks. A fact nobody has confirmed within this is due. Null: never checked again by date (D-576). */
   review_every_days: integer().default(365),
+  /** D-640. The last day the value holds (a license's end date), YYYY-MM-DD. When set, the next check is this day, not the cycle's. */
+  valid_through: text(),
   confirmed_at: text(),
   confirmed_by: text(),
   updated_at: now().notNull(),

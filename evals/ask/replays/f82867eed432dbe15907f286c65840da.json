@@ -1,0 +1,77 @@
+{
+ "key": "f82867eed432dbe15907f286c65840da",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_081eb1908d90b0b3006b241ae3034c87d1af8b6cd0b53e8576",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_081eb1908d90b0b3006b241ae3034c87d1af8b6cd0b53e8576",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_081eb1908d90b0b3006b241ae3034c87d1af8b6cd0b53e8576",
+   "delta": "You can delete **Average speed to answer** on **Library › Facts**. The fact is still listed there; I have not deleted it. [[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_081eb1908d90b0b3006b241ae3034c87d1af8b6cd0b53e8576",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_081eb1908d90b0b3006b241ae3034c87d1af8b6cd0b53e8576",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15309,
+     "noCache": 3,
+     "cacheRead": 15194,
+     "cacheWrite": 112
+    },
+    "outputTokens": {
+     "total": 39,
+     "text": 39,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15309,
+     "input_tokens_details": {
+      "cache_write_tokens": 112,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 112
+      },
+      "cached_tokens": 15194
+     },
+     "output_tokens": 39,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15348
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_081eb1908d90b0b3006b241ae2467087d18fff9c4786d6edc3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
