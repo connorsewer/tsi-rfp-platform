@@ -385,7 +385,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         actions={
           // Drafting the plan and the pursue decision are a writer's. Before a
           // pursue decision there is nothing to back-plan, so the primary is the way to one.
-          !canEdit ? undefined : !pursued && !milestones.length && !approved ? (
+          !canEdit ? undefined : !pursued && !milestones.length && !approved && shownNow(`/rfps/${rfp_id}/decision`) ? (
             <Link href={`/rfps/${rfp_id}/decision#pursue-h`} className={buttonVariants({ variant: "default" })}>
               Record pursue decision
             </Link>

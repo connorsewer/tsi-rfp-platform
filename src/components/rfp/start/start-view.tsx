@@ -83,7 +83,7 @@ export function StartView({
           </div>
           {needs.unsure > 0 && unsure}
           {gates}
-          {needs.buyer > 0 && <BuyerCard rfpId={id} drafts={needs.buyer} answered={buyerAnswered} />}
+          {needs.buyer > 0 && shownNow(`/rfps/${id}/qa`) && <BuyerCard rfpId={id} drafts={needs.buyer} answered={buyerAnswered} />}
         </section>
       )}
       <Card bodyClassName="p-0">

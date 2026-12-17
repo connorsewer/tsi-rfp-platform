@@ -237,12 +237,14 @@ const TEAM_TOPICS: ReadonlySet<string> = new Set([
 
 export function helpTopics(team: boolean): HelpTopic[] {
   if (team) return HELP_TOPICS;
-  const start = (path: string) => {
-    const instead = teamPageInstead(path.replace("[rfp_id]", "_"), false);
-    return instead ? instead.replace("/_/", "/[rfp_id]/") : path;
-  };
-  return HELP_TOPICS.filter((t) => !TEAM_TOPICS.has(t.id)).map((t) => ({ ...t, ways: t.ways.map((w) => ({ ...w, start: start(w.start) })) }));
+  const hidden = (w: HowWay) => teamPageInstead(w.start.replace("[rfp_id]", "_"), false) !== null;
+  const shown = (w: HowWay): HowWay | null => (!hidden(w) ? w : HEADER_PRESSES.has(w.press[0]?.name ?? "") ? { ...w, start: `${RFP}/overview` } : null);
+  return HELP_TOPICS.filter((t) => !TEAM_TOPICS.has(t.id))
+    .map((t) => ({ ...t, ways: t.ways.map(shown).filter((w): w is HowWay => w !== null) }))
+    .filter((t) => t.ways.length > 0);
 }
+
+const HEADER_PRESSES: ReadonlySet<string> = new Set(["More for this RFP", "The RFP", "⌘K"]);
 
 /** The topics in their groups, in the file's order, leaving out groups with none of `topics`. */
 export function helpGroups(topics: readonly HelpTopic[] = HELP_TOPICS, team = true): Array<{ name: string; topics: HelpTopic[] }> {

@@ -598,12 +598,12 @@ export function RequirementsView({
   // A question a read listed twice for one answer cell: the view shows each copy beside the row it repeats, so a person can remove it.
   const twice = useMemo(() => new Set(data.rows.flatMap((r) => (r.twin_of ? [r.id, r.twin_of.requirement_id] : []))), [data.rows]);
   // The filters as the URL holds them now, for the list and for which Show view is lit.
-  const facets = useMemo(() => ({ kind: p.kind, mandatory: p.mandatory, library: p.library, check: p.check, file: p.file, owner: p.owner, expert: p.expert, words: p.words, gate: p.gate, q: p.q }), [p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
+  const facets = useMemo(() => ({ kind: p.kind, mandatory: p.mandatory, library: p.library, check: p.check, file: p.file, owner: p.owner, expert: team ? p.expert : null, words: p.words, gate: p.gate, q: p.q }), [p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q, team]);
   // D-523: By expert draws the same rows in groups; each row keeps its place in the list inside its group.
   const groups = useMemo(() => {
     const shown = data.rows.filter((r) => (p.filter !== "twice" || twice.has(r.id)) && rowMatches(r, { ...facets, gates: p.filter === "gates" }, label));
-    return p.group === "expert" && p.filter === "all" ? byExpert(shown, (r) => expertLabel(r.expert)) : [{ key: "", label: "", rows: shown }];
-  }, [data.rows, twice, facets, p.filter, p.group]);
+    return team && p.group === "expert" && p.filter === "all" ? byExpert(shown, (r) => expertLabel(r.expert)) : [{ key: "", label: "", rows: shown }];
+  }, [data.rows, twice, facets, p.filter, p.group, team]);
   const matches = useMemo(() => groups.flatMap((g) => g.rows), [groups]);
   const groupStart = useMemo(() => new Map(p.group === "expert" && p.filter === "all" ? groups.flatMap((g) => (g.rows.length ? [[g.rows[0].id, g] as const] : [])) : []), [groups, p.group, p.filter]);
   // D-393: a row names its file where it differs from the row above it in the list shown, and on the first row; with
