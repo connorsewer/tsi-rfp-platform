@@ -4,6 +4,7 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
+import { seedPeople } from "@/test/people";
 import { content_items } from "@/lib/domain/schema";
 import { makeResumeDocxFixture } from "@/lib/ingest/__fixtures__/make";
 import { extractDocxText } from "@/lib/ingest/text/docx";
@@ -16,6 +17,7 @@ const NOW = new Date("2026-12-17T12:00:00Z");
 /** A resume as the reader before D-638 left it. */
 async function oldResume(edited = false) {
   const db = openDb(":memory:");
+  seedPeople(db, "writer.one");
   const storeDir = fs.mkdtempSync(path.join(os.tmpdir(), "word-again-"));
   const file = path.join(storeDir, "src", "Resume - BPO - Robin Example.docx");
   await makeResumeDocxFixture(file);
