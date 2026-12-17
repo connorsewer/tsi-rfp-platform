@@ -23597,7 +23597,7 @@
     "button": "Open the draft",
     "opens": "/rfps/<id 1>/drafting/document"
    },
-   "answers": "15 of 20 questions have an answer. 8 are clean from the library, 1 has a library answer to read and 2 have a change waiting.",
+   "answers": "5 questions are not drafted yet. Of those drafted, 8 are clean from the library, 1 has a library answer to read and 2 have a change waiting.",
    "unsure_rows": 0,
    "approved": {
     "done": 4,
@@ -23644,7 +23644,7 @@
     "button": "Open the draft",
     "opens": "/rfps/<id 1>/drafting/document"
    },
-   "answers": "None of the 10 questions has an answer yet.",
+   "answers": "None of the 10 questions is drafted yet.",
    "unsure_rows": 1,
    "approved": {
     "done": 0,
@@ -23737,7 +23737,7 @@
     "button": "Open the draft",
     "opens": "/rfps/<id 1>/drafting/document"
    },
-   "answers": "1 of 83 questions has an answer.",
+   "answers": "82 questions are not drafted yet.",
    "unsure_rows": 0,
    "approved": {
     "done": 1,
