@@ -9,4 +9,6 @@ export const asSentCondition = (buyer: string, sent_label: string) => `Approved 
 /** "Nov 4, 2026": the day as it was given, never moved by a clock. */
 export const sentLabel = (sent_on: string) => new Date(`${sent_on.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
+export const CHANGED_AFTER_SENT = "changed after it was sent";
+
 export const ONLY_A_PERSON_APPROVES = "Only a person approves words for the library, with Add on the page. Add them without trust instead.";

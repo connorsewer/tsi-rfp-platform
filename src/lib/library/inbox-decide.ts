@@ -43,7 +43,7 @@ function inReview(changed: number, approved: number): string {
 
 export async function decideCandidates(
   db: Db,
-  input: { ids: readonly string[]; as: "add" | "reject"; note?: string; actor_id: string; via?: "app" | "ask"; anyway?: boolean; /** D-643: the new entries' trust, recorded in the same press. */ trust?: AddTrust },
+  input: { ids: readonly string[]; as: "add" | "reject"; note?: string; actor_id: string; via?: "app" | "ask"; anyway?: boolean; /** D-643: the new entries' trust, recorded in the same press. */ trust?: AddTrust; pressed?: boolean },
 ): Promise<DecidedMany> {
   const ids = [...new Set(input.ids)];
   if (!ids.length) return { ok: false, message: "Select at least one answer.", held: [] };
@@ -81,7 +81,7 @@ export async function decideCandidates(
         continue;
       }
       const update = c.kind === "revise" && !!c.match;
-      const r = writeDecision(t, c, update ? { as: "update" } : { as: "new", trust: input.trust }, { batch_id, actor_id: input.actor_id, via: input.via });
+      const r = writeDecision(t, c, update ? { as: "update" } : { as: "new", trust: input.trust }, { batch_id, actor_id: input.actor_id, via: input.via, pressed: input.pressed });
       if (!r.ok) {
         held.push({ id: c.id, why: r.message });
         continue;

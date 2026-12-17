@@ -4276,3 +4276,15 @@ Connor approved picks 1 to 4 of the 12-17 design check-in. Part 1 (this entry) i
 - **Documents added before.** `scripts/read-word-documents-again.ts` reads every Word document in the Library again (dry run first; `--apply` writes). Words a person edited in the app stay. New text on an approved entry goes back to review, as any re-import does (`writeRow`).
 - **Not here.** A PDF resume keeps the PDF reader's text. A resume's topic (Company info), its line of business from a vertical in the file name, and the person's name read from "Resume - Vertical - Name" (D-639) are separate changes.
 - Test: `src/lib/retrieve/import/documents.test.ts` (D-638 case), `src/lib/ingest/text/docx.test.ts` (merged cells), `src/lib/library/word-documents-again.test.ts`.
+
+## D-643 · 2026-12-17 · Trust is recorded in the same press as Add, for words TSI sent
+
+- **Why.** From 12-05 to 12-17, 747 of the 753 entries added to the Library came from sent bids, and 739 of them stayed Unreviewed. Nobody recorded trust on them by hand. Writers already judge each answer in From RFPs (505 rejected in 30 days), so the Add press is the decision. Connor chose "Build as proposed" on 12-17. Plan: `/mnt/project-files/trust-at-add/proposal.md`.
+- **Rule.** `library_inbox_decide` and `library_inbox_decide_many` take `trust`. With `approve_as_sent`, a new entry is approved with conditions "Approved as sent to <buyer>, <day>." under the person who pressed Add, in the decision's own transaction and batch, with the bulk holds (`writeTrustBatch`, `bulk.ts`). A held entry is still added, unreviewed, and the message says why. Words a person changed before Add are added unreviewed ("changed after it was sent"). Expert answers were never sent, so they are never approved as sent.
+- **Only a person.** Only a press on the page (`via: "button"`) approves. Ask cannot run these acts. An outside agent that asks for `approve_as_sent` is refused, and nothing is added; without it, its add is unreviewed and names no writer. The check is on the principal in the act and again in `writeDecision` (`pressed`).
+- **Default.** Until the add screens show the choice (PR 2), every caller's default stays unreviewed: a press never approves without the person seeing it.
+- **Writer.** The person who presses Add is the new entry's writer from the start. An agent is never a writer.
+- **Undo.** One Undo takes back the add and its approval: `unadd` counts a trust event in the decision's own batch as part of the add. An approval anyone records later keeps the entry.
+- **Scope.** Only "Add as new". "Save as the next version" keeps today's rules (an approved entry goes back to review), so a new version never quietly re-approves.
+- **D-380.** Its upload adds new pieces through the same decision, one batch per upload. PR 2 offers the same choice to writers, not only a super admin. This widens who approves as sent; writers may already approve entries (`library_entry_decide_trust` is a writer's act).
+- Test: `src/lib/library/trust-at-add.test.ts`.

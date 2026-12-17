@@ -5,6 +5,8 @@ import type { Principal } from "@/lib/actions/principal";
 import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, people, requirements, response_items, rfp_opportunities, submission_receipts, verification_ledger } from "@/lib/domain/schema";
 import { ensureFts, reindexAll } from "@/lib/retrieve/fts";
+import { ONLY_A_PERSON_APPROVES } from "./add-trust";
+import { bulkTrustDecision } from "./bulk";
 import { libraryInbox } from "./inbox";
 import { undoCandidateBatch } from "./inbox-decide";
 import { LIBRARY_ACTIONS } from "./library-actions";
@@ -38,10 +40,14 @@ describe("trust at Add (D-643)", () => {
     const asked = (await runAction(LIBRARY_ACTIONS.library_inbox_decide, agent, { candidate_id, as: "new", trust: "approve_as_sent" }, { db })) as { ok: boolean; message: string };
     expect(asked).toMatchObject({ ok: false, message: "Only a person approves words for the library, with Add on the page. Add them without trust instead." });
     expect(libraryInbox(db).open.map((c) => c.id)).toEqual([candidate_id]);
+    const many = (await runAction(LIBRARY_ACTIONS.library_inbox_decide_many, agent, { ids: [candidate_id], as: "add", trust: "approve_as_sent" }, { db })) as { ok: boolean; message: string };
+    expect(many).toMatchObject({ ok: false, message: ONLY_A_PERSON_APPROVES });
+    expect(libraryInbox(db).open.map((c) => c.id)).toEqual([candidate_id]);
 
     const plain = (await runAction(LIBRARY_ACTIONS.library_inbox_decide, agent, { candidate_id, as: "new" }, { db })) as { ok: boolean; id?: string };
     expect(plain.ok).toBe(true);
-    expect(entry(db, plain.id!)?.trust_status).toBe("imported_unreviewed");
+    // An agent is never anyone's writer.
+    expect(entry(db, plain.id!)).toMatchObject({ trust_status: "imported_unreviewed", writer_id: null });
     expect(db.select().from(verification_ledger).all()).toHaveLength(0);
   });
 
@@ -57,9 +63,28 @@ describe("trust at Add (D-643)", () => {
     expect(r.message).not.toMatch(/owner/);
 
     const back = undoCandidateBatch(db, press("button"), { batch_id: r.batch_id! });
-    expect(back.ok).toBe(true);
+    expect(back).toMatchObject({ ok: true, back: 1, kept: 0, message: "Put back 1 answer in From RFPs." });
     expect(libraryInbox(db).open.map((c) => c.id)).toEqual([candidate_id]);
-    expect(["archived", undefined]).toContain(entry(db, r.id!)?.trust_status);
+    expect(entry(db, r.id!)).toBeUndefined();
+    expect(db.select().from(verification_ledger).all()).toHaveLength(0);
+  });
+
+  it("an approval someone records after the press keeps the entry when the add is undone", async () => {
+    const db = openDb(":memory:");
+    const candidate_id = seed(db);
+    const r = (await runAction(LIBRARY_ACTIONS.library_inbox_decide, press("button"), { candidate_id, as: "new" }, { db })) as { ok: boolean; id?: string; batch_id?: string };
+    expect(bulkTrustDecision(db, { ids: [r.id!], choice: "approve_trusted", note: "Checked", actor_id: "writer.one" }).ok).toBe(true);
+    const back = undoCandidateBatch(db, press("button"), { batch_id: r.batch_id! });
+    expect(back).toMatchObject({ ok: false, kept: 1 });
+    expect(entry(db, r.id!)?.trust_status).toBe("approved_trusted");
+  });
+
+  it("words changed before Add were not sent as they are, so they are added unreviewed", async () => {
+    const db = openDb(":memory:");
+    const candidate_id = seed(db);
+    const r = (await runAction(LIBRARY_ACTIONS.library_inbox_decide, press("button"), { candidate_id, as: "new", trust: "approve_as_sent", text: `${DR} Tests are run by the infrastructure team.` }, { db })) as { ok: boolean; id?: string; message: string };
+    expect(r).toMatchObject({ ok: true, message: "Added to the library, unreviewed: changed after it was sent." });
+    expect(entry(db, r.id!)?.trust_status).toBe("imported_unreviewed");
   });
 
   it("left unchosen, a writer's Add stays unreviewed and the writer is still named", async () => {

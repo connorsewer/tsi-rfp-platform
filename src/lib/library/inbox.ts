@@ -47,7 +47,7 @@ import { rfpShortName } from "@/lib/rfp/short-name";
 import { receiptIsNext } from "@/lib/rfp/past-deadline";
 import { undoneDecisionIds } from "./inbox-undo";
 import { newBatchId, writeTrustBatch } from "./bulk";
-import { asSentCondition, sentLabel, type AddTrust } from "./add-trust";
+import { CHANGED_AFTER_SENT, asSentCondition, sentLabel, type AddTrust } from "./add-trust";
 import type { FromRfps } from "./edit";
 import { rowNamesFor } from "@/lib/extract/row-name";
 import { entryBody, entryTitle } from "./new-entry";
@@ -703,7 +703,7 @@ export function writeDecision(
   db: Db,
   c: InboxCandidate,
   decision: InboxDecision,
-  ctx: { batch_id: string; actor_id: string; via?: "app" | "ask"; text?: string; title?: string },
+  ctx: { batch_id: string; actor_id: string; via?: "app" | "ask"; text?: string; title?: string; pressed?: boolean },
 ): Decided {
   const [type, source_id] = c.id.split(":");
   const from =
@@ -763,7 +763,7 @@ export function writeDecision(
   }
 
   const r = createContentItem(db, {
-    writer_id: db.select({ id: people.person_id }).from(people).where(eq(people.person_id, ctx.actor_id)).get()?.id ?? null,
+    writer_id: ctx.pressed ? (db.select({ id: people.person_id }).from(people).where(eq(people.person_id, ctx.actor_id)).get()?.id ?? null) : null,
     title: ctx.title?.trim() || entryTitle(c.question),
     body: entryBody(body),
     domain_tags: c.domains,
@@ -778,8 +778,9 @@ export function writeDecision(
   if (!r.ok) return r;
   if (shipped) nowTheEntrys(db, source_id, r.item.content_item_id);
   const id = r.item.content_item_id;
-  // D-643: the Add approves words TSI sent, with bulk's holds, under this decision's batch so its Undo takes both back.
-  if (decision.trust !== "approve_as_sent" || !c.sent) return { ok: true, message: "Added to the library, unreviewed.", content_item_id: id };
+  // D-643: only a person's press approves, only unchanged sent words, with bulk's holds, in this decision's batch (one Undo).
+  if (decision.trust !== "approve_as_sent" || !c.sent || !ctx.pressed) return { ok: true, message: "Added to the library, unreviewed.", content_item_id: id };
+  if (body !== c.text.trim()) return { ok: true, message: `Added to the library, unreviewed: ${CHANGED_AFTER_SENT}.`, content_item_id: id, held: CHANGED_AFTER_SENT };
   const t = writeTrustBatch(db, { ids: [id], choice: "approve_conditions", conditions: asSentCondition(c.sent.to, sentLabel(c.sent.on)), actor_id: ctx.actor_id, batch_id: ctx.batch_id });
   const held = t.held[0]?.why;
   if (held) return { ok: true, message: `Added to the library, unreviewed: ${held}.`, content_item_id: id, held };
@@ -792,12 +793,12 @@ export function writeDecision(
  */
 export function decideCandidate(
   db: Db,
-  input: { candidate_id: string; decision: InboxDecision; actor_id: string; text?: string; title?: string; /** D-380: the act's own way in, when the Inbox decides for an act on Ask. */ via?: "app" | "ask"; /** D-643: one upload's shared batch, so one Undo takes them all. */ batch_id?: string },
+  input: { candidate_id: string; decision: InboxDecision; actor_id: string; text?: string; title?: string; /** D-380: the act's own way in, when the Inbox decides for an act on Ask. */ via?: "app" | "ask"; /** D-643: one upload's shared batch, so one Undo takes them all. */ batch_id?: string; pressed?: boolean },
 ): (Extract<Decided, { ok: true }> & { batch_id: string }) | { ok: false; message: string } {
   const c = libraryInbox(db, { fresh: (raw) => raw.id === input.candidate_id }).open.find((x) => x.id === input.candidate_id);
   if (!c) return { ok: false, message: "That answer was already decided, or it is no longer approved." };
   const batch_id = input.batch_id ?? newBatchId();
-  const r = db.transaction((tx) => writeDecision(txDb(tx), c, input.decision, { batch_id, actor_id: input.actor_id, via: input.via, text: input.text, title: input.title }));
+  const r = db.transaction((tx) => writeDecision(txDb(tx), c, input.decision, { batch_id, actor_id: input.actor_id, via: input.via, text: input.text, title: input.title, pressed: input.pressed }));
   return r.ok ? { ...r, batch_id } : r;
 }
 

@@ -98,7 +98,7 @@ export function approveSentProposal(
     // overwrites that entry: it becomes its own entry, and the cleanup's fold check pairs the two later.
     const unread = !!c.match && c.match.similarity < FOLD_LEXICAL && c.match.same == null;
     const update = c.kind === "revise" && !!c.match && !unread;
-    const r = decideCandidate(db, { candidate_id: c.id, decision: update ? { as: "update" } : { as: "new", trust: "approve_as_sent" }, actor_id: input.actor_id, via: input.via, batch_id });
+    const r = decideCandidate(db, { candidate_id: c.id, decision: update ? { as: "update" } : { as: "new", trust: "approve_as_sent" }, actor_id: input.actor_id, via: input.via, batch_id, pressed: true });
     if (!r.ok || !r.content_item_id) {
       report.waiting++;
       continue;
