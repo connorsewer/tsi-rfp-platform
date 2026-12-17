@@ -12,7 +12,7 @@ import { isAddedBid } from "./added-bid";
 import { rfpsWithFinal } from "./final-pairs";
 import { issuerNamedIn } from "./inbox";
 import { DAY_MS } from "@/lib/time/day";
-import { endOfDayIn, teamZone } from "@/lib/time/zone";
+import { dayInZone, endOfDayIn, readInstant, teamZone } from "@/lib/time/zone";
 import { stepLateWords } from "@/lib/rfp/deadline-state";
 
 /**
@@ -31,8 +31,13 @@ import { stepLateWords } from "@/lib/rfp/deadline-state";
 /** The day the Library was seeded from the Responsive export: bids sent before it are already in the Library. */
 export const LIBRARY_SEEDED_ON = "2026-09-23";
 
-/** D-641: a sent bid is added within this many days, through the end of the last day on the team's clock. A record, never a gate. */
+/** D-641: added within this many days of `sentDay` (the list and Today both read it), by the end of that day on the team's clock. Never a gate. */
 export const ADD_WITHIN_DAYS = 7;
+
+export const sentDay = (at: string): string => {
+  const instant = /^\d{4}-\d{2}-\d{2}$/.test(at.trim()) ? null : readInstant(at, teamZone());
+  return instant ? dayInZone(instant, teamZone()) : at.slice(0, 10);
+};
 
 export function addBy(sent_on: string): { day: string; due_at: string } {
   const day = new Date(Date.parse(`${sent_on.slice(0, 10)}T00:00:00Z`) + ADD_WITHIN_DAYS * DAY_MS).toISOString().slice(0, 10);
@@ -148,7 +153,7 @@ export function sentBidsToAdd(db: Db, opts: { since?: string; now?: Date } = {})
     if (added.has(r.rfp_id) || skipped.has(r.rfp_id)) continue;
     const at = receipts.get(r.rfp_id) ?? crm.get(r.rfp_id)?.at ?? r.due;
     if (!at) continue;
-    const sent_on = at.slice(0, 10);
+    const sent_on = sentDay(at);
     if (sent_on < since) continue;
     const maybe = unmatched.find((s) => sameBuyer(s.buyer, r.buyer) && dayDiff(s.sent_on, sent_on) <= SAME_BID_DAYS);
     const due = addBy(sent_on);

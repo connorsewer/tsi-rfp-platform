@@ -58,6 +58,13 @@ describe("sentBidsToAdd", () => {
     ]);
   });
 
+  it("counts a receipt recorded in the evening on the team's day, not the next UTC day", () => {
+    const db = openDb(":memory:");
+    const id = bid(db, "Evening bid", "Evening Agency", { sent: null });
+    db.insert(submission_receipts).values({ rfp_id: id, submitted_at: "2026-10-16T01:30:00.000Z", submission_method: "portal", submitted_by: "writer.one", confirmation_type: "portal_screen", evidence_references: [], shipped_response_item_ids: [], delivery_status: "submitted" }).run();
+    expect(sentBidsToAdd(db)).toMatchObject([{ sent_on: "2026-10-15", add_by: "2026-10-22" }]);
+  });
+
   it("says a proposal added under another spelling of the buyer may be the bid", () => {
     const db = openDb(":memory:");
     bid(db, "Northfield collections", "Northfield County Treasurer", { sent: "2026-10-01" });
