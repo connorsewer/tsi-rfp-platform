@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { SGI } from "./every-page";
 
-/** D-636 (E-48): Export has one ink button, the always-human act that ends the bid; every download is the outline one. */
-test("Export's one primary is Authorize the submission", async ({ page }) => {
+/** D-636 (E-48): Export has one ink button, the next step: the download until a file is exported, then Authorize the submission. */
+test("Export's one primary is the next step", async ({ page }) => {
   await page.goto(`/rfps/${SGI}/export`);
   const ink = page.locator("#main :is(a, button).bg-primary:visible");
   await expect(ink).toHaveCount(1);
-  await expect(ink).toHaveText("Authorize the submission");
+  await expect(ink).toHaveText(/Download branded \.docx|Authorize the submission/);
+  // D-545: open work describes Authorize, never disables it.
+  await expect(page.getByRole("link", { name: "Authorize the submission" })).toBeEnabled();
 });

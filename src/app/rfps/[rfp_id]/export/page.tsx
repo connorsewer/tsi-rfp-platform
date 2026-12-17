@@ -126,6 +126,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
   // S5a, D-545: what is still open before the send, each with its place; the acts that follow it stay on Checklist (Signet never sends).
   const send = closed ? null : sendPage(db, rfp_id);
   const checklistHref = `/rfps/${rfp_id}/submission`;
+  const exportFirst = !!send && !send.exported && !send.authorized && !send.received;
 
   // S5a: an open RFP's Export leads with what is still open, so it has no rail; the lines the open list does not say sit under it.
   const hasNotes = places.toConfirm > 0 || places.placedBySignet > 0 || marks.unmarked > 0 || marks.no_cost > 0 || emptyFields > 0;
@@ -242,7 +243,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                   }
                 >
                   {word && (
-                    <a id="export-proposal" href={`/rfps/${rfp_id}/drafting/proposal/file`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                    <a id="export-proposal" href={`/rfps/${rfp_id}/drafting/proposal/file`} download className={buttonVariants({ variant: exportFirst ? "default" : "outline", size: "sm" })}>
                       Download branded .docx
                     </a>
                   )}
@@ -372,7 +373,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   {/* Rule 8: Signet never sends, so the press names the record it makes. */}
                   {send.ready && <p className="w-full text-table text-pretty">Ready to send.</p>}
-                  <Link href={`${checklistHref}#s-authorize`} className={cn(buttonVariants({ variant: "default", size: "sm" }), "w-fit")}>
+                  <Link href={`${checklistHref}#s-authorize`} className={cn(buttonVariants({ variant: exportFirst ? "outline" : "default", size: "sm" }), "w-fit")}>
                     Authorize the submission
                   </Link>
                   <TextLink href={`${checklistHref}#s-receipt`}>It already went out</TextLink>

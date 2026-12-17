@@ -1,5 +1,5 @@
 import type { Db } from "@/lib/domain/db";
-import { latestAuthorization, latestReceipt } from "@/lib/export/submission";
+import { latestAuthorization, latestReceipt, packageFiles } from "@/lib/export/submission";
 import { linesStopping, rfpOpenWork } from "@/lib/rfp/open-work-lines";
 
 /** One thing that stops the send: what is wrong, in one line, and where a person fixes it. */
@@ -19,5 +19,5 @@ export function sendPage(db: Db, rfp_id: string, now: Date = new Date()) {
   const { lines } = rfpOpenWork(db, rfp_id, { now });
   const stops: SendStop[] = linesStopping(lines, "send").map((l) => ({ key: l.key, problem: l.words, place: l.place }));
   // Ready to send: nothing stops it (D-481 step 5: worked out here, never on a page).
-  return { stops, ready: stops.length === 0, authorized: !!latestAuthorization(db, rfp_id), received: !!latestReceipt(db, rfp_id) };
+  return { stops, ready: stops.length === 0, exported: packageFiles(db, rfp_id).length > 0, authorized: !!latestAuthorization(db, rfp_id), received: !!latestReceipt(db, rfp_id) };
 }
