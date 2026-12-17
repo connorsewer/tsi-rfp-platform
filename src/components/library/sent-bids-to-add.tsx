@@ -66,7 +66,6 @@ function Bid({ b, acts, onAdd }: { b: SentBid; acts: SentBidActs | null; onAdd: 
  * whose proposal does not belong in the Library, with Undo; the bid itself is untouched. Nothing shows at 0.
  * D-627: one line until Show, so the bids with answers to decide come first.
  * Zoom-out step 5: a Signet bid with a receipt is listed until its final is added, and adds it with the RFP fixed.
- * D-641: each bid says the day to add it by and is marked late after it, the soonest first.
  * The one dialog sits outside the list, so its result and Undo stay after the added bid leaves it.
  */
 export function SentBidsToAdd({ bids, acts, buyers }: { bids: SentBid[]; acts: SentBidActs | null; buyers: readonly string[] }) {

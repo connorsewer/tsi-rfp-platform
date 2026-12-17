@@ -1894,7 +1894,6 @@ function finalAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { rf
   // A bid sent before the Library was seeded is in it already: the same floor as Sent bids to add.
   const sent_on = receipt?.submitted_at.slice(0, 10);
   if (!sent_on || sent_on < LIBRARY_SEEDED_ON) return null;
-  // D-641: due on the add-by day Sent bids to add shows, so the two read late the same way.
   const due = addBy(sent_on);
   return {
     ...base,

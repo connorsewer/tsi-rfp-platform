@@ -16,8 +16,7 @@ import { endOfDayIn, teamZone } from "@/lib/time/zone";
 import { stepLateWords } from "@/lib/rfp/deadline-state";
 
 /**
- * D-566 PR B. The bids TSI sent since the Library was seeded that the Library does not have yet, so From RFPs can say
- * how many to add and which. Read-only.
+ * D-566 PR B. The bids TSI sent since the Library was seeded that the Library does not have yet.
  *
  * Sent: the RFP's submission is confirmed (the CRM's Submitted, Won or Lost, or the bid submitted in Signet) or a receipt
  * is recorded, on the receipt's day, else the CRM's submission date, else its due date, on or after `LIBRARY_SEEDED_ON`.
@@ -32,13 +31,9 @@ import { stepLateWords } from "@/lib/rfp/deadline-state";
 /** The day the Library was seeded from the Responsive export: bids sent before it are already in the Library. */
 export const LIBRARY_SEEDED_ON = "2026-09-23";
 
-/**
- * D-641: the team adds a sent bid's final within this many days of the send, so the drafts after it learn its words.
- * A record, never a gate (D-545): a late bid is marked late and can still be added or skipped.
- */
+/** D-641: a sent bid is added within this many days, through the end of the last day on the team's clock. A record, never a gate. */
 export const ADD_WITHIN_DAYS = 7;
 
-/** The last day to add a bid sent on `sent_on` (YYYY-MM-DD), and its moment: the end of that day on the team's clock. */
 export function addBy(sent_on: string): { day: string; due_at: string } {
   const day = new Date(Date.parse(`${sent_on.slice(0, 10)}T00:00:00Z`) + ADD_WITHIN_DAYS * DAY_MS).toISOString().slice(0, 10);
   return { day, due_at: endOfDayIn(day, teamZone()) };
@@ -58,9 +53,7 @@ export interface SentBid {
   maybe: { buyer: string; sent_on: string } | null;
   /** Its receipt is in Signet: what is missing is the final the team submitted. */
   signet: boolean;
-  /** D-641: the last day to add it (`addBy`). */
   add_by: string;
-  /** "Late 3 days" once that day has gone by, in the words Today uses for its act. */
   late: string | null;
 }
 
