@@ -46,7 +46,6 @@ describe("trust at Add (D-643)", () => {
 
     const plain = (await runAction(LIBRARY_ACTIONS.library_inbox_decide, agent, { candidate_id, as: "new" }, { db })) as { ok: boolean; id?: string };
     expect(plain.ok).toBe(true);
-    // An agent is never anyone's writer.
     expect(entry(db, plain.id!)).toMatchObject({ trust_status: "imported_unreviewed", writer_id: null });
     expect(db.select().from(verification_ledger).all()).toHaveLength(0);
   });
@@ -92,7 +91,6 @@ describe("trust at Add (D-643)", () => {
     const db = openDb(":memory:");
     const candidate_id = seed(db);
     const rfp_id = db.select().from(rfp_opportunities).get()!.rfp_id;
-    // A later receipt for the same bid that does not name this version leaves its day as Sep 22.
     db.insert(submission_receipts)
       .values({ rfp_id, submitted_at: "2026-10-30T12:00:00.000Z", submission_method: "portal", submitted_by: "writer.one", confirmation_type: "portal_screen", evidence_references: [], shipped_response_item_ids: [], delivery_status: "submitted" })
       .run();

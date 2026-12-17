@@ -85,7 +85,6 @@ export interface InboxMatch {
   same?: number | null;
 }
 
-/** D-643: the buyer and the day (YYYY-MM-DD) TSI sent a candidate's words; null for words never sent. */
 export type SentTo = { to: string; on: string };
 
 export interface InboxCandidate {
@@ -793,7 +792,7 @@ export function writeDecision(
  */
 export function decideCandidate(
   db: Db,
-  input: { candidate_id: string; decision: InboxDecision; actor_id: string; text?: string; title?: string; /** D-380: the act's own way in, when the Inbox decides for an act on Ask. */ via?: "app" | "ask"; /** D-643: one upload's shared batch, so one Undo takes them all. */ batch_id?: string; pressed?: boolean },
+  input: { candidate_id: string; decision: InboxDecision; actor_id: string; text?: string; title?: string; /** D-380: the act's own way in, when the Inbox decides for an act on Ask. */ via?: "app" | "ask"; batch_id?: string; pressed?: boolean },
 ): (Extract<Decided, { ok: true }> & { batch_id: string }) | { ok: false; message: string } {
   const c = libraryInbox(db, { fresh: (raw) => raw.id === input.candidate_id }).open.find((x) => x.id === input.candidate_id);
   if (!c) return { ok: false, message: "That answer was already decided, or it is no longer approved." };
