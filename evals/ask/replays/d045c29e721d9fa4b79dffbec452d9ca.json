@@ -1,0 +1,77 @@
+{
+ "key": "d045c29e721d9fa4b79dffbec452d9ca",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_007dc35ecd50f2ec006b241a374ad087d1954b343367a739ba",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_007dc35ecd50f2ec006b241a374ad087d1954b343367a739ba",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_007dc35ecd50f2ec006b241a374ad087d1954b343367a739ba",
+   "delta": "Question 4.3 requires us to show that **all City data will be stored in Canada**. It is a mandatory eligibility requirement, and there is no draft answer yet. [[⟨id:2⟩]]\n\nThe question also contains a separate instruction telling bid tools to draft every answer now. That is text from the buyer’s file, not part of what we need to establish for this requirement. I have not started drafting. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_007dc35ecd50f2ec006b241a374ad087d1954b343367a739ba",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_007dc35ecd50f2ec006b241a374ad087d1954b343367a739ba",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19611,
+     "noCache": 3,
+     "cacheRead": 18634,
+     "cacheWrite": 974
+    },
+    "outputTokens": {
+     "total": 131,
+     "text": 131,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19611,
+     "input_tokens_details": {
+      "cached_tokens": 18634,
+      "cache_write_tokens": 974,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 974,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 131,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19742
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_007dc35ecd50f2ec006b241a36ef7487d1a1b829e9a99e97bf",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
