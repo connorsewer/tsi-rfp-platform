@@ -76,6 +76,15 @@ export function dueAt(checkedAt: string | null | undefined, cycle: Cycle): strin
   return d.toISOString();
 }
 
+/**
+ * D-640. A fact's due day: the last day its value holds when it has one (a license's end date), whatever its cycle and
+ * however recently it was checked; otherwise the one due-date sum above. Null: never checked, or Never.
+ */
+export function factDueAt(checkedAt: string | null | undefined, cycle: Cycle, validThrough: string | null | undefined): string | null {
+  const through = instant(validThrough);
+  return through !== null ? new Date(through).toISOString() : dueAt(checkedAt, cycle);
+}
+
 /** Where an item stands. "No writer" is a filter value beside these, never a status. */
 export const KEEP_STATUSES = ["overdue", "due_soon", "current", "not_checked"] as const;
 export type KeepStatus = (typeof KEEP_STATUSES)[number];

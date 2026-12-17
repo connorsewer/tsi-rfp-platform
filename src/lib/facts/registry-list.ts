@@ -2,6 +2,7 @@ import type { FactUse, Proof, RegistryViewRow } from "@/lib/governance/registry"
 import type { CertificationShown, CompanyCertificationShown } from "./certification-text";
 import type { FactLinkCount } from "@/lib/library/fact-links";
 import { NEEDS_SOURCE } from "./source";
+import { noNextCheck } from "./next-check";
 import type { Stewardship } from "./stewardship";
 import { cycleDays, cycleValue } from "./terms";
 
@@ -72,7 +73,7 @@ export function sortFacts<R extends RegistryRow>(rows: R[], sort: FactSort | nul
     if (r.superseded_by) return [2, 0];
     if (sort === "owner") return r.steward.owner ? [0, r.steward.owner.name.toLowerCase()] : [1, 0];
     // D-576: a fact on Never that was checked has no next check, so it goes after every dated one.
-    if (sort === "next" && r.steward.review_every_days === null && r.steward.checked_at) return [1, 0];
+    if (sort === "next" && noNextCheck(r.steward)) return [1, 0];
     const t = time(sort === "next" ? r.steward.due_at : r.steward.checked_at);
     return t === null ? [0, -Infinity] : [0, t];
   };

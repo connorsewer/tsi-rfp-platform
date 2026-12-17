@@ -14,7 +14,7 @@ import { STATUS_WORDS } from "@/lib/governance/standards";
 import type { FactUse, ProofKind } from "@/lib/governance/registry";
 import { cycleOptions, FACT_SORT_LABELS, FACT_SORTS, filterFacts, isFactSort, NO_OWNER, ownerOptions, sortFacts, type FactSort, type RegistryRow } from "@/lib/facts/registry-list";
 import { cycleLabel, everyWords } from "@/lib/facts/terms";
-import { nextCheckWords } from "@/lib/facts/next-check";
+import { nextCheckWords, noNextCheck, VALID_THROUGH } from "@/lib/facts/next-check";
 import { NEEDS_SOURCE, NO_SOURCE } from "@/lib/facts/source";
 import { SortMenu } from "@/components/tsi/sort-menu";
 import type { KeepingPickers } from "./fact-keeping";
@@ -480,9 +480,10 @@ export function FactsRegistryView({
                       {nextColumn && (
                         <TableCell top hide="2xl" className="max-w-0">
                           {/* D-576: on Never the cycle picker alone says it, so "Never" is not said twice. */}
-                          {!(r.steward.review_every_days === null && r.steward.checked_at) && <NextCheck steward={r.steward} />}
+                          {!noNextCheck(r.steward) && <NextCheck steward={r.steward} />}
+                          {/* D-640: a valid-through day is the next check, so no cycle is offered under it; the fact's panel changes the day. */}
                           <span className="block min-w-0 text-meta text-muted-foreground">
-                            <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} />
+                            {r.steward.valid_through ? VALID_THROUGH : <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} />}
                           </span>
                         </TableCell>
                       )}
@@ -530,7 +531,7 @@ export function keepingNorms(rows: RegistryRow[]) {
   return {
     owner: drop(rows.map((r) => r.steward.owner?.person_id ?? null)),
     checked: drop(rows.map((r) => r.steward.checked_at ?? null)),
-    next: drop(rows.map((r) => `${r.steward.due_at ?? ""}|${r.steward.state === "due"}|${r.steward.review_every_days}`)),
+    next: drop(rows.map((r) => `${r.steward.due_at ?? ""}|${r.steward.state === "due"}|${r.steward.review_every_days}|${r.steward.valid_through ?? ""}`)),
   };
 }
 
@@ -549,7 +550,15 @@ export function keepingLine(rows: RegistryRow[], same: ReturnType<typeof keeping
   if (same.next) {
     const every = everyWords(first.review_every_days).toLowerCase();
     // D-576: Never reads as its own sentence, not "checked never".
-    parts.push(first.review_every_days === null && first.checked_at ? "No fact is checked again by date." : first.due_at ? `Each fact is checked ${every}, next on ${monthDayYear(first.due_at, zone)}.` : `Each fact is checked ${every}.`);
+    parts.push(
+      noNextCheck(first)
+        ? "No fact is checked again by date."
+        : first.valid_through && first.due_at
+          ? `Every fact is valid through ${monthDayYear(first.due_at, zone)}, and is checked then.`
+          : first.due_at
+            ? `Each fact is checked ${every}, next on ${monthDayYear(first.due_at, zone)}.`
+            : `Each fact is checked ${every}.`,
+    );
   }
   return parts.length ? parts.join(" ") : null;
 }

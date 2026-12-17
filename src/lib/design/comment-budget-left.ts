@@ -54,7 +54,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/tsi": 800,
   "components/ui": 199,
   "components/work": 20,
-  "components/write": 1197,
+  "components/write": 1210, // D-640: the fact panel's Valid through row and why its next check follows that day
   "config": 89,
   "instrumentation-client.ts": 2,
   "instrumentation.ts": 42,
@@ -76,7 +76,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/decide": 275,
   "lib/deps": 19,
   "lib/design": 184,
-  "lib/domain": 1157,
+  "lib/domain": 1160, // D-640: fact_stewardship.valid_through
   "lib/draft": 1154,
   "lib/email": 49,
   "lib/evals": 566,
@@ -84,7 +84,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/exhibits": 274,
   "lib/export": 2006, // D-615: notes on the new invariant; zoom-out step 5: the final the team submitted
   "lib/extract": 2841,
-  "lib/facts": 740,
+  "lib/facts": 780, // D-640: valid-through days on facts and the license facts a licensing matrix makes
   "lib/feedback": 42,
   "lib/format": 85,
   "lib/forms": 95,
@@ -95,7 +95,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/insights": 277,
   "lib/intake": 428,
   "lib/keys": 45,
-  "lib/library": 2800, // D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent); one RFP is one From RFPs row, and its bid: links resolve to it
+  "lib/library": 2810, // D-640: factDueAt, the due day of a fact with a valid-through day; D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent); one RFP is one From RFPs row, and its bid: links resolve to it
   "lib/log": 129,
   "lib/measures": 62, // zoom-out step 5: one pairing for finals
   "lib/media": 60,
