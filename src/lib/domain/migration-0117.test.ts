@@ -37,7 +37,8 @@ describe("migration 0117 (D-576)", () => {
     ins.run("f1", "p1", "p2", "p2", 90, "2026-01-01T00:00:00.000Z", "lisa.expert", "2026-01-02T00:00:00.000Z");
     ins.run("f2", null, null, null, 365, null, null, "2026-02-02T00:00:00.000Z");
     ins.run("f3", "p2", null, "p1", 730, "2025-05-05T00:00:00.000Z", "joana.writer", "2026-03-03T00:00:00.000Z");
-    const all = () => sqlite.prepare("SELECT * FROM fact_stewardship ORDER BY fact_id").all();
+    // The columns 0117 copied, so a later migration that adds one (D-640) does not read as a change.
+    const all = () => sqlite.prepare("SELECT fact_id, owner_id, backup_id, writer_id, review_every_days, confirmed_at, confirmed_by, updated_at FROM fact_stewardship ORDER BY fact_id").all();
     const before = all();
 
     migrate(db, { migrationsFolder: DIR });

@@ -31,13 +31,16 @@ const reverseFactOwner: Reverser = (db, e, by) => {
   const m = meta(e);
   const row = e.related_object_id ? db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, e.related_object_id)).get() : undefined;
   if (!row) return { ok: false, why: `${label(e)} is no longer in the registry, so there is nothing to put back.` };
-  if ((row.owner_id ?? null) !== str(m.owner_id) || (row.backup_id ?? null) !== str(m.backup_id) || row.review_every_days !== m.review_every_days)
+  // D-640: an event from before valid-through days has no such field, and leaves the day as it is.
+  const hasThrough = "valid_through" in m;
+  if ((row.owner_id ?? null) !== str(m.owner_id) || (row.backup_id ?? null) !== str(m.backup_id) || row.review_every_days !== m.review_every_days || (hasThrough && (row.valid_through ?? null) !== str(m.valid_through)))
     return { ok: false, why: `Who keeps ${label(e)} has changed since, so it stays as it is now.` };
   const back = {
     owner_id: str(m.previous_owner_id),
     backup_id: str(m.previous_backup_id),
     // D-576: a null before is Never and goes back as null; an event without the field is the default year.
     review_every_days: typeof m.previous_review_every_days === "number" || m.previous_review_every_days === null ? (m.previous_review_every_days as number | null) : DEFAULT_REVIEW_DAYS,
+    valid_through: hasThrough ? str(m.previous_valid_through) : (row.valid_through ?? null),
   };
   const madeIt = m.updated_at_before === null;
   // The row's last change goes back too while nothing else has changed it since.
@@ -59,6 +62,7 @@ const reverseFactOwner: Reverser = (db, e, by) => {
       previous_owner_id: row.owner_id ?? null,
       previous_backup_id: row.backup_id ?? null,
       previous_review_every_days: row.review_every_days,
+      previous_valid_through: row.valid_through ?? null,
       ...reverses(e, by),
     },
   });
