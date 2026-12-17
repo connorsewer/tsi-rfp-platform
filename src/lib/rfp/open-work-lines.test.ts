@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { groupedLines, lineSub, linesByView, openWorkMany, rfpOpenWork } from "./open-work-lines";
-import { ASSIGN_WRITERS_PLACE, OPEN_WORK_PLACES, placeWords, viewOf } from "./open-work-places";
+import { ASSIGN_WRITERS_PLACE, OPEN_WORK_PLACES, placeWords, viewOf, whereDone } from "./open-work-places";
 import { LITE_TABS, locateLiteTab, shownStages } from "./stages";
 import { sendRowsOpen } from "@/lib/export/submission";
 
@@ -127,7 +127,7 @@ describe("D-481 step 3: the pages that read many RFPs or count by view", () => {
   it("every line counts on one stage, where its work is done, even before it can start", () => {
     const { db, rfp_id } = seed({ drafted: false });
     const { lines } = rfpOpenWork(db, rfp_id, { now: NOW });
-    const { stages } = linesByView(lines);
+    const { stages } = linesByView(lines, true);
     const sum = (r: Record<string, number | undefined>) => Object.values(r).reduce((a: number, b) => a + (b ?? 0), 0);
     expect(sum(stages)).toBe(lines.length);
     // The no-writer line is on Plan; Final QA, though it usually waits, counts on Review.
@@ -157,6 +157,9 @@ describe("D-636: one count of open work", () => {
     const shown = shownStages(false).map((s) => s.key);
     expect(Object.keys(stages).filter((k) => !shown.includes(k as never))).toEqual([]);
     expect(Object.values(stages).reduce((a, b) => a + (b ?? 0), 0)).toBe(lines.length);
+    const addenda = lines.find((l) => l.check === "addenda_read")!;
+    expect(addenda.place?.href).toBe(`/rfps/${rfp_id}/package`);
+    expect(whereDone("addenda_read", null, false)).toBe("triage");
     expect(sendRowsOpen(db, rfp_id, undefined, NOW).map((r) => r.key).sort()).toEqual(lines.map((l) => l.check).filter((c, i, all) => all.indexOf(c) === i).sort());
   });
 });

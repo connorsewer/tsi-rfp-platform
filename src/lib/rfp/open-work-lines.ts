@@ -165,7 +165,7 @@ export function openLines(work: OpenWork, ctx: LineContext): OpenLine[] {
   for (const item of work.items) {
     const group: OpenWorkGroup = item.stops.includes("final_qa_start") ? "before_final_qa" : "before_send";
     const base = { kind: item.kind, check: item.check, stops: item.stops, group };
-    const place = placeOf(ctx.rfp_id, item.check, item.check === "final_qa" ? ctx.qaWords : undefined);
+    const place = placeOf(ctx.rfp_id, item.check, teamFeaturesOn(), item.check === "final_qa" ? ctx.qaWords : undefined);
     const people = item.people ? byPeople(item.people) : [];
     if (people.length) {
       for (const [person, k] of people) {
@@ -225,7 +225,7 @@ export function openLead(lines: readonly OpenLine[], next: OpenLine | null, view
 }
 
 /** How many lines are done on each stage, for the stage bar. */
-export function linesByView(lines: readonly OpenLine[], team = true) {
+export function linesByView(lines: readonly OpenLine[], team: boolean) {
   const stages: Partial<Record<StageKey, number>> = {};
   for (const l of lines) {
     const stage = whereDone(l.check, l.person, team);
