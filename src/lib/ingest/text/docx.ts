@@ -10,8 +10,16 @@ export const MAMMOTH_MAX_BYTES = 32 * 1024 * 1024;
 /** Neil's largest export file has about 14,000 blocks; three million tiny ones held a gigabyte (D-054). */
 const MAX_BLOCKS = 200_000;
 
+/** D-638: a table's cells, each paragraph and list item a line; `text` keeps the RFP reader's one-line rows. */
+export interface DocxTable {
+  header: boolean;
+  rows: string[][];
+}
+
+export type DocxChunk = ExtractedChunk & { table?: DocxTable };
+
 export interface DocxExtractionResult {
-  chunks: ExtractedChunk[];
+  chunks: DocxChunk[];
   /** "raw_xml_fallback" when mammoth couldn't convert the file (e.g. it OOM'd on a huge doc). */
   method: "mammoth" | "raw_xml_fallback";
 }
@@ -21,7 +29,8 @@ export interface DocxExtractionResult {
  * parsing `word/document.xml` straight out of the zip (* see docs/recon/library-structure-2026-09-22.md "Method" note: mammoth OOM'd
  * in-process on a 524k-word docx on this machine).
  */
-export async function extractDocxText(filePath: string): Promise<DocxExtractionResult> {
+/** `cells` (the Library's documents, D-638) adds each table's cells; other readers keep only `text`. */
+export async function extractDocxText(filePath: string, opts: { cells?: boolean } = {}): Promise<DocxExtractionResult> {
   const buf = fs.readFileSync(filePath);
   const sizes = checkZip(buf, DOCX_LIMITS, "This Word file");
   if ((sizes.get("word/document.xml") ?? 0) > MAMMOTH_MAX_BYTES) {
@@ -30,7 +39,7 @@ export async function extractDocxText(filePath: string): Promise<DocxExtractionR
     return { chunks: extractFromDocumentXml(xml), method: "raw_xml_fallback" };
   }
   try {
-    const chunks = await extractWithMammoth(filePath);
+    const chunks = await extractWithMammoth(filePath, opts.cells ?? false);
     return { chunks, method: "mammoth" };
   } catch (err) {
     log.warn("ingest", "mammoth failed, reading word/document.xml instead", { file: filePath, err });
@@ -40,7 +49,7 @@ export async function extractDocxText(filePath: string): Promise<DocxExtractionR
   }
 }
 
-async function extractWithMammoth(filePath: string): Promise<ExtractedChunk[]> {
+async function extractWithMammoth(filePath: string, cells: boolean): Promise<DocxChunk[]> {
   // Strip active content (05_AI/04 control 5): never fetch external files, never
   // embed image bytes — we only need text.
   const result = await mammoth.convertToHtml(
@@ -48,14 +57,14 @@ async function extractWithMammoth(filePath: string): Promise<ExtractedChunk[]> {
     { externalFileAccess: false, convertImage: mammoth.images.imgElement(() => Promise.resolve({ src: "" })) },
   );
   const blocks = topLevelBlocks(result.value, /^(p|h[1-6]|ul|ol|table)$/);
-  const chunks: ExtractedChunk[] = [];
+  const chunks: DocxChunk[] = [];
   let paragraphN = 0;
   let tableN = 0;
   for (const block of blocks) {
     if (block.tag === "table") {
       tableN++;
       const text = htmlTableToText(block.inner);
-      if (text) chunks.push({ ordinal: chunks.length, locator_type: "table", locator_value: `table ${tableN}`, text, char_count: text.length });
+      if (text) chunks.push({ ordinal: chunks.length, locator_type: "table", locator_value: `table ${tableN}`, text, char_count: text.length, ...(cells ? { table: htmlTableCells(block.inner) } : {}) });
     } else {
       paragraphN++;
       const text = (block.tag === "ul" || block.tag === "ol" ? listHtmlToText(block.inner) : stripHtml(block.inner)).trim();
@@ -106,7 +115,7 @@ export function topLevelBlocks(html: string, tagPattern: RegExp): { tag: string;
  * Functional capabilities mapped to ...") and extraction has to guess where each one ends, so
  * it splits, merges and rewords them. `listHtml` is the whole list element.
  */
-export function listHtmlToText(listHtml: string, depth = 0): string {
+export function listHtmlToText(listHtml: string, depth = 0, bullet = "-"): string {
   const open = /^<(ul|ol)\b[^>]*>/i.exec(listHtml);
   const ordered = open?.[1].toLowerCase() === "ol";
   const inner = listHtml.slice(open ? open[0].length : 0).replace(/<\/(ul|ol)>\s*$/i, "");
@@ -116,9 +125,9 @@ export function listHtmlToText(listHtml: string, depth = 0): string {
     const nested = topLevelBlocks(body, /^(ul|ol)$/);
     const own = nested.reduce((rest, n) => rest.replace(n.inner, " "), body);
     const text = stripHtml(own).replace(/\s+/g, " ").trim();
-    if (text) lines.push(`${"  ".repeat(depth)}${ordered ? `${i + 1}.` : "-"} ${text}`);
+    if (text) lines.push(`${"  ".repeat(depth)}${ordered ? `${i + 1}.` : bullet} ${text}`);
     for (const n of nested) {
-      const sub = listHtmlToText(n.inner, depth + 1);
+      const sub = listHtmlToText(n.inner, depth + 1, bullet);
       if (sub) lines.push(sub);
     }
   });
@@ -132,6 +141,50 @@ function htmlTableToText(tableHtml: string): string {
     if (cells.some((c) => c)) rows.push(cells.join(" | "));
   }
   return rows.join("\n");
+}
+
+const CELL_BULLET = "•";
+
+const innerOf = (el: string) => el.replace(/^<[^>]+>/, "").replace(/<\/[^>]+>\s*$/, "");
+
+function cellLines(cellHtml: string): string {
+  const blocks = topLevelBlocks(cellHtml, /^(p|h[1-6]|ul|ol|table)$/);
+  if (!blocks.length) return stripHtml(cellHtml).replace(/\s+/g, " ").trim();
+  return blocks
+    .map((b) => (b.tag === "ul" || b.tag === "ol" ? listHtmlToText(b.inner, 0, CELL_BULLET) : b.tag === "table" ? htmlTableToText(b.inner) : stripHtml(b.inner).replace(/\s+/g, " ").trim()))
+    .filter(Boolean)
+    .join("\n");
+}
+
+const spanOf = (openTag: string, attr: string) => Math.max(1, Number(new RegExp(`\\b${attr}="(\\d+)"`, "i").exec(openTag)?.[1] ?? 1) || 1);
+
+/** A merged cell's words sit in its first place, the places it covers (across and down) empty, so columns line up. */
+function htmlTableCells(tableHtml: string): DocxTable {
+  const rows: string[][] = [];
+  const covered: number[] = [];
+  let header = false;
+  for (const tr of topLevelBlocks(innerOf(tableHtml), /^tr$/)) {
+    const row: string[] = [];
+    let c = 0;
+    const tags = topLevelBlocks(innerOf(tr.inner), /^t[dh]$/);
+    for (const cell of tags) {
+      while (covered[c] > 0) c++;
+      const open = /^<[^>]+>/.exec(cell.inner)?.[0] ?? "";
+      const across = spanOf(open, "colspan");
+      const down = spanOf(open, "rowspan");
+      for (let k = 0; k < across; k++) {
+        row[c + k] = k ? "" : cellLines(innerOf(cell.inner));
+        covered[c + k] = down;
+      }
+      c += across;
+    }
+    for (let k = 0; k < covered.length; k++) if (covered[k] > 0) covered[k]--;
+    const cells = Array.from({ length: Math.max(row.length, covered.length) }, (_, k) => row[k] ?? "");
+    if (!cells.some((x) => x)) continue;
+    if (!rows.length) header = (tags.length > 0 && tags.every((t) => t.tag === "th")) || cells.length > 2;
+    rows.push(cells);
+  }
+  return { header, rows };
 }
 
 const HTML_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
