@@ -196,7 +196,8 @@ export function openLines(work: OpenWork, ctx: LineContext): OpenLine[] {
 
 /** A line's second sentence on the Overview's lead and on Today: when it is usually done, never that a step refuses (Connor, 18 Nov). */
 export function lineSub(line: Pick<OpenLine, "group">): string {
-  return line.group === "before_final_qa" ? "Usually done before final QA starts." : "Usually done before the send.";
+  if (line.group !== "before_final_qa") return "Usually done before the send.";
+  return teamFeaturesOn() ? "Usually done before final QA starts." : "Usually done before the draft is done.";
 }
 
 /** The lines that stop a step. */
@@ -244,7 +245,8 @@ export const listsOpenWork = (lifecycle_state: string | null | undefined) => !!l
 
 /** The lines grouped for a list, empty groups left out. */
 export function groupedLines(lines: readonly OpenLine[]) {
-  return OPEN_WORK_GROUPS.map((g) => ({ ...g, lines: lines.filter((l) => l.group === g.key) })).filter((g) => g.lines.length > 0);
+  const words = (g: (typeof OPEN_WORK_GROUPS)[number]) => (g.key === "before_final_qa" && !teamFeaturesOn() ? "Before the draft is done" : g.words);
+  return OPEN_WORK_GROUPS.map((g) => ({ ...g, words: words(g), lines: lines.filter((l) => l.group === g.key) })).filter((g) => g.lines.length > 0);
 }
 
 /** People by person id and departments by `dept:<id>`, the names a line uses. */

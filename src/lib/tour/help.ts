@@ -232,7 +232,7 @@ const TEAM_OFF_GROUP_OF: Readonly<Record<string, string>> = { "separate-files": 
 const TEAM_TOPICS: ReadonlySet<string> = new Set([
   "advance", "pursue", "go-no-go", "buyer-qa", "expert", "review-link", "expert-questions", "final-qa", "expert-remind", "expert-link", "expert-page",
   "expert-copy", "send-section", "confirm-section", "row-expert", "send-gates", "department-send", "department-page", "expert-link-copy",
-  "insights", "insights-export", "insights-filter",
+  "insights", "insights-export", "insights-filter", "send-form", "gate-pass", "departments",
 ]);
 
 export function helpTopics(team: boolean): HelpTopic[] {

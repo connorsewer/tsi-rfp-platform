@@ -28,6 +28,9 @@ describe("how do I", () => {
     expect(off.flatMap((t) => t.ways.filter((w) => hidden(w.start)).map(() => t.id))).toEqual([]);
     expect(off.map((t) => t.id)).not.toContain("expert");
     expect(off.map((t) => t.id)).toContain("close-rfp");
+    // Design MUST: expert work leaves with the team; the outcome stays, on the Checklist, which shows.
+    for (const id of ["send-form", "gate-pass", "departments"]) expect(off.map((t) => t.id)).not.toContain(id);
+    expect(off.find((t) => t.id === "outcome")!.ways.map((w) => w.start)).toEqual(["/rfps/[rfp_id]/submission"]);
     expect(helpGroups(off, false).map((g) => g.name)).toEqual(["Every day", "An RFP", "Who works on it", "Triage", "Plan", "Draft", "Submit", "CRM", "Library", "People", "Settings"]);
     expect(matchHelp("how do I ask an expert", 3, true, off).map((t) => t.id)).not.toContain("expert");
     expect(helpTopics(true)).toBe(HELP_TOPICS);

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { groupedLines, linesByView, openWorkMany, rfpOpenWork } from "./open-work-lines";
+import { groupedLines, lineSub, linesByView, openWorkMany, rfpOpenWork } from "./open-work-lines";
 import { ASSIGN_WRITERS_PLACE, OPEN_WORK_PLACES, placeWords, viewOf } from "./open-work-places";
 import { LITE_TABS, locateLiteTab } from "./stages";
 
@@ -133,6 +133,17 @@ describe("D-481 step 3: the pages that read many RFPs or count by view", () => {
     expect(stages.plan).toBe(1);
     expect(lines.find((l) => l.check === "final_qa")!.can).toBe(false);
     expect(stages.review).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("D-636: open work names no hidden stage with the switch off", () => {
+  it("the final QA group and its line say the draft instead", () => {
+    vi.stubEnv("TEAM_FEATURES", "off");
+    const { db, rfp_id } = seed({ drafted: false });
+    const { lines } = rfpOpenWork(db, rfp_id, { now: NOW });
+    const words = [...groupedLines(lines).map((g) => g.words), ...lines.map(lineSub)];
+    expect(words.filter((w) => /final QA/i.test(w))).toEqual([]);
+    expect(groupedLines(lines).map((g) => g.words)).toContain("Before the draft is done");
   });
 });
 
