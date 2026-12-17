@@ -200,6 +200,10 @@ _Avoid_: usage count (for the Responsive figure alone), used in this tool
 **Fact**:
 One checked statement about TSI in the facts registry, such as a headcount. Answers cite facts. A librarian approves them.
 
+**Fact section**:
+A heading on Library › Facts that the team makes, such as Headcount, with the facts put under it. A fact is in one section or none (Other facts). Certifications keep their own group. A section named for a company (TSI Canada) is only a heading; it does not change that company's value for a fact.
+_Avoid_: group, category, section (alone, outside Facts: a section is a Document heading)
+
 **Scoped fact value**:
 A fact's value kept for one RFP or one line of business, which outranks the registry's value there and nowhere else. An RFP's value outranks its line of business's.
 

@@ -1,6 +1,6 @@
 {
- "acts": 337,
- "ran": 97,
+ "acts": 343,
+ "ran": 98,
  "refusal_only": {
   "addendum_answer_drop": "domain",
   "addendum_answer_record": "domain",
@@ -98,6 +98,11 @@
   "fact_propose": "domain",
   "fact_request_decide": "domain",
   "fact_request_undo": "schema",
+  "fact_section_place": "domain",
+  "fact_section_remove": "domain",
+  "fact_section_rename": "domain",
+  "fact_section_reorder": "domain",
+  "fact_section_undo": "domain",
   "fact_set_details": "domain",
   "fact_set_owner": "domain",
   "fact_value_remove": "schema",
@@ -3904,6 +3909,135 @@
     "code": "invalid_input",
     "error": "Nothing was answered, so there is nothing to undo.",
     "message": "Nothing was answered, so there is nothing to undo."
+   },
+   "events": [],
+   "rows": {}
+  },
+  "fact_section_add": {
+   "rfp": "DRAFT",
+   "input": {
+    "name": "Snapshot words."
+   },
+   "preview": {
+    "says": "Add the section Snapshot words. on Facts",
+    "shows": {
+     "name": "Snapshot words."
+    },
+    "versions": {
+     "fact_sections": "<stamp>"
+    }
+   },
+   "result": {
+    "ok": true,
+    "message": "Section “Snapshot words.” added.",
+    "section_id": "<id 1>",
+    "batch": "snapshot"
+   },
+   "events": [
+    {
+     "event_type": "fact.section_added",
+     "previous_state": null,
+     "new_state": null,
+     "actor_type": "user",
+     "actor_id": "sadie.adams",
+     "rfp_id": null,
+     "reason": null,
+     "related_object_type": "fact_section",
+     "related_object_id": "<id 1>",
+     "metadata": "{\"section_id\":\"<id 1>\",\"name\":\"Snapshot words.\",\"position\":1,\"via\":\"button\"}"
+    }
+   ],
+   "rows": {
+    "fact_sections": 1,
+    "workflow_events": 1
+   }
+  },
+  "fact_section_place": {
+   "rfp": "TRIAGE",
+   "input": {
+    "fact_ids": [
+     "demo-d3-certifications"
+    ],
+    "section": "Snapshot words."
+   },
+   "preview": {
+    "ok": false,
+    "code": "invalid_input",
+    "error": "There is no section named “Snapshot words.”.",
+    "message": "There is no section named “Snapshot words.”."
+   },
+   "result": {
+    "ok": false,
+    "message": "There is no section named “Snapshot words.”."
+   },
+   "events": [],
+   "rows": {}
+  },
+  "fact_section_remove": {
+   "rfp": "TRIAGE",
+   "input": {
+    "section": "Snapshot words."
+   },
+   "preview": {
+    "ok": false,
+    "code": "invalid_input",
+    "error": "There is no section named “Snapshot words.”.",
+    "message": "There is no section named “Snapshot words.”."
+   },
+   "result": {
+    "ok": false,
+    "message": "There is no section named “Snapshot words.”."
+   },
+   "events": [],
+   "rows": {}
+  },
+  "fact_section_rename": {
+   "rfp": "TRIAGE",
+   "input": {
+    "section": "Snapshot words.",
+    "name": "Snapshot words."
+   },
+   "preview": {
+    "ok": false,
+    "code": "invalid_input",
+    "error": "There is no section named “Snapshot words.”.",
+    "message": "There is no section named “Snapshot words.”."
+   },
+   "result": {
+    "ok": false,
+    "message": "There is no section named “Snapshot words.”."
+   },
+   "events": [],
+   "rows": {}
+  },
+  "fact_section_reorder": {
+   "rfp": "TRIAGE",
+   "input": {
+    "section": "Snapshot words.",
+    "position": 1
+   },
+   "preview": {
+    "ok": false,
+    "code": "invalid_input",
+    "error": "There is no section named “Snapshot words.”.",
+    "message": "There is no section named “Snapshot words.”."
+   },
+   "result": {
+    "ok": false,
+    "message": "There is no section named “Snapshot words.”."
+   },
+   "events": [],
+   "rows": {}
+  },
+  "fact_section_undo": {
+   "rfp": "TRIAGE",
+   "input": {
+    "batch": "Snapshot words."
+   },
+   "preview": null,
+   "result": {
+    "ok": false,
+    "message": "There is nothing to undo."
    },
    "events": [],
    "rows": {}

@@ -1293,6 +1293,31 @@ export const fact_certifications = sqliteTable(
 );
 
 /**
+ * D-637. A heading on Library › Facts the team makes ("Headcount", "DebtNext"), in its order. Kept apart from
+ * `facts_registry` like `fact_stewardship`, so the KB import cannot wipe it; who made or changed it is on the record.
+ */
+export const fact_sections = sqliteTable(
+  "fact_sections",
+  {
+    section_id: uuid().primaryKey(),
+    name: text().notNull(),
+    /** 1 is first, under Certifications. */
+    position: integer().notNull(),
+    created_at: now().notNull(),
+  },
+  (t) => [uniqueIndex("fact_sections_name").on(sql`${t.name} COLLATE NOCASE`)],
+);
+
+/** D-637. The section a fact sits in: at most one (the key), and a fact in none reads under Other facts. */
+export const fact_section_facts = sqliteTable("fact_section_facts", {
+  fact_id: text().primaryKey(),
+  section_id: text()
+    .notNull()
+    .references(() => fact_sections.section_id),
+  placed_at: now().notNull(),
+});
+
+/**
  * D-085. Which registry fact a library answer states, and whether it agrees. Written by the facts
  * check from the same reads it flags with (the number check and the certification check), for the
  * answer text of `content_hash`. When a fact changes, every answer linked to it is read again

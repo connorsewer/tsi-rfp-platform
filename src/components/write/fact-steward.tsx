@@ -23,6 +23,7 @@ import { useZone } from "@/components/shell/zone";
 import { Tip } from "@/components/tsi/tip";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { CheckedPick } from "@/components/write/fact-keeping";
+import { FactSectionPick } from "@/components/write/fact-section-tools";
 
 type Result = { ok: boolean; message: string; admin?: true };
 
@@ -108,6 +109,15 @@ export function FactSteward({ data }: { data: FactEvidence }) {
         <OwnerForm data={data} pending={pending} onCancel={() => setEditing(null)} onSave={(v) => run(() => setFactOwnerAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))} />
       ) : (
         <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-table">
+          {/* D-637: the section it sits in on Library › Facts, shown once the team has made one. */}
+          {data.section && data.section.names.length > 0 && (
+            <>
+              <dt className="text-muted-foreground">Section</dt>
+              <dd className="min-w-0">
+                {data.can_edit === false ? data.section.current ?? "Other facts" : <FactSectionPick fact_id={fact.fact_id} label={fact.label} current={data.section.current} names={data.section.names} after={clearEvidenceCache} />}
+              </dd>
+            </>
+          )}
           <dt className="text-muted-foreground">Writer</dt>
           <dd className="min-w-0">
             <WriterPick data={data} pending={pending} onPick={(writer_id) => run(() => setFactWriterAct(fact.fact_id, writer_id))} />
