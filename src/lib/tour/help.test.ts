@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { asksHow, HELP_TOPICS, matchHelp } from "./help";
+import { teamPageInstead } from "@/lib/shell/team-features";
+import { asksHow, HELP_TOPICS, helpGroups, helpTopics, matchHelp } from "./help";
 import { answerHow } from "./help-answer";
 
 describe("how do I", () => {
@@ -19,6 +20,17 @@ describe("how do I", () => {
   it("keeps every answer short and every topic distinct", () => {
     expect(new Set(HELP_TOPICS.map((t) => t.id)).size).toBe(HELP_TOPICS.length);
     for (const t of HELP_TOPICS) expect(t.a.length, t.id).toBeLessThanOrEqual(240);
+  });
+
+  it("D-636: with the team features hidden, no topic teaches a hidden page and no way starts on one", () => {
+    const off = helpTopics(false);
+    const hidden = (start: string) => teamPageInstead(start.replace("[rfp_id]", "r1"), false) !== null;
+    expect(off.flatMap((t) => t.ways.filter((w) => hidden(w.start)).map(() => t.id))).toEqual([]);
+    expect(off.map((t) => t.id)).not.toContain("expert");
+    expect(off.map((t) => t.id)).toContain("close-rfp");
+    expect(helpGroups(off, false).map((g) => g.name)).toEqual(["Every day", "An RFP", "Who works on it", "Triage", "Plan", "Draft", "Submit", "CRM", "Library", "People", "Settings"]);
+    expect(matchHelp("how do I ask an expert", 3, true, off).map((t) => t.id)).not.toContain("expert");
+    expect(helpTopics(true)).toBe(HELP_TOPICS);
   });
 
   it("drops a topic the model made up, and says so when the help can't answer", async () => {

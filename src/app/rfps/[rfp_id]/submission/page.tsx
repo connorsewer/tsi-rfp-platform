@@ -1,4 +1,5 @@
 import { readinessLead, stillOpen } from "@/lib/rfp/open-work-cards";
+import { shownNow } from "@/lib/shell/team-features-on";
 import { mayEdit } from "@/lib/auth/may";
 import { Check, Circle, Minus } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -129,8 +130,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const methodWords = valueOf(fieldRow(db, rfp_id, "submission_method"));
   const suggestedMethod = rfp.submission_method[0] ?? submissionMethodsIn(methodWords)[0];
 
-  const finalQaHref = `/rfps/${rfp_id}/review/final-qa`;
-  const debriefHref = `/rfps/${rfp_id}/submission/debrief`;
+  const finalQaHref = shownNow(`/rfps/${rfp_id}/review/final-qa`);
+  const debriefHref = shownNow(`/rfps/${rfp_id}/submission/debrief`);
   const ev = (type: E.WorkflowEventType) => {
     const e = lastEvent(db, rfp_id, type);
     return e ? `event:${e.sequence}` : undefined;
@@ -139,7 +140,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const packageList = contents.map((c) => ({ name: c.name, exportedAt: c.exported_at ? formatDateTime(c.exported_at) : null }));
 
   // While "Did this go out?" leads the page, the rail adds no link: the card is the next act. "See what blocks it" is the blocker count's own link.
-  const next: { label: string; href: string } | null = overdue || !page.next || page.next === "clear_blocking"
+  const nextAct: { label: string; href: string | null } | null = overdue || !page.next || page.next === "clear_blocking"
     ? null
     : {
         start_final_qa: { label: "Start final QA", href: finalQaHref },
@@ -149,6 +150,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         add_final: { label: "Add the final you submitted", href: "#s-final" },
         record_outcome: { label: "Record outcome", href: debriefHref },
       }[page.next];
+  const next = nextAct?.href ? { label: nextAct.label, href: nextAct.href } : null;
 
   // Rule 7: a met row is folded into the count; an open row says its own state only when it is not a blocker.
   const open = (item: (typeof checklist)[number]) => !item.ok || !!item.vacuous;
@@ -223,7 +225,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               )}
             </span>
           )}
-          {!record && item.key === "final_qa" && !item.ok && (
+          {!record && item.key === "final_qa" && !item.ok && finalQaHref && (
             <span className="mt-1 block">
               <TextLink href={finalQaHref}>Review › Final QA</TextLink>
             </span>
@@ -449,12 +451,13 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           )}
         </Section>
 
-        {receipt && (
+        {receipt && debriefHref && (
           <Quiet>
             {outcome ? `Outcome: ${label(outcome.final_outcome).toLowerCase()}. ` : ""}The outcome is recorded on <TextLink inline href={debriefHref}>Debrief</TextLink>
             {outcome ? ", with the CRM's final status beside it." : "."}
           </Quiet>
         )}
+        {receipt && !debriefHref && outcome && <Quiet>Outcome: {label(outcome.final_outcome).toLowerCase()}.</Quiet>}
         </Rest>
         </div>
       </StageColumns>

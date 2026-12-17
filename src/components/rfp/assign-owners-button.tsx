@@ -4,6 +4,7 @@ import { useState } from "react";
 import { count } from "@/lib/format/count";
 import type { ActResult } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { OwnerSheet, type OwnerPerson } from "@/components/write/owner-sheet";
 
 /**
@@ -23,11 +24,13 @@ export function AssignOwnersButton(props: {
 }) {
   const [open, setOpen] = useState(false);
   const { primary: _primary, ...rest } = props;
+  // D-636: with the team features hidden, questions with no writer are not a call to assign someone; the act stays.
+  const nag = useTeamFeatures() && props.unassigned > 0;
   return (
     <>
-      <Button variant={props.unassigned && props.primary !== false ? "default" : "outline"} onClick={() => setOpen(true)}>
+      <Button variant={nag && props.primary !== false ? "default" : "outline"} onClick={() => setOpen(true)}>
         {/* D-302: the same words as Today's act while questions have no writer. */}
-        {props.unassigned ? `Assign a writer to ${count(props.unassigned, "question")}` : "Assign questions"}
+        {nag ? `Assign a writer to ${count(props.unassigned, "question")}` : "Assign questions"}
       </Button>
       <OwnerSheet {...rest} open={open} onOpenChange={setOpen} />
     </>

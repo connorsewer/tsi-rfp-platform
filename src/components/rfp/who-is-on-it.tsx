@@ -4,6 +4,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { PersonLoad } from "@/lib/rfp/assignments";
 import { Tip } from "@/components/tsi/tip";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 
 /**
  * Nikki's assignment stage in one place: the deal owner, lead and writer, then
@@ -35,6 +36,8 @@ export function WhoIsOnIt({
   /** A viewer, or anyone on a closed RFP, reads who is on it. */
   canChange?: boolean;
 }) {
+  // D-636: expert questions are hidden with the team features (D-619), so their column is too.
+  const experts = teamFeaturesOn();
   const name = (id: string | null) => (id ? (names.get(id) ?? id) : null);
   const confirming = load.people.some((p) => p.confirms > 0);
   const set = !!(ownerId || leadId || writerIds.length);
@@ -114,7 +117,7 @@ export function WhoIsOnIt({
                 </TableHead>
               )}
               {/* At a phone's meta size (14) the name runs past its column, so it wraps there. */}
-              <TableHead className="max-sm:whitespace-normal">Expert questions waiting</TableHead>
+              {experts && <TableHead className="max-sm:whitespace-normal">Expert questions waiting</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -132,6 +135,7 @@ export function WhoIsOnIt({
                     {p.confirms ? <TextLink href={`/rfps/${rfpId}/requirements?kind=instruction`}>{p.confirms}</TextLink> : <span className="text-muted-foreground">0</span>}
                   </TableCell>
                 )}
+                {experts && (
                 <TableCell>
                     {p.asked ? (
                       <TextLink href={`/rfps/${rfpId}/review`}>
@@ -142,6 +146,7 @@ export function WhoIsOnIt({
                       <span className="text-muted-foreground">None</span>
                     )}
                 </TableCell>
+                )}
               </TableRow>
             ))}
             {/* D-480: questions nobody owns have their own row, so Done adds up to the RFP's count. */}
@@ -154,7 +159,7 @@ export function WhoIsOnIt({
                 <TableCell numeric>{load.unowned.questions}</TableCell>
                 <TableCell hide="xl">{`${load.unowned.done} of ${load.unowned.questions}`}</TableCell>
                 {confirming && <TableCell numeric />}
-                <TableCell />
+                {experts && <TableCell />}
               </TableRow>
             )}
           </TableBody>

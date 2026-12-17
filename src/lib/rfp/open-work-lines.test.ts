@@ -79,6 +79,17 @@ describe("D-481 step 3: open work's lines", () => {
     expect(lines.find((l) => l.check === "open_gates")?.place?.words).toBe("Go to Requirements");
   });
 
+  it("with the team features hidden, work nobody holds says what is open and goes where it is done, never 'Assign someone'", () => {
+    vi.stubEnv("TEAM_FEATURES", "off");
+    const { db, rfp_id } = seed();
+    const { lines } = rfpOpenWork(db, rfp_id, { now: NOW });
+    const nobody = lines.find((l) => l.key === "questions_approved:nobody");
+    expect(nobody?.words).toBe("3 questions are not approved yet.");
+    expect(nobody?.place).toEqual({ href: `/rfps/${rfp_id}/review/approve`, words: "Go to Draft" });
+    expect(lines.filter((l) => l.words.startsWith("Assign someone"))).toEqual([]);
+    expect(lines.find((l) => l.key === "questions_approved:nobody")?.count).toBe(3);
+  });
+
   it("groups the lines as the drawer and the Overview show them", () => {
     const { db, rfp_id } = seed();
     const groups = groupedLines(rfpOpenWork(db, rfp_id, { now: NOW }).lines);

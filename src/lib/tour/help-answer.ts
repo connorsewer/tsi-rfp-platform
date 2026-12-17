@@ -1,6 +1,7 @@
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { helpAnswererTask } from "@/lib/ai-gateway/tasks/help-answerer";
-import { HELP_TOPICS, type HelpTopic } from "./help";
+import { HELP_TOPICS, helpTopics, type HelpTopic } from "./help";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { TOUR_CHAPTERS } from "./steps";
 
 export interface HowAnswer {
@@ -23,6 +24,7 @@ export async function answerHow(gateway: Pick<AiGateway, "generate">, question: 
     { rfp_id: null, correlation_id },
   );
   if (run.output.status !== "ok" || !run.output.result) return { answer: "The app's help does not cover that yet. Press ? for the keys on this page, or ask your team lead.", topic: null };
-  const topic = HELP_TOPICS.find((t) => t.id === run.output.result!.topic_id) ?? null;
+  // D-636: the model reads every topic (its stored replays stay valid); a topic hidden with the team features is not offered as the way.
+  const topic = helpTopics(teamFeaturesOn()).find((t) => t.id === run.output.result!.topic_id) ?? null;
   return { answer: run.output.result.answer.trim(), topic: topic && { id: topic.id, q: topic.q, href: topic.href } };
 }

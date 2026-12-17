@@ -60,6 +60,7 @@ import { PrintLine, PrintMark } from "./heading-print";
 import { AnswerOnlyMark, QuestionPrintLine } from "./question-print";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { SendGatesToExperts, type AskableGate, type DepartmentSendAct, type GateAskAct } from "./gate-ask";
 import { gateGroup, gateGroupWords, groupWordsFrom, suggestedGroup } from "@/lib/extract/expert-groups";
 import { GatesFor } from "./gates-for";
@@ -161,6 +162,9 @@ export interface EditActs {
   printHeading?: Act;
   printQuestion?: Act;
 }
+/** D-636: Plan's views that are team work (who each row goes to, questions with no writer), left out while the team features are hidden. */
+const TEAM_PLAN_VIEWS: ReadonlySet<PlanView> = new Set(["expert", "no_writer"]);
+
 const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] as const;
 
 /**
@@ -578,6 +582,7 @@ export function RequirementsView({
   const writers = useSteady(sentWriters ?? sentPeople);
   const departments = useSteady(sentDepartments);
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
+  const team = useTeamFeatures();
   const findRef = useRef<HTMLInputElement>(null);
   const [cursor, setCursor] = useState<string | null>(p.req);
   // Rows picked for "Mark as". Only a writer sees the boxes.
@@ -799,7 +804,7 @@ export function RequirementsView({
   const planNow = p.filter === "all" ? (planViewOf(facets, p.group) ?? "document") : null;
   const showValue: ShowValue = planNow ?? (p.filter as Exclude<(typeof VIEWS)[number], "all">);
   const showOptions = [
-    ...PLAN_VIEWS.filter((v) => v === "document" || v === planNow || (v === "expert" ? expertFacet.length > 0 : planCount[v] > 0)).map((v) => ({ value: v as ShowValue, label: PLAN_VIEW_WORDS[v], count: v === "unsure" || v === "no_writer" ? planCount[v] : undefined })),
+    ...PLAN_VIEWS.filter((v) => v === "document" || v === planNow || ((team || !TEAM_PLAN_VIEWS.has(v)) && (v === "expert" ? expertFacet.length > 0 : planCount[v] > 0))).map((v) => ({ value: v as ShowValue, label: PLAN_VIEW_WORDS[v], count: v === "unsure" || v === "no_writer" ? planCount[v] : undefined })),
     ...VIEWS.filter((v) => v !== "all" && (counts[v] > 0 || v === p.filter)).map((v) => ({ value: v as ShowValue, label: VIEW_WORDS[v], count: counts[v] })),
   ];
   // The views' row scrolls sideways when narrow: the view chosen scrolls into view, and an edge that hides views fades (Design, 14 Nov).
@@ -957,7 +962,7 @@ export function RequirementsView({
                     {/* D-297: whose gate a row is. Picking one puts the view back on All, so the two never contradict. */}
                     <FacetMenu name="Gate" value={p.gate} options={GATE_FILTERS} labelFor={(v) => GATE_FILTER_WORDS[v as GateFilter]} count={(v) => originCounts[v as GateFilter]} onChange={(v) => void setP({ gate: v as GateFilter | null, filter: v ? null : p.filter })} />
                     <FacetMenu name="Requirement level" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
-                    {expertFacet.length > 0 && <FacetMenu name="Expert" value={p.expert} options={expertFacet.map(([k]) => k)} labelFor={(v) => expertFacet.find(([k]) => k === v)?.[1].label ?? "Someone else"} count={(v) => expertFacet.find(([k]) => k === v)?.[1].n ?? 0} onChange={(v) => void setP({ expert: v })} />}
+                    {team && expertFacet.length > 0 && <FacetMenu name="Expert" value={p.expert} options={expertFacet.map(([k]) => k)} labelFor={(v) => expertFacet.find(([k]) => k === v)?.[1].label ?? "Someone else"} count={(v) => expertFacet.find(([k]) => k === v)?.[1].n ?? 0} onChange={(v) => void setP({ expert: v })} />}
                     {owners.length > 0 && <FacetMenu name="Writer" value={p.owner} options={[...owners.map(([id]) => id), NO_OWNER]} labelFor={ownerName} onChange={(v) => void setP({ owner: v })} />}
                     {/* D-393: only once a person has changed some row's words. */}
                     {(changedCount > 0 || p.words) && (
@@ -1108,7 +1113,7 @@ export function RequirementsView({
               )}
               {/* D-297: the verdict drops last, so the Gate column stays beside the file too, narrower, and Answer type gives way first. */}
               {/* D-509: who each row goes to, beside its gate. */}
-              <TableHead hide="2xl" className={cn("w-[200px]", paged && "@5xl/page:hidden")}>Expert</TableHead>
+              {team && <TableHead hide="2xl" className={cn("w-[200px]", paged && "@5xl/page:hidden")}>Expert</TableHead>}
               <TableHead hide="2xl" className={cn(gateWide ? "w-[236px]" : "w-[136px]", gateWide && paged && "@5xl/page:w-[178px]")} norm={gateCount > 0 ? gateNorm : undefined}>Gate</TableHead>
               {/* D-523: the tick, at every width: a person works down the list against the RFP. */}
               {/* The last column takes the page inset's 28 px from 36rem up, as the first does, or its button clips. */}
@@ -1202,6 +1207,7 @@ interface RowActs {
  */
 const RequirementRow = memo(function RequirementRow({ row: r, above, below, active, current, picked, field, fileLabel, look, acts }: { row: RequirementView; above: RequirementView | null; below: RequirementView | null; active: boolean; current: boolean; picked: boolean; /** Rows of one form question: the field, named first. */ field: FormField | undefined; /** D-393: the file's name where the row names it, else null. */ fileLabel: string | null; look: RowLook; acts: RowActs }) {
   const { rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies, paged, people, departments, canSend } = look;
+  const team = useTeamFeatures();
   // D-584: the gate's group, or Signet's suggestion, for the Gate column.
   const groupOfRow = r.gate && r.gate.disposition !== "not_a_gate" ? gateGroupWords(r, groupWordsFrom(departments), (id) => departments.find((d) => d.id === id)?.key) : null;
   // Shift on the box, between its click and its change.
@@ -1271,7 +1277,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, above, below, acti
           <span className="hidden font-sans text-muted-foreground max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">{kindLabel(r)}</span>
         )}
         {/* D-509: on a phone the Expert column is hidden, so the row's expert reads here ("1.04 · Open gate · Joana Budish"). */}
-        {OWNABLE_KINDS.includes(r.kind) && r.expert && !look.grouped && (
+        {team && OWNABLE_KINDS.includes(r.kind) && r.expert && !look.grouped && (
           <span className="hidden font-sans max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
             <ExpertCell expert={r.expert} />
           </span>
@@ -1361,9 +1367,11 @@ const RequirementRow = memo(function RequirementRow({ row: r, above, below, acti
           )}
         </TableCell>
       )}
-      <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
-        <ExpertCell expert={OWNABLE_KINDS.includes(r.kind) && !look.grouped ? r.expert : undefined} />
-      </TableCell>
+      {team && (
+        <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
+          <ExpertCell expert={OWNABLE_KINDS.includes(r.kind) && !look.grouped ? r.expert : undefined} />
+        </TableCell>
+      )}
       <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
         <GateCell gate={r.gate} usualClass={usualGate.classification ?? undefined} quiet={openQuiet} blank={openBlank} group={groupOfRow} />
       </TableCell>
@@ -1434,6 +1442,7 @@ function Detail({
   placePicked?: number;
 }) {
   const zone = useZone();
+  const team = useTeamFeatures();
   const g = row.gate;
   // D-309: a gate recorded Not a gate is no longer one, so the detail says who took it off instead of the gate's form.
   const off = g?.disposition === "not_a_gate";
@@ -1477,6 +1486,7 @@ function Detail({
           {row.kind === "question" && <RowOwner rfpId={rfpId} row={row} people={writers} assign={edit?.owner} />}
           {/* D-509: who the row goes to. Signet's suggestion until a person chooses; it never becomes the Writer (D-302). */}
           {OWNABLE_KINDS.includes(row.kind) &&
+            team &&
             (edit?.expert ? (
               <ExpertPicker
                 key={`${row.id}:${expertValue(row.expert)}`}

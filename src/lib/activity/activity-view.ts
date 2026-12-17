@@ -4,6 +4,10 @@ import { ai_runs, workflow_events } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
 import { aiRunRows, type AiRunRow } from "./ai-run";
 import { aiWorkKey, aiWorkName, familyOf, objectHome } from "./events";
+import { shownNow } from "@/lib/shell/team-features-on";
+
+/** D-636: an event whose page is hidden with the team features opens nothing, rather than a page it does not name. */
+const shownHome = (home: { href: string; stage: string } | null) => (home && shownNow(home.href) ? home : null);
 import { shownLabel } from "./undid";
 import { peopleNames } from "@/lib/people/roster";
 import { actorKinds, KIND_TYPE, pressedProposals, whoActed } from "./actor-kind";
@@ -111,7 +115,7 @@ export function activityView(db: Db, rfp_id: string): ActivityView {
       correlation_id: e.correlation_id,
       related_object_type: e.related_object_type,
       related_object_id: e.related_object_id,
-      home: objectHome(rfp_id, e.related_object_type, e.event_type),
+      home: shownHome(objectHome(rfp_id, e.related_object_type, e.event_type)),
       run: r ? { ai_run_id: r.ai_run_id, provider: r.provider, model_id: r.model_id, tokens: r.input_tokens + r.output_tokens, cost_usd: r.cost_usd } : null,
     };
   });

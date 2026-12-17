@@ -1,4 +1,5 @@
 import { instantMs } from "@/lib/time/zone";
+import { shownNow } from "@/lib/shell/team-features-on";
 import { ClipboardList } from "lucide-react";
 import { planGoTo } from "@/lib/decide/plan-go-to";
 import Link from "@/components/ui/link";
@@ -453,7 +454,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       {milestones.length > 0 && !canConfirm && (
         <p className="text-table text-pretty text-muted-foreground">
           {/* The first tier is set here; changing one on record is Decision's (D-220) until the package goes out, so the act's route points there from here. The link alone, where it is offered (D-363). */}
-          {approved && tier && canSetTier ? (
+          {approved && tier && canSetTier && shownNow(`/rfps/${rfp_id}/decision`) ? (
             <TextLink inline href={`/rfps/${rfp_id}/decision#s-tier`}>
               Change the tier on Decision
             </TextLink>

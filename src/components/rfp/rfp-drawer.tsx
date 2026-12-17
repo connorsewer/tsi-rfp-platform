@@ -17,6 +17,7 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink } from "@/components/tsi/text-link";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 
 /** A field a person confirmed: the solid neutral chip with their name, as on Fields. */
 const CONFIRMED = encode("extracted_field", "human_confirmed");
@@ -59,6 +60,7 @@ export function RfpDrawer({
   move?: { title: string; href: string } | null;
 }) {
   const zone = useZone();
+  const team = useTeamFeatures();
   const needs = brief.confirm.length > 0 ? brief.confirm : move ? [{ title: move.title, detail: "", href: move.href }] : [];
   const [param, setParam] = useQueryState("rfp");
   const open = param === "1";
@@ -174,6 +176,7 @@ export function RfpDrawer({
             )}
           </Section>
 
+          {team && (
           <Section title="Buyer Q&A" href={`${root}/qa`} more="All questions">
             {(() => {
               const q = brief.qa;
@@ -182,6 +185,7 @@ export function RfpDrawer({
               return <p className="text-table">{parts.length ? <>{parts.join(" · ")}{due && <span className="text-muted-foreground"> · {due}</span>}</> : <span className="text-muted-foreground">None asked yet.{due && ` ${due}`}</span>}</p>;
             })()}
           </Section>
+          )}
 
           <Section title="Files" href={`${root}/package`} more={brief.attested ? "All files" : "Files and checks"}>
             {brief.files.length === 0 ? (

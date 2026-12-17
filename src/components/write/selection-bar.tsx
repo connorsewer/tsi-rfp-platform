@@ -9,6 +9,7 @@ import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
 import { AskExpertSheet, type AskPrefill } from "@/components/write/answer-acts";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { cn } from "@/lib/utils";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { askExpertLabel, citePrompt, expertPrefill, PASSAGE_ACTS, passageNote, passageOf, type PassageAct } from "@/lib/write/selection";
 import { usePlatformKeys } from "@/components/tsi/kbd-hint";
 import { Tip } from "@/components/tsi/tip";
@@ -95,6 +96,8 @@ export function SelectionBar({
   link: Act;
 }) {
   const keys = usePlatformKeys();
+  // D-636: expert work is hidden with the team features, so the bar offers no expert question.
+  const team = useTeamFeatures();
   const router = useRouter();
   const path = usePathname();
   const [picked, setPicked] = useState<Picked | null>(null);
@@ -208,6 +211,7 @@ export function SelectionBar({
                 </BarButton>
               )}
               <Sep />
+              {team && (
               <BarButton
                 title={expert?.name ? `Draft a question about these words for ${expert.name}. You read it before anything sends.` : "Draft a question about these words for an expert. You read it before anything sends."}
                 onClick={() => {
@@ -217,6 +221,7 @@ export function SelectionBar({
               >
                 {askExpertLabel(expert?.name ?? null)}
               </BarButton>
+              )}
               <BarButton
                 title="Comment on these words. The comment sits beside them in the margin until someone resolves it."
                 onClick={() => {
