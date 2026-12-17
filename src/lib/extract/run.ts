@@ -152,11 +152,7 @@ export function readNote(r: Pick<DecomposeResult, "status" | "files" | "disagree
   return notes.length ? `; ${notes.join("; ")}` : "";
 }
 
-/**
- * The job line when the read finishes. The count is the list's own (Requirements and get_rfp: no headings, no removed
- * rows). A read that finishes one a restart or a failure stopped finds that one's rows already on the list and writes
- * only the rest, so those are said apart (the 12-17 MTA read said 8157 while the list held 10798).
- */
+/** The finished read's line: the list's own count, with rows a stopped read left said apart (MTA 12-17 said 8157 of 10798). */
 export function finishedLine(r: { on_list: number; new_rows: number; gates: number; note: string; forms_failed: boolean }): string {
   const earlier = r.on_list - r.new_rows;
   const kept = earlier > 0 ? ` (${groupedNumber(r.new_rows)} new; ${groupedNumber(earlier)} kept from a read that stopped before)` : "";
