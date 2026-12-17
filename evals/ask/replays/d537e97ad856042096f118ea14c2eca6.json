@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_052f614b14284212926b8d103d37027f",
+   "id": "call_89a49d8e30ce4327829a8d0896269d33",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_052f614b14284212926b8d103d37027f",
-   "delta": "{\"words\":\"key dates questions deadline for an RFP\"}"
+   "id": "call_89a49d8e30ce4327829a8d0896269d33",
+   "delta": "{\"words\":\"key dates RFP questions deadline\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_052f614b14284212926b8d103d37027f"
+   "id": "call_89a49d8e30ce4327829a8d0896269d33"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_052f614b14284212926b8d103d37027f",
+   "toolCallId": "call_89a49d8e30ce4327829a8d0896269d33",
    "toolName": "app_help",
-   "input": "{\"words\":\"key dates questions deadline for an RFP\"}",
+   "input": "{\"words\":\"key dates RFP questions deadline\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0038b79e60ab2dec006b242418652887d1bc9b08cae06010ad"
+     "itemId": "fc_06a7926b55ebac32006b24342892e887d1a9b4926930c28390"
     }
    }
   },
@@ -44,8 +44,8 @@
      "cacheWrite": 2589
     },
     "outputTokens": {
-     "total": 25,
-     "text": 25,
+     "total": 23,
+     "text": 23,
      "reasoning": 0
     },
     "raw": {
@@ -58,16 +58,16 @@
        "ttl_12h_tokens": 0
       }
      },
-     "output_tokens": 25,
+     "output_tokens": 23,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 21736
+     "total_tokens": 21734
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0038b79e60ab2dec006b2424174f3887d185507295f0dd6fea",
+     "responseId": "resp_06a7926b55ebac32006b243428222c87d19ef21d60b8279ad0",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

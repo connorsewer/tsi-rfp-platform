@@ -1,0 +1,77 @@
+{
+ "key": "31370e2ac5bffd00d728bc7850ee509a",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b63d760d92e6343006b24346097fc87d1ab450ab17dc1c10a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b63d760d92e6343006b24346097fc87d1ab450ab17dc1c10a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b63d760d92e6343006b24346097fc87d1ab450ab17dc1c10a",
+   "delta": "Rows #1, #2, and #3 are now one instruction in row #1. [[⟨id:3⟩]] Undo this turn reverses the join."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b63d760d92e6343006b24346097fc87d1ab450ab17dc1c10a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b63d760d92e6343006b24346097fc87d1ab450ab17dc1c10a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20818,
+     "noCache": 3,
+     "cacheRead": 20520,
+     "cacheWrite": 295
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20818,
+     "input_tokens_details": {
+      "cache_write_tokens": 295,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 295
+      },
+      "cached_tokens": 20520
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20878
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b63d760d92e6343006b24345ef52887d1b36ea1618192bddb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

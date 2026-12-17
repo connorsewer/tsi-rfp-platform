@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_71958ea6963c429983e680f8ff8246c3",
+   "id": "call_6d09db64bdae4d7b99b6257c414d1430",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_71958ea6963c429983e680f8ff8246c3",
-   "delta": "{\"words\":\"open plan for RFP\"}"
+   "id": "call_6d09db64bdae4d7b99b6257c414d1430",
+   "delta": "{\"words\":\"open RFP plan page\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_71958ea6963c429983e680f8ff8246c3"
+   "id": "call_6d09db64bdae4d7b99b6257c414d1430"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_71958ea6963c429983e680f8ff8246c3",
+   "toolCallId": "call_6d09db64bdae4d7b99b6257c414d1430",
    "toolName": "app_help",
-   "input": "{\"words\":\"open plan for RFP\"}",
+   "input": "{\"words\":\"open RFP plan page\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_064a670db119e053006b2093737f9487d2870e594da469833d"
+     "itemId": "fc_01082cda4a4205d9006b243274886887d1b023db51e13fe3a2"
     }
    }
   },
@@ -67,7 +67,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_064a670db119e053006b209372e26087d2aaff3716bc7a6084",
+     "responseId": "resp_01082cda4a4205d9006b243274051487d1804a63032030d024",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

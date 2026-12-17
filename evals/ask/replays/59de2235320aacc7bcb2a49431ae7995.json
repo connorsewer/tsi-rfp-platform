@@ -1,0 +1,77 @@
+{
+ "key": "59de2235320aacc7bcb2a49431ae7995",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0811c1ace0fd41c9006b242ef96ff487d19498015e55cb32ad",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0811c1ace0fd41c9006b242ef96ff487d19498015e55cb32ad",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0811c1ace0fd41c9006b242ef96ff487d19498015e55cb32ad",
+   "delta": "I could not find a named buyer contact for the City of Maple Ridge RFP. The RFP file names the City and its bids portal, but no contact person. [[⟨id:8⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0811c1ace0fd41c9006b242ef96ff487d19498015e55cb32ad",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0811c1ace0fd41c9006b242ef96ff487d19498015e55cb32ad",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23139,
+     "noCache": 3,
+     "cacheRead": 22366,
+     "cacheWrite": 770
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23139,
+     "input_tokens_details": {
+      "cache_write_tokens": 770,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 770
+      },
+      "cached_tokens": 22366
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23228
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0811c1ace0fd41c9006b242ef8690887d1a3eb39366784b98a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
