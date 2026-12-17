@@ -11,10 +11,8 @@ import { contentDeletePreview, erase } from "./delete";
 const stays = (why: string): Reversal => ({ ok: false, why });
 
 /**
- * The way back for an entry's add (`content.created`), whichever act added it: the entry leaves the Library while
- * nothing has built on it. No answer cites it, it has no newer version, no trust decision, no other entry folded into
- * it and nobody worked on it since. It goes through the same erase as a delete, and its `content.deleted` event
- * carries no origin, so a later import or add of the same words or file is never erased by it (`reapplyLibraryDeletes`).
+ * An added entry leaves the Library while nothing built on it (no citing answer, newer version, trust decision, folded
+ * entry or later work), by a delete's erase. Its `content.deleted` carries no origin, so no later import is erased by it.
  */
 export function takeOutAdded(db: Db, e: WorkflowEventRow, by: Reversing, reason: (title: string) => string): Reversal {
   const item = e.related_object_id ? db.select().from(content_items).where(eq(content_items.content_item_id, e.related_object_id)).get() : undefined;
@@ -39,7 +37,6 @@ export function takeOutAdded(db: Db, e: WorkflowEventRow, by: Reversing, reason:
     reason: by.reason ?? reason(item.title),
     related_object_type: "content_item",
     related_object_id: item.content_item_id,
-    // No origin: a content.deleted with one is erased again at every import.
     metadata: { title: item.title, ...reverses(e, by) },
   });
   return { ok: true };

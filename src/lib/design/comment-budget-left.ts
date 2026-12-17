@@ -95,7 +95,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/insights": 277,
   "lib/intake": 428,
   "lib/keys": 45,
-  "lib/library": 2800, // D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent); one RFP is one From RFPs row, and its bid: links resolve to it
+  "lib/library": 2810, // D-639: the shared way back for an added entry and a document press; D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent); one RFP is one From RFPs row, and its bid: links resolve to it
   "lib/log": 129,
   "lib/measures": 62, // zoom-out step 5: one pairing for finals
   "lib/media": 60,
@@ -107,7 +107,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/radar": 51,
   "lib/response": 229, // D-613: notes on the new invariant
   "lib/retention": 34,
-  "lib/retrieve": 1048, // D-614: notes on the new invariant
+  "lib/retrieve": 1050, // D-639: how a resume name is read; D-614: notes on the new invariant
   "lib/review": 1547, // D-613 and D-614: notes on the new invariants
   "lib/rfp": 1439, // D-614: notes on the new invariant
   "lib/settings": 41,

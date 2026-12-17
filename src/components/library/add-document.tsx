@@ -26,9 +26,7 @@ const newKey = () => crypto.randomUUID();
  * fields arrive filled and a person only corrects what's wrong. With `replaces`, the new copy
  * retires the one open on the page. With `person`, it adds a resume or bio for that person.
  *
- * D-639: from the Library, it takes several files at once (`FILES_PER_PRESS`). Each file is one row and one call to
- * `add`, so each keeps its own checks and limit, and one that fails never stops the rest. One press shares one batch
- * id, and its Undo takes back every document the press added.
+ * D-639: from the Library, several files: one row and one `add` call each, so a failure never stops the rest.
  */
 export function AddDocument({
   add,
@@ -61,7 +59,6 @@ export function AddDocument({
   const [pending, start] = useTransition();
   const input = useRef<HTMLInputElement>(null);
   const ids = { file: useId(), hint: useId() };
-  // Only Add a document from the Library takes several; a person's file and a newer copy are one file each.
   const several = !replaces && !person;
 
   const pick = (list: FileList | null | undefined) => {
@@ -73,7 +70,6 @@ export function AddDocument({
     const taken = files.slice(0, Math.max(0, room));
     if (files.length > taken.length) setNote(`Add up to ${FILES_PER_PRESS} files at a time.`);
     const made = taken.map((f) => rowFor(f, newKey(), { person, replaces }));
-    // One file only: a file the library cannot take is said, as before, and the picker stays.
     if (!several && made[0]?.refused) return setError(made[0].said);
     setRows((now) => (several ? [...now, ...made] : made));
     if (input.current) input.current.value = "";
@@ -118,14 +114,12 @@ export function AddDocument({
     const go = toAdd(rows);
     if (!go.length) return;
     setError(null);
-    // One batch per press, so its Undo takes back what this press added and nothing else.
     const batch = several ? crypto.randomUUID() : null;
     start(async () => {
       let added = 0;
       let already = 0;
       let last: string | null = null;
       let lastSaid = "";
-      // One file at a time: each call stays under the server's size limit, and each row shows its own result.
       for (const row of go) {
         setRows((now) => now.map((r) => (r.key === row.key ? { ...r, state: "adding", said: null } : r)));
         const r = await send(row, batch);
@@ -143,7 +137,6 @@ export function AddDocument({
       const said = pressSaid(added, already);
       const undo = batch && added ? () => undoDocumentBatchAction({ batch_id: batch }) : null;
 
-      // One file, as before: it opens the entry it made, or the copy already there.
       if (rows.length === 1) {
         if (failed || !last) {
           setRows((now) => now.map((x) => ({ ...x, state: "ready", said: null })));
@@ -164,7 +157,6 @@ export function AddDocument({
         reset();
         return;
       }
-      // Some did not go in: the added ones leave the list, the rest stay to fix and press again.
       if (undo) offer({ message: said, undo });
       setRows((now) => now.filter((r) => r.state !== "added" && r.state !== "already"));
       setError(failed === 1 ? "1 file was not added. Fix it and press again." : `${failed} files were not added. Fix them and press again.`);

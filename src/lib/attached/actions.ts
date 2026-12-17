@@ -282,7 +282,7 @@ export const ASK_FILE_ACTIONS = {
     describe: "Adds a file the person attached to the library as an unreviewed document, as the Library's own Add a document does.",
     class: "do",
     who: "writer",
-    undo: "reversed",
+    undo: "none",
     input: z.object({
       file_id,
       title: z.string().trim().min(1).max(300).nullish().describe("The document's title in the library, or null to read it from the file's name."),
@@ -296,6 +296,7 @@ export const ASK_FILE_ACTIONS = {
       replaces: z.string().min(1).max(100).nullish().describe("The library document this is a newer copy of, by its id from the library, or null when it replaces none."),
     }),
     preview: (i, { db, principal }) => libraryPreview(db, principal.actor_id, i),
+    lasting: "The document stays in the library, unreviewed, until a person retires it.",
     refresh: (i) => ["/content", "/people", ...(i.replaces ? [`/content/${i.replaces}`] : [])],
     run: async (i, { db, principal }) => {
       const p = libraryPreview(db, principal.actor_id, i);

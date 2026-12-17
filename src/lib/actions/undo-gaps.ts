@@ -64,6 +64,7 @@ export const UNDO_GAPS: readonly string[] = [
   "intake_review",
   "intake_route_link_again",
   "library_add_approved_proposal",
+  "library_add_document",
   "library_add_proposal",
   "library_bulk_decide_trust",
   "library_carry_undo",

@@ -115,7 +115,6 @@ export const WORDS_LEFT: Record<string, number> = {
   "src/components/insights/team-view.tsx:pr": 1,
   "src/components/intake/intake-decision.tsx:name": 1,
   "src/components/intake/review-form.tsx:name": 1,
-  "src/components/library/add-document.tsx:name": 1,
   "src/components/library/before-approve.test.ts:name": 1,
   "src/components/library/bulk-sheet.tsx:name": 1,
   "src/components/library/cleanup-flags.tsx:name": 1,

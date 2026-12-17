@@ -7,9 +7,6 @@ import { workflow_events } from "@/lib/domain/schema";
 import { countGrouped } from "@/lib/format/count";
 import { meta, UPLOAD_BATCH } from "./document-undo";
 
-/** D-639. The page's Undo for one press of Add a document; each add comes back through the one reverser registry (`unaddDocument`). */
-
-/** The adds one press wrote for this person, oldest first. */
 function batchEvents(db: Db, actor_id: string, batch_id: string): WorkflowEventRow[] {
   return db
     .select()
@@ -19,7 +16,6 @@ function batchEvents(db: Db, actor_id: string, batch_id: string): WorkflowEventR
     .all() as WorkflowEventRow[];
 }
 
-/** Whether a reversing event already names this add. */
 function undone(db: Db, e: WorkflowEventRow): boolean {
   return !!db
     .select({ id: workflow_events.event_id })
@@ -30,10 +26,7 @@ function undone(db: Db, e: WorkflowEventRow): boolean {
 
 const titleOf = (e: WorkflowEventRow) => `“${String(meta(e).title ?? meta(e).file_name ?? "A document")}”`;
 
-/**
- * The page's Undo for one press of Add a document. It takes back what it can and says in one line why the rest stays;
- * it never fails as a whole. Only the person who pressed can take their press back.
- */
+/** D-639. One press of Add a document taken back: what can come back does, and one line says why the rest stays. Only the presser's own adds. */
 export function undoDocumentBatch(db: Db, principal: Principal, input: { batch_id: string }): { ok: boolean; message: string; back: number; kept: number } {
   if (!UPLOAD_BATCH.test(input.batch_id)) return { ok: false, message: "Nothing in that change can be undone here.", back: 0, kept: 0 };
   const events = batchEvents(db, principal.actor_id, input.batch_id);

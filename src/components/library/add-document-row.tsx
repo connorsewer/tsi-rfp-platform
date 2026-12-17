@@ -13,7 +13,7 @@ import { personal, rowMissing, type UploadRow } from "@/lib/library/upload-rows"
 import { DOC_TYPES, DOC_TYPE_LABELS, SHELF_FOR_TYPE, type DocType } from "@/lib/retrieve/import/document-classify";
 import { cn } from "@/lib/utils";
 
-/** Picker order: the kinds Nikki's team adds most, then the rest; "sme_list" is imported from Settings, not here. */
+/** Picker order: the kinds the team adds most, then the rest; "sme_list" is imported from Settings, not here. */
 export const TYPE_OPTIONS = DOC_TYPES.filter((t) => t !== "sme_list").map((t) => ({ value: t, label: DOC_TYPE_LABELS[t] }));
 const PERSON_OPTIONS = TYPE_OPTIONS.filter((o) => o.value === "resume" || o.value === "bio");
 const ENTITY_OPTIONS = [
@@ -25,7 +25,6 @@ export const mb = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.
 
 type Set = <K extends keyof UploadRow>(k: K, v: UploadRow[K]) => void;
 
-/** The fields of one file, as the dialog had them for a single file: Name, What it is, then Entity or Person, and Valid through. */
 export function DocumentFields({ row, set, person, compact = false, tried = false }: { row: UploadRow; set: Set; person?: string; compact?: boolean; tried?: boolean }) {
   const [more, setMore] = useState(false);
   const needs = tried ? rowMissing(row) : null;
@@ -77,7 +76,6 @@ export function DocumentFields({ row, set, person, compact = false, tried = fals
 
 const STATE_WORDS: Partial<Record<UploadRow["state"], string>> = { adding: "Adding…" };
 
-/** One file of several: its name and size, its fields while it can still be added, and its result once pressed. */
 export function DocumentRow({ row, set, remove, busy, tried }: { row: UploadRow; set: Set; remove: () => void; busy: boolean; tried: boolean }) {
   const done = row.state === "added" || row.state === "already";
   const line = STATE_WORDS[row.state] ?? row.said;
@@ -100,7 +98,7 @@ export function DocumentRow({ row, set, remove, busy, tried }: { row: UploadRow;
           {row.id && done && (
             <>
               {" "}
-              <Link href={`/content/${row.id}`} className="underline underline-offset-2">
+              <Link href={`/content/${row.id}`} className="underline underline-offset-2 focus-visible:focus-ring">
                 Open
               </Link>
             </>
