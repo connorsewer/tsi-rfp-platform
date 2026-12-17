@@ -25,7 +25,7 @@ import { fileReturns } from "./file-returns";
  * The page renders this; Ask reads the same function. A read: no writes, no model call.
  */
 
-export type LeadState = "closed" | "taken_back" | "running" | "reading" | "waiting_decision" | "ready" | "no_files" | "not_drafted";
+export type LeadState = "closed" | "taken_back" | "running" | "reading" | "waiting_decision" | "ready" | "no_files" | "not_drafted" | "your_move";
 
 export interface StartLead {
   state: LeadState;
@@ -93,6 +93,13 @@ export function startLead(rfp_id: string, f: LeadFacts): StartLead {
   if (f.refusal && f.drafted === 0) return { state: "waiting_decision", title: "Drafting starts when someone decides to pursue.", line: null, primary: { label: "Open Go or no-go", href: `/rfps/${rfp_id}/decision` }, second: null };
   if (f.drafted > 0) return { state: "ready", title: f.drafted === f.questions ? "The first draft is ready to read." : "Part of the first draft is ready to read.", line: null, primary: open, second: null };
   return { state: "not_drafted", title: "No answers are drafted yet.", line: null, primary: open, second: null };
+}
+
+/** D-636 (E-50): the person's next step, the header chip's, leads Start as it leads the Overview; the page's own lead link stays second. */
+export function leadWithMove(lead: StartLead, move: { title: string; href: string; where: string | null } | null): StartLead {
+  if (!move || lead.state === "closed") return lead;
+  const second = lead.primary && "href" in lead.primary ? lead.primary : lead.second;
+  return { state: "your_move", title: move.title, line: null, primary: { label: move.where ? `Open ${move.where}` : "Open it", href: move.href }, second };
 }
 
 /** "Read twice, agrees" only when the second read reached every row and the two reads agree. */

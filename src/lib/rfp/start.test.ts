@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { package_items, rfp_opportunities } from "@/lib/domain/schema";
 import { rfpFrame } from "./frame";
-import { answerLine, markTally, readWords, startLead, startPage, type LeadFacts } from "./start";
+import { answerLine, leadWithMove, markTally, readWords, startLead, startPage, type LeadFacts } from "./start";
 import type { FileListState } from "@/lib/extract/list-confirm";
 import type { AnswerMark } from "@/lib/write/answer-marks";
 
@@ -85,5 +85,18 @@ describe("Start's Sign-off tile", () => {
     const groups = groupByExpert(rows, new Date("2026-11-16T12:00:00Z"));
     expect(askLine(groups)).toBe("4 asks to 2 people. 1 answered.");
     expect(groups.reduce((s, g) => s + g.asks, 0)).toBe(4);
+  });
+});
+
+describe("D-636 Start leads with the person's next step", () => {
+  const ready = startLead("r", { closed: null, takenBack: false, drafting: null, reading: null, refusal: null, files: 1, questions: 83, drafted: 1 });
+  it("the next step the header names leads, and the page's own lead stays as the quiet second", () => {
+    const lead = leadWithMove(ready, { title: "Did this go out?", href: "/rfps/r/submission#s-receipt", where: "Checklist" });
+    expect(lead).toEqual({ state: "your_move", title: "Did this go out?", line: null, primary: { label: "Open Checklist", href: "/rfps/r/submission#s-receipt" }, second: { label: "Open the draft", href: "/rfps/r/drafting/document" } });
+  });
+  it("with no next step, or a closed RFP, the lead is the page's own", () => {
+    expect(leadWithMove(ready, null)).toBe(ready);
+    const closed = startLead("r", { closed: "Won", takenBack: false, drafting: null, reading: null, refusal: null, files: 1, questions: 1, drafted: 1 });
+    expect(leadWithMove(closed, { title: "x", href: "/rfps/r/plan", where: null })).toBe(closed);
   });
 });

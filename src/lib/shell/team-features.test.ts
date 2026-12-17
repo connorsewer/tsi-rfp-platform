@@ -1,12 +1,12 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { requireState, type RfpRow } from "@/lib/decide/context";
-import { liteMoreViews, LITE_TABS, shownLiteTabs, shownStageIndex, shownStageOf, shownStages, stageOfState, stageProgress, STAGES, type StageFacts } from "@/lib/rfp/stages";
+import { liteMoreViews, LITE_TABS, locate, shownLiteTabs, shownStageIndex, shownStageOf, shownStages, stageOfState, stageProgress, STAGES, type StageFacts } from "@/lib/rfp/stages";
 import { lifecycleWord, rfpIs } from "@/lib/rfp/state-words";
 import { RFP_LIFECYCLE_STATE } from "@/lib/domain/enums";
 import { NAV_PLACES } from "@/lib/shell/nav";
 import { ACT_PAGE, actPagePath } from "@/lib/actions/act-page";
 import { goToEntries } from "@/lib/shell/palette-entries";
-import { isTeamPlace, isTeamView, shownHref, teamPageInstead, TEAM_RFP_PAGES } from "@/lib/shell/team-features";
+import { isBidStep, isTeamPlace, isTeamView, shownHref, teamPageInstead, TEAM_RFP_PAGES } from "@/lib/shell/team-features";
 import { policy } from "@/config/policy";
 
 const RFP = "/rfps/r1";
@@ -28,7 +28,7 @@ describe("D-619 team features switch", () => {
   });
 
   it("off: no bar, rail or palette link opens a hidden page", () => {
-    const inBars = (href: string) => isTeamView(href.split(`${RFP}/`)[1] ?? "") || isTeamPlace(href);
+    const inBars = (href: string) => { const view = href.split(`${RFP}/`)[1] ?? ""; return (isTeamView(view) && !isBidStep(view)) || isTeamPlace(href); };
     const links = [...barHrefs(false), ...NAV_PLACES.filter((p) => !isTeamPlace(p.href)).map((p) => p.href), ...goToEntries(`${RFP}/drafting`, false).map((e) => e.href)];
     expect(links.filter((l) => hidden(l) || inBars(l))).toEqual([]);
     expect(goToEntries("/today", false).map((e) => e.href)).not.toContain("/insights");
@@ -64,7 +64,7 @@ describe("D-619 team features switch", () => {
     expect(shownLiteTabs(false).map((t) => t.key)).toEqual(["start", "draft", "send"]);
     expect(stages[shownStageIndex(stages, "plan")].key).toBe("draft");
     expect(stages[shownStageIndex(stages, "debrief")].key).toBe("submit");
-    expect(stages.flatMap((s) => s.sub).some((v) => isTeamView(v.path))).toBe(false);
+    expect(stages.flatMap((s) => s.sub).filter((v) => isTeamView(v.path)).map((v) => v.path)).toEqual(["plan", "submission"]);
   });
 
   it("off: an RFP in review has its dot on Draft, Draft is not done, and Draft carries the count to approve", () => {
@@ -74,6 +74,20 @@ describe("D-619 team features switch", () => {
     expect(stageProgress("triage", f, false).done).toBe(true);
     expect(stageProgress("draft", f, true).done).toBe(true);
     expect(stageProgress("draft", f, true).text).toBeNull();
+  });
+
+  it("D-636 off: a bid step sits in one shown stage, and the crumb's stage, the lit step and the lit tab agree", () => {
+    const stages = shownStages(false);
+    for (const p of [...BID_PATH, "plan", "submission"]) {
+      const holders = stages.filter((s) => s.sub.some((v) => v.path === p));
+      expect(holders.map((s) => s.key), p).toHaveLength(1);
+      const { stage, sub } = locate(p.split("/"), "", false);
+      expect(stage?.key, p).toBe(holders[0].key);
+      expect(stage?.sub.includes(sub!), p).toBe(true);
+    }
+    expect(locate(["plan"], "", false).stage?.label).toBe("Draft");
+    expect(stages.find((s) => s.key === "submit")!.sub.map((v) => v.label)).toEqual(["Export", "Exhibits", "Checklist"]);
+    expect(locate(["plan"], "", true).stage?.label).toBe("Plan & assign");
   });
 
   it("To approve is reachable from the Full bar or Lite's views, with the switch off and on", () => {
