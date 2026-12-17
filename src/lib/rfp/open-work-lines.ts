@@ -67,7 +67,6 @@ export interface LineContext {
   qaStartsItself: boolean;
   /** The ids that name the person looking (person id and actor id), for "Waiting on you". Leave out for a page that is the same for everyone. */
   viewer?: ReadonlySet<string>;
-  /** D-636: the team features show (D-619). Off, work nobody holds says what is open, never "Assign someone". */
   team?: boolean;
 }
 

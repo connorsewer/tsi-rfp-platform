@@ -96,7 +96,6 @@ export function SelectionBar({
   link: Act;
 }) {
   const keys = usePlatformKeys();
-  // D-636: expert work is hidden with the team features, so the bar offers no expert question.
   const team = useTeamFeatures();
   const router = useRouter();
   const path = usePathname();

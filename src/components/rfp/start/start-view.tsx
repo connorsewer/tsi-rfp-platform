@@ -50,7 +50,6 @@ export function StartView({
       </Link>
     </li>
   );
-  // D-636: a tile whose page is hidden with the team features (D-619) is not drawn; the others share the row.
   const shownTiles = [
     tile("Answers approved", `${tiles.approved.done} of ${tiles.approved.total}`, tiles.approved.clean > 0 ? `${count(tiles.approved.clean, "clean answer")} ready to approve` : null, `/rfps/${id}/drafting/document`),
     tile("Sign-off", tiles.signoff ? `${tiles.signoff.answered} of ${tiles.signoff.asks}` : "No asks", tiles.signoff ? "answered by experts" : "Nothing is asked of an expert yet.", `/rfps/${id}/review`),

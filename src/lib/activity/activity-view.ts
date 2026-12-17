@@ -6,7 +6,6 @@ import { aiRunRows, type AiRunRow } from "./ai-run";
 import { aiWorkKey, aiWorkName, familyOf, objectHome } from "./events";
 import { shownNow } from "@/lib/shell/team-features-on";
 
-/** D-636: an event whose page is hidden with the team features opens nothing, rather than a page it does not name. */
 const shownHome = (home: { href: string; stage: string } | null) => (home && shownNow(home.href) ? home : null);
 import { shownLabel } from "./undid";
 import { peopleNames } from "@/lib/people/roster";

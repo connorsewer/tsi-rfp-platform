@@ -162,7 +162,6 @@ export interface EditActs {
   printHeading?: Act;
   printQuestion?: Act;
 }
-/** D-636: Plan's views that are team work (who each row goes to, questions with no writer), left out while the team features are hidden. */
 const TEAM_PLAN_VIEWS: ReadonlySet<PlanView> = new Set(["expert", "no_writer"]);
 
 const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] as const;

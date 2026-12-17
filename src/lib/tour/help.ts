@@ -227,23 +227,14 @@ const HELP_GROUP_OF: Readonly<Record<string, string>> = {
   practice: "Every day",
 };
 
-/** D-636: with the team features hidden, Experts and review has only this topic left, so it shows with the files that go out. */
 const TEAM_OFF_GROUP_OF: Readonly<Record<string, string>> = { "separate-files": "Submit and Debrief" };
 
-/**
- * D-636. The topics that teach team work: the pursue decision and its summary, buyer Q&A, experts and their
- * links, final QA and Insights. While the team features are hidden (D-619) Help, ⌘K and Ask leave them out.
- */
 const TEAM_TOPICS: ReadonlySet<string> = new Set([
   "advance", "pursue", "go-no-go", "buyer-qa", "expert", "review-link", "expert-questions", "final-qa", "expert-remind", "expert-link", "expert-page",
   "expert-copy", "send-section", "confirm-section", "row-expert", "send-gates", "department-send", "department-page", "expert-link-copy",
   "insights", "insights-export", "insights-filter",
 ]);
 
-/**
- * D-636. The topics a person can follow: all of them with the team features on; off, the team topics go, and a way
- * that starts on a hidden page starts where that page opens instead (the RFP header's menus are on every RFP page).
- */
 export function helpTopics(team: boolean): HelpTopic[] {
   if (team) return HELP_TOPICS;
   const start = (path: string) => {

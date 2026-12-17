@@ -24,7 +24,6 @@ export function AssignOwnersButton(props: {
 }) {
   const [open, setOpen] = useState(false);
   const { primary: _primary, ...rest } = props;
-  // D-636: with the team features hidden, questions with no writer are not a call to assign someone; the act stays.
   const nag = useTeamFeatures() && props.unassigned > 0;
   return (
     <>

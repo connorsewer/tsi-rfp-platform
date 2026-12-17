@@ -18,8 +18,7 @@ const INTENT_MS = 80;
  * that changes page, so the page is on its way that much sooner.
  * A link that opens a new tab fetches nothing: the new tab loads its own page.
  * `prefetch` still passes through for a link that must be ready before anyone points at it.
- * ESLint bans importing `next/link` anywhere else.
- * D-636: with the team features off, a link to a hidden page is not drawn, so no page can send a person to one (D-619).
+ * ESLint bans importing `next/link` anywhere else. A link to a page hidden with the team features is not drawn (D-636).
  */
 export default function Link({ prefetch, onPointerEnter, onPointerLeave, onPointerDown, onPointerUp, onPointerCancel, onFocus, onBlur, ...props }: ComponentProps<typeof NextLink>) {
   // The router as Next's own Link reads it: absent outside the app (a unit test rendering one component), where nothing is fetched.

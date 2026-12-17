@@ -75,7 +75,6 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       gatesExport={canWrite ? { text: gatesExportText, recordCopy: recordGatesCopy, words: departmentWords(getDb()) } : undefined}
       matrix={{ on: matrix.on, after: matrix.after?.label ?? null, empty: timed("requirements", "matrix read", () => printedMatrix(getDb(), rfp_id), () => ({ rfp_id }), SLOW_READ_MS)?.rows.length === 0, canWrite }}
       formReminders={canWrite ? timed("requirements", "form reminders read", () => formReminders(getDb(), { actor_id: signed.actorId, person_id: signed.personId }, rfp_id), () => ({ rfp_id }), SLOW_READ_MS) : undefined}
-      // D-636: expert work is hidden with the team features (D-619), so its acts and its sent documents are not handed down.
       experts={!team ? undefined : canWrite ? { targets: timed("requirements", "send targets read", () => sendTargets(getDb(), rfp_id), () => ({ rfp_id }), SLOW_READ_MS), docs, send: sendExpertDocumentAction, close: closeExpertDocumentAction, newLink: newExpertDocumentLinkAction } : { targets: null, docs }}
     />
   );

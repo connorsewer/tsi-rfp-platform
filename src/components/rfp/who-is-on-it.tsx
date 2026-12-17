@@ -36,7 +36,6 @@ export function WhoIsOnIt({
   /** A viewer, or anyone on a closed RFP, reads who is on it. */
   canChange?: boolean;
 }) {
-  // D-636: expert questions are hidden with the team features (D-619), so their column is too.
   const experts = teamFeaturesOn();
   const name = (id: string | null) => (id ? (names.get(id) ?? id) : null);
   const confirming = load.people.some((p) => p.confirms > 0);

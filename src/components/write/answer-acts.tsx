@@ -1283,7 +1283,6 @@ export function DraftThisAnswer({
               </Button>
             )}
             <Tip text="Write it yourself · W">
-              {/* With expert work hidden (D-636), writing it yourself is the one primary. */}
               <Button variant={askNow ? "outline" : "default"} data-write-own={requirementId} onClick={() => setWriting(true)}>
                 <Pencil aria-hidden />
                 Write it yourself
