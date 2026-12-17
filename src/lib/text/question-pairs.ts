@@ -36,7 +36,7 @@ export function questionOverlap(a: string, b: string): number {
  * shares most, at SAME_QUESTION_SHARE or more, best pairs first so a close match is never taken by a looser one. The
  * one pairing rule for a final against a bid's questions.
  */
-export function pairByQuestion(questions: ReadonlyArray<{ id: string; text: string }>, pieces: ReadonlyArray<{ id: string; text: string }>): Array<{ question: string; piece: string }> {
+export function pairByQuestion(questions: ReadonlyArray<{ id: string; text: string }>, pieces: ReadonlyArray<{ id: string; text: string }>): Array<{ question: string; piece: string; score: number }> {
   const pairs: Array<{ question: string; piece: string; score: number }> = [];
   for (const q of questions) {
     for (const p of pieces) {
@@ -47,12 +47,12 @@ export function pairByQuestion(questions: ReadonlyArray<{ id: string; text: stri
   pairs.sort((a, b) => b.score - a.score);
   const usedQ = new Set<string>();
   const usedP = new Set<string>();
-  const out: Array<{ question: string; piece: string }> = [];
-  for (const { question, piece } of pairs) {
+  const out: Array<{ question: string; piece: string; score: number }> = [];
+  for (const { question, piece, score } of pairs) {
     if (usedQ.has(question) || usedP.has(piece)) continue;
     usedQ.add(question);
     usedP.add(piece);
-    out.push({ question, piece });
+    out.push({ question, piece, score });
   }
   return out;
 }

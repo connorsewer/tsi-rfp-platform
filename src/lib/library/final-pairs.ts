@@ -9,7 +9,8 @@ import { stripMarkers } from "@/lib/export/word-tags";
 import { pairByQuestion } from "@/lib/text/question-pairs";
 import { ADDED_BID_PREFIX } from "./added-bid";
 import { FINAL_ADDED, readerHidden } from "./inbox-undo";
-import { sentVersions } from "./sent-answers";
+import { liveReceipts } from "@/lib/export/receipts";
+import { sentAnswerIds, sentVersions } from "./sent-answers";
 import { repeatsWording } from "./shipped";
 
 /**
@@ -26,6 +27,9 @@ export interface FinalPair {
   shipped_answer_id: string;
   /** The final's words are not the sent version's: an edit made in Word after the export. */
   changed: boolean;
+  /** D-644: the bid's own words for the question, and how much of them the piece's question shares (`questionOverlap`). */
+  question: string;
+  question_share: number;
 }
 
 export interface FinalPairs {
@@ -95,9 +99,16 @@ export function finalPairs(db: Db, rfp_ids?: readonly string[]): Map<string, Fin
     // In the final's own order, whatever order the pairing found them in.
     const order = new Map(pieces.map((p, i) => [p.id, i]));
     matched.sort((x, y) => order.get(x.piece)! - order.get(y.piece)!);
-    const pairs = matched.map(({ question, piece }) => {
+    const pairs = matched.map(({ question, piece, score }) => {
       const v = byReq.get(question)!;
-      return { requirement_id: question, response_item_id: v.id, shipped_answer_id: piece, changed: !repeatsWording(byPiece.get(piece)!.answer, withoutFigures(stripMarkers(v.text))) };
+      return {
+        requirement_id: question,
+        response_item_id: v.id,
+        shipped_answer_id: piece,
+        changed: !repeatsWording(byPiece.get(piece)!.answer, withoutFigures(stripMarkers(v.text))),
+        question: v.question,
+        question_share: score,
+      };
     });
     const paired = new Set(pairs.map((p) => p.shipped_answer_id));
     out.set(rfp_id, { pairs, unpaired: pieces.filter((p) => !paired.has(p.id)).map((p) => p.id) });
@@ -105,20 +116,43 @@ export function finalPairs(db: Db, rfp_ids?: readonly string[]): Map<string, Fin
   return out;
 }
 
-/** What From RFPs reads from the finals: the sent versions a changed final piece replaces, and the final pieces that only repeat what was sent. */
-export function finalOverrides(db: Db): { replaced: Set<string>; repeats: Set<string>; changed: Set<string> } {
-  const replaced = new Set<string>();
-  const repeats = new Set<string>();
-  const changed = new Set<string>();
-  for (const f of finalPairs(db).values()) {
+/** D-644. What proves an answer version went out: a live receipt that names it, or, while its bid has no receipt, a piece of the bid's final that pairs with it. */
+export type SentProof = "receipt" | "final";
+
+/** A pair this close names a changed piece by the bid's own question, which the Word reader can cut short. */
+export const CONFIDENT_QUESTION_SHARE = 0.8;
+
+/** `replaced`: sent versions a changed piece replaces; `repeats`: pieces that only repeat one; `changed`: pieces changed in Word. */
+export interface FinalOverrides {
+  replaced: Set<string>;
+  repeats: Set<string>;
+  changed: Set<string>;
+  /**
+   * D-644. The one read of what each bid sent, by response_item_id: what a receipt names, and, for a bid with a final and
+   * no receipt, the versions its final's pieces pair with (a final proves only what it holds).
+   */
+  sent: Map<string, SentProof>;
+  /** Changed pieces by id, with the bid's own words for their question on a confident pair. */
+  questions: Map<string, string>;
+}
+
+/** What From RFPs reads from the receipts and finals, worked out once per read. */
+export function finalOverrides(db: Db): FinalOverrides {
+  const out: FinalOverrides = { replaced: new Set(), repeats: new Set(), changed: new Set(), sent: new Map(), questions: new Map() };
+  for (const id of sentAnswerIds(db)) out.sent.set(id, "receipt");
+  const finals = finalPairs(db);
+  const withReceipt = new Set(liveReceipts(db, { rfp_ids: [...finals.keys()] }).map((r) => r.rfp_id));
+  for (const [rfp_id, f] of finals) {
     for (const p of f.pairs) {
+      if (!withReceipt.has(rfp_id)) out.sent.set(p.response_item_id, "final");
       if (p.changed) {
-        replaced.add(p.response_item_id);
-        changed.add(p.shipped_answer_id);
-      } else repeats.add(p.shipped_answer_id);
+        out.replaced.add(p.response_item_id);
+        out.changed.add(p.shipped_answer_id);
+        if (p.question_share >= CONFIDENT_QUESTION_SHARE) out.questions.set(p.shipped_answer_id, p.question);
+      } else out.repeats.add(p.shipped_answer_id);
     }
   }
-  return { replaced, repeats, changed };
+  return out;
 }
 
 export interface FinalOffered {
