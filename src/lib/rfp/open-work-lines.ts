@@ -67,6 +67,7 @@ export interface LineContext {
   qaStartsItself: boolean;
   /** The ids that name the person looking (person id and actor id), for "Waiting on you". Leave out for a page that is the same for everyone. */
   viewer?: ReadonlySet<string>;
+  team?: boolean;
 }
 
 /** "Neil" from "Neil Barker", or from an actor id such as "neil.barker"; a department (`dept:<id>`) by its whole name. */
@@ -86,11 +87,11 @@ const was = (k: number) => (k === 1 ? "was" : "were");
 /** D-151 portal checks as a count (Design, 18 Nov): each check's own words are on the page the press opens. */
 const checksToConfirm = (stage: string, status: OpenWork["facts"]["draftChecks"]) => `${n(status.open.length, `${stage} check`)} to confirm.`;
 
-/** The words of a line for one person, or for nobody (null), on the kinds a person holds. */
-function personWords(check: string, person: string | null, k: number, who: string): string {
-  if (check === "questions_approved") return person === null ? `Assign someone: ${n(k, "question")} ${has(k)} no writer.` : `Waiting on ${who}: ${n(k, "question")}.`;
+/** The words of a line for one person, or for nobody (null), on the kinds a person holds. With the team features hidden, nobody's work is not a call to assign someone. */
+function personWords(check: string, person: string | null, k: number, who: string, team: boolean): string {
+  if (check === "questions_approved") return person !== null ? `Waiting on ${who}: ${n(k, "question")}.` : team ? `Assign someone: ${n(k, "question")} ${has(k)} no writer.` : `${n(k, "question")} ${is(k)} not approved yet.`;
   if (check === "no_guess_blanks") return person === null ? `${n(k, "answer")} ${has(k)} a blank marked To confirm.` : `Waiting on ${who}: ${n(k, "answer")} ${has(k)} a blank marked To confirm.`;
-  return person === null ? `Assign someone: ${n(k, "gate")} ${has(k)} no expert.` : `Waiting on ${who}: ${n(k, "gate")} to decide.`;
+  return person !== null ? `Waiting on ${who}: ${n(k, "gate")} to decide.` : team ? `Assign someone: ${n(k, "gate")} ${has(k)} no expert.` : `${n(k, "gate")} ${is(k)} not decided yet.`;
 }
 
 /** The words of a line for a kind no person holds. */
@@ -171,8 +172,9 @@ export function openLines(work: OpenWork, ctx: LineContext): OpenLine[] {
       for (const [person, k] of people) {
         const mine = person !== null && !!ctx.viewer?.has(person);
         const who = mine ? "you" : person === null ? "" : firstName(person, ctx.names);
-        const words = personWords(item.check, person, k, who);
-        const here = item.check === "questions_approved" && person === null ? assignWritersPlace(ctx.rfp_id) : place;
+        const team = ctx.team ?? true;
+        const words = personWords(item.check, person, k, who, team);
+        const here = item.check === "questions_approved" && person === null && team ? assignWritersPlace(ctx.rfp_id) : place;
         lines.push({ ...base, key: `${item.check}:${person ?? "nobody"}`, person, count: k, words, can: true, when: null, place: here });
       }
       continue;
@@ -194,7 +196,8 @@ export function openLines(work: OpenWork, ctx: LineContext): OpenLine[] {
 
 /** A line's second sentence on the Overview's lead and on Today: when it is usually done, never that a step refuses (Connor, 18 Nov). */
 export function lineSub(line: Pick<OpenLine, "group">): string {
-  return line.group === "before_final_qa" ? "Usually done before final QA starts." : "Usually done before the send.";
+  if (line.group !== "before_final_qa") return "Usually done before the send.";
+  return teamFeaturesOn() ? "Usually done before final QA starts." : "Usually done while the draft is open.";
 }
 
 /** The lines that stop a step. */
@@ -242,7 +245,8 @@ export const listsOpenWork = (lifecycle_state: string | null | undefined) => !!l
 
 /** The lines grouped for a list, empty groups left out. */
 export function groupedLines(lines: readonly OpenLine[]) {
-  return OPEN_WORK_GROUPS.map((g) => ({ ...g, lines: lines.filter((l) => l.group === g.key) })).filter((g) => g.lines.length > 0);
+  const words = (g: (typeof OPEN_WORK_GROUPS)[number]) => (g.key === "before_final_qa" && !teamFeaturesOn() ? "Before the draft is done" : g.words);
+  return OPEN_WORK_GROUPS.map((g) => ({ ...g, words: words(g), lines: lines.filter((l) => l.group === g.key) })).filter((g) => g.lines.length > 0);
 }
 
 /** People by person id and departments by `dept:<id>`, the names a line uses. */
@@ -266,7 +270,7 @@ export function openWorkMany(db: Db, rfp_ids: readonly string[], opts: { viewer?
   const out = new Map<string, { work: OpenWork; lines: OpenLine[]; next: OpenLine | null }>();
   for (const rfp_id of new Set(rfp_ids)) {
     const work = (opts.held ? openWorkHeld : openWork)(db, rfp_id, now);
-    const lines = openLines(work, { rfp_id, names, qaWords: finalQaWords(work.facts.qa.state, startsItself), qaStartsItself: startsItself, viewer: opts.viewer }).filter((l) => !l.place || shownHref(l.place.href, teamOn) !== null);
+    const lines = openLines(work, { rfp_id, names, qaWords: finalQaWords(work.facts.qa.state, startsItself), qaStartsItself: startsItself, viewer: opts.viewer, team: teamOn }).filter((l) => !l.place || shownHref(l.place.href, teamOn) !== null);
     out.set(rfp_id, { work, lines, next: nextLine(lines, opts.viewer) });
   }
   return out;

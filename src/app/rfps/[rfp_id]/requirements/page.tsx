@@ -4,6 +4,7 @@ import { requirementsView } from "@/lib/extract/requirements-view";
 import { emailOn } from "@/lib/email/setting";
 import { draftHolds } from "@/lib/extract/list-gate";
 import { me } from "@/lib/shell/me";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { addPassageRowAction, confirmDestinationsAction, undoConfirmPlacesAction, readPlacesAction, undoReadPlacesAction, setDestinationAction, setRowDestinationsAction, undoRowDestinationsAction, setHeadingPrintAction, setQuestionPrintAction, addArtifactAction, addRequirementAction, askGateExpertsAction, sendToDepartmentAction, assignRowOwnersAction, checkRowsAction, setRowExpertsAction, changeKindsAction, setLevelsAction, setCategoriesAction, confirmListAction, confirmWordsAction, editRequirementAction, joinRowsAction, joinWithNextAction, makeOneGateAction, separateGatesAction, moveRowsAction,
   movePreviewAction, unmoveRowsAction, markGateAction, unjoinRowsAction, splitRowAction, unsplitRowAction, proposeFactAction, readLibraryCoverage, recordGateDisposition, recordSuggestedGatesAction, unrecordSuggestedGatesAction, removeRequirementAction, restoreRowAction, rereadAction, setGateGroupAction, undoGateGroupAction, unmarkGateAction, unmarkKindsAction, sendExpertDocumentAction, closeExpertDocumentAction, newExpertDocumentLinkAction } from "./actions";
 import { documentStatuses } from "@/lib/review/expert-document-view";
@@ -27,6 +28,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
   const signed = await me();
   const { rfp_id } = await params;
   const canWrite = await seesRfpEdits(getDb(), rfp_id);
+  const team = teamFeaturesOn();
   // D-205: who an owner can be, as Draft's picker lists them: the signed-in person first.
   const you = { id: signed.actorId, name: `${signed.name} (you)`, department: null };
   const owners = canWrite ? [you, ...getDb().select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all()] : [];
@@ -67,13 +69,13 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       people={owners}
       writers={writers}
       // A viewer sees the list without the acts (the acts refuse a viewer anyway).
-      edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, restore: restoreRowAction, addArtifact: addArtifactAction, kinds: changeKindsAction, unmarkKinds: unmarkKindsAction, levels: setLevelsAction, categories: setCategoriesAction, join: joinWithNextAction, split: splitRowAction, unsplit: unsplitRowAction, joinRows: joinRowsAction, unjoinRows: unjoinRowsAction, oneGate: makeOneGateAction, separateGates: separateGatesAction, moveRows: moveRowsAction, previewMove: movePreviewAction, addPassage: addPassageRowAction, unmoveRows: unmoveRowsAction, reread: rereadAction, propose: proposeFactAction, owner: assignRowOwnersAction, expert: setRowExpertsAction, check: checkRowsAction, markGate: markGateAction, unmarkGate: unmarkGateAction, setGroup: setGateGroupAction, unsetGroup: undoGateGroupAction, askExperts: askGateExpertsAction, sendDepartment: sendToDepartmentAction, place: setDestinationAction, placeRows: setRowDestinationsAction, unplaceRows: undoRowDestinationsAction, confirmPlaces: confirmDestinationsAction, readPlaces: readPlacesAction, unreadPlaces: undoReadPlacesAction, unconfirmPlaces: undoConfirmPlacesAction, printHeading: setHeadingPrintAction, printQuestion: setQuestionPrintAction }}
+      edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, restore: restoreRowAction, addArtifact: addArtifactAction, kinds: changeKindsAction, unmarkKinds: unmarkKindsAction, levels: setLevelsAction, categories: setCategoriesAction, join: joinWithNextAction, split: splitRowAction, unsplit: unsplitRowAction, joinRows: joinRowsAction, unjoinRows: unjoinRowsAction, oneGate: makeOneGateAction, separateGates: separateGatesAction, moveRows: moveRowsAction, previewMove: movePreviewAction, addPassage: addPassageRowAction, unmoveRows: unmoveRowsAction, reread: rereadAction, propose: proposeFactAction, owner: assignRowOwnersAction, ...(team ? { expert: setRowExpertsAction } : {}), check: checkRowsAction, markGate: markGateAction, unmarkGate: unmarkGateAction, setGroup: setGateGroupAction, unsetGroup: undoGateGroupAction, ...(team ? { askExperts: askGateExpertsAction, sendDepartment: sendToDepartmentAction } : {}), place: setDestinationAction, placeRows: setRowDestinationsAction, unplaceRows: undoRowDestinationsAction, confirmPlaces: confirmDestinationsAction, readPlaces: readPlacesAction, unreadPlaces: undoReadPlacesAction, unconfirmPlaces: undoConfirmPlacesAction, printHeading: setHeadingPrintAction, printQuestion: setQuestionPrintAction }}
       emailOn={canWrite && emailOn(getDb())}
       departments={canWrite ? departmentsView(getDb()).map((d) => ({ id: d.department_id, name: d.name, key: d.key, members: d.members.length })) : undefined}
       gatesExport={canWrite ? { text: gatesExportText, recordCopy: recordGatesCopy, words: departmentWords(getDb()) } : undefined}
       matrix={{ on: matrix.on, after: matrix.after?.label ?? null, empty: timed("requirements", "matrix read", () => printedMatrix(getDb(), rfp_id), () => ({ rfp_id }), SLOW_READ_MS)?.rows.length === 0, canWrite }}
       formReminders={canWrite ? timed("requirements", "form reminders read", () => formReminders(getDb(), { actor_id: signed.actorId, person_id: signed.personId }, rfp_id), () => ({ rfp_id }), SLOW_READ_MS) : undefined}
-      experts={canWrite ? { targets: timed("requirements", "send targets read", () => sendTargets(getDb(), rfp_id), () => ({ rfp_id }), SLOW_READ_MS), docs, send: sendExpertDocumentAction, close: closeExpertDocumentAction, newLink: newExpertDocumentLinkAction } : { targets: null, docs }}
+      experts={!team ? undefined : canWrite ? { targets: timed("requirements", "send targets read", () => sendTargets(getDb(), rfp_id), () => ({ rfp_id }), SLOW_READ_MS), docs, send: sendExpertDocumentAction, close: closeExpertDocumentAction, newLink: newExpertDocumentLinkAction } : { targets: null, docs }}
     />
   );
 }
