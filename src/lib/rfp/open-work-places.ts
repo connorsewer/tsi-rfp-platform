@@ -39,7 +39,7 @@ export const ASSIGN_WRITERS_PLACE: OpenWorkPlace = { path: "plan#who-h" };
 /** The view a place path opens, as the stage table names it. */
 export function viewOf(path: string) {
   const [route, query = ""] = path.split("#")[0].split("?");
-  return locate(route.split("/"), query).sub;
+  return locate(route.split("/"), query, true).sub;
 }
 
 /** The words of a place: its own press, else "Go to <view>". */

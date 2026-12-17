@@ -20,8 +20,8 @@ import { names, waitingHref } from "./chain-line";
  */
 export function YourMoveChip({ move }: { move: { title: string; href: string } }) {
   const pathname = usePathname();
-  // Overview leads with the same act (its Your move lead), and is no stage's view, so there the chip keeps no room.
-  if (/^\/rfps\/[^/]+\/overview$/.test(pathname)) return null;
+  // Overview and Start lead with the same act (D-636), and are no stage's view, so there the chip keeps no room.
+  if (/^\/rfps\/[^/]+\/(overview|start)$/.test(pathname)) return null;
   const words = (
     <>
       <span className="shrink-0 @max-xl:sr-only">Your next step:</span>
