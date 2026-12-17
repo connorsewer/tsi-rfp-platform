@@ -11,6 +11,7 @@
 import { FROM_RFPS_SENTENCE } from "@/lib/library/from-rfps";
 import type { Role } from "@/lib/auth/accounts";
 import type { HowWay, Press } from "./how";
+import { teamPageInstead } from "@/lib/shell/team-features";
 
 export interface HelpTopic {
   id: string;
@@ -202,16 +203,16 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: "practice", q: "practice without touching real work", words: "practice sandbox sample try learn", a: "Start practicing from the welcome on Today, or the practice chapter of the tour. Only you see the practice RFP, and the tour walks you through each act on it.", href: card("practice"), ways: [way("/today")], ...writers },
 ];
 
-/** D-345. The Help page's groups, in order: each starts at its first topic and runs to the next group's. */
-export const HELP_GROUPS: ReadonlyArray<{ name: string; first: string }> = [
+/** D-345. The Help page's groups, in order: each starts at its first topic and runs to the next group's. `teamOff` names a group while the team features are hidden (D-636). */
+export const HELP_GROUPS: ReadonlyArray<{ name: string; first: string; teamOff?: string }> = [
   { name: "Every day", first: "today" },
   { name: "An RFP", first: "add-rfp" },
   { name: "Who works on it", first: "assign" },
   { name: "Triage", first: "package" },
-  { name: "Plan & assign", first: "plan" },
+  { name: "Plan & assign", first: "plan", teamOff: "Plan" },
   { name: "Draft", first: "draft" },
   { name: "Experts and review", first: "expert" },
-  { name: "Submit and Debrief", first: "export" },
+  { name: "Submit and Debrief", first: "export", teamOff: "Submit" },
   { name: "CRM", first: "crm" },
   { name: "Library", first: "library-find" },
   { name: "People", first: "add-person" },
@@ -227,18 +228,37 @@ const HELP_GROUP_OF: Readonly<Record<string, string>> = {
   practice: "Every day",
 };
 
+const TEAM_OFF_GROUP_OF: Readonly<Record<string, string>> = { "separate-files": "Submit and Debrief" };
+
+const TEAM_TOPICS: ReadonlySet<string> = new Set([
+  "advance", "pursue", "go-no-go", "buyer-qa", "expert", "review-link", "expert-questions", "final-qa", "expert-remind", "expert-link", "expert-page",
+  "expert-copy", "send-section", "confirm-section", "row-expert", "send-gates", "department-send", "department-page", "expert-link-copy",
+  "insights", "insights-export", "insights-filter", "send-form", "gate-pass", "departments",
+]);
+
+export function helpTopics(team: boolean): HelpTopic[] {
+  if (team) return HELP_TOPICS;
+  const hidden = (w: HowWay) => teamPageInstead(w.start.replace("[rfp_id]", "_"), false) !== null;
+  const shown = (w: HowWay): HowWay | null => (!hidden(w) ? w : HEADER_PRESSES.has(w.press[0]?.name ?? "") ? { ...w, start: `${RFP}/overview` } : null);
+  return HELP_TOPICS.filter((t) => !TEAM_TOPICS.has(t.id))
+    .map((t) => ({ ...t, ways: t.ways.map(shown).filter((w): w is HowWay => w !== null) }))
+    .filter((t) => t.ways.length > 0);
+}
+
+const HEADER_PRESSES: ReadonlySet<string> = new Set(["More for this RFP", "The RFP", "⌘K"]);
+
 /** The topics in their groups, in the file's order, leaving out groups with none of `topics`. */
-export function helpGroups(topics: readonly HelpTopic[] = HELP_TOPICS): Array<{ name: string; topics: HelpTopic[] }> {
+export function helpGroups(topics: readonly HelpTopic[] = HELP_TOPICS, team = true): Array<{ name: string; topics: HelpTopic[] }> {
   const starts = HELP_GROUPS.map((g) => HELP_TOPICS.findIndex((t) => t.id === g.first));
   const groupOf = (t: HelpTopic) => {
-    const moved = HELP_GROUP_OF[t.id];
+    const moved = (!team && TEAM_OFF_GROUP_OF[t.id]) || HELP_GROUP_OF[t.id];
     if (moved) return HELP_GROUPS.findIndex((g) => g.name === moved);
-    const at = HELP_TOPICS.indexOf(t);
+    const at = HELP_TOPICS.findIndex((h) => h.id === t.id);
     let g = 0;
     while (g + 1 < starts.length && at >= starts[g + 1]) g++;
     return g;
   };
-  return HELP_GROUPS.map((g, i) => ({ name: g.name, topics: topics.filter((t) => groupOf(t) === i) })).filter((g) => g.topics.length);
+  return HELP_GROUPS.map((g, i) => ({ name: (!team && g.teamOff) || g.name, topics: topics.filter((t) => groupOf(t) === i) })).filter((g) => g.topics.length);
 }
 
 const STOP = new Set(["how", "do", "i", "can", "to", "a", "an", "the", "my", "is", "where", "what", "does", "of", "on", "in", "for", "with", "we", "you", "it", "this", "that", "and", "or", "me", "under", "into", "then", "from", "at", "by", "as", "so", "be", "them", "there"]);
@@ -257,10 +277,10 @@ export function helpWords(text: string): string[] {
 export const asksHow = (query: string) => /^(how|where|what|why|can i|can we|when)\b/i.test(query.trim()) || query.trim().endsWith("?");
 
 /** Topics whose words cover the query's, best first. Needs every word to match somewhere, or most of them for a question. */
-export function matchHelp(query: string, limit = 3, loose = asksHow(query)): HelpTopic[] {
+export function matchHelp(query: string, limit = 3, loose = asksHow(query), topics: readonly HelpTopic[] = HELP_TOPICS): HelpTopic[] {
   const words = helpWords(query);
   if (!words.length) return [];
-  return HELP_TOPICS.map((t) => {
+  return topics.map((t) => {
     const hay = helpWords(`${t.q} ${t.words}`);
     const hits = words.filter((w) => hay.some((h) => h.startsWith(w) || w.startsWith(h))).length;
     return { t, hits };

@@ -1,7 +1,7 @@
 import { locate, RFP_VIEWS, shownStages } from "@/lib/rfp/stages";
 import { RFP_INSTEAD, teamPageInstead } from "@/lib/shell/team-features";
 import { LIBRARY_PAGES, NAV_PLACES, SEGMENT_LABELS } from "@/lib/shell/nav";
-import { HELP_TOPICS, asksHow, helpWords, matchHelp, type HelpTopic } from "@/lib/tour/help";
+import { asksHow, helpTopics, helpWords, matchHelp, type HelpTopic } from "@/lib/tour/help";
 import { TOUR_CHAPTERS, TOUR_START } from "@/lib/tour/steps";
 import { withGuide } from "@/lib/tour/guide";
 
@@ -79,10 +79,11 @@ const STARTER_TOPICS = ["today", "how-it-works", "add-rfp", "draft", "approve"];
  * Ask when it is on: offered on a question of three words or more, until it answers.
  * "How do I" alone, before a word that names anything, lists the first topics.
  */
-export function helpOffer(query: string, ask: boolean, answered: boolean): { topics: HelpTopic[]; askApp: boolean } {
+export function helpOffer(query: string, ask: boolean, answered: boolean, team = true): { topics: HelpTopic[]; askApp: boolean } {
   const q = query.trim();
+  const shown = helpTopics(team);
   return {
-    topics: !q ? [] : asksHow(q) && helpWords(q).length === 0 ? HELP_TOPICS.filter((t) => STARTER_TOPICS.includes(t.id)) : matchHelp(q),
+    topics: !q ? [] : asksHow(q) && helpWords(q).length === 0 ? shown.filter((t) => STARTER_TOPICS.includes(t.id)) : matchHelp(q, 3, asksHow(q), shown),
     askApp: !ask && !answered && asksHow(query) && query.trim().split(/\s+/).length >= 3,
   };
 }

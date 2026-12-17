@@ -61,10 +61,10 @@ export const isLive = (row: Pick<PortfolioRow, "lifecycle_state">) => isLiveStat
 export const PORTFOLIO_VIEWS = [
   { key: "all", label: "Live", empty: "No RFP is being worked right now." },
   { key: "due72", label: "Due in 3 days", empty: "Nothing is due in the next 3 days." },
-  { key: "pre-decision", label: "Started before decision", empty: "No work has started ahead of a pursuit decision." },
+  { key: "pre-decision", label: "Started before decision", empty: "No work has started ahead of a pursuit decision.", team: true },
   { key: "white-glove", label: "White glove", empty: "No pursuit is on the white glove tier." },
-  { key: "awaiting-decision", label: "Awaiting decision", empty: "No pursuit decision is waiting." },
-  { key: "awaiting-sme", label: "Awaiting an expert", empty: "No expert question is waiting on an answer." },
+  { key: "awaiting-decision", label: "Awaiting decision", empty: "No pursuit decision is waiting.", team: true },
+  { key: "awaiting-sme", label: "Awaiting an expert", empty: "No expert question is waiting on an answer.", team: true },
   { key: "awaiting-outcome", label: "Awaiting outcome", empty: "No submitted bid is waiting on an outcome." },
   { key: "closed", label: "Closed", empty: "No RFP is closed yet." },
 ] as const;

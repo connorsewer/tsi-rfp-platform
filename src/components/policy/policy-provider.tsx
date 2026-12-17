@@ -2,12 +2,13 @@
 
 import { createContext, useContext } from "react";
 import { clientPolicyValue, type ClientPolicy, type ClientPolicyKey } from "@/lib/policy/client-values";
+import { useSteady } from "@/components/tsi/use-steady";
 
-/** D-090. Hands the server's current policy values to client components (lib/policy/client-values.ts). */
+/** D-090. Hands the server's current policy values to client components (lib/policy/client-values.ts). The values keep their object while unchanged, so a refresh after an act does not draw every link again (D-636). */
 const Ctx = createContext<ClientPolicy | null>(null);
 
 export function PolicyProvider({ values, children }: { values: ClientPolicy; children: React.ReactNode }) {
-  return <Ctx.Provider value={values}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={useSteady(values)}>{children}</Ctx.Provider>;
 }
 
 export function usePolicy<K extends ClientPolicyKey>(key: K): ClientPolicy[K] {
