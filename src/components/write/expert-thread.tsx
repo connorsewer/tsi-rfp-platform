@@ -114,6 +114,7 @@ function ExpertItem({ ask, hasDraft }: { ask: ExpertAsk; hasDraft: boolean }) {
 /** Each gap opens Ask an expert with the gap as the question and the area filled in. */
 export function AskAbout({ question }: { question: string }) {
   const { ask } = useActs();
+  if (!ask) return null;
   return (
     <Button size="xs" variant="ghost" className="ml-auto shrink-0 text-link" onClick={() => ask({ question })}>
       Ask
