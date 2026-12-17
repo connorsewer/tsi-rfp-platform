@@ -136,8 +136,7 @@ export function NewFactSection() {
 
 /**
  * D-637. A section's heading on Library › Facts: its name and how many facts it holds, and for anyone who edits a
- * menu of its acts. The count is of the rows shown, so it adds up with a filter on. An empty section says so, with
- * Move facts, while no filter hides it.
+ * menu of its acts. The count is of the rows shown. An empty section says so, with Move facts, while no filter hides it.
  */
 export function FactSectionHeading({ cols, section, sections, facts, canEdit }: { cols: number; section: SectionGroup; sections: SectionList; facts: readonly RegistryRow[]; canEdit: boolean }) {
   const [dialog, setDialog] = useState<"rename" | "add" | null>(null);
