@@ -28,7 +28,7 @@ export async function readWordDocumentsAgain(db: Db, opts: { apply: boolean; sto
   });
   const read = new Map<string, Awaited<ReturnType<typeof extractDocumentText>> | null>();
   for (const r of words) {
-    const file = path.join(storeDir, (r.metadata as { file: StoredFile }).file.stored);
+    const file = path.join(storeDir, path.basename((r.metadata as { file: StoredFile }).file.stored));
     read.set(r.content_item_id, fs.existsSync(file) ? await extractDocumentText(file) : null);
   }
   const lines: WordAgainLine[] = [];

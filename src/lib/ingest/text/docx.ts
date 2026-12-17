@@ -29,7 +29,8 @@ export interface DocxExtractionResult {
  * parsing `word/document.xml` straight out of the zip (* see docs/recon/library-structure-2026-09-22.md "Method" note: mammoth OOM'd
  * in-process on a 524k-word docx on this machine).
  */
-export async function extractDocxText(filePath: string): Promise<DocxExtractionResult> {
+/** `cells` (the Library's documents, D-638) adds each table's cells; other readers keep only `text`. */
+export async function extractDocxText(filePath: string, opts: { cells?: boolean } = {}): Promise<DocxExtractionResult> {
   const buf = fs.readFileSync(filePath);
   const sizes = checkZip(buf, DOCX_LIMITS, "This Word file");
   if ((sizes.get("word/document.xml") ?? 0) > MAMMOTH_MAX_BYTES) {
@@ -38,7 +39,7 @@ export async function extractDocxText(filePath: string): Promise<DocxExtractionR
     return { chunks: extractFromDocumentXml(xml), method: "raw_xml_fallback" };
   }
   try {
-    const chunks = await extractWithMammoth(filePath);
+    const chunks = await extractWithMammoth(filePath, opts.cells ?? false);
     return { chunks, method: "mammoth" };
   } catch (err) {
     log.warn("ingest", "mammoth failed, reading word/document.xml instead", { file: filePath, err });
@@ -48,7 +49,7 @@ export async function extractDocxText(filePath: string): Promise<DocxExtractionR
   }
 }
 
-async function extractWithMammoth(filePath: string): Promise<DocxChunk[]> {
+async function extractWithMammoth(filePath: string, cells: boolean): Promise<DocxChunk[]> {
   // Strip active content (05_AI/04 control 5): never fetch external files, never
   // embed image bytes — we only need text.
   const result = await mammoth.convertToHtml(
@@ -63,7 +64,7 @@ async function extractWithMammoth(filePath: string): Promise<DocxChunk[]> {
     if (block.tag === "table") {
       tableN++;
       const text = htmlTableToText(block.inner);
-      if (text) chunks.push({ ordinal: chunks.length, locator_type: "table", locator_value: `table ${tableN}`, text, char_count: text.length, table: htmlTableCells(block.inner) });
+      if (text) chunks.push({ ordinal: chunks.length, locator_type: "table", locator_value: `table ${tableN}`, text, char_count: text.length, ...(cells ? { table: htmlTableCells(block.inner) } : {}) });
     } else {
       paragraphN++;
       const text = (block.tag === "ul" || block.tag === "ol" ? listHtmlToText(block.inner) : stripHtml(block.inner)).trim();
@@ -155,20 +156,32 @@ function cellLines(cellHtml: string): string {
     .join("\n");
 }
 
-/** A merged cell's words sit in its first place, the rest empty, so columns line up. */
+const spanOf = (openTag: string, attr: string) => Math.max(1, Number(new RegExp(`\\b${attr}="(\\d+)"`, "i").exec(openTag)?.[1] ?? 1) || 1);
+
+/** A merged cell's words sit in its first place, the places it covers (across and down) empty, so columns line up. */
 function htmlTableCells(tableHtml: string): DocxTable {
   const rows: string[][] = [];
+  const covered: number[] = [];
   let header = false;
   for (const tr of topLevelBlocks(innerOf(tableHtml), /^tr$/)) {
-    const cells: string[] = [];
+    const row: string[] = [];
+    let c = 0;
     const tags = topLevelBlocks(innerOf(tr.inner), /^t[dh]$/);
     for (const cell of tags) {
-      cells.push(cellLines(innerOf(cell.inner)));
-      const span = Number(/\bcolspan="(\d+)"/i.exec(/^<[^>]+>/.exec(cell.inner)?.[0] ?? "")?.[1] ?? 1);
-      for (let k = 1; k < span; k++) cells.push("");
+      while (covered[c] > 0) c++;
+      const open = /^<[^>]+>/.exec(cell.inner)?.[0] ?? "";
+      const across = spanOf(open, "colspan");
+      const down = spanOf(open, "rowspan");
+      for (let k = 0; k < across; k++) {
+        row[c + k] = k ? "" : cellLines(innerOf(cell.inner));
+        covered[c + k] = down;
+      }
+      c += across;
     }
-    if (!cells.some((c) => c)) continue;
-    if (!rows.length) header = tags.length > 0 && tags.every((t) => t.tag === "th");
+    for (let k = 0; k < covered.length; k++) if (covered[k] > 0) covered[k]--;
+    const cells = Array.from({ length: Math.max(row.length, covered.length) }, (_, k) => row[k] ?? "");
+    if (!cells.some((x) => x)) continue;
+    if (!rows.length) header = (tags.length > 0 && tags.every((t) => t.tag === "th")) || cells.length > 2;
     rows.push(cells);
   }
   return { header, rows };
