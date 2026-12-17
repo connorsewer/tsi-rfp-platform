@@ -128,7 +128,6 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
   const checklistHref = `/rfps/${rfp_id}/submission`;
 
   // S5a: an open RFP's Export leads with what is still open, so it has no rail; the lines the open list does not say sit under it.
-  const readyToSend = !!send && send.ready && !send.authorized;
   const hasNotes = places.toConfirm > 0 || places.placedBySignet > 0 || marks.unmarked > 0 || marks.no_cost > 0 || emptyFields > 0;
   const sendNotes = (
     <>
@@ -243,7 +242,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                   }
                 >
                   {word && (
-                    <a id="export-proposal" href={`/rfps/${rfp_id}/drafting/proposal/file`} download className={buttonVariants({ variant: readyToSend ? "outline" : "default", size: "sm" })}>
+                    <a id="export-proposal" href={`/rfps/${rfp_id}/drafting/proposal/file`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
                       Download branded .docx
                     </a>
                   )}
