@@ -18,14 +18,14 @@ test("a section is made, filled from its menu, and removed, each with Undo, and 
   await settle(page);
   const facts = await registry(page).getByRole("row").filter({ hasText: FACT }).count();
 
-  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("menuitem", { name: "New section…" }).click();
   await page.getByRole("dialog").getByLabel("Name").fill(SECTION);
   await page.getByRole("button", { name: "Add section" }).click();
   await expect(heading(page)).toBeVisible();
   await expect(registry(page).getByText("No facts yet.")).toBeVisible();
   // The next New section starts empty, not on the last name.
-  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("menuitem", { name: "New section…" }).click();
   await expect(page.getByRole("dialog").getByLabel("Name")).toHaveValue("");
   await page.keyboard.press("Escape");
