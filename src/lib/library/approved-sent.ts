@@ -5,7 +5,8 @@ import { content_items, shipped_answers } from "@/lib/domain/schema";
 import { count, plural } from "@/lib/format/count";
 import { FOLD_LEXICAL } from "@/lib/retrieve/refine";
 import { qualityFlags } from "@/lib/retrieve/refine-checks";
-import { bulkTrustDecision } from "./bulk";
+import { bulkTrustDecision, newBatchId } from "./bulk";
+import { asSentCondition, sentLabel } from "./add-trust";
 import { decideCandidate, issuerNamedIn, libraryInbox } from "./inbox";
 
 /**
@@ -30,11 +31,6 @@ import { decideCandidate, issuerNamedIn, libraryInbox } from "./inbox";
  * left unapproved for a person on its own page. "Approved as sent" proves TSI sent the words, not that
  * every fact in them is still true; those checks are what stand between the two.
  */
-
-export const asSentCondition = (buyer: string, sent_label: string) => `Approved as sent to ${buyer}, ${sent_label}.`;
-
-/** "Nov 4, 2026": the day as it was given, never moved by a clock. */
-export const sentLabel = (sent_on: string) => new Date(`${sent_on}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 const APPROVED = new Set(["approved_trusted", "approved_with_conditions"]);
 /** Trust no person has decided: the only existing entries the press approves. */
@@ -91,6 +87,8 @@ export function approveSentProposal(
   report.near_same = notOffered.length - report.too_short;
 
   const taken = new Set<string>();
+  const addedApproved = new Set<string>();
+  const batch_id = newBatchId();
   for (const c of offered) {
     if (c.flags.length || c.names_client || issuerNamedIn(input.buyer, c.question)) {
       report.waiting++;
@@ -100,10 +98,16 @@ export function approveSentProposal(
     // overwrites that entry: it becomes its own entry, and the cleanup's fold check pairs the two later.
     const unread = !!c.match && c.match.similarity < FOLD_LEXICAL && c.match.same == null;
     const update = c.kind === "revise" && !!c.match && !unread;
-    const r = decideCandidate(db, { candidate_id: c.id, decision: { as: update ? "update" : "new" }, actor_id: input.actor_id, via: input.via });
-    if (r.ok && r.content_item_id) taken.add(r.content_item_id);
-    else report.waiting++;
+    const r = decideCandidate(db, { candidate_id: c.id, decision: update ? { as: "update" } : { as: "new", trust: "approve_as_sent" }, actor_id: input.actor_id, via: input.via, batch_id });
+    if (!r.ok || !r.content_item_id) {
+      report.waiting++;
+      continue;
+    }
+    if (update) taken.add(r.content_item_id);
+    else if (r.approved) addedApproved.add(r.content_item_id);
+    else if (r.held) report.held.push({ id: r.content_item_id, title: c.question, why: r.held });
   }
+  if (addedApproved.size) report.batch_ids.push(batch_id);
 
   const trust = (id: string) => db.select({ t: content_items.trust_status }).from(content_items).where(eq(content_items.content_item_id, id)).get()?.t ?? null;
   const existing = sameIds.filter((id) => !taken.has(id));
@@ -113,6 +117,7 @@ export function approveSentProposal(
   const existingToApprove = new Set(existing.filter((id) => OPEN.has(trust(id) ?? "")));
   report.existing_kept = existing.filter((id) => !already.includes(id) && !existingToApprove.has(id)).length;
   // A next version of an approved entry keeps its approval only when the person approves the new words (D-226).
+  report.approved += addedApproved.size;
   const ids = [...taken, ...existingToApprove];
   if (!ids.length) return report;
 

@@ -1,5 +1,5 @@
 import { log } from "@/lib/log/logger";
-import { rfpsWithLiveReceipt } from "@/lib/export/receipts";
+import { liveReceipts, rfpsWithLiveReceipt } from "@/lib/export/receipts";
 import { policy } from "@/config/policy";
 import { createHash } from "node:crypto";
 import { diffWords } from "diff";
@@ -46,7 +46,8 @@ import { sentAnswerIds } from "./sent-answers";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { receiptIsNext } from "@/lib/rfp/past-deadline";
 import { undoneDecisionIds } from "./inbox-undo";
-import { newBatchId } from "./bulk";
+import { newBatchId, writeTrustBatch } from "./bulk";
+import { asSentCondition, sentLabel, type AddTrust } from "./add-trust";
 import type { FromRfps } from "./edit";
 import { rowNamesFor } from "@/lib/extract/row-name";
 import { entryBody, entryTitle } from "./new-entry";
@@ -84,6 +85,9 @@ export interface InboxMatch {
   same?: number | null;
 }
 
+/** D-643: the buyer and the day (YYYY-MM-DD) TSI sent a candidate's words; null for words never sent. */
+export type SentTo = { to: string; on: string };
+
 export interface InboxCandidate {
   /** `response_item:<id>`, `sme_question:<id>` or `shipped_answer:<id>`. */
   id: string;
@@ -108,6 +112,7 @@ export interface InboxCandidate {
   match: InboxMatch | null;
   /** The entry's words against the candidate's, for `revise`. */
   parts: DiffPart[] | null;
+  sent?: SentTo | null;
   /** The issuer's name appears in the text, so it may be written for this client only. */
   names_client: string | null;
   domains: string[];
@@ -179,6 +184,12 @@ export function openClaimFlags(text: string, stored: GovernanceFlag[], certifica
   return [...blocked, ...held];
 }
 
+function receiptDays(db: Db, rfp_ids: readonly string[]): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const r of liveReceipts(db, { rfp_ids: [...new Set(rfp_ids)] })) if (!out.has(r.rfp_id)) out.set(r.rfp_id, r.submitted_at.slice(0, 10));
+  return out;
+}
+
 type Finals = ReturnType<typeof finalOverrides>;
 const NO_FINALS: Finals = { replaced: new Set(), repeats: new Set(), changed: new Set() };
 
@@ -216,6 +227,7 @@ function approvedAnswers(db: Db, only?: string[], finals: Finals = NO_FINALS): R
     .all();
   const roster = peopleNames(db);
   const names = rowNamesFor(db, rows.map(({ q }) => q.requirement_id));
+  const sentOn = receiptDays(db, rows.map(({ rfp }) => rfp.rfp_id));
   return rows
     .map(({ r, q, rfp }) => ({
       id: `response_item:${r.response_item_id}`,
@@ -235,6 +247,7 @@ function approvedAnswers(db: Db, only?: string[], finals: Finals = NO_FINALS): R
       lob: rfp.line_of_business,
       cited: [...new Set([...r.source_content_item_ids, ...citedOrder(r.response_text)])],
       issuer: rfp.issuer_name,
+      sent: sentOn.has(rfp.rfp_id) ? { to: rfp.issuer_name, on: sentOn.get(rfp.rfp_id)! } : null,
       stored: proof(r.governance_flags),
     }));
 }
@@ -271,6 +284,7 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
       lob: rfp.line_of_business,
       cited: [],
       issuer: rfp.issuer_name,
+      sent: null,
       stored: [],
     }));
 }
@@ -327,6 +341,7 @@ function shippedRewordings(db: Db, decided: Set<string>, finals: Finals): Array<
         lob: s.line_of_business ?? e.line_of_business_tags[0] ?? "OTHER",
         cited: [],
         issuer: s.buyer,
+        sent: s.shipped_on ? { to: s.buyer, on: s.shipped_on } : null,
         stored: [],
       },
       match: { content_item_id: e.content_item_id, title: e.title, body: e.content_text_or_reference, version: e.version, trust_status: e.trust_status, similarity: s.match_score ?? 0 } as InboxMatch,
@@ -374,6 +389,7 @@ function addedNewAnswers(db: Db, decided: Set<string>, finals: Finals): Raw[] {
       lob: s.line_of_business ?? "OTHER",
       cited: [],
       issuer: s.buyer,
+      sent: s.shipped_on ? { to: s.buyer, on: s.shipped_on } : null,
       stored: [],
     }));
 }
@@ -441,7 +457,7 @@ function diffParts(from: string, to: string): DiffPart[] {
   return diffWords(from, to).map((p) => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value }));
 }
 
-const pick = ({ id, source, rfp_id, rfp_name, bid, changed_in_word, requirement_id, label, place, question, text, by, at, lob }: Raw) => ({ id, source, rfp_id, rfp_name, bid, ...(changed_in_word && { changed_in_word }), requirement_id, label, place, question, text, by, at, lob });
+const pick = ({ id, source, rfp_id, rfp_name, bid, changed_in_word, requirement_id, label, place, question, text, by, at, lob, sent }: Raw) => ({ id, source, rfp_id, rfp_name, bid, ...(changed_in_word && { changed_in_word }), requirement_id, label, place, question, text, by, at, lob, sent: sent ?? null });
 
 /** One answer as the Inbox offers it: the next version of its closest entry, or a new entry. */
 function asCandidate(raw: Raw, match: InboxMatch | null, certifications: CertificationSet): InboxCandidate {
@@ -671,10 +687,10 @@ export function inboxCount(db: Db, now: Date = new Date()): number {
   return n;
 }
 
-export type InboxDecision = { as: "new" } | { as: "update" } | { as: "dismiss"; note?: string };
+export type InboxDecision = { as: "new"; trust?: AddTrust } | { as: "update" } | { as: "dismiss"; note?: string };
 
 /** What one decision wrote, or why it wrote nothing. */
-export type Decided = { ok: true; message: string; content_item_id?: string; demoted?: boolean } | { ok: false; message: string };
+export type Decided = { ok: true; message: string; content_item_id?: string; demoted?: boolean; /** D-643: approved as sent in the same press. */ approved?: boolean; /** D-643: why the checks left it unreviewed. */ held?: string } | { ok: false; message: string };
 
 
 /**
@@ -747,6 +763,7 @@ export function writeDecision(
   }
 
   const r = createContentItem(db, {
+    writer_id: db.select({ id: people.person_id }).from(people).where(eq(people.person_id, ctx.actor_id)).get()?.id ?? null,
     title: ctx.title?.trim() || entryTitle(c.question),
     body: entryBody(body),
     domain_tags: c.domains,
@@ -760,7 +777,13 @@ export function writeDecision(
   });
   if (!r.ok) return r;
   if (shipped) nowTheEntrys(db, source_id, r.item.content_item_id);
-  return { ok: true, message: "Added to the library. It is unreviewed until its owner records trust.", content_item_id: r.item.content_item_id };
+  const id = r.item.content_item_id;
+  // D-643: the Add approves words TSI sent, with bulk's holds, under this decision's batch so its Undo takes both back.
+  if (decision.trust !== "approve_as_sent" || !c.sent) return { ok: true, message: "Added to the library, unreviewed.", content_item_id: id };
+  const t = writeTrustBatch(db, { ids: [id], choice: "approve_conditions", conditions: asSentCondition(c.sent.to, sentLabel(c.sent.on)), actor_id: ctx.actor_id, batch_id: ctx.batch_id });
+  const held = t.held[0]?.why;
+  if (held) return { ok: true, message: `Added to the library, unreviewed: ${held}.`, content_item_id: id, held };
+  return { ok: true, message: `Added to the library, approved as sent to ${c.sent.to}, ${sentLabel(c.sent.on)}.`, content_item_id: id, approved: true };
 }
 
 /**
@@ -769,11 +792,11 @@ export function writeDecision(
  */
 export function decideCandidate(
   db: Db,
-  input: { candidate_id: string; decision: InboxDecision; actor_id: string; text?: string; title?: string; /** D-380: the act's own way in, when the Inbox decides for an act on Ask. */ via?: "app" | "ask" },
+  input: { candidate_id: string; decision: InboxDecision; actor_id: string; text?: string; title?: string; /** D-380: the act's own way in, when the Inbox decides for an act on Ask. */ via?: "app" | "ask"; /** D-643: one upload's shared batch, so one Undo takes them all. */ batch_id?: string },
 ): (Extract<Decided, { ok: true }> & { batch_id: string }) | { ok: false; message: string } {
   const c = libraryInbox(db, { fresh: (raw) => raw.id === input.candidate_id }).open.find((x) => x.id === input.candidate_id);
   if (!c) return { ok: false, message: "That answer was already decided, or it is no longer approved." };
-  const batch_id = newBatchId();
+  const batch_id = input.batch_id ?? newBatchId();
   const r = db.transaction((tx) => writeDecision(txDb(tx), c, input.decision, { batch_id, actor_id: input.actor_id, via: input.via, text: input.text, title: input.title }));
   return r.ok ? { ...r, batch_id } : r;
 }

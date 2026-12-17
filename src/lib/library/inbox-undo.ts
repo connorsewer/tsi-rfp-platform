@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, type Reversal, type Reverser } from "@/lib/actions/reverse";
 import { notSignetsOwn } from "@/lib/domain/actor-kind";
@@ -99,11 +99,20 @@ const unadd: Reverser = (db, e, by) => {
   if (preview?.cited_by) return stays(`${title} stays: an answer cited it.`);
   if (preview?.folded.length) return stays(`${title} stays: another entry was folded into it.`);
   if (item.version !== 1) return stays(`${title} stays: it has a newer version.`);
-  if (item.trust_status !== e.new_state) return stays(`${title} stays: it has had a trust decision.`);
+  const batch = typeof meta(e).from_rfps === "string" ? (meta(e).from_rfps as string) : "";
+  const later = db
+    .select({ id: workflow_events.event_id, batch: workflow_events.correlation_id, type: workflow_events.event_type })
+    .from(workflow_events)
+    .where(and(gt(workflow_events.sequence, e.sequence), eq(workflow_events.related_object_id, item.content_item_id)))
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  const lastTrust = later.find((x) => x.type === "content.trust_status_changed");
+  const approvedWithTheAdd = !!lastTrust && lastTrust.batch === batch;
+  if (item.trust_status !== e.new_state && !approvedWithTheAdd) return stays(`${title} stays: it has had a trust decision.`);
   const since = db
     .select({ id: workflow_events.event_id })
     .from(workflow_events)
-    .where(and(gt(workflow_events.sequence, e.sequence), notSignetsOwn(), eq(workflow_events.related_object_id, item.content_item_id)))
+    .where(and(gt(workflow_events.sequence, e.sequence), notSignetsOwn(), eq(workflow_events.related_object_id, item.content_item_id), ne(workflow_events.correlation_id, batch)))
     .get();
   if (since) return stays(`${title} stays: someone worked on it since.`);
   erase(db, [item.content_item_id]);

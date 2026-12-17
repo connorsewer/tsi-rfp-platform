@@ -223,6 +223,7 @@ export function createContentItem(
     /** The inbox candidate this entry accepts, so the inbox knows it was decided. */
     candidate?: string;
     from_rfps?: FromRfps;
+    writer_id?: string | null;
   },
 ): CreateContentResult {
   const actor = input.actor_id.trim();
@@ -247,6 +248,7 @@ export function createContentItem(
         origin: input.origin ?? "manual",
         origin_ref: input.origin_ref ?? null,
         owner_id: null,
+        writer_id: input.writer_id ?? null,
         metadata: { edited_in_app: { version: 1, at, by: actor } },
         created_at: at,
       })
