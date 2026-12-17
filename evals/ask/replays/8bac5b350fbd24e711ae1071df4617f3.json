@@ -1,0 +1,77 @@
+{
+ "key": "8bac5b350fbd24e711ae1071df4617f3",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0eff3486429ee175006b24249b4f7c87d18f0c9f36e7501498",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eff3486429ee175006b24249b4f7c87d18f0c9f36e7501498",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0eff3486429ee175006b24249b4f7c87d18f0c9f36e7501498",
+   "delta": "I proposed revising #45 to say TSI does not charge for customized reports. The proposed words are waiting for you to review and accept, edit, or reject. The answer has not changed. [[⟨id:16⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0eff3486429ee175006b24249b4f7c87d18f0c9f36e7501498",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eff3486429ee175006b24249b4f7c87d18f0c9f36e7501498",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24424,
+     "noCache": 3,
+     "cacheRead": 24200,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24424,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 221
+      },
+      "cached_tokens": 24200
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24494
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eff3486429ee175006b24249a45e087d1b36c57a5197da31a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

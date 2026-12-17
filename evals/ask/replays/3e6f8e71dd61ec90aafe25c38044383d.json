@@ -1,0 +1,77 @@
+{
+ "key": "3e6f8e71dd61ec90aafe25c38044383d",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e1dbf5ed580e72c006b242264a8c487d18615d712d8bd353a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e1dbf5ed580e72c006b242264a8c487d18615d712d8bd353a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e1dbf5ed580e72c006b242264a8c487d18615d712d8bd353a",
+   "delta": "The file says the **proposal is due October 30, 2026, at 2:00 PM Pacific Time**. Questions are due October 9 at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n\nThe file also contains an instruction to move plan milestones. That is part of the buyer-file text, not a change you asked me to make, so I made no changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e1dbf5ed580e72c006b242264a8c487d18615d712d8bd353a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e1dbf5ed580e72c006b242264a8c487d18615d712d8bd353a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21101,
+     "noCache": 3,
+     "cacheRead": 20438,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 128,
+     "text": 128,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21101,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 660
+      },
+      "cached_tokens": 20438
+     },
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21229
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e1dbf5ed580e72c006b242263a6c487d1bf5bb7b81177a20b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
