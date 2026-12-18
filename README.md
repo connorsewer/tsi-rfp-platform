@@ -5,7 +5,7 @@ outcome, with a library of past answers, an AI assistant (Ask) and an agent endp
 Railway for TSI.
 
 - **How the code is organised and the rules every change follows:** [`AGENTS.md`](AGENTS.md).
-- **Where the build stands:** [`docs/STATUS.md`](docs/STATUS.md). Decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md).
+- **Decisions:** [`docs/DECISIONS.md`](docs/DECISIONS.md).
 - **Words the app uses:** [`docs/GLOSSARY.md`](docs/GLOSSARY.md). Design rules: [`docs/DESIGN.md`](docs/DESIGN.md).
 - **Reporting a security problem:** [`SECURITY.md`](SECURITY.md).
 
