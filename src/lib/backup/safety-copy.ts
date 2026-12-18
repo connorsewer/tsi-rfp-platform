@@ -109,7 +109,7 @@ export async function backUpBeforeWriting(
 
 export function backedUpLines(r: SafetyCopy & { bucketKey?: string | null }): string[] {
   const lines: string[] = [];
-  if (r.removed.length) lines.push(`Removed ${r.removed.length} older safety ${r.removed.length === 1 ? "copy" : "copies"} (the newest ${KEEP_SAFETY_COPIES} stay): ${baseNames(r.removed)}.`);
+  if (r.removed.length) lines.push(`Removed ${r.removed.length} older safety ${r.removed.length === 1 ? "copy" : "copies"} (the newest ${KEEP_SAFETY_COPIES - 1} stay, with the copy below): ${baseNames(r.removed)}.`);
   if (r.notRemoved.length) lines.push(`Could not remove ${baseNames(r.notRemoved)}; remove ${r.notRemoved.length === 1 ? "it" : "them"} by hand when there is time.`);
   lines.push(`Copied the database to ${r.copy}.`);
   if (r.bucketKey === null) lines.push("Bucket backups are off here, so the copy above is the only backup.");
