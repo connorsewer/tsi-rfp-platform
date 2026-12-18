@@ -2,10 +2,6 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { HeldQueue, type HeldAct, type Result, type Timers } from "./held-queue";
 
-/**
- * The held Undo queue driven by generated sequences of what a person and the browser do: hold an act, press Undo, press
- * something that writes, let time pass, and let a write's answer come back. The queue runs on a clock the test moves.
- */
 
 const MS = 6_000;
 
@@ -60,7 +56,6 @@ async function run(steps: Step[]) {
   const answered: Act[] = [];
   const undone: Act[] = [];
   const answers: Array<(r: Result) => void> = [];
-  /** Why each act's write began early, if it did: a press or a later hold. */
   const pushed = new Set<number>();
   const q = new HeldQueue<Act>(MS, clock, { writing: (a) => started.push({ ...a, writtenAt: clock.now }), written: (a) => answered.push(a), changed: () => {} });
   const live = new Map<string, Act>();

@@ -19,8 +19,7 @@ async function document(page: Page) {
   return rfp;
 }
 const toast = (page: Page) => page.locator("[data-sonner-toast][data-front=true]");
-// The six seconds are the test's: the clock stops at the first press and goes on only for the reload, so a slow runner's
-// Undo never lands after the held act was written.
+// The clock stops at the first press, so a slow runner's Undo never lands after the six seconds.
 test.beforeEach(({ page }) => page.clock.install());
 const stopTime = (page: Page) => page.clock.pauseAt(Date.now() + 1_000);
 async function reload(page: Page) {

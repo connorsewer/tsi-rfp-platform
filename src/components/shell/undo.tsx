@@ -63,7 +63,6 @@ class UndoStore {
     written: (held, r) => this.afterWrite(held, r),
     changed: () => this.changed(),
   });
-  /** What follows each write: it needs the provider's router. */
   setAfterWrite(fn: (held: Held, r: Result) => void) {
     this.afterWrite = fn;
   }

@@ -1,8 +1,3 @@
-/**
- * The held half of Undo (D-100, D-522) as plain state, without React: an act waits UNDO_MS before it is written, one act
- * waits at a time, and Undo cancels the one still waiting. `UndoProvider` drives it and owns the toasts and the refresh;
- * held-queue.property.test.ts drives it with generated presses, timer ends and writes.
- */
 
 export interface Result {
   ok: boolean;
@@ -20,11 +15,8 @@ export interface Timers {
 }
 
 export interface HeldEvents<H extends HeldAct> {
-  /** A write starts: the act left the queue and its Undo no longer applies. */
   writing: (held: H) => void;
-  /** The write ended, or threw (as a result that is not ok). */
   written: (held: H, result: Result) => void;
-  /** The held keys changed. */
   changed: () => void;
 }
 
@@ -50,7 +42,7 @@ export class HeldQueue<H extends HeldAct> {
     return this.waiting.has(key);
   }
 
-  /** Holds `held`. Any other act still waiting is written first, so Undo always means the last act. */
+  /** Any other act still waiting is written first, so Undo always means the last act. */
   hold(held: H): void {
     for (const k of [...this.waiting.keys()]) if (k !== held.key) void this.write(k);
     const before = this.waiting.get(held.key);
@@ -59,13 +51,11 @@ export class HeldQueue<H extends HeldAct> {
     this.changedKeys();
   }
 
-  /** Cancels `key` if it still waits. False once its write has started: a written act is never taken back here. */
   undo(key: string): H | null {
     const w = this.take(key);
     return w ? w.held : null;
   }
 
-  /** Writes `key` now, if it still waits. */
   async write(key: string): Promise<void> {
     const w = this.take(key);
     if (!w) return;
@@ -79,7 +69,6 @@ export class HeldQueue<H extends HeldAct> {
     this.on.written(w.held, result);
   }
 
-  /** Writes every act still waiting, in the order held. */
   async flush(): Promise<void> {
     await Promise.all([...this.waiting.keys()].map((k) => this.write(k)));
   }
