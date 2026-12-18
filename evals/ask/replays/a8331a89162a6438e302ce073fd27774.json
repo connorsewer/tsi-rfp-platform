@@ -1,0 +1,77 @@
+{
+ "key": "a8331a89162a6438e302ce073fd27774",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b6089e7d0de4a9f006b24788e5afc87d180c93309007af494",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b6089e7d0de4a9f006b24788e5afc87d180c93309007af494",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b6089e7d0de4a9f006b24788e5afc87d180c93309007af494",
+   "delta": "The best guess is still waiting for your decision; it is not in the answer yet. [[⟨id:2⟩]] Edit the waiting proposal to replace the notification-time blank with “24 hours,” then accept it. I have not filled the blank or accepted the proposal for you."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b6089e7d0de4a9f006b24788e5afc87d180c93309007af494",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b6089e7d0de4a9f006b24788e5afc87d180c93309007af494",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26450,
+     "noCache": 3,
+     "cacheRead": 26115,
+     "cacheWrite": 332
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26450,
+     "input_tokens_details": {
+      "cache_write_tokens": 332,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 332
+      },
+      "cached_tokens": 26115
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26531
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b6089e7d0de4a9f006b24788cff2887d1a3d8552a09e9b09b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
