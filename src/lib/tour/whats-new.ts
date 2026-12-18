@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
+  { date: "2026-12-18", place: "Library", text: "Filter › Added from bid lists the entries that came into the Library from one bid. Select them all and use Record trust decision. More than 100 at once now approves the first 100 and says how many are left.", href: "/content", ...writers },
   { date: "2026-12-18", place: "Library", text: "In Table view the box that selects every entry shown now always sits at the left of the header row. Select them, then use Record trust decision to approve many at once.", href: "/content", ...writers },
   { date: "2026-12-18", place: "RFPs", text: "The first tab under Submit has one dark button now: your next step. It is the Word download until you have the file, then Authorize, then It went out.", href: "/rfps", ...writers },
   { date: "2026-12-18", place: "Library › From RFPs", text: "Add now approves the words you sent, under your name, while Approve as sent is checked at the top of the bid. Uncheck it to add them unreviewed.", href: "/content/inbox", ...writers },

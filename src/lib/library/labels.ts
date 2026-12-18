@@ -64,6 +64,7 @@ export const FACET_TITLES: Record<FacetKey, string> = {
   type: "Type",
   origin: "Origin",
   bid: "Bid",
+  added: "Added from bid",
 };
 
 /** What a facet value's id stands for: a person's name (Expert), a bid's name (D-616). */
@@ -96,6 +97,7 @@ export function facetLabel(key: FacetKey, value: string, names?: FacetNames): st
     case "origin":
       return originLabel(value);
     case "bid":
+    case "added":
       return names?.bids?.[value] ?? "A bid no longer listed";
   }
 }

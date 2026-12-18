@@ -1,6 +1,6 @@
 import { and, count, desc, eq, inArray, isNotNull, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { sentBefore } from "./sent-before";
-import { entryBids } from "./bid-facet";
+import { entryAddedFrom, entryBids } from "./bid-facet";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST, neverUsed, type CleanupFlag } from "./cleanup";
@@ -142,11 +142,14 @@ function readLibraryRows(db: Db, opening: (text: string | null, title: string) =
   // D-378 PR 2: the Sent before label and its Trust filter value.
   const proven = sentBefore(db);
   const bids = entryBids(db);
+  const added = entryAddedFrom(db);
   for (const row of rows) {
     const p = proven.get(row.id);
     if (p) row.sent = p;
     const b = bids.get(row.id);
     if (b) row.bids = b;
+    const a = added.get(row.id);
+    if (a) row.addedFrom = a;
   }
   return rows;
 }

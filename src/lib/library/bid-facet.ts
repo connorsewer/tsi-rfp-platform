@@ -2,6 +2,7 @@ import { inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities, shipped_answers } from "@/lib/domain/schema";
 import { sha256Hex } from "@/lib/text/hash";
+import { addedFromOf } from "./added-from";
 import { bidsByEntryCached } from "./used";
 
 /**
@@ -25,17 +26,22 @@ export function entryBids(db: Db): Map<string, string[]> {
   return out;
 }
 
+/** D-643: per entry, the Added from bid filter's value; an entry with no From RFPs add is left out. */
+export function entryAddedFrom(db: Db): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const [item, bid] of addedFromOf(db)) out.set(item, bidValue(bid));
+  return out;
+}
+
 const day = (on: string) => new Date(`${on.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-/** Each bid's name as the filter shows it: a Signet bid's name and due day, a proposal's buyer and the day it was sent (never the day it was added). */
+/** Each bid's name as the Bid and Added from bid filters show it: a Signet bid's name and due day, a proposal's buyer and the day it was sent. */
 export function bidNames(db: Db): Record<string, string> {
   const rfps = new Set<string>();
   const keys = new Set<string>();
-  for (const bids of bidsByEntryCached(db).values())
-    for (const b of bids.keys()) {
-      if (b.startsWith(DOWNLOAD)) keys.add(b.slice(DOWNLOAD.length));
-      else rfps.add(b);
-    }
+  const name = (b: string) => (b.startsWith(DOWNLOAD) ? keys.add(b.slice(DOWNLOAD.length)) : rfps.add(b));
+  for (const bids of bidsByEntryCached(db).values()) for (const b of bids.keys()) name(b);
+  for (const b of addedFromOf(db).values()) name(b);
   const out: Record<string, string> = {};
   if (rfps.size)
     for (const r of db

@@ -178,7 +178,6 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
         return n > REVIEW_LINK_MAX ? `One link carries up to ${REVIEW_LINK_MAX} entries.` : reviewMissing(reviewer, note);
       case "decision":
         if (!spec) return "Choose a decision.";
-        if (isApproval(choice!) && n > approveMax) return `Approve up to ${approveMax} at once.`;
         return trustMissing(spec, { conditions });
     }
   })();
