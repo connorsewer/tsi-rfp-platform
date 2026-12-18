@@ -1,0 +1,77 @@
+{
+ "key": "7dc9ac717cbcba8892d0f8bc0ce8019e",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0949623f5f06eff8006b2420b9faac87d183445ff6046b5573",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0949623f5f06eff8006b2420b9faac87d183445ff6046b5573",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0949623f5f06eff8006b2420b9faac87d183445ff6046b5573",
+   "delta": "You’ve spent **$0.36** of your **$20 weekly AI allowance** this week. The allowance period started Monday, October 5."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0949623f5f06eff8006b2420b9faac87d183445ff6046b5573",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0949623f5f06eff8006b2420b9faac87d183445ff6046b5573",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20183,
+     "noCache": 3,
+     "cacheRead": 20101,
+     "cacheWrite": 79
+    },
+    "outputTokens": {
+     "total": 35,
+     "text": 35,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20183,
+     "input_tokens_details": {
+      "cached_tokens": 20101,
+      "cache_write_tokens": 79,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 79,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 35,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20218
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0949623f5f06eff8006b2420b98a3c87d180b4949d76113f79",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_36476914f9094fc492bb6007f46ab810",
+   "id": "call_0dcbadba7f124301b337ffd1c923fbcf",
    "toolName": "area_rename"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_36476914f9094fc492bb6007f46ab810",
+   "id": "call_0dcbadba7f124301b337ffd1c923fbcf",
    "delta": "{\"domain\":\"information_security\",\"subject\":\"Information security: controls and testing\",\"line_of_business\":null,\"to\":\"Security controls and testing\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_36476914f9094fc492bb6007f46ab810"
+   "id": "call_0dcbadba7f124301b337ffd1c923fbcf"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_36476914f9094fc492bb6007f46ab810",
+   "toolCallId": "call_0dcbadba7f124301b337ffd1c923fbcf",
    "toolName": "area_rename",
    "input": "{\"domain\":\"information_security\",\"subject\":\"Information security: controls and testing\",\"line_of_business\":null,\"to\":\"Security controls and testing\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_03ec98cb53d0e50c006b241e49245087d1b31ea1a03d6bce42"
+     "itemId": "fc_0608bba856a1a9e5006b248f75432087d1b915e2513672e0b0"
     }
    }
   },
@@ -67,7 +67,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_03ec98cb53d0e50c006b241e48a3d887d19f941d5835422465",
+     "responseId": "resp_0608bba856a1a9e5006b248f74e36c87d1bce06876412a8d03",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

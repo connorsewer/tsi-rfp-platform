@@ -1,0 +1,77 @@
+{
+ "key": "a3649ce0f3774169001440cba1a157ab",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08dd772dec7297f7006b248fd09ad487d1b2fa8056edcfe9b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08dd772dec7297f7006b248fd09ad487d1b2fa8056edcfe9b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08dd772dec7297f7006b248fd09ad487d1b2fa8056edcfe9b2",
+   "delta": "This RFP is not ready to submit. Six of 13 readiness checks are met. Sixteen questions are unfinished, Final QA has not started, and the required forms and exhibits have not been confirmed. No files have been exported. [[/rfps/⟨id:1⟩/submission]]\n\nYou authorize the submission and record the receipt on **Checklist**. The submission itself is a person’s action. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08dd772dec7297f7006b248fd09ad487d1b2fa8056edcfe9b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08dd772dec7297f7006b248fd09ad487d1b2fa8056edcfe9b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23121,
+     "noCache": 3,
+     "cacheRead": 22817,
+     "cacheWrite": 301
+    },
+    "outputTokens": {
+     "total": 141,
+     "text": 141,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23121,
+     "input_tokens_details": {
+      "cache_write_tokens": 301,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 301
+      },
+      "cached_tokens": 22817
+     },
+     "output_tokens": 141,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23262
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08dd772dec7297f7006b248fcf326c87d1a15f15e8e300dd23",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

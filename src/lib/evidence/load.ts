@@ -1,4 +1,5 @@
 import { clipAtWord } from "@/lib/text/clip";
+import { sectionChoice, type FactSectionChoice } from "@/lib/facts/sections";
 import { factDeletePreview, statedWords, whyFactStays } from "@/lib/facts/delete";
 import { certificationStandards, certificationsShown, companyCertificationsShown, standardFor } from "@/lib/facts/certification";
 import { OWN_CERTIFICATION_SETS } from "@/lib/facts/resolve";
@@ -179,6 +180,8 @@ export interface FactEvidence {
   check_after: string | null;
   /** D-553, Design MUST 5: the last change that still stands, so Undo outlasts its toast. */
   last_change: { batch: string; by: string; at: string; from: string } | null;
+  /** D-637: the section it sits in on Library › Facts (null: Other facts) and every section's name; null for a certification, which keeps its own group. */
+  section: FactSectionChoice | null;
 }
 
 export interface RunEvidence {
@@ -353,6 +356,7 @@ function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
     ...certificationSetsOf(db, f.fact_id),
     check_after: factDeletePreview(db, f.fact_id)?.check_after ?? null,
     last_change: lastFactChange(db, f.fact_id),
+    section: sectionChoice(db, f.fact_id),
   };
 }
 

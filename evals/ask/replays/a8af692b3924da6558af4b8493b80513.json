@@ -1,0 +1,77 @@
+{
+ "key": "a8af692b3924da6558af4b8493b80513",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0553e6d124f94945006b248d9203f087d18028e48e5537dd28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0553e6d124f94945006b248d9203f087d18028e48e5537dd28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0553e6d124f94945006b248d9203f087d18028e48e5537dd28",
+   "delta": "Xena Patel’s Expert page shows a recently completed question. You can check it there. [[/people/⟨id:13⟩/expert-page]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0553e6d124f94945006b248d9203f087d18028e48e5537dd28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0553e6d124f94945006b248d9203f087d18028e48e5537dd28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18129,
+     "noCache": 3,
+     "cacheRead": 17722,
+     "cacheWrite": 404
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18129,
+     "input_tokens_details": {
+      "cache_write_tokens": 404,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 404
+      },
+      "cached_tokens": 17722
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18183
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0553e6d124f94945006b248d90d26887d1812e8a6f5987f8bb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

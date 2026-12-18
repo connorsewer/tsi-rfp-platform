@@ -1,0 +1,77 @@
+{
+ "key": "d0baf91b4105262ca3416d3369fed208",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b1294c3c1acfcbc006b248fbe063c87d1b1a7c128b903ed8a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b1294c3c1acfcbc006b248fbe063c87d1b1a7c128b903ed8a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b1294c3c1acfcbc006b248fbe063c87d1b1a7c128b903ed8a",
+   "delta": "Closed the Riverbend County RFP as cancelled, with the note: “The county pulled the solicitation on Oct 4.” [[/rfps/⟨id:1⟩]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b1294c3c1acfcbc006b248fbe063c87d1b1a7c128b903ed8a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b1294c3c1acfcbc006b248fbe063c87d1b1a7c128b903ed8a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10273,
+     "noCache": 3,
+     "cacheRead": 10030,
+     "cacheWrite": 240
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10273,
+     "input_tokens_details": {
+      "cache_write_tokens": 240,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 240
+      },
+      "cached_tokens": 10030
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10338
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b1294c3c1acfcbc006b248fbd3bc487d1b2ec78af20a35429",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

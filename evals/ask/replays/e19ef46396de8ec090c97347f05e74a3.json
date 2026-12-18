@@ -1,0 +1,77 @@
+{
+ "key": "e19ef46396de8ec090c97347f05e74a3",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00013c2e0b608c44006b248d3c6b2087d1a86300c1450a085a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00013c2e0b608c44006b248d3c6b2087d1a86300c1450a085a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00013c2e0b608c44006b248d3c6b2087d1a86300c1450a085a",
+   "delta": "On **RFPs**, choose the RFP. On **Plan & assign**, go to **Who works on it** and press **Change** to set its writer. [[/rfps]][[/rfps/[rfp_id]/plan]]\n\nIf you mean assigning *individual questions* to a writer, press **Assign questions** on Plan & assign or Answers. [[/rfps/[rfp_id]/plan]][[/rfps/[rfp_id]/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00013c2e0b608c44006b248d3c6b2087d1a86300c1450a085a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00013c2e0b608c44006b248d3c6b2087d1a86300c1450a085a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18268,
+     "noCache": 3,
+     "cacheRead": 18136,
+     "cacheWrite": 129
+    },
+    "outputTokens": {
+     "total": 100,
+     "text": 100,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18268,
+     "input_tokens_details": {
+      "cache_write_tokens": 129,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 129
+      },
+      "cached_tokens": 18136
+     },
+     "output_tokens": 100,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18368
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00013c2e0b608c44006b248d3a5e2087d18979e7e8bfc6100f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

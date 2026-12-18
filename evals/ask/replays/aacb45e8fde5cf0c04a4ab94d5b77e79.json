@@ -1,0 +1,77 @@
+{
+ "key": "aacb45e8fde5cf0c04a4ab94d5b77e79",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08caa1eee992f65d006b243080587c87d1a25123867e3f9e7f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08caa1eee992f65d006b243080587c87d1a25123867e3f9e7f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08caa1eee992f65d006b243080587c87d1a25123867e3f9e7f",
+   "delta": "There are no expert links to paste. **Expert links** lists only Xena Patel, and her link says “none yet.” [[/people]]\n\nOn **People**, use **New link…** under **More** on Xena’s row to make one. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08caa1eee992f65d006b243080587c87d1a25123867e3f9e7f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08caa1eee992f65d006b243080587c87d1a25123867e3f9e7f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9527,
+     "noCache": 3,
+     "cacheRead": 9449,
+     "cacheWrite": 75
+    },
+    "outputTokens": {
+     "total": 61,
+     "text": 61,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9527,
+     "input_tokens_details": {
+      "cache_write_tokens": 75,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 75
+      },
+      "cached_tokens": 9449
+     },
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9588
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08caa1eee992f65d006b24307f782487d1b17faa3d770d4c52",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
