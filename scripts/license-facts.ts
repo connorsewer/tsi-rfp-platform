@@ -51,7 +51,18 @@ const db = drizzle(sqlite, { schema }) as unknown as Db;
 const everyone = db.select({ id: people.person_id, name: people.name }).from(people).all();
 const byName = everyone.filter((p) => p.name.toLowerCase() === expertIn!.trim().toLowerCase());
 const expert = everyone.find((p) => p.id === expertIn) ?? (byName.length === 1 ? byName[0] : null);
-if (!expert) stop(byName.length > 1 ? `${byName.length} people in People are named ${expertIn}: give the People id.` : `No one in People has the id or name ${expertIn}.`);
+if (!expert) stop(byName.length > 1 ? listed(`${byName.length} people in People are named ${expertIn}. Give one People id:`, byName) : noOne(expertIn!));
+
+/** No exact name: the people who share a word of it, so the run says which id to give in its place. */
+function noOne(asked: string): string {
+  const words = asked.toLowerCase().split(/[\s,.-]+/).filter((w) => w.length > 2);
+  const near = everyone.filter((p) => p.name.toLowerCase().split(/[\s,.-]+/).some((w) => words.includes(w)));
+  return near.length ? listed(`No one in People has the id or name ${asked}. These names are close; give one People id:`, near) : `No one in People has the id or name ${asked}, or a name with a word of it.`;
+}
+
+function listed(head: string, list: Array<{ id: string; name: string }>): string {
+  return [head, ...list.slice(0, 10).map((p) => `  ${p.name}  ${p.id}`)].join("\n");
+}
 console.log(`Expert: ${expert!.name} (${expert!.id}).`);
 
 const show = (lines: LicenseLine[], skipped: Array<{ place: string; why: string }>) => {
