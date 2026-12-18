@@ -4,17 +4,18 @@ import { Extension, Node, mergeAttributes, textblockTypeInputRule } from "@tipta
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import { TableCell, TableHeader, TableKit } from "@tiptap/extension-table";
+import { CellSelection } from "@tiptap/pm/tables";
 import StarterKit from "@tiptap/starter-kit";
 import { HardBreak } from "@tiptap/extension-hard-break";
 import { Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
 import { Slice } from "@tiptap/pm/model";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { Node as PmNode } from "@tiptap/pm/model";
-import { BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd, BetweenVerticalStart, Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Table2, Undo2 } from "lucide-react";
+import { BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd, BetweenVerticalStart, Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Table2, SquareSplitHorizontal, TableCellsMerge, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { addPictureFiles, figureNode, missedLine, picturePaste, PictureTool, EditorPictureBox, type EditorFigures } from "@/components/exhibits/editor-pictures";
-import { docToMd, hasMergedCells, headingLevel, headingProblem, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type HeadingLevel, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
+import { docToMd, headingLevel, keepsMerges, headingProblem, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type HeadingLevel, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
 import { Citation } from "@/components/tsi/citation-node";
@@ -382,7 +383,11 @@ function StyleMenu({ editor, current, inList, alt }: { editor: Editor; current: 
   );
 }
 
-function BarButton({ onRun, pressed, label, children }: { onRun: () => void; pressed?: boolean; label?: string; children: React.ReactNode }) {
+/**
+ * A table bar button: words, an icon named by `label`, or (D-463) an icon with a short `name` beside it
+ * on a wide screen. On a touch screen each is a 44 px press (DESIGN.md).
+ */
+function BarButton({ onRun, pressed, label, name, children }: { onRun: () => void; pressed?: boolean; label?: string; name?: string; children: React.ReactNode }) {
   const button = (
     <button
       type="button"
@@ -390,9 +395,16 @@ function BarButton({ onRun, pressed, label, children }: { onRun: () => void; pre
       aria-label={label}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onRun}
-      className={cn("h-7 shrink-0 rounded-xs text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring", label ? "grid w-7 place-items-center text-muted-foreground hover:text-foreground" : "px-2", pressed && "bg-selection")}
+      className={cn(
+        "h-7 shrink-0 rounded-xs text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring pointer-coarse:h-11",
+        label && !name && "grid w-7 place-items-center text-muted-foreground hover:text-foreground pointer-coarse:w-11",
+        label && name && "flex min-w-7 items-center justify-center gap-1 px-1.5 max-sm:px-0 pointer-coarse:min-w-11",
+        !label && "px-2",
+        pressed && "bg-selection",
+      )}
     >
       {children}
+      {name && <span className="max-sm:hidden">{name}</span>}
     </button>
   );
   return label ? <Tip text={label}>{button}</Tip> : button;
@@ -401,7 +413,8 @@ function BarButton({ onRun, pressed, label, children }: { onRun: () => void; pre
 /**
  * D-278. What a table takes, shown in the space kept above it while the cursor is in it: rows and
  * columns either side, the header row on or off, and a Delete menu, the whole table last and apart.
- * Deleting the table says so and can be undone.
+ * Deleting the table says so and can be undone. D-463: one button merges the selected cells, or splits
+ * the merged cell the cursor is in; a merge never joins the header row to the rows under it.
  */
 function TableBar({ editor }: { editor: Editor }) {
   const header = useEditorState({ editor, selector: ({ editor: e }) => {
@@ -409,7 +422,18 @@ function TableBar({ editor }: { editor: Editor }) {
     const first = d === null ? null : e.state.selection.$from.node(d).firstChild;
     return !!first?.childCount && Array.from({ length: first.childCount }, (_, i) => first.child(i).type.name).every((t) => t === "tableHeader");
   } });
+  const merged = useEditorState({ editor, selector: ({ editor: e }) => !(e.state.selection instanceof CellSelection) && e.can().splitCell() });
   const chain = () => editor.chain().focus();
+  const mergeOrSplit = () => {
+    const sel = editor.state.selection;
+    if (merged) return void chain().splitCell().run();
+    if (!(sel instanceof CellSelection)) return void toast("Drag across the cells you want to merge, then press Merge cells.");
+    const rows = new Set<number>();
+    sel.forEachCell((_, pos) => rows.add(editor.state.doc.resolve(pos).index(sel.$anchorCell.depth - 1)));
+    if (header && rows.has(0) && rows.size > 1) return void toast("Merge cells in the header row or in the rows under it, not both.");
+    chain().mergeCells().run();
+    toast("Cells merged. The words from each cell stay, one after the other.", { duration: 10_000, action: { label: "Undo", onClick: () => editor.chain().focus().undo().run() } });
+  };
   const anchor = () => {
     const d = tableDepth(editor);
     if (d === null) return null;
@@ -430,34 +454,43 @@ function TableBar({ editor }: { editor: Editor }) {
       options={{ placement: "top-start", offset: 6, flip: false, shift: { padding: 8 } }}
       className="z-20"
     >
-      <div role="toolbar" aria-label="Table" className="flex max-w-[calc(100vw-2rem)] items-center gap-0.5 overflow-x-auto rounded-sm border border-border bg-surface p-0.5 shadow-overlay">
-        <BarButton label="Add a row above" onRun={() => chain().addRowBefore().run()}>
-          <BetweenHorizontalStart aria-hidden className="size-4" />
+      {/* D-463: the bar's groups (rows and columns, cells, header and delete) wrap as groups when it does not fit. */}
+      <div role="toolbar" aria-label="Table" className="flex max-w-[calc(100vw-2rem)] flex-wrap items-center gap-0.5 rounded-sm border border-border bg-surface p-0.5 shadow-overlay pointer-coarse:gap-2">
+        <div className="flex items-center gap-0.5 pointer-coarse:gap-2">
+          <BarButton label="Add a row above" onRun={() => chain().addRowBefore().run()}>
+            <BetweenHorizontalStart aria-hidden className="size-4" />
+          </BarButton>
+          <BarButton label="Add a row below" onRun={() => chain().addRowAfter().run()}>
+            <BetweenHorizontalEnd aria-hidden className="size-4" />
+          </BarButton>
+          <BarButton label="Add a column to the left" onRun={() => chain().addColumnBefore().run()}>
+            <BetweenVerticalStart aria-hidden className="size-4" />
+          </BarButton>
+          <BarButton label="Add a column to the right" onRun={() => chain().addColumnAfter().run()}>
+            <BetweenVerticalEnd aria-hidden className="size-4" />
+          </BarButton>
+        </div>
+        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border pointer-coarse:hidden" />
+        <BarButton label={merged ? "Split cell" : "Merge cells"} name={merged ? "Split" : "Merge"} onRun={mergeOrSplit}>
+          {merged ? <SquareSplitHorizontal aria-hidden className="size-4 text-muted-foreground" /> : <TableCellsMerge aria-hidden className="size-4 text-muted-foreground" />}
         </BarButton>
-        <BarButton label="Add a row below" onRun={() => chain().addRowAfter().run()}>
-          <BetweenHorizontalEnd aria-hidden className="size-4" />
-        </BarButton>
-        <BarButton label="Add a column to the left" onRun={() => chain().addColumnBefore().run()}>
-          <BetweenVerticalStart aria-hidden className="size-4" />
-        </BarButton>
-        <BarButton label="Add a column to the right" onRun={() => chain().addColumnAfter().run()}>
-          <BetweenVerticalEnd aria-hidden className="size-4" />
-        </BarButton>
-        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
-        <BarButton pressed={header} onRun={() => chain().toggleHeaderRow().run()}>Header row</BarButton>
-        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
-        <DropdownMenu>
-          <DropdownMenuTrigger className="flex h-7 shrink-0 items-center gap-1 rounded-xs px-2 text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring">
-            Delete
-            <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-auto min-w-44">
-            <DropdownMenuItem onClick={() => chain().deleteRow().run()}>Delete this row</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => chain().deleteColumn().run()}>Delete this column</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onClick={remove}>Delete the whole table</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border pointer-coarse:hidden" />
+        <div className="flex items-center gap-0.5 pointer-coarse:gap-2">
+          <BarButton pressed={header} onRun={() => chain().toggleHeaderRow().run()}>Header row</BarButton>
+          <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border pointer-coarse:hidden" />
+          <DropdownMenu>
+            <DropdownMenuTrigger className="flex h-7 shrink-0 items-center gap-1 rounded-xs px-2 text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring pointer-coarse:h-11">
+              Delete
+              <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-auto min-w-44">
+              <DropdownMenuItem onClick={() => chain().deleteRow().run()}>Delete this row</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => chain().deleteColumn().run()}>Delete this column</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onClick={remove}>Delete the whole table</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
     </BubbleMenu>
   );
@@ -607,10 +640,11 @@ export function RichTextEditor({
     onUpdate: ({ editor: e }) => {
       const doc = e.getJSON() as PMNode;
       const md = docToMd(doc);
-      // D-278: a table pasted with merged cells is redrawn as it is stored: split, the words in the first.
-      if (pasted.current && hasMergedCells(doc)) {
+      // D-463: a table keeps its merged cells, but one that joins the header row to the rows under it (pasted, or
+      // made by turning Header row on) is redrawn split, as it is stored.
+      if (!keepsMerges(doc, md)) {
         e.commands.setContent(mdToDoc(md, atoms, !!figure) as never, { emitUpdate: false });
-        toast("Pasted the table. Its merged cells were split, and the words stay in the first cell of each.");
+        toast(`${pasted.current ? "Pasted the table. " : ""}A merged cell that joined the header row to the rows under it was split.`);
       }
       pasted.current = false;
       changed.current(md, headingProblem(doc));
