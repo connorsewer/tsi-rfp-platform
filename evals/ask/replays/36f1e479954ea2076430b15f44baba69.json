@@ -1,0 +1,77 @@
+{
+ "key": "36f1e479954ea2076430b15f44baba69",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04a90c8dc4a3a6f1006b242d66124487d1854677f24c0c4df3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04a90c8dc4a3a6f1006b242d66124487d1854677f24c0c4df3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04a90c8dc4a3a6f1006b242d66124487d1854677f24c0c4df3",
+   "delta": "The link’s code was removed from your message, so I cannot confirm which review link it is or see the page it opens. Please do not paste the code again.\n\nFor this RFP, **Expert questions** records one completed review link for Xena Patel in IT, marked “Question.” It does not show a reviewer packet or the link’s page content. [[/rfps/⟨id:1⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04a90c8dc4a3a6f1006b242d66124487d1854677f24c0c4df3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04a90c8dc4a3a6f1006b242d66124487d1854677f24c0c4df3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7809,
+     "noCache": 3,
+     "cacheRead": 7562,
+     "cacheWrite": 244
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 111,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7809,
+     "input_tokens_details": {
+      "cache_write_tokens": 244,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 244
+      },
+      "cached_tokens": 7562
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7920
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04a90c8dc4a3a6f1006b242d65518087d194ccb788a1469517",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

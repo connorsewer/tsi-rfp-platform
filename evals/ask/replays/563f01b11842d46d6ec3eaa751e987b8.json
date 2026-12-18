@@ -1,0 +1,77 @@
+{
+ "key": "563f01b11842d46d6ec3eaa751e987b8",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d20cc809d96f75a006b2433c694e487d181359f3d7b05f33b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d20cc809d96f75a006b2433c694e487d181359f3d7b05f33b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d20cc809d96f75a006b2433c694e487d181359f3d7b05f33b",
+   "delta": "Addendum 1 says the bid bond is **$25,000**. That amount was read from a scan with some doubt, and the file shows no correction, so please check it against page 2 before treating it as final. [[⟨id:6⟩]][[/rfps/⟨id:1⟩/package]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d20cc809d96f75a006b2433c694e487d181359f3d7b05f33b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d20cc809d96f75a006b2433c694e487d181359f3d7b05f33b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5831,
+     "noCache": 3,
+     "cacheRead": 5468,
+     "cacheWrite": 360
+    },
+    "outputTokens": {
+     "total": 109,
+     "text": 109,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5831,
+     "input_tokens_details": {
+      "cached_tokens": 5468,
+      "cache_write_tokens": 360,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 360,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 109,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5940
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d20cc809d96f75a006b2433c60aa087d1838f8af4b379694c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

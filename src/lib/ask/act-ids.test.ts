@@ -51,6 +51,7 @@ const SOURCES: Record<string, Source[]> = {
   exhibit_id: [{ file: `${VIEW}/exhibits.ts`, returns: /exhibit_id: e\.exhibit_id,/ }],
   version_id: [{ file: `${VIEW}/exhibits.ts`, returns: /versions: versionsOf\(db, e\.exhibit_id\)\.map\(\(v\) => \(\{ id: v\.version_id,/ }],
   fact_id: [{ file: `${VIEW}/library-facts.ts`, returns: /id: r\.fact_id,/ }],
+  fact_ids: [{ file: `${VIEW}/library-facts.ts`, returns: /id: r\.fact_id,/ }],
   // The Fields view lists each field by the id fieldsView gives it, the extracted field's own.
   extracted_field_id: [
     { file: `${VIEW}/fields.ts`, returns: /const field = \(f: FieldView\) => \{\n      const value = f\.confirmed \?\? f\.normalized \?\? f\.extracted;\n      return \{\n        id: f\.id,/ },

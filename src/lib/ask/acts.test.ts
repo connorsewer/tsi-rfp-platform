@@ -284,6 +284,12 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // D-580: a deleted fact leaves its row; Undo brings the row back where it was.
   fact_delete: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   fact_set_details: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
+  // D-637: a section is a heading, not a row, so nothing lights; Facts shows it in its place. Moved facts land on their rows.
+  fact_section_add: null,
+  fact_section_rename: null,
+  fact_section_reorder: null,
+  fact_section_remove: null,
+  fact_section_place: { row: "the first fact moved", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   // A question for the buyer lands on its row on Q&A; a dropped one leaves the list, so nothing lights.
   buyer_question_add: { row: "the new question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
   buyer_question_edit: { row: "the question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },

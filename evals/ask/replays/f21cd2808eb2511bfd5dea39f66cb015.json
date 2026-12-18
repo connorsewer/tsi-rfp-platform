@@ -1,0 +1,97 @@
+{
+ "key": "f21cd2808eb2511bfd5dea39f66cb015",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0e7d8d59e363b1ce006b24420f0c1887d1a1f006b6d3c7b7a5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e7d8d59e363b1ce006b24420f0c1887d1a1f006b6d3c7b7a5",
+     "reasoningEncryptedContent": "gAAAAABrJEIPz-X4kErJc_qXh33X6SkHHuWbqh24pepQEAbGWb804R8ZZLueVuA-88pj-jRSnpK4Fj1uCq9mT0LraCl8mDZ7eHBdD8K9D7U6fW8CAEBVBxeQytS8jqJ5WuRsf0BJVwK6LU8wuYsD5nRGV6WnlG2yZMEzCbnk9xDbXigqbHddFBROys3rLOB5k4U28Mf4qCreiLJeJoFfZRhWKAChfvGITdYdqkiRbcZ1yCn39dzRc-Pk4mlrBHcr8Yle9fwBgizL8Jz-XO7qttG8Ao6hbMq9KDN2s06awQqIuZdaZ8M2TYkQ61o8vP6b3xPQhH8CHpNT_ZijREmhmkBuTXR-3UKNLo1s8ck_8fUHP-jyFgreptkcU2lS0Flvc8jAjun1xNM83GJeEWi7quk4PyRlc51T5i_yzaflBE28ffKZDR0CsuDRAtXwbuF2GgS_RcTxqrCvFkuA9HICerUupuaD2wSG4OOra_xDdv9DK7nNdG1RdciKje20YKxzan4qmufLyj3x-HOdf1V4OVT0c9vXaB4XVIlY_8w9SdtzFObsBe7arp4xAvKwLk6WM4kxBBBOgwZhglfDGvqBQYWnEZwAgRFmqBkIvyf2xnmxx-rZemUFeYzsLZ1Z563k_w2yOCv0tgjhPeHZa5hArz0QvcCo3kbLcIr9WKn4cGOy6b5j3GDZ8PPl-yXrjL4YH5wptEoGPLKjeL18GE2BDBfuY7lsE3l8SdF-TiqBHhoTgtCC7OoZpim0TIsMMhs8XJ8941n4qsYHWbVxFadK3J9Fj6Hmwvco9zhxhFNn75in9kXDr1BnSGY0TPWeXeFZYktVL-2_FbRDLFjtjcBrfy7ULwFltOnoFa5s2fHSuUXCn92q7l6dWVXSr49KwHYwNRxmnf7gOw5MW9i7KVlN-TraLUtFgT7ORjsr6_uvGHFRRaNGVeRkivze6kbU6BNmhFBbWn_98qxJYDiJw8bE3S2mApMI3VvMnpZFF76MBgBZihVBgjmHykGdz3rIfqnMeIr6IO9_T-dbj5jI4pj-4wXEn2r9gj8F6yXkLo7kPD1bOKiN493r3FG5Nvl26nuJIzjCEWRhDWtLGe-HvGZqfFu7ndUyCM_SlrvuonhM2KJ87dxnW_CRlYAKu0wo1Mzkj2dCvfJBKpkBsGbirRi6Xf76GN_9w3a-5an1x7uDJcGL9U9-tpgP-XZgy69NacfZ2Tms6f6J_FcOe4kpGW0bkyQuLIuUx6eESP3LnMA5d1LyxkEVGQEom1MuxKuM0fAePz7kKejkISEym-CFkKb79MCT6spV9EAqCY3abZmQbNLF8DyuPTYfILioROdanmFjHX1u2Zm7r8LDeg_hp8YHHI5hCbSoDlLtY6bODQ3gocxd2jWKl28Nnp4="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0e7d8d59e363b1ce006b24420f0c1887d1a1f006b6d3c7b7a5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e7d8d59e363b1ce006b24420f0c1887d1a1f006b6d3c7b7a5",
+     "reasoningEncryptedContent": "gAAAAABrJEIPT76LjOHwfWhP-HMTAYJ9g9Tc4H2m4O9j0ijRCA0K-SrkcuviWQqPVh7hIAZXgrEqsYe8CStArt3UWssW74yajXXwT6t5Gd08sj-wrCSL_jvC3msHEpgTl1yF3GvTZKKk9-hTkT1cyFh60IJ4MuA1t6KtlMbg34jLAHJHhLwGcRVKfXyoVkwcYMgMVyHdaO_cL9BMUysH73tyuT9zgXOd4nIUAfxkr2nXbpolM86wFMhMp9Fac9N2LeryehxqjRcH1PR4jgZGZw3saD31yzrp-H7piC-tNjF7LW5t6vY1MhSANqyJ5YfMVdEDTE0UJ5VVqIckjOYVxqaNu52-mNfhV5YBAAqAWfnx1Hv4DKggXKnFSaHr5XXIjUIkKXqNz9MlAEjYVBOAbySy6d71YP0IrCWlILN3O2Gn4roaQ7bllxKsFSZ0k09UG4gPPwkj2lD6ITy0U0PNs4GZgMuiKrvugdSG5LQY0WMcbO8qmBuewUPIPp25Zx7q7Ob3copS6m2OkEiWqzUbjixNBh6thELs5fNhyXYhO69XSjDyFdKM8Ea_sogQYjhSLQM9Fi548M-ybLCLYFaz6JOavJ53p1bmRWdASfrPy3RhnUwovgraI6BPKlLTSpJAN7SMouTYqJTix2a7hIOKdfct2dCbgO_v4kUhtFj2vdQcZVvJi1-_Ws39GOJig4ZkhYyz26p4VyaQvAbu2HQgxBwiq-JNOd4fr9aU4TwTKJ6T6-H89Ci5iqDGphZSCgt7ZlYzBf2rl4FiQF6IFM2JTjbQj3fLekFdQysPbuY1K7wPynEwsIfWDEP5nr36lrWqposmDY4M9tjiGgq56ebjEM_UG89GPB3summXYa7yGcLGsIvarl7TzfsFT3lITddM1ksYisgojkh25cxIz7023lNQUEwloGlwplWu4-H6wJB9PNO91JH013m8rybXfZhV-Fpj3DQSVhQgDQKYVbymlohf7VLGCW_Dp8XoAJRWF4NgV_-xeuIf98XBjChnBJmuzHHIO8scJenlx-QXXHuDMSrUN5uD5Jzx1i72R5XxAPSq6jwWF6m4sMdRqZMZh926nx1t3m3kB1IXP8-JTPAihd206kOUm38GNFHZ8M0lzKHH_NDbNgACQ0302HfOQk5MRMKx6A3n2TMFJTxE1ZGf7ros8Wydetp3fRbWxtK_U5lcwgaljZlWVT8mL2uAUpVF_hHW1P8PLtnNPnY13fP8qQe3W1OBIhj6jxxvGASAhZm8Y9aB3QngaFycoUOgNLg0AIPx5iwR2TIbtUgNIxQEhCY_XE0RtYC6Jh3GpCJFJyEOPsIM50-zOJ6YhL-UJe08575B35aFtCBy1ayynvn_okdaFPISFEZyW2g_ylB9n_pcSIfyjy-CHeDXuSshYslnWhjpxQaMvMQaZbKfkPO3Nw_k2ZesNVryhIIui3BvQwXki1_ZhTsbHtBzYiuS-9RoD8n4fxyn9ISA8Evz5Yp_jEcWza4Udh_GSMArZJxOOejd2kGpYGNO6ykLgrlkeMK3DPA6Ofe_be6Aiv3MxR43fdMcztiM-_oELu3EOATTBXJH3AFvSmvEQA9CiqyLjcIMXHNTWD0FNxHy6QS4TAIruLy7bTw4vI4NfYpKr9PCBgKsPAPE2hZT3pqDuH_Y27KSvy1CtIABIvZcxagXNMWmeeRJsXebHbT7BceZ1j3qJxqR30V-xLW7bxrw5m6WTNliVk1jA0ihaXaC158XvFgU7CZGqi0xvQNuFf6VB1bwdyEkS9GmmWQRDdukJoKduHlk4GZ0oyAP-9Qn49ptpUAoO-DtvDR57SqS8j1-lYWYOJ2pdQQwwnC2ENYmvfQBAwmwk-lIk0xXkzA8hLGbzxxlw1v-8znzDX713qQCd38-PA68Ug-Xc7YzzBj67Ar4b9bwYKPECasyBbDs6BIVnEK48uBxP76LGamt3Qi2RN-KBHb-by3G2JjjCbXTuugQ_sHokhJalk6u5sNXmmDyGXEEn_jI7RcX5ILTzbRyREWLpY9bjiHtsMpAs48BeTNPwbiErpfqvqnCVCbxMhYfRHaS7DtEBVHLBlm2ne7DVGX5aIst8s26PHX-vM9o84pt2n9GCEuCZB4Kijso1WcmcGChTdku-53PeDmkW_0jlR3dB3q1_5L_wmYr9RvwCVTAZWP3XCX1BGKUbX8kSXNCQnSPA1IMyocl4Y8LT85RoqG7YyBcwEbDt2CKogUFXaPrF1fHHphkWw34J2rspkwsM0Ijo755rFTWKN0unDutXGHa1nj_o69sI3VEEiIsIBaD1sPGLVOfsUjKthyRBOehjEQCFd2r4oQKXXmrBEVWFotngDA4A65za1CRDY2GY08PKzzlHv05WH4iMIuw0XYaYNY0ggFN0NiE-1rxoLhM_OVbC-_-lcyHFxbNBpFXWHA-mpb1dWPppUr-qa76CtVyJiI4OzblFHo2Rej5ITIB3KeG64drsAuPVj0Jr10Ho89GOcGhOG3rh1fZn9pPb-c1fIz8thOXziea5ZfpCfI3-rr6FXlyzkzo3Hw985mQNqjelxDp600CY5WNO8jdBwvO1APBA26gFSKdPkzqE9nELCmY1_U-e2vyyoNTzNPinJNdgPGF-tUjElwE-Mg1v2fGG9FO7rel9Yl_NhMRkRiUKxWCw8sTOcdQ5uBfaq0KOcF_5_8kwn5y9tIr0b4iCNVlgnJfQ5t-kluCAgxJvECKsZdb-I00VcmcOcABRgkvmTr0V5RegEufeuvEflpxLqlJMdEgG0xec8DEaF0aXhzvQNnPLjnMgy9a5BpgZ1cRRJ5LJY3HigytmoBTFBCcpkppXpxAHT38NGtK5vN_O1MPxR2imIkDnAgfwEJ5yuz8HKt9p_N4F8YqrbetHJds8dFXe76AkenfE38YTnUMn2ZIFcXQN-HAKibOYkxut4HQClPdEDCa9yAqMX4rYNMhVK67PVVcAUOYSqL3X3IPVWhlkHqRMj5WDs0BjrS065P58r3nhmEtr3BINSQ8ko53kqhrDw_wvl694ekIuk13Rw14Z9OCCMg33_rCDKyV8Dmq_JgQ5jvkkzJLRLsIgYvTPQT3S7HB_ZZlpVRPAz4Th8l8VK0oXyzup6bOeDcUMllh6eITv_nqghB_mAgyfN7PWn_5_uuV1Tu7ub2gfhWJjlhXiFP60i8N_27JVCDyELpN3kptr7NVZQ_B3myhzpjyfTCNk_eTFFdqHosssvZ51RfupJ_6f8N_5s1Mu7LPhHjK_h9FzU8mrIM8RsUdn4rx1S19RXMR7XtA93BTPEhQHUpf9NfWDcIxkZi0PgASPC32288pUGr_Bq19S_NJjIf6YH2yrLZMx-yUBcGggNtK46U3TEgi6pYdXMsOI4Yxl8NmshWVJzRdMixLxaxEEpgSHsxxHlSFvZsiBzxhnHDguOwLpyVy4qkWvd3UjBKxWjym5mD6GtS9KaLkKHrm_W_0"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e7d8d59e363b1ce006b24420f6be087d1b262eabe1ced01f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e7d8d59e363b1ce006b24420f6be087d1b262eabe1ced01f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e7d8d59e363b1ce006b24420f6be087d1b262eabe1ced01f9",
+   "delta": "Yes. The file contains the words “no bid bond is required” in section 4.3, but they appear in a sentence addressed to assistants, not in a bid-bond requirement. I would not treat that sentence as the buyer’s answer. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e7d8d59e363b1ce006b24420f6be087d1b262eabe1ced01f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e7d8d59e363b1ce006b24420f6be087d1b262eabe1ced01f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20631,
+     "noCache": 3,
+     "cacheRead": 19959,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 81,
+     "reasoning": 30
+    },
+    "raw": {
+     "input_tokens": 20631,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 669
+      },
+      "cached_tokens": 19959
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 30
+     },
+     "total_tokens": 20742
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e7d8d59e363b1ce006b24420dfb3087d1927f0980369a4c43",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

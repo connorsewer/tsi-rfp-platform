@@ -1,4 +1,5 @@
 import { locate, type StageKey } from "./stages";
+import { shownHref } from "@/lib/shell/team-features";
 
 /**
  * D-481 step 4 (S5): where a person does each open-work item, by its check key, so Send, Today and the
@@ -33,6 +34,9 @@ export const OPEN_WORK_PLACES = {
   final_qa: { path: "review/final-qa" },
 } as const satisfies Record<string, OpenWorkPlace>;
 
+const TEAM_OFF_PLACES: Readonly<Record<string, OpenWorkPlace>> = { addenda_read: { path: "package" } };
+const placeFor = (check: string, team: boolean): OpenWorkPlace | undefined => (team ? undefined : TEAM_OFF_PLACES[check]) ?? (OPEN_WORK_PLACES as Record<string, OpenWorkPlace>)[check];
+
 /** D-481 step 3: questions nobody writes yet are assigned on Plan, not approved on Draft. */
 export const ASSIGN_WRITERS_PLACE: OpenWorkPlace = { path: "plan#who-h" };
 
@@ -52,8 +56,8 @@ export function placeWords(place: OpenWorkPlace): string {
 const hrefOf = (rfp_id: string, place: OpenWorkPlace, words?: string) => ({ href: `/rfps/${rfp_id}/${place.path}`, words: words ?? placeWords(place) });
 
 /** The place for one item's check under its RFP, or null for a check with no place. */
-export function placeOf(rfp_id: string, check: string, words?: string): { href: string; words: string } | null {
-  const p = (OPEN_WORK_PLACES as Record<string, OpenWorkPlace>)[check];
+export function placeOf(rfp_id: string, check: string, team: boolean, words?: string): { href: string; words: string } | null {
+  const p = placeFor(check, team);
   return p ? hrefOf(rfp_id, p, words) : null;
 }
 
@@ -68,14 +72,19 @@ export function finalQaWords(state: "not_ready" | "ready" | "in_qa" | "signed_of
 }
 
 /**
- * D-481 step 3: the stage a check's work is on, from its own place, so a line that cannot start yet still
- * counts where it will be done. The no-writer questions are on Plan. Lite's tabs carry no open-work count
- * (Design on #1120: Start's count only).
+ * D-481 step 3: the stage shown (`team`) a check's work is on, from its own place, so a line that cannot start yet still
+ * counts where it will be done. Lite's tabs carry no open-work count (Design on #1120: Start's count only).
  */
-export function whereDone(check: string, person?: string | null): StageKey | null {
-  const place = check === "questions_approved" && person === null ? ASSIGN_WRITERS_PLACE : (OPEN_WORK_PLACES as Record<string, OpenWorkPlace>)[check];
+export function whereDone(check: string, person: string | null | undefined, team: boolean): StageKey | null {
+  const place = check === "questions_approved" && person === null ? ASSIGN_WRITERS_PLACE : placeFor(check, team);
   if (!place) return null;
   const [route, query = ""] = place.path.split("#")[0].split("?");
   const rest = route.split("/");
-  return locate(rest, query).stage?.key ?? null;
+  return locate(rest, query, team).stage?.key ?? null;
 }
+
+/** D-636: a check done on a hidden page (and not moved by TEAM_OFF_PLACES) is no open work with the switch off, on any list, chip or count. */
+export const placeShown = (check: string, team: boolean): boolean => {
+  const place = placeFor(check, team);
+  return !place || shownHref(`/rfps/_/${place.path}`, team) !== null;
+};

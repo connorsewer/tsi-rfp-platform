@@ -1,0 +1,77 @@
+{
+ "key": "c713f1bdb5f7114dfffa9ba994e082e7",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0acc09bf44d15cdd006b24431f980487d18f228adad20a826a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0acc09bf44d15cdd006b24431f980487d18f228adad20a826a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0acc09bf44d15cdd006b24431f980487d18f228adad20a826a",
+   "delta": "I drafted version 2 of #12 from the library. Its source checks are running now. Undo this turn reverses the draft. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0acc09bf44d15cdd006b24431f980487d18f228adad20a826a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0acc09bf44d15cdd006b24431f980487d18f228adad20a826a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21449,
+     "noCache": 3,
+     "cacheRead": 21193,
+     "cacheWrite": 253
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21449,
+     "input_tokens_details": {
+      "cache_write_tokens": 253,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 253
+      },
+      "cached_tokens": 21193
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21509
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0acc09bf44d15cdd006b24431e248487d18be53cf3140a3420",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
