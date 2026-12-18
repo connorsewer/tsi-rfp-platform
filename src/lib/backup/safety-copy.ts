@@ -4,22 +4,16 @@ import path from "node:path";
 import type { Db } from "@/lib/domain/db";
 import { backupNow, backupOn, type BackupBy } from "./backup";
 
-/**
- * The copy of the database a script makes in data/backups before it writes (D-645). Every script's
- * copies share one folder and one count: once a new copy is saved, only the newest KEEP_SAFETY_COPIES
- * `before-*.sqlite` files stay, the new one always among them. Other files in the folder (the
- * `*.pre-restore-*` sets start-hosted.sh moves aside) and the bucket's nightly backups are not touched.
- */
+// D-645: every script's before-*.sqlite copies share one count; once a new one is saved only the newest
+// three stay, the new one always among them. Other files in the folder and the bucket are never touched.
 export const KEEP_SAFETY_COPIES = 3;
 
-/** A script stops on this, having written nothing. */
 export class SafetyCopyRefused extends Error {}
 
 const STAMP = /^before-.+-(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)\.sqlite$/;
 
 export const safetyCopyName = (label: string, now: Date) => `before-${label}-${now.toISOString().replace(/[:.]/g, "-")}.sqlite`;
 
-/** The names to remove so that `justMade` and the newest others make KEEP_SAFETY_COPIES. Names that are not safety copies are never listed. */
 export function safetyCopiesToRemove(names: string[], justMade: string, keep = KEEP_SAFETY_COPIES): string[] {
   const others = names
     .filter((n) => n !== justMade)
@@ -31,7 +25,6 @@ export function safetyCopiesToRemove(names: string[], justMade: string, keep = K
 
 export interface SafetyCopy {
   copy: string;
-  /** Older copies removed to keep the newest KEEP_SAFETY_COPIES. */
   removed: string[];
 }
 
@@ -40,10 +33,6 @@ const volumeFree = (dir: string) => {
   return disk.bavail * disk.bsize;
 };
 
-/**
- * Copies the database next to it in backups/, then removes the older copies past the newest three.
- * Refuses, copying and removing nothing, when the volume has less free room than twice the database.
- */
 export async function takeSafetyCopy(
   sqlite: Database.Database,
   dbFile: string,
@@ -79,11 +68,9 @@ export async function takeSafetyCopy(
 }
 
 export interface BackedUp extends SafetyCopy {
-  /** The bucket backup's key, or null where bucket backups do not run (a laptop copy). */
   bucketKey: string | null;
 }
 
-/** Everything a script does before it writes: the safety copy, then a bucket backup where backups run. */
 export async function backUpBeforeWriting(
   sqlite: Database.Database,
   db: Db,
@@ -100,7 +87,6 @@ export async function backUpBeforeWriting(
   }
 }
 
-/** What a script prints once it is backed up. */
 export function backedUpLines(r: SafetyCopy & { bucketKey?: string | null }): string[] {
   const lines = [`Copied the database to ${r.copy}.`];
   if (r.removed.length) lines.push(`Removed ${r.removed.length} older safety ${r.removed.length === 1 ? "copy" : "copies"} (the newest ${KEEP_SAFETY_COPIES} stay): ${r.removed.map((f) => path.basename(f)).join(", ")}.`);
