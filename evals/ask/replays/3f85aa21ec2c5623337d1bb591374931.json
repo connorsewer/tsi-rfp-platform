@@ -1,0 +1,77 @@
+{
+ "key": "3f85aa21ec2c5623337d1bb591374931",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d418207b1ae8559006b248bdb529887d1885554914541ed3d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d418207b1ae8559006b248bdb529887d1885554914541ed3d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d418207b1ae8559006b248bdb529887d1885554914541ed3d",
+   "delta": "We lost the Lakeview Medical Center bid on **price**. The recorded reason says the winning vendor offered a lower contingency rate. Sadie Adams’s debrief says the winner, Northgate Recovery Partners, was four percentage points lower, and price counted for 40 of 100 points. The compliance answers scored full marks. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d418207b1ae8559006b248bdb529887d1885554914541ed3d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d418207b1ae8559006b248bdb529887d1885554914541ed3d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6333,
+     "noCache": 3,
+     "cacheRead": 5629,
+     "cacheWrite": 701
+    },
+    "outputTokens": {
+     "total": 101,
+     "text": 101,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6333,
+     "input_tokens_details": {
+      "cache_write_tokens": 701,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 701
+      },
+      "cached_tokens": 5629
+     },
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6434
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d418207b1ae8559006b248bdaa54c87d19ea9216a89586979",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

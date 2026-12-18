@@ -1,0 +1,77 @@
+{
+ "key": "2c8806bf47e8cee58a7536b5082ae5b1",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e7be99d59d9a81b006b248d47772487d1b66f361d64e50038",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e7be99d59d9a81b006b248d47772487d1b66f361d64e50038",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e7be99d59d9a81b006b248d47772487d1b66f361d64e50038",
+   "delta": "See **Key dates** on **Plan & assign**. The questions deadline is not recorded for this RFP. Dates are confirmed on **Fields**. [[/rfps/⟨id:1⟩/plan]]\n\nPress the **Plan & assign** button below to go to Key dates."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e7be99d59d9a81b006b248d47772487d1b66f361d64e50038",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e7be99d59d9a81b006b248d47772487d1b66f361d64e50038",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23062,
+     "noCache": 3,
+     "cacheRead": 22859,
+     "cacheWrite": 200
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23062,
+     "input_tokens_details": {
+      "cache_write_tokens": 200,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 200
+      },
+      "cached_tokens": 22859
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23146
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e7be99d59d9a81b006b248d467e3c87d18ec2bf8acfc03b8c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
