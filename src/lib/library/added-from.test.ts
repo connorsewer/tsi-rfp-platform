@@ -105,14 +105,14 @@ describe("Added from bid (D-643)", () => {
     expect(addedFromOf(s.db, [s.fromAnswer]).get(s.fromAnswer)).toBe(other);
   });
 
-  it("approves the first ones past the cap and says how many were not done, never refusing", () => {
+  it("approves the first ones past the cap and says how many are not approved yet, never refusing", () => {
     const s = seed();
     const ids = [s.fromAnswer, s.fromFinal, s.fromProposal];
     const spy = vi.spyOn(policy.library.bulk_approve_max, "value", "get").mockReturnValue(2);
     try {
       const first = bulkTrustDecision(s.db, { ids, choice: "approve_conditions", conditions: "Approved as sent.", actor_id: WRITER, hold: false });
       expect(first).toMatchObject({ ok: true, changed: 2, left: 1 });
-      expect(first.message).toMatch(/1 more was not done yet\. Select them and press again\.$/);
+      expect(first.message).toMatch(/1 more is not approved yet\. Select them and press again\.$/);
       // The same selection again: the two done already count as done, so the last one is approved.
       expect(bulkTrustDecision(s.db, { ids, choice: "approve_conditions", conditions: "Approved as sent.", actor_id: WRITER, hold: false })).toMatchObject({ ok: true, changed: 1, left: 0 });
     } finally {
