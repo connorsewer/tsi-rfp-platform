@@ -777,6 +777,7 @@ export function writeDecision(
   if (shipped) nowTheEntrys(db, source_id, r.item.content_item_id);
   const id = r.item.content_item_id;
   // D-643: only a person's press approves, only unchanged sent words, with bulk's holds, in this decision's batch (one Undo).
+  if (decision.trust === "unreviewed") return { ok: true, message: "Added to the library as unreviewed. Approve it on To review.", content_item_id: id };
   if (decision.trust !== "approve_as_sent" || !c.sent || !ctx.pressed) return { ok: true, message: "Added to the library, unreviewed.", content_item_id: id };
   if (sameWords(body) !== sameWords(c.text)) return { ok: true, message: `Added to the library, unreviewed: ${CHANGED_AFTER_SENT}.`, content_item_id: id, held: CHANGED_AFTER_SENT };
   const t = writeTrustBatch(db, { ids: [id], choice: "approve_conditions", conditions: asSentCondition(c.sent.to, sentLabel(c.sent.on)), actor_id: ctx.actor_id, batch_id: ctx.batch_id });

@@ -107,7 +107,9 @@ export async function decideCandidates(
   const head =
     input.as === "reject"
       ? `Rejected ${countGrouped(done.rejected, "answer")}${fromOne(done.went)}. ${done.rejected === 1 ? "It stays" : "They stay"} on the RFP.`
-      : `${[done.added ? `Added ${n(done.added)}` : "", done.saved ? `${done.added ? "saved" : "Saved"} ${n(done.saved)} as ${done.saved === 1 ? "a new version" : "new versions"}` : ""].filter(Boolean).join(" and ")}.${inReview(changed, done.approved)}`;
+      : input.trust === "unreviewed" && !done.saved
+        ? `Added ${n(done.added)} as unreviewed. Approve ${done.added === 1 ? "it" : "them"} on To review.`
+        : `${[done.added ? `Added ${n(done.added)}` : "", done.saved ? `${done.added ? "saved" : "Saved"} ${n(done.saved)} as ${done.saved === 1 ? "a new version" : "new versions"}` : ""].filter(Boolean).join(" and ")}.${inReview(changed, done.approved)}`;
   return { ok: true, batch_id, changed, held, already: done.already, message: [head, tail].filter(Boolean).join(" ") };
 }
 
