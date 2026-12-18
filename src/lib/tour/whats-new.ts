@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
-  { date: "2026-12-18", place: "RFPs", text: "Export has one dark button: your next step. It is the Word download until a file is exported, then Authorize, then It went out.", href: "/rfps", ...writers },
+  { date: "2026-12-18", place: "RFPs", text: "The first tab under Submit has one dark button now: your next step. It is the Word download until you have the file, then Authorize, then It went out.", href: "/rfps", ...writers },
   { date: "2026-12-17", place: "RFPs", text: "Open work has one count now: the header, the step numbers, the Checklist and the Overview all give the same number. Start says how many questions are not drafted yet.", href: "/rfps", ...writers },
   { date: "2026-12-17", place: "Library › Facts", text: "You can make your own sections on Facts, such as Headcount or DebtNext, and move facts into them. Use More › New section…, then Move facts here in the section's menu. Each step has Undo.", topic: "fact-sections", ...writers },
   { date: "2026-12-17", place: "Library", text: "Add documents now takes up to 20 files at once. Each file gets its own row, filled from its name, so Resume - BPO - Jane Doe names Jane Doe. One Undo takes back the whole press.", href: "/content", ...writers },
