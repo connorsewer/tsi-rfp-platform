@@ -7,15 +7,10 @@ import { GateForm } from "@/components/extract/gate-form";
 import type { CardPersonField, CardView } from "@/lib/actions/cards";
 import { TrustCardForm, type TrustDrawn } from "./trust-card-form";
 
-/** What a page form's submit gets back from the card's press: the line the form toasts, or the refusal it shows under its button. */
 export type FormPressed = { ok: boolean; message: string };
 
-/**
- * "one decision has one form": an always-human card whose act has a page form draws that form, with the
- * props its page gives it (drawn from the preview as things stand), empty and with nothing preselected, its own "Records as"
- * and its own act-named button. Its submit is the card's press: the page's fields as the person filled them, the person's own
- * fields only, since the card holds which record. Ask never fills it.
- */
+/** "One decision has one form": an always-human card draws its act's page form, empty and with nothing preselected. Its
+ * submit is the card's press, with only the person's own fields. Ask never fills it. */
 export function CardForm({
   form,
   person,
@@ -26,14 +21,12 @@ export function CardForm({
   form: NonNullable<CardView["form"]>;
   person: readonly CardPersonField[];
   recordsAs: string;
-  /** A turn is running, so a press can't cross one. */
   disabled: boolean;
   press: (edits: Record<string, unknown>) => Promise<FormPressed>;
 }) {
   const submit = (_rfp: string, fd: FormData) => press(editsFromForm(fd, person));
   const rfpId = form.rfp_id ?? "";
   return (
-    // A turn running holds the form as the card's own button is held: nothing presses through it.
     <fieldset disabled={disabled} className="min-w-0">
       {form.kind === "pursue" ? (
         <PursueCardForm {...(form.props as unknown as PursueProps & { waits?: string })} rfpId={rfpId} actorId={form.actor_id} actorName={recordsAs} submit={submit} />
@@ -46,7 +39,6 @@ export function CardForm({
   );
 }
 
-/** The decision page's form, with the note the page puts above it when a pursue waits on the Triage checks. */
 function PursueCardForm({ waits, ...props }: ComponentProps<typeof DecisionForm> & { waits?: string }) {
   return (
     <div className="flex flex-col gap-3">
@@ -56,16 +48,10 @@ function PursueCardForm({ waits, ...props }: ComponentProps<typeof DecisionForm>
   );
 }
 
-/** The decision page's props for its form, less what the card supplies: the record, who it records as, and the submit. */
 type PursueProps = Omit<ComponentProps<typeof DecisionForm>, "rfpId" | "actorId" | "actorName" | "submit" | "formId">;
-/** The gate sheet's, the same way. */
 type GateProps = Omit<ComponentProps<typeof GateForm>, "rfpId" | "actorId" | "actorName" | "record" | "keys" | "onRecorded" | "hold" | "initial">;
 
-/**
- * The person's fields from a page form's FormData, each by its kind as the page's server action reads it: a pick or words as
- * text, one item per line as a list, several picks as all their values, a box as ticked or not, a number as a number. A field
- * the person left empty isn't sent, so the press says which one it needs; the form's context (which record) never is.
- */
+/** A field left empty isn't sent, so the press says which it needs; the form's context (which record) never is. */
 export function editsFromForm(fd: FormData, person: readonly CardPersonField[]): Record<string, unknown> {
   const edits: Record<string, unknown> = {};
   for (const f of person) {
@@ -91,7 +77,6 @@ export function editsFromForm(fd: FormData, person: readonly CardPersonField[]):
   return edits;
 }
 
-/** A form's input with only the person's own fields, dropping what the card already holds and anything left empty. */
 function pick(input: Record<string, unknown>, person: readonly CardPersonField[]): Record<string, unknown> {
   const edits: Record<string, unknown> = {};
   for (const f of person) {

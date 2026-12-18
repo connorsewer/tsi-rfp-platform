@@ -26,28 +26,13 @@ import { CardWording, wordingEdits } from "./card-wording";
 import { FORM_CODES, type Pressed, type PressedLink, type PressedLinks } from "./use-ask";
 
 /**
- * The do-card (D-181's press rule), with its anatomy (DESIGN, "A card is the
- * always-human act"). An act Ask may not run itself waits here for the person, top to bottom: the
- * RFP and page it changes with "Go to it", the pages the turn read before making it, the sentence
- * its preview drew, where its words came from when they quote text from outside TSI, "Can't be
- * undone" with what stays, what a marked conversation read, "Records as <name>", and one button
- * named by the act beside Dismiss. It is a plain act card, never the confirm form: nothing is
- * preselected and no shortcut presses it. Every press goes through the one endpoint, which checks
- * the card and the person again and draws the preview again before anything runs.
+ * The do-card (D-181's press rule; DESIGN, "A card is the always-human act"): an act Ask may not run waits here for
+ * the person. Never the confirm form: nothing preselected, no shortcut presses it. Every press goes through the one
+ * endpoint, which checks the card and person again before anything runs.
  *
- * This is the container. A confirm act's card is the always-human form (D-181 rule
- * 12): the same lines around the act's own fields, empty until the person fills them, and the
- * records it runs on, all checked, for the person to uncheck any. Ask never fills them. A link the
- * press makes is shown once, here, to the person who made the card, with Copy.
- *
- * A dashed edge while it waits; solid once decided, with one line naming who recorded or dismissed
- * it, the same after a reload. A stale card says why in neutral text, never red, offers "Make a
- * fresh card" to its maker, and can't be pressed. A press refused for something a different press
- * could pass (an input the act can't take, words TSI can't say) is a form error, and the button
- * stays; one refused for how things stand (not allowed, a closed RFP, a record gone) takes the
- * button away and says who can.
- *
- * Until the turn that made it is saved, the card shows the sentence Ask was given and no buttons.
+ * A confirm act's card is the always-human form (D-181 rule 12): fields empty until the person fills them, records all
+ * checked. Ask never fills them. A press refused for input is a form error and the button stays; one refused for how
+ * things stand takes the button away. Until the turn is saved, the card shows Ask's sentence and no buttons.
  */
 
 export function ActCard({
@@ -58,43 +43,33 @@ export function ActCard({
   idle,
   press,
 }: {
-  /** The sentence from the turn's own tool result, shown until the saved card arrives. */
   says: string;
   card: CardView | undefined;
-  /** The pages the turn read before it made the card, by their titles: the evidence it read. */
   read: ReadonlyArray<{ href: string; page: string }>;
-  /** What text from outside TSI the conversation read, for a marked conversation's card to say. */
   readFrom: string | null;
   /** No turn is running, so a press can't cross one. */
   idle: boolean;
   press: (card_id: string, decision: "accepted" | "rejected" | "fresh", edits?: Record<string, unknown>) => Promise<Pressed>;
 }) {
   const [busy, setBusy] = useState(false);
-  /** A press refused for how things stand, said in place until the card is read again. */
   const [stopped, setStopped] = useState<string | null>(null);
-  /** A press refused for its input: a form error under the buttons. */
   const [failed, setFailed] = useState<string | null>(null);
-  /** A press went through, so the buttons go while the card is read again. */
   const [sent, setSent] = useState(false);
-  /** An always-human card's own fields, as the person fills them; empty to start, never filled by Ask. */
+  /** Empty to start, never filled by Ask. */
   const [values, setValues] = useState<PersonValues>({});
-  /** The records the person unchecked on the card's list. */
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set());
-  /** What the person made of the fields Ask worded: Ask's wording until they change it. */
   const [worded, setWorded] = useState<Readonly<Record<string, string>>>({});
   const fieldIds = useId();
-  /** The person's required fields still empty: the ones a refused press marks, and the first takes focus. */
   const emptyRequired = fieldsFor(card?.person ?? [], values).filter((f) => f.required && pressValue(f, values[f.name]) === undefined).map((f) => f.name);
-  /** A change to what the card will record: a refusal about its input no longer stands once the person starts fixing it. */
+  /** A refusal about input no longer stands once the person starts fixing it. */
   const edit = (change: () => void) => {
     setFailed(null);
     change();
   };
-  /** A link the press made, shown once to the card's maker. */
+  /** Shown once to the card's maker. */
   const [link, setLink] = useState<PressedLink | null>(null);
-  /** The links a press made one per record or per owner, each shown once to the card's maker. */
   const [links, setLinks] = useState<PressedLinks>([]);
-  /** D-398: a file the press made, and words to copy, shown once to the card's maker. */
+  /** D-398. */
   const [download, setDownload] = useState<{ path: string; name: string } | null>(null);
   const [copy, setCopy] = useState<string | null>(null);
   const outcome = useRef<HTMLParagraphElement>(null);
@@ -104,10 +79,8 @@ export function ActCard({
   const waiting = !card || card.decision === "pending";
   const stale = waiting ? (card?.stale ?? null) : null;
   const held = waiting ? (card?.held ?? stopped) : null;
-  // A list with every record unchecked has nothing to run on: a press says so, as a field left empty does.
   const none = !!card?.items && unchecked.size >= card.items.list.length;
 
-  // A fresh card drawn in this one's place starts clean, with its button to press.
   useEffect(() => {
     if (!card || shown.current === card.id) return;
     const replaced = !!shown.current;
@@ -121,12 +94,10 @@ export function ActCard({
     if (replaced) act.current?.focus({ preventScroll: true });
   }, [card]);
 
-  // Once a press lands, the buttons go and focus moves to what happened; a refusal is read the same way.
   useEffect(() => {
     if (!sent || waiting) return;
     outcome.current?.focus({ preventScroll: true });
-    // D-228: the person's seal. The card presses in once as their press lands (the approval landing, DESIGN.md Motion);
-    // it marks the person's press, never anything Signet did, and under reduced motion nothing moves.
+    // D-228: the seal marks the person's press, never anything Signet did; under reduced motion nothing moves.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     outcome.current
       ?.closest<HTMLElement>("[data-act-card]")
@@ -142,7 +113,7 @@ export function ActCard({
       setFailed(NONE_CHECKED);
       return;
     }
-    // A pick the press needs is asked for beside the button, which never greys out.
+    // The button never greys out.
     const unpicked = decision === "accepted" && !card.form ? fieldsFor(card.person ?? [], values).find((f) => f.required && f.kind === "choice" && !values[f.name]) : undefined;
     if (unpicked) {
       setFailed(choosePrompt(unpicked.label));
@@ -161,7 +132,7 @@ export function ActCard({
       }
       else if (!r.code || FORM_CODES.has(r.code)) {
         setFailed(r.message);
-        // D-435: focus goes to the first empty field the person needs, where the words under it say what to do.
+        // D-435.
         const first = emptyRequired[0];
         if (first) requestAnimationFrame(() => document.getElementById(`${fieldIds}-${first}`)?.focus());
       }
@@ -171,10 +142,7 @@ export function ActCard({
     }
   };
 
-  /**
-   * A page form's submit, as this card's press: a refusal the form can fix (a field, the words) comes back to show under its
-   * button; one for how things stand stops the card, as a press from its own button would.
-   */
+  /** A page form's submit as this card's press: fixable refusals show under its button; others stop the card. */
   const pressForm = async (edits: Record<string, unknown>): Promise<{ ok: boolean; message: string }> => {
     if (!card) return { ok: false, message: "" };
     setFailed(null);
@@ -194,7 +162,7 @@ export function ActCard({
   );
 
   return (
-    // The shared card (D-206): the band names where it acts with Go to it; a dashed edge while it waits.
+    // D-206.
     <Card
       title={card?.lands_on ? place(card.lands_on) : waiting ? "Waiting for you" : "Decided"}
       heading="h3"
@@ -224,7 +192,6 @@ export function ActCard({
               )}
               {card.items && <ItemList items={card.items} unchecked={unchecked} disabled={busy} toggle={(id) => edit(() => setUnchecked((u) => toggled(u, id)))} />}
               {card.form ? (
-                // The page's own form, whose footer names the act and who it records as; its submit is this card's press.
                 <CardForm form={card.form} person={card.person ?? []} recordsAs={card.records_as} disabled={!idle} press={(edits) => pressForm(edits)} />
               ) : (
                 <>
@@ -243,7 +210,7 @@ export function ActCard({
                   {/* D-435: a press the person's fields refused says so under them, where the fix is. */}
                   {failed && errorUnderFields(card, stale, held) && <FormError id={`${fieldIds}-error`}>{failed}</FormError>}
                   {(() => {
-                    // One paragraph, so short lines share a row where they fit (D-422).
+                    // D-422.
                     const told = [...card.told, ...headingLines(card.wording, worded)];
                     return told.length ? <p className="text-table text-pretty text-muted-foreground">{told.join(" ")}</p> : null;
                   })()}
@@ -295,7 +262,7 @@ export function ActCard({
   );
 }
 
-/** A press with every record unchecked: the button stays live (only a press in flight locks it) and says why it can't run. */
+/** The button stays live (only a press in flight locks it) and says why it can't run. */
 const NONE_CHECKED = "Every one is unchecked. Check at least one, or dismiss the card.";
 
 const toggled = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => {
@@ -305,15 +272,11 @@ const toggled = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => {
   return next;
 };
 
-/**
- * What a press sends from an always-human card: each field the person filled, in their words, each of Ask's wordings they
- * changed, and the records they kept, or, for a list they leave records out of, the ones they unchecked. Nothing for an
- * act card.
- */
+/** Filled fields, changed wordings and kept (or unchecked) records. Nothing for an act card. */
 function editsOf(card: CardView, values: PersonValues, unchecked: ReadonlySet<string>, worded: Readonly<Record<string, string>>): Record<string, unknown> | undefined {
   if (!card.person && !card.items) return undefined;
   const edits: Record<string, unknown> = { ...wordingEdits(card.wording, worded) };
-  // A field the card doesn't ask for now isn't sent, whatever the person typed in it before changing their pick.
+  // Not sent if the card doesn't ask for it now, whatever the person typed before changing their pick.
   for (const f of fieldsFor(card.person ?? [], values)) {
     const v = pressValue(f, values[f.name]);
     if (v !== undefined) edits[f.name] = v;
@@ -326,11 +289,10 @@ function editsOf(card: CardView, values: PersonValues, unchecked: ReadonlySet<st
   return edits;
 }
 
-/** What the person has put in one of the card's fields: words, a pick, a box, or several picks. */
 type PersonValue = string | boolean | readonly string[];
 type PersonValues = Readonly<Record<string, PersonValue>>;
 
-/** A field's value as the press sends it, by its kind; nothing when the person left it empty. */
+/** Nothing when the person left it empty. */
 function pressValue(f: CardPersonField, v: PersonValue | undefined): unknown {
   switch (f.kind) {
     case "choice":
@@ -352,10 +314,7 @@ function pressValue(f: CardPersonField, v: PersonValue | undefined): unknown {
   }
 }
 
-/**
- * Whether the card asks for a field now, as the press works it out (`askedNow`, lib/actions/cards.ts): the choice it waits on
- * holds one of its values, or differs from the app's suggestion.
- */
+/** As the press works it out (`askedNow`, lib/actions/cards.ts). */
 export function askedOn(field: CardPersonField, values: PersonValues, person: readonly CardPersonField[]): boolean {
   if (!field.when) return true;
   const picked = values[field.when.field];
@@ -365,21 +324,16 @@ export function askedOn(field: CardPersonField, values: PersonValues, person: re
   return !!field.when.differs && !!choice?.suggested && picked !== choice.suggested && !choice.agrees.includes(picked);
 }
 
-/** The fields the card asks for with the picks as they stand: the ones it shows, and the only ones a press sends. */
-/** What the card says beside its button when a pick it needs is missing: "Choose where the words go." */
+/** The only fields a press sends. */
 export const choosePrompt = (label: string) =>
   /^(where|what|who|why|how|which|when)\b/i.test(label) ? `Choose ${label.charAt(0).toLowerCase()}${label.slice(1)}.` : `Choose one for “${label}”.`;
 
-/**
- * D-435: where a refused press shows its words. Under the fields when the card shows the person's own fields (not a page
- * form, not stopped or held); under the button otherwise. Both lines read this one answer, so exactly one of them shows.
- */
+/** D-435: both lines read this one answer, so exactly one of them shows. */
 export const errorUnderFields = (card: Pick<CardView, "form" | "person">, stale: string | null, held: string | null): boolean =>
   !stale && !held && !card.form && (card.person?.length ?? 0) > 0;
 
 export const fieldsFor = (person: readonly CardPersonField[], values: PersonValues) => person.filter((f) => askedOn(f, values, person));
 
-/** Several links a press made, one per record or per owner, as Library used shows them: each named, with Copy, shown this once. */
 function LinkList({ links }: { links: PressedLinks }) {
   return (
     <div className="flex flex-col gap-1.5">
@@ -398,7 +352,7 @@ function LinkList({ links }: { links: PressedLinks }) {
   );
 }
 
-/** D-398: one file the press made, named in plain words, with Download. The file's own route checks the person and records it. */
+/** D-398: the file's own route checks the person and records it. */
 function DownloadRow({ file }: { file: { path: string; name: string } }) {
   return (
     <div className="flex items-center gap-2">
@@ -413,7 +367,7 @@ function DownloadRow({ file }: { file: { path: string; name: string } }) {
   );
 }
 
-/** D-398: words the press made for the person to paste into their own email, with Copy. */
+/** D-398. */
 function CopyText({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
@@ -462,19 +416,13 @@ function CopyLink({ path, label }: { path: string; label: string | null }) {
   );
 }
 
-/** A choice with more options than this is a list to pick from, as the pages pick a person; fewer are radios. */
 const RADIOS_MAX = 6;
 
-/**
- * One of the person's own fields on an always-human card, empty: words with the act's short list to pick from when it has
- * one, a pick with nothing selected and the app's own suggestion marked beside its option, a number, a box, or several picks.
- * A typed field the app has a figure or words for (the policy's cap, a read's suggested place) shows them under it, marked
- * suggested, as the page shows them beside its field; the field itself stays empty.
- */
+/** Empty always: the app's suggestion is marked beside its option or under the field, never filled in. */
 function PersonField({ field, value, disabled, set, invalid = false, errorId, inputId }: { field: CardPersonField; value: PersonValue | undefined; disabled: boolean; set: (value: PersonValue) => void; invalid?: boolean; errorId?: string; inputId?: string }) {
   const made = useId();
   const id = inputId ?? made;
-  // D-435: a field a refused press found empty is marked, and names the words under it that say what to do.
+  // D-435.
   const marked = invalid ? { "aria-invalid": true as const, ...(errorId ? { "aria-describedby": errorId } : {}) } : {};
   const optional = !field.required && <span className="text-muted-foreground"> (optional)</span>;
   if (field.kind === "choice" && field.options.length <= RADIOS_MAX) {
@@ -585,7 +533,6 @@ function PersonField({ field, value, disabled, set, invalid = false, errorId, in
   );
 }
 
-/** The records an always-human card runs on, each checked, for the person to uncheck any before pressing. */
 function ItemList({ items, unchecked, disabled, toggle }: { items: NonNullable<CardView["items"]>; unchecked: ReadonlySet<string>; disabled: boolean; toggle: (id: string) => void }) {
   return (
     <fieldset className="flex min-w-0 flex-col gap-1">
@@ -606,20 +553,16 @@ function ItemList({ items, unchecked, disabled, toggle }: { items: NonNullable<C
 }
 
 
-/**
- * The RFP and the page the act changes, by their names,
- * with "Go to it" unless the person is on that page already. A link, so it moves the page only when pressed.
- */
+/** A link, so it moves the page only when pressed. */
 const place = (to: NonNullable<CardView["lands_on"]>) => (to.rfp ? `${to.rfp} · ${to.page}` : to.page);
 
-/** "Go to it" in the card's band, unless the page it acts on is the one open. */
 function GoToIt({ to }: { to: NonNullable<CardView["lands_on"]> }) {
   const [ask] = useQueryState("ask");
   if (usePathname() === to.href) return null;
   return <TextLink href={keepAsk(to.href, ask)}>Go to it</TextLink>;
 }
 
-/** "It read Plan & assign and The RFP.": the pages the turn read before it made the card, each a link by its title, never a path. */
+/** Each a link by its title, never a path. */
 function ReadLine({ read }: { read: ReadonlyArray<{ href: string; page: string }> }) {
   const [ask] = useQueryState("ask");
   return (
@@ -638,7 +581,7 @@ function ReadLine({ read }: { read: ReadonlyArray<{ href: string; page: string }
   );
 }
 
-/** D-228: the person's seal beside the decided line: the Signet mark in a small disc that rings once as it lands. */
+/** D-228. */
 function Seal() {
   return (
     <span aria-hidden data-seal className="mt-px grid size-4.5 shrink-0 place-items-center rounded-full bg-surface-selected motion-safe:animate-seal">
