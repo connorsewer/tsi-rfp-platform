@@ -1,0 +1,77 @@
+{
+ "key": "3cdfc7e2742d3c0adc9208a01efe83c1",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a528b679eccb08b006b248d72af5887d181995b048c88b027",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a528b679eccb08b006b248d72af5887d181995b048c88b027",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a528b679eccb08b006b248d72af5887d181995b048c88b027",
+   "delta": "For this proposal, go to **Export** and press **Download branded .docx**. The Word file includes the cover, letter, executive summary, and answers in TSI’s format. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a528b679eccb08b006b248d72af5887d181995b048c88b027",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a528b679eccb08b006b248d72af5887d181995b048c88b027",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23176,
+     "noCache": 3,
+     "cacheRead": 23044,
+     "cacheWrite": 129
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23176,
+     "input_tokens_details": {
+      "cache_write_tokens": 129,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 129
+      },
+      "cached_tokens": 23044
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23252
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a528b679eccb08b006b248d717f2887d184e90fd1b740b2b0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "ce2d4773bee89801a387c5ebdf9e6e68",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02d85bbce6d8394a006b24872e199887d199d7fddc63847a59",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02d85bbce6d8394a006b24872e199887d199d7fddc63847a59",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02d85bbce6d8394a006b24872e199887d199d7fddc63847a59",
+   "delta": "No figures look off because this entry contains **no numbers, dates, percentages, or amounts** to check against Facts. It says payment-plan terms follow the client’s financial assistance policy, but it gives no specific terms to verify. [[/content/⟨id:1⟩]][[/content/facts]]\n\nThe entry is **imported and not yet reviewed**, so that policy statement has not been signed off here. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02d85bbce6d8394a006b24872e199887d199d7fddc63847a59",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02d85bbce6d8394a006b24872e199887d199d7fddc63847a59",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13687,
+     "noCache": 3,
+     "cacheRead": 10417,
+     "cacheWrite": 3267
+    },
+    "outputTokens": {
+     "total": 129,
+     "text": 129,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13687,
+     "input_tokens_details": {
+      "cache_write_tokens": 3267,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 3267
+      },
+      "cached_tokens": 10417
+     },
+     "output_tokens": 129,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13816
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02d85bbce6d8394a006b24872d33b887d1b24122ff78878bce",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

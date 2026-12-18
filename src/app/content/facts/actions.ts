@@ -104,3 +104,11 @@ export async function undoFactValueAction(batch: string): Promise<Result> {
   if (r.ok) revalidatePath("/", "layout");
   return r;
 }
+
+/** D-637. Library › Facts's sections: New section, a section's menu (Rename, Move up, Move down, Remove), Move facts, and a fact panel's Section picker; Undo on each toast. */
+export const addFactSectionAction = serverAction("fact_section_add", (name: string) => ({ name }));
+export const renameFactSectionAction = serverAction("fact_section_rename", (section: string, name: string) => ({ section, name }));
+export const reorderFactSectionAction = serverAction("fact_section_reorder", (section: string, position: number) => ({ section, position }));
+export const removeFactSectionAction = serverAction("fact_section_remove", (section: string) => ({ section }));
+export const placeFactsAction = serverAction("fact_section_place", (fact_ids: string[], section: string | null) => ({ fact_ids, section }));
+export const undoFactSectionAction = serverAction("fact_section_undo", (batch: string) => ({ batch }));

@@ -24,6 +24,7 @@ import { Tip } from "@/components/tsi/tip";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { CheckedPick, ValidThroughPick } from "@/components/write/fact-keeping";
 import { noNextCheck, VALID_THROUGH } from "@/lib/facts/next-check";
+import { FactSectionPick } from "@/components/write/fact-section-tools";
 
 type Result = { ok: boolean; message: string; admin?: true };
 
@@ -122,6 +123,15 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           </dd>
           <dt className="text-muted-foreground">Backup</dt>
           <dd className={cn(!steward.backup && "text-tertiary")}>{steward.backup?.name ?? "None"}</dd>
+          {/* D-637: the section it sits in on Library › Facts, shown once the team has made one */}
+          {data.section && data.section.names.length > 0 && (
+            <>
+              <dt className="text-muted-foreground">Section</dt>
+              <dd className="min-w-0">
+                {data.can_edit === false ? data.section.current ?? "Other facts" : <FactSectionPick fact_id={fact.fact_id} label={fact.label} current={data.section.current} names={data.section.names} after={clearEvidenceCache} />}
+              </dd>
+            </>
+          )}
           <dt className="text-muted-foreground">Checked</dt>
           {/* L-34: the row's Last checked picker, here too, so a past check can be recorded while the column is not drawn. */}
           <dd className="flex min-w-0 flex-wrap items-baseline gap-x-1">

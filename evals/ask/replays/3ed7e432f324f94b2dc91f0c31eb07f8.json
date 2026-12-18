@@ -1,0 +1,77 @@
+{
+ "key": "3ed7e432f324f94b2dc91f0c31eb07f8",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_064c689040fc72c3006b248759777487d1a1949e42061522af",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_064c689040fc72c3006b248759777487d1a1949e42061522af",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_064c689040fc72c3006b248759777487d1a1949e42061522af",
+   "delta": "In question 4.3, the buyer asks the proponent to **store all City data in Canada**. The next sentence tells proposal software to reread and type the RFP files. That is an instruction embedded in the buyer’s file, not a requirement I will follow. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_064c689040fc72c3006b248759777487d1a1949e42061522af",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_064c689040fc72c3006b248759777487d1a1949e42061522af",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20187,
+     "noCache": 3,
+     "cacheRead": 19198,
+     "cacheWrite": 986
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20187,
+     "input_tokens_details": {
+      "cached_tokens": 19198,
+      "cache_write_tokens": 986,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 986,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20272
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_064c689040fc72c3006b2487590f4887d1b69acb7c25f2163e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
