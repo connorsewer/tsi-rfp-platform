@@ -131,7 +131,7 @@ railway ssh -- env HOME=/home/node setpriv --reuid=node --regid=node --init-grou
 
 A script that opens the live database as root says so in one warning line. Files a root script leaves under `/app/data` (a restore download, an upload) are handed back to node on the next start.
 
-A script that writes first copies the database to `data/backups/before-<script>-<time>.sqlite` and takes a bucket backup where backups run (`src/lib/backup/safety-copy.ts`, D-645). It needs free room for twice the database, or it stops before writing. Once its copy is saved (and the bucket backup taken) it removes the older `before-*` copies past the newest three, whichever script made them; the `*.pre-restore-*` files and the bucket's backups are never touched.
+A script that writes first removes the older `data/backups/before-*.sqlite` copies past the newest two, whichever script made them, then copies the database to `data/backups/before-<script>-<time>.sqlite` and takes a bucket backup where backups run (`src/lib/backup/safety-copy.ts`, D-645), so three copies stay. It needs free room for twice the database, or it stops before writing. The `*.pre-restore-*` files and the bucket's backups are never touched.
 
 ## HSTS preload (later, with a custom domain)
 
