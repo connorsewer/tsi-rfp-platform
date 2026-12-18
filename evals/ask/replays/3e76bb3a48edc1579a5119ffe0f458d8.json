@@ -1,0 +1,77 @@
+{
+ "key": "3e76bb3a48edc1579a5119ffe0f458d8",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0863625b0081ee07006b24422b726c87d198a4481577510bb9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0863625b0081ee07006b24422b726c87d198a4481577510bb9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0863625b0081ee07006b24422b726c87d198a4481577510bb9",
+   "delta": "The table shows all 13 rows from the Requirements page, including the four questions and the submission and form instructions. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0863625b0081ee07006b24422b726c87d198a4481577510bb9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0863625b0081ee07006b24422b726c87d198a4481577510bb9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22646,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 22643
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22646,
+     "input_tokens_details": {
+      "cache_write_tokens": 22643,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 22643
+      },
+      "cached_tokens": 0
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22706
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0863625b0081ee07006b24422a323487d1815f66357ae19ff3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

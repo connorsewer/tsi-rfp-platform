@@ -1,0 +1,77 @@
+{
+ "key": "f4f85e90a02d3c2f83aeb0490ca3968a",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b4060a3b1ae9b11006b248dd5567887d1b1975949c74b730f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b4060a3b1ae9b11006b248dd5567887d1b1975949c74b730f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b4060a3b1ae9b11006b248dd5567887d1b1975949c74b730f",
+   "delta": "Press the card to change the flagged library answer so it calls the SOC 2 Type II item a **report**, not a certification. The change will create a new version; it has not been made yet. [[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b4060a3b1ae9b11006b248dd5567887d1b1975949c74b730f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b4060a3b1ae9b11006b248dd5567887d1b1975949c74b730f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15712,
+     "noCache": 3,
+     "cacheRead": 15395,
+     "cacheWrite": 314
+    },
+    "outputTokens": {
+     "total": 52,
+     "text": 52,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15712,
+     "input_tokens_details": {
+      "cache_write_tokens": 314,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 314
+      },
+      "cached_tokens": 15395
+     },
+     "output_tokens": 52,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15764
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b4060a3b1ae9b11006b248dd48d7887d19902e3b9a8c4486b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "6c7fcabf90db87979de001eab1e5e46e",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_074c0b1ac55856ef006b24329d495487d18d7ec8756d7004db",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_074c0b1ac55856ef006b24329d495487d18d7ec8756d7004db",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_074c0b1ac55856ef006b24329d495487d18d7ec8756d7004db",
+   "delta": "We lost the Lakeview Medical Center bid on price. Sadie Adams recorded that the winning vendor offered a lower contingency rate. The debrief says Northgate Recovery Partners’ rate was four points lower, and price counted for 40 of the 100 points. The compliance answers scored full marks. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_074c0b1ac55856ef006b24329d495487d18d7ec8756d7004db",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_074c0b1ac55856ef006b24329d495487d18d7ec8756d7004db",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6325,
+     "noCache": 3,
+     "cacheRead": 5625,
+     "cacheWrite": 697
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6325,
+     "input_tokens_details": {
+      "cache_write_tokens": 697,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 697
+      },
+      "cached_tokens": 5625
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6420
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_074c0b1ac55856ef006b24329cabf487d1a96b3bb14566af6b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

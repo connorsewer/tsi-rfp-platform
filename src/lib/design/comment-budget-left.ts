@@ -54,7 +54,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/tsi": 800,
   "components/ui": 199,
   "components/work": 20,
-  "components/write": 1210, // D-640: the fact panel's Valid through row and why its next check follows that day
+  "components/write": 1230, // D-640: the fact panel's Valid through row and why its next check follows that day; D-637: fact sections
   "config": 89,
   "instrumentation-client.ts": 2,
   "instrumentation.ts": 42,
@@ -63,7 +63,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/activity": 84, // zoom-out step 5: the final the team submitted
   "lib/agent": 549,
   "lib/ai-gateway": 1031, // D-615: notes on the new invariant
-  "lib/ask": 2279,
+  "lib/ask": 2280, // D-637: fact sections
   "lib/ask-notes": 33,
   "lib/attached": 72,
   "lib/auth": 95,
@@ -76,15 +76,15 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/decide": 275,
   "lib/deps": 19,
   "lib/design": 184,
-  "lib/domain": 1160, // D-640: fact_stewardship.valid_through
+  "lib/domain": 1170, // D-640: fact_stewardship.valid_through; D-637: fact sections
   "lib/draft": 1154,
   "lib/email": 49,
   "lib/evals": 566,
-  "lib/evidence": 80,
+  "lib/evidence": 90, // D-637: fact sections
   "lib/exhibits": 274,
   "lib/export": 2006, // D-615: notes on the new invariant; zoom-out step 5: the final the team submitted
   "lib/extract": 2841,
-  "lib/facts": 780, // D-640: valid-through days on facts and the license facts a licensing matrix makes
+  "lib/facts": 820, // D-640: valid-through days on facts and the license facts a licensing matrix makes; D-637: fact sections
   "lib/feedback": 42,
   "lib/format": 85,
   "lib/forms": 95,

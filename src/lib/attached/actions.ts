@@ -16,7 +16,7 @@ import { count } from "@/lib/format/count";
 import { AddFilesError, addedLine, addFilesToRfp } from "@/lib/ingest/add-files";
 import { ADD_FILES_NOTE_MAX, formatBytes, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "@/lib/ingest/upload-limits";
 import { addLibraryDocument, libraryFileProblem, sameFile, uploadFacts } from "@/lib/library/document-upload";
-import { asSentCondition, sentLabel } from "@/lib/library/approved-sent";
+import { asSentCondition, sentLabel } from "@/lib/library/add-trust";
 import { addProposalFile, bidLabel } from "@/lib/library/proposal-read-again";
 import { addedFile, addSubmittedProposal, BUYER_MAX, foundLine, proposalFacts, proposalFileProblem, readsWithAi, readSubmittedProposal, savedOnOf } from "@/lib/library/proposal-upload";
 import { DOC_TYPE_LABELS, DOC_TYPES } from "@/lib/retrieve/import/document-classify";

@@ -1,0 +1,77 @@
+{
+ "key": "6e28ed949c3a21c2c38215372d7f4a65",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0af56167fa8c8949006b248fc180f087d1ba0f5f40724f4406",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af56167fa8c8949006b248fc180f087d1ba0f5f40724f4406",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0af56167fa8c8949006b248fc180f087d1ba0f5f40724f4406",
+   "delta": "Press the card to record, under your name, that this RFP asks for no separate forms or exhibits. The Checklist says this still needs a person to check the solicitation and confirm it. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0af56167fa8c8949006b248fc180f087d1ba0f5f40724f4406",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af56167fa8c8949006b248fc180f087d1ba0f5f40724f4406",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11602,
+     "noCache": 3,
+     "cacheRead": 11370,
+     "cacheWrite": 229
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11602,
+     "input_tokens_details": {
+      "cache_write_tokens": 229,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 229
+      },
+      "cached_tokens": 11370
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11678
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0af56167fa8c8949006b248fc08bc087d1b6739e11aa76b604",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

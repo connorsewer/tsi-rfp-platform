@@ -22,6 +22,7 @@ import { LINK_ACTIONS } from "@/lib/review/link-actions";
 import { PROPOSAL_ACTIONS } from "@/lib/export/proposal/proposal-actions";
 import { FORMAT_ACTIONS } from "@/lib/response/format-actions";
 import { REGISTRY_ACTIONS } from "@/lib/facts/registry-actions";
+import { FACT_SECTION_ACTIONS } from "@/lib/facts/section-acts";
 import { REVIEW_ANSWER_ACTIONS } from "@/lib/review/answer-actions";
 import { BUYER_ACTIONS } from "@/lib/rfp/buyer-actions";
 import { WORK_ACTIONS } from "@/lib/rfp/work-actions";
@@ -83,6 +84,7 @@ export const REGISTRY = {
   ...PROPOSAL_ACTIONS,
   ...FORMAT_ACTIONS,
   ...REGISTRY_ACTIONS,
+  ...FACT_SECTION_ACTIONS,
   ...REVIEW_ANSWER_ACTIONS,
   ...BUYER_ACTIONS,
   ...WORK_ACTIONS,

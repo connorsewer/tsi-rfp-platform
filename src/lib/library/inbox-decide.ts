@@ -6,6 +6,7 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import { workflow_events } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
 import { countGrouped } from "@/lib/format/count";
+import type { AddTrust } from "./add-trust";
 import { newBatchId } from "./bulk";
 import { decidedIds, freshenCandidates, libraryInbox, writeDecision, type InboxCandidate } from "./inbox";
 import { holdOf } from "./inbox-hold";
@@ -33,9 +34,16 @@ function fromOne(cs: readonly InboxCandidate[]): string {
   return names.size === 1 ? ` from ${[...names][0]}` : "";
 }
 
+function inReview(changed: number, approved: number): string {
+  const rest = changed - approved;
+  const ok = approved ? ` ${n(approved)} approved as sent, under your name.` : "";
+  const wait = rest ? ` ${approved ? `${n(rest)} ${rest === 1 ? "is" : "are"}` : changed === 1 ? "It is" : "They are"} in To review.` : "";
+  return ok + wait;
+}
+
 export async function decideCandidates(
   db: Db,
-  input: { ids: readonly string[]; as: "add" | "reject"; note?: string; actor_id: string; via?: "app" | "ask"; anyway?: boolean },
+  input: { ids: readonly string[]; as: "add" | "reject"; note?: string; actor_id: string; via?: "app" | "ask"; anyway?: boolean; /** D-643: the new entries' trust, recorded in the same press. */ trust?: AddTrust; pressed?: boolean },
 ): Promise<DecidedMany> {
   const ids = [...new Set(input.ids)];
   if (!ids.length) return { ok: false, message: "Select at least one answer.", held: [] };
@@ -53,6 +61,7 @@ export async function decideCandidates(
     let added = 0;
     let saved = 0;
     let rejected = 0;
+    let approved = 0;
     let already = ids.length - open.length;
     const went: InboxCandidate[] = [];
     for (const c of open) {
@@ -72,16 +81,17 @@ export async function decideCandidates(
         continue;
       }
       const update = c.kind === "revise" && !!c.match;
-      const r = writeDecision(t, c, { as: update ? "update" : "new" }, { batch_id, actor_id: input.actor_id, via: input.via });
+      const r = writeDecision(t, c, update ? { as: "update" } : { as: "new", trust: input.trust }, { batch_id, actor_id: input.actor_id, via: input.via, pressed: input.pressed });
       if (!r.ok) {
         held.push({ id: c.id, why: r.message });
         continue;
       }
       if (update) saved++;
       else added++;
+      if (r.approved) approved++;
       went.push(c);
     }
-    return { added, saved, rejected, already, went };
+    return { added, saved, rejected, approved, already, went };
   });
 
   const changed = done.added + done.saved + done.rejected;
@@ -97,7 +107,7 @@ export async function decideCandidates(
   const head =
     input.as === "reject"
       ? `Rejected ${countGrouped(done.rejected, "answer")}${fromOne(done.went)}. ${done.rejected === 1 ? "It stays" : "They stay"} on the RFP.`
-      : `${[done.added ? `Added ${n(done.added)}` : "", done.saved ? `${done.added ? "saved" : "Saved"} ${n(done.saved)} as ${done.saved === 1 ? "a new version" : "new versions"}` : ""].filter(Boolean).join(" and ")}. ${changed === 1 ? "It is" : "They are"} in To review.`;
+      : `${[done.added ? `Added ${n(done.added)}` : "", done.saved ? `${done.added ? "saved" : "Saved"} ${n(done.saved)} as ${done.saved === 1 ? "a new version" : "new versions"}` : ""].filter(Boolean).join(" and ")}.${inReview(changed, done.approved)}`;
   return { ok: true, batch_id, changed, held, already: done.already, message: [head, tail].filter(Boolean).join(" ") };
 }
 

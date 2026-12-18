@@ -1,0 +1,77 @@
+{
+ "key": "bfd58aa947a94f75709c6f07d0868691",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_006daa71ffa7c64c006b242342adc087d1ab219bc2a7ca35d1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_006daa71ffa7c64c006b242342adc087d1ab219bc2a7ca35d1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_006daa71ffa7c64c006b242342adc087d1ab219bc2a7ca35d1",
+   "delta": "Yes. TSI’s facts registry lists SOC 2 Type II, and its approved library entry says TSI has had a SOC 2 Type II report every year since **2019**. [[/content/facts]][[⟨id:6⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_006daa71ffa7c64c006b242342adc087d1ab219bc2a7ca35d1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_006daa71ffa7c64c006b242342adc087d1ab219bc2a7ca35d1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11357,
+     "noCache": 3,
+     "cacheRead": 11029,
+     "cacheWrite": 325
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11357,
+     "input_tokens_details": {
+      "cache_write_tokens": 325,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 325
+      },
+      "cached_tokens": 11029
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11426
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_006daa71ffa7c64c006b2423420a2487d19b83d99cfb7f6d74",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0f3de8d7e519ced9006b241b8a498487d188e9a96301073809",
+   "id": "msg_078da7e36587c5aa006b248a963a0887d187d6d7314c0c0521",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0f3de8d7e519ced9006b241b8a498487d188e9a96301073809",
+     "itemId": "msg_078da7e36587c5aa006b248a963a0887d187d6d7314c0c0521",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0f3de8d7e519ced9006b241b8a498487d188e9a96301073809",
-   "delta": "This entry covers payment plans for patients who cannot pay in full. It says an agent can set up a plan on terms that follow the client’s financial assistance policy. It is tagged for HCRCM and has not yet been reviewed. [[/content/⟨id:1⟩]]"
+   "id": "msg_078da7e36587c5aa006b248a963a0887d187d6d7314c0c0521",
+   "delta": "This entry covers payment plans for patients who cannot pay in full. It says an agent can set up a plan under the client’s financial assistance policy. The entry was imported and has not been reviewed, so treat that wording as unverified. [[⟨id:1⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0f3de8d7e519ced9006b241b8a498487d188e9a96301073809",
+   "id": "msg_078da7e36587c5aa006b248a963a0887d187d6d7314c0c0521",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0f3de8d7e519ced9006b241b8a498487d188e9a96301073809",
+     "itemId": "msg_078da7e36587c5aa006b248a963a0887d187d6d7314c0c0521",
      "phase": "final_answer"
     }
    }
@@ -40,34 +40,34 @@
     "inputTokens": {
      "total": 10417,
      "noCache": 3,
-     "cacheRead": 0,
-     "cacheWrite": 10414
+     "cacheRead": 10049,
+     "cacheWrite": 365
     },
     "outputTokens": {
-     "total": 77,
-     "text": 77,
+     "total": 75,
+     "text": 75,
      "reasoning": 0
     },
     "raw": {
      "input_tokens": 10417,
      "input_tokens_details": {
-      "cached_tokens": 0,
-      "cache_write_tokens": 10414,
+      "cached_tokens": 10049,
+      "cache_write_tokens": 365,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 10414,
+       "ttl_30m_tokens": 365,
        "ttl_12h_tokens": 0
       }
      },
-     "output_tokens": 77,
+     "output_tokens": 75,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 10494
+     "total_tokens": 10492
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0f3de8d7e519ced9006b241b89dfe887d1a7e0b72730661e2d",
+     "responseId": "resp_078da7e36587c5aa006b248a95b4d887d180e2d7f700fe417d",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

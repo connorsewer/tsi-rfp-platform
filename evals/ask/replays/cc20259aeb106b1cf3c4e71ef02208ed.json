@@ -1,0 +1,77 @@
+{
+ "key": "cc20259aeb106b1cf3c4e71ef02208ed",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c20a7bb969d9a90006b24898587bc87d18a9b1330cf41e744",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c20a7bb969d9a90006b24898587bc87d18a9b1330cf41e744",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c20a7bb969d9a90006b24898587bc87d18a9b1330cf41e744",
+   "delta": "Yes. **From RFPs** has five answers waiting for library action: two expert replies and three approved RFP answers. The page does not mark any of them as assigned specifically to you. [[/content/inbox]]\n\nYou can review each there and choose **Add to library** or **Update the entry it matches**. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c20a7bb969d9a90006b24898587bc87d18a9b1330cf41e744",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c20a7bb969d9a90006b24898587bc87d18a9b1330cf41e744",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12286,
+     "noCache": 3,
+     "cacheRead": 12066,
+     "cacheWrite": 217
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12286,
+     "input_tokens_details": {
+      "cache_write_tokens": 217,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 217
+      },
+      "cached_tokens": 12066
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12363
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c20a7bb969d9a90006b248984d38487d1a79bb0142d6005ed",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

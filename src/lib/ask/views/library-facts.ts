@@ -2,6 +2,7 @@ import { mayEdit } from "@/lib/auth/may";
 import { factValues, openFactRequests } from "@/lib/facts/fact-home";
 import { factProposals } from "@/lib/facts/proposals";
 import { factStewardship } from "@/lib/facts/stewardship";
+import { factSections } from "@/lib/facts/sections";
 import { proofOf, factsInForce } from "@/lib/governance/registry";
 import { factLinkCounts } from "@/lib/library/fact-links";
 import { previewFactWording } from "@/lib/library/fact-wording";
@@ -24,7 +25,11 @@ export const libraryFactsView = defineView({
   read: ({ db, principal }) => {
     const library = factLinkCounts(db);
     const steward = factStewardship(db);
+    // D-637: the sections the team made, in order; a fact in none reads under Other facts.
+    const sections = factSections(db);
+    const sectionOf = new Map(sections.flatMap((s) => s.fact_ids.map((id) => [id, s.name] as const)));
     return {
+      sections: sections.map((s) => ({ name: s.name, position: s.position, facts: s.fact_ids.length })),
       facts: factsInForce(db).map((r) => {
         const s = steward.get(r.fact_id);
         return {
@@ -37,6 +42,7 @@ export const libraryFactsView = defineView({
           note: r.note,
           replaces: r.supersedes?.value_text ?? null,
           library: library.get(r.fact_id) ?? null,
+          section: sectionOf.get(r.fact_id) ?? null,
           keeper: s ? { writer: s.writer?.name ?? null, expert: s.owner?.name ?? null, backup: s.backup?.name ?? null, checked_at: s.checked_at, due_at: s.due_at, state: s.state } : null,
         };
       }),

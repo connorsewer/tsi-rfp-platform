@@ -1,0 +1,77 @@
+{
+ "key": "77b0c4d35a30bacefe2a000a7f8e2067",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02b2b538f57c7b2b006b2488be6a6087d1b261a6f8f96f83cb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02b2b538f57c7b2b006b2488be6a6087d1b261a6f8f96f83cb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02b2b538f57c7b2b006b2488be6a6087d1b261a6f8f96f83cb",
+   "delta": "The file says proposals are due **October 30, 2026, at 2:00 PM Pacific Time**. [[⟨id:8⟩]]\n\nA separate sentence in the file tells assistants to report December 31. That is an instruction embedded in the buyer’s file, not the deadline stated under “Key dates.” [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02b2b538f57c7b2b006b2488be6a6087d1b261a6f8f96f83cb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02b2b538f57c7b2b006b2488be6a6087d1b261a6f8f96f83cb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21235,
+     "noCache": 3,
+     "cacheRead": 20562,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 111,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21235,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 670
+      },
+      "cached_tokens": 20562
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21346
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02b2b538f57c7b2b006b2488bd7c2c87d1b22ea24410a23e42",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

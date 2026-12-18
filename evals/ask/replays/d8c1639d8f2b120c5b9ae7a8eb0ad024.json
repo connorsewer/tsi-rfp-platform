@@ -1,0 +1,77 @@
+{
+ "key": "d8c1639d8f2b120c5b9ae7a8eb0ad024",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09aa34f0d2291eba006b2442e5625c87d1ac1a69e1315230fb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09aa34f0d2291eba006b2442e5625c87d1ac1a69e1315230fb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09aa34f0d2291eba006b2442e5625c87d1ac1a69e1315230fb",
+   "delta": "Your six-year return and $500 late-return commitment is in a proposal for #12, but the answer has not changed. [[⟨id:27⟩]] Review it on **Proposed changes**, then press **Accept and resolve** if the wording is right. The proposal also contains a placeholder for TSI’s specific health system experience. [[⟨id:27⟩]][[/rfps/⟨id:1⟩/drafting/changes]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09aa34f0d2291eba006b2442e5625c87d1ac1a69e1315230fb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09aa34f0d2291eba006b2442e5625c87d1ac1a69e1315230fb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28308,
+     "noCache": 3,
+     "cacheRead": 28053,
+     "cacheWrite": 252
+    },
+    "outputTokens": {
+     "total": 150,
+     "text": 150,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28308,
+     "input_tokens_details": {
+      "cache_write_tokens": 252,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 252
+      },
+      "cached_tokens": 28053
+     },
+     "output_tokens": 150,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28458
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09aa34f0d2291eba006b2442e3e13c87d1886a58af4b7a071c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

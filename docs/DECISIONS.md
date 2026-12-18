@@ -486,6 +486,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-632 | 2026-12-14 | A blocked claim is checked and recorded, never refused, when a person approves or accepts it; a reason is never required to approve a Library entry | here | Connor's never-block audit 2; amends D-086, D-253, D-560 and the 30 Sep "approving over flags needs a reason" |
 | D-635 | 2026-12-16 | The requirements read asks up to four parts at once; a file's first read stays in order | here | Speed bid fix; builds on D-633 |
 | D-636 | 2026-12-17 | A team feature that is hidden draws no link, act, column or reminder | here | Design check-in picks 1-4 (12-17); part 1 |
+| D-637 | 2026-12-17 | The team makes its own sections on Library › Facts and moves facts into them | here | Nikki call 12-17 |
 | D-638 | 2026-12-17 | A Word document in the Library keeps every table row, and each paragraph and bullet in a table cell on its own line | here | Bid fix, Nikki call 12-17 (resumes); uses D-278 stored tables |
 | D-640 | 2026-12-17 | A fact can have a valid-through day, which is its next check; one fact per license from the licensing matrix | here | Nikki call 12-17; amends D-101, D-576 |
 | D-639 | 2026-12-17 | Add a document takes several files at once, and one Undo takes back the press | here | Nikki call 12-17; replaces the unbuilt D-390 plan |
@@ -4258,6 +4259,17 @@ A property test of the outline walk found it: when a read gives every heading on
 - **Not here.** Breaking the first read's heading chain inside one file (it changes prompts and stored replays, so it needs the D-450 eval) and counting running calls against the spend limit (every caller) are their own proposals.
 - Test: `src/lib/extract/requirements.test.ts` ("several calls at once"), `src/lib/extract/file-read.test.ts`, `src/lib/concurrency.test.ts`.
 
+## D-637 · 2026-12-17 · The team makes its own sections on Library › Facts and moves facts into them
+
+- **What.** A section is a named heading on Library › Facts, in an order the team sets, between Certifications and Other facts. Anyone who edits (D-536) adds, renames, moves up or down and removes a section, and moves one or many facts into one, from the page, a fact's panel, Ask or MCP: the acts `fact_section_add`, `fact_section_rename`, `fact_section_reorder`, `fact_section_remove` and `fact_section_place`, each with Undo (the toast's `fact_section_undo`, and Undo this turn). A fact is in one section at most; a fact in none reads under Other facts. Removing a section never deletes a fact: its facts go under Other facts, and Undo puts them back while nobody has moved them since. Certifications keep their own group (D-553) and are never placed.
+- **Where it lives.** `fact_sections` and `fact_section_facts` (key `fact_id`), apart from `facts_registry` like `fact_stewardship`, so the KB import, which writes registry rows by the same ids, keeps every fact's section. Deleting a fact and its Undo carry its section (D-539). Acts name a section by its name, without case, so Ask and MCP need no id; Ask's Facts view lists the sections and each fact's section.
+- **Words.** Nikki's word is "section", so the page says it; the glossary calls it a fact section, since a section elsewhere is a Document heading. A TSI Canada section is only a heading; a fact's value for TSI Canada stays in its panel (D-547).
+- **Why.** Nikki's call of 12-17: one break per subject, like Certifications, for Company Revenue, DebtNext, Dollar Amount Recovered, Headcount, Locations, Managed Receivables, TSI Canada and UAS, and sections the team makes itself.
+- **Page.** New section is in More (used a few times, so no toolbar button). A section's menu has Move facts here (one word per act: Add a fact makes a fact, Move facts places facts). Choose all takes only facts in no section, so a bulk link never takes a fact from another heading. The count beside a name is of the rows shown. Undo of a remove or rename refuses in plain words when the name is taken since.
+- **No seed script.** Move facts opens with its find on the section's name and has Choose all, so the facts named for a section move in one step a person reads first, with Undo. Making the eight sections that way takes the team a few minutes; a script that wrote them on live data would need Connor's go and say less.
+- **Not in this step.** A section's expert for the facts added in it.
+- Test: `src/lib/facts/sections.test.ts`, `src/lib/facts/fact-groups.test.ts`, `src/lib/ask/undo.test.ts` (fact_section_*), `evals/ask/scenarios/R-349.json`, `evals/ask/scenarios/S2-185.json`.
+
 ## D-636 · 2026-12-17 · A team feature that is hidden draws no link, act, column or reminder
 
 Connor approved picks 1 to 4 of the 12-17 design check-in. Part 1 (this entry) is pick 1; parts 2 to 4 add their own bullets when they merge.
@@ -4270,7 +4282,8 @@ Connor approved picks 1 to 4 of the 12-17 design check-in. Part 1 (this entry) i
 - **Lists.** The RFPs list's Started before decision, Awaiting decision and Awaiting an expert views, and Settings › System's Insights demo line, show only with the switch on.
 - **Left as they are.** The Library's writer and expert (D-554 check cycle) and Library used's expert line: Library upkeep is the writers', not RFP team work. Ask's own acts (it already opens act pages through `shownHref`). What is new keeps its history; a line's link to a hidden page is not drawn.
 - **Part 2: one place each (pick 2).** With the switch off, `shownStages(false)` drops the folded stages (Plan, Review, Debrief) and puts each one's bid-step views under the stage it folds into: Plan is Draft's last view, the Checklist is Submit's last view. `locate(rest, search, team)` finds the stage among the shown ones, so the crumb, the lit step and the lit tab name one stage. The Plan page still holds the project plan and its assigning. Start leads with the person's next step, as the Overview does (`leadWithMove`; a closed or taken-back bid keeps its own lead), and the header's next-step chip is not drawn on Start or Overview, where the page already says it. Team on: unchanged.
-- **Not in this step.** Parts 3 and 4: one count of open work; one primary on Export.
+- **Part 3: one count of open work (pick 3).** One rule says which open lines are shown: `placeShown(check, team)` in `open-work-places.ts`. The header count, the step chips (`linesByView(lines, team)`), the Overview's Open work and the Checklist (`sendRowsOpen`, `submissionChecklist`) all read it, so they give one number. With the switch off a line whose page is hidden moves to a shown page where one does the same work (`TEAM_OFF_PLACES`: unread addenda go to Files and checks) or is dropped (final QA, which has no shown page). Start and Overview say "not drafted yet" for questions with no draft, one word with the Draft step's "drafted". Team on: unchanged.
+- **Not in this step.** Part 4: one primary on Export.
 - Test: `src/components/ui/link.test.tsx`, `src/lib/tour/help.test.ts` ("D-636"), `src/lib/rfp/open-work-lines.test.ts` ("team features hidden").
 
 ## D-638 · 2026-12-17 · A Word document in the Library keeps every table row, and each paragraph and bullet in a table cell on its own line
@@ -4308,6 +4321,18 @@ Connor approved picks 1 to 4 of the 12-17 design check-in. Part 1 (this entry) i
 - **Names.** A resume or bio named "<type> - <vertical> - <name>" names the person from the last part that reads as a name, so "Resume - BPO - Jane Doe" is Jane Doe, not "BPO Jane Doe" (`classifyDocument`; the folder import reads names the same way).
 - **Not in this step.** Line of business from the vertical in the name; several files in Add a submitted proposal.
 - Test: `src/lib/library/document-undo.test.ts`, `src/lib/library/upload-rows.test.ts`, `src/lib/retrieve/import/documents.test.ts`, `tests/e2e/add-documents.spec.ts`.
+
+## D-643 · 2026-12-17 · Trust is recorded in the same press as Add, for words TSI sent
+
+- **Why.** From 12-05 to 12-17, 747 of the 753 entries added to the Library came from sent bids, and 739 of them stayed Unreviewed. Nobody recorded trust on them by hand. Writers already judge each answer in From RFPs (505 rejected in 30 days), so the Add press is the decision. Connor chose "Build as proposed" on 12-17. Plan: `/mnt/project-files/trust-at-add/proposal.md`.
+- **Rule.** `library_inbox_decide` and `library_inbox_decide_many` take `trust`. With `approve_as_sent`, a new entry is approved with conditions "Approved as sent to <buyer>, <day>." under the person who pressed Add, in the decision's own transaction and batch, with the bulk holds (`writeTrustBatch`, `bulk.ts`). A held entry is still added, unreviewed, and the message says why. Words a person changed before Add are added unreviewed ("changed after it was sent"); spacing alone is not a change. An approved answer counts as sent only through a live receipt that names that version, and its day is that receipt's. Expert answers were never sent, so they are never approved as sent.
+- **Only a person.** Only a press on the page (`via: "button"`) approves. Ask cannot run these acts. An outside agent that asks for `approve_as_sent` is refused, and nothing is added; without it, its add is unreviewed and names no writer. The check is on the principal in the act and again in `writeDecision` (`pressed`). A person who presses a card in Ask acts with `via: "ask"`, so in PR 1 they cannot approve as sent either; that is stricter than the plan, and the page is the way.
+- **Default.** Until the add screens show the choice (PR 2), every caller's default stays unreviewed: a press never approves without the person seeing it.
+- **Writer.** The person who presses Add is the new entry's writer from the start. An agent is never a writer.
+- **Undo.** One Undo takes back the add and its approval: `takeOutAdded` (`unadd.ts`) counts a trust event in the decision's own batch as part of the add. An approval anyone records later keeps the entry.
+- **Scope.** Only "Add as new". "Save as the next version" keeps today's rules (an approved entry goes back to review), so a new version never quietly re-approves.
+- **D-380.** Its upload adds new pieces through the same decision, one batch per upload. PR 2 offers the same choice to writers, not only a super admin. This widens who approves as sent; writers may already approve entries (`library_entry_decide_trust` is a writer's act). In PR 1 `approveSentProposal` no longer checks the role itself; the super-admin check stays on the page action (`src/app/content/actions.ts`) until PR 2 removes it on purpose.
+- Test: `src/lib/library/trust-at-add.test.ts`.
 
 ## D-645 · 2026-12-18 · A script keeps only the newest three safety copies of the database
 

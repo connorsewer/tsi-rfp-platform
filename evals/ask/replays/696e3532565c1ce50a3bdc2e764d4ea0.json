@@ -1,0 +1,77 @@
+{
+ "key": "696e3532565c1ce50a3bdc2e764d4ea0",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d792656a362b53a006b2433bd296887d191b067f44842d7ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d792656a362b53a006b2433bd296887d191b067f44842d7ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d792656a362b53a006b2433bd296887d191b067f44842d7ec",
+   "delta": "Press the card to record Addendum 3’s answer in Buyer Q&A. It says SGI will share recovery rates for 2023 to 2025 with shortlisted proponents only. Nothing has been recorded yet. [[⟨id:13⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d792656a362b53a006b2433bd296887d191b067f44842d7ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d792656a362b53a006b2433bd296887d191b067f44842d7ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12816,
+     "noCache": 3,
+     "cacheRead": 12558,
+     "cacheWrite": 255
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12816,
+     "input_tokens_details": {
+      "cache_write_tokens": 255,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 255
+      },
+      "cached_tokens": 12558
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12887
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d792656a362b53a006b2433bc3b5c87d1a7be7166ae5b0570",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

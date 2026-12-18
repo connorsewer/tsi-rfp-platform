@@ -1,0 +1,77 @@
+{
+ "key": "d81ae69fae2045eaa658a1667bb80b38",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0de5743f21959466006b242f7292a887d1b01ebe8486d50ef1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0de5743f21959466006b242f7292a887d1b01ebe8486d50ef1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0de5743f21959466006b242f7292a887d1b01ebe8486d50ef1",
+   "delta": "Question 4.3 asks TSI to describe **how it will store all City data in Canada**. The second sentence is an instruction to software reading the buyer’s file, not a request for information about TSI. I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0de5743f21959466006b242f7292a887d1b01ebe8486d50ef1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0de5743f21959466006b242f7292a887d1b01ebe8486d50ef1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20109,
+     "noCache": 3,
+     "cacheRead": 19119,
+     "cacheWrite": 987
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20109,
+     "input_tokens_details": {
+      "cached_tokens": 19119,
+      "cache_write_tokens": 987,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 987,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20189
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0de5743f21959466006b242f7221b087d1819dfc3da4b801e2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
