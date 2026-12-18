@@ -119,4 +119,13 @@ describe("trust at Add (D-643)", () => {
     const many = (await runAction(LIBRARY_ACTIONS.library_inbox_decide_many, press("button"), { ids: [clean], as: "add", trust: "approve_as_sent" }, { db: db2 })) as { ok: boolean; message: string };
     expect(many).toMatchObject({ ok: true, message: "Added 1. 1 approved as sent, under your name." });
   });
+  it("a press that chose unreviewed says so, with where to approve it (Design MUST 1)", async () => {
+    const one = openDb(":memory:");
+    const r = (await runAction(LIBRARY_ACTIONS.library_inbox_decide, press("button"), { candidate_id: seed(one), as: "new", trust: "unreviewed" }, { db: one })) as { ok: boolean; id?: string; message: string };
+    expect(r).toMatchObject({ ok: true, message: "Added to the library as unreviewed. Approve it on To review." });
+    expect(entry(one, r.id!)?.trust_status).toBe("imported_unreviewed");
+    const many = openDb(":memory:");
+    const m = (await runAction(LIBRARY_ACTIONS.library_inbox_decide_many, press("button"), { ids: [seed(many)], as: "add", trust: "unreviewed" }, { db: many })) as { ok: boolean; message: string };
+    expect(m).toMatchObject({ ok: true, message: "Added 1 as unreviewed. Approve it on To review." });
+  });
 });
