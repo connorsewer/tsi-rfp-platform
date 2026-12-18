@@ -208,7 +208,7 @@ describe("link rules", () => {
  * with what they set. A new write fails this until it is sorted into one or the other.
  */
 const WRITES: Record<string, { writes: number; refreshes: boolean; why: string }> = {
-  "ask/eval/fixture.ts": { writes: 3, refreshes: false, why: "test data; the Ask replays are recorded on it as it is" },
+  "ask/eval/fixture.ts": { writes: 4, refreshes: false, why: "test data; the Ask replays are recorded on it as it is" },
   "domain/trust.ts": { writes: 2, refreshes: true, why: "trust decisions, and trust moves that are not reviews (D-613)" },
   "evals/backtest.ts": { writes: 2, refreshes: false, why: "archives and restores entries on the backtest's own copy of the database, never the app's" },
   "evals/draft-eval.ts": { writes: 2, refreshes: false, why: "test data for the drafting eval" },
