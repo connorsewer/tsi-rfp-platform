@@ -28,8 +28,6 @@ try {
 import Database from "better-sqlite3";
 import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import fs from "node:fs";
-import path from "node:path";
 import type { Db } from "@/lib/domain/db";
 import { ROOT_ON_LIVE_DB, rootOnLiveDb } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
@@ -38,6 +36,7 @@ import { transition } from "@/lib/decide/context";
 import type { CrmAdapter } from "@/lib/crm/adapter";
 import { zohoAdapter } from "@/lib/crm/zoho";
 import { registerEmailKey } from "@/lib/people/email-sql";
+import { backedUpLines, SafetyCopyRefused, takeSafetyCopy } from "@/lib/backup/safety-copy";
 
 const AWAITING = "Awaiting Response from Client/Prospect";
 const DISPOSITION = "Disposition_Won_Lost";
@@ -122,10 +121,11 @@ async function main() {
     stop(`No account has the id ${actorId}. Use the id Settings › People shows, for example connor.laughlin. Nothing was written.`);
   }
 
-  const copy = path.join(path.dirname(path.resolve(file)), "backups", `before-undo-went-out-${new Date().toISOString().replace(/[:.]/g, "-")}.sqlite`);
-  fs.mkdirSync(path.dirname(copy), { recursive: true });
-  await sqlite.backup(copy);
-  console.log(`\nCopied the database to ${copy}.`);
+  try {
+    for (const line of backedUpLines(await takeSafetyCopy(sqlite, file, "undo-went-out"))) console.log(line);
+  } catch (error) {
+    stop(error instanceof SafetyCopyRefused ? error.message : String(error));
+  }
 
   if (crmRecord) {
     // The CRM first: if it refuses, nothing is written here.
