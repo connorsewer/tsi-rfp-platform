@@ -2,6 +2,7 @@
 
 import { useId, useSyncExternalStore } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
+import { HIT_AREA } from "@/components/ui/hit-area";
 import type { InboxCandidate } from "@/lib/library/inbox";
 import { sentLabel } from "@/lib/library/add-trust";
 
@@ -52,7 +53,7 @@ export function ApproveAsSent({ items, on, onChange }: { items: readonly InboxCa
   return (
     <div className="flex flex-col gap-0.5 border-b border-divider px-4 py-2">
       <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-2.5 text-table text-pretty sm:min-h-8">
-        <Checkbox id={id} checked={on} onCheckedChange={(v) => onChange(v === true)} />
+        <Checkbox id={id} className={HIT_AREA} checked={on} onCheckedChange={(v) => onChange(v === true)} />
         <span>
           Approve as sent to {newest.to}, {sentLabel(newest.on)}
         </span>
