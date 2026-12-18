@@ -39,7 +39,7 @@ const SKIP_STYLE = /^(?:TOC\d|TOCHeading|TSICover|TSIHeader|TSIFooter|TSIContact
 const CONTENTS_HEADING = /^\s*(?:table of )?contents\s*$/i;
 
 const NUMBERED_ITEM = /^\d+(?:\.\d+)+\.?\s+\S/;
-const SUB_PART = /^(?:[a-z]\.\s|[ivx]{1,4}\.|\([a-z]{1,4}\)|[a-z]\)|if (?:yes|no)\b|[•▪◦\-–]\s)/i;
+const SUB_PART = /^(?:[a-z]\.\s|[ivx]{1,4}\.\s|\([a-z]{1,4}\)|[a-z]\)|if (?:yes|no)\b|[•▪◦\-–]\s)/i;
 const LEAD_IN = /(?::|\bfollowing)\s*$/i;
 
 /** D-644: a line with no answer above it is part of the question when it is "a.", "ii.", "(a)", "If yes", a bullet, or under a lead-in. */

@@ -116,6 +116,12 @@ describe("proposal pieces", () => {
     expect(pieces.map((x) => [x.question, x.answer])).toEqual([["10. Do you join weekly calls?", "Yes, every week."]]);
   });
 
+  it("D-644: a line that starts with i.e. is not a part", async () => {
+    const Q = "TSIQuestionwithoutNumber";
+    const pieces = await parseProposalXml(doc(p("9. Do attorneys pursue hospital interests?", Q), p("i.e. Do you join weekly calls?", Q), p("Yes, every week.")));
+    expect(pieces.map((x) => x.question)).toEqual(["i.e. Do you join weekly calls?"]);
+  });
+
   it("D-644: a line that starts with e.g. is not a part", async () => {
     const Q = "TSIQuestionwithoutNumber";
     const pieces = await parseProposalXml(doc(p("9. Do attorneys pursue hospital interests?", Q), p("e.g. Do you join weekly calls?", Q), p("Yes, every week.")));
