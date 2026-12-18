@@ -1,0 +1,77 @@
+{
+ "key": "8e0514cd5887552efdfe7fe2952d34fc",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00a3ed7cbb259c37006b241e1e77b487d1ad50d97f820b7c10",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00a3ed7cbb259c37006b241e1e77b487d1ad50d97f820b7c10",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00a3ed7cbb259c37006b241e1e77b487d1ad50d97f820b7c10",
+   "delta": "Marked the RC-26-019 Delinquent Tax Collection Services.pdf file as required for the response. [[/rfps/⟨id:1⟩/package]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00a3ed7cbb259c37006b241e1e77b487d1ad50d97f820b7c10",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00a3ed7cbb259c37006b241e1e77b487d1ad50d97f820b7c10",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12037,
+     "noCache": 3,
+     "cacheRead": 11771,
+     "cacheWrite": 263
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12037,
+     "input_tokens_details": {
+      "cache_write_tokens": 263,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 263
+      },
+      "cached_tokens": 11771
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12100
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00a3ed7cbb259c37006b241e1d4d4087d18a1733a6b4b0ad4b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

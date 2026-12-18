@@ -26,7 +26,7 @@ export const createEntry = serverAction("library_entry_create", (input: { title:
  * D-097. A document added in the app (a certificate, a policy, a resume). What it is comes from its
  * name unless the person corrected it; with `replaces`, the older copy is marked replaced.
  */
-export async function addDocument(fd: FormData): Promise<{ ok: boolean; message: string; id?: string }> {
+export async function addDocument(fd: FormData): Promise<{ ok: boolean; message: string; id?: string; duplicate?: boolean }> {
   const gate = await writer();
   if (!gate.ok) return gate;
   const file = fd.get("file");
@@ -45,12 +45,13 @@ export async function addDocument(fd: FormData): Promise<{ ok: boolean; message:
     valid_through: field("valid_through"),
     person: field("person"),
     replaces: field("replaces") || null,
+    upload_batch: field("upload_batch") || null,
   });
   if (!r.ok) return r;
   revalidatePath("/content");
   if (field("replaces")) revalidatePath(`/content/${field("replaces")}`);
   revalidatePath("/people");
-  return { ok: true, message: r.message, id: r.id };
+  return { ok: true, message: r.message, id: r.id, ...(r.duplicate && { duplicate: true }) };
 }
 
 /**
@@ -113,6 +114,9 @@ export const skipSentBid = serverAction("library_sent_bid_skip", (input: { rfp_i
 
 /** D-566: many answers in From RFPs added or rejected at once, as one batch with one Undo. */
 export const decideInboxCandidates = serverAction("library_inbox_decide_many", (input: { ids: string[]; as: "add" | "reject"; note?: string; anyway?: boolean }) => ({ ids: input.ids, as: input.as, note: input.note ?? null, anyway: input.anyway ?? null }));
+
+/** D-639: one press of Add documents taken back. */
+export const undoDocumentBatchAction = serverAction("library_document_batch_undo", (input: { batch_id: string }) => ({ batch_id: input.batch_id }));
 
 /** D-566: a From RFPs decision taken back, alone or a whole batch. */
 export const undoInboxDecision = serverAction("library_inbox_undo", (input: { batch_id: string }) => ({ batch_id: input.batch_id }));

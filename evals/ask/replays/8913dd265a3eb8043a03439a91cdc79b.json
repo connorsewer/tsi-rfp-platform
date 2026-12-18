@@ -1,0 +1,77 @@
+{
+ "key": "8913dd265a3eb8043a03439a91cdc79b",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_029eed4d12e09fa0006b241babd15487d182fe27c86f55a9da",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_029eed4d12e09fa0006b241babd15487d182fe27c86f55a9da",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_029eed4d12e09fa0006b241babd15487d182fe27c86f55a9da",
+   "delta": "Xena Patel said TSI had **no unplanned outage in the last twelve months**, but does **not commit to a monthly uptime figure in contracts**. In her comment on this answer, she added that uptime is **reported quarterly, not monthly**. [[/rfps/⟨id:1⟩/drafting]]\n\nThat conflicts with the draft’s promise of guaranteed 99.99% uptime measured monthly. The Facts registry has no availability figure to confirm that promise. [[/rfps/⟨id:1⟩/drafting]][[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_029eed4d12e09fa0006b241babd15487d182fe27c86f55a9da",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_029eed4d12e09fa0006b241babd15487d182fe27c86f55a9da",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11111,
+     "noCache": 3,
+     "cacheRead": 7920,
+     "cacheWrite": 3188
+    },
+    "outputTokens": {
+     "total": 159,
+     "text": 159,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11111,
+     "input_tokens_details": {
+      "cache_write_tokens": 3188,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 3188
+      },
+      "cached_tokens": 7920
+     },
+     "output_tokens": 159,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11270
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_029eed4d12e09fa0006b241baaead487d1ac75d55dc4990b28",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

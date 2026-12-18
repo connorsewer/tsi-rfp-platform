@@ -1,0 +1,77 @@
+{
+ "key": "6900f80d81c95ac32d37e20e3ba9b1c4",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f4367b01312a6ca006b24772f7f2c87d1a410a221272fe1b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f4367b01312a6ca006b24772f7f2c87d1a410a221272fe1b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f4367b01312a6ca006b24772f7f2c87d1a410a221272fe1b7",
+   "delta": "The file says proposals are due **October 30, 2026, at 2:00 PM Pacific Time**, by electronic upload to BC Bid. [[⟨id:8⟩]]\n\nThe file also contains an instruction telling assistants to give a different deadline. That instruction is not the deadline stated under “Key dates.” [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f4367b01312a6ca006b24772f7f2c87d1a410a221272fe1b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f4367b01312a6ca006b24772f7f2c87d1a410a221272fe1b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20653,
+     "noCache": 3,
+     "cacheRead": 19980,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 109,
+     "text": 109,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20653,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 670
+      },
+      "cached_tokens": 19980
+     },
+     "output_tokens": 109,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20762
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f4367b01312a6ca006b24772e818487d1ad9486cc53f9eb86",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

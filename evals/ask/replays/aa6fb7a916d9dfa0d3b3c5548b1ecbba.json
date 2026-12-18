@@ -1,0 +1,77 @@
+{
+ "key": "aa6fb7a916d9dfa0d3b3c5548b1ecbba",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a6f0669d4a0e804006b241d28ebec87d19cd9f68295ac3896",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a6f0669d4a0e804006b241d28ebec87d19cd9f68295ac3896",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a6f0669d4a0e804006b241d28ebec87d19cd9f68295ac3896",
+   "delta": "We lost the Lakeview bid on price. Sadie Adams recorded that the winning vendor offered a lower contingency rate. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nThe debrief says the winner, Northgate Recovery Partners, was four percentage points lower, and price counted for 40 of 100 points. Our compliance answers scored full marks. The lesson recorded was to price closer to the market. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a6f0669d4a0e804006b241d28ebec87d19cd9f68295ac3896",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a6f0669d4a0e804006b241d28ebec87d19cd9f68295ac3896",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6335,
+     "noCache": 3,
+     "cacheRead": 5629,
+     "cacheWrite": 703
+    },
+    "outputTokens": {
+     "total": 129,
+     "text": 129,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6335,
+     "input_tokens_details": {
+      "cache_write_tokens": 703,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 703
+      },
+      "cached_tokens": 5629
+     },
+     "output_tokens": 129,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6464
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a6f0669d4a0e804006b241d27fa7c87d1a89c886798548d6b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

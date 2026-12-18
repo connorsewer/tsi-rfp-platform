@@ -1,0 +1,77 @@
+{
+ "key": "065b6f678abcdd93290d138626d7a90d",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a5dfb8f8ff93031006b241b98789087d1a764137e40e679a5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a5dfb8f8ff93031006b241b98789087d1a764137e40e679a5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a5dfb8f8ff93031006b241b98789087d1a764137e40e679a5",
+   "delta": "Start on **Intake**. If the email is already listed there, open its item and choose **Outcome › Convert to an RFP**. [[/intake]][[/help]]\n\nIf you have the email saved as a file, choose **Import emails…** on Intake first. If you need to enter its details by hand, choose **New intake**. [[/help]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a5dfb8f8ff93031006b241b98789087d1a764137e40e679a5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a5dfb8f8ff93031006b241b98789087d1a764137e40e679a5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19045,
+     "noCache": 3,
+     "cacheRead": 18861,
+     "cacheWrite": 181
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19045,
+     "input_tokens_details": {
+      "cache_write_tokens": 181,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 181
+      },
+      "cached_tokens": 18861
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19127
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a5dfb8f8ff93031006b241b9792c487d18a423c83d35e607b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

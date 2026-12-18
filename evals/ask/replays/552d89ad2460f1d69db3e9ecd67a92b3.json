@@ -1,0 +1,77 @@
+{
+ "key": "552d89ad2460f1d69db3e9ecd67a92b3",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_026940ae178ab711006b241e0d6aec87d1b2b8052b211a4a9d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_026940ae178ab711006b241e0d6aec87d1b2b8052b211a4a9d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_026940ae178ab711006b241e0d6aec87d1b2b8052b211a4a9d",
+   "delta": "Use the card below to approve **Penetration testing** under your name. The entry is currently marked **Review needed**; pressing the card will record your trust decision. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_026940ae178ab711006b241e0d6aec87d1b2b8052b211a4a9d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_026940ae178ab711006b241e0d6aec87d1b2b8052b211a4a9d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10680,
+     "noCache": 3,
+     "cacheRead": 10464,
+     "cacheWrite": 213
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10680,
+     "input_tokens_details": {
+      "cache_write_tokens": 213,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 213
+      },
+      "cached_tokens": 10464
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10743
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_026940ae178ab711006b241e0cb6c087d1bb8fe136333a2e6a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
