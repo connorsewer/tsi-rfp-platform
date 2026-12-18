@@ -39,7 +39,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/help": 26,
   "components/insights": 178,
   "components/intake": 86,
-  "components/library": 697, // D-627: the From RFPs bid list; D-626: Read again in the dialog; zoom-out step 5: the final the team submitted
+  "components/library": 710, // D-639: Add documents stops on close and reads each file once; D-627: the From RFPs bid list; D-626: Read again in the dialog; zoom-out step 5: the final the team submitted
   "components/matrix": 32,
   "components/package": 167,
   "components/people": 103,
@@ -54,7 +54,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/tsi": 800,
   "components/ui": 199,
   "components/work": 20,
-  "components/write": 1220, // D-637: fact sections
+  "components/write": 1210, // D-640: the fact panel's Valid through row and why its next check follows that day; D-637: fact sections
   "config": 89,
   "instrumentation-client.ts": 2,
   "instrumentation.ts": 42,
@@ -76,7 +76,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/decide": 275,
   "lib/deps": 19,
   "lib/design": 184,
-  "lib/domain": 1170, // D-637: fact sections
+  "lib/domain": 1160, // D-640: fact_stewardship.valid_through; D-637: fact sections
   "lib/draft": 1154,
   "lib/email": 49,
   "lib/evals": 566,
@@ -84,7 +84,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/exhibits": 274,
   "lib/export": 2006, // D-615: notes on the new invariant; zoom-out step 5: the final the team submitted
   "lib/extract": 2841,
-  "lib/facts": 780, // D-637: fact sections
+  "lib/facts": 780, // D-640: valid-through days on facts and the license facts a licensing matrix makes; D-637: fact sections
   "lib/feedback": 42,
   "lib/format": 85,
   "lib/forms": 95,
@@ -95,7 +95,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/insights": 277,
   "lib/intake": 428,
   "lib/keys": 45,
-  "lib/library": 2810, // D-638: Word documents read again; D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent); one RFP is one From RFPs row, and its bid: links resolve to it
+  "lib/library": 2840, // D-639: the shared way back for an added entry and a document press, and every table a bid uses it through; D-640: factDueAt, the due day of a fact with a valid-through day; D-638: Word documents read again; D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent); one RFP is one From RFPs row, and its bid: links resolve to it
   "lib/log": 129,
   "lib/measures": 62, // zoom-out step 5: one pairing for finals
   "lib/media": 60,
@@ -107,7 +107,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/radar": 51,
   "lib/response": 229, // D-613: notes on the new invariant
   "lib/retention": 34,
-  "lib/retrieve": 1050, // D-638: library Word tables as stored tables; D-614: notes on the new invariant
+  "lib/retrieve": 1060, // D-639: how a resume name is read; D-638: library Word tables as stored tables; D-614: notes on the new invariant
   "lib/review": 1547, // D-613 and D-614: notes on the new invariants
   "lib/rfp": 1439, // D-614: notes on the new invariant
   "lib/settings": 41,

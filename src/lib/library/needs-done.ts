@@ -2,7 +2,7 @@ import { and, gte, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { fact_stewardship, facts_registry, workflow_events } from "@/lib/domain/schema";
 import { DEFAULT_REVIEW_DAYS } from "@/lib/facts/terms";
-import { dueAt, factCycle, isNever } from "./keeping-terms";
+import { factCycle, factDueAt, isNever } from "./keeping-terms";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import { tsiDay } from "@/lib/time/days";
 import { startOfDayIn, TSI_ZONE } from "@/lib/time/zone";
@@ -50,14 +50,15 @@ type FactDue = (fact_id: string, previous_confirmed_at: string | null) => number
 
 function factDueReader(db: Db): FactDue {
   const asOf = new Map(db.select({ id: facts_registry.fact_id, as_of: facts_registry.as_of }).from(facts_registry).all().map((f) => [f.id, f.as_of] as const));
-  const every = new Map(db.select({ id: fact_stewardship.fact_id, review_every_days: fact_stewardship.review_every_days }).from(fact_stewardship).all().map((s) => [s.id, s] as const));
+  const every = new Map(db.select({ id: fact_stewardship.fact_id, review_every_days: fact_stewardship.review_every_days, valid_through: fact_stewardship.valid_through }).from(fact_stewardship).all().map((s) => [s.id, s] as const));
   return (fact_id, previous) => {
     // D-554: the one due-date sum every Library item uses.
     const checked = previous ?? asOf.get(fact_id) ?? null;
-    const cycle = factCycle(every.get(fact_id), DEFAULT_REVIEW_DAYS);
-    // D-576: a fact on Never that was checked once never falls due again, so confirming it is routine.
-    if (isNever(cycle) && checked) return Number.POSITIVE_INFINITY;
-    const due = dueAt(checked, cycle);
+    const kept = every.get(fact_id);
+    const cycle = factCycle(kept, DEFAULT_REVIEW_DAYS);
+    // D-576: a fact on Never that was checked once never falls due again, so confirming it is routine; D-640: unless it has a last day.
+    if (isNever(cycle) && checked && !kept?.valid_through) return Number.POSITIVE_INFINITY;
+    const due = factDueAt(checked, cycle, kept?.valid_through);
     return due === null ? null : Date.parse(due);
   };
 }

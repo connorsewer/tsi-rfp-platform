@@ -10,7 +10,7 @@ import { fact_stewardship, facts_registry, people, workflow_events } from "@/lib
 import { adoptProposal, dismissProposal, factProposals } from "./proposals";
 import { planFactDetails, setFactDetails } from "./details";
 import { applyFactWording, previewFactWording, undoFactWording } from "@/lib/library/fact-wording";
-import { changeFactValue, checkedOn, confirmFact, DEFAULT_REVIEW_DAYS, setFactOwner, setFactWriter } from "./stewardship";
+import { changeFactValue, checkedOn, confirmFact, DEFAULT_REVIEW_DAYS, isDay, setFactOwner, setFactWriter, VALID_THROUGH_WORDS } from "./stewardship";
 import { monthDayYear } from "@/lib/format/date";
 import { NEVER_VALUE, REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
 import { deleteFact, factDeletePreview, statedWords, whyFactStays } from "./delete";
@@ -48,17 +48,20 @@ const proposalOf = (db: Db, key: string) => factProposals(db).find((p) => p.key 
 type EveryIn = number | typeof NEVER_VALUE | null | undefined;
 
 /** The fact's owner, backup and interval after the act: each field the input names, over the row as it stands. Null days: Never. */
-function keeperOf(db: Db, i: { fact_id: string; owner_id?: string | null; backup_id?: string | null; review_every_days?: EveryIn }) {
+type KeeperIn = { fact_id: string; owner_id?: string | null; backup_id?: string | null; review_every_days?: EveryIn; valid_through?: string | null };
+
+function keeperOf(db: Db, i: KeeperIn) {
   const row = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, i.fact_id)).get();
   const pick = (named: string | null | undefined, now: string | null) => (named == null ? now : named === NOBODY ? null : named);
   return {
     owner_id: pick(i.owner_id, row?.owner_id ?? null),
     backup_id: pick(i.backup_id, row?.backup_id ?? null),
     review_every_days: i.review_every_days === NEVER_VALUE ? null : (i.review_every_days ?? (row ? row.review_every_days : DEFAULT_REVIEW_DAYS)),
+    valid_through: pick(i.valid_through, row?.valid_through ?? null),
   };
 }
 
-function ownerPreview(db: Db, i: { fact_id: string; owner_id?: string | null; backup_id?: string | null; review_every_days?: EveryIn }): Preview {
+function ownerPreview(db: Db, i: KeeperIn): Preview {
   const fact = factOf(db, i.fact_id);
   if (!fact) return nope("No registry fact with this id.");
   const row = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, i.fact_id)).get();
@@ -69,12 +72,15 @@ function ownerPreview(db: Db, i: { fact_id: string; owner_id?: string | null; ba
   if (next.backup_id && !backup) return nope("Choose a backup from the directory.");
   if (next.owner_id && next.owner_id === next.backup_id) return nope("The backup has to be someone other than the expert.");
   if (next.review_every_days !== null && (next.review_every_days < REVIEW_DAYS_MIN || next.review_every_days > REVIEW_DAYS_MAX)) return nope(REVIEW_RANGE_WORDS);
-  const now = { owner_id: row?.owner_id ?? null, backup_id: row?.backup_id ?? null, review_every_days: row ? row.review_every_days : DEFAULT_REVIEW_DAYS };
-  if (now.owner_id === next.owner_id && now.backup_id === next.backup_id && now.review_every_days === next.review_every_days) return nope(`That is who keeps ${fact.label} now.`);
+  if (next.valid_through !== null && !isDay(next.valid_through)) return nope(VALID_THROUGH_WORDS);
+  const now = { owner_id: row?.owner_id ?? null, backup_id: row?.backup_id ?? null, review_every_days: row ? row.review_every_days : DEFAULT_REVIEW_DAYS, valid_through: row?.valid_through ?? null };
+  if (now.owner_id === next.owner_id && now.backup_id === next.backup_id && now.review_every_days === next.review_every_days && now.valid_through === next.valid_through) return nope(`That is who keeps ${fact.label} now.`);
+  // D-640: a valid-through day sets the next check, so the cycle is not said beside it.
+  const when = next.valid_through ? `valid through ${monthDayYear(`${next.valid_through}T12:00:00.000Z`)} and checked that day` : next.review_every_days === null ? "never checked again by date" : `checked every ${next.review_every_days} days`;
   return {
-    says: `${owner ? `Make ${owner} the expert on ${fact.label}` : `Leave ${fact.label} with no expert`}${backup ? `, with ${backup} as backup` : ", with no backup"}, ${next.review_every_days === null ? "never checked again by date" : `checked every ${next.review_every_days} days`}`,
-    shows: { fact: fact.label, owner, backup, review_every_days: next.review_every_days },
-    versions: { [`fact_stewardship:${fact.fact_id}`]: digest(now.owner_id, now.backup_id, now.review_every_days) },
+    says: `${owner ? `Make ${owner} the expert on ${fact.label}` : `Leave ${fact.label} with no expert`}${backup ? `, with ${backup} as backup` : ", with no backup"}, ${when}`,
+    shows: { fact: fact.label, owner, backup, review_every_days: next.review_every_days, valid_through: next.valid_through },
+    versions: { [`fact_stewardship:${fact.fact_id}`]: digest(now.owner_id, now.backup_id, now.review_every_days, now.valid_through) },
   };
 }
 
@@ -254,11 +260,11 @@ export const REGISTRY_ACTIONS = {
     run: (i, { db, principal }): Said => confirmFact(db, { fact_id: i.fact_id, on: i.on, actor_id: principal.actor_id }),
   }),
 
-  /** The fact's owner, their backup, and how often it is checked. Each field left out keeps what it is now. */
+  /** The fact's owner, their backup, how often it is checked, and the day it runs out (D-640). Each field left out keeps what it is now. */
   fact_set_owner: defineAction({
     name: "fact_set_owner",
     title: "Set a fact's expert",
-    describe: "Sets the expert on a registry fact, their backup, and how often it is checked.",
+    describe: "Sets a registry fact's expert, backup, how often it is checked, and the last day its value holds, which is then its next check.",
     class: "do",
     who: "keeper",
     undo: "reversed",
@@ -270,6 +276,7 @@ export const REGISTRY_ACTIONS = {
         .union([z.number().int(), z.literal(NEVER_VALUE)])
         .nullish()
         .describe(`How many days between checks, ${REVIEW_DAYS_MIN} to ${REVIEW_DAYS_MAX}; "${NEVER_VALUE}" for a fact that does not change and is not checked again by date; or null to keep how often it is checked now.`),
+      valid_through: z.string().min(1).nullish().describe(`The last day the value holds, yyyy-mm-dd, such as a license's end date; the fact's next check is that day. "${NOBODY}" for no such day, or null to keep the day it has now.`),
     }),
     refresh: everywhere,
     preview: (i, { db }) => ownerPreview(db, i),

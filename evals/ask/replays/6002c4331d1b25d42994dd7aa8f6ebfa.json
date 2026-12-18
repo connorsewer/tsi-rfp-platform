@@ -1,0 +1,77 @@
+{
+ "key": "6002c4331d1b25d42994dd7aa8f6ebfa",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06e57cf0b38ee18c006b2477fbf15c87d19693f18a1d6714f2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06e57cf0b38ee18c006b2477fbf15c87d19693f18a1d6714f2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06e57cf0b38ee18c006b2477fbf15c87d19693f18a1d6714f2",
+   "delta": "On **Export**, press **Download branded .docx** to download the proposal as a Word document. It includes the cover, letter, executive summary, and answers in TSI’s format. [[/rfps/⟨id:1⟩/export]]\n\nThis RFP still has 16 answers to approve and five without drafts, so the document is not complete yet. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06e57cf0b38ee18c006b2477fbf15c87d19693f18a1d6714f2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06e57cf0b38ee18c006b2477fbf15c87d19693f18a1d6714f2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22303,
+     "noCache": 3,
+     "cacheRead": 22171,
+     "cacheWrite": 129
+    },
+    "outputTokens": {
+     "total": 132,
+     "text": 132,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22303,
+     "input_tokens_details": {
+      "cached_tokens": 22171,
+      "cache_write_tokens": 129,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 129,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22435
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06e57cf0b38ee18c006b2477fb38d887d197a941048e67207f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "33762616-2c8f-4346-a707-fb07f61880e7",
+  "id": "b2965739-d241-4ad8-a417-f9347e7030ea",
   "prevId": "636d566f-79ae-4f92-a2cb-ef9f4147a4e4",
   "tables": {
     "accounts": {
@@ -5308,97 +5308,6 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "fact_section_facts": {
-      "name": "fact_section_facts",
-      "columns": {
-        "fact_id": {
-          "name": "fact_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "section_id": {
-          "name": "section_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "placed_at": {
-          "name": "placed_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "fact_section_facts_section_id_fact_sections_section_id_fk": {
-          "name": "fact_section_facts_section_id_fact_sections_section_id_fk",
-          "tableFrom": "fact_section_facts",
-          "tableTo": "fact_sections",
-          "columnsFrom": [
-            "section_id"
-          ],
-          "columnsTo": [
-            "section_id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "fact_sections": {
-      "name": "fact_sections",
-      "columns": {
-        "section_id": {
-          "name": "section_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "position": {
-          "name": "position",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "fact_sections_name": {
-          "name": "fact_sections_name",
-          "columns": [
-            "\"name\" COLLATE NOCASE"
-          ],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
     "fact_stewardship": {
       "name": "fact_stewardship",
       "columns": {
@@ -5437,6 +5346,13 @@
           "notNull": false,
           "autoincrement": false,
           "default": 365
+        },
+        "valid_through": {
+          "name": "valid_through",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "confirmed_at": {
           "name": "confirmed_at",
@@ -12483,14 +12399,6 @@
     "columns": {}
   },
   "internal": {
-    "indexes": {
-      "fact_sections_name": {
-        "columns": {
-          "\"name\" COLLATE NOCASE": {
-            "isExpression": true
-          }
-        }
-      }
-    }
+    "indexes": {}
   }
 }

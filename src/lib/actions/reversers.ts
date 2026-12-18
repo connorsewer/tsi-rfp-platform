@@ -1,4 +1,3 @@
-import type { Reverser } from "@/lib/actions/reverse";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { PLAN_REVERSERS } from "@/lib/decide/plan-undo";
@@ -26,7 +25,9 @@ import { SENT_BID_REVERSERS } from "@/lib/library/sent-bids";
 import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
 import { reverseNextStep } from "@/lib/rfp/next-step";
 import { LIBRARY_REVERSERS } from "@/lib/library/library-undo";
-import { INBOX_REVERSERS } from "@/lib/library/inbox-undo";
+import { INBOX_REVERSERS, unaddFromRfps } from "@/lib/library/inbox-undo";
+import { unaddDocument } from "@/lib/library/document-undo";
+import { firstTaking, type Reverser } from "@/lib/actions/reverse";
 import { RECEIPT_REVERSERS } from "@/lib/export/receipt-undo";
 import { withdrawDraftedQuestion } from "@/lib/review/sme";
 import { BUYER_REVERSERS } from "@/lib/rfp/buyer-undo";
@@ -86,6 +87,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...LIBRARY_REVERSERS,
   // D-566: a From RFPs decision, a rejection or an add (an update is a Save above).
   ...INBOX_REVERSERS,
+  // An entry's add, from From RFPs (D-566) or Add a document (D-639).
+  "content.created": firstTaking(unaddFromRfps, unaddDocument),
   "section.marked_ready": reverseSectionEvent,
   "section.reopened": reverseSectionEvent,
   "response_item.drafted": withdrawDraft,

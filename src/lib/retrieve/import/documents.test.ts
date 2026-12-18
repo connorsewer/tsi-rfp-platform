@@ -55,6 +55,16 @@ describe("classifyDocument", () => {
     expect(f).toMatchObject({ shelf: "people", doc_type: "resume", person: "Jane Smith", folder: "Operations" });
   });
 
+  it("names the person in the team's 'Resume - vertical - name' files, not the vertical (D-639)", () => {
+    expect(classifyDocument("Resume - BPO - Jane Doe.docx")).toMatchObject({ doc_type: "resume", person: "Jane Doe" });
+    expect(classifyDocument("Jane Doe Resume.docx")).toMatchObject({ doc_type: "resume", person: "Jane Doe" });
+    expect(classifyDocument("Resume - Jane Doe.pdf")).toMatchObject({ doc_type: "resume", person: "Jane Doe" });
+    expect(classifyDocument("Jane Doe - Resume - 2024.docx")).toMatchObject({ doc_type: "resume", person: "Jane Doe" });
+    expect(classifyDocument("Proposal - 2024 - Final.pdf")).toMatchObject({ person: null });
+    expect(classifyDocument("Bio - Healthcare - Mary Ann Poe.pdf")).toMatchObject({ doc_type: "bio", person: "Mary Ann Poe" });
+    expect(classifyDocument("Jordan Rivers - Resume.docx").person).toBe("Jordan Rivers");
+  });
+
   it("marks anything under Archive as archived", () => {
     expect(classifyDocument("Compliance/Archive/PCI AOC 2024.pdf").archived).toBe(true);
   });
