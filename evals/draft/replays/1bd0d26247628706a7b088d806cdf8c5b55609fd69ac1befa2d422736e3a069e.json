@@ -1,0 +1,39 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "1bd0d26247628706a7b088d806cdf8c5b55609fd69ac1befa2d422736e3a069e",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T01:15:46.899Z",
+  "cost_usd": 0.0172442,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI has no information security certifications listed as currently held and therefore no certifying body to identify. TSI holds a SOC 2 Type II report [a34f2156-24b3-4006-885a-b6cbd0347b64]; a SOC 2 report is not a certification.",
+      "claims": [
+        {
+          "claim_text": "TSI has no information security certifications listed as currently held and therefore no certifying body to identify.",
+          "source_ids": [],
+          "support_class": "approved_internal"
+        },
+        {
+          "claim_text": "TSI holds a SOC 2 Type II report; a SOC 2 report is not a certification.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.85,
+        "requirement_coverage": 1,
+        "freshness": 0.6,
+        "promise_risk": 0.1,
+        "overall": 0.82
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [],
+      "open_questions": []
+    },
+    "failure": null
+  }
+}

@@ -75,13 +75,13 @@ describe("putting a section back together (D-582)", () => {
     const move = (rows: Row[], under: Row, place: MoveInput["place"] = "under") => moveRequirements(db, { rfp_id, requirement_ids: rows.map((x) => x.requirement_id), under: under.requirement_id, place, actor_id: "joana.writer" });
 
     // 1. 2.3.1 brings 2.3.1.1 and its question; 2.3 has nothing under it, so they land right after it.
-    expect(move([r.s231], r.s23)).toMatchObject({ ok: true, message: "Moved 2.3.1 Placement and Operations and its 2 rows, under 2.3 Contractor Duties." });
+    expect(move([r.s231], r.s23)).toMatchObject({ ok: true, message: "Moved 2.3.1 Placement and Operations and its 2 rows, under 2.3 Contractor Duties. 1 other row now has a new # name." });
     expect(order(db, rfp_id).slice(-6)).toEqual(["2.3", "2.3.1", "2.3.1.1", "Describe project management.", "Tab H Pricing", "Give the price."]);
     // 2 and 3. Its row A, then its question, so A reads first, as in the RFP.
     expect(move([r.a2311], r.s2311).ok).toBe(true);
     expect(move([r.q2311], r.s2311).ok).toBe(true);
     // 4. The rest of 2.3.1, each heading with its rows.
-    expect(move([r.s2312, r.s2313], r.s231).message).toBe("4 rows moved under 2.3.1 Placement and Operations.");
+    expect(move([r.s2312, r.s2313], r.s231).message).toBe("4 rows moved under 2.3.1 Placement and Operations. 1 other row now has a new # name.");
     // 5. 2.3.2 to 2.3.12 under 2.3; 2.3.12 brings its removed row in its place.
     expect(move([r.s232, r.s233, r.s2312b], r.s23).ok).toBe(true);
     expect(order(db, rfp_id).slice(order(db, rfp_id).indexOf("2.3"))).toEqual(["2.3", "2.3.1", "2.3.1.1", "A", "Describe project management.", "2.3.1.2", "A", "2.3.1.3", "A", "2.3.2", "Describe your collection methods.", "2.3.3", "A", "2.3.12", "Describe reconciliation.", "Describe billing error fixes.", "Tab H Pricing", "Give the price."]);

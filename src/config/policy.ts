@@ -237,6 +237,10 @@ export const policy = {
     /** D-529 (B11 to B14), on since 18 Nov: Send lists the checks made at approval and a changed source, not every answer; one Submit check, "Submission instructions read", and an unread addendum; no separate pricing or signed-form rows, since a form the buyer sent is a required file with its own row. D-545: nothing on the list stops the send. Env SEND_CHECKS=all turns it back off. */
     checks_at_approval: approved(true, "Connor Laughlin", "2026-11-18T02:27:34Z", "Lite plan B11 to B14. Connor approved turning it on with the Lite readiness recommendations on 18 Nov. Send lists one Submit check (Submission instructions read), an unread addendum, answers never checked or whose Library source changed after approval, and a missing required file. Nothing on the list stops the send (D-545)."),
   },
+  workspace: {
+    /** D-619. The team features (Go or no-go, Plan and assign, Buyer Q&A, expert questions, Final QA, the Submit checklist, Debrief, Insights) are hidden and their pages open the Document instead. Their records stay. Env TEAM_FEATURES=on shows them again. */
+    team_features: approved(false, "Connor Laughlin", "2026-12-14T15:39:00Z", "Zoom-out review: hide the features the team does not use, with a way to switch them back on. The team uploads the RFP, marks its structure, drafts, exports and uploads the final."),
+  },
   export: {
     /** Under each approved answer whose words are still the drafter's (lib/draft/authorship.ts), in the Word export. */
     ai_unedited_line: pending("AI drafted this answer from the sources cited. It was approved without changes to the words.", "Nikki Parker", "G-28. The sentence under each approved, AI-drafted answer the words of which no one changed, in the Word export."),

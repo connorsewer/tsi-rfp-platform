@@ -27,6 +27,7 @@ import { decideEditProposal, editProposals, lastEditSweep, runEditProposalSweep 
 import { acceptSuggestions, editAndApprove, openSuggestions, replaceEntry, setEntryRecheck, setEntryTags, setEntryType, SETTABLE_TYPES } from "./entry-acts";
 import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches } from "./inbox";
 import { decideCandidates, undoCandidateBatch } from "./inbox-decide";
+import { undoDocumentBatch } from "./document-batch-undo";
 import { holdOf } from "./inbox-hold";
 import { sentBidsToAdd, setBidSkipped, skippedBids } from "./sent-bids";
 import { batchSummary, confirmApprovals, othersApprovals, takenFromRfps, undoCarry } from "./carry";
@@ -1061,6 +1062,22 @@ export const LIBRARY_ACTIONS = {
     refresh: () => ["/content", "/content/inbox"],
     run: (i, { db, principal }) => {
       const r = undoCandidateBatch(db, principal, { batch_id: i.batch_id });
+      return r.ok ? { ok: true as const, message: r.message } : nope(r.message);
+    },
+  }),
+
+  /** D-639. One press of Add a document, several files or one, taken back at once. */
+  library_document_batch_undo: defineAction({
+    name: "library_document_batch_undo",
+    title: "Undo adding documents",
+    describe: "Takes back one press of Add a document: each document it added leaves the library. A document someone built on since stays, with why.",
+    class: "line",
+    who: "writer",
+    undo: "none",
+    input: z.object({ batch_id: z.string().min(1).describe("The press's id, from the line that said what it added.") }),
+    refresh: () => ["/content", "/people"],
+    run: (i, { db, principal }) => {
+      const r = undoDocumentBatch(db, principal, { batch_id: i.batch_id });
       return r.ok ? { ok: true as const, message: r.message } : nope(r.message);
     },
   }),

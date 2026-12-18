@@ -1,4 +1,6 @@
 import { expertQuestionText } from "@/lib/governance/expert-text";
+import { shownHref } from "@/lib/shell/team-features";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { latestLiveReceipt } from "@/lib/export/receipts";
 import { currentTierAssignment } from "@/lib/decide/tier";
 import { count } from "@/lib/format/count";
@@ -48,7 +50,9 @@ import { documentsToRenew, EXPIRING_DAYS } from "@/lib/library/artifact-match";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { rechecksDue } from "@/lib/library/review-cadence";
 import { sourceChanges } from "@/lib/library/source-changes";
+import { rfpsWithFinal } from "@/lib/library/final-pairs";
 import { inboxCount } from "@/lib/library/inbox";
+import { addBy, LIBRARY_SEEDED_ON, sentDay, skippedBids } from "@/lib/library/sent-bids";
 import { sentBefore } from "@/lib/library/sent-before";
 import { VERDICT_WORDS, verdictsToConfirm } from "@/lib/library/expert-verdicts";
 import { policy } from "@/config/policy";
@@ -99,7 +103,7 @@ import { rowNamer, rowNamesFor } from "@/lib/extract/row-name";
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_section", "review_answers",
   "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "open_line", "addendum_review", "send_buyer_questions", "pre_bid_meeting", "buyer_answers_posted", "classify_intake", "routed_intake", "start_final_qa",
-  "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
+  "sign_off_final_qa", "authorize_submission", "record_receipt", "add_final", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
   "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered", "remind_expert",
   "remind_department", "waiting_department", "record_outcome",
 ] as const;
@@ -430,6 +434,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
 
 
   const crm = crmSays(db, rfps);
+  // Zoom-out step 5: the finals already in, and the bids whose final someone skipped, read once for all of them.
+  const finals = { in: rfpsWithFinal(db, rfpIds), skipped: skippedBids(db) };
   // D-481 step 3: open work for the RFPs whose pages list it, read once for all of them.
   const openFor = openWorkMany(db, rfps.filter((r) => listsOpenWork(r.lifecycle_state)).map((r) => r.rfp_id), { viewer: new Set(viewer.ids), now, held });
   const lineNameMap = openFor.size ? lineNames(db) : new Map<string, string>();
@@ -447,6 +453,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     if (AWAITING_STATES.has(rfp.lifecycle_state)) {
       const receipt = receiptAct(db, rfp, base, short, root);
       if (receipt) drafts.push(receipt);
+      const final = finalAct(db, rfp, base, short, root, finals);
+      if (final) drafts.push(final);
       if (said && (said.word === "won" || said.word === "lost")) drafts.push(crmOutcomeAct(rfp, base, short, root, said));
       continue;
     }
@@ -1177,6 +1185,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     }
     const receipt = receiptAct(db, rfp, base, short, root);
     if (receipt) drafts.push(receipt);
+    const final = finalAct(db, rfp, base, short, root, finals);
+    if (final) drafts.push(final);
 
     // approve_dispatch, waiting_sme
     const questions = db.select().from(sme_questions).where(eq(sme_questions.rfp_id, rfp.rfp_id)).all();
@@ -1374,7 +1384,7 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, w
       dueLabel: null,
       // The agent's own reason is its words, so Today quotes it under the act, never as "Why this is here".
       evidenceSummary: `agent.${r.agent_name} asks you to do this. Only a person can.`,
-      href: r.href,
+      href: r.kind === "approve_answers" || r.act?.pressable ? `/today?act=agent_request:${r.request_id}` : r.href,
       stage: REQUEST_STAGE[r.kind],
       formKind: "agent_request",
       priority: r.kind === "approve_answers" || r.kind === "authorize_submission" ? "authorization" : "content",
@@ -1663,8 +1673,9 @@ function finishActs(db: Db, viewer: Viewer, { rfps, hidden }: OpenRfps, made: Dr
   const team = isViewerId(viewer, TEAM_QUEUE);
   const leads = new Map(rfps.map((r) => [r.rfp_id, team || isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe)] as const));
   const personal = new Set<ActKind>(["draft_assigned", "agent_request", "routed_intake"]);
+  const teamOn = teamFeaturesOn();
   return drafts
-    .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role))
+    .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role) && shownHref(d.href, teamOn) !== null)
     .map((d): Act => ({
       ...d,
       mine: d.mine ?? (personal.has(d.kind) || (d.rfpId ? (leads.get(d.rfpId) ?? false) : viewer.keeper || d.id.endsWith(`:${viewer.ids[0]}`))),
@@ -1861,7 +1872,7 @@ function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { 
     ...base,
     id: `record_receipt:${rfp.rfp_id}`,
     kind: "record_receipt",
-    title: "Record the submission receipt",
+    title: "Record the receipt",
     objectLabel: `${short} · submitted, no receipt yet`,
     dueAt: oneDayPast(rfp.submission_deadline, rfp.submission_timezone),
     dueLabel: null,
@@ -1870,6 +1881,33 @@ function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { 
     stage: "Submit › Checklist",
     formKind: "stage_form",
     priority: "authorization",
+  };
+}
+
+/**
+ * add_final (zoom-out step 5): the receipt is on the record and the final the team submitted is not, so the Library
+ * would learn only the words in Signet, not the last edits made in Word. It leaves when the final is added or skipped.
+ */
+function finalAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string, finals: { in: Set<string>; skipped: Set<string> }): Draft | null {
+  if (finals.in.has(rfp.rfp_id) || finals.skipped.has(rfp.rfp_id)) return null;
+  const receipt = latestLiveReceipt(db, rfp.rfp_id);
+  // A bid sent before the Library was seeded is in it already: the same floor as Sent bids to add.
+  const sent_on = receipt && sentDay(receipt.submitted_at);
+  if (!sent_on || sent_on < LIBRARY_SEEDED_ON) return null;
+  const due = addBy(sent_on);
+  return {
+    ...base,
+    id: `add_final:${rfp.rfp_id}`,
+    kind: "add_final",
+    title: "Add the final you submitted",
+    objectLabel: `${short} · receipt recorded, no final yet`,
+    dueAt: due.due_at,
+    dueLabel: null,
+    evidenceSummary: `${short} was submitted ${shortDate(sent_on)}. Add the file that went out by ${shortDate(due.day)}, so the Library learns what changed in Word. Skip it if it does not belong in the Library.`,
+    href: `${root}/submission#s-final`,
+    stage: "Submit › Checklist",
+    formKind: "stage_form",
+    priority: "informational",
   };
 }
 

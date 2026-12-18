@@ -1,3 +1,4 @@
+import { jobActor } from "@/lib/actions/principal";
 import { createHash } from "node:crypto";
 import { and, asc, desc, eq } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -153,6 +154,8 @@ export async function readWholeResponse(db: Db, gateway: Pick<AiGateway, "genera
   const answers = draftedAnswers(db, rfp_id);
   const hash = answersHash(answers);
   let findings: ReadFinding[] = [];
+  // D-615 (AGENTS.md rule 4): the findings name the run that made them.
+  let ai_run_id: string | null = null;
   if (answers.length > 1) {
     const run = await gateway.generate(
       responseConsistencyReaderTask,
@@ -165,6 +168,7 @@ export async function readWholeResponse(db: Db, gateway: Pick<AiGateway, "genera
       { rfp_id, correlation_id },
     );
     if (run.output.status !== "ok" || !run.output.result) throw new Error(run.output.failure?.summary ?? "The read could not be done safely.");
+    ai_run_id = run.ai_run_id;
     const byLabel = new Map(answers.map((a) => [a.label.toLowerCase(), a]));
     findings = run.output.result.findings.flatMap((f) => {
       // A label the model made up is dropped; a finding left with none is dropped with it.
@@ -180,7 +184,7 @@ export async function readWholeResponse(db: Db, gateway: Pick<AiGateway, "genera
     reason: findings.length ? `${findings.length} to look at` : "Nothing found",
     related_object_type: "rfp_opportunity",
     related_object_id: rfp_id,
-    metadata: { hash, answers: answers.length, findings },
+    metadata: { hash, answers: answers.length, findings, ai_run_id },
   });
   return { at: e.event_at, by: actor_id, hash, answers: answers.length, findings };
 }
@@ -194,7 +198,7 @@ export function startResponseRead(db: Db, gateway: AiGateway, rfp_id: string, ac
 defineJobKind(READ_KIND, {
   run: async ({ db, gateway, job }) => {
     if (!job.rfp_id) throw new Error("No RFP.");
-    const read = await readWholeResponse(db, gateway, job.rfp_id, String((job.payload as { actor_id?: string }).actor_id ?? "system"), job.correlation_id);
+    const read = await readWholeResponse(db, gateway, job.rfp_id, jobActor(job) ?? "system", job.correlation_id);
     db.update(jobs)
       .set({ status: "succeeded", progress: 1, progress_message: read.findings.length ? `${read.findings.length} to look at` : "Nothing found", finished_at: new Date().toISOString() })
       .where(eq(jobs.job_id, job.job_id))

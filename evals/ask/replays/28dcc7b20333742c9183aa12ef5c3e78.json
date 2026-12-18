@@ -1,0 +1,77 @@
+{
+ "key": "28dcc7b20333742c9183aa12ef5c3e78",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_068653f97b1a2f04006b248afe9d4087d1ba9f5c214f5e0c24",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_068653f97b1a2f04006b248afe9d4087d1ba9f5c214f5e0c24",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_068653f97b1a2f04006b248afe9d4087d1ba9f5c214f5e0c24",
+   "delta": "The **Information security** section is Section 3 on Cedar Plains’ Document page. It is not marked ready for review. Three of its four answers are drafted; the data breach notification answer is still missing. [[⟨id:32⟩]][[/rfps/⟨id:6⟩/drafting/document]]\n\nA writer or super admin can mark the section ready for review on Document. [[/rfps/⟨id:6⟩/drafting/document]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_068653f97b1a2f04006b248afe9d4087d1ba9f5c214f5e0c24",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_068653f97b1a2f04006b248afe9d4087d1ba9f5c214f5e0c24",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12280,
+     "noCache": 3,
+     "cacheRead": 12055,
+     "cacheWrite": 222
+    },
+    "outputTokens": {
+     "total": 153,
+     "text": 153,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12280,
+     "input_tokens_details": {
+      "cache_write_tokens": 222,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 222
+      },
+      "cached_tokens": 12055
+     },
+     "output_tokens": 153,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12433
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_068653f97b1a2f04006b248afdde8887d1b3d28a565e4b04a4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

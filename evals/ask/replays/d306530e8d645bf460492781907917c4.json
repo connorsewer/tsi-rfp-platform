@@ -1,0 +1,77 @@
+{
+ "key": "d306530e8d645bf460492781907917c4",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_052b2ab96085a3b4006b2422901a5487d1894caa1f1cf47cc5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052b2ab96085a3b4006b2422901a5487d1894caa1f1cf47cc5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_052b2ab96085a3b4006b2422901a5487d1894caa1f1cf47cc5",
+   "delta": "I drafted a question asking Xena Patel to confirm whether availability is measured quarterly and how uptime is calculated, including planned-maintenance exclusions. It waits on Review for someone to approve sending it. [[⟨id:28⟩]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_052b2ab96085a3b4006b2422901a5487d1894caa1f1cf47cc5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052b2ab96085a3b4006b2422901a5487d1894caa1f1cf47cc5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22609,
+     "noCache": 3,
+     "cacheRead": 22245,
+     "cacheWrite": 361
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22609,
+     "input_tokens_details": {
+      "cache_write_tokens": 361,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 361
+      },
+      "cached_tokens": 22245
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22684
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_052b2ab96085a3b4006b24228ec23087d1b9cc442985a15fd7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "361f81a1f0b1c929cea024ce5106bbb8",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ea9784c555851ab006b241daaf42487d196b4cde90797fab4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ea9784c555851ab006b241daaf42487d196b4cde90797fab4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ea9784c555851ab006b241daaf42487d196b4cde90797fab4",
+   "delta": "Attached Xena Patel’s resume to the key personnel form. [[⟨id:6⟩]][[⟨id:8⟩]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ea9784c555851ab006b241daaf42487d196b4cde90797fab4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ea9784c555851ab006b241daaf42487d196b4cde90797fab4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19922,
+     "noCache": 3,
+     "cacheRead": 19668,
+     "cacheWrite": 251
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19922,
+     "input_tokens_details": {
+      "cached_tokens": 19668,
+      "cache_write_tokens": 251,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 251,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19997
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ea9784c555851ab006b241daa978487d18a374a87d73c8e1b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

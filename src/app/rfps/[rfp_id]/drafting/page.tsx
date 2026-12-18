@@ -83,7 +83,9 @@ import type { AnswerFilter } from "@/lib/write/answers";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { setPersonAway } from "@/app/today/directory-actions";
 import { putBackPreview, takeBackPreview } from "@/lib/draft/take-back";
-import { setDraftingSpeedAction, applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, takeBackFirstDrafts, putBackFirstDrafts, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction, markSheetAction, clearSheetMarkAction, sheetCostAction, takeSuggestedMarkAction, suggestMarkAction, setFieldAction, takeFieldOffAction, putFieldBackAction } from "./actions";
+import { setDraftingSpeedAction, applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, takeBackFirstDrafts, putBackFirstDrafts, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction, markSheetAction, clearSheetMarkAction, sheetCostAction, takeSuggestedMarkAction, suggestMarkAction, setFieldAction, takeFieldOffAction, putFieldBackAction, redraftUntouchedAnswers, undoRedraft } from "./actions";
+import { redraftLine, redraftPreview } from "@/lib/draft/redraft-run";
+import { redraftBackPreview } from "@/lib/draft/redraft";
 import { BestGuessBlock, LibraryGap, WriteBestGuess } from "@/components/write/best-guess";
 import { fromGuess, guessView } from "@/lib/write/best-guess-view";
 import { blanksOf } from "@/lib/draft/blanks";
@@ -113,6 +115,7 @@ import { leadInOf } from "@/lib/write/lead-in";
 import { LeadInNote } from "@/components/write/lead-in-note";
 import { notDrafted } from "@/lib/write/not-drafted";
 import { teamDay } from "@/lib/time/days";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { isApprovedStatus } from "@/lib/review/approved";
 
 
@@ -224,6 +227,11 @@ export default async function WriteAnswersPage({
   // D-506b: and what was taken back can be put back, so a take back is not final either.
   const putBack = !drafting && canWrite ? putBackPreview(db, rfp_id) : null;
   const firstDraftsPutBack = putBack?.ok ? { changes: putBack.drafts + putBack.guesses, run: putBackFirstDrafts } : null;
+  // D-595: answers only the older drafter wrote can be drafted again, and the newest redraft undone.
+  const redraftView = !drafting && canWrite ? await redraftPreview(db, rfp_id) : null;
+  const redraft = redraftView && redraftView.fits > 0 ? { fits: redraftView.fits, line: redraftLine(redraftView), run: redraftUntouchedAnswers, undo: undoRedraft } : null;
+  const redraftBack = !drafting && canWrite ? redraftBackPreview(db, rfp_id) : null;
+  const undoRedraftView = redraftBack?.ok && redraftBack.back > 0 ? { back: redraftBack.back, run: undoRedraft } : null;
 
   const r = detail.requirement;
   // D-222: the RFP's exhibits, split into the ones tied to this answer and the rest.
@@ -491,6 +499,8 @@ export default async function WriteAnswersPage({
               scope={libraryScopeLine(db, rfp_id)}
               takeBack={firstDraftsBack}
               putBack={firstDraftsPutBack}
+              redraft={redraft}
+              undoRedraft={undoRedraftView}
             />
             {canWrite && !approveView && (
             <DraftingNotes
@@ -567,7 +577,7 @@ export default async function WriteAnswersPage({
                         assign={assignQuestionOwner.bind(null, rfp_id, r.requirement_id)}
                       />
                     </div>
-                    {(chosen || cover) && <ExpertLine key={`expert-${r.requirement_id}`} inline cover={cover} chosen={chosen} today={today} setAway={setPersonAway} />}
+                    {(chosen || cover) && teamFeaturesOn() && <ExpertLine key={`expert-${r.requirement_id}`} inline cover={cover} chosen={chosen} today={today} setAway={setPersonAway} />}
                     {canAskBuyer && canWrite && (
                       <AskBuyer key={`buyer-${r.requirement_id}`} rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} due={questionsDue ? weekdayMonthDay(questionsDue) : null} ask={askBuyerAction} />
                     )}

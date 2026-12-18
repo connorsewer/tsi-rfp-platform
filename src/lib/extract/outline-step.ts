@@ -11,6 +11,7 @@ import { clearSignetFormat, formatFromRule, formatStale, rfpFormat, setRfpFormat
 import type { DocumentFormat } from "@/lib/export/format/format";
 import { readOutline, type OutlineDeliverable, type OutlineReadResult } from "./outline-read";
 import { inDocumentOrder } from "./outline";
+import { stillHoldsRows } from "@/lib/chain/rows-lease";
 
 /**
  * D-567 stage 4, at ingestion. The outline read (AI-TASK-048) runs on every passage of the package
@@ -82,6 +83,7 @@ export interface OutlineStepResult {
  * read from them, as the rows stand now. Never throws.
  */
 export function writeOutlineRead(db: Db, rfp_id: string, correlation_id: string, read: OutlineReadResult): OutlineStepResult {
+  stillHoldsRows(db);
   const done = (r: OutlineStepResult, extra: Record<string, unknown> = {}) => {
     try {
       recordEvent(db, {

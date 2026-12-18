@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import { z } from "zod";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { openDb, type Db } from "@/lib/domain/db";
+import type { Db } from "@/lib/domain/db";
+import { inScratchDb } from "./scratch-db";
 import { readOutline } from "@/lib/extract/outline-read";
 import {
   DELIVERABLE_KINDS,
@@ -496,13 +497,8 @@ export async function readCases(
 ): Promise<Map<string, CaseRead>> {
   const out = new Map<string, CaseRead>();
   for (const c of cases) {
-    const db = openDb(":memory:");
     const t0 = Date.now();
-    const r = await readOutline(
-      gatewayFor(db),
-      { files: c.files, passages: c.passages },
-      { rfp_id: null, correlation_id: `outline-eval-${c.slug}` },
-    );
+    const r = await inScratchDb((db) => readOutline(gatewayFor(db), { files: c.files, passages: c.passages }, { rfp_id: null, correlation_id: `outline-eval-${c.slug}` }));
     const ms = Date.now() - t0;
     if (r.status !== "read") {
       out.set(c.slug, { read: null, refused: { ids: 0, parents: 0 }, ms });

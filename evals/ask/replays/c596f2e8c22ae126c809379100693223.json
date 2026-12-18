@@ -1,0 +1,77 @@
+{
+ "key": "c596f2e8c22ae126c809379100693223",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f7b3d8809889553006b249019f28887d1b606304a78518b41",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f7b3d8809889553006b249019f28887d1b606304a78518b41",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f7b3d8809889553006b249019f28887d1b606304a78518b41",
+   "delta": "Gate 3.09 shows Finance as **Signet’s suggestion**, not a department someone assigned. [[⟨id:49⟩]] Finance has no open items to take back, so I made no change. [[/people/departments/⟨id:55⟩]]\n\nDid you mean to remove gate 3.09 itself, or change which department answers it?"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f7b3d8809889553006b249019f28887d1b606304a78518b41",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f7b3d8809889553006b249019f28887d1b606304a78518b41",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27933,
+     "noCache": 3,
+     "cacheRead": 27704,
+     "cacheWrite": 226
+    },
+    "outputTokens": {
+     "total": 121,
+     "text": 121,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27933,
+     "input_tokens_details": {
+      "cache_write_tokens": 226,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 226
+      },
+      "cached_tokens": 27704
+     },
+     "output_tokens": 121,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28054
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f7b3d8809889553006b24901868e487d1858dd6cdc09cb02f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

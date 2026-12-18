@@ -24,7 +24,8 @@ import { setNextStepAction } from "@/app/work/actions";
 import { TSI_ZONE } from "@/lib/time/zone";
 import { monthDay } from "@/lib/format/date";
 import { PORTFOLIO_VIEWS, PORTFOLIO_VIEW_KEYS, inView, isLive, lifecycleFacts, matchesFilter, orderForView, portfolioCsv, type PortfolioRow } from "@/lib/rfp/portfolio-views";
-import { STAGES, stageOfState } from "@/components/rfp/stages";
+import { shownStageOf, shownStages, STAGES } from "@/components/rfp/stages";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { AddRfpDialog } from "./add-rfp-dialog";
 import { HandoffSheet } from "./handoff-sheet";
 import { OPTIONAL_COLUMNS, OPTIONAL_LABELS, PortfolioList, PortfolioTable, type OptionalColumn, type RowActs } from "./portfolio-table";
@@ -64,11 +65,12 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
 
   const counts = useMemo(() => Object.fromEntries(PORTFOLIO_VIEWS.map((v) => [v.key, rows.filter((r) => inView(r, v.key, now)).length])), [rows, now]);
   // A view with nothing in it isn't offered. All stays, and so does the view you're on.
-  const views = useMemo(() => PORTFOLIO_VIEWS.filter((v) => v.key === "all" || v.key === p.view || counts[v.key] > 0), [counts, p.view]);
-  const stage = STAGES.find((s) => s.key === p.stage) ?? null;
+  const team = useTeamFeatures();
+  const views = useMemo(() => PORTFOLIO_VIEWS.filter((v) => v.key === "all" || v.key === p.view || (counts[v.key] > 0 && (team || !("team" in v)))), [counts, p.view, team]);
+  const stage = shownStages(team).find((s) => s.key === p.stage) ?? null;
   const shown = useMemo(
-    () => orderForView(rows.filter((r) => inView(r, p.view, now) && matchesFilter(r, p.q) && (!stage || stageOfState(r.lifecycle_state) === stage.key)), p.view),
-    [rows, p.view, p.q, now, stage],
+    () => orderForView(rows.filter((r) => inView(r, p.view, now) && matchesFilter(r, p.q) && (!stage || shownStageOf(r.lifecycle_state, team) === stage.key)), p.view),
+    [rows, p.view, p.q, now, stage, team],
   );
   const visible = useMemo(() => Object.fromEntries(OPTIONAL_COLUMNS.map((c) => [c, p.cols.includes(c)])), [p.cols]);
   const selected = shown.find((r) => r.rfp_id === selectedId) ?? null;
@@ -157,7 +159,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
         title="RFPs"
         meta={
           <>
-            {lifecycleFacts(rows)}
+            {lifecycleFacts(rows, team)}
             {facts}
           </>
         }

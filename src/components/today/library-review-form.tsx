@@ -8,7 +8,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { Button } from "@/components/ui/button";
-import { TRUST_CHOICES, TRUST_CHOICE_SPEC, type TrustChoice } from "@/lib/library/trust-decision";
+import { TRUST_CHOICES, TRUST_CHOICE_SPEC, trustReasonAsked, type TrustChoice } from "@/lib/library/trust-decision";
 import type { LibraryReviewItem } from "@/lib/today/detail";
 import { BeforeApproveBlock } from "@/components/library/before-approve";
 import { ActBar, DetailScroll } from "./act-parts";
@@ -62,9 +62,8 @@ export function LibraryReviewForm({
   const index = Math.max(0, items.findIndex((i) => i.id === currentId));
   const item = items[index] ?? null;
   const spec = choice ? TRUST_CHOICE_SPEC[choice] : null;
-  // Approving over a blocked claim or a contradicted figure needs a reason.
-  const noteNeeded = spec?.needs === "note" || (!!item?.checks.blocking && (choice === "approve_trusted" || choice === "approve_conditions"));
-  const missing = trustMissing(spec, { conditions, note, noteNeeded });
+  const reasonAsked = trustReasonAsked(spec, choice, !!item?.checks.blocking);
+  const missing = trustMissing(spec, { conditions });
 
   function pick(id: string) {
     setCurrentId(id);
@@ -149,7 +148,7 @@ export function LibraryReviewForm({
             onConditions={setConditions}
             note={note}
             onNote={setNote}
-            noteNeeded={noteNeeded}
+            reasonAsked={reasonAsked}
             error={error}
             columns={2}
             className="border-t border-border pt-4"

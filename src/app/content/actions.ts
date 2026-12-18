@@ -10,6 +10,7 @@ import { suggestedEntries, type SuggestedEntry } from "@/lib/library/owner-sugge
 import { acting, reader, superAdmin, writer } from "@/lib/shell/me";
 import { addLibraryDocument } from "@/lib/library/document-upload";
 import { addSubmittedProposal } from "@/lib/library/proposal-upload";
+import { addedBeforeNote, addProposalFile, type AddedBeforeNote } from "@/lib/library/proposal-read-again";
 
 /**
  * The Library's buttons. Each act Ask can take too is defined once in `lib/library/library-actions.ts`;
@@ -25,7 +26,7 @@ export const createEntry = serverAction("library_entry_create", (input: { title:
  * D-097. A document added in the app (a certificate, a policy, a resume). What it is comes from its
  * name unless the person corrected it; with `replaces`, the older copy is marked replaced.
  */
-export async function addDocument(fd: FormData): Promise<{ ok: boolean; message: string; id?: string }> {
+export async function addDocument(fd: FormData): Promise<{ ok: boolean; message: string; id?: string; duplicate?: boolean }> {
   const gate = await writer();
   if (!gate.ok) return gate;
   const file = fd.get("file");
@@ -44,12 +45,13 @@ export async function addDocument(fd: FormData): Promise<{ ok: boolean; message:
     valid_through: field("valid_through"),
     person: field("person"),
     replaces: field("replaces") || null,
+    upload_batch: field("upload_batch") || null,
   });
   if (!r.ok) return r;
   revalidatePath("/content");
   if (field("replaces")) revalidatePath(`/content/${field("replaces")}`);
   revalidatePath("/people");
-  return { ok: true, message: r.message, id: r.id };
+  return { ok: true, message: r.message, id: r.id, ...(r.duplicate && { duplicate: true }) };
 }
 
 /**
@@ -57,7 +59,7 @@ export async function addDocument(fd: FormData): Promise<{ ok: boolean; message:
  * counted toward their entries, the new and reworded ones left in From RFPs for a person.
  * D-380: with "TSI approved this proposal before it was sent", the press is the person's approval.
  */
-export async function addProposal(fd: FormData): Promise<{ ok: boolean; message: string; found?: string; lines?: string[]; batch_ids?: string[]; held?: Array<{ id: string; title: string; why: string }> }> {
+export async function addProposal(fd: FormData): Promise<{ ok: boolean; message: string; found?: string; lines?: string[]; batch_ids?: string[]; held?: Array<{ id: string; title: string; why: string }>; bid_key?: string; read_again?: { batch_id: string | null }; final?: { batch_id: string | null } }> {
   const gate = await writer();
   if (!gate.ok) return gate;
   const file = fd.get("file");
@@ -72,12 +74,25 @@ export async function addProposal(fd: FormData): Promise<{ ok: boolean; message:
     const admin = await superAdmin();
     if (!admin.ok) return admin;
   }
-  const r = await addSubmittedProposal(getDb(), { file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()), buyer: field("buyer"), sent_on: field("sent_on") || null, actor_id: gate.me.actorId, approved_before_sent });
+  // Zoom-out step 5: a final added from its RFP names the RFP; the buyer and day come from it.
+  const rfp_id = field("rfp_id") || null;
+  const input = { file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()), buyer: field("buyer"), sent_on: field("sent_on") || null, rfp_id, actor_id: gate.me.actorId, approved_before_sent: approved_before_sent && !rfp_id };
+  // D-626: without the approval box, a file added before is read again; the approval names a first add only.
+  const r = approved_before_sent ? await addSubmittedProposal(getDb(), input) : await addProposalFile(getDb(), input);
   if (!r.ok) return r;
   revalidatePath("/content");
   revalidatePath("/content/inbox");
   revalidatePath("/content/review");
-  return { ok: true, message: r.message, ...(r.approved ? { found: r.found, lines: r.lines, batch_ids: r.approved.batch_ids, held: r.approved.held } : {}) };
+  if ("read_again" in r) return { ok: true, message: r.message, bid_key: r.bid_key, read_again: { batch_id: r.batch_id } };
+  if (rfp_id) revalidatePath(`/rfps/${rfp_id}/submission`);
+  return { ok: true, message: r.message, ...("bid_key" in r ? { bid_key: r.bid_key } : {}), ...("batch_id" in r && rfp_id ? { final: { batch_id: r.batch_id ?? null } } : {}), ...(r.approved ? { found: r.found, lines: r.lines, batch_ids: r.approved.batch_ids, held: r.approved.held } : {}) };
+}
+
+/** D-626: whether the chosen file was added before, so the dialog offers Read again. Reads nothing but the record. */
+export async function proposalAddedBefore(checksum: string): Promise<AddedBeforeNote | null> {
+  const gate = await writer();
+  if (!gate.ok || !/^[0-9a-f]{64}$/.test(checksum)) return null;
+  return addedBeforeNote(getDb(), checksum, gate.me.actorId);
 }
 
 /** An edited copy of library entries back from Word. Each change waits for a person. */
@@ -99,6 +114,9 @@ export const skipSentBid = serverAction("library_sent_bid_skip", (input: { rfp_i
 
 /** D-566: many answers in From RFPs added or rejected at once, as one batch with one Undo. */
 export const decideInboxCandidates = serverAction("library_inbox_decide_many", (input: { ids: string[]; as: "add" | "reject"; note?: string; anyway?: boolean }) => ({ ids: input.ids, as: input.as, note: input.note ?? null, anyway: input.anyway ?? null }));
+
+/** D-639: one press of Add documents taken back. */
+export const undoDocumentBatchAction = serverAction("library_document_batch_undo", (input: { batch_id: string }) => ({ batch_id: input.batch_id }));
 
 /** D-566: a From RFPs decision taken back, alone or a whole batch. */
 export const undoInboxDecision = serverAction("library_inbox_undo", (input: { batch_id: string }) => ({ batch_id: input.batch_id }));

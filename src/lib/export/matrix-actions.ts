@@ -138,7 +138,7 @@ function editPreview(db: Db, i: { rfp_id: string; requirement_id: string; note_t
   const n = currentNote(db, r.requirement_id);
   if (n && n.note_text.trim() === i.note_text.trim()) return nope("The notes already read that way.");
   return {
-    says: `Save new notes for ${named(r)}: ${quoted(clipAtWord(i.note_text.trim(), 120))}; they go in the matrix once a person approves them`,
+    says: `Save new notes for ${named(r)}: ${quoted(clipAtWord(i.note_text.trim(), 120))}; they go in the matrix as they are`,
     shows: { requirement: named(r), before: n?.note_text ?? null, after: i.note_text.trim() },
     versions: { [`matrix_notes:${r.requirement_id}`]: n?.version ?? 0 },
   };
@@ -244,7 +244,7 @@ export const MATRIX_ACTIONS = {
   matrix_note_edit: defineAction({
     name: "matrix_note_edit",
     title: "Edit a matrix row's notes",
-    describe: "Saves new words as the next version of a compliance matrix row's notes, which go in the matrix once a person approves them.",
+    describe: "Saves new words as the next version of a compliance matrix row's notes, which go in the matrix as they are.",
     class: "do",
     who: "writer",
     undo: "none",

@@ -7,7 +7,8 @@ import type { Db } from "@/lib/domain/db";
 import { jobs } from "@/lib/domain/schema";
 import { readProposalWithAi, type AiReadContext } from "@/lib/ingest/proposal-reader/read";
 import { proposalFormatOf } from "@/lib/retrieve/import/proposal-formats";
-import { addedBefore, importRead, PROPOSAL_AI_READ, proposalFacts, rulesRead, withoutPricing, type ProposalRead, type ReaderNote } from "./proposal-upload";
+import { applyReadAgain } from "./proposal-read-again";
+import { addedBefore, addedFile, importRead, PROPOSAL_AI_READ, proposalFacts, rulesRead, withoutPricing, type ProposalRead, type ReaderNote } from "./proposal-upload";
 
 /**
  * D-552. The background read of a PDF or Excel proposal TSI sent, by the AI reader. On a workbook,
@@ -24,11 +25,15 @@ export interface ProposalAiReadPayload {
   checksum: string;
   buyer: string;
   sent_on: string;
+  /** Zoom-out step 5: the RFP the final was added from. */
+  rfp_id?: string;
   actor_id: string;
   approved_before_sent?: true;
   proposal_via?: "ask";
   /** Set when the run starts again after a restart: no model call. */
   rules_only?: true;
+  /** D-626: a file added before, read again; its batch is the one the press named. */
+  read_again?: { batch_id: string };
 }
 
 export async function runProposalAiRead(db: Db, payload: ProposalAiReadPayload, ai: Pick<AiReadContext, "gateway" | "correlation_id">): Promise<string> {
@@ -80,10 +85,15 @@ export async function runProposalAiRead(db: Db, payload: ProposalAiReadPayload, 
       }
     }
   }
+  if (payload.read_again) {
+    const added = addedFile(db, payload.checksum);
+    if (!added) return "The proposal this file was added as is no longer recorded. Add it again.";
+    return (await applyReadAgain(db, { added, read, checksum: payload.checksum, actor_id: payload.actor_id, via: payload.proposal_via ?? null, reader: reader!, batch_id: payload.read_again.batch_id })).message;
+  }
   // Added meanwhile by another path (the same bytes, read by the rules reader): nothing is added twice.
   const before = addedBefore(db, payload.checksum, { imports_only: true });
   if (before) return `This file was already added as the proposal to ${before.buyer}, sent ${before.sent_on}. Nothing was added again.`;
-  const facts = proposalFacts(db, { buyer: payload.buyer, sent_on: payload.sent_on }, read);
+  const facts = proposalFacts(db, { buyer: payload.buyer, sent_on: payload.sent_on, rfp_id: payload.rfp_id ?? null }, read);
   if ("error" in facts) return facts.error;
   const r = importRead(db, {
     read,

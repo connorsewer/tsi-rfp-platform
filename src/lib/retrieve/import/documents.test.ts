@@ -6,13 +6,15 @@ import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
-import { content_items, domain_owners, people } from "@/lib/domain/schema";
-import { makeDocxFixture } from "@/lib/ingest/__fixtures__/make";
+import { content_items, domain_owners, people, verification_ledger } from "@/lib/domain/schema";
+import { makeDocxFixture, makeResumeDocxFixture } from "@/lib/ingest/__fixtures__/make";
+import { parseBlocks } from "@/lib/text/rich";
 import { setDocumentDetails } from "@/lib/library/document-details";
 import { shelfOf } from "@/lib/library/shelves";
 import { classifyDocument, parseLooseDate } from "./document-classify";
-import { DOCUMENT_ORIGIN, importDocuments } from "./documents";
+import { DOCUMENT_ORIGIN, extractDocumentText, importDocuments } from "./documents";
 import { routeToOwner } from "@/lib/review/sme";
+import { areaKey, coverFor } from "@/lib/people/directory";
 import { importSmeRoster } from "./index";
 import { readSmeRoster } from "./sme-list";
 
@@ -51,6 +53,16 @@ describe("classifyDocument", () => {
   it("uses the folder when the filename says nothing, and names the person on a resume", () => {
     const f = classifyDocument("Key Personnel Resumes/Operations/Jane Q Smith - new format.docx");
     expect(f).toMatchObject({ shelf: "people", doc_type: "resume", person: "Jane Smith", folder: "Operations" });
+  });
+
+  it("names the person in the team's 'Resume - vertical - name' files, not the vertical (D-639)", () => {
+    expect(classifyDocument("Resume - BPO - Jane Doe.docx")).toMatchObject({ doc_type: "resume", person: "Jane Doe" });
+    expect(classifyDocument("Jane Doe Resume.docx")).toMatchObject({ doc_type: "resume", person: "Jane Doe" });
+    expect(classifyDocument("Resume - Jane Doe.pdf")).toMatchObject({ doc_type: "resume", person: "Jane Doe" });
+    expect(classifyDocument("Jane Doe - Resume - 2024.docx")).toMatchObject({ doc_type: "resume", person: "Jane Doe" });
+    expect(classifyDocument("Proposal - 2024 - Final.pdf")).toMatchObject({ person: null });
+    expect(classifyDocument("Bio - Healthcare - Mary Ann Poe.pdf")).toMatchObject({ doc_type: "bio", person: "Mary Ann Poe" });
+    expect(classifyDocument("Jordan Rivers - Resume.docx").person).toBe("Jordan Rivers");
   });
 
   it("marks anything under Archive as archived", () => {
@@ -144,6 +156,26 @@ describe("the subject-area-first SME map", () => {
     expect(notes).toMatch(/Lee Wong has no phone/);
   });
 
+  it("keeps one current owner per subject area when the list names an owner for a taken area (D-614)", async () => {
+    const db = openDb(":memory:");
+    const file = await mapFile();
+    const named = (await readSmeRoster(file)).assignments.find((a) => a.name === "Dana Smith" && a.role === "primary")!;
+    const keeper = db.insert(people).values({ name: "Area Keeper" }).returning().get();
+    db.insert(domain_owners).values({ person_id: keeper.person_id, domain: named.domain, subdomain: named.subject, line_of_business: named.line_of_business, role_type: "primary" }).run();
+    await importSmeRoster(db, file, new Date("2026-09-24T12:00:00Z"));
+    const rows = db.select().from(domain_owners).all().length;
+    // Read again, the owner the list named joins once as a contributor and adds nothing more.
+    expect(await importSmeRoster(db, file, new Date("2026-09-25T12:00:00Z"))).toMatchObject({ owners_added: 0 });
+    expect(db.select().from(domain_owners).all()).toHaveLength(rows);
+    const owners = new Map<string, string[]>();
+    for (const o of db.select().from(domain_owners).all()) {
+      if (o.effective_to || o.role_type !== "primary") continue;
+      owners.set(areaKey(o), [...(owners.get(areaKey(o)) ?? []), o.person_id]);
+    }
+    expect([...owners.values()].filter((ids) => ids.length > 1)).toEqual([]);
+    expect(coverFor(db, named.domain, { subject: named.subject, lob: named.line_of_business }).owner?.name).toBe("Area Keeper");
+  });
+
   it("ends a leaver's current ownership and routes around them", async () => {
     const db = openDb(":memory:");
     const gale = db.insert(people).values({ name: "Gale Barr", email: "gale@example.com" }).returning().get();
@@ -154,6 +186,26 @@ describe("the subject-area-first SME map", () => {
     expect(routeToOwner(db, "information_security").name).toBe("Dana Smith");
     const again = await importSmeRoster(db, await mapFile());
     expect(again).toMatchObject({ people_added: 0, owners_added: 0, owners_ended: 0 });
+  });
+});
+
+describe("a Word document's text in the library (D-638)", () => {
+  it("keeps every row of a Word table, each paragraph and bullet in a cell on its own line", async () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "resume-")), "Resume - BPO - Robin Example.docx");
+    await makeResumeDocxFixture(file);
+    const { status, text } = await extractDocumentText(file);
+    expect(status).toBe("text");
+    const tables = parseBlocks(text).filter((b) => b.type === "table");
+    expect(tables).toHaveLength(1);
+    expect(tables[0]).toMatchObject({
+      header: false,
+      rows: [
+        ["Category", "Description"],
+        ["Name | Title", "Robin Example, Senior Customer Service Representative"],
+        ["Responsibilities", "• Handles inbound calls\n• Explains billing details\n• Schedules field appointments"],
+        ["Experience", "7 years\nHas served as an agent since 2024."],
+      ],
+    });
   });
 });
 
@@ -208,6 +260,9 @@ describe("importDocuments", () => {
     expect(fs.existsSync(path.join(store, file.stored))).toBe(true);
 
     expect(byRef.get("Compliance and Certifications/PCI AOC - TSI - 2025.pdf")!.trust_status).toBe("superseded");
+    // D-613: the version rule's move is in the verification history too.
+    const older = byRef.get("Compliance and Certifications/PCI AOC - TSI - 2025.pdf")!;
+    expect(db.select().from(verification_ledger).where(eq(verification_ledger.content_item_id, older.content_item_id)).all()).toMatchObject([{ from_trust_status: "imported_unreviewed", to_trust_status: "superseded", actor_id: "retrieve.importDocuments" }]);
     expect(byRef.get("Compliance and Certifications/Archive/SOC 2 Report 2023.pdf")!.trust_status).toBe("archived");
     const coi = byRef.get("Insurance and W-9/Certificate of Insurance - TSI Canada - exp 2025-01-31.pdf")!;
     expect(coi.trust_status).toBe("stale");

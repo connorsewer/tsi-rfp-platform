@@ -74,7 +74,7 @@ export function ProposeFact({ rfpId, gateId, actorName, propose }: { rfpId: stri
       <FormField label="Who said so" optional>
         <Input name="said_by" value={said} onChange={(e) => setSaid(e.target.value)} autoComplete="off" placeholder="Casey Lyons, on a call Oct 9" />
       </FormField>
-      <p className={HELP}>Goes to a super admin to confirm on Facts. Nothing changes until they do.</p>
+      <p className={HELP}>Goes to Facts, where a writer confirms it. You can confirm it there too.</p>
       <ActFooter act="Send for confirmation" verb="Proposed as" actorName={actorName} pending={pending} missing={missing} error={error} />
       <Button
         type="button"

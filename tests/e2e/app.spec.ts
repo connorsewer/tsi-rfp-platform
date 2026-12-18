@@ -140,6 +140,8 @@ test("Today's Ask field sends the person's words to Ask", async ({ page }) => {
   await expect(page).toHaveURL(/\/rfps\?ask=/);
   await close.click();
   await page.goBack();
+  // One Back from RFPs reaches Today: the carry replaced RFPs' entry instead of pushing a second one.
+  await expect(page).toHaveURL(/\/today\?.*\bask=/);
   await expect(page.getByRole("textbox", { name: "Your question" })).toBeVisible();
   // A send that did not happen shows nothing on the page, so this one wait is bounded on purpose: a second send would reach the route within it.
   await page.waitForTimeout(1_000);

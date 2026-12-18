@@ -1,5 +1,6 @@
 import { cache } from "react";
 import type { Db } from "@/lib/domain/db";
+import { writeMark } from "@/lib/domain/write-mark";
 import { finalQaStatus, type FinalQaStatus } from "@/lib/export/final-qa";
 import { qaStartsItself } from "@/lib/export/final-qa-start";
 import { ADDENDA_CHECK, SUBMIT_CHECK, sendChecksAtApproval } from "@/lib/export/send-rules";
@@ -106,12 +107,6 @@ export type OpenWork = ReturnType<typeof readOpenWork>;
  * sees its own write. Outside a server request (scripts, tests) nothing is kept.
  */
 const perRequest = cache(() => new WeakMap<Db, Map<string, OpenWork>>());
-
-function writeMark(db: Db): string {
-  const client = rawClient(db);
-  const t = (client.prepare("SELECT total_changes() AS t").get() as { t: number }).t;
-  return `${client.pragma("data_version", { simple: true }) as number}:${t}`;
-}
 
 export function openWork(db: Db, rfp_id: string, now: Date = new Date()): OpenWork {
   const memo = perRequest();

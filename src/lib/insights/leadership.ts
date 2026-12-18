@@ -20,6 +20,7 @@ import { passReasonLabel } from "@/lib/crm/pass-reasons";
 import { dueWords, keep, quarterKey, type Members } from "./members";
 import { monthDay } from "@/lib/format/date";
 import { lifecycleWord as stateWords } from "@/lib/rfp/state-words";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { deadlineShort } from "@/lib/format/deadline";
 import { doneCounts } from "@/lib/review/question-done";
 import { DAY_MS } from "@/lib/time/day";
@@ -210,7 +211,7 @@ export function funnel(db: Db, now = new Date(), ids: Set<string> | null = null,
   const step = (key: FunnelStep["key"], label: string, rows: typeof rfps): FunnelStep => {
     for (const r of rows) {
       const at = received.get(r.rfp_id) ?? r.created_at;
-      keep(m, `funnel:${key}`, { rfp_id: r.rfp_id, note: `${stateWords(r.lifecycle_state)} · received ${monthDay(at, teamZone())}`, weight: new Date(at).getTime() });
+      keep(m, `funnel:${key}`, { rfp_id: r.rfp_id, note: `${stateWords(r.lifecycle_state, teamFeaturesOn())} · received ${monthDay(at, teamZone())}`, weight: new Date(at).getTime() });
     }
     const vals = rows.map((r) => r.estimated_total_value_usd).filter((v): v is number => typeof v === "number");
     return { key, label, count: rows.length, value_usd: vals.reduce((a, b) => a + b, 0), valued: vals.length };

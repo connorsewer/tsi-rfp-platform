@@ -76,6 +76,43 @@ describe("headingPaths", () => {
     expect(["S2", "S21", "S22", "S23", "S231", "S210"].map((id) => levels.get(id))).toEqual([1, 2, 2, 2, 3, 2]);
   });
 
+  it("puts the next section back under its own heading after a list ends a section, when every heading read at one level (D-608)", () => {
+    const at = (id: string, label: string): OutlineRow => ({ ...row(id, "heading", 1), source_label: label });
+    const outline = [at("S3", "3"), at("S31", "3.1"), at("S311", "3.1.1"), row("q1", "question"), at("L1", "1."), row("q2", "question"), at("L2", "2."), row("q3", "question"), at("S32", "3.2"), row("q4", "question"), at("S4", "4"), row("q5", "question")];
+    const paths = headingPaths(outline);
+    const ids = (id: string) => paths.get(id)!.map((h) => h.requirement_id);
+    expect(ids("q4")).toEqual(["S3", "S32"]);
+    expect(ids("q5")).toEqual(["S4"]);
+    const levels = headingLevels(outline);
+    expect(levels.get("S32")).toBe(levels.get("S31"));
+  });
+
+  it("keeps a section's own subsections under it after a list that reaches its number, every heading at one level (D-608)", () => {
+    const at = (id: string, label: string): OutlineRow => ({ ...row(id, "heading", 1), source_label: label });
+    const ids = (outline: OutlineRow[], id: string) => headingPaths(outline).get(id)!.map((h) => h.requirement_id);
+    const reaches = [at("S1", "1"), at("S11", "1.1"), at("L1", "1."), at("L2", "2."), at("S2", "2"), at("S21", "2.1"), row("q1", "question")];
+    expect(ids(reaches, "q1")).toEqual(["S2", "S21"]);
+    const passes = [at("S1", "1"), at("S2", "2"), at("S21", "2.1"), at("L1", "1."), at("L2", "2."), at("L3", "3."), at("S3", "3"), at("S31", "3.1"), row("q1", "question")];
+    expect(ids(passes, "q1")).toEqual(["S3", "S31"]);
+  });
+
+  it("nests a long outline full of lists in linear time (60 sections, 20 subsections each, a list under each)", () => {
+    const at = (id: string, label: string): OutlineRow => ({ ...row(id, "heading", 1), source_label: label });
+    const outline: OutlineRow[] = [];
+    for (let s = 1; s <= 60; s++) {
+      outline.push(at(`S${s}`, `${s}`));
+      for (let t = 1; t <= 20; t++) {
+        outline.push(at(`S${s}.${t}`, `${s}.${t}`), row(`q${s}.${t}`, "question"));
+        for (let l = 1; l <= 4; l++) outline.push(at(`L${s}.${t}.${l}`, `${l}.`));
+      }
+    }
+    const started = performance.now();
+    const paths = headingPaths(outline);
+    // About 20 ms; the bound only catches a walk that grows with the square of the rows again.
+    expect(performance.now() - started).toBeLessThan(400);
+    expect(paths.get("q60.20")!.map((h) => h.requirement_id)).toEqual(["S60", "S60.20"]);
+  });
+
   it("never reads a two-part number as a list, so \"4.1\" under \"3\" still holds \"4.1.1\" when \"4\" was missed", () => {
     const at = (id: string, level: number, label: string | null): OutlineRow => ({ ...row(id, "heading", level), source_label: label });
     const paths = headingPaths([at("H3", 1, "3"), at("H41", 2, "4.1"), at("H411", 2, "4.1.1"), row("q1", "question")]);
@@ -223,14 +260,14 @@ describe("headingPaths", () => {
 });
 
 describe("structure a writer fixes in the app", () => {
-  it("marks rows as headings at a level and adds one between two rows without renumbering", () => {
+  it("marks rows as headings at a level and adds one between two rows, each row its own number (D-429)", () => {
     const { db, rfp_id } = setup();
     const [scope, , q2, q3] = rows(db, rfp_id, [["Scope of Engagement", "boilerplate"], ["Describe your firm."], ["Describe your reporting."], ["Describe your security."]]);
     expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [scope.requirement_id], kind: "heading", heading_level: "1", actor_id: "nikki.parker" })).toMatchObject({ ok: true, message: "1 marked Heading 1." });
     expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [q2.requirement_id], kind: "heading", heading_level: "5", actor_id: "nikki.parker" }).ok).toBe(false);
 
     const added = addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Data Protection", mandatory_level: "mandatory", kind: "heading", heading_level: "1", after: q2.requirement_id });
-    expect(added).toMatchObject({ ok: true, message: "Heading 1 added." });
+    expect(added).toMatchObject({ ok: true, message: "Heading 1 added. 1 other row now has a new # name." });
 
     const view = requirementsView(db, rfp_id);
     expect(view.rows.map((r) => [r.label, r.text, r.kind, r.heading_level])).toEqual([
@@ -238,7 +275,7 @@ describe("structure a writer fixes in the app", () => {
       ["#2", "Describe your firm.", "question", null],
       ["#3", "Describe your reporting.", "question", null],
       ["H1", "Data Protection", "heading", 1],
-      ["#4", "Describe your security.", "question", null],
+      ["#5", "Describe your security.", "question", null],
     ]);
     expect(view.facts.requirements).toBe(3);
     expect(inDocumentOrder(db, rfp_id).at(-1)!.requirement_id).toBe(q3.requirement_id);
@@ -329,12 +366,12 @@ describe("adding a row by its number (Nikki, 8 Oct)", () => {
     expect(view(db, rfp_id)).toEqual(["#1 One", "#2 Two", "#3 Missed", "#4 Three"]);
   });
 
-  it("slots a heading typed as #3 in front of #3 without renumbering", () => {
+  it("slots a heading typed as #3 in front of #3, the rows below moving down one (D-429)", () => {
     const { db, rfp_id } = setup();
     rows(db, rfp_id, [["One"], ["Two"], ["Three"]]);
     addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Partner Expectations", label: "70", mandatory_level: "mandatory", kind: "heading", heading_level: "2" });
     addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Scope", label: "3", mandatory_level: "mandatory", kind: "heading", heading_level: "1" });
-    expect(view(db, rfp_id)).toEqual(["#1 One", "#2 Two", "H Scope", "#3 Three", "H Partner Expectations"]);
+    expect(view(db, rfp_id)).toEqual(["#1 One", "#2 Two", "H Scope", "#4 Three", "H Partner Expectations"]);
   });
 
   it("follows the RFP's own numbers when it has them", () => {

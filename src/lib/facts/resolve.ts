@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { fact_values, facts_registry, rfp_opportunities } from "@/lib/domain/schema";
 import type { Entity } from "@/lib/domain/enums";
 import { biddingEntity, COMPANY, entityForLine } from "@/lib/rfp/entity";
+import { certificationFactsOutside } from "./certification";
 
 /**
  * D-547. The one place that says which value of a fact counts, and for what. Every check, view
@@ -112,6 +113,17 @@ export function factsFor(db: Db, subject: FactSubject): FactCandidate[] {
 
 /** `factsFor` over registry candidates already chosen: a fan-out reads its new registry value for each answer's subject. */
 export function forSubject(db: Db, facts: FactCandidate[], subject: FactSubject): FactCandidate[] {
+  return valuesFor(db, outsideSet(db, subject, facts), subject);
+}
+
+/** D-602: the certification facts the subject's set has no position on are not facts for it. */
+function outsideSet(db: Db, subject: FactSubject, facts: FactCandidate[]): FactCandidate[] {
+  const hidden = hiddenFor(db, subject);
+  return hidden.size ? facts.filter((c) => !hidden.has(c.fact.fact_id)) : facts;
+}
+const hiddenFor = (db: Db, subject: FactSubject) => certificationFactsOutside(db, keepsOwnCertifications(subject.company) ? subject.company : "TSI");
+
+function valuesFor(db: Db, facts: FactCandidate[], subject: FactSubject): FactCandidate[] {
   const { rfp_id, company, line } = subject;
   const scopes = [
     ...(rfp_id ? [and(eq(fact_values.scope, "rfp"), eq(fact_values.scope_id, rfp_id))] : []),
@@ -137,8 +149,10 @@ export function forSubject(db: Db, facts: FactCandidate[], subject: FactSubject)
 
 /** The registry's rows as the subject reads them: each fact's value for the subject in place of TSI's (D-547). */
 export function rowsFor(db: Db, rows: readonly FactRow[], subject: FactSubject): FactRow[] {
-  const read = new Map(forSubject(db, effectiveFacts([...rows]), subject).map((c) => [c.fact.fact_id, c.fact] as const));
-  return rows.map((r) => read.get(r.fact_id) ?? r);
+  const hidden = hiddenFor(db, subject);
+  const kept = hidden.size ? rows.filter((r) => !hidden.has(r.fact_id)) : [...rows];
+  const read = new Map(valuesFor(db, effectiveFacts(kept), subject).map((c) => [c.fact.fact_id, c.fact] as const));
+  return kept.map((r) => read.get(r.fact_id) ?? r);
 }
 
 /** True when the candidate is a company's own value: a change to TSI's value does not reach it. */

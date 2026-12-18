@@ -1,0 +1,77 @@
+{
+ "key": "f66a4be9980ef44dd41336b8f9eac261",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0330bacf18afaf68006b24353011c087d1bc956bb771611f0c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0330bacf18afaf68006b24353011c087d1bc956bb771611f0c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0330bacf18afaf68006b24353011c087d1bc956bb771611f0c",
+   "delta": "Finance has no open items, so there is no reminder to copy. You can check its Department page after gates are sent to Finance. [[/people/departments/⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0330bacf18afaf68006b24353011c087d1bc956bb771611f0c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0330bacf18afaf68006b24353011c087d1bc956bb771611f0c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11281,
+     "noCache": 3,
+     "cacheRead": 10808,
+     "cacheWrite": 470
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11281,
+     "input_tokens_details": {
+      "cache_write_tokens": 470,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 470
+      },
+      "cached_tokens": 10808
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11347
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0330bacf18afaf68006b24352f4ac887d1a4d043248d5c05b4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

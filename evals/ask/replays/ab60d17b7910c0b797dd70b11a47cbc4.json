@@ -1,0 +1,77 @@
+{
+ "key": "ab60d17b7910c0b797dd70b11a47cbc4",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e492eaa08979e46006b2424accbc087d1a7258f8357909720",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e492eaa08979e46006b2424accbc087d1a7258f8357909720",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e492eaa08979e46006b2424accbc087d1a7258f8357909720",
+   "delta": "I proposed a best guess for question #34 about breach notification, with blanks for TSI facts such as who would notify Cedar Plains and how quickly. It is waiting for you to review, edit, accept, or reject it. The answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e492eaa08979e46006b2424accbc087d1a7258f8357909720",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e492eaa08979e46006b2424accbc087d1a7258f8357909720",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21646,
+     "noCache": 3,
+     "cacheRead": 21433,
+     "cacheWrite": 210
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21646,
+     "input_tokens_details": {
+      "cache_write_tokens": 210,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 210
+      },
+      "cached_tokens": 21433
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21729
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e492eaa08979e46006b2424abdb5087d1b574c79c2b29bb51",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

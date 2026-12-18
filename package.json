@@ -24,6 +24,7 @@
     "eval:extraction": "tsx scripts/eval-extraction.ts",
     "eval:policy": "tsx scripts/eval-policy-lines.ts",
     "eval:ci": "tsx scripts/eval-ci.ts",
+    "verify:reads": "tsx scripts/verify-reads.ts",
     "after-deploy": "tsx scripts/after-deploy.ts",
     "check:push": "tsx scripts/push-check.ts begin && npm run db:check && NODE_OPTIONS=--max-old-space-size=4096 npm run typecheck && npm run lint && vitest run && EMBEDDINGS=off npm run eval:ci && npm run audit:gate && tsx scripts/push-check.ts stamp",
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
@@ -92,6 +93,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "fast-check": "^4.10.3",
     "shadcn": "^4.22.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
@@ -103,7 +105,8 @@
   },
   "overrides": {
     "exceljs": {
-      "uuid": "^11.1.1"
+      "uuid": "^11.1.1",
+      "unzipper": "0.12.5"
     },
     "@axe-core/playwright": {
       "playwright-core": "1.63.0"

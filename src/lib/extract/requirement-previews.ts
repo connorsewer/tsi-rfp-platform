@@ -430,11 +430,10 @@ export function attachFilePreview(db: Db, i: { rfp_id: string; required_artifact
   const doc = item?.origin === DOCUMENT_ORIGIN ? libraryDocuments(db).find((d) => d.content_item_id === i.content_item_id) : undefined;
   if (!doc) return nope("That file is not in the library. Read the form's line on Requirements for the file the library has.");
   const state = docState(doc, tsiDay(now));
-  if (state === "replaced") return nope(`${doc.title} has been replaced by a newer version. Attach the current one.`);
-  if (state === "expired") return nope(`${doc.title} expired on ${doc.valid_through}. The renewed file has to be in the library first.`);
+  const warning = state === "replaced" ? `, though it has a newer version in the Library` : state === "expired" ? `, though it expired on ${doc.valid_through}` : "";
   if (a.provided && a.content_item_id === doc.content_item_id) return nope(`Nothing changed: ${doc.title} is already attached.`);
   return {
-    says: `Attach ${doc.title} for ${quoted(a.name)}${a.provided ? `, in place of what is there now` : ""}`,
+    says: `Attach ${doc.title} for ${quoted(a.name)}${a.provided ? `, in place of what is there now` : ""}${warning}`,
     shows: { form: a.name, file: doc.title, valid_through: doc.valid_through, replaces: a.provided ? (a.content_item_id ?? "marked provided") : null },
     versions: { ...formVersion(a), [`content_items:${doc.content_item_id}`]: digest(doc.title, doc.valid_through, doc.trust_status) },
     from: "buyer_file",

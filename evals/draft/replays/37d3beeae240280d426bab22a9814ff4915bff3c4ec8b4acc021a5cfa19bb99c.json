@@ -1,0 +1,30 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "37d3beeae240280d426bab22a9814ff4915bff3c4ec8b4acc021a5cfa19bb99c",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T01:14:06.943Z",
+  "cost_usd": 0.0081067,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "[To confirm: TSI’s debt collection licences in all jurisdictions in Canada]",
+      "claims": [],
+      "confidence_profile": {
+        "source_support": 0,
+        "requirement_coverage": 0,
+        "freshness": 0,
+        "promise_risk": 0,
+        "overall": 0
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm Canadian debt collection licensing in every applicable jurisdiction."
+      ],
+      "open_questions": [
+        "Does TSI hold the debt collection licences required in all jurisdictions in Canada?"
+      ]
+    },
+    "failure": null
+  }
+}

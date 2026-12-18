@@ -120,6 +120,10 @@ describe("libraryInbox", () => {
     const id = `response_item:${hours.response_item_id}`;
     expect(libraryInbox(db).open.some((c) => c.id === id)).toBe(false);
     expect(approvalsAwaitingReceipt(db)).toMatchObject([{ rfp_id: rfp.rfp_id, approved: 1, receipt_next: false }]);
+    // D-613: only the current version's approval counts. A newer draft over it leaves nothing approved to wait.
+    const redraft = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, version: 2, response_text: "Agents answer calls all day.", status: "drafted" }).returning().get();
+    expect(approvalsAwaitingReceipt(db)).toEqual([]);
+    db.delete(response_items).where(eq(response_items.response_item_id, redraft.response_item_id)).run();
     ship(db, rfp.rfp_id, [hours.response_item_id]);
     expect(libraryInbox(db).open.some((c) => c.id === id)).toBe(true);
     expect(approvalsAwaitingReceipt(db)).toEqual([]);
@@ -247,7 +251,7 @@ describe("libraryInbox", () => {
     expect(libraryInbox(db).open.find((c) => c.id === `response_item:${s.newer.response_item_id}`)).toMatchObject({ kind: "revise", match: { same: 0.95 } });
   });
 
-  it("shows the claims an answer was approved over and keeps them out of the library", () => {
+  it("shows the claims an answer was approved over, and one press adds it with the claims on the record (D-621)", () => {
     const db = openDb(":memory:");
     const s = seed(db);
     const text = "TSI has 10,000 employees and is HITRUST certified across every site we operate in the United States.";
@@ -256,12 +260,15 @@ describe("libraryInbox", () => {
     const c = libraryInbox(db).open.find((x) => x.id === `response_item:${s.dr.response_item_id}`)!;
     expect(c.flags.map((f) => f.verdict).sort()).toEqual(["blocked", "red"]);
 
-    const refused = decideCandidate(db, { candidate_id: c.id, decision: { as: "new" }, actor_id: "nikki.parker" });
-    expect(refused.ok).toBe(false);
-    expect(refused.message).toContain("10,000");
+    // D-545: a flag never stops the add. The person read it on the card; the event records what they added over.
+    const added = decideCandidate(db, { candidate_id: c.id, decision: { as: "new" }, actor_id: "nikki.parker" });
+    expect(added.ok).toBe(true);
+    const made = db.select().from(workflow_events).where(eq(workflow_events.event_type, "content.created")).all().find((e) => (e.metadata as { candidate?: string }).candidate === c.id);
+    expect((made?.metadata as { vouched?: string[] }).vouched).toEqual(expect.arrayContaining(['"10,000"', expect.stringContaining("HITRUST")]));
+
+    // Edited words that drop the claims carry none on the record.
     const fixed = "TSI has 4,900 employees across every site we operate in the United States.";
     expect(openClaimFlags(fixed, [red], D)).toEqual([]);
-    expect(decideCandidate(db, { candidate_id: c.id, decision: { as: "new" }, actor_id: "nikki.parker", text: fixed }).ok).toBe(true);
   });
 
   it("a library change leaves a page the matches it holds and the pass catches them up; a recheck is no change", () => {

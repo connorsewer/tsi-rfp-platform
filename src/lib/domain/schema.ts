@@ -910,7 +910,7 @@ export const answer_comments = sqliteTable(
     document_import_id: text(),
     word_key: text(),
   },
-  (t) => [index("answer_comments_rfp_idx").on(t.rfp_id, t.requirement_id), index("answer_comments_thread_idx").on(t.thread_id, t.ordinal)],
+  (t) => [index("answer_comments_rfp_idx").on(t.rfp_id, t.requirement_id), uniqueIndex("answer_comments_thread_idx").on(t.thread_id, t.ordinal)],
 );
 
 /**
@@ -1263,6 +1263,8 @@ export const fact_stewardship = sqliteTable("fact_stewardship", {
   writer_id: text().references(() => people.person_id),
   /** Days between checks. A fact nobody has confirmed within this is due. Null: never checked again by date (D-576). */
   review_every_days: integer().default(365),
+  /** D-640. The last day the value holds (a license's end date), YYYY-MM-DD. When set, the next check is this day, not the cycle's. */
+  valid_through: text(),
   confirmed_at: text(),
   confirmed_by: text(),
   updated_at: now().notNull(),
@@ -1291,6 +1293,31 @@ export const fact_certifications = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.fact_id, t.company] }), uniqueIndex("fact_certifications_standard").on(t.standard, t.company)],
 );
+
+/**
+ * D-637. A heading on Library › Facts the team makes ("Headcount", "DebtNext"), in its order. Kept apart from
+ * `facts_registry` like `fact_stewardship`, so the KB import cannot wipe it; who made or changed it is on the record.
+ */
+export const fact_sections = sqliteTable(
+  "fact_sections",
+  {
+    section_id: uuid().primaryKey(),
+    name: text().notNull(),
+    /** 1 is first, under Certifications. */
+    position: integer().notNull(),
+    created_at: now().notNull(),
+  },
+  (t) => [uniqueIndex("fact_sections_name").on(sql`${t.name} COLLATE NOCASE`)],
+);
+
+/** D-637. The section a fact sits in: at most one (the key), and a fact in none reads under Other facts. */
+export const fact_section_facts = sqliteTable("fact_section_facts", {
+  fact_id: text().primaryKey(),
+  section_id: text()
+    .notNull()
+    .references(() => fact_sections.section_id),
+  placed_at: now().notNull(),
+});
 
 /**
  * D-085. Which registry fact a library answer states, and whether it agrees. Written by the facts
@@ -1775,6 +1802,7 @@ export interface ExcelBackCounts {
   comments: number;
   /** Edited answers whose words were already proposed (a file brought back twice): listed with that proposal, not proposed again. Absent on files brought back before it was counted. */
   brought_before?: number;
+  too_different?: true;
   /** Each listed cell, by place only: the words outside the answers stay in the kept file. A cell brought back before names the proposal its words already made. */
   items: Array<{ kind: "cleared" | "not_text" | "unmatched" | "outside" | "short_disagrees" | "comment" | "brought_before" | "mark_unreadable" | "mark_cleared"; sheet: string; cell: string; requirement_id?: string; proposed_change_id?: string }>;
   /**
@@ -1840,7 +1868,7 @@ export interface ProposalProvenance {
   retrieval_snapshot_id: string | null;
   source_content_item_ids: string[];
   /** The source_references rows to write when it is accepted. */
-  sources: Array<{ source_object_type: "content_item" | "sme_question"; source_object_id: string; locator_value: string; checksum: string | null }>;
+  sources: Array<{ source_object_type: "content_item" | "sme_question" | "writer_word"; source_object_id: string; locator_value: string; checksum: string | null }>;
   claims: Array<{ claim_text: string; source_ids: string[]; support_class: string }>;
   unsupported_inferences: string[];
   /** Proposed in an Ask conversation that had read text from outside TSI, so the review says so. */
@@ -2526,7 +2554,7 @@ export const exhibit_versions = sqliteTable(
     added_by: text().notNull(),
     added_at: now().notNull(),
   },
-  (t) => [index("exhibit_versions_exhibit_idx").on(t.exhibit_id, t.n)],
+  (t) => [uniqueIndex("exhibit_versions_exhibit_idx").on(t.exhibit_id, t.n)],
 );
 
 /** D-222. An exhibit tied to a requirement it answers. Untying keeps the row, with who untied it and when. */
@@ -2706,4 +2734,24 @@ export const held_matches = sqliteTable(
     put_at: integer().notNull(),
   },
   (t) => [primaryKey({ columns: [t.name, t.key] }), index("held_matches_put_idx").on(t.name, t.put_at)],
+);
+
+/** D-591. A writer's own words for one question, cited as a source outside the library (retrieve/writer-words.ts). */
+export const writer_words = sqliteTable(
+  "writer_words",
+  {
+    writer_word_id: uuid().primaryKey(),
+    rfp_id: text()
+      .notNull()
+      .references(() => rfp_opportunities.rfp_id),
+    requirement_id: text().notNull(),
+    actor_id: text().notNull(),
+    words: text().notNull(),
+    via: text({ enum: ["ask", "page"] }).notNull(),
+    proposed_change_id: text(),
+    created_at: now().notNull(),
+    taken_back_at: text(),
+    taken_back_by: text(),
+  },
+  (t) => [index("writer_words_question_idx").on(t.rfp_id, t.requirement_id)],
 );

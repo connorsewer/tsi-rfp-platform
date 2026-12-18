@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import type { Principal } from "@/lib/actions/principal";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
@@ -13,8 +12,8 @@ const offBeforePursue = () => {
 };
 
 /**
- * D-506b: first drafts start on their own once drafting is allowed. Every empty question gets a draft
- * or a best guess, nothing asks an expert, and a person can take the run back. The drafter and the
+ * D-506b, D-595: first drafts start on their own once drafting is allowed. Every empty question but an expert's
+ * subject gets a draft, nothing asks an expert, and a person can take the run back. The drafter and the
  * best guess are stubbed; the run, its plan and the take back are real.
  */
 
@@ -52,16 +51,22 @@ vi.mock("./best-guess", async (original) => {
   };
 });
 
+// Take back itself is covered in take-back.test.ts; here only that first drafts read it.
+const TAKEN = new Set<string>();
+vi.mock("./take-back", async (original) => {
+  const real = await original<typeof import("./take-back")>();
+  return { ...real, firstDraftsTakenBack: vi.fn((db: Db, rfp_id: string) => TAKEN.has(rfp_id) || real.firstDraftsTakenBack(db, rfp_id)) };
+});
+
 const DRAFTED: string[] = [];
 const GUESSED: string[] = [];
 const DECLINE = new Set<string>();
 
 const { startFirstDrafts } = await import("./autopilot");
-const { takeBackRun } = await import("./take-back");
-const { guessesWaiting } = await import("./guess-hold");
+// Loaded here, outside any test's time limit: first drafts load it on their first start.
+await import("./take-back");
 const { draftingRefusal, PRE_DECISION_DRAFTING_TASK } = await import("./draft");
 
-const NIKKI: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "button", correlation_id: "press-1" };
 const idle = { generate: async () => { throw new Error("offline"); }, judge: async () => { throw new Error("offline"); } } as unknown as AiGateway;
 
 function seed(levels: Array<"approved" | "partial" | "none">, categories: string[] = []) {
@@ -89,45 +94,59 @@ describe("first drafts while reading (D-506b)", () => {
     DRAFTED.length = 0;
     GUESSED.length = 0;
     DECLINE.clear();
+    TAKEN.clear();
     delete process.env.AUTOPILOT;
   });
 
-  it("waits for the library read, then drafts what it covers and guesses the gaps, asking no expert", async () => {
+  it("D-595: drafts the gaps too, writes no best guess, and leaves an expert's subject waiting", async () => {
+    const { db, rfp, qs, read } = seed(["approved", "none", "none"], ["security", "security", "pricing"]);
+    read();
+    expect(await startFirstDrafts(db, idle, rfp.rfp_id, "reading")).toMatchObject({ started: true, fits: 2 });
+    const job = await finished(db);
+    expect(job.status).toBe("succeeded");
+    expect(DRAFTED.sort()).toEqual([qs[0], qs[1]].map((q) => q.requirement_id).sort());
+    expect(GUESSED).toEqual([]);
+    expect(db.select().from(S.proposed_changes).all()).toHaveLength(0);
+    expect(db.select().from(S.response_items).all().map((r) => r.requirement_id)).not.toContain(qs[2].requirement_id);
+  });
+
+  it("waits for the library read, then drafts every question but an expert's subject, asking no expert", async () => {
     const { db, rfp, qs, read } = seed(["approved", "partial", "none", "none"], ["security", "security", "security", "pricing"]);
     expect(await startFirstDrafts(db, idle, rfp.rfp_id, "pursue")).toEqual({ started: false, reason: "The library read has not finished yet." });
     read();
     const start = await startFirstDrafts(db, idle, rfp.rfp_id, "reading");
-    expect(start).toMatchObject({ started: true, fits: 3, guesses: 1 });
+    expect(start).toMatchObject({ started: true, fits: 3 });
     // A second start while the run is live does nothing.
     expect(await startFirstDrafts(db, idle, rfp.rfp_id, "pursue")).toMatchObject({ started: false });
     const job = await finished(db);
     expect(job.status).toBe("succeeded");
-    expect(DRAFTED.sort()).toEqual([qs[0], qs[1]].map((q) => q.requirement_id).sort());
+    expect(DRAFTED.sort()).toEqual([qs[0], qs[1], qs[2]].map((q) => q.requirement_id).sort());
     // Pricing stays with an expert, and is counted as a gap.
-    expect(GUESSED).toEqual([qs[2].requirement_id]);
-    expect(job.payload).toMatchObject({ gaps: 2 });
+    expect(GUESSED).toEqual([]);
+    expect(job.payload).toMatchObject({ gaps: 1 });
     expect(db.select().from(S.sme_questions).all()).toHaveLength(0);
-    expect(guessesWaiting(db, rfp.rfp_id)).toBe(1);
   });
 
-  it("follows a declined draft with a best guess", async () => {
+  it("D-595: a declined draft is not followed by a best guess", async () => {
     const { db, rfp, qs, read } = seed(["partial"]);
     read();
     DECLINE.add(qs[0].requirement_id);
     await startFirstDrafts(db, idle, rfp.rfp_id, "reading");
     await finished(db);
     expect(DRAFTED).toEqual([qs[0].requirement_id]);
-    expect(GUESSED).toEqual([qs[0].requirement_id]);
+    expect(GUESSED).toEqual([]);
   });
 
   it("starts again for the questions still empty, and leaves alone those with an answer or a waiting guess", async () => {
     const { db, rfp, qs, read } = seed(["approved", "none", "approved"]);
     read();
     db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: qs[0].requirement_id, response_text: "Mine.", status: "drafted" }).run();
+    // A best guess from before D-595 still holds its question.
+    db.insert(S.proposed_changes).values({ rfp_id: rfp.rfp_id, source: "best_guess", batch_id: "older", target_type: "response_item", target_id: qs[1].requirement_id, base_version: 0, base_text: "", current_version: 0, proposed_text: "[To confirm: x]", decision: "pending", created_by: "signet.first_drafts" }).run();
     await startFirstDrafts(db, idle, rfp.rfp_id, "reading");
     await finished(db);
     expect(DRAFTED).toEqual([qs[2].requirement_id]);
-    expect(GUESSED).toEqual([qs[1].requirement_id]);
+    expect(GUESSED).toEqual([]);
     expect(await startFirstDrafts(db, idle, rfp.rfp_id, "reading")).toMatchObject({ started: false });
   });
 
@@ -136,10 +155,9 @@ describe("first drafts while reading (D-506b)", () => {
     read();
     await startFirstDrafts(db, idle, rfp.rfp_id, "reading");
     await finished(db);
-    expect(guessesWaiting(db, rfp.rfp_id)).toBe(2);
-    const back = takeBackRun(db, NIKKI, { rfp_id: rfp.rfp_id });
-    expect(back).toMatchObject({ ok: true });
-    expect(guessesWaiting(db, rfp.rfp_id)).toBe(0);
+    expect(db.select().from(S.response_items).all()).toHaveLength(2);
+    TAKEN.add(rfp.rfp_id);
+    db.delete(S.response_items).run();
     const again = await startFirstDrafts(db, idle, rfp.rfp_id, "reading");
     expect(again.started).toBe(false);
   });

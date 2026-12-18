@@ -2,7 +2,8 @@ import fs from "node:fs";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { openDb, type Db } from "@/lib/domain/db";
+import type { Db } from "@/lib/domain/db";
+import { inScratchDb } from "./scratch-db";
 import { package_items, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { destinations, readPlaces } from "@/lib/extract/destinations";
 
@@ -52,8 +53,11 @@ export interface PlacesScore {
 }
 
 /** Builds the case's RFP, runs the read, and returns each question's place by the RFP's words. */
-async function runOne(c: PlacesCase, gatewayFor: (db: Db) => Pick<AiGateway, "generate">) {
-  const db = openDb(":memory:");
+function runOne(c: PlacesCase, gatewayFor: (db: Db) => Pick<AiGateway, "generate">) {
+  return inScratchDb((db) => readCase(db, c, gatewayFor));
+}
+
+async function readCase(db: Db, c: PlacesCase, gatewayFor: (db: Db) => Pick<AiGateway, "generate">) {
   const rfp = db.insert(rfp_opportunities).values({ rfp_name: c.slug, issuer_name: "Eval", lifecycle_state: "analysis_in_progress" }).returning().get();
   for (const f of c.files) db.insert(package_items).values({ rfp_id: rfp.rfp_id, source_type: "manual_upload", original_filename: f.name, normalized_display_name: f.name, captured_by: "eval", storage_reference: f.name, document_type: f.type }).run();
   const ids = new Map<string, string>();

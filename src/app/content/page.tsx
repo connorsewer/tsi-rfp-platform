@@ -9,6 +9,7 @@ import { people } from "@/lib/domain/schema";
 import { knownBuyers } from "@/lib/library/sent-bids";
 import { parseLibraryParams } from "@/lib/library/facets";
 import { libraryHealth, loadLibraryRows } from "@/lib/library/load";
+import { bidNames } from "@/lib/library/bid-facet";
 import { librarySearch } from "@/lib/library/search";
 import { libraryReviewProgress } from "@/lib/library/review-progress";
 import { PREF_COOKIES } from "@/lib/shell/prefs";
@@ -46,6 +47,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
       health={libraryHealth(db, now)}
       progress={libraryReviewProgress(db)}
       roster={roster}
+      bidNames={bidNames(db)}
       nowIso={now.toISOString()}
       initialLayout={layout}
       initialSearch={q ? librarySearch(db, q) : null}

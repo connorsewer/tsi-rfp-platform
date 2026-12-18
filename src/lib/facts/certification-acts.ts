@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { facts_registry } from "@/lib/domain/schema";
 import { addFact, changeFactValue, type FactActResult } from "./stewardship";
 import { rereadStandard } from "@/lib/library/fact-links";
-import { certificationProblem, certificationText, factForStandard, standardFor, type CertificationFields } from "./certification";
+import { certificationProblem, certificationText, factForStandard, NOT_IN_US_SET, standardFor, type CertificationFields } from "./certification";
 import { setCompanyValue, type CompanyValueResult } from "./company-value";
 import { companyName, type CertificationCompany } from "./resolve";
 
@@ -35,8 +35,8 @@ export function setCertification(
 /**
  * D-602. Set where one company that keeps its own set (TSI Canada) stands on one standard. It is that
  * company's value of the standard's one fact (`setCompanyValue`), so it has the same Undo and reads that
- * company's answers again. The standard's fact must exist first: it is TSI's (U.S.) row that names it, and
- * "Not held" is a position like any other.
+ * company's answers again. A standard with no fact yet gets one with no TSI U.S. position: nobody is made
+ * to invent one (Design MUST 1). Its registry words say so, and TSI's set does not have it.
  */
 export function setCompanyCertification(
   db: Db,
@@ -48,9 +48,16 @@ export function setCompanyCertification(
   const fields: CertificationFields = { status: input.status, version: standard.versioned ? input.version?.trim() || null : null, valid_through: input.valid_through || null };
   const refused = certificationProblem(fields);
   if (refused) return { ok: false, message: refused };
+  const value = { company: input.company, value_text: certificationText(standard, fields, input.note), where: input.where, certification: { standard: standard.key, ...fields } };
   const fact_id = factForStandard(db, standard.key);
-  if (!fact_id) return { ok: false, message: `Add ${standard.name} for TSI (U.S.) first, as Not held if TSI does not hold it. Then add it for ${companyName(input.company)}.` };
-  return setCompanyValue(db, principal, { fact_id, company: input.company, value_text: certificationText(standard, fields, input.note), where: input.where, certification: fields });
+  if (fact_id) return setCompanyValue(db, principal, { fact_id, ...value });
+  const added = addFact(db, { label: standard.name, value_text: NOT_IN_US_SET, where: input.where, owner_id: null, actor_id: principal.actor_id, confirm: false });
+  if (!added.ok || !added.fact_id) return { ok: false, message: added.message };
+  const set = setCompanyValue(db, principal, { fact_id: added.fact_id, ...value });
+  if (!set.ok) return set;
+  // M2: the answers that name it were flagged as not in the set; they are read against it now, model-free.
+  rereadStandard(db, standard.mention);
+  return { ...set, message: `Added ${standard.name} for ${companyName(input.company)}.`, fact_id: added.fact_id };
 }
 
 /**

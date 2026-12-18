@@ -1,0 +1,63 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "ce36ee9551074a2de75bf9e6dc723a67d411a90bc7154602c89875201cebd5fc",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T01:14:16.340Z",
+  "cost_usd": 0.0190817,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will apply its information security policies, standards and specifications to SGI’s requirement for alignment with ISO 27002:2022 or a similar industry-recognized code of practice, and will provide them for SGI’s review.\n\nTSI bases its cybersecurity infrastructure on ISO 27001:2022 standards and manages, monitors, reviews and improves its security controls through automation. [073514df-e585-42ce-8397-425a0e40c578] TSI’s security measures include policies, procedures, standards, and technological, physical and administrative controls. [33912714-61d9-4051-b2b3-311ac912f63c] TSI documents its authentication, authorization and IT audit policy; approves client-data access through management and assigns it by role under the principle of least privilege. [9281c018-9216-40bc-92c6-03d41211f61d; 13e08fb6-0a8c-47a0-bc7b-338ffe3539ac] TSI will present these policies, standards, specifications and controls for SGI’s review against the requested code of practice.",
+      "claims": [
+        {
+          "claim_text": "TSI will apply its information security policies, standards and specifications to SGI’s requirement for alignment with ISO 27002:2022 or a similar industry-recognized code of practice, and will provide them for SGI’s review.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI bases its cybersecurity infrastructure on ISO 27001:2022 standards and manages, monitors, reviews and improves its security controls through automation.",
+          "source_ids": [
+            "073514df-e585-42ce-8397-425a0e40c578"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI’s security measures include policies, procedures, standards, and technological, physical and administrative controls.",
+          "source_ids": [
+            "33912714-61d9-4051-b2b3-311ac912f63c"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI documents its authentication, authorization and IT audit policy; approves client-data access through management and assigns it by role under the principle of least privilege.",
+          "source_ids": [
+            "9281c018-9216-40bc-92c6-03d41211f61d",
+            "13e08fb6-0a8c-47a0-bc7b-338ffe3539ac"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will present these policies, standards, specifications and controls for SGI’s review against the requested code of practice.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.72,
+        "requirement_coverage": 0.82,
+        "freshness": 0.5,
+        "promise_risk": 0.32,
+        "overall": 0.69
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Information security review of the policy and control alignment against ISO 27002:2022 or the proposed equivalent."
+      ],
+      "open_questions": [
+        "Confirm whether TSI’s current information security policies, standards and specifications have a documented alignment to ISO 27002:2022 or a similar industry-recognized code of practice."
+      ]
+    },
+    "failure": null
+  }
+}

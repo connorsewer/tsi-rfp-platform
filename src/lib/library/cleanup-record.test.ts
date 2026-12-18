@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
 import { content_items } from "@/lib/domain/schema";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";
-import { promoteContentItem } from "@/lib/domain/trust";
+import { moveTrustStatus, promoteContentItem } from "@/lib/domain/trust";
 import { ensureFts, reindexAll } from "@/lib/retrieve/fts";
 import { contentHash } from "@/lib/retrieve/import";
 import { refineLibrary, type RefineDeps } from "@/lib/retrieve/refine";
@@ -67,9 +67,10 @@ describe("an entry's cleanup record", () => {
     expect(lines(db, id)).toEqual([["Facts to check", "open"]]);
   });
 
-  it("names the review that settled an out-of-date read", () => {
+  it("names the review that settled an out-of-date read, never Signet's own move before it (D-613)", () => {
     const db = openDb(":memory:");
     const id = add(db, "Office count", "TSI has 20 offices as of 2019.", { enrichment: { out_of_date: true, at: "2026-10-01T00:00:00.000Z" } });
+    moveTrustStatus(db, { content_item_id: id, to: "stale", actor_id: "retrieve.importDocuments", actor_type: "system", note: "Past its valid-through date.", correlation_id: "t" });
     promoteContentItem(db, { content_item_id: id, to: "approved_trusted", actor_id: "neil.writer" });
     expect(lines(db, id)).toEqual([["Likely out of date", "Dates checked by Neil Writer"]]);
   });

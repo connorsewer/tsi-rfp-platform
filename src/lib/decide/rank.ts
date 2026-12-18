@@ -1,59 +1,34 @@
 /**
- * WO-decide item 2. Weighted re-rank of the judge's dimension scores.
- *
- * No model call, no database, no clock — the UI sliders call this on every
- * drag and the self-check calls it with two weight sets. The judge scored the
- * package once (plan §5d); changing what leadership cares about must not cost
- * another run.
- *
- * ponytail: the four thresholds below are starting values, not policy. They came
- * from reading decision_model.yaml's bands, nothing more. Nikki and the CRO set
- * the real lines; `src/config/policy.ts` carries the weights that reach them
- * first. Upgrade path: move these into policy.decision once a number is approved.
+ * WO-decide item 2. Pure re-rank of the judge's scores: changing the weights must not cost another run (plan §5d).
+ * The thresholds are starting values, not policy, until Nikki and the CRO set them.
  */
 
-/** 1–5 per dimension, as the judge scored them. A missing dimension is skipped. */
+/** 1–5; a missing dimension is skipped. */
 export type DimensionScores = Partial<Record<DimensionName, number>> & Record<string, number | undefined>;
 export type DimensionName = "eligibility" | "attractiveness" | "delivery_feasibility";
 export const DIMENSIONS: readonly DimensionName[] = ["eligibility", "attractiveness", "delivery_feasibility"] as const;
 
 export type Weights = Record<DimensionName, number>;
 
-/** Weighted mean at or above this: pursue. */
 export const PURSUE_MIN = 4;
-/** At or above this: pursue, with the conditions named. */
 export const CONDITIONAL_PURSUE_MIN = 3.25;
-/** At or above this: the package does not settle it; do the diligence. */
 const NEEDS_DILIGENCE_MIN = 2.5;
-/**
- * Eligibility at or below this caps the recommendation at `needs_diligence`.
- * BR-004: a gate never produces a no-bid on its own. A person reads the gate.
- */
+/** BR-004: a gate never produces a no-bid on its own; it caps the recommendation at `needs_diligence`. */
 export const ELIGIBILITY_FLOOR = 2;
 
 export type Recommendation = "pursue" | "conditional_pursue" | "needs_diligence" | "no_pursue";
 
 export interface WeightedRecommendation {
   recommendation: Recommendation;
-  /** Weighted mean on the 1–5 scale. Null when nothing could be weighed. */
   weighted_score: number | null;
-  /** Per dimension: the score, its weight, and its share of the mean. */
   contributions: Array<{ dimension: DimensionName; score: number; weight: number; share: number }>;
-  /** Dimensions with no score. Shown, never silently dropped. */
+  /** Shown, never silently dropped. */
   missing: DimensionName[];
-  /** One line a person can read out. */
   explanation: string;
-  /** True when the eligibility floor held the recommendation down. */
   capped_by_eligibility: boolean;
 }
 
-/**
- * Re-ranks a scored package under one set of weights.
- *
- * Weights are not normalized on input — a slider set of {2, 1, 1} means
- * eligibility counts double — but the mean divides by the weight total, so the
- * result stays on the 1–5 scale the judge used.
- */
+/** Weights are not normalized, but the mean divides by their total, so the result stays on the 1–5 scale. */
 export function weightedRecommendation(scores: DimensionScores, weights: Weights): WeightedRecommendation {
   const contributions: WeightedRecommendation["contributions"] = [];
   const missing: DimensionName[] = [];
@@ -101,8 +76,6 @@ export function weightedRecommendation(scores: DimensionScores, weights: Weights
           ? "needs_diligence"
           : "no_pursue";
 
-  // An eligibility problem is never resolved by arithmetic. It holds the
-  // recommendation at needs_diligence and it never pushes one down to no_pursue.
   const held = capped_by_eligibility && unweighted !== "no_pursue" && unweighted !== "needs_diligence";
   const recommendation: Recommendation = held ? "needs_diligence" : unweighted;
 

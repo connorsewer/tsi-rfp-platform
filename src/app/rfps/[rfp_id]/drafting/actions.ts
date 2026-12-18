@@ -28,6 +28,8 @@ export const stopDraftingRun = serverAction("draft_all_stop", (rfp_id: string) =
 export const takeBackFirstDrafts = serverAction("take_back_first_drafts", (rfp_id: string) => ({ rfp_id }));
 /** D-506b: brings back what Take back the first drafts withdrew, where the question has room for it. */
 export const putBackFirstDrafts = serverAction("put_back_first_drafts", (rfp_id: string) => ({ rfp_id }));
+export const redraftUntouchedAnswers = serverAction("redraft_untouched_answers", (rfp_id: string) => ({ rfp_id }));
+export const undoRedraft = serverAction("undo_redraft", (rfp_id: string) => ({ rfp_id }));
 
 /** D-025: matched questions start from what was sent to this client last time. No model call. */
 export const startFromLastTimeAction = serverAction("answer_reuse_last_time", (rfp_id: string) => ({ rfp_id }));
@@ -107,3 +109,6 @@ export const setFieldAction = serverAction("answer_field_set", (rfp_id: string, 
 export const takeFieldOffAction = serverAction("answer_field_off", (rfp_id: string, requirement_id: string, cell: string) => ({ rfp_id, requirement_id, cell }));
 
 export const putFieldBackAction = serverAction("answer_field_off_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+
+/** D-591: a writer's words in an answer's evidence panel: Take back, and Put back (each the other's Undo on the toast). */
+export const setWordStandingAction = serverAction("writer_word_set_standing", (rfp_id: string, word_id: string, taken_back: boolean) => ({ rfp_id, word_id, taken_back }));

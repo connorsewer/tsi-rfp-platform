@@ -26,6 +26,7 @@ import { contractTermFor } from "./contract-positions";
 import { lastTime, reusedFrom } from "./last-time";
 import { questionCover } from "./owners";
 import { chosenExperts, storedExperts } from "./experts";
+import { shownNow } from "@/lib/shell/team-features-on";
 import { isUntouchedAi } from "@/lib/draft/authorship";
 import { holdsByRow } from "@/lib/extract/list-gate";
 
@@ -121,7 +122,8 @@ export async function answersPage(db: Db, rfp_id: string, viewer: { personId: st
   // A review link's verdict belongs under the question too, so a send-back isn't only in Reviewer packets.
   const reviews = answerReviewsFor(db, r.requirement_id, now);
   const questionsDue = rfp.questions_deadline;
-  const canAskBuyer = !questionsDue || new Date(questionsDue).getTime() > now.getTime();
+  // D-636: a buyer question lives on Buyer Q&A, so it is not offered while that page is hidden (D-619).
+  const canAskBuyer = shownNow(`/rfps/${rfp_id}/qa`) !== null && (!questionsDue || new Date(questionsDue).getTime() > now.getTime());
   const term = contractTermFor(db, rfp_id, r.requirement_id);
   const labelOf = new Map(rows.map((row) => [row.requirement_id, row.label] as const));
   // D-127: an executive summary or cover letter is drafted from the rest of the bid.

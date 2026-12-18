@@ -63,10 +63,17 @@ export const FACET_TITLES: Record<FacetKey, string> = {
   owner: "Expert",
   type: "Type",
   origin: "Origin",
+  bid: "Bid",
 };
 
-/** `names` reads an owner's person id as their name. */
-export function facetLabel(key: FacetKey, value: string, names?: Record<string, string>): string {
+/** What a facet value's id stands for: a person's name (Expert), a bid's name (D-616). */
+export interface FacetNames {
+  people?: Record<string, string>;
+  bids?: Record<string, string>;
+}
+
+/** `names` reads an owner's person id as their name, and a bid's id as its name. */
+export function facetLabel(key: FacetKey, value: string, names?: FacetNames): string {
   switch (key) {
     case "list":
       return cleanupListLabel(value);
@@ -83,11 +90,13 @@ export function facetLabel(key: FacetKey, value: string, names?: Record<string, 
     case "topic":
       return topicLabel(value);
     case "owner":
-      return value === NONE ? "No expert" : (names?.[value] ?? value);
+      return value === NONE ? "No expert" : (names?.people?.[value] ?? value);
     case "type":
       return typeLabel(value);
     case "origin":
       return originLabel(value);
+    case "bid":
+      return names?.bids?.[value] ?? "A bid no longer listed";
   }
 }
 

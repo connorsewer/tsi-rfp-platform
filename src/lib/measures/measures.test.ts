@@ -3,7 +3,8 @@ import { openDb } from "@/lib/domain/db";
 import { recordEvent, recordEvents } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { clearFixturePeople } from "@/test/people";
-import { calibration, draftSurvival, finalSurvival, measureAll, measureRfp, personIds, questionOverlap, SAME_QUESTION_SHARE, survival, words } from "./measures";
+import { calibration, draftSurvival, finalSurvival, measureAll, measureRfp, personIds, survival } from "./measures";
+import { questionOverlap, SAME_QUESTION_SHARE, words } from "@/lib/text/question-pairs";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { eq } from "drizzle-orm";
 

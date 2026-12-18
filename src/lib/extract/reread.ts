@@ -21,6 +21,7 @@ import { heldRows, movedRows } from "./row-holds";
 import { startOutlineRead, writeOutlineRead } from "./outline-step";
 import { applyReadingRules } from "./reading-rules";
 import { rowsFromFile, rowsFromUnreadFiles } from "./sources";
+import { RowsLeaseLost, stillHoldsRows } from "@/lib/chain/rows-lease";
 
 /**
  * Read an RFP's requirements again with the current reader.
@@ -104,6 +105,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   let written: number;
   let seenAgain: Map<string, number>;
   let note: string;
+  let unread: ReadonlySet<string>;
   try {
     const read = await decomposeRequirements(db, gateway, rfp_id, correlation_id, { replacing, onProgress: opts.onProgress, ...(opts.file ? { package_item_ids: [opts.file] } : {}) });
     written = read.requirements_written;
@@ -111,7 +113,9 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     // One file's read that finds nothing where it found rows before has failed; its rows stay as they were.
     if (opts.file && replacing.size > 0 && written === 0 && seenAgain.size === 0) throw new Error(read.reason ?? "The read found no requirements in this file, so the rows from it stay as they were.");
     note = readNote(read);
+    unread = new Set(read.unread);
   } catch (err) {
+    if (err instanceof RowsLeaseLost) throw err;
     // Take back what this read wrote, so the old list stands whole.
     const had = new Set(before);
     const fresh = db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => r.id).filter((id) => !had.has(id));
@@ -121,8 +125,16 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     throw err;
   }
 
-  const gone = [...replacing];
-  const work = carryUntouched(db, rfp_id, correlation_id, { actor_id, correlation_id, via: opts.via ?? "task" }, old.filter((r) => replacing.has(r.requirement_id)), new Set(before));
+  stillHoldsRows(db);
+  // D-633: a row holding a passage this read left unread stays as it was: nothing new was read in its place.
+  const replaced = old.filter((r) => replacing.has(r.requirement_id) && !r.passage_ids.some((p) => unread.has(p)));
+  const gone = replaced.map((r) => r.requirement_id);
+  // A kept row's passages stay its own: a new row the read cut from part of them would say its words twice.
+  const keptPassages = new Set(old.filter((r) => replacing.has(r.requirement_id) && !gone.includes(r.requirement_id)).flatMap((r) => r.passage_ids));
+  const had = new Set(before);
+  const twice = keptPassages.size ? db.select({ id: requirements.requirement_id, passage_ids: requirements.passage_ids }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => !had.has(r.id) && r.passage_ids.some((p) => keptPassages.has(p))).map((r) => r.id) : [];
+  if (twice.length) db.delete(requirements).where(inArray(requirements.requirement_id, twice)).run();
+  const work = carryUntouched(db, rfp_id, correlation_id, { actor_id, correlation_id, via: opts.via ?? "task" }, replaced, new Set(before));
   if (gone.length) {
     // A suggested question for the buyer keeps its words; it just stops pointing at the old row.
     db.update(buyer_questions).set({ requirement_id: null }).where(inArray(buyer_questions.requirement_id, gone)).run();
@@ -144,8 +156,10 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   });
 
   await assessGates(db, gateway, rfp_id, correlation_id);
+  stillHoldsRows(db);
   // D-248: the rows are new, so read again where the RFP's instructions say their answers go. Never throws.
   await readPlaces(db, gateway, rfp_id, correlation_id, { type: isPersonActor(db, actor_id) ? "user" : "system", id: actor_id });
+  stillHoldsRows(db);
   // The new rows get the same reading rules a first read gives them (R1, R2a).
   applyReadingRules(db, { rfp_id, correlation_id });
   // Read again proposes only answers for rows nothing places yet (proposeFromRead). Never throws.

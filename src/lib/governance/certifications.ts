@@ -2,7 +2,7 @@ import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
 import type { GovernanceFlag } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import { positionOf, setFromList, VERSIONED, type CertificationSet, type StandardPosition } from "./certification-set";
-import { claimPattern, claimsHolding, standardOf, STANDARDS, type Standard } from "./standards";
+import { claimPattern, claimsHolding, mentionIsClaim, saysHeld, standardOf, STANDARDS, type Standard } from "./standards";
 
 /**
  * WO-governance item 2. D3: the certification claims TSI may not assert, and the
@@ -16,7 +16,8 @@ import { claimPattern, claimsHolding, standardOf, STANDARDS, type Standard } fro
  */
 export const DEFAULT_CERTIFICATIONS: CertificationSet = setFromList(demoOverlayRows().find((r) => r.fact_id === "demo-d3-certifications")!.value_text);
 
-const COMPLIANCE_APPROVER = policy.governance.blocked_certification_claims.approver;
+/** Who confirms a claim, as the policy names them when the check runs (AGENTS.md rule 9). */
+const approver = () => policy.governance.blocked_certification_claims.approver;
 
 /**
  * Certifications and authorizations that need Compliance to confirm they are current. Any one the
@@ -78,8 +79,12 @@ const JOIN = String.raw`(?:\s*,\s*(?:and\s+|or\s+)?|\s+and\s+|\s+or\s+)`;
 const SUPPORTED_BEFORE = new RegExp(String.raw`\bsupported\s+by\s+(?:the\s+|our\s+|its\s+)?(?:${ITEM}${JOIN}(?:the\s+)?){0,6}$`, "i");
 const CONTROLS_AFTER = new RegExp(String.raw`^(?::\d{4})?(?:[\s-]+aligned)?(?:${JOIN}${ITEM}){0,6}[\s-]+controls\b`, "i");
 const ALIGNED_AFTER = /^[\s-]+aligned\b/i;
-/** A word right before the mention that says TSI holds it: "certified to HITRUST", "holds ISO 27001", "accredited by". */
-const HOLDING_BEFORE = /\b(?:certified|certification|accredited|accreditation|validated|validation|compliant|holds?|held|achieved|attained|earned|awarded)\s+(?:(?:to|by|in|with|for|under|the|a|an|its|our)\s+)*$/i;
+/** Words right before a mention that say TSI holds it: "certified to HITRUST", "holds ISO 27001", "accredited by". */
+const HELD_WORDS = "certified|certification|accredited|accreditation|validated|validation|holds?|held|achieved|attained|earned|awarded";
+const holdingBefore = (words: string) => new RegExp(String.raw`\b(?:${words})\s+(?:(?:to|by|in|with|for|under|the|a|an|its|our)\s+)*$`, "i");
+const HOLDING_BEFORE = holdingBefore(`${HELD_WORDS}|compliant`);
+/** The same without "compliant", for a law: "compliant with HIPAA" claims no certificate (D-622). */
+const HELD_BEFORE = holdingBefore(HELD_WORDS);
 
 const alignedAbout = (sentence: string, at: number, length: number): boolean => {
   const before = sentence.slice(0, at);
@@ -88,8 +93,65 @@ const alignedAbout = (sentence: string, at: number, length: number): boolean => 
   return ALIGNED_BEFORE.test(before) || ALIGNED_AFTER.test(after) || (SUPPORTED_BEFORE.test(before) && CONTROLS_AFTER.test(after));
 };
 
-/** Sentences, so a mention is read with the words around it and no further. */
-const sentences = (text: string) => [...text.matchAll(/[^.!?\n]+(?:[.!?](?=\s|$)|$)?/g)].map((m) => ({ text: m[0], start: m.index }));
+/**
+ * D-607. The words as the checks read them, the same length as the text so every match points at the writer's own
+ * words: Markdown marks and dashes of every kind are read as spaces and hyphens, "ISO-IEC" as "ISO/IEC", and a Roman
+ * SOC number ("SOC II") as its digit. Without it "**HITRUST** certified" and "ISO-IEC 27001 certified" passed.
+ */
+export function claimWords(text: string): string {
+  return text
+    .replace(/[\u00a0\u2007\u202f]/g, " ")
+    .replace(/[\u2010-\u2015\u2212]/g, "-")
+    .replace(/[*_`]/g, " ")
+    .replace(/\bISO-IEC\b/gi, (m) => `${m.slice(0, 3)}/${m.slice(4)}`)
+    .replace(/\b(SOC[\s-]?)(III|II|I)\b/gi, (_m, soc: string, roman: string) => `${soc}${roman.length}`.padEnd(soc.length + roman.length, " "));
+}
+
+/** A word that says TSI holds something. "Compliant" is left out: "aligned to ISO 27001 and HIPAA compliant" is true. */
+const HOLDING_WORD = /\b(?:certified|certification|certifications|certificate|accredited|accreditation)\b/gi;
+
+/** Words that, just before a holding word, say TSI does not hold it: "not certified", "without certification". */
+const NOT_HELD = /\b(?:not|no|never|without|nor|lacks?|isn't|is\s*n't|doesn't|does\s*n't)\b/i;
+/**
+ * Words that say it is still to come: "working toward certification", "certification is in progress".
+ * Past forms ("has achieved certification", "obtained", "pursued") are not here: they say TSI holds it.
+ */
+const PENDING = /\b(?:toward|towards|pursue|pursuing|pursuit|seek|seeking|working|plans?|planned|planning|intends?|aims?|progress|pending|underway|future|obtain|obtaining|achieve|achieving)\b/i;
+/** Words that say it belongs to people or to another credential, not to TSI: "certified staff", "CISSP certifications". */
+const NOT_TSI = /\b(?:staff|analysts?|personnel|employees?|collectors?|agents?|members?|people|professionals?|auditors?|individuals?|engineers?|specialists?|managers?|technicians?|cissp|cisa|cism|cpa|pmp|ccsp|cipp|insurance)\b/i;
+
+/** "certified by its auditors": a person after "by" or "from" is who certified TSI, not who holds it, so it is left out. */
+const withoutCertifier = (after: string) => after.replace(/\b(?:by|from)\b.*$/i, "");
+
+/** The few words before and after a holding word, where "not", "toward" or "staff" changes what it says. */
+const around = (sentence: string, at: number, length: number) => ({
+  before: sentence.slice(0, at).split(/\s+/).filter(Boolean).slice(-4).join(" "),
+  after: sentence.slice(at + length).split(/\s+/).filter(Boolean).slice(0, 3).join(" "),
+});
+
+/**
+ * D-607. Does the sentence say TSI holds something no held standard owns? ("aligned to ISO 27001 and independently
+ * certified", "In alignment with ISO 27001, TSI is certified".) Then "aligned" excuses no mention in it.
+ * A holding word says so only when all of these are true:
+ * - no held standard owns it, a few words before ("PCI DSS 4.0 certification") or just after ("certified to PCI DSS");
+ * - it is not negated in the four words before ("not certified", "does not hold ISO 27001 certification");
+ * - it is not still to come ("working toward certification", "certification is in progress");
+ * - it is not about people or another credential ("certified staff", "analysts hold CISSP certifications").
+ */
+function claimsInSentence(sentence: string, held: CertificationSet): boolean {
+  const mentions = STANDARDS.filter((s) => positionOf(held, s.key)?.status === "held").map((s) => s.mention).join("|");
+  const heldBefore = mentions ? new RegExp(String.raw`\b(?:${mentions})\b(?:[\s,-]+[\w./:]+){0,4}[\s,-]+$`, "i") : null;
+  const heldAfter = mentions ? new RegExp(String.raw`^(?:[\s-]+(?:to|by|under|in|for|with|the|a|an))*[\s-]+(?:${mentions})\b`, "i") : null;
+  return [...sentence.matchAll(HOLDING_WORD)].some((w) => {
+    const at = w.index;
+    if (heldBefore?.test(sentence.slice(0, at)) || heldAfter?.test(sentence.slice(at + w[0].length))) return false;
+    const { before, after } = around(sentence, at, w[0].length);
+    return !NOT_HELD.test(before) && !PENDING.test(before) && !PENDING.test(after) && !NOT_TSI.test(before) && !NOT_TSI.test(withoutCertifier(after));
+  });
+}
+
+/** Sentences, so a mention is read with the words around it and no further. A point inside a number ("PCI DSS 4.0") ends none. */
+const sentences = (text: string) => [...text.matchAll(/(?:[^.!?\n]|[.!?](?![\s]|$))+(?:[.!?](?=\s|$))?/g)].map((m) => ({ text: m[0], start: m.index }));
 
 /** The standard a policy phrase is about ("HITRUST certified" is HITRUST). */
 const standardInPhrase = (phrase: string) => STANDARDS.find((s) => new RegExp(`\\b(?:${s.mention})\\b`, "i").test(phrase)) ?? null;
@@ -101,20 +163,23 @@ const withFact = (flag: GovernanceFlag, position: StandardPosition | undefined):
  * D-553. Every certification claim in `text`, read against TSI's position on each standard in Facts. Pure.
  * - A standard TSI does not hold, or is only aligned to: a claim of holding it is blocked. Saying TSI aligns with it,
  *   about that mention, is allowed and raises no flag (D-596: "aligned" is always allowed, HITRUST included,
- *   followed by the controls TSI holds). A bare mention with no "aligned" is still blocked.
+ *   followed by the controls TSI holds). A bare mention of a law (HIPAA, FISMA) is not a claim (D-622).
  * - A held standard claimed the wrong way ("HIPAA certified", "SOC 2 certification"): amber.
  * - A standard Facts says nothing about: amber, Compliance confirms it.
  * - A version other than the one held: amber (D-051).
  * "Blocked" is a flag a person reads, never a stop on the bid (D-545).
  */
-export function certificationCheck(text: string, held: CertificationSet): GovernanceFlag[] {
+export function certificationCheck(writer: string, held: CertificationSet): GovernanceFlag[] {
+  const text = claimWords(writer);
+  const said = (at: number, length: number) => writer.slice(at, at + length);
   const flags: GovernanceFlag[] = [];
   const taken: Array<[number, number]> = [];
   const overlaps = (at: number, length: number) => taken.some(([a, b]) => at < b && at + length > a);
-  const block = (claim: string, at: number, standard: Standard | null, position: StandardPosition | undefined) => {
-    if (overlaps(at, claim.length)) return;
-    taken.push([at, at + claim.length]);
-    flags.push(withFact({ kind: "d3_certification", verdict: "blocked", claim_text: claim, detail: `"${claim}" may not be asserted (D3, ${COMPLIANCE_APPROVER}). ${allowedPhrasing(standard)}` }, position));
+  const block = (read: string, at: number, standard: Standard | null, position: StandardPosition | undefined) => {
+    if (overlaps(at, read.length)) return;
+    taken.push([at, at + read.length]);
+    const claim = said(at, read.length);
+    flags.push(withFact({ kind: "d3_certification", verdict: "blocked", claim_text: claim, detail: `"${claim}" may not be asserted (D3, ${approver()}). ${allowedPhrasing(standard)}` }, position));
   };
   // An allowed "aligned" raises no flag. It is taken, so no later rule reads the same words as a claim.
   const aligned = (claim: string, at: number) => {
@@ -123,9 +188,11 @@ export function certificationCheck(text: string, held: CertificationSet): Govern
 
   const notHeld = STANDARDS.map((standard) => ({ standard, position: positionOf(held, standard.key) })).filter(({ position }) => position && position.status !== "held");
   for (const { text: sentence, start } of sentences(text)) {
+    const claimed = claimsInSentence(sentence, held);
     for (const { standard, position } of notHeld) {
       for (const hit of sentence.matchAll(claimPattern(standard))) {
-        if (!claimsHolding(standard, hit[0]) && alignedAbout(sentence, hit.index, hit[0].length)) aligned(hit[0], start + hit.index);
+        if (!claimed && !claimsHolding(standard, hit[0]) && alignedAbout(sentence, hit.index, hit[0].length)) aligned(hit[0], start + hit.index);
+        else if (!mentionIsClaim(standard) && !claimed && !saysHeld(standard, hit[0]) && !(standard.law ? HELD_BEFORE : HOLDING_BEFORE).test(sentence.slice(0, hit.index))) aligned(hit[0], start + hit.index);
         else block(hit[0], start + hit.index, standard, position);
       }
     }
@@ -141,34 +208,34 @@ export function certificationCheck(text: string, held: CertificationSet): Govern
   for (const { pattern, fix, unless, standard } of MISSTATEMENTS) {
     const position = positionOf(held, standard);
     for (const hit of text.matchAll(pattern)) {
-      const claim = hit[0];
-      if (unless?.(claim, position?.text ?? "")) continue;
-      if (overlaps(hit.index, claim.length)) continue;
-      taken.push([hit.index, hit.index + claim.length]);
-      flags.push(withFact({ kind: "d3_certification", verdict: "amber", claim_text: claim, detail: `certification claim needs Compliance confirmation: "${claim}". ${fix} ${COMPLIANCE_APPROVER} confirms it before this goes out.` }, position));
+      if (unless?.(hit[0], position?.text ?? "")) continue;
+      if (overlaps(hit.index, hit[0].length)) continue;
+      taken.push([hit.index, hit.index + hit[0].length]);
+      const claim = said(hit.index, hit[0].length);
+      flags.push(withFact({ kind: "d3_certification", verdict: "amber", claim_text: claim, detail: `certification claim needs Compliance confirmation: "${claim}". ${fix} ${approver()} confirms it before this goes out.` }, position));
     }
   }
 
   const seen = new Set(flags.map((f) => f.claim_text.toLowerCase()));
   for (const hit of text.matchAll(NAMED_STANDARDS)) {
-    const claim = hit[0];
+    const claim = said(hit.index, hit[0].length);
     const key = claim.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
     // Facts is the only list that counts: a standard with a position there is known.
-    const standard = standardOf(claim);
+    const standard = standardOf(hit[0]);
     if (standard && positionOf(held, standard.key)) continue;
     flags.push({
       kind: "d3_certification",
       verdict: "amber",
       claim_text: claim,
       detail: held.of
-        ? `certification claim needs Compliance confirmation: ${held.of} has no "${claim}" in Facts. Add it to ${held.of}'s certifications in Facts, or ${COMPLIANCE_APPROVER} confirms it before this goes out.`
-        : `certification claim needs Compliance confirmation: "${claim}" is not on the certifications list in Facts. ${COMPLIANCE_APPROVER} confirms it before this goes out.`,
+        ? `certification claim needs Compliance confirmation: ${held.of} has no "${claim}" in Facts. Add it to ${held.of}'s certifications in Facts, or ${approver()} confirms it before this goes out.`
+        : `certification claim needs Compliance confirmation: "${claim}" is not on the certifications list in Facts. ${approver()} confirms it before this goes out.`,
     });
   }
 
-  flags.push(...versionCheck(text, held));
+  flags.push(...versionCheck(writer, held));
   return flags;
 }
 

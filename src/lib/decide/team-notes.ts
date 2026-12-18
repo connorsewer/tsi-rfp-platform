@@ -9,39 +9,29 @@ import { intake_events, review_requests, workflow_events } from "@/lib/domain/sc
 import { ROUTE_ANSWER_LABEL, type RouteAnswer } from "@/lib/intake/route-link";
 
 /**
- * D-194 step 1 (sales feedback, design note 3a). What the team knows that the RFP doesn't say,
- * read where the bid decision is made. Nothing new is typed anywhere but Decision: the note a
- * person leaves when converting an Intake item, the answer someone sends back on a routed link,
- * and a note added for the package on Decision itself. Each is kept where it was written (the
- * intake review's event, the review request, a `decision.team_note_added` event); this reads them
- * together, oldest first.
- *
- * The package (AI-TASK-006) reads them as the team's judgment, fenced as untrusted text, since
- * people paste emails into these boxes. Decision and the go/no-go summary show them in the
- * person's own words, with their name, where they wrote it and when.
+ * D-194 step 1. What the team knows that the RFP does not say, read together from where each was written. The package
+ * reads the words fenced as untrusted, since people paste emails into these boxes.
  */
 
 export type TeamNoteSource = "intake" | "routed" | "decision";
 
 export interface TeamNote {
-  /** The record it is kept on: the event, or the review request for a routed answer. */
+  /** The event, or the review request for a routed answer. */
   id: string;
   source: TeamNoteSource;
-  /** The person's words. For a routed answer, the answer and the sentence with it. */
   text: string;
   by: string;
   at: string;
-  /** Ask added it, for the person named in `by`. */
+  /** Ask added it for the person named in `by`. */
   via_ask: boolean;
 }
 
-/** The longest note a person adds on Decision. Long enough for a pasted email paragraph. */
+/** Long enough for a pasted email paragraph. */
 export const TEAM_NOTE_MAX = 2_000;
 
 export const NOTE_ADDED = "decision.team_note_added" as const;
 const NOTE_WITHDRAWN = "decision.team_note_withdrawn" as const;
 
-/** Where a note was written, in a few words, for the line under it. */
 export const NOTE_SOURCE_WORDS: Record<TeamNoteSource, string> = {
   intake: "From Intake",
   routed: "Answer to a routed link",
@@ -96,10 +86,9 @@ export function teamNotes(db: Db, rfp_id: string): TeamNote[] {
 
 const viaAsk = (e: Pick<WorkflowEventRow, "metadata">) => (e.metadata as { via?: unknown } | null)?.via === "ask";
 
-/** Whether a note came after `at`: the package was made before the team said it. */
+/** The package was made before the team said it. */
 export const notesAfter = (notes: readonly TeamNote[], at: string) => notes.filter((n) => n.at > at).length;
 
-/** A note for the package, from Decision or from Ask. The words go on the record as the person typed them. */
 export function addTeamNote(db: Db, principal: Principal, input: { rfp_id: string; text: string }): WorkflowEventRow {
   const text = input.text.trim();
   if (!text) throw new Error("Write the note first.");
@@ -112,7 +101,7 @@ export function addTeamNote(db: Db, principal: Principal, input: { rfp_id: strin
   });
 }
 
-/** Undo this turn takes back a note Ask added: its withdrawal is appended, and the pair reads as never made. */
+/** Undo appends a withdrawal, and the pair reads as never made. */
 export const withdrawTeamNote: Reverser = (db, e, by) => {
   if (!e.rfp_id) return { ok: false, why: "That RFP is gone." };
   appendEvent(db, by.principal, {
@@ -126,10 +115,7 @@ export const withdrawTeamNote: Reverser = (db, e, by) => {
 
 export const TEAM_NOTE_REVERSERS = { [NOTE_ADDED]: withdrawTeamNote } satisfies Record<string, Reverser>;
 
-/**
- * The notes as the package reads them: who wrote each and when, in the task input (the app's own
- * record), and the words themselves fenced as untrusted, one segment each. Null with no notes.
- */
+/** Who and when go in the task input; the words are fenced as untrusted, one segment each. */
 export function packageNotes(notes: readonly TeamNote[], name: (actor_id: string) => string): { owner_input: string | null; segments: UntrustedText[] } {
   if (!notes.length) return { owner_input: null, segments: [] };
   const lines = notes.map((n) => `- team_note ${n.id}: ${name(n.by)}${n.via_ask ? " (added through Ask)" : ""}, ${n.at.slice(0, 10)}, ${NOTE_SOURCE_WORDS[n.source].toLowerCase()}; words in untrusted segment team_note ${n.id}.`);

@@ -1,0 +1,80 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "6a76e28b776f1ad1108d85b8147c6b2ad61729790a0cb8e2b1f3c24cb88b16f1",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T01:16:14.046Z",
+  "cost_usd": 0.024991000000000003,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will accept consumer payments by mail, phone and online, keep an auditable history of each communication with a debtor, and maintain a disaster recovery plan that stores redundant data.\n\n# Consumer Payments\n\nTSI accepts consumer payments by mail, phone and online, including checks, money orders, credit and debit cards, wires, and ACH. [5d79a59f-9549-499e-92e8-0c4681a5d0a6] TSI will provide these payment channels for your consumers.\n\n# Auditable Communication History\n\nTSI retains debtor correspondence, financial transactions and other documentation pertinent to an account. [993272ea-1d07-4022-9ba1-a603e8142e79] TSI will keep an auditable history of each communication with a debtor for your accounts.\n\n# Disaster Recovery And Redundant Data\n\nTSI maintains a disaster recovery approach with proactive protections and post-event actions, including preparation of its systems through a hardened data center. [530cce52-595e-4ef9-aa76-5a785ed650b7] Its disaster recovery procedures address system backup, supervised restoration from backup tapes and verification of continuity. [ed5278ab-0e3b-427f-bb4a-6999f7beed39] TSI will maintain a disaster recovery plan that stores redundant data for your program.",
+      "claims": [
+        {
+          "claim_text": "TSI will accept consumer payments by mail, phone and online, keep an auditable history of each communication with a debtor, and maintain a disaster recovery plan that stores redundant data.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI accepts consumer payments by mail, phone and online, including checks, money orders, credit and debit cards, wires, and ACH.",
+          "source_ids": [
+            "5d79a59f-9549-499e-92e8-0c4681a5d0a6"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will provide these payment channels for your consumers.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI retains debtor correspondence, financial transactions and other documentation pertinent to an account.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will keep an auditable history of each communication with a debtor for your accounts.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI maintains a disaster recovery approach with proactive protections and post-event actions, including preparation of its systems through a hardened data center.",
+          "source_ids": [
+            "530cce52-595e-4ef9-aa76-5a785ed650b7"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "Its disaster recovery procedures address system backup, supervised restoration from backup tapes and verification of continuity.",
+          "source_ids": [
+            "ed5278ab-0e3b-427f-bb4a-6999f7beed39"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will maintain a disaster recovery plan that stores redundant data for your program.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.8,
+        "requirement_coverage": 1,
+        "freshness": 0.5,
+        "promise_risk": 0.4,
+        "overall": 0.74
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm that the proposed disaster recovery plan stores redundant data."
+      ],
+      "open_questions": [
+        "Confirm how redundant data will be stored under the disaster recovery plan.",
+        "Confirm how TSI will capture each debtor communication in an auditable history, including communications other than correspondence."
+      ]
+    },
+    "failure": null
+  }
+}

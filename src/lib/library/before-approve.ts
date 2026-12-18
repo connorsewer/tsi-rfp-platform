@@ -23,7 +23,7 @@ export interface BeforeApprove {
   numbers: "read" | "older_text" | "never";
   /** One plain line per cleanup read that argues against approving as is. */
   notes: string[];
-  /** A blocked claim or a contradicted figure: approving needs a note saying why. */
+  /** A blocked claim or a contradicted figure: approving asks for a note saying why, never requires one (D-632). */
   blocking: boolean;
 }
 

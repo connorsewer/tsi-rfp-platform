@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import os from "node:os";
+import { Document, Packer, Paragraph, Table, TableCell, TableRow } from "docx";
 import { makeDocxFixture } from "../__fixtures__/make";
 import { extractDocxText, listHtmlToText } from "./docx";
 
@@ -34,6 +36,43 @@ describe("extractDocxText", () => {
     const tableOrdinal = tables[0].ordinal;
     const closing = paragraphs.find((p) => p.text.includes("closing paragraph"))!;
     expect(closing.ordinal).toBeGreaterThan(tableOrdinal);
+  });
+});
+
+describe("a table's cells for the library (D-638)", () => {
+  it("keeps merged cells in their columns, across and down, and the reader's text as before", async () => {
+    const cell = (text: string, span: { rowSpan?: number; columnSpan?: number } = {}) => new TableCell({ children: [new Paragraph(text)], ...span });
+    const doc = new Document({
+      sections: [
+        {
+          children: [
+            new Table({
+              rows: [
+                new TableRow({ children: [cell("Area"), cell("Item"), cell("Value")] }),
+                new TableRow({ children: [cell("Merged", { rowSpan: 2 }), cell("A"), cell("1")] }),
+                new TableRow({ children: [cell("B"), cell("2")] }),
+                new TableRow({ children: [cell("Wide", { columnSpan: 2 }), cell("3")] }),
+              ],
+            }),
+          ],
+        },
+      ],
+    });
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "merged-")), "merged.docx");
+    fs.writeFileSync(file, await Packer.toBuffer(doc));
+    const [withCells] = (await extractDocxText(file, { cells: true })).chunks;
+    expect(withCells.table).toEqual({
+      header: true,
+      rows: [
+        ["Area", "Item", "Value"],
+        ["Merged", "A", "1"],
+        ["", "B", "2"],
+        ["Wide", "", "3"],
+      ],
+    });
+    const [plain] = (await extractDocxText(file)).chunks;
+    expect(plain).not.toHaveProperty("table");
+    expect(plain.text).toBe(withCells.text);
   });
 });
 
