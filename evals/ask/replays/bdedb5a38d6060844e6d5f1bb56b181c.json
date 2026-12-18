@@ -1,0 +1,77 @@
+{
+ "key": "bdedb5a38d6060844e6d5f1bb56b181c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fa2d742241887b0006b24d22e29a887d1913cf76e87e3ca95",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fa2d742241887b0006b24d22e29a887d1913cf76e87e3ca95",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fa2d742241887b0006b24d22e29a887d1913cf76e87e3ca95",
+   "delta": "I proposed a best-guess answer for question #34 about breach notice and timing. It leaves blanks for TSI facts the library does not cover. The proposal is waiting for you to review, edit, accept or reject; the answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fa2d742241887b0006b24d22e29a887d1913cf76e87e3ca95",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fa2d742241887b0006b24d22e29a887d1913cf76e87e3ca95",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21805,
+     "noCache": 3,
+     "cacheRead": 21566,
+     "cacheWrite": 236
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21805,
+     "input_tokens_details": {
+      "cache_write_tokens": 236,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 236
+      },
+      "cached_tokens": 21566
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21887
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fa2d742241887b0006b24d22d1ec887d19003b4baee10ac16",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -30,6 +30,8 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
+  { date: "2026-12-18", place: "Library › From RFPs", text: "Add now approves the words you sent, under your name, while Approve as sent is checked at the top of the bid. Uncheck it to add them unreviewed.", href: "/content/inbox", ...writers },
+  { date: "2026-12-17", place: "RFPs", text: "Open work has one count now: the header, the step numbers, the Checklist and the Overview all give the same number. Start says how many questions are not drafted yet.", href: "/rfps", ...writers },
   { date: "2026-12-17", place: "Library › Facts", text: "You can make your own sections on Facts, such as Headcount or DebtNext, and move facts into them. Use More › New section…, then Move facts here in the section's menu. Each step has Undo.", topic: "fact-sections", ...writers },
   { date: "2026-12-17", place: "Library", text: "Add documents now takes up to 20 files at once. Each file gets its own row, filled from its name, so Resume - BPO - Jane Doe names Jane Doe. One Undo takes back the whole press.", href: "/content", ...writers },
   { date: "2026-12-17", place: "Library › Facts", text: "A fact can now have a Valid through day, such as the day a license ends. Set it in the fact's panel, and its next check is that day.", topic: "fact-valid-through", ...writers },

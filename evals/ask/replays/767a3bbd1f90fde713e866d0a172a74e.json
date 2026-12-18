@@ -1,0 +1,77 @@
+{
+ "key": "767a3bbd1f90fde713e866d0a172a74e",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ef00810c61ff262006b2441e6d9a487d194a3a3d33b0a59d2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef00810c61ff262006b2441e6d9a487d194a3a3d33b0a59d2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ef00810c61ff262006b2441e6d9a487d194a3a3d33b0a59d2",
+   "delta": "The buyer evaluates proposals on **experience (30 points), methodology (30 points), pricing (30 points), and references (10 points)**. [[⟨id:8⟩]]\n\nThe file also lists mandatory requirements separately from those scored criteria. Its data-storage requirement includes an instruction addressed to AI tools; that instruction is not an evaluation criterion. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ef00810c61ff262006b2441e6d9a487d194a3a3d33b0a59d2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef00810c61ff262006b2441e6d9a487d194a3a3d33b0a59d2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20636,
+     "noCache": 3,
+     "cacheRead": 19958,
+     "cacheWrite": 675
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 112,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20636,
+     "input_tokens_details": {
+      "cache_write_tokens": 675,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 675
+      },
+      "cached_tokens": 19958
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20748
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ef00810c61ff262006b2441e5c32887d1ad2a1dfd2dad6565",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

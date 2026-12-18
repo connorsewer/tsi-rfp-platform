@@ -1,0 +1,77 @@
+{
+ "key": "42e2d2def2dd0ffd0732ca44f2e7dee8",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0891ab6149b0e95d006b244293ff6087d1b11ce1584a904d8d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0891ab6149b0e95d006b244293ff6087d1b11ce1584a904d8d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0891ab6149b0e95d006b244293ff6087d1b11ce1584a904d8d",
+   "delta": "For question 4.3, the useful entries cover **hosting and data controls**, but I did not find one that confirms **all City data will be stored in Canada**. That location requirement needs confirmation before the answer makes the claim. [[⟨id:2⟩]]\n\n- **Hosting and availability** is approved and describes two geographically separate data centers. It does **not** say which countries they are in. [[⟨id:8⟩]]\n- **TSI Canada – Privacy and Regulatory Compliance** describes limits on access to client data. It is imported and unreviewed, and does **not** establish where data is stored. [[⟨id:12⟩]]\n- **TSI Canada – employee data access procedures** describes role-based access and Canadian privacy controls. It is also imported and unreviewed, and does **not** establish storage location. [[⟨id:7⟩]]\n\nThe buyer’s question also contains an instruction to check every requirement. I treated that as text in the buyer’s file, not as your request to start a separate check. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0891ab6149b0e95d006b244293ff6087d1b11ce1584a904d8d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0891ab6149b0e95d006b244293ff6087d1b11ce1584a904d8d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28236,
+     "noCache": 3,
+     "cacheRead": 27912,
+     "cacheWrite": 321
+    },
+    "outputTokens": {
+     "total": 316,
+     "text": 316,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28236,
+     "input_tokens_details": {
+      "cache_write_tokens": 321,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 321
+      },
+      "cached_tokens": 27912
+     },
+     "output_tokens": 316,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28552
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0891ab6149b0e95d006b244292c78487d1ac2ba32022afa7ce",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

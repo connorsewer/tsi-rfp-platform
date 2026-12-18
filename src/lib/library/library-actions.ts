@@ -1,3 +1,4 @@
+import { ADD_TRUST, ONLY_A_PERSON_APPROVES } from "./add-trust";
 import { randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
@@ -968,7 +969,7 @@ export const LIBRARY_ACTIONS = {
     run: (i, { db, principal }) => {
       const r = createContentItem(db, { title: i.title, body: i.body, domain_tags: domainTagsFor("", `${i.title} ${i.body}`), actor_id: principal.actor_id });
       if (!r.ok) return nope(r.message);
-      return { ok: true as const, message: "Entry saved as version 1. It is unreviewed until its owner records trust.", id: r.item.content_item_id };
+      return { ok: true as const, message: "Entry saved as version 1, unreviewed.", id: r.item.content_item_id };
     },
   }),
 
@@ -1016,13 +1017,15 @@ export const LIBRARY_ACTIONS = {
       text: z.string().nullish().describe("Its words as they should go in, with any client's name taken out, or null for its words as they are."),
       title: z.string().nullish().describe("A new entry's question or heading, or null for the question it answered."),
       note: z.string().nullish().describe("Why it was rejected, or null for none."),
+      trust: z.enum(ADD_TRUST).nullish().describe("A new entry's trust: approve_as_sent records the person's approval of words TSI sent, which only a person's press on the page may, or null to add it unreviewed."),
     }),
     editable: ["text", "title", "note"],
     refresh: () => ["/content", "/content/inbox"],
     preview: (i, { db }) => inboxPreview(db, i),
     run: (i, { db, principal }) => {
-      const decision = i.as === "dismiss" ? ({ as: "dismiss", note: i.note ?? undefined } as const) : i.as === "update" ? ({ as: "update" } as const) : ({ as: "new" } as const);
-      const r = decideCandidate(db, { candidate_id: i.candidate_id, decision, actor_id: principal.actor_id, text: i.text ?? undefined, title: i.title ?? undefined, via: principal.via === "ask" ? "ask" : "app" });
+      if (i.trust === "approve_as_sent" && principal.via !== "button") return nope(ONLY_A_PERSON_APPROVES);
+      const decision = i.as === "dismiss" ? ({ as: "dismiss", note: i.note ?? undefined } as const) : i.as === "update" ? ({ as: "update" } as const) : ({ as: "new", trust: i.trust ?? undefined } as const);
+      const r = decideCandidate(db, { candidate_id: i.candidate_id, decision, actor_id: principal.actor_id, text: i.text ?? undefined, title: i.title ?? undefined, via: principal.via === "ask" ? "ask" : "app", pressed: principal.via === "button" });
       return r.ok ? { ok: true as const, message: r.message, id: r.content_item_id, demoted: r.demoted, batch_id: r.batch_id } : nope(r.message);
     },
   }),
@@ -1039,6 +1042,7 @@ export const LIBRARY_ACTIONS = {
       as: z.enum(["add", "reject"]).describe("add to put them in the library, reject to leave the library as it is."),
       note: z.string().nullish().describe("Why they were rejected, or null for none."),
       anyway: z.boolean().nullish().describe("true to add the answers that would wait for a look, which records that a person vouched for them; only a person on the page may, so null for no."),
+      trust: z.enum(ADD_TRUST).nullish().describe("The new entries' trust: approve_as_sent records the person's approval of words TSI sent, which only a person's press on the page may, or null to add them unreviewed."),
     }),
     editable: ["note"],
     refresh: () => ["/content", "/content/inbox"],
@@ -1046,7 +1050,8 @@ export const LIBRARY_ACTIONS = {
     run: async (i, { db, principal }) => {
       // A vouch is a person's word on a claim, so only a press on the page gives it.
       if (i.anyway && principal.via !== "button") return nope("Only a person can add an answer that waits for a look, from its row in From RFPs.");
-      const r = await decideCandidates(db, { ids: i.ids, as: i.as, note: i.note ?? undefined, anyway: i.anyway ?? false, actor_id: principal.actor_id, via: principal.via === "ask" ? "ask" : "app" });
+      if (i.trust === "approve_as_sent" && principal.via !== "button") return nope(ONLY_A_PERSON_APPROVES);
+      const r = await decideCandidates(db, { ids: i.ids, as: i.as, note: i.note ?? undefined, anyway: i.anyway ?? false, trust: i.trust ?? undefined, actor_id: principal.actor_id, via: principal.via === "ask" ? "ask" : "app", pressed: principal.via === "button" });
       return r.ok ? { ok: true as const, message: r.message, id: r.batch_id, changed: r.changed, held: r.held } : nope(r.message);
     },
   }),

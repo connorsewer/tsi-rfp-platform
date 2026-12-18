@@ -136,10 +136,11 @@ export function answerLine(t: Record<AnswerMark, number>): string | null {
     t.proposed_change > 0 && `${t.proposed_change} ${has(t.proposed_change)} a change waiting`,
     t.question_changed > 0 && `${t.question_changed} ${has(t.question_changed)} a changed question`,
   ].filter((p): p is string => !!p);
-  if (!answered) return all === 1 ? "The one question has no answer yet." : `None of the ${all} questions has an answer yet.`;
-  const head = `${answered} of ${count(all, "question")} ${has(answered)} an answer.`;
+  if (!answered) return all === 1 ? "The one question is not drafted yet." : `None of the ${all} questions is drafted yet.`;
+  const left = all - answered;
+  const head = left ? `${count(left, "question")} ${is(left)} not drafted yet.` : "Every question is drafted.";
   if (!parts.length) return head;
-  return `${head} ${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]}.`;
+  return `${head} ${left ? "Of those drafted, " : ""}${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]}.`;
 }
 
 export function startPage(db: Db, frame: RfpFrame, now: Date = new Date()): StartPage {
