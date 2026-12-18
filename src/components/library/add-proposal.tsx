@@ -32,10 +32,9 @@ type AddProposal = (fd: FormData) => Promise<AddProposalResult>;
  * buyer and the day it went. Signet splits it into answers and matches each to the library; what it found shows here,
  * and the new and reworded answers wait in From RFPs for a person to decide.
  *
- * D-380: "TSI approved this proposal before it was sent", shown only to a super admin (`approver`) and
- * never preselected, makes the press the person's approval of the new answers, the newer wordings and
- * the undecided entries it repeats, under their name; the checks still hold what they flag, and the
- * result names those entries. It offers one Undo for every approval it made.
+ * D-380, D-643: "Approve as sent", shown to a writer (`approver`) and checked unless they uncheck it, makes the press
+ * the person's approval of the new answers, the newer wordings and the undecided entries it repeats, under their name;
+ * the checks still hold what they flag, and the result names those entries. It offers one Undo for every approval it made.
  *
  * D-626: a file added before is read again, never refused. Choosing it says when it was added and the button reads
  * "Read again"; the result names what changed, with one Undo for the read.
@@ -75,7 +74,7 @@ export function AddProposal({
   const [readAgain, setReadAgain] = useState<string | null>(null);
   const [buyer, setBuyer] = useState(initial?.buyer ?? "");
   const [sentOn, setSentOn] = useState(initial?.sent_on ?? "");
-  const [approved, setApproved] = useState(false);
+  const [approved, setApproved] = useState(approver !== null);
   const [found, setFound] = useState<string | null>(null);
   const [bidKey, setBidKey] = useState<string | null>(null);
   const [lines, setLines] = useState<string[]>([]);
@@ -95,7 +94,7 @@ export function AddProposal({
     setReadAgain(null);
     setBuyer(initial?.buyer ?? "");
     setSentOn(initial?.sent_on ?? "");
-    setApproved(false);
+    setApproved(approver !== null);
     setFound(null);
     setBidKey(null);
     setLines([]);
@@ -274,10 +273,13 @@ export function AddProposal({
               </datalist>
             )}
             {approver !== null && !again && !rfp && (
-              <label htmlFor={ids.approved} className="flex min-h-11 items-center gap-2.5 text-table">
-                <Checkbox id={ids.approved} checked={approved} onCheckedChange={(v) => setApproved(v === true)} />
-                TSI approved this proposal before it was sent
-              </label>
+              <div className="flex flex-col gap-0.5">
+                <label htmlFor={ids.approved} className="flex min-h-11 items-center gap-2.5 text-table">
+                  <Checkbox id={ids.approved} checked={approved} onCheckedChange={(v) => setApproved(v === true)} />
+                  Approve as sent
+                </label>
+                {!approved && <p className="pl-6.5 text-meta text-muted-foreground">Added unreviewed.</p>}
+              </div>
             )}
             {error && <FormError>{error}</FormError>}
             <DialogFooter className="sm:flex-wrap">

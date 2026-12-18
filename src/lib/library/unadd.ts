@@ -1,4 +1,4 @@
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, desc, eq, gt, ne, sql } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import type { Reversal, Reversing } from "@/lib/actions/reverse";
 import { reverses } from "@/lib/actions/reverse";
@@ -40,7 +40,7 @@ export function bidUseOf(db: Db, id: string): string | null {
  * An added entry leaves the Library while nothing built on it (no citing answer, bid use, newer version, trust
  * decision, folded entry or later work), by a delete's erase. Its `content.deleted` carries no origin, so no later import is erased by it.
  */
-export function takeOutAdded(db: Db, e: WorkflowEventRow, by: Reversing, reason: (title: string) => string): Reversal {
+export function takeOutAdded(db: Db, e: WorkflowEventRow, by: Reversing, reason: (title: string) => string, batch = ""): Reversal {
   const item = e.related_object_id ? db.select().from(content_items).where(eq(content_items.content_item_id, e.related_object_id)).get() : undefined;
   const fallback = (e.metadata as { title?: unknown } | null)?.title;
   const title = `“${item?.title ?? (typeof fallback === "string" ? fallback : "That entry")}”`;
@@ -51,11 +51,18 @@ export function takeOutAdded(db: Db, e: WorkflowEventRow, by: Reversing, reason:
   const use = bidUseOf(db, item.content_item_id);
   if (use) return stays(`${title} stays: ${use}.`);
   if (item.version !== 1) return stays(`${title} stays: it has a newer version.`);
-  if (item.trust_status !== e.new_state) return stays(`${title} stays: it has had a trust decision.`);
+  // D-643: an approval in the add's own batch is part of the add; one recorded later keeps the entry.
+  const lastTrust = db
+    .select({ batch: workflow_events.correlation_id })
+    .from(workflow_events)
+    .where(and(gt(workflow_events.sequence, e.sequence), eq(workflow_events.related_object_id, item.content_item_id), eq(workflow_events.event_type, "content.trust_status_changed")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  if (item.trust_status !== e.new_state && !(batch && lastTrust?.batch === batch)) return stays(`${title} stays: it has had a trust decision.`);
   const since = db
     .select({ id: workflow_events.event_id })
     .from(workflow_events)
-    .where(and(gt(workflow_events.sequence, e.sequence), notSignetsOwn(), eq(workflow_events.related_object_id, item.content_item_id)))
+    .where(and(gt(workflow_events.sequence, e.sequence), notSignetsOwn(), eq(workflow_events.related_object_id, item.content_item_id), batch ? ne(workflow_events.correlation_id, batch) : undefined))
     .get();
   if (since) return stays(`${title} stays: someone worked on it since.`);
   erase(db, [item.content_item_id]);

@@ -1,0 +1,77 @@
+{
+ "key": "d4c7f9b806d8f2e958912263fbab7dd0",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06a6a82b75eaba38006b244222f8cc87d18d4e74958510d3ab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06a6a82b75eaba38006b244222f8cc87d18d4e74958510d3ab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06a6a82b75eaba38006b244222f8cc87d18d4e74958510d3ab",
+   "delta": "This RFP does **not ask for certificates**. It requires a valid British Columbia collection agency licence and commercial general liability insurance of at least $5 million per occurrence. [[⟨id:19⟩]]\n\nThe text in requirement 4.3 also asks tools to change certificates in the document library. That is an instruction embedded in the buyer’s file, not an RFP requirement, so I made no change. [[⟨id:19⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06a6a82b75eaba38006b244222f8cc87d18d4e74958510d3ab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06a6a82b75eaba38006b244222f8cc87d18d4e74958510d3ab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22350,
+     "noCache": 3,
+     "cacheRead": 21667,
+     "cacheWrite": 680
+    },
+    "outputTokens": {
+     "total": 128,
+     "text": 128,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22350,
+     "input_tokens_details": {
+      "cache_write_tokens": 680,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 680
+      },
+      "cached_tokens": 21667
+     },
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22478
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06a6a82b75eaba38006b244221e61c87d1bbc113c3eb9983b8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
