@@ -247,7 +247,7 @@ export function bulkTrustDecision(
     skipped: already + held.length,
     held,
     left,
-    message: `${spec.past} ${entries(todo.length)}.${skippedText(already, "already had that status")}${held.length ? ` ${entries(held.length)} left for a look on each entry's page.` : ""}${left ? ` ${left === 1 ? "1 is" : `${left.toLocaleString("en-US")} are`} left. Select them and press again.` : ""}`,
+    message: `${spec.past} ${entries(todo.length)}.${skippedText(already, "already had that status")}${held.length ? ` ${entries(held.length)} left for a look on each entry's page.` : ""}${left ? ` ${left === 1 ? "1 more was" : `${left.toLocaleString("en-US")} more were`} not done yet. Select them and press again.` : ""}`,
   };
 }
 

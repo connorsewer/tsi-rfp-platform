@@ -122,13 +122,17 @@ export function FilterChips({ counts, selected, names, onToggle, onClear }: Face
     // One line (rule 16): past the pane's width the row scrolls rather than wraps.
     <div role="group" aria-label="Filters on" className="flex h-10 items-center gap-1.5 overflow-x-auto border-b border-border px-3 text-table [scrollbar-width:none]">
       {chips.map(({ k, v, count }) => {
-        const text = `${FACET_TITLES[k]}: ${facetLabel(k, v, names)}`;
+        const label = facetLabel(k, v, names);
+        const text = `${FACET_TITLES[k]}: ${label}`;
+        // A long value (a bid name with its date) clips inside the chip, so its x always shows.
         return (
-          <span key={`${k}:${v}`} className="inline-flex h-6 shrink-0 items-center gap-1 rounded-sm border border-border bg-surface-subtle pr-0.5 pl-2 whitespace-nowrap">
-            <span className="text-muted-foreground">{FACET_TITLES[k]}:</span>
-            {facetLabel(k, v, names)}
-            <span className="text-meta text-tertiary tabular-nums">· {fmt(count)}</span>
-            <button type="button" aria-label={`Remove ${text}`} onClick={() => onToggle(k, v)} className="grid size-5 place-items-center rounded-xs text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
+          <span key={`${k}:${v}`} className="inline-flex h-6 max-w-full shrink-0 items-center gap-1 rounded-sm border border-border bg-surface-subtle pr-0.5 pl-2 whitespace-nowrap">
+            <span className="shrink-0 text-muted-foreground">{FACET_TITLES[k]}:</span>
+            <Tip text={label} plain>
+              <span className="min-w-0 truncate">{label}</span>
+            </Tip>
+            <span className="shrink-0 text-meta text-tertiary tabular-nums">· {fmt(count)}</span>
+            <button type="button" aria-label={`Remove ${text}`} onClick={() => onToggle(k, v)} className="grid size-5 shrink-0 place-items-center rounded-xs text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
               <X aria-hidden className="size-3.5" />
             </button>
           </span>
