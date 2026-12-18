@@ -1,0 +1,77 @@
+{
+ "key": "615e9ce8d2a8067a4051f5248fafa390",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ef8d874de1c2073006b248e75f57887d1b9ec4fafb2621871",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef8d874de1c2073006b248e75f57887d1b9ec4fafb2621871",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ef8d874de1c2073006b248e75f57887d1b9ec4fafb2621871",
+   "delta": "The card will let you add “TSI does not charge a fee for customized reports.” to #45. You choose where it goes. The words will be marked as yours, without a source. Nothing has been added yet. [[⟨id:16⟩]]\n\nIf you want the fee statement confirmed before adding it, I can draft a question for an expert."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ef8d874de1c2073006b248e75f57887d1b9ec4fafb2621871",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef8d874de1c2073006b248e75f57887d1b9ec4fafb2621871",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29873,
+     "noCache": 3,
+     "cacheRead": 29632,
+     "cacheWrite": 238
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 96,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29873,
+     "input_tokens_details": {
+      "cached_tokens": 29632,
+      "cache_write_tokens": 238,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 238,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29969
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ef8d874de1c2073006b248e758d8487d1a12e882d03dd3c18",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

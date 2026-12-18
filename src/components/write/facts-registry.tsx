@@ -32,6 +32,8 @@ import { cn } from "@/lib/utils";
 import { actorName } from "@/lib/shell/people";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
+import { factGroups } from "@/lib/facts/fact-groups";
+import { FactSectionHeading } from "./fact-section-tools";
 
 
 export type { RegistryRow };
@@ -111,6 +113,7 @@ export function FactsRegistryView({
   summary = "line",
   mine = [],
   certifications,
+  sections = [],
 }: {
   rfpId: string | null;
   rows: RegistryRow[];
@@ -138,6 +141,8 @@ export function FactsRegistryView({
    * TSI U.S.'s rows are this table's rows; another set brings its own.
    */
   certifications?: { foot?: React.ReactNode; sets: CertificationSetView[] };
+  /** D-637: Library › Facts's sections, in order, each drawn as a heading with its facts, between Certifications and Other facts. */
+  sections?: ReadonlyArray<{ section_id: string; name: string; fact_ids: readonly string[] }>;
 }) {
   const [p, setP] = useQueryStates({ proof: parseAsString, check: parseAsString, owner: parseAsString, cycle: parseAsString, sort: parseAsString, q: parseAsString, used: parseAsString, view: parseAsString, ev: parseAsString }, { history: "replace" });
   const proposed = p.view === "proposed";
@@ -161,9 +166,14 @@ export function FactsRegistryView({
     sort,
   );
   // D-553: on Library › Facts the certification facts lead, one set after another (D-602), in the sort asked for.
-  const sets = (certifications?.sets ?? []).map((s) => ({ ...s, rows: s.key === US_SET ? sorted.filter((r) => r.certification || r.certification_list) : sortFacts(filterFacts(s.rows, list), sort) }));
-  const others = certifications ? sorted.filter((r) => !r.certification && !r.certification_elsewhere && !r.certification_list) : sorted;
-  const shown = [...sets.flatMap((s) => s.rows), ...others];
+  // D-637: then each section the team made, then the rest under Other facts.
+  const groups = certifications ? factGroups(sorted, sections) : null;
+  const sets = (certifications?.sets ?? []).map((s) => ({ ...s, rows: s.key === US_SET ? groups!.certifications : sortFacts(filterFacts(s.rows, list), sort) }));
+  // A filter or a find hides a section with no fact it leaves; with none on, an empty section shows, so a person can fill it.
+  const narrowed = !!(p.proof || p.check || p.owner || p.cycle || q);
+  const shownSections = (groups?.sections ?? []).filter((s) => s.rows.length > 0 || !narrowed);
+  const others = groups ? groups.others : sorted;
+  const shown = [...sets.flatMap((s) => s.rows), ...shownSections.flatMap((s) => s.rows), ...others];
   const grouped = !!certifications;
   const owners = keeping ? ownerOptions(rows) : [];
   const cycles = keeping ? cycleOptions(rows) : [];
@@ -355,6 +365,12 @@ export function FactsRegistryView({
                   </Fragment>
                 ))}
                 {certifications?.foot && <TableFullRow colSpan={cols}>{certifications.foot}</TableFullRow>}
+                {shownSections.map((s) => (
+                  <Fragment key={s.section_id}>
+                    <FactSectionHeading cols={cols} section={s} sections={sections} facts={rows} canEdit={!!keeping?.canEdit} />
+                    {s.rows.map((r) => row(r, `section:${r.fact_id}`))}
+                  </Fragment>
+                ))}
                 {others.length > 0 && <TableGroupRow colSpan={cols}>Other facts</TableGroupRow>}
               </>
             )}

@@ -1,5 +1,4 @@
 import { cache } from "react";
-import { shownHref } from "@/lib/shell/team-features";
 import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import type { Db } from "@/lib/domain/db";
 import { departments } from "@/lib/domain/schema";
@@ -10,7 +9,7 @@ import { plural } from "@/lib/format/count";
 import { peopleNames } from "@/lib/people/roster";
 import type { ByPerson } from "./open-work-kinds";
 import { openWork, openWorkHeld, type OpenItem, type OpenWork, type OpenWorkKind, type OpenWorkStop } from "./open-work";
-import { assignWritersPlace, finalQaWords, placeOf, whereDone } from "./open-work-places";
+import { assignWritersPlace, finalQaWords, placeOf, placeShown, whereDone } from "./open-work-places";
 import { span } from "./lifecycle";
 import type { StageKey } from "./stages";
 
@@ -166,7 +165,7 @@ export function openLines(work: OpenWork, ctx: LineContext): OpenLine[] {
   for (const item of work.items) {
     const group: OpenWorkGroup = item.stops.includes("final_qa_start") ? "before_final_qa" : "before_send";
     const base = { kind: item.kind, check: item.check, stops: item.stops, group };
-    const place = placeOf(ctx.rfp_id, item.check, item.check === "final_qa" ? ctx.qaWords : undefined);
+    const place = placeOf(ctx.rfp_id, item.check, teamFeaturesOn(), item.check === "final_qa" ? ctx.qaWords : undefined);
     const people = item.people ? byPeople(item.people) : [];
     if (people.length) {
       for (const [person, k] of people) {
@@ -226,10 +225,10 @@ export function openLead(lines: readonly OpenLine[], next: OpenLine | null, view
 }
 
 /** How many lines are done on each stage, for the stage bar. */
-export function linesByView(lines: readonly OpenLine[]) {
+export function linesByView(lines: readonly OpenLine[], team: boolean) {
   const stages: Partial<Record<StageKey, number>> = {};
   for (const l of lines) {
-    const stage = whereDone(l.check, l.person);
+    const stage = whereDone(l.check, l.person, team);
     if (stage) stages[stage] = (stages[stage] ?? 0) + 1;
   }
   return { stages };
@@ -270,7 +269,7 @@ export function openWorkMany(db: Db, rfp_ids: readonly string[], opts: { viewer?
   const out = new Map<string, { work: OpenWork; lines: OpenLine[]; next: OpenLine | null }>();
   for (const rfp_id of new Set(rfp_ids)) {
     const work = (opts.held ? openWorkHeld : openWork)(db, rfp_id, now);
-    const lines = openLines(work, { rfp_id, names, qaWords: finalQaWords(work.facts.qa.state, startsItself), qaStartsItself: startsItself, viewer: opts.viewer, team: teamOn }).filter((l) => !l.place || shownHref(l.place.href, teamOn) !== null);
+    const lines = openLines(work, { rfp_id, names, qaWords: finalQaWords(work.facts.qa.state, startsItself), qaStartsItself: startsItself, viewer: opts.viewer, team: teamOn }).filter((l) => placeShown(l.check, teamOn));
     out.set(rfp_id, { work, lines, next: nextLine(lines, opts.viewer) });
   }
   return out;

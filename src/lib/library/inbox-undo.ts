@@ -1,12 +1,11 @@
-import { and, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, type Reversal, type Reverser } from "@/lib/actions/reverse";
-import { notSignetsOwn } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { content_items, shipped_answers, workflow_events } from "@/lib/domain/schema";
-import { contentDeletePreview, erase } from "./delete";
+import { shipped_answers, workflow_events } from "@/lib/domain/schema";
+import { takeOutAdded } from "./unadd";
 import type { FromRfps } from "./edit";
 
 /**
@@ -85,50 +84,13 @@ const reopen: Reverser = (db, e, by) => {
 };
 reopen.takes = fromRfps;
 
-/**
- * An entry added from From RFPs leaves the Library, while nothing has built on it: no answer cites it, it has no
- * newer version, no trust decision, no other entry folded into it and nobody worked on it since. It goes through the
- * same erase as a delete, and its `content.deleted` event carries no origin, so a later import or add of the same
- * answer is never erased by it.
- */
-const unadd: Reverser = (db, e, by) => {
-  const item = e.related_object_id ? db.select().from(content_items).where(eq(content_items.content_item_id, e.related_object_id)).get() : undefined;
-  const title = `“${item?.title ?? (typeof meta(e).title === "string" ? meta(e).title : "That entry")}”`;
-  if (!item) return stays(`${title} is no longer in the library, so there is nothing to take out.`);
-  const preview = contentDeletePreview(db, item.content_item_id);
-  if (preview?.cited_by) return stays(`${title} stays: an answer cited it.`);
-  if (preview?.folded.length) return stays(`${title} stays: another entry was folded into it.`);
-  if (item.version !== 1) return stays(`${title} stays: it has a newer version.`);
-  const batch = typeof meta(e).from_rfps === "string" ? (meta(e).from_rfps as string) : "";
-  const later = db
-    .select({ id: workflow_events.event_id, batch: workflow_events.correlation_id, type: workflow_events.event_type })
-    .from(workflow_events)
-    .where(and(gt(workflow_events.sequence, e.sequence), eq(workflow_events.related_object_id, item.content_item_id)))
-    .orderBy(desc(workflow_events.sequence))
-    .all();
-  const lastTrust = later.find((x) => x.type === "content.trust_status_changed");
-  const approvedWithTheAdd = !!lastTrust && lastTrust.batch === batch;
-  if (item.trust_status !== e.new_state && !approvedWithTheAdd) return stays(`${title} stays: it has had a trust decision.`);
-  const since = db
-    .select({ id: workflow_events.event_id })
-    .from(workflow_events)
-    .where(and(gt(workflow_events.sequence, e.sequence), notSignetsOwn(), eq(workflow_events.related_object_id, item.content_item_id), ne(workflow_events.correlation_id, batch)))
-    .get();
-  if (since) return stays(`${title} stays: someone worked on it since.`);
-  erase(db, [item.content_item_id]);
-  restoreShipped(db, e);
-  appendEvent(db, by.principal, {
-    event_type: "content.deleted",
-    previous_state: item.trust_status,
-    reason: by.reason ?? `Undo took "${item.title}" back out of the library.`,
-    related_object_type: "content_item",
-    related_object_id: item.content_item_id,
-    // No origin: a content.deleted with one is erased again at every import (`reapplyLibraryDeletes`).
-    metadata: { title: item.title, ...reverses(e, by) },
-  });
-  return { ok: true };
+/** An entry added from From RFPs leaves the Library while nothing has built on it (`takeOutAdded`), and its sent piece points back where it did. */
+export const unaddFromRfps: Reverser = (db, e, by) => {
+  const r = takeOutAdded(db, e, by, (title) => `Undo took "${title}" back out of the library.`, typeof meta(e).from_rfps === "string" ? (meta(e).from_rfps as string) : "");
+  if (r.ok) restoreShipped(db, e);
+  return r;
 };
-unadd.takes = fromRfps;
+unaddFromRfps.takes = fromRfps;
 
 /** Zoom-out step 5: why an answer of a final added from its RFP was offered, so its Undo says so. */
 export const FINAL_ADDED = "final_added";
@@ -174,5 +136,4 @@ export const INBOX_REVERSERS = {
   // D-626: a read again's replaced answer comes back; the answer it offered leaves while undecided.
   "content.candidate_replaced": reopen,
   "content.candidate_offered": withdrawOffer,
-  "content.created": unadd,
 } satisfies Record<string, Reverser>;

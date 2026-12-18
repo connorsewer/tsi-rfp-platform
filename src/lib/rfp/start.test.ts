@@ -49,14 +49,14 @@ describe("Start's answer line", () => {
   it("uses the Draft page's mark words, leaves approved to its tile, and approved plus the parts add up", () => {
     const t = markTally(marks(["approved", "clean", "clean", "to_read", "question_changed", "proposed_change", "best_guess", "best_guess", "to_confirm", "not_drafted"]));
     const line = answerLine(t)!;
-    expect(line).toBe("9 of 10 questions have an answer. 2 are clean from the library, 2 are best guesses, 1 has a blank to confirm, 1 has a library answer to read, 1 has a change waiting and 1 has a changed question.");
+    expect(line).toBe("1 question is not drafted yet. Of those drafted, 2 are clean from the library, 2 are best guesses, 1 has a blank to confirm, 1 has a library answer to read, 1 has a change waiting and 1 has a changed question.");
     const parts = [...line.split(". ")[1].matchAll(/(\d+) (is|are|has|have)/g)].reduce((s, m) => s + Number(m[1]), 0);
     expect(parts + t.approved).toBe(9);
     expect(line).not.toMatch(/approved/);
   });
   it("leaves zero parts out, and says nothing with no questions", () => {
-    expect(answerLine(markTally(marks(["clean", "clean"])))).toBe("2 of 2 questions have an answer. 2 are clean from the library.");
-    expect(answerLine(markTally(marks(["not_drafted"])))).toBe("The one question has no answer yet.");
+    expect(answerLine(markTally(marks(["clean", "clean"])))).toBe("Every question is drafted. 2 are clean from the library.");
+    expect(answerLine(markTally(marks(["not_drafted"])))).toBe("The one question is not drafted yet.");
     expect(answerLine(markTally(marks([])))).toBeNull();
   });
 });

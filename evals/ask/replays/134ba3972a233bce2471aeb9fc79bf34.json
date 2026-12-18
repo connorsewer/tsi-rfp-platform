@@ -1,0 +1,77 @@
+{
+ "key": "134ba3972a233bce2471aeb9fc79bf34",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0929d343d406b97f006b248cd9413087d18b70175eb9ec7378",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0929d343d406b97f006b248cd9413087d18b70175eb9ec7378",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0929d343d406b97f006b248cd9413087d18b70175eb9ec7378",
+   "delta": "Press the card to confirm **the buyer’s supplier portal** as the submission method. The field is not confirmed yet. [[/rfps/⟨id:1⟩/extraction]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0929d343d406b97f006b248cd9413087d18b70175eb9ec7378",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0929d343d406b97f006b248cd9413087d18b70175eb9ec7378",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11144,
+     "noCache": 3,
+     "cacheRead": 10763,
+     "cacheWrite": 378
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11144,
+     "input_tokens_details": {
+      "cache_write_tokens": 378,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 378
+      },
+      "cached_tokens": 10763
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11206
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0929d343d406b97f006b248cd8744087d1bbe196af94f4574c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

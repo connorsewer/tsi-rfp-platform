@@ -47,7 +47,7 @@ export function useAddActs(acts: AddActsProps | null | undefined): { items: Reac
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setOpen("document")}>
           <FilePlus2 aria-hidden />
-          Add a document
+          Add documents
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setOpen("proposal")}>
           <Send aria-hidden />

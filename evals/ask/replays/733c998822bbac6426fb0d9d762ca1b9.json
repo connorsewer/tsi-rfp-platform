@@ -1,0 +1,77 @@
+{
+ "key": "733c998822bbac6426fb0d9d762ca1b9",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0751dc65847d859c006b241ca1129087d198cda8bb9a455f6f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0751dc65847d859c006b241ca1129087d198cda8bb9a455f6f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0751dc65847d859c006b241ca1129087d198cda8bb9a455f6f",
+   "delta": "Finance has no open items, so there is no reminder to copy. You can check its Department page when items are added. [[/people/departments/⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0751dc65847d859c006b241ca1129087d198cda8bb9a455f6f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0751dc65847d859c006b241ca1129087d198cda8bb9a455f6f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11365,
+     "noCache": 3,
+     "cacheRead": 11176,
+     "cacheWrite": 186
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11365,
+     "input_tokens_details": {
+      "cache_write_tokens": 186,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 186
+      },
+      "cached_tokens": 11176
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11429
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0751dc65847d859c006b241ca0668887d193274fff999f8c84",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

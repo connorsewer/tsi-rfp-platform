@@ -41,8 +41,7 @@ import { peopleNames } from "@/lib/people/roster";
 import { tsiDay } from "@/lib/time/days";
 import { APPROVED_STATUSES } from "@/lib/review/approved";
 import { APPROVED_CURRENT } from "@/lib/domain/latest-version";
-import { finalOverrides } from "./final-pairs";
-import { sentAnswerIds } from "./sent-answers";
+import { finalOverrides, type FinalOverrides } from "./final-pairs";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { receiptIsNext } from "@/lib/rfp/past-deadline";
 import { undoneDecisionIds } from "./inbox-undo";
@@ -189,17 +188,17 @@ function sentDayByVersion(db: Db, rfp_ids: readonly string[]): Map<string, strin
   return out;
 }
 
-type Finals = ReturnType<typeof finalOverrides>;
-const NO_FINALS: Finals = { replaced: new Set(), repeats: new Set(), changed: new Set() };
+type Finals = FinalOverrides;
+const NO_FINALS: Finals = { replaced: new Set(), repeats: new Set(), changed: new Set(), sent: new Map(), questions: new Map() };
 
 /**
  * The latest version of each requirement's answer, when that version is approved or final. With `only`, those answers;
- * else, for From RFPs, the sent ones: D-566, only an answer a submission receipt names was sent, and one approved while
- * the bid is drafted waits for its receipt. The carry's preview under an answer (`carryLine`) reads one answer, sent or not.
+ * else, for From RFPs, the sent ones (`finals.sent`): D-566, an answer a submission receipt names was sent, and D-644, so
+ * was one the bid's final holds while the bid has no receipt. One approved while the bid is drafted waits for either. The carry's preview under an answer (`carryLine`) reads one answer, sent or not.
  */
 function approvedAnswers(db: Db, only?: string[], finals: Finals = NO_FINALS): Raw[] {
   // Zoom-out step 5: a sent version whose question the bid's final changed in Word leaves; the final's words are offered.
-  const ids = only ?? [...sentAnswerIds(db)].filter((id) => !finals.replaced.has(id));
+  const ids = only ?? [...finals.sent.keys()].filter((id) => !finals.replaced.has(id));
   if (!ids.length) return [];
   const proof = withCurrentProof(db);
   // Rank each requirement's versions in SQL so only the latest one is loaded and parsed, not every version.
@@ -333,7 +332,7 @@ function shippedRewordings(db: Db, decided: Set<string>, finals: Finals): Array<
         requirement_id: null,
         label: s.section || null,
         place: null,
-        question: pieceQuestion(s),
+        question: finals.questions.get(s.shipped_answer_id) ?? pieceQuestion(s),
         text: withoutFigures(s.answer_text),
         by: null,
         at: s.shipped_on,
@@ -381,7 +380,7 @@ function addedNewAnswers(db: Db, decided: Set<string>, finals: Finals): Raw[] {
       requirement_id: null,
       label: s.section || null,
       place: null,
-      question: s.question,
+      question: finals.questions.get(s.shipped_answer_id) ?? s.question,
       text: withoutFigures(s.answer_text),
       by: null,
       at: s.shipped_on,
