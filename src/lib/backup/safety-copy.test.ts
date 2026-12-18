@@ -3,7 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { KEEP_SAFETY_COPIES, SafetyCopyRefused, safetyCopiesToRemove, safetyCopyName, takeSafetyCopy } from "./safety-copy";
+import type { Db } from "@/lib/domain/db";
+import { backUpBeforeWriting, KEEP_SAFETY_COPIES, SafetyCopyRefused, safetyCopiesToRemove, safetyCopyName, takeSafetyCopy } from "./safety-copy";
 
 let dir: string;
 let dbFile: string;
@@ -80,5 +81,30 @@ describe("D-645 safety copies before a script writes", () => {
     const before = listed();
     await expect(takeSafetyCopy(sqlite, dbFile, "fix-e", { freeBytes: () => 0 })).rejects.toBeInstanceOf(SafetyCopyRefused);
     expect(listed()).toEqual(before);
+  });
+
+  it("removes no older copy when the bucket backup fails", async () => {
+    for (const d of ["01", "02", "03", "04"]) plant(safetyCopyName("fix", at(`2026-11-${d}T10:00:00.000Z`)));
+    const old = listed();
+    const failing = () => Promise.reject(new Error("bucket down"));
+    await expect(backUpBeforeWriting(sqlite, {} as Db, dbFile, "fix-e", { actor_type: "user", actor_id: "a.b" }, { bucket: failing })).rejects.toBeInstanceOf(SafetyCopyRefused);
+    expect(listed().filter((n) => old.includes(n))).toEqual(old);
+  });
+
+  it("keeps the newest three once the bucket backup is taken", async () => {
+    for (const d of ["01", "02", "03", "04"]) plant(safetyCopyName("fix", at(`2026-11-${d}T10:00:00.000Z`)));
+    const r = await backUpBeforeWriting(sqlite, {} as Db, dbFile, "fix-e", { actor_type: "user", actor_id: "a.b" }, { bucket: async () => "rfx-backups/x.tar.gz" });
+    expect(r.bucketKey).toBe("rfx-backups/x.tar.gz");
+    expect(listed()).toHaveLength(KEEP_SAFETY_COPIES);
+  });
+
+  it("never counts a cut-off copy, and never removes a folder", async () => {
+    plant(`${safetyCopyName("cut", at("2026-12-17T10:00:00.000Z"))}.part`);
+    for (const d of ["01", "02", "03"]) plant(safetyCopyName("fix", at(`2026-11-${d}T10:00:00.000Z`)));
+    fs.mkdirSync(path.join(backups(), safetyCopyName("dir", at("2026-10-01T10:00:00.000Z"))));
+    const r = await takeSafetyCopy(sqlite, dbFile, "fix-e", { now: at("2026-12-18T05:00:00.000Z") });
+    expect(r.removed.map((f) => path.basename(f))).toEqual([safetyCopyName("fix", at("2026-11-01T10:00:00.000Z"))]);
+    expect(listed()).toContain(`${safetyCopyName("cut", at("2026-12-17T10:00:00.000Z"))}.part`);
+    expect(listed().filter((n) => n.endsWith(".part") && n.includes("fix-e"))).toEqual([]);
   });
 });
