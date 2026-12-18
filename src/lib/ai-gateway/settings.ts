@@ -52,7 +52,7 @@ const KEYS = {
  *   tier stays on GPT-6 Sol until a person switches it. There is no GPT-6.1 Luna on our key yet.
  *   GPT-6.1 Terra ($1 / $5, cached input $0.05, fetched 2026-11-02) sits between Luna and Sol, at half Sol's
  *   price. Picker only.
- *   Fable 5.2, GPT-6.2 Sol and GPT-6.2 Astra are picker only. GPT-5 nano is shut down and left the picker.
+ *   Fable 5.2, GPT-6.2 Sol, GPT-6.2 Astra and GPT-6.3 Astra are picker only. GPT-5 nano is shut down and left the picker.
  * Azure deployment names are per account and Google has no seed, so both take a typed model id.
  */
 export interface CatalogModel extends PriceEntry {
@@ -85,6 +85,7 @@ export const MODEL_CATALOG: Record<AiProvider, CatalogModel[]> = {
     { model_id: "gpt-6.1-terra", label: "GPT-6.1 Terra", input_per_million_usd: 1, output_per_million_usd: 5, cache_read_per_million_usd: 0.05, cache_write_per_million_usd: 1.25 },
     { model_id: "gpt-6.2-sol", label: "GPT-6.2 Sol", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 2.5 },
     { model_id: "gpt-6.2-astra", label: "GPT-6.2 Astra", input_per_million_usd: 8, output_per_million_usd: 40, cache_read_per_million_usd: 0.4, cache_write_per_million_usd: 10 },
+    { model_id: "gpt-6.3-astra", label: "GPT-6.3 Astra", input_per_million_usd: 8, output_per_million_usd: 40, cache_read_per_million_usd: 0.4, cache_write_per_million_usd: 10 },
   ],
   azure: [],
   google: [],
