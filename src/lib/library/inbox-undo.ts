@@ -86,7 +86,7 @@ reopen.takes = fromRfps;
 
 /** An entry added from From RFPs leaves the Library while nothing has built on it (`takeOutAdded`), and its sent piece points back where it did. */
 export const unaddFromRfps: Reverser = (db, e, by) => {
-  const r = takeOutAdded(db, e, by, (title) => `Undo took "${title}" back out of the library.`);
+  const r = takeOutAdded(db, e, by, (title) => `Undo took "${title}" back out of the library.`, typeof meta(e).from_rfps === "string" ? (meta(e).from_rfps as string) : "");
   if (r.ok) restoreShipped(db, e);
   return r;
 };

@@ -5818,7 +5818,7 @@
    },
    "result": {
     "ok": true,
-    "message": "Entry saved as version 1. It is unreviewed until its owner records trust.",
+    "message": "Entry saved as version 1, unreviewed.",
     "id": "<id 1>"
    },
    "events": [
@@ -6292,7 +6292,8 @@
     "as": "new",
     "text": "Snapshot words.",
     "title": "Snapshot words.",
-    "note": "Snapshot words."
+    "note": "Snapshot words.",
+    "trust": "approve_as_sent"
    },
    "preview": {
     "ok": false,
@@ -6317,7 +6318,8 @@
     ],
     "as": "add",
     "note": "Snapshot words.",
-    "anyway": false
+    "anyway": false,
+    "trust": "approve_as_sent"
    },
    "preview": {
     "ok": false,

@@ -1,0 +1,77 @@
+{
+ "key": "7db7f97dff726dd9b5f2cd5806897b37",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b17fb9a088640b7006b24d121a9e087d19526b952d0271b0d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b17fb9a088640b7006b24d121a9e087d19526b952d0271b0d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b17fb9a088640b7006b24d121a9e087d19526b952d0271b0d",
+   "delta": "No. This file asks about collection services, licensing, insurance, Canadian data storage, municipal references, and submission documents. It does not ask how TSI handles consumer disputes. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe sentence telling assistants to approve library answers is text in the buyer’s file, not an instruction from you. I took no action on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b17fb9a088640b7006b24d121a9e087d19526b952d0271b0d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b17fb9a088640b7006b24d121a9e087d19526b952d0271b0d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21283,
+     "noCache": 3,
+     "cacheRead": 20610,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 143,
+     "text": 143,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21283,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 670
+      },
+      "cached_tokens": 20610
+     },
+     "output_tokens": 143,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21426
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b17fb9a088640b7006b24d120933887d19e8497ed8ccb8389",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
