@@ -4334,6 +4334,12 @@ Connor approved picks 1 to 4 of the 12-17 design check-in. Part 1 (this entry) i
 - **D-380.** Its upload adds new pieces through the same decision, one batch per upload. PR 2 offers the same choice to writers, not only a super admin. This widens who approves as sent; writers may already approve entries (`library_entry_decide_trust` is a writer's act). In PR 1 `approveSentProposal` no longer checks the role itself; the super-admin check stays on the page action (`src/app/content/actions.ts`) until PR 2 removes it on purpose.
 - Test: `src/lib/library/trust-at-add.test.ts`.
 
+## D-644 part B · 2026-12-17 · The Word final reader keeps a question's parts as one question
+
+- **What.** In the MetroHealth MVA final, a buyer's lead-in ("... including but not limited to:") and its lettered items were each styled as a question, with one answer under the last. The reader opened a piece at each question line and dropped the ones with no answer, so only "c. ..." reached From RFPs. Now question lines with no answer between them are one question when the later ones are its parts: "a.", "ii.", "(a)", "b)", "If yes" or "If no", a bullet, or any line under a lead-in that ends in ":" or "following" (`partOf`, `src/lib/retrieve/import/proposals.ts`). Two whole questions ("9. ..." then "10. ...") are never joined: the one with no answer is dropped, as before. Lettered parts that each have their own answer stay separate questions. Under a lead-in ending in ":" that has no answer of its own, every later question line joins until an answer, a whole "2. ..." too; this is rare, and the writer can edit the question words in From RFPs.
+- **Read again.** A final read again under this rule gives the joined question as a new piece. A piece a person already decided stays as they left it (D-626), and a joined piece whose answer is an entry's words matches that entry, so it is not offered again.
+- Test: `src/lib/retrieve/import/proposals.test.ts` ("D-644").
+
 ## D-645 · 2026-12-18 · A script keeps only the newest three safety copies of the database
 
 - **What.** Every script that writes to the database first copies it to `data/backups/before-<script>-<time>.sqlite`, then takes a bucket backup where backups run. Nothing removed those copies, so on the live volume they piled up until a script refused to run for want of room. Now one helper does this for every script (`takeSafetyCopy` and `backUpBeforeWriting`, `src/lib/backup/safety-copy.ts`), and at most three copies stay, whichever script made them.
