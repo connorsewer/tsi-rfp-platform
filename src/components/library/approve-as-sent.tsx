@@ -5,9 +5,17 @@ import { Checkbox } from "@/components/ui/checkbox";
 import type { InboxCandidate } from "@/lib/library/inbox";
 import { sentLabel } from "@/lib/library/add-trust";
 
-/** D-643: one choice per person, the same on every bid, kept in this browser. Checked unless the person unchecked it. */
+/** D-643: one choice per browser, the same on every bid. Checked unless the person unchecked it. */
 const KEY = "signet.add.approve-as-sent";
 const listeners = new Set<() => void>();
+let memory: string | null = null;
+const read = () => {
+  try {
+    return window.localStorage.getItem(KEY);
+  } catch {
+    return memory;
+  }
+};
 
 export function useApproveAsSent(): [boolean, (on: boolean) => void] {
   const on = useSyncExternalStore(
@@ -19,11 +27,16 @@ export function useApproveAsSent(): [boolean, (on: boolean) => void] {
         window.removeEventListener("storage", fire);
       };
     },
-    () => window.localStorage.getItem(KEY) !== "off",
+    () => read() !== "off",
     () => true,
   );
   const set = (next: boolean) => {
-    window.localStorage.setItem(KEY, next ? "on" : "off");
+    try {
+      window.localStorage.setItem(KEY, next ? "on" : "off");
+    } catch {
+      // Storage blocked (a private window): the choice holds until the page reloads.
+      memory = next ? "on" : "off";
+    }
     for (const fire of listeners) fire();
   };
   return [on, set];
