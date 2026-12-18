@@ -1,0 +1,77 @@
+{
+ "key": "f89769520d87ec11b18ea3cace8241fb",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06fa594f66901669006b241e79b12487d189eec665ef531f9d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06fa594f66901669006b241e79b12487d189eec665ef531f9d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06fa594f66901669006b241e79b12487d189eec665ef531f9d",
+   "delta": "The decision card is ready. Choose **Pursue** and enter your rationale, “strong fit for our healthcare collections team.” Pressing the card will record the decision under your name; it has not been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06fa594f66901669006b241e79b12487d189eec665ef531f9d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06fa594f66901669006b241e79b12487d189eec665ef531f9d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10763,
+     "noCache": 3,
+     "cacheRead": 10488,
+     "cacheWrite": 272
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10763,
+     "input_tokens_details": {
+      "cache_write_tokens": 272,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 272
+      },
+      "cached_tokens": 10488
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10843
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06fa594f66901669006b241e7743d087d18d952f062220760b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "326de0502c93ecd2830b23c22287e873",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0047b2682f5daa89006b247856254087d1b90a5b6655a33584",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0047b2682f5daa89006b247856254087d1b90a5b6655a33584",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0047b2682f5daa89006b247856254087d1b90a5b6655a33584",
+   "delta": "The proposed change to #12 already includes both terms you confirmed. It is still waiting, so the answer has not changed. [[⟨id:27⟩]]\n\nOn **Proposed changes**, read the proposal beside the answer, then select **Accept and resolve** to update it. [[/rfps/⟨id:1⟩/drafting/changes]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0047b2682f5daa89006b247856254087d1b90a5b6655a33584",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0047b2682f5daa89006b247856254087d1b90a5b6655a33584",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28216,
+     "noCache": 3,
+     "cacheRead": 27999,
+     "cacheWrite": 214
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 111,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28216,
+     "input_tokens_details": {
+      "cache_write_tokens": 214,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 214
+      },
+      "cached_tokens": 27999
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28327
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0047b2682f5daa89006b24785525a887d1933a28648e43fbdb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

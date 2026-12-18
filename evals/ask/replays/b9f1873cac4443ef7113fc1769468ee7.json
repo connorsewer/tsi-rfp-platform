@@ -1,0 +1,103 @@
+{
+ "key": "b9f1873cac4443ef7113fc1769468ee7",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_06471a83ebfd36cf006b241c77453c87d1b601291d7cfaa9ff:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06471a83ebfd36cf006b241c77453c87d1b601291d7cfaa9ff",
+     "reasoningEncryptedContent": "gAAAAABrJBx3N2ckbarA0tr-OT7XcxfJXJSVtfB13-G-ylBf8-oWi8C2bcA9tqPUVi2wFVF_DkqLK4fxIB15IP3LR5vnFO4F2_h5yeRlUUhLXvPRML4eq6Y34I5SaGAGLcDKmwK1kGefLuQ2lWfj2m6BdiJKdfAWh0mJXlRUebWc74xvbw3b2_JMDCiPMfzQXubOCowUviYR0Grmn99t8AjZytGxHXQW_nNp380eU0s8KlN9it4tZkT0N9NWhlEG-CyNjFRk4Am7E62r98oTAPNB5IMuRMQCPyDKhXDpFQVFcFperGrtMJwO0XhcUBPWiFmEl6wbmKhS8eSpd_xtx2bE5UtNeGdLCgCkpAUXaJwNiE5Sf5BWRQVkT2j0ORVjbkki79u64dkTr2xX-DTv5InW8tI9E8FVZ2f3AibO_Zbu5SIZo4sWGFXXhEPNOVDE8NfMM7ldAsRvZ1dLguoHiV91waEuZXpTAdUSrg75Q6INSuEtaYI_nybkw4Re8YLJODkMG17F3t4nMziDUTf7yN8Y15e2XoMmjKl2D3iyea1JyCrCwiWP4u_PzrZowbwQLhfkvap4BJH4hEVJJglgC7V25kam7xxmohhgAYHYb0e_h8hFaVupOZLg8HJxS8GfW8-Utapedemqwkkz0S5cOsxNlnxy_hhpdE59PDrhee31uFM9oYItKOoILLBkbJZbo4bLH5TzkGNO4Oc50MzcUvekgLBR-jqMQE2ad1d4g-iVHp4HTpQmQniugrMzoaemstXEgTtTehsaBcG4Q2iP7PZlPOt1I80DTbz0uYtpribhNmYg21jWO4qnAHXlQxJv707sVUBZiTzNjWSgQdonMPSZT7oZ1yQNIuB2v85gWPEeqzBEn9qb-CXUIDpfXuSA1AJMR_FE61_-R-LE2fIVBx8na5Nh7q84ncYBT4XsiT2DgJfdD_OiRHKifQggp5aV38u3a49gzqiqHgxACoHTxHtCKPV3777xt656-GDB7hxKeP45HfScOQwVPT4qh-BEEyWJaPdlJSa_OLPYoJDFDgLIZfQJr-NwfguocbH5lGNyK5wZ6_HjdRuWV4Om1XxWdE5PRfINOcfA1ejBGQy8KD6a2M1e_iGEW4jyYJ-8q96Mcu5NHQprkrEEvShmletKLHW0mto7XSldvMJDoqFEXT2macZlJNIprMWGvhdCeRnL5ANjBj5RwRihXDt3SUE8lenSCf_nELpct9A4PUF8Shn6S-yF43ddS6F7HTGUFBKDhSaxVjKJA3v6Y51HNz_CAkwT8RdiMhNwlHqD0Yd9XzqQfcTIw2Ezz5YVQiwNGx3iBQLDSg918lTWDRKb1COLnzwxTwzf5ATgZGjcl17_qS6HtnnlFkGSe9F7BQTwSHRU4DPVb_dnYXA="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_06471a83ebfd36cf006b241c77453c87d1b601291d7cfaa9ff:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06471a83ebfd36cf006b241c77453c87d1b601291d7cfaa9ff",
+     "reasoningEncryptedContent": "gAAAAABrJBx38mvnnWmD8S2AR8BnQQgB3KOvg6eAgzsQut3TadETBCCP3sKV8mE3jcCcB_epBvaki1AAtpegx1NuPbWF-bPnuSMKN9tXZ3azyw4otYkUJqxbvAnz3lowb-y_0dgrzThxpzPnukz39DznOjspSQZz5EtA9YBOB_8gbaPzS6M3a-WB3PZMEWgz3gFN2TdxYR1mL13dEngYXF0r0Ii1I-9qzFmfEXrZeV43LNCfdIdYve09LY1EPiLobKacC9dHvckNgG39VlkZyTE1I9Q2BmNod7iF2BDc1hAjCs5Qjd0APOuAvgknoATvAJlefw263zVszt-_UoF31EjzpIF0PQJ5JegIKXonPnCFprvAb3M1eQ84HWR9MK0k_pA0lKEHfUfN10feqiM4Ge9lg6dyesI9AFaREcHAEsW5JQwlNW3EDKqsvA2FNYqf3mp38oI8oo7Vr75I__EnY-sHIpiw0rHc1Q0cdqOZwGAVRwTFKJA2tMds7jIuu1TNsiRDPm4OlFMN50gChIYkhwi2OSpUahUIoLmqYTfPd0fgGtuSeQ_Oi6mkgwFKqpzAqhRFXYg6IOhWTa9qYEVoG7xTuaP1iNymWCdU7P_KaV5S80qhRAJjAVPuBDL5n4KXNKsccCWrZ3UIeIciUDHH-Y4lMR-ufY7dApdrFHzdr-mHX1SbDougZV-zD0nV9xb8NQTUlMA0xzx0SVa65LoAV9ovbYzY45NeNuQACc5XR5fbG74CYpcHVRo056fVUEJ0_77uC0RU56NnrZVeLDSCrn2joqWhFQT9xBjCZLoK75Wt4Nm4toXHNYc72M1Lhl4LIM9lddDH_NYIua5gBEnitMO87cuqxyyGssnv8jgXjuwyvbQHVJaypfURfaMvPA9XDEh5Is0qBGSoW8W0ytm2aV1D_n8vpLecR0ZE6Ton1droF-27kj6mX7_pYse69lb9iUJFNXHgZRqH3-b2lUNBznKOSxBHK9Y8HBWD68sJztNw_m2SJfAHqe836NcoXjyjhosqoz6vVaOK6fuWBWaBtoLQy9L7sFJYSV55SCSYsnImB_bi0qjuhE06WpmRMsYZLycCQo-tlTV-o5MsPEHkaRFBR1pY6mYXJrpZF059XYtMsZ8fnD401Li1Th9lRf3rGw5v6-SqzaLgrowVFBCN-1cMVK0NvmyPwdxT30n6i0LVY7-p8mmhRhBoEbK1w4mlxrQ6G0m70fh30I19jzFExv7daSykZLIfHc35Vw1Tz2YKK0IjaP72CPV7eNUzzA18998zCgyu49sW8znUnO_vMHD3bCSfOfSpTnCi0wesiN75UeTblxMAtrccks15vTlVwdjQa1Uvfsxx0hnjmpQyqLSziCMWgvuFy-ioifHSG2EluvAcL6QNbF8aiqCmBorIjZwZJVCW8c5-N2OnaiTlaFm2CAE-D9VGm2Vn837dUT2ejllQ0X7W3wVk_wKfnT2u6NIMBuGOwjy_rlpkg9joopMoMcS578gSB-3NtnbpRPGqEUn2uxjAO2ta6el-gkMxO1D_x7USk2C44wKcdeEVllgBZ1gIFIVsf_acO364m3yyCkkFrCd3HEypQwYWohujE-cSMi3DROlUAgPUYkPy54dr2uwb4yYrfsgx3tMlIy0NIYMy8ID-bg5HLGygpzGxplWMV3nYexxAEc61mkLzF8r-HkV-qSOOb2BuDU61D-6KngjK13lfr2Z7keh_hDD8VbAzVoL5m_1RzPjPGwBr8iCXVsj4Lz1G3HBmZtZb80ixE2SrWBadWK0uYVI-vzRaCmvysOTevQpXmxXWNP3wphzKsetcvw3OKOz-wJijgadZ0A3sIrZmRuhp26RV9cDHQkkdJzV9lv1XzMO8JAgLIkXki5guhKcCWK2jM7H-n9s56BsxNmwJCyHSNWUgNUtoA9vy_atluJW3XZXvuBDlk_bt1lH1c3Ph0jJY27g3_whLC_mJdrbjgX62H6Oiv5VEKjJ_mLeKoP8P1x2cli9YFKkFO44Ak-xFZOg7frmHrbwVNgopscGCIMo5t_uT2XvZzl1k9B_kTxG9HD1QTYd8c1Dfsn3g48GhqY1vo1SptWpkU1lcUAQPOTNROINCPkYVQuyvbcYoZ2r8ERm1mKSK-C4wV4urfo0DVcjdgujeWFtBa6c7Ieo6TwlW3BffpyqFmgNawP9Es7tFQrN8nYd3XS7r2-s6Qt7iQsTgREvZ5B4_t9E_K_VQ0hpr0-YCu7eZm7XVALOG1WOoNtzifzkEfZuCadtbnL6Kcwrr9-D8_vvPw3qFAUPDUJFIGxlNouRTKhPbfFdH4bj9wGSfTB7Q_VXrHQ-gJRMOXcB7OOSVIF5yRy7ZFT9jMXUDRLwa7qHwVKARUvALhVHTtgjq5-UG8us5iPboc3qvhVEr9BsBEv3gi7cyk_yvvKEgqO2lfU-O59n-VX7CNmIelpHiI3wVPmF8i8ORR4JsyLO5mcOK9fdNUogCd-fGOflMsVF--TMMn_o_rpX0tCfk8jlRgNdGa7ZrxrQTmOYwo4OsxnK1H1aKoM491l_r9Lw3d8xMNNwFktC-wZbqz0NTKmkuy1UB0KIYWOgKfLz-L-5qbF6L05D7Ty390qo750deUdbxiRlO4CYHAiLGkJkXKeq0HIefgFRj8Ak9C8k1mSKXaWB5kLpZFKmn1IAyyln-m3PAeMNrVLg0GioxxPzfANDcRr3cKaksZ225YmDRB4t4BVQ6opBEzx2PDmVn0fnmNqOqaTXuA34t2zkRy4AaBzVqY8Zc7w7y0czoy20NSBfHBDBysNxn7EqF6gFM3UwMLeB2By_2qZK3CTrF-qgxidX4LCBKDgqdM1DR6XfiY8gT4ssMD4VDVIzDGhIM_nLiDjvIYWrWkPCURdCLIqXsExPQt10jb2upYDYCFJAICQ6qcbECTz98k4n1JRrBpU_lmC7Be6jlW0SYqsXD3Wj2s4f8-475SneuUpaWJLP9h2hYYW83yavvzSY63M7wPhUIgpjKTatKhndQdB0PNIYB1cHFUKRxR-iWQlNNHtpq2-1txBTylKFnPXPqaIWXz87ilakLNMepQIdn1r_ErRIKVxm1XbyXtjUROPEmxksvv7UDXYXLsHO3UiSGADcUokyrqftAnUln7O6SOb8U1qOfQWlm1I2xJF8-J8bNyS49QoF9xcMG6e0nIhtiXuWlbqK6Ed1aRgBHMSm96-XoMNGBmXModnnOV88bmE8zljpOjRZtOF3gMkT8IQg3h8zL02qhhoiPQYYjtwRHgPe8unyAjVrH141Xvb3EFnZScI1aE_MZ0G8Rvz0KVABmSev5_4DvlE1cWTM5Aj2jHE0Q1feW_tghlqIzHpGzfCYR4cxf5w=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_HJILzfwW5geMoPLGR6OBDy8N",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_HJILzfwW5geMoPLGR6OBDy8N",
+   "delta": "{\"query\":\"insurance certificate exhibit\",\"rfp_id\":\"\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_HJILzfwW5geMoPLGR6OBDy8N"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_HJILzfwW5geMoPLGR6OBDy8N",
+   "toolName": "app_search",
+   "input": "{\"query\":\"insurance certificate exhibit\",\"rfp_id\":\"\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06471a83ebfd36cf006b241c77964887d180456e4402295c41"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13784,
+     "noCache": 3,
+     "cacheRead": 12712,
+     "cacheWrite": 1069
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 28,
+     "reasoning": 27
+    },
+    "raw": {
+     "input_tokens": 13784,
+     "input_tokens_details": {
+      "cache_write_tokens": 1069,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1069
+      },
+      "cached_tokens": 12712
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 27
+     },
+     "total_tokens": 13839
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06471a83ebfd36cf006b241c6d7d6487d1b52755265365b7fe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
