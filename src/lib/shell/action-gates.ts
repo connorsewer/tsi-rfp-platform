@@ -40,7 +40,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     acceptEverySuggestedOwner: ["keeper"],
     acceptSuggestedOwners: ["keeper"],
     addDocument: ["writer"],
-    addProposal: ["superAdmin", "writer"],
+    addProposal: ["writer"],
     archiveLibraryView: ["writer"],
     assignLibraryView: ["writer"],
     compareEdits: ["writer"],
@@ -628,7 +628,6 @@ export const ADMIN_ONLY: Record<string, AdminReason> = {
   "app/work/delete-actions.ts deleteRfpAction": "cannot_undo",
   // What TSI vouches for.
   library_add_approved_proposal: "trust",
-  "app/content/actions.ts addProposal": "trust",
   // AGENTS.md rule 12.
   bid_decision_revise: "always_human",
   // People, accounts and the directory.

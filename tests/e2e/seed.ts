@@ -15,4 +15,5 @@ import "./seed-replaces";
 import "./seed-deal-owner";
 import "./seed-fact-keeping";
 import "./seed-from-rfps";
+import "./seed-trust-at-add";
 import "./seed-review-link";
