@@ -21,13 +21,12 @@ import Database from "better-sqlite3";
 import { randomUUID } from "node:crypto";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import fs from "node:fs";
-import path from "node:path";
-import { backupNow, backupOn } from "@/lib/backup/backup";
 import type { Db } from "@/lib/domain/db";
 import { ROOT_ON_LIVE_DB, rootOnLiveDb } from "@/lib/domain/db";
 import * as schema from "@/lib/domain/schema";
 import { loadQuestions, planQuestions, SKIP_WORDS, type QuestionInput } from "@/lib/facts/questions";
 import { parseCsv } from "@/lib/portals/csv";
+import { backedUpLines, backUpBeforeWriting, SafetyCopyRefused } from "@/lib/backup/safety-copy";
 
 /** The department names the lists use, by the key the seeded departments carry. */
 const KEYS: Record<string, string> = { finance: "finance", "compliance and legal": "compliance", compliance: "compliance", hr: "hr", it: "it", other: "other" };
@@ -115,24 +114,11 @@ const flagged = plan.load.filter((q) => q.flag).length;
 if (flagged) console.log(`\n${flagged} suggested ${flagged === 1 ? "value is" : "values are"} flagged by the certification check. They load as they are, marked, for the keeper to decide.`);
 
 async function backUp() {
-  const copy = path.join(path.dirname(path.resolve(file)), "backups", `before-load-fact-questions-${new Date().toISOString().replace(/[:.]/g, "-")}.sqlite`);
-  fs.mkdirSync(path.dirname(copy), { recursive: true });
-  const size = fs.statSync(path.resolve(file)).size;
-  const disk = fs.statfsSync(path.dirname(copy));
-  if (disk.bavail * disk.bsize < size * 2) {
-    console.error(`The volume has ${Math.round((disk.bavail * disk.bsize) / 1e6)} MB free and the database is ${Math.round(size / 1e6)} MB, too little room for a safe copy. Nothing was written.`);
+  try {
+    for (const line of backedUpLines(await backUpBeforeWriting(sqlite, db, file, "load-fact-questions", { actor_type: "user", actor_id: actor! }))) console.log(line);
+  } catch (error) {
+    console.error(error instanceof SafetyCopyRefused ? error.message : String(error));
     process.exit(1);
-  }
-  await sqlite.backup(copy);
-  console.log(`\nCopied the database to ${copy} (${Math.round(fs.statSync(copy).size / 1e6)} MB).`);
-  if (backupOn()) {
-    try {
-      const b = await backupNow(db, { actor_type: "user", actor_id: actor! });
-      console.log(`Bucket backup taken: ${b.key}.`);
-    } catch (error) {
-      console.error(`The bucket backup failed, so nothing was written: ${error instanceof Error ? error.message : String(error)}`);
-      process.exit(1);
-    }
   }
 }
 

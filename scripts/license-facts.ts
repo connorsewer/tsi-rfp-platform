@@ -16,14 +16,12 @@
  */
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import fs from "node:fs";
-import path from "node:path";
-import { backupNow, backupOn } from "@/lib/backup/backup";
 import type { Db } from "@/lib/domain/db";
 import { ROOT_ON_LIVE_DB, rootOnLiveDb } from "@/lib/domain/db";
 import * as schema from "@/lib/domain/schema";
 import { people } from "@/lib/domain/schema";
 import { seedLicenseFacts, type LicenseLine } from "@/lib/facts/license-facts";
+import { backedUpLines, backUpBeforeWriting, SafetyCopyRefused } from "@/lib/backup/safety-copy";
 
 function flag(name: string): string | null {
   const i = process.argv.indexOf(`--${name}`);
@@ -76,21 +74,10 @@ if (!apply) {
 
 // tsx runs scripts as CommonJS, which has no top-level await, so the writing half runs in one async function.
 async function main() {
-  const copy = path.join(path.dirname(path.resolve(file)), "backups", `before-license-facts-${new Date().toISOString().replace(/[:.]/g, "-")}.sqlite`);
-  fs.mkdirSync(path.dirname(copy), { recursive: true });
-  const disk = fs.statfsSync(path.dirname(copy));
-  if (disk.bavail * disk.bsize < fs.statSync(path.resolve(file)).size * 2) stop("The volume has too little room for a safe copy of the database.");
-  await sqlite.backup(copy);
-  console.log(`Copied the database to ${copy}.`);
-  if (backupOn()) {
-    try {
-      const b = await backupNow(db, { actor_type: "user", actor_id: actor! });
-      console.log(`Bucket backup taken: ${b.key}.`);
-    } catch (error) {
-      stop(`The bucket backup failed: ${error instanceof Error ? error.message : String(error)}.`);
-    }
-  } else {
-    console.log("Bucket backups are off here, so the copy above is the only backup.");
+  try {
+    for (const line of backedUpLines(await backUpBeforeWriting(sqlite, db, file, "license-facts", { actor_type: "user", actor_id: actor! }))) console.log(line);
+  } catch (error) {
+    stop(error instanceof SafetyCopyRefused ? error.message : String(error));
   }
 
   class Refused extends Error {}

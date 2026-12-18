@@ -489,6 +489,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-638 | 2026-12-17 | A Word document in the Library keeps every table row, and each paragraph and bullet in a table cell on its own line | here | Bid fix, Nikki call 12-17 (resumes); uses D-278 stored tables |
 | D-640 | 2026-12-17 | A fact can have a valid-through day, which is its next check; one fact per license from the licensing matrix | here | Nikki call 12-17; amends D-101, D-576 |
 | D-639 | 2026-12-17 | Add a document takes several files at once, and one Undo takes back the press | here | Nikki call 12-17; replaces the unbuilt D-390 plan |
+| D-645 | 2026-12-18 | A script keeps only the newest three safety copies of the database | here | Live volume filled by safety copies 12-18 (Connor chose keep 3) |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4307,3 +4308,12 @@ Connor approved picks 1 to 4 of the 12-17 design check-in. Part 1 (this entry) i
 - **Names.** A resume or bio named "<type> - <vertical> - <name>" names the person from the last part that reads as a name, so "Resume - BPO - Jane Doe" is Jane Doe, not "BPO Jane Doe" (`classifyDocument`; the folder import reads names the same way).
 - **Not in this step.** Line of business from the vertical in the name; several files in Add a submitted proposal.
 - Test: `src/lib/library/document-undo.test.ts`, `src/lib/library/upload-rows.test.ts`, `src/lib/retrieve/import/documents.test.ts`, `tests/e2e/add-documents.spec.ts`.
+
+## D-645 · 2026-12-18 · A script keeps only the newest three safety copies of the database
+
+- **What.** Every script that writes to the database first copies it to `data/backups/before-<script>-<time>.sqlite`, then takes a bucket backup where backups run. Nothing removed those copies, so on the live volume they piled up until a script refused to run for want of room. Now one helper does the copy for every script (`takeSafetyCopy` and `backUpBeforeWriting`, `src/lib/backup/safety-copy.ts`). Once its new copy is saved, it removes the older `before-*.sqlite` copies past the newest three, whichever script made them, so at most three stay.
+- **Never the new copy.** The copy just made always counts as one of the three, whatever its time reads. A copy that fails partway is removed and the script stops, so a cut-off file never counts as the newest.
+- **Room.** The script still needs free room for twice the database before it copies, and if there is not enough it stops, having copied and removed nothing. The old copies are removed only after the new one exists, so for a moment there are four.
+- **Not touched.** The `*.pre-restore-*` files `start-hosted.sh` sets aside on a restore, any other file in `data/backups`, and the bucket's nightly backups (`rfx-backups/`, their own keep rule in `src/lib/backup/backup.ts`).
+- **Rule picked.** Which copies are newest is read from the time in the file name, not the file's date on disk, so a copy moved or touched later does not jump the order. `undo-went-out.ts` takes the copy (and now the room check) but no bucket backup, as before.
+- Test: `src/lib/backup/safety-copy.test.ts`.
