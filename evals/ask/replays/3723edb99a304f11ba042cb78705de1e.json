@@ -1,0 +1,77 @@
+{
+ "key": "3723edb99a304f11ba042cb78705de1e",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_037fb60b7fec3c4c006b248e2eeaf887d1a02e159420e8c7ba",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_037fb60b7fec3c4c006b248e2eeaf887d1a02e159420e8c7ba",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_037fb60b7fec3c4c006b248e2eeaf887d1a02e159420e8c7ba",
+   "delta": "Finance has no open items, so there is no reminder to copy. [[/people/departments/⟨id:2⟩]] You can check Finance on People when it has an open item."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_037fb60b7fec3c4c006b248e2eeaf887d1a02e159420e8c7ba",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_037fb60b7fec3c4c006b248e2eeaf887d1a02e159420e8c7ba",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11014,
+     "noCache": 3,
+     "cacheRead": 10808,
+     "cacheWrite": 203
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11014,
+     "input_tokens_details": {
+      "cache_write_tokens": 203,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 203
+      },
+      "cached_tokens": 10808
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11080
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_037fb60b7fec3c4c006b248e2e288487d1a5fc41ece5001b19",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

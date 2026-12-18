@@ -1,0 +1,77 @@
+{
+ "key": "92ba5d7e2aa6ca527eb86d5fb43e3713",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03b5de5743a889c1006b2432af459487d1a4a41dcc74d7c1cf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03b5de5743a889c1006b2432af459487d1a4a41dcc74d7c1cf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03b5de5743a889c1006b2432af459487d1a4a41dcc74d7c1cf",
+   "delta": "Yes. TSI’s Facts registry lists SOC 2 Type II, and an approved library entry says TSI has had a SOC 2 Type II report **every year since 2019**. [[/content/facts]][[⟨id:6⟩]]\n\nThe entry says the current report covers January 1 through December 31, 2025, and was issued by an independent auditor in March 2026. [[⟨id:6⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03b5de5743a889c1006b2432af459487d1a4a41dcc74d7c1cf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03b5de5743a889c1006b2432af459487d1a4a41dcc74d7c1cf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11490,
+     "noCache": 3,
+     "cacheRead": 11162,
+     "cacheWrite": 325
+    },
+    "outputTokens": {
+     "total": 122,
+     "text": 122,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11490,
+     "input_tokens_details": {
+      "cache_write_tokens": 325,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 325
+      },
+      "cached_tokens": 11162
+     },
+     "output_tokens": 122,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11612
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03b5de5743a889c1006b2432ae9bd087d19bcf24f8da7480cb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

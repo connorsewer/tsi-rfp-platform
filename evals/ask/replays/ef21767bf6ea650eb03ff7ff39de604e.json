@@ -1,0 +1,77 @@
+{
+ "key": "ef21767bf6ea650eb03ff7ff39de604e",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01061126e4498508006b24248f57f487d1846144ca42b731ce",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01061126e4498508006b24248f57f487d1846144ca42b731ce",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01061126e4498508006b24248f57f487d1846144ca42b731ce",
+   "delta": "Press the card to add your exact sentence to #12 as a new version. The card lets you place it at the end. The sentence will be marked as your words, with no supporting source. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01061126e4498508006b24248f57f487d1846144ca42b731ce",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01061126e4498508006b24248f57f487d1846144ca42b731ce",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24571,
+     "noCache": 3,
+     "cacheRead": 24309,
+     "cacheWrite": 259
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24571,
+     "input_tokens_details": {
+      "cache_write_tokens": 259,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 259
+      },
+      "cached_tokens": 24309
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24644
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01061126e4498508006b24248dc6f087d1b9c2a81d7feb2c9d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

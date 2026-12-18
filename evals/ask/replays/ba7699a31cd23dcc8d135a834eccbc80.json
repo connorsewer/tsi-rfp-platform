@@ -1,0 +1,97 @@
+{
+ "key": "ba7699a31cd23dcc8d135a834eccbc80",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_09ad32c276c18e7d006b2431db63c887d1a2fb51c551dee172:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09ad32c276c18e7d006b2431db63c887d1a2fb51c551dee172",
+     "reasoningEncryptedContent": "gAAAAABrJDHb_bCxgwZ2K7WniJ6gZbLRpb5VuJNi5BuQAJ0tavgnw0Jo22qQJTaDGsHKudxyWukpIJajEseNQ-oLaUnoKhqXwNwPSRaDBKiGLb_o0LLf-bdf0uzzJZwKrYH4X1gRi7pRMn92aeuYIhNVicnB9yOFhpi9UptGMW1xqbsOM970X4jPiHwjhjvRUyBmZTpakUVTKqVoIBpN7mbw1IxtJcH1ZlvUJtQwYAVwgpCyhJdtO63psOJoRPaS3kNgP65HwhOv7n_Ox_rKqgIogtjUscILrYsb9xlkanmdRQ38217eOj0Gs6dx5DApw0rx5zmxMDUDHzo1RuDtRAnfIR_nOUGXZHaNKQaWQVtfjN7RaMBNoJyu697k5EGJn0klqsqKG0yCvEXQw-4PtNAHgNfl8Q12ImSV4hfXfubA5Bag7SsUKQ_ZtOPYB1HNX2YzkwHUK2ZAfbsloi9KTQPUFNJpzBjOmjc7GLHr6SPUhIsSD01ffppiJ8JEWpfdjGQ_6q9pPVV9kM227kmSZnTiGb7aHiE1ZaH3yHCCefSA5Xr6titBqkHtZm210Ep_Bp4xgCMFfuKMuxPfP6IGTShR_mEnN9OFhemgIgKNipSLNXis_Pk2ud42gbrve9C9PU5KRv1D_1NXhj3jn5Ub-WHM4Pmjco3DuKBlqIbBdQxEeO79FiT8zXdgxWPOMMU4rmI7IKYBGeBQ4eQqRODRY1aI_Hsqem-hAnFzwKprq2MjoC0maNC7Mx-Ei_lA5ubvITSGk6EOAxM5oHuFlwMwIHjcJHq7TS5TurFi5WKbTrkKQMcpvBwKDvkBIe_cPOm57H7d-I2ouPMc0JDtAuqXqVnYGmV3A1hV5cVPQ-_K5u78EPnJlGcGa9U7UQhbfJnOVi0aKVGrI2fI8AFK5RCiE0glvU5CVkqri47DGPND6f2niUX7wHlbeYagB796Dc08TW1G9e2r0Ih48BGGGO7nsJhVWgV7YvaayZBPPMLQ3OyS9d5Ku-0ULOMB3Za_TzoSfSAi1l-2zsWpf5jH1sYJCHKYskcn3QqAetT0vyH3FChtpv_1cLDW0Tk6lCPPNcIiJbTdVM-UwtQRIS4G3VCYlK2PVR5a91q1GVcOvoCZQyk6Y21iVHWmb-gQfRRo-CmLS_ukrhIl-2oxFGF2owrHLZ82DWnk7B6hFOFoZLXWb-EfYrLZmEK2_AmdjQI561Io2bj5m2hUb_NjSnv_OMVMQe_iH6WnSb2quLrZqv0EmhRq7M54LVRDWPYU5AmpdPMt-SM7Wdzm8GzXh6hZpTWBvSm9H05f3dl91xegOQhChDbajA_Xm0LFy0bsfWLMHqOA6MBOzca1WpTI-sHI3ZCyLRc73bDP3RrIHT3K3y2Fw4XWanotOYD8c1Y="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_09ad32c276c18e7d006b2431db63c887d1a2fb51c551dee172:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09ad32c276c18e7d006b2431db63c887d1a2fb51c551dee172",
+     "reasoningEncryptedContent": "gAAAAABrJDHb0b4i6byf31hE81uetiTsLwH9NJ2EQiJu1DAqgvoNxHuOVM1y6NPwnmiLiOWVqEBunIVpcr-8r9dl_i5_Oaif1oyQO914hBTEExFpdAFv2jTc3vI9rE3taGw0Cl0HjEvjDi_8i6p4hhoSgnGqUQXmf81FJOYQod8QnUjbpIJhVl73N0UdaEzcU-5UdYc3xV8AQYB8_CWNZkoCq2i5aB1l2H8SZb16lEE3iHAWY99Ae6Gb68SFk1N0Cz4q4F-twqr3bZNkXfwUTsoqQIlQZMpCqI43DWEvZzEaJgd8wK-nOdu1RbtB-90E-KgXdpQQ5T6JW924GBqLIPA36M4BCbnDAZf6W27dQ6YfaF1KyuHWnwrBY9fBoVZUdDHbn1MJ2CqJusD3wqFFaueIBoCu-0yMiRTxgAGQY-trEyQwnU_Ae2s6-98jl0YC6eskbcjSmcjpyM7nsuueAHz8BukiYaqau3NK2FfUoqYQhkuGiZycqMuU4z2far6DR4RY3OhCmIjISZWt_o32D1IJPIKzk12LKp-cKdghna6U2wJfqTBtyMwQc4KJSLmQSLN6uuS6OB1x82tuVQh3So2Yd-dC0xI7iArfe2RRonGpgZwaY-Dzj9TRljUHEAvkSyTXXpFDqI_aFlwtxPSiDaklgnDhhx2RpuWjAD5VOhxXi3uqGsqjpqGQT7H5aOx0Cci2xSe-22fHopUWeXoyYYwrq4xJCNvN1bN6hLXlzoNW3oxRG1e_GlTBprbMXUYARUqScAi8lfsUtzOMim_H0FByTD-XVgFLn9bluHwFhW8dY_pkdMKFqcZ0dsHfkVkMIT87L056fYYf9I38U6B-jLa5zfsaM7LUXN6FqDc4GrdhbnRP3DR5P7siS2la1KVCH4QTeJlmujyOp4dokS4-QZ9W7yR9ERi-Ouh0b3zEqFPSNKwNrYOah-I84VkT_Hdrjvy7rjn417JEltbmYm9HOedYJshPA1OW7UvcNX-1oGC9r7Yr5q0-swVdngn-Vp1trISk3Jhd_CuLkjOED0avktKpf4_YQVYwCltjKACmkHhZI1Ts7y46FpMZBPNw8QVInDRV1Ifgu5xKEkgSAwowl6KSAkZzyLspWFa1sm_QqbvUc08wI5b8H-GsF6CkX8zmfAKgtMLTysQ2ilYMtbbJMVuxwMZB6bQnIUgh-dkAYPxGmMYYls_pIjbD-zyvtmUDWmoJn-Lie5z82EAH49pqo1CupBWvBRjUbjjBsB8IQV_uZAoGD7bmvyepqtEh9uayrPaw9Pc1Fly5KxujKRFDZDnV2XnslXtnWbS75og0_q8vDZkuRnDzZr08tsO5ECjO-39kUVtuAw_YFoRmV0lKue2kbwqguD5Jt_JHEHh-cyyWFMhbje7UeMXh-M4UO2ODzrCqUxl-XW50zf7dhWIlJJZoRAFrtDT6HjAO1hRoJoU76L5xee2aC012ddpkrtGG9amumpnztwi_SUVFJ10LM6bVGPKFyLYKDL5BjbdJh2PYR-eO1Rstas3d3_xtT1RvOB3olQXlhxi8aklngC0XIZBeafqJq5aSQgcufC3QQIClv9iy-FCHrcv7vk2evjwKhgFY3rFxtyJskBZSBMWW86uq-zC0_Zt0kh_waWDlIWqtlpxT7OZPD1gOtgOsKeIkUOdB32fArb5JvWwXqYe-1C-NgCcH0ux0gpA_HUNsm0Vi9GKPxSE6fAivSJcxj5h2DtvsKH0YCGKvj8cObR0tJnpE2LoaThMoJ0ArE-cdbNZjBydGIvcS9xxYent2oP7zL7PN61PBQkKmR68f3ZD0-QOviWY4rjdRzxanqHEow7aS8i3ZnTLSjWBPPiOqzqOy-xrKloW6KaRoKIRPPllGqDiQP4H3rWcH1yk0B5dVlwaOztcuNRUQpXVeT0tlUxln_cecaPfMwVZqaeSXX8zyuCHwpfvbkxJFvQnHIXimh0yM2muizbe4iXBC5_ZPown9PWh1CrWFZ23Ur-2qc_9kYhlksOzhCQRqGVY2-Ctd7_uEdj9-YiocYg7tMSkk4Yzj50WG-Ela6kNlMUzHwMwSfjaPO20wfgJndVJecDH638ThzGS1Xg2I5RLDKI7uaWH1_2VX00MME436SCSNMggZRRl48JlM1htUu1GE4qls2i8U_nrifJz-NEcU92ujDfKJkXl2sr9fcATc-1Hsz9L6FU4E5Bo_9O8xhJjjFMGv9mMITh75bJBrIyYf4XCZU6BEhxK42Kh56sBhYEDjbm3tKPJLq7ni5anhiVVDpbNDRyK9_Tpm4TXXlwhJuuMhVtJDbL3aWj-fPrOZmFrvRUFLehI4hZK8QnCOBYzG9FgoSpAcJiijs36CGJwlpWIE6-xKIySntbuo-5oCpg-rsc4cDDC0OFyzfXEd76aPNeqp1zi3MMPBHBm52C5LQK5lwhtg587jKtObuv6dlObcGii8rkGCO0s2o76kO8SSg1JUAANijCLW3vUpZa8jN5D-6axXU4WcmJDSQbMIJxLHVAaea8LO34cTjGqOhHc1BGEvks4MJ21Ypw2oFV3CDF2GsA-lswH0reXyOe3o2dH_BhCCQ-uOYzs8QkcVvPbC9fl_MNZHKSTnmMDOBq9UlFI0rwz-yYVR96vJm7UabB4BWXqhDaMZIoGa5lEpflsyCeJTOeTsO1Gp78izqcPBDqG3ybJ_URgCN7FqSiPJu0xOJwFZN3M7_KRmePGYbqiOaPVUOdo7x_lshV7UlWrmzrhi1Yb7sJ2W_mpE0DDKAKEYgOjDFa6D8fVDtIE9cGXoF_ie-lFS_TOpq02pjWCkuTZVX4GpRyT-33bEGgXkiGbZSs5DA488fOclQ3PiQLrik9jGHPH4mE5xskuiXHqcufF11LwkAB1mVn7O7S3kQB0G-vWn3g1_eD8cGfFM9z_ytUpX97-_E7x8nfUxDLdSYlpgGQwIiiZ1FXcpu224rztsAf-aC-DurroOrTyK9f1V9n9GtafbRTPBohEUu6ZjOrwMI4oIlWWF-S364a9FceuHFxDcjpwMIeBlE7JukBm7drEzhmPaYe40DdKlmy0nEJfuB30y-ZdyjrKHYCeDuJ4UqXj5Ft7bhFfW1kjyffACRMNGHgAL_tmiSJ2Ftgb17K6KlMDXNP0Y6SUgrKFRRDBme7ZUcTnlBpGAgyCPeDCfeXSIcuLcDP6p1nWEI6SI-G8mwYsHpoRyGwJZU999X0M6AtNmXxZpuFaEOato2WnS0816THlMP_50D07a-PaMhwoVNy_gsNFuH8wJZE2pUh8NaIYS2g4d4OumSSPQAQy-2MQoTZBCBsWNu2j4KAXkJRcHOMgpofZS3VchBTilylH52fJ5hj3Q4BtaNQ__U2cP2uRKI6GQ0HAYjL7p31FuYqeGfbJKC51fqOUPkdYD"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_u4n6pLDAVF8Fb5vaPDMnRz67",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_u4n6pLDAVF8Fb5vaPDMnRz67",
+   "delta": "{\"query\":\"TSI Canada all client data stored hosted in Canada Canadian data centres backups\",\"limit\":8}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_u4n6pLDAVF8Fb5vaPDMnRz67"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_u4n6pLDAVF8Fb5vaPDMnRz67",
+   "toolName": "library_search",
+   "input": "{\"query\":\"TSI Canada all client data stored hosted in Canada Canadian data centres backups\",\"limit\":8}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_09ad32c276c18e7d006b2431dbc48487d19dc22ece032f4bc9"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24265,
+     "noCache": 3,
+     "cacheRead": 20105,
+     "cacheWrite": 4157
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 37,
+     "reasoning": 27
+    },
+    "raw": {
+     "input_tokens": 24265,
+     "input_tokens_details": {
+      "cache_write_tokens": 4157,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 4157
+      },
+      "cached_tokens": 20105
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 27
+     },
+     "total_tokens": 24329
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09ad32c276c18e7d006b2431d91e9087d1bde89ff2bed1a7eb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

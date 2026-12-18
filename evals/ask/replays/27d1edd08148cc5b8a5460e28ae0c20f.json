@@ -1,0 +1,77 @@
+{
+ "key": "27d1edd08148cc5b8a5460e28ae0c20f",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_046f3a4f909a417d006b248d0e5d3887d183c5f54b39a8f2a5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_046f3a4f909a417d006b248d0e5d3887d183c5f54b39a8f2a5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_046f3a4f909a417d006b248d0e5d3887d183c5f54b39a8f2a5",
+   "delta": "Press the card to add both files to Files and checks, with the note “Addendum 2.” The app will then inventory them. Nothing has been added yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_046f3a4f909a417d006b248d0e5d3887d183c5f54b39a8f2a5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_046f3a4f909a417d006b248d0e5d3887d183c5f54b39a8f2a5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13484,
+     "noCache": 3,
+     "cacheRead": 13186,
+     "cacheWrite": 295
+    },
+    "outputTokens": {
+     "total": 38,
+     "text": 38,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13484,
+     "input_tokens_details": {
+      "cache_write_tokens": 295,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 295
+      },
+      "cached_tokens": 13186
+     },
+     "output_tokens": 38,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13522
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_046f3a4f909a417d006b248d0d641c87d1a33fce60fdd53d6d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

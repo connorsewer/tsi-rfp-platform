@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_23eccba6298f4a8aac3eefdb4a50f811",
+   "id": "call_e2a16d7bdb7b44289aa5dfcd4f7fc273",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_23eccba6298f4a8aac3eefdb4a50f811",
+   "id": "call_e2a16d7bdb7b44289aa5dfcd4f7fc273",
    "delta": "{\"words\":\"split one requirement into two on Requirements\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_23eccba6298f4a8aac3eefdb4a50f811"
+   "id": "call_e2a16d7bdb7b44289aa5dfcd4f7fc273"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_23eccba6298f4a8aac3eefdb4a50f811",
+   "toolCallId": "call_e2a16d7bdb7b44289aa5dfcd4f7fc273",
    "toolName": "app_help",
    "input": "{\"words\":\"split one requirement into two on Requirements\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0dd643791b1a41a2006b241bab6fe487d188208793295ca98e"
+     "itemId": "fc_0d89f033517c03e6006b248d6727ec87d1b7522c3b0acb46a0"
     }
    }
   },
@@ -67,7 +67,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0dd643791b1a41a2006b241ba8bfc887d182a711aa56ac89b2",
+     "responseId": "resp_0d89f033517c03e6006b248d669b5487d1bec3010e4b5cf7e5",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

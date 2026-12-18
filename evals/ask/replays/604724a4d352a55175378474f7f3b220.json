@@ -1,0 +1,77 @@
+{
+ "key": "604724a4d352a55175378474f7f3b220",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_002fa3c1788475b0006b248f5dffc087d185db2b4f37fd1aae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_002fa3c1788475b0006b248f5dffc087d185db2b4f37fd1aae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_002fa3c1788475b0006b248f5dffc087d185db2b4f37fd1aae",
+   "delta": "Closed Cedar Plains Health System RFP CPH-2026-41 Patient Account Collections as withdrawn. Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_002fa3c1788475b0006b248f5dffc087d185db2b4f37fd1aae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_002fa3c1788475b0006b248f5dffc087d185db2b4f37fd1aae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10757,
+     "noCache": 3,
+     "cacheRead": 10516,
+     "cacheWrite": 238
+    },
+    "outputTokens": {
+     "total": 31,
+     "text": 31,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10757,
+     "input_tokens_details": {
+      "cache_write_tokens": 238,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 238
+      },
+      "cached_tokens": 10516
+     },
+     "output_tokens": 31,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10788
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_002fa3c1788475b0006b248f5d49f087d1a4df20b15e935d8b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

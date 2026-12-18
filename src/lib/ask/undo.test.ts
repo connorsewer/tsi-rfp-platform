@@ -205,6 +205,12 @@ const LIBRARY_PAGES = () => ["/content", "/content/ci-policy", "/content/owners"
 const commentBy = (who: Principal, body = "Is 1970 right?") => async (s: Setup) => run(s.db, "comment_add", who, { rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, body });
 const newestComment = (s: Setup) => s.db.select().from(S.answer_comments).all().at(-1)!.comment_id;
 const JOANA_HERE: Principal = { ...JOANA, via: "button", correlation_id: "b-2" };
+/** D-637: two sections, Uptime in the first. */
+const factSections = async (s: Setup) => {
+  await run(s.db, "fact_section_add", JOANA_HERE, { name: "Headcount" });
+  await run(s.db, "fact_section_add", JOANA_HERE, { name: "Locations" });
+  await run(s.db, "fact_section_place", JOANA_HERE, { fact_ids: ["app-uptime"], section: "Headcount" });
+};
 const library = (input: Record<string, unknown>, more: { changes?: number } = {}) => ({ before: libraryEntries, input: () => input, pages: LIBRARY_PAGES, ...more });
 
 const CASES: Record<
@@ -335,6 +341,12 @@ const CASES: Record<
     input: () => ({ fact_id: "app-uptime", writer_id: "p-neil" }),
     pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
   },
+  // D-637: fact sections. A new one goes again; a renamed, moved or removed one comes back as it was, with its facts; moved facts go back.
+  fact_section_add: { input: () => ({ name: "Headcount" }), pages: () => ["/content/facts"] },
+  fact_section_rename: { before: factSections, input: () => ({ section: "Headcount", name: "People" }), pages: () => ["/content/facts"] },
+  fact_section_reorder: { before: factSections, input: () => ({ section: "Locations", position: 1 }), pages: () => ["/content/facts"] },
+  fact_section_remove: { before: factSections, input: () => ({ section: "Headcount" }), pages: () => ["/content/facts"] },
+  fact_section_place: { before: factSections, input: () => ({ fact_ids: ["app-uptime"], section: "Locations" }), pages: () => ["/content/facts"] },
   // D-211: comments, as the person. A new one comes off; Neil's thread gets Ask's reply, resolve or reopen; Joana's own words change or go, and come back.
   comment_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, response_item_id: null, quote: null, body: "Neil, is 1970 right?", for_person_id: "p-neil" }) },
   comment_reply: { before: commentBy(NEIL), input: (s) => ({ rfp_id: s.rfp_id, thread_id: newestComment(s), body: "It is: the charter says so." }) },
