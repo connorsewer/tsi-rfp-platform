@@ -13,14 +13,12 @@
  */
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import fs from "node:fs";
-import path from "node:path";
-import { backupNow, backupOn } from "@/lib/backup/backup";
 import type { Db } from "@/lib/domain/db";
 import { ROOT_ON_LIVE_DB, rootOnLiveDb } from "@/lib/domain/db";
 import * as schema from "@/lib/domain/schema";
 import { answerCellsLeftApart, answerCellTwins, removeAnswerCellTwins, type Twin } from "@/lib/extract/answer-cell-twins";
 import { registerEmailKey } from "@/lib/people/email-sql";
+import { backedUpLines, backUpBeforeWriting, SafetyCopyRefused } from "@/lib/backup/safety-copy";
 
 const flag = (name: string) => process.argv.flatMap((a, i) => (a === `--${name}` && process.argv[i + 1] ? [process.argv[i + 1]] : []))[0] ?? null;
 const line = (t: Twin) => `${t.cell}: ${t.twin.label ?? t.twin.requirement_id} repeats ${t.kept.label ?? t.kept.requirement_id}. ${t.stays ? `Stays: ${t.stays}` : "Comes off."}`;
@@ -53,24 +51,12 @@ async function main() {
   if (!off) return console.log("Nothing to do.");
   if (!apply) return console.log("Run again with --apply --actor <People id>, on Connor's go, to write it. It backs up first.");
 
-  const copy = path.join(path.dirname(path.resolve(file)), "backups", `before-answer-cell-twins-${new Date().toISOString().replace(/[:.]/g, "-")}.sqlite`);
-  fs.mkdirSync(path.dirname(copy), { recursive: true });
-  const disk = fs.statfsSync(path.dirname(copy));
-  if (disk.bavail * disk.bsize < fs.statSync(path.resolve(file)).size * 2) {
-    console.error("The volume has too little room for a safe copy. Nothing was written.");
+  try {
+    for (const line of backedUpLines(await backUpBeforeWriting(sqlite, db, file, "answer-cell-twins", { actor_type: "user", actor_id: actor_id! }))) console.log(line);
+  } catch (error) {
+    console.error(error instanceof SafetyCopyRefused ? error.message : String(error));
     process.exit(1);
   }
-  await sqlite.backup(copy);
-  console.log(`\nCopied the database to ${copy}.`);
-  if (backupOn()) {
-    try {
-      const b = await backupNow(db, { actor_type: "user", actor_id: actor_id! });
-      console.log(`Bucket backup taken: ${b.key}.`);
-    } catch (error) {
-      console.error(`The bucket backup failed, so nothing was written: ${error instanceof Error ? error.message : String(error)}`);
-      process.exit(1);
-    }
-  } else console.log("Backups do not run on this copy; the copy above is the backup.");
 
   const r = sqlite.transaction(() => removeAnswerCellTwins(db, rfp_id, actor_id!))();
   console.log(`Done: ${r.removed.length} taken off the list.${r.stayed.length ? ` ${r.stayed.length} stay.` : ""} Each comes back with Put back on the Requirements page.`);

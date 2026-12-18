@@ -4654,7 +4654,7 @@
    "result": {
     "ok": true,
     "message": "Summary made. Earlier versions are kept.",
-    "sequence": 135
+    "sequence": 136
    },
    "events": [
     {
@@ -5684,10 +5684,10 @@
    "rfp": "DRAFT",
    "input": {},
    "preview": {
-    "says": "Run the library cleanup: check for duplicates, tag 98 entries, about $0.17, and read flagged dates again",
+    "says": "Run the library cleanup: check for duplicates, tag 99 entries, about $0.17, and read flagged dates again",
     "shows": {
-     "entries": 98,
-     "usd": 0.1675995,
+     "entries": 99,
+     "usd": 0.16923775,
      "reread": 0
     },
     "versions": {

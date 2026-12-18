@@ -13,7 +13,7 @@
    "sort": "used",
    "saved_views": [],
    "health": {
-    "entries": 98,
+    "entries": 99,
     "approved": 17,
     "owned": 2,
     "reviewed": 16,
@@ -27,12 +27,12 @@
    },
    "cleanup": {
     "changed_since_tagged": 0,
-    "never_tagged": 98,
+    "never_tagged": 99,
     "date_flags_to_read_again": 0,
     "last_tagged_at": null,
     "next_run": {
-     "entries": 98,
-     "cost_usd": 0.1675995
+     "entries": 99,
+     "cost_usd": 0.16923775
     },
     "run": null
    },
@@ -40,11 +40,11 @@
    "facets": {
     "list": {},
     "shelf": {
-     "answers": 96,
+     "answers": 97,
      "documents": 2
     },
     "trust": {
-     "imported_unreviewed": 75,
+     "imported_unreviewed": 76,
      "approved_trusted": 17,
      "review_needed": 4,
      "reference_only": 1,
@@ -59,7 +59,7 @@
     "lob": {
      "OTHER": 49,
      "ARM": 30,
-     "HCRCM": 18,
+     "HCRCM": 19,
      "TSI_CANADA": 11,
      "CXBPO": 8,
      "none": 2
@@ -71,8 +71,8 @@
      "compliance": 15,
      "legal": 9,
      "pricing": 9,
+     "reporting_and_analytics": 7,
      "human_resources": 6,
-     "reporting_and_analytics": 6,
      "none": 5,
      "finance": 4,
      "attachments_and_certifications": 3,
@@ -84,7 +84,7 @@
      {
       "owner_id": "none",
       "name": null,
-      "entries": 96
+      "entries": 97
      },
      {
       "owner_id": "<id 1>",
@@ -93,13 +93,14 @@
      }
     ],
     "type": {
-     "atomic_answer": 96,
+     "atomic_answer": 97,
      "attachment": 2
     },
     "origin": {
      "responsive_export": 95,
      "document_library": 2,
-     "library_doc": 1
+     "library_doc": 1,
+     "rfp_answer": 1
     },
     "bid": [
      {
@@ -109,7 +110,7 @@
        "source": "buyer_file",
        "text": "Lakeview Medical Center RFP LMC-2026-07 Self-Pay Collections, Aug 14, 2026"
       },
-      "entries": 3
+      "entries": 4
      },
      {
       "bid": "p729069fdd2f7",
@@ -129,9 +130,20 @@
       },
       "entries": 2
      }
+    ],
+    "added": [
+     {
+      "bid": "<id 2>",
+      "name": {
+       "untrusted": true,
+       "source": "buyer_file",
+       "text": "Lakeview Medical Center RFP LMC-2026-07 Self-Pay Collections, Aug 14, 2026"
+      },
+      "entries": 1
+     }
     ]
    },
-   "matched": 98,
+   "matched": 99,
    "retired_hidden": 0,
    "entries": [
     {
@@ -1147,7 +1159,7 @@
      "cleanup": []
     }
    ],
-   "more": 48
+   "more": 49
   }
  },
  "/content/[id]": {
@@ -1830,7 +1842,7 @@
   "path": "/content/inbox",
   "data": {
    "waiting": {
-    "answers": 5,
+    "answers": 4,
     "figures": 0,
     "repeated_edits": 0
    },
@@ -1901,31 +1913,6 @@
      "source": "approved_answer",
      "rfp_id": "<id 6>",
      "rfp": "Lakeview Medical Center RFP LMC-2026-07 Self-Pay Collections",
-     "label": "#13",
-     "question": {
-      "untrusted": true,
-      "source": "buyer_file",
-      "text": "Describe the reporting available to Lakeview."
-     },
-     "text": "Lakeview would see placements, payments and account status in TSI's reporting portal, updated every day.",
-     "characters": 104,
-     "by": "Sadie Adams",
-     "at": "2026-08-10T15:07:48.000Z",
-     "offer": "new_entry",
-     "closest": null,
-     "names_client": "Lakeview Medical Center",
-     "topics": [
-      "reporting_and_analytics",
-      "service_and_solution"
-     ],
-     "line_of_business": "HCRCM",
-     "held_by": []
-    },
-    {
-     "id": "response_item:<id 7>",
-     "source": "approved_answer",
-     "rfp_id": "<id 6>",
-     "rfp": "Lakeview Medical Center RFP LMC-2026-07 Self-Pay Collections",
      "label": "#12",
      "question": {
       "untrusted": true,
@@ -1938,7 +1925,7 @@
      "at": "2026-08-10T15:07:12.000Z",
      "offer": "update_entry",
      "closest": {
-      "id": "<id 8>",
+      "id": "<id 7>",
       "title": "Call recording consent",
       "trust": "approved_trusted",
       "version": 1,
@@ -1951,7 +1938,7 @@
      "held_by": []
     },
     {
-     "id": "response_item:<id 9>",
+     "id": "response_item:<id 8>",
      "source": "approved_answer",
      "rfp_id": "<id 6>",
      "rfp": "Lakeview Medical Center RFP LMC-2026-07 Self-Pay Collections",
@@ -2032,7 +2019,7 @@
     },
     {
      "topic": "reporting_and_analytics",
-     "entries": 5
+     "entries": 6
     },
     {
      "topic": "legal",
@@ -2074,10 +2061,10 @@
    "view": "all",
    "owner": null,
    "counts": {
-    "all": 80,
-    "used": 80,
+    "all": 81,
+    "used": 81,
     "returned": 5,
-    "first": 75,
+    "first": 76,
     "sent": 2
    },
    "queue": {
@@ -2784,7 +2771,7 @@
       "sent_in_bids": null
      }
     ],
-    "after": 20
+    "after": 21
    },
    "open": {
     "id": "<id 1>",
@@ -2793,7 +2780,7 @@
     "version": 1,
     "place": {
      "at": 1,
-     "of": 80
+     "of": 81
     },
     "type": "atomic_answer",
     "topics": [
@@ -2999,6 +2986,7 @@
       "How do I download a Library tab to Excel or Markdown?",
       "How do I review changes from a Word upload?",
       "How do I keep library answers fresh?",
+      "How do I approve all the entries added from one bid?",
       "How do I see which entries are stale?",
       "How do I save a filtered library view?",
       "How do I give someone a library cleanup list?",
@@ -27251,7 +27239,7 @@
    "shown": 72,
    "rows": [
     {
-     "event": "event:134",
+     "event": "event:135",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "An agent asked a person",
      "type": "agent_request.created",
@@ -27262,7 +27250,7 @@
      "opens": null
     },
     {
-     "event": "event:133",
+     "event": "event:134",
      "at": "2026-10-05T14:30:36.000Z",
      "what": "Answer checked",
      "type": "response_item.governance_checked",
@@ -27273,7 +27261,7 @@
      "opens": "/rfps/<id 1>/drafting"
     },
     {
-     "event": "event:132",
+     "event": "event:133",
      "at": "2026-10-05T14:30:00.000Z",
      "what": "Answer edited",
      "type": "response_item.edited",
@@ -27284,7 +27272,7 @@
      "opens": "/rfps/<id 1>/drafting"
     },
     {
-     "event": "event:131",
+     "event": "event:132",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "Signet proposed a change",
      "type": "proposed_change.proposed",
@@ -27295,7 +27283,7 @@
      "opens": "/rfps/<id 1>/drafting"
     },
     {
-     "event": "event:130",
+     "event": "event:131",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "Signet proposed a change",
      "type": "proposed_change.proposed",
@@ -27306,7 +27294,7 @@
      "opens": "/rfps/<id 1>/drafting"
     },
     {
-     "event": "event:129",
+     "event": "event:130",
      "at": "2026-10-05T14:15:00.000Z",
      "what": "Word copy uploaded",
      "type": "document_import.uploaded",
@@ -27317,7 +27305,7 @@
      "opens": null
     },
     {
-     "event": "event:123",
+     "event": "event:124",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "Expert question approved to send",
      "type": "sme_question.dispatch_approved",
@@ -27328,7 +27316,7 @@
      "opens": "/rfps/<id 1>/review"
     },
     {
-     "event": "event:122",
+     "event": "event:123",
      "at": "2026-10-05T13:00:00.000Z",
      "what": "Expert question drafted",
      "type": "sme_question.drafted",
@@ -27339,7 +27327,7 @@
      "opens": "/rfps/<id 1>/review"
     },
     {
-     "event": "event:121",
+     "event": "event:122",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "Review recorded",
      "type": "review_request.recorded",
@@ -27350,7 +27338,7 @@
      "opens": "/rfps/<id 1>/review"
     },
     {
-     "event": "event:120",
+     "event": "event:121",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "Expert answer recorded",
      "type": "sme_question.answered",
@@ -27361,7 +27349,7 @@
      "opens": "/rfps/<id 1>/review"
     },
     {
-     "event": "event:119",
+     "event": "event:120",
      "at": "2026-10-05T14:24:00.000Z",
      "what": "Reply to a comment",
      "type": "comment.replied",
@@ -27372,7 +27360,7 @@
      "opens": "/rfps/<id 1>/drafting/document"
     },
     {
-     "event": "event:118",
+     "event": "event:119",
      "at": "2026-10-05T13:45:00.000Z",
      "what": "Comment added",
      "type": "comment.added",
@@ -27383,7 +27371,7 @@
      "opens": "/rfps/<id 1>/drafting/document"
     },
     {
-     "event": "event:117",
+     "event": "event:118",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "Review link created",
      "type": "review_request.created",
@@ -27394,7 +27382,7 @@
      "opens": "/rfps/<id 1>/review"
     },
     {
-     "event": "event:116",
+     "event": "event:117",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "Expert question approved to send",
      "type": "sme_question.dispatch_approved",
@@ -27405,7 +27393,7 @@
      "opens": "/rfps/<id 1>/review"
     },
     {
-     "event": "event:115",
+     "event": "event:116",
      "at": "2026-10-05T13:36:00.000Z",
      "what": "Expert question drafted",
      "type": "sme_question.drafted",
@@ -28802,12 +28790,12 @@
     "to": null,
     "older_than": null
    },
-   "matching": 134,
-   "shown": 134,
+   "matching": 135,
+   "shown": 135,
    "more": false,
    "rows": [
     {
-     "event": "event:134",
+     "event": "event:135",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "An agent asked a person",
      "type": "agent_request.created",
@@ -28822,7 +28810,7 @@
      "opens": "/rfps/<id 1>/timeline"
     },
     {
-     "event": "event:133",
+     "event": "event:134",
      "at": "2026-10-05T14:30:36.000Z",
      "what": "Answer checked",
      "type": "response_item.governance_checked",
@@ -28837,7 +28825,7 @@
      "opens": "/rfps/<id 1>/timeline"
     },
     {
-     "event": "event:132",
+     "event": "event:133",
      "at": "2026-10-05T14:30:00.000Z",
      "what": "Answer edited",
      "type": "response_item.edited",
@@ -28852,7 +28840,7 @@
      "opens": "/rfps/<id 1>/timeline"
     },
     {
-     "event": "event:131",
+     "event": "event:132",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "Signet proposed a change",
      "type": "proposed_change.proposed",
@@ -28867,7 +28855,7 @@
      "opens": "/rfps/<id 1>/timeline"
     },
     {
-     "event": "event:130",
+     "event": "event:131",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "Signet proposed a change",
      "type": "proposed_change.proposed",
@@ -28882,7 +28870,7 @@
      "opens": "/rfps/<id 1>/timeline"
     },
     {
-     "event": "event:129",
+     "event": "event:130",
      "at": "2026-10-05T14:15:00.000Z",
      "what": "Word copy uploaded",
      "type": "document_import.uploaded",
@@ -28897,7 +28885,7 @@
      "opens": "/rfps/<id 1>/timeline"
     },
     {
-     "event": "event:128",
+     "event": "event:129",
      "at": "2026-09-29T15:00:00.000Z",
      "what": "Debrief recorded",
      "type": "outcome.debrief_recorded",
@@ -28916,7 +28904,7 @@
      "opens": "/rfps/<id 2>/timeline"
     },
     {
-     "event": "event:127",
+     "event": "event:128",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "RFPs imported from the CRM",
      "type": "zoho.rfps_imported",
@@ -28928,7 +28916,7 @@
      "opens": null
     },
     {
-     "event": "event:126",
+     "event": "event:127",
      "at": "2026-10-05T11:00:00.000Z",
      "what": "Portals read",
      "type": "portal_watch.ran",
@@ -28944,7 +28932,7 @@
      "opens": null
     },
     {
-     "event": "event:125",
+     "event": "event:126",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "Intake item received",
      "type": "intake_event.created",
@@ -28956,7 +28944,7 @@
      "opens": null
     },
     {
-     "event": "event:124",
+     "event": "event:125",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "Intake item received",
      "type": "intake_event.created",
@@ -28968,7 +28956,7 @@
      "opens": null
     },
     {
-     "event": "event:123",
+     "event": "event:124",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "Expert question approved to send",
      "type": "sme_question.dispatch_approved",
@@ -28983,7 +28971,7 @@
      "opens": "/rfps/<id 1>/timeline"
     },
     {
-     "event": "event:122",
+     "event": "event:123",
      "at": "2026-10-05T13:00:00.000Z",
      "what": "Expert question drafted",
      "type": "sme_question.drafted",
@@ -28998,7 +28986,7 @@
      "opens": "/rfps/<id 1>/timeline"
     },
     {
-     "event": "event:121",
+     "event": "event:122",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "Review recorded",
      "type": "review_request.recorded",
@@ -29013,7 +29001,7 @@
      "opens": "/rfps/<id 1>/timeline"
     },
     {
-     "event": "event:120",
+     "event": "event:121",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "Expert answer recorded",
      "type": "sme_question.answered",
@@ -29028,7 +29016,7 @@
      "opens": "/rfps/<id 1>/timeline"
     },
     {
-     "event": "event:119",
+     "event": "event:120",
      "at": "2026-10-05T14:24:00.000Z",
      "what": "Reply to a comment",
      "type": "comment.replied",
@@ -29043,7 +29031,7 @@
      "opens": "/rfps/<id 1>/timeline"
     },
     {
-     "event": "event:118",
+     "event": "event:119",
      "at": "2026-10-05T13:45:00.000Z",
      "what": "Comment added",
      "type": "comment.added",
@@ -29058,7 +29046,7 @@
      "opens": "/rfps/<id 1>/timeline"
     },
     {
-     "event": "event:117",
+     "event": "event:118",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "Review link created",
      "type": "review_request.created",
@@ -29073,7 +29061,7 @@
      "opens": "/rfps/<id 1>/timeline"
     },
     {
-     "event": "event:116",
+     "event": "event:117",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "Expert question approved to send",
      "type": "sme_question.dispatch_approved",
@@ -29088,7 +29076,7 @@
      "opens": "/rfps/<id 1>/timeline"
     },
     {
-     "event": "event:115",
+     "event": "event:116",
      "at": "2026-10-05T13:36:00.000Z",
      "what": "Expert question drafted",
      "type": "sme_question.drafted",
@@ -29103,7 +29091,7 @@
      "opens": "/rfps/<id 1>/timeline"
     },
     {
-     "event": "event:114",
+     "event": "event:115",
      "at": "2026-09-26T15:00:00.000Z",
      "what": "Library imported",
      "type": "content.import_completed",
@@ -29115,7 +29103,7 @@
      "opens": null
     },
     {
-     "event": "event:113",
+     "event": "event:114",
      "at": "2026-10-05T15:00:00.000Z",
      "what": "RFP created",
      "type": "rfp.created",
@@ -29134,7 +29122,7 @@
      "opens": "/rfps/<id 3>/timeline"
     },
     {
-     "event": "event:112",
+     "event": "event:113",
      "at": "2026-10-03T15:06:00.000Z",
      "what": "Requirements extracted",
      "type": "extraction.requirements_recorded",
@@ -29145,6 +29133,21 @@
      },
      "from": null,
      "to": null,
+     "reason": null,
+     "opens": "/rfps/<id 4>/timeline"
+    },
+    {
+     "event": "event:112",
+     "at": "2026-10-04T15:00:00.000Z",
+     "what": "Made a gate",
+     "type": "requirement_gate.added",
+     "by": "Wyn Okafor",
+     "rfp": {
+      "rfp_id": "<id 4>",
+      "name": "City of Maple Ridge RFP-2026-118 Accounts Receivable Collection Services"
+     },
+     "from": null,
+     "to": "unresolved",
      "reason": null,
      "opens": "/rfps/<id 4>/timeline"
     },
@@ -29165,21 +29168,6 @@
     },
     {
      "event": "event:110",
-     "at": "2026-10-04T15:00:00.000Z",
-     "what": "Made a gate",
-     "type": "requirement_gate.added",
-     "by": "Wyn Okafor",
-     "rfp": {
-      "rfp_id": "<id 4>",
-      "name": "City of Maple Ridge RFP-2026-118 Accounts Receivable Collection Services"
-     },
-     "from": null,
-     "to": "unresolved",
-     "reason": null,
-     "opens": "/rfps/<id 4>/timeline"
-    },
-    {
-     "event": "event:109",
      "at": "2026-10-03T15:00:00.000Z",
      "what": "RFP created",
      "type": "rfp.created",
@@ -29192,6 +29180,18 @@
      "to": null,
      "reason": null,
      "opens": "/rfps/<id 4>/timeline"
+    },
+    {
+     "event": "event:109",
+     "at": "2026-09-20T15:00:00.000Z",
+     "what": "Library entry added",
+     "type": "content.created",
+     "by": "Wyn Okafor",
+     "rfp": null,
+     "from": null,
+     "to": "imported_unreviewed",
+     "reason": null,
+     "opens": null
     },
     {
      "event": "event:108",
@@ -31162,7 +31162,7 @@
     {
      "id": "library_review:top100",
      "title": "Continue the top-100 review",
-     "why": "18 of the 98 most-used library answers are reviewed. Drafts cite these first, so an unreviewed one shows up as an amber flag on every answer that uses it. The whole library has 80 to review.",
+     "why": "18 of the 99 most-used library answers are reviewed. Drafts cite these first, so an unreviewed one shows up as an amber flag on every answer that uses it. The whole library has 81 to review.",
      "rfp_id": null,
      "rfp": null,
      "stage": "Library › To review",
@@ -31176,7 +31176,7 @@
     },
     {
      "id": "library_review:from_rfps",
-     "title": "Review 5 library suggestions from RFPs",
+     "title": "Review 4 library suggestions from RFPs",
      "why": "Approved answers, expert replies and repeated edits from RFPs, offered to the library. Approve or reject each one; nothing enters the library without a person's approval.",
      "rfp_id": null,
      "rfp": null,
