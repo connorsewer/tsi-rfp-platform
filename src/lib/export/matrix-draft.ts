@@ -1,6 +1,6 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { defineJobKind, enqueue } from "@/lib/chain/queue";
+import { defineJobKind, enqueue, RESTARTED } from "@/lib/chain/queue";
 import type { ChargeFields } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { jobs } from "@/lib/domain/schema";
@@ -55,6 +55,18 @@ export function startNotesDraft(db: Db, gateway: AiGateway, rfp_id: string, char
 defineJobKind(NOTES_KIND, {
   run: async ({ db, gateway, job }) => {
     if (!job.rfp_id) throw new Error("No RFP.");
+    const close = (status: "failed" | "cancelled", message: string) =>
+      db.update(jobs).set({ status, progress_message: message, error: status === "failed" ? message : null, finished_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
+    // A run made before this process started was waiting when the site restarted, and the page has
+    // shown it as stopped since: it never starts on its own, unseen and paid for (see the end of this definition).
+    if (job.attempts <= 1 && Date.parse(job.created_at) < Date.now() - process.uptime() * 1000) return void close("failed", `${RESTARTED} Run it again.`);
+    // A run a newer press replaced drafts nothing: the newer run covers every row still without notes, and both would pay for them.
+    const newer = db
+      .select({ id: jobs.job_id })
+      .from(jobs)
+      .where(and(eq(jobs.rfp_id, job.rfp_id), eq(jobs.kind, NOTES_KIND), gt(jobs.created_at, job.created_at), inArray(jobs.status, ["queued", "running", "succeeded"])))
+      .get();
+    if (newer) return void close("cancelled", "A newer run took its place.");
     const planned = Array.isArray((job.payload as { only?: unknown }).only) ? ((job.payload as { only: string[] }).only) : [];
     // Rows that gained a link or notes since the press are left alone.
     const still = new Set(notesToDraft(db, job.rfp_id));
