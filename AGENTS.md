@@ -5,7 +5,7 @@ Plan: the demo build plan of 2026-09-21, which wins over the master spec and the
 
 ## What this is
 
-One Next.js app (App Router, TypeScript strict) that walks a real RFP through Nikki Parker's process: intake, inventory, extraction, requirements, decision package, tier, plan, cited drafts, SME questions, review, export, outcome. Around it sit the Library (about 3,200 answers), Today, Insights, People, Settings and an agent endpoint. SQLite. No Docker. The module map is in `docs/ARCHITECTURE.md`.
+One Next.js app (App Router, TypeScript strict) that walks a real RFP through Nikki Parker's process: intake, inventory, extraction, requirements, decision package, tier, plan, cited drafts, SME questions, review, export, outcome. Around it sit the Library (about 3,200 answers), Today, Insights, People, Settings and an agent endpoint. SQLite. No Docker.
 
 **Where it runs.** Hosted on Railway. **Every merge to `main` goes straight to the live site** (about a minute of restart; data survives). There is no staging copy yet (D-104), so treat each merge as a release. See `docs/DEPLOY.md`. A laptop copy still works (`npm run dev`, `data/rfp.sqlite`).
 
