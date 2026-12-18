@@ -67,7 +67,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/ask-notes": 33,
   "lib/attached": 72,
   "lib/auth": 95,
-  "lib/backup": 64,
+  "lib/backup": 70, // D-645: the rule for which safety copies stay
   "lib/chain": 234,
   "lib/changes": 93,
   "lib/comments": 169,
