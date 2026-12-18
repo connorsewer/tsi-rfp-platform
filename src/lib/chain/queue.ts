@@ -291,7 +291,6 @@ function tick(w: Worker): void {
 }
 
 function safeTick(w: Worker): void {
-  // A closed database (an eval's or a test's, done with) has nothing left to run: the worker ends with it.
   if (!w.db.$client.open) return stopWorker(w);
   try {
     tick(w);
