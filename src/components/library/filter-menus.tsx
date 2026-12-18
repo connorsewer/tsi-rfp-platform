@@ -34,7 +34,7 @@ import { FACET_TITLES, facetLabel, fmt, type FacetNames } from "./labels";
  */
 
 /** The facets the Filter menu offers, in its order. The cleanup lists are the View menu's. */
-export const MENU_FACETS = ["trust", "sent", "lob", "topic", "owner", "bid", "cleanup", "type", "origin", "shelf"] as const satisfies readonly FacetKey[];
+export const MENU_FACETS = ["trust", "sent", "lob", "topic", "owner", "bid", "added", "cleanup", "type", "origin", "shelf"] as const satisfies readonly FacetKey[];
 type MenuFacet = (typeof MENU_FACETS)[number];
 
 type FacetState = {
@@ -45,8 +45,8 @@ type FacetState = {
 
 /** Rule 7: a facet with one value filters nothing, so it isn't offered unless it is filtering. */
 const offered = (k: FacetKey, options: FacetOption[], on: string[]) => on.length > 0 || options.filter((o) => o.count > 0).length >= (ONE_CHOICE.has(k) ? 1 : 2);
-/** A facet whose rows either carry its one value or none, so one value still filters (Sent before). */
-const ONE_CHOICE = new Set<FacetKey>(["sent"]);
+/** A facet whose rows either carry its one value or none, so one value still filters (Sent before, Added from bid). */
+const ONE_CHOICE = new Set<FacetKey>(["sent", "added"]);
 
 export const FILTER_TRIGGER_ID = "library-filter";
 
@@ -88,7 +88,7 @@ export function FilterMenu({ counts, selected, names, onToggle }: FacetState & {
 
 /** Past this many choices a facet that can grow long (bids, D-616) gets a Find box, as the Move menu has. */
 const FIND_AT = 8;
-const FINDS = new Set<FacetKey>(["bid"]);
+const FINDS = new Set<FacetKey>(["bid", "added"]);
 
 function FacetOptions({ facet, options, on, names, onToggle }: { facet: FacetKey; options: FacetOption[]; on: string[]; names?: FacetNames; onToggle: (facet: FacetKey, value: string) => void }) {
   const [find, setFind] = useState("");

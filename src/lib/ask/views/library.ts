@@ -92,9 +92,9 @@ export const libraryView = defineView({
           k,
           k === "owner"
             ? counts.owner.map((o) => ({ owner_id: o.value, name: o.value === NONE ? null : name(o.value), entries: o.count }))
-            : // D-616: a bid's value is an id; its name is typed onto the record (a buyer's or an RFP's), so it comes back marked.
-              k === "bid"
-              ? counts.bid.map((o) => ({ bid: o.value, name: typed(bids[o.value] ?? null), entries: o.count }))
+            : // D-616, D-643 (Bid, Added from bid): a bid's value is an id; its name is typed onto the record (a buyer's or an RFP's), so it comes back marked.
+              k === "bid" || k === "added"
+              ? counts[k].map((o) => ({ bid: o.value, name: typed(bids[o.value] ?? null), entries: o.count }))
               : Object.fromEntries(counts[k].map((o) => [o.value, o.count])),
         ]),
       ),
