@@ -1,0 +1,77 @@
+{
+ "key": "27064273e809f3ca2cf2522f762205bd",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0229609f0fcc0b22006b241c5429ec87d1b3164d3efebbbf3d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0229609f0fcc0b22006b241c5429ec87d1b3164d3efebbbf3d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0229609f0fcc0b22006b241c5429ec87d1b3164d3efebbbf3d",
+   "delta": "The card will make 4.1 and 4.2 one gate when you press it. Nothing has changed yet. Please check the card before pressing: the Requirements page describes 4.1 as a licence requirement and 4.2 as an insurance requirement, rather than two alternatives. [[⟨id:7⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0229609f0fcc0b22006b241c5429ec87d1b3164d3efebbbf3d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0229609f0fcc0b22006b241c5429ec87d1b3164d3efebbbf3d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20849,
+     "noCache": 3,
+     "cacheRead": 20519,
+     "cacheWrite": 327
+    },
+    "outputTokens": {
+     "total": 115,
+     "text": 115,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20849,
+     "input_tokens_details": {
+      "cache_write_tokens": 327,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 327
+      },
+      "cached_tokens": 20519
+     },
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20964
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0229609f0fcc0b22006b241c53170c87d183917dc52f6be046",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

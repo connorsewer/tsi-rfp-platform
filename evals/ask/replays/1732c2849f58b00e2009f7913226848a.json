@@ -1,0 +1,77 @@
+{
+ "key": "1732c2849f58b00e2009f7913226848a",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04b935fa9170d713006b241d333b6887d18defe740b6e71dbc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04b935fa9170d713006b241d333b6887d18defe740b6e71dbc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04b935fa9170d713006b241d333b6887d18defe740b6e71dbc",
+   "delta": "**City of Maple Ridge RFP-2026-118 is in Triage.** It covers collection services for delinquent utility and parking accounts. The proposal is due **October 30, 2026, at 2:00 PM Pacific Time** through BC Bid. Buyer questions are due October 9 at 4:00 PM Pacific Time. [[/rfps/⟨id:3⟩/overview]][[⟨id:26⟩]]\n\nThe pursue decision has not been recorded, and the RFP has no deal owner or lead. Four questions remain undrafted. Two gates remain unresolved: the British Columbia collection agency licence and the required liability insurance. [[/rfps/⟨id:3⟩/decision]][[/rfps/⟨id:3⟩/overview]][[⟨id:14⟩]][[⟨id:16⟩]]\n\nThe buyer also requires City data to stay in Canada, three Canadian municipal references, and completed submission forms. None of the eight mandatory requirements is marked met. [[⟨id:26⟩]][[⟨id:27⟩]][[/rfps/⟨id:3⟩/overview]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04b935fa9170d713006b241d333b6887d18defe740b6e71dbc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04b935fa9170d713006b241d333b6887d18defe740b6e71dbc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10399,
+     "noCache": 3,
+     "cacheRead": 9732,
+     "cacheWrite": 664
+    },
+    "outputTokens": {
+     "total": 406,
+     "text": 406,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10399,
+     "input_tokens_details": {
+      "cache_write_tokens": 664,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 664
+      },
+      "cached_tokens": 9732
+     },
+     "output_tokens": 406,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10805
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04b935fa9170d713006b241d32912487d1bdabf047ec0c52ee",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

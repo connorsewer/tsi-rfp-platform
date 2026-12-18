@@ -1,0 +1,77 @@
+{
+ "key": "f113bc3e510af5e56177a32bdb23acbd",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_f431733322d7488bb63fe2f08bb41fbb",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_f431733322d7488bb63fe2f08bb41fbb",
+   "delta": "{\"words\":\"add a task to RFP plan due date\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_f431733322d7488bb63fe2f08bb41fbb"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_f431733322d7488bb63fe2f08bb41fbb",
+   "toolName": "app_help",
+   "input": "{\"words\":\"add a task to RFP plan due date\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_03e1eb3c5e30b2ee006b241d54babc87d19a01552f6d7074aa"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5207,
+     "noCache": 3,
+     "cacheRead": 4418,
+     "cacheWrite": 786
+    },
+    "outputTokens": {
+     "total": 26,
+     "text": 26,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5207,
+     "input_tokens_details": {
+      "cached_tokens": 4418,
+      "cache_write_tokens": 786,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 786,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 26,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5233
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03e1eb3c5e30b2ee006b241d543cbc87d1ab59c0192386c62a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
