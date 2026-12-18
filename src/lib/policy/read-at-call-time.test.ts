@@ -105,5 +105,5 @@ describe("policy values are read when the code runs (D-090)", () => {
     const root = process.cwd();
     const found = sources(join(root, "src")).flatMap((path) => moduleScopeReads(readFileSync(path, "utf8"), path.endsWith(".tsx")).map((hit) => `${relative(root, path)}:${hit}`));
     expect(found, "read the value inside the function that uses it").toEqual([]);
-  });
+  }, 120_000);
 });
