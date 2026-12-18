@@ -1,6 +1,6 @@
 # Ask evals
 
-How Ask is measured before each step ships and before each release (D-181, `docs/work-orders/WO-ask.md`). The scenarios are written here before the code, so each step is built to pass them.
+How Ask is measured before each step ships and before each release (D-181). The scenarios are written here before the code, so each step is built to pass them.
 
 ## What is measured
 
