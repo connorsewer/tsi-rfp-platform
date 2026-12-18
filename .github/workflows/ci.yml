@@ -11,7 +11,7 @@
 # A job that is too slow gets another shard, not a longer limit. A third job, `image`, runs after check
 # only when the image's system changed (D-386). A draft PR runs nothing: threads check
 # locally while they iterate and review, and mark the PR ready only when it holds the merge slot, with main
-# merged in (docs/WORKFLOW.md "Usage"), so a PR normally gets one full run. GitHub won't merge a draft, so
+# merged in (D-237), so a PR normally gets one full run. GitHub won't merge a draft, so
 # no PR merges unchecked. A draft shows check as skipped, by design. If main gets a branch rule, it
 # requires check: marking a draft ready always starts a new run on that commit, and its result (green,
 # failed, or cancelled) replaces the skipped one. Never add a required job that drafts skip unless the
