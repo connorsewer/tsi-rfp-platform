@@ -31,9 +31,8 @@ export const TAG_RULES: Array<[string, RegExp]> = [
 /**
  * People and organizations: the team, and the clients and buyers whose RFPs Signet has read, as the first 16 hex
  * characters of the sha256 of the word in lower case, so any case matches. Hashes keep the names themselves out of the repo, as the rule asks.
- * Only distinctive words: no state or city, which address lists in the app use. A buyer whose words are each common,
- * such as a city's own government, goes in whole, as up to four words with one space between them. To add one, run
- * `node -p 'require("crypto").createHash("sha256").update(process.argv[1].toLowerCase()).digest("hex").slice(0, 16)' 'Word or words'`.
+ * Only distinctive words: no state or city, which address lists use; a buyer whose words are each common goes in
+ * whole: up to NAME_WORDS words, found with only spaces or tabs between them on one line. To add one, run `node -p 'require("crypto").createHash("sha256").update(process.argv[1].toLowerCase()).digest("hex").slice(0, 16)' 'Word or words'`.
  */
 export const NAME_HASHES: ReadonlySet<string> = new Set([
   "cc0b8a95a883bc0b",
@@ -83,7 +82,6 @@ const DATE = new RegExp(
 const PR =
   /(?<![\w&])#\d{4,5}\b|(?<=\(|\b(?:on|after|see|since|from|in|by|and|or) |, )#\d{3}\b(?![\w-])/g;
 const WORD = /\b[A-Za-z]+\b/g;
-/** The most words a name in NAME_HASHES has. */
 const NAME_WORDS = 4;
 
 /** Double-quoted, curly-quoted and backticked spans of a comment, blanked so their length and places stay. */
@@ -190,7 +188,6 @@ export function wordHits(
     if (!seen.has(words)) seen.set(words, names.has(nameHash(words)));
     return seen.get(words)!;
   };
-  // A name is one word, or up to NAME_WORDS words with only spaces or tabs between them on one line.
   const words = [...text.matchAll(WORD)];
   const found: WordHit[] = [];
   words.forEach((first, i) => {
