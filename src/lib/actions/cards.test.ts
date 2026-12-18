@@ -101,13 +101,13 @@ describe("mintCard", () => {
   it("gives a show act and a do act a card; a confirm act only with its person fields (step 3), and the line has none", async () => {
     const { db, rfp_id } = setup();
     for (const cls of ["confirm", "line"] as const) {
-      const def = defineAction({ ...rename, name: `test_${cls}_act`, class: cls });
+      const def = defineAction({ ...rename, name: `test_${cls}_act`, class: cls } as unknown as ActionDef);
       await expect(mintCard(db, def, joana, { rfp_id, task_id: "t1", title: "x" })).rejects.toThrow(/only a show or do act, or a confirm act with its person fields, gets a card/);
     }
-    const final = defineAction({ ...rename, name: "test_final_act", class: "do", undo: "none" });
+    const final = defineAction({ ...rename, name: "test_final_act", class: "do", undo: "none" } as unknown as ActionDef);
     expect(await mintCard(db, final, joana, { rfp_id, task_id: "t1", title: "x" })).toMatchObject({ ok: true, says: 'Rename "Call the buyer" to "x"' });
     // One Undo reverses runs when Ask calls it, but a marked conversation can put it on a card instead (ASK_ACTS_MARKED=cards).
-    const reversible = defineAction({ ...rename, name: "test_reversible_act", class: "do", undo: "reversed" });
+    const reversible = defineAction({ ...rename, name: "test_reversible_act", class: "do", undo: "reversed" } as unknown as ActionDef);
     expect(await mintCard(db, reversible, joana, { rfp_id, task_id: "t1", title: "y" })).toMatchObject({ ok: true, says: 'Rename "Call the buyer" to "y"' });
     const blind = defineAction({ ...rename, name: "test_blind", preview: undefined });
     await expect(mintCard(db, blind, joana, { rfp_id, task_id: "t1", title: "x" })).rejects.toThrow(/no preview/);
@@ -344,7 +344,7 @@ describe("press", () => {
 
 // The do-card in the panel. What a card says, its one button, and whether this person may press it now.
 describe("cardViews", () => {
-  const final = defineAction({ ...rename, name: "test_final_act", class: "do", undo: "none", lasting: "The task keeps its new name." });
+  const final = defineAction({ ...rename, name: "test_final_act", class: "do", undo: "none", lasting: "The task keeps its new name." } as unknown as ActionDef);
   /** The RFP's own page stands for a view here; the route names pages by `lib/ask/views`. */
   const titled = (path: string) => (/^\/rfps\/[^/]+$/.test(path) ? "Overview" : null);
   const views = (db: ReturnType<typeof setup>["db"], who: Principal, turns: string[]) => cardViews(db, who, turns, (name) => (name === final.name ? (final as unknown as ActionDef) : lookup(name)), titled);
@@ -437,7 +437,7 @@ describe("cardViews", () => {
 
   it("keeps where a card's words came from when nobody at TSI wrote them, and says so (oversight L2 on #384)", async () => {
     const { db, rfp_id } = setup();
-    const quoting = defineAction({ ...final, name: "test_quoting_act", preview: (i: { title: string }) => ({ says: `Mark the form "${i.title}" provided`, versions: {}, from: "buyer_file" as const }) });
+    const quoting = defineAction({ ...final, name: "test_quoting_act", preview: (i: { title: string }) => ({ says: `Mark the form "${i.title}" provided`, versions: {}, from: "buyer_file" as const }) } as unknown as ActionDef);
     const made = await mintCard(db, quoting as unknown as ActionDef, { ...joana, correlation_id: "turn-q" }, { rfp_id, task_id: "t1", title: "Exhibit B" });
     if (!made.ok) throw new Error(made.message);
     expect(made.from).toBe("buyer_file");
@@ -460,7 +460,7 @@ describe("cardViews", () => {
 });
 
 describe("a card's states", () => {
-  const final = defineAction({ ...rename, name: "test_final_act", class: "do", undo: "none", lasting: "The task keeps its new name." });
+  const final = defineAction({ ...rename, name: "test_final_act", class: "do", undo: "none", lasting: "The task keeps its new name." } as unknown as ActionDef);
   /** The act whose task can go: its preview then can't be drawn, and says so in its own sentence. */
   let gone = false;
   const going = defineAction({
@@ -468,7 +468,7 @@ describe("a card's states", () => {
     name: "test_going_act",
     preview: (i: { task_id: string; title: string }) =>
       gone ? refuse("stale_card", "Nothing was changed: that task is gone. Add it again on Plan & assign.") : { says: `Rename "${task.title}" to "${i.title}"`, versions: { [`tasks:${i.task_id}`]: task.version } },
-  });
+  } as unknown as ActionDef);
   /** The act whose rules tighten after the card: the card's own input stops passing its check. */
   let tightened = false;
   const strict = defineAction({

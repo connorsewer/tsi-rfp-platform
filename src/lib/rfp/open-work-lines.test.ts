@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { groupedLines, linesByView, openWorkMany, rfpOpenWork } from "./open-work-lines";
-import { ASSIGN_WRITERS_PLACE, OPEN_WORK_PLACES, placeWords, viewOf } from "./open-work-places";
-import { LITE_TABS, locateLiteTab } from "./stages";
+import { groupedLines, lineSub, linesByView, openWorkMany, rfpOpenWork } from "./open-work-lines";
+import { ASSIGN_WRITERS_PLACE, OPEN_WORK_PLACES, placeWords, viewOf, whereDone } from "./open-work-places";
+import { LITE_TABS, locateLiteTab, shownStages } from "./stages";
+import { sendRowsOpen } from "@/lib/export/submission";
 
 beforeEach(() => {
   vi.stubEnv("FINAL_QA_START", "itself");
@@ -79,6 +80,17 @@ describe("D-481 step 3: open work's lines", () => {
     expect(lines.find((l) => l.check === "open_gates")?.place?.words).toBe("Go to Requirements");
   });
 
+  it("with the team features hidden, work nobody holds says what is open and goes where it is done, never 'Assign someone'", () => {
+    vi.stubEnv("TEAM_FEATURES", "off");
+    const { db, rfp_id } = seed();
+    const { lines } = rfpOpenWork(db, rfp_id, { now: NOW });
+    const nobody = lines.find((l) => l.key === "questions_approved:nobody");
+    expect(nobody?.words).toBe("3 questions are not approved yet.");
+    expect(nobody?.place).toEqual({ href: `/rfps/${rfp_id}/review/approve`, words: "Go to Draft" });
+    expect(lines.filter((l) => l.words.startsWith("Assign someone"))).toEqual([]);
+    expect(lines.find((l) => l.key === "questions_approved:nobody")?.count).toBe(3);
+  });
+
   it("groups the lines as the drawer and the Overview show them", () => {
     const { db, rfp_id } = seed();
     const groups = groupedLines(rfpOpenWork(db, rfp_id, { now: NOW }).lines);
@@ -115,13 +127,40 @@ describe("D-481 step 3: the pages that read many RFPs or count by view", () => {
   it("every line counts on one stage, where its work is done, even before it can start", () => {
     const { db, rfp_id } = seed({ drafted: false });
     const { lines } = rfpOpenWork(db, rfp_id, { now: NOW });
-    const { stages } = linesByView(lines);
+    const { stages } = linesByView(lines, true);
     const sum = (r: Record<string, number | undefined>) => Object.values(r).reduce((a: number, b) => a + (b ?? 0), 0);
     expect(sum(stages)).toBe(lines.length);
     // The no-writer line is on Plan; Final QA, though it usually waits, counts on Review.
     expect(stages.plan).toBe(1);
     expect(lines.find((l) => l.check === "final_qa")!.can).toBe(false);
     expect(stages.review).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("D-636: open work names no hidden stage with the switch off", () => {
+  it("the final QA group and its line say the draft instead", () => {
+    vi.stubEnv("TEAM_FEATURES", "off");
+    const { db, rfp_id } = seed({ drafted: false });
+    const { lines } = rfpOpenWork(db, rfp_id, { now: NOW });
+    const words = [...groupedLines(lines).map((g) => g.words), ...lines.map(lineSub)];
+    expect(words.filter((w) => /final QA/i.test(w))).toEqual([]);
+    expect(groupedLines(lines).map((g) => g.words)).toContain("Before the draft is done");
+  });
+});
+
+describe("D-636: one count of open work", () => {
+  it("with the switch off, the header's count is the sum of the shown stages' chips and the Checklist's count", () => {
+    vi.stubEnv("TEAM_FEATURES", "off");
+    const { db, rfp_id } = seed({ drafted: false });
+    const { lines } = rfpOpenWork(db, rfp_id, { now: NOW });
+    const { stages } = linesByView(lines, false);
+    const shown = shownStages(false).map((s) => s.key);
+    expect(Object.keys(stages).filter((k) => !shown.includes(k as never))).toEqual([]);
+    expect(Object.values(stages).reduce((a, b) => a + (b ?? 0), 0)).toBe(lines.length);
+    const addenda = lines.find((l) => l.check === "addenda_read")!;
+    expect(addenda.place?.href).toBe(`/rfps/${rfp_id}/package`);
+    expect(whereDone("addenda_read", null, false)).toBe("triage");
+    expect(sendRowsOpen(db, rfp_id, undefined, NOW).map((r) => r.key).sort()).toEqual(lines.map((l) => l.check).filter((c, i, all) => all.indexOf(c) === i).sort());
   });
 });
 

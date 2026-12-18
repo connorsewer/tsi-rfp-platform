@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { ChevronDown, ListFilter, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Tip } from "@/components/tsi/tip";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import {
@@ -23,7 +25,7 @@ import { CLEANUP_LISTS, cleanupListLabel, cleanupListWords } from "@/lib/library
 import type { FacetKey, FacetOption } from "@/lib/library/facets";
 import type { SavedView } from "@/lib/library/view-params";
 import { cn } from "@/lib/utils";
-import { FACET_TITLES, facetLabel, fmt } from "./labels";
+import { FACET_TITLES, facetLabel, fmt, type FacetNames } from "./labels";
 
 /**
  * D-258 part 2. The Library's filters live in the toolbar (rule 16): one Filter menu with a submenu per
@@ -32,13 +34,13 @@ import { FACET_TITLES, facetLabel, fmt } from "./labels";
  */
 
 /** The facets the Filter menu offers, in its order. The cleanup lists are the View menu's. */
-export const MENU_FACETS = ["trust", "sent", "lob", "topic", "owner", "cleanup", "type", "origin", "shelf"] as const satisfies readonly FacetKey[];
+export const MENU_FACETS = ["trust", "sent", "lob", "topic", "owner", "bid", "cleanup", "type", "origin", "shelf"] as const satisfies readonly FacetKey[];
 type MenuFacet = (typeof MENU_FACETS)[number];
 
 type FacetState = {
   counts: Record<FacetKey, FacetOption[]>;
   selected: Partial<Record<FacetKey, string[]>>;
-  names?: Record<string, string>;
+  names?: FacetNames;
 };
 
 /** Rule 7: a facet with one value filters nothing, so it isn't offered unless it is filtering. */
@@ -74,18 +76,41 @@ export function FilterMenu({ counts, selected, names, onToggle }: FacetState & {
                 {on.length > 0 && <span className="ml-auto pl-3 text-meta text-tertiary tabular-nums">{on.length}</span>}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="max-h-[min(420px,70dvh)] min-w-56 overflow-y-auto">
-                {counts[k].map((o) => (
-                  <DropdownMenuCheckboxItem key={o.value} checked={on.includes(o.value)} onCheckedChange={() => onToggle(k, o.value)} closeOnClick={false} className={cn(o.count === 0 && !on.includes(o.value) && "text-tertiary")}>
-                    <span className="min-w-0 flex-1 truncate">{facetLabel(k, o.value, names)}</span>
-                    <span className="pl-4 text-meta text-tertiary tabular-nums">{fmt(o.count)}</span>
-                  </DropdownMenuCheckboxItem>
-                ))}
+                <FacetOptions facet={k} options={counts[k]} on={on} names={names} onToggle={onToggle} />
               </DropdownMenuSubContent>
             </DropdownMenuSub>
           );
         })}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/** Past this many choices a facet that can grow long (bids, D-616) gets a Find box, as the Move menu has. */
+const FIND_AT = 8;
+const FINDS = new Set<FacetKey>(["bid"]);
+
+function FacetOptions({ facet, options, on, names, onToggle }: { facet: FacetKey; options: FacetOption[]; on: string[]; names?: FacetNames; onToggle: (facet: FacetKey, value: string) => void }) {
+  const [find, setFind] = useState("");
+  const labelled = options.map((o) => ({ ...o, label: facetLabel(facet, o.value, names) }));
+  const words = find.trim().toLowerCase();
+  const shown = words ? labelled.filter((o) => o.label.toLowerCase().includes(words)) : labelled;
+  return (
+    <>
+      {FINDS.has(facet) && options.length > FIND_AT && (
+        <div className="p-1">
+          {/* Keys stay in the box: the menu would read a letter as a jump to the item that starts with it. */}
+          <Input type="search" value={find} onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => e.key !== "Escape" && e.stopPropagation()} placeholder="Find…" aria-label={`Find a ${FACET_TITLES[facet].toLowerCase()}`} />
+        </div>
+      )}
+      {shown.map((o) => (
+        <DropdownMenuCheckboxItem key={o.value} checked={on.includes(o.value)} onCheckedChange={() => onToggle(facet, o.value)} closeOnClick={false} className={cn(o.count === 0 && !on.includes(o.value) && "text-tertiary")}>
+          <span className="min-w-0 flex-1 truncate">{o.label}</span>
+          <span className="pl-4 text-meta text-tertiary tabular-nums">{fmt(o.count)}</span>
+        </DropdownMenuCheckboxItem>
+      ))}
+      {shown.length === 0 && <p className="px-2 py-1.5 text-table text-muted-foreground">No {FACET_TITLES[facet].toLowerCase()} matches.</p>}
+    </>
   );
 }
 

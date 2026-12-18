@@ -1,0 +1,77 @@
+{
+ "key": "9aac0c37e3cc223878ce2c11245404b6",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c7c379e74b39250006b2478928dbc87d184cf3fdaa19f15c6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c7c379e74b39250006b2478928dbc87d184cf3fdaa19f15c6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c7c379e74b39250006b2478928dbc87d184cf3fdaa19f15c6",
+   "delta": "Press the card to mark question #41 **Yes, fully**. It will put an X in that column of the buyer’s spreadsheet. The mark has not been recorded yet. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c7c379e74b39250006b2478928dbc87d184cf3fdaa19f15c6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c7c379e74b39250006b2478928dbc87d184cf3fdaa19f15c6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21498,
+     "noCache": 3,
+     "cacheRead": 21247,
+     "cacheWrite": 248
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21498,
+     "input_tokens_details": {
+      "cache_write_tokens": 248,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 248
+      },
+      "cached_tokens": 21247
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21564
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c7c379e74b39250006b24789125f487d19a80100452cd49b1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

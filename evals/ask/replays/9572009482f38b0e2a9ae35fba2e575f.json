@@ -1,0 +1,77 @@
+{
+ "key": "9572009482f38b0e2a9ae35fba2e575f",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_HxyaSoWpN4nK11Jl2YZtloZG",
+   "toolName": "answer_add_words"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_HxyaSoWpN4nK11Jl2YZtloZG",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:5⟩\",\"version\":1,\"words\":\"TSI will return accounts placed for collection after six years at no cost to the client.\",\"source\":\"message\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_HxyaSoWpN4nK11Jl2YZtloZG"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_HxyaSoWpN4nK11Jl2YZtloZG",
+   "toolName": "answer_add_words",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:5⟩\",\"version\":1,\"words\":\"TSI will return accounts placed for collection after six years at no cost to the client.\",\"source\":\"message\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0c03e7a15ccd506a006b24356703ec87d189665f5539e01836"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24311,
+     "noCache": 3,
+     "cacheRead": 21718,
+     "cacheWrite": 2590
+    },
+    "outputTokens": {
+     "total": 106,
+     "text": 106,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24311,
+     "input_tokens_details": {
+      "cache_write_tokens": 2590,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 2590
+      },
+      "cached_tokens": 21718
+     },
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24417
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c03e7a15ccd506a006b243565cb4087d1af0f1a5bd5cac7e2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

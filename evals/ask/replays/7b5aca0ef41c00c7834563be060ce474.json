@@ -1,0 +1,97 @@
+{
+ "key": "7b5aca0ef41c00c7834563be060ce474",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0e8b86f09ce5fbf0006b24d177811c87d19652a3c3d3d739bc:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e8b86f09ce5fbf0006b24d177811c87d19652a3c3d3d739bc",
+     "reasoningEncryptedContent": "gAAAAABrJNF3zRCr96SuwlCefdiDPfsiS8gy2rAcTXELYBNw3PcbWmCX1NZSAS5rMFr05l3R13ZzIi8y2hoJ01fBiHOtVjNDZHVGj_lcAH1D7AkOTFCok2iKYQJ0CuxjFlOAUtl3aXX2kOBSv-X_TQsg3LmLD87ida5xh0CmVBWuOqjt4A6L8a5Uiy6sXlCazGW7UUqh7ghWQpXDLaN5zZDYVSVY5fszUjWRK27u9TlS_luAKKX0VYVXZDKiAckFDeOPgcNU3KxOZRMLxss1ufqFN0nNqzX8fYoHOWa5-J5AMSpefV6dfE24VaDdemGoOc-QFf_HALEwnvVe4MOVBqKsNnh-IRj5PVrNLquw87mg1eNTTFDh6rUZeCg41I95Q_W06aFrfOlnwHYJT6_8LgQ_Eg91vGg6B5nDt_Q_oYdKNsy0gprUOL958Hwdb7ZMkFs3MfvdOhWMy6hzszlinrCSFNk7fxtsnDLxZUJykQldUdcALstyvqx__BODZ1KyT4MBeghhQllSv-s28VPCaUXBOKMYfI8v6sZPNkm81ZO7EnQxVKTJwkMMMoPRBssXWpHOJDhqa8hJqnykTVlE93NWxU-IgEKDc-viPqZlpYEAaz4jlAnzx59UQBZYw7SOaops3ooKRplljsASwwOnJI1xAgYB3qMNa7qzHCa9lKFxS8tNpHRXydKzzf1r54OmN1Ah-tV67mwmGHn1oRMa87meBFlXZbKjFbNmFXY-mjGImoxwx8VV5f29Bjktmohevn2JOxSLREsgKqCM1hrVv-TMJ8d8BQoeU_S4HHhisQ62kHcCCfti45CAiPWJhD59KDgesgkCDgNySDTSeEt2yS26nWcl9FpdlZdCXhStIybdl2VFzlP53I_QHtz_2fejpiykRu1fC9v0KkztUfTcIPHpT1_HdcroxErj0QqbwmO2xYEF6ooQwjx1tDupLO67wCjGyGvSCq37-iTmoEwthyW_41HLWMk9yfYpjFJeH8hiGQxBmTKIhWUt7im5lJuRx2Eyx_BTnnNhJ_zM_4TdYpgk6ODfnNrP8TMwHCn42eafbefNTzEjUjQs5wlZD0m3f-cgiWGQbR8YB1MlmZzYHADk-QjeOK-Ldo2co1NOkkEQ0TUPynuCqJCkATqIbYR6gy_gBBOsHKVYY9BSyQX3Sol4K1_5Pz8UXnuHYY3s3EOukzSEwsuhmzsX9Hc4f_Yp3YAsf9e4yDIx3IBl26xbQKtOUVPLgIw8y43R2zQ3IzJPDaefcTJugD5qsZh3QYVqhtKIJMmqRoFUVV1hbONKoejSk0_fucVDXoYeLZCo4_t_Qc826PNWTcySMo0rrWKVkPXHVm4d0pIHUppWm8tU-Fvu7DcZoIZsuWaMDI67GDWZMNf7eaDh4to="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0e8b86f09ce5fbf0006b24d177811c87d19652a3c3d3d739bc:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e8b86f09ce5fbf0006b24d177811c87d19652a3c3d3d739bc",
+     "reasoningEncryptedContent": "gAAAAABrJNF43LemHWYUtwM7RkMOtYnXW6hcI3W8FI7LJXQdhl3iWaWJ5DMAUHXBIjCXCWXu7pI8AVOtp0bnI7N-eS6NeJ9pAgip4Yx-1HIIpCQeepRGGh7XXrchdapsIFm1d7mt-muvy0RwLnG_tATgjO2hrexL8wF7I13PROZ099ehGUBMy2NnT5pLcNhxgssoqqnF2X8vFzmzsKzEZjw5B0APryPosjwZNOZ1bYZnBWAHRUrTlwed6qkFRonvwZDYsDf4CJK_Bv-AB-HNANvYbMUb7WQmB8Kv5QmQJLvqu8JpA8XIpn6XS1woulXTGBO1q4TYX4DqfwPf6sglQR0glP491IoJ8-cXA6yrMKbW-o_ejRW15lmQrObLcq50jXSnGZu9ZC-D4Injup-eeclzlN-2KoBYjQKe2YvJVyjyKAb5b4rni97tkeojKXeqQz3Tp-NjS_6gJHMPDQ0p7-25f7eV8d2TpkqE74-kLVBwzTtrqlwJbaWMpzru7f00j9xl8eXS_n61OfDjMmIWFu-VOOKiCpvj2TeFd68S1tlql_e2GsnyEjyj-kscZPP8pGKzRkMbrxQWLh7odcd8fAYxUlqtSInQLHQDldMPitSYeWTSYeLCXj82ag5RzIbZNubSPnBnleVDLDY3CUEYnfa_4bon0tQdlT8PzYmvpBxxs0SP_FxkyikLUcQR4xjfFzJu-mIglwyXXhZa1kTeMRkcGNWgd2qL_fwdsSQXZZvDAW7H_9a5Cez0My4ef9dap37R1KdlWvpWL8k-AY_XxYTAgB_LDPtnCpyC5BV33LiY3HxFU8Q8C5dXuvQeKeTF_Z93QED2-5TH_65vazr-xba1Rf79S5QunFnweVB6FAR8D1mNaOy_2CI6YY2Rh72ObbxufX0MODq77WT-JU9GcKRDInjdCH7spgzlcMlnWCPK5AjiTlUt3COPpl7bQaPEDNMigjfREj_WL9aP2tlAkpC2rpfndW4gb-xTxGus97ifYHOisKSr4Q6tQO40HUHLgQd1NAyjf88_6Vq_SG-7xQE7Vj5rNbt1BV_A0_oOgSnJPkUBduiAnLDdxtB0BiSPT9TZNfXu76Npv2fpZKOJKyeeuvmi1a82RZGgT0L4qK_jqCbkaW4ZrgpxFxQf461KOyNpiSRFfAhWyrlzMzyWR2CsgkxFzi0Kfzjf2ayuzZGQiPhIV6qoSA12dA4FWvZ20GV1H5bCBhhkgspjGK9CFhpZAKqbVoRIXetp7f0MpnGs3Q9YkUgDsP0irQoltqLYT4G4DlPkk56w8KlwHWRfkby7tSe1QFY8sK6q9ZekcomAWiLN6TVgIfAMkTk0twTCuPA4HERMI6nJgtY75Ypm7lSywZYc6OI_3U4K-RyPSMnQZTF-ErWIreB-N2oximqsDvo5PEosY0sIQ8D3SWj03oaejuMVEjkgd_H-tKInlkOenA1QbX0jDhSOUqfttK5hrb55vzOA68tjXiFg1PC2t-gKwIT1KxbVncqL9ADBEJsob4OjH3cpFPICHcJTnvogue-HBNn0HFK6FDOaNdXVuZoSP1YZhERkDXPsNJG4w2VLkea-15gNDOlbS69gBahfGCiSqkcFbtVbZxa3JtzGOUGE3HBVl3HScGgLbbJqIvddjNqL-XT7E1pEw6FSVBDrp41FIyVNtOzuD5HPVjnAOLQYdDvEhH199K7kNRiBzH2Rca1nMvCBRXlzvJUODiMfOrfRT8dQopOYqEiKNcm2svI6_QPbTftuS5oS86ydL85p-9MMXgvmKhYMskG_HgWIK-opvOnhKbT5kG12gLnlAq2FC6D6xSIO1Yd2kTCR3-8u5DpfnF50BgeZQ_nboXrcFt5PzRhCyEqCTS96LWdkZdH1KeKX-h6VxZaXPYXxlf9QTl9wN161oRpgqYZFgOg-mAVd_p6cOtjgFxpztd7hsQOJUF-5v25C2UCfFfdqzLcYcdHjQ45GLvcRISZESo3DYoQaG07RFHbdJOI6GlVG3_U3WBgqajstcM2w6L22i69s0D3BwmkiE4zEK7EbzNiv6HmyUDleJnj63cAh4YPf9sRtShbJ97ph27wM1hWBP9glqHAruCRKRjV95IvBuHBxkebPnYAO0o_lUX80dpSNPMjDwwPuOcdYVDYS5OJquVbMfIivTyiSokMNcNE7XVx3YQ6hT7S-sGpE8wmx4wsp8s19GbKZT9M-wdHBxrTYbzkRhom3oKmeuHYNJlr9q0w8QW2p2XP1g5Yhjky7g9MMEHCNrG1pUVQj-rJdjp5alhlNmPgBPB5KWpuism4Rek5REudzQJzcANxsahfynL423rXLWlpBJeB_zuLbUotLO2nHptGoANb_NtRdmexdpY9PjbbQEaaxPZ_IezQeKmafFBv1chBkU_TXzVCNun033Vfgc3xpAWzGXGua6XiaTpnSTDt5shCRPzGfalQ6V3KKRwTuyT-k5EPKDjzY-u1srFnZ5zL2_NliFlLmEsdv454MHlHl51TZi4cqZMm6xdjD2xIgvAMeKKNd1cfTBrzsE1fR0PKPgbE_NBieo4E2q67R9gIYWukFlZj7lKIguIclBFdm3rvXK0rcbMIXuZ3J1G5gOcvwXCEINsULN2FXANsz0QrRkGJUsCDOrL2PahIp3xrDSU3QGhtZKJ_ExqilKAE5E7DZuHdIJCCZdMBStDurQ7pT3fe4x0Anpxf8TdQNLDgZz1XPSF-mFkYiNjK2m7IVyC13ZsaEmggZfJxLhlSWOySSPqJnTQNsINvmaCFg6W9kzXtUBC6oN7bDfbLqBcwXidvvlbqqhx-ALjPbtdA9jqER-D8LVVetWIfLi7AcmKtHzIe2SwR26SV1u68iqedjG1CGQktPGATNtdznDfQl0ar2ClziliKDcboSCLLXae6H9Cy87NrDXUM_cr7-TNynf247YgPwame7IPr3O_AsRIiHT0apYj62HG17eWGlvCtd4Rl8B7K0wccoAGlU_FZBbNv_nbayYDBSddZgKW_WN25Q2LvWix3rYC6jWTFN8rq_o_jiO9nl-KWRgdXlK8k7hXQoh8hkysvT7yywWc2uNh6LrQV4Kw5YTZa_3MpwAujFUG-c2no-p1SeCLewmX9y7ddoNSG5LH9g6_ImSVU-Tyk0V7zFG_id8iSCbPjzFbArf-9ASPTrlCIpj0IbgxI2K0VjAHdg48Zo139R8fHASFJQ0B0-nlIEfs8B6S23R8vkibyfoVGCplcME9uMh_Po2bSVhm6W6hJRqHXWOk4RFXir5fZC939x9hFGSL4zY_Wfp1qTafNtG_wLfUwdWU2gykgbs6NlEHtKet4xnNOOao1Q66MrtAqJFcxeUwYTrTj9YTE4haj5pbm9gfBUSYp-QsXontEEgmPy0AZScWzXV7sACx3qCNismxhlzkP7RfWPXCwhRCskisyEkyswVJ0Noua2BlDQFoNSLAciF4N56q0lD0xRTmH_DfcP55R92BD4xjEuRT6oI7aH-ZaJoC7wf4qRBSQA_xAoLdZrsDaaOdeqwan0gPl6K1do81UDHODKPZG4ALU_Ltwij48DjU5GFgKz5Wtv9bci7lNIlEaARNVcfkJvhUEra1hvLC0TA1kBP7S2pYVUJt-gbUidpsqUzwGdtuHsWKU="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_64229f696b9e4b348713566607d1f820",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64229f696b9e4b348713566607d1f820",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Is availability for our hosted systems measured quarterly? Please confirm how uptime is calculated, including the measurement period and any exclusions.\",\"domain\":\"information_security\",\"to\":null}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_64229f696b9e4b348713566607d1f820"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_64229f696b9e4b348713566607d1f820",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Is availability for our hosted systems measured quarterly? Please confirm how uptime is calculated, including the measurement period and any exclusions.\",\"domain\":\"information_security\",\"to\":null}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0e8b86f09ce5fbf0006b24d1783df887d192eb929feedd5532"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22381,
+     "noCache": 3,
+     "cacheRead": 19252,
+     "cacheWrite": 3126
+    },
+    "outputTokens": {
+     "total": 183,
+     "text": 112,
+     "reasoning": 71
+    },
+    "raw": {
+     "input_tokens": 22381,
+     "input_tokens_details": {
+      "cached_tokens": 19252,
+      "cache_write_tokens": 3126,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 3126,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 183,
+     "output_tokens_details": {
+      "reasoning_tokens": 71
+     },
+     "total_tokens": 22564
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e8b86f09ce5fbf0006b24d1770b9487d1974df3fd379f2534",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

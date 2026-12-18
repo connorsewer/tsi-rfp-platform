@@ -8,6 +8,7 @@ import { questionChangedSince } from "@/lib/write/question-changed";
 import { wordsChanged } from "./words-changed";
 import { addRequirement, changeRequirementKinds } from "./edit";
 import { decomposeRequirements } from "./requirements";
+import { GenerateError } from "@/lib/ai-gateway/gateway";
 import { moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
 import { movedRequirementIds, REREAD_DROPPED, rereadRefusal, rereadRequirements, touchedRequirementIds } from "./reread";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
@@ -146,6 +147,51 @@ describe("rereadRequirements", () => {
       throw new Error("Bad Gateway");
     };
     await expect(rereadRequirements(db, failing, rfp_id, "c2", "nikki.parker")).rejects.toThrow("Bad Gateway");
+    expect(rows(db)).toEqual([{ text: "Proposed platform", kind: "instruction", ordinal: 0 }]);
+  });
+
+  it("keeps the old row for a passage a timed-out part left unread, and replaces the rest (D-633)", async () => {
+    const { db, rfp_id } = setup();
+    await decomposeRequirements(db, reads({ P3: "question", P6: "question" }), rfp_id, "c1");
+    const migration = db.select().from(requirements).where(eq(requirements.requirement_text, "Migration")).get()!;
+    const slow = reads({ P3: "question", P6: "question" });
+    const answer = slow.generate;
+    // Every call that holds P6 times out: the whole part, then its second half.
+    slow.generate = async (task, input, o) => {
+      if (task.id === "AI-TASK-036" && (input as { passage_ids: string[] }).passage_ids.includes("P6")) throw new GenerateError("run-x", "error", "no answer within 180 seconds", "openai");
+      return answer(task, input, o);
+    };
+    const r = await rereadRequirements(db, slow, rfp_id, "c2", "a.writer");
+    expect(r).toMatchObject({ replaced: 1, note: expect.stringContaining("not read yet") });
+    expect(rows(db).map((x) => x.text)).toEqual(["Proposed platform", "Migration"]);
+    expect(db.select().from(requirements).where(eq(requirements.requirement_text, "Migration")).get()!.requirement_id).toBe(migration.requirement_id);
+  });
+
+  it("writes no second row from part of a kept row's passages when the lost half cut it (D-633)", async () => {
+    const { db, rfp_id } = setup();
+    await decomposeRequirements(db, reads({ P3: "question", P4: "question", P5: ["P4", "question"] }), rfp_id, "c1");
+    const joined = db.select().from(requirements).all().find((r) => r.passage_ids.length === 2)!;
+    const slow = reads({ P3: "question", P4: "question", P5: ["P4", "question"] });
+    const answer = slow.generate;
+    // The halves are P1-P4 and P5-P8: every call holding P5 times out, so the row P4+P5 is half read.
+    slow.generate = async (task, input, o) => {
+      if (task.id === "AI-TASK-036" && (input as { passage_ids: string[] }).passage_ids.includes("P5")) throw new GenerateError("run-x", "error", "no answer within 180 seconds", "openai");
+      return answer(task, input, o);
+    };
+    await rereadRequirements(db, slow, rfp_id, "c2", "a.writer");
+    // The joined row stays as it was, and no new row repeats its first passage.
+    expect(db.select().from(requirements).all().map((r) => r.requirement_id)).toContain(joined.requirement_id);
+    expect(rows(db).map((x) => x.text)).toEqual(["Proposed platform", expect.stringContaining("Functional capabilities")]);
+  });
+
+  it("leaves the list as it was when the provider answers no part at all (D-633)", async () => {
+    const { db, rfp_id } = setup();
+    await decomposeRequirements(db, reads({ P3: "instruction" }), rfp_id, "c1");
+    const down = reads({ P3: "question" });
+    down.generate = async () => {
+      throw new GenerateError("run-x", "error", "no answer within 180 seconds", "openai");
+    };
+    await expect(rereadRequirements(db, down, rfp_id, "c2", "a.writer")).rejects.toBeInstanceOf(GenerateError);
     expect(rows(db)).toEqual([{ text: "Proposed platform", kind: "instruction", ordinal: 0 }]);
   });
 

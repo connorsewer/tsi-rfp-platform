@@ -29,7 +29,7 @@ describe.skipIf(!process.env.RUN_LIVE)("gateway.generate (live, two-provider)", 
 
   it("returns valid JSON from OpenAI", async () => {
     const db = openDb(":memory:");
-    const result = await generate(intakeClassifierTask, input, { rfp_id: null, correlation_id: "live-openai", provider: "openai", model_id: "gpt-5-nano" }, db);
+    const result = await generate(intakeClassifierTask, input, { rfp_id: null, correlation_id: "live-openai", provider: "openai", model_id: "gpt-6-luna" }, db);
     expect(result.output.status).toBeDefined();
     console.log("openai:", result.provenance.model_id, result.usage);
   });

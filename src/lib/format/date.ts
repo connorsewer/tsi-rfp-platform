@@ -39,16 +39,18 @@ export function momentWords(iso: string, zone: string = shownZone(), now: Date =
   return `${when} ${zoneWords(zone, d)}`;
 }
 
+const calendarDayIn = (iso: string, zone: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? "UTC" : zone);
+
 /** "Sep 24". */
-export const monthDay = (iso: string, zone: string = shownZone()): string => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: zone });
+export const monthDay = (iso: string, zone: string = shownZone()): string => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: calendarDayIn(iso, zone) });
 
 /** "Thu, Sep 24". */
 export const weekdayMonthDay = (iso: string, zone: string = shownZone()): string =>
-  new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: zone });
+  new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: calendarDayIn(iso, zone) });
 
 /** "Sep 24, 2026". */
 export const monthDayYear = (iso: string, zone: string = shownZone()): string =>
-  new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: zone });
+  new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: calendarDayIn(iso, zone) });
 
 /** "Sep 24, 2:05 PM". */
 export const monthDayTime = (iso: string, zone: string = shownZone()): string =>

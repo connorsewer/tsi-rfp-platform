@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { insertReceipt } from "@/lib/export/receipts";
 import { deleteRfp } from "@/lib/rfp/delete";
 import { deleteContentItem } from "./delete";
 import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches, type InboxJudge } from "./inbox";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";
-import { importShipped, matchBid, matchKind, RESPONSIVE_FROZEN_ON, shippedEvidence, trueAsOf, WordingIndex, type ShippedPiece } from "./shipped";
+import { importShipped, matchBid, matchKind, repeatsWording, RESPONSIVE_FROZEN_ON, shippedEvidence, trueAsOf, WordingIndex, type ShippedPiece } from "./shipped";
 
 const LICENSES =
   "TSI maintains collection agency licenses and registrations in every state that requires them, tracked by a dedicated licensing team that renews each one before it lapses and reports status to compliance every month.";
@@ -58,6 +59,23 @@ describe("matching a piece to the Library", () => {
     // D-597: shared wording under another question is a new answer.
     expect(matchKind(0.5, "2026-08-01", "2026-03-01", false)).toBe("new");
   });
+  it("never calls a piece that changes a figure a repeat", () => {
+    const three = "TSI has served the county for three years, with a dedicated team of 12 collectors and a recovery rate above the national average every quarter since the contract began.";
+    const seven = three.replace("three years", "seven years");
+    expect(repeatsWording(three, three)).toBe(true);
+    expect(repeatsWording(seven, three)).toBe(false);
+    expect(repeatsWording(three.replace("12", "15"), three)).toBe(false);
+    // An excerpt that leaves a figure out still repeats the entry.
+    expect(repeatsWording(three.split(", with")[0] + ", with a dedicated team of collectors and a recovery rate above the national average every quarter.", three)).toBe(true);
+    expect(matchKind(0.9, "2026-08-01", "2026-03-01", false, true)).toBe("newer");
+    expect(matchKind(0.9, "2026-02-01", "2026-03-01", false, true)).toBe("older");
+
+    const db = openDb(":memory:");
+    const e = entry(db, "Years serving the county", three);
+    const r = importShipped(db, [piece("City of Springfield", seven)]);
+    expect(r.by_match).toMatchObject({ same: 0, newer: 1 });
+    expect(db.select().from(S.shipped_answers).all()[0]).toMatchObject({ match: "newer", content_item_id: e.content_item_id });
+  });
 });
 
 describe("importing shipped pieces (D-152)", () => {
@@ -86,6 +104,32 @@ describe("importing shipped pieces (D-152)", () => {
     const again = importShipped(db, pieces);
     expect(again).toMatchObject({ added: 0, updated: 3 });
     expect(db.select().from(S.workflow_events).all().filter((e) => e.event_type === "content.shipped_imported")).toHaveLength(2);
+  });
+
+  it("D-613: credits an entry only for the current version's approval, not an approved version replaced since", () => {
+    const db = openDb(":memory:");
+    const lic = entry(db, "Licenses", LICENSES);
+    const sec = entry(db, "Security", SECURITY);
+    const bid = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "City of Springfield", lifecycle_state: "awaiting_outcome", submission_deadline: "2026-07-20T16:00:00.000Z" }).returning().get();
+    const q = db.insert(S.requirements).values({ rfp_id: bid.rfp_id, requirement_text: "Q", normalized_requirement: "q", category: "general" }).returning().get();
+    db.insert(S.response_items).values({ rfp_id: bid.rfp_id, requirement_id: q.requirement_id, version: 1, response_text: LICENSES, status: "approved", source_content_item_ids: [lic.content_item_id] }).run();
+    db.insert(S.response_items).values({ rfp_id: bid.rfp_id, requirement_id: q.requirement_id, version: 2, response_text: SECURITY, status: "drafted", source_content_item_ids: [sec.content_item_id] }).run();
+    expect(shippedEvidence(db).size).toBe(0);
+    db.insert(S.response_items).values({ rfp_id: bid.rfp_id, requirement_id: q.requirement_id, version: 3, response_text: SECURITY, status: "approved", source_content_item_ids: [sec.content_item_id] }).run();
+    expect([...shippedEvidence(db).keys()]).toEqual([sec.content_item_id]);
+  });
+
+  it("D-630: credits the entry the sent version cited, though a newer approved version cites another", () => {
+    const db = openDb(":memory:");
+    const lic = entry(db, "Licenses", LICENSES);
+    const sec = entry(db, "Security", SECURITY);
+    const bid = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "City of Springfield", lifecycle_state: "awaiting_outcome", submission_deadline: "2026-07-20T16:00:00.000Z" }).returning().get();
+    const q = db.insert(S.requirements).values({ rfp_id: bid.rfp_id, requirement_text: "Q", normalized_requirement: "q", category: "general" }).returning().get();
+    const v1 = db.insert(S.response_items).values({ rfp_id: bid.rfp_id, requirement_id: q.requirement_id, version: 1, response_text: LICENSES, status: "approved", source_content_item_ids: [lic.content_item_id] }).returning().get();
+    insertReceipt(db, { rfp_id: bid.rfp_id, submitted_at: "2026-07-20T15:00:00.000Z", submission_method: "portal", submitted_by: "admin-1", confirmation_type: "portal_email", shipped_response_item_ids: [v1.response_item_id], delivery_status: "submitted" });
+    // Written after the bid went out, for the Library: v1 is still what this bid sent.
+    db.insert(S.response_items).values({ rfp_id: bid.rfp_id, requirement_id: q.requirement_id, version: 2, response_text: SECURITY, status: "approved", source_content_item_ids: [sec.content_item_id] }).run();
+    expect([...shippedEvidence(db).keys()]).toEqual([lic.content_item_id]);
   });
 
   it("keeps what was sent when its entry is deleted, and stops counting it", () => {

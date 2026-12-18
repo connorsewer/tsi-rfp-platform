@@ -1,7 +1,8 @@
+import { jobActor } from "@/lib/actions/principal";
 import { log } from "@/lib/log/logger";
 import { VIA, type Via } from "@/lib/domain/enums";
 import { count } from "@/lib/format/count";
-import { span } from "@/lib/rfp/lifecycle";
+import { isClosed, span } from "@/lib/rfp/lifecycle";
 import { and, desc, eq, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
@@ -199,7 +200,7 @@ async function runStep({ db, gateway, job }: JobContext): Promise<void> {
   } else {
     try {
       const file = typeof job.payload.package_item_id === "string" ? job.payload.package_item_id : null;
-      const message = kind === "reread" ? (file ? await readOneFile(db, gateway, rfp_id, file, job.correlation_id, String(job.payload.actor_id ?? "chain.reread"), { anyway }) : await readAgain(db, gateway, rfp_id, job)) : await WORK[kind](db, gateway, rfp_id, job.correlation_id, job);
+      const message = kind === "reread" ? (file ? await readOneFile(db, gateway, rfp_id, file, job.correlation_id, jobActor(job) ?? "chain.reread", { anyway }) : await readAgain(db, gateway, rfp_id, job)) : await WORK[kind](db, gateway, rfp_id, job.correlation_id, job);
       db.update(jobs)
         .set({ status: "succeeded", progress: 1, progress_message: message, result: { message }, finished_at: new Date().toISOString() })
         .where(eq(jobs.job_id, job.job_id))
@@ -245,7 +246,7 @@ async function readAgain(db: Db, gateway: AiGateway, rfp_id: string, job: JobCon
   say(0.25, "Reading the fields again");
   const fields = await extractMetadata(db, gateway, rfp_id, job.correlation_id);
   say(0.5, "Reading the requirements again");
-  const r = await rereadRequirements(db, gateway, rfp_id, job.correlation_id, String(job.payload.actor_id ?? "chain.reread"), {
+  const r = await rereadRequirements(db, gateway, rfp_id, job.correlation_id, jobActor(job) ?? "chain.reread", {
     via: viaOf(job.payload.via),
     anyway: job.payload.anyway === true,
     onProgress: (done, total) => say(0.5 + 0.4 * (done / total), requirementsLine(done, total, true)),
@@ -270,6 +271,9 @@ const stateOf = (db: Db, rfp_id: string) => db.select({ s: rfp_opportunities.lif
 export function readyToStart(db: Db, rfp_id: string, kind: StepKind): boolean {
   const state = stateOf(db, rfp_id);
   if (!state) return false;
+  // D-612: nothing starts by itself on a closed RFP. A won or lost bid still takes files (an award letter, the debrief
+  // notes), but the paid reads that follow new files wait for a person to reopen it.
+  if (isClosed(state)) return false;
   switch (kind) {
     case "inventory":
       return true;

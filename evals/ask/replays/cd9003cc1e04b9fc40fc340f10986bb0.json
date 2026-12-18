@@ -1,0 +1,77 @@
+{
+ "key": "cd9003cc1e04b9fc40fc340f10986bb0",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d3a751d6ec9f511006b248f70c91c87d18c6f64c4d9c68f9c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d3a751d6ec9f511006b248f70c91c87d18c6f64c4d9c68f9c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d3a751d6ec9f511006b248f70c91c87d18c6f64c4d9c68f9c",
+   "delta": "No recheck link was made or sent. Neil Carter is not listed as the expert for any library entries. [[/content]][[/people]]\n\nYou can check the entries on **Library**, including whether a recheck link is already out. The Library page is available below. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d3a751d6ec9f511006b248f70c91c87d18c6f64c4d9c68f9c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d3a751d6ec9f511006b248f70c91c87d18c6f64c4d9c68f9c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 37967,
+     "noCache": 3,
+     "cacheRead": 37785,
+     "cacheWrite": 179
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 37967,
+     "input_tokens_details": {
+      "cache_write_tokens": 179,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 179
+      },
+      "cached_tokens": 37785
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 38030
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d3a751d6ec9f511006b248f6fd84487d1862919f49f5eaaa4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

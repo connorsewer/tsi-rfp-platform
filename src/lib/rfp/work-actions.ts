@@ -16,7 +16,7 @@ import { planRfpDetails, updateRfpDetails, wallInput, type RfpDetailsInput } fro
 import { undoDetailsSave } from "./details-undo";
 import { label } from "./labels";
 import { isClosed, isDone } from "./lifecycle";
-import { assignRfpOwners, ownersAfter } from "./owner";
+import { assignRfpOwners, ownersAfter, writerRefusal } from "./owner";
 import { planNextStep, setNextStep } from "./next-step";
 import { PAST_DEADLINE_CHOICES, PAST_DEADLINE_HINTS, type PastDeadlineChoice } from "./past-deadline-choices";
 import { pastDeadline, settlePastDeadline } from "./past-deadline";
@@ -51,6 +51,8 @@ function ownerPreview(db: Db, i: { rfp_id: string; owner_id?: string | null; lea
   const c = { owner: i.owner_id?.trim() ?? "", lead: i.lead_id?.trim() ?? "", writer: i.writer_id?.trim() ?? "" };
   if (!c.owner && !c.lead && !c.writer) return nope("Name an owner, a lead or a writer.");
   for (const id of [c.owner, c.lead, c.writer]) if (id && id !== "none" && personName(db, id) === "someone not on People") return refusal("person_missing");
+  const notWriter = c.writer !== rfp.proposal_writer_ids[0] ? writerRefusal(db, c.writer) : null;
+  if (notWriter) return refuse("not_allowed", notWriter);
   const after = ownersAfter(rfp, c);
   const parts = [
     after.opportunity_owner_id !== rfp.opportunity_owner_id && (after.opportunity_owner_id ? `make ${personName(db, after.opportunity_owner_id)} the owner` : "clear the owner"),

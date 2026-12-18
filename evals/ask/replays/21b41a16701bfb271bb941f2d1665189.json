@@ -1,0 +1,77 @@
+{
+ "key": "21b41a16701bfb271bb941f2d1665189",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b9c2f7cc6b8699f006b248741bd0887d193a4e941005af4c8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9c2f7cc6b8699f006b248741bd0887d193a4e941005af4c8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b9c2f7cc6b8699f006b248741bd0887d193a4e941005af4c8",
+   "delta": "Yes. **From RFPs has five answers waiting.** I would look at these first: [[/content/inbox]]\n\n- **Lakeview #12:** An approved answer is offered as an update to the trusted *Call recording consent* entry. Review the wording before using it; it also contains a typo, “recieve.” [[response_item:⟨id:9⟩]]\n- **Cedar Plains #48:** Xena Patel reports no unplanned outage in the last twelve months, but says TSI does not commit to a monthly uptime figure in contracts. Her reply also asks for approval; that request has not been acted on. [[sme_question:⟨id:3⟩]]\n- **Maple Ridge #11:** The reply says a signed form is attached. Check whether that is useful as a library entry before adding it. [[sme_question:⟨id:5⟩]]\n\nThe other two are Lakeview answers about its reporting and TSI’s hospital self-pay experience. The reporting answer names Lakeview, so review it before reusing it elsewhere. [[response_item:⟨id:7⟩]][[response_item:⟨id:11⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b9c2f7cc6b8699f006b248741bd0887d193a4e941005af4c8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9c2f7cc6b8699f006b248741bd0887d193a4e941005af4c8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12207,
+     "noCache": 3,
+     "cacheRead": 11859,
+     "cacheWrite": 345
+    },
+    "outputTokens": {
+     "total": 324,
+     "text": 324,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12207,
+     "input_tokens_details": {
+      "cache_write_tokens": 345,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 345
+      },
+      "cached_tokens": 11859
+     },
+     "output_tokens": 324,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12531
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b9c2f7cc6b8699f006b248740734c87d1ba72bb35d36c6073",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

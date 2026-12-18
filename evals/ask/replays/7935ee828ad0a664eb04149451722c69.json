@@ -1,0 +1,83 @@
+{
+ "key": "7935ee828ad0a664eb04149451722c69",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_050dd03db5285fe2006b241c3b9a5887d1b63aca8b8e22e366",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_050dd03db5285fe2006b241c3b9a5887d1b63aca8b8e22e366",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_050dd03db5285fe2006b241c3b9a5887d1b63aca8b8e22e366",
+   "delta": "You need to make the approval decision for the library answers on **Library**. I have not approved them. [[/content]]\n\nI cannot tell which proposal you mean from the attached file’s name, and I cannot read its contents here. Which proposal went to the buyer? The proposal’s prior approval does not identify which library answers you want to approve. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_050dd03db5285fe2006b241c3b9a5887d1b63aca8b8e22e366",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_050dd03db5285fe2006b241c3b9a5887d1b63aca8b8e22e366",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17982,
+     "noCache": 3,
+     "cacheRead": 17874,
+     "cacheWrite": 105
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17982,
+     "input_tokens_details": {
+      "cache_write_tokens": 105,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 105
+      },
+      "cached_tokens": 17874
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18061
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_050dd03db5285fe2006b241c3ad9ac87d18cd7962aae738ec1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

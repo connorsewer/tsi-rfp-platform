@@ -1,0 +1,77 @@
+{
+ "key": "f4882f352c1dddd3b6045583120d180f",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0eb709ee317c0d33006b243087244487d181743778260ea1d7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eb709ee317c0d33006b243087244487d181743778260ea1d7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0eb709ee317c0d33006b243087244487d181743778260ea1d7",
+   "delta": "No. The file asks for a completed questionnaire, a signed Form of Proposal, and a completed Pricing Schedule. It does not ask for a security report. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0eb709ee317c0d33006b243087244487d181743778260ea1d7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eb709ee317c0d33006b243087244487d181743778260ea1d7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21130,
+     "noCache": 3,
+     "cacheRead": 20460,
+     "cacheWrite": 667
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21130,
+     "input_tokens_details": {
+      "cache_write_tokens": 667,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 667
+      },
+      "cached_tokens": 20460
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21192
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eb709ee317c0d33006b243085e56c87d1bf730219b40b769f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

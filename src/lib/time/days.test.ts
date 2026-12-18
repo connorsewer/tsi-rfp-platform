@@ -74,18 +74,18 @@ function states(now: Date) {
   return {
     requirements,
     renew,
-    previewRefuses: JSON.stringify(preview).includes("expired on"),
-    attachRefuses: !attached.ok && attached.message.includes("expired on"),
+    previewSaysExpired: JSON.stringify(preview).includes("expired on"),
+    attachSaysExpired: attached.message.includes("expired on"),
   };
 }
 
 describe("a document good through a day", () => {
   it("is still good that evening after 7 PM Eastern, on every surface", () => {
-    for (const r of inEveryZone(() => states(EASTERN_EVENING))) expect(r).toEqual({ requirements: "expiring", renew: "expiring", previewRefuses: false, attachRefuses: false });
+    for (const r of inEveryZone(() => states(EASTERN_EVENING))) expect(r).toEqual({ requirements: "expiring", renew: "expiring", previewSaysExpired: false, attachSaysExpired: false });
   });
 
   it("has expired on every surface once the Eastern day is over, even while it is still that day in Central", () => {
-    for (const r of inEveryZone(() => states(BETWEEN))) expect(r).toEqual({ requirements: "expired", renew: "expired", previewRefuses: true, attachRefuses: true });
+    for (const r of inEveryZone(() => states(BETWEEN))) expect(r).toEqual({ requirements: "expired", renew: "expired", previewSaysExpired: true, attachSaysExpired: true });
   });
 });
 

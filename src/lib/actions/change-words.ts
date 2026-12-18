@@ -102,6 +102,8 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     case "fact.source_set":
       return `Set where ${quoted(m.label)} comes from`;
     case "fact.owner_set":
+      // D-640: a change of the valid-through day alone says so, not "Set the expert".
+      if ("valid_through" in m && m.valid_through !== m.previous_valid_through && m.owner_id === m.previous_owner_id) return m.valid_through ? `Set the valid-through day of ${quoted(m.label)}` : `Cleared the valid-through day of ${quoted(m.label)}`;
       return m.owner_id ? `Set the expert on ${quoted(m.label)}` : `Cleared the expert on ${quoted(m.label)}`;
     case "fact.writer_set":
       return m.writer_id ? `Set the writer on ${quoted(m.label)}` : `Cleared the writer on ${quoted(m.label)}`;

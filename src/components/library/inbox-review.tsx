@@ -20,16 +20,20 @@ import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import type { InboxCandidate } from "@/lib/library/inbox";
 import { holdOf } from "@/lib/library/inbox-hold";
+import { inboxBids } from "@/lib/library/inbox-bids";
+import { BidDone, type BidRow } from "./inbox-bids";
 import { entryTitle } from "@/lib/library/new-entry";
 import { Checkbox } from "@/components/ui/checkbox";
 import { HIT_AREA } from "@/components/ui/hit-area";
 import { useUndo } from "@/components/shell/undo";
 import { Card } from "@/components/tsi/card";
 import { cn } from "@/lib/utils";
+import type { AddTrust } from "@/lib/library/add-trust";
+import { ApproveAsSent, useApproveAsSent } from "./approve-as-sent";
 
-type Decide = (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string; note?: string }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean; batch_id?: string }>;
+type Decide = (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string; note?: string; trust?: AddTrust }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean; batch_id?: string }>;
 /** D-566: many answers added or rejected as one batch, which one Undo takes back. */
-export type DecideMany = (input: { ids: string[]; as: "add" | "reject"; note?: string; anyway?: boolean }) => Promise<{ ok: boolean; message: string; id?: string; changed?: number; held?: Array<{ id: string; why: string }> }>;
+export type DecideMany = (input: { ids: string[]; as: "add" | "reject"; note?: string; anyway?: boolean; trust?: AddTrust }) => Promise<{ ok: boolean; message: string; id?: string; changed?: number; held?: Array<{ id: string; why: string }> }>;
 export type UndoDecision = (input: { batch_id: string }) => Promise<{ ok: boolean; message: string }>;
 
 /** What a row needs to be picked for a batch, and to be added anyway when a batch left it for a look. */
@@ -60,7 +64,7 @@ const shortDate = (iso: string | null) => (iso ? monthDay(iso) : null);
 /** A shipped proposal's date is inferred from its files, so it reads to the month. */
 const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
-function Candidate({ c, decide, undo, onDone, batched, picking }: { c: InboxCandidate; decide: Decide; undo: UndoDecision; onDone: (id: string) => void; batched: boolean; picking: Picking }) {
+function Candidate({ c, decide, undo, onDone, batched, picking, trust }: { c: InboxCandidate; decide: Decide; undo: UndoDecision; onDone: (id: string) => void; batched: boolean; picking: Picking; trust: AddTrust }) {
   const router = useRouter();
   const { offer } = useUndo();
   const [pending, start] = useTransition();
@@ -69,9 +73,9 @@ function Candidate({ c, decide, undo, onDone, batched, picking }: { c: InboxCand
   const [title, setTitle] = useState(entryTitle(c.question));
   const [text, setText] = useState(c.text);
   const [headingProblem, setHeadingProblem] = useState<string | null>(null);
-  // Once editing, the words are checked again when they're added; before that, the flags hold.
+  // D-621: a flagged answer is added like any other; the flags are a warning to read first. Its words sit in a
+  // bounded block under the warning and open in place, so the warning stays in view.
   const held = c.flags.length > 0 && !editing;
-  // A held answer sits in a bounded block under its blockers; it opens in place.
   const [whole, setWhole] = useState(false);
   const [cut, setCut] = useState(false);
   const words = useRef<HTMLDivElement>(null);
@@ -95,7 +99,7 @@ function Candidate({ c, decide, undo, onDone, batched, picking }: { c: InboxCand
     setBusy(note ? `${as}:${note}` : as);
     start(async () => {
       const edited = editing ? { text, title: as === "new" ? title : undefined } : {};
-      const r = await decide({ candidate_id: c.id, as, ...edited, ...(note ? { note } : {}) });
+      const r = await decide({ candidate_id: c.id, as, ...edited, ...(note ? { note } : {}), ...(as === "new" ? { trust } : {}) });
       if (r.ok) {
         // D-566: every decision is a batch, so its toast offers Undo; the entry it made is a link in To review.
         const batch_id = r.batch_id;
@@ -113,7 +117,7 @@ function Candidate({ c, decide, undo, onDone, batched, picking }: { c: InboxCand
     c.source === "approved_answer"
       ? `Approved${c.by ? ` by ${c.by}` : ""}${c.at ? ` ${shortDate(c.at)}` : ""}`
       : c.source === "shipped_answer"
-        ? `Sent to ${c.rfp_name}${c.at ? ` ${c.bid ? shortDate(c.at) : monthYear(c.at)}` : ""}${c.bid ? " · Added from a Word file" : ""}`
+        ? `Sent to ${c.rfp_name}${c.at ? ` ${c.bid ? shortDate(c.at) : monthYear(c.at)}` : ""}${c.changed_in_word ? " · Changed in Word" : c.bid ? " · Added from an uploaded file" : ""}`
         : `Answered by ${c.by ?? "an expert"}${c.at ? ` ${shortDate(c.at)}` : ""}`;
   const where = !c.rfp_id ? null : c.requirement_id ? `/rfps/${c.rfp_id}/drafting?requirement=${c.requirement_id}` : `/rfps/${c.rfp_id}`;
 
@@ -165,9 +169,9 @@ function Candidate({ c, decide, undo, onDone, batched, picking }: { c: InboxCand
 
       {c.flags.length > 0 && (
         <div className="flex flex-col gap-1.5 rounded-sm bg-surface-hover px-3 py-2 text-table">
-          {/* Plain words, and one style for every claim that holds the answer back. */}
+          {/* Plain words, and one style for every claim a person should read before adding the answer. */}
           <p>
-            {c.flags.length === 1 ? "One claim" : `${c.flags.length} claims`} in this answer cannot go into the library. Take {c.flags.length === 1 ? "it" : "them"} out{editing ? "" : " with Edit"} first:
+            Check {c.flags.length === 1 ? "this claim" : `these ${c.flags.length} claims`} before you add the answer. Change {c.flags.length === 1 ? "it" : "them"}{editing ? "" : " with Edit"} if {c.flags.length === 1 ? "it is" : "they are"} not true:
           </p>
           <ul className="@container flex flex-col gap-1.5">
             {c.flags.map((f, i) => (
@@ -225,6 +229,7 @@ function Candidate({ c, decide, undo, onDone, batched, picking }: { c: InboxCand
             }}
             contentClassName="min-h-40"
           />
+          {trust === "approve_as_sent" && c.sent && <p className="text-meta text-muted-foreground">Changed words go in unreviewed.</p>}
         </div>
       ) : c.parts ? (
         <Diff parts={c.parts} />
@@ -249,12 +254,7 @@ function Candidate({ c, decide, undo, onDone, batched, picking }: { c: InboxCand
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        {/* The library refuses a flagged claim, so while one holds the first act is the edit. */}
-        {held ? (
-          <Button size="sm" variant="outline" disabled={pending} onClick={() => setEditing(true)}>
-            Edit to add
-          </Button>
-        ) : c.kind === "revise" && c.match ? (
+        {c.kind === "revise" && c.match ? (
           <>
             <Button size="sm" variant="outline" disabled={pending && !on("update")} pending={on("update")} onClick={() => act("update")}>
               Update the entry
@@ -268,7 +268,7 @@ function Candidate({ c, decide, undo, onDone, batched, picking }: { c: InboxCand
             Add to library
           </Button>
         )}
-        {!editing && !held && (
+        {!editing && (
           <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing(true)}>
             Edit
           </Button>
@@ -371,6 +371,7 @@ export function DismissWhy({
  * change on the page slow. Each card's count is still its whole count.
  */
 const PAGE = 50;
+const NONE: ReadonlySet<string> = new Set();
 export function InboxReview({
   candidates,
   decide,
@@ -378,6 +379,7 @@ export function InboxReview({
   undo,
   lead,
   batched,
+  done,
 }: {
   candidates: InboxCandidate[];
   decide: Decide;
@@ -385,10 +387,16 @@ export function InboxReview({
   undo: UndoDecision;
   lead?: React.ReactNode;
   batched?: ReadonlySet<string>;
+  /** D-627: one open bid. Once its answers are all decided it says so, named while this view still knows it, with the next bid. */
+  done?: { name: string | null; next: BidRow | null };
 }) {
   const router = useRouter();
   const { offer } = useUndo();
-  const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
+  // The answers decided here, hidden until the server's list catches up. A new list (after a refresh) starts empty,
+  // so an Undo that brings an answer back shows it again.
+  const [hidden, setHidden] = useState<{ of: InboxCandidate[]; ids: ReadonlySet<string> }>({ of: candidates, ids: new Set() });
+  const gone = hidden.of === candidates ? hidden.ids : NONE;
+  const setGone = (next: (was: ReadonlySet<string>) => ReadonlySet<string>) => setHidden((h) => ({ of: candidates, ids: next(h.of === candidates ? h.ids : NONE) }));
   const [shown, setShown] = useState(PAGE);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const last = useRef<string | null>(null);
@@ -396,6 +404,8 @@ export function InboxReview({
   const [heldWhy, setHeldWhy] = useState<ReadonlyMap<string, string>>(new Map());
   const [running, setRunning] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [asSent, setAsSent] = useApproveAsSent();
+  const trust: AddTrust = asSent ? "approve_as_sent" : "unreviewed";
   const onDone = (id: string) => {
     // Focus rule 3: the card after it takes focus, else the one before, else the page heading.
     const rows = [...document.querySelectorAll<HTMLElement>("[data-candidate]")];
@@ -408,23 +418,11 @@ export function InboxReview({
     }
     setGone((g) => new Set(g).add(id));
   };
-  // D-156: rewordings from shipped proposals sit together, since each comes from a different bid.
-  // D-254: a proposal a person added is one bid, so its answers sit under it.
-  const byRfp = new Map<string, { key: string; rfp_id: string | null; rfp_name: string; items: InboxCandidate[] }>();
-  for (const c of candidates) {
-    if (gone.has(c.id)) continue;
-    const key = c.bid ? `bid:${c.bid}` : c.source === "shipped_answer" ? "shipped" : (c.rfp_id ?? c.id);
-    const g =
-      byRfp.get(key) ??
-      (c.bid
-        ? { key, rfp_id: c.rfp_id, rfp_name: `Proposal sent to ${c.rfp_name}${c.at ? `, ${shortDate(c.at)}` : ""}`, items: [] }
-        : c.source === "shipped_answer"
-          ? { key, rfp_id: null, rfp_name: "Reworded in proposals TSI sent", items: [] }
-          : { key, rfp_id: c.rfp_id, rfp_name: c.rfp_name, items: [] });
-    g.items.push(c);
-    byRfp.set(key, g);
-  }
-  const groups = [...byRfp.values()];
+  // D-627: the page's grouping, so a card is the bid the list names (D-156, D-254 keys).
+  const groups = inboxBids(candidates.filter((c) => !gone.has(c.id))).map((g) => ({
+    ...g,
+    rfp_name: g.sent_at && !g.rfp_id ? `Proposal sent to ${g.name}, ${shortDate(g.sent_at)}` : g.name,
+  }));
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   // The order the rows are drawn in, for a Shift range.
   const order = groups.flatMap((g) => [...g.items.filter((c) => c.kind === "revise"), ...g.items.filter((c) => c.kind === "create")]);
@@ -460,7 +458,7 @@ export function InboxReview({
   const many = (key: string, input: Parameters<DecideMany>[0]) => {
     setRunning(key);
     start(async () => {
-      const r = await decideMany(input);
+      const r = await decideMany(input.as === "add" ? { ...input, trust } : input);
       setRunning(null);
       if (!r.ok) return void toast.error(r.message);
       const held = new Map((r.held ?? []).map((h) => [h.id, h.why] as const));
@@ -475,22 +473,11 @@ export function InboxReview({
       router.refresh();
     });
   };
-  let left = shown;
+  if (total === 0 && done) return <BidDone name={inboxBids(hidden.of)[0]?.name ?? done.name} next={done.next} />;
+  const drawnGroups = drawUpTo(groups, shown);
   return (
     <div className="flex flex-col gap-card-gap">
-      {groups.map((g, gi) => {
-        if (left <= 0) return null;
-        // The part headings show when the card holds both kinds, drawn or not yet drawn.
-        const split = g.items.some((c) => c.kind === "revise") && g.items.some((c) => c.kind === "create");
-        const parts = [];
-        for (const p of [
-          { key: "revise", title: "Updates to library entries", items: g.items.filter((c) => c.kind === "revise") },
-          { key: "create", title: "New answers", items: g.items.filter((c) => c.kind === "create") },
-        ]) {
-          const drawn = p.items.slice(0, Math.max(0, left));
-          left -= drawn.length;
-          if (drawn.length) parts.push({ key: p.key, title: p.title, count: p.items.length, drawn });
-        }
+      {drawnGroups.map(({ g, split, parts }, gi) => {
         return (
           <Card
             key={g.key}
@@ -504,12 +491,10 @@ export function InboxReview({
                 g.rfp_name
               )
             }
-            meta={g.items.length}
             actions={<PickAll items={g.items} picked={picked} name={g.rfp_id ? g.rfp_name : null} onPick={() => pickGroup(g.items)} />}
-            // A long RFP name wraps inside the band and the count stays at its inline end.
-            className="[&>div:first-child]:flex-nowrap [&>div:first-child>div:first-child]:flex-1"
           >
             {gi === 0 && lead && <div className="flex flex-col gap-1 border-b border-divider px-4 py-3">{lead}</div>}
+            <ApproveAsSent items={g.items} on={asSent} onChange={setAsSent} />
             {parts.map((p) => (
               <div key={p.key} className="border-b border-divider last:border-b-0">
                 {split && (
@@ -526,6 +511,7 @@ export function InboxReview({
                       undo={undo}
                       onDone={onDone}
                       batched={!!batched?.has(c.id)}
+                      trust={trust}
                       picking={{
                         picked: picked.has(c.id),
                         onPick,
@@ -559,15 +545,35 @@ export function InboxReview({
   );
 }
 
+/** The first `shown` answers, in order across the cards, each card split into updates and new answers. */
+function drawUpTo<G extends { items: InboxCandidate[] }>(groups: G[], shown: number) {
+  let left = shown;
+  return groups.flatMap((g) => {
+    if (left <= 0) return [];
+    // The part headings show when the card holds both kinds, drawn or not yet drawn.
+    const split = g.items.some((c) => c.kind === "revise") && g.items.some((c) => c.kind === "create");
+    const parts = [];
+    for (const p of [
+      { key: "revise", title: "Updates to library entries", items: g.items.filter((c) => c.kind === "revise") },
+      { key: "create", title: "New answers", items: g.items.filter((c) => c.kind === "create") },
+    ]) {
+      const drawn = p.items.slice(0, Math.max(0, left));
+      left -= drawn.length;
+      if (drawn.length) parts.push({ key: p.key, title: p.title, count: p.items.length, drawn });
+    }
+    return [{ g, split, parts }];
+  });
+}
+
 /** A card's head: every answer from this RFP picked at once, or none. */
 function PickAll({ items, picked, name, onPick }: { items: InboxCandidate[]; picked: ReadonlySet<string>; name: string | null; onPick: () => void }) {
   const n = items.filter((c) => picked.has(c.id)).length;
   const all = n === items.length;
-  const label = all ? "Clear" : `Select all ${items.length.toLocaleString("en-US")}${name ? ` from ${name}` : ""}`;
+  const named = `Select all ${items.length.toLocaleString("en-US")}${name ? ` from ${name}` : ""}`;
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-2 text-meta text-muted-foreground sm:min-h-0">
-      <Checkbox className={HIT_AREA} checked={all} indeterminate={n > 0 && !all} onCheckedChange={onPick} />
-      <span className="max-w-64 truncate">{label}</span>
+      <Checkbox className={HIT_AREA} checked={all} indeterminate={n > 0 && !all} onCheckedChange={onPick} aria-label={all ? `Clear ${named.slice("Select all ".length)}` : named} />
+      <span className="whitespace-nowrap">{all ? "Clear" : "Select all"}</span>
     </label>
   );
 }

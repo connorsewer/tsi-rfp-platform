@@ -338,6 +338,26 @@ function run(db: Db, principal: Principal, rfp_id: string, ops: OutlineOp[]): Ou
   return { ok: true, message: `The outline took ${count(ops.length, "change")}.${fromRows ? " It is stored now, starting from the RFP's rows." : ""}`, ids: Object.fromEntries(keys) };
 }
 
+/** D-613: true when another live item now holds a question or a place this Undo would bring back. */
+function takenSince(db: Db, rfp_id: string, entries: ReadonlyArray<Entry<ItemSnap>>): boolean {
+  const back = entries.flatMap((x) => (x.before && !x.before.removed_at ? [x.before] : []));
+  if (!back.length) return false;
+  const own = new Set(entries.map((x) => x.id));
+  const others = db
+    .select({ id: outline_items.item_id, deliverable_id: outline_items.deliverable_id, parent_item_id: outline_items.parent_item_id, position: outline_items.position, kind: outline_items.kind, requirement_id: outline_items.requirement_id })
+    .from(outline_items)
+    .where(and(eq(outline_items.rfp_id, rfp_id), isNull(outline_items.removed_at)))
+    .all()
+    .filter((o) => !own.has(o.id));
+  return back.some((b) =>
+    others.some(
+      (o) =>
+        (b.kind === "answer" && !!b.requirement_id && o.kind === "answer" && o.requirement_id === b.requirement_id) ||
+        (o.deliverable_id === b.deliverable_id && o.parent_item_id === b.parent_item_id && o.position === b.position),
+    ),
+  );
+}
+
 /**
  * Undo puts every record the step wrote back as it was, the outline read from the rows included,
  * while nobody has changed any of them since; otherwise the whole step stays.
@@ -360,6 +380,7 @@ const reverseOutline: Reverser = (db, e, by) => {
     const wantRemoved = removed.has(id);
     if (!l || !!l.removed_at !== wantRemoved) return { ok: false, why: moved };
   }
+  if (e.rfp_id && takenSince(db, e.rfp_id, itemEntries)) return { ok: false, why: moved };
   const at = new Date().toISOString();
   const back: Recorded = { items: [], deliverables: [], links_added: [], links_removed: [] };
   for (const x of delEntries) {

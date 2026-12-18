@@ -1,0 +1,77 @@
+{
+ "key": "a180b9af6538fb4fd29b68ac1104a383",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05f60a10bebd8f02006b2434b3b4a487d1ae6f46b121b11a12",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05f60a10bebd8f02006b2434b3b4a487d1ae6f46b121b11a12",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05f60a10bebd8f02006b2434b3b4a487d1ae6f46b121b11a12",
+   "delta": "I could not find a deleted CRM record named Harborview Water District, so I have not added it again. [[/settings/crm]] On **CRM**, choose **Sync now**, then **Add it again** beside the record if it appears. The next sync adds a new RFP; the deleted RFP’s old work does not return. [[/settings/crm]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05f60a10bebd8f02006b2434b3b4a487d1ae6f46b121b11a12",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05f60a10bebd8f02006b2434b3b4a487d1ae6f46b121b11a12",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8833,
+     "noCache": 3,
+     "cacheRead": 8464,
+     "cacheWrite": 366
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8833,
+     "input_tokens_details": {
+      "cache_write_tokens": 366,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 366
+      },
+      "cached_tokens": 8464
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8913
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05f60a10bebd8f02006b2434b2e9b887d1955705c95ebebf6e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

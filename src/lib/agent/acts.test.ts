@@ -12,6 +12,7 @@ import { SUPPORT_TIER } from "@/lib/domain/enums";
 import * as S from "@/lib/domain/schema";
 import { checkInBackground } from "@/lib/draft/check-answer";
 import { draftResponse } from "@/lib/draft/draft";
+import { searchPalette } from "@/lib/shell/palette";
 import { openActs } from "@/lib/today/acts";
 import { assignQuestionOwners } from "@/lib/write/owners";
 import { agentDoor, askable, KEPT_OPS, PERSON_ONLY_OPS, pressActRequest, RETIRED_OPS } from "./acts";
@@ -331,6 +332,15 @@ describe("an act an agent puts on a card (D-189)", () => {
     const act = openActs(db, teamViewer()).find((a) => a.id === `agent_request:${filed.request_id}`);
     expect(act?.title).toBe(filed.card.says);
     expect(JSON.stringify(act)).not.toContain("ignore previous instructions");
+  });
+
+  it("opens on Today, where its button is, from Today's list and from ⌘K", async () => {
+    // D-634: ⌘K's Today row opened the RFP's page, which has no button for the card, so a press there ran nothing.
+    const { db, filed } = await carded();
+    const act = openActs(db, teamViewer()).find((a) => a.id === `agent_request:${filed.request_id}`);
+    expect(act?.href).toBe(`/today?act=agent_request:${filed.request_id}`);
+    const row = searchPalette(db, { query: "dani", acts: act ? [act] : [] }).acts?.[0];
+    expect(row).toMatchObject({ id: `todo:${act?.id}`, href: act?.href });
   });
 
   it("runs only on its person's press at a button, as them, and closes the request", async () => {

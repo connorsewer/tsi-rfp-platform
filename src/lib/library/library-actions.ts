@@ -1,3 +1,4 @@
+import { ADD_TRUST, ONLY_A_PERSON_APPROVES } from "./add-trust";
 import { randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
@@ -27,6 +28,7 @@ import { decideEditProposal, editProposals, lastEditSweep, runEditProposalSweep 
 import { acceptSuggestions, editAndApprove, openSuggestions, replaceEntry, setEntryRecheck, setEntryTags, setEntryType, SETTABLE_TYPES } from "./entry-acts";
 import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches } from "./inbox";
 import { decideCandidates, undoCandidateBatch } from "./inbox-decide";
+import { undoDocumentBatch } from "./document-batch-undo";
 import { holdOf } from "./inbox-hold";
 import { sentBidsToAdd, setBidSkipped, skippedBids } from "./sent-bids";
 import { batchSummary, confirmApprovals, othersApprovals, takenFromRfps, undoCarry } from "./carry";
@@ -967,7 +969,7 @@ export const LIBRARY_ACTIONS = {
     run: (i, { db, principal }) => {
       const r = createContentItem(db, { title: i.title, body: i.body, domain_tags: domainTagsFor("", `${i.title} ${i.body}`), actor_id: principal.actor_id });
       if (!r.ok) return nope(r.message);
-      return { ok: true as const, message: "Entry saved as version 1. It is unreviewed until its owner records trust.", id: r.item.content_item_id };
+      return { ok: true as const, message: "Entry saved as version 1, unreviewed.", id: r.item.content_item_id };
     },
   }),
 
@@ -1015,13 +1017,15 @@ export const LIBRARY_ACTIONS = {
       text: z.string().nullish().describe("Its words as they should go in, with any client's name taken out, or null for its words as they are."),
       title: z.string().nullish().describe("A new entry's question or heading, or null for the question it answered."),
       note: z.string().nullish().describe("Why it was rejected, or null for none."),
+      trust: z.enum(ADD_TRUST).nullish().describe("A new entry's trust: approve_as_sent records the person's approval of words TSI sent, which only a person's press on the page may, or null to add it unreviewed."),
     }),
     editable: ["text", "title", "note"],
     refresh: () => ["/content", "/content/inbox"],
     preview: (i, { db }) => inboxPreview(db, i),
     run: (i, { db, principal }) => {
-      const decision = i.as === "dismiss" ? ({ as: "dismiss", note: i.note ?? undefined } as const) : i.as === "update" ? ({ as: "update" } as const) : ({ as: "new" } as const);
-      const r = decideCandidate(db, { candidate_id: i.candidate_id, decision, actor_id: principal.actor_id, text: i.text ?? undefined, title: i.title ?? undefined, via: principal.via === "ask" ? "ask" : "app" });
+      if (i.trust === "approve_as_sent" && principal.via !== "button") return nope(ONLY_A_PERSON_APPROVES);
+      const decision = i.as === "dismiss" ? ({ as: "dismiss", note: i.note ?? undefined } as const) : i.as === "update" ? ({ as: "update" } as const) : ({ as: "new", trust: i.trust ?? undefined } as const);
+      const r = decideCandidate(db, { candidate_id: i.candidate_id, decision, actor_id: principal.actor_id, text: i.text ?? undefined, title: i.title ?? undefined, via: principal.via === "ask" ? "ask" : "app", pressed: principal.via === "button" });
       return r.ok ? { ok: true as const, message: r.message, id: r.content_item_id, demoted: r.demoted, batch_id: r.batch_id } : nope(r.message);
     },
   }),
@@ -1038,6 +1042,7 @@ export const LIBRARY_ACTIONS = {
       as: z.enum(["add", "reject"]).describe("add to put them in the library, reject to leave the library as it is."),
       note: z.string().nullish().describe("Why they were rejected, or null for none."),
       anyway: z.boolean().nullish().describe("true to add the answers that would wait for a look, which records that a person vouched for them; only a person on the page may, so null for no."),
+      trust: z.enum(ADD_TRUST).nullish().describe("The new entries' trust: approve_as_sent records the person's approval of words TSI sent, which only a person's press on the page may, or null to add them unreviewed."),
     }),
     editable: ["note"],
     refresh: () => ["/content", "/content/inbox"],
@@ -1045,7 +1050,8 @@ export const LIBRARY_ACTIONS = {
     run: async (i, { db, principal }) => {
       // A vouch is a person's word on a claim, so only a press on the page gives it.
       if (i.anyway && principal.via !== "button") return nope("Only a person can add an answer that waits for a look, from its row in From RFPs.");
-      const r = await decideCandidates(db, { ids: i.ids, as: i.as, note: i.note ?? undefined, anyway: i.anyway ?? false, actor_id: principal.actor_id, via: principal.via === "ask" ? "ask" : "app" });
+      if (i.trust === "approve_as_sent" && principal.via !== "button") return nope(ONLY_A_PERSON_APPROVES);
+      const r = await decideCandidates(db, { ids: i.ids, as: i.as, note: i.note ?? undefined, anyway: i.anyway ?? false, trust: i.trust ?? undefined, actor_id: principal.actor_id, via: principal.via === "ask" ? "ask" : "app", pressed: principal.via === "button" });
       return r.ok ? { ok: true as const, message: r.message, id: r.batch_id, changed: r.changed, held: r.held } : nope(r.message);
     },
   }),
@@ -1061,6 +1067,22 @@ export const LIBRARY_ACTIONS = {
     refresh: () => ["/content", "/content/inbox"],
     run: (i, { db, principal }) => {
       const r = undoCandidateBatch(db, principal, { batch_id: i.batch_id });
+      return r.ok ? { ok: true as const, message: r.message } : nope(r.message);
+    },
+  }),
+
+  /** D-639. One press of Add a document, several files or one, taken back at once. */
+  library_document_batch_undo: defineAction({
+    name: "library_document_batch_undo",
+    title: "Undo adding documents",
+    describe: "Takes back one press of Add a document: each document it added leaves the library. A document someone built on since stays, with why.",
+    class: "line",
+    who: "writer",
+    undo: "none",
+    input: z.object({ batch_id: z.string().min(1).describe("The press's id, from the line that said what it added.") }),
+    refresh: () => ["/content", "/people"],
+    run: (i, { db, principal }) => {
+      const r = undoDocumentBatch(db, principal, { batch_id: i.batch_id });
       return r.ok ? { ok: true as const, message: r.message } : nope(r.message);
     },
   }),

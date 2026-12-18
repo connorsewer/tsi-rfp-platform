@@ -45,6 +45,7 @@ export const NO_NEXT_MOVE: Readonly<Record<Exclude<ActKind, keyof typeof NEXT_MO
   sign_off_final_qa: "always-human: signing off",
   authorize_submission: "always-human: authorizing submission",
   record_receipt: "always-human: recording the outcome",
+  add_final: "a person adds the file that went out: only they have it",
   confirm_sent: "always-human: recording the outcome",
   record_outcome: "always-human: recording the outcome",
   crm_create: "a CRM write waits for its own preview and press",

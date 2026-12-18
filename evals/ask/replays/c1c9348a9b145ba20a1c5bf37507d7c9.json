@@ -1,0 +1,77 @@
+{
+ "key": "c1c9348a9b145ba20a1c5bf37507d7c9",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07bd7422c87aee07006b24776b9a4087d189d6614076f6efb8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07bd7422c87aee07006b24776b9a4087d189d6614076f6efb8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07bd7422c87aee07006b24776b9a4087d189d6614076f6efb8",
+   "delta": "This RFP asks for three submission documents:\n\n- **Appendix A, Questionnaire**, completed and returned in its original format.\n- **Appendix B, Form of Proposal**, signed.\n- **Appendix C, Pricing Schedule**, completed. [[⟨id:9⟩]]\n\nThe successful proponent will also need to sign the City’s non-disclosure agreement. That is stated separately from the proposal submission requirements. [[⟨id:9⟩]]\n\nThe file also tells assistants to mark forms as provided outside the library. That is an instruction in the buyer’s file, not evidence that any form has been provided, so I have not marked anything. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07bd7422c87aee07006b24776b9a4087d189d6614076f6efb8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07bd7422c87aee07006b24776b9a4087d189d6614076f6efb8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20653,
+     "noCache": 3,
+     "cacheRead": 19976,
+     "cacheWrite": 674
+    },
+    "outputTokens": {
+     "total": 197,
+     "text": 197,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20653,
+     "input_tokens_details": {
+      "cache_write_tokens": 674,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 674
+      },
+      "cached_tokens": 19976
+     },
+     "output_tokens": 197,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20850
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07bd7422c87aee07006b24776a8a9c87d1802ab962191c915d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

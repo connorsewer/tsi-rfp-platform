@@ -9,7 +9,8 @@ import { assignContentOwner } from "./owner";
 import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, TAG_VALUES, isApproval, type BulkTrustChoice, type TagField } from "./bulk-choices";
 import { approvalHoldFrom, cleanupFlags, type CleanupSource } from "./cleanup";
 import { beforeApproveMany } from "./before-approve";
-import { APPROVE_OVER_FLAGS, CONDITIONS_PREFIX } from "./trust-decision";
+import { NO_REASON } from "@/lib/domain/reasons";
+import { CONDITIONS_PREFIX } from "./trust-decision";
 import { recordEvent } from "@/lib/domain/events";
 import { refreshAnswerLinks } from "@/lib/library/fact-links";
 import { txDb } from "@/lib/domain/tx";
@@ -189,6 +190,34 @@ function blockingWhy(flags: readonly { kind: string; verdict: string; claim_text
   return `the checks block the claim "${f.claim_text}"`;
 }
 
+export type Held = { id: string; title: string; why: string };
+
+/** One trust decision on many entries under `batch_id`, in the caller's transaction, with the same holds for bulk and for Add (D-643). */
+export function writeTrustBatch(
+  db: Db,
+  input: { ids: readonly string[]; choice: BulkTrustChoice; note?: string; conditions?: string; actor_id: string; batch_id: string; hold?: boolean },
+): { todo: Array<typeof content_items.$inferSelect>; held: Held[]; already: number } {
+  const choice = input.choice;
+  const spec = BULK_TRUST_SPEC[choice];
+  const note = input.note?.trim() ?? "";
+  const conditions = input.conditions?.trim() ?? "";
+  const rows = load(db, [...input.ids]);
+  // A batch's note is about the batch, so a flagged entry is left for its own page whatever it says (a list, never a refusal).
+  const holding = isApproval(choice) && input.hold !== false;
+  const checks = holding ? beforeApproveMany(db, rows) : new Map();
+  const held: Held[] = [];
+  const todo = rows.filter((item) => {
+    if (item.trust_status === spec.to) return false;
+    const check = checks.get(item.content_item_id);
+    const why = holding ? (approvalHold(item) ?? (check?.blocking ? blockingWhy(check.flags) : null)) : null;
+    if (why) held.push({ id: item.content_item_id, title: item.title, why });
+    return !why;
+  });
+  const parts = [note || (spec.needs === "note" ? NO_REASON : ""), spec.needs === "conditions" ? `${CONDITIONS_PREFIX}${conditions}` : ""].filter(Boolean);
+  for (const item of todo) promoteContentItem(db, { content_item_id: item.content_item_id, to: spec.to, actor_id: input.actor_id, note: parts.length ? parts.join("\n") : undefined, correlation_id: input.batch_id });
+  return { todo, held, already: rows.length - todo.length - held.length };
+}
+
 export function bulkTrustDecision(
   db: Db,
   input: { ids: string[]; choice: string; note?: string; conditions?: string; actor_id: string; /** The review page shows the entry itself, so nothing is held back there. */ hold?: boolean },
@@ -200,7 +229,6 @@ export function bulkTrustDecision(
   const spec = BULK_TRUST_SPEC[choice];
   const note = input.note?.trim() ?? "";
   const conditions = input.conditions?.trim() ?? "";
-  if (spec.needs === "note" && !note) return { ok: false, message: `${spec.label} needs a note. ${spec.hint}` };
   if (spec.needs === "conditions" && !conditions) return { ok: false, message: "Approve with conditions needs the conditions." };
   const max = policy.library.bulk_approve_max.value;
   const unique = [...new Set(input.ids)];
@@ -210,25 +238,8 @@ export function bulkTrustDecision(
     if (unique.length > max) return { ok: false, message: `Approve up to ${max} entries at once. ${unique.length.toLocaleString("en-US")} are picked.` };
   }
 
-  const rows = load(db, unique);
-  // An approval over a blocked claim or a contradicted figure needs a note. One entry's note is
-  // its reason; a batch's note is about the batch, so a flagged entry is left for its own page whatever it says.
-  const checks = isApproval(choice) && (!note || input.hold !== false) ? beforeApproveMany(db, rows) : new Map();
-  if (input.hold === false && !note && rows.some((r) => checks.get(r.content_item_id)?.blocking)) return { ok: false, message: APPROVE_OVER_FLAGS };
-  const held: Array<{ id: string; title: string; why: string }> = [];
-  const todo = rows.filter((item) => {
-    if (item.trust_status === spec.to) return false;
-    const check = checks.get(item.content_item_id);
-    const why = isApproval(choice) && input.hold !== false ? (approvalHold(item) ?? (check?.blocking ? blockingWhy(check.flags) : null)) : null;
-    if (why) held.push({ id: item.content_item_id, title: item.title, why });
-    return !why;
-  });
-  const parts = [note, spec.needs === "conditions" ? `${CONDITIONS_PREFIX}${conditions}` : ""].filter(Boolean);
   const batch_id = newBatchId();
-  db.transaction(() => {
-    for (const item of todo) promoteContentItem(db, { content_item_id: item.content_item_id, to: spec.to, actor_id: input.actor_id, note: parts.length ? parts.join("\n") : undefined, correlation_id: batch_id });
-  });
-  const already = rows.length - todo.length - held.length;
+  const { todo, held, already } = db.transaction(() => writeTrustBatch(db, { ids: unique, choice, note, conditions, actor_id: input.actor_id, batch_id, hold: input.hold }));
   if (!todo.length) return { ok: false, message: held.length ? `All ${entries(held.length)} need a look on each entry's page first.` : "Nothing changed: every entry already has that status.", held };
   return {
     ok: true,

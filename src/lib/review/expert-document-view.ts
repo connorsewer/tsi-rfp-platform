@@ -17,7 +17,7 @@ import { entryRef } from "./review-links";
 import { MEETS_WORDS, recordVerdict, settleRfp, type Verdict } from "./gate-verdicts";
 import { wordsMissing } from "./verdict-words";
 import { choiceLists, choiceProblem, keptChoices, sameChoices, type ChoiceList } from "./gate-choice-ask";
-import { recordAnswer } from "./sme";
+import { ANSWERABLE, recordAnswer } from "./sme";
 import { rowsAsWords } from "@/lib/text/rich";
 import { askKind } from "./ask-kinds";
 
@@ -96,8 +96,6 @@ export function senderOf(db: Db, actor_id: string): { name: string; email: strin
   const p = db.select({ name: people.name, email: people.email }).from(accounts).innerJoin(people, eq(people.person_id, accounts.person_id)).where(eq(accounts.actor_id, actor_id)).get();
   return p ?? { name: actorName(actor_id), email: null };
 }
-
-export const ANSWERABLE = new Set(["awaiting_response", "overdue", "answered", "approved_for_dispatch"]);
 
 /** D-271: a question is done when answered; a gate only when the expert said whether TSI meets it. */
 export const itemDone = (item: { kind: DocItem["kind"]; answer: string | null; verdict: Verdict | null }) => (item.kind === "gate" ? !!item.verdict : item.kind === "form" ? !!item.verdict || !!item.answer?.trim() : !!item.answer?.trim());

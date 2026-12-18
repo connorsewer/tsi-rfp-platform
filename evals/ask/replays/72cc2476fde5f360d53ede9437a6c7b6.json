@@ -1,0 +1,77 @@
+{
+ "key": "72cc2476fde5f360d53ede9437a6c7b6",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06ac35fd7aa56021006b2435b7369c87d1b596c20ae01c5c65",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06ac35fd7aa56021006b2435b7369c87d1b596c20ae01c5c65",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06ac35fd7aa56021006b2435b7369c87d1b596c20ae01c5c65",
+   "delta": "Press the card to add Xena Patel to Finance. On the card, choose **every line of business**. The change has not been made yet. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06ac35fd7aa56021006b2435b7369c87d1b596c20ae01c5c65",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06ac35fd7aa56021006b2435b7369c87d1b596c20ae01c5c65",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9459,
+     "noCache": 3,
+     "cacheRead": 9195,
+     "cacheWrite": 261
+    },
+    "outputTokens": {
+     "total": 39,
+     "text": 39,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9459,
+     "input_tokens_details": {
+      "cache_write_tokens": 261,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 261
+      },
+      "cached_tokens": 9195
+     },
+     "output_tokens": 39,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9498
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06ac35fd7aa56021006b2435b68d3487d183e48076e47c2b61",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,5 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { shownHref } from "@/lib/shell/team-features";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { ACT_PAGE, actPagePath } from "@/lib/actions/act-page";
 import { once } from "@/lib/actions/calls";
 import { cardable, mintCard, press, pressGate } from "@/lib/actions/cards";
@@ -396,7 +398,7 @@ async function askForAct(ctx: OpContext, a: { kind: string; act?: string; input?
   const filed = fileRequest(db, { agent_name: agent.name, on_behalf_of: agent.on_behalf_of, kind: "act", rfp_id, summary: says, rationale: words || null, act: def.name, act_input });
   if (!filed.ok) return { error: filed.error };
   // The sentence, the request and its page: nothing the act shows, links to or would make. The page opens as it always does, with nothing filled in from the input.
-  return { says: drawn?.from ? untrusted(says) : says, request_id: filed.request.request_id, open_in_app: actPagePath(def.name, { ...act_input, rfp_id }) ?? filed.open_in_app };
+  return { says: drawn?.from ? untrusted(says) : says, request_id: filed.request.request_id, open_in_app: shownHref(actPagePath(def.name, { ...act_input, rfp_id }), teamFeaturesOn()) ?? filed.open_in_app };
 }
 
 /** An open request for the same act with the same input, for the same person, by any agent. */

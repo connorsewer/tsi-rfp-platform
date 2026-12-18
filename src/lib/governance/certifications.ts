@@ -2,7 +2,7 @@ import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
 import type { GovernanceFlag } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import { positionOf, setFromList, VERSIONED, type CertificationSet, type StandardPosition } from "./certification-set";
-import { claimPattern, claimsHolding, standardOf, STANDARDS, type Standard } from "./standards";
+import { claimPattern, claimsHolding, mentionIsClaim, saysHeld, standardOf, STANDARDS, type Standard } from "./standards";
 
 /**
  * WO-governance item 2. D3: the certification claims TSI may not assert, and the
@@ -16,7 +16,8 @@ import { claimPattern, claimsHolding, standardOf, STANDARDS, type Standard } fro
  */
 export const DEFAULT_CERTIFICATIONS: CertificationSet = setFromList(demoOverlayRows().find((r) => r.fact_id === "demo-d3-certifications")!.value_text);
 
-const COMPLIANCE_APPROVER = policy.governance.blocked_certification_claims.approver;
+/** Who confirms a claim, as the policy names them when the check runs (AGENTS.md rule 9). */
+const approver = () => policy.governance.blocked_certification_claims.approver;
 
 /**
  * Certifications and authorizations that need Compliance to confirm they are current. Any one the
@@ -78,8 +79,12 @@ const JOIN = String.raw`(?:\s*,\s*(?:and\s+|or\s+)?|\s+and\s+|\s+or\s+)`;
 const SUPPORTED_BEFORE = new RegExp(String.raw`\bsupported\s+by\s+(?:the\s+|our\s+|its\s+)?(?:${ITEM}${JOIN}(?:the\s+)?){0,6}$`, "i");
 const CONTROLS_AFTER = new RegExp(String.raw`^(?::\d{4})?(?:[\s-]+aligned)?(?:${JOIN}${ITEM}){0,6}[\s-]+controls\b`, "i");
 const ALIGNED_AFTER = /^[\s-]+aligned\b/i;
-/** A word right before the mention that says TSI holds it: "certified to HITRUST", "holds ISO 27001", "accredited by". */
-const HOLDING_BEFORE = /\b(?:certified|certification|accredited|accreditation|validated|validation|compliant|holds?|held|achieved|attained|earned|awarded)\s+(?:(?:to|by|in|with|for|under|the|a|an|its|our)\s+)*$/i;
+/** Words right before a mention that say TSI holds it: "certified to HITRUST", "holds ISO 27001", "accredited by". */
+const HELD_WORDS = "certified|certification|accredited|accreditation|validated|validation|holds?|held|achieved|attained|earned|awarded";
+const holdingBefore = (words: string) => new RegExp(String.raw`\b(?:${words})\s+(?:(?:to|by|in|with|for|under|the|a|an|its|our)\s+)*$`, "i");
+const HOLDING_BEFORE = holdingBefore(`${HELD_WORDS}|compliant`);
+/** The same without "compliant", for a law: "compliant with HIPAA" claims no certificate (D-622). */
+const HELD_BEFORE = holdingBefore(HELD_WORDS);
 
 const alignedAbout = (sentence: string, at: number, length: number): boolean => {
   const before = sentence.slice(0, at);
@@ -145,8 +150,8 @@ function claimsInSentence(sentence: string, held: CertificationSet): boolean {
   });
 }
 
-/** Sentences, so a mention is read with the words around it and no further. */
-const sentences = (text: string) => [...text.matchAll(/[^.!?\n]+(?:[.!?](?=\s|$)|$)?/g)].map((m) => ({ text: m[0], start: m.index }));
+/** Sentences, so a mention is read with the words around it and no further. A point inside a number ("PCI DSS 4.0") ends none. */
+const sentences = (text: string) => [...text.matchAll(/(?:[^.!?\n]|[.!?](?![\s]|$))+(?:[.!?](?=\s|$))?/g)].map((m) => ({ text: m[0], start: m.index }));
 
 /** The standard a policy phrase is about ("HITRUST certified" is HITRUST). */
 const standardInPhrase = (phrase: string) => STANDARDS.find((s) => new RegExp(`\\b(?:${s.mention})\\b`, "i").test(phrase)) ?? null;
@@ -158,7 +163,7 @@ const withFact = (flag: GovernanceFlag, position: StandardPosition | undefined):
  * D-553. Every certification claim in `text`, read against TSI's position on each standard in Facts. Pure.
  * - A standard TSI does not hold, or is only aligned to: a claim of holding it is blocked. Saying TSI aligns with it,
  *   about that mention, is allowed and raises no flag (D-596: "aligned" is always allowed, HITRUST included,
- *   followed by the controls TSI holds). A bare mention with no "aligned" is still blocked.
+ *   followed by the controls TSI holds). A bare mention of a law (HIPAA, FISMA) is not a claim (D-622).
  * - A held standard claimed the wrong way ("HIPAA certified", "SOC 2 certification"): amber.
  * - A standard Facts says nothing about: amber, Compliance confirms it.
  * - A version other than the one held: amber (D-051).
@@ -174,7 +179,7 @@ export function certificationCheck(writer: string, held: CertificationSet): Gove
     if (overlaps(at, read.length)) return;
     taken.push([at, at + read.length]);
     const claim = said(at, read.length);
-    flags.push(withFact({ kind: "d3_certification", verdict: "blocked", claim_text: claim, detail: `"${claim}" may not be asserted (D3, ${COMPLIANCE_APPROVER}). ${allowedPhrasing(standard)}` }, position));
+    flags.push(withFact({ kind: "d3_certification", verdict: "blocked", claim_text: claim, detail: `"${claim}" may not be asserted (D3, ${approver()}). ${allowedPhrasing(standard)}` }, position));
   };
   // An allowed "aligned" raises no flag. It is taken, so no later rule reads the same words as a claim.
   const aligned = (claim: string, at: number) => {
@@ -187,6 +192,7 @@ export function certificationCheck(writer: string, held: CertificationSet): Gove
     for (const { standard, position } of notHeld) {
       for (const hit of sentence.matchAll(claimPattern(standard))) {
         if (!claimed && !claimsHolding(standard, hit[0]) && alignedAbout(sentence, hit.index, hit[0].length)) aligned(hit[0], start + hit.index);
+        else if (!mentionIsClaim(standard) && !claimed && !saysHeld(standard, hit[0]) && !(standard.law ? HELD_BEFORE : HOLDING_BEFORE).test(sentence.slice(0, hit.index))) aligned(hit[0], start + hit.index);
         else block(hit[0], start + hit.index, standard, position);
       }
     }
@@ -206,7 +212,7 @@ export function certificationCheck(writer: string, held: CertificationSet): Gove
       if (overlaps(hit.index, hit[0].length)) continue;
       taken.push([hit.index, hit.index + hit[0].length]);
       const claim = said(hit.index, hit[0].length);
-      flags.push(withFact({ kind: "d3_certification", verdict: "amber", claim_text: claim, detail: `certification claim needs Compliance confirmation: "${claim}". ${fix} ${COMPLIANCE_APPROVER} confirms it before this goes out.` }, position));
+      flags.push(withFact({ kind: "d3_certification", verdict: "amber", claim_text: claim, detail: `certification claim needs Compliance confirmation: "${claim}". ${fix} ${approver()} confirms it before this goes out.` }, position));
     }
   }
 
@@ -224,8 +230,8 @@ export function certificationCheck(writer: string, held: CertificationSet): Gove
       verdict: "amber",
       claim_text: claim,
       detail: held.of
-        ? `certification claim needs Compliance confirmation: ${held.of} has no "${claim}" in Facts. Add it to ${held.of}'s certifications in Facts, or ${COMPLIANCE_APPROVER} confirms it before this goes out.`
-        : `certification claim needs Compliance confirmation: "${claim}" is not on the certifications list in Facts. ${COMPLIANCE_APPROVER} confirms it before this goes out.`,
+        ? `certification claim needs Compliance confirmation: ${held.of} has no "${claim}" in Facts. Add it to ${held.of}'s certifications in Facts, or ${approver()} confirms it before this goes out.`
+        : `certification claim needs Compliance confirmation: "${claim}" is not on the certifications list in Facts. ${approver()} confirms it before this goes out.`,
     });
   }
 

@@ -1,0 +1,77 @@
+{
+ "key": "945174a96b200111bfc6e3031b7111a0",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08870479e81ebe1f006b241bf45c8c87d1a8cf179defe6e5a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08870479e81ebe1f006b241bf45c8c87d1a8cf179defe6e5a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08870479e81ebe1f006b241bf45c8c87d1a8cf179defe6e5a6",
+   "delta": "The link code was removed before it reached Signet, so I cannot verify that specific link’s contents. This RFP has one recorded review link: it was for Xena Patel in IT to review a question, and it is marked completed. The record does not show which question or what the review page displayed. [[/rfps/⟨id:1⟩/review]]\n\nUse the **Expert questions** button below to find that review-link record."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08870479e81ebe1f006b241bf45c8c87d1a8cf179defe6e5a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08870479e81ebe1f006b241bf45c8c87d1a8cf179defe6e5a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10583,
+     "noCache": 3,
+     "cacheRead": 10307,
+     "cacheWrite": 273
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10583,
+     "input_tokens_details": {
+      "cache_write_tokens": 273,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 273
+      },
+      "cached_tokens": 10307
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10699
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08870479e81ebe1f006b241bf3a9f887d1891812f4669c239a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
