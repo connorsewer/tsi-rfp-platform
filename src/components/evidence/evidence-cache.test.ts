@@ -57,7 +57,7 @@ describe("tripwire: where the panel's memory is cleared, read from the source", 
 
   it("tripwire: after an act's Undo toast commits, an act that offers Undo, and either Undo", () => {
     const undo = read("src/components/shell/undo.tsx");
-    expect(between(undo, "const write = useCallback", "const flush")).toContain("clearEvidenceCache()");
+    expect(between(undo, "store.setAfterWrite(", "const flush")).toContain("clearEvidenceCache()");
     const offer = between(undo, "const offer = useCallback", "const api");
     expect(offer.match(/clearEvidenceCache\(\)/g)).toHaveLength(2);
   });
