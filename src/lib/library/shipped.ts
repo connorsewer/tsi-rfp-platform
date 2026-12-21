@@ -9,8 +9,8 @@ import { sha256Hex } from "@/lib/text/hash";
 import { plainText } from "@/lib/text/rich";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { clientKey } from "@/lib/write/last-time";
+import { sentSources } from "./sent-answers";
 import { recordEvent } from "@/lib/domain/events";
-import { APPROVED_CURRENT } from "@/lib/domain/latest-version";
 import { DAY_MS } from "@/lib/time/day";
 
 /**
@@ -44,6 +44,28 @@ export function lastAppEdits(db: Db, ids?: readonly string[]): Map<string, strin
     .groupBy(content_item_versions.content_item_id)
     .all();
   return new Map(rows.map((r) => [r.id, r.at]));
+}
+
+/**
+ * Zoom-out step 5 (Code MUST 1). The latest in-app edit per entry, leaving out the versions the carry (D-226) wrote from
+ * one RFP's answers: a bid's own receipt versions are the final's predecessor, never newer than the final. Without this,
+ * a Word change to an answer the carry already took reads as "older" than the entry and is never offered.
+ */
+export function lastAppEditsExcept(db: Db, ids?: readonly string[]): (content_item_id: string, rfp_id: string | null) => string | null {
+  const rows = db
+    .select({ id: content_item_versions.content_item_id, at: content_item_versions.created_at, rfp_id: response_items.rfp_id })
+    .from(content_item_versions)
+    .leftJoin(response_items, eq(response_items.response_item_id, content_item_versions.related_object_id))
+    .where(and(ne(content_item_versions.via, "import"), ids ? inArray(content_item_versions.content_item_id, [...ids]) : undefined))
+    .all();
+  const by = new Map<string, Array<{ at: string; rfp_id: string | null }>>();
+  for (const r of rows) by.set(r.id, [...(by.get(r.id) ?? []), { at: r.at, rfp_id: r.rfp_id }]);
+  return (content_item_id, rfp_id) =>
+    (by.get(content_item_id) ?? [])
+      .filter((e) => !rfp_id || e.rfp_id !== rfp_id)
+      .map((e) => e.at)
+      .sort()
+      .at(-1) ?? null;
 }
 
 export interface ShippedEvidence {
@@ -83,15 +105,14 @@ export function bidsByEntry(db: Db): Map<string, Map<string, { at: string; won: 
   }
 
   const sent = states(WENT_OUT_STATES);
-  const inApp = db
-    .select({ rfp: rfp_opportunities.rfp_id, due: rfp_opportunities.submission_deadline, created: rfp_opportunities.created_at, sources: response_items.source_content_item_ids })
-    .from(response_items)
-    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
-    .where(and(inArray(rfp_opportunities.lifecycle_state, sent), notPractice(rfp_opportunities.rfp_id), APPROVED_CURRENT))
+  const bids = db
+    .select({ rfp: rfp_opportunities.rfp_id, due: rfp_opportunities.submission_deadline, created: rfp_opportunities.created_at })
+    .from(rfp_opportunities)
+    .where(and(inArray(rfp_opportunities.lifecycle_state, sent), notPractice(rfp_opportunities.rfp_id)))
     .all();
-  for (const r of inApp) {
-    for (const item of r.sources ?? []) add(item, r.rfp, (r.due ?? r.created).slice(0, 10), won.has(r.rfp));
-  }
+  // D-630: the entries the sent versions cited, not the newest approved ones.
+  const cited = sentSources(db, bids.map((b) => b.rfp));
+  for (const b of bids) for (const item of cited.get(b.rfp) ?? []) add(item, b.rfp, (b.due ?? b.created).slice(0, 10), won.has(b.rfp));
 
   // An entry made from an RFP's approved answer (carry.ts, or the Inbox) went out in that bid, though no answer cites it.
   for (const r of db
@@ -278,6 +299,8 @@ export function matchBid(db: Db, buyer: string, shippedOn: string): string | nul
 
 export interface ShippedPiece {
   bid_key: string;
+  /** The RFP this bid is, when the person added its final from the RFP: then matchBid does not guess. */
+  rfp_id?: string | null;
   buyer: string;
   entity: Entity | null;
   line_of_business: LineOfBusiness | null;
@@ -315,8 +338,10 @@ export function importShipped(
     .from(content_items)
     .all()
     .filter((e) => e.type !== "source_document" && e.type !== "attachment" && !isRetired(e.trust));
-  const edits = lastAppEdits(db);
-  const asOf = new Map(entries.map((e) => [e.content_item_id, trueAsOf(e, edits.get(e.content_item_id) ?? null)]));
+  const edits = lastAppEditsExcept(db);
+  const byId = new Map(entries.map((e) => [e.content_item_id, e]));
+  // The entry's as-of for a piece of this bid: versions the carry wrote from the same bid do not count (lastAppEditsExcept).
+  const asOf = (id: string, rfp_id: string | null) => trueAsOf(byId.get(id)!, edits(id, rfp_id));
   const titles = new Map(entries.map((e) => [e.content_item_id, e.title]));
   const bodies = new Map(entries.map((e) => [e.content_item_id, e.body]));
   const index = new WordingIndex(entries.map((e) => ({ content_item_id: e.content_item_id, text: e.body })));
@@ -327,14 +352,15 @@ export function importShipped(
 
   db.transaction((tx) => {
     for (const p of pieces) {
-      if (!bidRfp.has(p.bid_key)) bidRfp.set(p.bid_key, matchBid(db, p.buyer, p.shipped_on));
+      // Zoom-out step 5: a final added from its RFP names the bid; otherwise the buyer and the date find it.
+      if (!bidRfp.has(p.bid_key)) bidRfp.set(p.bid_key, p.rfp_id ?? matchBid(db, p.buyer, p.shipped_on));
       // A verbatim copy is its entry's whatever the question; otherwise the closest wording among entries that answer the same question.
       const q = pieceQuestion(p);
       const asks = (id: string) => sameQuestion(titles.get(id) ?? "", q);
       const top = index.best(p.answer);
       const best = top && top.share < SAME_SHARE && !asks(top.content_item_id) ? (index.best(p.answer, asks) ?? top) : top;
       const newFigure = !!best && best.share >= SAME_SHARE && !repeatsWording(p.answer, bodies.get(best.content_item_id) ?? "");
-      const kind = best ? matchKind(best.share, p.shipped_on, asOf.get(best.content_item_id) ?? "", asks(best.content_item_id), newFigure) : "new";
+      const kind = best ? matchKind(best.share, p.shipped_on, asOf(best.content_item_id, bidRfp.get(p.bid_key) ?? null), asks(best.content_item_id), newFigure) : "new";
       if (kind === "newer" && best) newer.add(best.content_item_id);
       report.by_match[kind]++;
       const piece_hash = sha256Hex(`${p.question}\n${p.answer}`);

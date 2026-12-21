@@ -11,12 +11,12 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, domain_owners, package_items, people, rfp_opportunities } from "@/lib/domain/schema";
 import { importEditedDocument, NO_MARKERS, readTaggedDocx } from "@/lib/export/upload";
 import { excelCopyOutcome, libraryCopyOutcome, rfpCopyOutcome } from "@/lib/export/upload-lines";
-import { importExcelCopy, readExcelCopy } from "@/lib/export/excel-back";
+import { importExcelCopy, readExcelCopy, TOO_DIFFERENT } from "@/lib/export/excel-back";
 import { count } from "@/lib/format/count";
 import { AddFilesError, addedLine, addFilesToRfp } from "@/lib/ingest/add-files";
 import { ADD_FILES_NOTE_MAX, formatBytes, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "@/lib/ingest/upload-limits";
 import { addLibraryDocument, libraryFileProblem, sameFile, uploadFacts } from "@/lib/library/document-upload";
-import { asSentCondition, sentLabel } from "@/lib/library/approved-sent";
+import { asSentCondition, sentLabel } from "@/lib/library/add-trust";
 import { addProposalFile, bidLabel } from "@/lib/library/proposal-read-again";
 import { addedFile, addSubmittedProposal, BUYER_MAX, foundLine, proposalFacts, proposalFileProblem, readsWithAi, readSubmittedProposal, savedOnOf } from "@/lib/library/proposal-upload";
 import { DOC_TYPE_LABELS, DOC_TYPES } from "@/lib/retrieve/import/document-classify";
@@ -201,7 +201,7 @@ async function excelCopyPreview(db: Db, file: AskFileRow, rfp_id: string, rfp: s
   // An edit an earlier bring-back already proposed is said, never folded into "unchanged".
   const before = r.read.excel.brought_before ?? 0;
   return {
-    says: `Bring back ${named(file)} as the Excel working copy of ${rfp}: ${count(r.read.found, "answer")} found, ${changed} changed${before ? `, ${before} brought back before and waiting where they were first brought back` : ""}, and each change waits for a person to accept it`,
+    says: `Bring back ${named(file)} as the Excel working copy of ${rfp}: ${count(r.read.found, "answer")} found, ${changed} changed${before ? `, ${before} brought back before and waiting where they were first brought back` : ""}, and each change waits for a person to accept it${r.read.excel.too_different ? `. ${TOO_DIFFERENT.replace(/\.$/, "")}` : ""}`,
     shows: { file: viewOf(file), answers: r.read.found, changed },
     versions: { [`ask_files:${file.file_id}`]: file.sha256.slice(0, 16) },
     from: "ask_file",

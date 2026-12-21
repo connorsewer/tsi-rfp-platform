@@ -22,12 +22,12 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { backupNow, backupOn } from "@/lib/backup/backup";
 import type { Db } from "@/lib/domain/db";
 import { ROOT_ON_LIVE_DB, rootOnLiveDb } from "@/lib/domain/db";
 import * as schema from "@/lib/domain/schema";
 import { undoBulkChange } from "@/lib/library/bulk";
 import { idsNamedIn, KEEP_REASONS, KEEP_WORDS, retireListed, retireReview } from "@/lib/library/retire-rule";
+import { backedUpLines, backUpBeforeWriting, SafetyCopyRefused } from "@/lib/backup/safety-copy";
 
 function flag(name: string): string | null {
   const i = process.argv.indexOf(`--${name}`);
@@ -58,19 +58,10 @@ interface SavedList {
 const csvCell = (v: string | number) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
 
 async function backUp(label: string) {
-  const copy = path.join(path.dirname(path.resolve(file)), "backups", `before-${label}-${new Date().toISOString().replace(/[:.]/g, "-")}.sqlite`);
-  fs.mkdirSync(path.dirname(copy), { recursive: true });
-  const size = fs.statSync(path.resolve(file)).size;
-  const disk = fs.statfsSync(path.dirname(copy));
-  if (disk.bavail * disk.bsize < size * 2) fail(`The volume has too little room for a safe copy of the ${Math.round(size / 1e6)} MB database. Nothing was written.`);
-  await sqlite.backup(copy);
-  console.log(`Copied the database to ${copy}.`);
-  if (!backupOn()) return;
   try {
-    const b = await backupNow(db, { actor_type: "user", actor_id: actor! });
-    console.log(`Bucket backup taken: ${b.key}.`);
+    for (const line of backedUpLines(await backUpBeforeWriting(sqlite, db, file, label, { actor_type: "user", actor_id: actor! }))) console.log(line);
   } catch (error) {
-    fail(`The bucket backup failed, so nothing was written: ${error instanceof Error ? error.message : String(error)}`);
+    fail(error instanceof SafetyCopyRefused ? error.message : String(error));
   }
 }
 

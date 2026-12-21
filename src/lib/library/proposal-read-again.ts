@@ -13,7 +13,7 @@ import { proposalFormatOf } from "@/lib/retrieve/import/proposal-formats";
 import { sha256Hex } from "@/lib/text/hash";
 import { newBatchId } from "./bulk";
 import { decidedIds } from "./inbox";
-import { undoneDecisionIds } from "./inbox-undo";
+import { readerHidden } from "./inbox-undo";
 import {
   addedFile,
   addSubmittedProposal,
@@ -102,17 +102,6 @@ async function piecesOfOtherFiles(db: Db, bid_key: string, checksum: string): Pr
   return { hashes: out, unsure: false };
 }
 
-/** Per candidate, the event a read again hid it with, while no Undo or later read took that back. */
-function hiddenByReader(db: Db, candidates: readonly string[]): Map<string, string> {
-  if (!candidates.length) return new Map();
-  const undone = undoneDecisionIds(db);
-  const rows = db
-    .select({ id: workflow_events.event_id, c: sql<string>`json_extract(${workflow_events.metadata}, '$.candidate')` })
-    .from(workflow_events)
-    .where(and(eq(workflow_events.event_type, "content.candidate_replaced"), inArray(sql<string>`json_extract(${workflow_events.metadata}, '$.candidate')`, [...candidates])))
-    .all();
-  return new Map(rows.filter((r) => !undone.has(r.id)).map((r) => [r.c, r.id]));
-}
 
 /** Thrown inside the transaction when the read changed nothing, so nothing it wrote stays. */
 class NothingChanged extends Error {}
@@ -129,13 +118,15 @@ export async function applyReadAgain(
 ): Promise<ReadAgainDone> {
   const { added } = i;
   const { hashes: others, unsure } = await piecesOfOtherFiles(db, added.bid_key, i.checksum);
-  const facts = proposalFacts(db, { buyer: added.buyer, sent_on: added.sent_on }, i.read);
+  const facts = proposalFacts(db, { buyer: added.buyer, sent_on: added.sent_on, rfp_id: added.rfp_id }, i.read);
   // The first add checked these; a file filed under them before is read under them again.
   const kept_facts = "error" in facts ? { buyer: added.buyer, sent_on: added.sent_on, bid_key: added.bid_key, rfp: null } : { ...facts, bid_key: added.bid_key };
   const batch_id = i.batch_id ?? newBatchId();
   const fresh = new Set(i.read.pieces.map(hashOf));
   const tally = { offered: 0, replaced: 0, kept: 0 };
   try {
+    // Immediate: the write lock is taken before the first read, so a write the live site commits meanwhile is waited
+    // for (busy_timeout), never a stale snapshot that fails with "database is locked" (SQLITE_BUSY_SNAPSHOT).
     db.transaction((tx) => {
       const t = txDb(tx);
       const before = new Map(
@@ -157,7 +148,7 @@ export async function applyReadAgain(
       const after = t.select().from(shipped_answers).where(eq(shipped_answers.bid_key, added.bid_key)).all();
       const id = (r: (typeof after)[number]) => `shipped_answer:${r.shipped_answer_id}`;
       // An answer an earlier read again hid is the reader's, never a person's decision: a new read may offer it again.
-      const hidden = hiddenByReader(t, after.map(id));
+      const hidden = readerHidden(t, after.map(id));
       const personDecided = (r: (typeof after)[number]) => decided.has(id(r)) && !hidden.has(id(r));
       // A new answer to decide, one this read moved into From RFPs (a figure that changed now reads as newer, D-620),
       // or one an earlier read hid that this read makes again.
@@ -202,7 +193,7 @@ export async function applyReadAgain(
           });
         on(r, "content.candidate_offered", "read_again", null);
       }
-    });
+    }, { behavior: "immediate" });
   } catch (err) {
     if (err instanceof DryRun) return { ok: true, read_again: true, batch_id: "dry-run", message: readAgainLine(added, { ...tally, batch_id: "dry-run" }), bid_key: added.bid_key, ...tally };
     if (!(err instanceof NothingChanged)) throw err;
@@ -338,8 +329,21 @@ export async function readAgainSince(db: Db, since: string, opts: { apply: boole
       rows.push({ ...row, skipped: read.error });
       continue;
     }
-    const r = await applyReadAgain(db, { added, read, checksum, actor_id: opts.actor_id, via: null, dry: !opts.apply });
+    const r = await whenFree(() => applyReadAgain(db, { added, read, checksum, actor_id: opts.actor_id, via: null, dry: !opts.apply }));
     rows.push({ ...row, line: r.message, batch_id: opts.apply ? r.batch_id : null });
   }
   return rows;
+}
+
+/** The script runs beside the live site: a write that holds the file past busy_timeout is waited out, a few times. */
+async function whenFree<T>(run: () => Promise<T>, tries = 4): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await run();
+    } catch (err) {
+      const busy = (err as { code?: unknown }).code;
+      if (i >= tries || (busy !== "SQLITE_BUSY" && busy !== "SQLITE_BUSY_SNAPSHOT")) throw err;
+      await new Promise((ok) => setTimeout(ok, 2000 * i));
+    }
+  }
 }

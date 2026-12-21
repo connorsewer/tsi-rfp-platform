@@ -133,9 +133,9 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
             )}
           </>
         }
-        // An intake item's own "Open in Intake" sits in its form; one link, not two (P-12).
+        // An intake item's own "Open in Intake" and an agent's card's own Open sit in their forms; one link, not two (P-12).
         aside={
-          act.href && act.formKind !== "classify_intake" && act.formKind !== "remind_department" && !act.reminder ? (
+          act.href && act.formKind !== "classify_intake" && act.formKind !== "remind_department" && act.formKind !== "agent_request" && !act.reminder ? (
             <Button variant="ghost" size="sm" render={<Link href={act.href} />} nativeButton={false}>
               <ArrowUpRight aria-hidden />
               Open {act.stage}

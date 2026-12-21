@@ -1,0 +1,77 @@
+{
+ "key": "ea15d3fcf358f570734481508981cbf0",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_dyTgFVnpQSu2eFvnPf72kax6",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_dyTgFVnpQSu2eFvnPf72kax6",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:5⟩\",\"note\":\"In section 1, make this answer say Transworld Systems instead of TSI. Keep the rest of the answer unchanged.\",\"entry_ids\":null}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_dyTgFVnpQSu2eFvnPf72kax6"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_dyTgFVnpQSu2eFvnPf72kax6",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:5⟩\",\"note\":\"In section 1, make this answer say Transworld Systems instead of TSI. Keep the rest of the answer unchanged.\",\"entry_ids\":null}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0ae511348fe96336006b2423ec740487d1aa074aaa6821f111"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32946,
+     "noCache": 3,
+     "cacheRead": 32771,
+     "cacheWrite": 172
+    },
+    "outputTokens": {
+     "total": 110,
+     "text": 110,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32946,
+     "input_tokens_details": {
+      "cache_write_tokens": 172,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 172
+      },
+      "cached_tokens": 32771
+     },
+     "output_tokens": 110,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 33056
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ae511348fe96336006b2423ea38e487d1a449873399b97543",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

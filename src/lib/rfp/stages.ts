@@ -6,7 +6,7 @@
 
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { CLOSED_STATES } from "./lifecycle";
-import { isTeamView } from "@/lib/shell/team-features";
+import { isBidStep, isTeamView } from "@/lib/shell/team-features";
 
 export type StageKey = "triage" | "plan" | "draft" | "review" | "submit" | "debrief";
 
@@ -58,6 +58,7 @@ export const STAGES: Stage[] = [
     about: "Write every answer from the library and shape the branded proposal",
     sub: [
       { path: "drafting", label: "Answers", lite: "draft" },
+      { path: "review/approve", label: "To approve", lite: "draft" },
       // Writer view W1: the whole proposal as one page in the buyer's reading order.
       { path: "drafting/document", label: "Document", lite: "draft" },
       { path: "drafting/library", label: "Library used", lite: "draft" },
@@ -71,10 +72,8 @@ export const STAGES: Stage[] = [
   {
     key: "review",
     label: "Review",
-    about: "Approve answers, get experts' confirmations, and sign off final QA",
+    about: "Get experts' confirmations and sign off final QA",
     sub: [
-      // Its own view of the answers waiting for approval, so a filter change keeps Review lit.
-      { path: "review/approve", label: "To approve", lite: "draft" },
       // One row for Review.
       { path: "review", label: "Expert questions", lite: "signoff" },
       { path: "review?view=packets", label: "Reviewer packets", lite: "signoff" },
@@ -96,18 +95,33 @@ export const STAGES: Stage[] = [
   { key: "debrief", label: "Debrief", about: "Record the outcome and what to reuse next time", sub: [{ path: "submission/debrief", label: "Debrief", lite: "send" }] },
 ];
 
-/** D-619. The stages and views that show: with the team features off, their views go, and so does a stage left with none. */
+/** Where a hidden stage's RFP reads as being: its work moved to Draft (Plan, approving) or to Submit (the outcome). */
+const FOLD: Partial<Record<StageKey, StageKey>> = { plan: "draft", review: "draft", debrief: "submit" };
+
+/** D-619. The stages that show: with the switch off a folded stage goes, its bid steps (D-545) ending the stage it folds to (D-636). */
 export function shownStages(team: boolean): Stage[] {
   if (team) return STAGES;
-  return STAGES.map((s) => ({ ...s, sub: s.sub.filter((v) => !isTeamView(v.path)) })).filter((s) => s.sub.length > 0);
+  const kept = (s: Stage) => s.sub.filter((v) => !isTeamView(v.path) || isBidStep(v.path));
+  const folded = (key: StageKey) => STAGES.filter((f) => FOLD[f.key] === key).flatMap(kept);
+  return STAGES.filter((s) => !FOLD[s.key]).map((s) => ({ ...s, sub: [...kept(s), ...folded(s.key)] })).filter((s) => s.sub.length > 0);
 }
 
-/** Where the RFP's stage sits among the stages shown: a hidden stage reads as the next one shown, or the last. */
+/** Where the RFP's stage sits among the stages shown: its fold target, else the nearest earlier shown stage. */
 export function shownStageIndex(stages: Stage[], key: StageKey): number {
-  const at = indexOf(key);
-  const next = stages.findIndex((s) => indexOf(s.key) >= at);
-  return next >= 0 ? next : stages.length - 1;
+  const at = (k: StageKey) => stages.findIndex((s) => s.key === k);
+  if (at(key) >= 0) return at(key);
+  const fold = FOLD[key];
+  if (fold && at(fold) >= 0) return at(fold);
+  const earlier = stages.findLastIndex((s) => indexOf(s.key) < indexOf(key));
+  return Math.max(earlier, 0);
 }
+
+/** D-619. The stage an RFP reads as in words, by the same rule as the bar's dot. Rules use `stageOfState`. */
+export function shownStageKey(key: StageKey, team: boolean): StageKey {
+  const stages = shownStages(team);
+  return stages[shownStageIndex(stages, key)].key;
+}
+export const shownStageOf = (state: RfpLifecycleState | string | null | undefined, team: boolean): StageKey => shownStageKey(stageOfState(state), team);
 
 /** Activity sits beside the stages, not among them: it is the record, not a step. */
 export const ACTIVITY_PATH = "timeline";
@@ -125,15 +139,15 @@ export const START_PATH = "start";
 export const RFP_VIEWS: SubView[] = ["package", "extraction", "requirements", "qa"].map((path) => STAGES.flatMap((s) => s.sub).find((v) => v.path === path)!);
 
 /**
- * Segments after `/rfps/[id]/` (and the query) to the stage and sub-view on screen. The longest
- * matching path wins, so drafting/registry beats drafting, review/approve beats review and
- * submission/debrief beats submission. Every view sits under a stage; only the Overview and Activity sit apart.
+ * Segments after `/rfps/[id]/` (and the query) to the view on screen and the stage shown holding it (D-636). The longest
+ * matching path wins (drafting/registry beats drafting). Every view sits under a stage; Overview, Start and Activity sit apart.
  */
-export function locate(rest: string[], search = ""): { stage: Stage | null; sub: SubView | null } {
+export function locate(rest: string[], search = "", team = true): { stage: Stage | null; sub: SubView | null } {
   const joined = rest.length ? rest.join("/") : "decision";
   for (const apart of [ACTIVITY_PATH, OVERVIEW_PATH, START_PATH]) if (joined === apart || joined.startsWith(`${apart}/`)) return { stage: null, sub: null };
   const best = bestView(joined, search);
-  return best ? { stage: STAGES.find((s) => s.sub.includes(best))!, sub: best } : { stage: STAGES[0], sub: null };
+  const stage = best && (shownStages(team).find((s) => s.sub.includes(best)) ?? STAGES.find((s) => s.sub.includes(best))!);
+  return best ? { stage, sub: best } : { stage: STAGES[0], sub: null };
 }
 
 /** The view a path and query open: the longest matching path wins, and a view's own query breaks a tie. */
@@ -171,7 +185,7 @@ export const LITE_TABS: LiteTab[] = [
   { key: "start", label: "Start", path: START_PATH },
   { key: "draft", label: "Draft", path: "drafting/document" },
   { key: "signoff", label: "Sign-off", path: "review" },
-  { key: "send", label: "Send", path: "export" },
+  { key: "send", label: "Submit", path: "export" },
   { key: "decide", label: "Go or no-go", path: "decision", apart: true },
 ];
 
@@ -192,8 +206,8 @@ export function locateLiteTab(rest: string[], search = ""): { tab: LiteTab | nul
 }
 
 /** The views a Lite tab holds, in Full's order. The breadcrumb reads it; the bar lists them in "More views". */
-export function liteTabViews(key: LiteTabKey): SubView[] {
-  return [...APART_VIEWS, ...STAGES.flatMap((s) => s.sub)].filter((v) => v.lite === key && !v.offRow);
+export function liteTabViews(key: LiteTabKey, team = true): SubView[] {
+  return [...APART_VIEWS, ...shownStages(team).flatMap((s) => s.sub)].filter((v) => v.lite === key && !v.offRow);
 }
 
 /**
@@ -296,13 +310,15 @@ function openBehind(key: StageKey, f: StageFacts): number {
  * the RFP is in is done unless its own act still waits (D-200): then it keeps the ring and says how many are
  * open (`behind`). Debrief is done once an outcome is on the record. The text counts what is left.
  */
-export function stageProgress(key: StageKey, f: StageFacts): { done: boolean; text: string | null; behind: boolean } {
-  const open = indexOf(key) < indexOf(currentStage(f)) ? openBehind(key, f) : 0;
-  const done = (indexOf(key) < indexOf(currentStage(f)) && open === 0) || (key === "debrief" && f.hasOutcome);
+export function stageProgress(key: StageKey, f: StageFacts, team: boolean): { done: boolean; text: string | null; behind: boolean } {
+  const here = indexOf(shownStageKey(currentStage(f), team));
+  const open = indexOf(key) < here ? openBehind(key, f) : 0;
+  const done = (indexOf(key) < here && open === 0) || (key === "debrief" && f.hasOutcome);
   if (open > 0) return { done, text: `${open} open`, behind: true };
   switch (key) {
     case "draft":
-      return { done, text: f.questions > 0 && f.drafted < f.questions ? `${f.drafted} of ${f.questions}` : null, behind: false };
+      if (f.questions > 0 && f.drafted < f.questions) return { done, text: `${f.drafted} of ${f.questions}`, behind: false };
+      return { done, text: !team && f.toApprove > 0 ? `${f.toApprove} to approve` : null, behind: false };
     case "review":
       // The count is what To approve shows: drafts still waiting on approval.
       return { done, text: f.toApprove > 0 ? `${f.toApprove} to approve` : null, behind: false };

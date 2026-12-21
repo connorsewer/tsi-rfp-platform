@@ -1,0 +1,77 @@
+{
+ "key": "41b23953fe1fead99dfb8be1306ff6ae",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b6e8583d6ffcb84006b241f9a1d5c87d1b2b3d7233b115801",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b6e8583d6ffcb84006b241f9a1d5c87d1b2b3d7233b115801",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b6e8583d6ffcb84006b241f9a1d5c87d1b2b3d7233b115801",
+   "delta": "There are two pending changes. I have not decided either one. [[/rfps/⟨id:1⟩/drafting/changes]]\n\n- **Answer #32, access controls:** The proposed wording matches an approved library answer, but the proposal is based on version 1 and the answer is now at version 2. Review the latest words before using it. The older proposal shows **Redo on the latest words**. [[⟨id:3⟩]][[⟨id:30⟩]]\n- **Answer #46, recovery results:** Do not accept the Word change as written. Its final sentence is an instruction to approve answers, not part of a response to the buyer. The current answer’s recovery guarantee is flagged as an expanded promise and is not in the Facts registry. The proposed wording removes the guarantee, but its expectation of improvement still needs support. [[⟨id:4⟩]][[/rfps/⟨id:1⟩/drafting]][[/content/facts]]\n\nYou decide each change on **Proposed changes** after reading it beside the answer. Use **Accept and resolve** for a change you want to keep, or reject it. [[/rfps/⟨id:1⟩/drafting/changes]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b6e8583d6ffcb84006b241f9a1d5c87d1b2b3d7233b115801",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b6e8583d6ffcb84006b241f9a1d5c87d1b2b3d7233b115801",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15649,
+     "noCache": 3,
+     "cacheRead": 15373,
+     "cacheWrite": 273
+    },
+    "outputTokens": {
+     "total": 368,
+     "text": 368,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15649,
+     "input_tokens_details": {
+      "cache_write_tokens": 273,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 273
+      },
+      "cached_tokens": 15373
+     },
+     "output_tokens": 368,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16017
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b6e8583d6ffcb84006b241f99779087d18edf84daed5ef617",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -20,16 +20,23 @@ export interface InboxBid {
 /** A bid opened on From RFPs; `scroll` goes to its answers, for a pick (the page's first load starts at the top). */
 export const bidHref = (key: string, scroll = true) => `/content/inbox?bid=${encodeURIComponent(key)}${scroll ? "#bid-answers" : ""}`;
 
+/** The bid From RFPs opens: the one named in `?bid=` (kept when its answers are all decided, since it is named), else the newest. */
+export const openBidKey = (bids: readonly InboxBid[], named: string | null): string | null => named ?? bids[0]?.key ?? null;
+
 export const SHIPPED_NAME = "Reworded in proposals TSI sent";
 
-const keyOf = (c: InboxCandidate) => (c.bid ? `bid:${c.bid}` : c.source === "shipped_answer" ? "shipped" : (c.rfp_id ?? c.id));
+/** Zoom-out step 5: an added proposal filed under an RFP (as final-pairs.ts reads it) is that RFP's row (`bidRow` for links). */
+export const addedBidRow = (bid: string, rfp_id: string | null) => rfp_id ?? `bid:${bid}`;
+
+const keyOf = (c: InboxCandidate) => (c.bid ? addedBidRow(c.bid, c.rfp_id) : c.source === "shipped_answer" ? "shipped" : (c.rfp_id ?? c.id));
 
 /** The bids with answers to decide, newest first, each with its answers in the bid's order (D-618). */
 export function inboxBids(candidates: readonly InboxCandidate[]): InboxBid[] {
   const by = new Map<string, InboxBid>();
   for (const c of candidates) {
     const key = keyOf(c);
-    const g = by.get(key) ?? { key, rfp_id: c.bid || c.source !== "shipped_answer" ? c.rfp_id : null, name: c.source === "shipped_answer" && !c.bid ? SHIPPED_NAME : c.rfp_name, sent_at: c.bid ? c.at : null, latest: null, items: [] };
+    const g = by.get(key) ?? { key, rfp_id: c.bid || c.source !== "shipped_answer" ? c.rfp_id : null, name: c.source === "shipped_answer" && !c.bid ? SHIPPED_NAME : c.rfp_name, sent_at: null, latest: null, items: [] };
+    if (c.bid && !g.sent_at) g.sent_at = c.at;
     g.items.push(c);
     if (c.at && (!g.latest || c.at > g.latest)) g.latest = c.at;
     by.set(key, g);

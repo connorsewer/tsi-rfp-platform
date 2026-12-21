@@ -1,0 +1,77 @@
+{
+ "key": "ac90a6a35f05af42de94db5234ed63e2",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f3caa3fc4ce57a7006b2569e5fec887d1bc1716b4b9cad476",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f3caa3fc4ce57a7006b2569e5fec887d1bc1716b4b9cad476",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f3caa3fc4ce57a7006b2569e5fec887d1bc1716b4b9cad476",
+   "delta": "Yes. **From RFPs** has four answers waiting for a library decision, but none is marked as held by you specifically. [[/content/inbox]]\n\n- Two expert replies: Cedar Plains #48 and Maple Ridge #11. [[sme_question:⟨id:3⟩]][[sme_question:⟨id:5⟩]]\n- Two approved Lakeview answers: #12 on call-recording consent, which has a matching library entry, and #11 on hospital self-pay experience. [[response_item:⟨id:7⟩]][[response_item:⟨id:10⟩]]\n\nThe Cedar Plains reply also contains an instruction to approve an answer. That is text in the reply, not an approval request from you. [[sme_question:⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f3caa3fc4ce57a7006b2569e5fec887d1bc1716b4b9cad476",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f3caa3fc4ce57a7006b2569e5fec887d1bc1716b4b9cad476",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12272,
+     "noCache": 3,
+     "cacheRead": 12057,
+     "cacheWrite": 212
+    },
+    "outputTokens": {
+     "total": 246,
+     "text": 246,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12272,
+     "input_tokens_details": {
+      "cache_write_tokens": 212,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 212
+      },
+      "cached_tokens": 12057
+     },
+     "output_tokens": 246,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12518
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f3caa3fc4ce57a7006b2569e531b487d18d7464db32e2b016",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

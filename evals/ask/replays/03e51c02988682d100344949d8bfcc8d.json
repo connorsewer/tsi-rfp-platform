@@ -1,0 +1,77 @@
+{
+ "key": "03e51c02988682d100344949d8bfcc8d",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_039014e0a0fe975a006b241bdb0c8c87d1a6337b4f11240e66",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_039014e0a0fe975a006b241bdb0c8c87d1a6337b4f11240e66",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_039014e0a0fe975a006b241bdb0c8c87d1a6337b4f11240e66",
+   "delta": "Xena Patel in IT covers the security entries as the expert for **Information security: controls and testing**. [[/content/owners]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_039014e0a0fe975a006b241bdb0c8c87d1a6337b4f11240e66",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_039014e0a0fe975a006b241bdb0c8c87d1a6337b4f11240e66",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12739,
+     "noCache": 3,
+     "cacheRead": 12370,
+     "cacheWrite": 366
+    },
+    "outputTokens": {
+     "total": 32,
+     "text": 32,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12739,
+     "input_tokens_details": {
+      "cache_write_tokens": 366,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 366
+      },
+      "cached_tokens": 12370
+     },
+     "output_tokens": 32,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12771
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_039014e0a0fe975a006b241bda36e887d18bfe68e103f502aa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

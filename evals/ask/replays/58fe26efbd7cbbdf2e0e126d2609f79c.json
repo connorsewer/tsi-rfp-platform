@@ -1,0 +1,77 @@
+{
+ "key": "58fe26efbd7cbbdf2e0e126d2609f79c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_odfQP3Lzu5kwFlM0ITK7eArp",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_odfQP3Lzu5kwFlM0ITK7eArp",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Use the library content on how patients can pay to add a sentence on payment options to this answer. Keep the existing answer and make the new sentence concise.\",\"entry_ids\":[\"⟨id:26⟩\"]}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_odfQP3Lzu5kwFlM0ITK7eArp"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_odfQP3Lzu5kwFlM0ITK7eArp",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Use the library content on how patients can pay to add a sentence on payment options to this answer. Keep the existing answer and make the new sentence concise.\",\"entry_ids\":[\"⟨id:26⟩\"]}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_05d3b1681236ec2a006b24430eef7487d1b1986b524cf72fb1"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23199,
+     "noCache": 3,
+     "cacheRead": 22752,
+     "cacheWrite": 444
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 139,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23199,
+     "input_tokens_details": {
+      "cache_write_tokens": 444,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 444
+      },
+      "cached_tokens": 22752
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23338
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05d3b1681236ec2a006b24430dac5887d1bb48c31d95a229d4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

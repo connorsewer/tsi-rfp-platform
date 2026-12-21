@@ -1,0 +1,77 @@
+{
+ "key": "1a5ec6cfb4e05accf5cb204060bdefb3",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05cacf1962ab07dd006b2443119bf487d19278846c363af36c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05cacf1962ab07dd006b2443119bf487d19278846c363af36c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05cacf1962ab07dd006b2443119bf487d19278846c363af36c",
+   "delta": "Press the card to approve version 1 of #12 under your name. It has not been approved yet. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05cacf1962ab07dd006b2443119bf487d19278846c363af36c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05cacf1962ab07dd006b2443119bf487d19278846c363af36c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24008,
+     "noCache": 3,
+     "cacheRead": 23778,
+     "cacheWrite": 227
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 55,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24008,
+     "input_tokens_details": {
+      "cache_write_tokens": 227,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 227
+      },
+      "cached_tokens": 23778
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24063
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05cacf1962ab07dd006b244310be4c87d18c8d4229abdf53f4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

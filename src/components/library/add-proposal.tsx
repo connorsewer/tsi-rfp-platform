@@ -22,7 +22,7 @@ import type { AddedBeforeNote } from "@/lib/library/proposal-read-again";
 import { PROPOSAL_TYPES } from "@/lib/library/upload-types";
 
 /** D-380: `lines` and `batch_ids` come back when the person said TSI approved it before it was sent. D-533: `found` says what the reader found and left out. */
-export type AddProposalResult = { ok: boolean; message: string; found?: string; lines?: string[]; batch_ids?: string[]; held?: Held[]; bid_key?: string; read_again?: { batch_id: string | null } };
+export type AddProposalResult = { ok: boolean; message: string; found?: string; lines?: string[]; batch_ids?: string[]; held?: Held[]; bid_key?: string; read_again?: { batch_id: string | null }; final?: { batch_id: string | null } };
 type Held = { id: string; title: string; why: string };
 const HELD_SHOWN = 5;
 type AddProposal = (fd: FormData) => Promise<AddProposalResult>;
@@ -32,13 +32,15 @@ type AddProposal = (fd: FormData) => Promise<AddProposalResult>;
  * buyer and the day it went. Signet splits it into answers and matches each to the library; what it found shows here,
  * and the new and reworded answers wait in From RFPs for a person to decide.
  *
- * D-380: "TSI approved this proposal before it was sent", shown only to a super admin (`approver`) and
- * never preselected, makes the press the person's approval of the new answers, the newer wordings and
- * the undecided entries it repeats, under their name; the checks still hold what they flag, and the
- * result names those entries. It offers one Undo for every approval it made.
+ * D-380, D-643: "Approve as sent", shown to a writer (`approver`) and checked unless they uncheck it, makes the press
+ * the person's approval of the new answers, the newer wordings and the undecided entries it repeats, under their name;
+ * the checks still hold what they flag, and the result names those entries. It offers one Undo for every approval it made.
  *
  * D-626: a file added before is read again, never refused. Choosing it says when it was added and the button reads
  * "Read again"; the result names what changed, with one Undo for the read.
+ *
+ * Zoom-out step 5: `rfp` fixes the bid. The final the team submitted for it needs no buyer, date or approval,
+ * and the result says how many answers changed in Word, with one Undo for the add.
  */
 
 /** The file's SHA-256, as the server keys an added proposal. */
@@ -53,6 +55,7 @@ export function AddProposal({
   open,
   onOpenChange,
   initial,
+  rfp,
 }: {
   add: AddProposal;
   buyers: readonly string[];
@@ -61,6 +64,8 @@ export function AddProposal({
   onOpenChange: (open: boolean) => void;
   /** D-566: a sent bid the Library lacks fills in its buyer and the day it went. */
   initial?: { buyer: string; sent_on: string };
+  /** The Signet bid this file is the final of. */
+  rfp?: { rfp_id: string };
 }) {
   const router = useRouter();
   const { offer } = useUndo();
@@ -69,7 +74,7 @@ export function AddProposal({
   const [readAgain, setReadAgain] = useState<string | null>(null);
   const [buyer, setBuyer] = useState(initial?.buyer ?? "");
   const [sentOn, setSentOn] = useState(initial?.sent_on ?? "");
-  const [approved, setApproved] = useState(false);
+  const [approved, setApproved] = useState(approver !== null);
   const [found, setFound] = useState<string | null>(null);
   const [bidKey, setBidKey] = useState<string | null>(null);
   const [lines, setLines] = useState<string[]>([]);
@@ -89,7 +94,7 @@ export function AddProposal({
     setReadAgain(null);
     setBuyer(initial?.buyer ?? "");
     setSentOn(initial?.sent_on ?? "");
-    setApproved(false);
+    setApproved(approver !== null);
     setFound(null);
     setBidKey(null);
     setLines([]);
@@ -125,7 +130,7 @@ export function AddProposal({
   // D-100: the submit stays live; pressed early, this line says what's still needed.
   const missing = !file
     ? "Choose the response file first."
-    : again
+    : again || rfp
       ? null
       : !buyer.trim()
       ? "Say which buyer it went to."
@@ -138,13 +143,14 @@ export function AddProposal({
     fd.set("file", file);
     fd.set("buyer", buyer);
     fd.set("sent_on", sentOn);
-    if (approved && !again) fd.set("approved_before_sent", "1");
+    if (rfp) fd.set("rfp_id", rfp.rfp_id);
+    else if (approved && !again) fd.set("approved_before_sent", "1");
     setError(null);
     start(async () => {
       const r = await add(fd);
       if (!r.ok) return setError(r.message);
       setDone(r.message);
-      setReadAgain(r.read_again?.batch_id ?? null);
+      setReadAgain(r.read_again?.batch_id ?? r.final?.batch_id ?? null);
       setFound(r.found ?? null);
       setBidKey(r.bid_key ?? null);
       setLines(r.lines ?? []);
@@ -189,7 +195,7 @@ export function AddProposal({
         {done ? (
           <div className="grid min-w-0 gap-4">
             <DialogHeader>
-              <DialogTitle>{done.startsWith("Read again") ? "Read again" : "Proposal added"}</DialogTitle>
+              <DialogTitle>{done.startsWith("Read again") ? "Read again" : rfp ? "Final added" : "Proposal added"}</DialogTitle>
               <DialogDescription className="text-table text-pretty">{done}</DialogDescription>
             </DialogHeader>
             {found && <p className="text-table text-pretty text-muted-foreground">{found}</p>}
@@ -241,15 +247,15 @@ export function AddProposal({
             }}
           >
             <DialogHeader>
-              <DialogTitle>Add a submitted proposal</DialogTitle>
+              <DialogTitle>{rfp ? "Add the final you submitted" : "Add a submitted proposal"}</DialogTitle>
               <DialogDescription className="text-table text-pretty">
                 {approved ? "Answers it adds or repeats become approved entries under your name." : "No library entry changes until you decide."}
               </DialogDescription>
             </DialogHeader>
-            <FormField label="Final response" hint={again ? (again.reading ? "Still being read. It joins From RFPs when it is done." : `Added ${again.added_on}.`) : "The Word, Excel or PDF file TSI sent. Pricing is left out."}>
+            <FormField label="Final response" hint={again ? (again.reading ? "Still being read. It joins From RFPs when it is done." : `Added ${again.added_on}.`) : rfp ? "The Word, Excel or PDF file you submitted. Pricing is left out." : "The Word, Excel or PDF file TSI sent. Pricing is left out."}>
               <FilePicker key={round} id={ids.file} name="file" accept={PROPOSAL_TYPES.join(",")} label="Choose the file" onFiles={(files) => choose(files[0] ?? null)} />
             </FormField>
-            {!again && (
+            {!again && !rfp && (
               <div className="grid gap-4">
               <FormField label="Buyer">
                 <Input value={buyer} onChange={(e) => setBuyer(e.target.value)} list={buyers.length ? ids.buyers : undefined} autoComplete="off" placeholder="Denver Health" />
@@ -266,11 +272,14 @@ export function AddProposal({
                 ))}
               </datalist>
             )}
-            {approver !== null && !again && (
-              <label htmlFor={ids.approved} className="flex min-h-11 items-center gap-2.5 text-table">
-                <Checkbox id={ids.approved} checked={approved} onCheckedChange={(v) => setApproved(v === true)} />
-                TSI approved this proposal before it was sent
-              </label>
+            {approver !== null && !again && !rfp && (
+              <div className="flex flex-col gap-0.5">
+                <label htmlFor={ids.approved} className="flex min-h-11 items-center gap-2.5 text-table">
+                  <Checkbox id={ids.approved} checked={approved} onCheckedChange={(v) => setApproved(v === true)} />
+                  Approve as sent
+                </label>
+                {!approved && <p className="pl-6.5 text-meta text-muted-foreground">Added unreviewed.</p>}
+              </div>
             )}
             {error && <FormError>{error}</FormError>}
             <DialogFooter className="sm:flex-wrap">
@@ -278,7 +287,7 @@ export function AddProposal({
                 Cancel
               </Button>
               <SubmitButton missing={missing} pending={pending} primary={false} hintBefore className="max-sm:order-last">
-                {again ? (again.ai_usd != null ? `Read again (about $${again.ai_usd.toFixed(2)})` : "Read again") : approved ? "Add and approve" : "Add proposal"}
+                {again ? (again.ai_usd != null ? `Read again (about $${again.ai_usd.toFixed(2)})` : "Read again") : rfp ? "Add the final" : approved ? "Add and approve" : "Add proposal"}
               </SubmitButton>
               {/* Directly under the button: on a phone's reversed column the button goes last (top) and this sits
                   between it and Cancel; on a wider row this is its own line under the buttons. */}

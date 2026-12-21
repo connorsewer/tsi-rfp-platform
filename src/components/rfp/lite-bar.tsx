@@ -9,7 +9,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { liteMoreViews, locateLiteTab, shownLiteTabs } from "./stages";
-import { useTeamFeatures } from "@/components/shell/team-features-provider";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { fadeMask, useTabStrip } from "./use-tab-strip";
 
 const TAB =

@@ -1,0 +1,77 @@
+{
+ "key": "90037b451bd5df7314be8dd136960ff8",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09ecbad55cf6806d006b2425634ea487d1b647cbb82f47eabb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09ecbad55cf6806d006b2425634ea487d1b647cbb82f47eabb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09ecbad55cf6806d006b2425634ea487d1b647cbb82f47eabb",
+   "delta": "The card is ready to record Dani’s email reply to the MFA question. **It has not been recorded yet.** Please check the wording and press the card to record it; the card will show the result. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09ecbad55cf6806d006b2425634ea487d1b647cbb82f47eabb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09ecbad55cf6806d006b2425634ea487d1b647cbb82f47eabb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15997,
+     "noCache": 3,
+     "cacheRead": 15688,
+     "cacheWrite": 306
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15997,
+     "input_tokens_details": {
+      "cache_write_tokens": 306,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 306
+      },
+      "cached_tokens": 15688
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16066
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09ecbad55cf6806d006b2425628a1487d1a64df3002d498333",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

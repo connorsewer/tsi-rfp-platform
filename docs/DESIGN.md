@@ -52,7 +52,7 @@ A UI pull request is ready when every answer is yes, shown with whole-page shots
 8. **Words.** The glossary's words, one name per thing, no id or enum, no em dash (`patterns/words.md`).
 9. **Better than the bench.** The reviewer names the bench screen (section 1) and says where this one is as good or better. "Compliant" is not the bar.
 
-A Design review still ends with "Page fit: holds / strains / breaks" against the charter (`docs/WORKFLOW.md`).
+A Design review still ends with "Page fit: holds / strains / breaks" against the page's charter (`docs/ui/pages/charters.md`).
 
 ## 4. The rules
 

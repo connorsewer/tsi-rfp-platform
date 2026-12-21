@@ -1,0 +1,77 @@
+{
+ "key": "f1ef3e4f1c0ed360215ec58c79f90ba8",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_093c7e4b036a63a5006b24245e135c87d1a5b82109a545b362",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_093c7e4b036a63a5006b24245e135c87d1a5b82109a545b362",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_093c7e4b036a63a5006b24245e135c87d1a5b82109a545b362",
+   "delta": "Nothing on this RFP changes: it is closed (lost). Any writer can reopen it from More for this RFP in its header. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_093c7e4b036a63a5006b24245e135c87d1a5b82109a545b362",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_093c7e4b036a63a5006b24245e135c87d1a5b82109a545b362",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20332,
+     "noCache": 3,
+     "cacheRead": 20165,
+     "cacheWrite": 164
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20332,
+     "input_tokens_details": {
+      "cache_write_tokens": 164,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 164
+      },
+      "cached_tokens": 20165
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20394
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_093c7e4b036a63a5006b24245d2f7087d18134befb3118c0af",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -71,6 +71,12 @@ export const ACT_PAGE: Record<string, string> = {
   fact_set_owner: "/content/facts",
   fact_change_value: "/content/facts",
   fact_delete: "/content/facts",
+  fact_section_add: "/content/facts",
+  fact_section_rename: "/content/facts",
+  fact_section_reorder: "/content/facts",
+  fact_section_remove: "/content/facts",
+  fact_section_place: "/content/facts",
+  fact_section_undo: "/content/facts",
   fact_wording_apply: "/content/facts",
   fact_wording_undo: "/content/facts",
   fact_adopt_proposal: "/content/facts",
@@ -175,6 +181,8 @@ export const ACT_PAGE: Record<string, string> = {
   library_bulk_undo: "/content",
   // D-566: a From RFPs decision's Undo is a line on From RFPs.
   library_inbox_undo: "/content/inbox",
+  // D-639: a press of Add a document taken back, from its line on the Library.
+  library_document_batch_undo: "/content",
 };
 
 /**

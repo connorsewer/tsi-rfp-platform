@@ -3,7 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Db } from "@/lib/domain/db";
 import { extractPdfText } from "@/lib/ingest/text/pdf";
-import { extractDocxText } from "@/lib/ingest/text/docx";
+import { extractDocxText, type DocxChunk } from "@/lib/ingest/text/docx";
+import { tableMd } from "@/lib/text/rich";
 import { extractXlsxText } from "@/lib/ingest/text/xlsx";
 import { SHELVES, type Shelf } from "@/lib/library/shelves";
 import { domainTagsFor } from "../domains";
@@ -137,6 +138,11 @@ export interface ExtractedDocText {
   page_count: number | null;
 }
 
+/** D-638: a Word table as a stored table (D-278); one row is not a stored table, so it keeps the reader's line. */
+function docxChunkText(chunk: DocxChunk): string {
+  return chunk.table && chunk.table.rows.length >= 2 ? tableMd(chunk.table) : chunk.text;
+}
+
 /** Text of a stored file, or why there is none. Never throws. */
 export async function extractDocumentText(file: string): Promise<ExtractedDocText> {
   const ext = extensionOf(file);
@@ -147,7 +153,7 @@ export async function extractDocumentText(file: string): Promise<ExtractedDocTex
       const r = await extractPdfText(file);
       text = r.chunks.map((c) => c.text).join("\n\n");
       page_count = r.page_count;
-    } else if (ext === ".docx") text = (await extractDocxText(file)).chunks.map((c) => c.text).join("\n\n");
+    } else if (ext === ".docx") text = (await extractDocxText(file, { cells: true })).chunks.map(docxChunkText).join("\n\n");
     else if (ext === ".xlsx") text = (await extractXlsxText(file)).chunks.map((c) => c.text).join("\n\n");
     else if (ext === ".txt" || ext === ".csv" || ext === ".md") text = fs.readFileSync(file, "utf8");
     else return { status: "unsupported", text: "", note: `${ext || "This file type"} is not searchable; the file is stored and can be opened.`, page_count: null };

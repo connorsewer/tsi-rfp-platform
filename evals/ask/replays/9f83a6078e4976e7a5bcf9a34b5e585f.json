@@ -1,0 +1,77 @@
+{
+ "key": "9f83a6078e4976e7a5bcf9a34b5e585f",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01b1eb7e9d4487c1006b243731788087d1bdd9f526ddaf0f4b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01b1eb7e9d4487c1006b243731788087d1bdd9f526ddaf0f4b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01b1eb7e9d4487c1006b243731788087d1bdd9f526ddaf0f4b",
+   "delta": "Add the wording preference yourself in Workspace, under **Everyone’s notes for Signet**. [[/settings]] The button below takes you there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01b1eb7e9d4487c1006b243731788087d1bdd9f526ddaf0f4b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01b1eb7e9d4487c1006b243731788087d1bdd9f526ddaf0f4b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12812,
+     "noCache": 3,
+     "cacheRead": 12738,
+     "cacheWrite": 71
+    },
+    "outputTokens": {
+     "total": 33,
+     "text": 33,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12812,
+     "input_tokens_details": {
+      "cache_write_tokens": 71,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 71
+      },
+      "cached_tokens": 12738
+     },
+     "output_tokens": 33,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12845
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01b1eb7e9d4487c1006b2437307b9487d1a0994daa85475e02",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "d7fa87c788f1bd04a0b5cfca9db1ab12",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a7c805f7180e2f2006b248d5c01f487d1a848b7dc5b5fc4ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a7c805f7180e2f2006b248d5c01f487d1a848b7dc5b5fc4ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a7c805f7180e2f2006b248d5c01f487d1a848b7dc5b5fc4ae",
+   "delta": "If the email reached TSI’s shared mailbox, look for it on **Intake**. Open its item, then choose **Outcome › Convert to an RFP**. [[/intake]]\n\nIf you have the email as a saved file, use **Import emails…** on Intake first. You can also use **New intake** to record it by hand. [[/intake]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a7c805f7180e2f2006b248d5c01f487d1a848b7dc5b5fc4ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a7c805f7180e2f2006b248d5c01f487d1a848b7dc5b5fc4ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17434,
+     "noCache": 3,
+     "cacheRead": 17329,
+     "cacheWrite": 102
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17434,
+     "input_tokens_details": {
+      "cache_write_tokens": 102,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 102
+      },
+      "cached_tokens": 17329
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17517
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a7c805f7180e2f2006b248d5b414087d19122b0763d7b880e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

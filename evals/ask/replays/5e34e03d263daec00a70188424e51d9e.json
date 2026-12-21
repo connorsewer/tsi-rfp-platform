@@ -1,0 +1,77 @@
+{
+ "key": "5e34e03d263daec00a70188424e51d9e",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_9XGc7es6yhVL4mb0Jjseh12R",
+   "toolName": "ask_show"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_9XGc7es6yhVL4mb0Jjseh12R",
+   "delta": "{\"block\":\"table\",\"from\":\"/today?view=waiting\",\"list\":\"acts\",\"columns\":[\"title\",\"rfp\",\"when\",\"waiting_on\"],\"title\":\"Waiting on others\",\"sort\":{\"by\":\"when\",\"dir\":\"asc\"},\"limit\":12}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_9XGc7es6yhVL4mb0Jjseh12R"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_9XGc7es6yhVL4mb0Jjseh12R",
+   "toolName": "ask_show",
+   "input": "{\"block\":\"table\",\"from\":\"/today?view=waiting\",\"list\":\"acts\",\"columns\":[\"title\",\"rfp\",\"when\",\"waiting_on\"],\"title\":\"Waiting on others\",\"sort\":{\"by\":\"when\",\"dir\":\"asc\"},\"limit\":12}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0f0e00cc5861904b006b255e63320087d1bb2e96f83e91731d"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10506,
+     "noCache": 3,
+     "cacheRead": 10272,
+     "cacheWrite": 231
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10506,
+     "input_tokens_details": {
+      "cache_write_tokens": 231,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 231
+      },
+      "cached_tokens": 10272
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10571
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f0e00cc5861904b006b255e6277b487d19ce70f5a76131f84",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

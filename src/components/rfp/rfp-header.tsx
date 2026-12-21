@@ -9,7 +9,7 @@ import { type HeaderFold, RfpMoreMenu, type RfpRemoval } from "./rfp-more-menu";
 import { HIT_Y } from "@/components/ui/hit-area";
 import { cn } from "@/lib/utils";
 import { Tag } from "@/components/tsi/state-pill";
-import { endedWord } from "./lifecycle-pill";
+import { endedWord } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
 import type { RfpFrame } from "@/lib/rfp/frame";
 import { formatDeadlineTime, tsiDeadlineTime } from "./dates";

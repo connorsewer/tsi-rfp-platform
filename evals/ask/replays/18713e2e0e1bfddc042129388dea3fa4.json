@@ -1,0 +1,77 @@
+{
+ "key": "18713e2e0e1bfddc042129388dea3fa4",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fccf89ddd55f6a6006b2430e1cf0487d1bb9199636dd2e084",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fccf89ddd55f6a6006b2430e1cf0487d1bb9199636dd2e084",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fccf89ddd55f6a6006b2430e1cf0487d1bb9199636dd2e084",
+   "delta": "On **Requirements**, select the three questions under **Compliance**: #40, #41 and #42. Then choose **More for # › Join rows** to make them one item. Open the resulting row and press **Make a gate**. [[⟨id:17⟩]][[⟨id:18⟩]][[⟨id:19⟩]]\n\nBefore joining, note that #41 has a suggested answer place in the buyer’s spreadsheet, while #40 and #42 have suggested places in the Word response. Check the joined item’s answer place afterward. [[⟨id:18⟩]][[⟨id:17⟩]][[⟨id:19⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fccf89ddd55f6a6006b2430e1cf0487d1bb9199636dd2e084",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fccf89ddd55f6a6006b2430e1cf0487d1bb9199636dd2e084",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23284,
+     "noCache": 3,
+     "cacheRead": 23048,
+     "cacheWrite": 233
+    },
+    "outputTokens": {
+     "total": 233,
+     "text": 233,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23284,
+     "input_tokens_details": {
+      "cache_write_tokens": 233,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 233
+      },
+      "cached_tokens": 23048
+     },
+     "output_tokens": 233,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23517
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fccf89ddd55f6a6006b2430e0d94c87d1886da32373c702de",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

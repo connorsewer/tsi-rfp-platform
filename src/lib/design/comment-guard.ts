@@ -31,8 +31,8 @@ export const TAG_RULES: Array<[string, RegExp]> = [
 /**
  * People and organizations: the team, and the clients and buyers whose RFPs Signet has read, as the first 16 hex
  * characters of the sha256 of the word in lower case, so any case matches. Hashes keep the names themselves out of the repo, as the rule asks.
- * Only distinctive words: no state or city, which address lists in the app use. To add one, run
- * `node -p 'require("crypto").createHash("sha256").update(process.argv[1].toLowerCase()).digest("hex").slice(0, 16)' Word`.
+ * Only distinctive words: no state or city, which address lists use; a buyer whose words are each common goes in
+ * whole: up to NAME_WORDS words, found with only spaces or tabs between them on one line. To add one, run `node -p 'require("crypto").createHash("sha256").update(process.argv[1].toLowerCase()).digest("hex").slice(0, 16)' 'Word or words'`.
  */
 export const NAME_HASHES: ReadonlySet<string> = new Set([
   "cc0b8a95a883bc0b",
@@ -56,6 +56,8 @@ export const NAME_HASHES: ReadonlySet<string> = new Set([
   "794648ff49442904",
   "7486a64bc600413c",
   "f40f00e508237579",
+  "bc68710de42ed71c",
+  "ef749ad6a9cf7129",
 ]);
 
 export const nameHash = (word: string) =>
@@ -80,6 +82,7 @@ const DATE = new RegExp(
 const PR =
   /(?<![\w&])#\d{4,5}\b|(?<=\(|\b(?:on|after|see|since|from|in|by|and|or) |, )#\d{3}\b(?![\w-])/g;
 const WORD = /\b[A-Za-z]+\b/g;
+const NAME_WORDS = 4;
 
 /** Double-quoted, curly-quoted and backticked spans of a comment, blanked so their length and places stay. */
 const QUOTED = /"[^"\n]*"|“[^”\n]*”|`[^`\n]*`/g;
@@ -181,17 +184,24 @@ export function wordHits(
       [...c.text.matchAll(re)].map((m) => ({ rule, line: c.line, hit: m[0] })),
     );
   const seen = new Map<string, boolean>();
-  const isName = (word: string) => {
-    if (!seen.has(word)) seen.set(word, names.has(nameHash(word)));
-    return seen.get(word)!;
+  const isName = (words: string) => {
+    if (!seen.has(words)) seen.set(words, names.has(nameHash(words)));
+    return seen.get(words)!;
   };
-  const found = [...text.matchAll(WORD)]
-    .filter((m) => isName(m[0]))
-    .map((m) => ({
-      rule: "name" as const,
-      line: lineAt(text, m.index),
-      hit: m[0],
-    }));
+  const words = [...text.matchAll(WORD)];
+  const found: WordHit[] = [];
+  words.forEach((first, i) => {
+    let phrase = first[0];
+    for (let n = 1; n <= NAME_WORDS && i + n <= words.length; n++) {
+      if (n > 1) {
+        const prev = words[i + n - 2];
+        const next = words[i + n - 1];
+        if (!/^[ \t]+$/.test(text.slice(prev.index + prev[0].length, next.index))) break;
+        phrase += ` ${next[0]}`;
+      }
+      if (isName(phrase)) found.push({ rule: "name", line: lineAt(text, first.index), hit: text.slice(first.index, words[i + n - 1].index + words[i + n - 1][0].length) });
+    }
+  });
   return [...inComments("date", DATE), ...inComments("pr", PR), ...found];
 }
 

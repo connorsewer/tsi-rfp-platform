@@ -1,3 +1,4 @@
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { groupedLines, lineNames, lineSub, linesByView, listsOpenWork, NOTHING_OPEN, openLead, rfpOpenWork, type OpenLine } from "@/lib/rfp/open-work-lines";
 import type { ViewContext } from "../view";
 import { actsViewer } from "./acts";
@@ -33,6 +34,6 @@ export function openWorkBlock(ctx: Pick<ViewContext, "db" | "principal">, rfp_id
       : { line: NOTHING_OPEN, opens: { press: "Go to Export", href: `/rfps/${rfp_id}/export` } },
     groups: groupedLines(open.lines).map((g) => ({ group: g.words, lines: g.lines.map(line) })),
     // The stage bar's counts: how many open lines are done on each stage.
-    by_stage: linesByView(open.lines).stages,
+    by_stage: linesByView(open.lines, teamFeaturesOn()).stages,
   };
 }

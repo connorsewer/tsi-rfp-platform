@@ -40,6 +40,7 @@ import { ReviewLinkForm } from "./review-link-form";
 import { Spinner } from "@/components/ui/spinner";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { Recorder } from "@/components/shell/signed-in";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { Morph } from "@/components/tsi/morph";
 import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
 import { FormError } from "@/components/tsi/form-error";
@@ -103,7 +104,8 @@ interface ActsState {
   original: string;
   /** The open Ask an expert sheet's prefill, or null while it's closed. */
   asking: AskPrefill | null;
-  ask: (p?: AskPrefill) => void;
+  /** Opens the Ask an expert sheet; null while expert work is hidden with the team features (D-636), so nothing offers it. */
+  ask: ((p?: AskPrefill) => void) | null;
   closeAsk: () => void;
   /** Words to start from: added under the answer in the editor, or the first version's text. */
   seed: string | null;
@@ -158,6 +160,7 @@ export function ActsProvider({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const team = useTeamFeatures();
   const [mode, setMode] = useState<Mode>("idle");
   const [draft, setDraft] = useState(text);
   const [headingProblem, setHeadingProblem] = useState<string | null>(null);
@@ -218,7 +221,7 @@ export function ActsProvider({
       headingProblem,
       original: text,
       asking,
-      ask: (p) => setAsking({ domain, ...p }),
+      ask: team ? (p) => setAsking({ domain, ...p }) : null,
       closeAsk: () => setAsking(null),
       seed,
       startFrom: (words) => {
@@ -234,7 +237,7 @@ export function ActsProvider({
       setSavedFirst,
       savingRef,
     }),
-    [mode, changeMode, draft, headingProblem, text, asking, seed, domain, base, savedFirst],
+    [mode, changeMode, draft, headingProblem, text, asking, seed, domain, base, savedFirst, team],
   );
   return <ActsContext.Provider value={value}>{children}</ActsContext.Provider>;
 }
@@ -595,7 +598,7 @@ export function ActionBar(props: ActionBarProps) {
           ...(canRestore ? [{ id: "restore", label: `Restore version ${version}`, run: restore }] : []),
           ...(!checking && !props.checked ? [{ id: "checks", label: "Run checks", shortcut: "C", run: runChecks }] : []),
           ...(!approved && isLatest ? [{ id: "sendback", label: "Send back", run: () => (act.setError(null), setMode("sendback")) }] : []),
-          { id: "ask", label: "Ask an expert", run: () => ask() },
+          ...(ask ? [{ id: "ask", label: "Ask an expert", run: () => ask() }] : []),
         ],
   );
 
@@ -678,8 +681,8 @@ export function ActionBar(props: ActionBarProps) {
                       {extras.questionWords.print ? QUESTION_PRINT_ACTS.off : QUESTION_PRINT_ACTS.on}
                     </DropdownMenuItem>
                   )}
-                  {extras && Object.keys(extras).length > 0 && <DropdownMenuSeparator />}
-                  <DropdownMenuItem onClick={() => ask()}>Ask an expert</DropdownMenuItem>
+                  {extras && Object.keys(extras).length > 0 && ask && <DropdownMenuSeparator />}
+                  {ask && <DropdownMenuItem onClick={() => ask()}>Ask an expert</DropdownMenuItem>}
                   {narrow && !approved && isLatest && (
                     <DropdownMenuItem onClick={() => (act.setError(null), setMode("sendback"))}>Send back</DropdownMenuItem>
                   )}
@@ -1181,7 +1184,7 @@ export function DraftThisAnswer({
       router.refresh();
     });
   }, [run, rfpId, requirementId, router]);
-  const askNow = useCallback(() => ask(declined ? { question: DECLINED_ASK } : undefined), [ask, declined]);
+  const askNow = useMemo(() => (ask ? () => ask(declined ? { question: DECLINED_ASK } : undefined) : null), [ask, declined]);
 
   usePaletteActs(
     pending || writing
@@ -1189,7 +1192,7 @@ export function DraftThisAnswer({
       : [
           ...(held ? [] : [{ id: "draft", label: declined ? "Draft this answer again" : "Draft this answer", shortcut: "D", run: draft }]),
           { id: "write", label: "Write it yourself", shortcut: "W", run: () => setWriting(true) },
-          { id: "ask", label: "Ask an expert", run: askNow },
+          ...(askNow ? [{ id: "ask", label: "Ask an expert", run: askNow }] : []),
         ],
   );
 
@@ -1244,7 +1247,7 @@ export function DraftThisAnswer({
           variant="panel"
           className="py-6"
           title={heldWords ? (heldList ? "Drafting waits until this row\u2019s words are checked and its list is confirmed" : "Drafting waits until this row\u2019s words are checked against the scan") : "Drafting waits on the requirements list"}
-          body={heldWords ? `This question was read from a scanned page of ${held}. It is drafted once someone checks its words against the page${heldList ? " and confirms that file's list" : ""}. You can still write it yourself or ask an expert.` : `This question was read from ${held}. It is drafted once someone confirms that file's list against the RFP. You can still write it yourself or ask an expert.`}
+          body={heldWords ? `This question was read from a scanned page of ${held}. It is drafted once someone checks its words against the page${heldList ? " and confirms that file's list" : ""}. You can still write it yourself${ask ? " or ask an expert" : ""}.` : `This question was read from ${held}. It is drafted once someone confirms that file's list against the RFP. You can still write it yourself${ask ? " or ask an expert" : ""}.`}
           // Drafting is held, so there is no primary: the way to the blocker, then writing it yourself. Ask an expert is the acts row's link.
           action={
             <Button variant="outline" render={<Link href={heldWords ? `/rfps/${rfpId}/requirements?req=${encodeURIComponent(requirementId)}` : `/rfps/${rfpId}/requirements`} />} nativeButton={false}>
@@ -1273,12 +1276,14 @@ export function DraftThisAnswer({
           busy
         ) : (
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <Button onClick={askNow}>
-              <MessageCircleQuestion aria-hidden />
-              Ask an expert
-            </Button>
+            {askNow && (
+              <Button onClick={askNow}>
+                <MessageCircleQuestion aria-hidden />
+                Ask an expert
+              </Button>
+            )}
             <Tip text="Write it yourself · W">
-              <Button variant="outline" data-write-own={requirementId} onClick={() => setWriting(true)}>
+              <Button variant={askNow ? "outline" : "default"} data-write-own={requirementId} onClick={() => setWriting(true)}>
                 <Pencil aria-hidden />
                 Write it yourself
               </Button>
@@ -1340,6 +1345,7 @@ export function DraftThisAnswer({
  */
 export function AskExpertLink() {
   const { ask } = useActs();
+  if (!ask) return null;
   return (
     <button type="button" onClick={() => ask()} className={LINK_ALONE}>
       Ask an expert

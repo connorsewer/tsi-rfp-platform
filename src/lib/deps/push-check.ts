@@ -1,5 +1,5 @@
 /**
- * AGENTS.md "How work runs": run `npm run check:push` before every push. It records the tree it starts on, and when it
+ * CLAUDE.md: run `npm run check:push` before every push. It records the tree it starts on, and when it
  * passes it stamps that tree, only if nothing moved or changed while it ran. The git pre-push hook (.githooks/pre-push,
  * set up by `npm install`) lets a push through when it sends the stamped tree or needs no check, and refuses it at once
  * otherwise. The hook never runs the check itself: it takes about 10 minutes, longer than a shell waits.

@@ -5,7 +5,7 @@ import { joinNames, ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { Ellipsis, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { Fragment, memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -36,7 +36,7 @@ import { MatrixInMore } from "@/components/matrix/matrix-in-more";
 import { RowTick } from "./row-tick";
 import { fadeMask, useTabStrip } from "@/components/rfp/use-tab-strip";
 import { byExpert, CHECKS, expertKey, GATE_FILTERS, gateOrigin, isGate, NO_FILE, NO_FILE_WORDS, notSent, NO_OWNER, PLAN_VIEW_WORDS, PLAN_VIEWS, planCounts, planPreset, planViewOf, rowMatches, type GateFilter, type PlanView } from "@/lib/extract/row-filter";
-import { Table, TableBody, TableCell, TableGroupRow, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableGapRow, TableGroupRow, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { Tip } from "@/components/tsi/tip";
@@ -60,6 +60,7 @@ import { PrintLine, PrintMark } from "./heading-print";
 import { AnswerOnlyMark, QuestionPrintLine } from "./question-print";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { SendGatesToExperts, type AskableGate, type DepartmentSendAct, type GateAskAct } from "./gate-ask";
 import { gateGroup, gateGroupWords, groupWordsFrom, suggestedGroup } from "@/lib/extract/expert-groups";
 import { GatesFor } from "./gates-for";
@@ -83,6 +84,7 @@ import { obligationPhrase, readsAsLeadIn } from "@/lib/extract/obligation";
 import { RfpWords } from "@/components/tsi/rich-text";
 import { rowsAsWords } from "@/lib/text/rich";
 import { useSteady, useSteadyActs, useSteadyRows } from "@/components/tsi/use-steady";
+import { useRowWindow } from "@/components/ui/use-row-window";
 
 const VIEWS = ["all", "gates", "twice", "artifacts", "removed", "left_off"] as const;
 /** D-376: the views' names; the two views off the list were folds under each file. */
@@ -161,6 +163,8 @@ export interface EditActs {
   printHeading?: Act;
   printQuestion?: Act;
 }
+const TEAM_PLAN_VIEWS: ReadonlySet<PlanView> = new Set(["expert", "no_writer"]);
+
 const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] as const;
 
 /**
@@ -217,6 +221,12 @@ export interface ExpertDocs {
   close?: SendAct;
   newLink?: SendAct;
 }
+
+/** Under this many lines every row stays on the page, where the browser's own find reaches it. */
+const WINDOW_ROWS_AFTER = 500;
+
+/** One line of the table: a group's heading (By expert) or a row. */
+type Line = { key: string; group: { key: string; label: string; rows: RequirementView[] } } | { key: string; row: RequirementView };
 
 const sendTarget = (v: string | null): SendTarget | null =>
   v?.startsWith("file:") ? { package_item_id: v.slice(5) } : v?.startsWith("heading:") ? { heading_requirement_id: v.slice(8) } : null;
@@ -578,6 +588,7 @@ export function RequirementsView({
   const writers = useSteady(sentWriters ?? sentPeople);
   const departments = useSteady(sentDepartments);
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
+  const team = useTeamFeatures();
   const findRef = useRef<HTMLInputElement>(null);
   const [cursor, setCursor] = useState<string | null>(p.req);
   // Rows picked for "Mark as". Only a writer sees the boxes.
@@ -594,14 +605,19 @@ export function RequirementsView({
   // A question a read listed twice for one answer cell: the view shows each copy beside the row it repeats, so a person can remove it.
   const twice = useMemo(() => new Set(data.rows.flatMap((r) => (r.twin_of ? [r.id, r.twin_of.requirement_id] : []))), [data.rows]);
   // The filters as the URL holds them now, for the list and for which Show view is lit.
-  const facets = useMemo(() => ({ kind: p.kind, mandatory: p.mandatory, library: p.library, check: p.check, file: p.file, owner: p.owner, expert: p.expert, words: p.words, gate: p.gate, q: p.q }), [p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
+  const facets = useMemo(() => ({ kind: p.kind, mandatory: p.mandatory, library: p.library, check: p.check, file: p.file, owner: p.owner, expert: team ? p.expert : null, words: p.words, gate: p.gate, q: p.q }), [p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q, team]);
   // D-523: By expert draws the same rows in groups; each row keeps its place in the list inside its group.
   const groups = useMemo(() => {
     const shown = data.rows.filter((r) => (p.filter !== "twice" || twice.has(r.id)) && rowMatches(r, { ...facets, gates: p.filter === "gates" }, label));
-    return p.group === "expert" && p.filter === "all" ? byExpert(shown, (r) => expertLabel(r.expert)) : [{ key: "", label: "", rows: shown }];
-  }, [data.rows, twice, facets, p.filter, p.group]);
+    return team && p.group === "expert" && p.filter === "all" ? byExpert(shown, (r) => expertLabel(r.expert)) : [{ key: "", label: "", rows: shown }];
+  }, [data.rows, twice, facets, p.filter, p.group, team]);
   const matches = useMemo(() => groups.flatMap((g) => g.rows), [groups]);
   const groupStart = useMemo(() => new Map(p.group === "expert" && p.filter === "all" ? groups.flatMap((g) => (g.rows.length ? [[g.rows[0].id, g] as const] : [])) : []), [groups, p.group, p.filter]);
+  // A group's heading before its first row, then the rows; a long list draws only the lines near the screen.
+  const lines = useMemo(() => matches.flatMap((r): Line[] => { const g = groupStart.get(r.id); return g ? [{ key: `group:${g.key}`, group: g }, { key: r.id, row: r }] : [{ key: r.id, row: r }]; }), [matches, groupStart]);
+  const lineOf = useMemo(() => new Map(lines.map((l, i) => [l.key, i] as const)), [lines]);
+  const { bodyRef, windowed, indexes, padTop, padBottom, measure, reveal: revealLine } = useRowWindow({ count: lines.length, keyAt: (i) => lines[i]?.key ?? String(i), after: WINDOW_ROWS_AFTER });
+  const reveal = (id: string) => revealLine(lineOf.get(id) ?? -1);
   // D-393: a row names its file where it differs from the row above it in the list shown, and on the first row; with
   // one file, or with the File filter set, no row does.
   const fileShown = useMemo(() => {
@@ -723,7 +739,7 @@ export function RequirementsView({
   const select = (id: string) => {
     setCursor(id);
     if (p.req) void setP({ req: id });
-    document.querySelector(`[data-row="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest" });
+    reveal(id);
   };
 
   const move = (step: 1 | -1) => {
@@ -733,7 +749,7 @@ export function RequirementsView({
     setCursor(next.id);
     // With the sheet open, J and K walk the open row too, so gates can be settled in a run.
     if (p.req) void setP({ req: next.id, act: null });
-    document.querySelector(`[data-row="${next.id}"]`)?.scrollIntoView({ block: "nearest" });
+    reveal(next.id);
   };
   const at = open ? matches.findIndex((r) => r.id === open.id) : -1;
   const step: DockStep = { prev: () => move(-1), next: () => move(1), at, total: matches.length, noun: "requirement" };
@@ -799,7 +815,7 @@ export function RequirementsView({
   const planNow = p.filter === "all" ? (planViewOf(facets, p.group) ?? "document") : null;
   const showValue: ShowValue = planNow ?? (p.filter as Exclude<(typeof VIEWS)[number], "all">);
   const showOptions = [
-    ...PLAN_VIEWS.filter((v) => v === "document" || v === planNow || (v === "expert" ? expertFacet.length > 0 : planCount[v] > 0)).map((v) => ({ value: v as ShowValue, label: PLAN_VIEW_WORDS[v], count: v === "unsure" || v === "no_writer" ? planCount[v] : undefined })),
+    ...PLAN_VIEWS.filter((v) => v === "document" || v === planNow || ((team || !TEAM_PLAN_VIEWS.has(v)) && (v === "expert" ? expertFacet.length > 0 : planCount[v] > 0))).map((v) => ({ value: v as ShowValue, label: PLAN_VIEW_WORDS[v], count: v === "unsure" || v === "no_writer" ? planCount[v] : undefined })),
     ...VIEWS.filter((v) => v !== "all" && (counts[v] > 0 || v === p.filter)).map((v) => ({ value: v as ShowValue, label: VIEW_WORDS[v], count: counts[v] })),
   ];
   // The views' row scrolls sideways when narrow: the view chosen scrolls into view, and an edge that hides views fades (Design, 14 Nov).
@@ -865,8 +881,8 @@ export function RequirementsView({
   );
   const canSend = !!(experts?.send && experts.targets);
   const look = useMemo<RowLook>(
-    () => ({ rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies: { mandatory: varies.mandatory, response: varies.response }, paged, people, departments: departments ?? NO_DEPARTMENTS, canSend, grouped: groupStart.size > 0 }),
-    [rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies.mandatory, varies.response, paged, people, departments, canSend, groupStart.size],
+    () => ({ rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies: { mandatory: varies.mandatory, response: varies.response }, paged, people, departments: departments ?? NO_DEPARTMENTS, canSend, grouped: groupStart.size > 0, team }),
+    [rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies.mandatory, varies.response, paged, people, departments, canSend, groupStart.size, team],
   );
   const latest = useRef({ phone, picking, togglePick, pickInList, openRow, setP });
   useLayoutEffect(() => {
@@ -911,6 +927,7 @@ export function RequirementsView({
               </TooltipContent>
             </Tooltip>
           </span>
+          {windowed && <span>· Long list: your browser&apos;s Find sees only the rows on screen. Use Find here (/) to search every row.</span>}
           {data.coverage?.running && (
             <span role="status" className="text-activity">
               · Reading the library against each question.
@@ -957,7 +974,7 @@ export function RequirementsView({
                     {/* D-297: whose gate a row is. Picking one puts the view back on All, so the two never contradict. */}
                     <FacetMenu name="Gate" value={p.gate} options={GATE_FILTERS} labelFor={(v) => GATE_FILTER_WORDS[v as GateFilter]} count={(v) => originCounts[v as GateFilter]} onChange={(v) => void setP({ gate: v as GateFilter | null, filter: v ? null : p.filter })} />
                     <FacetMenu name="Requirement level" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
-                    {expertFacet.length > 0 && <FacetMenu name="Expert" value={p.expert} options={expertFacet.map(([k]) => k)} labelFor={(v) => expertFacet.find(([k]) => k === v)?.[1].label ?? "Someone else"} count={(v) => expertFacet.find(([k]) => k === v)?.[1].n ?? 0} onChange={(v) => void setP({ expert: v })} />}
+                    {team && expertFacet.length > 0 && <FacetMenu name="Expert" value={p.expert} options={expertFacet.map(([k]) => k)} labelFor={(v) => expertFacet.find(([k]) => k === v)?.[1].label ?? "Someone else"} count={(v) => expertFacet.find(([k]) => k === v)?.[1].n ?? 0} onChange={(v) => void setP({ expert: v })} />}
                     {owners.length > 0 && <FacetMenu name="Writer" value={p.owner} options={[...owners.map(([id]) => id), NO_OWNER]} labelFor={ownerName} onChange={(v) => void setP({ owner: v })} />}
                     {/* D-393: only once a person has changed some row's words. */}
                     {(changedCount > 0 || p.words) && (
@@ -1074,7 +1091,7 @@ export function RequirementsView({
           />
         </div>
       ) : (
-        <Table scroll="pane" fixed inset="page" stack picking={picking} norms={norms} frameClassName="border-t border-border" aria-label="Requirements">
+        <Table scroll="pane" fixed inset="page" stack picking={picking} norms={norms} frameClassName="border-t border-border" aria-label="Requirements" aria-rowcount={windowed ? lines.length + 1 : undefined}>
           <TableHeader sticky>
             <TableRow className={cn("group/head", edit && "h-10")}>
               {/* The page inset pads this first column 28 px from 36rem up, so the column widens with it or the box clips. */}
@@ -1108,7 +1125,7 @@ export function RequirementsView({
               )}
               {/* D-297: the verdict drops last, so the Gate column stays beside the file too, narrower, and Answer type gives way first. */}
               {/* D-509: who each row goes to, beside its gate. */}
-              <TableHead hide="2xl" className={cn("w-[200px]", paged && "@5xl/page:hidden")}>Expert</TableHead>
+              {team && <TableHead hide="2xl" className={cn("w-[200px]", paged && "@5xl/page:hidden")}>Expert</TableHead>}
               <TableHead hide="2xl" className={cn(gateWide ? "w-[236px]" : "w-[136px]", gateWide && paged && "@5xl/page:w-[178px]")} norm={gateCount > 0 ? gateNorm : undefined}>Gate</TableHead>
               {/* D-523: the tick, at every width: a person works down the list against the RFP. */}
               {/* The last column takes the page inset's 28 px from 36rem up, as the first does, or its button clips. */}
@@ -1121,20 +1138,21 @@ export function RequirementsView({
               )}
             </TableRow>
           </TableHeader>
-          <TableBody>
-            {matches.map((r) => {
-              const starts = groupStart.get(r.id);
-              return (
-                <Fragment key={r.id}>
-                  {starts && (
-                    <TableGroupRow colSpan={12}>
-                      {starts.label} <span className="font-normal text-muted-foreground">{starts.rows.length}</span>
-                    </TableGroupRow>
-                  )}
-                  <RequirementRow row={r} above={aboveOf.get(r.id) ?? null} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} field={fields.get(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />
-                </Fragment>
-              );
+          <TableBody ref={bodyRef}>
+            {padTop > 0 && <TableGapRow height={padTop} colSpan={12} />}
+            {indexes.map((i) => {
+              const line = lines[i];
+              if (!line) return null;
+              if ("group" in line)
+                return (
+                  <TableGroupRow key={line.key} data-index={measure ? i : undefined} aria-rowindex={windowed ? i + 2 : undefined} ref={measure} colSpan={12}>
+                    {line.group.label} <span className="font-normal text-muted-foreground">{line.group.rows.length}</span>
+                  </TableGroupRow>
+                );
+              const r = line.row;
+              return <RequirementRow key={r.id} index={windowed ? i : undefined} measure={measure} row={r} above={aboveOf.get(r.id) ?? null} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} field={fields.get(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />;
             })}
+            {padBottom > 0 && <TableGapRow height={padBottom} colSpan={12} />}
           </TableBody>
         </Table>
       )}
@@ -1181,6 +1199,7 @@ interface RowLook {
   canSend: boolean;
   /** D-523: By expert draws the rows under their expert's heading, so a row does not name its expert again. */
   grouped: boolean;
+  team: boolean;
 }
 
 /** What a row's presses do. One object for the whole list, so a row that did not change is not drawn again. */
@@ -1200,15 +1219,18 @@ interface RowActs {
  * One row of the list. A big RFP lists hundreds (PECO: about 750), so a row draws again only when its own props change:
  * picking a row or moving the cursor draws that row again, not the whole list.
  */
-const RequirementRow = memo(function RequirementRow({ row: r, above, below, active, current, picked, field, fileLabel, look, acts }: { row: RequirementView; above: RequirementView | null; below: RequirementView | null; active: boolean; current: boolean; picked: boolean; /** Rows of one form question: the field, named first. */ field: FormField | undefined; /** D-393: the file's name where the row names it, else null. */ fileLabel: string | null; look: RowLook; acts: RowActs }) {
-  const { rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies, paged, people, departments, canSend } = look;
+const RequirementRow = memo(function RequirementRow({ index, measure, row: r, above, below, active, current, picked, field, fileLabel, look, acts }: { /** Its line in the table, while the list draws only the rows on screen. */ index: number | undefined; measure: ((el: Element | null) => void) | undefined; row: RequirementView; above: RequirementView | null; below: RequirementView | null; active: boolean; current: boolean; picked: boolean; /** Rows of one form question: the field, named first. */ field: FormField | undefined; /** D-393: the file's name where the row names it, else null. */ fileLabel: string | null; look: RowLook; acts: RowActs }) {
+  const { rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies, paged, people, departments, canSend, team } = look;
   // D-584: the gate's group, or Signet's suggestion, for the Gate column.
   const groupOfRow = r.gate && r.gate.disposition !== "not_a_gate" ? gateGroupWords(r, groupWordsFrom(departments), (id) => departments.find((d) => d.id === id)?.key) : null;
   // Shift on the box, between its click and its change.
   const shift = useRef(false);
   return (
     <TableRow
+      ref={measure}
       data-row={r.id}
+      data-index={measure ? index : undefined}
+      aria-rowindex={index === undefined ? undefined : index + 2}
       aria-current={current || undefined}
       selected={active}
       tabIndex={0}
@@ -1271,7 +1293,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, above, below, acti
           <span className="hidden font-sans text-muted-foreground max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">{kindLabel(r)}</span>
         )}
         {/* D-509: on a phone the Expert column is hidden, so the row's expert reads here ("1.04 · Open gate · Joana Budish"). */}
-        {OWNABLE_KINDS.includes(r.kind) && r.expert && !look.grouped && (
+        {team && OWNABLE_KINDS.includes(r.kind) && r.expert && !look.grouped && (
           <span className="hidden font-sans max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
             <ExpertCell expert={r.expert} />
           </span>
@@ -1361,9 +1383,11 @@ const RequirementRow = memo(function RequirementRow({ row: r, above, below, acti
           )}
         </TableCell>
       )}
-      <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
-        <ExpertCell expert={OWNABLE_KINDS.includes(r.kind) && !look.grouped ? r.expert : undefined} />
-      </TableCell>
+      {team && (
+        <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
+          <ExpertCell expert={OWNABLE_KINDS.includes(r.kind) && !look.grouped ? r.expert : undefined} />
+        </TableCell>
+      )}
       <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
         <GateCell gate={r.gate} usualClass={usualGate.classification ?? undefined} quiet={openQuiet} blank={openBlank} group={groupOfRow} />
       </TableCell>
@@ -1434,6 +1458,7 @@ function Detail({
   placePicked?: number;
 }) {
   const zone = useZone();
+  const team = useTeamFeatures();
   const g = row.gate;
   // D-309: a gate recorded Not a gate is no longer one, so the detail says who took it off instead of the gate's form.
   const off = g?.disposition === "not_a_gate";
@@ -1477,6 +1502,7 @@ function Detail({
           {row.kind === "question" && <RowOwner rfpId={rfpId} row={row} people={writers} assign={edit?.owner} />}
           {/* D-509: who the row goes to. Signet's suggestion until a person chooses; it never becomes the Writer (D-302). */}
           {OWNABLE_KINDS.includes(row.kind) &&
+            team &&
             (edit?.expert ? (
               <ExpertPicker
                 key={`${row.id}:${expertValue(row.expert)}`}
@@ -1645,7 +1671,7 @@ function Detail({
             {g.experts.length > 0 && <GateExperts experts={g.experts} rfpId={rfpId} />}
             {g.proposed ? (
               <p className="text-meta text-muted-foreground">
-                Proposed by {g.proposed.by}, {monthDay(g.proposed.at, zone)}: &lsquo;{g.proposed.statement}&rsquo; Waiting on a super admin on{" "}
+                Proposed by {g.proposed.by}, {monthDay(g.proposed.at, zone)}: &lsquo;{g.proposed.statement}&rsquo; Waiting for a writer to confirm it on{" "}
                 <TextLink inline href="/content/facts">
                   Facts
                 </TextLink>

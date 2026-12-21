@@ -8,7 +8,7 @@ import { fadeMask, useTabStrip } from "./use-tab-strip";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_PATH, currentStage, locate, OVERVIEW_PATH, shownStageIndex, shownStages, stageProgress, type StageFacts, type StageKey } from "./stages";
-import { useTeamFeatures } from "@/components/shell/team-features-provider";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { OpenCount } from "./open-work-chip";
 import { Tip } from "@/components/tsi/tip";
 
@@ -52,9 +52,10 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const rest = pathname.split("/").slice(3).filter(Boolean);
-  const { stage: active, sub: activeSub } = locate(rest, search);
-  const stages = shownStages(useTeamFeatures());
-  const progress = stages.map((s) => stageProgress(s.key, facts));
+  const team = useTeamFeatures();
+  const { stage: active, sub: activeSub } = locate(rest, search, team);
+  const stages = shownStages(team);
+  const progress = stages.map((s) => stageProgress(s.key, facts, team));
   // The dot sits on the stage the lifecycle says, the one the RFPs list and Today name too.
   const here = shownStageIndex(stages, currentStage(facts));
   const onActivity = rest[0] === ACTIVITY_PATH;

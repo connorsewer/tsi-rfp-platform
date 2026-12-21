@@ -1,0 +1,77 @@
+{
+ "key": "4b8a473f045cc8c02f6aead9f0ef137e",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_0hKrRuKMrhDC26PLOIqmogys",
+   "toolName": "fact_section_place"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_0hKrRuKMrhDC26PLOIqmogys",
+   "delta": "{\"fact_ids\":[\"app-average-speed-to-answer\"],\"section\":\"Contact center\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_0hKrRuKMrhDC26PLOIqmogys"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_0hKrRuKMrhDC26PLOIqmogys",
+   "toolName": "fact_section_place",
+   "input": "{\"fact_ids\":[\"app-average-speed-to-answer\"],\"section\":\"Contact center\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_057bde47702039b3006b248ee48d4087d199643d7a365ec0f5"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15631,
+     "noCache": 3,
+     "cacheRead": 15480,
+     "cacheWrite": 148
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15631,
+     "input_tokens_details": {
+      "cache_write_tokens": 148,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 148
+      },
+      "cached_tokens": 15480
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15661
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_057bde47702039b3006b248ee3beb487d19a744b8fa836961a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "0f6548475ec7bf0e2b3cde15f986948f",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Qh8tQjfcc1BY0s1luBfmiOud",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Qh8tQjfcc1BY0s1luBfmiOud",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:13⟩\",\"open_question\":\"How quickly must we notify Cedar Plains after discovering a data breach?\",\"domain\":null,\"to\":\"⟨id:2⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Qh8tQjfcc1BY0s1luBfmiOud"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Qh8tQjfcc1BY0s1luBfmiOud",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:13⟩\",\"open_question\":\"How quickly must we notify Cedar Plains after discovering a data breach?\",\"domain\":null,\"to\":\"⟨id:2⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_00753481675ec2a7006b2433e3378887d1b0779dbb41129a28"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22754,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 22751
+    },
+    "outputTokens": {
+     "total": 126,
+     "text": 126,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22754,
+     "input_tokens_details": {
+      "cache_write_tokens": 22751,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 22751
+      },
+      "cached_tokens": 0
+     },
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22880
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00753481675ec2a7006b2433e201e487d1b158ffedddd4e3e1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

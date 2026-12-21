@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { InboxCandidate } from "./inbox";
 import { openDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { inboxBids, SHIPPED_NAME } from "./inbox-bids";
+import { inboxBids, openBidKey, SHIPPED_NAME } from "./inbox-bids";
 import { bidName } from "./inbox-bid-name";
 
 const c = (id: string, over: Partial<InboxCandidate>): InboxCandidate => ({
@@ -29,6 +29,11 @@ describe("D-627: From RFPs as a list of bids", () => {
     expect(ri.sent_at).toBe("2026-11-12T00:00:00Z");
   });
 
+  it("a final added from its RFP joins that RFP's row (zoom-out step 5)", () => {
+    const bids = inboxBids([...list, c("f1", { source: "shipped_answer", bid: "b2", rfp_id: "r-wv", rfp_name: "Harbor County Health System", at: "2026-12-03T00:00:00Z" })]);
+    expect(bids.filter((b) => b.rfp_id === "r-wv").map((b) => [b.key, b.items.length, b.sent_at])).toEqual([["r-wv", 3, "2026-12-03T00:00:00Z"]]);
+  });
+
   it("the header's total is the sum of the rows, after every decision", () => {
     let open = [...list];
     while (open.length) {
@@ -42,6 +47,14 @@ describe("D-627: From RFPs as a list of bids", () => {
     const bids = inboxBids(list);
     expect(bids.map((b) => b.key)).toEqual(["r-wv", "bid:b1", "shipped"]);
     expect(bids[2]).toMatchObject({ name: SHIPPED_NAME, rfp_id: null, sent_at: null });
+  });
+
+  it("opens the newest bid in place when none is named, and keeps a named bid open after its last answer leaves", () => {
+    const bids = inboxBids(list);
+    expect(openBidKey(bids, null)).toBe("r-wv");
+    expect(openBidKey(bids, "bid:b1")).toBe("bid:b1");
+    expect(openBidKey(inboxBids(list.filter((x) => x.bid !== "b1")), "bid:b1")).toBe("bid:b1");
+    expect(openBidKey([], null)).toBeNull();
   });
 });
 

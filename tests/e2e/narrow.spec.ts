@@ -139,7 +139,8 @@ test("the RFP frame holds still across a stage's views", async ({ browser }) => 
     const page = await context.newPage();
     for (const [stage, views] of [
       ["Plan & assign", ["plan", "qa"]],
-      ["Review", ["review/approve", "review", "review/final-qa"]],
+      ["Draft", ["drafting", "review/approve", "drafting/library"]],
+      ["Review", ["review", "review/final-qa"]],
     ] as const) {
       const tops: Array<[string, number]> = [];
       for (const view of views) {

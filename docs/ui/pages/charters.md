@@ -6,6 +6,7 @@ The per-PR page fit step reads the charter of every page a PR touches, and the t
 A PR that changes a page's job, regions or budget updates that page's charter in the same PR. A PR that stays inside a charter needs no edit here.
 A view, facet or segment with nothing in it is hidden, not drawn as an empty state; rule 10's empty state is for a region the person expects to fill.
 Every page listed in `src/lib/design/v2-coverage.ts` that draws something has one charter (52). The three redirects (`/`, `/work`, `/rfps/[rfp_id]`) have none.
+While team features are off (D-619), some pages are hidden and say so under their heading; the [app map](app-map.md#while-team-features-are-off-d-619) lists them.
 
 ## Shell (every page)
 
@@ -96,6 +97,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Budget at 1280:** Five columns at most. Next action states its own reason and never repeats the deadline; its own due day is plain words, or the late mark when the step is late and the Deadline cell has none (D-355). At 400 the row shows the same schedule word as at 1280. One primary, one secondary (Export CSV).
 
 ### Insights · `/insights`
+- **Hidden while team features are off** ([app map](app-map.md#while-team-features-are-off-d-619)).
 - **Job:** Give leadership a read of pipeline health: where RFPs are, what is due, how bids end.
 - **Who, how often:** Leadership and Nikki, weekly.
 - **Primary act:** Read. The one secondary is Export in the header (D-327): a summary workbook or every RFP behind the numbers. Each card with rows has Download, a quiet button in its band, for its own sheet. Tiles that open a list carry a chevron.
@@ -281,6 +283,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Budget at 1280:** Four columns. Only confirmed rows are marked; "Not confirmed" is the quiet majority. At 400, Confidence and Status go to a second line under the value.
 
 ### Decision · `/rfps/[rfp_id]/decision`
+- **Hidden while team features are off** ([app map](app-map.md#while-team-features-are-off-d-619)).
 - **Job:** Hold the decision package, the system's recommendation with its evidence, and the recorded decision.
 - **Who, how often:** Nikki and leadership, once per RFP, and again if the package is regenerated.
 - **Primary act:** Record the pursue decision. If a reason is required and missing, the press says so. "Generate a new version" is the secondary.
@@ -293,6 +296,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Budget at 1280:** At most seven cards, each with one band shape (title plus rating word). One primary in the rail, one secondary. The rail sticks while scrolling. "Over the suggestion" is the phrase everywhere.
 
 ### Go/no-go summary · `/rfps/[rfp_id]/decision/summary`
+- **Hidden while team features are off** ([app map](app-map.md#while-team-features-are-off-d-619)).
 - **Job:** Make and share a one-page go/no-go for sales and leadership.
 - **Who, how often:** Nikki, once, and again if the decision changes.
 - **Primary act:** Make summary. If the decision is not ready the press says what is missing.
@@ -411,6 +415,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Budget at 1280:** List about 320 px beside one detail pane; if nothing is waiting, the page is a count line ("1 of 83 approved") and the sentence, with no list column or filter. One primary.
 
 ### Expert questions · `/rfps/[rfp_id]/review`
+- **Hidden while team features are off** ([app map](app-map.md#while-team-features-are-off-d-619)).
 - **Job:** Track questions sent to an outside expert and record their answers.
 - **Who, how often:** Nikki, as experts reply.
 - **Primary act:** Record answer. If the reply is empty the press says so. "Ask an expert" sits in the list column, not the tab row.
@@ -422,6 +427,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Budget at 1280:** Detail head is two lines. Four sections. One primary (Record answer, with the shortcut hint), and at most one secondary per section (Edit words, Add a statement, Make a link); the question's own changes are in More (D-358).
 
 ### Buyer Q&A · `/rfps/[rfp_id]/qa` (a Plan & assign view)
+- **Hidden while team features are off** ([app map](app-map.md#while-team-features-are-off-d-619)).
 - **Job:** Collect the questions to ask the buyer before the questions deadline.
 - **Who, how often:** The lead and writers, early and again as questions come up.
 - **Primary act:** Save question. If the box is empty the press says so.
@@ -433,6 +439,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Budget at 1280:** One card at the same width as the other Review tabs. One name, "Q&A", for tab, card and button. One primary.
 
 ### Final QA · `/rfps/[rfp_id]/review/final-qa`
+- **Hidden while team features are off** ([app map](app-map.md#while-team-features-are-off-d-619)).
 - **Job:** Read the whole response once more after every answer is approved, then sign it off.
 - **Who, how often:** Nikki, once per RFP.
 - **Primary act:** Sign off the final read. While answers are unapproved the page is one plain line with its link and no card; the press explains.
@@ -491,6 +498,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Budget at 1280:** One card. One primary, one More menu. It is a Submit view between Export and Checklist (D-251).
 
 ### Debrief · `/rfps/[rfp_id]/submission/debrief`
+- **Hidden while team features are off** ([app map](app-map.md#while-team-features-are-off-d-619)).
 - **Job:** Record the outcome and what to reuse next time.
 - **Who, how often:** Nikki, once, after the buyer decides.
 - **Primary act:** Record the outcome. With no receipt on the record the card's one act is "Open the Submit checklist".

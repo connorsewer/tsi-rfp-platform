@@ -76,3 +76,14 @@ export function alreadyReversed(db: Db, rfp_id: string, event_id: string): boole
       .get() !== undefined
   );
 }
+
+/** One reverser for an event type several acts write: the first that takes the event reverses it, and one no reverser takes is not Undo's. */
+export function firstTaking(...reversers: Reverser[]): Reverser {
+  const pick = (e: WorkflowEventRow) => reversers.find((r) => !r.takes || r.takes(e));
+  const one: Reverser = (db, e, by) => {
+    const r = pick(e);
+    return r ? r(db, e, by) : { ok: false, why: "That change cannot be undone here." };
+  };
+  one.takes = (e) => pick(e) !== undefined;
+  return one;
+}

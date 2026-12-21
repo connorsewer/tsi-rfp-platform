@@ -6,6 +6,7 @@ import { rfpShortName } from "@/lib/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
 import { content_items, jobs, rfp_opportunities } from "@/lib/domain/schema";
 import { type Act, type Viewer } from "@/lib/today/acts";
+import { inboxCountHeld } from "@/lib/library/inbox";
 import { railActs, railCounts, type Defer, type RailCounts } from "./counts";
 import { railRfps, type RailRfp } from "./rail-rfps";
 import { isDemoMode } from "./demo";
@@ -58,7 +59,7 @@ export interface ShellState {
   railConversations: RailConversation[];
   /** D-516: Lite or Full, this person's own choice, so the breadcrumb names an RFP's place as its bar does. */
   rfpViewChoice: RfpView;
-  /** The Today count and "Your RFPs" are the ones held from before the last act (`railActs` with `defer`): the shell reads its state once more. */
+  /** The Today count, "Your RFPs" or the Inbox count are the ones held from before the last act (`railActs`, `inboxCountHeld` with `defer`): the shell reads its state once more. */
   railHeld: boolean;
 }
 
@@ -108,6 +109,7 @@ export function shellState(db: Db, path: string, viewer: Viewer, acts?: Act[], m
   const onToday = /^\/today(?:[?#]|$)/.test(path);
   const rail = acts ? { acts, held: false } : t.part("acts", () => railActs(db, viewer, now, onToday ? undefined : defer));
   const mine = rail.acts;
+  const inbox = t.part("inbox", () => inboxCountHeld(db, now, path.startsWith("/content") ? undefined : defer));
   const waiting = asking ? t.part("waiting", () => waitingConversations(db, me.actorId)) : [];
   const askMoves = t.part("moves", () =>
     !asking
@@ -121,7 +123,7 @@ export function shellState(db: Db, path: string, viewer: Viewer, acts?: Act[], m
   );
   const state: ShellState = {
     path,
-    counts: railCounts(db, viewer, now, mine, t.part),
+    counts: railCounts(db, viewer, now, mine, t.part, inbox.n),
     rfpId,
     rfpName: rfp ? rfpShortName(rfp) : null,
     rfpFullName: rfp?.rfp_name ?? null,
@@ -138,7 +140,7 @@ export function shellState(db: Db, path: string, viewer: Viewer, acts?: Act[], m
     railRfpsAll: viewer.keeper,
     railConversations: asking ? t.part("conversations", () => railConversations(db, me.actorId, waiting)) : [],
     rfpViewChoice,
-    railHeld: rail.held,
+    railHeld: rail.held || inbox.held,
   };
   // Which part of the side menu's read is slow, on one line.
   t.log("shell", "state parts", { path }, SLOW_SHELL_MS);

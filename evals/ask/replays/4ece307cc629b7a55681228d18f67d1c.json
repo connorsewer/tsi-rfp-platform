@@ -1,0 +1,83 @@
+{
+ "key": "4ece307cc629b7a55681228d18f67d1c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0af22e85fba12635006b2443012c1087d1a13cc41245be4af1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af22e85fba12635006b2443012c1087d1a13cc41245be4af1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0af22e85fba12635006b2443012c1087d1a13cc41245be4af1",
+   "delta": "The best guess is still waiting for your decision, and question #34 has no answer yet. [[/rfps/⟨id:1⟩/drafting]]\n\nYou can edit the waiting proposal to say **24 hours** and accept it. That timing would be a commitment, so please check it before using it in the response. I have not filled the blank or changed the answer."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0af22e85fba12635006b2443012c1087d1a13cc41245be4af1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af22e85fba12635006b2443012c1087d1a13cc41245be4af1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26916,
+     "noCache": 3,
+     "cacheRead": 26525,
+     "cacheWrite": 388
+    },
+    "outputTokens": {
+     "total": 102,
+     "text": 102,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26916,
+     "input_tokens_details": {
+      "cache_write_tokens": 388,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 388
+      },
+      "cached_tokens": 26525
+     },
+     "output_tokens": 102,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27018
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0af22e85fba12635006b2442ffffa087d188da9a4625bcc3f4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

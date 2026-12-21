@@ -1,0 +1,77 @@
+{
+ "key": "3fe1eb5fed73cea08bce7d5d62b9b888",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e0e99ed7322625a006b2569bc36e487d1b74bb6e326123588",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e0e99ed7322625a006b2569bc36e487d1b74bb6e326123588",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e0e99ed7322625a006b2569bc36e487d1b74bb6e326123588",
+   "delta": "It **overlaps, but is not an exact duplicate** of the approved *Patient payment options* entry. Both say an agent can set up a payment plan. This entry adds that the terms follow the client’s financial assistance policy, which the approved entry does not say. [[⟨id:1⟩]][[⟨id:3⟩]]\n\nI did not find another closer match in the library search. This entry is still unreviewed, so I would keep it separate until someone checks whether that policy detail should be retained. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e0e99ed7322625a006b2569bc36e487d1b74bb6e326123588",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e0e99ed7322625a006b2569bc36e487d1b74bb6e326123588",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15409,
+     "noCache": 3,
+     "cacheRead": 12111,
+     "cacheWrite": 3295
+    },
+    "outputTokens": {
+     "total": 167,
+     "text": 167,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15409,
+     "input_tokens_details": {
+      "cache_write_tokens": 3295,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 3295
+      },
+      "cached_tokens": 12111
+     },
+     "output_tokens": 167,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15576
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e0e99ed7322625a006b2569bb0f3087d191171e97457ffb38",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
