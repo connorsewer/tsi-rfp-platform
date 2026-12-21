@@ -36,7 +36,7 @@ import { MatrixInMore } from "@/components/matrix/matrix-in-more";
 import { RowTick } from "./row-tick";
 import { fadeMask, useTabStrip } from "@/components/rfp/use-tab-strip";
 import { byExpert, CHECKS, expertKey, GATE_FILTERS, gateOrigin, isGate, NO_FILE, NO_FILE_WORDS, notSent, NO_OWNER, PLAN_VIEW_WORDS, PLAN_VIEWS, planCounts, planPreset, planViewOf, rowMatches, type GateFilter, type PlanView } from "@/lib/extract/row-filter";
-import { Table, TableBody, TableCell, TableGroupRow, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableGapRow, TableGroupRow, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { Tip } from "@/components/tsi/tip";
@@ -616,7 +616,7 @@ export function RequirementsView({
   // A group's heading before its first row, then the rows; a long list draws only the lines near the screen.
   const lines = useMemo(() => matches.flatMap((r): Line[] => { const g = groupStart.get(r.id); return g ? [{ key: `group:${g.key}`, group: g }, { key: r.id, row: r }] : [{ key: r.id, row: r }]; }), [matches, groupStart]);
   const lineOf = useMemo(() => new Map(lines.map((l, i) => [l.key, i] as const)), [lines]);
-  const { bodyRef, indexes, padTop, padBottom, measure, reveal: revealLine } = useRowWindow({ count: lines.length, keyAt: (i) => lines[i]?.key ?? String(i), after: WINDOW_ROWS_AFTER });
+  const { bodyRef, windowed, indexes, padTop, padBottom, measure, reveal: revealLine } = useRowWindow({ count: lines.length, keyAt: (i) => lines[i]?.key ?? String(i), after: WINDOW_ROWS_AFTER });
   const reveal = (id: string) => revealLine(lineOf.get(id) ?? -1);
   // D-393: a row names its file where it differs from the row above it in the list shown, and on the first row; with
   // one file, or with the File filter set, no row does.
@@ -927,6 +927,7 @@ export function RequirementsView({
               </TooltipContent>
             </Tooltip>
           </span>
+          {windowed && <span>· Long list: your browser&apos;s Find sees only the rows on screen. Use Find here (/) to search every row.</span>}
           {data.coverage?.running && (
             <span role="status" className="text-activity">
               · Reading the library against each question.
@@ -1090,7 +1091,7 @@ export function RequirementsView({
           />
         </div>
       ) : (
-        <Table scroll="pane" fixed inset="page" stack picking={picking} norms={norms} frameClassName="border-t border-border" aria-label="Requirements">
+        <Table scroll="pane" fixed inset="page" stack picking={picking} norms={norms} frameClassName="border-t border-border" aria-label="Requirements" aria-rowcount={windowed ? lines.length + 1 : undefined}>
           <TableHeader sticky>
             <TableRow className={cn("group/head", edit && "h-10")}>
               {/* The page inset pads this first column 28 px from 36rem up, so the column widens with it or the box clips. */}
@@ -1138,28 +1139,20 @@ export function RequirementsView({
             </TableRow>
           </TableHeader>
           <TableBody ref={bodyRef}>
-            {padTop > 0 && (
-              <tr aria-hidden>
-                <td style={{ height: padTop }} className="p-0" />
-              </tr>
-            )}
+            {padTop > 0 && <TableGapRow height={padTop} colSpan={12} />}
             {indexes.map((i) => {
               const line = lines[i];
               if (!line) return null;
               if ("group" in line)
                 return (
-                  <TableGroupRow key={line.key} data-index={measure ? i : undefined} ref={measure} colSpan={12}>
+                  <TableGroupRow key={line.key} data-index={measure ? i : undefined} aria-rowindex={windowed ? i + 2 : undefined} ref={measure} colSpan={12}>
                     {line.group.label} <span className="font-normal text-muted-foreground">{line.group.rows.length}</span>
                   </TableGroupRow>
                 );
               const r = line.row;
-              return <RequirementRow key={r.id} index={measure ? i : undefined} measure={measure} row={r} above={aboveOf.get(r.id) ?? null} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} field={fields.get(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />;
+              return <RequirementRow key={r.id} index={windowed ? i : undefined} measure={measure} row={r} above={aboveOf.get(r.id) ?? null} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} field={fields.get(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />;
             })}
-            {padBottom > 0 && (
-              <tr aria-hidden>
-                <td style={{ height: padBottom }} className="p-0" />
-              </tr>
-            )}
+            {padBottom > 0 && <TableGapRow height={padBottom} colSpan={12} />}
           </TableBody>
         </Table>
       )}
@@ -1226,7 +1219,7 @@ interface RowActs {
  * One row of the list. A big RFP lists hundreds (PECO: about 750), so a row draws again only when its own props change:
  * picking a row or moving the cursor draws that row again, not the whole list.
  */
-const RequirementRow = memo(function RequirementRow({ index, measure, row: r, above, below, active, current, picked, field, fileLabel, look, acts }: { /** Its line in the table, while the drawn window places rows by it. */ index: number | undefined; measure: ((el: Element | null) => void) | undefined; row: RequirementView; above: RequirementView | null; below: RequirementView | null; active: boolean; current: boolean; picked: boolean; /** Rows of one form question: the field, named first. */ field: FormField | undefined; /** D-393: the file's name where the row names it, else null. */ fileLabel: string | null; look: RowLook; acts: RowActs }) {
+const RequirementRow = memo(function RequirementRow({ index, measure, row: r, above, below, active, current, picked, field, fileLabel, look, acts }: { /** Its line in the table, while the list draws only the rows on screen. */ index: number | undefined; measure: ((el: Element | null) => void) | undefined; row: RequirementView; above: RequirementView | null; below: RequirementView | null; active: boolean; current: boolean; picked: boolean; /** Rows of one form question: the field, named first. */ field: FormField | undefined; /** D-393: the file's name where the row names it, else null. */ fileLabel: string | null; look: RowLook; acts: RowActs }) {
   const { rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies, paged, people, departments, canSend, team } = look;
   // D-584: the gate's group, or Signet's suggestion, for the Gate column.
   const groupOfRow = r.gate && r.gate.disposition !== "not_a_gate" ? gateGroupWords(r, groupWordsFrom(departments), (id) => departments.find((d) => d.id === id)?.key) : null;
@@ -1236,7 +1229,8 @@ const RequirementRow = memo(function RequirementRow({ index, measure, row: r, ab
     <TableRow
       ref={measure}
       data-row={r.id}
-      data-index={index}
+      data-index={measure ? index : undefined}
+      aria-rowindex={index === undefined ? undefined : index + 2}
       aria-current={current || undefined}
       selected={active}
       tabIndex={0}

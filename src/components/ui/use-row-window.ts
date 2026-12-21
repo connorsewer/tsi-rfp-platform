@@ -8,16 +8,20 @@ export const WINDOW_AFTER = 200;
 /** Rows drawn before the scroller is known, so a long list never draws whole. */
 const FIRST_DRAW = 60;
 
+/** The nearest box that scrolls the rows. A box that scrolls only sideways also computes `overflow-y: auto` and grows with
+ * its rows (a table on a phone), so a box counts only once the first draw is taller than it. */
 function scrollerOf(el: HTMLElement): HTMLElement | null {
   for (let at = el.parentElement; at; at = at.parentElement) {
     const y = getComputedStyle(at).overflowY;
-    if (y === "auto" || y === "scroll") return at;
+    if ((y === "auto" || y === "scroll") && at.scrollHeight > at.clientHeight) return at;
   }
   return document.scrollingElement instanceof HTMLElement ? document.scrollingElement : null;
 }
 
 export interface RowWindow {
   bodyRef: React.RefObject<HTMLTableSectionElement | null>;
+  /** Past `after` rows: only rows near the screen are on the page. */
+  windowed: boolean;
   indexes: number[];
   padTop: number;
   padBottom: number;
@@ -79,5 +83,5 @@ export function useRowWindow({ count, keyAt, after = WINDOW_AFTER, estimate = 44
     [live, virtualizer],
   );
 
-  return { bodyRef, indexes, padTop, padBottom, measure: live ? virtualizer.measureElement : undefined, reveal };
+  return { bodyRef, windowed: on, indexes, padTop, padBottom, measure: live ? virtualizer.measureElement : undefined, reveal };
 }

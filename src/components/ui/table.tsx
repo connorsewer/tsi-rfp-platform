@@ -451,6 +451,16 @@ function TableGroupRow({
   )
 }
 
+/** An empty row of a set height that stands for rows not drawn. */
+function TableGapRow({ height, colSpan }: { height: number; colSpan: number }) {
+  const shown = React.useContext(ColumnsShown)
+  return (
+    <tr aria-hidden data-slot="table-gap-row">
+      <td colSpan={shown ?? colSpan} style={{ height }} className="p-0" />
+    </tr>
+  )
+}
+
 function TableCaption({
   className,
   ...props
@@ -530,6 +540,7 @@ export {
   TableCell,
   TableEmpty,
   TableFullRow,
+  TableGapRow,
   TableGroupRow,
   TableCaption,
   TableNorm,
