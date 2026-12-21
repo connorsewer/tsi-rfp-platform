@@ -1,7 +1,6 @@
 import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { releaseRows } from "@/lib/response/outline-ops";
 import { onPackage } from "@/lib/domain/package-files";
-import { checkedRows } from "./checked";
 import { isPersonActor } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";

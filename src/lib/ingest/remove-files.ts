@@ -9,8 +9,8 @@ import { buyer_questions, expert_documents, jobs, package_items, required_artifa
 import { txDb } from "@/lib/domain/tx";
 import { requirementDependents } from "@/lib/extract/edit";
 import { describeRows, takeOffRows, type DroppedRow } from "@/lib/extract/not-in-new-version";
-import { rowsFromFile } from "@/lib/extract/sources";
-import { isClosed } from "@/lib/rfp/lifecycle";
+import { rowsOnlyFromFiles } from "@/lib/extract/sources";
+import { AWAITING_STATES, isClosed } from "@/lib/rfp/lifecycle";
 
 /**
  * D-652: Undo of adding files. The files one Add files act brought in come off the package, all of them or none:
@@ -69,7 +69,9 @@ export function removeFilesPreview(db: Db, input: { rfp_id: string; batch: strin
   if (!files.length) return { ok: false, message: "These files are not on the RFP now, so there is nothing to remove." };
   const ids = new Set(files.map((f) => f.package_item_id));
 
-  const only = files.flatMap((f) => rowsFromFile(db, input.rfp_id, f.package_item_id).map((id) => ({ id, file: f.package_item_id })));
+  // A sent RFP's list stays as it is, as Remove from the list leaves it; the files still come off.
+  const listSent = AWAITING_STATES.has(rfp.state);
+  const only = listSent ? [] : rowsOnlyFromFiles(db, input.rfp_id, ids);
   const rows: DroppedRow[] = [];
   const kept: RemovePlan["kept"] = [];
   for (const r of describeRows(db, input.rfp_id, only)) {
@@ -79,7 +81,7 @@ export function removeFilesPreview(db: Db, input: { rfp_id: string; batch: strin
     else rows.push(r);
   }
 
-  const stays: string[] = [];
+  const stays: string[] = listSent && rowsOnlyFromFiles(db, input.rfp_id, ids).length ? ["The RFP is sent, so its list of questions stays as it is."] : [];
   const checked = withoutReversed(
     db
       .select()
@@ -143,10 +145,20 @@ export function removeFiles(db: Db, principal: Principal, input: { rfp_id: strin
   const parts = [
     `Removed ${count(files.length, "file")}${rows.length ? ` and ${count(rows.length, "question")} that came only from ${files.length === 1 ? "it" : "them"}` : ""}.`,
     replaced.length ? `Signet reads the earlier ${replaced.length === 1 ? "copy" : "copies"} again.` : "",
-    ...kept.map((k) => `${k.label} stays on the list because ${k.why}. Remove it on Files and checks if it should go.`),
+    keptWords(kept),
     ...stays,
   ];
   return { ok: true, message: parts.filter(Boolean).join(" "), batch: principal.correlation_id };
+}
+
+/** The questions that stay, in one sentence: up to three by name with why, more as a count. Requirements has Remove on each row. */
+function keptWords(kept: RemovePlan["kept"]): string {
+  if (!kept.length) return "";
+  const one = kept.length === 1;
+  const byWhy = new Map<string, string[]>();
+  for (const k of kept) byWhy.set(k.why, [...(byWhy.get(k.why) ?? []), k.label]);
+  const names = kept.length <= 3 ? [...byWhy].map(([why, labels]) => `${labels.join(", ")} (${why})`).join(", ") : `${kept.length} questions with someone's work on them`;
+  return `${names} ${one ? "stays" : "stay"} on the list. Remove ${one ? "it" : "them"} on Requirements if ${one ? "it" : "they"} should go.`;
 }
 
 /**

@@ -1,13 +1,16 @@
 import { and, desc, eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
+import { PAGE_ACTS } from "@/lib/actions/page-acts";
 import { reverserOf } from "@/lib/actions/reversers";
 import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent, type WorkflowEventRow } from "@/lib/domain/events";
 import { onPackage, removedFile } from "@/lib/domain/package-files";
-import { document_chunks, jobs, package_items, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, document_passages, jobs, requirement_reads, package_items, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { hasReadFiles } from "@/lib/extract/run";
+import { listStates } from "@/lib/extract/list-confirm";
+import { sourcePages } from "@/lib/extract/source-pages";
 import { filesToRead, readBefore, requirementFilesOf } from "@/lib/extract/sources";
 import { packagePage } from "./package-page";
 import { removeFiles, removeFilesPreview } from "./remove-files";
@@ -74,9 +77,9 @@ describe("Undo for adding files", () => {
     const r = removeFiles(db, writer("undo-add-1"), { rfp_id, batch: "add-1" });
     expect(r.ok).toBe(true);
     expect(r.message).toMatch(/^Removed 2 files and 2 questions that came only from them\. Signet reads the earlier copy again\./);
-    expect(r.message).toContain("A-3 stays on the list because a person worked on its answer.");
-    expect(r.message).toContain("A-4 stays on the list because it has a gate.");
-    expect(r.message).toContain("A-5 stays on the list because it has an expert question.");
+    expect(r.message).toContain("A-3 (a person worked on its answer), A-4 (it has a gate), A-5 (it has an expert question) stay on the list. Remove them on Requirements if they should go.");
+    // The page the words name offers Remove on each row.
+    expect(PAGE_ACTS["/rfps/[rfp_id]/requirements"]).toContain("requirement_remove");
     expect(onFiles(db, rfp_id).sort()).toEqual([s.rfpDoc, s.priceV1].sort());
     for (const id of [s.untouched, s.signetDraft]) expect(status(db, id)).toBe(REMOVED_STATUS);
     for (const id of [s.fromRfp, s.personDraft, s.gated, s.asked]) expect(status(db, id)).not.toBe(REMOVED_STATUS);
@@ -103,6 +106,44 @@ describe("Undo for adding files", () => {
     expect(replacedIds(rows).has(s.priceV1)).toBe(false);
     expect(addendumAdditions(db, rfp_id, s.addendum)).toEqual([]);
     expect(openAddendumAnswers(db, rfp_id)).toEqual([]);
+  });
+
+  it("still opens a removed file by its id, for a citation or an expert's link", () => {
+    const { db, rfp_id, addendum } = setup();
+    db.insert(document_passages).values({ passage_id: "p-add", package_item_id: addendum, rfp_id, ordinal: 0, shape: "paragraph", text: "Addendum text.", label: null, body_start: 0, page: 1, locator: "page 1", anchor: [], style: {}, char_count: 14 }).run();
+    removeFiles(db, writer("undo-add-1"), { rfp_id, batch: "add-1" });
+    expect(sourcePages(db, rfp_id, addendum)).not.toBeNull();
+  });
+
+  it("leaves Requirements' file list, unless a question that stayed still comes from it", () => {
+    const s = setup();
+    const { db, rfp_id } = s;
+    for (const file of [s.addendum, s.priceV2]) db.insert(requirement_reads).values({ rfp_id, package_item_id: file, correlation_id: "c", passage_count: 1, accounted: 1, complete: true }).run();
+    removeFiles(db, writer("undo-add-1"), { rfp_id, batch: "add-1" });
+    const listed = listStates(db, rfp_id).map((f) => f.package_item_id);
+    // A-3, A-4 and A-5 stayed and come from the addendum; nothing stayed from the new price form.
+    expect(listed).toContain(s.addendum);
+    expect(listed).not.toContain(s.priceV2);
+  });
+
+  it("takes off a row that cites two files of the same press", () => {
+    const s = setup();
+    const { db, rfp_id } = s;
+    const ref = db.insert(source_references).values({ source_object_type: "package_item", source_object_id: s.priceV2, locator_type: "page", locator_value: "1", captured_by: "a.b" }).returning().get().source_reference_id;
+    const both = db.select().from(requirements).where(eq(requirements.requirement_id, s.untouched)).get()!;
+    db.update(requirements).set({ source_reference_ids: [...both.source_reference_ids, ref] }).where(eq(requirements.requirement_id, s.untouched)).run();
+    removeFiles(db, writer("undo-add-1"), { rfp_id, batch: "add-1" });
+    expect(status(db, s.untouched)).toBe(REMOVED_STATUS);
+  });
+
+  it("leaves a sent RFP's list as it is, and still takes the files off", () => {
+    const s = setup();
+    const { db, rfp_id } = s;
+    db.update(rfp_opportunities).set({ lifecycle_state: "submitted" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    const r = removeFiles(db, writer("undo-add-1"), { rfp_id, batch: "add-1" });
+    expect(r.message).toContain("The RFP is sent, so its list of questions stays as it is.");
+    expect(status(db, s.untouched)).not.toBe(REMOVED_STATUS);
+    expect(removedFile(db, s.addendum)).toBe(true);
   });
 
   it("counts no text as read when only removed files hold it", () => {

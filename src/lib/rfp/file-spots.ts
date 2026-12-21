@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import { onPackage } from "@/lib/domain/package-files";
-import { eq } from "drizzle-orm";
 import { SpendCeilingError, type AiGateway, type UntrustedText } from "@/lib/ai-gateway/contracts";
 import { unclearSpotReaderTask } from "@/lib/ai-gateway/tasks/unclear-spot-reader";
 import type { UNCLEAR_SPOT_BASIS } from "@/lib/ai-gateway/task-schemas";

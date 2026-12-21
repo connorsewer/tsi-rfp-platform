@@ -15,6 +15,7 @@ import { FilePicker } from "@/components/tsi/file-picker";
 import { actorName } from "@/lib/shell/people";
 import type { AddFilesActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 import { useZone } from "@/components/shell/zone";
+import { UNDO_TOAST_MS } from "@/components/shell/undo";
 import { FormError } from "@/components/tsi/form-error";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { ReadTheRfpAgain } from "@/components/extract/read-the-rfp-again";
@@ -82,6 +83,7 @@ export function AddFilesDialog({
   const [replacing, setReplacing] = useState<Record<string, string>>({});
   const [result, setResult] = useState<AddFilesActionResult | null>(null);
   const [pending, start] = useTransition();
+  const [undoError, setUndoError] = useState<string | null>(null);
   const router = useRouter();
   const bytes = pickedBytes(files);
   const tooBig = bytes > UPLOAD_LIMIT_BYTES;
@@ -125,7 +127,7 @@ export function AddFilesDialog({
       )}
       <DialogContent className="max-h-[85vh] sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{done ? "Added to the package" : "Add files to the package"}</DialogTitle>
+          <DialogTitle>{done ? "Added to the RFP" : "Add files to the RFP"}</DialogTitle>
           {!done && files.length > 0 && <DialogDescription>Press a role to change it.</DialogDescription>}
         </DialogHeader>
 
@@ -142,7 +144,7 @@ export function AddFilesDialog({
                         : f.replaces_name && f.replaces_name !== f.name
                           ? `Replaces “${f.replaces_name}”.`
                           : `Replaces the copy added ${formatDateTime(f.replaces, zone)}.`
-                      : "New to this package."}{" "}
+                      : "New to this RFP."}{" "}
                     {TEXT_LINE[f.text]}. {f.text === "kept" ? "" : f.background ? `Background: ${f.background}. No requirements added.` : f.read_for_requirements === true ? "Its requirements are added to the list." : f.read_for_requirements === false ? "No requirements added." : ""}
                   </span>
                   {f.reason && <span className="text-pretty text-muted-foreground">{f.reason}</span>}
@@ -176,22 +178,26 @@ export function AddFilesDialog({
                 ? `The inventory is running again so the new ${result.added?.length === 1 ? "file is" : "files are"} typed.`
                 : `Next, run the inventory again from the Files header so the new ${result.added?.length === 1 ? "file is" : "files are"} typed.`}
             </p>
+            {undoError && <FormError>{undoError}</FormError>}
             <DialogFooter>
               {undo && result.batch && (
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={pending}
+                  pending={pending}
                   onClick={() => {
                     const batch = result.batch!;
+                    setUndoError(null);
                     start(async () => {
                       const r = await undo.remove(rfpId, batch);
-                      const again = r.batch;
-                      toast(r.message, again ? { action: { label: "Undo", onClick: () => void undo.again(rfpId, again).then((u) => (toast(u.message), router.refresh())) } } : undefined);
-                      if (r.ok) {
-                        onOpenChange(false);
-                        router.refresh();
+                      if (!r.ok) {
+                        setUndoError(r.message);
+                        return;
                       }
+                      const again = r.batch;
+                      toast(r.message, { duration: UNDO_TOAST_MS, ...(again ? { action: { label: "Undo", onClick: () => void undo.again(rfpId, again).then((u) => (toast(u.message), router.refresh())) } } : {}) });
+                      onOpenChange(false);
+                      router.refresh();
                     });
                   }}
                 >

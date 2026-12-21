@@ -529,7 +529,8 @@ export const PACKAGE_ACTIONS = {
   package_files_remove: defineAction({
     name: "package_files_remove",
     title: "Undo adding files",
-    // The Undo on the Add files result: nobody asks for it by name, and Ask's own Undo this turn covers files Ask added.
+    // The Undo on the Add files result: nobody asks for it by name. package_add_files stays on UNDO_GAPS: Ask's Undo this turn
+    // does not take back files Ask added (D-652).
     class: "line",
     toastOnly: true,
     who: "writer",

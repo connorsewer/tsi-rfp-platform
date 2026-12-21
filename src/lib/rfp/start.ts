@@ -1,4 +1,3 @@
-import { eq } from "drizzle-orm";
 import { onPackage } from "@/lib/domain/package-files";
 import { chainStatus } from "@/lib/chain/status";
 import type { Db } from "@/lib/domain/db";

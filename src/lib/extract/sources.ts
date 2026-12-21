@@ -105,6 +105,16 @@ export function rowsFromFile(db: Db, rfp_id: string, package_item_id: string): s
 
 /** Each live requirement whose citations all point at one file: its id and that file. A row a person added cites nothing and is left out. */
 function rowsByFile(db: Db, rfp_id: string): Array<{ id: string; file: string }> {
+  return citedFiles(db, rfp_id).flatMap((r) => (r.files.size === 1 && !r.files.has(null) ? [{ id: r.id, file: [...r.files][0]! }] : []));
+}
+
+/** D-652: each live requirement whose citations all point into these files, with the first of them. */
+export function rowsOnlyFromFiles(db: Db, rfp_id: string, ids: ReadonlySet<string>): Array<{ id: string; file: string }> {
+  return citedFiles(db, rfp_id).flatMap((r) => ([...r.files].every((f) => f !== null && ids.has(f)) ? [{ id: r.id, file: [...r.files][0]! }] : []));
+}
+
+/** Each live requirement that cites something, with the files its citations point at (null for a citation that is not a file). */
+function citedFiles(db: Db, rfp_id: string): Array<{ id: string; files: Set<string | null> }> {
   const reqs = db
     .select({ id: requirements.requirement_id, refs: requirements.source_reference_ids, status: requirements.status })
     .from(requirements)
@@ -122,14 +132,7 @@ function rowsByFile(db: Db, rfp_id: string): Array<{ id: string; file: string }>
       .all())
       fileOf.set(ref.id, ref.type === "package_item" ? ref.object : null);
   }
-  const out: Array<{ id: string; file: string }> = [];
-  for (const r of reqs) {
-    const files = new Set(r.refs.map((id) => fileOf.get(id) ?? null));
-    if (files.size !== 1) continue;
-    const [file] = files;
-    if (file) out.push({ id: r.id, file });
-  }
-  return out;
+  return reqs.map((r) => ({ id: r.id, files: new Set(r.refs.map((id) => fileOf.get(id) ?? null)) }));
 }
 
 /** What "Read this file" does for one file, or why it can't: an addendum gets the addendum read, a file read for requirements gets the requirements read. */

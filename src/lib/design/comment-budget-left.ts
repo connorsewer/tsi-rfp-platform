@@ -83,7 +83,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/evidence": 90, // D-637: fact sections
   "lib/exhibits": 274,
   "lib/export": 2006, // D-615: notes on the new invariant; zoom-out step 5: the final the team submitted
-  "lib/extract": 2850, // D-652: a removed file writes no rows
+  "lib/extract": 2860, // D-652: a removed file writes no rows
   "lib/facts": 820, // D-640: valid-through days on facts and the license facts a licensing matrix makes; D-637: fact sections
   "lib/feedback": 42,
   "lib/format": 85,
@@ -91,7 +91,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/freshness": 8,
   "lib/go-no-go": 116,
   "lib/governance": 314, // D-615: approver note read at call time; D-622: which words claim a certificate
-  "lib/ingest": 1460, // D-652: Undo of adding files and its rules
+  "lib/ingest": 1470, // D-652: Undo of adding files and its rules
   "lib/insights": 277,
   "lib/intake": 428,
   "lib/keys": 45,
