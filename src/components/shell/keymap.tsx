@@ -108,7 +108,8 @@ function typingIn(target: EventTarget | null): boolean {
 
 /**
  * The topmost open dialog, sheet, menu or list popup: the last one in the document, since popups portal to the end of the body.
- * A popup that is closing no longer owns the keyboard: Esc pressed just after a menu pick reaches the editor the pick opened.
+ * D-649: Base UI keeps a closed popup in the page for at least a frame, marked as leaving; it no longer owns the keyboard,
+ * so Esc pressed just after a menu pick reaches the editor the pick opened.
  */
 function topOverlay(): HTMLElement | null {
   const open = [...document.querySelectorAll<HTMLElement>("[role=dialog],[role=alertdialog],[role=menu],[role=listbox][data-open]")].filter(
