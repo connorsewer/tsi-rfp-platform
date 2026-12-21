@@ -1,0 +1,77 @@
+{
+ "key": "bf8ba7a63b671db791ea29686ce7c168",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e947366d7985e76006b248f73f19c87d1b7e149f41d419174",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e947366d7985e76006b248f73f19c87d1b7e149f41d419174",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e947366d7985e76006b248f73f19c87d1b7e149f41d419174",
+   "delta": "Press the card to add the Harbor County notice to Intake as a sales forward. This cannot be undone."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e947366d7985e76006b248f73f19c87d1b7e149f41d419174",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e947366d7985e76006b248f73f19c87d1b7e149f41d419174",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9313,
+     "noCache": 3,
+     "cacheRead": 9071,
+     "cacheWrite": 239
+    },
+    "outputTokens": {
+     "total": 25,
+     "text": 25,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9313,
+     "input_tokens_details": {
+      "cache_write_tokens": 239,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 239
+      },
+      "cached_tokens": 9071
+     },
+     "output_tokens": 25,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9338
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e947366d7985e76006b248f73642487d1b659fcd84077a374",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

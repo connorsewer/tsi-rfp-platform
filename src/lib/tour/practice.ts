@@ -84,7 +84,6 @@ export function startPractice(db: Db, actorId: string, now: Date = new Date()): 
         submission_deadline: day(14),
         submission_timezone: "America/New_York",
         submission_method: ["portal"],
-        next_action: "Record the pursue decision",
         created_at: at,
         updated_at: at,
       })

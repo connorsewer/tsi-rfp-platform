@@ -1,3 +1,4 @@
+import { jobActor } from "@/lib/actions/principal";
 import { createHash } from "node:crypto";
 import { and, asc, desc, eq } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -6,14 +7,14 @@ import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import type { ChargeFields } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { COMPANY, TSI_COMPANIES } from "@/lib/rfp/entity";
-import { latestResponses } from "@/lib/domain/latest-version";
+import { answersOut } from "./answers-out";
 import { jobs, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { isJobLive, withExpiry } from "@/lib/extract/jobs";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { proseText } from "@/lib/text/rich";
 import { withoutMarkers } from "./word-tags";
 import { recordEvent } from "./paths";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * D-119. The whole response, read once at final QA. The checks read one answer at a time, so
@@ -44,19 +45,13 @@ interface Answer {
   approved: boolean;
 }
 
-/** Every approved latest answer in question order, as the buyer will read it (no citation markers, no marks). */
-export function approvedAnswers(db: Db, rfp_id: string): Answer[] {
-  return answersOf(db, rfp_id, true);
-}
-
-/** Every answer with words in it, approved or not, in question order: what the response says so far. */
+/**
+ * Every answer with words in it, approved or not, in question order: what the response says so far, and what the
+ * buyer will read (D-565), with no citation markers and no marks.
+ */
 export function draftedAnswers(db: Db, rfp_id: string): Answer[] {
-  return answersOf(db, rfp_id, false);
-}
-
-function answersOf(db: Db, rfp_id: string, approvedOnly: boolean): Answer[] {
-  const latest = latestResponses(db, rfp_id, { approvedOnly });
-  const fix = labelFixer(db, rfp_id);
+  const latest = answersOut(db, rfp_id);
+  const named = rowNamer(db, rfp_id);
   return db
     .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
     .from(requirements)
@@ -66,7 +61,7 @@ function answersOf(db: Db, rfp_id: string, approvedOnly: boolean): Answer[] {
     .flatMap((q) => {
       const a = latest.get(q.id);
       const text = a ? proseText(withoutMarkers(a.response_text)) : "";
-      return a && (approvedOnly || (a.status !== "not_started" && text.trim())) ? [{ requirement_id: q.id, label: fix(q.label) ?? `#${q.ordinal + 1}`, version: a.version, text, approved: isApprovedStatus(a.status) }] : [];
+      return a && text.trim() ? [{ requirement_id: q.id, label: named(q.id), version: a.version, text, approved: isApprovedStatus(a.status) }] : [];
     });
 }
 
@@ -139,7 +134,7 @@ export interface ResponseRead {
 }
 
 export function responseRead(db: Db, rfp_id: string): ResponseRead {
-  const answers = approvedAnswers(db, rfp_id);
+  const answers = draftedAnswers(db, rfp_id);
   const last = lastRead(db, rfp_id);
   const job = latestJob(db, rfp_id);
   const failed = job?.status === "failed" && (!last || job.created_at > last.at) ? (job.error ?? "The read did not finish.") : null;
@@ -152,13 +147,15 @@ export function responseRead(db: Db, rfp_id: string): ResponseRead {
   };
 }
 
-/** One AI read of every approved answer, kept as a `final_qa.read` event. Throws what the gateway throws. */
+/** One AI read of every answer the buyer will read (D-565: approved or not), kept as a `final_qa.read` event. Throws what the gateway throws. */
 export async function readWholeResponse(db: Db, gateway: Pick<AiGateway, "generate">, rfp_id: string, actor_id: string, correlation_id: string): Promise<ReadRecord> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) throw new Error("No such RFP.");
-  const answers = approvedAnswers(db, rfp_id);
+  const answers = draftedAnswers(db, rfp_id);
   const hash = answersHash(answers);
   let findings: ReadFinding[] = [];
+  // D-615 (AGENTS.md rule 4): the findings name the run that made them.
+  let ai_run_id: string | null = null;
   if (answers.length > 1) {
     const run = await gateway.generate(
       responseConsistencyReaderTask,
@@ -171,6 +168,7 @@ export async function readWholeResponse(db: Db, gateway: Pick<AiGateway, "genera
       { rfp_id, correlation_id },
     );
     if (run.output.status !== "ok" || !run.output.result) throw new Error(run.output.failure?.summary ?? "The read could not be done safely.");
+    ai_run_id = run.ai_run_id;
     const byLabel = new Map(answers.map((a) => [a.label.toLowerCase(), a]));
     findings = run.output.result.findings.flatMap((f) => {
       // A label the model made up is dropped; a finding left with none is dropped with it.
@@ -186,7 +184,7 @@ export async function readWholeResponse(db: Db, gateway: Pick<AiGateway, "genera
     reason: findings.length ? `${findings.length} to look at` : "Nothing found",
     related_object_type: "rfp_opportunity",
     related_object_id: rfp_id,
-    metadata: { hash, answers: answers.length, findings },
+    metadata: { hash, answers: answers.length, findings, ai_run_id },
   });
   return { at: e.event_at, by: actor_id, hash, answers: answers.length, findings };
 }
@@ -200,7 +198,7 @@ export function startResponseRead(db: Db, gateway: AiGateway, rfp_id: string, ac
 defineJobKind(READ_KIND, {
   run: async ({ db, gateway, job }) => {
     if (!job.rfp_id) throw new Error("No RFP.");
-    const read = await readWholeResponse(db, gateway, job.rfp_id, String((job.payload as { actor_id?: string }).actor_id ?? "system"), job.correlation_id);
+    const read = await readWholeResponse(db, gateway, job.rfp_id, jobActor(job) ?? "system", job.correlation_id);
     db.update(jobs)
       .set({ status: "succeeded", progress: 1, progress_message: read.findings.length ? `${read.findings.length} to look at` : "Nothing found", finished_at: new Date().toISOString() })
       .where(eq(jobs.job_id, job.job_id))

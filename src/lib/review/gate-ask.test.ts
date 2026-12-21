@@ -8,6 +8,7 @@ import { domain_owners, expert_desks, people, requirement_gates, requirements, r
 import { requirementsView } from "@/lib/extract/requirements-view";
 import { askOnGates, gateQuestion, planGateAsk } from "./gate-ask";
 import { dueSentence, usualDueAt } from "./due-choice";
+import { QUESTION_BODY_MAX } from "./sme";
 const DUE_LINE = dueSentence(usualDueAt(3));
 import { recordAnswer } from "./sme";
 
@@ -78,6 +79,30 @@ describe("gates to their experts (D-235)", () => {
     expect(q.subject).toBe("4.1 Can TSI meet this?");
     expect(q.body).toContain("The vendor must hold $5M cyber insurance.");
     expect(q.body).toContain("Can TSI meet this as written?");
+  });
+
+  it("keeps the question when a long gate fills the body: the RFP's words are clipped instead (D-578)", () => {
+    const q = gateQuestion("4.1", "word ".repeat(QUESTION_BODY_MAX).trim(), "4 Insurance › 4.1 Cyber");
+    expect(q.body.length).toBeLessThanOrEqual(QUESTION_BODY_MAX);
+    expect(q.body.startsWith("Under: 4 Insurance › 4.1 Cyber\n\nThe RFP says:")).toBe(true);
+    expect(q.body.endsWith("Say what we would need to attach to show it, if anything.")).toBe(true);
+    expect(q.body).toContain("…\n\nCan TSI meet this as written?");
+  });
+
+  it("puts the headings the gate sits under above the RFP's words, never in the subject (D-578)", () => {
+    const q = gateQuestion("4.1", "The vendor must hold $5M cyber insurance.", "4 Insurance › 4.1 Cyber");
+    expect(q.subject).toBe("4.1 Can TSI meet this?");
+    expect(q.body.startsWith("Under: 4 Insurance › 4.1 Cyber\n\nThe RFP says:")).toBe(true);
+    expect(gateQuestion("4.1", "Words.").body.startsWith("The RFP says:")).toBe(true);
+  });
+
+  it("sends each gate with its heading path (D-578)", () => {
+    const { db, rfp, dana, row } = seed();
+    db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: -2, requirement_text: "Insurance", normalized_requirement: "Insurance", category: "other", source_label: "4", kind: "heading", heading_level: 1 }).run();
+    db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: -1, requirement_text: "Cyber", normalized_requirement: "Cyber", category: "other", source_label: "4.1", kind: "heading", heading_level: 2 }).run();
+    const r = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [row("4.1.1", null).requirement_id], sme_person_id: dana.person_id, actor_id: "nikki.parker" });
+    if (!r.ok) throw new Error(r.message);
+    expect(db.select().from(sme_questions).get()!.body.startsWith("Under: 4 Insurance › 4.1 Cyber\n\n")).toBe(true);
   });
 
   it("leaves out a decided gate, a row that isn't a gate and one already out, saying why", () => {

@@ -24,7 +24,7 @@ export const OPTIONAL_COLUMNS = ["lob", "owner", "lastUsed", "lastReviewed", "or
 export type OptionalColumn = (typeof OPTIONAL_COLUMNS)[number];
 export const OPTIONAL_LABELS: Record<OptionalColumn, string> = {
   lob: "Line of business",
-  owner: "Owner",
+  owner: "Expert",
   lastUsed: "Last used",
   lastReviewed: "Last reviewed",
   origin: "Origin",
@@ -165,8 +165,8 @@ function useColumns(roster: Record<string, string>, words: string[]) {
           cell: (c) => (c.getValue() === null ? <span className="text-tertiary">0</span> : fmt(c.getValue()!)),
         }),
         helper.accessor("owner", {
-          header: "Owner",
-          cell: (c) => (c.getValue() ? actorName(c.getValue(), names) : <span className="text-tertiary">No owner</span>),
+          header: "Expert",
+          cell: (c) => (c.getValue() ? actorName(c.getValue(), names) : <span className="text-tertiary">Not set</span>),
         }),
         helper.accessor("lastUsed", {
           header: "Last used",
@@ -288,7 +288,8 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
   const padBottom = items?.length ? virtualizer.getTotalSize() - (items[items.length - 1].end - margin) : 0;
   const pickable = !!picked && !!onPick;
   const pickedHere = pickable ? rowModel.reduce((n, r) => n + (picked!.has(r.id) ? 1 : 0), 0) : 0;
-  // Checkboxes stay out of the way until a row is hovered or something is picked.
+  // Row boxes stay out of the way until a row is hovered or something is picked. The header's
+  // pick-all box always shows, as List view's does: it is how a person finds that rows can be picked.
   const quiet = pickable && picked!.size === 0;
   const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
 
@@ -297,7 +298,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
       {/* Under the page's sticky toolbar (44 px) from a tablet's width up. */}
       <TableHeader sticky className="@xl:[&_th]:top-11">
         {table.getHeaderGroups().map((group) => (
-          <TableRow key={group.id} className="group/head">
+          <TableRow key={group.id}>
             {pickable && (
               <TableHead className="w-8 cursor-pointer pl-3" hide="xl" onClick={(e) => e.target === e.currentTarget && onPickAll?.()}>
                 <Tip text={pickedHere === rowModel.length ? "Unpick all" : `Pick all ${fmt(rowModel.length)} shown (Shift X)`}><Checkbox
@@ -305,7 +306,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                   checked={rowModel.length > 0 && pickedHere === rowModel.length}
                   indeterminate={pickedHere > 0 && pickedHere < rowModel.length}
                   onCheckedChange={() => onPickAll?.()}
-                  className={cn(BOX, quiet && "opacity-0 group-hover/head:opacity-100")}
+                  className={BOX}
                 /></Tip>
               </TableHead>
             )}

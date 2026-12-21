@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { readableCitations } from "@/components/write/citations";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import type { AnswerInReview } from "@/lib/today/detail";
+import { CHECKS_NOT_READ } from "@/lib/review/approved";
 import { ActBar, DetailScroll } from "./act-parts";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { FormError } from "@/components/tsi/form-error";
@@ -23,7 +24,7 @@ import { plainDetail } from "@/components/tsi/governance-map";
 /**
  * review_answers inline. One answer at a time, riskiest first: blocked and
  * contradicted claims, then the ones that commit TSI (D-044), then new text. A clean answer approves here through Write's own
- * `approveAnswer`; one whose checks haven't run gets them run here first; a flagged one opens in Write, where
+ * `approveAnswer`; one the checks have not read approves too and the approval records that (D-560); a flagged one opens in Write, where
  * the evidence sits beside the claim and an override has room for its reason. Either can
  * go back to drafting here with a reason, through `sendAnswerBack`.
  */
@@ -101,7 +102,8 @@ export function AnswersInlineForm({
     if (kind === "send_back") fd.set("reason", reason.trim());
     setError(null);
     const commit = () => (kind === "approve" ? approve(rfpId, fd) : sendBack(rfpId, fd));
-    const what = kind === "approve" ? `Approved ${item.label}` : `Sent ${item.label} back`;
+    // D-560: the toast says what the approval records when the checks had not read these words.
+    const what = kind === "approve" ? `Approved ${item.label}${item.checked ? "" : `. ${CHECKS_NOT_READ}`}` : `Sent ${item.label} back`;
     const data = { id: item.id, reason: kind === "send_back" ? reason : "" };
     const rest = answers.filter((a) => a.id !== item.id);
     if (rest.length === 0) {
@@ -123,9 +125,8 @@ export function AnswersInlineForm({
       className="flex min-h-0 flex-1 flex-col"
       onSubmit={(e) => {
         e.preventDefault();
-        if (returning) act("send_back"); else if (unchecked) {
-          if (!item.checking) check();
-        }
+        // D-560: an answer the checks have not read is approved too; the approval records that.
+        if (returning) act("send_back");
         else if (!flagged) act("approve");
       }}
     >
@@ -163,7 +164,7 @@ export function AnswersInlineForm({
             </p>
           ) : unchecked ? (
             <p className={HELP}>
-              Checks have not run on this version yet. Run them first: they read every number, certification, promise and citation against the library.
+              The checks have not read this version yet. They read every number, certification, promise and citation against the library.
             </p>
           ) : (
             <p className={HELP}>
@@ -198,12 +199,7 @@ export function AnswersInlineForm({
           </>
         ) : (
           <>
-            {unchecked ? (
-              <Button type="submit" data-primary-act pending={pending || item.checking}>
-                Run checks
-                <KbdHint onDark>⌘↵</KbdHint>
-              </Button>
-            ) : flagged ? (
+            {flagged ? (
               <Button data-primary-act render={<Link href={openHref} />} nativeButton={false}>
                 <ArrowUpRight aria-hidden />
                 Review in Write
@@ -217,6 +213,12 @@ export function AnswersInlineForm({
             <Button type="button" variant="ghost" onClick={() => setReturning(true)}>
               Send back
             </Button>
+            {unchecked && (
+              // Design on #1129: never looks disabled; a press while they run says they already are.
+              <Button type="button" variant="ghost" onClick={check} pending={pending}>
+                {item.checking ? "Checks are running" : "Run checks"}
+              </Button>
+            )}
           </>
         )}
         {answers.length > 1 && (

@@ -6,7 +6,7 @@ import JSZip from "jszip";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { exportApprovedDocx } from "@/lib/export/docx";
+import { exportBuyerDocx } from "@/lib/export/docx";
 import { packageZip } from "@/lib/export/package-zip";
 import { packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { packageExhibits, packageName } from "./package";
@@ -83,7 +83,7 @@ describe("the exhibits that go out (D-238)", () => {
 
   it("puts “See Appendix A.” after each tied answer and an Exhibits section in the Word document (D-238, D-419)", async () => {
     const s = setup();
-    const xml = await documentXml(await exportApprovedDocx(s.db, s.rfp_id, "joana.neal"));
+    const xml = await documentXml(await exportBuyerDocx(s.db, s.rfp_id, "joana.neal"));
     // A separate file goes by the name the proposal and the .zip give it; a picture keeps its number.
     expect(xml.match(/See Appendix A\./g)).toHaveLength(2);
     expect(xml).toContain("See Exhibit 2.");
@@ -92,7 +92,7 @@ describe("the exhibits that go out (D-238)", () => {
     expect(xml).toContain("Exhibit 2: Org chart.png");
     expect(xml).toContain("Tied to 3.1, 3.2.");
     expect(xml).not.toContain("Brochure");
-    expect(xml.indexOf("Exhibit 2: Org chart.png")).toBeLessThan(xml.indexOf("Not yet approved"));
+    expect(xml.indexOf("Exhibit 2: Org chart.png")).toBeLessThan(xml.indexOf("No answer yet"));
     // The answers' own words are as they were.
     const words = s.db.select().from(S.response_items).where(eq(S.response_items.rfp_id, s.rfp_id)).all().map((r) => r.response_text);
     expect(words.some((w) => w.includes("See Exhibit"))).toBe(false);

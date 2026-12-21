@@ -67,7 +67,7 @@ describe("gates_export (D-398)", () => {
 
   it("refuses no matches in one sentence, makes no file and records nothing", async () => {
     const { db, rfp_id } = setup();
-    expect(await mintCard(db, act, SARAH, { rfp_id, group: "it", format: "docx" })).toMatchObject({ ok: false, message: "No open gates in IT. Choose another group or every gate." });
+    expect(await mintCard(db, act, SARAH, { rfp_id, group: "it", format: "docx" })).toMatchObject({ ok: false, message: "No open gates in IT. Choose another department or every gate." });
     expect(exports(db, rfp_id)).toHaveLength(0);
   });
 

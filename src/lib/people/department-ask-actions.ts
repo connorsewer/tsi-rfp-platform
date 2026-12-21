@@ -93,7 +93,6 @@ export const DEPARTMENT_ASK_ACTIONS = {
       };
     },
     lasting: "The gates wait for the department until it answers, or someone moves or takes them back.",
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/people", "/today"],
     run: (i, { db, principal }): Said & { send_id?: string | null; department_id?: string } => {
       const r = sendToDepartment(db, { ...i, actor_id: principal.actor_id, suggested_only: principal.via !== "button" }, settle);

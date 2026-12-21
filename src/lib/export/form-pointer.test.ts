@@ -6,7 +6,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { openDb, type Db } from "@/lib/domain/db";
 import { exhibit_ties, requirements, response_items, rfp_exhibits, rfp_opportunities } from "@/lib/domain/schema";
 import { FORM_LINE, setDestination } from "@/lib/extract/destinations";
-import { exportApprovedDocx } from "./docx";
+import { exportBuyerDocx } from "./docx";
 import { doneCounts } from "@/lib/review/question-done";
 import { exportDir } from "./paths";
 import { exportPlaces, formPointers } from "./places";
@@ -45,7 +45,7 @@ function seed() {
   const q10a = row({ source_label: "#137", requirement_text: "Describe your audits." });
   const q10b = row({ source_label: "#138", requirement_text: "Attach the audit form." });
   const h11 = row({ kind: "heading", heading_level: 1, source_label: "11.0", requirement_text: "Pricing sheet" });
-  const q11 = row({ source_label: "#140", requirement_text: "Fill in the rates." });
+  const q11 = row({ source_label: "#140", requirement_text: "Fill in the rates.", answer_slot: { sheet: "Rates", cell: "B2" } });
   for (const q of [q8, q10a]) db.insert(response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, status: "approved", response_text: `Answer for ${q.source_label}.` }).run();
   setDestination(db, NIKKI, { rfp_id, requirement_id: q9.requirement_id, destination: "buyer_form" });
   setDestination(db, NIKKI, { rfp_id, requirement_id: q10b.requirement_id, destination: "buyer_form" });
@@ -125,7 +125,7 @@ describe("a question sent to the buyer's form keeps its section in the Word file
   it("puts the same lines in the approved export, and not under Not yet approved", async () => {
     const { db, rfp_id } = seed();
     made.push(exportDir(rfp_id));
-    const text = textOf(await xmlOf(fs.readFileSync(await exportApprovedDocx(db, rfp_id))));
+    const text = textOf(await xmlOf(fs.readFileSync(await exportBuyerDocx(db, rfp_id))));
     expect(text).toContain("9.0 Collection Agency Compliance Certification");
     expect(text).toContain(`#134 · Attachment C – Attach filled out and signed copy.\n${FORM_LINE}`);
     expect(text).toContain(`#138 · Attach the audit form.\n${FORM_LINE}`);
@@ -143,7 +143,7 @@ describe("a question sent to the buyer's form keeps its section in the Word file
     if (r.ok) expect((await rfpCopyOutcome(db, rfp_id, proposal, r)).message).not.toContain("outside the answer boxes");
     // The approved export reads its own report lines as loose, as before; the pointer is never one of them.
     made.push(exportDir(rfp_id));
-    const approved = fs.readFileSync(await exportApprovedDocx(db, rfp_id));
+    const approved = fs.readFileSync(await exportBuyerDocx(db, rfp_id));
     const extras = await readWordExtras(approved, await rfpKnownWords(db, rfp, approved));
     expect(extras.loose.map((l) => l.text)).not.toContain(FORM_LINE);
   });

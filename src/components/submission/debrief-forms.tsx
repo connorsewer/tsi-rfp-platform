@@ -2,7 +2,7 @@
 
 import { Optional } from "@/components/tsi/form-field";
 import { useId, useState } from "react";
-import { ActFooter, FIELD_LABEL, HELP, choiceClass, RADIO, LEGEND, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
+import { ActFooter, FIELD_LABEL, HELP, choiceClass, LEGEND, TOUCH_BOX, TOUCH_ROW, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
@@ -37,10 +37,13 @@ export function DebriefForm({
   initial,
   suggested,
   from,
+  primary = true,
 }: {
   rfpId: string;
   actorName?: string;
   won: boolean;
+  /** False while another act on the page is its one primary (the outcome, before one is recorded): the button is outlined and shows no key. */
+  primary?: boolean;
   submit: Submit;
   initial?: DebriefDraft;
   /** D-118: a new debrief filled in from the notes a person pasted. */
@@ -177,6 +180,8 @@ export function DebriefForm({
       </details>
       <ActFooter
         act={initial ? "Save debrief" : "Record debrief"}
+        primary={primary}
+        variant={primary ? undefined : "outline"}
         actorName={actorName}
         pending={pending}
         missing={missing}
@@ -229,8 +234,8 @@ export function MarkAnswerForm({
         <legend className={LEGEND}>For the next bid</legend>
         <div className="grid gap-1.5 @xl:grid-cols-2">
           {(["reuse", "rework"] as const).map((m) => (
-            <label key={m} className={choiceClass(mark === m)}>
-              <input type="radio" name={`${ids}-mark`} value={m} checked={mark === m} onChange={() => setMark(m)} className={RADIO} />
+            <label key={m} className={cn(choiceClass(mark === m), TOUCH_ROW)}>
+              <input type="radio" name={`${ids}-mark`} value={m} checked={mark === m} onChange={() => setMark(m)} className={TOUCH_BOX} />
               <span>{m === "reuse" ? "Reuse as is" : "Rework first"}</span>
             </label>
           ))}

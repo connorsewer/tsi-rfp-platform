@@ -31,7 +31,7 @@ export const changesView = defineView({
           current_version: c.current_version,
           // The answer or entry moved on after the proposal was made: read it against what's there now.
           moved_on: c.current_text !== null,
-          // D-086: claims TSI can't make that the change would add; accepting refuses (blocked_claim) until they are edited out. The certification check's own matches, from a closed set of words, so they read as they are.
+          // D-086: claims TSI can't make that the change would add; accepting records them as checked by the person (D-632). The certification check's own matches, from a closed set of words, so they read as they are.
           blocked: c.blocked,
           decision: c.decision,
         };

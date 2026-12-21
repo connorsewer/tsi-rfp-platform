@@ -9,6 +9,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { linkMatrixRow } from "@/lib/export/matrix";
+import { coverRows } from "@/lib/response/cover";
 import { assignTaskOwner } from "@/lib/decide/kickoff";
 import { editTask } from "@/lib/decide/plan-edits";
 import { HAND_TASK_TYPE } from "@/lib/decide/plan-edits";
@@ -204,6 +205,12 @@ const LIBRARY_PAGES = () => ["/content", "/content/ci-policy", "/content/owners"
 const commentBy = (who: Principal, body = "Is 1970 right?") => async (s: Setup) => run(s.db, "comment_add", who, { rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, body });
 const newestComment = (s: Setup) => s.db.select().from(S.answer_comments).all().at(-1)!.comment_id;
 const JOANA_HERE: Principal = { ...JOANA, via: "button", correlation_id: "b-2" };
+/** D-637: two sections, Uptime in the first. */
+const factSections = async (s: Setup) => {
+  await run(s.db, "fact_section_add", JOANA_HERE, { name: "Headcount" });
+  await run(s.db, "fact_section_add", JOANA_HERE, { name: "Locations" });
+  await run(s.db, "fact_section_place", JOANA_HERE, { fact_ids: ["app-uptime"], section: "Headcount" });
+};
 const library = (input: Record<string, unknown>, more: { changes?: number } = {}) => ({ before: libraryEntries, input: () => input, pages: LIBRARY_PAGES, ...more });
 
 const CASES: Record<
@@ -211,6 +218,14 @@ const CASES: Record<
   { before?: (s: Setup, asAsk: Principal) => Promise<void>; input: (s: Setup) => Record<string, unknown>; changes?: number; role?: Principal["role"]; pages?: (s: Setup) => string[]; gateway?: () => ReturnType<typeof createExtractStubGateway> }
 > = {
   plan_assign_task: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" }) },
+  // D-591: another writer took back a writer's word by hand, earlier: undoing Ask's put back marks it taken back by them again, at the same time.
+  writer_word_set_standing: {
+    before: async (s) => {
+      const word = s.db.insert(S.writer_words).values({ writer_word_id: "w-1", rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, actor_id: "wren.okafor", words: "TSI reports every month.", via: "ask" }).returning().get();
+      await run(s.db, "writer_word_set_standing", { person_id: "p-wren", actor_id: "wren.okafor", role: "writer", via: "button", correlation_id: "b-1" }, { rfp_id: s.rfp_id, word_id: word.writer_word_id, taken_back: true });
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, word_id: "writer_word_w-1", taken_back: false }),
+  },
   plan_set_task_status: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.planned.task_id, status: "complete" }) },
   plan_add_task: { input: (s) => ({ rfp_id: s.rfp_id, title: "Send the questions", due: "2026-10-20" }) },
   // A due date before the start brings the start back with it, so both come back.
@@ -236,11 +251,25 @@ const CASES: Record<
     input: (s) => ({ rfp_id: s.rfp_id, passage_id: "p-cover" }),
   },
   requirement_edit: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, text: "Name three client references.", label: "4.2", mandatory_level: "scored", kind: "question", heading_level: null }) },
+  answer_field_off: {
+    before: async (s) => {
+      s.db.update(S.requirements).set({ answer_slot: { sheet: "References", cell: "B4", label: "REFERENCE #1", fields: [{ cell: "C4", label: "REFERENCE #2" }, { cell: "D4", label: "REFERENCE #3" }] } }).where(eq(S.requirements.requirement_id, s.references.requirement_id)).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, cell: "D4" }),
+  },
+  // D-563: a field set on a pressed card saves the answer's next version, which Undo withdraws; the answer before is the answer again.
+  answer_field_set: {
+    before: async (s) => {
+      s.db.update(S.requirements).set({ answer_slot: { sheet: "Pricing", cell: "B4", label: "COMMENT", fields: [{ cell: "C4", label: "Fee Structure & Rate" }] } }).where(eq(S.requirements.requirement_id, s.collections.requirement_id)).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, version: 1, cell: "C4", value: "18% of what we collect" }),
+  },
   requirement_set_kinds: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.pricing.requirement_id], kind: "heading", heading_level: 2 }) },
   requirement_set_kinds_each: {
     input: (s) => ({ rfp_id: s.rfp_id, marks: [{ kind: "boilerplate", requirement_ids: [s.pricing.requirement_id] }, { kind: "instruction", requirement_ids: [s.phones.requirement_id] }] }),
     changes: 2,
   },
+  requirement_set_categories: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], category: "insurance" }), changes: 2 },
   requirement_set_levels: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], mandatory_level: "requested" }), changes: 2 },
   requirement_remove: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.phones.requirement_id }) },
   // D-352: Neil removed it by hand, earlier: undoing Ask's put back removes it again, under Neil's removal.
@@ -302,10 +331,22 @@ const CASES: Record<
   owner_assign_scope: { input: (s) => ({ rfp_id: s.rfp_id, group: "unassigned", owner_id: "p-neil", reason: "Neil has the security section." }), changes: 4 },
   // Draft › Proposal and the registry. The details come back to the defaults; Joana's fact to her, yearly, its last change and all.
   proposal_save_choices: { input: (s) => ({ rfp_id: s.rfp_id, answers: "approved", fields: { buyer_name: "Dana Ruiz", salutation: "Ms. Ruiz" } }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/proposal`] },
+  set_document_format: { input: (s) => ({ rfp_id: s.rfp_id, font: "Arial", size_pt: 12 }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/proposal`] },
   fact_set_owner: {
     input: () => ({ fact_id: "app-uptime", owner_id: "p-walt", backup_id: "p-neil", review_every_days: 90 }),
     pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
   },
+  // D-554: the writer who keeps the fact up to date comes off again.
+  fact_set_writer: {
+    input: () => ({ fact_id: "app-uptime", writer_id: "p-neil" }),
+    pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
+  },
+  // D-637: fact sections. A new one goes again; a renamed, moved or removed one comes back as it was, with its facts; moved facts go back.
+  fact_section_add: { input: () => ({ name: "Headcount" }), pages: () => ["/content/facts"] },
+  fact_section_rename: { before: factSections, input: () => ({ section: "Headcount", name: "People" }), pages: () => ["/content/facts"] },
+  fact_section_reorder: { before: factSections, input: () => ({ section: "Locations", position: 1 }), pages: () => ["/content/facts"] },
+  fact_section_remove: { before: factSections, input: () => ({ section: "Headcount" }), pages: () => ["/content/facts"] },
+  fact_section_place: { before: factSections, input: () => ({ fact_ids: ["app-uptime"], section: "Locations" }), pages: () => ["/content/facts"] },
   // D-211: comments, as the person. A new one comes off; Neil's thread gets Ask's reply, resolve or reopen; Joana's own words change or go, and come back.
   comment_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, response_item_id: null, quote: null, body: "Neil, is 1970 right?", for_person_id: "p-neil" }) },
   comment_reply: { before: commentBy(NEIL), input: (s) => ({ rfp_id: s.rfp_id, thread_id: newestComment(s), body: "It is: the charter says so." }) },
@@ -346,12 +387,14 @@ const CASES: Record<
   fact_propose: {
     before: async (s) => {
       s.db.insert(S.requirement_gates).values({ gate_id: "g-soc2", rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: "certification", system_classification: "unresolved", system_rationale: "No registry fact covers SOC 2.", confidence: 0.6 }).run();
+      // D-578: held evidence is read from the row's category.
+      s.db.update(S.requirements).set({ category: "certification" }).where(eq(S.requirements.requirement_id, s.references.requirement_id)).run();
     },
     input: (s) => ({ rfp_id: s.rfp_id, gate_id: "g-soc2", statement: "TSI holds a current SOC 2 Type II report.", holder: "tsi", said_by: "Barb, on a call Oct 9" }),
     pages: (s) => [`/rfps/${s.rfp_id}/requirements`, "/content/facts"],
   },
-  // D-209: a gate Ask made comes off; one a person made and Ask took off comes back; a category goes back.
-  gate_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: "insurance" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
+  // D-209: a gate Ask made comes off; one a person made and Ask took off comes back.
+  gate_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   gate_remove: {
     before: async (s) => {
       await run(s.db, "gate_add", NEIL, { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: null });
@@ -359,11 +402,10 @@ const CASES: Record<
     input: (s) => ({ rfp_id: s.rfp_id, gate_id: s.db.select().from(S.requirement_gates).all()[0].gate_id }),
     pages: (s) => [`/rfps/${s.rfp_id}/requirements`],
   },
-  gate_set_category: {
-    before: async (s) => {
-      s.db.insert(S.requirement_gates).values({ gate_id: "g-soc2", rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: "certification", system_classification: "unresolved", system_rationale: "No registry fact covers SOC 2.", confidence: 0.6 }).run();
-    },
-    input: (s) => ({ rfp_id: s.rfp_id, gate_id: "g-soc2", gate_category: "security" }),
+  // D-584: a group Ask chose for gates goes back to what each had.
+  gate_set_group: {
+    before: (s, asAsk) => CASES.gate_remove!.before!(s, asAsk),
+    input: (s) => ({ rfp_id: s.rfp_id, gate_ids: [s.db.select().from(S.requirement_gates).all()[0].gate_id], department_id: s.db.select().from(S.departments).all().find((d) => d.key === "finance")!.department_id }),
     pages: (s) => [`/rfps/${s.rfp_id}/requirements`],
   },
   // D-243: a place Ask set goes back to none; a confirm takes back each place it stored.
@@ -383,6 +425,15 @@ const CASES: Record<
     },
     input: (s) => ({ rfp_id: s.rfp_id, link_id: s.db.select().from(S.requirement_links).get()!.link_id }),
     pages: (s) => [`/rfps/${s.rfp_id}/drafting/matrix`],
+  },
+  // D-567: rows taken off an answer are covered by it again.
+  answer_uncover: {
+    before: async (s) => {
+      expect(coverRows(s.db, atButton(), { rfp_id: s.rfp_id, answer_id: s.collections.requirement_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id] }).ok).toBe(true);
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, answer_id: s.collections.requirement_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id] }),
+    changes: 2,
+    pages: (s) => [`/rfps/${s.rfp_id}`, `/rfps/${s.rfp_id}/requirements`, `/rfps/${s.rfp_id}/drafting/matrix`],
   },
   // D-248: a read of the instructions takes its suggestions back with it.
   destinations_read: {
@@ -415,10 +466,20 @@ const CASES: Record<
   buyer_suggestion_drop: { before: async (s) => suggested(s), input: (s) => ({ rfp_id: s.rfp_id, key: "s1" }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
   addendum_answer_drop: { before: async (s) => addendumRead(s), input: (s) => ({ rfp_id: s.rfp_id, key: "a1" }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
   // The RFP header and the expert directory.
-  rfp_assign_owner: { input: (s) => ({ rfp_id: s.rfp_id, owner_id: "p-neil", lead_id: null, writer_id: "p-walt" }), pages: () => ["/rfps"] },
+  rfp_assign_owner: { input: (s) => ({ rfp_id: s.rfp_id, owner_id: "p-walt", lead_id: null, writer_id: "p-neil" }), pages: () => ["/rfps"] },
   rfp_save_details: { input: (s) => ({ rfp_id: s.rfp_id, rfp_name: "WR Berkley RFP 2027", client_short_name: "WRB", submission_deadline: "2026-11-02T17:00" }), role: "super_admin", pages: () => ["/rfps"] },
   person_set_away: { input: () => ({ person_id: "p-walt", until: "2099-01-15" }), pages: () => ["/people"] },
   directory_name_person: { input: () => ({ domain: "claims", subject: "Medical billing", line_of_business: null, role: "backup", person_id: "p-walt" }), pages: () => ["/people"] },
+  // D-566 PR B: a sent bid leaves Sent bids to add; Undo lists it again.
+  library_sent_bid_skip: {
+    before: async (s) => {
+      s.db.update(S.rfp_opportunities).set({ submission_state: "confirmed" }).where(eq(S.rfp_opportunities.rfp_id, s.rfp_id)).run();
+      s.db.delete(S.zoho_rfp_records).where(eq(S.zoho_rfp_records.rfp_id, s.rfp_id)).run();
+      s.db.insert(S.zoho_rfp_records).values({ zoho_record_id: "z-sent", rfp_id: s.rfp_id, submission_date: "2026-10-15" }).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, skip: true, note: "Lost; nothing to reuse." }),
+    pages: () => ["/content/inbox"],
+  },
   // Files and checks. Neil handled the pricing form by hand, earlier: undoing Ask's reopen puts his handling back, note and all.
   package_missing_handle: { before: async (s) => packageFiles(s), input: (s) => ({ rfp_id: s.rfp_id, item: "No pricing form came with the RFP.", note: "Asked the buyer." }), pages: PACKAGE_PAGE },
   package_missing_reopen: {
@@ -453,11 +514,12 @@ const CASES: Record<
   area_rename: { input: () => ({ domain: "claims", subject: "Medical billing", line_of_business: null, to: "Billing and claims" }), role: "super_admin", pages: () => ["/people"] },
   // The Library: an entry's own acts, the bulk ones over two entries, and the expert map's owners.
   library_entry_set_owner: library({ content_item_id: "ci-policy", owner_id: "p-neil", reason: null }),
+  library_entry_set_writer: library({ content_item_id: "ci-policy", writer_id: "p-neil" }),
   library_entry_set_tags: library({ content_item_id: "ci-policy", field: "topic", values: ["information_security", "finance"] }),
   library_entry_set_type: library({ content_item_id: "ci-policy", content_type: "policy_or_control" }),
   // Both suggestions, and a date with a cadence, are two changes each: Undo names the topic and the line of business, the date and the cadence.
   library_entry_accept_suggestions: library({ content_item_id: "ci-policy" }, { changes: 2 }),
-  library_entry_set_recheck: library({ content_item_id: "ci-policy", date: "2027-01-15", cadence: "quarterly" }, { changes: 2 }),
+  library_entry_set_recheck: library({ content_item_id: "ci-policy", date: "2027-01-15", cadence: "quarterly" }),
   library_entry_set_restricted: library({ content_item_id: "ci-policy", restricted: true, reasons: [RESTRICTED_REASONS[0]] }),
   library_bulk_set_owner: library({ content_item_ids: ["ci-policy", "ci-access"], owner_id: "p-neil", reason: "Neil has security." }, { changes: 2 }),
   library_bulk_set_tags: library({ content_item_ids: ["ci-policy", "ci-access"], field: "lob", add: ["ARM"], remove: null, reason: null }, { changes: 2 }),
@@ -474,8 +536,17 @@ const CASES: Record<
   fact_set_details: { input: () => ({ fact_id: "app-uptime", label: "Platform uptime", unit: "percent" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   // D-536: a writer's new value and check come back, the check the change replaced with them.
   fact_change_value: { input: () => ({ fact_id: "app-uptime", value_text: "99.5%", where: "Q3 ops report" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
+  // D-580: the fact comes back whole: who keeps it, its values, its open requests, and the answers that state it linked again.
+  fact_delete: { input: () => ({ fact_id: "app-uptime" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   fact_confirm: { input: () => ({ fact_id: "app-uptime", on: null }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   rfp_set_next_step: { input: (s) => ({ rfp_id: s.rfp_id, text: "Waiting on the buyer's addendum", due: "2026-10-30" }), pages: () => ["/rfps"] },
+  // D-568: a hand close, and a reopen of one Neil made by hand earlier.
+  rfp_close: { input: (s) => ({ rfp_id: s.rfp_id, reason: "withdrawn", note: "Out of scope." }), pages: () => ["/rfps", "/today"] },
+  rfp_reopen: {
+    before: async (s) => run(s.db, "rfp_close", { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "button", correlation_id: "b-1" }, { rfp_id: s.rfp_id, reason: "cancelled", note: "" }),
+    input: (s) => ({ rfp_id: s.rfp_id }),
+    pages: () => ["/rfps", "/today"],
+  },
 };
 
 /** A certificate of insurance from the document library, dated by its file name. */
@@ -489,7 +560,7 @@ async function certificate(s: Setup) {
       content_hash: contentHash("Certificate of insurance", "Certificate of liability insurance."),
       trust_status: "imported_unreviewed",
       origin: "document_library",
-      next_review_due_at: "2026-12-31",
+      next_review_due_at: "2026-12-31T12:00:00.000Z",
       line_of_business_tags: ["OTHER"],
       metadata: { file: "COI_TSI_2026.pdf", valid_through: "2026-12-31", entity: "TSI", review_due_basis: "valid-through date in the file name" },
     })
@@ -610,6 +681,9 @@ const OWN_FILE: Record<string, string> = {
   answer_reuse_last_time: "draft-undo.test.ts",
   // Version history is append-only, so Undo puts a Save's earlier words back as the next version.
   library_entry_edit: "../library/library-undo.test.ts",
+  // D-566: an added entry is erased and a rejected answer offered again, so the record keeps both events.
+  library_inbox_decide: "../library/inbox-decide.test.ts",
+  library_inbox_decide_many: "../library/inbox-decide.test.ts",
   // A table is kept from a table Signet drew in the person's own turn, on the eval fixture's pages.
   insights_keep_table: "../insights/kept-undo.test.ts",
   insights_remove_table: "../insights/kept-undo.test.ts",
@@ -624,6 +698,9 @@ const OWN_FILE: Record<string, string> = {
   answer_figure_insert: "../exhibits/figure-acts.test.ts",
   answer_figure_remove: "../exhibits/figure-acts.test.ts",
   answer_figure_move: "../exhibits/figure-acts.test.ts",
+  // D-572: a receipt taken back is kept and marked, and the Library entries it added are archived, not deleted.
+  submission_record_receipt: "../export/receipt-undo.test.ts",
+  submission_receipt_take_back: "../export/receipt-undo.test.ts",
 };
 
 describe("verified reverse: every reverse puts back exactly what its act changed", () => {
@@ -692,6 +769,22 @@ describe("Undo this turn on Requirements", () => {
       ok: true,
       reversed: ["Attached “COI - TSI - exp 2027-03-31” to “Certificate of Insurance”", "Took 4.3 off the list, joined into 4.2", "Joined 4.3 into 4.2", "Added 4.4"],
     });
+  });
+
+  it("takes back a heading join whole: both headings, the rows tied to the lower one and its expert request (D-564)", async () => {
+    const s = setup();
+    const heading = (ordinal: number, text: string, level: number) =>
+      s.db.insert(S.requirements).values({ rfp_id: s.rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "general", kind: "heading", heading_level: level, mandatory_level: "informational", source_reference_ids: [] }).returning().get();
+    const top = heading(-2, "2.2.1", 2);
+    const title = heading(-1, "Scope of Work", 3);
+    s.db.update(S.requirements).set({ parent_requirement_id: title.requirement_id }).where(eq(S.requirements.requirement_id, s.references.requirement_id)).run();
+    s.db.insert(S.expert_documents).values({ rfp_id: s.rfp_id, person_id: "p-walt", heading_requirement_id: title.requirement_id, title: "Scope of Work", mode: "items", created_by: "joana.neal" }).run();
+    const before = rows(s.db);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "requirement_join", asAsk, { rfp_id: s.rfp_id, requirement_ids: [top.requirement_id, title.requirement_id] });
+    expect(s.db.select().from(S.requirements).where(eq(S.requirements.requirement_id, s.references.requirement_id)).get()!.parent_requirement_id).not.toBe(title.requirement_id);
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true });
+    expect(diff(before, rows(s.db))).toEqual([]);
   });
 
   it("leaves a requirement someone has corrected since, as they left it", async () => {
@@ -983,12 +1076,18 @@ describe("undoTurn", () => {
 
     const fixed = s.db.insert(S.proposed_changes).values({ source: "chat", target_type: "action", target_id: "plan_draw", action: "plan_draw", action_input: {}, preview: { says: "Draw the plan again", shows: null }, versions_read: {}, created_by: JOANA.actor_id, batch_id: turn_id, rfp_id: s.rfp_id, base_version: 0, base_text: "", current_version: 0, proposed_text: "Draw the plan again", decision: "accepted", decided_by: JOANA.actor_id, seal: "x" }).returning().get();
 
+    // D-451: a pressed mark stays too, and says how it can be changed rather than that it cannot be undone.
+    s.db.insert(S.proposed_changes).values({ source: "chat", target_type: "action", target_id: "sheet_mark", action: "sheet_mark", action_input: {}, preview: { says: "Mark the row", shows: null }, versions_read: {}, created_by: JOANA.actor_id, batch_id: turn_id, rfp_id: s.rfp_id, base_version: 0, base_text: "", current_version: 0, proposed_text: "Mark the row", decision: "accepted", decided_by: JOANA.actor_id, seal: "x" }).run();
+
     const undone = undoTurn(s.db, atButton(), turn_id);
     expect(undone).toMatchObject({
       ok: true,
       reversed: ["Renamed the milestone “Red team review” to “Pink team review”", "Assigned “Draft security answers”"],
-      kept: [{ what: "Draw the plan again", why: "You pressed its card, and it cannot be undone." }],
-      message: "Undid 2 changes. 1 change stays.",
+      kept: [
+        { what: "Draw the plan again", why: "You pressed its card, and it cannot be undone." },
+        { what: "Mark the row", why: "You pressed its card. You can change this mark on the row." },
+      ],
+      message: "Undid 2 changes. 2 changes stay.",
     });
     expect(fixed.decision).toBe("accepted");
     expect(s.db.select().from(S.project_milestones).get()!.title).toBe("Red team review");
@@ -1207,7 +1306,7 @@ describe("Undo this turn on Draft › Proposal and the registry", () => {
     const admin: Principal = { ...asAsk, role: "super_admin" };
     await run(s.db, "fact_set_owner", admin, { fact_id: "app-uptime", owner_id: "p-walt", backup_id: null, review_every_days: null });
     expect(steward(s.db)).toMatchObject({ owner_id: "p-walt", backup_id: null, review_every_days: 365 });
-    expect(undoTurn(s.db, atButton("super_admin"), turn_id)).toMatchObject({ ok: true, reversed: ["Set the owner of “Uptime”"] });
+    expect(undoTurn(s.db, atButton("super_admin"), turn_id)).toMatchObject({ ok: true, reversed: ["Set the expert on “Uptime”"] });
     expect(steward(s.db)).toBeUndefined();
 
     const again = turnOf(s.db, s.rfp_id);
@@ -1216,7 +1315,7 @@ describe("Undo this turn on Draft › Proposal and the registry", () => {
     expect(undoTurn(s.db, atButton("super_admin"), again.turn_id)).toMatchObject({
       ok: false,
       code: "moved_on",
-      kept: [{ what: "Set the owner of “Uptime”", why: "Who keeps “Uptime” has changed since, so it stays as it is now." }],
+      kept: [{ what: "Set the expert on “Uptime”", why: "Who keeps “Uptime” has changed since, so it stays as it is now." }],
     });
     expect(steward(s.db)).toMatchObject({ owner_id: "p-walt", backup_id: null, review_every_days: 90 });
   });

@@ -25,6 +25,7 @@ import type { Db } from "@/lib/domain/db";
 import { ROOT_ON_LIVE_DB, rootOnLiveDb } from "@/lib/domain/db";
 import * as schema from "@/lib/domain/schema";
 import { evalCase } from "@/lib/measures/eval-case";
+import { registerEmailKey } from "@/lib/people/email-sql";
 
 const flag = (name: string) => process.argv.flatMap((a, i) => (a === `--${name}` && process.argv[i + 1] ? [process.argv[i + 1]] : []))[0] ?? null;
 const rfp = flag("rfp");
@@ -40,7 +41,7 @@ if (rootOnLiveDb(file, process.getuid?.())) {
   process.exit(1);
 }
 const sqlite = new Database(file, { readonly: true, fileMustExist: true });
-const db = drizzle(sqlite, { schema }) as unknown as Db;
+const db = drizzle(registerEmailKey(sqlite), { schema }) as unknown as Db;
 const c = evalCase(db, rfp, new Date().toISOString().slice(0, 10));
 sqlite.close();
 if (!c) {

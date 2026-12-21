@@ -1,6 +1,9 @@
 "use server";
 
 import { serverAction } from "@/lib/actions/server";
+import { getDb } from "@/lib/domain/db";
+import { movePreview } from "@/lib/extract/requirement-previews";
+import { writer } from "@/lib/shell/me";
 
 /**
  * Requirements' buttons, and Today's gate form. Each act is defined once in
@@ -45,8 +48,10 @@ const detailFields = (formData: FormData) => ({
 /** The only UI path to a final disposition. A person and a rationale, every time. */
 export const recordGateDisposition = serverAction("gate_record", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_id: field(formData, "gate_id"), final_disposition: field(formData, "final_disposition"), notes: field(formData, "notes") }));
 
-/** The system's pass suggestion for several gates at once, with one rationale the person wrote for all of them. */
-export const recordSuggestedPasses = serverAction("gate_record_passes", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_ids: formData.getAll("gate_id").map(String), notes: field(formData, "notes") }));
+/** Upload-to-draft P2b-2: the gates Signet suggested as met, in one press; the checked ones, or every one when none is named. */
+export const recordSuggestedGatesAction = serverAction("gate_record_suggested", (rfp_id: string, gate_ids?: string[], notes?: string) => ({ rfp_id, ...(gate_ids ? { gate_ids } : {}), ...(notes?.trim() ? { notes } : {}) }));
+/** That press's Undo, gate by gate. */
+export const unrecordSuggestedGatesAction = serverAction("gate_record_suggested_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 
 /** D-021: attach the library's current file for a required artifact. Refuses expired or replaced files. */
 export const attachArtifactFile = serverAction("artifact_attach_file", (rfp_id: string, formData: FormData) => ({ rfp_id, required_artifact_id: field(formData, "required_artifact_id"), content_item_id: field(formData, "content_item_id") }));
@@ -66,7 +71,11 @@ export const addRequirementAction = serverAction("requirement_add", (rfp_id: str
 export const editRequirementAction = serverAction("requirement_edit", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), ...requirementFields(formData), ...detailFields(formData) }));
 
 /** D-209: a question or an instruction made a gate by hand. */
-export const markGateAction = serverAction("gate_add", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), gate_category: field(formData, "gate_category") || null }));
+export const markGateAction = serverAction("gate_add", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), department_id: field(formData, "department_id") || null }));
+
+/** D-584: the group that answers the picked gates; an empty department puts Signet's suggestion back. */
+export const setGateGroupAction = serverAction("gate_set_group", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_ids: field(formData, "gate_ids").split(",").filter(Boolean), department_id: field(formData, "department_id") || null }));
+export const undoGateGroupAction = serverAction("gate_set_group_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 
 /** D-235, D-302: open gates to the person picked, on their one link. The ids come comma-separated in `requirement_ids`. */
 export const askGateExpertsAction = serverAction("gate_ask_experts", (rfp_id: string, formData: FormData) => ({
@@ -91,15 +100,14 @@ export const separateGatesAction = serverAction("gate_make_one_choice_undo", (rf
 
 export const unmarkGateAction = serverAction("gate_remove", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_id: field(formData, "gate_id") }));
 
-/** D-209: a gate's category. */
-export const gateCategoryAction = serverAction("gate_set_category", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_id: field(formData, "gate_id"), gate_category: field(formData, "gate_category") }));
-
 /** Several requirements' kind at once: the ids come comma-separated in `requirement_ids`. */
-export const changeKindsAction = serverAction("requirement_set_kinds", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), kind: field(formData, "kind"), heading_level: level(formData) }));
+export const changeKindsAction = serverAction("requirement_set_kinds", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), kind: field(formData, "kind"), heading_level: level(formData), level_chosen: formData.get("level_chosen") === "1" }));
 
+export const setCategoriesAction = serverAction("requirement_set_categories", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), category: field(formData, "category") }));
 export const setLevelsAction = serverAction("requirement_set_levels", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), mandatory_level: field(formData, "mandatory_level") }));
 
-export const rereadAction = serverAction("rfp_read_again", (rfp_id: string) => ({ rfp_id }));
+/** D-545: `anyway` reads now, past scanned pages still being read. */
+export const rereadAction = serverAction("rfp_read_again", (rfp_id: string, anyway?: boolean) => ({ rfp_id, ...(anyway ? { anyway: true } : {}) }));
 
 /** D-205: one owner for the rows picked, or the open row; an empty `owner_id` clears it. The ids come comma-separated in `requirement_ids`. */
 export const assignRowOwnersAction = serverAction("owner_assign_rows", (rfp_id: string, formData: FormData) => ({
@@ -162,8 +170,25 @@ export const changeKindsEachAction = serverAction("requirement_set_kinds_each", 
 /** D-262: the split taken back from its toast. */
 export const unsplitRowAction = serverAction("requirement_split_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 
-/** D-313: the picked rows moved under a heading, with the page's Undo. */
-export const moveRowsAction = serverAction("requirement_move", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), under: field(formData, "under") }));
+/** D-313, D-582: what the Move dialog sends: the picked rows, the heading, under it or after its section, and whether a heading brings its rows. */
+const moveFields = (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean),
+  under: field(formData, "under"),
+  place: field(formData, "place") === "after" ? ("after" as const) : ("under" as const),
+  with_rows: field(formData, "with_rows") !== "false",
+});
+
+/** D-313: the picked rows moved under a heading, with the page's Undo. D-582: or after a section. */
+export const moveRowsAction = serverAction("requirement_move", moveFields);
+
+/** D-582. The Move dialog's line before the press: the rows that move, where they land and their new levels. Reads only. */
+export async function movePreviewAction(rfp_id: string, formData: FormData): Promise<{ ok: boolean; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return { ok: false, message: gate.message };
+  const p = movePreview(getDb(), moveFields(rfp_id, formData));
+  return "says" in p ? { ok: true, message: p.says } : { ok: false, message: p.message };
+}
 
 export const unmoveRowsAction = serverAction("requirement_move_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 
@@ -179,7 +204,7 @@ export const removeArtifactAction = serverAction("artifact_remove", (rfp_id: str
 /** D-069: reads the library against every question, in the background. Jev only; nothing is drafted. */
 export const readLibraryCoverage = serverAction("requirement_read_coverage", (rfp_id: string) => ({ rfp_id }));
 
-/** D-194 3e: a fact someone heard, proposed on a gate, for a super admin to confirm on Facts. */
+/** D-194 3e: a fact someone heard, proposed on a gate, for a writer to confirm on Facts. */
 export const proposeFactAction = serverAction("fact_propose", (rfp_id: string, formData: FormData) => ({
   rfp_id,
   gate_id: field(formData, "gate_id"),

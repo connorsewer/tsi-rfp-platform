@@ -4,6 +4,10 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { editResponse } from "@/lib/review/states";
 import { addedBlockedClaims, decideProposed, GUESS_MOVED_ON, pendingTargets, propose, redoFrom, SEEN_UNKNOWN, type Proposal } from "./proposed";
+import { DEFAULT_CERTIFICATIONS } from "@/lib/governance/certifications";
+
+/** The shipped Facts set: HITRUST not held, ISO 27001 aligned. */
+const D = DEFAULT_CERTIFICATIONS;
 
 const SRC = "9281c018-9216-40bc-92c6-03d41211f61d";
 
@@ -124,28 +128,25 @@ describe("decideProposed", () => {
     expect(decideProposed(db, { change_id: sent.proposed_change_id, decision: "accepted", actor_id: "neil.ortiz" })).toMatchObject({ ok: true, version: 2 });
   });
 
-  it("never keeps a blocked claim (D-086): accepting refuses with the claim named, an edit without it saves, and a claim the answer already held passes", () => {
-    const { db, rfp_id, proposal, latest, changeIn } = seed();
+  it("takes a blocked claim a person accepts and records it as theirs (D-632); a claim the answer already held records nothing", () => {
+    const { db, rfp_id, proposal, changeIn } = seed();
     const adds = changeIn(propose(db, { rfp_id, source: "notes", actor_id: "nikki.parker", proposals: [proposal({ proposed_text: "We use RBAC and are HITRUST certified." })] }));
-    const r = decideProposed(db, { change_id: adds.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 1 });
-    expect(r).toMatchObject({ ok: false, code: "blocked_claim" });
-    expect((r as { message: string }).message).toContain("“HITRUST certified”");
-    expect(db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, adds.proposed_change_id)).get()!.decision).toBe("pending");
-    expect(latest().version).toBe(1);
-    // The person edits the claim out, then accepts.
-    expect(decideProposed(db, { change_id: adds.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 1, edited_text: "We use RBAC and are HITRUST aligned." })).toMatchObject({ ok: true, version: 2 });
+    expect(decideProposed(db, { change_id: adds.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 1 })).toMatchObject({ ok: true, version: 2 });
+    const accepted = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "proposed_change.accepted")).all();
+    expect(accepted.at(-1)?.metadata).toMatchObject({ vouched: ["HITRUST certified"] });
     // A claim already in the words the change read against is the approve gate's, not the change's.
     const held = changeIn(propose(db, { rfp_id, source: "notes", actor_id: "nikki.parker", proposals: [proposal({ base_version: 2, current_version: 2, base_text: "We are ISO 27001 certified.", proposed_text: "We are ISO 27001 certified, audited yearly." })] }));
     expect(decideProposed(db, { change_id: held.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 3 });
+    expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "proposed_change.accepted")).all().at(-1)?.metadata).not.toHaveProperty("vouched");
     // Rejecting never asks.
     const more = changeIn(propose(db, { rfp_id, source: "notes", actor_id: "nikki.parker", proposals: [proposal({ base_version: 3, current_version: 3, proposed_text: "HITRUST CSF certified." })] }));
     expect(decideProposed(db, { change_id: more.proposed_change_id, decision: "rejected", actor_id: "nikki.parker" })).toMatchObject({ ok: true });
   });
 
   it("names each added blocked claim once, as written", () => {
-    expect(addedBlockedClaims("We use RBAC.", "We are HITRUST certified. We are HITRUST certified and ISO 27001 certified.")).toEqual(["HITRUST certified", "ISO 27001 certified"]);
-    expect(addedBlockedClaims("We are HITRUST certified.", "We are HITRUST certified and more.")).toEqual([]);
-    expect(addedBlockedClaims("", "ISO 27001 aligned")).toEqual([]);
+    expect(addedBlockedClaims("We use RBAC.", "We are HITRUST certified. We are HITRUST certified and ISO 27001 certified.", D)).toEqual(["HITRUST certified", "ISO 27001 certified"]);
+    expect(addedBlockedClaims("We are HITRUST certified.", "We are HITRUST certified and more.", D)).toEqual([]);
+    expect(addedBlockedClaims("", "ISO 27001 aligned", D)).toEqual([]);
   });
 });
 

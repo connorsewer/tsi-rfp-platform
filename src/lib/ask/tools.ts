@@ -13,7 +13,8 @@ import { searchContent } from "@/lib/retrieve/search";
 import { searchPalette } from "@/lib/shell/palette";
 import type { PaletteEntry } from "@/lib/shell/palette-entries";
 import { hiddenRfp } from "@/lib/shell/missing";
-import { matchHelp } from "@/lib/tour/help";
+import { helpTopics, matchHelp } from "@/lib/tour/help";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { atLeast, pressLine, whoWords } from "@/lib/tour/how";
 import { whatsNewFor } from "@/lib/tour/whats-new";
 import { KEEP_UNREAD } from "@/lib/ingest/file-roles";
@@ -164,7 +165,7 @@ export function askTools(ctx: ToolContext): ToolSet {
         .string()
         .max(120)
         .optional()
-        .describe("When no row fits: the title of the card to light on that page, word for word as its heading shows it (a card is a box with a heading, such as \"Set the support tier\" or \"Milestones\"), from the app's help or the page."),
+        .describe("When no row fits: the title of the card to light on that page, word for word as its heading shows it (a card is a box with a heading, such as \"Milestones\" or \"Kick-off questions\"), from the app's help or the page."),
     }),
     execute: async ({ path, row, card }) => {
       // The panel's own rule for a link: a path on this site, never `//` or `/\` to another.
@@ -193,7 +194,7 @@ export function askTools(ctx: ToolContext): ToolSet {
       "Where something is in this app and how it is done, from the app's own help: each answer, the page each way starts on and the buttons, menus, tabs and fields pressed there in order, by the names they show, and who can do it. Call it before you say where any button, menu, tab, field or shortcut is. Pass a few words for what the person wants to do. When the person asks what is new or what changed in the app, put \"what is new\" in words: that returns what_is_new, every dated change since Oct 19, newest first, for the person's role.",
     inputSchema: z.object({ words: z.string().min(2).max(200).describe("What the person wants to do or find, in a few words: \"assign a writer\", \"key dates\".") }),
     execute: async ({ words }) => {
-      const found = matchHelp(words, 3, true);
+      const found = matchHelp(words, 3, true, helpTopics(teamFeaturesOn()));
       // D-345: a question about what changed gets What is new, the same lines the Help page shows.
       const news = ASKS_NEW.test(words) && !HOW_TO.test(words) ? { what_is_new: whatsNewFor(ctx.principal.role).map((l) => ({ date: l.date, place: l.place, change: l.text })) } : {};
       if (!found.length) return { ok: true as const, found: [], ...news, note: news.what_is_new ? "Answer from what_is_new; the dates are the days each change went live. Help › What is new lists them all." : "The app's help does not cover that. Say you do not know where it is, and name only pages from the manual." };
@@ -354,7 +355,7 @@ export function askTools(ctx: ToolContext): ToolSet {
       // Only an RFP whose page this person can read: the page's own rules say what Ask may hand them.
       const page = await readView(ctx.db, ctx.principal, `/rfps/${rfp_id}`, views, memo);
       if (isActionRefusal(page)) return failed("There is no RFP with that id.", "Find the RFP with app_search and use its id.");
-      const made = wordCopy(ctx.db, rfp_id, kind, ctx.principal.role);
+      const made = wordCopy(ctx.db, rfp_id, kind);
       if (!made.ok) return failed(made.error, "Tell the person why, and offer another copy if one fits.");
       return { ok: true as const, word_copy: made.copy };
     },

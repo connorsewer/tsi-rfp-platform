@@ -83,3 +83,21 @@ export function boldTitlesToHeadings(text: string): { text: string; made: number
   });
   return { text: out.join("\n").replace(/\n{3,}/g, "\n\n").replace(/^\n+|\s+$/g, ""), made: found.length };
 }
+
+/** D-514. Below this many characters of words, an answer reads as one paragraph: no headings. */
+export const SHORT_ANSWER_CHARS = 600;
+
+/**
+ * D-514 (Nikki's grades): a short answer never carries headings. The net under the drafting rule,
+ * for the model's own words only: when the words outside heading lines run under
+ * SHORT_ANSWER_CHARS, each heading line goes and its paragraphs stay.
+ */
+export function withoutShortHeadings(text: string): { text: string; dropped: number } {
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  const isHeading = (l: string) => /^#{1,3} \S/.test(l.trim());
+  const headings = lines.filter(isHeading).length;
+  if (!headings) return { text, dropped: 0 };
+  const words = lines.filter((l) => !isHeading(l)).join(" ").replace(/\[[^\]]*\]/g, "").replace(/\s+/g, " ").trim();
+  if (words.length >= SHORT_ANSWER_CHARS) return { text, dropped: 0 };
+  return { text: lines.filter((l) => !isHeading(l)).join("\n").replace(/\n{3,}/g, "\n\n").replace(/^\n+|\s+$/g, ""), dropped: headings };
+}

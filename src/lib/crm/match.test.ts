@@ -4,12 +4,12 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { package_items, people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { ZohoRow } from "@/lib/rfp/zoho-import";
 import { openActs } from "@/lib/today/acts";
-import { TEAM_QUEUE } from "@/lib/shell/actor";
 import type { CrmAdapter } from "./adapter";
 import { decideMatch, looksLikeSameBid, openMatchSuggestions } from "./match";
 import { autoCrmSync, resetCrmSyncState, runCrmSync } from "./sync";
 import { applyCrmWriteBack, planCrmWriteBack } from "./write-back";
 import { recordEvent } from "@/lib/domain/events";
+import { teamViewer } from "@/lib/today/viewer";
 
 const HEADERS = ["Record Id", "RFP Name", "Client / Prospect Name", "Status", "Due Date", "RFP Analyst", "RFP Record Owner"];
 
@@ -88,7 +88,7 @@ describe("Same RFP? (D-148)", () => {
     await runCrmSync(db, crm.adapter, "connor");
     // Both look alike and both are held, but only the likelier one is asked about.
     expect(openMatchSuggestions(db)).toEqual([expect.objectContaining({ zoho_record_id: "700216" })]);
-    const act = openActs(db, TEAM_QUEUE, new Date("2026-09-30T12:00:00Z")).find((a) => a.kind === "crm_match")!;
+    const act = openActs(db, teamViewer(), new Date("2026-09-30T12:00:00Z")).find((a) => a.kind === "crm_match")!;
     expect(act).toMatchObject({ priority: "package_blocker" });
     expect(act.dueAt).not.toBeNull();
     expect(act.group).not.toBe("anytime");
@@ -120,7 +120,7 @@ describe("Same RFP? (D-148)", () => {
     expect(first.created).toBe(1);
     expect(rfpCount(db)).toBe(2);
     expect(openMatchSuggestions(db)).toEqual([expect.objectContaining({ zoho_record_id: "700216", rfp_id: mine.rfp_id, copy_rfp_id: null })]);
-    const act = openActs(db, TEAM_QUEUE).find((a) => a.kind === "crm_match");
+    const act = openActs(db, teamViewer()).find((a) => a.kind === "crm_match");
     expect(act).toMatchObject({ id: "crm_match:700216", rfpId: mine.rfp_id, formKind: "crm_match" });
 
     // The timer doesn't ask again.

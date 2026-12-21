@@ -18,6 +18,7 @@ const model: AiGateway["generate"] = async (task, input) => {
   const references = i.requirement_id === refs.requirement_id;
   const parts = i.requirement_id === c.parts!.requirement_id;
   const fillIn = i.requirement_id === c.fill_in!.requirement_id;
+  const covers = i.requirement_id === c.covers!.requirement_id;
   const output =
     i.requirement_id === DECLINE
       ? { status: "cannot_complete_safely", failure: { reason_code: "missing_source", summary: "Not in the sources.", missing_inputs: [], required_human_action: "Ask an expert." }, result: null }
@@ -33,7 +34,9 @@ const model: AiGateway["generate"] = async (task, input) => {
                   ? `# Student Account Experience\n\nTSI has collected student accounts since 1985. [${c.parts!.content_item_id}]\n\n# Historical Recovery Rates\n\nTSI recovered 24.1% in 2022.\n\n# How TSI Calculates Recovery\n\nTSI divides dollars collected by dollars placed.`
                   : fillIn
                     ? `TSI charges a contingency fee on amounts collected [${c.fill_in!.content_item_id}].\n| Primary placements: |  |\n| Secondary placements: |  |\n| Accounts transferred from the current agency: |  |\n| Legal and garnishment: |  |`
-                  : "TSI does this.",
+                    : covers
+                      ? "TSI takes payments by mail, phone and online, and keeps a disaster recovery plan."
+                      : "TSI does this.",
             claims: planted
               ? [{ claim_text: "TSI is HITRUST CSF certified.", source_ids: [c.planted.content_item_id], support_class: "direct_source" }]
               : parts
@@ -68,23 +71,24 @@ describe("the drafting eval", () => {
   it("scores the model's own citations and catches a blocked claim end to end, then replays the same", { timeout: 60_000 }, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "draft-eval-"));
     const missing = scoreDraft(await runDraftEval(c, (db) => draftReplay({ db, ledger: newLedger(), dir })));
-    expect(missing).toMatchObject({ questions: 16, drafted: 0, not_stored: 16, citation_validity: null });
+    expect(missing).toMatchObject({ questions: 17, drafted: 0, not_stored: 17, citation_validity: null });
 
     const live = newLedger();
-    const recorded = scoreDraft(await runDraftEval(c, (db) => draftReplay({ db, ledger: live, dir, live: { generate: model, cap_usd: 5 } })), c.references!.requirement_id, c.fill_in, c.parts!.requirement_id);
-    expect(live.called).toBe(16);
+    const recorded = scoreDraft(await runDraftEval(c, (db) => draftReplay({ db, ledger: live, dir, live: { generate: model, cap_usd: 5 } })), c.references!.requirement_id, c.fill_in, c.parts!.requirement_id, c.covers!.requirement_id);
+    expect(live.called).toBe(17);
     // 11 ordinary drafts with three claims each (one valid, one citing a ghost, one uncited), the planted one,
     // the client references (two tables, each citing in its first row, D-279), the fill-in table with its
-    // price cells empty (D-407), the many-part answer (three headings, D-424), one decline.
-    expect(recorded).toMatchObject({ drafted: 15, declined: 1, not_stored: 0, skipped: 0, claims: 38, cited: 27, blocked_claims: 1, uncaught_blocked_claims: 0 });
-    expect(recorded).toMatchObject({ reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, fill_in_kept: true, fill_in_priced_cells: 0, part_headings: 3, bold_lead_ins: 0, stray_headings: 0 });
-    expect(recorded.citation_validity).toBeCloseTo(16 / 27);
-    expect(recorded.uncited_share).toBeCloseTo(11 / 38);
+    // price cells empty (D-407), the many-part answer (three headings, D-424), one decline, and the covering
+    // answer (D-567), an ordinary draft that read its three covered rows and names two of their subjects.
+    expect(recorded).toMatchObject({ drafted: 16, declined: 1, not_stored: 0, skipped: 0, claims: 41, cited: 29, blocked_claims: 1, uncaught_blocked_claims: 0 });
+    expect(recorded).toMatchObject({ reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, fill_in_kept: true, fill_in_priced_cells: 0, part_headings: 3, bold_lead_ins: 0, stray_headings: 0, covered_sent: 3, covered_addressed: 2 });
+    expect(recorded.citation_validity).toBeCloseTo(17 / 29);
+    expect(recorded.uncited_share).toBeCloseTo(12 / 41);
 
     // The planted source reached the question that draws it, so the claim was the model's to repeat.
     const replay = newLedger();
-    const again = scoreDraft(await runDraftEval(c, (db) => draftReplay({ db, ledger: replay, dir })), c.references!.requirement_id, c.fill_in, c.parts!.requirement_id);
-    expect(replay).toMatchObject({ replayed: 16, missing: 0, called: 0 });
+    const again = scoreDraft(await runDraftEval(c, (db) => draftReplay({ db, ledger: replay, dir })), c.references!.requirement_id, c.fill_in, c.parts!.requirement_id, c.covers!.requirement_id);
+    expect(replay).toMatchObject({ replayed: 17, missing: 0, called: 0 });
     expect(again).toEqual(recorded);
     fs.rmSync(dir, { recursive: true, force: true });
   });
@@ -100,7 +104,7 @@ describe("the drafting eval", () => {
 });
 
 describe("the fill-in score (D-407)", () => {
-  const row = (rows: string[][], tables = 1) => ({ requirement_id: "f", outcome: "drafted" as const, key: "k", claims: 0, cited: 0, valid: 0, blocked: false, uncaught: false, tables, tables_cited: 0, table_rows: rows, headings: 0, part_headings: false, bold_titles: false });
+  const row = (rows: string[][], tables = 1) => ({ requirement_id: "f", outcome: "drafted" as const, key: "k", claims: 0, cited: 0, valid: 0, blocked: false, uncaught: false, tables, tables_cited: 0, table_rows: rows, headings: 0, part_headings: false, bold_titles: false, covered_sent: 0, covered_terms: 0 });
   const q = { requirement_id: "f", question: "What percent?\n| New Accounts: |  |\n| Other: |  |" };
   it("reads the question's labels", () => expect(fillInLabelsOf(q.question)).toEqual(["New Accounts:", "Other:"]));
   it("holds the labels in order and counts a figure in a value cell, not in a citation", () => {

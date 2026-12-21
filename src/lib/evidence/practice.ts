@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { ai_runs, package_items, response_items, rfp_exhibits, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
-import { EXPERT_REPLY_PREFIX, isExpertReplyId, smeIdOf } from "@/lib/retrieve/expert-replies";
+import { ai_runs, package_items, response_items, rfp_exhibits, source_references, workflow_events } from "@/lib/domain/schema";
+import { isOutsideSourceId, outsideNothing, outsideSourceRfp } from "@/lib/retrieve/outside-sources";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
 import { loadEvidence, type Evidence, type EvidenceRef } from "./load";
 
@@ -17,8 +17,8 @@ export function loadEvidenceFor(db: Db, ref: EvidenceRef, actorId: string): Evid
   const rfp = evidenceRfp(db, ref);
   if (!rfp || !hidden.has(rfp)) return loadEvidence(db, ref);
   // A library item is shared; only the answer it is framed by belongs to the practice RFP.
-  if (ref.kind === "item" && !isExpertReplyId(ref.id)) return loadEvidence(db, { kind: "item", id: ref.id });
-  return loadEvidence(db, { kind: ref.kind, id: isExpertReplyId(ref.id) ? EXPERT_REPLY_PREFIX + NOTHING : NOTHING });
+  if (ref.kind === "item" && !isOutsideSourceId(ref.id)) return loadEvidence(db, { kind: "item", id: ref.id });
+  return loadEvidence(db, { kind: ref.kind, id: isOutsideSourceId(ref.id) ? outsideNothing(ref.id, NOTHING) : NOTHING });
 }
 
 /** An id no row carries: the load then answers with its own "no such row" words. */
@@ -28,7 +28,7 @@ const NOTHING = "\u0000";
 export function evidenceRfp(db: Db, ref: EvidenceRef): string | null {
   switch (ref.kind) {
     case "item":
-      if (isExpertReplyId(ref.id)) return smeRfp(db, smeIdOf(ref.id));
+      if (isOutsideSourceId(ref.id)) return outsideSourceRfp(db, ref.id);
       return ref.context ? (db.select({ rfp: response_items.rfp_id }).from(response_items).where(eq(response_items.response_item_id, ref.context)).get()?.rfp ?? null) : null;
     case "chunk":
     case "page":
@@ -51,4 +51,3 @@ export function evidenceRfp(db: Db, ref: EvidenceRef): string | null {
 }
 
 const packageRfp = (db: Db, id: string) => db.select({ rfp: package_items.rfp_id }).from(package_items).where(eq(package_items.package_item_id, id)).get()?.rfp ?? null;
-const smeRfp = (db: Db, id: string) => db.select({ rfp: sme_questions.rfp_id }).from(sme_questions).where(eq(sme_questions.sme_question_id, id)).get()?.rfp ?? null;

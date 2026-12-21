@@ -8,7 +8,7 @@ import { Segmented } from "@/components/tsi/sub-nav";
 import { monthDayTime, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
 import { Tip } from "@/components/tsi/tip";
 import { DUE_IN_DAYS, dueAtFor, dueWords, firstDueDay, weekendNote, workdayAfter, workdays } from "@/lib/review/due-choice";
-import { TSI_ZONE, teamZone, zoneLabel } from "@/lib/time/zone";
+import { instantMs, teamZone, TSI_ZONE, zoneLabel } from "@/lib/time/zone";
 
 /** The usual due day, the policy's working days from today, as YYYY-MM-DD (D-343). */
 export function useUsualDueDay(): string {
@@ -36,7 +36,7 @@ export function ExpertDue({ value, onChange, label = "Due" }: { value: string; o
   const choice = picking ? "pick" : String(named ?? usual);
   const at = value ? dueAtFor(value) : null;
   const weekend = weekendNote(value);
-  const late = at && deadline && Date.parse(at) > Date.parse(deadline);
+  const late = at && deadline && instantMs(at) > instantMs(deadline);
   // The lines under the field use its own words: "Due by" for an expert, "Reply by" for a department.
   const by = label === "Due" ? "Due by" : label;
   return (

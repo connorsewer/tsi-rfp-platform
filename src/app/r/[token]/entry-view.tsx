@@ -236,6 +236,18 @@ export function ReviewEntry({
       </Frame>
     );
   }
+  if (link.state === "closed") {
+    return (
+      <Frame>
+        {back}
+        {/* D-612: the RFP closed after this was sent, so nothing more is recorded on it. */}
+        <Notice title="This RFP is closed.">
+          Nothing more is needed here. Thank you. If you still want to tell the
+          team something, reply to the message that sent you this link.
+        </Notice>
+      </Frame>
+    );
+  }
   if (link.state === "expired") {
     return (
       <Frame>
@@ -259,9 +271,7 @@ export function ReviewEntry({
   const flaggedNow = !!answer?.flags.some(
     (f) => f.verdict === "blocked" || f.verdict === "red",
   );
-  // D-253: a blocked claim stands, so nothing on the link approves; the requester clears it in Signet.
   const usual = usualTrust(packet.sources);
-  const blocked = library ? 0 : (answer?.flags.filter((f) => f.verdict === "blocked").length ?? 0);
 
   // After recording, the next open entry in the packet is one tap away.
   const next = nextOpen(nav);
@@ -389,7 +399,7 @@ export function ReviewEntry({
                       className="grid grid-cols-[1.5rem_1fr] gap-x-1 px-4 py-3 text-table"
                     >
                       <span className="text-tertiary tabular-nums">{s.rank}</span>
-                      <span className="group/src flex min-w-0 flex-col items-start gap-1.5">
+                      <span className="flex min-w-0 flex-col items-start gap-1.5">
                         <span className="font-semibold text-pretty">{s.title}</span>
                         {/* A chip only where a source differs from the rest. */}
                         {!sameStanding(s.trust_status, usual) && (
@@ -400,7 +410,7 @@ export function ReviewEntry({
                           />
                         )}
                         {/* A source the answer does not cite has no sheet to read the rest in, so a long one opens in place. */}
-                        <span className={cn("text-pretty whitespace-pre-line text-muted-foreground", s.excerpt.length > LONG_EXCERPT && "line-clamp-6 group-has-[details[open]]/src:line-clamp-none")}>
+                        <span className={cn("text-pretty whitespace-pre-line text-muted-foreground", s.excerpt.length > LONG_EXCERPT && "line-clamp-6 has-[~details[open]]:line-clamp-none")}>
                           {s.excerpt}
                         </span>
                         {s.excerpt.length > LONG_EXCERPT && (
@@ -441,17 +451,12 @@ export function ReviewEntry({
       ) : answer && !locked ? (
         // The brief: the reply is pinned to the bottom from the first view, the page's one primary.
         <ReplyBar
-          line={
-            blocked
-              ? `${blocked === 1 ? "One statement in this answer is" : `${blocked} statements in this answer are`} not supported by TSI's records. ${firstName(requester)} must fix ${blocked === 1 ? "it" : "them"} before anyone can approve the answer.`
-              : "Is this answer correct?"
-          }
-          act={blocked ? "Say what to change" : "Review this answer"}
-          title={blocked ? "Say what to change" : "Is this answer correct?"}
+          line="Is this answer correct?"
+          act="Review this answer"
+          title="Is this answer correct?"
         >
           <ReviewLinkForm
             heading={false}
-            startWrong={!!blocked}
             reviewerName={reviewer}
             answerText={answer.text}
             sources={packet.sources.map((x) => ({
@@ -464,8 +469,6 @@ export function ReviewEntry({
               request.target_type === "response_item"
             }
             flagged={flaggedNow}
-            blocked={!!blocked}
-            clearedBy={firstName(requester)}
             isLibraryItem={library}
             drafterWords={answer.untouched_ai}
             record={recordReviewAction.bind(null, token)}

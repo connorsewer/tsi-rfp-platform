@@ -107,7 +107,7 @@ export function RfpMoreMenu({
   guide?: boolean;
   /** Null when the viewer can't close or reopen. Closing and reopening are two acts (WO-ask, slice D). */
   close: { close: Act; reopen: Act } | null;
-  /** "open" offers Close; "by_hand" offers Reopen; "outcome" (closed by an outcome) offers neither. */
+  /** "open" offers Close; "by_hand" and "outcome" offer Reopen (D-545). */
   closeState: "open" | "by_hand" | "outcome";
   /** D-144. RFPs this one may copy: the same buyer or number. `crm` marks one linked to the CRM. */
   duplicates?: Array<{ rfp_id: string; name: string; crm: boolean }>;
@@ -135,28 +135,36 @@ export function RfpMoreMenu({
       else toast(r.message);
     });
 
+  const reopenForm = () => {
+    const fd = new FormData();
+    fd.set("rfp_id", rfpId);
+    fd.set("reopen", "1");
+    return fd;
+  };
+
   const run = (fd: FormData, done?: () => void) => {
     if (!close) return;
     setError(null);
+    const reopening = fd.get("reopen") === "1";
     start(async () => {
-      const r = await withAdmin(fd.get("reopen") === "1" ? close.reopen : close.close)(fd);
+      const r = await withAdmin(reopening ? close.reopen : close.close)(fd);
       if (!r.ok) {
         if (!done) toast.error(r.message);
         return setError(r.message);
       }
-      toast(r.message);
+      // Undo a close by reopening it where it was.
+      toast(r.message, reopening ? undefined : { action: { label: "Undo", onClick: () => run(reopenForm()) } });
       done?.();
       router.refresh();
     });
   };
 
   const canClose = !!close && closeState === "open";
-  const canReopen = !!close && closeState === "by_hand";
-  // An RFP closed by its outcome reopens where the outcome is changed, Debrief (rfp/close.ts says the same).
-  const changeOutcome = !!close && closeState === "outcome";
+  // D-545: any closed RFP reopens, by hand or by its outcome; an outcome stays on the record.
+  const canReopen = !!close && closeState !== "open";
   const stage = guide ? stageGuideFor(pathname) : null;
   const stageHref = stage && tourHref({ chapter: stage.chapter, step: stage.step, rfpId });
-  const lifecycle = canClose || canReopen || changeOutcome || !!remove;
+  const lifecycle = canClose || canReopen || !!remove;
   const own = lifecycle || !!stageHref || assign || !!details;
   if (!own && !fold) return null;
   const facts = !!fold && folded.facts;
@@ -218,17 +226,11 @@ export function RfpMoreMenu({
           {canReopen && (
             <DropdownMenuItem
               disabled={pending}
-              onClick={() => {
-                const fd = new FormData();
-                fd.set("rfp_id", rfpId);
-                fd.set("reopen", "1");
-                run(fd);
-              }}
+              onClick={() => run(reopenForm())}
             >
               Reopen
             </DropdownMenuItem>
           )}
-          {changeOutcome && <DropdownMenuItem render={<Link href={`/rfps/${rfpId}/submission/debrief`} />}>Reopen from Debrief</DropdownMenuItem>}
           {/* Everything it holds, as a zip, for a super admin to keep before deleting it. */}
           {remove && <DropdownMenuItem render={<a href={`/api/rfps/${rfpId}/archive`} download />}>Download archive</DropdownMenuItem>}
           {remove && (
@@ -304,7 +306,7 @@ export function RfpMoreMenu({
                 />
               </FormField>
             ) : (
-              <FormField label={why === "duplicate" ? "Duplicate of" : "Why, for the record"} optional={why === "duplicate"}>
+              <FormField label={why === "duplicate" ? "Duplicate of" : "Why, for the record"} optional>
                 <Input value={note} onChange={(e) => setNote(e.target.value)} autoComplete="off" />
               </FormField>
             )}
@@ -315,7 +317,7 @@ export function RfpMoreMenu({
             )}
             <AlertDialogFooter>
               <AlertDialogCancel>Keep it open</AlertDialogCancel>
-              <SubmitButton missing={why !== "duplicate" && !note.trim() ? "Say why, for the record." : why === "duplicate" && duplicates.length > 0 && !keep ? "Choose the RFP to keep." : null} pending={pending} keys={null} primary={false} variant="destructive" hintClassName="self-center sm:order-first sm:mr-auto">
+              <SubmitButton missing={why === "duplicate" && duplicates.length > 0 && !keep ? "Choose the RFP to keep." : null} pending={pending} keys={null} primary={false} variant="destructive" hintClassName="self-center sm:order-first sm:mr-auto">
                 Close RFP
               </SubmitButton>
             </AlertDialogFooter>

@@ -1,0 +1,17 @@
+{
+  "task_id": "AI-TASK-055",
+  "task_version": "1.0.0",
+  "prompt_hash": "1719388267a7a50167a9e8eda9fbaa186c1f9a7b00767f42b67eaaaec5f66001",
+  "provider": "openai",
+  "recorded_at": "2026-12-02T18:58:04.515Z",
+  "cost_usd": 0.0002074,
+  "output": {
+    "status": "ok",
+    "result": {
+      "mark": "fully",
+      "reason": "The answer explicitly says it never sells or shares patient data with third parties.",
+      "quote": "TSI never sells patient data and never shares it with third parties."
+    },
+    "failure": null
+  }
+}

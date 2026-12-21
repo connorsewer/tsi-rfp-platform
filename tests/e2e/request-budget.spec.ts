@@ -19,6 +19,17 @@ function appRequests(page: Page): Request[] {
   return seen;
 }
 
+/** Every request the page sent has ended, and none started for 500 ms: networkidle, measured from now. */
+function quietWatch(page: Page) {
+  let open = 0;
+  let last = Date.now();
+  page.on("request", () => ((open += 1), (last = Date.now())));
+  const ended = () => ((open -= 1), (last = Date.now()));
+  page.on("requestfinished", ended);
+  page.on("requestfailed", ended);
+  return () => expect.poll(() => open === 0 && Date.now() - last >= 500, { intervals: [100] }).toBe(true);
+}
+
 const describe = (rs: Request[]) => rs.map((r) => `${r.method()} ${new URL(r.url()).pathname}${new URL(r.url()).search}`);
 
 /**
@@ -44,6 +55,7 @@ for (const path of ["/today", `/rfps/${SGI}/requirements`, "/rfps"]) {
 
 test("pointing at a link fetches its page ahead, once", async ({ page }) => {
   const seen = appRequests(page);
+  const quiet = quietWatch(page);
   await page.goto("/today");
   await settled(page);
   const before = seen.length;
@@ -51,12 +63,13 @@ test("pointing at a link fetches its page ahead, once", async ({ page }) => {
   const rfps = page.getByRole("link", { name: /^RFPs\b/ }).first();
   await rfps.hover();
   await expect.poll(() => toRfps().length).toBeGreaterThanOrEqual(1);
-  await settled(page);
-  // One fetch ahead is the page's tree and its parts, so count what it sent, then point again.
+  // One fetch ahead is the page's tree and then its parts, sent one after the other. waitForLoadState returns at
+  // once on a page that was idle before, so it could count the tree alone (CI, 22 Nov): wait for real quiet.
+  await quiet();
   const once = toRfps().length;
   await page.mouse.move(0, 0);
   await rfps.hover();
-  await settled(page);
+  await quiet();
   expect(describe(toRfps())).toHaveLength(once);
   await rfps.click();
   await expect(page).toHaveURL(/\/rfps$/);

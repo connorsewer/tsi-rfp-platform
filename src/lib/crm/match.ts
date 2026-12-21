@@ -1,3 +1,4 @@
+import { instantMs } from "@/lib/time/zone";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
@@ -53,6 +54,8 @@ export interface MatchSide {
   rfp_name: string;
   issuer_name: string | null;
   submission_deadline: string | null;
+  /** The RFP's own clock, for a deadline stored with no zone; TSI's when absent. */
+  submission_timezone?: string | null;
 }
 
 /** Words too common in buyer names to tie two records together. */
@@ -118,8 +121,8 @@ export function sameBidScore(a: MatchSide, b: MatchSide): number {
   const shared = buyerWordsShared(a.issuer_name, b.issuer_name);
   const overlap = nameOverlap(a.rfp_name, b.rfp_name);
   const named = overlap >= 0.3;
-  const ta = a.submission_deadline ? new Date(a.submission_deadline).getTime() : NaN;
-  const tb = b.submission_deadline ? new Date(b.submission_deadline).getTime() : NaN;
+  const ta = instantMs(a.submission_deadline, a.submission_timezone);
+  const tb = instantMs(b.submission_deadline, b.submission_timezone);
   const close = Number.isFinite(ta) && Number.isFinite(tb) && Math.abs(ta - tb) <= 14 * DAY_MS;
   // A buyer named only in common words ("Department of Health Facilities") still counts when
   // nearly all of it matches, but then both the name and the date have to agree.

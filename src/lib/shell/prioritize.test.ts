@@ -166,7 +166,7 @@ describe("handoffCard", () => {
     expect(card.where).toContain("Central time");
     expect(card.who).toBe("Nikki Parker owns it, with Dana Reyes as RFP lead.");
     expect(card.next).toContain("Confirm the extracted deadline");
-    expect(card.blocked).toBe("Nothing is blocked.");
+    expect(card.waiting).toBe("Nothing is waiting.");
     expect(card.text.split("\n")).toHaveLength(4);
   });
 
@@ -180,14 +180,15 @@ describe("handoffCard", () => {
     expect(card.where).toContain("Oct 15, 2:00 PM Central time");
   });
 
-  it("names the blocker when there is one", () => {
+  it("names what it is waiting on when there is something", () => {
     const card = handoffCard(subject({ blocker: "Waiting on portal access" }), NOW);
-    expect(card.blocked).toBe("Blocked: Waiting on portal access.");
+    expect(card.waiting).toBe("Waiting on portal access.");
+    expect(handoffCard(subject({ blocker: "Portal access from the buyer." }), NOW).waiting).toBe("Waiting: Portal access from the buyer.");
   });
 
-  it("reports unresolved gates when nothing is blocked outright", () => {
-    expect(handoffCard(subject({ open_gate_count: 1 }), NOW).blocked).toBe("Nothing is blocked, but 1 requirement gate is unresolved.");
-    expect(handoffCard(subject({ open_gate_count: 4 }), NOW).blocked).toBe("Nothing is blocked, but 4 requirement gates are unresolved.");
+  it("reports open requirement gates when nothing is waiting", () => {
+    expect(handoffCard(subject({ open_gate_count: 1 }), NOW).waiting).toBe("Nothing is waiting. 1 requirement gate is still open.");
+    expect(handoffCard(subject({ open_gate_count: 4 }), NOW).waiting).toBe("Nothing is waiting. 4 requirement gates are still open.");
   });
 
   it("names the next action when nothing is assigned or recorded", () => {

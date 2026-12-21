@@ -1,3 +1,4 @@
+import { instantMs } from "@/lib/time/zone";
 import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
 import { dueWords } from "@/lib/review/due-choice";
 import { Card } from "@/components/tsi/card";
@@ -152,6 +153,7 @@ function stateOf(e: DeskEntry): string {
   if (e.closed) return `No longer needed. Approved by ${e.closed.by} on ${monthDay(e.closed.at)}.`;
   if (e.link.state === "completed") return "Done";
   if (e.link.state === "expired") return "Expired";
+  if (e.link.state === "closed") return "Closed";
   if (e.link.state !== "unknown" && e.link.superseded) return "Changed since";
   return e.due_at
     ? `${isPast(e.due_at) ? "Was due" : "Due"} ${weekdayMonthDay(e.due_at)}`
@@ -380,7 +382,7 @@ function ExpertPageList({
           key={s.rfp_id}
           id={`rfp-${s.rfp_id}`}
           title={s.name}
-          meta={s.due && new Date(s.due) > new Date() ? `RFP due ${formatDeadlineTime(s.due, s.zone)}` : undefined}
+          meta={s.due && instantMs(s.due, s.zone) > new Date().getTime() ? `RFP due ${formatDeadlineTime(s.due, s.zone)}` : undefined}
         >
           <ol className="flex flex-col divide-y divide-divider">
             {s.docs.filter((d) => d.open).map((d) => <DocRowView key={d.doc.expert_document_id} row={d} base={base} />)}

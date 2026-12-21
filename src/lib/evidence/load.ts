@@ -1,8 +1,13 @@
 import { clipAtWord } from "@/lib/text/clip";
-import { factDeletePreview, whyFactStays } from "@/lib/facts/delete";
+import { sectionChoice, type FactSectionChoice } from "@/lib/facts/sections";
+import { factDeletePreview, statedWords, whyFactStays } from "@/lib/facts/delete";
+import { certificationStandards, certificationsShown, companyCertificationsShown, standardFor } from "@/lib/facts/certification";
+import { OWN_CERTIFICATION_SETS } from "@/lib/facts/resolve";
+import type { CertificationShown, CompanyCertificationShown } from "@/lib/facts/certification-text";
+import { lastFactChange } from "@/lib/facts/registry-undo";
 import { actorLabel, KIND_TYPE, whoActedOn } from "@/lib/activity/actor-kind";
 import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
-import { expertReply, isExpertReplyId, EXPERT_REPLY_ORIGIN } from "@/lib/retrieve/expert-replies";
+import { isOutsideSourceId, outsideSource, outsideSourceGone } from "@/lib/retrieve/outside-sources";
 import { asc, eq, inArray } from "drizzle-orm";
 import { exhibitsOf, questionsOf, versionsOf, type ExhibitView } from "@/lib/exhibits/read";
 import type { Db } from "@/lib/domain/db";
@@ -16,8 +21,10 @@ import { conditionsForUse } from "@/lib/library/entry-acts";
 import { entryCleanup, type CleanupLine } from "@/lib/library/cleanup-record";
 import type { CleanupFlag } from "@/lib/library/cleanup";
 import { cleanupReason } from "@/lib/library/cleanup-reason";
+import { companyName, FACT_COMPANIES, factsFor, subjectOfRfp } from "@/lib/facts/resolve";
+import { companyValues } from "@/lib/facts/company-value";
 import { factStewardship, type Stewardship } from "@/lib/facts/stewardship";
-import { APP_SOURCE } from "@/lib/facts/terms";
+import { neverSetOf, type NeverSet } from "@/lib/library/never-set";
 import { peopleWhoLeft } from "@/lib/people/directory";
 import { sentSinceCached, usedOf } from "@/lib/library/used";
 import {
@@ -103,6 +110,8 @@ export interface ItemEvidence {
     cleanup: CleanupLine[];
     /** What the pass found under each open flag, in one line (cleanup-reason.ts); absent where the name says it all. */
     found: Partial<Record<CleanupFlag, string>>;
+    /** A source outside the library (an expert's reply, a writer's words): the panel's tag and label, and whether it was taken back. Null for a library entry. */
+    outside: { tag: string; by_label: string; taken_back: string | null; rfp_id: string } | null;
   };
   /** Present when the reference carried an answer: the frame the item was cited in. */
   answer?: {
@@ -144,12 +153,35 @@ export interface FactEvidence {
   superseded_by: { fact_id: string; value_text: string } | null;
   /** D-101. Who keeps it true and when it was last said to be. */
   steward: Stewardship;
+  /** D-576. Who chose Never for the fact, and when; null when it is on a cycle. */
+  never_set: NeverSet | null;
   /** The directory, for picking an owner. People who left are not offered. */
   people: Array<{ person_id: string; name: string }>;
-  /** Only a fact added in the app changes here; a KB row changes in the KB. */
-  value_editable: boolean;
-  /** D-539: why the fact cannot be deleted (Library answers state it, or it is Certifications), with the answers that state it; null when it can go. */
-  delete_refused: { why: string; answers: Array<{ id: string; title: string }> } | null;
+  /** Whether the person reading edits, as Library › Facts decides it for its rows (`mayEdit` of the shown role); the evidence route sets it. */
+  can_edit?: boolean;
+  /** D-539, D-574: deleting the fact: refused only for Certifications; the answers that state it are listed, never a stop. */
+  delete: {
+    /** Why it cannot be deleted (only Certifications), or null. */
+    refused: string | null;
+    /** D-574: how many Library answers state it, and that a delete stops checking it there; null when none do. */
+    stated: string | null;
+    answers: Array<{ id: string; title: string }>;
+  };
+  /** D-547: each TSI company that may keep its own value, with that value, or null when it reads TSI's. */
+  companies: Array<{ company: string; name: string; value_text: string | null; reason: string | null }>;
+  /** D-579: the value was set in the app with no word on where it comes from (`hasNoSource`). */
+  no_source: boolean;
+  /** D-553: a certification fact's standard and status, which its panel changes instead of free words. */
+  certification: CertificationShown | null;
+  /** D-602: on a certification fact, its standard (also when only another set has it), and each company set's position on it. */
+  standard: { key: string; name: string; versioned: boolean } | null;
+  sets: Array<{ company: string; name: string; position: CompanyCertificationShown | null }>;
+  /** D-553: what the compliance check does once this certification fact is deleted, said beside Delete. */
+  check_after: string | null;
+  /** D-553, Design MUST 5: the last change that still stands, so Undo outlasts its toast. */
+  last_change: { batch: string; by: string; at: string; from: string } | null;
+  /** D-637: the section it sits in on Library › Facts (null: Other facts) and every section's name; null for a certification, which keeps its own group. */
+  section: FactSectionChoice | null;
 }
 
 export interface RunEvidence {
@@ -288,6 +320,15 @@ function loadPage(db: Db, package_item_id: string, page: string | undefined): Pa
   return { kind: "page", rfp_id: f.rfp_id, package_item_id, file_name: f.name ?? f.display, page: Number.isInteger(n) && n >= 1 ? n : 1 };
 }
 
+/** D-547: every company that may keep its own value, in their order, with its value when it keeps one. */
+function companiesOf(db: Db, fact_id: string): FactEvidence["companies"] {
+  const kept = new Map(companyValues(db, fact_id).map((v) => [v.company, v] as const));
+  return FACT_COMPANIES.map((company) => {
+    const v = kept.get(company);
+    return { company, name: companyName(company), value_text: v?.value_text ?? null, reason: v?.reason ?? null };
+  });
+}
+
 function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
   const f = db.select().from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get();
   if (!f) return missing("No registry fact with this id.");
@@ -298,17 +339,35 @@ function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
     fact: { fact_id: f.fact_id, label: f.label, value_text: f.value_text, unit: f.unit, source: f.source, governance: f.governance, as_of: f.as_of, note: f.note },
     proof: proofOf(v).label,
     source_label: v.source,
+    no_source: v.no_source,
     supersedes: v.supersedes,
     superseded_by: v.superseded_by,
     steward: factStewardship(db).get(fact_id)!,
+    never_set: neverSetOf(db, { kind: "fact", id: fact_id }),
     people: db
       .select({ person_id: people.person_id, name: people.name })
       .from(people)
       .orderBy(people.name)
       .all()
       .filter((p) => !left.has(p.person_id)),
-    value_editable: f.source === APP_SOURCE,
-    delete_refused: deleteRefused(db, f.fact_id),
+    delete: deleteOf(db, f.fact_id),
+    companies: companiesOf(db, f.fact_id),
+    certification: certificationsShown(db).get(f.fact_id) ?? null,
+    ...certificationSetsOf(db, f.fact_id),
+    check_after: factDeletePreview(db, f.fact_id)?.check_after ?? null,
+    last_change: lastFactChange(db, f.fact_id),
+    section: sectionChoice(db, f.fact_id),
+  };
+}
+
+/** D-602: a certification fact's standard and each company set's position on it; nothing for any other fact. */
+function certificationSetsOf(db: Db, fact_id: string): Pick<FactEvidence, "standard" | "sets"> {
+  const key = certificationStandards(db).get(fact_id);
+  const standard = key ? standardFor(key) : null;
+  if (!key) return { standard: null, sets: [] };
+  return {
+    standard: { key, name: standard?.name ?? key, versioned: !!standard?.versioned },
+    sets: OWN_CERTIFICATION_SETS.map((company) => ({ company, name: companyName(company), position: companyCertificationsShown(db, company).get(fact_id) ?? null })),
   };
 }
 
@@ -379,17 +438,17 @@ export function quoteAt(chunks: Array<{ text: string }>, quote: string | null): 
 }
 
 function loadItem(db: Db, content_item_id: string, response_item_id: string | undefined): ItemEvidence | MissingEvidence {
-  const reply = isExpertReplyId(content_item_id) ? expertReply(db, content_item_id) : null;
-  // Gaps item 1: an expert reply cited before it's filed opens as itself, not as a library entry.
+  const reply = isOutsideSourceId(content_item_id) ? outsideSource(db, content_item_id) : null;
+  // Gaps item 1: a source outside the library, such as an expert reply cited before it's filed, opens as itself, not as a library entry.
   const c = reply
     ? {
-        content_item_id: reply.id, title: reply.title, content_type: "expert_reply", trust_status: "imported_unreviewed",
-        line_of_business_tags: [], domain_tags: [], origin: EXPERT_REPLY_ORIGIN, origin_ref: reply.sme_question_id,
+        content_item_id: reply.id, title: reply.title, content_type: reply.content_type, trust_status: "imported_unreviewed",
+        line_of_business_tags: [], domain_tags: [], origin: reply.origin, origin_ref: reply.origin_ref,
         usage_count: 0, last_used_at: null, owner_id: null, last_reviewed_at: null,
         content_hash: reply.hash, content_text_or_reference: reply.body, metadata: {},
       }
     : db.select().from(content_items).where(eq(content_items.content_item_id, content_item_id)).get();
-  if (!c) return missing(isExpertReplyId(content_item_id) ? "This expert reply was changed or removed." : "No library item with this id.");
+  if (!c) return missing(outsideSourceGone(content_item_id)?.panel ?? "No library item with this id.");
   const mark = reply ? null : restrictedOf(c.metadata);
   // D-256: Responsive's count plus each bid sent since, the Library's Used.
   const use = usedOf(c, reply ? undefined : sentSinceCached(db).get(c.content_item_id));
@@ -399,13 +458,14 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
       content_item_id: c.content_item_id, title: c.title, content_type: c.content_type, trust_status: c.trust_status,
       line_of_business_tags: c.line_of_business_tags, domain_tags: c.domain_tags, origin: c.origin, origin_ref: c.origin_ref,
       usage_count: use.total || c.usage_count, last_used_at: use.last, owner_id: c.owner_id,
-      owner_name: reply ? reply.expert : c.owner_id ? (db.select({ name: people.name }).from(people).where(eq(people.person_id, c.owner_id)).get()?.name ?? actorName(c.owner_id)) : null,
+      owner_name: reply ? reply.by : c.owner_id ? (db.select({ name: people.name }).from(people).where(eq(people.person_id, c.owner_id)).get()?.name ?? actorName(c.owner_id)) : null,
       last_reviewed_at: c.last_reviewed_at,
       content_hash: c.content_hash, body: clipAtWord(c.content_text_or_reference, BODY_LIMIT), length: c.content_text_or_reference.length,
       conditions: reply ? null : conditionsForUse(db, c as typeof content_items.$inferSelect),
       restricted: mark ? restrictedWords(mark) : null,
       cleanup: reply ? [] : entryCleanup(db, c as typeof content_items.$inferSelect, new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name]))),
       found: {},
+      outside: reply ? { tag: reply.tag, by_label: reply.by_label, taken_back: reply.taken_back, rfp_id: reply.rfp_id } : null,
     },
   };
   // D-258 part 3: under each open flag, what the pass found, in the words of the list's reason line.
@@ -425,7 +485,12 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
     : undefined;
   const entry = snap?.source_set.find((s) => s.content_item_id === content_item_id);
   const factIds = [...new Set(ri.governance_flags.map((f) => f.fact_id).filter((x): x is string => !!x))];
-  const facts = factIds.length ? db.select().from(facts_registry).where(inArray(facts_registry.fact_id, factIds)).all() : [];
+  // D-547: each fact as this answer's RFP reads it (its own, its company's or its line's value), the value its flags were read against.
+  const ids = new Set(factIds);
+  const read = factIds.length ? factsFor(db, subjectOfRfp(db, ri.rfp_id)).flatMap((c) => (ids.has(c.fact.fact_id) ? [c.fact] : c.superseded && ids.has(c.superseded.fact_id) ? [c.superseded] : [])) : [];
+  // A flag that names a row the read no longer chooses still shows that row, as the registry holds it.
+  const left = factIds.filter((id) => !read.some((f) => f.fact_id === id));
+  const facts = [...read, ...(left.length ? db.select().from(facts_registry).where(inArray(facts_registry.fact_id, left)).all() : [])];
   const run = ri.ai_run_id ? db.select().from(ai_runs).where(eq(ai_runs.ai_run_id, ri.ai_run_id)).get() : undefined;
   out.answer = {
     response_item_id: ri.response_item_id,
@@ -443,9 +508,8 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
   return out;
 }
 
-function deleteRefused(db: Db, fact_id: string): FactEvidence["delete_refused"] {
+function deleteOf(db: Db, fact_id: string): FactEvidence["delete"] {
   const p = factDeletePreview(db, fact_id);
-  if (!p) return { why: "That fact is not in the registry any more.", answers: [] };
-  const why = whyFactStays(p);
-  return why ? { why, answers: p.stated_by } : null;
+  if (!p) return { refused: "That fact is not in the registry any more.", stated: null, answers: [] };
+  return { refused: whyFactStays(p), stated: statedWords(p), answers: statedWords(p) ? p.stated_by : [] };
 }

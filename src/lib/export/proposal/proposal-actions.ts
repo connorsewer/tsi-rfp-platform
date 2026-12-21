@@ -11,7 +11,7 @@ import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import { allowanceUsedUp } from "@/lib/ask/spend";
 import { letterDraftPlan, startLetterDraft } from "@/lib/draft/proposal-letter";
 import { startSummaryDraft, summaryDraftPlan } from "@/lib/draft/proposal-summary";
-import { ANSWER_SOURCES, FIELD_KEYS, SUMMARY_MAX_PAGES, proposalClosed, proposalOpen, proposalSettings, saveProposalSettings, saveSummaryChoice, summaryOf, summaryRead, type FieldKey, type ProposalSettings, type SavedChoices, type SummaryChoice } from "./build";
+import { ANSWER_SOURCES, FIELD_KEYS, SUMMARY_MAX_PAGES, proposalSettings, saveProposalSettings, summaryOf, summaryRead, type FieldKey, type ProposalSettings, type SavedChoices, type SummaryChoice } from "./build";
 import { COVERS, LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES } from "./templates";
 
 /**
@@ -92,10 +92,6 @@ function summaryNext(db: Db, now: ProposalSettings, i: Input): SummaryChoice | u
   return { on: i.summary_on ?? was.on, pages: i.summary_pages == null ? was.pages : i.summary_pages || null };
 }
 
-/** Only the summary named: it can be said before the proposal opens (Triage › Fields). */
-const summaryOnly = (i: Input) =>
-  (i.summary_on != null || i.summary_pages != null) && i.template == null && i.cover == null && i.lockup == null && i.answers == null && !Object.values(i.fields ?? {}).some((v) => v != null);
-
 /** The details after the change: what the input names, over the details as they stand. The page's button names every one. */
 function nextOf(db: Db, now: ProposalSettings, i: Input): SavedChoices {
   const named = Object.fromEntries(Object.entries(i.fields ?? {}).filter(([, v]) => v != null)) as Partial<Record<FieldKey, string>>;
@@ -130,7 +126,6 @@ function changesOf(now: ProposalSettings, next: SavedChoices) {
 function savePreview(db: Db, i: Input): ActionPreview | ActionRefusal {
   const state = rfpState(db, i.rfp_id);
   if (state === undefined) return refuse("invalid_input", "No such RFP.");
-  if (!proposalOpen(state) && !summaryOnly(i)) return refuse("invalid_input", proposalClosed(state));
   const { settings } = proposalSettings(db, i.rfp_id);
   const changes = changesOf(settings, nextOf(db, settings, i));
   if (!changes.length) return refuse("invalid_input", "Those are the proposal's details already.");
@@ -172,7 +167,6 @@ export const PROPOSAL_ACTIONS = {
     who: "writer",
     undo: "reversed",
     input: Input,
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}/drafting/proposal`, `/rfps/${i.rfp_id}/extraction`],
     buttonOnly: (i) => (Object.entries(i.fields ?? {}).some(([k, v]) => v != null && PROSE.has(k)) ? refusal("proposal_prose") : undefined),
     preview: (i, { db }) => savePreview(db, i),
@@ -181,8 +175,6 @@ export const PROPOSAL_ACTIONS = {
       if (state === undefined) return { ok: false, message: "No such RFP." };
       const { settings } = proposalSettings(db, i.rfp_id);
       const next = nextOf(db, settings, i);
-      // D-265: the summary alone can be said at any stage; everything else waits for the proposal to open.
-      if (!proposalOpen(state) && summaryOnly(i) && next.summary) return saveSummaryChoice(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id, summary: next.summary });
       return saveProposalSettings(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id, choices: next });
     },
   }),
@@ -196,7 +188,6 @@ export const PROPOSAL_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id: z.string().min(1).describe("The RFP's id.") }),
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}/drafting/proposal`],
     preview: (i, { db }) => redraftPreview(db, i),
     run: async (i, { db, principal, gateway }): Promise<{ ok: boolean; message: string }> => {
@@ -214,7 +205,6 @@ export const PROPOSAL_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id: z.string().min(1).describe("The RFP's id.") }),
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}/drafting/proposal`],
     preview: (i, { db }) => letterRedraftPreview(db, i),
     run: async (i, { db, principal, gateway }): Promise<{ ok: boolean; message: string }> => {

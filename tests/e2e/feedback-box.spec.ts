@@ -47,9 +47,11 @@ test("on a phone, Send stays put when the picture comes in", async ({ page }) =>
   });
   await page.goto("/today");
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
-  // A slow server: the picture code comes, late.
+  // A slow server: the picture code comes, late. Every part of it waits until 1.5 s after the press, however
+  // many files the build splits it into: a wait per file added up to most of the 8 s capture limit on a slow runner.
+  const lateUntil = Date.now() + 1500;
   await page.route("**/_next/static/chunks/**", async (route) => {
-    await new Promise((r) => setTimeout(r, 1500));
+    await new Promise((r) => setTimeout(r, Math.max(0, lateUntil - Date.now())));
     await route.continue();
   });
   await page.getByRole("button", { name: "Send feedback" }).click();

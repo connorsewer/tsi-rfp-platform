@@ -6,8 +6,9 @@ import { mayAdminister, mayEdit } from "@/lib/auth/may";
 import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { adminGateOn, isAdmin } from "./admin-gate";
-import { openActs, rfpActs, type Act, type Viewer } from "@/lib/today/acts";
-import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn, TEAM_QUEUE } from "./actor";
+import { openActs, rfpActs, type Act } from "@/lib/today/acts";
+import { teamViewer, viewerOf, type Viewer } from "@/lib/today/viewer";
+import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn } from "./actor";
 import { actorName } from "./people";
 import { hasSiteAccess } from "./site-gate";
 import { viewingAsWriter } from "./view-as";
@@ -53,10 +54,10 @@ export async function me(): Promise<Me> {
  * person's own ids, their People row first (library owners are People rows), and whether they keep
  * the library and directory (a super admin), and their role, so acts they can't complete don't show.
  */
-export async function myViewer(): Promise<string | Viewer> {
-  if (!signInOn()) return TEAM_QUEUE;
+export async function myViewer(): Promise<Viewer> {
+  if (!signInOn()) return teamViewer();
   const m = await shownMe();
-  return { ids: [m.personId, m.actorId], keeper: m.role === "super_admin", role: m.role };
+  return viewerOf({ person_id: m.personId, actor_id: m.actorId, role: m.role });
 }
 
 /** One Today computation per request: the layout's rail count and the Today page share it. */
@@ -112,6 +113,17 @@ export async function writer(): Promise<Gate> {
   const m = await currentMe();
   if (!m) return refuse("signed_out", "Sign in again to make this change.");
   if (!mayEdit(m.role)) return refuse("read_only", READ_ONLY);
+  return { ok: true, me: m };
+}
+
+/**
+ * D-554. Who writes or is the expert on a Library item, and how often it is checked: any signed-in
+ * person, viewers included, with their name on the record and an Undo. Doing the check itself stays
+ * with `writer()`. `action-gates.test.ts` keeps this gate to those acts, so it does not spread.
+ */
+export async function keeper(): Promise<Gate> {
+  const m = await currentMe();
+  if (!m) return refuse("signed_out", "Sign in again to make this change.");
   return { ok: true, me: m };
 }
 

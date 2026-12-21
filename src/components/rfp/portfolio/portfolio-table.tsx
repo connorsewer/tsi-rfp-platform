@@ -44,6 +44,7 @@ const COL: Record<string, { w: string; hide?: TableHide; numeric?: boolean; td?:
   state: { w: "w-[160px]" },
   tier: { w: "w-[96px]", hide: "7xl" },
   deadline: { w: "w-[176px]", td: "tabular-nums" },
+  open: { w: "w-[64px]", hide: "4xl", numeric: true },
   next: { w: "w-[196px]", hide: "3xl" },
   gates: { w: "w-[56px]", hide: "7xl", numeric: true },
   sme: { w: "w-[48px]", hide: "7xl", numeric: true },
@@ -242,6 +243,16 @@ function useColumns(nowIso: string, acts: RowActs) {
           );
         },
       }),
+      // D-481 step 3: the RFP's open-work lines, the count its chip shows. Blank before drafting, where open work is not the list.
+      helper.accessor((r) => r.open_count ?? null, {
+        id: "open",
+        header: "Open",
+        cell: (c) => {
+          const n = c.getValue();
+          if (n === null) return null;
+          return n === 0 ? <span className="text-tertiary">None</span> : <span>{n}<span className="sr-only"> open</span></span>;
+        },
+      }),
       helper.accessor("next_action", {
         id: "next",
         header: "Next action",
@@ -251,11 +262,11 @@ function useColumns(nowIso: string, acts: RowActs) {
           return (
             <>
               {r.next_action && r.next_action_href ? (
-                <Link href={r.next_action_href} title={r.next_action} className="block truncate rounded-xs text-foreground outline-none hover:underline focus-visible:focus-ring" onClick={(e) => e.stopPropagation()}>
+                <Link href={r.next_action_href} title={r.next_action} className="line-clamp-2 rounded-xs text-pretty text-foreground outline-none hover:underline focus-visible:focus-ring" onClick={(e) => e.stopPropagation()}>
                   {r.next_action}
                 </Link>
               ) : (
-                <span className={cn("block truncate", !r.next_action && "text-muted-foreground")} title={r.next_action ?? undefined}>
+                <span className={cn("line-clamp-2 text-pretty", !r.next_action && "text-muted-foreground")} title={r.next_action ?? undefined}>
                   {r.next_action ?? "Nothing open"}
                 </span>
               )}

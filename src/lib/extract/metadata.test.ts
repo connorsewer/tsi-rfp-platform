@@ -404,8 +404,11 @@ describe("openDb (D-052)", () => {
   it("rewrites a stored wall clock once, as an instant on the RFP's clock", () => {
     const file = `${process.env.TMPDIR ?? "/tmp"}/zone-backfill-${process.pid}-${Date.now()}.sqlite`;
     const db = openDb(file);
-    db.insert(rfp_opportunities).values({ rfp_name: "a", issuer_name: "a", submission_deadline: "2026-10-14T14:00", submission_timezone: "America/Chicago", questions_deadline: "2026-10-01T12:00:00.000Z" }).run();
-    db.insert(rfp_opportunities).values({ rfp_name: "b", issuer_name: "b", submission_deadline: "2026-10-14 14:00", pre_bid_datetime: "TBD" }).run();
+    // Older rows, from before the app refused a due time with no zone: planted the way they got in.
+    db.insert(rfp_opportunities).values({ rfp_name: "a", issuer_name: "a", submission_timezone: "America/Chicago", questions_deadline: "2026-10-01T12:00:00.000Z" }).run();
+    db.insert(rfp_opportunities).values({ rfp_name: "b", issuer_name: "b", pre_bid_datetime: "TBD" }).run();
+    db.$client.prepare("UPDATE rfp_opportunities SET submission_deadline = ? WHERE rfp_name = ?").run("2026-10-14T14:00", "a");
+    db.$client.prepare("UPDATE rfp_opportunities SET submission_deadline = ? WHERE rfp_name = ?").run("2026-10-14 14:00", "b");
     const again = openDb(file);
     const rows = again.select().from(rfp_opportunities).all();
     expect(rows.find((r) => r.rfp_name === "a")).toMatchObject({ submission_deadline: "2026-10-14T19:00:00.000Z", questions_deadline: "2026-10-01T12:00:00.000Z" });

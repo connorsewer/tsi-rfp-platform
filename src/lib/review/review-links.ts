@@ -4,7 +4,7 @@ import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { REVIEWER_ACTION } from "@/lib/domain/enums";
 import { holdForVerdict } from "@/lib/library/expert-verdicts";
-import { content_items, expert_desks, expert_pages, intake_events, people, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { content_items, expert_desks, expert_pages, intake_events, people, response_items, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { editContentItem } from "@/lib/library/edit";
 import { afterRecheckReview } from "@/lib/library/recheck-packets";
 import { goNoGoVersion, newerGoNoGoSequence } from "@/lib/go-no-go/store";
@@ -17,6 +17,7 @@ import { answerStatements, choicesProblem, sentLine, statementLines, type Statem
 import { firstName } from "@/lib/text/first-name";
 import { recordEvent } from "@/lib/domain/events";
 import { DAY_MS } from "@/lib/time/day";
+import { isClosed } from "@/lib/rfp/lifecycle";
 
 
 /** D-430: an expert's edit refused because the answer changed at TSI after the link was made. */
@@ -143,7 +144,8 @@ export function createReviewRequest(
 export type LinkState =
   | { state: "unknown" }
   | {
-      state: "open" | "completed" | "revoked" | "expired";
+      /** D-612: "closed" is an open question or review on an RFP that has closed since; nothing more is recorded on it. */
+      state: "open" | "completed" | "revoked" | "expired" | "closed";
       request: ReviewRequestRow;
       /** The answer moved on since the link was made: a newer version exists. */
       superseded: { latest_version: number; latest_response_item_id: string } | null;
@@ -234,13 +236,28 @@ function linkStateOf(db: Db, request: ReviewRequestRow, now: Date, expires_at = 
     if (item && item.version > request.version) superseded = { latest_version: item.version, latest_response_item_id: request.target_id };
   }
   const expired = request.status === "open" && new Date(expires_at).getTime() <= now.getTime();
-  return { state: expired ? "expired" : request.status, request, superseded };
+  return { state: expired ? "expired" : request.status === "open" && closedRfp(db, request) ? "closed" : request.status, request, superseded };
 }
 
-/** A claim in the answer's current words that our checks blocked (verdict "blocked"; contradicted claims don't count). */
-function blocksAClaim(db: Db, response_item_id: string): boolean {
+/**
+ * D-612: a closed RFP takes no more review. Only an answer to review closes with it: approving or editing it would
+ * change words on a bid that is not going out. A question to an expert stays open, because an answer that comes in
+ * after the bid closed is still material for the Library (D-545). A go/no-go summary is only read, and a Library
+ * entry has no RFP.
+ */
+function closedRfp(db: Db, request: ReviewRequestRow): boolean {
+  if (!request.rfp_id || request.target_type !== "response_item") return false;
+  const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, request.rfp_id)).get();
+  return !!rfp && isClosed(rfp.s);
+}
+
+/** What an expert reads when they open or send on a link whose RFP has closed. */
+export const RFP_CLOSED_FOR_EXPERT = "This RFP is closed, so nothing more is needed here. Thank you.";
+
+/** The claims in the answer's current words that our checks blocked (verdict "blocked"; contradicted claims don't count). */
+function blockedClaims(db: Db, response_item_id: string): string[] {
   const row = db.select({ flags: response_items.governance_flags }).from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
-  return !!row?.flags?.some((f) => f.verdict === "blocked");
+  return [...new Set((row?.flags ?? []).filter((f) => f.verdict === "blocked").map((f) => f.claim_text))];
 }
 
 export type RecordResult = { ok: true; request: ReviewRequestRow; message: string } | { ok: false; message: string };
@@ -249,7 +266,7 @@ export type RecordResult = { ok: true; request: ReviewRequestRow; message: strin
  * Records the reviewer's disposition. The actor is always the named reviewer on the request,
  * whoever holds the link. A reason is required for every action except a plain approve; an
  * edit needs its text and a change rationale. An answer edit writes a new version (never an
- * approval), and every approve outcome is refused while our checks block a claim in the answer (D-253); a library edit writes the entry's next version and never promotes it to trusted.
+ * approval), and an approve over a claim our checks blocked records those claims as vouched (D-632); a library edit writes the entry's next version and never promotes it to trusted.
  */
 export function recordReview(
   db: Db,
@@ -261,6 +278,7 @@ export function recordReview(
   if (link.state === "revoked") return { ok: false, message: "This link was withdrawn. Ask the person who sent it for a new one." };
   if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
   if (link.state === "completed") return { ok: false, message: "This review is already recorded. A new review needs a new link." };
+  if (link.state === "closed") return { ok: false, message: RFP_CLOSED_FOR_EXPERT };
   // D-430: an expert who typed an edit keeps it in the box; copying it and asking for a new link is their only way.
   if (link.superseded) return { ok: false, message: input.action === "edit_and_approve" ? EXPERT_SAVED_FIRST : `The answer changed after this link was made. Version ${link.superseded.latest_version} needs a new link.` };
 
@@ -275,9 +293,6 @@ export function recordReview(
   if (action !== "approve_accurate" && !reason) return { ok: false, message: "Say why. The reason stays on the record with your name." };
   if (action === "approve_with_conditions" && !conditions) return { ok: false, message: "Write the conditions for sending this answer." };
   if (action === "ask_other_domain" && !domain) return { ok: false, message: "Choose the domain that should review this too." };
-  // D-253: no approval of any kind from the packet while our checks block a claim in the words; the requester clears it in Signet.
-  if ((action === "approve_accurate" || action === "approve_with_conditions" || action === "edit_and_approve") && link.request.target_type === "response_item" && blocksAClaim(db, link.request.target_id))
-    return { ok: false, message: "Our checks blocked a claim in this answer, so it cannot be approved here. Tell us what to change; the person who sent the link clears it in Signet." };
 
   const request = link.request;
   const reviewer = request.reviewer_person_id;
@@ -316,6 +331,9 @@ export function recordReview(
     .returning()
     .get();
   if (!done) return { ok: false, message: "This review is already recorded." };
+  // D-632: an expert's approval is never refused over a blocked claim; the claims they vouched for stay on the record.
+  const approving = action === "approve_accurate" || action === "approve_with_conditions" || action === "edit_and_approve";
+  const vouched = approving && done.target_type === "response_item" ? blockedClaims(db, resultId ?? done.target_id) : [];
   event(db, done, "review_request.recorded", reviewer, "open", reason || null, {
     via: "review_link",
     action,
@@ -324,6 +342,7 @@ export function recordReview(
     result_response_item_id: resultId,
     result_content_version: libraryVersion,
     edited: action === "edit_and_approve",
+    ...(vouched.length ? { vouched } : {}),
   });
   // D-029: approving a recheck-packet entry is the recheck; its next date moves on.
   afterRecheckReview(db, done, now);

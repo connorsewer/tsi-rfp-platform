@@ -9,10 +9,12 @@ import { assignContentOwner } from "./owner";
 import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, TAG_VALUES, isApproval, type BulkTrustChoice, type TagField } from "./bulk-choices";
 import { approvalHoldFrom, cleanupFlags, type CleanupSource } from "./cleanup";
 import { beforeApproveMany } from "./before-approve";
-import { APPROVE_OVER_FLAGS, CONDITIONS_PREFIX } from "./trust-decision";
+import { NO_REASON } from "@/lib/domain/reasons";
+import { CONDITIONS_PREFIX } from "./trust-decision";
 import { recordEvent } from "@/lib/domain/events";
 import { refreshAnswerLinks } from "@/lib/library/fact-links";
 import { txDb } from "@/lib/domain/tx";
+import { recheckDayIso } from "@/lib/library/recheck-day";
 
 export { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, isApproval, type BulkTrustChoice, type TagField };
 
@@ -31,6 +33,7 @@ export type BulkResult =
   | { ok: true; batch_id: string; changed: number; skipped: number; message: string }
   | { ok: false; message: string };
 
+/** The "bulk-" prefix is load-bearing: library_bulk_undo sends these ids to undoBulkChange and any other id to undoKeeping. Change both together. */
 export const newBatchId = () => `bulk-${randomUUID()}`;
 
 
@@ -71,8 +74,8 @@ export function bulkAssignOwner(db: Db, input: { ids: string[]; owner_id: string
     for (const id of new Set(input.ids)) if (assignContentOwner(db, { content_item_id: id, owner_id: owner, actor_id: input.actor_id, reason: input.reason, batch_id }).ok) changed += 1;
   });
   const skipped = new Set(input.ids).size - changed;
-  if (!changed) return { ok: false, message: owner ? `${person!.name} already owns ${skipped === 1 ? "it" : "all of them"}.` : "None of them has an owner to clear." };
-  return { ok: true, batch_id, changed, skipped, message: `${owner ? `${person!.name} owns` : "Owner cleared on"} ${entries(changed)}.${skippedText(skipped, "already had that owner")}` };
+  if (!changed) return { ok: false, message: owner ? `${person!.name} is already the expert on ${skipped === 1 ? "it" : "all of them"}.` : "None of them has an expert to clear." };
+  return { ok: true, batch_id, changed, skipped, message: `${owner ? `${person!.name} is the expert on` : "Expert cleared on"} ${entries(changed)}.${skippedText(skipped, "already had that expert")}` };
 }
 
 export function bulkRetag(db: Db, input: { ids: string[]; field: TagField; add?: string[]; remove?: string[]; actor_id: string; reason?: string }): BulkResult {
@@ -127,20 +130,23 @@ function indexTags(db: Db, rows: Array<typeof content_items.$inferSelect>) {
 }
 
 /** `YYYY-MM-DD` at noon UTC, so the day reads the same in every US time zone. */
-export const reviewDateIso = (day: string) => `${day}T12:00:00.000Z`;
+export const reviewDateIso = recheckDayIso;
 
-export function bulkSetReviewDate(db: Db, input: { ids: string[]; date: string | null; actor_id: string; reason?: string }): BulkResult {
+export function bulkSetReviewDate(db: Db, input: { ids: string[]; date: string | null; actor_id: string; reason?: string; batch_id?: string }): BulkResult {
   const refused = check(input.ids, input.actor_id);
   if (refused) return { ok: false, message: refused };
   if (input.date !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || Number.isNaN(new Date(reviewDateIso(input.date)).getTime()))) return { ok: false, message: "Choose a date." };
   const next = input.date ? reviewDateIso(input.date) : null;
-  const batch_id = newBatchId();
+  // A caller's own batch (a keeping batch, D-576) keeps the date with the rest of its Undo.
+  const batch_id = input.batch_id ?? newBatchId();
   const at = new Date().toISOString();
   const rows = load(db, input.ids);
   let changed = 0;
   db.transaction((tx) => {
     for (const item of rows) {
       if ((item.next_review_due_at ?? null) === next) continue;
+      // D-576: an entry on Never has no next date; a bulk date leaves it as it is.
+      if (next && item.review_cadence === "never") continue;
       const set_in_app = { ...((item.metadata.set_in_app as Record<string, SetInApp> | undefined) ?? {}), next_review_due_at: { at, by: input.actor_id } };
       tx.update(content_items).set({ next_review_due_at: next, metadata: { ...item.metadata, set_in_app } }).where(eq(content_items.content_item_id, item.content_item_id)).run();
       recordEvent(tx, {
@@ -172,7 +178,7 @@ function approvalHold(item: CleanupSource): string | null {
 }
 
 export type BulkTrustResult =
-  | { ok: true; batch_id: string; changed: number; skipped: number; held: Array<{ id: string; title: string; why: string }>; message: string }
+  | { ok: true; batch_id: string; changed: number; skipped: number; held: Array<{ id: string; title: string; why: string }>; /** Past the cap: how many would change on the next press. */ left: number; message: string }
   | { ok: false; message: string; held?: Array<{ id: string; title: string; why: string }> };
 
 /** The first blocking check, in plain words, for the list of entries left for their own page (D-380). */
@@ -182,6 +188,35 @@ function blockingWhy(flags: readonly { kind: string; verdict: string; claim_text
   if (f.kind === "d3_certification") return `certifications check: "${f.claim_text}" is not confirmed`;
   if (f.kind === "number_check") return `the facts list gives a different figure for "${f.claim_text}"`;
   return `the checks block the claim "${f.claim_text}"`;
+}
+
+export type Held = { id: string; title: string; why: string };
+
+/** One trust decision on many entries under `batch_id`, in the caller's transaction, with the same holds for bulk and for Add (D-643). */
+export function writeTrustBatch(
+  db: Db,
+  input: { ids: readonly string[]; choice: BulkTrustChoice; note?: string; conditions?: string; actor_id: string; batch_id: string; hold?: boolean; /** Change at most this many; the rest are counted as left. */ max?: number },
+): { todo: Array<typeof content_items.$inferSelect>; held: Held[]; already: number; left: number } {
+  const choice = input.choice;
+  const spec = BULK_TRUST_SPEC[choice];
+  const note = input.note?.trim() ?? "";
+  const conditions = input.conditions?.trim() ?? "";
+  const rows = load(db, [...input.ids]);
+  // A batch's note is about the batch, so a flagged entry is left for its own page whatever it says (a list, never a refusal).
+  const holding = isApproval(choice) && input.hold !== false;
+  const checks = holding ? beforeApproveMany(db, rows) : new Map();
+  const held: Held[] = [];
+  const ready = rows.filter((item) => {
+    if (item.trust_status === spec.to) return false;
+    const check = checks.get(item.content_item_id);
+    const why = holding ? (approvalHold(item) ?? (check?.blocking ? blockingWhy(check.flags) : null)) : null;
+    if (why) held.push({ id: item.content_item_id, title: item.title, why });
+    return !why;
+  });
+  const todo = input.max !== undefined ? ready.slice(0, input.max) : ready;
+  const parts = [note || (spec.needs === "note" ? NO_REASON : ""), spec.needs === "conditions" ? `${CONDITIONS_PREFIX}${conditions}` : ""].filter(Boolean);
+  for (const item of todo) promoteContentItem(db, { content_item_id: item.content_item_id, to: spec.to, actor_id: input.actor_id, note: parts.length ? parts.join("\n") : undefined, correlation_id: input.batch_id });
+  return { todo, held, already: rows.length - ready.length - held.length, left: ready.length - todo.length };
 }
 
 export function bulkTrustDecision(
@@ -195,35 +230,15 @@ export function bulkTrustDecision(
   const spec = BULK_TRUST_SPEC[choice];
   const note = input.note?.trim() ?? "";
   const conditions = input.conditions?.trim() ?? "";
-  if (spec.needs === "note" && !note) return { ok: false, message: `${spec.label} needs a note. ${spec.hint}` };
   if (spec.needs === "conditions" && !conditions) return { ok: false, message: "Approve with conditions needs the conditions." };
   const max = policy.library.bulk_approve_max.value;
   const unique = [...new Set(input.ids)];
   // One entry at a time is always allowed; the cap is for approving many at once.
-  if (isApproval(choice) && unique.length > 1) {
-    if (max <= 0) return { ok: false, message: "Approvals are recorded one entry at a time, on the entry's page." };
-    if (unique.length > max) return { ok: false, message: `Approve up to ${max} entries at once. ${unique.length.toLocaleString("en-US")} are picked.` };
-  }
+  const capped = isApproval(choice) && unique.length > 1;
+  if (capped && max <= 0) return { ok: false, message: "Approvals are recorded one entry at a time, on the entry's page." };
 
-  const rows = load(db, unique);
-  // An approval over a blocked claim or a contradicted figure needs a note. One entry's note is
-  // its reason; a batch's note is about the batch, so a flagged entry is left for its own page whatever it says.
-  const checks = isApproval(choice) && (!note || input.hold !== false) ? beforeApproveMany(db, rows) : new Map();
-  if (input.hold === false && !note && rows.some((r) => checks.get(r.content_item_id)?.blocking)) return { ok: false, message: APPROVE_OVER_FLAGS };
-  const held: Array<{ id: string; title: string; why: string }> = [];
-  const todo = rows.filter((item) => {
-    if (item.trust_status === spec.to) return false;
-    const check = checks.get(item.content_item_id);
-    const why = isApproval(choice) && input.hold !== false ? (approvalHold(item) ?? (check?.blocking ? blockingWhy(check.flags) : null)) : null;
-    if (why) held.push({ id: item.content_item_id, title: item.title, why });
-    return !why;
-  });
-  const parts = [note, spec.needs === "conditions" ? `${CONDITIONS_PREFIX}${conditions}` : ""].filter(Boolean);
   const batch_id = newBatchId();
-  db.transaction(() => {
-    for (const item of todo) promoteContentItem(db, { content_item_id: item.content_item_id, to: spec.to, actor_id: input.actor_id, note: parts.length ? parts.join("\n") : undefined, correlation_id: batch_id });
-  });
-  const already = rows.length - todo.length - held.length;
+  const { todo, held, already, left } = db.transaction(() => writeTrustBatch(db, { ids: unique, choice, note, conditions, actor_id: input.actor_id, batch_id, hold: input.hold, ...(capped ? { max } : {}) }));
   if (!todo.length) return { ok: false, message: held.length ? `All ${entries(held.length)} need a look on each entry's page first.` : "Nothing changed: every entry already has that status.", held };
   return {
     ok: true,
@@ -231,20 +246,36 @@ export function bulkTrustDecision(
     changed: todo.length,
     skipped: already + held.length,
     held,
-    message: `${spec.past} ${entries(todo.length)}.${skippedText(already, "already had that status")}${held.length ? ` ${entries(held.length)} left for a look on each entry's page.` : ""}`,
+    left,
+    message: `${spec.past} ${entries(todo.length)}.${skippedText(already, "already had that status")}${held.length ? ` ${held.length === 1 ? "1 needs a look on its" : `${held.length.toLocaleString("en-US")} need a look on their`} own page.` : ""}${left ? ` ${left === 1 ? "1 more is" : `${left.toLocaleString("en-US")} more are`} not approved yet. Select them and press again.` : ""}`,
   };
 }
 
 const UNDOABLE = ["content.owner_assigned", "content.retagged", "content.review_date_set", "content.trust_status_changed"] as const;
 export const undoId = (batch_id: string) => `${batch_id}:undo`;
 
+/** The kinds anyone signed in may change in bulk (D-554): who is the expert, and when it is next checked. */
+const KEEPER_KINDS: ReadonlySet<string> = new Set(["content.owner_assigned", "content.review_date_set"]);
+
+/** True when every undoable event in the batch is one anyone signed in could have made. */
+export function keeperBatch(db: Db, batch_id: string): boolean {
+  const kinds = db
+    .selectDistinct({ t: workflow_events.event_type })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.correlation_id, batch_id), inArray(workflow_events.event_type, [...UNDOABLE])))
+    .all();
+  return kinds.length > 0 && kinds.every((k) => KEEPER_KINDS.has(k.t));
+}
+
 /**
  * Puts back what one bulk change moved, entry by entry, as new events (the log stays
  * append-only). An entry someone changed again since keeps the later change.
  */
-export function undoBulkChange(db: Db, input: { batch_id: string; actor_id: string }): BulkResult {
+export function undoBulkChange(db: Db, input: { batch_id: string; actor_id: string; may_edit: boolean }): BulkResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   if (!input.batch_id.startsWith("bulk-")) return { ok: false, message: "That is not a bulk change." };
+  // D-554: anyone signed in sets experts and review dates, so anyone undoes a batch of only those. A batch with topics or trust decisions in it stays an editor's.
+  if (!input.may_edit && !keeperBatch(db, input.batch_id)) return { ok: false, message: "Only an editor can undo a change to topics or trust decisions." };
   if (db.select({ s: workflow_events.sequence }).from(workflow_events).where(eq(workflow_events.correlation_id, undoId(input.batch_id))).get()) return { ok: false, message: "That change was already undone." };
   const events = db
     .select()

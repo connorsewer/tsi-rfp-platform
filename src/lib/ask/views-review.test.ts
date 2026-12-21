@@ -95,18 +95,23 @@ describe("the Expert questions view", () => {
 });
 
 describe("the Final QA view", () => {
-  it("says why final QA can't start yet, and who started it once it has", async () => {
+  it("says what is still open, offers the start as the page does (D-545), and who started it once it has", async () => {
     const { db, rfp } = harbor();
     const read = await readView(db, nikki, `/rfps/${rfp.rfp_id}/review/final-qa`, VIEWS);
     if (!read.ok) throw new Error(read.message);
     expect(read.title).toBe("Final QA");
-    expect(read.data).toMatchObject({ state: "not_ready", not_ready: { questions: 1, not_done: 1 }, started: null, across_the_response: null, next: "approve_every_question" });
+    expect(read.data).toMatchObject({ state: "not_ready", not_ready: { questions: 1, not_done: 1 }, started: null, across_the_response: null, next: "start_final_qa" });
+    // D-481 step 4: the open question is recorded with the start, never a reason Ask gives that it waits.
+    const offers = (read.data as { offers: { start: { still_open: string[] } | null; sign_off: { still_open: string[] } | null } }).offers;
+    expect(offers.start?.still_open.join(" ")).toMatch(/question/);
+    // The server takes a sign-off before final QA too (it starts it first), so Ask can record one made outside Signet.
+    expect(offers.sign_off).not.toBeNull();
 
     db.update(S.rfp_opportunities).set({ lifecycle_state: "final_qa" }).run();
     recordEvent(db, { correlation_id: `final-qa-${rfp.rfp_id}`, rfp_id: rfp.rfp_id, event_type: "final_qa.started", actor_type: "user", actor_id: "nikki.parker", new_state: "final_qa" });
     const started = await readView(db, nikki, `/rfps/${rfp.rfp_id}/review/final-qa`, VIEWS);
     if (!started.ok) throw new Error(started.message);
-    expect(started.data).toMatchObject({ state: "in_qa", started: { by: "Nikki Parker" }, signed_off: null, across_the_response: { answers: 0, read: null, findings: [] } });
+    expect(started.data).toMatchObject({ state: "in_qa", started: { by: "Nikki Parker" }, signed_off: null, across_the_response: { answers: 0, read: null, findings: [] }, offers: { start: null }, next: "sign_off_final_qa" });
     expect(sourcesIn(started.data)).toEqual([]);
     expect(await readView(db, nikki, "/rfps/nope/review/final-qa", VIEWS)).toMatchObject({ ok: false, code: "invalid_input" });
   });

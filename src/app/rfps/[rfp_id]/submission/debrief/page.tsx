@@ -6,7 +6,6 @@ import { DebriefForm, MarkAnswerForm } from "@/components/submission/debrief-for
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { lastEvent } from "@/lib/export/paths";
-import { latestAuthorization } from "@/lib/export/submission";
 import { OutcomeForm, ResolveMismatchForm } from "@/components/submission/forms";
 import * as E from "@/lib/domain/enums";
 import { submitMismatchResolution, submitOutcome } from "../actions";
@@ -22,11 +21,9 @@ import { noticeText } from "@/lib/intake/addenda";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { EmptyState } from "@/components/tsi/empty-state";
-import { ThumbsUp, Trophy } from "lucide-react";
+import { ThumbsUp } from "lucide-react";
 import { WhoCan } from "@/components/shell/who-can";
 import { RecordFrame } from "@/components/rfp/record-frame";
-import { pastDeadline } from "@/lib/rfp/past-deadline";
-import { isClosed } from "@/lib/rfp/lifecycle";
 
 export const metadata = { title: "Debrief · Signet" };
 export const dynamic = "force-dynamic";
@@ -61,7 +58,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
   const canEdit = signed.role !== "viewer";
   const page = debriefPage(db, rfp_id, canEdit);
   if (!page) notFound();
-  const { rfp, roster, outcome, resolution, all, awardReads, debrief, answers, marked, receipt, notes, leftToFill, outcomeOnly } = page;
+  const { roster, outcome, resolution, all, awardReads, debrief, answers, marked, notes, leftToFill } = page;
   const who = (id: string | null | undefined) => actorName(id, roster);
   const me = who(signed.actorId);
   const p = notes?.proposal;
@@ -77,13 +74,30 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
 
   // Debrief is the one page where a closed RFP's record is still changed, so it
   // lifts the layout's record frame: its forms and "Only … can" lines stay.
+  // D-545: the debrief is the primary once the outcome is on record; before that, Record outcome is.
+  const debriefForm = (
+    <DebriefForm
+      key={readKey}
+      rfpId={rfp_id}
+      actorName={me}
+      won={outcome?.final_outcome === "won"}
+      submit={submitDebrief}
+      primary={!!outcome}
+      suggested={
+        notes?.debrief && p
+          ? { what_worked: p.what_worked || null, what_to_change: p.what_to_change || null, awarded_to: p.awarded_to, award_value: p.award_value ?? null, award_price: p.award_price ?? null, award_bidders: p.award_bidders ?? null }
+          : undefined
+      }
+      from={notes?.debrief && p && hasAward(p) ? (fromRead(notes.read) ?? undefined) : undefined}
+    />
+  );
   return (
     <RecordFrame closed={false}>
     <div className="@container grid w-full items-start @4xl:grid-cols-[minmax(0,1fr)_20rem] @4xl:gap-card-gap">
     {/* Same columns as Submit's Checklist (its main column and the 20rem rail's room), so the cards keep one width across the stage. */}
     <div className="flex min-w-0 flex-col gap-card-gap">
       {/* No intro paragraph and no heading: the tab says Debrief (rule 15). The marked count sits on the answers section. */}
-      {canEdit && receipt && leftToFill && (
+      {canEdit && leftToFill && (
         <ReadNotes
           key={noticeWords ? `notice:${notice}` : "paste"}
           rfpId={rfp_id}
@@ -95,9 +109,9 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
 
       <div className="flex flex-col gap-card-gap">
         <Section
-          n={outcomeOnly ? undefined : 1}
+          n={1}
           id="d-outcome"
-          // Rule 14: the card keeps its band. Alone it is unnumbered; with the notes and answers it is Section 1.
+          // Rule 14: the card keeps its band. D-545: the notes and answers always show beside it, so it is Section 1.
           title="Outcome"
           label="Outcome"
           ev={ev("outcome.recorded")}
@@ -135,10 +149,10 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
               )}
             </>
           ) : (
-            // The outcome is recorded here, where the post-mortem starts, once a receipt exists.
-            receipt && !canEdit ? (
+            // The outcome is recorded here, where the post-mortem starts. D-545: on any RFP, receipt or not.
+            !canEdit ? (
               <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitOutcome" act="record outcomes" />
-            ) : receipt ? (
+            ) : (
               <OutcomeForm
                 key={readKey}
                 rfpId={rfp_id}
@@ -156,33 +170,11 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                     : undefined
                 }
               />
-            ) : (
-              // DESIGN.md Empty states: one sentence and the act that unblocks it.
-              <EmptyState
-                icon={Trophy}
-                className="py-0"
-                title="No outcome yet."
-                action={
-                  // S-18: one next step, the header's. Past the deadline it is "Did this go out?" on Submit; before it, a receipt
-                  // needs an authorization first, so the link names the step that is open now.
-                  !isClosed(rfp.lifecycle_state) && pastDeadline(rfp, new Date()) ? (
-                    <TextLink href={`/rfps/${rfp_id}/submission#s-sent`}>Did this go out? Answer it on Submit</TextLink>
-                  ) : latestAuthorization(db, rfp_id) ? (
-                    <TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Record the receipt on Submit</TextLink>
-                  ) : (
-                    <TextLink href={`/rfps/${rfp_id}/submission#s-authorize`}>Authorize the submission on Submit</TextLink>
-                  )
-                }
-              />
             )
           )}
         </Section>
 
-        {/* Before an outcome the rest of the debrief has nothing to hold, so it waits in one line. */}
-        {outcomeOnly ? (
-          null
-        ) : (
-        <>
+        {/* D-545: the debrief never waits for the outcome. */}
         <Section n={2} id="d-notes" title="What worked and what to change" ev={ev("outcome.debrief_recorded")}>
           {/* Every debrief shows, newest first, and each one can be corrected in place. */}
           {all.map((d, i) => (
@@ -211,6 +203,8 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                         ],
                       ] as Array<[string, React.ReactNode]>)
                     : []),
+                  // D-545: a debrief can come before the outcome, so it says so rather than read as a loss.
+                  ...(outcome ? [] : ([["Outcome", "No outcome recorded yet"]] as Array<[string, string]>)),
                   ["Recorded by", `${who(d.recorded_by)}, ${formatDateTime(d.recorded_at)}`],
                 ]}
               />
@@ -230,28 +224,18 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
               )}
             </div>
           ))}
-          {outcome && !canEdit ? (
+          {!canEdit ? (
             !debrief && <WhoCan action="app/rfps/[rfp_id]/submission/debrief/actions.ts submitDebrief" act="record the debrief" />
-          ) : outcome ? (
-            <details key={readKey} open={!debrief || !!notes?.debrief} className="group/later">
-              <summary className={cn(OPENER, "group-open/later:mb-3")}>
-                {debrief ? "Record a new debrief" : "Record the debrief"}
-              </summary>
-              <DebriefForm
-                rfpId={rfp_id}
-                actorName={me}
-                won={outcome.final_outcome === "won"}
-                submit={submitDebrief}
-                suggested={
-                  notes?.debrief && p
-                    ? { what_worked: p.what_worked || null, what_to_change: p.what_to_change || null, awarded_to: p.awarded_to, award_value: p.award_value ?? null, award_price: p.award_price ?? null, award_bidders: p.award_bidders ?? null }
-                    : undefined
-                }
-                from={notes?.debrief && p && hasAward(p) ? (fromRead(notes.read) ?? undefined) : undefined}
-              />
-            </details>
           ) : (
-            <Quiet>Opens once the outcome is on record.</Quiet>
+            // With no debrief yet the form is open and needs no opener; a later one folds under "Record a new debrief".
+            !debrief ? (
+              debriefForm
+            ) : (
+              <details key={readKey} open={!!notes?.debrief} className="group/later">
+                <summary className={cn(OPENER, "group-open/later:mb-3")}>Record a new debrief</summary>
+                {debriefForm}
+              </details>
+            )
           )}
         </Section>
 
@@ -263,7 +247,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
           aside={answers.length ? <span className="text-meta text-muted-foreground">{marked} of {answers.length} marked. A mark moves the answer&rsquo;s library sources up or down in search.{canEdit ? "" : " Only writers mark answers."}</span> : null}
         >
           {answers.length === 0 ? (
-            <EmptyState icon={ThumbsUp} className="py-0" title="No approved answers on this RFP, so there is nothing to mark." />
+            <EmptyState icon={ThumbsUp} className="py-0" title="No answers on this RFP, so there is nothing to mark." />
           ) : (
             <ul className="flex flex-col divide-y divide-border border-y border-border">
               {answers.map((a) => (
@@ -299,8 +283,6 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
             </ul>
           )}
         </Section>
-        </>
-        )}
       </div>
     </div>
     </div>

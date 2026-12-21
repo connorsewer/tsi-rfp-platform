@@ -172,6 +172,21 @@ async function pages(db: Db, rfp_id: string) {
   return out;
 }
 
+describe("tying an exhibit to a requirement, and untying it", () => {
+  const card = (s: ReturnType<typeof setup>, name: "exhibit_tie" | "exhibit_untie", exhibit_id: string) =>
+    (REGISTRY[name] as ActionDef).preview!({ rfp_id: s.rfp_id, exhibit_id, requirement_id: s.audit.requirement_id }, { db: s.db, principal: { ...JOANA, via: "button", correlation_id: "tie" } });
+
+  it("each card says its own act, and refuses the one that would change nothing", async () => {
+    const s = setup();
+    const loose = add(s, "Org chart.pdf");
+    const tied = add(s, "Audit.pdf", s.audit.requirement_id);
+    expect(await card(s, "exhibit_tie", loose)).toMatchObject({ says: 'Tie "Org chart.pdf" to 3.3' });
+    expect(await card(s, "exhibit_untie", tied)).toMatchObject({ says: 'Untie "Audit.pdf" from 3.3' });
+    expect(await card(s, "exhibit_tie", tied)).toMatchObject({ ok: false, message: 'Nothing changed: "Audit.pdf" is already tied to 3.3.' });
+    expect(await card(s, "exhibit_untie", loose)).toMatchObject({ ok: false, message: 'Nothing changed: "Org chart.pdf" is not tied to 3.3.' });
+  });
+});
+
 /**
  * Undo this turn on exhibits (undo.test.ts's OWN_FILE). Files are never deleted and a tie keeps its
  * history, so a reversed act leaves its rows marked (taken off, untied) rather than gone: what is

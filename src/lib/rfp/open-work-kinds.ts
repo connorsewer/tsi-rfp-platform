@@ -12,8 +12,9 @@ import { personnelStates } from "@/lib/library/key-personnel";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { sendChecksAtApproval } from "@/lib/export/send-rules";
-import { doneCounts, type DoneCounts } from "@/lib/review/question-done";
-import { labelFixer } from "./source-label";
+import { countDone, questionStates, type DoneCounts } from "@/lib/review/question-done";
+import { questionExperts } from "@/lib/write/experts";
+import { rowNames } from "@/lib/extract/row-name";
 
 /**
  * D-481: the facts each open-work kind reads, one function per kind. Each returns what is open and the
@@ -29,26 +30,53 @@ export interface OpenWorkReads {
   now: Date;
   /** A requirement's label as people see it: its fixed source label, else "#n". */
   ref: (requirement_id: string, fallback: string) => string;
+  /** D-481 step 3: a question's writer; null when nobody writes it yet. */
+  writerOf: (requirement_id: string) => string | null;
+  /**
+   * D-481 step 3: who a row's gate waits on, its expert as D-509 reads it (`questionExperts`): a person's id,
+   * a department as `dept:<id>`, or null for no expert. While nobody chose, it is Signet's suggested expert,
+   * the same one Requirements shows.
+   */
+  expertOf: (requirement_id: string) => string | null;
 }
 
+/** How many of a kind's open things wait on each person; null holds the ones nobody is set for. */
+export type ByPerson = Map<string | null, number>;
+
+const tally = (people: (string | null)[]): ByPerson => {
+  const by: ByPerson = new Map();
+  for (const p of people) by.set(p, (by.get(p) ?? 0) + 1);
+  return by;
+};
+
 export function openWorkReads(db: Db, rfp_id: string, now: Date): OpenWorkReads {
-  const fix = labelFixer(db, rfp_id);
-  const reqs = new Map(db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.requirement_id, r] as const));
+  // Read only when a gate is open: it reads the subject-area covers.
+  let experts: ReturnType<typeof questionExperts> | null = null;
+  const expertLookup = () => (experts ??= questionExperts(db, rfp_id));
+  const all = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
+  const reqs = new Map(all.map((r) => [r.requirement_id, r] as const));
+  const names = rowNames(db, rfp_id);
   return {
     db,
     rfp_id,
     now,
     ref: (id, fallback) => {
-      const r = reqs.get(id);
-      return r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : fallback;
+      return names.get(id) ?? fallback;
+    },
+    writerOf: (id) => reqs.get(id)?.proposed_domain_owner_id ?? null,
+    expertOf: (id) => {
+      const row = reqs.get(id);
+      const e = row ? expertLookup()(row) : null;
+      return e?.kind === "person" ? e.id : e?.kind === "department" ? `dept:${e.id}` : null;
     },
   };
 }
 
-/** Questions not done (D-480). */
-export const questionsNotDone = (r: OpenWorkReads): DoneCounts & { open: boolean } => {
-  const c = doneCounts(r.db, r.rfp_id);
-  return { ...c, open: !(c.questions > 0 && c.questions - c.done === 0) };
+/** Questions not done (D-480), and how many of them wait on each writer. */
+export const questionsNotDone = (r: OpenWorkReads): DoneCounts & { open: boolean; byWriter: ByPerson } => {
+  const states = questionStates(r.db, r.rfp_id);
+  const c = countDone(states);
+  return { ...c, open: !(c.questions > 0 && c.questions - c.done === 0), byWriter: tally(states.filter((q) => !q.done).map((q) => q.owner)) };
 };
 
 /** Approved answers whose approved version the checks never read. */
@@ -63,26 +91,27 @@ export function answersNotChecked(r: OpenWorkReads): { approved: number; uncheck
 }
 
 /** D-423: a best guess's [To confirm] blanks, per answer. Also the advisory leftovers (a blank or an unfilled [ClientName]). */
-export function toConfirm(r: OpenWorkReads): { answers: number; blanks: string[]; leftovers: string[]; open: boolean } {
+export function toConfirm(r: OpenWorkReads): { answers: number; blanks: string[]; leftovers: string[]; open: boolean; byWriter: ByPerson } {
   const latest = [...latestResponses(r.db, r.rfp_id)];
-  const blanks = latest.flatMap(([id, a]) => {
+  const withBlanks = latest.filter(([, a]) => blanksOf(a.response_text).length > 0);
+  const blanks = withBlanks.map(([id, a]) => {
     const n = blanksOf(a.response_text).length;
-    return n ? [`${r.ref(id, "an answer")} (${n === 1 ? "1 blank" : `${n} blanks`})`] : [];
+    return `${r.ref(id, "an answer")} (${n === 1 ? "1 blank" : `${n} blanks`})`;
   });
   // A best guess's blanks have their own line, which stops the bid; the leftovers are a person's read.
   const leftovers = latest.flatMap(([id, a]) => (leftoversIn(a.response_text.replace(BLANK, " ")).length ? [r.ref(id, "an answer")] : []));
-  return { answers: latest.length, blanks, leftovers, open: blanks.length > 0 };
+  return { answers: latest.length, blanks, leftovers, open: blanks.length > 0, byWriter: tally(withBlanks.map(([id]) => r.writerOf(id))) };
 }
 
-/** Gates a person has not decided. */
-export function gatesNotDecided(r: OpenWorkReads): { refs: string[]; open: boolean } {
-  const refs = r.db
+/** Gates a person has not decided, and how many wait on each expert (a person, or a department as `dept:<id>`). */
+export function gatesNotDecided(r: OpenWorkReads): { ids: string[]; refs: string[]; open: boolean; byExpert: ByPerson } {
+  const ids = r.db
     .select({ requirement_id: requirement_gates.requirement_id })
     .from(requirement_gates)
     .where(and(eq(requirement_gates.rfp_id, r.rfp_id), eq(requirement_gates.final_disposition, "unresolved")))
     .all()
-    .map((g) => r.ref(g.requirement_id, "a requirement"));
-  return { refs, open: refs.length > 0 };
+    .map((g) => g.requirement_id);
+  return { ids, refs: ids.map((id) => r.ref(id, "a requirement")), open: ids.length > 0, byExpert: tally(ids.map((id) => r.expertOf(id))) };
 }
 
 /** The buyer's forms and exhibits (D-150, D-021, D-024), and the package items marked pricing or submission form. */
@@ -117,7 +146,6 @@ export function noArtifactsConfirmation(db: Db, rfp_id: string) {
     .orderBy(desc(workflow_events.sequence))
     .get();
 }
-export type BuyerForms = ReturnType<typeof buyerForms>;
 
 /**
  * D-030: mandatory requirements with no place in the response. D-298: when the response carries the buyer's

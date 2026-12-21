@@ -25,12 +25,15 @@ export function ApproveCleanDialog({
   approveClean,
   open,
   onOpenChange,
+  scope = "",
 }: {
   rfpId: string;
   clean: number;
   approveClean: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** What it takes when the page shows less than that (" in the RFP" while the Document shows one file, D-590). */
+  scope?: string;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -38,7 +41,10 @@ export function ApproveCleanDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Approve {count(clean, "clean answer")}?</AlertDialogTitle>
+          <AlertDialogTitle>
+            Approve {count(clean, "clean answer")}
+            {scope}?
+          </AlertDialogTitle>
           <AlertDialogDescription>
             Signet lists an answer here only when: the checks ran on this version; every statement has a source; it meets every confidence level in the policy; it has no open question or blank; its library sources did not change; nothing waits on it; and it fits the length limit. Each answer is approved separately, under your name. An answer with a warning is never in this list.
           </AlertDialogDescription>

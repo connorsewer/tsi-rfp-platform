@@ -1,8 +1,10 @@
+import { instantMs } from "@/lib/time/zone";
 import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { isLive } from "@/lib/rfp/lifecycle";
 import { rfpShortName } from "@/lib/rfp/short-name";
-import { asViewer, dueOf, isMyMove, type Act, type ActGroup, type Viewer } from "@/lib/today/acts";
+import { isViewerId } from "@/lib/today/viewer";
+import { dueOf, isMyMove, type Act, type ActGroup, type Viewer } from "@/lib/today/acts";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
 import { isPersonsOwn } from "@/lib/rfp/mine";
 
@@ -33,9 +35,8 @@ const RANK: Partial<Record<ActGroup, number>> = { overdue: 0, due_today: 1, this
 const NO_ACT = 5;
 
 /** `acts` is the person's Today list (`railActs`, or the request's own). */
-export function railRfps(db: Db, who: string | Viewer, acts: Act[], now: Date = new Date()): RailRfp[] {
-  const viewer = asViewer(who);
-  const isMe = (id: string | null | undefined) => !!id && viewer.ids.includes(id);
+export function railRfps(db: Db, viewer: Viewer, acts: Act[], now: Date = new Date()): RailRfp[] {
+  const isMe = (id: string | null | undefined) => !!id && isViewerId(viewer, id);
   // D-132: a person's own practice RFP shows to them while they're working it; nobody else's ever does.
   const hidden = hiddenPractice(db, viewer.ids);
   const rank = new Map<string, number>();
@@ -52,7 +53,7 @@ export function railRfps(db: Db, who: string | Viewer, acts: Act[], now: Date = 
     // The RFPs count's own live rule (D-088): a sent, closed or duplicate bid leaves the rail.
     .filter((r) => isLive(r.lifecycle_state) && !hidden.has(r.rfp_id))
     .filter((r) => viewer.keeper || rank.has(r.rfp_id) || isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe))
-    .map((r) => ({ r, name: wholeWhenCut(r), rank: rank.get(r.rfp_id) ?? NO_ACT, at: r.submission_deadline ? new Date(r.submission_deadline).getTime() : Infinity }));
+    .map((r) => ({ r, name: wholeWhenCut(r), rank: rank.get(r.rfp_id) ?? NO_ACT, at: r.submission_deadline ? instantMs(r.submission_deadline, r.submission_timezone) : Infinity }));
   rows.sort((a, b) => a.rank - b.rank || a.at - b.at || a.name.localeCompare(b.name));
   return rows.slice(0, RAIL_RFPS).map(({ r, name }) => ({ id: r.rfp_id, name, ...dueOf(r.submission_deadline, now), mine: isPersonsOwn(r, viewer.ids, rank.has(r.rfp_id)), waiting: dueNow.has(r.rfp_id) }));
 }

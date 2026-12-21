@@ -10,6 +10,7 @@ import { openActs } from "@/lib/today/acts";
 import type { CrmAdapter, CrmModule } from "./adapter";
 import { setCrmWriteOff } from "./write-switch";
 import { canAddToCrm, createCrmRecord, crmCreateFields, crmRecordName, crmTimeZone, previewCrmCreate, rfpsToAddToCrm } from "./create";
+import { teamViewer, viewerOf } from "@/lib/today/viewer";
 
 const NIKKI = "nikki.parker";
 let db: Db;
@@ -88,6 +89,14 @@ describe("adding an RFP converted from Intake to the CRM (D-180)", () => {
     expect(crmTimeZone("Europe/London")).toBeNull();
   });
 
+  // D-583: Zoho's RFP Type picklist has no CSP (checked 11-30), so a CSP goes to the CRM as Other, never a word its picklist lacks.
+  it("sends a CSP to the CRM as Other", async () => {
+    const rfp_id = await converted();
+    const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
+    const fields = Object.fromEntries(crmCreateFields({ ...rfp, rfx_type: "csp" }).map((f) => [f.api, f.value]));
+    expect(fields.RFP_Type).toBe("Other");
+  });
+
   it("previews the account, contact and people without writing, then creates and ties the RFP", async () => {
     const rfp_id = await converted();
     const { adapter, created } = fakeCrm();
@@ -135,11 +144,11 @@ describe("adding an RFP converted from Intake to the CRM (D-180)", () => {
 
   it("puts an act on Today for whoever converted it, only while the CRM is connected", async () => {
     const rfp_id = await converted();
-    expect(openActs(db, NIKKI, new Date()).some((a) => a.kind === "crm_create")).toBe(false);
+    expect(openActs(db, teamViewer(), new Date()).some((a) => a.kind === "crm_create")).toBe(false);
     for (const k of KEYS) process.env[k] = "x";
-    const act = openActs(db, NIKKI, new Date()).find((a) => a.kind === "crm_create");
+    const act = openActs(db, teamViewer(), new Date()).find((a) => a.kind === "crm_create");
     expect(act).toMatchObject({ id: `crm_create:${rfp_id}`, href: `/rfps/${rfp_id}#crm-add`, formKind: "link" });
-    expect(openActs(db, "someone.else", new Date()).some((a) => a.kind === "crm_create")).toBe(false);
+    expect(openActs(db, viewerOf({ actor_id: "someone.else" }), new Date()).some((a) => a.kind === "crm_create")).toBe(false);
   });
 
   it("creates nothing while writing to the CRM is off, in the app or on the server", async () => {
@@ -152,7 +161,7 @@ describe("adding an RFP converted from Intake to the CRM (D-180)", () => {
     expect((await previewCrmCreate(db, adapter, { rfp_id, me_email: null })).ok).toBe(false);
     expect(canAddToCrm(db, rfp_id)).toBe(false);
     for (const k of KEYS) process.env[k] = "x";
-    expect(openActs(db, NIKKI, new Date()).some((a) => a.kind === "crm_create")).toBe(false);
+    expect(openActs(db, teamViewer(), new Date()).some((a) => a.kind === "crm_create")).toBe(false);
     setCrmWriteOff(db, { off: false, actor_id: NIKKI });
     process.env.CRM_WRITE = "off";
     expect((await createCrmRecord(db, adapter, input)).ok).toBe(false);

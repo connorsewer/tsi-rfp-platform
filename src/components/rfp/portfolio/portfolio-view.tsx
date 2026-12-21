@@ -21,13 +21,15 @@ import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMe
 import { OwnerForm } from "@/components/work/owner-form";
 import { addPersonFromPicker } from "@/app/settings/people/actions";
 import { setNextStepAction } from "@/app/work/actions";
-import { dayInZone, TSI_ZONE } from "@/lib/time/zone";
+import { TSI_ZONE } from "@/lib/time/zone";
+import { monthDay } from "@/lib/format/date";
 import { PORTFOLIO_VIEWS, PORTFOLIO_VIEW_KEYS, inView, isLive, lifecycleFacts, matchesFilter, orderForView, portfolioCsv, type PortfolioRow } from "@/lib/rfp/portfolio-views";
-import { STAGES, stageOfState } from "@/components/rfp/stages";
+import { shownStageOf, shownStages, STAGES } from "@/components/rfp/stages";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { AddRfpDialog } from "./add-rfp-dialog";
 import { HandoffSheet } from "./handoff-sheet";
 import { OPTIONAL_COLUMNS, OPTIONAL_LABELS, PortfolioList, PortfolioTable, type OptionalColumn, type RowActs } from "./portfolio-table";
-import { teamDay } from "@/lib/time/days";
+import { teamDay, tsiDay, tsiDayOf } from "@/lib/time/days";
 
 const PARAMS = {
   view: parseAsStringLiteral(PORTFOLIO_VIEW_KEYS).withDefault("all"),
@@ -63,11 +65,12 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
 
   const counts = useMemo(() => Object.fromEntries(PORTFOLIO_VIEWS.map((v) => [v.key, rows.filter((r) => inView(r, v.key, now)).length])), [rows, now]);
   // A view with nothing in it isn't offered. All stays, and so does the view you're on.
-  const views = useMemo(() => PORTFOLIO_VIEWS.filter((v) => v.key === "all" || v.key === p.view || counts[v.key] > 0), [counts, p.view]);
-  const stage = STAGES.find((s) => s.key === p.stage) ?? null;
+  const team = useTeamFeatures();
+  const views = useMemo(() => PORTFOLIO_VIEWS.filter((v) => v.key === "all" || v.key === p.view || (counts[v.key] > 0 && (team || !("team" in v)))), [counts, p.view, team]);
+  const stage = shownStages(team).find((s) => s.key === p.stage) ?? null;
   const shown = useMemo(
-    () => orderForView(rows.filter((r) => inView(r, p.view, now) && matchesFilter(r, p.q) && (!stage || stageOfState(r.lifecycle_state) === stage.key)), p.view),
-    [rows, p.view, p.q, now, stage],
+    () => orderForView(rows.filter((r) => inView(r, p.view, now) && matchesFilter(r, p.q) && (!stage || shownStageOf(r.lifecycle_state, team) === stage.key)), p.view),
+    [rows, p.view, p.q, now, stage, team],
   );
   const visible = useMemo(() => Object.fromEntries(OPTIONAL_COLUMNS.map((c) => [c, p.cols.includes(c)])), [p.cols]);
   const selected = shown.find((r) => r.rfp_id === selectedId) ?? null;
@@ -156,7 +159,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
         title="RFPs"
         meta={
           <>
-            {lifecycleFacts(rows)}
+            {lifecycleFacts(rows, team)}
             {facts}
           </>
         }
@@ -255,8 +258,16 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
           canWrite && handoff && isLive(handoff)
             ? {
                 text: handoff.next_step_by ? (handoff.next_action ?? "") : "",
-                due: handoff.next_step_by && handoff.next_action_due_at ? dayInZone(new Date(handoff.next_action_due_at), TSI_ZONE) : "",
-                by: handoff.next_step_by ? `${handoff.next_step_by}${handoff.next_step_at ? `, ${new Date(handoff.next_step_at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE })}` : ""}` : null,
+                due: handoff.next_step_by && handoff.next_action_due_at ? tsiDayOf(handoff.next_action_due_at) : "",
+                by: handoff.next_step_by ? `${handoff.next_step_by}${handoff.next_step_at ? `, ${monthDay(handoff.next_step_at, TSI_ZONE)}` : ""}` : null,
+                removed: handoff.next_step_removed
+                  ? {
+                      text: handoff.next_step_removed.text,
+                      // A due day that has passed is dropped, so the line does not come back already late.
+                      due: removedDue(handoff.next_step_removed.due),
+                      by: `${handoff.next_step_removed.by} on ${monthDay(handoff.next_step_removed.at, TSI_ZONE)}`,
+                    }
+                  : null,
                 save: setNextStepAction.bind(null, handoff.rfp_id),
               }
             : null
@@ -300,4 +311,11 @@ function ColumnsMenu({ shown, onToggle }: { shown: OptionalColumn[]; onToggle: (
       </DropdownMenuContent>
     </DropdownMenu>
   );
+}
+
+/** The removed line's due day for Put it back, or "" when it has none or it has passed. */
+function removedDue(due: string | null): string {
+  if (!due) return "";
+  const day = tsiDayOf(due);
+  return day < tsiDay() ? "" : day;
 }

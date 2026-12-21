@@ -7,6 +7,7 @@ import { openActs } from "@/lib/today/acts";
 import { SECTION_ACTIONS } from "./section-actions";
 import { documentOf } from "./document";
 import { markReadyPreview, markSectionReady, outlineSections, readySections, reopenPreview, reopenSection } from "./sections";
+import { teamViewer, viewerOf } from "@/lib/today/viewer";
 
 // Ask may act here (WO-ask: ASK_ACTS on top of ASK and CSP=enforce); define.test.ts covers it off.
 beforeEach(() => {
@@ -77,7 +78,7 @@ describe("section hand-off", () => {
     const section = documentOf(db, rfp_id, [NEIL]).sections.find((s) => s.requirement_id === scope.requirement_id)!;
     expect(section.review).toMatchObject({ state: "reopened", reason: "Cite the 2025 recovery rate.", returned: true });
 
-    const returned = openActs(db, NEIL).find((x) => x.kind === "section_returned")!;
+    const returned = openActs(db, viewerOf({ actor_id: NEIL })).find((x) => x.kind === "section_returned")!;
     expect(returned.title).toMatch(/ reopened 3\.3 Scope of services$/);
     expect(returned).toMatchObject({ objectLabel: "WR Berkley RFP · Cite the 2025 recovery rate.", mine: true });
     expect(returned.href).toBe(`/rfps/${rfp_id}/drafting/document#section-${scope.requirement_id}`);
@@ -85,7 +86,7 @@ describe("section hand-off", () => {
     // Reopening your own section to keep writing sends nothing back to anyone.
     markSectionReady(db, { rfp_id, section_id: scope.requirement_id, actor_id: NEIL });
     reopenSection(db, { rfp_id, section_id: scope.requirement_id, actor_id: NEIL });
-    expect(openActs(db, NEIL).some((x) => x.kind === "section_returned")).toBe(false);
+    expect(openActs(db, viewerOf({ actor_id: NEIL })).some((x) => x.kind === "section_returned")).toBe(false);
   });
 
   it("gives Today one review per ready section, and keeps those answers out of the RFP-wide review", () => {
@@ -95,7 +96,7 @@ describe("section hand-off", () => {
     draft(c.requirement_id);
     markSectionReady(db, { rfp_id, section_id: scope.requirement_id, actor_id: NEIL });
 
-    const acts = openActs(db, NIKKI);
+    const acts = openActs(db, teamViewer());
     const review = acts.find((x) => x.kind === "review_section")!;
     expect(review.title).toBe("Review 3.3 Scope of services");
     expect(review.objectLabel).toMatch(/· 2 answers, marked ready by /);

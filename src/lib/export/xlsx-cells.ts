@@ -14,16 +14,19 @@ export interface CellWrite {
   /** "G12" */
   cell: string;
   text: string;
-  /** A cell that may be left out (a short Yes or No beside the answer): when it is merged or holds a formula, it is skipped, not refused. */
-  optional?: boolean;
+  /** D-563: a cell that is skipped when it already holds a value, since that value is the buyer's. */
+  only_empty?: boolean;
   /** D-451: an X mark. Its cell keeps its own format (no wrapping), and empty text empties the cell. */
   mark?: boolean;
 }
 
 export interface WrittenFile {
   file: Buffer;
-  /** The optional writes left out, with why. */
-  skipped: Array<CellWrite & { reason: string }>;
+  /**
+   * D-606: the writes left out, with why, so one cell never stops the file: merged cells, a formula, words longer than a
+   * cell holds, or (`held`) a value the buyer already put in an `only_empty` cell.
+   */
+  skipped: Array<CellWrite & { reason: string; held?: boolean; too_long?: boolean }>;
 }
 
 /** A write the file can't take, worded for the person who pressed Download. */
@@ -99,6 +102,30 @@ async function sheetParts(zip: JSZip): Promise<Map<string, string>> {
     if (target) out.set(s.getAttribute("name") ?? "", target);
   }
   return out;
+}
+
+/** The shared string table, by index; empty when the file has none. */
+async function sharedStrings(zip: JSZip): Promise<string[]> {
+  const rels = zip.file("xl/_rels/workbook.xml.rels");
+  const rel = rels && Array.from(parse(await rels.async("string"), "xl/_rels/workbook.xml.rels").getElementsByTagName("Relationship")).find((r) => (r.getAttribute("Type") ?? "").endsWith("/sharedStrings"));
+  const file = rel && zip.file(resolve("xl/workbook.xml", rel.getAttribute("Target") ?? ""));
+  if (!file) return [];
+  const sst = parse(await file.async("string"), "sharedStrings").documentElement!;
+  return elements(sst, "si").map(runsText);
+}
+
+/** A string item's text: its own `t`, or its runs' (`r` > `t`); phonetic hints (`rPh`) are not the cell's words. */
+function runsText(si: Element): string {
+  return [...elements(si, "t"), ...elements(si, "r").flatMap((r) => elements(r, "t"))].map((t) => t.textContent ?? "").join("");
+}
+
+/** The text a cell shows as its value (a shared string, an inline string, a number), or "" when it has none. */
+function valueOf(c: Element | undefined, shared: string[]): string {
+  if (!c) return "";
+  if (c.getAttribute("t") === "s") return shared[Number(elements(c, "v")[0]?.textContent ?? "")] ?? "";
+  const is = elements(c, "is")[0];
+  if (is) return runsText(is);
+  return elements(c, "v")[0]?.textContent ?? "";
 }
 
 interface Merge { top: number; left: number; bottom: number; right: number }
@@ -245,13 +272,15 @@ function widenDimension(doc: Document, col: number, r: number): void {
 }
 
 /**
- * The workbook with each write in its cell. Refuses, before anything is written, a sheet the file
- * doesn't have, a cell inside a merged range other than its top-left, a cell that holds a formula,
- * and text longer than a cell holds.
+ * The workbook with each write in its cell. Refuses, before anything is written, a sheet the file doesn't have or an
+ * address that is not a cell: those say the caller is wrong. A cell that cannot take its words is left out and listed in
+ * `skipped`, and every other write goes in (D-606, D-545).
  */
 export async function writeCells(original: Buffer, writes: readonly CellWrite[]): Promise<WrittenFile> {
   const zip = await JSZip.loadAsync(original);
   const parts = await sheetParts(zip);
+  // Read only when a write needs to know what a cell holds, so a file whose string table is odd still fills its answers.
+  const shared = writes.some((w) => w.only_empty) ? await sharedStrings(zip) : [];
 
   const bySheet = new Map<string, Array<CellWrite & { col: number; row: number; words: string }>>();
   for (const w of writes) {
@@ -259,7 +288,6 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
     const at = parseRef(w.cell);
     if (!at) throw new CellWriteError(`"${w.cell}" is not a cell address.`);
     const words = cellWords(w.text);
-    if (words.length > CELL_MAX_CHARACTERS) throw new CellWriteError(`The answer for ${w.sheet} ${w.cell} has ${words.length.toLocaleString("en-US")} characters. An Excel cell holds ${CELL_MAX_CHARACTERS.toLocaleString("en-US")} characters, so shorten it first.`);
     const list = bySheet.get(w.sheet) ?? [];
     list.push({ ...w, cell: `${letters(at.col)}${at.row}`, ...at, words });
     bySheet.set(w.sheet, list);
@@ -278,21 +306,32 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
     const sheetData = doc.getElementsByTagNameNS(MAIN_NS, "sheetData")[0];
     if (!sheetData) throw new CellWriteError(`The spreadsheet's sheet "${sheet}" has no cells to fill.`);
     const merges = mergesOf(doc);
-    const cellHas = (row: number, col: number, local: string) => {
+    const cellAt = (row: number, col: number) => {
       const r = elements(sheetData, "row").find((x) => Number(x.getAttribute("r")) === row);
-      const c = r && elements(r, "c").find((x) => parseRef(x.getAttribute("r") ?? "")?.col === col);
+      return r && elements(r, "c").find((x) => parseRef(x.getAttribute("r") ?? "")?.col === col);
+    };
+    const cellHas = (row: number, col: number, local: string) => {
+      const c = cellAt(row, col);
       return !!c && elements(c, local).length > 0;
     };
 
     for (const w of list) {
       const merged = merges.find((m) => w.row >= m.top && w.row <= m.bottom && w.col >= m.left && w.col <= m.right);
       const offTopLeft = !!merged && (merged.top !== w.row || merged.left !== w.col);
-      if (w.optional && (offTopLeft || cellHas(w.row, w.col, "f"))) {
-        skipped.push({ sheet: w.sheet, cell: w.cell, text: w.text, optional: true, reason: offTopLeft ? "It is inside merged cells." : "It holds a formula." });
+      const left: { reason: string; too_long?: true } | null = merged && offTopLeft
+        ? { reason: `It is inside merged cells that start at ${letters(merged.left)}${merged.top}.` }
+        : cellHas(w.row, w.col, "f")
+          ? { reason: "It holds a formula." }
+          : w.words.length > CELL_MAX_CHARACTERS
+            ? { reason: `It has ${w.words.length.toLocaleString("en-US")} characters, and an Excel cell holds ${CELL_MAX_CHARACTERS.toLocaleString("en-US")}.`, too_long: true }
+            : null;
+      if (left) {
+        skipped.push({ sheet: w.sheet, cell: w.cell, text: w.text, ...left });
         continue;
       }
-      if (merged && offTopLeft) {
-        throw new CellWriteError(`${sheet} ${w.cell} is inside merged cells that start at ${letters(merged.left)}${merged.top}, so the answer has no cell of its own. Type this answer into that cell in the buyer's spreadsheet by hand, or ask the buyer for a file where the cell is open.`);
+      if (w.only_empty && valueOf(cellAt(w.row, w.col), shared).trim()) {
+        skipped.push({ sheet: w.sheet, cell: w.cell, text: w.text, only_empty: true, held: true, reason: "It holds the buyer's words." });
+        continue;
       }
       if (w.mark && w.words === "") {
         // Emptying a mark cell: a cell that is not there is empty already.
@@ -306,7 +345,6 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
         continue;
       }
       const c = cellFor(doc, rowFor(doc, sheetData, w.row), w.cell, w.col);
-      if (elements(c, "f").length) throw new CellWriteError(`${sheet} ${w.cell} holds a formula, so Signet will not write over it. Type this answer into that cell in the buyer's spreadsheet by hand, or ask the buyer for a file where the cell is open.`);
       for (const child of [...elements(c, "v"), ...elements(c, "is")]) c.removeChild(child);
       // A rich value or picture in the cell (vm, cm) does not belong on text.
       c.removeAttribute("vm");

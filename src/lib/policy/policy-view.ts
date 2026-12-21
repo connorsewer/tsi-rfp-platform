@@ -45,6 +45,7 @@ export const GROUP_LABEL: Record<string, string> = {
   ask: "Ask",
   final_qa: "Final QA",
   submission: "Send",
+  workspace: "Workspace",
   export: "Export",
 };
 
@@ -90,6 +91,7 @@ const WORDS: Record<string, Words> = {
   "drafting.before_pursue": { name: "Drafting before the pursue decision", effect: "On: Signet writes first drafts when it has read the files, and anyone can draft an open RFP before the decision. Off: drafting waits for the decision." },
   "drafting.clean_strict": { name: "Clean answers leave out every unverified claim", effect: "On: Approve clean leaves out an answer with any unverified claim or low score. Off: a partly supported citation, an unreviewed or stale source, low source support or low freshness no longer keep an answer out; a figure not in the registry, an unsettled promise, a restricted source, low coverage or low promise risk still do, as do a blocked or contradicted claim, a blank, a commitment and an answer over the limit." },
   "submission.checks_at_approval": { name: "Send lists the checks made at approval", effect: "On: Send lists an answer whose checks never read it or whose library source changed after approval, Submission instructions read, an unread addendum and a missing required file. Off: Send lists every portal check and both form rows. Either way nothing on the list stops the send (D-545)." },
+  "workspace.team_features": { name: "Team features", effect: "On: Go or no-go, Plan and assign, Buyer Q&A, expert questions, Final QA, the Submit checklist, Debrief and Insights show. Off: they are hidden and their records stay." },
   "final_qa.starts_itself": { name: "Final QA starts by itself", effect: "On: the approval or tied file that makes the last question done starts final QA, and its Undo moves it back. The sign-off note is optional, and the portal checks and open mandatory rows stop the send. Off: a person presses Start, and the start and the sign-off check them." },
   "drafting.list_holds_draft": { name: "Drafting waits on a checked list", effect: "On: a question is drafted only after a person confirms its file's list and checks any scanned words. Off: Signet drafts at once, and an answer whose question changes later is marked." },
   "drafting.best_guess_experts_only": { name: "No best guess for price, legal and certification questions", effect: "On: these questions take no best guess; an expert answers them. Off: their best guess is labels and blanks for an expert, with no figure, price or certification from the Library." },
@@ -108,7 +110,6 @@ const WORDS: Record<string, Words> = {
   "library.review_cadence_months": { name: "How often an entry comes up for a recheck", effect: "After this many months, an entry shows on Today for its owner to confirm." },
   "library.review_due_window_days": { name: "Notice before a recheck is due", effect: "Entries due within this many days are gathered into one item on Today." },
   "library.bulk_approve_max": { name: "Most entries approved at once", effect: "One bulk approval covers up to this many entries. Each still gets its own record." },
-  "library.carry_rfp_approvals": { name: "When an approved answer joins the Library", effect: "Other RFPs can reuse an answer from this moment on." },
   "library.fold_accept": { name: "How alike two answers must be to fold together", effect: "Higher means fewer folds and more near-duplicates left for a person.", stricter: "higher" },
   "library.conflict_accept": { name: "How confident Signet must be that two answers disagree", effect: "At or above this, both are marked so a person picks the current one.", stricter: "lower" },
   "library.family_accept": { name: "How alike two answers must be to form a family", effect: "At or above this, two entries are grouped as versions of one answer.", stricter: "higher" },
@@ -178,7 +179,6 @@ const USED_ON: Record<string, string[]> = {
   "drafting.reworded_accept": ["Answers"],
   "drafting.addendum_change_accept": ["Answers"],
   "drafting.promise_red_below": ["Answers"],
-  "library.carry_rfp_approvals": ["Library", "Answers"],
   "library.fold_accept": ["Library", "From RFPs"],
   "library.conflict_accept": ["Library"],
   "library.family_accept": ["Library"],
@@ -193,6 +193,7 @@ const USED_ON: Record<string, string[]> = {
   "drafting.list_holds_draft": ["Triage", "Answers"],
   "drafting.best_guess_experts_only": ["Answers"],
   "final_qa.starts_itself": ["Final QA", "Submit"],
+  "workspace.team_features": ["RFP", "Insights"],
   "submission.checks_at_approval": ["Submit"],
   "drafting.autopilot_cap_usd": ["Answers"],
   "spend.jev_daily_calls": ["Settings"],
@@ -227,8 +228,6 @@ const USED_ON_HREF: Record<string, string> = {
 };
 
 const PROVIDER: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", azure: "Azure", google: "Google" };
-/** Choice values read as what they do. */
-const CHOICE_WORDS: Record<string, string> = { package_out: "When the package goes out", approved: "As soon as it is approved" };
 
 const words = (s: string) => {
   const w = s.replace(/_/g, " ");
@@ -296,7 +295,7 @@ export function formatPolicyValue(path: string, value: unknown): { value: string
   }
   // The number check only flags: a "reject" saved before D-255 reads as what it does.
   if (key === "number_check_mode") return { value: "Flag", items: null };
-  if (typeof value === "string") return { value: CHOICE_WORDS[value] ?? words(value), items: null };
+  if (typeof value === "string") return { value: words(value), items: null };
   if (typeof value === "boolean") return { value: value ? "On" : "Off", items: null };
   return { value: String(value), items: null };
 }

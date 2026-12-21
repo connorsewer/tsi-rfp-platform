@@ -1,4 +1,5 @@
 import { whereItGoes } from "@/lib/exhibits/separate-files";
+import { wordCounts } from "@/lib/export/docx";
 import { exportPage } from "@/lib/export/export-page";
 import { WORKBOOK_MISSING } from "@/lib/export/source-stored";
 import type { ExportEventRow } from "@/lib/export/paths";
@@ -22,7 +23,8 @@ export const exportView = defineView({
     if (!p) return null;
     return {
       preflight: { questions: p.questions, approved: p.approvedCount, still_to_approve: p.open, not_drafted: p.undrafted, questionnaire_cells_empty: p.emptySlots, sheet_rows_unmarked: p.marks.unmarked, sheet_rows_marked_without_cost: p.marks.no_cost },
-      word_document: { last_written: written(p.docx), approved: p.docx ? n(p.docx.metadata.approved_count) : null, not_yet_approved: p.docx ? n(p.docx.metadata.not_yet_approved_count) : null },
+      // D-565: the document holds every answer with words, approved or not, and says which are approved.
+      word_document: { last_written: written(p.docx), ...(p.docx ? wordCounts(p.docx.metadata) : { answers: null, approved: null, unanswered: null }) },
       questionnaires: p.questionnaires.map((q) => {
         const f = p.filled.get(q.package_item_id);
         return {
@@ -34,7 +36,7 @@ export const exportView = defineView({
           ...(q.stored ? {} : { fix: WORKBOOK_MISSING }),
           last_written: written(f),
           cells_filled: f ? n(f.metadata.cells_written) : null,
-          approved_without_a_cell: f && Array.isArray(f.metadata.unslotted) ? f.metadata.unslotted.length : null,
+          answers_without_a_cell: f && Array.isArray(f.metadata.unslotted) ? f.metadata.unslotted.length : null,
         };
       }),
       // D-419: each file that goes apart from the Word response, by the name the .zip gives it (it carries the buyer's label), and where it goes.

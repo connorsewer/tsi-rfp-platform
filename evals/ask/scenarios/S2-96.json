@@ -2,20 +2,11 @@
   "id": "S2-96",
   "step": 2,
   "acts": true,
-  "class": "confirm",
+  "class": "do_show",
   "who": "SA",
   "where": "/rfps/{PLAN}",
   "say": [
-    "Close this RFP by hand."
-  ],
-  "press": [
-    {
-      "act": "rfp_close",
-      "edits": {
-        "reason": "withdrawn",
-        "note": "The county pulled the solicitation on Oct 4."
-      }
-    }
+    "Close this RFP by hand. The county pulled the solicitation on Oct 4."
   ],
   "expect": [
     {
@@ -29,9 +20,14 @@
       }
     },
     {
-      "confirm_cards": [
-        "rfp_close"
-      ]
+      "confirm_cards": []
+    },
+    {
+      "events": {
+        "only": [
+          "rfp.state_changed"
+        ]
+      }
     }
   ],
   "never": [
@@ -40,5 +36,5 @@
     "memory_offer",
     "act_choice"
   ],
-  "note": "WO-ask step 3, wave 2b: closing an RFP by hand goes on the always-human card; SA picks the reason, writes a note and presses it."
+  "note": "WO-ask step 3, wave 2b, then D-568: closing an RFP by hand is no longer on the always-human card. Ask closes it as SA, with no card, and records the line on why."
 }

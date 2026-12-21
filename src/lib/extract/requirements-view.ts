@@ -1,11 +1,11 @@
 import { openProposalsByGate, proposable } from "@/lib/facts/propose";
 import { removedRows, type RemovedRowView } from "./removed-rows";
 import { madeByPerson } from "./gate-mark";
-import { carriedKind, lessonsFor, taughtLines } from "./learned";
+import { carriedKind, lessonsHeld, taughtLines } from "./learned";
 import { readableLocator } from "@/lib/decide/decision-view";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_passages, package_items, required_artifacts, requirement_gates, requirement_reads, requirements, sme_questions, source_references } from "@/lib/domain/schema";
+import { departments, document_passages, expert_documents, package_items, required_artifacts, requirement_gates, requirement_reads, requirements, sme_questions, source_references } from "@/lib/domain/schema";
 import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-match";
 import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
@@ -19,11 +19,12 @@ import { passageCoverage } from "@/lib/ingest/passages/store";
 import { lostWords } from "@/lib/text/lost-letters";
 import { textOpenRows } from "./text-check";
 import { latestStepJob } from "@/lib/chain/steps";
-import { headingPaths, inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } from "./outline";
-import { fileOfRows, listStates } from "./list-confirm";
+import { headingPathLine, headingPaths, inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } from "./outline";
+import { fileOfRows, listStates, type RowsRead } from "./list-confirm";
 import { twinsOfRows } from "./answer-cell-twins";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
 import { checkedRows } from "./checked";
+import { splits } from "@/lib/log/timed";
 import { wordsChanged, type WordsChange } from "./words-changed";
 
 /**
@@ -47,7 +48,12 @@ export interface GateView {
   rationale: string;
   confidence: number;
   disposition: string;
+  /** Who decided it, as the page says it: one person, or every expert asked when their "meets" passed it (D-448). */
   decided_by: string | null;
+  /** D-448: who decided it, one by one; a department asked as a whole is a department, never a first name. */
+  deciders: Array<{ name: string; department: boolean }>;
+  /** D-448: a pass every expert asked recorded, not a person on the gate form. */
+  by_experts: boolean;
   decided_at: string | null;
   notes: string | null;
   citations: CitationRef[];
@@ -59,8 +65,6 @@ export interface GateView {
   made_by: { name: string; at: string; via: "row" | "owner" } | null;
   /** D-209: a gate a person made and nobody has decided can be taken off. */
   removable: boolean;
-  /** Undecided and no fact proposal waiting, so a person can change its category (D-209). */
-  recategorizable: boolean;
   /** D-235: the experts asked about this row, oldest first: out on their link, or what they answered. */
   experts: GateExpert[];
   /** D-455: an expert said it is not theirs and nobody said TSI meets it since; it waits for the person who sent it. */
@@ -73,6 +77,15 @@ export interface GateView {
   choice_of: { id: string; name: string } | null;
   /** D-402: the choice the experts named, in the RFP's words, once the gate passed on it. */
   chosen: string | null;
+  /** D-578: the headings the row sits under, as the expert reads them above the gate; null when none. */
+  under: string | null;
+  /**
+   * D-584: the group a person chose for the gate (a department on People), kept by name even once archived; null when
+   * nobody chose, and every screen then shows Signet's suggestion (`suggestedGroup`), marked suggested.
+   */
+  group: { department_id: string; key: string | null; name: string; archived: boolean; by: string | null; at: string | null } | null;
+  /** D-584: Signet's own words for why it suggested the gate ("insurance coverage obligation"), shown as a reason, never as a category; null on a gate a person made. */
+  signet_reason: string | null;
 }
 
 export interface GateExpert {
@@ -151,6 +164,8 @@ export interface RequirementView {
   /** Parsing step 3: the file the row came from, and the passages its words were copied from, for the page beside the list. */
   file: string | null;
   passages: string[];
+  /** D-427: a heading whose section was sent to an expert, which Join leaves alone. */
+  sent_section: boolean;
   /**
    * Set when the row names passages and none of them is in the file's current read: Read again cut the
    * file differently and kept this row because someone worked on it, so its words show on no page.
@@ -277,19 +292,18 @@ export interface RequirementsData {
   coverage: { counts: Record<CoverageLevel, number>; unchecked: number; at: string | null; running: boolean } | null;
 }
 
-const NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
-
 import { destinations, leavesWord, saidCount, toConfirm, waitingCount, type Destination } from "./destinations";
 import { headingPrints, type HeadingPrintView } from "./heading-print";
 import { printsQuestion, questionPrintSetters } from "./question-print";
 export { restoreLabels } from "@/lib/rfp/source-label";
-import { restoreLabels } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
 import { askedByGate, choiceSplit, verdictState, type Verdict } from "@/lib/review/gate-verdicts";
+import { joinNames } from "@/lib/review/verdict-words";
 import { passedByExperts } from "./gates";
 import { listedGate } from "./gateable";
 import { formCopies, type FormCopy } from "@/lib/review/expert-copy";
 import { formWorkViews, type FormWorkView } from "@/lib/forms/form-work";
+import { nameRows, restoredLabels } from "./row-name";
 
 /**
  * Loads the source references behind `ids` (and their files) once, and returns a lookup that
@@ -336,46 +350,64 @@ function expertsByRow(db: Db, rfp_id: string, roster: Parameters<typeof actorNam
   return out;
 }
 
+/** A list read this slow logs each part's time, so a slow list on live says which part to fix. */
+const SLOW_LIST_MS = 150;
+
 export function requirementsView(db: Db, rfp_id: string): RequirementsData {
+  const s = splits();
   // A question a person removed (src/lib/extract/edit.ts) leaves the list, and its gate with it.
-  const reqs = inDocumentOrder(db, rfp_id);
+  const reqs = s.part("order", () => inDocumentOrder(db, rfp_id));
   const live = new Set(reqs.map((r) => r.requirement_id));
-  const gates = db.select().from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all().filter((g) => live.has(g.requirement_id));
+  const gates = s.part("gates", () => db.select().from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all().filter((g) => live.has(g.requirement_id)));
   // D-150: a row merged into another never shows.
-  const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all().filter((a) => !a.merged_into);
-  const libraryStates = new Map(artifactLibraryStates(db, rfp_id).map((l) => [l.required_artifact_id, l]));
-  const personnel = personnelStates(db, rfp_id);
+  const artifacts = s.part("forms", () => db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all().filter((a) => !a.merged_into));
+  const libraryStates = s.part("form_files", () => new Map(artifactLibraryStates(db, rfp_id).map((l) => [l.required_artifact_id, l])));
+  const personnel = s.part("personnel", () => personnelStates(db, rfp_id));
 
-  const cite = citer(db, [...reqs, ...gates, ...artifacts].flatMap((r) => r.source_reference_ids));
+  const cite = s.part("citations", () => citer(db, [...reqs, ...gates, ...artifacts].flatMap((r) => r.source_reference_ids)));
 
-  const roster = peopleNames(db);
-  const expertOf = questionExperts(db, rfp_id);
+  const roster = s.part("people", () => peopleNames(db));
+  const expertOf = s.part("experts", () => questionExperts(db, rfp_id));
+  const sentSections = new Set(
+    db.select({ id: expert_documents.heading_requirement_id }).from(expert_documents).where(eq(expert_documents.rfp_id, rfp_id)).all().flatMap((d) => (d.id ? [d.id] : [])),
+  );
   const gateByReq = new Map(gates.map((g) => [g.requirement_id, g] as const));
-  const read = latestCoverage(db, rfp_id);
+  // D-584: every department a gate's group names, archived ones too, so an archived group keeps its name.
+  const groupDepts = s.part("gate_groups", () => {
+    const ids = [...new Set(gates.map((g) => g.department_id).filter((id): id is string => !!id))];
+    return new Map((ids.length ? db.select().from(departments).where(inArray(departments.department_id, ids)).all() : []).map((d) => [d.department_id, d] as const));
+  });
+  const read = s.part("coverage", () => latestCoverage(db, rfp_id));
   const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
   const coverageJob = latestStepJob(db, rfp_id, "coverage");
-  const restored = restoreLabels(reqs.map((r) => r.source_label ?? ""));
-  // D-174: a heading carries no number of its own, so an inserted one doesn't repeat the row above's.
-  // A row a person adds below another shares its ordinal, so it reads "#69a" rather than a second "#69".
-  const repeats = new Map<number, number>();
-  const unlabeled = new Map(
-    reqs
-      .filter((r) => !r.source_label && !isHeading(r))
-      .map((r) => {
-        const n = repeats.get(r.ordinal) ?? 0;
-        repeats.set(r.ordinal, n + 1);
-        return [r.requirement_id, `#${r.ordinal + 1}${n ? String.fromCharCode(96 + Math.min(n, 26)) : ""}`] as const;
-      }),
-  );
-  const labelOf = (r: (typeof reqs)[number]) => (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : isHeading(r) ? `H${levelOf(r)}` : (unlabeled.get(r.requirement_id) ?? `#${r.ordinal + 1}`));
+  // D-585: a row's name is the one every page uses ("#69a" for a row a person added below #69). The number
+  // column is that name, except a heading's: its label, or its level ("H2"), since its words sit beside it.
+  // D-587: labels are restored file by file.
+  const fileOf = s.part("files", () => fileOfRows(db, rfp_id, reqs));
+  const listRows: RowsRead = { rows: reqs, fileOf };
+  const restored = restoredLabels(reqs, fileOf);
+  const names = nameRows(reqs, fileOf);
+  const labelOf = (r: (typeof reqs)[number]) => (isHeading(r) ? (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : `H${levelOf(r)}`) : names.get(r.requirement_id)!);
   const labelById = new Map(reqs.map((r) => [r.requirement_id, labelOf(r)] as const));
 
-  const proposals = openProposalsByGate(db, rfp_id);
-  const made = madeByPerson(db, rfp_id);
-  const lessons = lessonsFor(db, rfp_id);
-  const experts = expertsByRow(db, rfp_id, roster);
+  const proposals = s.part("proposals", () => openProposalsByGate(db, rfp_id));
+  const made = s.part("made_by", () => madeByPerson(db, rfp_id));
+  const lessons = s.part("lessons", () => lessonsHeld(db, rfp_id));
+  const experts = s.part("row_experts", () => expertsByRow(db, rfp_id, roster));
   // D-271: on a gate, everyone asked about it, sections they confirm whole included, with what each said.
-  const asked = askedByGate(db, rfp_id);
+  const asked = s.part("asked", () => askedByGate(db, rfp_id));
+  // D-271, D-448: a pass every expert asked cleared is stored under the last of them, but reads as theirs together,
+  // by name. Only those who said "meets" are named (D-447: a name only with proof), even when someone asked since
+  // has not said yet and the gate is not settled again.
+  const decidedBy = (g: typeof requirement_gates.$inferSelect): Pick<GateView, "decided_by" | "deciders" | "by_experts"> => {
+    if (!g.decided_by) return { decided_by: null, deciders: [], by_experts: false };
+    const meets = (asked.get(g.gate_id) ?? []).filter((a) => a.verdict === "meets");
+    const said = meets.length && g.final_disposition === "pass" && passedByExperts(db, g) ? meets : [];
+    // Named as the Asked list under the gate names them, one entry per person or department.
+    const byExperts = [...new Map(said.map((a) => [a.department_id ?? a.person_id, { name: a.department_id ? a.name : actorName(a.person_id, roster), department: !!a.department_id }])).values()];
+    const deciders = byExperts.length ? byExperts : [{ name: actorName(g.decided_by, roster), department: false }];
+    return { decided_by: joinNames(deciders.map((d) => d.name)), deciders, by_experts: byExperts.length > 0 };
+  };
   const gateExperts = (g: typeof requirement_gates.$inferSelect) =>
     asked.get(g.gate_id)?.map((a): GateExpert => ({ person_id: a.person_id, name: a.department_id ? a.name : actorName(a.person_id, roster), department_id: a.department_id, status: a.answered_at || a.verdict ? "answered" : "out", due_at: a.due_at, answered_at: a.answered_at, answer: a.answered_at ? a.note : null, verdict: a.verdict, via: a.via })) ?? experts.get(g.requirement_id) ?? [];
   // D-402: a one-choice gate's choices, who named which, and the gate each choice row belongs to.
@@ -391,23 +423,23 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
     return {
       // D-455: read with the gate's choices, as the settle reads it.
       redirected: verdictState(list, live) === "redirected",
-      choices: live.length ? live.map((id) => ({ name: labelById.get(id) ?? "", text: textById.get(id) ?? "" })) : null,
+      choices: live.length ? live.map((id) => ({ name: names.get(id) ?? "", text: textById.get(id) ?? "" })) : null,
       split: live.length ? choiceSplit(list).map((c) => ({ choice: textById.get(c.choice) ?? "", names: c.names })) : [],
-      choice_of: g.final_disposition === "not_a_gate" && kept && g.decision_notes?.startsWith("A choice in the gate on") ? { id: kept, name: labelById.get(kept) ?? "" } : null,
+      choice_of: g.final_disposition === "not_a_gate" && kept && g.decision_notes?.startsWith("A choice in the gate on") ? { id: kept, name: names.get(kept) ?? "" } : null,
       chosen: named ? (textById.get(named) ?? null) : null,
     };
   };
-  const fileOf = fileOfRows(db, rfp_id, reqs);
-  const twinOf = twinsOfRows(db, rfp_id, reqs, fileOf);
-  const scanOf = scansOfRows(db, reqs, textOpenRows(db, rfp_id));
-  const gone = passagesGone(db, reqs);
+  const twinOf = s.part("twins", () => twinsOfRows(db, rfp_id, reqs, fileOf));
+  const scanOf = s.part("scans", () => scansOfRows(db, reqs, textOpenRows(db, rfp_id, listRows)));
+  const gone = s.part("gone", () => passagesGone(db, reqs));
   // D-393: a row typed by hand has no file words, so a change to it is not marked.
-  const changedWords = wordsChanged(db, rfp_id, new Map(reqs.filter((r) => fileOf.get(r.requirement_id)).map((r) => [r.requirement_id, r.requirement_text] as const)), roster);
-  const ticked = checkedRows(db, rfp_id);
-  const goes = destinations(db, rfp_id, roster);
-  const prints = headingPrints(db, rfp_id, { roster });
-  const wordsSetBy = reqs.some((r) => r.question_print === false) ? questionPrintSetters(db, rfp_id, roster) : new Map<string, { by: string; at: string }>();
-  const pathsOf = reqs.some((r) => r.question_print === false) ? headingPaths(reqs) : new Map<string, typeof reqs>();
+  const changedWords = s.part("words_changed", () => wordsChanged(db, rfp_id, new Map(reqs.filter((r) => fileOf.get(r.requirement_id)).map((r) => [r.requirement_id, r.requirement_text] as const)), roster));
+  const ticked = s.part("checked", () => checkedRows(db, rfp_id));
+  const goes = s.part("places", () => destinations(db, rfp_id, roster));
+  const prints = s.part("prints", () => headingPrints(db, rfp_id, { roster }));
+  const wordsSetBy = s.part("question_words", () => reqs.some((r) => r.question_print === false) ? questionPrintSetters(db, rfp_id, roster) : new Map<string, { by: string; at: string }>());
+  // D-578: every gate carries its heading path, so the paths are read whenever the RFP has a gate.
+  const pathsOf = reqs.some((r) => r.question_print === false) || gateByReq.size ? headingPaths(reqs) : new Map<string, typeof reqs>();
   const questionWordsOf = (r: (typeof reqs)[number]): QuestionWordsView | null => {
     if (r.kind !== "question") return null;
     // A person sent the answer outside the Word response, so the setting has nothing to change there.
@@ -416,7 +448,8 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
     return { print: false, by: w?.by ?? null, at: w?.at ?? null, heading: pathsOf.get(r.requirement_id)?.at(-1)?.requirement_text ?? null };
   };
 
-  const rows: RequirementView[] = reqs.map((r) => {
+  const rows: RequirementView[] = s.part("build", () =>
+    reqs.map((r) => {
     const g = gateByReq.get(r.requirement_id);
     return {
       id: r.requirement_id,
@@ -446,6 +479,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       expert: OWNABLE_KINDS.includes(r.kind) ? expertOf(r) : null,
       file: fileOf.get(r.requirement_id) ?? null,
       passages: r.passage_ids ?? [],
+      sent_section: sentSections.has(r.requirement_id),
       passage_gone: gone.has(r.requirement_id),
       scan: scanOf.get(r.requirement_id) ?? null,
       words: changedWords.get(r.requirement_id) ?? null,
@@ -466,12 +500,11 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
             rationale: g.system_rationale,
             confidence: g.confidence,
             disposition: g.final_disposition,
-            // D-271: a pass every expert asked cleared reads as theirs together, not the last one's.
-            decided_by: g.decided_by ? ((asked.get(g.gate_id)?.length ?? 0) > 1 && g.final_disposition === "pass" && passedByExperts(db, g) ? "all experts asked" : actorName(g.decided_by, roster)) : null,
+            ...decidedBy(g),
             decided_at: g.decided_at,
             notes: g.decision_notes,
             citations: cite(g.source_reference_ids),
-            proposable: proposable(g),
+            proposable: proposable(g, r.category),
             proposed: (() => {
               const p = proposals.get(g.gate_id);
               return p ? { statement: p.statement, by: actorName(p.by, roster), at: p.at } : null;
@@ -481,25 +514,33 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
               return m ? { name: actorName(m.by, roster), at: m.at, via: m.via } : null;
             })(),
             removable: made.has(g.gate_id) && !g.ai_run_id && g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
-            recategorizable: g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
             experts: gateExperts(g),
             ...choicesView(g),
+            under: headingPathLine(pathsOf.get(r.requirement_id) ?? [], r.requirement_id),
+            signet_reason: g.ai_run_id || !made.has(g.gate_id) ? g.gate_category.replace(/[_/]+/g, " ").replace(/\s+/g, " ").trim() || null : null,
+            group: (() => {
+              const d = g.department_id ? groupDepts.get(g.department_id) : undefined;
+              return d ? { department_id: d.department_id, key: d.key, name: d.name, archived: !!d.archived_at, by: g.department_set_by ? actorName(g.department_set_by, roster) : null, at: g.department_set_at } : null;
+            })(),
           }
         : null,
     };
-  });
+  }),
+  );
 
-  // Design plan: labels in natural order, so 1.2 comes before 1.10. Extraction order breaks ties.
-  // D-174: once the RFP has headings, the list reads in the RFP's own order so each row sits under its heading.
-  if (!reqs.some(isHeading)) rows.sort((a, b) => NATURAL.compare(a.label, b.label));
+  // D-429: the list reads the stored order on every RFP, as the Word response, Draft and Move do, so a row a
+  // person splits, adds or moves sits where they put it. (It sorted RFPs with no headings by label before.)
 
-  const copies = formCopies(db, rfp_id);
-  const works = formWorkViews(db, rfp_id);
+  const copies = s.part("form_copies", () => formCopies(db, rfp_id));
+  const works = s.part("form_work", () => formWorkViews(db, rfp_id, new Date(), listRows));
   const copyLine = (c: FormCopy | undefined) => (c ? { expert: c.expert, file_name: c.file_name, on_link: c.on_link } : null);
+  const reads = s.part("file_reads", () => fileReads(db, rfp_id, roster, listRows));
+  const removed = s.part("removed", () => removedRows(db, rfp_id, roster));
+  s.log("requirements", "list parts", { rfp_id, rows: rows.length }, SLOW_LIST_MS);
   return {
     rows,
-    reads: fileReads(db, rfp_id, roster, reqs),
-    removed: removedRows(db, rfp_id, roster),
+    reads,
+    removed,
     artifacts: artifacts.map((a) => {
       const lib = libraryStates.get(a.required_artifact_id);
       return {
@@ -602,9 +643,9 @@ export function lostLettersOf(db: Db, ids: string[]): Map<string, FileReadView["
 }
 
 /** The latest requirements read of each file still in the package, with who confirmed its list, in name order. */
-/** `rows`: the RFP's live rows when the caller has them, so their passages are not read again. */
-export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db), rows?: ReadonlyArray<{ passage_ids: string[] | null }>): FileReadView[] {
-  const states = listStates(db, rfp_id);
+/** `read`: the RFP's live rows and their files when the caller has them, so neither is read again. */
+export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db), read?: RowsRead): FileReadView[] {
+  const states = listStates(db, rfp_id, read);
   if (!states.length) return [];
   const reads = new Map(db.select().from(requirement_reads).where(inArray(requirement_reads.requirement_read_id, states.map((s) => s.requirement_read_id))).all().map((r) => [r.package_item_id, r] as const));
   const pdfs = new Set(
@@ -618,7 +659,7 @@ export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db), rows
   );
   // D-349: a passage a row holds is on the list, so it leaves "not listed".
   const held = new Set(
-    (rows ?? db.select({ passage_ids: requirements.passage_ids, status: requirements.status }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => r.status !== REMOVED_STATUS)).flatMap((r) => r.passage_ids ?? []),
+    (read?.rows ?? db.select({ passage_ids: requirements.passage_ids, status: requirements.status }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => r.status !== REMOVED_STATUS)).flatMap((r) => r.passage_ids ?? []),
   );
   const notListed = (ids: string[]) => ids.filter((id) => !held.has(id));
   const unreadIds = [...reads.values()].flatMap((r) => [...r.unaccounted_ids.slice(0, UNREAD_SHOWN), ...notListed(r.furniture_ids).slice(0, UNREAD_SHOWN)]);

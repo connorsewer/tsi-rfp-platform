@@ -1,7 +1,7 @@
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeFeature, JudgeQuestion } from "@/lib/ai-gateway/contracts";
-import { and, eq, inArray, or } from "drizzle-orm";
-import { fact_values, facts_registry, rfp_opportunities, type GovernanceFlag } from "@/lib/domain/schema";
+import type { GovernanceFlag } from "@/lib/domain/schema";
+import { COMPANY_VALUE, companyName, factsFor, isFactCompany, LOB_VALUE, REGISTRY_SUBJECT, RFP_VALUE, type FactCandidate, type FactRow, type FactSubject } from "@/lib/facts/resolve";
 import { policy } from "@/config/policy";
 import { lobLabel } from "@/lib/library/labels";
 
@@ -13,9 +13,6 @@ import { lobLabel } from "@/lib/library/labels";
  * Overlay rows supersede registry rows with the same label (D1: headcount 10,000+
  * over 4,900), and the detail names both so nobody has to guess which one won.
  */
-
-/** A registry row as the check reads it; which fields a person set in the app (D-213) doesn't change a verdict. */
-export type FactRow = Omit<typeof facts_registry.$inferSelect, "set_in_app"> & { set_in_app?: (typeof facts_registry.$inferSelect)["set_in_app"] };
 
 export type Modifier = "exact" | "at_least" | "at_most" | "approximate";
 
@@ -100,56 +97,6 @@ export function extractNumbers(text: string): NumberMention[] {
 }
 
 
-export interface FactCandidate {
-  label: string;
-  /** The row that counts: the overlay row when one exists for this label. */
-  fact: FactRow;
-  /** The registry row the overlay replaced, when it did. */
-  superseded: FactRow | null;
-}
-
-/** Overlay rows win over registry rows with the same label. */
-export function effectiveFacts(rows: FactRow[]): FactCandidate[] {
-  const byLabel = new Map<string, FactCandidate>();
-  for (const row of rows) {
-    const current = byLabel.get(row.label);
-    if (!current) byLabel.set(row.label, { label: row.label, fact: row, superseded: null });
-    else if (row.source === "demo_overlay" && current.fact.source !== "demo_overlay")
-      byLabel.set(row.label, { label: row.label, fact: row, superseded: current.fact });
-    else if (current.fact.source === "demo_overlay" && row.source !== "demo_overlay") current.superseded = row;
-  }
-  return [...byLabel.values()];
-}
-
-/** The `source` an RFP's own value carries in place of the registry's, and a line of business's. */
-const RFP_VALUE = "rfp_value";
-const LOB_VALUE = "line_of_business:";
-
-/**
- * Writer view W2: the facts an RFP's answers are read against. Its own value ("Keep for this
- * RFP") comes first, then its line of business's ("Add a scoped fact"), then the registry's,
- * which the flag still names as the row it replaced.
- */
-export function factsForRfp(db: Db, rfp_id: string | null): FactCandidate[] {
-  const facts = effectiveFacts(db.select().from(facts_registry).all());
-  if (!rfp_id) return facts;
-  const lob = db.select({ lob: rfp_opportunities.line_of_business }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.lob ?? null;
-  const scopes = [and(eq(fact_values.scope, "rfp"), eq(fact_values.scope_id, rfp_id)), ...(lob ? [and(eq(fact_values.scope, "line_of_business"), eq(fact_values.scope_id, lob))] : [])];
-  const values = db
-    .select()
-    .from(fact_values)
-    .where(and(inArray(fact_values.fact_id, facts.map((f) => f.fact.fact_id)), or(...scopes)))
-    .all();
-  if (!values.length) return facts;
-  return facts.map((c) => {
-    const mine = values.filter((v) => v.fact_id === c.fact.fact_id);
-    const v = mine.find((x) => x.scope === "rfp") ?? mine[0];
-    if (!v) return c;
-    const source = v.scope === "rfp" ? RFP_VALUE : `${LOB_VALUE}${v.scope_id}`;
-    return { label: c.label, fact: { ...c.fact, value_text: v.value_text, value_number: v.value_number, source }, superseded: c.fact };
-  });
-}
-
 /** Same unit (or one of them unitless) and within 10x. */
 export function candidatesFor(mention: NumberMention, facts: FactCandidate[]): FactCandidate[] {
   const unit = normalizeUnit(mention.unit);
@@ -184,6 +131,10 @@ export function matchesFact(mention: NumberMention, fact: FactRow): boolean {
 export function sourceLabel(fact: Pick<FactRow, "source" | "fact_id" | "governance">): string {
   if (fact.source === RFP_VALUE) return "kept for this RFP";
   if (fact.source.startsWith(LOB_VALUE)) return `the ${lobLabel(fact.source.slice(LOB_VALUE.length))} value`;
+  if (fact.source.startsWith(COMPANY_VALUE)) {
+    const company = fact.source.slice(COMPANY_VALUE.length);
+    return `the ${isFactCompany(company) ? companyName(company) : company} value`;
+  }
   if (fact.source !== "demo_overlay") return "registry";
   const tag = /-(d\d+)-/i.exec(fact.fact_id)?.[1];
   return `${tag ? tag.toUpperCase() : "demo"} overlay${/pending/i.test(fact.governance ?? "") ? ", pending sign-off" : ""}`;
@@ -205,9 +156,14 @@ export interface NumberCheckResult {
 }
 
 export function flagFor(mention: NumberMention, candidate: FactCandidate, probability?: number, calibrated?: boolean): GovernanceFlag {
-  const { fact, superseded } = candidate;
+  const { fact, superseded, borrowed_for } = candidate;
   const base = { kind: "number_check" as const, claim_text: mention.context, fact_id: fact.fact_id, probability, calibrated };
   const supersedes = superseded ? ` It supersedes the registry row, which says ${superseded.value_text}.` : "";
+  // D-547: TSI's value, read for a company that keeps none of its own. A person checks it; it is never red.
+  if (borrowed_for) {
+    const name = companyName(borrowed_for);
+    return { ...base, verdict: "amber", borrowed_for, detail: `"${mention.text}" was read against TSI's value for ${fact.label}: ${fact.value_text} (${sourceLabel(fact)}). No ${name} value yet: check the figure for ${name}.` };
+  }
   return matchesFact(mention, fact)
     ? { ...base, verdict: "green", detail: `"${mention.text}" matches ${fact.label}: registry says ${fact.value_text} (${sourceLabel(fact)}).${supersedes}` }
     : { ...base, verdict: "red", detail: `"${mention.text}" is not what the registry says for ${fact.label}: registry says ${fact.value_text} (${sourceLabel(fact)}).${supersedes}` };
@@ -221,6 +177,9 @@ const amber = (mention: NumberMention, detail: string): GovernanceFlag => ({
 });
 
 const NOT_IN_REGISTRY = "not in the registry yet: someone has to verify this number.";
+
+/** The flag on a figure no registry fact states: amber, for a person to verify. */
+export const unregisteredFlag = (mention: NumberMention): GovernanceFlag => amber(mention, `"${mention.text}" is ${NOT_IN_REGISTRY}`);
 
 /** Without a judge: only an exact match to a candidate counts, and it says so. */
 function fallbackFlag(mention: NumberMention, candidates: FactCandidate[]): GovernanceFlag {
@@ -240,18 +199,18 @@ export async function numberCheck(
   gateway: AiGateway,
   text: string,
   correlation_id: string,
-  rfp_id: string | null = null,
+  subject: FactSubject = REGISTRY_SUBJECT,
   feature: JudgeFeature = "number_check",
 ): Promise<NumberCheckResult> {
   // The check only flags (AGENTS.md rule 5): `reject` was never built and, since D-255, can't be
   // picked. A "reject" saved before then is read as flag, so number checks never stop on it.
-  const facts = factsForRfp(db, rfp_id);
+  const facts = factsFor(db, subject);
   const result: NumberCheckResult = { flags: [], calls: 0, fallback: false, cost_usd: 0, input_tokens: 0, output_tokens: 0 };
 
   for (const mention of extractNumbers(text)) {
     const candidates = candidatesFor(mention, facts);
     if (candidates.length === 0) {
-      result.flags.push(amber(mention, `"${mention.text}" is ${NOT_IN_REGISTRY}`));
+      result.flags.push(unregisteredFlag(mention));
       continue;
     }
     if (result.fallback) {
@@ -273,7 +232,7 @@ export async function numberCheck(
     let answer;
     let calibrated = false;
     try {
-      const judged = await gateway.judge({ number: mention.text, sentence: mention.context }, [question], { rfp_id, correlation_id, feature });
+      const judged = await gateway.judge({ number: mention.text, sentence: mention.context }, [question], { rfp_id: subject.rfp_id, correlation_id, feature });
       result.calls += 1;
       result.cost_usd += judged.usage.cost_usd ?? 0;
       result.input_tokens += judged.usage.input_tokens;
@@ -288,12 +247,12 @@ export async function numberCheck(
     }
 
     if (!answer || answer.kind !== "choice" || answer.choice === NONE_OF_THESE) {
-      result.flags.push(amber(mention, `"${mention.text}" is ${NOT_IN_REGISTRY}`));
+      result.flags.push(unregisteredFlag(mention));
       continue;
     }
     const chosen = candidates.find((c) => c.label === answer.choice);
     if (!chosen) {
-      result.flags.push(amber(mention, `"${mention.text}" is ${NOT_IN_REGISTRY}`));
+      result.flags.push(unregisteredFlag(mention));
       continue;
     }
     const flag = flagFor(mention, chosen, answer.probabilities[answer.choice] ?? 0, calibrated);

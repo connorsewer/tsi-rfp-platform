@@ -161,7 +161,7 @@ function AdoptDialog({
           <FormField label="Where it comes from" hint="A document or a person.">
             <Input value={where} onChange={(e) => setWhere(e.target.value)} />
           </FormField>
-          <FormField label="Owner" hint="Confirms it when it falls due.">
+          <FormField label="Expert" hint="Confirms it when it falls due.">
             <ChoiceSelect value={owner} onValueChange={setOwner} options={people.map((p) => ({ value: p.person_id, label: p.name }))} placeholder="Choose a person" />
           </FormField>
         </form>

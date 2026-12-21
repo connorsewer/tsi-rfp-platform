@@ -1,0 +1,77 @@
+{
+ "key": "e8d72c741d5f27e290463d2962483347",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bc6e6458487ca2e006b255ff9510c87d1b82a0c3f9ec65ed3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bc6e6458487ca2e006b255ff9510c87d1b82a0c3f9ec65ed3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bc6e6458487ca2e006b255ff9510c87d1b82a0c3f9ec65ed3",
+   "delta": "You confirm these on **To review**. Two answers are in the sent-before queue under your name. Tick the answers you want to confirm, then press **Confirm** in the band at the top of the queue. That approves them under your name. [[/content/review]][[⟨id:2⟩]][[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bc6e6458487ca2e006b255ff9510c87d1b82a0c3f9ec65ed3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bc6e6458487ca2e006b255ff9510c87d1b82a0c3f9ec65ed3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6167,
+     "noCache": 3,
+     "cacheRead": 6016,
+     "cacheWrite": 148
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6167,
+     "input_tokens_details": {
+      "cache_write_tokens": 148,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 148
+      },
+      "cached_tokens": 6016
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6281
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bc6e6458487ca2e006b255ff8ae3487d1afcfa4867c4f4d42",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

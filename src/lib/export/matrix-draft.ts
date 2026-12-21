@@ -12,7 +12,7 @@ import { buyerMatrix } from "./matrix";
 /**
  * D-298. Draft notes for N rows: one background run, charged to the person who pressed it, that drafts
  * notes from the library for each printing instruction nothing answers yet (no link, no notes). Each
- * lands as a drafted version a person reads, edits and approves on the matrix; nothing prints before.
+ * lands as a drafted version a person reads, edits and approves on the matrix. It prints as it stands (D-565).
  */
 
 export const NOTES_KIND = "matrix_notes";

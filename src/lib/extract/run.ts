@@ -9,13 +9,16 @@ import { decomposeRequirements, type DecomposeResult } from "./requirements";
 import { assessGates, type AssessGatesResult } from "./gates";
 import { sortRequiredForms, unsortedForms, type SortResult } from "./required-forms";
 import { readPlaces } from "./destinations";
-import { vouch } from "@/lib/chain/queue";
-import { failJobIfOpen, startJob } from "./jobs";
+import { startOutlineRead, writeOutlineRead } from "./outline-step";
+import { startRowsJob, vouch } from "@/lib/chain/queue";
+import { failJobIfOpen } from "./jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { recordEvent } from "@/lib/domain/events";
 import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
-import { count } from "@/lib/format/count";
+import { count, countGrouped, groupedNumber } from "@/lib/format/count";
+import { requirementCount } from "./outline";
 import type { StepKind } from "@/lib/chain/steps";
+import { holdingRows, RowsLeaseLost } from "@/lib/chain/rows-lease";
 
 /**
  * WO-extract item 6. metadata -> requirements -> gates, with a `jobs` row the
@@ -42,6 +45,8 @@ export interface RunExtractionOptions {
   maxChars?: number;
   /** A job row the caller already opened (the detached start). Otherwise one is opened here. */
   job_id?: string;
+  /** D-545: read now, without waiting for scanned pages still being read; their rows are read when they finish. */
+  anyway?: boolean;
 }
 
 /** Whether any package file has text stored: what extraction reads. */
@@ -50,11 +55,12 @@ export function hasReadFiles(db: Db, rfp_id: string): boolean {
 }
 
 /** Why extraction cannot run for this RFP, or null when it can. The page asks before it starts a job. */
-export function extractionRefusal(db: Db, rfp_id: string): string | null {
+export function extractionRefusal(db: Db, rfp_id: string, opts: { anyway?: boolean } = {}): string | null {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return "No such RFP.";
   // Scanned pages not read yet: the words would be read from the passages as they stand (parsing step 4).
-  const scanning = scanReadWaiting(db, rfp_id);
+  // D-545: a person can read now anyway; the scanned pages' rows are read when they finish (readScansThatWaited).
+  const scanning = opts.anyway ? null : scanReadWaiting(db, rfp_id);
   if (scanning) return scanning;
   if (RUNNABLE_STATES.includes(rfp.lifecycle_state)) return null;
   // D-151: the package is read as soon as its files are in; no attestation first.
@@ -100,7 +106,7 @@ function extractionRan(db: Db, rfp_id: string): boolean {
 export function markPackageReady(db: Db, rfp_id: string, correlation_id: string, actor_id: string): boolean {
   const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (rfp?.s !== "package_acquisition" || !hasReadFiles(db, rfp_id)) return false;
-  db.update(rfp_opportunities).set({ lifecycle_state: "package_ready", next_action: "Read the package", updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+  db.update(rfp_opportunities).set({ lifecycle_state: "package_ready", updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
   recordEvent(db, {
     correlation_id,
     rfp_id,
@@ -146,6 +152,13 @@ export function readNote(r: Pick<DecomposeResult, "status" | "files" | "disagree
   return notes.length ? `; ${notes.join("; ")}` : "";
 }
 
+/** The finished read's line: the list's own count, with rows already on it (a stopped read's) said apart (MTA 12-17 said 8157 of 10798). */
+export function finishedLine(r: { on_list: number; new_rows: number; gates: number; note: string; forms_failed: boolean }): string {
+  const earlier = r.on_list - r.new_rows;
+  const kept = earlier > 0 ? ` (${groupedNumber(r.new_rows)} new; ${groupedNumber(earlier)} already on the list)` : "";
+  return `${countGrouped(r.on_list, "requirement")}${kept}, ${count(r.gates, "gate")}${r.note}${r.forms_failed ? "; the required forms were not sorted" : ""}`;
+}
+
 export async function runExtraction(
   db: Db,
   gateway: AiGateway,
@@ -153,7 +166,18 @@ export async function runExtraction(
   correlation_id: string,
   opts: RunExtractionOptions = {},
 ): Promise<RunExtractionResult> {
-  const job_id = opts.job_id ?? startJob(db, { kind: "extraction" satisfies StepKind, rfp_id, correlation_id, progress_message: "Reading the package" }).job_id;
+  if (opts.job_id) return extractInto(db, gateway, rfp_id, correlation_id, opts, opts.job_id, false);
+  // D-604: a run opened here (a script) holds the rows through its own row, as a queued run does, or gets no row at all.
+  let row: { job_id: string; claimed_at: string | null };
+  try {
+    row = startRowsJob(db, { kind: "extraction" satisfies StepKind, rfp_id, correlation_id, progress_message: "Reading the package" });
+  } catch (err) {
+    return { ok: false, job_id: "", reason: err instanceof Error ? err.message : String(err), cost_usd: 0 };
+  }
+  return holdingRows({ job_id: row.job_id, claimed_at: row.claimed_at! }, () => extractInto(db, gateway, rfp_id, correlation_id, opts, row.job_id, true));
+}
+
+async function extractInto(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, opts: RunExtractionOptions, job_id: string, inline: boolean): Promise<RunExtractionResult> {
   const job = { job_id };
   let stopVouching: (() => void) | null = null;
 
@@ -163,10 +187,11 @@ export async function runExtraction(
 
   // Fields, then requirements, save as they are read: a failure after the fields keeps what came before.
   let kept = false;
+  let lost = false;
   try {
     // A row opened here runs inline, so this call vouches for it; a handed-in row has its worker.
-    if (!opts.job_id) stopVouching = vouch(db, job_id);
-    const refusal = extractionRefusal(db, rfp_id);
+    if (inline) stopVouching = vouch(db, job_id);
+    const refusal = extractionRefusal(db, rfp_id, { anyway: opts.anyway });
     if (!refusal) markPackageReady(db, rfp_id, correlation_id, "extract.runExtraction");
     if (refusal) {
       finish({ status: "failed", progress: 0, progress_message: refusal, error: refusal });
@@ -181,6 +206,8 @@ export async function runExtraction(
       return { ok: false, job_id: job.job_id, reason: metadata.reason, metadata, cost_usd: 0 };
     }
     kept = true;
+    // D-567: the response outline is read from the passages while the other reads run. Never rejects.
+    const outlineRead = startOutlineRead(db, gateway, rfp_id, correlation_id);
     const fields = metadata.fields_written;
     const say = (progress: number, progress_message: string) => db.update(jobs).set({ progress, progress_message }).where(eq(jobs.job_id, job.job_id)).run();
     say(0.33, `${fields} fields read. Reading the requirements`);
@@ -201,7 +228,7 @@ export async function runExtraction(
       if (again.status !== "skipped") metadata = again;
     }
     db.update(jobs)
-      .set({ progress: 0.75, progress_message: `${requirementsResult.requirements_written} requirements. Assessing gates` })
+      .set({ progress: 0.75, progress_message: `${countGrouped(requirementCount(db, rfp_id), "requirement")}. Assessing gates` })
       .where(eq(jobs.job_id, job.job_id))
       .run();
 
@@ -213,6 +240,8 @@ export async function runExtraction(
     const gates = await assessGates(db, gateway, rfp_id, correlation_id);
     // R1 and R2a, once gates are read (a gated row stays). No model call.
     applyReadingRules(db, { rfp_id, correlation_id });
+    // Once the rows are settled, Signet's outline proposal is written, with one Undo. Never throws.
+    writeOutlineRead(db, rfp_id, correlation_id, await outlineRead);
 
     if (rfp.lifecycle_state === "package_ready") {
       const now = new Date().toISOString();
@@ -241,15 +270,20 @@ export async function runExtraction(
       gates: gates.gates_written,
       cost_usd,
     };
-    finish({ status: "succeeded", progress: 1, progress_message: `${result.requirements} requirements, ${result.gates} gates${readNote(requirementsResult)}${forms?.status === "failed" ? "; the required forms were not sorted" : ""}`, result });
+    const progress_message = finishedLine({ on_list: requirementCount(db, rfp_id), new_rows: result.requirements - (requirementsResult.by_kind.heading ?? 0), gates: result.gates, note: readNote(requirementsResult), forms_failed: forms?.status === "failed" });
+    finish({ status: "succeeded", progress: 1, progress_message, result });
     return { ok: true, job_id: job.job_id, metadata, requirements: requirementsResult, gates, forms, cost_usd };
   } catch (err) {
+    if (err instanceof RowsLeaseLost) {
+      lost = true;
+      throw err;
+    }
     const plain = plainError(err);
     const message = kept ? `${plain.split(/,? (?:so|and) nothing was saved/)[0]}. What was read before it stopped is kept; run extraction again to finish.` : plain;
     finish({ status: "failed", progress: 0, progress_message: "Extraction failed", error: message });
     return { ok: false, job_id: job.job_id, reason: message, cost_usd: 0 };
   } finally {
     stopVouching?.();
-    failJobIfOpen(db, job.job_id, "Extraction stopped without finishing.");
+    if (!lost) failJobIfOpen(db, job.job_id, "Extraction stopped without finishing.");
   }
 }

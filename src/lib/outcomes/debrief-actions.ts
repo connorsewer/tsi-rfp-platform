@@ -26,7 +26,6 @@ import { BIDDERS_MAX, currentMarks, debriefInputError, editDebrief, markAnswer, 
 type Said = { ok: boolean; message: string };
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 const nope = (message: string) => refuse("invalid_input", message);
 const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
 const clean = (s: string | null | undefined) => s?.trim() || null;
@@ -55,13 +54,13 @@ const stored = (v: string | number | null | undefined) => (typeof v === "string"
 
 function recordPreview(db: Db, i: { rfp_id: string } & Words): ActionPreview | ActionRefusal {
   const outcome = latestOutcome(db, i.rfp_id);
-  if (!outcome) return nope("Record the outcome first. The debrief is about that result.");
   const why = debriefInputError(i);
   if (why) return nope(why);
+  // D-545: a debrief never waits for the outcome.
   return {
-    says: `Record the debrief on the ${label(outcome.final_outcome ?? "unknown").toLowerCase()} outcome`,
+    says: outcome ? `Record the debrief on the ${label(outcome.final_outcome ?? "unknown").toLowerCase()} outcome` : "Record the debrief, before any outcome is on record",
     shows: Object.fromEntries(FIELDS.map((k) => [k, stored(i[k])]).filter(([, v]) => v !== null)),
-    versions: { [`outcome:${i.rfp_id}`]: digest(outcome.outcome_record_id) },
+    versions: { [`outcome:${i.rfp_id}`]: digest(outcome?.outcome_record_id ?? null) },
   };
 }
 
@@ -80,9 +79,9 @@ function editPreview(db: Db, i: { rfp_id: string; debrief_id: string } & Words):
 }
 
 function markPreview(db: Db, i: { rfp_id: string; requirement_id: string; mark: (typeof ANSWER_OUTCOME_MARK)[number]; note: string }): ActionPreview | ActionRefusal {
-  const answer = latestResponses(db, i.rfp_id, { approvedOnly: true }).get(i.requirement_id);
-  if (!answer) return nope("Only an approved answer can be marked.");
-  if (i.mark === "rework" && !clean(i.note)) return nope("Say what to rework, so the next writer knows.");
+  // D-545: the version that shipped, approved or not.
+  const answer = latestResponses(db, i.rfp_id).get(i.requirement_id);
+  if (!answer || !answer.response_text.trim()) return nope("This question has no answer to mark.");
   const now = currentMarks(db, i.rfp_id).get(i.requirement_id);
   if (now && now.mark === i.mark && (now.note ?? null) === clean(i.note)) return refusal("act_no_change", { what: "The answer's mark" });
   return {
@@ -105,7 +104,6 @@ export const DEBRIEF_ACTIONS = {
     input: z.object({ rfp_id, ...words }),
     preview: (i, { db }) => recordPreview(db, i),
     lasting: "The debrief stays on the record, and the next decision package for this buyer and line of business reads it.",
-    rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const r = recordDebrief(db, { rfp_id: i.rfp_id, what_worked: i.what_worked, what_to_change: i.what_to_change, awarded_to: i.awarded_to, ...awardOf(i), recorded_by: principal.actor_id });
       if (!r.ok) return { ok: false, message: r.error };
@@ -126,7 +124,6 @@ export const DEBRIEF_ACTIONS = {
     input: z.object({ rfp_id, debrief_id: z.string().min(1).describe("The debrief's id."), ...words }),
     preview: (i, { db }) => editPreview(db, i),
     lasting: "The debrief's words change in place under your name, and who first recorded it stays on it.",
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const r = editDebrief(db, { rfp_id: i.rfp_id, debrief_id: i.debrief_id, what_worked: i.what_worked, what_to_change: i.what_to_change, awarded_to: i.awarded_to, ...awardOf(i), actor_id: principal.actor_id });
       return r.ok ? { ok: true, message: "Debrief saved under your name. It keeps its original recorder." } : { ok: false, message: r.error };
@@ -150,7 +147,6 @@ export const DEBRIEF_ACTIONS = {
     }),
     preview: (i, { db }) => markPreview(db, i),
     lasting: "Library ranking reads the mark: the answer's sources rank a little higher for reuse and a little lower for rework.",
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const r = markAnswer(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, mark: i.mark, note: i.note, marked_by: principal.actor_id });
       if (!r.ok) return { ok: false, message: r.error };
@@ -175,7 +171,6 @@ export const DEBRIEF_ACTIONS = {
       return { says: "Read the pasted notes and fill in the outcome and debrief forms", shows: { characters: n }, versions: {} };
     },
     lasting: "The read runs a model, charged to you, and fills in the forms on Debrief; nothing is recorded until a person records it.",
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/submission/debrief`],
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });

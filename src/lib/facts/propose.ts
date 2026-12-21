@@ -7,7 +7,8 @@ import { refusal } from "@/lib/actions/refusals";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { fact_requests, requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { departments, fact_requests, requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { rowName } from "@/lib/extract/row-name";
 
 /**
  * D-194 3e. A fact someone heard, proposed where it bites: on a gate that reads unmet for lack of
@@ -20,7 +21,7 @@ import { fact_requests, requirement_gates, requirements, rfp_opportunities, work
  * fact keeps that in its words, so a vendor's authorization is never read as TSI's.
  */
 
-const NEW_FACT_PREFIX = "new-";
+export const NEW_FACT_PREFIX = "new-";
 export const PROPOSED = "fact.new_proposed";
 export const WITHDRAWN = "fact.new_withdrawn";
 export const STATEMENT_MAX = 300;
@@ -32,17 +33,21 @@ export const HOLDER_WORDS: Record<Holder, string> = { tsi: "TSI", platform: "A T
 /** How the registry keeps the holder in the fact's value, so the gate assessor reads whose it is. Facts reads the same words. */
 export const HELD_BY: Record<Holder, string> = { tsi: "Held by TSI", platform: "Held by a TSI platform or system, not TSI as a company", vendor: "Held by a vendor or partner, not TSI" };
 
-/** Gate categories whose evidence is something TSI holds (a certificate, a policy, a licence), not the buyer's terms. */
+/** Row categories whose evidence is something TSI holds (a certificate, a policy, a licence), not the buyer's terms. */
 const HELD_CATEGORIES = new Set(["certification", "insurance", "licensing", "security", "compliance", "privacy", "auditing"]);
 
 export const isNewFactId = (fact_id: string) => fact_id.startsWith(NEW_FACT_PREFIX);
 
-/** A gate a person can answer with a fact: a held-evidence gate the system can't read as met, and nobody has decided. */
-export function proposable(g: Pick<typeof requirement_gates.$inferSelect, "gate_category" | "system_classification" | "final_disposition">): boolean {
-  return HELD_CATEGORIES.has(g.gate_category.toLowerCase()) && (g.system_classification === "unresolved" || g.system_classification === "likely_fail_candidate") && g.final_disposition === "unresolved";
+/**
+ * A gate a person can answer with a fact: a held-evidence gate the system can't read as met, and nobody has decided.
+ * D-578: held evidence is read from the row's category (a person's Edit counts), never the gate's own category, so a
+ * gate Signet suggested and one a person made on the same row are treated the same.
+ */
+export function proposable(g: Pick<typeof requirement_gates.$inferSelect, "system_classification" | "final_disposition">, rowCategory: string): boolean {
+  return HELD_CATEGORIES.has(rowCategory.toLowerCase()) && (g.system_classification === "unresolved" || g.system_classification === "likely_fail_candidate") && g.final_disposition === "unresolved";
 }
 
-/** A proposal still waiting on a super admin, as the gate it was made on shows it. */
+/** A proposal still waiting for a writer to confirm it on Facts, as the gate it was made on shows it. */
 export interface OpenProposal {
   statement: string;
   by: string;
@@ -87,16 +92,16 @@ export type ProposeResult = { ok: true; request_id: string; fact_id: string } | 
 function gateOn(db: Db, rfp_id: string, gate_id: string) {
   const g = db.select().from(requirement_gates).where(and(eq(requirement_gates.gate_id, gate_id), eq(requirement_gates.rfp_id, rfp_id))).get();
   if (!g) return null;
-  const req = db.select({ label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, g.requirement_id)).get();
-  return { gate: g, label: req?.label ?? (req ? `row ${req.ordinal + 1}` : null) };
+  const req = db.select({ category: requirements.category }).from(requirements).where(eq(requirements.requirement_id, g.requirement_id)).get();
+  return { gate: g, category: req?.category ?? "", label: req ? rowName(db, g.requirement_id) : null };
 }
 
 /** Why the act refuses, in the person's words, or null when it can go ahead. Read by the run and its preview alike. */
 export function proposeRefusal(db: Db, i: ProposeInput): string | null {
   const found = gateOn(db, i.rfp_id, i.gate_id);
   if (!found) return "That gate is not on this RFP.";
-  if (!proposable(found.gate)) return "Facts are proposed on a gate about something TSI holds (a certification, insurance, a licence, a security or compliance control) that the system cannot read as met and nobody has decided.";
-  if (openProposalsByGate(db, i.rfp_id).has(i.gate_id)) return "A fact proposed on this gate is already waiting for a super admin on Facts.";
+  if (!proposable(found.gate, found.category)) return "Facts are proposed on a gate about something TSI holds (a certification, insurance, a licence, a security or compliance control) that the system cannot read as met and nobody has decided.";
+  if (openProposalsByGate(db, i.rfp_id).has(i.gate_id)) return "A fact proposed on this gate is already waiting on Facts for a writer to confirm it.";
   const statement = i.statement.trim();
   if (!statement) return "Say what is true first.";
   if (statement.length > STATEMENT_MAX) return `Keep what is true under ${STATEMENT_MAX} characters.`;
@@ -106,7 +111,7 @@ export function proposeRefusal(db: Db, i: ProposeInput): string | null {
     .from(fact_requests)
     .where(and(eq(fact_requests.status, "open"), eq(fact_requests.value_text, statement)))
     .all();
-  if (open.length) return "That fact is already waiting for a super admin to confirm it on Facts.";
+  if (open.length) return "That fact is already waiting on Facts for a writer to confirm it.";
   return null;
 }
 
@@ -140,19 +145,39 @@ export function proposeFact(db: Db, principal: Principal, i: ProposeInput): Prop
   return { ok: true, request_id, fact_id };
 }
 
-/** What a new-fact request holds: its holder, from the proposal's event. */
-export interface Proposal {
+/** A gate proposal (D-194 3e): what holds it, from the proposal's event. */
+export interface GateProposal {
+  kind: "gate";
   holder: Holder;
   said_by: string | null;
 }
 
+/** D-513. A fact read in TSI's sent bids, asked of the department that keeps it: its name and the department, from the request. */
+export interface QuestionProposal {
+  kind: "question";
+  label: string;
+  department_id: string | null;
+  /** The department's name, or null when the request names none or it is gone. */
+  department: string | null;
+}
+
+/** What a new-fact request is: a gate proposal or a question. Each caller handles both; a question never takes the gate path. */
+export type Proposal = GateProposal | QuestionProposal;
+
 /**
- * The proposal behind a new-fact request. Null for a request on an existing fact. A proposal whose
- * event is gone or names no known holder refuses (`proposal_holder_missing`): what holds it is never
- * guessed, so a vendor's authorization can't be added as TSI's.
+ * The proposal behind a new-fact request. Null for a request on an existing fact. A question (D-513) reads from its
+ * request row. A gate proposal whose event is gone or names no known holder refuses (`proposal_holder_missing`): what
+ * holds it is never guessed, so a vendor's authorization can't be added as TSI's.
  */
 export function proposalOf(db: Db, fact_id: string): Proposal | ActionRefusal | null {
   if (!isNewFactId(fact_id)) return null;
+  const q = db
+    .select({ label: fact_requests.label, department_id: fact_requests.department_id, department: departments.name })
+    .from(fact_requests)
+    .leftJoin(departments, eq(departments.department_id, fact_requests.department_id))
+    .where(and(eq(fact_requests.fact_id, fact_id), eq(fact_requests.origin, "question")))
+    .get();
+  if (q) return { kind: "question", label: q.label ?? "", department_id: q.department_id, department: q.department };
   const e = db
     .select({ metadata: workflow_events.metadata })
     .from(workflow_events)
@@ -160,7 +185,7 @@ export function proposalOf(db: Db, fact_id: string): Proposal | ActionRefusal | 
     .get();
   const m = (e?.metadata ?? {}) as { holder?: unknown; said_by?: unknown };
   if (!(HOLDERS as readonly unknown[]).includes(m.holder)) return refusal("proposal_holder_missing");
-  return { holder: m.holder as Holder, said_by: typeof m.said_by === "string" ? m.said_by : null };
+  return { kind: "gate", holder: m.holder as Holder, said_by: typeof m.said_by === "string" ? m.said_by : null };
 }
 
 /** The registry row a confirmed proposal becomes: the person's words as its name, and whose it is as its value. */
@@ -175,7 +200,7 @@ export const withdrawProposal: Reverser = (db, e, by) => {
   const request_id = typeof meta(e).request_id === "string" ? (meta(e).request_id as string) : null;
   const r = request_id ? db.select().from(fact_requests).where(eq(fact_requests.request_id, request_id)).get() : undefined;
   if (!r) return { ok: false, why: "That proposal is gone." };
-  if (r.status !== "open") return { ok: false, why: "A super admin has already answered that proposal, so it stays as they left it." };
+  if (r.status !== "open") return { ok: false, why: "Someone has already answered that proposal, so it stays as they left it." };
   db.transaction((tx) => {
     // The request Ask made goes again, unanswered; the pair of events keeps that it was proposed and withdrawn.
     tx.delete(fact_requests).where(eq(fact_requests.request_id, r.request_id)).run();

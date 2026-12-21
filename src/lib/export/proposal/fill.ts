@@ -27,6 +27,7 @@ import { asClause } from "./clause";
 import { continuesLetter, opensLetter } from "./letter";
 import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates";
 import { CLIENT_TOKEN, WORD_FIELD_LABEL, wordsHash, type WordField } from "./word-fields";
+import { solicitationWord } from "@/lib/rfp/rfx-type";
 
 /**
  * D-177. Fills one of Nikki's proposal templates with an RFP's response. Pure: template bytes and
@@ -95,7 +96,7 @@ export type BodyItem =
   | { kind: "lead_in"; label: string | null; text: string }
   /**
    * `bullet`: the RFP set the question as a bulleted item; it takes TSI Question Bullet. `answer_only`: a writer left the question's words out (D-342), so only its answer prints.
-   * `joined`: a person joined rows into this one (D-452), so each line of its words prints as its own paragraph.
+   * `joined`: a person set its lines, by joining rows into it (D-452) or typing a line break (D-594), so each line of its words prints as its own paragraph.
    */
   | { kind: "question"; label: string | null; text: string; bullet?: boolean; joined?: boolean; answer_only?: boolean; answer: { tag: string; alias: string; text: string }; id?: string }
   /** D-426: a question a person sent to the buyer's form: its line as a question's, then `line` in body text where the answer would be. No answer box. */
@@ -127,8 +128,6 @@ export interface ProposalInput {
   appendices: Array<string | ProposalAppendix>;
   /** D-233: the pictures the answers show, by exhibit id; each goes in where its line stands. */
   figures?: ReadonlyMap<string, FigureFile>;
-  /** D-225. A file taken before the proposal opens: this note leads the response, and every running header reads DRAFT. */
-  draft?: string;
   /**
    * The client after its first mention, as people there say it ("FAU College of Medicine"): the cover
    * and the letter name the client in full, the running headers, the summary and the answers'
@@ -210,12 +209,6 @@ function fills(f: ProposalFields): Array<[string | RegExp, string, WordField?]> 
     [/\[One closing line[^\]]*\]/, f.closing_line, "closing_line"],
     ["[Closing headline]", f.closing_headline, "closing_headline"],
   ];
-}
-
-/** D-241. What the template's "RFP No." says for the RFP's type: "RFQ No.", "ITB No."; "Solicitation No." for a type with no short form. */
-export function solicitationWord(rfx: string | null | undefined): string {
-  if (!rfx || rfx === "rfp") return "RFP";
-  return ["rfi", "rfq", "ifb", "itb", "itn"].includes(rfx) ? rfx.toUpperCase() : "Solicitation";
 }
 
 /** D-277. The body's lines a person writes, each put in a tagged control the first time the body prints it. */
@@ -676,13 +669,13 @@ const TYPED_BULLET = /^[•▪◦●○■□➢►▶✓]\s+/;
 
 /**
  * A question's paragraphs. As the UAS sample writes it: the RFP's number, two spaces, the question verbatim,
- * in TSI Question Bullet when the RFP bulleted it. D-452: a question a person joined from several rows prints
+ * in TSI Question Bullet when the RFP bulleted it. D-452, D-594: a question whose lines a person set (joined rows, a typed line break) prints
  * each line as its own paragraph, the label in front of the first; a line with a typed bullet takes TSI Question
  * Bullet without the typed mark, so Word shows one bullet, not two. Any other question is one paragraph, as before.
  */
 function questionParagraphs(item: { label: string | null; text: string; bullet?: boolean; joined?: boolean }, protos: Protos): string[] {
   const look = item.bullet ? protos.questionBullet : protos.question;
-  // A joined row with no line break in its words (a sentence the read cut in two, joined with a space) prints as before.
+  // Such a row with no line break in its words (a sentence the read cut in two, joined with a space) prints as before.
   if (!item.joined || !item.text.includes("\n")) return [protoParagraph(look, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }])];
   const lines = item.text.split("\n").map((l) => l.trim()).filter(Boolean);
   return lines.map((line, i) => {
@@ -703,7 +696,7 @@ function keptWithNext(p: Protos["question"]): Protos["question"] {
 }
 
 /** The response: the RFP's headings at their own Word levels, questions and answers. */
-function responseBlocks(body: BodyItem[], client: string, protos: Protos, ids: WordIds, figures?: FigureParts, underNote = false): Block[] {
+function responseBlocks(body: BodyItem[], client: string, protos: Protos, ids: WordIds, figures?: FigureParts): Block[] {
   const blocks: Block[] = [];
   // D-298: the questions and headings a matrix row points at, when they're in this file, carry a bookmark for its page number.
   const wanted = new Set(body.flatMap((i) => (i.kind === "matrix" ? i.rows.flatMap((r) => r.where.map((w) => w.target_id)) : [])));
@@ -711,15 +704,14 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, ids: W
   const mark = (xml: string, id?: string) => (id && anchored.has(id) ? bookmarked(xml, anchorName(id), ids) : xml);
   for (const item of body) {
     if (item.kind === "matrix") {
-      const look = blocks.length || !underNote ? styleProto(`Heading${Math.min(Math.max(item.level, 1), 9)}`) : { pPr: `<w:pPr><w:pStyle w:val="Heading${Math.min(Math.max(item.level, 1), 9)}"/><w:pageBreakBefore w:val="0"/></w:pPr>`, rPr: "" };
+      const look = styleProto(`Heading${Math.min(Math.max(item.level, 1), 9)}`);
       blocks.push({ kind: "p", xml: protoParagraph(look, [{ text: "Compliance Matrix" }]) });
       blocks.push({ kind: "tbl", xml: matrixTable(item.rows, anchored) });
     } else if (item.kind === "heading") {
       // D-244: the RFP's Heading 1 is Word's Heading 1, and so on down; every template has Heading 1 to 9.
       // D-261: TSI Heading 1-3 carry no outline level, so the templates' table of contents leaves them out.
       const style = item.inside ? `TSIHeading${Math.min(Math.max(item.inside, 1), 3)}` : `Heading${Math.min(Math.max(item.level, 1), 9)}`;
-      // TSI's Heading 1 starts a page; right under the early-draft note that page would hold the note alone.
-      const look = blocks.length || !underNote ? styleProto(style) : { pPr: `<w:pPr><w:pStyle w:val="${style}"/><w:pageBreakBefore w:val="0"/></w:pPr>`, rPr: "" };
+      const look = styleProto(style);
       blocks.push({ kind: "p", xml: mark(protoParagraph(look, [{ text: xmlChars(item.text) }]), item.id) });
     } else if (item.kind === "lead_in") {
       // D-221: the RFP's words above the questions they introduce, as the questions are written, with no answer.
@@ -911,9 +903,8 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   const response = indexOrThrow(blocks, (b) => isHeading1(b, "proposal response"), "Proposal response heading");
   const appendices = indexOrThrow(blocks, (b) => isHeading1(b, "appendices"), "Appendices heading", response + 1);
   if (blocks.slice(response + 1, appendices).some(hasSectionBreak)) throw new Error("This template's response section is not where it is expected.");
-  const note: Block[] = input.draft ? [{ kind: "p", xml: protoParagraph(protos.body, [{ text: xmlChars(input.draft), bold: true }]) }] : [];
   // D-265, Nikki: the template's "Proposal response" heading was a placeholder for a person; the RFP's first section takes its place.
-  const made = startsPage([...note, ...responseBlocks(input.body, short, protos, ids, figureParts, note.length > 0)]);
+  const made = startsPage(responseBlocks(input.body, short, protos, ids, figureParts));
   blocks.splice(response, appendices - response, ...made);
 
   const appStart = blocks.findIndex((b) => isHeading1(b, "appendices"));
@@ -997,7 +988,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
 
   // Headers and footers carry the client, RFP number and title on every page.
   const unfilled = [...leftovers(documentXml), ...(guidance ? [guidance] : [])];
-  const running = { ...f, client: input.draft ? `DRAFT · ${short}`.trim() : short };
+  const running = { ...f, client: short };
   for (const name of Object.keys(zip.files).filter((n) => /^word\/(header|footer)\d+\.xml$/.test(n))) {
     const xml = (await zip.file(name)!.async("string")).replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, /^word\/header/.test(name) ? running : f, word));
     zip.file(name, xml);

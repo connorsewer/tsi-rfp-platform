@@ -8,7 +8,8 @@ import { saveMyRfpViewAction } from "@/app/settings/rfp-view-actions";
 import { Check, ChevronDown } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { LITE_TABS, liteMoreViews, locateLiteTab } from "./stages";
+import { liteMoreViews, locateLiteTab, shownLiteTabs } from "./stages";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { fadeMask, useTabStrip } from "./use-tab-strip";
 
 const TAB =
@@ -17,10 +18,13 @@ const TAB =
 /**
  * D-516. Signet Lite's bar: five tabs, then Go or no-go apart, "More views", and a way back to Full. The tabs are
  * places over the same pages Full shows, so it never hides one: every other view is in the one "More views" menu,
- * grouped by tab, two presses away (gap review item 1). There is no second row of views. No stepper, no "the RFP is
- * here" dot and no counts: Start says where the RFP is, and the breadcrumb names the view on screen.
+ * grouped by tab, two presses away (gap review item 1). There is no second row of views. No stepper and no "the RFP is
+ * here" dot: Start says where the RFP is, and the breadcrumb names the view on screen. Start carries one count, what it
+ * lists for a person (`startCount`, upload-to-draft P2b), hidden at 0; the other tabs carry none until theirs is cheap.
+ * On a phone the strip starts at the page gutter, and its scroll padding matches, so a tab snapped to the start is
+ * never cut by the edge fade (Design MUST on #1120).
  */
-export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: React.ReactNode; has?: { matrix?: boolean } }) {
+export function LiteBar({ rfpId, status, has = {}, startCount = 0 }: { rfpId: string; status?: React.ReactNode; has?: { matrix?: boolean }; startCount?: number }) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const router = useRouter();
@@ -28,10 +32,12 @@ export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: R
   const rest = pathname.split("/").slice(3).filter(Boolean);
   const { tab: active, sub: activeSub } = locateLiteTab(rest, search);
   const { navRef, line, fade } = useTabStrip(pathname, `${pathname}?${search}`);
-  const more = liteMoreViews(has, active?.key);
-  const path = LITE_TABS.filter((t) => !t.apart);
-  const apart = LITE_TABS.filter((t) => t.apart);
-  const tab = (t: (typeof LITE_TABS)[number]) => {
+  const team = useTeamFeatures();
+  const more = liteMoreViews(has, active?.key, team);
+  const tabs = shownLiteTabs(team);
+  const path = tabs.filter((t) => !t.apart);
+  const apart = tabs.filter((t) => t.apart);
+  const tab = (t: (typeof tabs)[number]) => {
     const on = t.key === active?.key;
     return (
       <Link
@@ -42,6 +48,7 @@ export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: R
         className={cn(TAB, on ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
       >
         {t.label}
+        {t.key === "start" && startCount > 0 && <span className="ml-1.5 text-meta tabular-nums text-muted-foreground">{startCount.toLocaleString()}</span>}
       </Link>
     );
   };
@@ -57,9 +64,9 @@ export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: R
     <>
       <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border bg-surface px-4 @max-xl:sticky @max-xl:top-0 @max-xl:z-20 @xl:px-rfp">
         <div className="flex min-w-0 flex-auto items-end">
-          <nav ref={navRef} aria-label="RFP" className={cn("relative -mb-px flex min-w-0 snap-x items-center gap-1 overflow-x-auto [scrollbar-width:none] @max-xl:-ml-4 @max-xl:pl-2", fadeMask(fade))}>
+          <nav ref={navRef} aria-label="RFP" className={cn("relative -mb-px flex min-w-0 snap-x items-center gap-1 overflow-x-auto [scrollbar-width:none] @max-xl:-ml-4 @max-xl:scroll-pl-4 @max-xl:pl-4", fadeMask(fade))}>
             {path.map(tab)}
-            <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 bg-border" />
+            {apart.length > 0 && <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 bg-border" />}
             {apart.map(tab)}
             {line && (
               <span

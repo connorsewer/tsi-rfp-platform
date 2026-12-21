@@ -18,8 +18,8 @@ import { fileReadOf, type FileRead } from "./sources";
  */
 
 /** Why this file can't be read on its own now, or what the read will be. Pure of the model; no spend. */
-export function readFilePlan(db: Db, rfp_id: string, package_item_id: string): FileRead {
-  const refusal = rereadRefusal(db, rfp_id, package_item_id);
+export function readFilePlan(db: Db, rfp_id: string, package_item_id: string, opts: { anyway?: boolean } = {}): FileRead {
+  const refusal = rereadRefusal(db, rfp_id, package_item_id, opts);
   if (refusal) return { refusal };
   return fileReadOf(db, rfp_id, package_item_id);
 }
@@ -30,8 +30,8 @@ const nameOf = (db: Db, package_item_id: string) => {
 };
 
 /** Runs the read and returns the sentence the job line says. Throws when it can't read, as the whole-RFP read does. */
-export async function readOneFile(db: Db, gateway: AiGateway, rfp_id: string, package_item_id: string, correlation_id: string, actor_id: string): Promise<string> {
-  const plan = readFilePlan(db, rfp_id, package_item_id);
+export async function readOneFile(db: Db, gateway: AiGateway, rfp_id: string, package_item_id: string, correlation_id: string, actor_id: string, opts: { anyway?: boolean } = {}): Promise<string> {
+  const plan = readFilePlan(db, rfp_id, package_item_id, opts);
   if (plan.refusal) throw new Error(plan.refusal);
   const name = nameOf(db, package_item_id);
 
@@ -44,7 +44,7 @@ export async function readOneFile(db: Db, gateway: AiGateway, rfp_id: string, pa
     return `Read ${name} as an addendum: ${[answers && `${count(answers, "answer")} from the buyer waiting on Q&A`, added && `${count(added, "new question")} offered`].filter(Boolean).join(", ")}.`;
   }
 
-  const r = await rereadRequirements(db, gateway, rfp_id, correlation_id, actor_id, { file: package_item_id });
+  const r = await rereadRequirements(db, gateway, rfp_id, correlation_id, actor_id, { file: package_item_id, anyway: opts.anyway });
   const kept = r.kept ? ` ${count(r.kept, "requirement")} from other files or that people worked on stayed as they were.` : "";
   return `Read ${name} again: ${count(r.written, "requirement")} found${r.replaced ? `, ${count(r.replaced, "untouched row")} from it replaced` : ""}.${kept}`;
 }

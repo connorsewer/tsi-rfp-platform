@@ -54,6 +54,7 @@ import { cn } from "@/lib/utils";
 import { aiReaderSwitch } from "@/lib/library/ai-reader-switch";
 import { actorName } from "@/lib/shell/people";
 import { teamZone } from "@/lib/time/zone";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { AiReaderForm } from "./ai-reader-form";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -157,7 +158,7 @@ export default async function SystemSettingsPage() {
               </>
             )}
           </span>
-          {demo && <span className="text-meta">Demo data: the numbers on Insights are not TSI&rsquo;s.</span>}
+          {demo && teamFeaturesOn() && <span className="text-meta">Demo data: the numbers on Insights are not TSI&rsquo;s.</span>}
           </span>
         }
       />
@@ -568,7 +569,7 @@ export default async function SystemSettingsPage() {
             </SettingRow>
             <SettingRow label="Facts">
               <Link href="/content/facts" className="rounded-xs tabular-nums underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:focus-ring">
-                {[`${facts.facts} in the registry`, facts.due && `${facts.due} due for a check`, facts.unowned && `${facts.unowned} with no owner`].filter(Boolean).join(" · ")}
+                {[`${facts.facts} in the registry`, facts.due && `${facts.due} due for a check`, facts.unowned && `${facts.unowned} with no expert`].filter(Boolean).join(" · ")}
               </Link>
             </SettingRow>
           </ul>

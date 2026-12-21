@@ -5,7 +5,9 @@ import { ClockAlert } from "lucide-react";
 import Link from "@/components/ui/link";
 import { deadlineShort } from "@/lib/format/deadline";
 import { Meter } from "@/components/tsi/meter";
-import { LifecyclePill, lifecycleWord } from "@/components/rfp/lifecycle-pill";
+import { LifecyclePill } from "@/components/rfp/lifecycle-pill";
+import { lifecycleWord } from "@/lib/rfp/state-words";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { DueRow, LeadershipInsights } from "@/lib/insights/leadership";
 import { DUE_WINDOW_DAYS, PREVIOUS_LABEL, type Period } from "@/lib/insights/filter-words";
@@ -174,7 +176,7 @@ function DueTable({ rows, label, own }: { rows: DueRow[]; label: string; own?: R
           <TableHead hide="xl" className="w-[9rem]">
             Questions done
           </TableHead>
-          <TableHead className="w-[6.5rem]">Schedule</TableHead>
+          <TableHead className="w-[9rem]">Schedule</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -200,7 +202,7 @@ function DueTable({ rows, label, own }: { rows: DueRow[]; label: string; own?: R
                 )}
                 {/* When the State and Questions done columns drop (the same widths), the row says them here, as one more line. */}
                 <span className="hidden text-meta text-muted-foreground @max-2xl:block">
-                  {r.lifecycle_state && <span className="after:content-['_·_'] @xl:after:content-none">{lifecycleWord(r.lifecycle_state)}</span>}
+                  {r.lifecycle_state && <span className="after:content-['_·_'] @xl:after:content-none">{lifecycleWord(r.lifecycle_state, teamFeaturesOn())}</span>}
                   <span className="@xl:hidden">{r.questions === 0 ? "No questions yet" : `${r.done} of ${r.questions} questions done`}</span>
                   {r.written > 0 && r.done !== r.approved && <span className="block @xl:hidden">Written answers approved: {r.approved} of {r.written}</span>}
                 </span>

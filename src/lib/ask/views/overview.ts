@@ -1,14 +1,17 @@
+import { rfpFrame } from "@/lib/rfp/frame";
 import { rfpOverview } from "@/lib/rfp/overview";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
 import { turnActs } from "./acts";
+import { openWorkBlock } from "./open-work";
 
 /**
  * The RFP's Overview (D-193), as the page draws it: the brief (the buyer's scope sentence comes
  * back marked), where TSI stands (a person's word, or "Not yet recorded", and the system's
  * recommendation beside it), the measures with AI spend by stage, how far along it is in one
  * sentence, the analysis, what the system noticed, what's next across the RFP's people and what's
- * done. The analysis, the findings and an act's line are read from the buyer's files, so they
+ * done. From drafting to the send, what's next is open work's lead and its list (D-481 step 4), as the
+ * page draws it. The analysis, the findings and an act's line are read from the buyer's files, so they
  * come back marked as the buyer's words; the system's labels say which lines are the system's.
  */
 export const overviewView = defineView({
@@ -17,9 +20,12 @@ export const overviewView = defineView({
   roleShaped: true,
   read: (ctx) => {
     const { db, params } = ctx;
-    const ov = rfpOverview(db, params.rfp_id, { yours: turnActs(ctx).filter((a) => a.rfpId === params.rfp_id) });
+    const frame = rfpFrame(db, params.rfp_id);
+    if (!frame) return null;
+    const ov = rfpOverview(db, params.rfp_id, { frame, yours: turnActs(ctx).filter((a) => a.rfpId === params.rfp_id) });
     if (!ov) return null;
     const { brief, verdict, analysis, run } = ov;
+    const open = ov.closed ? null : openWorkBlock(ctx, params.rfp_id, frame.rfp.lifecycle_state);
     return {
       rfp: { rfp_id: ov.rfp_id, name: ov.name, stage: ov.stage, closed: ov.closed },
       brief: {
@@ -49,11 +55,15 @@ export const overviewView = defineView({
           }
         : null,
       system_noticed: ov.noticed.map((f) => ({ id: f.key, finding: outside("buyer_file", f.text), rests_on: f.sources, at: f.at, where: f.where, opens: f.href })),
-      next_up: {
-        acts: ov.next.items.map((a) => ({ act: outside("buyer_file", a.title), detail: outside("buyer_file", a.detail), when: a.when, where: a.where, yours: a.yours, opens: a.href })),
-        waiting_on_others: outside("buyer_file", ov.next.waiting),
-        more_on_today: ov.next.more,
-      },
+      ...(open
+        ? { next_up: open.next, open_work: { open: open.open, groups: open.groups } }
+        : {
+            next_up: {
+              acts: ov.next.items.map((a) => ({ act: outside("buyer_file", a.title), detail: outside("buyer_file", a.detail), when: a.when, where: a.where, yours: a.yours, opens: a.href })),
+              waiting_on_others: outside("buyer_file", ov.next.waiting),
+              more_on_today: ov.next.more,
+            },
+          }),
       done: ov.done.map((d) => ({ what: d.what, who: d.who, at: d.at, opens: d.href })),
     };
   },

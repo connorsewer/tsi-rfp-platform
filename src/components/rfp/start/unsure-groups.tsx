@@ -66,12 +66,9 @@ export function UnsureGroups({ rfpId, unsure, mark, unmark }: { rfpId: string; u
 
   return (
     <section aria-labelledby="unsure-title" className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 id="unsure-title" className="text-title-sm font-semibold text-balance">
-          Signet is unsure of {unsureWords}.{guessWords}
-        </h2>
-        <p className="text-body text-pretty text-muted-foreground">The draft does not wait for any of this. Each press is one Undo.</p>
-      </div>
+      <h3 id="unsure-title" className="text-body font-semibold text-balance">
+        Signet is unsure of {unsureWords}.{guessWords}
+      </h3>
       {done.length > 0 && (
         <ul aria-live="polite" className="flex flex-col gap-2">
           {done.map((d) => (

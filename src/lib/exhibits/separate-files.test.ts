@@ -135,9 +135,9 @@ describe("the file each one sends (D-419)", () => {
 });
 
 describe("the Word file in the .zip (D-419)", () => {
-  it("is the branded proposal once it opens, and no Word file before", async () => {
-    const before = setup("planning");
-    expect(Object.keys((await JSZip.loadAsync(await packageZip(before.db, before.rfp_id, "neil.walsh"))).files)).toEqual([]);
+  it("is the branded proposal at every stage (D-545)", async () => {
+    const early = setup("planning");
+    expect(Object.keys((await JSZip.loadAsync(await packageZip(early.db, early.rfp_id, "neil.walsh"))).files)).toEqual([expect.stringMatching(/ - proposal\.docx$/)]);
     const open = setup();
     const names = Object.keys((await JSZip.loadAsync(await packageZip(open.db, open.rfp_id, "neil.walsh"))).files);
     expect(names).toEqual([expect.stringMatching(/ - proposal\.docx$/)]);

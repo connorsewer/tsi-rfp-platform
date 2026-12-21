@@ -13,7 +13,7 @@ import { RETIRED_TRUST } from "./cleanup";
 import { listsTakeFolded } from "./cleanup-lists";
 import { DAY_MS } from "@/lib/time/day";
 
-export const FACET_KEYS = ["list", "shelf", "trust", "sent", "cleanup", "lob", "topic", "owner", "type", "origin"] as const;
+export const FACET_KEYS = ["list", "shelf", "trust", "sent", "cleanup", "lob", "topic", "owner", "type", "origin", "bid", "added"] as const;
 export type FacetKey = (typeof FACET_KEYS)[number];
 
 /** The value a row carries for a facet when it has no tags there ("No topic", "No LOB"). */
@@ -29,7 +29,10 @@ export interface LibraryRow {
   lastUsed: string | null;
   lastReviewed: string | null;
   nextReview: string | null;
+  /** The Expert (D-554), stored as `owner_id`. */
   owner: string | null;
+  /** D-554. The Writer, who keeps the entry current. */
+  writer?: string | null;
   origin: string;
   type: string;
   length: number;
@@ -49,6 +52,10 @@ export interface LibraryRow {
   reason?: string | null;
   /** D-378 PR 2: Sent before (sent-before.ts), with how many bids and the latest; load.ts sets it. */
   sent?: SentBefore | null;
+  /** D-616: the bids it went out in, as the Bid filter's values (bid-facet.ts); load.ts sets it, and leaves it off when there are none. */
+  bids?: string[];
+  /** D-643: the bid it came into the Library from (added-from.ts); load.ts sets it, and leaves it off when there is none. */
+  addedFrom?: string;
 }
 
 /**
@@ -101,6 +108,10 @@ function facetValues(row: LibraryRow, key: FacetKey): string[] {
       return [row.type];
     case "origin":
       return [row.origin];
+    case "bid":
+      return row.bids ?? [];
+    case "added":
+      return row.addedFrom ? [row.addedFrom] : [];
   }
 }
 

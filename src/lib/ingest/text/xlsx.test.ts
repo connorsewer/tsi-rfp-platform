@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import os from "node:os";
 import { EXELON_SHEET, exelonLikeWorkbook } from "../__fixtures__/exelon-like";
 import { makeXlsxFixture } from "../__fixtures__/make";
+import { REQUIREMENT_TABS, requirementTabsWorkbook } from "../__fixtures__/requirement-tabs";
 import { extractXlsxText, questionnaireLayoutForFile } from "./xlsx";
 
 const fixturePath = path.join(__dirname, "..", "__fixtures__", "sample-xlsx.xlsx");
@@ -52,6 +53,7 @@ describe("a buyer system's export with hidden ids, list sheets and a hidden copy
     expect(layouts[0].question_rows).toEqual([7, 8, 9, 10]);
     // The answer goes in RESPONSE TO QUESTION, never over the RESPONSE OPTIONS the buyer listed.
     expect(layouts[0].answer_column_letter).toBe("F");
+    expect(layouts[0].field_columns).toEqual([]);
     expect(layouts[0].id_column).toBe(3);
   });
 });
@@ -86,6 +88,7 @@ describe("header-aware layout on a filled questionnaire (Appendix E shape)", () 
     expect(l.question_column_letter).toBe("C");
     expect(l.answer_column_letter).toBe("E");
     expect(l.question_rows).toEqual([3, 5, 6]);
+    expect(l.field_columns).toEqual([]);
   });
 });
 
@@ -112,6 +115,96 @@ describe("a sheet with a mark beside the answer (UCLA Tab 2 shape)", () => {
     expect(l.question_column_letter).toBe("B");
     expect(l.answer_column_letter).toBe("E");
     expect(l.question_rows).toEqual([4, 5, 6]);
+  });
+});
+
+describe("requirements tabs: a section name or no words over the question, and a second header row inside the sheet (D-561)", () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "xlsx-tabs-")), "tabs.xlsx");
+  beforeAll(async () => fs.writeFileSync(file, await requirementTabsWorkbook()));
+  afterAll(() => fs.rmSync(path.dirname(file), { recursive: true, force: true }));
+  const tab = async (name: string) => (await questionnaireLayoutForFile(file)).find((l) => l.sheet === name)!;
+
+  it("reads the question under a section name, never in a Meets column, and answers in Comment", async () => {
+    const l = await tab(REQUIREMENT_TABS.implementation);
+    expect([l.question_column_letter, l.answer_column_letter]).toEqual(["C", "F"]);
+  });
+
+  it("never gives the repeated header row (B - Reports) an answer cell, and keeps every item under it", async () => {
+    const l = await tab(REQUIREMENT_TABS.implementation);
+    expect(l.question_rows).toEqual([4, 5, 6, 8, 9]);
+  });
+
+  it("reads the question in a column whose header has no words", async () => {
+    const l = await tab(REQUIREMENT_TABS.technology);
+    expect([l.question_column_letter, l.answer_column_letter, l.question_rows]).toEqual(["B", "E", [4, 5, 6]]);
+  });
+
+  it("keeps a question row whose answer and yes/no cells hold the header's words as a placeholder", async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Placeholders");
+    ws.addRow(["#", "Requirement", "Yes/No", "Response"]);
+    ws.addRow(["1", "Describe your onboarding process.", "Yes/No", "Response"]);
+    ws.addRow(["2", "Describe your training program.", "Yes/No", "Response"]);
+    ws.addRow(["3", "Describe your escalation path.", "", ""]);
+    const placeholders = path.join(path.dirname(file), "placeholders.xlsx");
+    await wb.xlsx.writeFile(placeholders);
+    const [l] = await questionnaireLayoutForFile(placeholders);
+    expect(l.question_rows).toEqual([2, 3, 4]);
+  });
+
+  it("reads the references grid: one question per field, its first reference as the answer cell and the others as cells of the same row (D-563)", async () => {
+    const l = await tab(REQUIREMENT_TABS.references);
+    expect([l.question_column_letter, l.answer_column_letter, l.answer_label, l.question_rows]).toEqual(["A", "B", "REFERENCE #1", [4, 5, 6, 7, 8, 9]]);
+    expect(l.field_columns).toEqual([
+      { column: 3, letter: "C", label: "REFERENCE #2", held: [] },
+      { column: 4, letter: "D", label: "REFERENCE #3", held: [] },
+    ]);
+  });
+
+  it("reads Fee Structure & Rate as a second cell of each service row, beside the comment, and names the row where the buyer filled it (D-563)", async () => {
+    const l = await tab(REQUIREMENT_TABS.pricing);
+    expect([l.answer_column_letter, l.answer_label, l.field_columns]).toEqual(["D", "COMMENT", [{ column: 3, letter: "C", label: "Fee Structure & Rate", held: [6] }]]);
+  });
+
+  it("finds no extra cells on a sheet with one answer per row, and never a mark column (D-563)", async () => {
+    for (const name of [REQUIREMENT_TABS.criteria, REQUIREMENT_TABS.implementation, REQUIREMENT_TABS.technology]) expect((await tab(name)).field_columns).toEqual([]);
+  });
+
+  it("never offers a column the buyer keeps for its own score (D-563)", async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Scored");
+    ws.addRow(["Item", "Requirement", "Response", "Evaluator Score", "Points"]);
+    ws.addRow(["1", "Describe your onboarding process.", "", "", ""]);
+    ws.addRow(["2", "Describe your training program.", "", "", ""]);
+    const scored = path.join(path.dirname(file), "scored.xlsx");
+    await wb.xlsx.writeFile(scored);
+    const [l] = await questionnaireLayoutForFile(scored);
+    expect([l.answer_column_letter, l.field_columns]).toEqual(["C", []]);
+  });
+
+  it("never offers the buyer's own columns, and keeps a field TSI fills (D-563)", async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const fields = async (header: string[]) => {
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet("Sheet");
+      ws.addRow(header);
+      ws.addRow(header.map((h) => (h === "Requirement" ? "Describe your onboarding process." : h === "#" ? "1" : "")));
+      ws.addRow(header.map((h) => (h === "Requirement" ? "Describe your training program." : h === "#" ? "2" : "")));
+      const f = path.join(path.dirname(file), "buyer-columns.xlsx");
+      await wb.xlsx.writeFile(f);
+      const [l] = await questionnaireLayoutForFile(f);
+      return l.field_columns.map((c) => c.label);
+    };
+    for (const own of ["Buyer Clarification", "Agency Notes", "Purchaser Comments", "Owner", "Clarification", "Date", "Date Requested", "Date Received"])
+      expect(await fields(["#", "Requirement", "Response", own])).toEqual([]);
+    expect(await fields(["#", "Requirement", "Response", "Page Reference"])).toEqual(["Page Reference"]);
+  });
+
+  it("keeps the criteria tab as it was read before", async () => {
+    const l = await tab(REQUIREMENT_TABS.criteria);
+    expect([l.question_column_letter, l.answer_column_letter, l.question_rows]).toEqual(["B", "E", [4, 5, 6]]);
   });
 });
 
@@ -146,6 +239,8 @@ describe("a sheet with Yes/Partial/No marks and a comments column (NJNG Appendix
     const [business, tech] = await questionnaireLayoutForFile(njPath);
     expect(business.answer_column_letter).toBe("G");
     expect(tech.answer_column_letter).toBe("I");
+    // D-563: no extra cells, the X columns and ADDITIONAL COST are marks.
+    expect([business.field_columns, tech.field_columns]).toEqual([[], []]);
   });
 
   it("reads Detailed Requirement as the question's words, not the two-word label", async () => {

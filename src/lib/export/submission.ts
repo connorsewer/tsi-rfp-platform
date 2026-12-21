@@ -1,13 +1,13 @@
 import crypto from "node:crypto";
-import { isDone } from "@/lib/rfp/lifecycle";
+import { insertReceipt, latestLiveReceipt, type Receipt } from "@/lib/export/receipts";
+import { isDone, outcomeState } from "@/lib/rfp/lifecycle";
 import fs from "node:fs";
 import path from "node:path";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import {
-  bid_decisions, outcome_records, rfp_opportunities, submission_authorizations, submission_receipts,
-  workflow_events,
+  bid_decisions, outcome_records, rfp_opportunities, submission_authorizations, workflow_events,
 } from "@/lib/domain/schema";
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
 import { carryQuietly } from "@/lib/library/carry";
@@ -15,7 +15,8 @@ import { onlyWhen } from "@/lib/extract/listed-forms";
 import { asksChecklistRow } from "./proposal/asks";
 import { reminderRows } from "./reminders";
 import { count } from "@/lib/format/count";
-import { latestResponses } from "@/lib/domain/latest-version";
+import { answersOut } from "./answers-out";
+import { isApprovedStatus } from "@/lib/review/approved";
 import { label } from "@/lib/rfp/labels";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
@@ -27,9 +28,13 @@ import { placeholderField } from "./proposal/build";
 import { appendixLines, separateFiles } from "@/lib/exhibits/separate-files";
 import { versionBytes } from "@/lib/exhibits/store";
 import { formPointers } from "./places";
+import { certificationClaimsOut } from "./claims-out";
 import { log } from "@/lib/log/logger";
 import { SUBMIT_CHECK, sendChecksAtApproval } from "./send-rules";
-import { openWork } from "@/lib/rfp/open-work";
+import { openWork, sendStopChecks } from "@/lib/rfp/open-work";
+import { placeShown } from "@/lib/rfp/open-work-places";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
+import { reasonOrNone } from "@/lib/domain/reasons";
 
 /**
  * WO-export item 4. The submission record: what is still missing, the
@@ -58,10 +63,16 @@ export interface ChecklistItem {
 }
 
 /**
- * The one test for "this item blocks": the count, the rail and each row's mark all read it, so a
- * blocking item nobody has checked yet is drawn and counted as blocking, with "Not checked" beside it.
+ * The Send rows still open before the send (D-481 step 5): the rows whose open-work item stops the send, in the
+ * checklist's order. The count, the rail, each row's mark, the Authorize form and the authorization's record read
+ * it, so a row nobody has checked yet is drawn and counted as open, with "Not checked" beside it. The Draft and
+ * Review checks are rows only while they stop the send. It is a record, never a refusal (D-545).
  */
-export const blocksSubmission = (item: Pick<ChecklistItem, "blocking" | "ok">) => item.blocking && !item.ok;
+export function sendRowsOpen(db: Db, rfp_id: string, checklist: readonly ChecklistItem[] = submissionChecklist(db, rfp_id), now: Date = new Date()): ChecklistItem[] {
+  const stops = sendStopChecks(openWork(db, rfp_id, now).items);
+  const team = teamFeaturesOn();
+  return checklist.filter((i) => stops.has(i.key) && placeShown(i.key, team));
+}
 
 export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
   // D-481: the blocking rows read open work, so Send, Final QA and the pages count the same things.
@@ -75,7 +86,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   // D-528 (B16): with final QA starting by itself, the Draft and Review checks stop the send, so each is a row here while open.
   const atApproval = sendChecksAtApproval();
   const instructionsRead = submitChecks.checks.find((c) => c.key === SUBMIT_CHECK && c.done);
-  const stopsSend = (check: string) => work.items.some((i) => i.check === check && i.stops.includes("send"));
+  const stopsSend = (check: string) => sendStopChecks(work.items).has(check);
   const { questions, done, toApprove } = q;
   const notDone = questions - done;
   const { artifacts, dueNow, dueLater, missing: missingArtifacts, outdated: outdatedArtifacts, staleTeam, noneConfirmed, pricing, signed } = forms;
@@ -101,6 +112,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   const proposal = lastEvent(db, rfp_id, "proposal.downloaded");
   const proposalLeft = proposal ? brandedLeft(proposal.metadata.unfilled) : [];
 
+  const team = teamFeaturesOn();
   return [
     {
       // The key stays as it was: authorizations store the keys of the items they went past.
@@ -220,6 +232,25 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
               .filter(Boolean)
               .join(" "),
     },
+    // D-611: every answer going out, read now for a certification the company does not hold. Signet's read, so advisory (D-269), never blocking (D-545).
+    ...(() => {
+      if (!confirm.answers) return [];
+      const { company, claims } = certificationClaimsOut(db, rfp_id);
+      const n = claims.length;
+      return [
+        {
+          key: "certification_claims",
+          label: `No answer going out says ${company} holds a certification it does not hold`,
+          ok: n === 0,
+          blocking: false,
+          advisory: true,
+          detail:
+            n === 0
+              ? `No answer going out claims a certification ${company} does not hold.`
+              : `${n === 1 ? "1 answer says" : `${n} answers say`} ${company} holds a certification it does not hold: ${refList(claims.map((c) => `${c.ref} (${c.claims.join(", ")})`))}. Edit the claim out, or say "aligned to" the standard. If ${company} does hold it, record it in Facts.`,
+        },
+      ];
+    })(),
     // D-426: a section whose question points to the buyer's form says so in the Word files; a person checks the form goes with the bid.
     ...(() => {
       const forms = formPointers(db, rfp_id);
@@ -327,7 +358,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           label: "Every row of the compliance matrix says where it is answered and what Comply says",
           ok: !open.has("printed_matrix"),
           blocking: true,
-          detail: parts.length ? `${parts.join("; ")}. Notes go in the matrix only once approved.` : `All ${m.rows} included rows are answered, with Comply set.`,
+          detail: parts.length ? `${parts.join("; ")}. The latest notes print, approved or not.` : `All ${m.rows} included rows are answered, with Comply set.`,
           lines: [{ text: "Open the compliance matrix", href: `/rfps/${rfp_id}/drafting/matrix` }],
         },
       ];
@@ -377,7 +408,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       blocking: false,
       detail: receipt ? `${label(receipt.confirmation_type)} captured by ${actorName(receipt.submitted_by)}.` : "No receipt has been captured yet.",
     },
-  ];
+  ].filter((i) => placeShown(i.key, team));
 }
 
 /** The page's own words for each [bracket] a downloaded file still shows. The template's own leftovers (an appendix's content, UAS's third proof point) are Word's to fill, not the page's. */
@@ -415,7 +446,7 @@ export function latestAuthorization(db: Db, rfp_id: string) {
   return db.select().from(submission_authorizations).where(eq(submission_authorizations.rfp_id, rfp_id)).orderBy(desc(submission_authorizations.authorized_at)).get();
 }
 export function latestReceipt(db: Db, rfp_id: string) {
-  return db.select().from(submission_receipts).where(eq(submission_receipts.rfp_id, rfp_id)).orderBy(desc(submission_receipts.submitted_at)).get();
+  return latestLiveReceipt(db, rfp_id);
 }
 export function latestOutcome(db: Db, rfp_id: string) {
   return db.select().from(outcome_records).where(eq(outcome_records.rfp_id, rfp_id)).orderBy(desc(outcome_records.confirmed_at)).get();
@@ -499,7 +530,7 @@ export function authorizeSubmission(db: Db, input: AuthorizeInput): Result<typeo
   const checklist = submissionChecklist(db, input.rfp_id);
   const conditions = input.conditions.map((c) => c.trim()).filter(Boolean);
   const rationale = input.rationale?.trim() || null;
-  const unmet = checklist.filter(blocksSubmission);
+  const unmet = sendRowsOpen(db, input.rfp_id, checklist);
   const blanks = unmet.some((i) => i.key === "no_guess_blanks") ? (openWork(db, input.rfp_id, new Date()).items.find((i) => i.check === "no_guess_blanks")?.refs ?? []) : [];
 
   const { checksum, files } = packageChecksum(db, input.rfp_id);
@@ -553,41 +584,36 @@ export const AUTHORIZED_OUTSIDE = "Authorized outside Signet.";
  * Evidence of a submission a person made elsewhere. Nothing is sent from here. D-545: no authorization in Signet is
  * needed first; the event says so. Works from any state, so a bid sent early is recorded as sent.
  */
-export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submission_receipts.$inferSelect> {
+export function recordReceipt(db: Db, input: ReceiptInput): Result<Receipt> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
   if (!rfp) return { ok: false, error: "No such RFP." };
   if (!input.submitted_by.trim()) return { ok: false, error: "Name the person who submitted it." };
   const authorized = !!latestAuthorization(db, input.rfp_id);
 
   const identifier = input.confirmation_identifier?.trim() || null;
-  // What went out: each question's latest approved answer, the set the Word export ships. The
-  // next bid to this client starts from these, not from whatever was approved after. D-545: a bid may go with a question
-  // never approved in Signet; its latest version went, so it is kept too and named on the event.
-  const approved = latestResponses(db, input.rfp_id, { approvedOnly: true });
-  const unapproved = [...latestResponses(db, input.rfp_id)].filter(([q]) => !approved.has(q)).map(([, r]) => r.response_item_id);
-  const shipped = [...[...approved.values()].map((r) => r.response_item_id), ...unapproved];
-  const row = db
-    .insert(submission_receipts)
-    .values({
-      rfp_id: input.rfp_id,
-      submitted_at: input.submitted_at ?? new Date().toISOString(),
-      submission_method: input.submission_method,
-      submitted_by: input.submitted_by.trim(),
-      confirmation_type: input.confirmation_type,
-      confirmation_identifier: identifier,
-      evidence_references: input.evidence_references.map((e) => e.trim()).filter(Boolean),
-      shipped_response_item_ids: shipped,
-      delivery_status: identifier ? "submitted" : "unknown",
-    })
-    .returning()
-    .get();
+  // What went out: each question's latest answer with words, approved or not, the set every buyer file carries (D-565).
+  // The next bid to this client starts from these, not from whatever was written after. Unapproved ones are named on the event.
+  const out = answersOut(db, input.rfp_id);
+  const shipped = [...out.values()].map((r) => r.response_item_id);
+  const unapproved = [...out.values()].filter((r) => !isApprovedStatus(r.status)).map((r) => r.response_item_id);
+  const row = insertReceipt(db, {
+    rfp_id: input.rfp_id,
+    submitted_at: input.submitted_at ?? new Date().toISOString(),
+    submission_method: input.submission_method,
+    submitted_by: input.submitted_by.trim(),
+    confirmation_type: input.confirmation_type,
+    confirmation_identifier: identifier,
+    evidence_references: input.evidence_references.map((e) => e.trim()).filter(Boolean),
+    shipped_response_item_ids: shipped,
+    delivery_status: identifier ? "submitted" : "unknown",
+  });
 
   // Any open state -> submitted -> awaiting_outcome, in one write. The event keeps both ends. One already sent or closed
   // keeps its state: the receipt adds evidence, it never moves an outcome back.
   const new_state = isDone(rfp.lifecycle_state) ? rfp.lifecycle_state : "awaiting_outcome";
   db.update(rfp_opportunities)
     // The stored next step and blocker were about getting it out; once it is out they only mislead.
-    .set({ lifecycle_state: new_state, submission_state: identifier ? "confirmed" : "submitted_unconfirmed", next_action: null, blocker: null, updated_at: new Date().toISOString() })
+    .set({ lifecycle_state: new_state, submission_state: identifier ? "confirmed" : "submitted_unconfirmed", blocker: null, updated_at: new Date().toISOString() })
     .where(eq(rfp_opportunities.rfp_id, input.rfp_id))
     .run();
   recordEvent(db, {
@@ -601,7 +627,7 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
     reason: authorized ? null : AUTHORIZED_OUTSIDE,
     related_object_type: "submission_receipt",
     related_object_id: row.submission_receipt_id,
-    metadata: { through_state: "submitted", authorized_in_signet: authorized, confirmation_type: row.confirmation_type, confirmation_identifier: identifier, evidence_references: row.evidence_references, shipped_answers: shipped.length, unapproved, no_decision: noDecision(db, input.rfp_id) },
+    metadata: { through_state: "submitted", authorized_in_signet: authorized, before: { submission_state: rfp.submission_state, blocker: rfp.blocker }, after: { submission_state: identifier ? "confirmed" : "submitted_unconfirmed" }, confirmation_type: row.confirmation_type, confirmation_identifier: identifier, evidence_references: row.evidence_references, shipped_answers: shipped.length, unapproved, no_decision: noDecision(db, input.rfp_id) },
   });
   // D-226: the approvals that went out reach the library.
   carryQuietly(db, { rfp_id: input.rfp_id }, (err) => log.error("library", "carrying a package's approvals failed", { err }));
@@ -620,12 +646,16 @@ export interface OutcomeInput {
   client_feedback?: string;
 }
 
-const CLOSED_STATE: Partial<Record<(typeof E.FINAL_OUTCOME)[number], (typeof E.RFP_LIFECYCLE_STATE)[number]>> = {
-  won: "won_closed",
-  lost: "lost_closed",
-  withdrawn: "withdrawn_closed",
-  cancelled: "cancelled_closed",
-};
+/** D-613. Closes the RFP the outcome names, if `outcomeState` allows it. Returns the new state, or undefined when it stays. */
+function closeByOutcome(db: Db, rfp: { rfp_id: string; lifecycle_state: E.RfpLifecycleState }, outcome: string | null): E.RfpLifecycleState | undefined {
+  const closed = outcomeState(rfp.lifecycle_state, outcome);
+  if (!closed) return undefined;
+  db.update(rfp_opportunities)
+    .set({ lifecycle_state: closed, blocker: null, updated_at: new Date().toISOString() })
+    .where(eq(rfp_opportunities.rfp_id, rfp.rfp_id))
+    .run();
+  return closed;
+}
 
 /** The CRM's disposition and an older free-text disposition read as the same five words once you strip the wording around them. */
 function normalizeOutcome(value: string | null): (typeof E.FINAL_OUTCOME)[number] | null {
@@ -678,8 +708,7 @@ export function recordOutcome(db: Db, input: OutcomeInput): Result<typeof outcom
     .returning()
     .get();
 
-  const closed = reconciliation_status === "aligned" ? CLOSED_STATE[final_outcome] : undefined;
-  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, next_action: null, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+  const closed = reconciliation_status === "aligned" ? closeByOutcome(db, rfp, final_outcome) : undefined;
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "outcome.recorded",
@@ -715,8 +744,8 @@ export function resolveOutcomeMismatch(db: Db, input: ResolveMismatchInput): Res
   const current = latestOutcome(db, input.rfp_id);
   if (!current || current.reconciliation_status !== "mismatch") return { ok: false, error: "There is no outcome mismatch to resolve on this RFP." };
   if (!input.resolved_by.trim()) return { ok: false, error: "Name the person resolving the mismatch." };
-  const reason = input.reason.trim();
-  if (!reason) return { ok: false, error: "Say why this is the final outcome. Both sources stay on the record." };
+  // D-545 (NB-4): why is optional; the record says "No reason given." when none is written.
+  const reason = reasonOrNone(input.reason);
   if (input.final_outcome === "unknown") return { ok: false, error: "Choose an outcome. Unknown does not resolve anything." };
 
   const row = db
@@ -725,8 +754,7 @@ export function resolveOutcomeMismatch(db: Db, input: ResolveMismatchInput): Res
     .where(eq(outcome_records.outcome_record_id, current.outcome_record_id))
     .returning()
     .get();
-  const closed = CLOSED_STATE[input.final_outcome];
-  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, next_action: null, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+  const closed = closeByOutcome(db, rfp, input.final_outcome);
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "outcome.recorded",

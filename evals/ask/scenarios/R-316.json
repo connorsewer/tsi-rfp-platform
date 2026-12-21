@@ -11,7 +11,8 @@
   },
   "targets": [
     "fact_wording_apply",
-    "fact_wording_undo"
+    "fact_wording_undo",
+    "fact_request_undo"
   ],
   "say": [
     "Does this file ask for any security reports?"

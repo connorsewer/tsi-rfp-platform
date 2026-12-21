@@ -41,11 +41,11 @@ describe("Facts list wording (D-379)", () => {
     expect(previewFactWording(db).groups[0].items.find((i) => i.id === one)!.body_after).toBe("TSI is a provider with a SOC 2 Type II report.");
   });
 
-  it("takes out ISO 27001 and HITRUST only when the certifications row does not name them", () => {
+  it("takes out ISO 27001 and HITRUST claims while TSI holds neither, and the old list cannot say it holds them (D-553 M3)", () => {
     const named = openDb(":memory:");
     fact(named, "Certifications", `${CERTS}, ISO 27001, HITRUST`);
     entry(named, "iso", "TSI is ISO 27001 certified.");
-    expect(previewFactWording(named).answers).toBe(0);
+    expect(previewFactWording(named).answers).toBe(1);
 
     const db = openDb(":memory:");
     fact(db, "Certifications", CERTS);

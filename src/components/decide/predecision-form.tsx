@@ -6,6 +6,7 @@ import { PendingApproval } from "@/components/tsi/pending-approval";
 import { Textarea } from "@/components/ui/textarea";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit } from "@/components/tsi/human-act";
+import { Optional } from "@/components/tsi/form-field";
 
 const words = (list: readonly string[]) => list.map((t) => labelInSentence(t)).join(", ");
 
@@ -43,7 +44,7 @@ export function PreDecisionForm({
   const ids = useId();
   const { pending, run } = useActSubmit(rfpId, submit, () => setRationale(""));
   const cap = Number(hours);
-  const missing = !(cap > 0) ? "Enter a cap above zero hours." : !rationale.trim() ? "Say why the work starts now." : null;
+  const missing = !(cap > 0) ? "Enter a cap above zero hours." : null;
 
   return (
     <form
@@ -84,7 +85,7 @@ export function PreDecisionForm({
       </dl>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${ids}-why`} className={FIELD_LABEL}>
-          Rationale
+          Rationale <Optional />
         </label>
         <Textarea id={`${ids}-why`} name="rationale" value={rationale} onChange={(e) => setRationale(e.target.value)} className="min-h-14" placeholder="Why the work cannot wait for the decision" />
       </div>

@@ -52,6 +52,21 @@ describe("finding reworded questions", () => {
     expect(groups.has(screening.requirement_id)).toBe(false);
   });
 
+  it("drops a word-for-word link as soon as a question's words or its place change, though the links are kept between reads", () => {
+    const { db, rfp_id, checks, hours } = seed();
+    const again = seed();
+    expect(sameQuestions(db, rfp_id).has(hours.requirement_id)).toBe(true);
+    // Another RFP with the same questions has its own ids, so its own links.
+    expect(sameQuestions(again.db, again.rfp_id).get(again.hours.requirement_id)?.primary_id).toBe(again.checks.requirement_id);
+    db.update(S.requirements).set({ requirement_text: "Describe your parking for visitors." }).where(eq(S.requirements.requirement_id, hours.requirement_id)).run();
+    expect(sameQuestions(db, rfp_id).has(hours.requirement_id)).toBe(false);
+    db.update(S.requirements).set({ requirement_text: hours.requirement_text }).where(eq(S.requirements.requirement_id, hours.requirement_id)).run();
+    expect(sameQuestions(db, rfp_id).has(hours.requirement_id)).toBe(true);
+    // A sub-question is never the same as the question it sits under.
+    db.update(S.requirements).set({ parent_requirement_id: checks.requirement_id }).where(eq(S.requirements.requirement_id, hours.requirement_id)).run();
+    expect(sameQuestions(db, rfp_id).has(hours.requirement_id)).toBe(false);
+  });
+
   it("asks the judge about close pairs, links what it calls the same, and reads each pair once", async () => {
     const { db, rfp_id, checks, screening, hours, newTraining, oldTraining } = seed();
     const calls = { judge: 0 };
@@ -136,6 +151,14 @@ describe("finding reworded questions", () => {
 });
 
 describe("using the same answer", () => {
+  it("keeps this question's own cells beside the answer when it copies the words (D-563)", () => {
+    const { db, rfp_id, checks, hours } = seed();
+    answer(db, rfp_id, checks.requirement_id, "TSI runs a seven-year criminal check on every hire.");
+    db.insert(S.response_items).values({ rfp_id, requirement_id: hours.requirement_id, version: 1, response_text: "Checks vary.", fields: { C9: "Seven years" } }).run();
+    const r = copySameAnswer(db, { rfp_id, requirement_id: hours.requirement_id, actor_id: NIKKI });
+    expect(r.ok && [r.response_item!.version, r.response_item!.fields]).toEqual([2, { C9: "Seven years" }]);
+  });
+
   it("copies the first question's answer as a new draft, and never its approval", () => {
     const { db, rfp_id, checks, hours } = seed();
     const first = answer(db, rfp_id, checks.requirement_id, "TSI runs a seven-year criminal check on every hire.", 1, "approved");
@@ -151,6 +174,15 @@ describe("using the same answer", () => {
     expect(ev.metadata).toMatchObject({ source: "same_question", from_requirement_id: checks.requirement_id });
     // Already the same words: nothing to write.
     expect(copySameAnswer(db, { rfp_id, requirement_id: hours.requirement_id, actor_id: NIKKI }).ok).toBe(false);
+  });
+
+  it("keeps the run the copied words came from, so their open questions and claims stay traced (D-615)", () => {
+    const { db, rfp_id, checks, hours } = seed();
+    const person = db.insert(S.people).values({ name: "Pat Writer" }).returning().get();
+    db.insert(S.accounts).values({ person_id: person.person_id, actor_id: "pat.writer", role: "writer" }).run();
+    const first = answer(db, rfp_id, checks.requirement_id, "TSI runs a seven-year criminal check on every hire.");
+    db.update(S.response_items).set({ ai_run_id: "run-1" }).where(eq(S.response_items.response_item_id, first.response_item_id)).run();
+    expect(copySameAnswer(db, { rfp_id, requirement_id: hours.requirement_id, actor_id: "pat.writer" }).response_item).toMatchObject({ ai_run_id: "run-1" });
   });
 
   it("says when the answers drift apart, or the first moved on after the copy", () => {

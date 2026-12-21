@@ -6,10 +6,10 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { routeToOwner } from "@/lib/review/sme";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { openActs } from "@/lib/today/acts";
 import { questionCover } from "@/lib/write/owners";
 import { addPerson, addSubjectArea, coverFor, pickerRoster, directoryGaps, directoryView, leaversWithWork, markLeft, markRejoined, nameSubjectPerson, removeSubjectArea, renameSubjectArea, setAreaPerson, setAway, updatePerson, whoLeft } from "./directory";
+import { teamViewer, viewerOf } from "@/lib/today/viewer";
 
 const NOW = new Date("2026-09-23T15:00:00Z");
 const NIKKI = "nikki.parker";
@@ -110,10 +110,39 @@ describe("gaps and leavers", () => {
     const [l] = leaversWithWork(db);
     expect(l).toMatchObject({ name: "Lee Left", questions: [{ requirement_id: q.requirement_id }], sme_questions: 0, successor: { person_id: shivam.person_id } });
 
-    const acts = openActs(db, DEMO_ACTOR_ID, NOW).filter((a) => a.kind === "directory_gaps");
+    const acts = openActs(db, teamViewer(), NOW).filter((a) => a.kind === "directory_gaps");
     expect(acts).toHaveLength(1);
     expect(acts[0]).toMatchObject({ title: "Fill 1 gap in the expert directory", objectLabel: "People · 1 person left", priority: "milestone_delay", formKind: "directory_gaps" });
-    expect(openActs(db, "someone.else", NOW).some((a) => a.kind === "directory_gaps")).toBe(false);
+    expect(openActs(db, viewerOf({ actor_id: "someone.else" }), NOW).some((a) => a.kind === "directory_gaps")).toBe(false);
+  });
+});
+
+describe("a leaver's work moves whole, to their own area (D-614)", () => {
+  it("counts the questions a writer took under their sign-in id with those named by their person id", () => {
+    const { db } = seed();
+    const lee = person(db, "Lee Left");
+    db.insert(S.accounts).values({ person_id: lee.person_id, actor_id: "lee.left", email: "lee@example.com", role: "writer" } as typeof S.accounts.$inferInsert).run();
+    owns(db, lee, "pricing", "contributor", "Pricing: rate cards", { effective_to: "2026-09-20T00:00:00Z" });
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Live", issuer_name: "I", lifecycle_state: "drafting" }).returning().get();
+    const ask = (i: number, owner: string) =>
+      db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, requirement_text: `Q${i}`, normalized_requirement: `q${i}`, category: "pricing", kind: "question", ordinal: i, proposed_domain_owner_id: owner }).returning().get();
+    const byPerson = ask(0, lee.person_id);
+    const bySignIn = ask(1, "lee.left");
+    const [l] = leaversWithWork(db);
+    expect(l.questions.map((q) => q.requirement_id).sort()).toEqual([byPerson.requirement_id, bySignIn.requirement_id].sort());
+  });
+
+  it("hands the work to their own subject area's backup, never to another area's owner in the topic", () => {
+    const { db, shivam } = seed();
+    const lee = person(db, "Lee Left");
+    const kit = person(db, "Kit Backup");
+    owns(db, lee, "pricing", "primary", "Pricing: freight", { effective_to: "2026-09-20T00:00:00Z" });
+    owns(db, kit, "pricing", "backup", "Pricing: freight");
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Live", issuer_name: "I", lifecycle_state: "drafting" }).returning().get();
+    db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, requirement_text: "Freight?", normalized_requirement: "freight", category: "pricing", kind: "question", ordinal: 0, proposed_domain_owner_id: lee.person_id }).run();
+    const [l] = leaversWithWork(db);
+    expect(l.successor?.person_id).toBe(kit.person_id);
+    expect(l.successor?.person_id).not.toBe(shivam.person_id);
   });
 });
 
@@ -263,6 +292,14 @@ describe("People page acts", () => {
     setAreaPerson(db, { ...area, role: "primary", person_id: jo.person_id, actor_id: NIKKI });
     markRejoined(db, { person_id: shivam.person_id, actor_id: NIKKI });
     expect(coverFor(db, "pricing", { now: NOW }).owner?.name).toBe(jo.name);
+  });
+
+  it("refuses to mark someone left who covers no subject area, and changes nothing (D-614)", () => {
+    const { db } = seed();
+    const r = person(db, "Ana Ruiz");
+    const res = markLeft(db, { person_id: r.person_id, actor_id: "admin-1" }, NOW);
+    expect(res).toMatchObject({ ok: false, message: "Ana Ruiz does not cover any subject area, so there is nothing to hand over." });
+    expect(directoryView(db).people.find((p) => p.person_id === r.person_id)?.left).toBe(false);
   });
 });
 

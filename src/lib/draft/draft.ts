@@ -1,15 +1,18 @@
 import { bracketMarkers } from "@/lib/draft/sentences";
+import { carriedFields } from "@/lib/write/field-values";
 import { checkboxOptions, chosenIn } from "@/lib/write/checkbox-options";
 import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { keepFigures, withoutFigures } from "@/lib/exhibits/figures";
-import { currentResponse, writeVersion } from "@/lib/domain/latest-version";
+import { currentResponse, nextVersionNumber, writeVersion } from "@/lib/domain/latest-version";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
 import { bidContext, hasBidContext } from "./bid-context";
 import { summaryBasis, summaryKind, summarySnapshot, summaryTooSoon } from "./summary";
 import { propose, type ChangeSource } from "@/lib/changes/proposed";
 import { noteRecord, revisionInput, type RevisionNote } from "./revise";
+import { addedEntries, withAddedEntries } from "./added-entries";
+import { writerWord, writerWordHit } from "@/lib/retrieve/writer-words";
 import type { ConfidenceProfile } from "@/lib/ai-gateway/task-schemas";
 import { RFP_LIFECYCLE_STATE, type RfxType } from "@/lib/domain/enums";
 import { LOB_WORDS } from "@/lib/library/labels";
@@ -29,12 +32,13 @@ import { writeNoteVersion } from "@/lib/export/matrix-notes";
 import { BRANDED, COMPANY } from "@/lib/rfp/entity";
 import { libraryScope } from "./library-scope";
 import { ownAnswerIds } from "@/lib/retrieve/own-answers";
-import { expertReplyId, isExpertReplyId, smeIdOf } from "@/lib/retrieve/expert-replies";
+import { expertReplyId } from "@/lib/retrieve/expert-replies";
+import { sourceObjectFor } from "@/lib/retrieve/outside-sources";
 import { policy } from "@/config/policy";
 import { sourceNotes } from "./source-notes";
 import { frozenSourcesFor, sourceStanding } from "./sources";
 import { metaTalkIn } from "./voice";
-import { boldTitlesToHeadings, hasBoldTitles } from "./part-headings";
+import { boldTitlesToHeadings, hasBoldTitles, withoutShortHeadings } from "./part-headings";
 import { destinations } from "@/lib/extract/destinations";
 import { routingFor } from "./confidence";
 import { blanksIn, fillClientField } from "@/lib/retrieve/import/tidy";
@@ -44,6 +48,10 @@ import { sha256Hex } from "@/lib/text/hash";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { listHold } from "@/lib/extract/list-gate";
 import { speedFor } from "./speed";
+import { draftingRuleLines } from "./drafting-rule";
+import { certificationsForRfp } from "@/lib/governance/certifications-fact";
+import { clipAtWord } from "@/lib/text/clip";
+import { COVERED_SEARCH_MOST, coveredRows, coveredWords } from "@/lib/response/covers";
 
 /**
  * WO-draft item 2. Two phases, in order (plan §5b rule 2):
@@ -67,6 +75,10 @@ export interface DraftInput {
    */
   revise?: {
     notes: RevisionNote[];
+    /** D-589: library entries a person pointed to, drawn on beside the answer's own sources. */
+    entries?: readonly string[];
+    /** D-591: a writer's words for this question (`writer_word_` ids), drawn on as a source outside the library. */
+    words?: readonly string[];
     /** `vet` reads the new words before they are proposed; a reason it returns proposes nothing and comes back as the skip's reason. */
     propose?: { batch_id: string; actor_id: string; reason: string; source?: ChangeSource; vet?: (words: string) => string | null };
   };
@@ -173,6 +185,7 @@ const SOLICITATION: Partial<Record<RfxType, string>> = {
   ifb: "Invitation for Bid (IFB)",
   itb: "Invitation to Bid (ITB)",
   itn: "Invitation to Negotiate (ITN)",
+  csp: "Competitive Sealed Proposal (CSP)",
   sources_sought: "Sources Sought notice",
 };
 
@@ -338,34 +351,35 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const basis = summaryBasis(db, input.rfp_id, requirement);
   const kind = summaryKind(requirement);
   if (kind && !basis && !kept) return { status: "skipped", reason: summaryTooSoon(kind), ...empty };
-  const snapshot =
+  // D-567: the RFP rows this answer covers are part of what it answers, for retrieval and for the drafter.
+  const covered = coveredWords(coveredRows(db, input.rfp_id, requirement));
+  const base =
     kept ??
     (basis ? summarySnapshot(db, input.rfp_id, requirement, basis) : null) ??
     (
       await retrieveForRequirement(db, gateway, {
         rfp_id: input.rfp_id,
         requirement_id: input.requirement_id,
-        requirement_text: requirement.requirement_text,
+        requirement_text: covered.read ? clipAtWord([requirement.requirement_text, ...covered.texts.map((t) => t.text)].join("\n"), COVERED_SEARCH_MOST) : requirement.requirement_text,
         lob: scope.lob,
         excludeLob: scope.excludeLob,
         sharedIfNeutral: scope.sharedIfNeutral,
         correlation_id: input.correlation_id,
       })
     ).snapshot;
+  // D-589: a rewrite also draws on the library entries a person pointed to, frozen with the answer's own sources.
+  const added = input.revise?.entries?.length ? addedEntries(db, input.rfp_id, input.revise.entries) : null;
+  if (added && !added.ok) return { status: "skipped", reason: added.why, ...empty };
+  // D-591: and on a writer's words for this question, first of all, so the drafter's cap never drops them.
+  const words = (input.revise?.words ?? []).flatMap((id) => {
+    const w = writerWord(db, id);
+    return w && !w.row.taken_back_at && w.row.requirement_id === input.requirement_id ? [writerWordHit(w)] : [];
+  });
+  const stillCited = new Set(revising?.source_content_item_ids ?? []);
+  const snapshot = revising || added || words.length ? withAddedEntries(db, base, added?.items ?? [], words, (id) => stillCited.has(id)) : base;
   const frozen = frozenSourcesFor(db, snapshot.retrieval_snapshot_id);
   const stale_source_ids = frozen.stale.map((s) => s.content_item_id);
-  if (frozen.sources.length === 0) {
-    const reason = `${NO_RELEVANT_SOURCE}${stale_source_ids.length ? ` ${stale_source_ids.length} retrieved items changed since the snapshot.` : ""}`;
-    if (!revising && !input.note) recordDecline(db, input, { reason_code: "no_relevant_source", reason, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: null });
-    return {
-      status: "cannot_complete_safely",
-      reason,
-      ...empty,
-      retrieval_snapshot_id: snapshot.retrieval_snapshot_id,
-      stale_source_ids,
-    };
-  }
-
+  // D-595: a question the library has nothing for is still drafted: how TSI will meet it, with a blank for each hard fact.
   // The frozen set and nothing else.
   const parent = requirement.parent_requirement_id
     ? db.select().from(requirements).where(eq(requirements.requirement_id, requirement.parent_requirement_id)).get()
@@ -382,6 +396,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       requirement_id: requirement.requirement_id,
       requirement_text: requirement.requirement_text,
       parent_context: parent?.requirement_text ?? null,
+      ...(covered.read ? { covered_requirements: covered.texts } : {}),
       retrieved_sources: frozen.sources,
       format_constraints: formatConstraints(requirement),
       source_standing: sourceStanding(frozen.used, ownAnswerIds(db, requirement.requirement_id), sourceNotes(db, frozen.ids), { entity: scope.bidder, lob: rfp.line_of_business }),
@@ -395,6 +410,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       ...(headings ? { part_headings: true as const } : {}),
       // D-515: a summary or a letter keeps its own shape at either speed.
       ...(!kind && speedFor(db, rfp).speed === "full" ? { speed: "full" as const } : {}),
+      drafting_rule: draftingRuleLines(certificationsForRfp(db, input.rfp_id)),
     },
     {
       rfp_id: input.rfp_id,
@@ -427,7 +443,8 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const filled = withoutFigures(fillClientField(withYesNoSupport(bracketMarkers(result.response_text), claims, requirement.response_type), rfp.issuer_name));
   // D-424: bold titles the model still wrote become headings, unless the answer being revised already had one (a person chose it).
   const titled = headings && !(revising && hasBoldTitles(revising.response_text)) ? boldTitlesToHeadings(filled) : { text: filled, made: 0 };
-  const drafted = titled.text;
+  // D-514: a short answer reads as one paragraph, so the model's headings in one go (never a person's: a revision that had them keeps them).
+  const drafted = revising && /^#{1,3} \S/m.test(revising.response_text) ? titled.text : withoutShortHeadings(titled.text).text;
   // D-233: the drafter never adds or drops a graphic; each one the answer has stays after the same paragraph.
   const standing = currentResponse(db, input.requirement_id);
   const response_text = standing ? keepFigures(standing.response_text, drafted) : drafted;
@@ -437,9 +454,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   // One source_references row per cited item; the whole library answer is the locator.
   const byId = new Map(frozen.used.map((s) => [s.content_item_id, s] as const));
   const sources = cited.map((content_item_id) => ({
-    ...(isExpertReplyId(content_item_id)
-      ? { source_object_type: "sme_question" as const, source_object_id: smeIdOf(content_item_id) }
-      : { source_object_type: "content_item" as const, source_object_id: content_item_id }),
+    ...sourceObjectFor(content_item_id),
     locator_value: byId.get(content_item_id)?.title ?? content_item_id,
     checksum: byId.get(content_item_id)?.content_hash ?? null,
   }));
@@ -508,8 +523,10 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       .values({
         rfp_id: input.rfp_id,
         requirement_id: input.requirement_id,
-        version: (previous?.version ?? 0) + 1,
+        version: nextVersionNumber(db, input, previous?.version),
         response_text,
+        // D-563: a redraft writes the words; the row's other cells keep what a person filled in.
+        ...carriedFields(previous),
         status: routing.status,
         source_content_item_ids: cited,
         source_reference_ids: refIds,
@@ -545,6 +562,8 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         ...(titled.made ? { bold_titles_made_headings: titled.made } : {}),
         ...(revising && input.revise ? { revised_from: revising.version, notes: input.revise.notes.map(noteRecord) } : {}),
         ...draftedCheck(db, input.requirement_id, response_text),
+        // D-567: how many covered rows the draft read, of how many the answer covers, so a cut shows.
+        ...(covered.of ? { covered_read: covered.read, covered_of: covered.of } : {}),
       },
     });
 

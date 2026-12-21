@@ -1,5 +1,6 @@
+import { label } from "@/lib/rfp/labels";
 import { listedGate } from "./gateable";
-import type { RequirementView } from "./requirements-view";
+import type { GateView, RequirementView } from "./requirements-view";
 
 /**
  * D-395. The five groups experts are asked in (Nikki, 11-05), and the pure checks the gate export uses. Safe in the browser.
@@ -21,22 +22,56 @@ export const GROUP_TOPICS: Record<ExpertGroup, string> = {
 };
 
 /**
- * The group a gate goes to, suggested from its category (the gate's own first, then the row's). Gate categories
- * are free text from the reader ("insurance_cgl_and_umbrella", "contractual term, renewal, and termination"), so
- * this matches words, not values. Insurance stays Other until Nikki names its group.
+ * The group a row's category suggests. D-578: the row's category, never the gate's: a gate Signet suggested and a gate a
+ * person made on the same row go to the same group. Categories can be free text ("insurance_cgl_and_umbrella",
+ * "contractual term, renewal, and termination"), so this matches words, not values. "Other" and "General" go to
+ * Other, and so do insurance and bonds, and any category no rule below names.
  */
-export function expertGroup(gateCategory: string | null | undefined, rowCategory?: string | null): ExpertGroup {
-  for (const c of [gateCategory, rowCategory]) {
-    const w = (c ?? "").toLowerCase();
-    if (!w || w === "other" || w === "general") continue;
-    if (/financ|pric|payment|invoice|\bfee/.test(w)) return "finance";
-    if (/staff|\bhr\b|human resource|personnel/.test(w)) return "hr";
-    if (/secur|privacy|data|cyber|\bit\b|technolog/.test(w)) return "it";
-    if (/complian|legal|licens|certif|contract|eligib|geograph|submission/.test(w)) return "compliance";
-    if (/insur|bond/.test(w)) return "other";
-  }
+export function expertGroup(category: string | null | undefined): ExpertGroup {
+  const w = (category ?? "").toLowerCase();
+  if (!w || w === "other" || w === "general") return "other";
+  if (/financ|pric|payment|invoice|\bfee/.test(w)) return "finance";
+  if (/staff|\bhr\b|human resource|personnel/.test(w)) return "hr";
+  if (/secur|privacy|data|cyber|\bit\b|technolog/.test(w)) return "it";
+  if (/complian|legal|licens|certif|contract|eligib|geograph|submission/.test(w)) return "compliance";
   return "other";
 }
+
+const isGroup = (k: string | null | undefined): k is ExpertGroup => !!k && (EXPERT_GROUPS as readonly string[]).includes(k);
+
+/**
+ * D-584: Signet's suggested group for a gate nobody chose a group for, and the only reader of the row's category for
+ * routing (guard test). The department a person chose as the row's Expert (by its stable key), else the group the
+ * row's category suggests. A chosen person keeps the category's group.
+ */
+export function suggestedGroup(row: Pick<RequirementView, "category" | "expert">, keyOf?: (department_id: string) => string | null | undefined): ExpertGroup {
+  const e = row.expert;
+  if (e?.kind === "department") {
+    const key = keyOf?.(e.id);
+    if (isGroup(key)) return key;
+  }
+  return expertGroup(row.category);
+}
+
+/**
+ * D-584, a gate's group key for the export's filter: the group a person chose, else Signet's suggestion. A chosen
+ * department with no group key counts as Other in the filter until the filter lists every department on People.
+ */
+export function gateGroup(row: Pick<RequirementView, "category" | "expert"> & { gate?: Pick<GateView, "group"> | null }, keyOf?: (department_id: string) => string | null | undefined): ExpertGroup {
+  const chosen = row.gate?.group;
+  if (chosen) return isGroup(chosen.key) ? chosen.key : "other";
+  return suggestedGroup(row, keyOf);
+}
+
+/** D-584: a gate's group in words, as the Gate column, the panel and the export say it. */
+export function gateGroupWords(row: Pick<RequirementView, "category" | "expert"> & { gate?: Pick<GateView, "group"> | null }, words: GroupWords, keyOf?: (department_id: string) => string | null | undefined): { name: string; state: "chosen" | "archived" | "suggested" } {
+  const chosen = row.gate?.group;
+  if (chosen) return { name: chosen.name, state: chosen.archived ? "archived" : "chosen" };
+  return { name: words[suggestedGroup(row, keyOf)], state: "suggested" };
+}
+
+/** "IT", "IT (suggested)", "Legal review (archived)": the export's Group cell. */
+export const groupCell = (g: { name: string; state: "chosen" | "archived" | "suggested" }) => (g.state === "chosen" ? g.name : `${g.name} (${g.state})`);
 
 const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
@@ -57,6 +92,10 @@ export interface ExportGate {
   /** Signet's row ("Row 12"), so the person who sends the file can find each gate again. */
   label: string;
   group: ExpertGroup;
+  /** D-584: the Group cell: the group a person chose, else Signet's suggestion, marked so. */
+  group_words: string;
+  /** D-578: the row's category in words ("Other", "Security"), as a person chose it on the row or in Mark as. */
+  category: string;
   open: boolean;
   section: string | null;
   /** "Attachment B - Standard Terms and Conditions.pdf · page 2": the gate's first source, else the row's. */
@@ -75,20 +114,19 @@ export interface ExportGate {
 }
 
 /** Every gate the Gates view lists, in the view's order, with what the export needs. */
-export function gatesOf(rows: readonly RequirementView[]): ExportGate[] {
+export function gatesOf(rows: readonly RequirementView[], keyOf?: (department_id: string) => string | null | undefined, words: GroupWords = GROUP_WORDS): ExportGate[] {
   const out: ExportGate[] = [];
-  let section: string | null = null;
   for (const r of rows) {
-    if (r.kind === "heading") {
-      section = r.text.trim() || null;
-      continue;
-    }
-    if (!r.gate || !listedGate(r.gate.disposition)) continue;
+    if (r.kind === "heading" || !r.gate || !listedGate(r.gate.disposition)) continue;
+    // D-578: the full heading path over the gate, as the expert reads it above the gate.
+    const section = r.gate.under;
     out.push({
       id: r.id,
       reference: r.source_label ? r.label : null,
       label: `Row ${r.label.replace(/^#/, "")}`,
-      group: expertGroup(r.gate.category, r.category),
+      group: gateGroup(r, keyOf),
+      group_words: groupCell(gateGroupWords(r, words, keyOf)),
+      category: label(r.category),
       open: r.gate.disposition === "unresolved",
       section,
       source: (r.gate.citations[0] ?? r.citations[0])?.label || null,
@@ -138,3 +176,27 @@ export function groupCounts(gates: ExportGate[], choice: Omit<ExportChoice, "gro
   return counts;
 }
 
+
+/** "IT 12, Finance 3, Other 8": how many of each group, most first, then by name. */
+export function groupTally(names: readonly string[]): string {
+  const n = new Map<string, number>();
+  for (const x of names) n.set(x, (n.get(x) ?? 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, v]) => `${k} ${v}`).join(", ");
+}
+
+/**
+ * D-584 (Design): the one toast form for Make a gate. "Made 1 gate, department Finance." or "Made 23 gates: IT 12,
+ * Finance 3, Other 8." and, when some picked rows were gates already, "The other 4 were gates already."
+ */
+export function madeGatesWords(made: ReadonlyArray<{ name: string; group: string | null }>, already = 0): string {
+  const groups = made.map((m) => m.group ?? "no department");
+  const one = made.length === 1 ? made[0]! : null;
+  const head = one ? `Made 1 gate${one.group ? `, department ${one.group}` : ""}.` : new Set(groups).size === 1 ? `Made ${made.length} gates, department ${groups[0]}.` : `Made ${made.length} gates: ${groupTally(groups)}.`;
+  const rest = already ? ` The other ${already} ${already === 1 ? "was a gate" : "were gates"} already.` : "";
+  return `${head}${rest}`;
+}
+
+/** Each group's name as People shows it now, from the departments the page has; the seeded name where none has the key. */
+export function groupWordsFrom(departments: ReadonlyArray<{ key?: string | null; name: string }>): GroupWords {
+  return Object.fromEntries(EXPERT_GROUPS.map((k) => [k, departments.find((d) => d.key === k)?.name ?? GROUP_WORDS[k]])) as GroupWords;
+}

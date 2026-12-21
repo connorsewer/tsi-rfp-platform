@@ -113,11 +113,7 @@ export function DecisionForm({
       ? "Choose who decided."
       : exec && !executive
         ? "Name the executive."
-        : !rationale.trim()
-          ? differs
-            ? "Say why, and why it differs from the suggestion."
-            : "Say why."
-          : null;
+        : null;
 
   return (
     <form
@@ -223,7 +219,7 @@ export function DecisionForm({
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${ids}-rationale`} className={FIELD_LABEL}>
-          {differs ? "Why, and why it differs from the suggestion" : "Rationale"}
+          {differs ? "Why, and why it differs from the suggestion" : "Rationale"} <Optional />
         </label>
         {differs && (
           <p className={HELP}>

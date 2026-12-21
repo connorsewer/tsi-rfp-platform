@@ -31,8 +31,8 @@ describe("Ask's manual", () => {
     expect(words).toContain("Some acts are always a person's own, whoever asks");
     // An answer's words are the drafter's, proposed for the person to accept.
     expect(words).toContain("Never write an answer's words yourself. To change one, propose new words with answer_revise");
-    // D-420: a person's yes is not a source, so Ask never asks for one to try again.
-    expect(words).toContain("A person's yes in this conversation is not a source: never ask them to confirm a fact or a commitment so you can propose it");
+    // D-591 (amends D-420): a writer's own statement is their word; Ask never asks for a yes to make one.
+    expect(words).toContain("Never ask them to confirm a fact so you can propose it, and never state it for them: only what they said counts");
   });
 
   it("tells a writer to hand over a Word copy with word_copy, and a viewer that the copies are the writers' (oversight L1 on #390)", () => {
@@ -66,7 +66,7 @@ describe("Ask's manual", () => {
     // An always-human act Ask puts on its card leaves the list, as marking a form provided outside the library and
     // recording a gate's disposition have.
     // D-196: confirming a requirements list has no card, so it shares Requirements' line.
-    expect(writer).toContain("- Undo a Confirm all, undo a read of the instructions, record the suggested passes, confirm the requirements list or confirm a scanned row's words: a writer or a super admin, on Requirements.");
+    expect(writer).toContain("- Undo a Confirm all, undo a read of the instructions, confirm the requirements list or confirm a scanned row's words: a writer or a super admin, on Requirements.");
     expect(writer).not.toContain("Record a gate's decision");
     // D-536: a writer changes the kick-off questions, so Ask takes it and it leaves the list.
     expect(writer).not.toContain("Change the kick-off questions");

@@ -3,16 +3,18 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Db } from "@/lib/domain/db";
 import { extractPdfText } from "@/lib/ingest/text/pdf";
-import { extractDocxText } from "@/lib/ingest/text/docx";
+import { extractDocxText, type DocxChunk } from "@/lib/ingest/text/docx";
+import { tableMd } from "@/lib/text/rich";
 import { extractXlsxText } from "@/lib/ingest/text/xlsx";
 import { SHELVES, type Shelf } from "@/lib/library/shelves";
 import { domainTagsFor } from "../domains";
 import { ensureFts, rawClient } from "../fts";
 import { DOC_TYPE_LABELS, classifyDocument, extensionOf, topicsForDocType, versionDate, type DocumentFacts } from "./document-classify";
 import { importSmeRoster, statements, writeRow } from "./index";
-import { refreshAnswerLinks } from "@/lib/library/fact-links";
+import { moveTrustStatus } from "@/lib/domain/trust";
 import { recordEvent } from "@/lib/domain/events";
 import { tsiDay } from "@/lib/time/days";
+import { recheckDueIso } from "@/lib/library/recheck-day";
 
 /**
  * The document shelf: every file in a synced SharePoint folder (Joana's cleanup of the N drive)
@@ -136,6 +138,11 @@ export interface ExtractedDocText {
   page_count: number | null;
 }
 
+/** D-638: a Word table as a stored table (D-278); one row is not a stored table, so it keeps the reader's line. */
+function docxChunkText(chunk: DocxChunk): string {
+  return chunk.table && chunk.table.rows.length >= 2 ? tableMd(chunk.table) : chunk.text;
+}
+
 /** Text of a stored file, or why there is none. Never throws. */
 export async function extractDocumentText(file: string): Promise<ExtractedDocText> {
   const ext = extensionOf(file);
@@ -146,7 +153,7 @@ export async function extractDocumentText(file: string): Promise<ExtractedDocTex
       const r = await extractPdfText(file);
       text = r.chunks.map((c) => c.text).join("\n\n");
       page_count = r.page_count;
-    } else if (ext === ".docx") text = (await extractDocxText(file)).chunks.map((c) => c.text).join("\n\n");
+    } else if (ext === ".docx") text = (await extractDocxText(file, { cells: true })).chunks.map(docxChunkText).join("\n\n");
     else if (ext === ".xlsx") text = (await extractXlsxText(file)).chunks.map((c) => c.text).join("\n\n");
     else if (ext === ".txt" || ext === ".csv" || ext === ".md") text = fs.readFileSync(file, "utf8");
     else return { status: "unsupported", text: "", note: `${ext || "This file type"} is not searchable; the file is stored and can be opened.`, page_count: null };
@@ -160,7 +167,7 @@ export async function extractDocumentText(file: string): Promise<ExtractedDocTex
   }
 }
 
-function trustFor(facts: DocumentFacts, now: Date): string {
+function trustFor(facts: DocumentFacts, now: Date): "archived" | "stale" | "imported_unreviewed" {
   if (facts.archived) return "archived";
   if (facts.valid_through && facts.valid_through < tsiDay(now)) return "stale";
   return "imported_unreviewed";
@@ -193,7 +200,7 @@ export function documentRow(
     usage_count: null,
     last_used_at: null,
     last_reviewed_at: null,
-    next_review_due_at: facts.valid_through ?? (facts.year ? `${facts.year}-12-31` : null),
+    next_review_due_at: recheckDueIso(facts.valid_through ?? (facts.year ? `${facts.year}-12-31` : null)),
     metadata: {
       shelf: facts.shelf,
       doc_type: facts.doc_type,
@@ -237,7 +244,6 @@ export async function importDocuments(db: Db, opts: DocumentImportOptions): Prom
   const keptValidThrough = client.prepare(
     `SELECT json_extract(metadata, '$.set_in_app.valid_through') AS "set", json_extract(metadata, '$.valid_through') AS valid_through FROM content_items WHERE content_item_id = ?`,
   );
-  const setTrust = client.prepare(`UPDATE content_items SET trust_status = ? WHERE content_item_id = ?`);
 
   const report: DocumentImportReport = {
     root,
@@ -309,10 +315,9 @@ export async function importDocuments(db: Db, opts: DocumentImportOptions): Prom
     if (existingId) {
       report.updated++;
       const current = (trustOf.get(id) as { trust_status: string }).trust_status;
-      if (MACHINE_TRUST.has(current) && current !== trust) {
-        setTrust.run(trust, id);
-        refreshAnswerLinks(db, [id]);
-      }
+      // D-613: through the one trust mover, so the verification history has every change.
+      if (MACHINE_TRUST.has(current) && current !== trust)
+        moveTrustStatus(db, { content_item_id: id, to: trust, actor_id: "retrieve.importDocuments", actor_type: "system", note: "The file in the folder says so now (moved to Archive, or past its valid-through date).", correlation_id });
     } else report.added++;
     seenIds.set(id, rel);
     report.by_shelf[facts.shelf]++;
@@ -332,7 +337,7 @@ export async function importDocuments(db: Db, opts: DocumentImportOptions): Prom
     if (report.files_seen % 25 === 0) say(`documents: ${report.files_seen} files`);
   }
 
-  report.superseded = markSuperseded(db);
+  report.superseded = markSuperseded(db, { actor_id: "retrieve.importDocuments", actor_type: "system", correlation_id });
   const all = client.prepare(`SELECT content_item_id, origin_ref FROM content_items WHERE origin = '${DOCUMENT_ORIGIN}'`).all() as Array<{ content_item_id: string; origin_ref: string }>;
   // Files added in the app were never in the folder, so they aren't missing from it.
   report.missing = all.filter((r) => !seenIds.has(r.content_item_id) && !r.origin_ref?.startsWith("uploaded/")).map((r) => r.origin_ref);
@@ -365,13 +370,12 @@ export async function importDocuments(db: Db, opts: DocumentImportOptions): Prom
  * current, each older one points at it and, unless a person already decided on it, is marked
  * superseded. Archived files are left out; Joana already retired them.
  */
-export function markSuperseded(db: Db): Array<{ file: string; by: string }> {
+export function markSuperseded(db: Db, who: { actor_id: string; actor_type: "user" | "system"; correlation_id: string }): Array<{ file: string; by: string }> {
   const client = rawClient(db);
   const rows = client
     .prepare(`SELECT content_item_id AS id, origin_ref AS ref, trust_status AS trust, metadata FROM content_items WHERE origin = '${DOCUMENT_ORIGIN}'`)
     .all() as Array<{ id: string; ref: string; trust: string; metadata: string }>;
   const setMeta = client.prepare(`UPDATE content_items SET metadata = ? WHERE content_item_id = ?`);
-  const setTrust = client.prepare(`UPDATE content_items SET trust_status = ? WHERE content_item_id = ?`);
   const families = new Map<string, Array<{ id: string; ref: string; trust: string; meta: Record<string, unknown>; when: string }>>();
   for (const r of rows) {
     const meta = JSON.parse(r.metadata) as Record<string, unknown>;
@@ -383,7 +387,6 @@ export function markSuperseded(db: Db): Array<{ file: string; by: string }> {
     families.set(meta.family_key, list);
   }
   const out: Array<{ file: string; by: string }> = [];
-  const moved: string[] = [];
   for (const list of families.values()) {
     list.sort((a, b) => b.when.localeCompare(a.when));
     const [newest] = list;
@@ -393,16 +396,13 @@ export function markSuperseded(db: Db): Array<{ file: string; by: string }> {
       if ((v.meta.superseded_by ?? null) !== by) setMeta.run(JSON.stringify({ ...v.meta, superseded_by: by }), v.id);
       if (older) {
         out.push({ file: v.ref, by: newest.ref });
-        if (v.trust === "imported_unreviewed" || v.trust === "stale") {
-          setTrust.run("superseded", v.id);
-          moved.push(v.id);
-        }
+        // D-613: through the one trust mover, so the verification history has every change.
+        if (v.trust === "imported_unreviewed" || v.trust === "stale") moveTrustStatus(db, { content_item_id: v.id, to: "superseded", note: `A newer copy, ${newest.ref}, replaces it.`, ...who });
       } else if (v.trust === "superseded" && v.meta.superseded_by) {
-        setTrust.run(v.meta.valid_through && (v.meta.valid_through as string) < tsiDay() ? "stale" : "imported_unreviewed", v.id);
-        moved.push(v.id);
+        const to = v.meta.valid_through && (v.meta.valid_through as string) < tsiDay() ? "stale" : "imported_unreviewed";
+        moveTrustStatus(db, { content_item_id: v.id, to, note: "No newer copy replaces it now.", ...who });
       }
     }
   }
-  refreshAnswerLinks(db, moved);
   return out;
 }

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import { requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { exportApprovedDocx } from "@/lib/export/docx";
+import { exportBuyerDocx } from "@/lib/export/docx";
 import { proposalBody } from "@/lib/export/proposal/build";
 import { appWords } from "@/lib/export/word-extras";
 import { answerDetail } from "./answers";
@@ -74,9 +74,9 @@ describe("marking a Checkbox question's boxes (D-333)", () => {
   it("makes a new Word file after a box is marked, never the one from before", async () => {
     const s = setup();
     const xml = (file: string) => execFileSync("unzip", ["-p", file, "word/document.xml"], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
-    expect(xml(await exportApprovedDocx(s.db, s.rfp_id, "joana.c", { reuse: true }))).not.toContain("\u2612");
+    expect(xml(await exportBuyerDocx(s.db, s.rfp_id, "joana.c", { reuse: true }))).not.toContain("\u2612");
     s.mark(["None"]);
-    expect(xml(await exportApprovedDocx(s.db, s.rfp_id, "joana.c", { reuse: true }))).toContain("None \u2612");
+    expect(xml(await exportBuyerDocx(s.db, s.rfp_id, "joana.c", { reuse: true }))).toContain("None \u2612");
   });
 
   it("knows a marked question line in a working copy that comes back is the app's, not a person's", () => {

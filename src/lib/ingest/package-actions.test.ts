@@ -66,6 +66,9 @@ describe("Files and checks", () => {
     expect(await preview(two.db, "package_missing_handle", { rfp_id: two.rfp_id, item: "No pricing form came with the RFP." })).toMatchObject({ says: "Mark No pricing form came with the RFP. handled" });
     expect(await run(two.db, "package_missing_handle", { rfp_id: two.rfp_id, item: "Price sheet", note: "Asked the buyer." })).toMatchObject({ ok: true });
     expect(await preview(two.db, "package_missing_handle", { rfp_id: two.rfp_id, item: "Pricing form" })).toMatchObject({ ok: false, message: "That item is already handled." });
+    // Its pair puts a handled item back, and refuses one still on the list.
+    expect(await preview(two.db, "package_missing_reopen", { rfp_id: two.rfp_id, item: "Pricing form" })).toMatchObject({ says: "Put No pricing form came with the RFP. back on the Suspected missing list" });
+    expect(await preview(db, "package_missing_reopen", { rfp_id, item: "Signed bond" })).toMatchObject({ ok: false, message: "That item is still on the Suspected missing list." });
   });
 
   it("corrects only what the input names, and says each change", async () => {
@@ -162,6 +165,7 @@ describe("the status line's stopped step", () => {
     expect(await preview(db, "chain_step_dismiss", { rfp_id })).toMatchObject({ ok: false, message: "Nothing was changed: no step is stopped on this RFP's status line. The status line shows what is running now." });
     const job = db.insert(S.jobs).values({ kind: "inventory", rfp_id, correlation_id: "c", status: "failed", error: "The file could not be read.", finished_at: new Date().toISOString() }).returning().get();
     expect(await preview(db, "chain_step_retry", { rfp_id })).toMatchObject({ says: "Run the inventory again", shows: { stopped: "The file could not be read." } });
+    expect(await preview(db, "chain_step_dismiss", { rfp_id })).toMatchObject({ says: "Take the inventory off the status line", shows: { stopped: "The file could not be read." } });
     expect(await preview(db, "chain_step_dismiss", { rfp_id, job_id: "another" })).toMatchObject({ ok: false });
     expect(await run(db, "chain_step_dismiss", { rfp_id, job_id: job.job_id }, BUTTON)).toMatchObject({ ok: true });
     expect(await preview(db, "chain_step_retry", { rfp_id })).toMatchObject({ ok: false });

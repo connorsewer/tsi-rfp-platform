@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { withAdmin } from "@/components/shell/admin-prompt";
-import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -38,12 +37,6 @@ export interface PolicyActs {
 const label = (k: string) => {
   const w = k.replace(/_/g, " ");
   return w.charAt(0).toUpperCase() + w.slice(1);
-};
-const CHOICE_LABEL: Record<string, string> = { flag: "Flag", reject: "Reject", package_out: "When the package goes out", approved: "As soon as it is approved" };
-/** What a choice does, under the picker, where its words alone don't say. */
-const CHOICE_EFFECT: Record<string, string> = {
-  package_out: "The library counts an approved answer once its package goes out, so only words the client received.",
-  approved: "The library counts an answer as soon as it is approved, so other RFPs open now can use it the same day.",
 };
 
 export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: PolicyActs }) {
@@ -120,7 +113,6 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
 
   const valueOf = (): unknown => {
     if (!editor) return row.raw;
-    if (editor.kind === "choice") return draft.value;
     if (editor.kind === "text") return draft.value.trim();
     if (editor.kind === "number") return draft.value.trim() === "" ? NaN : Number(draft.value);
     return Object.fromEntries(editor.keys.map((k) => [k, (draft[k] ?? "").trim() === "" ? NaN : Number(draft[k])]));
@@ -161,13 +153,7 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
           }
         }}
       >
-        {editor.kind === "choice" ? (
-          <label className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="w-28 shrink-0 text-muted-foreground">Value</span>
-            <ChoiceSelect value={draft.value} onValueChange={(v) => setDraft({ value: String(v) })} options={editor.options.map((o) => ({ value: o, label: CHOICE_LABEL[o] ?? label(o) }))} />
-            {CHOICE_EFFECT[draft.value] && <span className="basis-full text-pretty text-muted-foreground sm:basis-auto">{CHOICE_EFFECT[draft.value]}</span>}
-          </label>
-        ) : editor.kind === "text" ? (
+        {editor.kind === "text" ? (
           <label className="flex flex-wrap items-start gap-x-2 gap-y-1">
             <span className="w-28 shrink-0 pt-1 text-muted-foreground">Value</span>
             <Textarea value={draft.value ?? ""} onChange={(e) => setDraft({ value: e.target.value })} maxLength={editor.max} rows={3} className="max-w-md" autoFocus />

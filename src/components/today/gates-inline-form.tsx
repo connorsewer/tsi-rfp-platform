@@ -5,7 +5,7 @@ import { useHeldKeys, useRestore, useUndo } from "@/components/shell/undo";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { GateForm } from "@/components/extract/gate-form";
-import { SuggestedPassesDisclosure, type GateRow } from "@/components/extract/suggested-passes";
+import { SuggestedPassesDisclosure, type GateRow, type SuggestedActs } from "@/components/extract/suggested-passes";
 import { encode } from "@/components/tsi/governance-map";
 import { Button } from "@/components/ui/button";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
@@ -17,8 +17,8 @@ const H3 = "text-table font-semibold";
  * decide_gates inline. One gate at a time through the Requirements page's own GateForm
  * (same action, same rules: a disposition and a reason, by name), the gates that need
  * judgment first. Below it, the suggested passes can be settled together: nothing is
- * checked until the person checks it, and the one rationale they write is recorded on
- * every gate, each as its own decision under their name.
+ * checked until the person checks it, and each gate is recorded as its own decision under
+ * their name, with their notes if they write any.
  */
 export function GatesInlineForm({
   rfpId,
@@ -28,7 +28,7 @@ export function GatesInlineForm({
   nextHref,
   head,
   record,
-  recordPasses,
+  suggested,
 }: {
   rfpId: string;
   actorId: string;
@@ -37,7 +37,7 @@ export function GatesInlineForm({
   nextHref: string;
   head: React.ReactNode;
   record: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
-  recordPasses: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
+  suggested: SuggestedActs;
 }) {
   const ids = useId();
   const router = useRouter();
@@ -81,7 +81,6 @@ export function GatesInlineForm({
           <div className="flex items-baseline gap-2">
             <h3 id={`${ids}-one`} className={H3}>
               {current.label}
-              <span className="font-normal text-muted-foreground"> · {current.gate.category}</span>
             </h3>
             <span className="ml-auto text-meta text-muted-foreground tabular-nums">
               {index + 1} of {gates.length}
@@ -120,7 +119,7 @@ export function GatesInlineForm({
             actorId={actorId}
             actorName={actorName}
             passes={passes}
-            recordPasses={recordPasses}
+            acts={suggested}
             onRecorded={(done) => {
               const left = gates.filter((g) => !done.includes(g.gate.gate_id));
               if (left.length === 0) {

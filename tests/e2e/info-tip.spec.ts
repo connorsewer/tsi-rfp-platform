@@ -15,8 +15,8 @@ test("an info tip opens and closes on a tap, and the act beside it still works",
   const href = await page.locator("#main a", { hasText: "FAU College of Medicine" }).first().getAttribute("href");
   await page.goto(`/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/export`);
 
-  const icon = page.getByRole("button", { name: "More about Word document", exact: true });
-  const tip = page.locator("[data-slot=tooltip-content]", { hasText: "Anything still open is listed at the end" });
+  const icon = page.getByRole("button", { name: "More about Review copy", exact: true });
+  const tip = page.locator("[data-slot=tooltip-content]", { hasText: "Questions with no answer yet are listed at the end" });
   await expect(icon).toHaveAttribute("aria-expanded", "false");
   await page.waitForLoadState("networkidle");
 
@@ -41,7 +41,7 @@ test("an info tip opens and closes on a tap, and the act beside it still works",
   // One open at a time: opening the next tip closes this one.
   await icon.tap();
   await expect(tip).toBeVisible();
-  const next = page.getByRole("button", { name: /^More about / }).nth(1);
+  const next = page.getByRole("button", { name: /^More about (?!Review copy$)/ }).first();
   await next.tap();
   await expect(next).toHaveAttribute("aria-expanded", "true");
   await expect(tip).toBeHidden();
@@ -65,6 +65,6 @@ test("an info tip opens and closes on a tap, and the act beside it still works",
   await expect(tip).toBeHidden();
 
   const download = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Download the Word document" }).tap();
+  await page.getByRole("link", { name: "Download the review copy" }).tap();
   expect((await download).suggestedFilename()).toMatch(/\.docx$/);
 });

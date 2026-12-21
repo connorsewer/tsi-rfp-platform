@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { usePulse } from "./pulse";
 import { useStill } from "./shimmer";
 
 // Signet's face in Ask (D-228): the Signet mark (D-227) drawn as four pieces that can move apart.
@@ -49,6 +50,7 @@ export function AgentMark({ className, working = false, mono = false, greet = fa
     });
     return () => breaths.forEach((b) => b.cancel());
   }, [moving]);
+  usePulse(ref, moving);
 
   const ink = mono ? "fill-current" : "fill-ink";
   return (

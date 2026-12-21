@@ -1,6 +1,8 @@
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry, requirement_gates, requirements, workflow_events } from "@/lib/domain/schema";
+import { COMPANY_VALUE, companyName, factsFor, LOB_VALUE, RFP_VALUE, subjectOfRfp, type FactCompany, type FactRow } from "@/lib/facts/resolve";
+import { sourceLabel } from "@/lib/governance/numbers";
 import type { AiGateway, UntrustedText } from "@/lib/ai-gateway/contracts";
 import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
 import { gateAssessorTask } from "@/lib/ai-gateway/tasks/gate-assessor";
@@ -13,6 +15,7 @@ import { personGatedRows } from "./gate-mark";
 import { GATEABLE_KINDS } from "./gateable";
 import { lessonsFor, type Lessons } from "./learned";
 import { sameKey } from "./requirements";
+import { stillHoldsRows } from "@/lib/chain/rows-lease";
 
 export type GateFinalDisposition = (typeof GATE_FINAL_DISPOSITION)[number];
 
@@ -109,7 +112,7 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
     gateAssessorTask,
     {
       requirements: candidates.map((r) => ({ source_object_type: "requirement", source_object_id: r.requirement_id, text: `[${r.category}] ${r.requirement_text}` })),
-      tsi_facts: registryFacts(db).map((f) => ({ fact_id: f.source_object_id, text: f.text })),
+      tsi_facts: registryFacts(db, rfp_id).map((f) => ({ fact_id: f.source_object_id, text: f.text })),
     },
     { rfp_id, correlation_id },
   );
@@ -140,9 +143,10 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
   const reads = await judgeGates(
     gateway,
     assessed.map((g) => ({ requirement_id: g.requirement_id, text: known.get(g.requirement_id)!.requirement_text })),
-    registryFacts(db).map((f) => f.text),
+    registryFacts(db, rfp_id).map((f) => f.text),
     { rfp_id, correlation_id },
   );
+  stillHoldsRows(db);
   const accept = policy.decision.gate_judge_accept.value;
   // A shrug is not a gate, unless Jev reads the facts as settling it: then a person sees it.
   // Before, the assessor's own low confidence dropped it before Jev read it.
@@ -182,16 +186,29 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
  * reusable facts come from the registry alone). A demo-overlay row supersedes
  * the registry row with the same label (D-009), and says so.
  */
-export function registryFacts(db: Db): UntrustedText[] {
-  const rows = db.select().from(facts_registry).all();
-  const overlayLabels = new Set(rows.filter((r) => r.source === "demo_overlay").map((r) => r.label));
-  return rows
-    .filter((r) => r.source === "demo_overlay" || !overlayLabels.has(r.label))
-    .map((r) => ({
+export function registryFacts(db: Db, rfp_id: string | null = null): UntrustedText[] {
+  // D-547: the values that count for the RFP (its own, its company's or its line's), in the registry's own order.
+  const counted = new Map(factsFor(db, subjectOfRfp(db, rfp_id)).map((c) => [c.fact.fact_id, c] as const));
+  return db
+    .select()
+    .from(facts_registry)
+    .all()
+    .flatMap((row) => {
+      const c = counted.get(row.fact_id);
+      return c ? [c] : [];
+    })
+    .map(({ fact: r, borrowed_for }) => ({
       source_object_type: "facts_registry",
       source_object_id: r.fact_id,
-      text: `${r.label}: ${r.value_text}${r.source === "demo_overlay" ? ` (${/pending/i.test(r.governance) ? "demo overlay, pending sign-off" : "overlay"}; supersedes the registry row)` : ""}${r.note ? `. ${r.note}` : ""}`,
+      text: `${r.label}: ${r.value_text}${valueNote(r, borrowed_for)}${r.note ? `. ${r.note}` : ""}`,
     }));
+}
+
+/** What the assessor is told about where a value comes from, when it is not the registry row as is. */
+function valueNote(r: FactRow, borrowed_for: FactCompany | undefined): string {
+  if (borrowed_for) return ` (TSI's value; no ${companyName(borrowed_for)} value yet)`;
+  if (r.source === "demo_overlay") return ` (${/pending/i.test(r.governance) ? "demo overlay, pending sign-off" : "overlay"}; supersedes the registry row)`;
+  return [RFP_VALUE, COMPANY_VALUE, LOB_VALUE].some((p) => r.source.startsWith(p)) ? ` (${sourceLabel(r)})` : "";
 }
 
 /** Correlation ids of gate dispositions recorded together start with this; Done today shows them as one act. */
@@ -204,10 +221,17 @@ export interface DecideGateInput {
   notes?: string;
   /** Ties several dispositions recorded in one act together (Today's "record the likely passes"). Defaults to the RFP id. */
   correlation_id?: string;
-  /** D-271: recorded because every expert asked said TSI meets it, not on the gate form. */
-  source?: "experts";
+  /**
+   * D-271: "experts", recorded because every expert asked said TSI meets it, not on the gate form. Upload-to-draft P2b:
+   * "start_suggested", a person's one press on Start that marks the gates Signet suggested as met (gate-suggested.ts).
+   */
+  source?: "experts" | "start_suggested";
   /** D-402: on a one-choice gate the experts passed, the choice row id they named. */
   choice?: string;
+  /** D-545: recorded because its row came off the list (Remove, join); the row's id, so Undo of the removal finds it. */
+  with_row?: string;
+  /** D-545: Undo of that removal puts back the decision the gate had, under its own decider and time. */
+  restore?: { decided_by: string | null; decided_at: string | null; decision_notes: string | null };
 }
 
 export interface DecideGateResult {
@@ -226,8 +250,9 @@ export function decideGate(db: Db, input: DecideGateInput): DecideGateResult {
   if (!gate) return { ok: false, error: "That gate is gone." };
 
   const now = new Date().toISOString();
+  const set = input.restore ?? { decided_by, decided_at: now, decision_notes: input.notes?.trim() || null };
   db.update(requirement_gates)
-    .set({ final_disposition: input.final_disposition, decided_by, decided_at: now, decision_notes: input.notes?.trim() || null })
+    .set({ final_disposition: input.final_disposition, ...set })
     .where(eq(requirement_gates.gate_id, gate.gate_id))
     .run();
 
@@ -242,7 +267,16 @@ export function decideGate(db: Db, input: DecideGateInput): DecideGateResult {
     previous_state: gate.final_disposition,
     new_state: input.final_disposition,
     reason: input.notes?.trim() || null,
-    metadata: { gate_category: gate.gate_category, system_classification: gate.system_classification, ...(input.source ? { source: input.source } : {}), ...(input.choice ? { choice: input.choice } : {}) },
+    metadata: {
+      gate_category: gate.gate_category,
+      system_classification: gate.system_classification,
+      ...(input.source ? { source: input.source } : {}),
+      ...(input.choice ? { choice: input.choice } : {}),
+      ...(input.with_row ? { with_row: input.with_row } : {}),
+      // What the gate had before, so an Undo puts back its decider, time and notes too (D-545 removal; Start's press).
+      ...(input.with_row || input.source === "start_suggested" ? { was: { decided_by: gate.decided_by, decided_at: gate.decided_at, decision_notes: gate.decision_notes }, decided_at: set.decided_at } : {}),
+      ...(input.restore ? { restored: true } : {}),
+    },
   });
 
   return { ok: true, previous: gate.final_disposition };

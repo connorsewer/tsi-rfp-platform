@@ -240,7 +240,7 @@ function SendSheet({
               )}
               {toOwners && ownerless > 0 && (
                 <ChoiceSelect
-                  aria-label="Who gets the entries with no owner"
+                  aria-label="Who gets the entries with no expert"
                   value={fallback || LEAVE_OUT}
                   onValueChange={(v) => setFallback(v === LEAVE_OUT ? "" : v)}
                   options={[{ value: LEAVE_OUT, label: "Leave them out" }, ...people.map((p) => ({ value: p.id, label: `Send them to ${p.name}` }))]}
@@ -409,7 +409,7 @@ export function LibraryUsedView({
           {lossesOnly > 0 && ` · ${lossesOnly} only ever in lost bids`}
           {retired > 0 && ` · ${retired} archived or replaced since cited, so the answers that cite them need a new draft`}
           {allApproved && ". Every cited entry is approved."}
-          {!anyOwner && " · none has an owner"}
+          {!anyOwner && " · none has an expert"}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Trust" value={p.trust} options={trusts} onChange={(v) => void setP({ trust: v })} labelFor={trustWord} />
@@ -457,7 +457,7 @@ export function LibraryUsedView({
             </TableHead>
             {anyOwner && (
               <TableHead hide="4xl" className="w-[140px]">
-                Owner
+                Expert
               </TableHead>
             )}
             {anyReviewed && (
@@ -557,7 +557,7 @@ export function LibraryUsedView({
                 </TableCell>
                 {anyOwner && (
                   <TableCell top hide="4xl" className={cn("max-w-0 truncate", !r.owner && "text-tertiary")}>
-                    {r.owner ?? "No owner"}
+                    {r.owner ?? "Not set"}
                   </TableCell>
                 )}
                 {anyReviewed && (

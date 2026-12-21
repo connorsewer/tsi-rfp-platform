@@ -192,6 +192,8 @@ export function resolveAll(db: Db, fx: AskFixture, value: unknown): unknown {
  * read leaves it as it was.
  */
 const OWN = new Set(["ask_conversations", "ask_conversation_rfps", "ask_turns", "ask_parts", "ai_runs", "action_calls", "prompts", "prompt_texts"]);
+/** Caches a read may fill: the Library Inbox's stored matches (lib/library/held-matches.ts) are worked out, not decided. */
+const CACHES = new Set(["held_matches"]);
 
 /**
  * The input tokens each of the run's turns sent the model, over all its steps: the manual, the tools
@@ -211,7 +213,7 @@ export function snapshot(db: Db): Snapshot {
     .all() as Array<{ name: string }>;
   const snap: Snapshot = new Map();
   for (const { name } of tables) {
-    if (OWN.has(name)) continue;
+    if (OWN.has(name) || CACHES.has(name)) continue;
     const rows = new Map<string, number>();
     for (const row of db.$client.prepare(`SELECT * FROM "${name}"`).all()) {
       const key = JSON.stringify(row);

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, facts_registry, workflow_events } from "@/lib/domain/schema";
-import type { FactRow } from "@/lib/governance/numbers";
+import type { FactRow } from "@/lib/facts/resolve";
 import { contentHash } from "@/lib/retrieve/import";
 import { checkLibraryFacts } from "./facts-check";
 import { disagreeingAnswers, factLinkCounts, fanOutFactChanges, refreshFactLinks } from "./fact-links";

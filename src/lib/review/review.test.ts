@@ -15,7 +15,7 @@ import {
 } from "@/lib/domain/schema";
 import type { AiGateway, AiRunResult, AiTask, GenerateOptions, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { policy } from "@/config/policy";
-import { approveResponse, editResponse, sendBack } from "./states";
+import { approveResponse, editResponse, RED_ON_REVIEW, sendBack } from "./states";
 import { riskFromFlags, triageQueue } from "./triage";
 import { approveDispatch, draftSmeQuestion, markOverdue, recordAnswer, routeToOwner, setQuestionDue, setQuestionExpert, setQuestionWords } from "./sme";
 import { createReviewRequest } from "./review-links";
@@ -170,25 +170,28 @@ describe("response states", () => {
     expect(eventTypes(db)).toEqual(["response_item.approved"]);
   });
 
-  it("refuses to approve while a blocked claim is in the text, even with a reason", () => {
+  it("approves over a blocked claim on the person's second press, recording the claim they vouched for (D-632)", () => {
     const { db, items } = seed([{ text: "Claims HITRUST certified.", flags: [flag("green"), flag("blocked", "TSI is HITRUST certified.")] }]);
     const id = items[0].item.response_item_id;
 
-    const refused = approveResponse(db, { response_item_id: id, actor_id: "nikki.parker" });
-    expect(refused.ok).toBe(false);
-    expect(refused.ok === false && refused.error).toMatch(/blocked claim.*“TSI is HITRUST certified”.*edit it out/i);
-
-    const reasoned = approveResponse(db, { response_item_id: id, actor_id: "nikki.parker", override_reason: "Budish cleared the aligned wording on 2026-09-19." });
-    expect(reasoned.ok).toBe(false);
-    expect(db.select().from(response_items).where(eq(response_items.response_item_id, id)).get()?.status).toBe("needs_domain_review");
-    expect(eventTypes(db)).toEqual([]);
+    expect(approveResponse(db, { response_item_id: id, actor_id: "nikki.parker" })).toEqual({ ok: false, error: RED_ON_REVIEW });
+    const r = approveResponse(db, { response_item_id: id, actor_id: "nikki.parker", override_reason: "Compliance cleared the aligned wording.", over_doubts: true });
+    expect(r.ok && r.response_item.status).toBe("approved");
+    const ev = db.select().from(workflow_events).all().find((e) => e.event_type === "response_item.approved");
+    expect(ev?.metadata).toMatchObject({ overridden_flags: ["TSI is HITRUST certified"], override_reason: "Compliance cleared the aligned wording." });
   });
 
-  it("approves a contradicted statement only with the person's written reason, whoever calls it", () => {
-    const { db, items } = seed([{ text: "Says TSI has 900 staff.", flags: [flag("red", "TSI has 900 staff.")] }]);
-    const id = items[0].item.response_item_id;
-    expect(approveResponse(db, { response_item_id: id, actor_id: "nikki.parker" })).toEqual({ ok: false, error: "A check found a statement in it that may not be correct, so approve it on Review with your reason." });
-    expect(approveResponse(db, { response_item_id: id, actor_id: "nikki.parker", override_reason: "HR confirmed the count this week." }).ok).toBe(true);
+  it("approves a contradicted statement with the person's reason, or records no reason given (D-545)", () => {
+    const { db, items } = seed([{ text: "Says TSI has 900 staff.", flags: [flag("red", "TSI has 900 staff.")] }, { text: "Says TSI has 900 staff.", flags: [flag("red", "TSI has 900 staff.")] }]);
+    const [bare, given] = items.map((i) => i.item.response_item_id);
+    // A batch or an agent's request leaves it for a person; a person's own Approve takes it with no reason.
+    expect(approveResponse(db, { response_item_id: bare, actor_id: "nikki.parker" })).toEqual({ ok: false, error: RED_ON_REVIEW });
+    const r = approveResponse(db, { response_item_id: bare, actor_id: "nikki.parker", over_doubts: true });
+    expect(r.ok && r.response_item.change_history.at(-1)?.action).toBe("approved_with_override");
+    const ev = db.select().from(workflow_events).all().filter((e) => e.event_type === "response_item.approved" && e.related_object_id === bare);
+    // The seed records no checks on these words, so the entry also says the checks had not read them (D-560).
+    expect(ev.at(-1)).toMatchObject({ reason: "No reason given. The checks had not read this version.", metadata: expect.objectContaining({ override_reason: "No reason given.", checks_read: false }) });
+    expect(approveResponse(db, { response_item_id: given, actor_id: "nikki.parker", override_reason: "HR confirmed the count this week.", over_doubts: true }).ok).toBe(true);
   });
 
   it("approves once the blocked claim is edited out", () => {
@@ -248,12 +251,13 @@ describe("triage", () => {
 });
 
 describe("Expert questions", () => {
-  it("runs the D3 check itself, so a blocked claim with no stored flag still can't be approved", () => {
+  it("runs the D3 check itself, so a blocked claim with no stored flag is still asked about and recorded", () => {
     const { db, items } = seed([{ text: "TSI is HITRUST certified." }]);
     const id = items[0].item.response_item_id;
-    const refused = approveResponse(db, { response_item_id: id, actor_id: "nikki.parker" });
-    expect(refused.ok === false && refused.error).toMatch(/1 blocked claim/);
-    expect(approveResponse(db, { response_item_id: id, actor_id: "nikki.parker", override_reason: "Compliance confirmed." }).ok).toBe(false);
+    expect(approveResponse(db, { response_item_id: id, actor_id: "nikki.parker" })).toEqual({ ok: false, error: RED_ON_REVIEW });
+    expect(approveResponse(db, { response_item_id: id, actor_id: "nikki.parker", over_doubts: true }).ok).toBe(true);
+    const ev = db.select().from(workflow_events).all().find((e) => e.event_type === "response_item.approved");
+    expect((ev?.metadata as { overridden_flags?: string[] }).overridden_flags).toHaveLength(1);
   });
 
   it("refuses a dispatch approval with nobody named", async () => {

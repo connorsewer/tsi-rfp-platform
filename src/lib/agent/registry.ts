@@ -17,9 +17,10 @@ import { FEEDBACK_OPS } from "./feedback-ops";
 import { SHOW_TABLE } from "./table-op";
 import { agentActsOn } from "./switch";
 import { ASK_OPS, PROPOSE_OPS, WORK_OPS } from "./write-ops";
+import { UNDO_CALL_OP } from "./undo-call";
 
 /** Every op an agent can call. Nothing on the always-human list is here, in any lane. */
-export const OPS: Op[] = [...READ_OPS, SHOW_TABLE, ...STAGE_READ_OPS, USAGE_OP, SITE_HEALTH_OP, HAND_WORK_OP, ...FEEDBACK_OPS, ...WORK_OPS, ...PROPOSE_OPS, ...ASK_OPS];
+export const OPS: Op[] = [...READ_OPS, SHOW_TABLE, ...STAGE_READ_OPS, USAGE_OP, SITE_HEALTH_OP, HAND_WORK_OP, ...FEEDBACK_OPS, ...WORK_OPS, UNDO_CALL_OP, ...PROPOSE_OPS, ...ASK_OPS];
 
 export const LANES: readonly OpKind[] = AGENT_LANE;
 
@@ -123,8 +124,9 @@ export async function runOp(ctx: Omit<OpContext, "correlation_id">, name: string
   const dry = (parsed as { dry_run?: boolean }).dry_run === true;
   if (op.kind === "work" && !dry) ensureAgentBudget(ctx.db, ctx.agent.name, ctx.agent.daily_cap_usd);
   const correlation_id = `${correlationPrefix(ctx.agent.name)}${name}:${randomUUID().slice(0, 8)}`;
-  // Every event the call writes names the person the key acts for (D-189).
-  return chargeTo({ owner: agentOwner(ctx.agent.name), via: "mcp", for: ctx.agent.on_behalf_of }, () => op.run({ ...ctx, correlation_id }, parsed));
+  // Every event the call writes names the person the key acts for (D-189), and the call (D-568): its
+  // events, the background runs it starts and the words it proposes carry the call id, so undo_call finds them.
+  return chargeTo({ owner: agentOwner(ctx.agent.name), via: "mcp", for: ctx.agent.on_behalf_of, turn_id: correlation_id }, () => op.run({ ...ctx, correlation_id }, parsed));
 }
 
 /** The local agent: whoever runs the MCP server or CLI on this computer. */

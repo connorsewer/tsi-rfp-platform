@@ -1,10 +1,9 @@
 import { eq } from "drizzle-orm";
 import type { Role } from "@/lib/auth/accounts";
 import type { Db } from "@/lib/domain/db";
-import { VIA, type Via } from "@/lib/domain/enums";
+import type { Via } from "@/lib/domain/enums";
 import type { Wording } from "@/lib/domain/charge";
 import { accounts } from "@/lib/domain/schema";
-import { signInOn } from "@/lib/shell/actor";
 import type { ActionRefusal } from "./refusal";
 import { refusal } from "./refusals";
 
@@ -40,21 +39,22 @@ export type ToolCall = { id: string; act: string };
 
 export type PrincipalResult = { ok: true; principal: Principal } | ActionRefusal;
 
-/**
- * The person a background job acts for. A job has no request, so this never calls `currentMe()`:
- * it reads `actor_id` from the job's payload (where `chain/steps.ts` puts it), then reads that
- * person's account again, so a role changed or an account turned off since the press counts.
- * With sign-in off everyone is the demo actor, a super admin, as on the page (D-089).
- */
-export function principalForJob(db: Db, job: { payload: Record<string, unknown>; correlation_id: string }): PrincipalResult {
+type JobLike = { payload: Record<string, unknown> };
+
+/** D-629. The person a background job acts for: the `actor_id` its payload names (`chain/steps.ts` puts it there), or null for a job Signet started itself. */
+export function jobActor(job: JobLike): string | null {
   const actor_id = typeof job.payload.actor_id === "string" ? job.payload.actor_id.trim() : "";
-  if (!actor_id) return refusal("job_no_actor");
-  const via = (VIA as readonly unknown[]).includes(job.payload.via) ? (job.payload.via as Via) : "button";
-  const account = db.select().from(accounts).where(eq(accounts.actor_id, actor_id)).get();
-  if (account?.turned_off_at) return refusal("job_turned_off");
-  if (!account) {
-    if (signInOn()) return refusal("job_no_account");
-    return { ok: true, principal: { person_id: actor_id, actor_id, role: "super_admin", via, correlation_id: job.correlation_id } };
-  }
-  return { ok: true, principal: { person_id: account.person_id, actor_id, role: account.role, via, correlation_id: job.correlation_id } };
+  return actor_id || null;
+}
+
+/**
+ * D-609. Whether the queue must not start this run: only when the person who started it has been turned off since.
+ * A job that names nobody, or a name with no account (a step Signet started itself), still runs: the queue is
+ * not where a missing account is judged, and stopping those would stop Signet's own work.
+ */
+export function jobStopped(db: Db, job: JobLike): ActionRefusal | null {
+  const actor_id = jobActor(job);
+  if (!actor_id) return null;
+  const account = db.select({ off: accounts.turned_off_at }).from(accounts).where(eq(accounts.actor_id, actor_id)).get();
+  return account?.off ? refusal("job_turned_off") : null;
 }

@@ -17,17 +17,11 @@ import { kickoffQuestions, planQuestions } from "./kickoff-questions";
 import { PLANNABLE_STATES, TIER_CHANGE_STATES } from "./plan";
 import { cleanTitle, pastDeadline, planDay } from "./plan-edits";
 import { tierAndPlan } from "./plan-page";
+import { lastConfirm, unconfirmRefusal } from "./unconfirm";
 import { roleLabel } from "./roles";
 import { MILESTONE_STATUS_CHOICES, PLAN_STATUS_WORDS, TASK_STATUS_CHOICES, canRemoveTask } from "./task-status";
 
-/**
- * What each Plan & assign act's card says before anyone presses it, and what it
- * read to say it. Ask puts these acts on cards (none has a reverse yet), so each preview names the
- * record in the plan's own words and refuses, in the one shape, when there is nothing to show: the
- * task is gone, or the act would change nothing. The checks the act itself makes stay in the act;
- * a preview repeats only those a card shouldn't be made without. The tasks and milestones tables
- * keep no version, so a preview's version is a digest of the fields it read (`digest`).
- */
+/** What each Plan & assign card says before anyone presses it. Tasks and milestones keep no version, so a preview's version is a digest of what it read. */
 
 type Preview = ActionPreview | ActionRefusal;
 
@@ -47,7 +41,7 @@ const milestoneOf = (db: Db, rfp_id: string, milestone_id: string) =>
 const NO_TASK = "That task is not on this RFP's plan. Read the plan again for its id.";
 const NO_MILESTONE = "That milestone is not on this RFP's plan. Read the plan again for its id.";
 
-/** The deadline a moved date is checked against, as a version: a card that re-dates something moves on when the deadline does. */
+/** A card that re-dates something moves on when the deadline does. */
 const deadlineVersion = (db: Db, rfp_id: string) => {
   const r = rfpRow(db, rfp_id);
   return { [`rfp_opportunities:${rfp_id}`]: digest(r?.deadline ?? null, r?.zone ?? null) };
@@ -55,7 +49,6 @@ const deadlineVersion = (db: Db, rfp_id: string) => {
 
 const statusWords = (status: string) => PLAN_STATUS_WORDS[status as keyof typeof PLAN_STATUS_WORDS] ?? label(status);
 
-/** Who holds a task or milestone now: its person, or its role. */
 function holder(db: Db, row: { owner_id: string | null; owner_role: string | null }): string {
   if (!row.owner_id) return roleLabel(row.owner_role);
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, row.owner_id)).get()?.name;
@@ -106,7 +99,7 @@ export function movePreview(db: Db, i: { rfp_id: string; required_artifact_id: s
   };
 }
 
-/** D-250, D-419: where an exhibit goes out, a separate file or inside the Word file; null hands it back to the suggestion. */
+/** D-250, D-419; null hands it back to the suggestion. */
 export function exhibitPlacePreview(db: Db, i: { rfp_id: string; required_artifact_id: string; goes_in: string | null }): Preview {
   const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, i.required_artifact_id)).get();
   if (!a || a.rfp_id !== i.rfp_id || a.merged_into) return nope("That document is not on this RFP's list. Read Plan & assign again for its id.");
@@ -126,7 +119,7 @@ export function exhibitPlacePreview(db: Db, i: { rfp_id: string; required_artifa
 const DUE_WORDS: Record<string, string> = { with_bid: "with the bid", on_award: "on award", only_if: "only if" };
 const dueWords = (timing: string | null, condition: string | null) => (timing ? `${DUE_WORDS[timing] ?? timing}${timing === "only_if" && condition ? ` ${condition}` : ""}` : "not sorted");
 
-/** D-210: a form's name, when it is due and its case. */
+/** D-210 */
 export function formEditPreview(db: Db, i: { rfp_id: string; required_artifact_id: string } & FormEdit): Preview {
   const r = formEditOf(db, i);
   if (!r.ok) return nope(r.message);
@@ -143,7 +136,7 @@ export function formEditPreview(db: Db, i: { rfp_id: string; required_artifact_i
   };
 }
 
-/** D-210: a row folded into another as a repeat, back on the list on its own. */
+/** D-210 */
 export function formUnmergePreview(db: Db, i: { rfp_id: string; required_artifact_id: string }): Preview {
   const r = unmergeOf(db, i);
   if (!r.ok) return nope(r.message);
@@ -228,19 +221,17 @@ export function addTaskPreview(db: Db, i: { rfp_id: string; title: string; due: 
   };
 }
 
-/** A new name and a new day, as the edit would save them: what changes, or why it can't. */
 function edits(db: Db, rfp_id: string, row: { title: string; at: string }, i: { title: string; day: string }, what: "due date" | "date"): { title: string; at: string } | { error: string } {
   const title = cleanTitle(i.title);
   if (typeof title !== "string") return { error: title.error };
   const day = planDay(i.day);
   if (!day) return { error: `Choose a ${what}, as YYYY-MM-DD.` };
-  // Only a moved day is checked: a date the model already wrote stays as it was.
+  // Only a moved day is checked: a date the model wrote stays.
   if (day.slice(0, 10) === plannedDate(row.at)) return { title, at: row.at };
   const late = pastDeadline(db, rfp_id, day);
   return late ? { error: late } : { title, at: day };
 }
 
-/** "Rename "A" to "B"", "Move "A" to Nov 10", or both. */
 function editWords(before: { title: string; at: string }, after: { title: string; at: string }, move: string): string {
   const renamed = before.title !== after.title;
   const moved = before.at !== after.at;
@@ -301,12 +292,21 @@ export function milestoneStatusPreview(db: Db, i: { rfp_id: string; milestone_id
   };
 }
 
-/**
- * "Confirm tier and plan" on Ask's always-human card, offered only where the page offers it: the RFP is
- * pursued, its plan is drafted and not being redrawn, and there is a tier suggestion. The suggestion is the card's dashed mark,
- * never picked; the kick-off waiver is asked only while no kick-off answers are recorded, as the page asks it. The card stands
- * on the plan, the tier on record and the one suggested, and the kick-off answers.
- */
+/** D-558 */
+export function unconfirmPreview(db: Db, i: { rfp_id: string }): Preview {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
+  if (!rfp) return nope("That RFP cannot be found.");
+  const refusal = unconfirmRefusal(db, i.rfp_id);
+  if (refusal) return nope(refusal);
+  const confirm = lastConfirm(db, i.rfp_id)!;
+  const back = confirm.record.outcome === "approved" ? "goes back to Plan & assign" : "goes back to the tier it had";
+  return {
+    says: `Undo Confirm tier and plan for ${rfp.rfp_name}: it ${back}. Drafts stay as they are.`,
+    shows: { rfp: rfp.rfp_name, outcome: confirm.record.outcome, back_to: confirm.record.before.lifecycle_state, tier_before: confirm.record.before.support_tier },
+    versions: { [`rfp_state:${i.rfp_id}`]: rfp.lifecycle_state, [`plan_confirm:${i.rfp_id}`]: confirm.event_id },
+  };
+}
+
 export function confirmPreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
   if (!rfp) return nope("That RFP cannot be found.");
@@ -314,10 +314,7 @@ export function confirmPreview(db: Db, i: { rfp_id: string }): Preview {
   const last = t.history[0];
   if (t.approved) return nope(last ? `Confirmed: ${label(last.assigned_tier).toLowerCase()} tier, recorded by ${actorName(last.assigned_by)}. The plan is the plan of record.` : "Confirmed. The plan is the plan of record.");
   if (!t.pursued) return nope("The tier and plan are confirmed once the RFP is pursued.");
-  if (!t.milestones.length)
-    return nope(t.planRunning ? "The plan is being drafted. You confirm the tier and the plan together when it is back." : "The plan is not drafted yet. Draft it on Plan & assign, then confirm.");
-  if (!t.suggested) return nope("Run the tier recommendation before assigning a tier.");
-  if (t.planRunning) return nope(`The plan is being redrawn for the ${label(t.tier ?? t.suggested).toLowerCase()} tier. Confirm it on Plan & assign when it is back.`);
+  if (t.planRunning && t.milestones.length) return nope(`The plan is being redrawn for the ${label(t.tier ?? t.suggested).toLowerCase()} tier. Confirm it on Plan & assign when it is back.`);
   return {
     says: `Confirm the tier and plan for ${rfp.rfp_name}, under your name`,
     shows: { rfp: rfp.rfp_name, suggested: t.suggested, planned_for: t.planned, milestones: t.milestones.length, tasks: t.tasks.length, kickoff_recorded: !!t.kickoff },
@@ -328,15 +325,14 @@ export function confirmPreview(db: Db, i: { rfp_id: string }): Preview {
       [`rfp_state:${i.rfp_id}`]: rfp.lifecycle_state,
     },
     offers: {
-      // A tier already assigned agrees with the record, as the page's form counts it: re-picking it isn't asked why.
+      // A tier already assigned agrees with the record: re-picking it is not asked why.
       tier: { suggested: t.suggested, ...(rfp.lifecycle_state === "tier_assigned" && t.tier && t.tier !== t.suggested ? { agrees: [t.tier] } : {}) },
-      // Kick-off answers on the record: there is no kick-off to waive, and the page doesn't ask why.
       ...(t.kickoff ? { kickoff_waiver_reason: { asked: false } } : {}),
     },
   };
 }
 
-/** D-220. The tier on its own, after the plan: the card names what it is now and what it was suggested. */
+/** D-220 */
 export function setTierPreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
   if (!rfp) return nope("That RFP cannot be found.");
@@ -356,7 +352,6 @@ export function setTierPreview(db: Db, i: { rfp_id: string }): Preview {
       [`support_tier:${i.rfp_id}`]: digest(t.suggested, t.tierRec?.ai_run_id ?? null, t.tier, last?.support_tier_assignment_id ?? null),
       [`rfp_state:${i.rfp_id}`]: rfp.lifecycle_state,
     },
-    // The tier on record agrees with itself, as the page's form counts it; picking it again is refused, not asked why.
     offers: { tier: { suggested: t.suggested, ...(t.tier && t.tier !== t.suggested ? { agrees: [t.tier] } : {}) } },
   };
 }

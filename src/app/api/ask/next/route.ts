@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   const db = getDb();
   // The rail's memo (D-555): this route is read on every page change and every turn's end, so it must
   // not work out the whole Today list fresh each time. It trails the clock by up to a minute, as the rail does.
-  const acts = railActs(db, viewer);
+  const { acts } = railActs(db, viewer);
   const next = today ? nextMove(acts, null, rfpNames(db, acts, me.actorId)) : nextMove(acts, rfp_id);
   const act = rfp_id && on ? await pageAct(db, principal, on, rfp_id) : null;
   return NextResponse.json({ ok: true, next, act }, { headers: { "Cache-Control": "no-store" } });

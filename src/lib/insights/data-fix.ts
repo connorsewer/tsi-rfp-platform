@@ -123,7 +123,7 @@ export function dataToFix(db: Db, now = new Date()): DataToFix {
       title: "Late RFPs that are still open",
       why: "The deadline passed, and the RFP is still open. The live count and the due list still show it.",
       act: "Did this go out?",
-      who: "super_admin",
+      who: "writer",
       gate: GATES.pastDeadline,
       fix: "say whether an RFP went out",
       rows: late.map((r) => row(r, `/rfps/${r.rfp_id}/submission`)).sort(byDue),

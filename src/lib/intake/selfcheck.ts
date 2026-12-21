@@ -89,8 +89,6 @@ async function main() {
     .set({
       submission_deadline: new Date(Date.now() + 40 * 3_600_000).toISOString(),
       submission_timezone: "America/Regina",
-      next_action: "Confirm the extracted deadline with the buyer",
-      next_action_due_at: new Date(Date.now() + 6 * 3_600_000).toISOString(),
       lifecycle_state: "analysis_in_progress",
     })
     .where(eq(rfp_opportunities.rfp_id, converted.rfp_id))

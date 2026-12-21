@@ -1,4 +1,5 @@
 import { countLocale } from "@/lib/format/count";
+import { NOTHING_OPEN } from "@/lib/rfp/open-work-lines";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { getDb } from "@/lib/domain/db";
 import { exportPage } from "@/lib/export/export-page";
+import { wordCounts } from "@/lib/export/docx";
 import { cookies } from "next/headers";
 import { EXPORT_NOTICES, exportNotice, REFUSAL_COOKIE, refusalWords, WORKBOOK_MISSING } from "@/lib/export/source-stored";
 import { ExportNotice } from "@/components/export/export-notice";
@@ -22,14 +24,20 @@ import { whereItGoes } from "@/lib/exhibits/separate-files";
 import { takesWord } from "@/lib/export/takes-word";
 import type { ExportEventRow } from "@/lib/export/paths";
 import { bringBackFromExcel, uploadEditedCopy } from "./actions";
+import { suggestMarksAction } from "../drafting/actions";
+import { SuggestMarks } from "@/components/export/suggest-marks";
+import { seesRfpEdits } from "@/lib/shell/who-can";
+import { suggestCostUsd } from "@/lib/write/suggested-mark-run";
+import { usdFine } from "@/lib/format/money";
 import { ExcelWork } from "@/components/export/excel-work";
-import { me, seesSuperAdminEdits } from "@/lib/shell/me";
-import { buildProposal, placeholderField, proposalClosed, proposalOpen } from "@/lib/export/proposal/build";
+import { count } from "@/lib/format/count";
+import { me } from "@/lib/shell/me";
+import { buildProposal, placeholderField } from "@/lib/export/proposal/build";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { isClosed } from "@/lib/rfp/lifecycle";
-import { stageOfState } from "@/lib/rfp/stages";
 import { InfoTip } from "@/components/tsi/info-tip";
-import { sendPage } from "@/lib/export/send-page";
+import { exportPrimary, sendPage } from "@/lib/export/send-page";
+import { REVIEW_COPY, TEAM_CARD, WORKING_COPY } from "@/lib/export/copy-names";
 
 /** What happens when the app and the CRM disagree on a field, in words (DESIGN.md: a person never reads an enum). */
 const CONFLICT_WORDS: Record<string, string> = {
@@ -80,6 +88,7 @@ function FileRow({ name, what, tip, line, children }: { name: React.ReactNode; w
 }
 
 const n = (v: unknown) => Number(v ?? 0);
+const wordLine = (c: { answers: number; approved: number; unanswered: number | null }) => [countLocale(c.answers, "answer"), `${c.approved.toLocaleString()} approved`, c.unanswered === null ? null : `${c.unanswered.toLocaleString()} with no answer`].filter(Boolean).join(", ");
 
 /**
  * docs/ui/pages/submit.md (WO-UI-26). Submit › Export: a pre-flight line, the response files
@@ -100,27 +109,27 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
 
   const page = exportPage(db, rfp_id);
   if (!page) notFound();
-  const { questionnaires, questions, open, marks, docx, filled, copyOut, csv, preview, uploads, approvedCount, places, separate } = page;
+  const { questionnaires, questions, undrafted, marks, emptyFields, docx, filled, copyOut, csv, preview, uploads, approvedCount, places, separate } = page;
   // The Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
+  const canWrite = marks.to_suggest > 0 && (await seesRfpEdits(db, rfp_id));
+  const perMark = canWrite ? await suggestCostUsd(db, rfp_id) : null;
   // D-419: the files that go apart from the Word response, each under the name the proposal lists it by.
   const withFile = separate.filter((l) => l.file_name);
   const toChoose = separate.length - withFile.length;
   // A closed RFP's export is a record to download from; nothing waits to be approved or uploaded.
   const closed = !!frame && isClosed(frame.rfp.lifecycle_state);
-  // D-251: the branded proposal's file is here with the others; its look and fields stay on Draft › Proposal. A super admin can take it early, marked as a draft (D-225).
-  const proposalNow = !!frame && proposalOpen(frame.rfp.lifecycle_state);
-  const proposalEarly = !proposalNow && (await seesSuperAdminEdits());
+  // D-251: the branded proposal's file is here with the others; its look and fields stay on Draft › Proposal. D-545: it is open at every stage.
   // D-263: the download stays open, and says how many fields the file would still show as a [bracket]; Draft › Proposal names them.
   // A proposal that can't be filled (a template error) leaves the line as it was rather than break Export; its download says why.
-  const proposalLeft = proposalNow && !closed ? await buildProposal(db, rfp_id).then((b) => [...new Set(b.unfilled.map((p) => placeholderField(p).label))], () => []) : [];
+  const proposalLeft = frame && !closed ? await buildProposal(db, rfp_id).then((b) => [...new Set(b.unfilled.map((p) => placeholderField(p).label))], () => []) : [];
   // S5a, D-545: what is still open before the send, each with its place; the acts that follow it stay on Checklist (Signet never sends).
   const send = closed ? null : sendPage(db, rfp_id);
   const checklistHref = `/rfps/${rfp_id}/submission`;
+  const primary = exportPrimary(send);
 
   // S5a: an open RFP's Export leads with what is still open, so it has no rail; the lines the open list does not say sit under it.
-  const readyToSend = !!send && send.stops.length === 0 && !send.authorized;
-  const hasNotes = places.toConfirm > 0 || places.placedBySignet > 0 || marks.unmarked > 0 || marks.no_cost > 0;
+  const hasNotes = places.toConfirm > 0 || places.placedBySignet > 0 || marks.unmarked > 0 || marks.no_cost > 0 || emptyFields > 0;
   const sendNotes = (
     <>
       {/* D-250: a place nobody has confirmed still goes out where it was suggested; the Word documents only leave out a place a person set. */}
@@ -140,12 +149,25 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
       {/* D-451: the buyer's X columns. Neither line blocks the download. */}
       {marks.unmarked > 0 && (
         <Quiet>
-          {countLocale(marks.unmarked, "row")} in the buyer&apos;s spreadsheet {marks.unmarked === 1 ? "has" : "have"} no mark. A row with no mark goes out with its mark cells empty.
+          {countLocale(marks.unmarked, "row")} in the buyer&apos;s spreadsheet {marks.unmarked === 1 ? "has" : "have"} no mark.
+          {marks.suggested > 0 && ` Signet suggests a mark for ${marks.suggested === marks.unmarked && marks.unmarked > 1 ? "all of them" : `${marks.suggested} of them`} on Draft.`} A row with no mark goes out with its mark cells empty.
+          {canWrite && marks.to_suggest > 0 && (
+            <>
+              {" "}
+              <SuggestMarks rfpId={rfp_id} rows={marks.to_suggest} cost={perMark ? `(about ${usdFine(perMark * marks.to_suggest)}).` : null} suggest={suggestMarksAction} />
+            </>
+          )}
         </Quiet>
       )}
       {marks.no_cost > 0 && (
         <Quiet>
           {countLocale(marks.no_cost, "row")} {marks.no_cost === 1 ? "has" : "have"} a mark but no additional cost answer. An empty answer leaves that cell empty.
+        </Quiet>
+      )}
+      {/* D-563: the cells beside an answer, such as a second reference. Never blocks the download. */}
+      {emptyFields > 0 && (
+        <Quiet>
+          {countLocale(emptyFields, "row")} in the buyer&apos;s spreadsheet {emptyFields === 1 ? "has" : "have"} a cell beside the answer with nothing in it. An empty cell goes out as the buyer sent it.
         </Quiet>
       )}
     </>
@@ -175,8 +197,8 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
         acts={
           word
             ? [
-                { key: "x", label: "Download the Word document", target: "#export-docx" },
-                { key: "w", label: "Download a working copy to edit in Word", target: "#export-working" },
+                { key: "x", label: REVIEW_COPY.download, target: "#export-docx" },
+                { key: "w", label: WORKING_COPY.download, target: "#export-working" },
               ]
             : []
         }
@@ -184,11 +206,11 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
       <StageColumns rail={rail} railLabel="Checks before export, and the export">
         <div className="flex flex-col gap-card-gap">
           {send && (
-            <Section id="s-stops" title={send.stops.length === 0 ? "Nothing is open before the send." : `${countLocale(send.stops.length, "thing")} still open before the send.`}>
+            <Section id="s-stops" title={send.ready ? NOTHING_OPEN : `${countLocale(send.stops.length, "thing")} still open before the send.`}>
               {/* Clear and with no notes, the title is the whole card (Design). */}
-              {(send.stops.length > 0 || hasNotes) && (
+              {(!send.ready || hasNotes) && (
                 <>
-                  {send.stops.length > 0 && (
+                  {!send.ready && (
                     <ul className="flex flex-col">
                       {send.stops.map((stop) => (
                         <li key={stop.key} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-border py-2 text-table first:border-t-0 first:pt-0">
@@ -198,69 +220,32 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                       ))}
                     </ul>
                   )}
-                  {/* D-545: nothing here stops the send; the authorization and the receipt record what was open. */}
-                  {send.stops.length > 0 && <Quiet>None of these stops the send. Signet records what was open when it goes.</Quiet>}
                   {sendNotes}
                 </>
               )}
             </Section>
           )}
-          <Section id="s-docx" title="For the buyer" ev={docx ? `event:${docx.sequence}` : undefined}>
+          <Section id="s-docx" title="For the buyer">
             <ul className="flex flex-col">
-              <FileRow
-                name="Word document"
-                what={
-                  <>
-                    {open > 0 ? `${countLocale(open, "answer")} not yet approved are listed at the end.` : "Approved answers in requirement order, with sources and checks."}
-                    {places.leftOut > 0 && <> {countLocale(places.leftOut, "answer")} that {places.leftOut === 1 ? "goes" : "go"} somewhere else {places.leftOut === 1 ? "is" : "are"} left out.</>}
-                  </>
-                }
-                tip="Approved answers in requirement order, with sources and checks. Anything still open is listed at the end under “Not yet approved”."
-                line={docx && <FileLine event={docx} counts={`${n(docx.metadata.approved_count)} approved, ${n(docx.metadata.not_yet_approved_count)} not yet approved`} />}
-              >
-                {word && (
-                  <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: readyToSend ? "outline" : "default", size: "sm" })}>
-                    Download the Word document
-                  </a>
-                )}
-              </FileRow>
               {frame && (
                 <FileRow
                   name="Branded proposal"
-                  what={proposalNow ? undefined : proposalClosed(frame.rfp.lifecycle_state).replace("The proposal", "The branded proposal")}
-                  tip={proposalNow ? "Set the template, cover and fields on Draft › Proposal; the file here is built from them." : undefined}
+                  tip="Set the template, cover and fields on Draft › Proposal; the file here is built from them."
                   line={
-                    proposalNow ? (
-                      proposalLeft.length > 0 ? (
-                        <p className="text-meta text-pretty">
-                          {countLocale(proposalLeft.length, "field")} {proposalLeft.length === 1 ? "is still a [bracket]" : "are still [brackets]"} in the file.{" "}
-                          <TextLink inline href={`/rfps/${rfp_id}/drafting/proposal`}>Fill them in on Draft › Proposal</TextLink>
-                        </p>
-                      ) : (
-                        <TextLink href={`/rfps/${rfp_id}/drafting/proposal`} className="w-fit text-meta">Set up the proposal</TextLink>
-                      )
+                    proposalLeft.length > 0 ? (
+                      <p className="text-meta text-pretty">
+                        {countLocale(proposalLeft.length, "field")} {proposalLeft.length === 1 ? "is still a [bracket]" : "are still [brackets]"} in the file.{" "}
+                        <TextLink inline href={`/rfps/${rfp_id}/drafting/proposal`}>Fill them in on Draft › Proposal</TextLink>
+                      </p>
                     ) : (
-                      // The step that opens the proposal (proposalClosed): before pursue it is Decision's; after it, Plan's tier or confirm card.
-                      !closed &&
-                      (stageOfState(frame.rfp.lifecycle_state) === "triage" ? (
-                        <TextLink href={`/rfps/${rfp_id}/decision`} className="w-fit text-meta">Record the pursue decision</TextLink>
-                      ) : frame.rfp.lifecycle_state === "planning" ? (
-                        <TextLink href={`/rfps/${rfp_id}/plan#tier-h`} className="w-fit text-meta">Set the support tier</TextLink>
-                      ) : (
-                        <TextLink href={`/rfps/${rfp_id}/plan#confirm-h`} className="w-fit text-meta">Confirm the tier and plan</TextLink>
-                      ))
+                      <TextLink href={`/rfps/${rfp_id}/drafting/proposal`} className="w-fit text-meta">Set up the proposal</TextLink>
                     )
                   }
                 >
-                  {word && (proposalNow || proposalEarly) && (
-                    <a id="export-proposal" href={`/rfps/${rfp_id}/drafting/proposal/file`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-                      {proposalNow ? "Download branded .docx" : "Download as a draft"}
-                    </a>
-                  )}
-                  {word && !closed && !proposalNow && !proposalEarly && (
-                    <button type="button" disabled id="export-proposal" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  {word && (
+                    <a id="export-proposal" href={`/rfps/${rfp_id}/drafting/proposal/file`} download className={buttonVariants({ variant: primary === "download" ? "default" : "outline", size: "sm" })}>
                       Download branded .docx
-                    </button>
+                    </a>
                   )}
                 </FileRow>
               )}
@@ -320,7 +305,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                   line={
                     <ol className="text-meta list-decimal pl-5 text-pretty text-muted-foreground">
                       <li>Download {places.viaWord.length === 1 ? "its" : "their"} working copy, which names each answer&rsquo;s sheet and cell.</li>
-                      <li>Upload the edited copy under For editing and accept the changes.</li>
+                      <li>Upload the edited copy under {TEAM_CARD} and accept the changes.</li>
                       <li>Download the spreadsheet below.</li>
                     </ol>
                   }
@@ -346,7 +331,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                           event={f}
                           counts={[
                             countLocale(n(f.metadata.cells_written), "cell") + " filled",
-                            Array.isArray(f.metadata.unslotted) && f.metadata.unslotted.length > 0 ? `${f.metadata.unslotted.length} approved ${f.metadata.unslotted.length === 1 ? "answer has" : "answers have"} no cell and ${f.metadata.unslotted.length === 1 ? "is" : "are"} in the Word document` : null,
+                            Array.isArray(f.metadata.unslotted) && f.metadata.unslotted.length > 0 ? `${f.metadata.unslotted.length} ${f.metadata.unslotted.length === 1 ? "answer has" : "answers have"} no cell and ${f.metadata.unslotted.length === 1 ? "is" : "are"} in the Word document` : null,
                           ]
                             .filter(Boolean)
                             .join(", ")}
@@ -382,14 +367,14 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                   The receipt is on record. <TextLink inline href={checklistHref}>Open Checklist</TextLink>
                 </p>
               ) : send.authorized ? (
-                <Link href={`${checklistHref}#s-receipt`} className={cn(buttonVariants({ variant: "default", size: "sm" }), "w-fit")}>It went out</Link>
+                <Link href={`${checklistHref}#s-receipt`} className={cn(buttonVariants({ variant: primary === "went_out" ? "default" : "outline", size: "sm" }), "w-fit")}>It went out</Link>
               ) : (
                 // D-545: authorizing in Signet is a record, never a step the send waits on; a receipt can be recorded without one.
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   {/* Rule 8: Signet never sends, so the press names the record it makes. */}
-                  {send.stops.length === 0 && <p className="w-full text-table text-pretty">Ready to send.</p>}
-                  <Link href={`${checklistHref}#s-authorize`} className={cn(buttonVariants({ variant: send.stops.length ? "outline" : "default", size: "sm" }), "w-fit")}>
-                    {send.stops.length ? "Authorize anyway" : "Authorize the submission"}
+                  {send.ready && <p className="w-full text-table text-pretty">Ready to send.</p>}
+                  <Link href={`${checklistHref}#s-authorize`} className={cn(buttonVariants({ variant: primary === "authorize" ? "default" : "outline", size: "sm" }), "w-fit")}>
+                    Authorize the submission
                   </Link>
                   <TextLink href={`${checklistHref}#s-receipt`}>It already went out</TextLink>
                 </div>
@@ -397,15 +382,33 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
             </Section>
           )}
 
-          {/* S5a: the copies to edit and the CRM file come after the send, out of its way. */}
-          <Section id="s-word" title="For editing">
+          {/* D-581: the team's copies (to review and to edit) and the CRM file come after the send, out of its way. */}
+          <Section id="s-word" title={TEAM_CARD} ev={docx ? `event:${docx.sequence}` : undefined}>
             <ul className="flex flex-col">
-              <FileRow name="Working copy"
+              <FileRow
+                name={REVIEW_COPY.name}
+                what={
+                  <>
+                    {REVIEW_COPY.line}
+                    {undrafted > 0 && <> {countLocale(undrafted, "question")} with no answer yet {undrafted === 1 ? "is" : "are"} listed at the end.</>}
+                    {places.leftOut > 0 && <> {countLocale(places.leftOut, "answer")} that {places.leftOut === 1 ? "goes" : "go"} somewhere else {places.leftOut === 1 ? "is" : "are"} left out.</>}
+                  </>
+                }
+                tip="Each question’s latest answer in requirement order, with sources and checks. Each answer says if it is approved. Questions with no answer yet are listed at the end."
+                line={docx && <FileLine event={docx} counts={wordLine(wordCounts(docx.metadata))} />}
+              >
+                {word && (
+                  <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                    {REVIEW_COPY.download}
+                  </a>
+                )}
+              </FileRow>
+              <FileRow name={WORKING_COPY.name}
                 tip="Turn Track Changes on if you like. Each changed answer comes back to accept or reject. A box marks each answer still unwritten.">
                 {word && (
                   <>
                     <a id="export-working" href={`/rfps/${rfp_id}/export/word`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-                      Download the working copy
+                      {WORKING_COPY.download}
                     </a>
                     {!closed && <UploadCopy size="sm" label="Upload edited copy" upload={uploadEditedCopy.bind(null, rfp_id)} />}
                   </>
@@ -418,11 +421,12 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                   <li key={u.document_import_id} className="flex flex-wrap items-baseline gap-x-2 border-t border-border py-1.5 first:border-t-0">
                     <span className="min-w-0 truncate">{u.file_name}</span>
                     <span className="text-meta text-muted-foreground">{formatDateTime(u.uploaded_at)}</span>
-                    {u.summary.changed === 0 ? (
+                    {u.summary.changed === 0 && !u.summary.excel?.marks?.length ? (
                       <span className="text-meta text-muted-foreground">No changes</span>
                     ) : (
                       <TextLink href={`/rfps/${rfp_id}/export/changes/${u.document_import_id}`} className={cn("text-meta", u.pending > 0 && "font-semibold")}>
-                        {u.pending ? `${u.pending} to review` : `${u.accepted} of ${u.summary.changed} accepted`}
+                        {/* D-593: a copy that brought back only marks links to them. */}
+                        {u.summary.changed === 0 ? count(u.summary.excel!.marks!.length, "mark") + " in the file" : u.pending ? `${u.pending} to review` : `${u.accepted} of ${u.summary.changed} accepted`}
                       </TextLink>
                     )}
                   </li>

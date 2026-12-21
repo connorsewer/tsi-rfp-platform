@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { getDb } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { exportApprovedDocx } from "@/lib/export/docx";
+import { exportBuyerDocx } from "@/lib/export/docx";
 import { docxResponse } from "@/lib/export/download";
 import { exportKey, lastEvent, recordEvent } from "@/lib/export/paths";
 import { wordRefused } from "@/lib/export/takes-word";
@@ -15,8 +15,9 @@ import { wordDeskOn, wordNotes } from "@/lib/write/word-out";
 export const dynamic = "force-dynamic";
 
 /**
- * Word downloads for one RFP. `?copy=approved` is the branded approved-answers document
- * (also kept under data/exports, as before). Otherwise a working copy: every answer, or
+ * Word downloads for one RFP. `?copy=approved` is the branded document for the buyer: each question's
+ * latest answer, approved or not (D-565; the id is older than that rule and kept so saved links still work),
+ * also kept under data/exports. Otherwise a working copy: every answer, or
  * the ones named by `?requirement=`, each in a tagged control so an edited copy can come back.
  * S-04: downloading the same answers again serves the same file and records no new event.
  * Writer view W3 (WORD_DESK=on): `?notes=1` puts the Document's margin notes in as Word comments,
@@ -32,7 +33,7 @@ export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/ex
   const db = getDb();
   try {
     if (url.searchParams.get("copy") === "approved") {
-      const file = await exportApprovedDocx(db, rfp_id, actor, { reuse: true });
+      const file = await exportBuyerDocx(db, rfp_id, actor, { reuse: true });
       return docxResponse(fs.readFileSync(file), path.basename(file));
     }
     // D-250: `?place=spreadsheet_via_word` is the working copy of the answers worked in Word, then filled into the buyer's spreadsheet.

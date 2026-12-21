@@ -2,7 +2,7 @@
 
 The app's name since D-227 (it was TSI RFX).
 
-The words the app, its people and its agents use for a bid's life, from a notice in Intake to the debrief. Use them in code, tests, tickets and copy. The `domain-modeling` skill keeps this file current. Decisions live in `docs/DECISIONS.md`.
+The words the app, its people and its agents use for a bid's life, from a notice in Intake to the debrief. Use them in code, tests, tickets and copy. A PR that adds or renames a concept updates this file. Decisions live in `docs/DECISIONS.md`.
 
 ## Bids
 
@@ -132,6 +132,10 @@ _Avoid_: approval, sign-off, "expert decided"
 A note a person sends the team about Signet itself: something broken (a bug) or something they'd like (an idea), with the page they were on and a picture of it. Read and answered on My feedback (D-239).
 _Avoid_: ticket, issue, bug report (on screen)
 
+**Check cycle**:
+How often a Library entry or fact is checked: every month, 3 months, 6 months, year or 2 years, or Never for something that does not change (D-554, D-576). The page calls it Cycle; the next date is Next check.
+_Avoid_: cadence, review interval (on screen)
+
 **Deal owner**:
 The salesperson who sourced or owns the deal an RFP is tied to, as the CRM names them (`opportunity_owner_id`). Set in Who works on it with the RFP lead and the writer.
 _Avoid_: owner, opportunity owner (on an RFP)
@@ -195,6 +199,10 @@ _Avoid_: usage count (for the Responsive figure alone), used in this tool
 
 **Fact**:
 One checked statement about TSI in the facts registry, such as a headcount. Answers cite facts. A librarian approves them.
+
+**Fact section**:
+A heading on Library › Facts that the team makes, such as Headcount, with the facts put under it. A fact is in one section or none (Other facts). Certifications keep their own group. A section named for a company (TSI Canada) is only a heading; it does not change that company's value for a fact.
+_Avoid_: group, category, section (alone, outside Facts: a section is a Document heading)
 
 **Scoped fact value**:
 A fact's value kept for one RFP or one line of business, which outranks the registry's value there and nowhere else. An RFP's value outranks its line of business's.

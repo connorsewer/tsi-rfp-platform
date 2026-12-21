@@ -12,7 +12,8 @@ import { countChars, emptyScans, type LayoutReader, type PassageRead, type ScanN
 const WORKER = path.join(process.cwd(), "src/lib/ingest/passages/pdf-runs-worker.mjs");
 
 /** Bump when the cutting rules change, so a read says which rules made its passages. */
-export const PDF_LAYOUT_READER = "pdfjs-layout@2";
+/** @3 (Fix 2 of the RFP reading review): a passage whose first line is a short title says so (`style.title_line`). Ids still hash "pdfjs-layout@1" (`idReaderOf`). */
+export const PDF_LAYOUT_READER = "pdfjs-layout@3";
 
 /** Scanned pages are read only when `SCAN_READ=on`; with it off, a PDF is read for its text layer alone. */
 export const scanReadOn = (): boolean => process.env.SCAN_READ === "on";

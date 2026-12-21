@@ -91,17 +91,15 @@ describe("review links (D-018)", () => {
     expect(eventsOf(db, "review_request.recorded")).toHaveLength(0);
   });
 
-  it("refuses every approve outcome, edits included, while our checks block a claim, and still takes what's wrong (D-253)", () => {
+  it("takes an expert's approval over a blocked claim and records the claim they vouched for (D-632)", () => {
     const { db, answer, make } = seed();
     db.update(response_items).set({ governance_flags: [{ kind: "citation_check", verdict: "blocked", claim_text: "We use MFA.", detail: "No source says so." }] }).where(eq(response_items.response_item_id, answer.response_item_id)).run();
     const { token } = make();
-    expect(recordReview(db, { token, action: "approve_accurate", now: days(1) })).toMatchObject({ ok: false, message: expect.stringMatching(/blocked a claim/) });
-    expect(recordReview(db, { token, action: "approve_with_conditions", reason: "Fine if fixed.", conditions: "Drop HITRUST.", now: days(1) })).toMatchObject({ ok: false, message: expect.stringMatching(/blocked a claim/) });
-    expect(recordReview(db, { token, action: "edit_and_approve", reason: "Dropped HITRUST.", edited_text: "We use MFA everywhere.", now: days(1) })).toMatchObject({ ok: false, message: expect.stringMatching(/blocked a claim/) });
-    expect(recordReview(db, { token, action: "return_for_clarification", reason: "Which MFA?", now: days(1) }).ok).toBe(true);
+    expect(recordReview(db, { token, action: "approve_accurate", now: days(1) }).ok).toBe(true);
+    expect(eventsOf(db, "review_request.recorded").at(-1)?.metadata).toMatchObject({ action: "approve_accurate", vouched: ["We use MFA."] });
   });
 
-  it("lets a plain approve stand over a contradicted claim; only blocked claims refuse it", () => {
+  it("lets a plain approve stand over a contradicted claim, and records no vouched claim", () => {
     const { db, answer, make } = seed();
     db.update(response_items).set({ governance_flags: [{ kind: "citation_check", verdict: "red", claim_text: "We use MFA.", detail: "A source says otherwise." }] }).where(eq(response_items.response_item_id, answer.response_item_id)).run();
     const { token } = make();
@@ -230,5 +228,27 @@ describe("review links (D-018)", () => {
     const shown = expertQuestionFor(db, link.request).question!;
     expect(shown.body).toBe("Is MFA enforced for admins and service accounts?");
     expect(shown.updated_at).toEqual(expect.any(String));
+  });
+});
+
+describe("an expert's link on a closed RFP records nothing more (D-612)", () => {
+  it("reads closed while the RFP is closed, refuses the review, and opens again when the RFP is reopened", () => {
+    const { db, rfp, make } = seed();
+    const { token } = make();
+    db.update(rfp_opportunities).set({ lifecycle_state: "lost_closed" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    expect(resolveReviewLink(db, token, days(1)).state).toBe("closed");
+    expect(recordReview(db, { token, action: "approve_accurate", now: days(1) })).toEqual({ ok: false, message: "This RFP is closed, so nothing more is needed here. Thank you." });
+    expect(db.select().from(review_requests).get()!.status).toBe("open");
+    db.update(rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    expect(resolveReviewLink(db, token, days(1)).state).toBe("open");
+    expect(recordReview(db, { token, action: "approve_accurate", now: days(1) }).ok).toBe(true);
+  });
+
+  it("a link already done still reads done after the RFP closes", () => {
+    const { db, rfp, make } = seed();
+    const { token } = make();
+    expect(recordReview(db, { token, action: "approve_accurate", now: days(1) }).ok).toBe(true);
+    db.update(rfp_opportunities).set({ lifecycle_state: "won_closed" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    expect(resolveReviewLink(db, token, days(2)).state).toBe("completed");
   });
 });

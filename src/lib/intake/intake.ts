@@ -622,7 +622,6 @@ export async function convertToRfp(db: Db, input: ConvertToRfpInput): Promise<Co
       solicitation_number: input.solicitation_number ?? null,
       rfx_type: input.rfx_type === undefined ? intakeRfxType(db, input.intake_event_id) : input.rfx_type,
       submission_deadline: endOfDayOrNull(input.submission_deadline),
-      next_action: "Acquire the package",
     })
     .returning()
     .get();

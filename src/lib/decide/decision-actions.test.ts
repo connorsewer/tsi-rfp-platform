@@ -139,14 +139,14 @@ describe("the pursue decision's card is drawn from the RFP alone", () => {
     expect(Object.keys(p.form!).sort()).toEqual(["decisionPackageId", "decisions", "evidence", "executives", "nextActions", "systemRecommendation"]);
   });
 
-  it("offers only no pursue before a package exists, with no suggestion and no evidence to tick", async () => {
+  it("offers every decision before a package exists, with no suggestion and no evidence to tick (D-545)", async () => {
     const { db, rfp_id } = setup("analysis_in_progress", { pkg: false });
     const p = await drawn(RECORD, db, { rfp_id, decision_package_id: null });
-    // Pressing can only record a no-pursue, so the card says so, and Ask can tell the person a pursue waits on the package.
-    expect(p.says).toBe("Record a no-pursue decision on SGI Benefits Admin without a decision package, under your name");
-    expect(p.offers?.decision).toEqual({ options: [{ value: "no_pursue", label: "Do not pursue" }], suggested: null });
+    expect(p.says).toBe("Record the pursue decision on SGI Benefits Admin without a decision package, under your name");
+    expect(p.offers?.decision?.suggested).toBeNull();
+    expect(p.offers?.decision?.options?.map((o) => o.value)).toEqual(expect.arrayContaining(["pursue", "conditional_pursue", "no_pursue"]));
     expect(p.offers?.evidence_reference_ids).toEqual({ asked: false });
-    expect(p.form).toMatchObject({ systemRecommendation: null, decisionPackageId: null, decisions: ["no_pursue"], evidence: [] });
+    expect(p.form).toMatchObject({ systemRecommendation: null, decisionPackageId: null, evidence: [] });
   });
 
   it("says nothing about the Triage checks while D-520's switch is at its default", async () => {
@@ -179,14 +179,14 @@ describe("the pursue decision's card is drawn from the RFP alone", () => {
     expect(await refused(RECORD, db, { rfp_id, decision_package_id: null })).toBe("That is not the RFP's latest decision package. Read Decision again for its id.");
     expect(await refused(RECORD, db, { rfp_id, decision_package_id: newer.decision_package_id })).toMatch(/^drew: /);
     const bare = setup("decision_pending", { pkg: false });
-    expect(await refused(RECORD, bare.db, { rfp_id: bare.rfp_id, decision_package_id: "pkg-9" })).toBe("No decision package yet, so there is none to name. A no-pursue is recorded without one.");
+    expect(await refused(RECORD, bare.db, { rfp_id: bare.rfp_id, decision_package_id: "pkg-9" })).toBe("No decision package yet, so there is none to name. The decision is recorded without one.");
 
     decided(db, rfp_id, "pursue", "pursue_approved");
     expect(await refused(RECORD, db, { rfp_id, decision_package_id: newer.decision_package_id })).toBe(
       'A pursue decision is already recorded on this RFP: "Pursue". A super admin revises it on Decision until the plan starts.',
     );
-    const early = setup("decision_package_ready");
-    expect(await refused(RECORD, early.db, { rfp_id: early.rfp_id, decision_package_id: early.pkg_id })).toBe("No pursue decision is open on this RFP yet.");
+    const closed = setup("no_pursue_closed");
+    expect(await refused(RECORD, closed.db, { rfp_id: closed.rfp_id, decision_package_id: closed.pkg_id })).toBe("No pursue decision is open on this RFP yet.");
   });
 
   it("takes the later of two decisions recorded in the same instant as the one in force", () => {
@@ -236,9 +236,9 @@ describe("the pursue decision's card is made empty and filled only by the person
       ["decision", "choice", true, null],
       ["decision_source", "choice", true, null],
       ["decision_owner_id", "choice", true, { field: "decision_source", is: ["executive_override"] }],
-      ["rationale", "words", true, null],
-      ["override_reason", "words", true, { field: "decision", differs: true }],
-      ["next_action", "line", true, null],
+      ["rationale", "words", false, null],
+      ["override_reason", "words", false, { field: "decision", differs: true }],
+      ["next_action", "line", false, null],
       ["conditions", "lines", false, null],
       ["evidence_reference_ids", "picks", false, null],
     ]);
@@ -257,15 +257,15 @@ describe("the pursue decision's card is made empty and filled only by the person
     expect(eventOf(db, "proposed_change.accepted")?.metadata).toMatchObject({ rationale_from: "typed" });
   });
 
-  it("asks why only when the pick differs from the suggestion, and refuses it without the reason", async () => {
+  it("asks why only when the pick differs from the suggestion, and records no reason given without one (D-545)", async () => {
+    const bare = setup();
+    const unexplained = await minted(bare.db, RECORD, { rfp_id: bare.rfp_id, decision_package_id: bare.pkg_id });
+    const pass = { ...theirs, decision: "no_pursue", rationale: "Services Not Offered.", next_action: "Closed." };
+    expect(await press(bare.db, pressedBy(joana), { card_id: unexplained, decision: "accepted", edits: pass })).toMatchObject({ ok: true });
+    expect(decisions(bare.db, bare.rfp_id)).toMatchObject([{ decision: "no_pursue", override_flag: true, override_reason: "No reason given." }]);
+
     const { db, rfp_id, pkg_id } = setup();
     const id = await minted(db, RECORD, { rfp_id, decision_package_id: pkg_id });
-    const pass = { ...theirs, decision: "no_pursue", rationale: "Services Not Offered.", next_action: "Closed." };
-    expect(await press(db, pressedBy(joana), { card_id: id, decision: "accepted", edits: pass })).toMatchObject({
-      ok: false,
-      message: 'Nothing was recorded: the card\'s field "Why, and why it differs from the suggestion" is empty. Fill it in and press again.',
-    });
-    expect(decisions(db, rfp_id)).toEqual([]);
     expect(await press(db, pressedBy(joana), { card_id: id, decision: "accepted", edits: { ...pass, override_reason: "Services Not Offered." } })).toMatchObject({ ok: true, message: "Decision recorded as an override. The RFP is now closed (not pursued)." });
     expect(decisions(db, rfp_id)).toMatchObject([{ decision: "no_pursue", override_flag: true, override_reason: "Services Not Offered." }]);
   });
@@ -287,18 +287,16 @@ describe("the pursue decision's card is made empty and filled only by the person
     const at = (edits: Record<string, unknown>) => press(db, pressedBy(joana), { card_id: id, decision: "accepted", edits });
     const { decision: _d, ...unpicked } = theirs;
     expect(await at(unpicked)).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Decision". Choose one and press again.' });
-    expect(await at({ ...theirs, rationale: "  " })).toMatchObject({ ok: false, message: 'Nothing was recorded: the card\'s field "Rationale" is empty. Fill it in and press again.' });
     // `committee_decision` is in the enum for older rows, never offered.
     for (const edits of [{ ...theirs, decision_source: "committee_decision" }, { ...theirs, evidence_reference_ids: ["package:other:gates"] }, { ...theirs, decision_package_id: null }])
       expect(await at(edits)).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/^That press did not count/) });
     expect(decisions(db, rfp_id)).toEqual([]);
 
-    // Before a package exists, a pursue isn't offered at all.
+    // Before a package exists, a pursue is recorded too (D-545).
     const bare = setup("analysis_in_progress", { pkg: false });
     const early = await minted(bare.db, RECORD, { rfp_id: bare.rfp_id, decision_package_id: null });
-    expect(await press(bare.db, pressedBy(joana), { card_id: early, decision: "accepted", edits: { ...theirs, decision: "pursue" } })).toMatchObject({ ok: false, message: expect.stringMatching(/^That press did not count/) });
-    expect(await press(bare.db, pressedBy(joana), { card_id: early, decision: "accepted", edits: { ...theirs, decision: "no_pursue", rationale: "Not our line." } })).toMatchObject({ ok: true });
-    expect(decisions(bare.db, bare.rfp_id)).toMatchObject([{ decision: "no_pursue", decision_package_id: null, override_flag: false }]);
+    expect(await press(bare.db, pressedBy(joana), { card_id: early, decision: "accepted", edits: { ...theirs, decision: "pursue", decision_package_id: null, evidence_reference_ids: [], rationale: "Our line." } })).toMatchObject({ ok: true });
+    expect(decisions(bare.db, bare.rfp_id)).toMatchObject([{ decision: "pursue", decision_package_id: null, override_flag: false }]);
   });
 
   it("goes stale when a decision is recorded elsewhere first", async () => {
@@ -349,7 +347,7 @@ describe("work before the decision on Ask's always-human card", () => {
     const view = (await cardViews(db, joana, [joana.correlation_id]))[id];
     expect(view.person?.map((f) => [f.name, f.kind, f.required])).toEqual([
       ["effort_cap_hours", "number", true],
-      ["rationale", "words", true],
+      ["rationale", "words", false],
     ]);
     expect(view.person?.[0].suggested).toBe(String(policy.decision.pre_decision_effort_cap_hours.value));
     expect(await press(db, pressedBy(joana), { card_id: id, decision: "accepted", edits: { rationale: "The pricing model takes a week." } })).toMatchObject({

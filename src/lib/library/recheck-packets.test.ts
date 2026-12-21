@@ -4,13 +4,13 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { recordReview, resolveReviewLink } from "@/lib/review/review-links";
 import { approveResponse } from "@/lib/review/states";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { openActs } from "@/lib/today/acts";
 import { editContentItem } from "./edit";
 import { hashToken } from "@/lib/review/review-links";
 import { createRecheckPacket, packetChildToken, packetEntries, packetEntryPath, packetsToSend } from "./recheck-packets";
 import { rechecksDue } from "./review-cadence";
 import { sourceChanges } from "./source-changes";
+import { teamViewer } from "@/lib/today/viewer";
 
 const NOW = new Date("2026-09-23T15:00:00Z");
 const NIKKI = "nikki.parker";
@@ -139,7 +139,7 @@ describe("changed library text", () => {
     expect(edit.ok).toBe(true);
     expect(sourceChanges(db)).toMatchObject([{ rfp_id: rfp.rfp_id, label: "4.01", response_item_id: answer.response_item_id, title: "Rates", version: 2 }]);
 
-    const acts = openActs(db, DEMO_ACTOR_ID, NOW).filter((a) => a.kind === "source_changed");
+    const acts = openActs(db, teamViewer(), NOW).filter((a) => a.kind === "source_changed");
     expect(acts).toMatchObject([{ title: "Look again at 1 answer whose library text changed", formKind: "link", rfpId: rfp.rfp_id }]);
 
     // A settled RFP doesn't count.

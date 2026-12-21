@@ -60,6 +60,9 @@ export const monthTitle = (day: string): string => fmt(day, { month: "long", yea
 /** "Mon, Oct 19, 2026", what the closed picker shows. */
 export const dayLabel = (day: string): string => fmt(day, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
 
+/** "Oct 19, 2026", what a closed picker in a narrow table column shows, so the year is never cut. */
+export const shortDayLabel = (day: string): string => fmt(day, { month: "short", day: "numeric", year: "numeric" });
+
 /** "Monday, October 19, 2026", what a screen reader hears on a day in the grid. */
 export const dayName = (day: string): string => fmt(day, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 

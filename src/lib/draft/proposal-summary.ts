@@ -5,7 +5,7 @@ import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import { chargedToStarter, currentCharge } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { jobs, rfp_opportunities } from "@/lib/domain/schema";
-import { proposalOpen, proposalSettings, saveDraftedSummary, summaryOf, summaryQuestion, summaryRead, summaryWriter } from "@/lib/export/proposal/build";
+import { proposalSettings, saveDraftedSummary, summaryOf, summaryQuestion, summaryRead, summaryWriter } from "@/lib/export/proposal/build";
 import { isJobLive, withExpiry } from "@/lib/extract/jobs";
 import { log } from "@/lib/log/logger";
 import { COMPANY } from "@/lib/rfp/entity";
@@ -52,7 +52,6 @@ export function summaryDraftPlan(db: Db, rfp_id: string): SummaryDraftPlan {
   const blocked = (() => {
     if (!rfp) return "That RFP does not exist.";
     if (isClosed(rfp.state)) return "This RFP is closed.";
-    if (!proposalOpen(rfp.state)) return "The proposal opens once the support tier is set on Plan & assign.";
     if (proposalSettings(db, rfp_id).settings.summary?.on === false) return "A person said the proposal has no executive summary.";
     if (summaryQuestion(db, rfp_id)) return "The RFP asks for its own executive summary, so it is drafted as that question's answer.";
     if (personHolds(db, rfp_id)) return "A person wrote the summary, so Signet leaves it as it is. Clear both boxes to have Signet draft it again.";

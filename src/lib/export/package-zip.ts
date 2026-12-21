@@ -8,7 +8,7 @@ import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { appendixLines, separateFiles } from "@/lib/exhibits/separate-files";
 import { versionBytes } from "@/lib/exhibits/store";
 import { exportDir, recordEvent, stamp } from "./paths";
-import { buildProposal, proposalOpen } from "./proposal/build";
+import { buildProposal } from "./proposal/build";
 import { packageFiles } from "./submission";
 
 /**
@@ -31,11 +31,11 @@ async function wordDigest(buffer: Buffer): Promise<string> {
  * D-419 (Connor, 11-06): the Word file in the package is the branded proposal, never the plain Word
  * document, which carries internal notes. It is kept under `data/exports/<rfp_id>/` with a
  * `proposal.downloaded` event holding its path, so the authorization covers the file that went in
- * the .zip. The same proposal again reuses that file. Before the proposal opens there is none.
+ * the .zip. The same proposal again reuses that file. D-545: there is one at every stage.
  */
 export async function packageProposal(db: Db, rfp_id: string, actor_id: string): Promise<{ file: string; name: string } | null> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  if (!rfp || !proposalOpen(rfp.lifecycle_state)) return null;
+  if (!rfp) return null;
   const built = await buildProposal(db, rfp_id);
   const digest = await wordDigest(built.buffer);
   const last = db

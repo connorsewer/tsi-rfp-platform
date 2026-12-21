@@ -74,7 +74,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
 
   const page = packagePage(db, rfp_id);
   if (!page) notFound();
-  const { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults, readsRequirements, fromUnread, markedSinceRead, years } = page;
+  const { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults, readsRequirements, readsBefore, fromUnread, markedSinceRead, years } = page;
   // One muted line under a file’s name for the pages read from a scan; a file with none gets no line.
   const scans = new Map(fileReads(db, rfp_id).flatMap((r) => (r.scan ? [[r.package_item_id, r.scan] as const] : [])));
   const nameOf = new Map(items.map((i) => [i.package_item_id, i.original_filename ?? i.normalized_display_name] as const));
@@ -90,6 +90,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
   // The attestation is one button; its sheet opens on its own only while a gap is being noted.
   const attestOpen = !!gap;
   // Columns with nothing to say are left out.
+  const setByReading = canEdit && items.some((i) => i.requirements_source === null && !corrected.get(i.package_item_id)?.fields.size && !isReplaced(i, replaced) && !isBackground(i));
   const showVersion = items.some((i) => i.version_status !== "unknown" || replaced.has(i.package_item_id));
   const showPages = items.some((i) => i.page_count !== null);
   const showRequired = items.some((i) => i.required_for_response);
@@ -177,7 +178,12 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
           )}
           </div>
           {items.length > 0 && (
-            <Table inset="card" aria-label="Package files">
+            <Table
+              inset="card"
+              aria-label="Package files"
+              // Item 4 S1, D-581: one line for the whole list, never one per file, in the norm line over the rows.
+              norms={setByReading ? [{ column: "Type", usual: "Signet's read", say: "Signet set each file's type. The pencil changes it." }] : undefined}
+            >
               <TableHeader>
                 <TableRow>
                   {/* A share of a narrow pane, so the name shows past its first word beside Requirements and Show text. */}
@@ -215,7 +221,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   const kind = backgroundKind(item);
                   const fix = corrected.get(item.package_item_id);
                   // Hidden, not greyed, while a read of the files runs: the act refuses a second one anyway.
-                  const readKind = canEdit && !readingFiles ? fileReadOf(db, rfp_id, item.package_item_id, items).kind : undefined;
+                  const readKind = canEdit && !readingFiles ? fileReadOf(db, rfp_id, item.package_item_id, items, readsBefore).kind : undefined;
                   const fixNote = fix ? `Corrected by ${actorName(fix.by, roster)}` : undefined;
                   const did = whatSignetDid(item, page);
                   return (
@@ -279,6 +285,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                                   requirements_source: item.requirements_source,
                                   reads_requirements: readsRequirements.has(item.package_item_id),
                                   round: years.get(item.package_item_id) ?? null,
+                                  by_signet: item.requirements_source === null && !corrected.get(item.package_item_id)?.fields.size,
                                 }}
                                 replaces={{
                                   value: item.supersedes_package_item_id,

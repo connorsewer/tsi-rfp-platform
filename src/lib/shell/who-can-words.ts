@@ -16,7 +16,8 @@ const BRANCH_ONLY: Record<string, { gates: GateKind[]; why: string }> = {
   // Intake's review had one (adding someone new to route to); that is `addRoutePerson` now (WO-ask, slice D).
 };
 
-const WHO: Record<Exclude<GateKind, "reader">, string> = {
+// `keeper` (D-554) is every signed-in person, so no one is told who can.
+const WHO: Record<Exclude<GateKind, "reader" | "keeper">, string> = {
   acting: "writers and super admins",
   writer: "writers and super admins",
   superAdmin: "a super admin",
@@ -24,7 +25,7 @@ const WHO: Record<Exclude<GateKind, "reader">, string> = {
   // page that knows the list names the people with `operatorWhoCan()` instead.
   operator: "a super admin",
 };
-const STRICTEST: GateKind[] = ["operator", "superAdmin", "writer", "acting"];
+const STRICTEST: Array<keyof typeof WHO> = ["operator", "superAdmin", "writer", "acting"];
 
 /** Who may take the act, as the words after "Only": "writers and super admins", "a super admin". */
 export function whoCan(action: string): string {
@@ -32,7 +33,7 @@ export function whoCan(action: string): string {
   if (!gates) throw new Error(`No gate on record for ${action}`);
   const branch = BRANCH_ONLY[action]?.gates ?? [];
   const kind = STRICTEST.find((k) => gates.includes(k) && !branch.includes(k));
-  if (!kind || kind === "reader") throw new Error(`${action} is open to every reader, so no one is told who can`);
+  if (!kind) throw new Error(`${action} is open to every reader or every signed-in person, so no one is told who can`);
   return WHO[kind];
 }
 

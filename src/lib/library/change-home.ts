@@ -173,7 +173,6 @@ export const CHANGE_HOME_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id: z.string().min(1).describe("The RFP's id."), change_id: z.string().min(1).describe("The accepted change's id, from the RFP's Changes page."), content_item_id: z.string().min(1).describe("The library entry's id."), home: z.enum(["variant", "update"]).describe("variant for a new variant of the entry, update to change the entry itself.") }),
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/content"],
     preview: (i, { db }) => placeChangePreview(db, i),
     lasting: "The library keeps the new words: a variant joins the entry's family, and an update is its next version.",

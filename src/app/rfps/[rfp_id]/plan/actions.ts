@@ -53,6 +53,9 @@ export const submitTierAndPlan = serverAction("plan_confirm", (rfp_id: string, f
   kickoff_waiver_reason: String(formData.get("kickoff_waiver_reason") ?? ""),
 }));
 
+/** D-558. Undo of Confirm tier and plan, from its toast. */
+export const undoTierAndPlan = serverAction("plan_unconfirm", (rfp_id: string) => ({ rfp_id }));
+
 /** D-220. The tier on its own, after the plan is confirmed. */
 export const submitTier = serverAction("plan_set_tier", (rfp_id: string, formData: FormData) => ({
   rfp_id,

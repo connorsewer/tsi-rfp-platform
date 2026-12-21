@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
-import { superAdmin, writer } from "@/lib/shell/me";
+import { keeper, superAdmin, writer } from "@/lib/shell/me";
 import { refreshOf, runAction, type ActionDef, type Who } from "./define";
 import type { PrincipalResult } from "./principal";
 import type { ActionRefusal } from "./refusal";
@@ -21,14 +21,14 @@ import { log } from "@/lib/log/logger";
  * password (D-075, `admin: true`) refuse exactly as the buttons always have.
  */
 export async function principalFromRequest(who: Who, name: string): Promise<PrincipalResult> {
-  const gate = who === "super_admin" ? await superAdmin() : await writer();
+  const gate = who === "super_admin" ? await superAdmin() : who === "keeper" ? await keeper() : await writer();
   if (!gate.ok) return gate;
   const { personId, actorId, role } = gate.me;
   return { ok: true, principal: { person_id: personId, actor_id: actorId, role, via: "button", correlation_id: `${name}-${randomUUID()}` } };
 }
 
-type InputOf<N extends ActionName> = Registry[N] extends ActionDef<infer S, unknown> ? z.input<S> : never;
-type ResultOf<N extends ActionName> = Registry[N] extends ActionDef<z.ZodType, infer R> ? Awaited<R> : never;
+type InputOf<N extends ActionName> = Registry[N] extends { readonly input: infer S extends z.ZodType } ? z.input<S> : never;
+type ResultOf<N extends ActionName> = Registry[N] extends { run(...args: never[]): infer R } ? Awaited<R> : never;
 /** The button hands over every field of the input; the definition's schema checks the values. */
 type Fields<T> = { [K in keyof T]: unknown };
 

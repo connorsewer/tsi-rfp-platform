@@ -1,4 +1,5 @@
 import { questionStates } from "@/lib/review/question-done";
+import { fieldsOf, fieldViews, sameFields } from "./field-values";
 import { addedWordsShown } from "./added-words";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { restrictedIds, restrictedWords } from "@/lib/library/restricted";
@@ -13,12 +14,14 @@ import { policy } from "@/config/policy";
 import { actorName } from "@/lib/shell/people";
 import { encodeFlag } from "@/lib/tsi/governance-map";
 import { withCurrentProof } from "@/lib/governance/registry";
-import { byLabel, labelFixer } from "@/lib/rfp/source-label";
 import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline";
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
 import { boxesOf } from "./checkbox-options";
-import { costLabel } from "@/lib/export/sheet-mark-words";
+import { costLabel, markChoices } from "@/lib/export/sheet-mark-words";
+import { suggestionView } from "./suggested-mark";
+import { currentResponse } from "@/lib/domain/latest-version";
 import { peopleNames } from "@/lib/people/roster";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * WO-UI-07. One read for Write › Answers: the list rows with their latest state,
@@ -60,10 +63,21 @@ export function sectionOf(label: string | null): string {
   return m ? `Section ${m[1]}` : "Other";
 }
 
+export function labelSections<T extends { requirement_id: string; source_label: string | null }>(rows: readonly T[], label: (r: T) => string | null = (r) => r.source_label): Map<string, string> {
+  const out = new Map<string, string>();
+  let last = "Other";
+  for (const r of rows) {
+    const l = label(r);
+    if (l) last = sectionOf(l);
+    out.set(r.requirement_id, last);
+  }
+  return out;
+}
+
 /**
  * D-174. Each question's section and place, one read per RFP. Once the RFP has headings, a
- * question's section is the top heading it sits under, in the RFP's own words, and the RFP's own
- * order wins; until then, sections come from labels as before (`sectionOf`, `byLabel`).
+ * question's section is the top heading it sits under, in the RFP's own words. Until then, sections
+ * come from labels (`labelSections`). D-429: questions read in the RFP's stored order either way.
  */
 export function outlineFor(db: Db, rfpId: string): {
   headed: boolean;
@@ -74,9 +88,10 @@ export function outlineFor(db: Db, rfpId: string): {
   const rows = inDocumentOrder(db, rfpId);
   const headed = rows.some(isHeading);
   const paths = headed ? headingPaths(rows) : new Map<string, typeof rows>();
+  const sections = headed ? new Map<string, string>() : labelSections(rows);
   return {
     headed,
-    section: (q) => (headed ? (paths.get(q.requirement_id)?.[0]?.requirement_text ?? "Before the first heading") : sectionOf(q.source_label)),
+    section: (q) => (headed ? (paths.get(q.requirement_id)?.[0]?.requirement_text ?? "Before the first heading") : (sections.get(q.requirement_id) ?? sectionOf(q.source_label))),
     subsection: (q) => {
       const path = paths.get(q.requirement_id) ?? [];
       const h = path.length > 1 ? path[path.length - 1] : null;
@@ -106,16 +121,16 @@ export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks:
     if ((latest.get(d.requirement_id)?.version ?? 0) < d.version) latest.set(d.requirement_id, d);
   }
   const roster = peopleNames(db);
-  const fix = labelFixer(db, rfpId);
+  const named = rowNamer(db, rfpId);
   const outline = outlineFor(db, rfpId);
   // D-480: a slot is filled by the same rule every count reads (a File upload, or a buyer form sent there, with its exhibit tied).
   const filled = new Set(questionStates(db, rfpId).filter((s) => s.slotFilled).map((s) => s.requirement_id));
-  const ordered = outline.headed ? [...questions].sort((a, b) => (outline.place.get(a.requirement_id) ?? 0) - (outline.place.get(b.requirement_id) ?? 0)) : byLabel(questions, (q) => fix(q.source_label), (q) => q.ordinal);
+  const ordered = [...questions].sort((a, b) => (outline.place.get(a.requirement_id) ?? Infinity) - (outline.place.get(b.requirement_id) ?? Infinity));
   return ordered.map((q) => {
     const d = latest.get(q.requirement_id);
     return {
       requirement_id: q.requirement_id,
-      label: fix(q.source_label) ?? `#${q.ordinal + 1}`,
+      label: named(q),
       text: rowsAsWords(q.requirement_text),
       section: outline.section(q),
       subsection: outline.subsection(q),
@@ -171,7 +186,7 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
   return {
     requirement: {
       requirement_id: q.requirement_id,
-      label: labelFixer(db, rfpId)(q.source_label) ?? `#${q.ordinal + 1}`,
+      label: rowNamer(db, rfpId)(q),
       text: rowsAsWords(q.requirement_text),
       response_type: q.response_type,
       // D-333: on a Checkbox question, its boxes and which TSI marks.
@@ -189,8 +204,15 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
             cost_by: q.sheet_cost_by,
             cost_at: q.sheet_cost_at,
             cost_label: q.answer_slot.marks.cost ? costLabel(q.answer_slot.marks) : null,
+            choices: markChoices(q.answer_slot.marks),
+            // D-593 PR C: Signet's suggested mark, read against the newest answer.
+            suggested: suggestionView(q, currentResponse(db, q.requirement_id)?.response_text ?? null),
           }
         : null,
+      // D-563: the row's other cells in the buyer's spreadsheet, each under the buyer's header, with this version's values.
+      fields: fieldViews(q, item),
+      // The answer cell's header in the buyer's words, named only beside other cells to fill.
+      answer_label: fieldsOf(q).length ? (q.answer_slot?.label ?? null) : null,
       character_limit: q.character_limit,
       owner_id: q.proposed_domain_owner_id ?? null,
       // D-342: false when a writer left the question's words out of the response.
@@ -221,7 +243,7 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       added_words: addedWordsShown(db, item),
     },
     /** An older version whose words differ from the latest's, so restoring it writes something new. */
-    restorable: !!item && item !== versions[0] && item.response_text !== versions[0].response_text,
+    restorable: !!item && item !== versions[0] && (item.response_text !== versions[0].response_text || !sameFields(item.fields, versions[0].fields)),
     approval: item ? approvalFor(db, item) : null,
     /** Null when the version has no recorded snapshot (old drafts). */
     sourceSet: frozen ? frozen.used.map((s) => ({ content_item_id: s.content_item_id, rank: s.rank, title: s.title, trust_status: s.trust_status })) : null,

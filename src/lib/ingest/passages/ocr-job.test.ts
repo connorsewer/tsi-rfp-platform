@@ -14,6 +14,7 @@ import { createExtractStubGateway } from "@/lib/extract/stub-gateway";
 import { textOpenRows } from "@/lib/extract/text-check";
 import { OCR_KIND, scanReadWaiting } from "./ocr-job";
 import { idReaderOf, layoutReaderOf, passagesOf, readPassages } from "./store";
+import { PDF_LAYOUT_READER } from "./pdf";
 import { buildPdf, renderPdfPage, SCAN_PROFILE } from "./scan-fixtures";
 
 // The engine's answer for the same bytes and pages is the same, so a file read again by a later test reuses the first run's words (scan.test.ts runs the real engine on every path).
@@ -121,6 +122,7 @@ describe("what the scanned pages' words open (parsing step 4)", () => {
     expect(layoutReaderOf(null)).toBe("");
     // A later version of the PDF rules hashes ids under the first one's name (D-260).
     expect(idReaderOf("pdfjs-layout@2+tesseract-7.0.0-eng-best")).toBe("pdfjs-layout@1");
+    expect(idReaderOf(PDF_LAYOUT_READER)).toBe("pdfjs-layout@1");
     expect(idReaderOf("text-lines@1")).toBe("text-lines@1");
   });
 
@@ -189,7 +191,8 @@ describe("what the scanned pages' words open (parsing step 4)", () => {
     expect(done.map((j) => j.status)).toEqual(["succeeded", "succeeded"]);
     // Each file was read for requirements once, never two reads at the same time on the same rows.
     expect(gateway.calls.filter((c) => c.task_id === "AI-TASK-036")).toHaveLength(2);
-    expect(done.filter((j) => String(j.progress_message).includes("after the RFP's other scanned pages"))).toHaveLength(1);
+    // Each file's line says what its read found, none still waiting on it.
+    expect(done.filter((j) => String(j.progress_message).includes("Its requirements are read next."))).toHaveLength(0);
     expect(done.filter((j) => (j.result as { read_pending?: boolean }).read_pending)).toHaveLength(0);
     for (const file of [item.package_item_id, second.package_item_id]) {
       const scanned = passagesOf(db, file).filter((p) => (p.style as { ocr?: unknown }).ocr).map((p) => p.passage_id);

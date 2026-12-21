@@ -1,0 +1,76 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "2d52d20e648347d4be552d1cf1f65873ecbed4fd3f6495b8900f60e73932466d",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T01:15:02.154Z",
+  "cost_usd": 0.0236292,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will securely store electronic data about collection activities for SGI, including debtor contact information, account records and documentation needed to support court evidence. TSI retains copies of debtor correspondence, financial transactions and other documentation pertinent to an account. [993272ea-1d07-4022-9ba1-a603e8142e79] TSI limits access to customer information to associates who need to know it. [bab5c30e-7767-41ed-9eea-0ed00a0f0b84] TSI integrates security and privacy measures into its operations through organizational policies and procedures. [a84c9493-34b6-4f46-89b2-2fa0869046de] For SGI, TSI will obtain debtor identification and contact details, account balances and history, and documents needed to substantiate assigned accounts; TSI will preserve contact and collection records and assemble relevant account documentation to support court proceedings. Relevant experience supporting court evidence: [To confirm: TSI's experience supporting evidence for court]. TSI maintains records of payment transactions for three years. [993272ea-1d07-4022-9ba1-a603e8142e79] TSI will apply agreed storage and archiving requirements to SGI's other collection records: [To confirm: retention and archiving periods for other SGI collection records].",
+      "claims": [
+        {
+          "claim_text": "TSI will securely store electronic data about collection activities for SGI, including debtor contact information, account records and documentation needed to support court evidence.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI retains copies of debtor correspondence, financial transactions and other documentation pertinent to an account.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI limits access to customer information to associates who need to know it.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI integrates security and privacy measures into its operations through organizational policies and procedures.",
+          "source_ids": [
+            "a84c9493-34b6-4f46-89b2-2fa0869046de"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "For SGI, TSI will obtain debtor identification and contact details, account balances and history, and documents needed to substantiate assigned accounts; TSI will preserve contact and collection records and assemble relevant account documentation to support court proceedings.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI maintains records of payment transactions for three years.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply agreed storage and archiving requirements to SGI's other collection records.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.72,
+        "requirement_coverage": 0.82,
+        "freshness": 0.45,
+        "promise_risk": 0.38,
+        "overall": 0.64
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm court-evidence experience and the retention and archiving periods for SGI collection records other than payment transactions."
+      ],
+      "open_questions": [
+        "What experience has TSI had supporting evidence for court proceedings?",
+        "What are TSI's retention and archiving periods for SGI collection records other than payment transactions?",
+        "What is the remainder of the requirement after the final words 'and ability'?"
+      ]
+    },
+    "failure": null
+  }
+}

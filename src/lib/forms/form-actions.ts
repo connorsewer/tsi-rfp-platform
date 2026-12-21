@@ -53,7 +53,6 @@ export const FORM_ACTIONS = {
         versions: { [`form_place:${form.required_artifact_id}`]: digest(JSON.stringify(form.form_place)) },
       };
     },
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}/requirements`, `/rfps/${i.rfp_id}/package`],
     run: (i, { db, principal }) => {
       const r = placeForm(db, { rfp_id: i.rfp_id, required_artifact_id: i.required_artifact_id, requirement_id: i.heading_requirement_id ?? null, package_item_id: i.package_item_id, from_page: i.from_page, to_page: i.to_page, actor_id: principal.actor_id, via: principal.via === "ask" ? "ask" : undefined }, personName(db));
@@ -88,7 +87,6 @@ export const FORM_ACTIONS = {
         versions: { [`form_send:${check.form.required_artifact_id}`]: digest(JSON.stringify(check.form.form_place), check.form.provided) },
       };
     },
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: async (i, { db, principal }) => {
       const sent = sendForm(db, { rfp_id: i.rfp_id, required_artifact_id: i.required_artifact_id, person_id: i.sme_person_id, actor_id: principal.actor_id, due: i.due, via: principal.via === "ask" ? "ask" : undefined });
@@ -133,7 +131,6 @@ export const FORM_ACTIONS = {
       const who = personName(db)(out.person_id);
       return { says: `Take ${form.name} back from ${who}. Their link stops taking a copy of it.`, shows: { form: form.name, from: who }, versions: { [`form_send:${out.expert_document_id}`]: digest(out.closed_at) } };
     },
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: (i, { db, principal }) => takeBackForm(db, { rfp_id: i.rfp_id, required_artifact_id: i.required_artifact_id, actor_id: principal.actor_id }),
   }),

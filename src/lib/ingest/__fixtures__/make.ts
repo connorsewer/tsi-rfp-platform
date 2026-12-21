@@ -33,6 +33,30 @@ export async function makeDocxFixture(destPath: string): Promise<void> {
   fs.writeFileSync(destPath, buffer);
 }
 
+/** A resume table: labels and values, a "|" in a label, a bulleted cell and a two-paragraph cell. */
+export async function makeResumeDocxFixture(destPath: string): Promise<void> {
+  const cell = (...paragraphs: Paragraph[]) => new TableCell({ children: paragraphs });
+  const row = (label: string, ...value: Paragraph[]) => new TableRow({ children: [cell(new Paragraph(label)), cell(...value)] });
+  const doc = new Document({
+    sections: [
+      {
+        children: [
+          new Table({
+            rows: [
+              row("Category", new Paragraph("Description")),
+              row("Name | Title", new Paragraph("Robin Example, Senior Customer Service Representative")),
+              row("Responsibilities", new Paragraph({ text: "Handles inbound calls", bullet: { level: 0 } }), new Paragraph({ text: "Explains billing details", bullet: { level: 0 } }), new Paragraph({ text: "Schedules field appointments", bullet: { level: 0 } })),
+              row("Experience", new Paragraph("7 years"), new Paragraph("Has served as an agent since 2024.")),
+            ],
+          }),
+        ],
+      },
+    ],
+  });
+  fs.mkdirSync(path.dirname(destPath), { recursive: true });
+  fs.writeFileSync(destPath, await Packer.toBuffer(doc));
+}
+
 /** Sheet "Questionnaire": column B (Question) is filled, column C (Answer) is empty — the shape `questionnaireLayoutForFile` is meant to detect. */
 export async function makeXlsxFixture(destPath: string): Promise<void> {
   const workbook = new ExcelJS.Workbook();

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { formPointers } from "@/lib/export/places";
 import { outside } from "../untrusted";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { buildProposal, letterHeld, letterQuestion, letterWriter, placeholderField, proposalClosed, proposalOpen, proposalSettings } from "@/lib/export/proposal/build";
+import { buildProposal, letterHeld, letterQuestion, letterWriter, placeholderField, proposalSettings } from "@/lib/export/proposal/build";
 import { LOCKUP_LABEL, TEMPLATES } from "@/lib/export/proposal/templates";
 import { defineView } from "../view";
 
@@ -18,7 +18,6 @@ export const proposalView = defineView({
   read: ({ db, params, memo }) => {
     const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, params.rfp_id)).get();
     if (!rfp) return null;
-    if (!proposalOpen(rfp.state)) return { open: false, closed: proposalClosed(rfp.state) };
     // The settings and the fill they made are kept together, so a turn reads one proposal throughout.
     return memo(`proposal:${params.rfp_id}`, async () => {
       const { settings } = proposalSettings(db, params.rfp_id);

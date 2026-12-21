@@ -15,6 +15,7 @@ import { rfpActs } from "@/lib/today/acts";
 import { filterOf } from "@/lib/write/answer-filters";
 import { answerRows } from "@/lib/write/answers";
 import { doneByOwner, doneCounts, questionStates } from "./question-done";
+import { teamViewer } from "@/lib/today/viewer";
 
 /**
  * D-480. One RFP, three finished questions, each done by a different rule: a written answer a person
@@ -62,7 +63,7 @@ function readers(db: Db, rfp_id: string) {
   const owners = rfpAssignments(db, rfp_id, NOW);
   const chart = rfpOverview(db, rfp_id, { now: NOW })!.run!;
   const leadership = leadershipInsights(db, NOW).due.find((d) => d.rfp_id === rfp_id)!;
-  const acts = rfpActs(db, "nikki.parker", rfp_id, NOW);
+  const acts = rfpActs(db, teamViewer(), rfp_id, NOW);
   return {
     send: qa.state === "ready" ? qa.questions : qa.state === "not_ready" ? qa.questions - qa.notDone : null,
     checklist: checklist.ok,
@@ -72,7 +73,7 @@ function readers(db: Db, rfp_id: string) {
     leadership: leadership.done,
     draft_list: answerRows(db, rfp_id, []).filter((r) => filterOf(r) === "approved").length,
     final_qa: qa.state,
-    today_offers_final_qa_step: acts.some((a) => a.kind === "start_final_qa" || a.kind === "stage_checks"),
+    today_offers_final_qa_step: acts.some((a) => a.kind === "start_final_qa"),
   };
 }
 
@@ -95,6 +96,14 @@ describe("a question is done (D-480)", () => {
     answer(written.requirement_id, 2, "drafted", "2026-11-11T10:00:00.000Z");
     expect(readers(db, rfp_id)).toMatchObject({ send: 2, checklist: false, stage_bar_and_tile: 2, owners: 2, chart: 2, leadership: 2, draft_list: 2, final_qa: "not_ready" });
     expect(doneCounts(db, rfp_id)).toMatchObject({ done: 2, approved: 0, toApprove: 1 });
+  });
+
+  it("a latest answer still not started is no written answer and no draft (D-481 step 3, Today's draft_assigned)", () => {
+    const { db, rfp_id, written, answer } = seed();
+    answer(written.requirement_id, 2, "not_started", "2026-11-11T10:00:00.000Z");
+    expect(questionStates(db, rfp_id).find((s) => s.requirement_id === written.requirement_id)).toMatchObject({ written: false, drafted: false, done: false });
+    answer(written.requirement_id, 3, "drafted", "2026-11-11T11:00:00.000Z");
+    expect(questionStates(db, rfp_id).find((s) => s.requirement_id === written.requirement_id)).toMatchObject({ written: true, drafted: true, done: false });
   });
 
   it("an answer sent back after approval is not done", () => {

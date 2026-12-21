@@ -56,8 +56,6 @@ export function reviewPacketFor(db: Db, request: ReviewRequestRow) {
   };
 }
 
-export type ReviewPacket = ReturnType<typeof reviewPacketFor>;
-
 /**
  * What an expert's question link shows: the drafted question, the buyer's question it
  * serves, and the answer so far when there is one. Nothing else in the RFP or the library.

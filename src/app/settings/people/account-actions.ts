@@ -5,12 +5,12 @@ import { headers } from "next/headers";
 import { ACCOUNT_ROLE } from "@/lib/domain/enums";
 import { getDb } from "@/lib/domain/db";
 import { invite, setRole, signOutEverywhere, turnOff, unlockAccount, type Role } from "@/lib/auth/accounts";
-import { sql } from "drizzle-orm";
 import { people } from "@/lib/domain/schema";
 import { addPerson } from "@/lib/people/directory";
 import { operator, superAdmin } from "@/lib/shell/me";
 import { operatorEmails, personOnList } from "@/lib/shell/operator";
 import { erasePerson, type EraseBlocker } from "@/lib/people/erase";
+import { emailIs } from "@/lib/people/email-sql";
 
 /**
  * D-089. Sign-in, on People and on Settings › Workspace: invite someone, change their role, sign them
@@ -68,7 +68,7 @@ export async function inviteAction(fd: FormData): Promise<AccountActionResult> {
     // Someone new: they go on the roster with the email they'll sign in with.
     const email = field(fd, "email");
     if (!email) return { ok: false, message: "Add the email they will sign in with." };
-    const known = db.select({ id: people.person_id }).from(people).where(sql`lower(${people.email}) = ${email.toLowerCase()}`).get();
+    const known = db.select({ id: people.person_id }).from(people).where(emailIs(people.email, email)).get();
     if (known) person_id = known.id;
     else {
       const added = addPerson(db, { name: field(fd, "name"), email, actor_id: gate.me.actorId });

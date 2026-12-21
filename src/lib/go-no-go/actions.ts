@@ -20,7 +20,6 @@ type Said = { ok: boolean; message: string; sequence?: number };
 type Linked = Said & { path?: string; expires_at?: string };
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 
 export const GO_NO_GO_ACTIONS = {
   go_no_go_make: defineAction({
@@ -33,7 +32,6 @@ export const GO_NO_GO_ACTIONS = {
     // A no pursue closes the RFP; its summary is still worth making.
     closedOk: true,
     input: z.object({ rfp_id }),
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/decision`],
     lasting: "A new version of the summary is kept beside the earlier ones, and anything already shared keeps showing its own.",
     preview: (i, { db }) => {
@@ -67,7 +65,6 @@ export const GO_NO_GO_ACTIONS = {
     back: { act: "go_no_go_unlink" },
     closedOk: true,
     input: z.object({ rfp_id, person_id: z.string().min(1, { error: "Choose a person." }).describe("The person's id, from the People list."), sequence: z.number().int().positive().nullish().describe("The summary version, or null for the newest.") }),
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/decision/summary`],
     person: [],
     preview: (i, { db }) => {
@@ -97,7 +94,6 @@ export const GO_NO_GO_ACTIONS = {
     undo: "none",
     closedOk: true,
     input: z.object({ rfp_id, review_id: z.string().min(1).describe("The link's id, from the summary page's list.") }),
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/decision/summary`],
     person: [],
     preview: (i, { db }) => {
@@ -122,7 +118,6 @@ export const GO_NO_GO_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, deal: z.boolean().describe("Also add it to the RFP's deal."), sequence: z.number().int().positive().nullish().describe("The summary version, or null for the newest.") }),
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/decision/summary`],
     person: [],
     preview: (i, { db }) => {

@@ -5,7 +5,7 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import { fromWordLine } from "@/lib/comments/word";
 import { count } from "@/lib/format/count";
 import type { UploadResult } from "./upload";
-import type { ExcelBackResult } from "./excel-back";
+import { TOO_DIFFERENT, type ExcelBackResult } from "./excel-back";
 import { appWords, readWordExtras } from "./word-extras";
 import { proposalWords } from "./proposal/build";
 
@@ -38,6 +38,9 @@ const rfpSummary = (r: Pick<Uploaded, "changed" | "lines_changed" | "unchanged" 
 /** D-236: the boxes whose picture stayed behind in the file, said on the page and on Ask's card alike. */
 const leftBehind = (n: number, one: string, many?: string) =>
   n ? `${count(n, one, many)} in the file had a picture the app did not keep. Keep the Word file for ${n === 1 ? "it" : "those"}.` : null;
+/** D-460: answers whose box held an EMF or other picture, a Word chart or SmartArt, which an answer cannot show. */
+export const cannotShow = (n: number) =>
+  n ? (n === 1 ? "1 answer has a picture or chart Signet cannot show. Save it as a PNG and add it with Picture." : `${n} answers have a picture or chart Signet cannot show. Save each one as a PNG and add it with Picture.`) : null;
 
 /**
  * The words outside the boxes the app wrote itself, for an RFP's copy. D-277: a branded proposal's
@@ -65,7 +68,7 @@ export async function rfpCopyOutcome(db: Db, rfp_id: string, buffer: Buffer, res
   const letter = onLetter ? `${count(onLetter, "comment")} on the cover and letter to read` : null;
   const comments = fromWordLine(result.comments);
   return {
-    message: [[rfpSummary(result), loose, letter, comments ? `${comments}; they are on the Document` : null].filter(Boolean).join(". ") + ".", leftBehind(result.pictures_left, "answer")].filter(Boolean).join(" "),
+    message: [[rfpSummary(result), loose, letter, comments ? `${comments}; they are on the Document` : null].filter(Boolean).join(". ") + ".", leftBehind(result.pictures_left, "answer"), cannotShow(result.pictures_unshown)].filter(Boolean).join(" "),
     href: result.changed || result.pictures || loose || letter ? `/rfps/${rfp_id}/export/changes/${result.document_import_id}` : comments ? `/rfps/${rfp_id}/drafting/document` : undefined,
   };
 }
@@ -93,8 +96,10 @@ export function excelCopyOutcome(rfp_id: string, r: ExcelBack): CopyOutcome {
   ]
     .filter(Boolean)
     .join(", ");
-  const message = [`${count(r.found, "answer")} found: ${counts}.`, other.length ? `${count(other.length, "other cell")} to read.` : null].filter(Boolean).join(" ");
-  return { message, href: r.changed || before.length || notBack.length || other.length ? `/rfps/${rfp_id}/export/changes/${r.document_import_id}` : undefined };
+  // D-593: marks changed in the file wait on the same page for a person to use them.
+  const marks = r.excel.marks?.length ?? 0;
+  const message = [r.excel.too_different ? TOO_DIFFERENT : null, `${count(r.found, "answer")} found: ${counts}.`, marks ? `${count(marks, "mark")} in the file ${marks === 1 ? "differs" : "differ"} from Signet's.` : null, other.length ? `${count(other.length, "other cell")} to read.` : null].filter(Boolean).join(" ");
+  return { message, href: r.changed || before.length || notBack.length || other.length || marks ? `/rfps/${rfp_id}/export/changes/${r.document_import_id}` : undefined };
 }
 
 /**

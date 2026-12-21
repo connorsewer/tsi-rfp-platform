@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { span } from "@/lib/rfp/lifecycle";
 import type { Db } from "@/lib/domain/db";
 import { ai_runs, rfp_opportunities, support_tier_assignments } from "@/lib/domain/schema";
@@ -8,22 +8,14 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { supportTierRecommenderTask, type SupportTierRecommenderInput } from "@/lib/ai-gateway/tasks/support-tier-recommender";
 import { SupportTierRecommendationSchema } from "@/lib/ai-gateway/task-schemas";
 import { decisionInputs, emit, latestPackage, loadRfp, requireState, transition } from "./context";
+import { reasonOrNone } from "@/lib/domain/reasons";
 
-/**
- * WO-decide item 5. The support tier is a separate question from the pursue
- * decision (vault support_tiers.yaml: "tier is separate from pursue decision").
- * AI-TASK-007 recommends; a person assigns. The recommendation alone writes no
- * `support_tier_assignments` row — the row is the human act.
- */
+/** WO-decide item 5. AI-TASK-007 recommends; a person assigns. Only the human act writes `support_tier_assignments`. */
 
 export type SupportTier = (typeof E.SUPPORT_TIER)[number];
 export type TierAssignmentRow = typeof support_tier_assignments.$inferSelect;
 
-/**
- * Service packages from vault 03_Workflow/support_tiers.yaml v1.0.0,
- * `approval_status: proposed`. Read as deliverables, not promises: the page
- * shows them under the same pending-approval mark the thresholds carry.
- */
+/** From vault support_tiers.yaml, not yet approved: the page shows them under the pending-approval mark. */
 const SERVICE_PACKAGE_VERSION = "proposed-1.1.0";
 export const TIER_DELIVERABLES: Record<SupportTier, string[]> = {
   white_glove: [
@@ -79,11 +71,7 @@ export interface RecommendTierResult {
   cost_usd: number;
 }
 
-/**
- * D-220. Where a person may record or change the tier: from the pursue decision until the package
- * goes out. A suggestion runs from the same states, and a re-run from later states changes no state.
- */
-// Kick-off pending is left out, as it always was: the plan moves through it in one approval (plan.ts, D-066).
+/** D-220. Kick-off pending is left out: the plan moves through it in one approval (D-066). */
 export const TIER_STATES = [...span("pursue_approved", "tier_assigned"), ...span("planning", "submission_ready")];
 const RECOMMENDABLE_STATES = TIER_STATES;
 
@@ -121,11 +109,7 @@ export async function recommendTier(db: Db, gateway: AiGateway, rfp_id: string, 
   return { status: "ok", recommendation: out.result, ai_run_id: run.ai_run_id, cost_usd: run.usage.cost_usd ?? 0 };
 }
 
-/**
- * The most recent AI-TASK-007 recommendation for the RFP, read back out of its
- * `ai_runs` row. No second table and no extra event type: the provenance row
- * the gateway already wrote is the record (AGENTS.md rule 4).
- */
+/** Read back from its `ai_runs` row: the provenance row is the record (AGENTS.md rule 4). */
 export function latestTierRecommendation(db: Db, rfp_id: string): { recommendation: NonNullable<TierRecommendation>; ai_run_id: string } | null {
   const runs = db
     .select()
@@ -134,7 +118,6 @@ export function latestTierRecommendation(db: Db, rfp_id: string): { recommendati
     .orderBy(desc(ai_runs.generated_at))
     .all();
   for (const run of runs) {
-    // ai_runs.output = { result: <task output wrapper>, injection_hints }; the recommendation is one level down.
     const output = run.output as { result?: { status?: string; result?: unknown } } | null;
     const parsed = parseRecommendation(output?.result?.result);
     if (parsed) return { recommendation: parsed, ai_run_id: run.ai_run_id };
@@ -145,9 +128,8 @@ export function latestTierRecommendation(db: Db, rfp_id: string): { recommendati
 export interface AssignTierInput {
   rfp_id: string;
   assigned_tier: SupportTier;
-  /** A person. Tier assignment and tier override are both on the always-human list. */
+  /** A person: assignment and override are always-human. */
   assigned_by: string;
-  /** Required when the assigned tier differs from the recommendation. */
   override_reason?: string | null;
   /** Defaults to the latest AI-TASK-007 recommendation, then the package's tier, then the tier assigned (D-220). */
   recommended_tier?: SupportTier;
@@ -173,16 +155,13 @@ export function assignTier(db: Db, input: AssignTierInput): AssignTierResult {
 
   const fromModel = latestTierRecommendation(db, input.rfp_id);
   const pkg = latestPackage(db, input.rfp_id);
-  // D-220. An RFP that came in from the CRM mid-plan may have no suggestion at all: the person's tier is then
-  // the only one on record, so it overrides nothing.
+  // D-220. An RFP from the CRM mid-plan may have no suggestion, so the person's tier overrides nothing.
   const suggested = input.recommended_tier ?? fromModel?.recommendation.recommended_tier ?? pkg?.recommended_support_tier;
   const recommended_tier = suggested ?? input.assigned_tier;
 
   const override_flag = input.assigned_tier !== recommended_tier;
-  const override_reason = input.override_reason?.trim() ?? "";
-  if (override_flag && !override_reason) {
-    throw new Error(`This is an override of the recommended ${recommended_tier.replace(/_/g, " ")} tier. Say why.`);
-  }
+  // D-545 (NB-4): an override with no reason records "No reason given."
+  const override_reason = reasonOrNone(input.override_reason);
 
   const correlation_id = input.correlation_id ?? `decide-${input.rfp_id}`;
   const row = db
@@ -235,10 +214,9 @@ export function assignTier(db: Db, input: AssignTierInput): AssignTierResult {
       actor_type: "user",
       reason: `${input.assigned_tier.replace(/_/g, " ")} tier assigned by ${assigned_by}.`,
       metadata: { support_tier_assignment_id: row.support_tier_assignment_id, override_flag },
-      patch: { support_tier: input.assigned_tier, next_action: "Confirm the plan" },
+      patch: { support_tier: input.assigned_tier },
     });
   } else {
-    // Re-assignment from `tier_assigned` or later: a new row, the same state, the tier updated.
     db.update(rfp_opportunities)
       .set({ support_tier: input.assigned_tier, updated_at: new Date().toISOString() })
       .where(eq(rfp_opportunities.rfp_id, input.rfp_id))
@@ -253,17 +231,34 @@ export function assignTier(db: Db, input: AssignTierInput): AssignTierResult {
   };
 }
 
-/** Assignments for the RFP, newest first. A re-assignment never rewrites the first one. */
+/** Every read of the table goes through here or `currentTierAssignment` (tier-reads.test.ts); withdrawn rows (D-558) are left out. */
 export function tierHistory(db: Db, rfp_id: string): TierAssignmentRow[] {
   return db
     .select()
     .from(support_tier_assignments)
-    .where(eq(support_tier_assignments.rfp_id, rfp_id))
-    .orderBy(desc(support_tier_assignments.assigned_at))
+    .where(and(eq(support_tier_assignments.rfp_id, rfp_id), isNull(support_tier_assignments.withdrawn_at)))
+    .orderBy(desc(support_tier_assignments.assigned_at), sql`rowid desc`)
     .all();
 }
 
-/** Thresholds as configuration, marked unapproved, exactly as the prompt must see them. */
+/** D-558 */
+export function currentTierAssignment(db: Db, rfp_id: string): TierAssignmentRow | null {
+  return (
+    db
+      .select()
+      .from(support_tier_assignments)
+      .where(and(eq(support_tier_assignments.rfp_id, rfp_id), isNull(support_tier_assignments.withdrawn_at)))
+      .orderBy(desc(support_tier_assignments.assigned_at), sql`rowid desc`)
+      .get() ?? null
+  );
+}
+
+/** D-558. The row stays as history. */
+export function withdrawTierAssignment(db: Db, support_tier_assignment_id: string): void {
+  db.update(support_tier_assignments).set({ withdrawn_at: new Date().toISOString() }).where(eq(support_tier_assignments.support_tier_assignment_id, support_tier_assignment_id)).run();
+}
+
+/** Marked unapproved, exactly as the prompt must see them. */
 function tierPolicySummary(): string {
   const t = policy.tiers;
   return [

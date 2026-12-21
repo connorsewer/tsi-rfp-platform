@@ -7,14 +7,17 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { document_chunks, jobs, package_items, portal_checklists, required_artifacts, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { makeXlsxFixture } from "@/lib/ingest/__fixtures__/make";
 import { REQUIREMENT_READ_TIER } from "@/lib/ai-gateway/tasks/requirement-classifier";
-import { decomposeRequirements, isNoise, listItemKeys, NOISE_MAX_WORDS, readSentence, sameKey, withoutLabel } from "./requirements";
+import { GenerateError } from "@/lib/ai-gateway/gateway";
+import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
+import { decomposeRequirements, isNoise, NOISE_MAX_WORDS, readSentence, sameKey, withoutLabel } from "./requirements";
 import { checkClasses, disagree, parts, rowStarts, shortId, type PassageRow } from "./passage-read";
 import { readNote } from "./run";
-import { changeRequirementKinds } from "./edit";
+import { changeRequirementKinds, editRequirement } from "./edit";
 import { requirementsView } from "./requirements-view";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
 import { recordEvent } from "@/lib/domain/events";
+import { holdingRows, RowsLeaseLost } from "@/lib/chain/rows-lease";
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "extract-req-"));
 afterAll(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
@@ -266,6 +269,186 @@ describe("decomposeRequirements", () => {
     expect(gateway.calls.filter((c) => c.task_id === "AI-TASK-036")).toHaveLength(1);
   });
 
+  it("reads a part the provider timed out on again in two halves, and leaves a half that fails again not read, never failing the read (D-633)", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", "SCOPE\n\n1. Describe your approach.\n2. Name your tooling.\n3. Describe your staffing.\n");
+    const stub = createExtractStubGateway();
+    const timedOut = new GenerateError("run-x", "error", "no answer within 180 seconds", "openai");
+    // The whole part times out, then the second half times out again; the first half answers.
+    const failing = new Set(["P1,P2,P3,P4", "P3,P4"]);
+    const gateway: typeof stub = {
+      ...stub,
+      generate: async (task, input, o) => {
+        const ids = (input as { passage_ids?: string[] }).passage_ids?.join(",");
+        if (task.id === "AI-TASK-036" && ids && failing.has(ids)) {
+          stub.calls.push({ task_id: task.id, input, prompt: task.buildPrompt(input) });
+          throw timedOut;
+        }
+        return stub.generate(task, input, o);
+      },
+    };
+
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
+
+    expect(stub.calls.filter((c) => c.task_id === "AI-TASK-036").map((c) => (c.input as { passage_ids: string[] }).passage_ids)).toEqual([
+      ["P1", "P2", "P3", "P4"],
+      ["P1", "P2"],
+      ["P3", "P4"],
+    ]);
+    expect(r).toMatchObject({ status: "ok", complete: false, files: [{ passages: 4, accounted: 2, unaccounted: 2 }] });
+    expect(rowsOf(db, rfp_id).map((x) => x.requirement_text)).toEqual(["SCOPE", "Describe your approach."]);
+    expect(readNote(r)).toBe("; 2 passages not read yet; read again to finish");
+  });
+
+  describe("several calls at once (D-635)", () => {
+    // Three files, each long enough for several parts, with a heading every 100 lines, so a part often starts under a
+    // heading only the part before it found.
+    const longFile = (name: string) =>
+      Array.from({ length: 260 }, (_, i) => (i % 100 === 0 ? `\n${name.toUpperCase()} SECTION ${i / 100 + 1}\n` : `${i}. ${name} question ${i}.`)).join("\n");
+    // The first read calls a SECTION line a heading, and names as each passage's parent the last heading it can see:
+    // one in force above the part, or one in it.
+    const byHeadings = (input: unknown) => {
+      const { passage_ids, passages } = input as { passage_ids: string[]; passages: { text: string } };
+      const heading = new Set<string>();
+      let last: string | null = null;
+      const parentOf = new Map<string, string | null>();
+      for (const line of passages.text.split("\n")) {
+        const above = /^\[(P\d+); heading level \d\]/.exec(line);
+        if (above) last = above[1];
+        const m = /^\[(P\d+); /.exec(line);
+        if (!m) continue;
+        if (/ SECTION \d+$/.test(line)) {
+          heading.add(m[1]);
+          last = m[1];
+        } else parentOf.set(m[1], last);
+      }
+      return classified(passage_ids.map((id) => (heading.has(id) ? passageClass(id, { kind: "heading", heading_level: 1 }) : passageClass(id, { parent: parentOf.get(id) ?? null }))));
+    };
+
+    async function readThree(partsAtOnce: number) {
+      const { db, rfp_id } = setup();
+      const names = ["Alpha", "Bravo", "Charlie"];
+      const files = names.map((n) => addTextFile(db, rfp_id, `${n}.txt`, longFile(n)));
+      const stub = createExtractStubGateway({ outputs: { "AI-TASK-036": byHeadings } });
+      let running = 0;
+      let most = 0;
+      const gateway: typeof stub = {
+        ...stub,
+        generate: async (task, input, o) => {
+          most = Math.max(most, ++running);
+          // A call waits a few turns of the event loop for the others the lanes let start, so the read fills them.
+          for (let turn = 0; turn < 20 && running < partsAtOnce; turn++) await new Promise((r) => setImmediate(r));
+          most = Math.max(most, running);
+          // The first file answers slowest, so the other files' reads finish first.
+          const first = (input as { passages: { source_object_id: string } }).passages.source_object_id === files[0];
+          await new Promise((r) => setTimeout(r, first ? 12 : task.id === "AI-TASK-036" ? 4 : 1));
+          running--;
+          return stub.generate(task, input, o);
+        },
+      };
+      const r = await decomposeRequirements(db, gateway, rfp_id, "c1", { partsAtOnce });
+      const rows = rowsOf(db, rfp_id);
+      const textOf = new Map(rows.map((x) => [x.requirement_id, x.requirement_text]));
+      return {
+        r,
+        most,
+        calls: stub.calls,
+        files,
+        rows: rows.map((x) => [x.ordinal, x.kind, x.requirement_text, x.parent_requirement_id ? textOf.get(x.parent_requirement_id) : null, x.source_label, x.second_read_kind]),
+      };
+    }
+
+    it("writes exactly the rows a one-at-a-time read writes, in the same order, with no more calls running than allowed", async () => {
+      const one = await readThree(1);
+      const four = await readThree(4);
+
+      expect(one.most).toBe(1);
+      expect(four.most).toBe(4);
+      expect(four.rows).toEqual(one.rows);
+      expect(four.r).toMatchObject({ status: "ok", complete: true, requirements_written: one.r.requirements_written, windows: one.r.windows });
+      expect(four.r.files.map((f) => f.name)).toEqual(["Alpha.txt", "Bravo.txt", "Charlie.txt"]);
+      // A question under a heading the part before found still names it as its parent.
+      expect(four.rows.find((x) => x[2] === "Alpha question 250.")?.[3]).toBe("ALPHA SECTION 3");
+      expect(four.rows.find((x) => x[2] === "Alpha question 130.")?.[3]).toBe("ALPHA SECTION 2");
+      // Each file's first read still asks its parts in order, each shown the headings the parts before it found.
+      for (const f of four.files) {
+        const firsts = four.calls.filter((c) => c.task_id === "AI-TASK-036" && (c.input as { passages: { source_object_id: string } }).passages.source_object_id === f);
+        const starts = firsts.map((c) => Number((c.input as { passage_ids: string[] }).passage_ids[0].slice(1)));
+        expect(starts.length).toBeGreaterThan(1);
+        expect(starts).toEqual([...starts].sort((a, b) => a - b));
+        expect(firsts.slice(1).every((c) => c.prompt.user.includes("Headings already in force"))).toBe(true);
+      }
+    });
+
+    it("stops every call when a write fails, here a read of the rows that lost its lease, and leaves none running", async () => {
+      const { db, rfp_id } = setup();
+      const files = ["Alpha", "Bravo", "Charlie"].map((n) => addTextFile(db, rfp_id, `${n}.txt`, longFile(n)));
+      const at = new Date().toISOString();
+      const job = db.insert(jobs).values({ kind: "extraction", rfp_id, correlation_id: "c1", status: "running", started_at: at, heartbeat_at: at, claimed_at: at }).returning().get();
+      const stub = createExtractStubGateway();
+      let running = 0;
+      let asked = 0;
+      const gateway: typeof stub = {
+        ...stub,
+        generate: async (task, input, o) => {
+          asked++;
+          running++;
+          const first = (input as { passages: { source_object_id: string } }).passages.source_object_id === files[0];
+          await new Promise((r) => setTimeout(r, first ? 1 : 8));
+          running--;
+          const out = await stub.generate(task, input, o);
+          // The queue gave the rows to another read once the first file's reads were nearly done.
+          if (first && task.id === "AI-TASK-037") db.update(jobs).set({ status: "queued" }).where(eq(jobs.job_id, job.job_id)).run();
+          return out;
+        },
+      };
+      await expect(holdingRows({ job_id: job.job_id, claimed_at: at }, () => decomposeRequirements(db, gateway, rfp_id, "c1"))).rejects.toBeInstanceOf(RowsLeaseLost);
+      expect(running).toBe(0);
+      const after = asked;
+      await new Promise((r) => setTimeout(r, 40));
+      expect(asked).toBe(after);
+      expect(rowsOf(db, rfp_id)).toEqual([]);
+    });
+
+    it("stops asking once the spend limit refuses a call, and leaves no call running when the read fails", async () => {
+      const { db, rfp_id } = setup();
+      const files = ["Alpha", "Bravo", "Charlie"].map((n) => addTextFile(db, rfp_id, `${n}.txt`, longFile(n)));
+      const stub = createExtractStubGateway();
+      let running = 0;
+      let asked = 0;
+      const gateway: typeof stub = {
+        ...stub,
+        generate: async (task, input, o) => {
+          asked++;
+          running++;
+          await new Promise((r) => setTimeout(r, 5));
+          running--;
+          if ((input as { passages: { source_object_id: string } }).passages.source_object_id === files[1]) throw new SpendCeilingError("openai", 10, 10);
+          return stub.generate(task, input, o);
+        },
+      };
+      await expect(decomposeRequirements(db, gateway, rfp_id, "c1")).rejects.toBeInstanceOf(SpendCeilingError);
+      expect(running).toBe(0);
+      const after = asked;
+      await new Promise((r) => setTimeout(r, 30));
+      expect(asked).toBe(after);
+      expect(asked).toBeLessThan(10);
+    });
+  });
+
+  it("still stops the read when the spend limit refuses a part", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    const stub = createExtractStubGateway();
+    const gateway: typeof stub = {
+      ...stub,
+      generate: async () => {
+        throw new SpendCeilingError("openai", 10, 10);
+      },
+    };
+    await expect(decomposeRequirements(db, gateway, rfp_id, "c1")).rejects.toBeInstanceOf(SpendCeilingError);
+  });
+
   it("writes the rows the second read could not reach, but counts them read once and the file not done", async () => {
     const { db, rfp_id } = setup();
     addTextFile(db, rfp_id, "RFP.txt", SCOPE);
@@ -470,6 +653,43 @@ describe("decomposeRequirements", () => {
     expect(after[1].answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2", checksum: "c".repeat(64) });
   });
 
+  it("gives a kept row with no cell the one a read of the file again finds (D-561)", async () => {
+    const { db, rfp_id } = setup();
+    const fixture = path.join(tmpDir, "questionnaire-gain.xlsx");
+    await makeXlsxFixture(fixture);
+    db.insert(package_items)
+      .values({ rfp_id, source_type: "portal_download", original_filename: "questionnaire-gain.xlsx", normalized_display_name: "questionnaire-gain.xlsx", captured_by: "tester", storage_reference: fixture, mime_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", document_type: "questionnaire", checksum: "d".repeat(64) })
+      .run();
+    const outputs = { "AI-TASK-036": classified([passageClass("P1", { kind: "boilerplate" }), passageClass("P2", { kind: "instruction" }), passageClass("P3"), passageClass("P4")]) };
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c1");
+    const row = rowsOf(db, rfp_id)[1];
+    // As an older reader left it: the row is listed and may hold a drafted answer, but has no cell in the buyer's file.
+    db.update(requirements).set({ answer_slot: null }).where(eq(requirements.requirement_id, row.requirement_id)).run();
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c2");
+    expect(rowsOf(db, rfp_id).find((x) => x.requirement_id === row.requirement_id)!.answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2", checksum: "d".repeat(64) });
+  });
+
+  it("never gives back a cell a person took off, nor moves one a person chose, on a read of the file again (D-561)", async () => {
+    const { db, rfp_id } = setup();
+    const fixture = path.join(tmpDir, "questionnaire-off.xlsx");
+    await makeXlsxFixture(fixture);
+    db.insert(package_items)
+      .values({ rfp_id, source_type: "portal_download", original_filename: "questionnaire-off.xlsx", normalized_display_name: "questionnaire-off.xlsx", captured_by: "tester", storage_reference: fixture, mime_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", document_type: "questionnaire", checksum: "e".repeat(64) })
+      .run();
+    const outputs = { "AI-TASK-036": classified([passageClass("P1", { kind: "boilerplate" }), passageClass("P2", { kind: "instruction" }), passageClass("P3"), passageClass("P4")]) };
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c1");
+    const row = rowsOf(db, rfp_id)[1];
+    const off = editRequirement(db, { rfp_id, requirement_id: row.requirement_id, actor_id: "joana", text: row.requirement_text, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind, answer_sheet: "", answer_cell: "" });
+    expect(off.ok).toBe(true);
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c2");
+    expect(rowsOf(db, rfp_id).find((x) => x.requirement_id === row.requirement_id)!.answer_slot).toBeNull();
+    // A cell a person chose stays too, though the read finds another.
+    const other = rowsOf(db, rfp_id)[2];
+    expect(editRequirement(db, { rfp_id, requirement_id: other.requirement_id, actor_id: "joana", text: other.requirement_text, label: other.source_label, mandatory_level: other.mandatory_level, kind: other.kind, answer_sheet: "Questionnaire", answer_cell: "D9" }).ok).toBe(true);
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c3");
+    expect(rowsOf(db, rfp_id).find((x) => x.requirement_id === other.requirement_id)!.answer_slot).toEqual({ sheet: "Questionnaire", cell: "D9" });
+  });
+
   it("cuts a file no layout reader takes from its stored page text, and says so", async () => {
     const { db, rfp_id } = setup();
     const id = addItem(db, rfp_id, { name: "Old.pdf", document_type: "solicitation", chunks: [{ locator_value: "page 4", text: "3.2 Service requirements." }] });
@@ -575,16 +795,6 @@ describe("sameKey and withoutLabel", () => {
     expect(withoutLabel("1.1.2 Describe QA.", "1.1")).toBe("1.1.2 Describe QA.");
     expect(withoutLabel("Describe QA.", "1.1")).toBe("Describe QA.");
     expect(withoutLabel(null, "1.1")).toBe(null);
-  });
-});
-
-describe("listItemKeys", () => {
-  it("collects the list items the Word reader writes, so a short one is not dropped as noise", () => {
-    const keys = listItemKeys("[paragraph 40] - Proposed platform\n  - Migration approach\n12. Proposals should specify any expiration, if applicable.\nA plain line");
-    expect(isNoise("Migration approach")).toBe(true);
-    expect(keys.has(sameKey("Migration approach"))).toBe(true);
-    expect(keys.has(sameKey("Proposals should specify any expiration, if applicable."))).toBe(true);
-    expect(keys.has(sameKey("A plain line"))).toBe(false);
   });
 });
 

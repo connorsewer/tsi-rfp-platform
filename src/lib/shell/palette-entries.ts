@@ -1,6 +1,7 @@
-import { locate, RFP_VIEWS, STAGES } from "@/lib/rfp/stages";
+import { locate, RFP_VIEWS, shownStages } from "@/lib/rfp/stages";
+import { RFP_INSTEAD, teamPageInstead } from "@/lib/shell/team-features";
 import { LIBRARY_PAGES, NAV_PLACES, SEGMENT_LABELS } from "@/lib/shell/nav";
-import { HELP_TOPICS, asksHow, helpWords, matchHelp, type HelpTopic } from "@/lib/tour/help";
+import { asksHow, helpTopics, helpWords, matchHelp, type HelpTopic } from "@/lib/tour/help";
 import { TOUR_CHAPTERS, TOUR_START } from "@/lib/tour/steps";
 import { withGuide } from "@/lib/tour/guide";
 
@@ -15,8 +16,8 @@ export interface PaletteEntry {
 }
 
 
-/** Rail pages, plus the current RFP's stages when the path is inside one. */
-export function goToEntries(pathname: string): PaletteEntry[] {
+/** Rail pages, plus the current RFP's stages when the path is inside one. D-619: with the team features off, none of theirs. */
+export function goToEntries(pathname: string, team = true): PaletteEntry[] {
   const pages = [...NAV_PLACES, ...LIBRARY_PAGES].map((i): PaletteEntry => ({ id: `go:${i.href}`, label: i.label, href: i.href }));
   // The Settings views besides Team (settings-nav.tsx SETTINGS_VIEWS), so "crm" and "agents" find a page.
   const settings = [
@@ -28,9 +29,9 @@ export function goToEntries(pathname: string): PaletteEntry[] {
   const rfpId = /^\/rfps\/([^/]+)/.exec(pathname)?.[1];
   const stages = rfpId
     ? [
-        ...STAGES.map((s) => ({ id: `go:stage:${s.key}`, label: s.label, detail: "This RFP", href: `/rfps/${rfpId}/${s.sub[0].path}` })),
-        { id: "go:stage:rfp", label: "The RFP", detail: "This RFP · files, fields, requirements", href: `/rfps/${rfpId}/decision?rfp=1` },
-        ...RFP_VIEWS.map((v) => ({ id: `go:rfp:${v.path}`, label: v.label, detail: `This RFP · ${locate(v.path.split("/")).stage?.label}`, href: `/rfps/${rfpId}/${v.path}` })),
+        ...shownStages(team).map((s) => ({ id: `go:stage:${s.key}`, label: s.label, detail: "This RFP", href: `/rfps/${rfpId}/${s.sub[0].path}` })),
+        { id: "go:stage:rfp", label: "The RFP", detail: "This RFP · files, fields, requirements", href: `/rfps/${rfpId}/${team ? "decision" : RFP_INSTEAD}?rfp=1` },
+        ...RFP_VIEWS.map((v) => ({ id: `go:rfp:${v.path}`, label: v.label, detail: `This RFP · ${locate(v.path.split("/"), "", team).stage?.label}`, href: `/rfps/${rfpId}/${v.path}` })),
         // Views besides the stages. Their ids say "view", never "stage": the Review stage is go:stage:review,
         // and Expert questions sharing that id was a duplicate React key in the palette.
         { id: "go:view:overview", label: SEGMENT_LABELS.overview, detail: "This RFP · the brief, the analysis, how far along", href: `/rfps/${rfpId}/overview` },
@@ -48,7 +49,7 @@ export function goToEntries(pathname: string): PaletteEntry[] {
     ...TOUR_CHAPTERS.map((c) => ({ id: `go:tour:${c.key}`, label: `Tour: ${c.title}`, detail: `${c.minutes} min · ${c.blurb}`, href: `${TOUR_START}&chapter=${c.key}` })),
     { id: "go:practice:new", label: "Start the practice over", detail: "A fresh practice RFP only you see", href: "/today?practice=new" },
   ];
-  return [...stages, ...pages, ...settings, ...tour];
+  return [...stages, ...pages, ...settings, ...tour].filter((e) => !teamPageInstead(e.href.split(/[?#]/)[0], team));
 }
 
 /** Case-insensitive match on every word of the query, for the client-side groups. */
@@ -78,10 +79,11 @@ const STARTER_TOPICS = ["today", "how-it-works", "add-rfp", "draft", "approve"];
  * Ask when it is on: offered on a question of three words or more, until it answers.
  * "How do I" alone, before a word that names anything, lists the first topics.
  */
-export function helpOffer(query: string, ask: boolean, answered: boolean): { topics: HelpTopic[]; askApp: boolean } {
+export function helpOffer(query: string, ask: boolean, answered: boolean, team = true): { topics: HelpTopic[]; askApp: boolean } {
   const q = query.trim();
+  const shown = helpTopics(team);
   return {
-    topics: !q ? [] : asksHow(q) && helpWords(q).length === 0 ? HELP_TOPICS.filter((t) => STARTER_TOPICS.includes(t.id)) : matchHelp(q),
+    topics: !q ? [] : asksHow(q) && helpWords(q).length === 0 ? shown.filter((t) => STARTER_TOPICS.includes(t.id)) : matchHelp(q, 3, asksHow(q), shown),
     askApp: !ask && !answered && asksHow(query) && query.trim().split(/\s+/).length >= 3,
   };
 }

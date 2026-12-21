@@ -9,8 +9,8 @@ import { sha256Hex } from "@/lib/text/hash";
 import { plainText } from "@/lib/text/rich";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { clientKey } from "@/lib/write/last-time";
+import { sentSources } from "./sent-answers";
 import { recordEvent } from "@/lib/domain/events";
-import { isApprovedStatus } from "@/lib/review/approved";
 import { DAY_MS } from "@/lib/time/day";
 
 /**
@@ -44,6 +44,28 @@ export function lastAppEdits(db: Db, ids?: readonly string[]): Map<string, strin
     .groupBy(content_item_versions.content_item_id)
     .all();
   return new Map(rows.map((r) => [r.id, r.at]));
+}
+
+/**
+ * Zoom-out step 5 (Code MUST 1). The latest in-app edit per entry, leaving out the versions the carry (D-226) wrote from
+ * one RFP's answers: a bid's own receipt versions are the final's predecessor, never newer than the final. Without this,
+ * a Word change to an answer the carry already took reads as "older" than the entry and is never offered.
+ */
+export function lastAppEditsExcept(db: Db, ids?: readonly string[]): (content_item_id: string, rfp_id: string | null) => string | null {
+  const rows = db
+    .select({ id: content_item_versions.content_item_id, at: content_item_versions.created_at, rfp_id: response_items.rfp_id })
+    .from(content_item_versions)
+    .leftJoin(response_items, eq(response_items.response_item_id, content_item_versions.related_object_id))
+    .where(and(ne(content_item_versions.via, "import"), ids ? inArray(content_item_versions.content_item_id, [...ids]) : undefined))
+    .all();
+  const by = new Map<string, Array<{ at: string; rfp_id: string | null }>>();
+  for (const r of rows) by.set(r.id, [...(by.get(r.id) ?? []), { at: r.at, rfp_id: r.rfp_id }]);
+  return (content_item_id, rfp_id) =>
+    (by.get(content_item_id) ?? [])
+      .filter((e) => !rfp_id || e.rfp_id !== rfp_id)
+      .map((e) => e.at)
+      .sort()
+      .at(-1) ?? null;
 }
 
 export interface ShippedEvidence {
@@ -83,16 +105,24 @@ export function bidsByEntry(db: Db): Map<string, Map<string, { at: string; won: 
   }
 
   const sent = states(WENT_OUT_STATES);
-  const inApp = db
-    .select({ rfp: rfp_opportunities.rfp_id, due: rfp_opportunities.submission_deadline, created: rfp_opportunities.created_at, sources: response_items.source_content_item_ids, status: response_items.status })
-    .from(response_items)
-    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
+  const bids = db
+    .select({ rfp: rfp_opportunities.rfp_id, due: rfp_opportunities.submission_deadline, created: rfp_opportunities.created_at })
+    .from(rfp_opportunities)
     .where(and(inArray(rfp_opportunities.lifecycle_state, sent), notPractice(rfp_opportunities.rfp_id)))
     .all();
-  for (const r of inApp) {
-    if (!isApprovedStatus(r.status)) continue;
-    for (const item of r.sources ?? []) add(item, r.rfp, (r.due ?? r.created).slice(0, 10), won.has(r.rfp));
-  }
+  // D-630: the entries the sent versions cited, not the newest approved ones.
+  const cited = sentSources(db, bids.map((b) => b.rfp));
+  for (const b of bids) for (const item of cited.get(b.rfp) ?? []) add(item, b.rfp, (b.due ?? b.created).slice(0, 10), won.has(b.rfp));
+
+  // An entry made from an RFP's approved answer (carry.ts, or the Inbox) went out in that bid, though no answer cites it.
+  for (const r of db
+    .select({ item: content_items.content_item_id, rfp: rfp_opportunities.rfp_id, due: rfp_opportunities.submission_deadline, created: rfp_opportunities.created_at })
+    .from(content_items)
+    .innerJoin(response_items, eq(response_items.response_item_id, content_items.origin_ref))
+    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
+    .where(and(eq(content_items.origin, "rfp_answer"), inArray(rfp_opportunities.lifecycle_state, sent), notPractice(rfp_opportunities.rfp_id)))
+    .all())
+    add(r.item, r.rfp, (r.due ?? r.created).slice(0, 10), won.has(r.rfp));
 
   return per;
 }
@@ -109,21 +139,33 @@ export function shippedEvidence(db: Db): Map<string, ShippedEvidence> {
 /** Word five-grams: long enough that two answers sharing many of them share wording, not just topic. */
 const K = 5;
 const words = (text: string) => plainText(text).toLowerCase().match(/[a-z0-9]+/g) ?? [];
-function grams(text: string): Set<string> {
+export function grams(text: string): Set<string> {
   const w = words(text);
   const out = new Set<string>();
   for (let i = 0; i + K <= w.length; i++) out.add(w.slice(i, i + K).join(" "));
   return out;
 }
 
-/** Share of the piece's wording found in the entry, at which the piece just repeats the entry. */
 export const SAME_SHARE = 0.8;
+
+const NUMBER_WORDS = new Set("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion".split(" "));
+const figures = (text: string) => new Set(words(text).filter((w) => /^\d/.test(w) || NUMBER_WORDS.has(w)));
+
+/** `of` repeats `within`: SAME_SHARE of its wording is there, and no figure `within` lacks, as written ("seven" is not "7"; that only offers an update to dismiss). */
+export function repeatsWording(of: string, within: string): boolean {
+  if (wordingShare(of, within) < SAME_SHARE) return false;
+  const has = figures(within);
+  return [...figures(of)].every((f) => has.has(f));
+}
 
 /** D-378. Share of `of`'s five-grams that `within` also has: 1 when every run of five words in `of` went out in `within`. */
 export function wordingShare(of: string, within: string): number {
-  const a = grams(of);
+  return gramShare(grams(of), grams(within));
+}
+
+/** `wordingShare` on five-grams already taken, for comparing many texts with many. */
+export function gramShare(a: Set<string>, b: Set<string>): number {
   if (!a.size) return 0;
-  const b = grams(within);
   let n = 0;
   for (const g of a) if (b.has(g)) n++;
   return n / a.size;
@@ -149,22 +191,78 @@ export class WordingIndex {
       }
     }
   }
-  /** The entry sharing the most of this text's wording, or null. */
-  best(text: string): EntryMatch | null {
+  /** The entry sharing the most of this text's wording, among those `accept` takes when given, or null. */
+  best(text: string, accept?: (content_item_id: string) => boolean): EntryMatch | null {
     const g = grams(text);
     if (!g.size) return null;
     const counts = new Map<string, number>();
     for (const x of g) for (const id of this.byGram.get(x) ?? []) counts.set(id, (counts.get(id) ?? 0) + 1);
     let top: EntryMatch | null = null;
-    for (const [id, n] of counts) if (!top || n > top.share * g.size) top = { content_item_id: id, share: n / g.size };
+    for (const [id, n] of counts) if ((!accept || accept(id)) && (!top || n > top.share * g.size)) top = { content_item_id: id, share: n / g.size };
     return top;
   }
 }
 
-/** How a piece stands against the Library: the entry's words, a rewording sent after or before them, or new. */
-export function matchKind(share: number, shippedOn: string, entryAsOf: string): "same" | "newer" | "older" | "new" {
-  if (share >= SAME_SHARE) return "same";
-  if (share >= REWORD_SHARE) return shippedOn > entryAsOf ? "newer" : "older";
+/** Words too common in RFP questions to say what one asks. */
+const QUESTION_STOP = new Set(
+  "a an the and or of to in on for with by at as is are be been being this that these those it its your you our we us they their them what which who whom how when where why do does did has have had will would shall should can could may might must please describe explain provide detail details include including any all each other such than then there here about into from over under also not no yes if".split(" "),
+);
+/** Words every RFP uses for the parties, which say nothing about what a question asks. */
+const QUESTION_PARTY = new Set("tsi company bidder proposer supplier purchaser applicant respondent offeror vendor client county agency organization organisation".split(" "));
+/** A question's content words, lightly stemmed so "controls" and "control" meet. */
+export function questionWords(text: string): Set<string> {
+  const out = new Set<string>();
+  for (const w of plainText(text).toLowerCase().match(/[a-z0-9]+/g) ?? []) {
+    if (w.length < 3 || QUESTION_STOP.has(w)) continue;
+    const s = w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w;
+    if (!QUESTION_PARTY.has(s)) out.add(s);
+  }
+  return out;
+}
+/**
+ * Two forms of one word: "operating" and "operation", "licensed" and "licences", "train" and "training",
+ * "contractor" and "subcontractor". Words that share their first six letters, a word of five or more that starts
+ * the other, or one long word inside the other. Six letters, not five, keeps topics apart that RFPs ask about
+ * separately: compliance and complaint, collection and college, procedure and process.
+ */
+export function sameWord(a: string, b: string): boolean {
+  [a, b] = [a.replace(/^licenc/, "licens"), b.replace(/^licenc/, "licens")];
+  if (a === b) return true;
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  if (short.length >= 6 && short.slice(0, 6) === long.slice(0, 6)) return true;
+  if (short.length >= 5 && long.startsWith(short)) return true;
+  return short.length >= 6 && long.includes(short);
+}
+/** Share of the shorter question's content words the other one has, in any form: 1 when one asks about everything the other names. */
+export function questionShare(a: string, b: string): number {
+  const [x, y] = [questionWords(a), questionWords(b)];
+  if (!x.size || !y.size) return 0;
+  const [small, big] = x.size <= y.size ? [x, y] : [y, x];
+  let n = 0;
+  for (const w of small) for (const v of big) if (sameWord(w, v)) { n++; break; }
+  return n / small.size;
+}
+/**
+ * D-597. At or above this, a piece's question (or, for a section, its heading) asks about what the entry's title names,
+ * so a rewording of the entry's words may be its next version. Loose on purpose: this only keeps answers to other
+ * questions from counting as the entry's; whether the two answers are interchangeable is the Inbox read's to say.
+ * Chosen on the hand-labelled pairs from the first live dry run (`question-match.cases.ts`): at 0.15 it keeps 20 of
+ * 21 true pairs and 3 of 32 false ones; at 0.34 it kept 8 of 21. The re-match dry run reports what nearby values do.
+ */
+export const QUESTION_MATCH = 0.15;
+/** The question a piece answers: its question, else its section's heading. */
+export const pieceQuestion = (p: { question: string; section: string }) => p.question.trim() || p.section.trim();
+/** Whether a piece and an entry answer the same question. */
+export const sameQuestion = (entryTitle: string, question: string) => questionShare(entryTitle, question) >= QUESTION_MATCH;
+
+/**
+ * How a piece stands against the Library: the entry's words, a rewording sent after or before them, or new.
+ * D-597: a rewording counts only when the piece answers the entry's question; shared boilerplate under another
+ * question is a new answer, so it is never offered as the entry's next version nor counted as sent with it.
+ */
+export function matchKind(share: number, shippedOn: string, entryAsOf: string, sameQ: boolean, newFigure = false): "same" | "newer" | "older" | "new" {
+  if (share >= SAME_SHARE && !newFigure) return "same";
+  if (share >= SAME_SHARE || (share >= REWORD_SHARE && sameQ)) return shippedOn > entryAsOf ? "newer" : "older";
   return "new";
 }
 
@@ -201,6 +299,8 @@ export function matchBid(db: Db, buyer: string, shippedOn: string): string | nul
 
 export interface ShippedPiece {
   bid_key: string;
+  /** The RFP this bid is, when the person added its final from the RFP: then matchBid does not guess. */
+  rfp_id?: string | null;
   buyer: string;
   entity: Entity | null;
   line_of_business: LineOfBusiness | null;
@@ -238,8 +338,12 @@ export function importShipped(
     .from(content_items)
     .all()
     .filter((e) => e.type !== "source_document" && e.type !== "attachment" && !isRetired(e.trust));
-  const edits = lastAppEdits(db);
-  const asOf = new Map(entries.map((e) => [e.content_item_id, trueAsOf(e, edits.get(e.content_item_id) ?? null)]));
+  const edits = lastAppEditsExcept(db);
+  const byId = new Map(entries.map((e) => [e.content_item_id, e]));
+  // The entry's as-of for a piece of this bid: versions the carry wrote from the same bid do not count (lastAppEditsExcept).
+  const asOf = (id: string, rfp_id: string | null) => trueAsOf(byId.get(id)!, edits(id, rfp_id));
+  const titles = new Map(entries.map((e) => [e.content_item_id, e.title]));
+  const bodies = new Map(entries.map((e) => [e.content_item_id, e.body]));
   const index = new WordingIndex(entries.map((e) => ({ content_item_id: e.content_item_id, text: e.body })));
 
   const bidRfp = new Map<string, string | null>();
@@ -248,9 +352,15 @@ export function importShipped(
 
   db.transaction((tx) => {
     for (const p of pieces) {
-      if (!bidRfp.has(p.bid_key)) bidRfp.set(p.bid_key, matchBid(db, p.buyer, p.shipped_on));
-      const best = index.best(p.answer);
-      const kind = best ? matchKind(best.share, p.shipped_on, asOf.get(best.content_item_id) ?? "") : "new";
+      // Zoom-out step 5: a final added from its RFP names the bid; otherwise the buyer and the date find it.
+      if (!bidRfp.has(p.bid_key)) bidRfp.set(p.bid_key, p.rfp_id ?? matchBid(db, p.buyer, p.shipped_on));
+      // A verbatim copy is its entry's whatever the question; otherwise the closest wording among entries that answer the same question.
+      const q = pieceQuestion(p);
+      const asks = (id: string) => sameQuestion(titles.get(id) ?? "", q);
+      const top = index.best(p.answer);
+      const best = top && top.share < SAME_SHARE && !asks(top.content_item_id) ? (index.best(p.answer, asks) ?? top) : top;
+      const newFigure = !!best && best.share >= SAME_SHARE && !repeatsWording(p.answer, bodies.get(best.content_item_id) ?? "");
+      const kind = best ? matchKind(best.share, p.shipped_on, asOf(best.content_item_id, bidRfp.get(p.bid_key) ?? null), asks(best.content_item_id), newFigure) : "new";
       if (kind === "newer" && best) newer.add(best.content_item_id);
       report.by_match[kind]++;
       const piece_hash = sha256Hex(`${p.question}\n${p.answer}`);

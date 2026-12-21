@@ -6,7 +6,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import { fileBytes, ownFile } from "@/lib/attached/files";
 import type { Db } from "@/lib/domain/db";
-import { currentResponse } from "@/lib/domain/latest-version";
+import { currentResponse, nextVersionNumber } from "@/lib/domain/latest-version";
 import { content_items, exhibit_ties, exhibit_versions, requirements } from "@/lib/domain/schema";
 import { formatBytes } from "@/lib/ingest/upload-limits";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
@@ -30,7 +30,6 @@ const rfp_id = z.string().min(1).describe("The RFP's id.");
 const exhibit_id = z.string().min(1).describe("The exhibit's id, from the RFP's Exhibits view (/rfps/[rfp_id]/exhibits).");
 const requirement_id = z.string().min(1).describe("The requirement's id, from the RFP's Requirements or Answers page.");
 const ask_file_id = z.string().min(1).max(100).describe("A file the person attached, by its file_id from their message.");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 const pages = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}/exhibits`, `/rfps/${i.rfp_id}/drafting`];
 
 /** An exhibit still on the RFP, with its name and the version it is at, for a card; or why there is none. */
@@ -53,7 +52,10 @@ const tiesOf = (db: Db, id: string) =>
       .sort(),
   );
 
-function tiePreview(db: Db, i: { rfp_id: string; exhibit_id: string; requirement_id: string }, untie: boolean): Preview {
+/** Which of an exhibit's two acts on a requirement the card is for. */
+type TieAct = "tie" | "untie";
+
+function tiePreview(db: Db, i: { rfp_id: string; exhibit_id: string; requirement_id: string }, act: TieAct): Preview {
   const x = onIt(db, i.rfp_id, i.exhibit_id);
   if (!x) return GONE();
   const req = requirementOf(db, i.rfp_id, i.requirement_id);
@@ -63,10 +65,10 @@ function tiePreview(db: Db, i: { rfp_id: string; exhibit_id: string; requirement
     .from(exhibit_ties)
     .where(and(eq(exhibit_ties.exhibit_id, i.exhibit_id), eq(exhibit_ties.requirement_id, i.requirement_id), isNull(exhibit_ties.untied_at)))
     .get();
-  if (untie && !tied) return nope(`Nothing changed: ${quoted(x.name)} is not tied to ${req.label}.`);
-  if (!untie && tied) return nope(`Nothing changed: ${quoted(x.name)} is already tied to ${req.label}.`);
+  if (act === "untie" && !tied) return nope(`Nothing changed: ${quoted(x.name)} is not tied to ${req.label}.`);
+  if (act === "tie" && tied) return nope(`Nothing changed: ${quoted(x.name)} is already tied to ${req.label}.`);
   return {
-    says: untie ? `Untie ${quoted(x.name)} from ${req.label}` : `Tie ${quoted(x.name)} to ${req.label}`,
+    says: act === "untie" ? `Untie ${quoted(x.name)} from ${req.label}` : `Tie ${quoted(x.name)} to ${req.label}`,
     shows: { exhibit: x.name, requirement: req.label },
     versions: { ...x.versions, [`exhibit_ties:${i.exhibit_id}`]: tiesOf(db, i.exhibit_id) },
   };
@@ -135,13 +137,13 @@ function figurePreview(db: Db, i: { rfp_id: string; requirement_id: string; exhi
     const words = wordParagraphs(a.response_text).length;
     const after = typeof where === "number" ? Math.max(0, Math.min(where, words)) : words;
     const spot = after === 0 ? "before its first paragraph" : after >= words ? "at its end" : `after paragraph ${after} of ${words}`;
-    return { says: `Put ${quoted(name)} in ${where_}, ${spot}, as version ${a.version + 1}`, shows: { graphic: name, answer: req.label, after }, versions };
+    return { says: `Put ${quoted(name)} in ${where_}, ${spot}, as version ${nextVersionNumber(db, a, a.version)}`, shows: { graphic: name, answer: req.label, after }, versions };
   }
   if (!inIt) return nope(`Nothing changed: ${quoted(name)} is not in ${where_}.`);
-  if (act === "remove") return { says: `Take ${quoted(name)} out of ${where_}, as version ${a.version + 1}; it stays on the RFP`, shows: { graphic: name, answer: req.label }, versions };
+  if (act === "remove") return { says: `Take ${quoted(name)} out of ${where_}, as version ${nextVersionNumber(db, a, a.version)}; it stays on the RFP`, shows: { graphic: name, answer: req.label }, versions };
   const way = where === "down" ? "down" : "up";
   if (!canMove(a.response_text, i.exhibit_id, way)) return nope(`Nothing changed: ${quoted(name)} is already at the ${way === "up" ? "top" : "end"} of ${where_}.`);
-  return { says: `Move ${quoted(name)} ${way} one paragraph in ${where_}, as version ${a.version + 1}`, shows: { graphic: name, answer: req.label, way }, versions };
+  return { says: `Move ${quoted(name)} ${way} one paragraph in ${where_}, as version ${nextVersionNumber(db, a, a.version)}`, shows: { graphic: name, answer: req.label, way }, versions };
 }
 
 export const EXHIBIT_ACTIONS = {
@@ -158,7 +160,6 @@ export const EXHIBIT_ACTIONS = {
       requirement_id: requirement_id.nullish().describe("A requirement to tie them to, by its id, or null to leave them untied."),
     }),
     preview: (i, { db }) => libraryPreview(db, i),
-    rfp: onRfp,
     refresh: pages,
     run: (i, { db, principal }) => addFromLibrary(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -174,7 +175,6 @@ export const EXHIBIT_ACTIONS = {
     input: z.object({ rfp_id, file_id: ask_file_id, requirement_id: requirement_id.nullish().describe("A requirement to tie it to, by its id, or null to leave it untied.") }),
     preview: (i, { db, principal }) => askFilePreview(db, principal.actor_id, i),
     lasting: "The file stays with the RFP; taking it off the RFP hides it and keeps it.",
-    rfp: onRfp,
     refresh: pages,
     run: (i, { db, principal }) => {
       const p = askFilePreview(db, principal.actor_id, i);
@@ -196,7 +196,6 @@ export const EXHIBIT_ACTIONS = {
     input: z.object({ rfp_id, exhibit_id, file_id: ask_file_id }),
     preview: (i, { db, principal }) => askFilePreview(db, principal.actor_id, i),
     lasting: "The file stays in the exhibit's history; an earlier version can be put back in use.",
-    rfp: onRfp,
     refresh: pages,
     run: (i, { db, principal }) => {
       const p = askFilePreview(db, principal.actor_id, i);
@@ -216,8 +215,7 @@ export const EXHIBIT_ACTIONS = {
     who: "writer",
     undo: "reversed",
     input: z.object({ rfp_id, exhibit_id, requirement_id }),
-    preview: (i, { db }) => tiePreview(db, i, false),
-    rfp: onRfp,
+    preview: (i, { db }) => tiePreview(db, i, "tie"),
     refresh: pages,
     run: (i, { db, principal }) => tieExhibit(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -230,8 +228,7 @@ export const EXHIBIT_ACTIONS = {
     who: "writer",
     undo: "reversed",
     input: z.object({ rfp_id, exhibit_id, requirement_id }),
-    preview: (i, { db }) => tiePreview(db, i, true),
-    rfp: onRfp,
+    preview: (i, { db }) => tiePreview(db, i, "untie"),
     refresh: pages,
     run: (i, { db, principal }) => untieExhibit(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -255,7 +252,6 @@ export const EXHIBIT_ACTIONS = {
         versions: x.versions,
       };
     },
-    rfp: onRfp,
     refresh: pages,
     run: (i, { db, principal }) => takeOffExhibit(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -274,7 +270,6 @@ export const EXHIBIT_ACTIONS = {
       if (!e.taken_off_at) return nope(`Nothing changed: ${quoted(exhibitName(db, e))} is on this RFP.`);
       return { says: `Put ${quoted(exhibitName(db, e))} back on this RFP`, versions: { [`rfp_exhibits:${e.exhibit_id}`]: digest(e.version_id, e.taken_off_at) } };
     },
-    rfp: onRfp,
     refresh: pages,
     run: (i, { db, principal }) => putBackExhibit(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -295,7 +290,6 @@ export const EXHIBIT_ACTIONS = {
       if (x.e.version_id === v.version_id) return nope(`Nothing changed: version ${v.n} is in use.`);
       return { says: `Use version ${v.n} of ${quoted(x.name)} again, everywhere it is tied`, shows: { exhibit: x.name, version: v.n }, versions: x.versions };
     },
-    rfp: onRfp,
     refresh: pages,
     run: (i, { db, principal }) => restoreVersion(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -314,7 +308,6 @@ export const EXHIBIT_ACTIONS = {
       after: z.number().int().min(0).nullish().describe("How many paragraphs of the answer's words come before it: 0 puts it first, 1 after the first paragraph; null for the end of the answer."),
     }),
     preview: (i, { db }) => figurePreview(db, i, "insert", i.after ?? null),
-    rfp: onRfp,
     refresh: pages,
     run: (i, { db, principal }) => putFigure(db, { ...i, after: i.after ?? null, actor_id: principal.actor_id }),
   }),
@@ -328,7 +321,6 @@ export const EXHIBIT_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, requirement_id, exhibit_id: exhibit_id.describe("The picture's exhibit id, as the answer shows it.") }),
     preview: (i, { db }) => figurePreview(db, i, "remove"),
-    rfp: onRfp,
     refresh: pages,
     run: (i, { db, principal }) => takeFigureOut(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -342,7 +334,6 @@ export const EXHIBIT_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, requirement_id, exhibit_id: exhibit_id.describe("The picture's exhibit id, as the answer shows it."), way: z.enum(["up", "down"]).describe("Up or down one paragraph.") }),
     preview: (i, { db }) => figurePreview(db, i, "move", i.way),
-    rfp: onRfp,
     refresh: pages,
     run: (i, { db, principal }) => moveFigureIn(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -358,7 +349,6 @@ export const EXHIBIT_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, picture_id: z.string().min(1), decision: z.enum(["accepted", "rejected"]) }),
-    rfp: onRfp,
     refresh: (i) => [...pages(i), `/rfps/${i.rfp_id}/export`],
     run: (i, { db, principal }) => decideWordPicture(db, { ...i, actor_id: principal.actor_id }),
   }),

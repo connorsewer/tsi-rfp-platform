@@ -11,6 +11,7 @@ import type { SetInApp } from "./bulk";
 import type { EntryCadence } from "./review-cadence";
 import { documentRowFor, sideNow, type DocumentSide } from "./document-details";
 import { refreshAnswerLinks } from "@/lib/library/fact-links";
+import { restoreShipped } from "./inbox-undo";
 
 /**
  * The reverses of a library entry's field changes, for Undo this turn
@@ -21,8 +22,8 @@ import { refreshAnswerLinks } from "@/lib/library/fact-links";
  * holds what the act left; otherwise the change stays, and says so.
  *
  * Every writer of these events but the Save is a run Undo may reverse, so those reversers take every
- * event of their type. Of the edits, only a Save on the entry's own page is (`entry_save`): a merge, an
- * inbox update, a find and replace or a fact edit is a card Ask never runs, and stays.
+ * event of their type. Of the edits, only a Save on the entry's own page and an update from From RFPs (D-566) are
+ * (`entry_save`): a merge, a find and replace or a fact edit is a card Ask never runs, and stays.
  */
 
 type Meta = Record<string, unknown>;
@@ -67,6 +68,25 @@ const reverseOwner: Reverser = (db, e, by) => {
     related_object_type: "content_item",
     related_object_id: item.content_item_id,
     metadata: { previous_owner_id: item.owner_id ?? null, owner_id: back, title: item.title, ...reverses(e, by) },
+  });
+  return { ok: true };
+};
+
+/** D-554. The writer back as the event says it was, while the entry still has the writer the act left. */
+const reverseWriter: Reverser = (db, e, by) => {
+  const item = entryOf(db, e);
+  if (!item) return gone(e);
+  if ((item.writer_id ?? null) !== (e.new_state ?? null)) return changed(e, "Who writes");
+  const back = e.previous_state ?? null;
+  db.update(content_items).set({ writer_id: back }).where(eq(content_items.content_item_id, item.content_item_id)).run();
+  appendEvent(db, by.principal, {
+    event_type: "content.writer_assigned",
+    previous_state: item.writer_id ?? null,
+    new_state: back,
+    reason: by.reason ?? UNDID,
+    related_object_type: "content_item",
+    related_object_id: item.content_item_id,
+    metadata: { previous_writer_id: item.writer_id ?? null, writer_id: back, title: item.title, ...reverses(e, by) },
   });
   return { ok: true };
 };
@@ -283,6 +303,8 @@ const reverseSave: Reverser = (db, e, by) => {
     .where(eq(content_items.content_item_id, item.content_item_id))
     .run();
   refreshAnswerLinks(db, [item.content_item_id]);
+  // D-566: a sent proposal's piece the update made these words points back where it did.
+  restoreShipped(db, e);
   appendEvent(db, by.principal, {
     event_type: "content.edited",
     previous_state: String(item.version),
@@ -316,6 +338,7 @@ reverseSave.takes = (e) => !!(e.metadata as Saved | null)?.entry_save;
 
 export const LIBRARY_REVERSERS = {
   "content.owner_assigned": reverseOwner,
+  "content.writer_assigned": reverseWriter,
   "content.retagged": reverseRetag,
   "content.review_date_set": reverseReviewDate,
   "content.review_cadence_set": reverseCadence,

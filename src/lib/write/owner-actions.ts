@@ -12,6 +12,7 @@ import { count } from "@/lib/format/count";
 import { actorName } from "@/lib/shell/people";
 import { assignQuestionOwners, questionsInScope, undoOwnerBatch, writerRefusal, type OwnerScope } from "./owners";
 import { peopleNames } from "@/lib/people/roster";
+import { rowName } from "@/lib/extract/row-name";
 
 /**
  * Requirement owners, defined once: the Draft page's owner picker, Plan's bulk
@@ -28,7 +29,6 @@ type Preview = ActionPreview | ActionRefusal;
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 const owner_id = z.string().min(1).nullish().describe("The person's id, from the People view or who.team on Plan & assign, or null to clear the owner.");
 const reason = z.string().nullish().describe("Why, in the person's words, kept on the record, or null for none.");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 // "Mine" counts, the Today queue and the rail all read the owner, so the whole RFP refreshes, and Today.
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 
@@ -104,9 +104,8 @@ export const OWNER_ACTIONS = {
     input: z.object({ rfp_id, requirement_id: z.string().min(1).describe("The question's id, from the RFP's Draft page (sections[].questions[].requirement_id)."), owner_id, reason }),
     preview: (i, { db, principal }) => {
       const q = questionsInScope(db, i.rfp_id, { kind: "questions", requirement_ids: [i.requirement_id] })[0];
-      return assignPreview(db, i, { kind: "questions", requirement_ids: [i.requirement_id] }, principal, q ? (q.source_label ?? `#${q.ordinal + 1}`) : undefined);
+      return assignPreview(db, i, { kind: "questions", requirement_ids: [i.requirement_id] }, principal, q ? (rowName(db, q.requirement_id) ?? undefined) : undefined);
     },
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }) => assign(db, principal, i, { kind: "questions", requirement_ids: [i.requirement_id] }),
   }),
@@ -131,10 +130,9 @@ export const OWNER_ACTIONS = {
     preview: (i, { db, principal }) => {
       const scope: OwnerScope = { kind: "rows", requirement_ids: i.requirement_ids };
       const rows = questionsInScope(db, i.rfp_id, scope);
-      const one = rows.length === 1 && i.requirement_ids.length === 1 ? (rows[0].source_label ?? `#${rows[0].ordinal + 1}`) : undefined;
+      const one = rows.length === 1 && i.requirement_ids.length === 1 ? (rowName(db, rows[0].requirement_id) ?? undefined) : undefined;
       return assignPreview(db, i, scope, principal, one);
     },
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }) => assign(db, principal, i, { kind: "rows", requirement_ids: i.requirement_ids }),
   }),
@@ -157,7 +155,6 @@ export const OWNER_ACTIONS = {
       const scope = scopeOf(i.group);
       return scope ? assignPreview(db, i, scope, principal) : nope("Choose which questions.");
     },
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }) => {
       const scope = scopeOf(i.group);
@@ -173,7 +170,6 @@ export const OWNER_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, batch: z.string().min(1) }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const result = undoOwnerBatch(db, { rfp_id: i.rfp_id, correlation_id: i.batch, actor_id: principal.actor_id });

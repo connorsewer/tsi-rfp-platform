@@ -1,3 +1,4 @@
+import { MARK_WORDS } from "@/lib/export/sheet-mark-words";
 import { threadsByQuestion, type ThreadView } from "@/lib/comments/comments";
 import type { Db } from "@/lib/domain/db";
 import { clipAtWord } from "@/lib/text/clip";
@@ -93,7 +94,19 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
             mandatory: r.mandatory_level,
             fills: r.answer_slot ? { sheet: r.answer_slot.sheet, cell: r.answer_slot.cell } : null,
             // D-451: the X in the buyer's spreadsheet; only a person chooses one (sheet_mark, on its card). Additional cost is the person's alone.
-            ...(r.sheet_marks ? { spreadsheet_mark: { mark: r.sheet_marks.mark, ...(r.sheet_marks.cost_label ? { additional_cost: { column: outside("buyer_file", r.sheet_marks.cost_label), answer: r.sheet_marks.cost } } : {}) } } : {}),
+            // D-562: a two-mark sheet (Meets / Does Not Meet) lists its marks under the buyer's headers, and has no partial.
+            // D-593 PR C: Signet's suggestion, labelled as Signet's, with whether it was read from the answer as it is now. Never the mark.
+            ...(r.sheet_marks ? { spreadsheet_mark: { mark: r.sheet_marks.mark, ...(r.sheet_marks.choices.every((c) => c.label === MARK_WORDS[c.value]) ? {} : { choices: r.sheet_marks.choices.map((c) => ({ mark: c.value, column: outside("buyer_file", c.label) })) }), ...(r.sheet_marks.cost_label ? { additional_cost: { column: outside("buyer_file", r.sheet_marks.cost_label), answer: r.sheet_marks.cost } } : {}), ...(r.sheet_marks.suggested?.mark ? { signets_suggestion: { mark: r.sheet_marks.suggested.mark, why: r.sheet_marks.suggested.reason, for_the_answer_now: r.sheet_marks.suggested.current } } : {}) } } : {}),
+            // D-563: the row's other cells to fill, under the buyer's headers, with this version's values. A person sets one with
+            // answer_field_set on its card, or takes one off the row with answer_field_off.
+            ...(r.fields.length
+              ? {
+                  spreadsheet_fields: {
+                    answer_column: r.answer_label ? outside("buyer_file", r.answer_label) : null,
+                    fields: r.fields.map((f) => ({ cell: f.cell, header: outside("buyer_file", f.label), value: f.value, by: name(f.by) })),
+                  },
+                }
+              : {}),
             character_limit: r.character_limit,
             owner: name(r.owner_id),
             expert: p.cover ? { domain: p.cover.domain, subject: p.cover.subject, asks: p.cover.ask?.name ?? null, why: p.cover.why } : null,

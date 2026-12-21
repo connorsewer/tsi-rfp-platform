@@ -4,7 +4,7 @@ import { Optional } from "@/components/tsi/form-field";
 import { useId, useState } from "react";
 import { label } from "@/components/rfp/labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, ReasonField, choiceClass, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
+import { ActFooter, FIELD_LABEL, HELP, LEGEND, ReasonField, TOUCH_BOX, TOUCH_ROW, choiceClass, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { LossTheme } from "@/lib/outcomes/lessons";
@@ -13,6 +13,7 @@ import { CRM_DISPOSITIONS } from "@/lib/outcomes/crm-dispositions";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
+import { stillOpen } from "@/lib/rfp/open-work-cards";
 
 type Submit = (rfp_id: string, formData: FormData) => Promise<ActResult>;
 
@@ -27,8 +28,8 @@ function Choices({ legend, name, options, value, onChange, suggested, cols = 3 }
       <legend className={LEGEND}>{legend}</legend>
       <div className={cols === 3 ? "grid gap-1.5 @lg:grid-cols-3" : "grid gap-1.5 @md:grid-cols-2"}>
         {options.map((o) => (
-          <label key={o} className={choiceClass(value === o)}>
-            <input type="radio" name={`${name}_choice`} value={o} checked={value === o} onChange={() => onChange(o)} className={RADIO} />
+          <label key={o} className={cn(choiceClass(value === o), TOUCH_ROW)}>
+            <input type="radio" name={`${name}_choice`} value={o} checked={value === o} onChange={() => onChange(o)} className={TOUCH_BOX} />
             <span className="truncate">{label(o)}</span>
             {o === suggested && <SuggestedTag />}
           </label>
@@ -50,11 +51,17 @@ function Text({ id, name, title, help, value, onChange, onFocus, placeholder, ro
   );
 }
 
+/** Final QA's line over its start: the verb follows the done count ("1 of 83 questions is done"). */
+export function doneLine(questions: number, notDone: number): string {
+  const done = questions - notDone;
+  if (notDone === 0) return `All ${questions} questions are approved.`;
+  return `${done} of ${questions} questions ${done === 1 ? "is" : "are"} done. You can start now: the record keeps what is still open.`;
+}
 
 /**
  * submit.md "Authorize the submission", HumanActForm shape (rule 12). The unmet blocking
- * items and the package checksum sit on top; nothing is preselected; a rationale is
- * required, and conditions are too while any blocking item is unmet.
+ * items and the package checksum sit on top; nothing is preselected; only the method is
+ * needed (D-545): the rationale and conditions are optional, and open items go on the record.
  */
 export function AuthorizationForm({
   rfpId,
@@ -136,7 +143,7 @@ export function AuthorizationForm({
         {unmet.length > 0 && !unmetListedAt && (
           <>
             <p className="font-semibold">
-              {unmet.length} {unmet.length === 1 ? "check is" : "checks are"} still open
+              {stillOpen(unmet.length)}
             </p>
             <ul className="flex list-disc flex-col gap-0.5 pl-4 marker:text-tertiary">
               {unmet.map((u) => (
@@ -195,7 +202,7 @@ export function AuthorizationForm({
       {blocked && unmetListedAt && (
         <div className="flex flex-col gap-1.5 text-table">
           <p className="text-pretty">
-            {unmet.length === 1 ? "1 check is" : `${unmet.length} checks are`} still open. You can authorize now: the record keeps {unmet.length === 1 ? "it" : "them"}.
+            {stillOpen(unmet.length)}. You can authorize now: the record keeps {unmet.length === 1 ? "it" : "them"}.
           </p>
           <ul className="flex list-disc flex-col gap-0.5 pl-4 text-muted-foreground marker:text-tertiary">
             {unmet.map((u) => (
@@ -247,6 +254,7 @@ export function ReceiptForm({
   confirmationTypes,
   authorizedMethod,
   submit,
+  undo,
   primary = true,
 }: {
   rfpId: string;
@@ -255,6 +263,8 @@ export function ReceiptForm({
   confirmationTypes: readonly string[];
   authorizedMethod?: string | null;
   submit: Submit;
+  /** D-572: the toast's Undo takes the receipt just recorded back. */
+  undo?: (rfp_id: string) => Promise<ActResult>;
   /** Rule 11: false while another form on the page is the one ⌘↵ presses. */
   primary?: boolean;
 }) {
@@ -265,6 +275,7 @@ export function ReceiptForm({
   const [evidence, setEvidence] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { pending, run } = useActSubmit(rfpId, submit, undefined, {
+    undo,
     snapshot: () => ({ method, type, identifier, evidence }),
     restore: (d) => {
       setMethod(d.method);
@@ -375,8 +386,8 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
             {LOSS_THEME_ORDER.map((t) => {
               const on = themes.includes(t);
               return (
-                <label key={t} className={choiceClass(on)}>
-                  <input type="checkbox" checked={on} onChange={() => setThemes((all) => (on ? all.filter((x) => x !== t) : [...all, t]))} className={RADIO} />
+                <label key={t} className={cn(choiceClass(on), TOUCH_ROW)}>
+                  <input type="checkbox" checked={on} onChange={() => setThemes((all) => (on ? all.filter((x) => x !== t) : [...all, t]))} className={TOUCH_BOX} />
                   <span className="truncate">{LOSS_THEME_LABEL[t]}</span>
                 </label>
               );
@@ -419,7 +430,7 @@ export function ResolveMismatchForm({
       setRationale(d.rationale);
     },
   });
-  const missing = !outcome ? "Choose the final outcome." : !rationale.trim() ? "Say why." : null;
+  const missing = !outcome ? "Choose the final outcome." : null;
 
   return (
     <form
@@ -439,7 +450,7 @@ export function ResolveMismatchForm({
         The CRM says <b className="font-semibold">{dealStatus ?? "nothing"}</b>. This record says <b className="font-semibold">{disposition ?? "nothing"}</b>. Choose the final outcome and say why.
       </p>
       <Choices legend="Final outcome" name="resolve_outcome" options={outcomes.filter((o) => o !== "unknown")} value={outcome} onChange={setOutcome} />
-      <Text id={`${ids}-rationale`} name="rationale" title="Why" help="Both values stay on the record next to your call." value={rationale} onChange={setRationale} placeholder="The award letter went to another vendor. The result was entered early." />
+      <Text id={`${ids}-rationale`} name="rationale" title={<>Why <Optional /></>} help="Both values stay on the record next to your call." value={rationale} onChange={setRationale} placeholder="The award letter went to another vendor. The result was entered early." />
       <ActFooter act="Resolve outcome mismatch" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
@@ -469,7 +480,7 @@ export function StartFinalQaForm({ rfpId, actorName = "Nikki Parker", questions,
       }}
     >
       <p className="rounded-sm bg-surface-subtle px-3 py-2 text-table text-pretty">
-        {notDone === 0 ? `All ${questions} questions are approved.` : `${questions - notDone} of ${questions} questions are done. You can start now: the record keeps what is still open.`}
+        {doneLine(questions, notDone)}
       </p>
       <Text id={`${ids}-note`} name="note" title={<>What final QA covers <Optional /></>} value={note} onChange={setNote} placeholder="Read the whole package against the questionnaire and the pricing appendix." />
       <p className={HELP}>Moves the RFP to final QA. Editing an answer during QA takes its approval away until someone approves it again.</p>

@@ -3,6 +3,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { accounts, people, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { openActs } from "@/lib/today/acts";
 import { expertReminders, recordReminderCopy, reminderText, REMIND_WITHIN_MS } from "./reminders";
+import { actorId } from "@/lib/people/ids";
 
 const HOUR = 3_600_000;
 const now = new Date("2026-10-26T18:00:00Z");
@@ -80,13 +81,13 @@ describe("D-304 expert reminders", () => {
     const dani = person("Dani Smathers");
     const a = rfp("Saskatchewan");
     const q = ask(a.rfp_id, dani.person_id, "Do you encrypt data at rest?", -2 * HOUR);
-    const viewer = { ids: ["nikki.parker"], keeper: false };
+    const viewer = { ids: [actorId("nikki.parker")], keeper: false };
     const before = openActs(db, viewer, now);
     // D-332: late since this morning, so it sits in the Late group, as its words say.
     expect(before.find((x) => x.id === `remind_expert:${dani.person_id}`)).toMatchObject({ title: "Remind Dani Smathers", group: "overdue", evidenceSummary: expect.stringMatching(/^A request you sent Dani Smathers is late\./) });
     expect(before.some((x) => x.id === `waiting_sme:${q.sme_question_id}`)).toBe(false);
     // Someone else still sees it waiting.
-    expect(openActs(db, { ids: ["neil.brooks"], keeper: false }, now).some((x) => x.id === `waiting_sme:${q.sme_question_id}`)).toBe(true);
+    expect(openActs(db, { ids: [actorId("neil.brooks")], keeper: false }, now).some((x) => x.id === `waiting_sme:${q.sme_question_id}`)).toBe(true);
 
     // The copy is stamped with the real clock: pin it, or a copy after 11 PM Chicago time reads "yesterday" an hour later.
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -135,7 +136,7 @@ describe("D-304 expert reminders", () => {
     const { db, rfp, person, ask } = setup();
     const a = rfp("Saskatchewan");
     for (let k = 0; k < 7; k++) ask(a.rfp_id, person(`Expert ${k}`).person_id, `Q${k}`, HOUR + k);
-    const rows = openActs(db, { ids: ["nikki.parker"], keeper: false }, now).filter((x) => x.kind === "remind_expert");
+    const rows = openActs(db, { ids: [actorId("nikki.parker")], keeper: false }, now).filter((x) => x.kind === "remind_expert");
     expect(rows).toHaveLength(5);
     expect(rows.find((x) => x.id === "remind_expert:more")?.title).toBe("3 more experts to remind");
     expect(rows.at(-1)?.id).toBe("remind_expert:more");

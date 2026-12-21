@@ -66,14 +66,14 @@ const full: ProposalFields = {
 const shape = (body: BodyItem[]) => body.map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : b.kind === "matrix" ? "MATRIX" : b.label));
 
 describe("the compliance matrix in Word (D-298)", () => {
-  it("prints only approved notes and a Comply that still holds: never a draft, an unset or a stale Yes", () => {
+  it("prints the latest notes, approved or not (D-565), and a Comply that still holds: never an unset or a stale Yes", () => {
     const s = setup();
     expect(printedMatrix(s.db, s.rfp_id)).toBeNull();
     switchMatrix(s.db, NIKKI, { rfp_id: s.rfp_id, on: true });
     linkMatrixRow(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.payments.requirement_id, answered_by: s.cs4.requirement_id });
     writeNoteVersion(s.db, { rfp_id: s.rfp_id, requirement_id: s.skip.requirement_id, note_text: "TSI runs skip tracing in house.", by: null, correlation_id: "c" });
     approveNote(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.skip.requirement_id, version: 1 });
-    writeNoteVersion(s.db, { rfp_id: s.rfp_id, requirement_id: s.recalls.requirement_id, note_text: "A draft nobody approved.", by: null, correlation_id: "c" });
+    writeNoteVersion(s.db, { rfp_id: s.rfp_id, requirement_id: s.recalls.requirement_id, note_text: "Notes nobody approved yet.", by: null, correlation_id: "c" });
     setMatrixComply(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.skip.requirement_id, comply: "yes" });
     setMatrixComply(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.payments.requirement_id, comply: "yes" });
     // A gate that came after the Yes: the Yes no longer holds, so the cell stays empty.
@@ -81,7 +81,7 @@ describe("the compliance matrix in Word (D-298)", () => {
     const rows = new Map(printedMatrix(s.db, s.rfp_id)!.rows.map((r) => [r.section, r]));
     expect(rows.get("1.3")).toMatchObject({ comply: "Yes", where: [], notes: "TSI runs skip tracing in house." });
     expect(rows.get("1.4")).toMatchObject({ comply: null, where: [{ ref: "CS 4", target_id: s.cs4.requirement_id }], notes: null });
-    expect(rows.get("4.3")).toMatchObject({ comply: null, notes: null });
+    expect(rows.get("4.3")).toMatchObject({ comply: null, notes: "Notes nobody approved yet." });
     expect(rows.get("CS 4")).toMatchObject({ where: [{ ref: "CS 4", target_id: s.cs4.requirement_id }] });
   });
 

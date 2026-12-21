@@ -6,7 +6,6 @@ import { recordEvent } from "@/lib/domain/events";
 import { accounts, department_asks, departments, people, requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { expertGroup } from "@/lib/extract/expert-groups";
 import { AWAITING_STATES, CLOSED_STATES } from "@/lib/rfp/lifecycle";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { dueAtFor, dueRefusal, usualDueAt } from "@/lib/review/due-choice";
 import { reminderOwner, REMIND_WITHIN_MS, REST_MS } from "@/lib/review/reminders";
 import { policy } from "@/config/policy";
@@ -17,6 +16,7 @@ import { weekdayMonthDay } from "@/lib/format/date";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { TSI_ZONE, readInstant, zoneLabel } from "@/lib/time/zone";
 import { activeDepartments, departmentRow } from "./departments";
+import { rowNamer, rowNamesFor } from "@/lib/extract/row-name";
 
 /**
  * D-409. Gates sent to a department as a whole (Finance, HR, Compliance and legal, IT, Other). Each gate is its own item,
@@ -34,9 +34,9 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 const list = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const gateWords = (labels: string[]) => (labels.length === 1 ? `Gate ${labels[0]}` : `Gates ${list(labels)}`);
 
-/** The department a gate's category suggests: the active department with that key, or null when it was archived. */
-export function suggestedDepartment(db: Db, gateCategory: string | null, rowCategory: string | null): { department_id: string; name: string } | null {
-  const key = expertGroup(gateCategory, rowCategory);
+/** The department a row's category suggests for its gate (D-578: the row's, never the gate's): the active department with that key, or null when it was archived. */
+export function suggestedDepartment(db: Db, rowCategory: string | null): { department_id: string; name: string } | null {
+  const key = expertGroup(rowCategory);
   const d = activeDepartments(db).find((x) => x.key === key);
   return d ? { department_id: d.department_id, name: d.name } : null;
 }
@@ -85,15 +85,16 @@ export function planDepartmentSend(
       .all()
       .map((r) => r.id),
   );
-  const fix = labelFixer(db, input.rfp_id);
+  const named = rowNamer(db, input.rfp_id);
   const items: Planned[] = [];
   const skipped: DepartmentSkip[] = [];
   for (const r of rows) {
-    const label = fix(r.source_label) ?? `#${r.ordinal + 1}`;
+    const label = named(r);
     const g = gates.get(r.requirement_id);
     if (!g || g.final_disposition === "not_a_gate") skipped.push({ label, why: "not_a_gate" });
     else if (!openGate(g)) skipped.push({ label, why: "decided" });
-    else if (input.suggested_only && suggestedDepartment(db, g.gate_category, r.category)?.department_id !== d.department_id) skipped.push({ label, why: "not_suggested" });
+    // D-578: the row's Expert when a person chose a department, else the department the row's category suggests.
+    else if (input.suggested_only && (r.expert_set_by && r.expert_department_id ? r.expert_department_id : suggestedDepartment(db, r.category)?.department_id) !== d.department_id) skipped.push({ label, why: "not_suggested" });
     else if (open.has(r.requirement_id)) skipped.push({ label, why: "already_with" });
     else items.push({ requirement_id: r.requirement_id, label });
   }
@@ -155,7 +156,7 @@ export function sendToDepartment(
   return { ok: true, message: [said, ...left].join(" "), send_id, sent: labels, due_at, department: plan.department.name };
 }
 
-function logAsk(db: Db | Tx, row: DepartmentAskRow, event_type: "department.asked" | "department.ask_moved" | "department.ask_due_changed" | "department.ask_taken_back", actor_id: string, previous_state: string | null, new_state: string, metadata: Record<string, unknown>) {
+function logAsk(db: Db | Tx, row: DepartmentAskRow, event_type: "department.asked" | "department.ask_moved" | "department.ask_due_changed" | "department.ask_taken_back" | "department.ask_reopened", actor_id: string, previous_state: string | null, new_state: string, metadata: Record<string, unknown>) {
   recordEvent(db, {
     correlation_id: `department-ask-${row.department_ask_id}`,
     rfp_id: row.rfp_id,
@@ -202,6 +203,30 @@ export function takeBackAsk(db: Db, input: { department_ask_id: string; actor_id
   });
   settle(db, row.rfp_id, input.actor_id);
   return { ok: true, message: `It is no longer with ${departmentRow(db, row.department_id)?.name ?? "the department"}.` };
+}
+
+/**
+ * D-545. A row that comes off the list (Remove, join) takes its open department items with it, in the caller's
+ * transaction: each ends as taken back, the event naming the row. Returns their ids, for Undo of the removal.
+ */
+export function takeBackWithRow(db: Db | Tx, requirement_id: string, actor_id: string): string[] {
+  const open = db.select().from(department_asks).where(and(eq(department_asks.requirement_id, requirement_id), eq(department_asks.state, "open"))).all();
+  const at = new Date().toISOString();
+  for (const row of open) {
+    db.update(department_asks).set({ state: "taken_back", closed_by: actor_id, closed_at: at }).where(eq(department_asks.department_ask_id, row.department_ask_id)).run();
+    logAsk(db, row, "department.ask_taken_back", actor_id, "open", "taken_back", { with_row: requirement_id });
+  }
+  return open.map((r) => r.department_ask_id);
+}
+
+/** Undo of that removal: each item it took back is open again with its department, while nothing has closed it another way since. */
+export function reopenWithRow(db: Db | Tx, department_ask_ids: readonly string[], actor_id: string): void {
+  for (const id of department_ask_ids) {
+    const row = askRow(db as Db, id);
+    if (!row || row.state !== "taken_back") continue;
+    db.update(department_asks).set({ state: "open", closed_by: null, closed_at: null }).where(eq(department_asks.department_ask_id, id)).run();
+    logAsk(db, row, "department.ask_reopened", actor_id, "taken_back", "open", { with_row: row.requirement_id });
+  }
 }
 
 export function moveProblem(db: Db, input: { department_ask_id: string; to_department_id: string; actor_id: string | null }): string | null {
@@ -312,8 +337,7 @@ export function openItems(db: Db, input: { viewer: string | null; department_id?
     .filter((x) => openGate(x.g) && !CLOSED_STATES.has(x.rfp.lifecycle_state) && !AWAITING_STATES.has(x.rfp.lifecycle_state) && !pastDeadline(x.rfp, now) && !hiddenRfp(db, x.rfp.rfp_id, input.viewer));
   if (!rows.length) return [];
   const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
-  const fixers = new Map<string, ReturnType<typeof labelFixer>>();
-  const fix = (rfp_id: string) => fixers.get(rfp_id) ?? fixers.set(rfp_id, labelFixer(db, rfp_id)).get(rfp_id)!;
+  const rowNames = rowNamesFor(db, rows.map(({ r }) => r.requirement_id));
   return rows
     .map(({ a, d, r, g, rfp }) => ({
       department_ask_id: a.department_ask_id,
@@ -324,7 +348,7 @@ export function openItems(db: Db, input: { viewer: string | null; department_id?
       rfp_short: rfpShortName(rfp),
       requirement_id: r.requirement_id,
       gate_id: g.gate_id,
-      label: fix(rfp.rfp_id)(r.source_label) ?? `#${r.ordinal + 1}`,
+      label: rowNames.get(r.requirement_id)!,
       text: r.requirement_text,
       due_at: a.due_at,
       late: !!a.due_at && a.due_at < now.toISOString(),
@@ -361,11 +385,6 @@ export function departmentParties(db: Db, rfp_id: string): Map<string, Array<{ d
     out.set(g.gate_id, l);
   }
   return out;
-}
-
-/** Whether any department item, open or ended, points at a requirement row: such a row is kept on Read again, Undo and Not a gate. */
-export function rowHasDepartmentItem(db: Db, requirement_id: string): boolean {
-  return !!db.select({ id: department_asks.department_ask_id }).from(department_asks).where(eq(department_asks.requirement_id, requirement_id)).get();
 }
 
 export interface DepartmentReminder {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { package_items, rfp_opportunities } from "@/lib/domain/schema";
 import { rfpFrame } from "./frame";
-import { answerLine, markTally, readWords, startLead, startPage, type LeadFacts } from "./start";
+import { answerLine, leadWithMove, markTally, readWords, startLead, startPage, type LeadFacts } from "./start";
 import type { FileListState } from "@/lib/extract/list-confirm";
 import type { AnswerMark } from "@/lib/write/answer-marks";
 
@@ -49,14 +49,14 @@ describe("Start's answer line", () => {
   it("uses the Draft page's mark words, leaves approved to its tile, and approved plus the parts add up", () => {
     const t = markTally(marks(["approved", "clean", "clean", "to_read", "question_changed", "proposed_change", "best_guess", "best_guess", "to_confirm", "not_drafted"]));
     const line = answerLine(t)!;
-    expect(line).toBe("9 of 10 questions have an answer. 2 are clean from the library, 2 are best guesses, 1 has a blank to confirm, 1 has a library answer to read, 1 has a change waiting and 1 has a changed question.");
+    expect(line).toBe("1 question is not drafted yet. Of those drafted, 2 are clean from the library, 2 are best guesses, 1 has a blank to confirm, 1 has a library answer to read, 1 has a change waiting and 1 has a changed question.");
     const parts = [...line.split(". ")[1].matchAll(/(\d+) (is|are|has|have)/g)].reduce((s, m) => s + Number(m[1]), 0);
     expect(parts + t.approved).toBe(9);
     expect(line).not.toMatch(/approved/);
   });
   it("leaves zero parts out, and says nothing with no questions", () => {
-    expect(answerLine(markTally(marks(["clean", "clean"])))).toBe("2 of 2 questions have an answer. 2 are clean from the library.");
-    expect(answerLine(markTally(marks(["not_drafted"])))).toBe("The one question has no answer yet.");
+    expect(answerLine(markTally(marks(["clean", "clean"])))).toBe("Every question is drafted. 2 are clean from the library.");
+    expect(answerLine(markTally(marks(["not_drafted"])))).toBe("The one question is not drafted yet.");
     expect(answerLine(markTally(marks([])))).toBeNull();
   });
 });
@@ -85,5 +85,22 @@ describe("Start's Sign-off tile", () => {
     const groups = groupByExpert(rows, new Date("2026-11-16T12:00:00Z"));
     expect(askLine(groups)).toBe("4 asks to 2 people. 1 answered.");
     expect(groups.reduce((s, g) => s + g.asks, 0)).toBe(4);
+  });
+});
+
+describe("D-636 Start leads with the person's next step", () => {
+  const ready = startLead("r", { closed: null, takenBack: false, drafting: null, reading: null, refusal: null, files: 1, questions: 83, drafted: 1 });
+  it("the next step the header names leads, and the page's own lead stays as the quiet second", () => {
+    const lead = leadWithMove(ready, { title: "Did this go out?", href: "/rfps/r/submission#s-receipt", where: "Checklist" });
+    expect(lead).toEqual({ state: "your_move", title: "Did this go out?", line: null, primary: { label: "Open Checklist", href: "/rfps/r/submission#s-receipt" }, second: { label: "Open the draft", href: "/rfps/r/drafting/document" } });
+  });
+  it("with no next step, or a closed RFP, the lead is the page's own", () => {
+    expect(leadWithMove(ready, null)).toBe(ready);
+    const closed = startLead("r", { closed: "Won", takenBack: false, drafting: null, reading: null, refusal: null, files: 1, questions: 1, drafted: 1 });
+    expect(leadWithMove(closed, { title: "x", href: "/rfps/r/plan", where: null })).toBe(closed);
+    const back = startLead("r", { closed: null, takenBack: true, drafting: null, reading: null, refusal: null, files: 1, questions: 1, drafted: 0 });
+    expect(leadWithMove(back, { title: "x", href: "/rfps/r/plan", where: "Plan" })).toBe(back);
+    const running = startLead("r", { closed: null, takenBack: false, drafting: "12 of 83", reading: null, refusal: null, files: 1, questions: 83, drafted: 12 });
+    expect(leadWithMove(running, { title: "Did this go out?", href: "/today?act=x", where: null })).toMatchObject({ line: "12 of 83", primary: { label: "Open on Today" } });
   });
 });

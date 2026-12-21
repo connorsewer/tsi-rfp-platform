@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { VERSION_STATUS } from "@/lib/domain/enums";
 import { KEEP_UNREAD, RFP_FILE_TYPES, ROUND_MAX, ROUND_MIN, backgroundKind, isKind, validRound } from "@/lib/ingest/file-roles";
-import { answerFields, answerOf, listsRequirements, type FileAnswer } from "@/lib/ingest/file-answer";
+import { answerFields, answerOf, listsRequirements, SIGNET, type FileChoice } from "@/lib/ingest/file-answer";
 import { FileAnswerSelect } from "./file-answer-select";
 import { Input } from "@/components/ui/input";
 import { FormError } from "@/components/tsi/form-error";
@@ -33,6 +33,8 @@ export interface FileValues {
   reads_requirements: boolean;
   /** The year of an earlier round, when it has one. */
   round: number | null;
+  /** Item 4 S1: nobody answered for this file (no live correction, Read left to the app), so its answer is Signet's. */
+  by_signet: boolean;
 }
 
 // Background is a role, not a version: the answer sets it.
@@ -67,8 +69,10 @@ export function FileCorrection({
 }) {
   const [open, setOpen] = useState(false);
   const kindNow = backgroundKind(file);
-  const answerNow = answerOf(file);
-  const [answer, setAnswer] = useState<FileAnswer>(answerNow);
+  // Item 4 S1: a file nobody answered shows Signet's answer, with "Let Signet decide" ticked in the menu.
+  const signetsAnswer = answerOf(file);
+  const answerNow: FileChoice = file.by_signet ? SIGNET : signetsAnswer;
+  const [answer, setAnswer] = useState<FileChoice>(answerNow);
   const [type, setType] = useState(file.document_type);
   const [version, setVersion] = useState(kindNow ? "unknown" : file.version_status);
   const [round, setRound] = useState(file.round ? String(file.round) : "");
@@ -78,11 +82,12 @@ export function FileCorrection({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
-  const background = isKind(answer);
+  const toSignet = answer === SIGNET && !file.by_signet;
+  const background = answer !== SIGNET && isKind(answer);
   // The model's type is free text; one outside the list still shows as the current choice.
   const types = (RFP_FILE_TYPES as readonly string[]).includes(type) ? RFP_FILE_TYPES : [type, ...RFP_FILE_TYPES];
   const yearBad = answer === "earlier_round" && !validRound(Number(round));
-  const lists = listsRequirements(answer);
+  const lists = answer === SIGNET ? file.reads_requirements : listsRequirements(answer);
   const waits = hasRequirements && lists && !file.reads_requirements;
 
   function reset() {
@@ -95,8 +100,15 @@ export function FileCorrection({
     setError(null);
   }
 
-  function choose(next: FileAnswer) {
+  function choose(next: FileChoice) {
     setAnswer(next);
+    // Signet's choice puts the fields back as they are; saving hands them to Signet (the inventory's values).
+    if (next === SIGNET) {
+      setType(kindNow ? "unknown" : file.document_type);
+      setVersion(kindNow ? "unknown" : file.version_status);
+      setRequired(file.required_for_response ? "yes" : "no");
+      return;
+    }
     // A background file never replaces a file of the RFP (`mayReplace`): the choice goes when it no longer fits.
     if (replaces && earlier !== NO_EARLIER && !replaceable(replaces.candidates, isKind(next)).some((c) => c.id === earlier)) setEarlier(NO_EARLIER);
     const f = answerFields(next);
@@ -133,6 +145,7 @@ export function FileCorrection({
               const f = answerFields(answer);
               const fd = new FormData();
               fd.set("package_item_id", file.package_item_id);
+              if (toSignet) fd.set("to_signet", "yes");
               fd.set("document_type", f.kind || type);
               fd.set("version_status", background ? "reference" : version);
               fd.set("required_for_response", background ? "no" : required);
@@ -140,7 +153,7 @@ export function FileCorrection({
               // The app's own choice stays the app's until a person changes it.
               if (!background && (file.requirements_source !== null || lists !== file.reads_requirements)) fd.set("requirements_source", lists ? "read" : "not_read");
               // Two acts, each with its own Undo: the answer only when it changed, then Replaces only when it changed.
-              const corrected = answer !== answerNow || type !== (kindNow ? "unknown" : file.document_type) || version !== (kindNow ? "unknown" : file.version_status) || round !== (file.round ? String(file.round) : "") || required !== (file.required_for_response ? "yes" : "no");
+              const corrected = toSignet || (answer !== SIGNET && answer !== answerNow) || type !== (kindNow ? "unknown" : file.document_type) || version !== (kindNow ? "unknown" : file.version_status) || round !== (file.round ? String(file.round) : "") || required !== (file.required_for_response ? "yes" : "no");
               const relinked = !!replaces && earlier !== replacesNow;
               if (!corrected && !relinked) return setOpen(false);
               setError(null);
@@ -171,8 +184,19 @@ export function FileCorrection({
             <DialogHeader>
               <DialogTitle className="pr-8 text-pretty break-words">{file.name}</DialogTitle>
             </DialogHeader>
-            <FormField label="What is this file?" hint={waits ? `${answer === "terms" ? "The contract is" : "The RFP is"} added to the requirements the next time you press Read the RFP again.` : undefined}>
-              <FileAnswerSelect id={`what-${file.package_item_id}`} value={answer} onChange={choose} />
+            <FormField
+              label="What is this file?"
+              hint={
+                waits
+                  ? `${answer === "terms" ? "The contract is" : "The RFP is"} added to the requirements the next time you press Read the RFP again.`
+                  : answer === SIGNET
+                    ? file.by_signet
+                      ? "Set by Signet after reading. Change it here."
+                      : "Signet sets it from what it reads in the file, and reads it again when the files are inventoried."
+                    : undefined
+              }
+            >
+              <FileAnswerSelect id={`what-${file.package_item_id}`} value={answer} onChange={choose} signet="set" guess={file.by_signet ? signetsAnswer : null} />
             </FormField>
             {answer === "earlier_round" && (
               <FormField label="Year">

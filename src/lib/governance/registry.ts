@@ -1,8 +1,13 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry, requirements, response_items } from "@/lib/domain/schema";
+import { hasCertificationFacts } from "@/lib/facts/certification";
+import { CERTIFICATIONS_LABEL } from "./certifications-fact";
 import { APP_SOURCE } from "@/lib/facts/terms";
-import { effectiveFacts, sourceLabel, type FactRow } from "./numbers";
+import { hasNoSource } from "@/lib/facts/source";
+import { sourceLabel } from "./numbers";
+import { effectiveFacts, type FactRow } from "@/lib/facts/resolve";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * WO-governance item 6. The facts table as the number check reads it: overlay
@@ -19,6 +24,8 @@ export interface RegistryViewRow {
   governance: string;
   note: string | null;
   pending_sign_off: boolean;
+  /** D-579: the value was set in the app with nothing said on where it comes from (`hasNoSource`). */
+  no_source: boolean;
   /** Set on an overlay row: the registry row it replaced. */
   supersedes: { fact_id: string; value_text: string } | null;
   /** Set on a registry row an overlay replaced. */
@@ -35,6 +42,7 @@ const view = (row: FactRow): RegistryViewRow => ({
   // Rows loaded before the wording changed still say "for the demo".
   note: row.note?.replace(/\s*for the demo/gi, "") ?? null,
   pending_sign_off: /pending/i.test(row.governance),
+  no_source: hasNoSource(row),
   supersedes: null,
   superseded_by: null,
 });
@@ -57,7 +65,9 @@ export function registryOverlayView(db: Db): RegistryViewRow[] {
  * replaced stays in the table, so the import and older links still find it, but no list shows it.
  */
 export function factsInForce(db: Db): RegistryViewRow[] {
-  return registryOverlayView(db).filter((r) => !r.superseded_by);
+  // D-553: once there is one fact per certification, the old one-line list (the overlay's and the KB's) is retired the same way.
+  const listRetired = hasCertificationFacts(db);
+  return registryOverlayView(db).filter((r) => !r.superseded_by && !(listRetired && r.label === CERTIFICATIONS_LABEL));
 }
 
 export type ProofKind = "verified" | "external_safe" | "needs_verification" | "pending" | "other";
@@ -118,7 +128,7 @@ const RANK = { green: 0, amber: 1, red: 2, blocked: 3 } as const;
 /** Facts the RFP's current answers' number checks resolved to, with the answers that cite each. */
 export function factUsage(db: Db, rfp_id: string): Map<string, FactUse[]> {
   const all = db
-    .select({ requirement_id: response_items.requirement_id, version: response_items.version, flags: response_items.governance_flags, label: requirements.source_label, ordinal: requirements.ordinal })
+    .select({ requirement_id: response_items.requirement_id, version: response_items.version, flags: response_items.governance_flags })
     .from(response_items)
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .where(eq(response_items.rfp_id, rfp_id))
@@ -127,6 +137,7 @@ export function factUsage(db: Db, rfp_id: string): Map<string, FactUse[]> {
   for (const r of all) if ((current.get(r.requirement_id)?.version ?? 0) < r.version) current.set(r.requirement_id, r);
 
   const out = new Map<string, FactUse[]>();
+  const named = rowNamer(db, rfp_id);
   for (const a of current.values()) {
     const worst = new Map<string, FactUse["verdict"]>();
     for (const f of a.flags) {
@@ -136,7 +147,7 @@ export function factUsage(db: Db, rfp_id: string): Map<string, FactUse[]> {
     }
     for (const [fact_id, verdict] of worst) {
       const list = out.get(fact_id) ?? out.set(fact_id, []).get(fact_id)!;
-      list.push({ requirement_id: a.requirement_id, label: a.label ?? `Requirement ${a.ordinal + 1}`, verdict });
+      list.push({ requirement_id: a.requirement_id, label: named(a.requirement_id), verdict });
     }
   }
   for (const list of out.values()) list.sort((x, y) => x.label.localeCompare(y.label, undefined, { numeric: true }));

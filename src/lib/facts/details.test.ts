@@ -20,8 +20,9 @@ describe("a fact's name and unit (D-213)", () => {
     expect(setFactDetails(db, { fact_id: "up", label: " Platform  uptime ", unit: "percent", actor_id: "connor.laughlin" })).toMatchObject({ ok: true, message: expect.stringContaining("Renamed to Platform uptime. Unit set to percent.") });
     expect(row("up")).toMatchObject({ label: "Platform uptime", unit: "percent", set_in_app: { label: { by: "connor.laughlin" }, unit: { by: "connor.laughlin" } } });
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "fact.details_set")).all()).toHaveLength(1);
-    expect(keptFactFields({ label: "Uptime", unit: "hours", value_text: "99.95%" }, row("up"))).toEqual({ label: "Platform uptime", unit: "percent", value_text: "99.95%" });
-    expect(keptFactFields({ label: "Employees", unit: null }, row("hc"))).toEqual({ label: "Employees", unit: null });
+    const v = { value_number: null, as_of: null, note: null };
+    expect(keptFactFields({ label: "Uptime", unit: "hours", value_text: "99.95%", ...v }, row("up"))).toEqual({ label: "Platform uptime", unit: "percent", value_text: "99.95%", ...v });
+    expect(keptFactFields({ label: "Employees", unit: null, value_text: "4,900", ...v }, row("hc"))).toEqual({ label: "Employees", unit: null, value_text: "4,900", ...v });
     expect(setFactDetails(db, { fact_id: "up", unit: null, actor_id: "connor.laughlin" })).toMatchObject({ ok: true, message: "Unit cleared." });
   });
 

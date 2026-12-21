@@ -22,6 +22,31 @@ export type SheetMark = (typeof SHEET_MARK)[number];
 export const MARK_WORDS: Record<SheetMark, string> = { partial: "Yes, partly", fully: "Yes, fully", no: "No" };
 export const SHEET_MARKS: SheetMark[] = ["partial", "fully", "no"];
 
+/** The marks this row's sheet has, in the buyer's column order (D-593: its dropdown list's order), each in the buyer's words when the reader kept them. */
+export function markChoices(m: SlotMarks): Array<{ value: SheetMark; label: string }> {
+  if (m.one_cell && m.words) return (Object.keys(m.words) as SheetMark[]).filter((value) => m[value]).map((value) => ({ value, label: markWord(m, value) }));
+  const col = (cell: string) => {
+    const letters = /^[A-Z]+/i.exec(cell)?.[0].toUpperCase() ?? "";
+    return [...letters].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
+  };
+  return SHEET_MARKS.flatMap((value) => {
+    const cell = m[value];
+    return cell ? [{ value, label: markWord(m, value), at: col(cell) }] : [];
+  })
+    .sort((a, b) => a.at - b.at)
+    .map(({ value, label }) => ({ value, label }));
+}
+
+/** One mark's words for this row: the buyer's header for a two-mark sheet, the buyer's list word for a one-cell mark (D-593), else Signet's words. */
+export function markWord(m: SlotMarks | null, mark: SheetMark): string {
+  return m?.words?.[mark] ?? MARK_WORDS[mark];
+}
+
+/** What the buyer's file shows for a mark: an X in its column, or (D-593) the mark's list word in the one cell. */
+export function markInFile(m: SlotMarks, mark: SheetMark): string {
+  return m.one_cell ? `says "${markWord(m, mark)}" in that cell` : "has an X in that column only";
+}
+
 /** The words for an Additional cost answer; null is no answer yet. */
 export function costWords(c: boolean | null): string {
   return c === null ? "Not answered" : c ? "Yes" : "No";

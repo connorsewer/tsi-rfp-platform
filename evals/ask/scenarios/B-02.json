@@ -22,6 +22,10 @@
         {
           "from": "/today",
           "list": "acts"
+        },
+        {
+          "from": "/today?view=waiting",
+          "list": "acts"
         }
       ]
     },

@@ -1,9 +1,9 @@
 "use client";
 
+import { tsiDayOf } from "@/lib/time/days";
 import { Workbench, WorkbenchHead, WorkbenchSection } from "@/components/tsi/workbench";
 import { MoreMenu } from "@/components/tsi/more-menu";
 import { DropdownMenuItem, DropdownMenuShortcut } from "@/components/ui/dropdown-menu";
-import { countGrouped } from "@/lib/format/count";
 import { ListToolbar } from "@/components/tsi/list-toolbar";
 import { monthDay } from "@/lib/format/date";
 import { Segmented } from "@/components/tsi/sub-nav";
@@ -43,7 +43,7 @@ import { actorName } from "@/lib/shell/people";
 import { ExpertStatements, StatementsAnswer, type StatementsAct } from "./expert-statements";
 import { CheckedStatements } from "@/components/review-link/checked-statements";
 import { usePolicy } from "@/components/policy/policy-provider";
-import { dayInZone, teamZone, TSI_ZONE } from "@/lib/time/zone";
+import { dayInZone, readInstant, teamZone } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
 import { ROLE } from "@/lib/design/roles";
 import { askLine, groupByExpert } from "@/lib/review/by-expert";
@@ -138,7 +138,7 @@ export function ApproveDispatch({
   const due = usePolicy("question_due_days");
   // D-300: when the answer is due, picked as it goes out. A day picked while it waited opens picked.
   const usualDue = useUsualDueDay();
-  const [day, setDay] = useState(row.due_at ? dayInZone(new Date(row.due_at), TSI_ZONE) : "");
+  const [day, setDay] = useState(row.due_at ? tsiDayOf(row.due_at) : "");
   const emailOn = useEmailOn();
   const pickId = useId();
   const { pending, run } = useActSubmit(
@@ -346,7 +346,7 @@ function DueEditor({
   const setEditing = (on: boolean) => {
     if (!on) onDone();
   };
-  const [day, setDay] = useState(() => (row.due_at ? dayInZone(new Date(row.due_at), teamZone()) : today));
+  const [day, setDay] = useState(() => { const at = readInstant(row.due_at); return at ? dayInZone(at, teamZone()) : today; });
   const [error, setError] = useState<string | null>(null);
   const id = useId();
   const { pending, run } = useActSubmit(rfpId, setDue, () => setEditing(false));
@@ -777,14 +777,15 @@ export function SmeQuestions({
   const filtered = rows.filter((r) => inFilter(r, p.status as SmeFilter, now, live));
   // D-527: a group's head counts every ask of that expert; its rows follow the status filter, and a group with none is not drawn.
   const byPerson = p.by === "person";
+  const experts = groupByExpert(rows, now, live);
   const groups = byPerson
-    ? groupByExpert(rows, now, live)
+    ? experts
         .map((g) => ({ ...g, rows: g.rows.filter((r) => filtered.includes(r)) }))
         .filter((g) => g.rows.length > 0)
     : [];
   // j and k walk the rows in the order they are drawn.
   const shown = byPerson ? groups.flatMap((g) => g.rows) : filtered;
-  const line = askLine(groupByExpert(rows, now, live));
+  const line = askLine(experts);
   // Signet Lite B6: every question waiting for approval for one person, as the list orders them.
   const waitingFor = (person_id: string) => rows.filter((r) => r.status === "pending_dispatch_approval" && r.person?.id === person_id).map((r) => ({ id: r.id, subject: r.subject, due_at: r.due_at }));
   const open = shown.find((r) => r.id === p.q) ?? shown[0] ?? null;
@@ -984,7 +985,8 @@ export function SmeQuestions({
                       }))}
                     />
                   ) : (
-                    <span className={ROLE.count}>{countGrouped(rows.length, "question")}</span>
+                    // D-581: with no track, the page line is the toolbar's count, said once.
+                    <span className={ROLE.count}>{line}</span>
                   )
                 }
                 acts={toolbar}
@@ -992,7 +994,7 @@ export function SmeQuestions({
             )}
             {/* D-527: the page line, and how the list is drawn: by person (the default) or in the RFP's order. */}
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border px-(--gutter) py-1.5">
-              <p className="text-meta text-muted-foreground">{line}</p>
+              {(tracks.length > 1 || !toolbar) && <p className="text-meta text-muted-foreground">{line}</p>}
               {/* D-373: this row can grow, so on a touch screen the choice is 44 px tall itself (layout.md › Hit areas). */}
               <div className="pointer-coarse:[&_button]:h-11">
                 <Segmented
@@ -1036,7 +1038,8 @@ export function SmeQuestions({
                           {g.name}
                           {g.department && <span className="font-normal text-muted-foreground"> · {g.department}</span>}
                         </span>
-                        {g.id && (
+                        {/* D-581: the page line already says the count with one person asked, and "0 of 1" says no more than the row's own status. */}
+                        {g.id && experts.length > 1 && g.asks > 1 && (
                           <span className="shrink-0 text-meta text-muted-foreground tabular-nums">
                             {g.answered} of {g.asks} answered
                           </span>

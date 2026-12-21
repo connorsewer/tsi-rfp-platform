@@ -11,6 +11,7 @@ import { dropAddendumAnswer, openAddendumAnswers, recordAddendumAnswer } from ".
 import { askBuyer, editBuyerQuestion, markBuyerQuestionsSent, recordBuyerAnswer, withdrawBuyerQuestion } from "./buyer-questions";
 import { dropSuggestion, keepSuggestion, lastSuggested, openSuggestions, startBuyerSuggestions, suggestionsState } from "./buyer-suggestions";
 import { questionsFromAddenda } from "./qa-page";
+import { rowName } from "@/lib/extract/row-name";
 
 /**
  * D-102, the RFP › Q&A, defined once. The page's buttons serve
@@ -27,7 +28,6 @@ type Preview = ActionPreview | ActionRefusal;
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 const buyer_question_id = z.string().min(1).describe("The question's id, from the RFP's Q&A page (to_send[].id, or waiting_on_the_buyer[].id).");
 const question = z.string().trim().min(1, { error: "Write the question first." }).max(4000, { error: "Keep it under 4,000 characters." });
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 /** Q&A, the Draft page that shows each question's buyer questions, the timeline and Today. */
 const qaPages = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}/qa`, `/rfps/${i.rfp_id}/drafting`, `/rfps/${i.rfp_id}/timeline`, "/today"];
 
@@ -65,10 +65,11 @@ const GONE_ANSWER = "That answer was already recorded or dropped. Read Q&A again
 function addPreview(db: Db, i: { rfp_id: string; requirement_id?: string | null; question: string }): Preview {
   const r = i.requirement_id ? db.select().from(requirements).where(and(eq(requirements.requirement_id, i.requirement_id), eq(requirements.rfp_id, i.rfp_id))).get() : null;
   if (i.requirement_id && !r) return nope("That question is not on this RFP.");
-  const about = r ? ` about ${r.source_label ?? `#${r.ordinal + 1}`}` : "";
+  const name = r ? rowName(db, r.requirement_id) : null;
+  const about = name ? ` about ${name}` : "";
   return {
     says: `Add a question for the buyer${about}: “${i.question}”`,
-    shows: { about: r ? (r.source_label ?? `#${r.ordinal + 1}`) : null, question: i.question },
+    shows: { about: name, question: i.question },
     versions: r ? { [`requirements:${r.requirement_id}`]: digest(r.status) } : { [`rfp_opportunities:${i.rfp_id}`]: digest(i.rfp_id) },
   };
 }
@@ -132,7 +133,6 @@ export const BUYER_ACTIONS = {
       question: question.describe("The question for the buyer, in the person's words."),
     }),
     preview: (i, { db }) => addPreview(db, i),
-    rfp: onRfp,
     refresh: qaPages,
     run: (i, { db, principal }): Said => said(askBuyer(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id ?? null, text: i.question, actor_id: principal.actor_id })),
   }),
@@ -153,7 +153,6 @@ export const BUYER_ACTIONS = {
       if (q.question_text === i.question) return nope("Those are already its words.");
       return { says: `Change the question for the buyer to “${i.question}”`, shows: { before: q.question_text, after: i.question }, versions: atVersion(q) };
     },
-    rfp: onRfp,
     refresh: qaPages,
     run: (i, { db, principal }): Said => said(editBuyerQuestion(db, { rfp_id: i.rfp_id, id: i.buyer_question_id, text: i.question, actor_id: principal.actor_id })),
   }),
@@ -175,7 +174,6 @@ export const BUYER_ACTIONS = {
       const { words, from } = quotedQuestion(db, q);
       return { says: `Drop the question for the buyer ${words}`, shows: { question: q.question_text, status: q.status }, versions: atVersion(q), ...(from ? { from } : {}) };
     },
-    rfp: onRfp,
     refresh: qaPages,
     run: (i, { db, principal }): Said => said(withdrawBuyerQuestion(db, { rfp_id: i.rfp_id, id: i.buyer_question_id, actor_id: principal.actor_id })),
   }),
@@ -205,7 +203,6 @@ export const BUYER_ACTIONS = {
         ...(own ? {} : { from: "buyer_file" as const }),
       };
     },
-    rfp: onRfp,
     refresh: qaPages,
     run: (i, { db, principal }): Said => said(keepSuggestion(db, { rfp_id: i.rfp_id, key: i.key, text: i.question ?? undefined, actor_id: principal.actor_id })),
   }),
@@ -223,7 +220,6 @@ export const BUYER_ACTIONS = {
       if (!s) return nope(GONE_SUGGESTION);
       return { says: `Drop the suggested question “${s.question}”`, shows: { about: s.label, question: s.question }, versions: suggestionsAt(db, i.rfp_id), from: "buyer_file" };
     },
-    rfp: onRfp,
     refresh: qaPages,
     run: (i, { db, principal }): Said => said(dropSuggestion(db, { rfp_id: i.rfp_id, key: i.key, actor_id: principal.actor_id })),
   }),
@@ -248,7 +244,6 @@ export const BUYER_ACTIONS = {
         versions: suggestionsAt(db, i.rfp_id),
       };
     },
-    rfp: onRfp,
     refresh: qaPages,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;
@@ -275,7 +270,6 @@ export const BUYER_ACTIONS = {
         from: "buyer_file",
       };
     },
-    rfp: onRfp,
     refresh: qaPages,
     run: (i, { db, principal }): Said => said(dropAddendumAnswer(db, { rfp_id: i.rfp_id, key: i.key, actor_id: principal.actor_id })),
   }),
@@ -293,7 +287,6 @@ export const BUYER_ACTIONS = {
     person: [],
     items: "buyer_question_ids",
     preview: (i, { db }) => sentPreview(db, i),
-    rfp: onRfp,
     refresh: qaPages,
     run: (i, { db, principal }): Said => said(markBuyerQuestionsSent(db, { rfp_id: i.rfp_id, ids: i.buyer_question_ids, actor_id: principal.actor_id })),
   }),
@@ -318,7 +311,6 @@ export const BUYER_ACTIONS = {
     person: [],
     wording: [{ name: "answer", label: "The buyer's answer" }],
     preview: (i, { db }) => buyerAnswerPreview(db, i),
-    rfp: onRfp,
     refresh: qaPages,
     run: (i, { db, principal }): Said =>
       said(recordBuyerAnswer(db, { rfp_id: i.rfp_id, id: i.buyer_question_id, answer: i.answer, package_item_id: i.package_item_id || null, send_back: i.send_back, actor_id: principal.actor_id })),
@@ -343,7 +335,6 @@ export const BUYER_ACTIONS = {
     wording: [{ name: "answer", label: "The answer" }],
     ownSource: true,
     preview: (i, { db }) => addendumAnswerPreview(db, i),
-    rfp: onRfp,
     refresh: qaPages,
     run: (i, { db, principal }): Said => said(recordAddendumAnswer(db, { rfp_id: i.rfp_id, key: i.key, answer: i.answer, send_back: i.send_back, actor_id: principal.actor_id })),
   }),

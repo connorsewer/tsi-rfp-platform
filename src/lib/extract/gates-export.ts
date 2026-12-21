@@ -29,7 +29,9 @@ const FORMAT_WORDS: Record<ExportFormat, string> = { xlsx: "Excel", docx: "Word"
 /** Every gate the Gates view lists, in the view's order, with what the export needs. */
 export function exportGates(db: Db, rfp_id: string, rows: RequirementView[] = requirementsView(db, rfp_id).rows): ExportGate[] {
   // D-407: a buyer's table in the row goes out as its rows' words, one line each, never as stored "| … |" lines.
-  return gatesOf(rows).map((g) => ({ ...g, text: rowsAsWords(g.text) }));
+  // D-584: the group a person chose for the gate, else Signet's suggestion (a department chosen as the row's Expert, by its key, else the category's).
+  const keys = new Map(db.select({ id: departments.department_id, key: departments.key }).from(departments).all().map((d) => [d.id, d.key] as const));
+  return gatesOf(rows, (id) => keys.get(id), departmentWords(db)).map((g) => ({ ...g, text: rowsAsWords(g.text) }));
 }
 
 interface Built {
@@ -88,7 +90,7 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
   const gates = sent ? exportGates(db, rfp_id).filter((g) => sent.ids.has(g.id)) : pickGates(exportGates(db, rfp_id), choice);
   const rfpName = rfpShortName(rfp);
   const words = departmentWords(db);
-  const groupName = (g: ExportGate) => sent?.name ?? words[g.group];
+  const groupName = (g: ExportGate) => sent?.name ?? g.group_words;
   const named = sent?.name ?? (choice.group ? words[choice.group] : null);
   const title = `${rfpName} · ${named ? `${named} gates` : "Gates"}`;
   const day = dayName(dayInZone(new Date(), teamZone()));
@@ -98,7 +100,7 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
   if (format === "text") {
     const lines = [`${title} (${gates.length})`, ASK, ""];
     gates.forEach((g, i) => {
-      const where = [g.source, g.same.length ? `Same words as ${g.same.join("; ")}` : null].filter(Boolean).join(". ");
+      const where = [`Category: ${g.category}`, g.source, g.same.length ? `Same words as ${g.same.join("; ")}` : null].filter(Boolean).join(". ");
       lines.push(`${i + 1}. ${heading(g)}${g.section ? `, ${g.section}` : ""}${where ? ` (${where})` : ""}`, g.text.trim(), ...pickLines(g), ...assignedLine(g), "");
     });
     return { name: base, count: gates.length, ids: gates.map((g) => g.id), text: lines.join("\n").trimEnd() };
@@ -108,7 +110,8 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet("Gates", { views: [{ state: "frozen", ySplit: 1 }] });
     ws.columns = [
-      { header: "Group", width: 13 },
+      { header: "Category", width: 16 },
+      { header: "Department", width: 16 },
       { header: "Assigned to", width: 18 },
       { header: "RFP reference", width: 14 },
       { header: "File and page", width: 30 },
@@ -124,13 +127,15 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
       { header: "Signet row", width: 11 },
     ];
     for (const g of gates)
-      ws.addRow([groupName(g), g.assigned ?? "", g.reference ?? "", g.source ?? "", g.section ?? "", [g.text, ...pickLines(g)].join("\n"), g.same.join("; "), "", "", "", "", "", "", g.label].map((v) => cellSafe(v)));
+      ws.addRow([g.category, groupName(g), g.assigned ?? "", g.reference ?? "", g.source ?? "", g.section ?? "", [g.text, ...pickLines(g)].join("\n"), g.same.join("; "), "", "", "", "", "", "", g.label].map((v) => cellSafe(v)));
+    // D-578: a filter on every column, so the person who sends the file can pick one category or group at a time.
+    if (gates.length) ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: ws.columns.length } };
     ws.getRow(1).font = { bold: true };
     ws.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE8EDFC" } };
     ws.eachRow((row) => row.eachCell((c) => (c.alignment = { wrapText: true, vertical: "top" })));
     const about = wb.addWorksheet("About this file");
     about.getColumn(1).width = 110;
-    const groupLine = sent ? `These gates were sent to ${sent.name} in Signet.` : "The Group column is Signet's suggestion from each gate's category: the department on People that answers it.";
+    const groupLine = sent ? `These gates were sent to ${sent.name} in Signet.` : "The Department column is the department that answers each gate, as chosen in Signet. \"(suggested)\" means nobody chose one yet, so it shows the department Signet suggests. The Category column is the category of each gate's row.";
     for (const line of [title, from, `${what(choice, gates.length, words, sent?.name)}.`, ASK, SAME, groupLine, "Please send the file back to the person who sent it. That person records the answers in Signet."])
       about.addRow([cellSafe(line)]);
     return { name: `${base}.xlsx`, count: gates.length, ids: gates.map((g) => g.id), buffer: Buffer.from(await wb.xlsx.writeBuffer()) };
@@ -151,7 +156,7 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
       ...pickLines(g).map((line, i) => new Paragraph({ children: [new TextRun(i ? `☐ ${line.replace(/^\d+\) /, "")}` : line)], spacing: i ? undefined : { before: 120 } })),
     );
     for (const line of assignedLine(g)) children.push(new Paragraph({ children: [new TextRun({ text: line, size: 18, color: "666666" })] }));
-    const where = [g.source, g.same.length ? `Same words as ${g.same.join("; ")}` : null].filter(Boolean).join(" · ");
+    const where = [`Category: ${g.category}`, g.source, g.same.length ? `Same words as ${g.same.join("; ")}` : null].filter(Boolean).join(" · ");
     if (where) children.push(new Paragraph({ children: [new TextRun({ text: where, size: 18, color: "666666" })] }));
     children.push(
       new Paragraph({ children: [new TextRun("☐ We meet this        ☐ We cannot meet this as written")], spacing: { before: 120 } }),

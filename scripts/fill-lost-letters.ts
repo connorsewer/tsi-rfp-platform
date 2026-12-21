@@ -8,9 +8,8 @@
  * - Without `--apply` it lists, for every RFP, how many questions, passages, page texts and fields it
  *   would change, sample words before and after, and the words it would leave with their gap. It writes
  *   nothing.
- * - With `--apply` it first copies the database to data/backups/ (kept, never deleted: check the volume
- *   has room for one more copy of the database) and, where backups run (the live site), takes a bucket
- *   backup as Settings › System's Back up now does. If either fails it stops before writing. Then it
+ * - With `--apply` it first copies the database to data/backups/ (the newest three copies stay,
+ *   D-645) and, where backups run (the live site), takes a bucket backup as Settings › System's Back up now does. If either fails it stops before writing. Then it
  *   writes every change in one transaction, with one `requirements.lost_letters_filled` event per RFP,
  *   and counts again.
  *
@@ -21,13 +20,12 @@
  */
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import fs from "node:fs";
-import path from "node:path";
-import { backupNow, backupOn } from "@/lib/backup/backup";
 import type { Db } from "@/lib/domain/db";
 import { ROOT_ON_LIVE_DB, rootOnLiveDb } from "@/lib/domain/db";
 import * as schema from "@/lib/domain/schema";
 import { applyLostLetters, planLostLetters, planRows, tableCounts, type LostLettersPlan } from "@/lib/text/lost-letters-fix";
+import { registerEmailKey } from "@/lib/people/email-sql";
+import { backedUpLines, backUpBeforeWriting, SafetyCopyRefused } from "@/lib/backup/safety-copy";
 
 function flag(name: string): string | null {
   const i = process.argv.indexOf(`--${name}`);
@@ -83,33 +81,19 @@ async function main() {
   const sqlite = new Database(file, { fileMustExist: true, readonly: !apply });
   sqlite.pragma("foreign_keys = ON");
   sqlite.pragma("busy_timeout = 10000");
-  const db = drizzle(sqlite, { schema }) as unknown as Db;
+  const db = drizzle(registerEmailKey(sqlite), { schema }) as unknown as Db;
 
   const plan = planLostLetters(sqlite);
   console.log([`# Lost letters in RFP words${apply ? "" : " (count only: nothing written)"}`, "", ...report(sqlite, plan)].join("\n"));
   if (!planRows(plan)) return console.log("\nNothing to do.");
   if (!apply) return console.log(`\nRun again with --apply to fill ${n(planRows(plan), "row")}. It backs up first.`);
 
-  const copy = path.join(path.dirname(path.resolve(file)), "backups", `before-d310-lost-letters-${new Date().toISOString().replace(/[:.]/g, "-")}.sqlite`);
-  fs.mkdirSync(path.dirname(copy), { recursive: true });
-  const size = fs.statSync(path.resolve(file)).size;
-  const disk = fs.statfsSync(path.dirname(copy));
-  const free = disk.bavail * disk.bsize;
-  if (free < size * 2) {
-    console.error(`The volume has ${Math.round(free / 1e6)} MB free and the database is ${Math.round(size / 1e6)} MB, too little room for a safe copy. Nothing was written.`);
+  try {
+    for (const line of backedUpLines(await backUpBeforeWriting(sqlite, db, file, "d310-lost-letters", actor))) console.log(line);
+  } catch (error) {
+    console.error(error instanceof SafetyCopyRefused ? error.message : String(error));
     process.exit(1);
   }
-  await sqlite.backup(copy);
-  console.log(`\nCopied the database to ${copy} (${Math.round(fs.statSync(copy).size / 1e6)} MB).`);
-  if (backupOn()) {
-    try {
-      const b = await backupNow(db, actor);
-      console.log(`Bucket backup taken: ${b.key}.`);
-    } catch (error) {
-      console.error(`The bucket backup failed, so nothing was written: ${error instanceof Error ? error.message : String(error)}`);
-      process.exit(1);
-    }
-  } else console.log("Backups don't run on this copy; the copy above is the backup.");
 
   const { written, skipped } = applyLostLetters(db, sqlite, plan, actor);
   const left = planRows(planLostLetters(sqlite));

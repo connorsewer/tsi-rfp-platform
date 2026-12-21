@@ -13,6 +13,7 @@ import {
   FileDown,
   FileSearch,
   FileText,
+  FileUp,
   FolderOpen,
   History,
   Inbox,
@@ -43,7 +44,7 @@ import type { ActKind } from "@/lib/today/acts";
 /** One Lucide icon per act kind (DESIGN.md Iconography). Waiting items show the person instead. */
 export const ACT_ICON: Record<ActKind, LucideIcon> = {
   assign_owner: UserRound,
-  assign_writers: UserRound,
+  open_line: ListChecks,
   confirm_fields: ListChecks,
   decide_gates: Scale,
   record_decision: Scale,
@@ -57,7 +58,6 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   recheck_override: OctagonX,
   approve_dispatch: MessageCircleQuestion,
   attest_package: FolderOpen,
-  stage_checks: ListChecks,
   addendum_review: FileSearch,
   send_buyer_questions: MessageSquareShare,
   pre_bid_meeting: CalendarClock,
@@ -68,6 +68,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   sign_off_final_qa: ClipboardCheck,
   authorize_submission: Stamp,
   record_receipt: Receipt,
+  add_final: FileUp,
   confirm_sent: CalendarX2,
   record_outcome: Award,
   check_freshness: RefreshCw,

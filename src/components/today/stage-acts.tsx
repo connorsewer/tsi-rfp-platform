@@ -11,7 +11,7 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { AfterAct } from "@/components/tsi/human-act";
 import { ApproveDispatch, RecordAnswer } from "@/components/write/sme-questions";
 import { submitBidDecision } from "@/app/rfps/[rfp_id]/decision/actions";
-import { submitTierAndPlan } from "@/app/rfps/[rfp_id]/plan/actions";
+import { submitTierAndPlan, undoTierAndPlan } from "@/app/rfps/[rfp_id]/plan/actions";
 import { approveQuestionDispatch, recordQuestionAnswer } from "@/app/rfps/[rfp_id]/review/actions";
 import { submitAuthorization, submitReceipt, submitSignOffFinalQa, submitStartFinalQa } from "@/app/rfps/[rfp_id]/submission/actions";
 import { NEXT_ACTION } from "@/lib/decide/decision";
@@ -26,7 +26,7 @@ import { requirements, response_items, rfp_opportunities } from "@/lib/domain/sc
 import { encodeFlag, plainDetail } from "@/components/tsi/governance-map";
 import { readableCitations } from "@/components/write/citations";
 import { finalQaStatus } from "@/lib/export/final-qa";
-import { blocksSubmission, latestAuthorization, packageChecksum, submissionChecklist } from "@/lib/export/submission";
+import { latestAuthorization, packageChecksum, sendRowsOpen } from "@/lib/export/submission";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { documentsToRenew } from "@/lib/library/artifact-match";
 import { smeView } from "@/lib/review/sme-view";
@@ -37,6 +37,7 @@ import { RichBlocks } from "@/components/tsi/rich-text";
 import { TextLink } from "@/components/tsi/text-link";
 import { ReqLabel } from "@/components/tsi/req-label";
 import { rowsAsWords } from "@/lib/text/rich";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * The acts whose form already exists on a stage page and finishes the act in one submit.
@@ -121,34 +122,39 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
       );
     }
 
-    // One act, the same form as Plan & assign. While the plan is drafted, the act opens the page.
+    // One act, the same form as Plan & assign, with or without a suggestion or milestones (D-545). While the plan is drafted, the act opens the page.
     case "assign_tier":
     case "approve_plan": {
       const v = decisionView(db, rfpId);
       const suggested = v?.tierRec?.recommendation.recommended_tier ?? v?.pkg?.recommended_support_tier;
       const { milestones } = planFor(db, rfpId);
-      if (!v || !suggested || milestones.length === 0 || isJobLive(latestStepJob(db, rfpId, "plan"))) return null;
+      if (!v || isJobLive(latestStepJob(db, rfpId, "plan"))) return null;
       const tier = v.rfp.lifecycle_state === "tier_assigned" ? v.rfp.support_tier : null;
       return (
         <Context>
-          <h3 className={H3}>Milestones</h3>
-          <ol className="flex flex-col divide-y divide-border rounded-sm border border-border text-table">
-            {milestones.map((m) => (
-              <li key={m.milestone_id} className="flex items-baseline gap-3 px-3 py-1.5">
-                <span className="min-w-0 flex-1 text-pretty">{m.title}</span>
-                <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{formatDateTime(m.planned_at)}</span>
-              </li>
-            ))}
-          </ol>
-          <div className="border-t border-border pt-4">
+          {milestones.length > 0 && (
+            <>
+              <h3 className={H3}>Milestones</h3>
+              <ol className="flex flex-col divide-y divide-border rounded-sm border border-border text-table">
+                {milestones.map((m) => (
+                  <li key={m.milestone_id} className="flex items-baseline gap-3 px-3 py-1.5">
+                    <span className="min-w-0 flex-1 text-pretty">{m.title}</span>
+                    <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{formatDateTime(m.planned_at)}</span>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          <div className={milestones.length > 0 ? "border-t border-border pt-4" : undefined}>
             <ConfirmTierPlanForm
               rfpId={rfpId}
               actorName={actor}
-              recommendedTier={suggested}
+              recommendedTier={suggested ?? null}
               plannedTier={planTier(db, rfpId) ?? tier}
               assignedTier={tier}
               held={!!kickoffAnswers(db, rfpId)}
               submit={submitTierAndPlan}
+              undo={undoTierAndPlan}
               firstDrafts={<FirstDraftsNote db={db} rfpId={rfpId} />}
             />
           </div>
@@ -204,7 +210,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
 
     case "authorize_submission": {
       const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get();
-      const unmet = submissionChecklist(db, rfpId).filter(blocksSubmission);
+      const unmet = sendRowsOpen(db, rfpId);
       const { checksum, contents } = packageChecksum(db, rfpId);
       return (
         <Context>
@@ -341,7 +347,7 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
   }
   if (act.kind === "draft_assigned" && act.rfpId) {
     const mine = db
-      .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal, text: requirements.requirement_text })
+      .select({ id: requirements.requirement_id, text: requirements.requirement_text })
       .from(requirements)
       .where(and(eq(requirements.rfp_id, act.rfpId), eq(requirements.kind, "question"), eq(requirements.proposed_domain_owner_id, actorId)))
       .orderBy(asc(requirements.ordinal))
@@ -357,12 +363,13 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
     );
     const open = mine.filter((q) => !drafted.has(q.id));
     if (open.length === 0) return null;
+    const named = rowNamer(db, act.rfpId);
     return (
       <Context>
         <ol className="flex flex-col divide-y divide-border rounded-sm border border-border text-table">
           {open.map((q) => (
             <li key={q.id} className="flex gap-3 px-3 py-2">
-              <span className="w-12 shrink-0 tabular-nums">{q.label ?? `#${q.ordinal + 1}`}</span>
+              <span className="w-12 shrink-0 tabular-nums">{named(q.id)}</span>
               <span className="min-w-0 flex-1 text-pretty">{q.text}</span>
             </li>
           ))}

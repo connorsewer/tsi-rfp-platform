@@ -52,7 +52,7 @@ export function DecisionBanner({ approval, version, flags, nextVersion }: { appr
 function nextMove(counts: VerdictCounts, score: number | null): string | null {
   const blocked = counts.blocked ?? 0;
   const red = counts.contradicts ?? 0;
-  if (blocked) return blocked === 1 ? "Fix the blocked claim first" : `Fix the ${blocked} blocked claims first`;
+  if (blocked) return blocked === 1 ? "Check the blocked claim first" : `Check the ${blocked} blocked claims first`;
   if (red) return red === 1 ? "Check the contradicted claim first" : `Check the ${red} contradicted claims first`;
   if (score === null) return null;
   if (score >= 4.5) return "Read this answer before the others";
@@ -92,7 +92,7 @@ export function Checks({ flags, riskScore, checking, checked = true, approved = 
             <p className="text-table text-muted-foreground">
               {approved
                 ? "This version was approved before the checks read it. Run checks from More to read it now; the approval stands."
-                : "The checks have not read this version yet. They start by themselves after every draft and edit, and approval waits until they have read every sentence, number, certification and promise."}
+                : "The checks have not read this version yet. They start by themselves after every draft and edit."}
             </p>
           )}
           {reduced.length > 0 && (

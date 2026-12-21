@@ -9,7 +9,6 @@ import { markReadyPreview, markSectionReady, reopenPreview, reopenSection } from
  */
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 const section_id = z.string().min(1).describe("The section's id, from the RFP's Document page.");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 // The Document, Review's To approve and the Today queue all read a section's state.
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 
@@ -23,7 +22,6 @@ export const SECTION_ACTIONS = {
     who: "writer",
     undo: "reversed",
     input: z.object({ rfp_id, section_id }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     preview: (i, { db }) => markReadyPreview(db, i),
     run: (i, { db, principal }) => markSectionReady(db, { ...i, actor_id: principal.actor_id, via: principal.via === "ask" ? "ask" : undefined }),
@@ -38,7 +36,6 @@ export const SECTION_ACTIONS = {
     who: "writer",
     undo: "reversed",
     input: z.object({ rfp_id, section_id, reason: z.string().nullish().describe("What to change, for the writer, when the section is not the person's own; null when it is.") }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     preview: (i, { db }) => reopenPreview(db, { ...i, reason: i.reason ?? undefined }),
     run: (i, { db, principal }) => reopenSection(db, { ...i, reason: i.reason ?? undefined, actor_id: principal.actor_id, via: principal.via === "ask" ? "ask" : undefined }),

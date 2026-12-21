@@ -7,6 +7,7 @@ import { content_items, workflow_events } from "@/lib/domain/schema";
 import { rawClient } from "@/lib/retrieve/fts";
 import { txDb } from "@/lib/domain/tx";
 import { recordEvent } from "@/lib/domain/events";
+import { clearHeldMatches } from "./held-matches";
 
 /**
  * D-145. A super admin erases a library entry that is junk: an import artefact, a test, a copy
@@ -101,13 +102,15 @@ export function erase(db: Db, ids: string[]): Array<{ stored: string }> {
     });
   db.transaction((tx) => {
     const t = txDb(tx);
-    for (const table of ["content_item_versions", "verification_ledger", "content_embeddings", "fact_links"]) t.run(sql`delete from ${sql.identifier(table)} where content_item_id in (${list})`);
+    for (const table of ["content_item_versions", "verification_ledger", "content_embeddings", "fact_links", "library_company_reads"]) t.run(sql`delete from ${sql.identifier(table)} where content_item_id in (${list})`);
     t.run(sql`delete from review_requests where target_type = 'content_item' and target_id in (${list})`);
     for (const table of ["proposed_changes", "document_import_changes"]) t.run(sql`delete from ${sql.identifier(table)} where target_type = 'content_item' and target_id in (${list})`);
     t.run(sql`update required_artifacts set content_item_id = null, provided = 0, provided_by = null, provided_at = null where content_item_id in (${list})`);
     // D-152: what TSI sent stays; it just stops counting for an entry that is gone.
     t.run(sql`update shipped_answers set content_item_id = null, match = null, match_score = null where content_item_id in (${list})`);
     t.run(sql`delete from content_items where content_item_id in (${list})`);
+    // The Inbox's stored matches hold entries' words.
+    clearHeldMatches(db);
   });
   const client = rawClient(db);
   const fts = client.prepare(`select 1 from sqlite_master where name = 'content_fts'`).get();

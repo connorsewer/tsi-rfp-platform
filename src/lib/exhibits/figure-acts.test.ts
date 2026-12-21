@@ -14,7 +14,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { figureLine } from "./figures";
 import { changeFigures, editResponse, writeResponse } from "@/lib/review/states";
-import { answersUsing, putFigure } from "./figure-work";
+import { answersUsing, moveFigureIn, putFigure, takeFigureOut } from "./figure-work";
 import { exhibitsOf } from "./read";
 import { addExhibit, putBackExhibit, takeOffExhibit } from "./work";
 
@@ -105,6 +105,18 @@ describe("a graphic in an answer", () => {
     expect(putFigure(s.db, { rfp_id: s.rfp_id, requirement_id: s.audit.requirement_id, exhibit_id: s.chart, after: null, actor_id: "joana.neal" })).toMatchObject({ ok: false, message: expect.stringContaining("takes a file") });
     put(s);
     expect(put(s)).toMatchObject({ ok: false, message: expect.stringContaining("already in") });
+  });
+
+  it("asks whether it is a picture the answer can show only when it goes in, not when it moves or comes out", () => {
+    const s = setup();
+    put(s, 0);
+    // The row turns into a File upload after the graphic went in: putting one in is refused, moving and taking out are not.
+    s.db.update(S.requirements).set({ response_type: "file_upload" }).where(eq(S.requirements.requirement_id, s.security.requirement_id)).run();
+    const at = { rfp_id: s.rfp_id, requirement_id: s.security.requirement_id, exhibit_id: s.chart, actor_id: "joana.neal" };
+    expect(put(s)).toMatchObject({ ok: false, message: expect.stringContaining("takes a file") });
+    expect(moveFigureIn(s.db, { ...at, way: "down" })).toMatchObject({ ok: true });
+    expect(takeFigureOut(s.db, at)).toMatchObject({ ok: true });
+    expect(text(s)).toBe(WORDS);
   });
 
   it("reads as [Graphic: name] in Ask, and counts only the words", async () => {

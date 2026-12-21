@@ -6,7 +6,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { addRequirement } from "@/lib/extract/edit";
 import { fileOfRows } from "@/lib/extract/list-confirm";
-import { headingPaths, headingWords, inDocumentOrder } from "@/lib/extract/outline";
+import { headingPathLine, headingPaths, headingWords, inDocumentOrder } from "@/lib/extract/outline";
 import { closedRefusal } from "@/lib/draft/draft";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { expertState, writeExpertFor } from "@/lib/write/expert-undo";
@@ -20,6 +20,7 @@ import { dueRefusal } from "./due-choice";
 import { sectionGates, wholeFileText } from "./section-gate";
 import { rowsAsWords } from "@/lib/text/rich";
 import { askKind } from "./ask-kinds";
+import { rowNamer } from "@/lib/extract/row-name";
 
 export { sectionGates, wholeFileText };
 
@@ -180,6 +181,7 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
     .find((d) => !d.closed_at && askKind(d.ask_kind).holdsRange && (range.heading ? d.heading_requirement_id === range.heading.requirement_id : !d.heading_requirement_id && d.package_item_id === range.package_item_id));
   if (held) return { ok: false, message: `${range.title} is already on ${person.name}'s link. Close that review first to send it again.` };
   const fix = labelFixer(db, input.rfp_id);
+  const named = rowNamer(db, input.rfp_id);
   const section_gates = Object.fromEntries(sectionGates(range.rows, (x) => fix(x.source_label)));
   const base = { title: range.title, package_item_id: range.package_item_id, heading_requirement_id: range.heading?.requirement_id ?? null, person, rows: range.rows, adds_gate: null, section_gates, one_ask: false, covers_section: false };
   // D-284: boilerplate a person made a gate stays boilerplate and is asked like any gate.
@@ -212,7 +214,7 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
   const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const plan: DocumentPlan = { ...base, mode: "items", items: [], owned_elsewhere: [], already: [], decided: [], one_ask: ownable.every((r) => r.requirement_id in section_gates) };
   for (const r of ownable) {
-    const label = fix(r.source_label) ?? `#${r.ordinal + 1}`;
+    const label = named(r);
     const g = gates.get(r.requirement_id);
     // An instruction becomes a gate when it takes the owner (D-209); one recorded Not a gate stays settled.
     const kind: DocumentItem["kind"] | null = g ? (g.final_disposition === "not_a_gate" ? null : "gate") : r.kind === "instruction" ? "gate" : "question";
@@ -331,6 +333,9 @@ export function sendDocument(
           .all()
           .map((g) => [g.requirement_id, g] as const),
       );
+      // D-578: the headings over each gate, read once and only when a gate goes on its own.
+      let paths: Map<string, Row[]> | null = null;
+      const pathsOf = () => (paths ??= headingPaths(inDocumentOrder(db, input.rfp_id)));
       let expires_at: string | null = null;
       let path: string | null = null;
       let replaced = false;
@@ -343,8 +348,8 @@ export function sendDocument(
             const r = it.requirement;
             const gate = gates.get(r.requirement_id);
             const section = plan.adds_gate?.title ?? plan.section_gates[r.requirement_id];
-            const words = plan.mode === "whole_file" ? wholeFileQuestion(plan.title) : section ? sectionQuestion(section) : it.kind === "gate" ? gateQuestion(it.label, rowsAsWords(r.requirement_text)) : documentQuestion(it.label, rowsAsWords(r.requirement_text));
-            return { requirement: r, words, domain: gate?.gate_category ?? r.category, gate_id: gate?.gate_id ?? null };
+            const words = plan.mode === "whole_file" ? wholeFileQuestion(plan.title) : section ? sectionQuestion(section) : it.kind === "gate" ? gateQuestion(it.label, rowsAsWords(r.requirement_text), headingPathLine(pathsOf().get(r.requirement_id) ?? [], r.requirement_id)) : documentQuestion(it.label, rowsAsWords(r.requirement_text));
+            return { requirement: r, words, domain: r.category, gate_id: gate?.gate_id ?? null };
           });
       for (const a of asks) {
         const r = a.requirement;

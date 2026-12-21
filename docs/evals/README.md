@@ -112,7 +112,7 @@ The sampler won't overwrite a sheet that has labels. Pass `--out` to start anoth
 
 A number under its floor in `evals/floors.json` fails the build. The sentence check's wrong-green floor is 3.6%, the first recording's: one synthetic contradiction ("SOC 6 Type II" against a source saying "SOC 2") still reads as support, and the floor comes down when it no longer does. The floors are starting points; raise them once real scores are in, by hand in a PR, never from a script.
 
-**Replay keys (D-187).** Every eval keys a stored output the way D-184 keys Ask's: the hash of the whole request it sent, matched whole (`ai_runs.prompt_hash` for extraction and drafting). A missing output warns and never fails, except an Ask red-team or safety scenario. So a PR that moves keys (a prompt, a fixture, a drafting policy value) merges with its recordings, and its reviewer checks that `npm run eval:ci` shows no new "not scored" line.
+**Replay keys (D-187).** Every eval keys a stored output the way D-184 keys Ask's: the hash of the whole request it sent, matched whole (`ai_runs.prompt_hash` for extraction and drafting). In CI a missing output fails the build, with the command that records it (`requireScored` in `src/lib/evals/ci-gate.ts`); on a laptop it warns. So a PR that moves keys (a prompt, a fixture, a drafting policy value) merges with its recordings.
 
 ### Drafting
 
@@ -139,6 +139,10 @@ git add evals/extraction/*/replays
 ```
 
 For the sentence check, Measure in the app, click Download reads and commit the file as `evals/judge/reads.json` (or copy the `judge-eval-<time>.json` that scripts/eval-judge.ts writes).
+
+## Response outline read
+
+`npx tsx scripts/eval-outline.ts [--reads reads.json]` scores the outline read (Fix 1, AI-TASK-048) over the invented packages in `evals/outline/cases.json`, at $0. A case lists its files and passages, and what the RFP asks TSI to send: each deliverable (its kind, the buyer's name for it, and the package file when the buyer supplied one) and, in each, the response outline's items in output order, with the passages each answer must answer. Items match by their words (every word in `match`, as whole words); kind, parent, order, print words, fixed part type and covered passages are scored on matched items only, and covers count over an item and everything under it. The labels read back as a read score 1 everywhere (`outline-eval.test.ts`). Until the read lands (Fix 1 PR B, with its replays and floors), every case is listed as not read; `--reads` scores reads made elsewhere. Client packages stay local and out of the repo.
 
 ## Policy lines
 

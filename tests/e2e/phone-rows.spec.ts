@@ -22,7 +22,9 @@ test("on a phone, Facts and Policy are phone rows that say the norm once", async
   const facts = await phone(browser, "/content/facts");
   const registry = facts.getByRole("table", { name: "Facts registry" });
   await expect(registry.locator("thead"), "no header row on a phone").toBeHidden();
-  await expect(registry.locator('[data-slot="table-norms"]')).toHaveText("Proof is Verified unless the row says Needs verification");
+  // L-34: one fact has an expert, so the experts differ: no line says one, and each row names its own (D-554).
+  await expect(registry.locator('[data-slot="table-norms"]')).toHaveText("Proof is Verified unless the row says Needs verification", { useInnerText: true });
+  await expect(registry.locator("tr", { hasText: "Clearlake acquisitions" }).getByText("Expert not set", { exact: true })).toBeVisible();
   // A long value wraps whole rather than lose its end.
   const certs = registry.locator("tr", { hasText: "Certifications" });
   await expect(certs.getByText(/ISO 27001 aligned \(not certified\)/).first()).toBeVisible();
@@ -58,7 +60,17 @@ test("on a phone, To review opens on the entry and folds the queue", async ({ br
   await expect(queue).toBeHidden();
 
   // The entry's own page: the Answer band holds the decision, and Edit and Copy answer wait in More.
-  await page.getByRole("link", { name: "Full record" }).click();
+  // To review draws the same Answer card, with its own decision and its own More (without Edit), so every check
+  // below also passes on To review: wait until the entry's page is the one on screen. The entry's page is slowed
+  // here so the test fails every time if that wait goes (on a busy runner it failed now and then).
+  const full = page.getByRole("link", { name: "Full record" });
+  const entry = (await full.getAttribute("href"))!;
+  await page.route((url) => url.pathname === entry, async (route) => {
+    await new Promise((done) => setTimeout(done, 1_500));
+    await route.fallback();
+  });
+  await full.click();
+  await expect.poll(() => new URL(page.url()).pathname, "the entry's own page").toBe(entry);
   await expect(page.getByRole("button", { name: "Record trust decision" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Copy answer" })).toHaveCount(0);
   await page.getByRole("button", { name: "More for this entry" }).click();

@@ -5,6 +5,7 @@ import { confirmFieldsDetail } from "./detail";
 import { openActs } from "./acts";
 import { chainStatus } from "@/lib/chain/status";
 import { rfpLanding } from "@/lib/rfp/landing";
+import { teamViewer } from "@/lib/today/viewer";
 
 const NIKKI = "nikki.parker";
 const NOW = new Date("2026-10-20T15:00:00.000Z");
@@ -17,7 +18,7 @@ function seed(dates: Partial<typeof S.rfp_opportunities.$inferInsert> = {}) {
     .values({ rfp_name: "RIHCA coding", issuer_name: "RIHCA", rfp_lead_id: NIKKI, lifecycle_state: "drafting", submission_deadline: inDays(14), submission_timezone: "America/New_York", ...dates })
     .returning()
     .get();
-  const acts = () => openActs(db, NIKKI, NOW).filter((a) => a.rfpId === rfp.rfp_id);
+  const acts = () => openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === rfp.rfp_id);
   return { db, rfp, acts };
 }
 
@@ -67,9 +68,9 @@ describe("key date reminders on Today (D-259)", () => {
     const { db, rfp, acts } = seed({ pre_bid_datetime: inDays(1), lifecycle_state: "planning" });
     const all = acts();
     expect(all.some((a) => a.kind === "pre_bid_meeting")).toBe(true);
-    expect(chainStatus(db, rfp.rfp_id, NIKKI, NOW, all).waiting?.title).not.toBe("Pre-bid meeting");
+    expect(chainStatus(db, rfp.rfp_id, teamViewer(), NOW, all).waiting?.title).not.toBe("Pre-bid meeting");
     // The header line every RFP page shows (Fields, Submit, ...) reads chainStatus, which also reads the acts itself.
-    expect(chainStatus(db, rfp.rfp_id, NIKKI, NOW).waiting?.title).not.toBe("Pre-bid meeting");
+    expect(chainStatus(db, rfp.rfp_id, teamViewer(), NOW).waiting?.title).not.toBe("Pre-bid meeting");
     const landing = await rfpLanding(rfp.rfp_id, { state: "planning" } as never, "proposal_manager", () => all);
     expect(landing).not.toContain("/plan");
   });
@@ -78,7 +79,7 @@ describe("key date reminders on Today (D-259)", () => {
     const { db, rfp, acts } = seed({ questions_deadline: inDays(2) });
     const soon = acts().find((a) => a.kind === "send_buyer_questions")!;
     expect(soon.reminder).toEqual({ what: "Questions due", at: inDays(2), zone: "America/New_York" });
-    expect(chainStatus(db, rfp.rfp_id, NIKKI, NOW).waiting?.title).not.toBe(soon.title);
+    expect(chainStatus(db, rfp.rfp_id, teamViewer(), NOW).waiting?.title).not.toBe(soon.title);
   });
 
   it("counts the award date among the dates to confirm, as Plan does", () => {

@@ -56,7 +56,9 @@ export function questionStates(db: Db, rfp_id: string): QuestionState[] {
     const slotFilled = !!tie && (q.type === "file_upload" || pointsToForm(places.get(q.id)));
     const done = approved || slotFilled;
     const approvedAt = approved ? (answer!.final_approved_at ?? answer!.owner_approved_at ?? answer!.created_at) : null;
-    return { requirement_id: q.id, owner: q.owner, slotFilled, approved, written: !!answer, drafted: !!answer || slotFilled, done, doneAt: done ? (approvedAt ?? tie) : null };
+    // D-481 step 3: a latest answer still "not_started" is no written answer yet (Today's draft_assigned reads this rule).
+    const written = !!answer && answer.status !== "not_started";
+    return { requirement_id: q.id, owner: q.owner, slotFilled, approved, written, drafted: written || slotFilled, done, doneAt: done ? (approvedAt ?? tie) : null };
   });
 }
 

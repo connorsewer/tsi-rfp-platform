@@ -8,6 +8,7 @@ import { TIER_SUMMARY } from "@/lib/decide/form-words";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, useActSubmit } from "@/components/tsi/human-act";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
+import { Optional } from "@/components/tsi/form-field";
 
 /**
  * D-220. The tier on its own, once the tier and plan are past confirming. As on the confirm form, the
@@ -44,9 +45,7 @@ export function SetTierForm({
     ? "Choose a tier."
     : tier === currentTier
       ? "That is the tier on record."
-      : differs && !override.trim()
-        ? "Say why this differs from the suggestion."
-        : null;
+      : null;
 
   return (
     <form
@@ -78,7 +77,7 @@ export function SetTierForm({
       {differs && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-override`} className={FIELD_LABEL}>
-            Why this differs from the suggestion
+            Why this differs from the suggestion <Optional />
           </label>
           <p className={HELP}>
             The suggested tier is {label(recommendedTier).toLowerCase()}. You are choosing {label(tier).toLowerCase()}. Both stay on the record.

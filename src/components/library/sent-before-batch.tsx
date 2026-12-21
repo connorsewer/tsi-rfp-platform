@@ -71,7 +71,7 @@ export function SentBeforeBand({
     <div className="flex flex-col gap-2 border-t border-border bg-surface-subtle px-(--gutter) py-2.5">
       <div className="flex flex-wrap items-center gap-2">
         <ChoiceSelect
-          aria-label="Owner"
+          aria-label="Expert"
           value={owner.value}
           onValueChange={(v) => {
             const to = owners.find((o) => o.value === v);
@@ -83,7 +83,7 @@ export function SentBeforeBand({
       {canWrite && total > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-meta text-muted-foreground">
-            {owner.value === "all" ? `${answers(total)} sent before.` : `${owner.mine ? "You own" : owner.none ? "Nobody owns" : `${owner.name} owns`} ${fmt(total)} of these.`}
+            {owner.value === "all" ? `${answers(total)} sent before.` : `${owner.mine ? "You are the expert on" : owner.none ? "No expert is set on" : `${owner.name} is the expert on`} ${fmt(total)} of these.`}
           </span>
           {ready.length > 0 ? (
             <Button type="button" size="sm" onClick={() => setOpen(true)}>

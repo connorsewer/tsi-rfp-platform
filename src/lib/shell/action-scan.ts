@@ -9,12 +9,12 @@ import { basename, dirname, join, relative, sep } from "node:path";
  * 45 of the 46 action files import `next/cache` or `next/headers`, so importing them in a test or
  * a build step is a risk the scan avoids.
  */
-export type GateKind = "acting" | "writer" | "superAdmin" | "operator" | "reader";
+export type GateKind = "acting" | "writer" | "keeper" | "superAdmin" | "operator" | "reader";
 
 /** The gates an action reaches; `[]` is open. Several when a helper and the action both check. */
 export type GateSet = GateKind[];
 
-const GATE = /\b(acting|writer|superAdmin|operator|reader)\s*\(/g;
+const GATE = /\b(acting|writer|keeper|superAdmin|operator|reader)\s*\(/g;
 
 export function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

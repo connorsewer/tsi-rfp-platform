@@ -1,3 +1,5 @@
+import { startsWithModule } from "@/lib/domain/actor-ids";
+
 /** The name an erased person's row and the record go by. */
 export const FORMER_COLLEAGUE = "Former colleague";
 /** An erased person's actor id starts with this. */
@@ -9,13 +11,13 @@ export const isErased = (p: { name: string; email: string | null }) => p.name.st
 /**
  * Display names for actor ids. Humans are `first.last` (AGENTS.md); people rows
  * use uuids, so a roster lookup comes first and the id is prettified otherwise.
- * System actors (`module.function`) read as "System".
+ * Signet's own ids (`module.function`, `actor-ids.ts`) read as "Signet"; an agent or the CRM keeps its id.
  */
 export function actorName(actorId: string | null | undefined, roster?: Map<string, string>): string {
   if (!actorId) return "Nobody";
   if (actorId.startsWith(FORMER_PREFIX)) return FORMER_COLLEAGUE;
-  // A reading rule's own id (extract.termsScope, extract.placeSettle, extract.placeSet) is Signet.
-  if (actorId.startsWith("extract.")) return "Signet";
+  // Signet's own id (extract.placeSet, retrieve.importDocuments) is Signet. An agent or the CRM is not.
+  if (startsWithModule(actorId) && !actorId.startsWith("agent.") && !actorId.startsWith("crm.")) return "Signet";
   const hit = roster?.get(actorId);
   if (hit) return hit;
   if (/^[a-z]+\.[a-z]+$/.test(actorId) && !actorId.includes("_")) {

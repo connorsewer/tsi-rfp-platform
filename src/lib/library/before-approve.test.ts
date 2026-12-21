@@ -1,4 +1,6 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
+import { setFromList } from "@/lib/governance/certification-set";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { beforeApprove, beforeApproveFor } from "./before-approve";
@@ -6,7 +8,7 @@ import { bulkTrustDecision } from "./bulk";
 import { textHash } from "./facts-check";
 import { recordTrustDecisionCore } from "./trust-decision-record";
 
-const ROW = "SOC 2 Type II; PCI DSS 4.0 Level 1";
+const ROW = setFromList("SOC 2 Type II; PCI DSS 4.0 Level 1");
 const redFigure: S.GovernanceFlag = { kind: "number_check", verdict: "red", claim_text: "TSI has 10,000 employees.", detail: '"10,000" is not what the registry says for Company headcount: registry says 4,900 (Nikki).', probability: 0.95 };
 
 function seed(body: string, metadata: Record<string, unknown> = {}) {
@@ -47,14 +49,12 @@ describe("beforeApproveFor", () => {
   });
 });
 
-describe("approving over flags needs a note", () => {
-  it("refuses on the item page, then records with a note", () => {
+describe("approving over flags asks for a note, never requires one", () => {
+  it("approves on the item page with no note, recording \"No reason given.\" (D-632)", () => {
     const { db, id } = seed("We are HITRUST certified.");
     expect(beforeApprove(db, id)?.blocking).toBe(true);
-    const refused = recordTrustDecisionCore(db, { content_item_id: id, choice: "approve_trusted", actor_id: "nikki.parker" });
-    expect(refused.ok).toBe(false);
-    const ok = recordTrustDecisionCore(db, { content_item_id: id, choice: "approve_trusted", actor_id: "nikki.parker", note: "Legal confirmed the wording for this client" });
-    expect(ok.ok).toBe(true);
+    expect(recordTrustDecisionCore(db, { content_item_id: id, choice: "approve_conditions", actor_id: "nikki.parker", conditions: "This client only" })).toMatchObject({ ok: true });
+    expect(db.select().from(S.verification_ledger).all().at(-1)?.note).toBe("No reason given.\nConditions: This client only");
   });
 
   it("does not ask for a note to reject or return", () => {
@@ -62,10 +62,11 @@ describe("approving over flags needs a note", () => {
     expect(recordTrustDecisionCore(db, { content_item_id: id, choice: "reference_only", actor_id: "nikki.parker" }).ok).toBe(true);
   });
 
-  it("refuses on the review page and holds the entry back in bulk", () => {
+  it("approves on the review page with no note, and holds the entry back in bulk", () => {
     const { db, id } = seed("We are HITRUST certified.");
     const single = bulkTrustDecision(db, { ids: [id], choice: "approve_trusted", actor_id: "nikki.parker", hold: false });
-    expect(single.ok).toBe(false);
+    expect(single.ok).toBe(true);
+    db.update(S.content_items).set({ trust_status: "imported_unreviewed" }).where(eq(S.content_items.content_item_id, id)).run();
     const other = db.insert(S.content_items).values({ title: "MFA", content_type: "atomic_answer", content_text_or_reference: "We use MFA.", content_hash: "h2", origin: "responsive_export" }).returning().get();
     const bulk = bulkTrustDecision(db, { ids: [id, other.content_item_id], choice: "approve_trusted", note: "Checked against the facts list", actor_id: "nikki.parker" });
     expect(bulk.ok && bulk.changed).toBe(1);

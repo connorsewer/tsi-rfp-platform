@@ -7,7 +7,9 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { fadeMask, useTabStrip } from "./use-tab-strip";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { cn } from "@/lib/utils";
-import { ACTIVITY_PATH, currentStage, locate, OVERVIEW_PATH, stageProgress, STAGES, type StageFacts } from "./stages";
+import { ACTIVITY_PATH, currentStage, locate, OVERVIEW_PATH, shownStageIndex, shownStages, stageProgress, type StageFacts, type StageKey } from "./stages";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
+import { OpenCount } from "./open-work-chip";
 import { Tip } from "@/components/tsi/tip";
 
 export interface SubCounts {
@@ -46,14 +48,16 @@ const TAB =
  */
 /** Fold steps, least first: 1 readings to icons, 2 stage counts, 3 stage labels. */
 const MAX_FOLD = 3;
-export function StageBar({ rfpId, facts, counts, status, background = [], has = {} }: { rfpId: string; facts: StageFacts; counts: SubCounts; status?: React.ReactNode; background?: readonly string[]; /** Views most RFPs don't have (`SubView.only`), shown while the RFP has them. */ has?: { matrix?: boolean } }) {
+export function StageBar({ rfpId, facts, counts, status, background = [], has = {}, open }: { rfpId: string; facts: StageFacts; counts: SubCounts; status?: React.ReactNode; background?: readonly string[]; /** Views most RFPs don't have (`SubView.only`), shown while the RFP has them. */ has?: { matrix?: boolean }; /** D-481 step 3: open-work lines done on each stage, the lines the header's chip lists. */ open?: Partial<Record<StageKey, number>> }) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const rest = pathname.split("/").slice(3).filter(Boolean);
-  const { stage: active, sub: activeSub } = locate(rest, search);
-  const progress = STAGES.map((s) => stageProgress(s.key, facts));
+  const team = useTeamFeatures();
+  const { stage: active, sub: activeSub } = locate(rest, search, team);
+  const stages = shownStages(team);
+  const progress = stages.map((s) => stageProgress(s.key, facts, team));
   // The dot sits on the stage the lifecycle says, the one the RFPs list and Today name too.
-  const here = STAGES.findIndex((s) => s.key === currentStage(facts));
+  const here = shownStageIndex(stages, currentStage(facts));
   const onActivity = rest[0] === ACTIVITY_PATH;
   const onOverview = rest[0] === OVERVIEW_PATH;
   // How far the bar is folded, for this page: a new page starts unfolded and measures again,
@@ -101,7 +105,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
         {status}
       </div>
     ) : null;
-  const subs = active?.sub.filter((v) => !v.only || has[v.only] || v === activeSub) ?? [];
+  const subs = (stages.find((s) => s.key === active?.key)?.sub ?? []).filter((v) => !v.only || has[v.only] || v === activeSub);
   const views = active && subs.length > 1 ? { label: `${active.label} views`, items: subs } : null;
   return (
     <>
@@ -119,7 +123,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
           </Link>
           <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 bg-border" />
           <ol className="flex items-center gap-0.5">
-            {STAGES.map((s, i) => {
+            {stages.map((s, i) => {
               const on = s.key === active?.key;
               const p = progress[i];
               const isHere = i === here;
@@ -132,7 +136,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
                 {i > 0 && <li aria-hidden className={cn("h-0.5 w-3 shrink-0 rounded-bar", i <= here ? "bg-ink" : "bg-border-strong")} />}
                 <li>
                   {/* D-2/S-10 legend: the blue disc is where the RFP is, the underline is the stage on screen. */}
-                  <Tip text={`${s.about}${p.done ? " · done" : isHere ? " · the RFP is here" : ""}${on && !isHere ? ` · on screen; the RFP is in ${STAGES[here]?.label ?? "another stage"}` : ""}`}><Link
+                  <Tip text={`${s.about}${p.done ? " · done" : isHere ? " · the RFP is here" : ""}${on && !isHere ? ` · on screen; the RFP is in ${stages[here]?.label ?? "another stage"}` : ""}`}><Link
                     href={`/rfps/${rfpId}/${s.sub[0].path}`}
                     aria-current={on ? "page" : undefined}
                     data-stage={s.key}
@@ -159,9 +163,11 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
                         {s.label}
                         {p.done && <span className="sr-only">, done</span>}
                         {/* Rule 4: Draft's count says what it counts, so it can't be read as approvals. */}
-                        {p.text && countShown && <span className="text-meta font-normal text-tertiary tabular-nums">{s.key === "draft" ? `${p.text} drafted` : p.text}</span>}
+                        {/* D-481 (Design): while open work counts the stage, its badge says what is open, not the words. */}
+                        {p.text && countShown && !(open && p.behind) && <span className="text-meta font-normal text-tertiary tabular-nums">{s.key === "draft" ? `${p.text} drafted` : p.text}</span>}
                       </>
                     )}
+                    <OpenCount n={open?.[s.key]} />
                   </Link></Tip>
                 </li>
                 </Fragment>

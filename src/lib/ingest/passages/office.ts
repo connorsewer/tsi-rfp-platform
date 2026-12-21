@@ -4,6 +4,7 @@ import mammoth from "mammoth";
 import { checkZip, DOCX_LIMITS } from "../zip-guard";
 import { MAMMOTH_MAX_BYTES, readZipEntryText, stripHtml, topLevelBlocks, wordRunsToText } from "../text/docx";
 import { columnLetter, leftOutNote, openWorkbook, shownCells } from "../text/workbook";
+import { sheetForm, type FormPair } from "../text/xlsx-form";
 import { leadingLabel } from "./labels";
 import { countChars, type LayoutReader, type Passage, type PassageChoices, type PassageRead, type PassageShape, type PassageSpan, type PassageStyle } from "./types";
 
@@ -14,6 +15,38 @@ import { countChars, type LayoutReader, type Passage, type PassageChoices, type 
  */
 
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
+
+/**
+ * D-427: a bold run-in title at the start of a Word paragraph ("<strong>Service Availability:</strong> Is there…"),
+ * as the PDF reader keeps one (`pdf-layout.ts`). Only when words that are not bold follow it.
+ */
+export function htmlLead(inner: string): string | undefined {
+  // A block's html keeps its own open tag ("<p>", "<li>").
+  // Bold comes as <strong>, or <b> from some style maps.
+  const m = /^\s*(?:<(?:p|li)\b[^>]*>\s*)?((?:<(strong|b)>[\s\S]*?<\/\2>\s*)+)/.exec(inner);
+  if (!m) return undefined;
+  const lead = clean(stripHtml(m[1]));
+  const rest = clean(stripHtml(inner.slice(m[0].length)));
+  return lead && rest ? lead.slice(0, 200) : undefined;
+}
+
+/** The same for `word/document.xml`: the paragraph's first runs, while each is bold (`<w:b/>`, not `w:val="0"`). */
+export function xmlLead(paragraph: string): string | undefined {
+  const runs = topLevelBlocks(paragraph, /^w:r$/);
+  const lead: string[] = [];
+  let i = 0;
+  for (; i < runs.length; i++) {
+    // A run's properties come first in it; reading only its start keeps a hostile run from taking long.
+    const props = /^\s*<w:r\b[^>]*>\s*(<w:rPr\b[\s\S]{0,2000}?<\/w:rPr>)/.exec(runs[i].inner.slice(0, 4000))?.[1] ?? "";
+    const bold = /<w:b(?:\s[^>]*)?\/>/.exec(props);
+    if (!bold || /w:val="(?:0|false)"/.test(bold[0])) break;
+    lead.push(wordRunsToText(runs[i].inner));
+    if (lead.join("").length > 200) return undefined;
+  }
+  const title = clean(lead.join(""));
+  const rest = clean(runs.slice(i).map((r) => wordRunsToText(r.inner)).join(""));
+  return title && rest ? title.slice(0, 200) : undefined;
+}
 
 function passage(shape: PassageShape, text: string, locator: string, anchor: PassageSpan, style: PassageStyle = {}): Passage {
   let label: string | null = null;
@@ -99,7 +132,8 @@ export function docxHtmlPassages(html: string): PassageRead {
     const text = clean(stripHtml(block.inner));
     if (!text) return;
     const level = /^h([1-6])$/.exec(block.tag);
-    out.push(passage(level ? "heading" : "paragraph", text, `paragraph ${paragraphN}`, { block: n }, level ? { level: Number(level[1]) } : {}));
+    const lead = level ? undefined : htmlLead(block.inner);
+    out.push(passage(level ? "heading" : "paragraph", text, `paragraph ${paragraphN}`, { block: n }, level ? { level: Number(level[1]) } : lead ? { lead } : {}));
   });
   return read(out, countChars(stripHtml(html)), DOCX_READER);
 }
@@ -120,7 +154,8 @@ function listItems(listHtml: string, level: number, locator: string, block: numb
     const body = innerOf(li.inner);
     const nested = topLevelBlocks(body, /^(ul|ol)$/);
     const own = clean(stripHtml(nested.reduce((rest, x) => rest.replace(x.inner, " "), body)));
-    if (own) out.push(passage("list_item", own, locator, { block, item: out.length + 1 }, { list: { ordered, level, index: i + 1 }, ...(ordered ? {} : { bullet: true }) }));
+    const lead = own ? htmlLead(nested.reduce((rest, x) => rest.replace(x.inner, " "), body)) : undefined;
+    if (own) out.push(passage("list_item", own, locator, { block, item: out.length + 1 }, { list: { ordered, level, index: i + 1 }, ...(ordered ? {} : { bullet: true }), ...(lead ? { lead } : {}) }));
     for (const x of nested) listItems(x.inner, level + 1, locator, block, out);
   });
 }
@@ -146,18 +181,24 @@ export function docxXmlPassages(xml: string): PassageRead {
     }
     paragraphN++;
     const text = clean(wordRunsToText(block.inner));
-    if (text) out.push(passage("paragraph", text, `paragraph ${paragraphN}`, { block: n }));
+    const lead = text ? xmlLead(block.inner) : undefined;
+    if (text) out.push(passage("paragraph", text, `paragraph ${paragraphN}`, { block: n }, lead ? { lead } : {}));
   });
   return read(out, countChars(wordRunsToText(body)), DOCX_READER);
 }
 
-/** @2 (D-461): only what Excel shows, with each row's dropdown choices. Ids still hash "xlsx-rows@1" (`idReaderOf`), so a row whose words did not change keeps its id. */
-export const XLSX_READER = "xlsx-rows@2";
+/**
+ * @2 (D-461): only what Excel shows, with each row's dropdown choices. @3 (D-592): a form row with labels side by
+ * side is one passage per label. Ids still hash "xlsx-rows@1" (`idReaderOf`), so a row whose words did not change keeps its id.
+ */
+export const XLSX_READER = "xlsx-rows@3";
 
 /**
  * One passage per row with words, as the bidder sees the workbook in Excel: hidden sheets, rows and
  * columns are left out and named in the read's note. Cells in column order with a tab between;
  * formulas as their text, never evaluated. A row's dropdowns ride on the passage as its choices.
+ * D-592: a row of a form table with two or more labels side by side (`sheetForm`) is one passage per
+ * label and the cell beside it, so each label is its own question.
  */
 export function xlsxReader(): LayoutReader {
   return {
@@ -168,6 +209,7 @@ export function xlsxReader(): LayoutReader {
       let source = 0;
       for (const sheet of wb.sheets) {
         const maxCol = sheet.columnCount;
+        const form = sideBySide(sheetForm(sheet));
         sheet.eachRow((row, rowNumber) => {
           const cells = shownCells(sheet, row).map((c) => ({ col: c.col, raw: c.text, text: clean(c.text) }));
           if (!cells.length) return;
@@ -177,6 +219,16 @@ export function xlsxReader(): LayoutReader {
             if (sheet.getColumn(col).hidden) continue;
             const options = wb.choices(sheet, rowNumber, col);
             if (options) choices.push({ column: columnLetter(col), options });
+          }
+          const pairs = form.get(rowNumber);
+          if (pairs) {
+            for (const pair of pairs) {
+              const own = cells.filter((c) => c.col === pair.label_col || c.col === pair.value_col);
+              const picks = choices.filter((c) => c.column === columnLetter(pair.value_col));
+              const where = `${sheet.name} row ${rowNumber}, columns ${columnLetter(pair.label_col)} and ${columnLetter(pair.value_col)}`;
+              out.push(passage("table_row", own.map((c) => c.text).join("\t"), where, { sheet: sheet.name, row: rowNumber, cols: own.map((c) => c.col) }, picks.length ? { choices: picks } : {}));
+            }
+            return;
           }
           const text = cells.map((c) => c.text).join("\t");
           const p = passage("table_row", text, `${sheet.name} row ${rowNumber}`, { sheet: sheet.name, row: rowNumber, cols: cells.map((c) => c.col) }, choices.length ? { choices } : {});
@@ -191,6 +243,14 @@ export function xlsxReader(): LayoutReader {
       return { ...read(out, source, XLSX_READER), left_out: leftOutNote(wb.left_out) };
     },
   };
+}
+
+/** The form rows with two or more labels side by side, by row: a row with one label is one question as it stands. */
+function sideBySide(pairs: FormPair[]): Map<number, FormPair[]> {
+  const byRow = new Map<number, FormPair[]>();
+  for (const p of pairs) byRow.set(p.row, [...(byRow.get(p.row) ?? []), p]);
+  for (const [row, ps] of byRow) if (ps.length < 2) byRow.delete(row);
+  return byRow;
 }
 
 const ID_CELL = /^([A-Za-z]{1,4}[-.]?)?\d{1,3}(\.\d{1,3}){0,5}[a-z]?[.)]?$/;

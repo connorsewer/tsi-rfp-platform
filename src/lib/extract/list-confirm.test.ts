@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { document_passages, package_items, requirement_confirmations, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { confirmList, listStates } from "./list-confirm";
+import { confirmList, listStates, rowsRead } from "./list-confirm";
 import { changeRequirementKinds, editRequirement } from "./edit";
 
 const NIKKI = "nikki.parker";
@@ -48,6 +48,8 @@ describe("confirming a file's requirements list (D-196)", () => {
     const [sa, sb] = listStates(db, rfp_id);
     expect(sa).toMatchObject({ name: "A.pdf", rows: 2, questions: 2, to_confirm: 1, complete: true, confirmed: null });
     expect(sb).toMatchObject({ name: "B.pdf", rows: 1, to_confirm: 0 });
+    // The Requirements list passes the rows it read; the states are the same.
+    expect(listStates(db, rfp_id, rowsRead(db, rfp_id))).toEqual([sa, sb]);
 
     const refused = confirmList(db, { rfp_id, package_item_id: a, actor_id: NIKKI });
     expect(refused).toMatchObject({ ok: false, code: "invalid_input" });

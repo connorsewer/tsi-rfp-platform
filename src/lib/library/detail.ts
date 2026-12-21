@@ -5,6 +5,8 @@ import { conditionsFromNote } from "./trust-decision";
 import { notPractice } from "@/lib/tour/practice-scope";
 import type { FamilyMark } from "./families";
 import { textHash, type FactsCheckMark } from "./facts-check";
+import { neverSetOf, type NeverSet } from "./never-set";
+import { NEVER } from "./keeping-terms";
 
 /**
  * WO-UI-11. Everything the content detail page shows, in one read. Tabs are cheap
@@ -41,6 +43,8 @@ export interface ContentDetail {
   conditions: string | null;
   /** What the refine pass (D-027) found about this item, with the other items' titles. */
   refine: RefineNotes | null;
+  /** D-576. Who chose Never for the entry, and when; null when it is on a cycle. */
+  neverSet: NeverSet | null;
 }
 
 export interface RefineNotes {
@@ -153,7 +157,7 @@ export function loadContentDetail(db: Db, content_item_id: string): ContentDetai
   const lastConditional = ledger.find((l) => l.to_trust_status === "approved_with_conditions");
   const conditions = item.usage_conditions ?? (item.trust_status === "approved_with_conditions" ? conditionsFromNote(lastConditional?.note) : null);
 
-  return { item, ledger, sources, usage, roster, people: everyone, conditions, refine: refineNotes(db, item) };
+  return { item, ledger, sources, usage, roster, people: everyone, conditions, refine: refineNotes(db, item), neverSet: item.review_cadence === NEVER ? neverSetOf(db, { kind: "entry", id: item.content_item_id }) : null };
 }
 
 /**

@@ -1,3 +1,6 @@
+/** D-335's one line for a page whose code a deploy replaced: the update notice and the evidence panel say it. */
+export const UPDATED_RELOAD = "Signet was updated. Reload the page to continue.";
+
 /**
  * A page left open across a deploy calls code the new build no longer has: a server action whose
  * id changed, or a script chunk that is gone. Trying again can't fix it; only a reload can. Seen

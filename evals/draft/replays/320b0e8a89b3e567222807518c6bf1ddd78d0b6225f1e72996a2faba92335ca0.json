@@ -1,0 +1,48 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "320b0e8a89b3e567222807518c6bf1ddd78d0b6225f1e72996a2faba92335ca0",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T01:15:30.765Z",
+  "cost_usd": 0.015099199999999998,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will remit all debt collected to Saskatchewan Government Insurance on a timely and frequent basis, provide remittance detail, and address commission invoice disputes. TSI will reconcile collections against account records and transfer the collected funds under this proposed schedule: [To confirm: proposed remittance schedule]. TSI will investigate commission invoice disputes against collection and remittance records, reconcile discrepancies, and communicate the resolution to Saskatchewan Government Insurance.",
+      "claims": [
+        {
+          "claim_text": "TSI will remit all debt collected to Saskatchewan Government Insurance on a timely and frequent basis, provide remittance detail, and address commission invoice disputes.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI will reconcile collections against account records and transfer the collected funds under this proposed schedule: [To confirm: proposed remittance schedule].",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI will investigate commission invoice disputes against collection and remittance records, reconcile discrepancies, and communicate the resolution to Saskatchewan Government Insurance.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0,
+        "requirement_coverage": 0.8,
+        "freshness": 0,
+        "promise_risk": 0.7,
+        "overall": 0.25
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Finance review of the remittance process, proposed schedule, and commission invoice dispute procedure"
+      ],
+      "open_questions": [
+        "What remittance schedule does TSI propose for this bid?",
+        "What current remittance and reconciliation process should be described?",
+        "What current commission invoice dispute procedure should be described?"
+      ]
+    },
+    "failure": null
+  }
+}

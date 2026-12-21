@@ -1,0 +1,97 @@
+{
+ "key": "da9f801f4bf230b6103f83852d0514b3",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_05ca296d18734daa006b24317a24d487d19a073ee083c240ca:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05ca296d18734daa006b24317a24d487d19a073ee083c240ca",
+     "reasoningEncryptedContent": "gAAAAABrJDF6jLEgVcRkrml0nDtJxkWCdGplBYzBhXQtM4BsuvCLIfBSnrvQeu0zxz602XzfSOK7lRehqnAfzxzRzsmlbL0pMGnbotNE9DHPcv4XAUcMmnoPsR88fi28lEHFPGh9ruI-8sSjzlrqyM7WOM3XZSrPujpbGvofe6ZJoCjlwMPKx56lO3OjvruwMSOcA7thcvxHRdIRMMQiugXFxx019ob2aQ4Ip35U9YHEt3EVplGfrGBtcx8CtVoBBslAWUR7HAXtWApQ3Fd4LdZVOpRfIuERroATqdawfY1MRtjLN9Jg8Yi5iQlPC3lBeM0PsvmF72pg9kd3NDvShTDEgI_XS-N4DfJp1i3N96OL6EqSOJbxKNC4jwZJAx_sVXpPZH1nJMBds8EjFRuK1XDb9U8jDoCHfu0NUiGOurqTX4ZjQzqPIj82kZm76srcoN80V7mzh8C-FFIX5f50CPS0RyK21qU_nG8rHMenfaOcQQwZF8o0J6KlzDU3D9QraBRKay5zxYB6OByc6SFSMH9KfXiPUiJ2ej-NnIcZ-ogexh28Ekk54Lj2w3Bbv9jmepOAyiOEBpU91jFF4kHCwBKvwgeOp12Fi3gq_9Lf1CYBYGe3qR9hFHQeigp4T4sOCMCnTfreuGeH9iw18KPeL22J22fIJlXWA7YCkfqKJG81kptlBJ1131HNNLGCeVtuzQq8wkk1XFMAhnjVSpZozpzywsiWUYsPXNcHEZRS-a8e8L1A094AXyE2GYs4UaPEHvl8B9EUEA-JwCeeyDbmYvrtwEtH_3DVYX1-ZfZ0_ZUdp90Xf0AmgJTRgBMFYEa2wTbEMFERQm1PfKkJ_GAt7DXinnR5sd-dxMhR5i8V0s52ZWBbWUGOiQ0ZMa6C-ysnM7_zAFsb6F2ydSh9HRKCyMFKAhdqF9_SB0DmswYC6kySb9_qlhQCkBpZayM_UUy0843ENxWAi6qEcZ9WZ7c0FR3tyT22RK4DbZnuTzmj-kxMF4odxPe6LUj2EzSj2qWHVpUBM4dRLrmpTJ-fWM9cdBQ3xIPT9_Ek-slrY7c0MN7q6KqWOqVAtKDk0XaicL1Aq0quwnHm7sEMY9o4tHQx0Xle8E-P8KFOFwerHpFXe2Tbl6X2o-Gq-maayqPB6eyH6vtgF10WMi1gyyuEooMykeabS-9G47rpHRdG8zGpx78aj99jzwfbHHpthBR7-9uVcouw1RXncJQ3rGz_UCnPa_ckdlOTMt1_Gpx8kipV-aEVYiFiNfSDbEW6g7HacO33d9115wlqgCsut-CAxcmmA9YH7ywWRp2FnuKHE5VMwCvUQZjDEwZJGpnYoRRohsmXLmm80K37w4hqsSm-ePXTnE0al2qTqH8riiy1xEpEBcPAwF6UYEDJRKQ="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_05ca296d18734daa006b24317a24d487d19a073ee083c240ca:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05ca296d18734daa006b24317a24d487d19a073ee083c240ca",
+     "reasoningEncryptedContent": "gAAAAABrJDF7sEunSV_ArhGKxGBXpKt71r6JBAy5fchtwJfzwFP4IhuLdBX8hwU-mdvdwp9dyJFJaZaAntJSEH1EuAqHb7aJV7RSl8sxRJUvCHv_wFpRzI7wegxXmstUD4bkY_7dgRR3G3tz1ZuTrSkkhWzg9uJTEyk7vRBeTnVfD_RiGhw-etBurRh3pLr4d6lvGqJAq-LOVAL1mpEmzpZEO-haDeDqkScpDU06vW3lDIJLjrfuhVEAGf_2y9J6FTygS3Yam35ImpBCYI_3jT2wqwpTcm9G_IChNK0eLFuFtqmBqtMwu_ElRZf62DrolPCctXZBfS5OCpE4B4uynnMRYEHyzOz0h1Z4dP00fLEAsrRWWpykiA-j-pYW9nryx7t5BVYDx1GoV4wmDw11AGlnMIxnSN0-KOCCAplmxxKgDPQhVrPjuO6t8qCjjJUu8bI26VHtadpuLfdPisCpqg7k1FczFVCyxhATl_0JYeTP2BYhwDCKkN_6rRz3ndJ_SlfpKtGvYNWfFoZAoBMEmDNwNqFiI9W3vOWK3JpgV5WwYPXh645qFtEKcx6xPo4waYP0D8cKAiwySHKfjq5Heh5GFzQQ3RW_wXy7JBzTMgRe8c77QoeuRdsQHLDkmtfjpqv-2xD5M5r1ygqa06ts93_wcVgswBtt115mUummzct9x8iTUxlTRj8grpmVCCvJsv2KaNpu18vHf0oujMmCjPtMp7Rt-BxkvalHXzAGzrpsoxrDX-LE1sgfhN4b5rkHgRVIcFUnT03C_Co-XPuVwAPZDjM8EzXNZiv8kvajghDebUxP8fRalN66qq256FCA8gn6FmT92yKz_61Qo5g4fyx_LtHDcS9kz0sZ8W_dIjRlYD1qAIZ5Q2hSvk5WZtZERfALoe_bEbeHNSN0zXdSJryH9TafN5i0h38_OVR379fTkErJiRu1D0DKUuUbL0DVu7Jd-0yMjqUWKjhgaMUsUKLuRl0rj5Pv3ORyrt4qsNMmDVkgulJpNQBe6x6bTo7nHvZW382-gY1xbRsACFaR232WF9w18-GeQfiI0Lr93neCLg1K9y47refhB5eeX0mtvrfEmVSoqLUHanA3BoR-5QNgOY_PpuahfPuDT7UsBSQ3hy8J-39lzKarGjlWprLt7YGYAy-V9HiLr6Tl_pWGXZQOkcCqzr5iBga4UDffF4sa65AG46262zMHx_09gFL3L5kHaCt01mVw2JuLb5rVk5NUtRAKxH1tOR0feaee4q4ynqfkc46Kb22GJNozb23WhC9VMej_LRdL__yHQliX4zeDgAqULHHX5moaKcgX7PP_gto2pvQXaklsNa61h5kOMq2EDIQEbcsIHvVntEuJgsf0mdVmv7z9_UNenSTmpobWzgg44By4q2fgQLqpxa4ZRmUgwKDQv6ogxkpCvZvTA4DlsAi4cFNX3rNoA1qQy4UNoCuzuHU3-RekgTgAh8jTJEYggJZLCZH4QlGuIWuh5dPV89BxmUtx0UYwwck3zBGQANe-pTy0idkEYgNDXq3XAAscBzfsIDqOf3ExBHdWkGL1brZ_lJ4sUWog9gTrQRoKIhobWeM7YQgyf3CkIuHL81E-MOkseROu97DVe8tTyHKWFwHv6TSkaR3wzaDAD-5SUSDsdBkFlN9hCO-IEaw2bCUhWbxUPz8A9OdP2OiG9R2dhAR4bwsSFqCnN-rER_3g0-uY2Edov6xfd1xwzIr35WZ8j9Bjg4ZLmZ6Vl1NLMBno_NCwVDmj1vyQoAkUidGs0KTlP2xlThWD-3FatCTyUzXsalRaWeQtBdtIphj8-49X7va-9GJlrXhb4Lvpdx94rWnqZSYRk-qvFAPTm4NM6w_d4-ZfveT84_J6zlOAUvcLu5llwuy329nhuA2n7q0WYlxIEJXn_zXa_j5AE33gMY167a88fA5GnGzGTKezrqs2fZ_j24iAG6RW1vF2rbtTyHxVqeLUV6zmBix5ISZ2EhRRujeBhXWYu6W2tNBX8kTPrthiK5D9-KfxlvcLct_A8T5noI1Ynf1qf1flzB-Vyu4279doPEG51Ou4yJ_XSqato_hB0BVzJD4E9zl4ySdXMwWfJQtTD1pS8wmpNaa1o57OMDMwuxdq9mOvAOF4bbr-RQYwkFi2VKyR6s6ReRi31lMKGh9L6wqp2wRMiKPdBFB0w75CtLbffxj3NwXaASwE-YfwFtOtWQysIQYlkw1fOedvHoBhK680Att27Vbs46NbAiWI-yIRVokIymw9DrvPj5uFvKPXgSsEhv2jsmxyoshvaPVm1p1oJCoijP72uHMdclqg8eEEBF7fOzIY7GN6rzPI_wkmPRP9vkEuk8NDGH70pYXp5dW7v62ybkf2jV8BIvWXddRxLeBcrcqERb5pwdRN4xTDCqO81KIHoizExCw2_0AQMt5oVeOZEW3DnppqQBmi_sjf-TKQxM-T5zyI8mLDov4UrBlELsCcDkwuTbgIMjjS_-dytWunsbvFWbvjzV5QACEWlnY4b-1V3FaSs7VKAOVBuXiuv9xDlxOLa3wWvEuzOWcBQR91pDZEt6RysItd86bx2lPgrt3OtEioT9GGBlmFn6Heod1vlMa9EYaqtsv2lgs5GttDRHauZ3FY0KgQTJ4IO10pHKeULD0eJALwDkyRK7dpsJlvXoD2xl5kIYWzRsYoVkuttap2uLI97xout81lOB3hpoaVp1zR2KLW6ngpYO2-unao0L9C9Rn8TnZKATSJQZ0NidSMkZWxFjYtRC6icjZEudqTzzQZ5_9_t1RjLP3PIBwlHS5uLqHNOc-2l4l1cP51ez6iJvqpGGB3VtszqbDo_wYsWymZxElQa2x1TcAmaYSNvibE664iRhAqeOfrQ_d3icsl5H3G0-Bkxi5OG6tFu4AbwBihhqloeGhiQabKbOuv1qg8DtIpZP6rYskKiEIhB3NQ6ZmCdzjD8N6H2HT3qjIthucjEx4Et2oFvWrOoeMYMuHBVtrdGWdpU0lViRaLI4N_0owhYOP5zk8_3Fbx5an_QDAk4AY5Mh12hBgrlzIy029SfvkDJ-zle0rOxaoOcAV1XHeeq-rfOTEEs2-gWRZ3Z4uD9Qs4rjxtJf9PjyiCOaD8LLkw216BUOaLPJFgLnm6p3oZuhnYFSvncDv31s2ABjNSSUEfpNH6K9CUx9i6sr2ROnuZvWAOkB7zTxWo06Y4_h6nGS6WLY9AiZIf0zlo8kry3zsh_WKKmhNEBZF75tYJyPTixvOr1Kl74lAh-k87ifxiW5UoJkTHF0bgvGD51Fhhgi85IFsvpikeVs7rTiEEjFHo_sRguLOxAAej5q31wvhQ1D6t4yWC2cSEOSWP9ITfPZSlYIa-UiUb0ch9TzO-ANEWyPICK5Btkaui5hr7g5c5sOYNSv8NWCiV1yP_xq2DIcDIqimNBmd4D8UZvniz4yCbkk-bS3Do5eI9RXEH5517jMpVhkWfXEmqYv9473vVjqA5v5coRnyAn9ItsZ47WVgvDlrR5wwCKpE6Fo9RkCDO2gcYUWJsDNntWnXVPeHiw_w7OVy3SHjgZNhco6lztN8O7ZqDAKE3o5hypJSEFvOz0IYlu9YaECK2pqoabQPF1PEaNUOSZ9Zbd3wlahJcm80IUP8xzP238Mt3r4MswxHUYTDPlAe7D0_Lb2D5ZSYoQhmte3B05X8JnI8xLeVqi8uYkvnU4-BGjFgLL1DdbHKCMoTkKEq-fFkUrHL9ccB2esN4CdNA2RC8dMdIIQ5CRE90d94BNKzRbghfmWpj_4jMjboh8QFdOwe_6RqmwJaa9ucipFFKpePh-LgvJDodegQGg-MmK5StaQQV8JNTvpoJoIpkUZa6okQdbqCnq7Lv6QCl-T_QFqjN97nCp2EFe_KnskrWgV74Nn2bCqnafdfUhJxLTZ6_0TdRUyM80vG6mLma5mZK3Py7hiWDVd28DYyLRCUHwvv_0Ks_mcldwl08bjPA3NDMfcN6J3IEkNHesySHMoebEj93mjVM3lziKtiqyl8EgZonHatcKGE_NQnIqXeD3H-nhvu89_8QdZPTL0ecYmcH9ia6uVb_QpinkZtSNAMXB1u7ZQJy5LiHXsXFKDcogwDnGsX_8AAO8LTF6sq-VQy7hW5Xp0pQNi8uqsGQwnvuFLHY7l1w27TA1aBWTQuVPz_I5xiuUXzjbsPQXEOW6ApSH99aQaAswG2nBzfB9IFhquw="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_4782f805969448139616e5b77e1bd5ae",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_4782f805969448139616e5b77e1bd5ae",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Is hosted-system availability measured quarterly? What calculation and exclusions do we use?\",\"domain\":\"information_security\",\"to\":null}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_4782f805969448139616e5b77e1bd5ae"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_4782f805969448139616e5b77e1bd5ae",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Is hosted-system availability measured quarterly? What calculation and exclusions do we use?\",\"domain\":\"information_security\",\"to\":null}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_05ca296d18734daa006b24317be78087d1b348890c39615fff"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22248,
+     "noCache": 3,
+     "cacheRead": 19119,
+     "cacheWrite": 3126
+    },
+    "outputTokens": {
+     "total": 214,
+     "text": 104,
+     "reasoning": 110
+    },
+    "raw": {
+     "input_tokens": 22248,
+     "input_tokens_details": {
+      "cached_tokens": 19119,
+      "cache_write_tokens": 3126,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 3126,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 214,
+     "output_tokens_details": {
+      "reasoning_tokens": 110
+     },
+     "total_tokens": 22462
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05ca296d18734daa006b2431796aa887d1a97d5ad10fed1f61",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

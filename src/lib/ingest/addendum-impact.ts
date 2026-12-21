@@ -36,6 +36,7 @@ export interface AddendumMention {
 
 export { ADDENDUM_DATE_FIELDS, ADDENDUM_DATE_WORDS } from "./addendum-dates";
 import type { ADDENDUM_DATE_WORDS } from "./addendum-dates";
+import { rowNamer } from "@/lib/extract/row-name";
 
 export interface AddendumDate {
   field: keyof typeof ADDENDUM_DATE_WORDS;
@@ -276,6 +277,7 @@ export function impactOf(db: Db, rfp_id: string, package_item_id: string): Adden
   // Questions it changes without naming them, where Jev has already read the passage.
   const named = new Set(mentions.map((m) => m.requirement_id));
   const byId = new Map(reqs.map((r) => [r.requirement_id, r] as const));
+  const nameOf = rowNamer(db, rfp_id);
   for (const c of addendumCandidates(text, reqs, named)) {
     const stored = storedJudgeRead(db, c.state, [ADDENDUM_QUESTION]);
     const p = stored ? readNoul(stored, ADDENDUM_QUESTION.id) : null;
@@ -286,7 +288,7 @@ export function impactOf(db: Db, rfp_id: string, package_item_id: string): Adden
     const passage = closestSentence(r.requirement_text, c.state.addendum_passage);
     mentions.push({
       requirement_id: r.requirement_id,
-      label: r.source_label ?? `#${r.ordinal + 1}`,
+      label: nameOf(r),
       excerpt: passage.length > 280 ? `${passage.slice(0, 280)}…` : passage,
       answer_status: a?.status ?? null,
       response_item_id: a?.response_item_id ?? null,

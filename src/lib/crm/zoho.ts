@@ -1,6 +1,7 @@
 import { log } from "@/lib/log/logger";
 import { FUTURE_COL, FUTURE_FIELD, type ZohoRow } from "@/lib/rfp/zoho-import";
 import type { CrmAdapter, CrmCheck, CrmModule, CrmNoteModule, CrmPick, CrmUpdate, CrmUpdateAnswer, CrmUser } from "./adapter";
+import { emailKeyOrNull } from "@/lib/people/email";
 
 /**
  * D-136 phase 1: the Zoho CRM adapter. A server-side Self Client connection that reads the RFP
@@ -225,7 +226,7 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
     },
     async users(): Promise<CrmUser[]> {
       const json = await get<{ users?: Array<{ id?: string; full_name?: string; email?: string }> }>("/users?type=ActiveUsers&per_page=200");
-      return (json?.users ?? []).filter((u) => u.id).map((u) => ({ id: String(u.id), name: u.full_name ?? u.email ?? "", email: u.email?.toLowerCase() ?? null }));
+      return (json?.users ?? []).filter((u) => u.id).map((u) => ({ id: String(u.id), name: u.full_name ?? u.email ?? "", email: emailKeyOrNull(u.email) }));
     },
     async create(module: CrmModule, fields: Record<string, unknown>) {
       const json = await call<{ data?: Array<{ code?: string; message?: string; details?: { id?: string; api_name?: string } }> }>("POST", `/${module}`, { data: [fields] });

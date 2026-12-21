@@ -249,7 +249,7 @@ describe("agent requests (D-079)", () => {
   it("leaves an answer with a contradicted statement for Review, where the person gives a reason", () => {
     const { db, clean, red, request_id } = checkedAnswers("drafting");
     const r = decideRequest(db, { request_id, actor_id: "nikki.parker", decision: "approve" });
-    expect(r).toEqual({ ok: true, approved: 1, skipped: [{ id: red.response_item_id, error: "A check found a statement in it that may not be correct, so approve it on Review with your reason." }] });
+    expect(r).toEqual({ ok: true, approved: 1, skipped: [{ id: red.response_item_id, error: "A check found a statement in it that may not be correct, so approve it on Review." }] });
     expect(statusOf(db, clean.response_item_id)).toBe("approved");
     expect(statusOf(db, red.response_item_id)).toBe("owner_review");
   });

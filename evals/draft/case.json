@@ -46,5 +46,35 @@
     "body": "TSI charges a contingency fee: a percentage of the amount collected, with no fee on accounts that do not pay. The percentage for primary placements is typically 18%, for secondary placements 25%, and for accounts sent to legal or garnishment 33% of the amount collected. Accounts transferred from a current collection agency are worked as secondary placements. The percentage depends on account age, balance and volume, and is set for each client in its contract.",
     "requirement_id": "eval-s2-154-fill-in-price-table-question",
     "question": "What percentage of the amount collected will the Contractor charge for collection placements?\n| Primary placements: |  |\n| Secondary placements: |  |\n| Accounts transferred from the current agency: |  |\n| Legal and garnishment: |  |"
+  },
+  "covers": {
+    "note": "Invented for the drafting eval (D-567), shaped like a state toll authority's scope of work: a numbered heading, a place to write under it whose words are left out of the response, and the heading's own 'shall' rows. No buyer wrote these words. The answer covers the rows, so its draft should say how TSI meets each one, from the fixture's own library entries on payments, record keeping and disaster recovery.",
+    "heading": {
+      "requirement_id": "eval-d567-operations-heading",
+      "label": "2.3.12",
+      "text": "Payments and Records"
+    },
+    "requirement_id": "eval-d567-operations-answer",
+    "question": "Payments and Records",
+    "rows": [
+      {
+        "requirement_id": "eval-d567-payments",
+        "label": "a.",
+        "text": "The Contractor shall accept consumer payments by mail, phone and online.",
+        "term": "payment"
+      },
+      {
+        "requirement_id": "eval-d567-records",
+        "label": "b.",
+        "text": "The Contractor shall keep an auditable history of each communication with a debtor.",
+        "term": "correspond|communicat"
+      },
+      {
+        "requirement_id": "eval-d567-recovery",
+        "label": "c.",
+        "text": "The Contractor shall maintain a disaster recovery plan that stores redundant data.",
+        "term": "recover"
+      }
+    ]
   }
 }

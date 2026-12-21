@@ -186,8 +186,10 @@ export function SendGatesToExperts({
       fd.set("department_id", d.id);
       fd.set("due", due || usualDue);
       const r = await sendDepartment!(rfpId, fd);
-      router.refresh();
-      if (!r.ok) return setError(r.message);
+      if (!r.ok) {
+        router.refresh();
+        return setError(r.message);
+      }
       if (r.send_id) return setSent({ message: r.message, packets: [], send: { send_id: r.send_id, department_id: d.id, name: d.name } });
       toast(r.message);
       setOpen(false);

@@ -20,7 +20,7 @@ test.use({ storageState: JOANNA });
 async function rename(page: Page, to: string) {
   const panel = page.getByRole("complementary", { name: "Evidence" });
   await panel.getByRole("button", { name: "Rename or change unit" }).click();
-  await panel.getByLabel("Name").fill(to);
+  await panel.getByLabel("Name", { exact: true }).fill(to);
   await panel.getByRole("button", { name: "Save" }).click();
 }
 

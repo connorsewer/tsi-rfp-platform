@@ -110,6 +110,22 @@ function spying(d: ActionDef) {
 
 const shapeOf = (d: ActionDef) => Object.keys((contextInput(d) as z.ZodObject).shape).sort();
 
+describe("new words for an entry: Save, or Save and approve (library_entry_edit, library_entry_edit_approve)", () => {
+  const EDIT = def("library_entry_edit");
+  const EDIT_APPROVE = def("library_entry_edit_approve");
+  const words = (content_item_id: string) => ({ content_item_id, body: "TSI reviews its security policy twice a year." });
+
+  it("each card says its own act, and only an approved entry is saved and approved in one step", async () => {
+    const { db } = setup();
+    expect(await EDIT.preview!(words("ci-policy"), { db, principal: joana })).toMatchObject({ says: 'Save new words for "Describe your information security policy." as version 2' });
+    expect(await EDIT.preview!(words("ci-new"), { db, principal: joana })).toMatchObject({
+      says: 'Save new words for "Security policy and standards" as version 2, and send it back to review until someone approves the new words',
+    });
+    expect(await EDIT_APPROVE.preview!(words("ci-new"), { db, principal: joana })).toMatchObject({ says: 'Save and approve new words for "Security policy and standards" as version 2, as worded on this card' });
+    expect(await EDIT_APPROVE.preview!(words("ci-policy"), { db, principal: joana })).toMatchObject({ ok: false, message: "Only an approved entry can be saved and approved in one step." });
+  });
+});
+
 describe("a trust decision on Ask's always-human card (library_entry_decide_trust, library_review_record)", () => {
   it("asks the form's own fields in its order and words, and Ask's tool takes only the entry", () => {
     for (const d of [DECIDE, REVIEW]) {
@@ -231,15 +247,13 @@ describe("a trust decision on Ask's always-human card (library_entry_decide_trus
     expect(entry("ci-policy").trust_status).toBe("approved_with_conditions");
   });
 
-  it("leaves the note to the run, as the page does: needed for the choice or over the checks, and the card waits", async () => {
+  it("never needs a note, as the page does: with none, over the checks too, it records \"No reason given.\" (D-632)", async () => {
     const { db, card } = setup();
     const id = await minted(db, DECIDE, { content_item_id: "ci-policy" });
-    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { choice: "approve_trusted" } })).toMatchObject({ ok: false, message: "Approve as trusted needs a note. Writers can use it as is. Say why it can be trusted." });
-    expect(card(id).decision).toBe("pending");
+    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { choice: "approve_trusted" } })).toMatchObject({ ok: true });
+    expect(card(id).decision).toBe("accepted");
     const flagged = await minted(db, DECIDE, { content_item_id: "ci-hitrust" });
-    expect(await press(db, maker, { card_id: flagged, decision: "accepted", edits: { choice: "approve_conditions", conditions: "Never in healthcare." } })).toMatchObject({ ok: false, message: expect.stringMatching(/^This entry makes a claim that is blocked/) });
-    // Nothing the person's words need here: no rationale to say where it came from.
-    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { choice: "reference_only" } })).toMatchObject({ ok: true });
+    expect(await press(db, maker, { card_id: flagged, decision: "accepted", edits: { choice: "approve_conditions", conditions: "Never in healthcare." } })).toMatchObject({ ok: true });
   });
 
   it("is stale once the entry moved after the card was made", async () => {

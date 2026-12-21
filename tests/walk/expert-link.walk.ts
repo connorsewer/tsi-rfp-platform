@@ -10,8 +10,9 @@ const linkFile = () => process.env.E2E_REVIEW_LINK_FILE ?? path.join(process.env
 async function sayWhatToChange(page: Page, reason: string) {
   await page.context().clearCookies();
   await page.goto(fs.readFileSync(linkFile(), "utf8").trim());
-  await page.getByRole("button", { name: "Say what to change" }).click();
-  await page.getByRole("radio", { name: "Say what to change" }).check();
+  await page.getByRole("button", { name: "Review this answer" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Something’s wrong" }).click();
+  await page.getByRole("radio", { name: "Send back with a question" }).check();
   await page.getByRole("textbox", { name: /^Reason/ }).fill(reason);
   await page.getByRole("button", { name: /^Record your review/ }).click();
 }
@@ -28,5 +29,5 @@ flow("Expert link: an empty reason, then a 10,000-character reason", "On an expe
   // A recorded link cannot be used again to change the answer's review.
   await page.reload();
   await expect(page.getByText(/^You recorded /)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Say what to change" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Review this answer" })).toHaveCount(0);
 });

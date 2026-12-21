@@ -15,6 +15,7 @@ import { ERASED_WORDS, erasePerson } from "@/lib/people/erase";
 import { openActs } from "@/lib/today/acts";
 import { FEEDBACK_ACTIONS } from "./actions";
 import { allFeedback, FEEDBACK_PER_DAY, feedbackNote, feedbackPicture, markFeedbackSeen, myFeedback, replyToFeedback, sendFeedback, unseenAnswers } from "./notes";
+import { actorId } from "@/lib/people/ids";
 
 // D-239: a person's feedback, with where they were and a picture, answered by a super admin or their agent key as Signet.
 
@@ -95,7 +96,7 @@ describe("feedback (D-239)", () => {
     const db = seed();
     const sent = await sendFeedback(db, NIKKI, { kind: "bug", body: "Export drops the logo" }, "button");
     if (!sent.ok) throw new Error(sent.message);
-    const nikki = { ids: ["nikki.parker"], keeper: false, role: "writer" as const };
+    const nikki = { ids: [actorId("nikki.parker")], keeper: false, role: "writer" as const };
     expect(openActs(db, nikki).filter((a) => a.kind === "feedback_answered")).toHaveLength(0);
     replyToFeedback(db, { actor_id: "agent.triage", answers: true }, sent.note_id, { body: "Fixed, live on the next deploy.", status: "fixed" }, new Date(Date.now() + 1000));
     const [act] = openActs(db, nikki).filter((a) => a.kind === "feedback_answered");

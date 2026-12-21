@@ -133,7 +133,7 @@ export const policy = {
     blocked_certification_claims: pending(
       ["HITRUST certified", "HITRUST CSF certified", "ISO 27001 certified"],
       "Compliance and legal",
-      "D3. Connor (2026-09-24): neither HITRUST nor ISO 27001 is held; 'aligned' is the most an answer may say, and it is better left out.",
+      "D3. Connor (2026-09-24): neither HITRUST nor ISO 27001 is held. D-596: an answer may always say TSI aligns with a standard, HITRUST included, then name the controls TSI holds; never that TSI holds one it does not.",
     ),
   },
   sme: {
@@ -168,12 +168,6 @@ export const policy = {
      * Entries a check flags (out of date, in conflict, folded, no usable answer) never go in bulk.
      */
     bulk_approve_max: pending(100, "Connor Laughlin", "Connor chose bulk with a note (2026-09-24). Each entry still gets its own ledger row under the person who approved it, with their note."),
-    /**
-     * D-226. When a person's approval of an RFP answer reaches the library: "package_out" when the
-     * submission receipt names the version, "approved" as soon as it is approved, for a team that
-     * answers the same questions on several RFPs at once.
-     */
-    carry_rfp_approvals: approved<"package_out" | "approved">("package_out", "Connor Laughlin", "2026-10-15", "Connor chose 'When the package goes out'. Nikki may switch to 'As soon as it is approved', since Nikki's RFPs often share questions."),
     /** D-027. Jev's read that one library answer can stand in for another folds them at or above this. The Inbox uses it too. */
     fold_accept: pending(0.85, "Nikki Parker", "Set with the refine pass (D-027); no labelled reads yet."),
     /** D-027. Jev's read that two answers to one question state different facts marks a conflict at or above this. */
@@ -242,6 +236,10 @@ export const policy = {
   submission: {
     /** D-529 (B11 to B14), on since 18 Nov: Send lists the checks made at approval and a changed source, not every answer; one Submit check, "Submission instructions read", and an unread addendum; no separate pricing or signed-form rows, since a form the buyer sent is a required file with its own row. D-545: nothing on the list stops the send. Env SEND_CHECKS=all turns it back off. */
     checks_at_approval: approved(true, "Connor Laughlin", "2026-11-18T02:27:34Z", "Lite plan B11 to B14. Connor approved turning it on with the Lite readiness recommendations on 18 Nov. Send lists one Submit check (Submission instructions read), an unread addendum, answers never checked or whose Library source changed after approval, and a missing required file. Nothing on the list stops the send (D-545)."),
+  },
+  workspace: {
+    /** D-619. The team features (Go or no-go, Plan and assign, Buyer Q&A, expert questions, Final QA, the Submit checklist, Debrief, Insights) are hidden and their pages open the Document instead. Their records stay. Env TEAM_FEATURES=on shows them again. */
+    team_features: approved(false, "Connor Laughlin", "2026-12-14T15:39:00Z", "Zoom-out review: hide the features the team does not use, with a way to switch them back on. The team uploads the RFP, marks its structure, drafts, exports and uploads the final."),
   },
   export: {
     /** Under each approved answer whose words are still the drafter's (lib/draft/authorship.ts), in the Word export. */

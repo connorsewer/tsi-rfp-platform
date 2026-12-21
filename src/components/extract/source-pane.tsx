@@ -259,7 +259,9 @@ export function SourcePane({
         </p>
       )}
       {form && <FormBand form={form} onForm={onForm} />}
-      <div ref={scroller} className="min-h-0 flex-1 overflow-auto p-3">
+      {/* The bar's room is kept whether the page runs past the pane or not: the page is drawn to the width left, and a
+          bar that came and went would change that width, draw the page again at the other size, and so on, flickering. */}
+      <div ref={scroller} className="min-h-0 flex-1 overflow-auto p-3 scrollbar-gutter-stable">
         <div ref={frame} className="w-full">
           {pdf.error ? (
             <p className="text-table text-muted-foreground">{pdf.error}</p>

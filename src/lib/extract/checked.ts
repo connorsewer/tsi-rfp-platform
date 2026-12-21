@@ -5,6 +5,7 @@ import { reverses, UNDID, withoutReversed, type Reverser } from "@/lib/actions/r
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { requirements, workflow_events } from "@/lib/domain/schema";
+import { rowName } from "./row-name";
 
 /**
  * D-523 (the Plan page): a tick per row, so a person can work down the list against the RFP and see where they are.
@@ -69,11 +70,10 @@ export function setChecked(db: Db, principal: Pick<Principal, "actor_id" | "corr
 /** A tick or untick goes back while nobody has changed that row's tick since. */
 const reverseChecked: Reverser = (db, e: WorkflowEventRow, by) => {
   const r = e.related_object_id ? db.select().from(requirements).where(eq(requirements.requirement_id, e.related_object_id)).get() : undefined;
-  const name = r ? (r.source_label ?? `#${r.ordinal + 1}`) : String((e.metadata as { source_label?: unknown } | null)?.source_label ?? "That row");
-  if (!r) return { ok: false, why: `${name} is no longer on the list, so there is nothing to put back.` };
+  if (!r) return { ok: false, why: `${String((e.metadata as { source_label?: unknown } | null)?.source_label ?? "That row")} is no longer on the list, so there is nothing to put back.` };
   // Only the row's latest tick or untick goes back: an untick and a new tick since look the same as the tick, so the
   // state alone cannot tell. A tick builds on nothing else, so one that stays never stops Undo for the other rows.
-  if (latestEvent(db, r.rfp_id, r.requirement_id) !== e.event_id) return { ok: false, why: `Someone changed the tick on ${name} since, so it stays as it is now.`, alone: true };
+  if (latestEvent(db, r.rfp_id, r.requirement_id) !== e.event_id) return { ok: false, why: `Someone changed the tick on ${rowName(db, r.requirement_id)} since, so it stays as it is now.`, alone: true };
   setChecked(db, by.principal, r, e.new_state !== "checked", reverses(e, by));
   return { ok: true };
 };

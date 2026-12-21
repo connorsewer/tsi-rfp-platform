@@ -6,7 +6,7 @@ import { systemPrompt, userPrompt } from "./shared";
 /**
  * AI-TASK-016 response_consistency_reader (D-119). Reasoning tier. The checks read one answer at
  * a time, so nothing reads the response the way an evaluator does: all of it, looking for the
- * places it disagrees with itself. This reads every approved answer once at final QA and lists
+ * places it disagrees with itself. This reads every answer the buyer will read (D-565: approved or not) once at final QA and lists
  * the conflicts, another client's name, and the wrong TSI company. It changes nothing: a person
  * reads the list and fixes what matters.
  */

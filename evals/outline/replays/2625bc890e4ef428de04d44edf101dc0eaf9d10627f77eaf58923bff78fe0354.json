@@ -1,0 +1,99 @@
+{
+  "task_id": "AI-TASK-048",
+  "task_version": "1.1.0",
+  "prompt_hash": "2625bc890e4ef428de04d44edf101dc0eaf9d10627f77eaf58923bff78fe0354",
+  "provider": "openai",
+  "recorded_at": "2026-11-29T05:44:00.938Z",
+  "cost_usd": 0.0116266,
+  "output": {
+    "status": "ok",
+    "result": {
+      "deliverables": [
+        {
+          "id": "D1",
+          "kind": "narrative_word",
+          "name": "Technical Proposal",
+          "file": null,
+          "said_in": [
+            "P2",
+            "P5",
+            "P6",
+            "P7"
+          ],
+          "format": {
+            "font": "Arial",
+            "min_size_pt": 11,
+            "line_spacing": 1,
+            "margins_in": 1,
+            "all_text": false,
+            "unsure": true,
+            "said_in": [
+              "P2"
+            ]
+          },
+          "items": [
+            {
+              "id": "I1",
+              "kind": "answer",
+              "words": "6.1 Locating vehicle owners who have moved out of state",
+              "print_words": false,
+              "parent": null,
+              "order": 0,
+              "covers": [
+                "P6"
+              ],
+              "fixed_type": null
+            },
+            {
+              "id": "I2",
+              "kind": "answer",
+              "words": "6.2 Report collections to the City each month",
+              "print_words": false,
+              "parent": null,
+              "order": 1,
+              "covers": [
+                "P7"
+              ],
+              "fixed_type": null
+            }
+          ]
+        },
+        {
+          "id": "D2",
+          "kind": "buyer_spreadsheet",
+          "name": "Attachment C Cost Proposal",
+          "file": "F2",
+          "said_in": [
+            "P3"
+          ],
+          "format": {
+            "font": null,
+            "min_size_pt": 10,
+            "line_spacing": null,
+            "margins_in": null,
+            "all_text": false,
+            "unsure": false,
+            "said_in": [
+              "P3"
+            ]
+          },
+          "items": [
+            {
+              "id": "I3",
+              "kind": "grid",
+              "words": "Cost Proposal | Contingency fee, percent of amount collected",
+              "print_words": false,
+              "parent": null,
+              "order": 0,
+              "covers": [
+                "P8"
+              ],
+              "fixed_type": null
+            }
+          ]
+        }
+      ]
+    },
+    "failure": null
+  }
+}

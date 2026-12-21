@@ -1,7 +1,7 @@
 import { AutoRefresh } from "@/components/extract/auto-refresh";
 import { FieldsView } from "@/components/extract/fields-view";
 import { Spinner } from "@/components/ui/spinner";
-import { chainStatus } from "@/lib/chain/status";
+import { chainProgress } from "@/lib/chain/status";
 import { packageRead } from "@/lib/chain/status-words";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
@@ -27,7 +27,7 @@ export default async function FieldsPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const rfpZone = db.select({ zone: rfp_opportunities.submission_timezone }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.zone ?? null;
   // The read's status is the stage bar line's, so the two can't disagree. The fields
   // are read with the files, and read again with "Read the RFP again"; no button of its own here.
-  const read = packageRead(chainStatus(db, rfp_id, signed.actorId, new Date(), []));
+  const read = packageRead(chainProgress(db, rfp_id));
   const running = read?.status === "running";
   // D-265: the proposal's executive summary choice, shown here so its page limit is seen at triage.
   const limit = summaryRead(db, rfp_id);

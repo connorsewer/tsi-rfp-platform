@@ -349,7 +349,7 @@ function ReadingRow({ row, index, total, itemIndex, measure, names, words, from,
                 {metaFlags.length === 1 ? CLEANUP_LABELS[metaFlags[0] as CleanupFlag] : `${fmt(metaFlags.length)} ${reasonFlag ? "more " : ""}cleanup flags`}
               </span>
             )}
-            {row.owner && <span>Owner {actorName(row.owner, names)}</span>}
+            {row.owner && <span>Expert {actorName(row.owner, names)}</span>}
           </div>
         </div>
         <div className="flex min-w-24 flex-col items-end pt-px text-right tabular-nums @max-xl:mt-1.5 @max-xl:flex-row @max-xl:items-baseline @max-xl:gap-1.5 @max-xl:text-left">

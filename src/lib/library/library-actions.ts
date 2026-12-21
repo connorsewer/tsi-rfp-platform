@@ -1,3 +1,4 @@
+import { ADD_TRUST, ONLY_A_PERSON_APPROVES } from "./add-trust";
 import { randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
@@ -17,6 +18,7 @@ import { domainTagsFor } from "@/lib/retrieve/domains";
 import { keepSeparate } from "@/lib/retrieve/refine";
 import { createReviewRequest } from "@/lib/review/review-links";
 import { endOfDayOrNull } from "@/lib/time/zone";
+import { mayEdit } from "@/lib/auth/may";
 import { bulkAssignOwner, bulkRetag, bulkSetReviewDate, bulkTrustDecision, undoBulkChange, BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, type TagField } from "./bulk";
 import { TAG_VALUES } from "./bulk-choices";
 import { cleanupStatus, latestCleanupJob, startCleanup } from "./cleanup-run";
@@ -25,8 +27,12 @@ import { createContentItem, editContentItem } from "./edit";
 import { decideEditProposal, editProposals, lastEditSweep, runEditProposalSweep } from "./edit-proposals";
 import { acceptSuggestions, editAndApprove, openSuggestions, replaceEntry, setEntryRecheck, setEntryTags, setEntryType, SETTABLE_TYPES } from "./entry-acts";
 import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches } from "./inbox";
+import { decideCandidates, undoCandidateBatch } from "./inbox-decide";
+import { undoDocumentBatch } from "./document-batch-undo";
+import { holdOf } from "./inbox-hold";
+import { sentBidsToAdd, setBidSkipped, skippedBids } from "./sent-bids";
 import { batchSummary, confirmApprovals, othersApprovals, takenFromRfps, undoCarry } from "./carry";
-import { assignContentOwner } from "./owner";
+import { assignContentOwner, assignContentWriter } from "./owner";
 import { archiveView, assignView, checkArchive, checkAssign, checkView, cleanParams, listViews, saveView, VIEW_NAME_MAX, type ViewActor } from "./views";
 import { acceptEveryOwnerSuggestion, acceptOwnerSuggestions, everySuggested, suggestedEntries } from "./owner-suggest";
 import { createReviewPacket } from "./recheck-packets";
@@ -34,7 +40,10 @@ import { applyReplace, previewReplace } from "./replace";
 import { RESTRICTED_REASONS, restrictedOf, restrictedWords, setRestricted } from "./restricted";
 import { oneClientMark, oneClientRead, setOneClient } from "./one-client";
 import { DOCUMENT_ENTITIES, planDocumentDetails, setDocumentDetails, type DocumentEntity } from "./document-details";
-import { ENTRY_CADENCES, isEntryCadence } from "./review-cadence";
+import { ENTRY_CYCLE_CHOICES, isEntryCycleChoice } from "./review-cadence";
+import { NEVER } from "./keeping-terms";
+import { undoKeeping } from "./keeping";
+
 import { isJobLive } from "@/lib/extract/jobs";
 import { reviewDateIso } from "./bulk";
 import { verdictsFor } from "./expert-verdicts";
@@ -100,11 +109,27 @@ function ownerPreview(db: Db, i: { content_item_id: string; owner_id: string | n
   const owner = i.owner_id?.trim() || null;
   const name = owner ? nameOf(db, owner) : null;
   if (owner && !name) return nope("That person is not in the roster.");
-  if ((item.owner_id ?? null) === owner) return nope("That is already the owner.");
+  if ((item.owner_id ?? null) === owner) return nope("That is already the expert.");
   return {
-    says: owner ? `Make ${name} the owner of ${titled(item)}` : `Clear the owner of ${titled(item)}`,
+    says: owner ? `Make ${name} the expert on ${titled(item)}` : `Clear the expert on ${titled(item)}`,
     shows: { entry: item.title, before: item.owner_id ? (nameOf(db, item.owner_id) ?? item.owner_id) : null, after: name },
     versions: { [`content_items:${item.content_item_id}`]: digest(item.owner_id) },
+    ...fromOf([item]),
+  };
+}
+
+/** D-554. The writer keeps the entry up to date; one person, or nobody. */
+function writerPreview(db: Db, i: { content_item_id: string; writer_id: string | null }): Preview {
+  const item = entryOf(db, i.content_item_id);
+  if (!item) return nope(MISSING);
+  const writer = i.writer_id?.trim() || null;
+  const name = writer ? nameOf(db, writer) : null;
+  if (writer && !name) return nope("That person is not in the roster.");
+  if ((item.writer_id ?? null) === writer) return nope("That is already the writer.");
+  return {
+    says: writer ? `Make ${name} the writer of ${titled(item)}` : `Clear the writer of ${titled(item)}`,
+    shows: { entry: item.title, before: item.writer_id ? (nameOf(db, item.writer_id) ?? item.writer_id) : null, after: name },
+    versions: { [`content_items:${item.content_item_id}:writer`]: digest(item.writer_id) },
     ...fromOf([item]),
   };
 }
@@ -164,13 +189,14 @@ function recheckPreview(db: Db, i: { content_item_id: string; date?: string | nu
   if (item.content_type === "attachment") return nope("A document renews from its valid-through date.");
   const date = keepOrClear(i.date);
   const cadence = keepOrClear(i.cadence);
-  if (cadence && !isEntryCadence(cadence)) return nope("Pick how often it is rechecked.");
+  if (cadence && !isEntryCycleChoice(cadence)) return nope("Pick how often it is rechecked.");
+  if (cadence === NEVER && date) return nope("An entry on Never has no next recheck date.");
   if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(reviewDateIso(date)).getTime()))) return nope("Choose a date.");
   const next = date === undefined ? undefined : date ? reviewDateIso(date) : null;
   const dateChanges = next !== undefined && next !== (item.next_review_due_at ?? null);
   const cadenceChanges = cadence !== undefined && cadence !== (item.review_cadence ?? null);
   if (!dateChanges && !cadenceChanges) return nope("Nothing changed.");
-  const parts = [dateChanges ? (date ? `next recheck on ${date}` : "no next recheck date") : null, cadenceChanges ? (cadence ? `rechecked ${cadence.replace(/_/g, " ")}` : "checked again on its topics' schedule") : null];
+  const parts = [dateChanges ? (date ? `next recheck on ${date}` : "no next recheck date") : null, cadenceChanges ? (cadence === NEVER ? "not rechecked by date" : cadence ? `rechecked ${cadence.replace(/_/g, " ")}` : "checked again on its topics' schedule") : null];
   return {
     says: `Set ${titled(item)} to ${parts.filter(Boolean).join(", ")}`,
     shows: { entry: item.title, before: { date: item.next_review_due_at, cadence: item.review_cadence }, after: { date: next ?? item.next_review_due_at, cadence: cadence === undefined ? item.review_cadence : cadence } },
@@ -232,7 +258,10 @@ function restrictedPreview(db: Db, i: { content_item_id: string; restricted: boo
   };
 }
 
-function editPreview(db: Db, i: { content_item_id: string; title?: string | null; body: string; base_version?: number | null }, approving = false): Preview {
+/** Which of the two ways to save an entry's new words: saved alone, or saved and approved in one act. */
+type EditAct = "save" | "save_and_approve";
+
+function editPreview(db: Db, i: { content_item_id: string; title?: string | null; body: string; base_version?: number | null }, act: EditAct): Preview {
   const item = entryOf(db, i.content_item_id);
   if (!item) return nope(MISSING);
   if (i.base_version != null && i.base_version !== item.version) return nope(`Someone saved version ${item.version} while you were editing. Reload to see it, then edit again.`);
@@ -240,6 +269,7 @@ function editPreview(db: Db, i: { content_item_id: string; title?: string | null
   if (!body) return nope("An entry needs text.");
   const title = i.title?.trim() || item.title;
   if (title === item.title && body === item.content_text_or_reference) return nope("Nothing changed, so no version was written.");
+  const approving = act === "save_and_approve";
   if (approving && !isApproved(item.trust_status)) return nope("Only an approved entry can be saved and approved in one step.");
   const back = !approving && isApproved(item.trust_status) ? ", and send it back to review until someone approves the new words" : "";
   return {
@@ -350,6 +380,23 @@ function keepSeparatePreview(db: Db, i: { content_item_id: string }): Preview {
 }
 
 const SOURCE_WORDS = { approved_answer: "approved answer", shipped_answer: "answer from a sent proposal", sme_answer: "expert's answer" } as const;
+
+function inboxManyPreview(db: Db, i: { ids: string[]; as: "add" | "reject"; anyway?: boolean | null }): Preview {
+  const picked = new Set(i.ids);
+  const cs = libraryInbox(db).open.filter((c) => picked.has(c.id));
+  if (!cs.length) return nope("Those answers were already decided, or they are no longer offered.");
+  const look = i.as === "add" && !i.anyway ? cs.filter((c) => holdOf(c)).length : 0;
+  const n = (x: number) => `${x.toLocaleString("en-US")} ${x === 1 ? "answer" : "answers"}`;
+  const says =
+    i.as === "reject"
+      ? `Reject ${n(cs.length)} from From RFPs; the library stays as it is`
+      : `Add ${n(cs.length - look)} to the library, in review${look ? `; ${look.toLocaleString("en-US")} wait for a look first` : ""}`;
+  return {
+    says,
+    shows: { answers: cs.slice(0, 20).map((c) => c.question) },
+    versions: { "inbox:many": digest(...cs.map((c) => `${c.id}:${c.match?.content_item_id ?? ""}:${c.match?.version ?? ""}`)) },
+  };
+}
 
 function inboxPreview(db: Db, i: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string | null; title?: string | null }): Preview {
   const c = libraryInbox(db).open.find((x) => x.id === i.candidate_id);
@@ -556,17 +603,34 @@ const TRUST_PERSON = [
 export const LIBRARY_ACTIONS = {
   library_entry_set_owner: defineAction({
     name: "library_entry_set_owner",
-    title: "Set a library entry's owner",
-    describe: "Names the person who owns a library entry and keeps it true, or clears its owner.",
+    title: "Set a library entry's expert",
+    describe: "Names the expert who gives a library entry its content and signs it off, or clears its expert.",
     class: "do",
-    who: "writer",
+    who: "keeper",
     undo: "reversed",
-    input: z.object({ content_item_id, owner_id: z.string().min(1).nullable().describe("The owner's id, from the People list or app_search, or null for no owner."), reason }),
+    input: z.object({ content_item_id, owner_id: z.string().min(1).nullable().describe("The expert's id, from the People list or app_search, or null for no expert."), reason }),
     refresh: (i) => [...entryPages(i.content_item_id), "/content/owners"],
     preview: (i, { db }) => ownerPreview(db, i),
     run: (i, { db, principal }) => {
       const r = assignContentOwner(db, { content_item_id: i.content_item_id, owner_id: i.owner_id, actor_id: principal.actor_id, reason: i.reason ?? undefined });
-      return r.ok ? ({ ok: true, message: r.owner_id ? "Owner saved." : "Owner cleared." } satisfies Said) : nope(r.message);
+      return r.ok ? ({ ok: true, message: r.owner_id ? "Expert saved." : "Expert cleared." } satisfies Said) : nope(r.message);
+    },
+  }),
+
+  /** D-554. The writer keeps a library entry up to date: one person, or nobody. */
+  library_entry_set_writer: defineAction({
+    name: "library_entry_set_writer",
+    title: "Set a library entry's writer",
+    describe: "Names the writer who keeps a library entry up to date, or clears its writer.",
+    class: "do",
+    who: "keeper",
+    undo: "reversed",
+    input: z.object({ content_item_id, writer_id: z.string().min(1).nullable().describe("The writer's id, from the People list or app_search, or null for no writer.") }),
+    refresh: (i) => [...entryPages(i.content_item_id), "/content/owners"],
+    preview: (i, { db }) => writerPreview(db, i),
+    run: (i, { db, principal }) => {
+      const r = assignContentWriter(db, { content_item_id: i.content_item_id, writer_id: i.writer_id, actor_id: principal.actor_id });
+      return r.ok ? ({ ok: true, message: r.writer_id ? "Writer saved." : "Writer cleared." } satisfies Said) : nope(r.message);
     },
   }),
 
@@ -691,16 +755,23 @@ export const LIBRARY_ACTIONS = {
     title: "Set when a library entry is rechecked",
     describe: "Sets a library entry's next recheck date, how often it is checked again, or both.",
     class: "do",
-    who: "writer",
+    who: "keeper",
     undo: "reversed",
     input: z.object({
       content_item_id,
       date: z.string().nullish().describe(`The next recheck date as YYYY-MM-DD, "${NONE}" to clear it, or null to keep it.`),
-      cadence: z.enum([NONE, ...ENTRY_CADENCES] as unknown as [string, ...string[]]).nullish().describe(`How often it is rechecked, "${NONE}" for its topics' schedule, or null to keep it.`),
+      cadence: z
+        .enum([NONE, ...ENTRY_CYCLE_CHOICES] as unknown as [string, ...string[]])
+        .nullish()
+        .describe(`How often it is rechecked, "${NEVER}" for an entry that does not change and is not rechecked by date, "${NONE}" for its topics' schedule, or null to keep it.`),
     }),
     refresh: (i) => entryPages(i.content_item_id),
     preview: (i, { db }) => recheckPreview(db, i),
-    run: (i, { db, principal }) => said(setEntryRecheck(db, { content_item_id: i.content_item_id, date: keepOrClear(i.date), cadence: keepOrClear(i.cadence), actor_id: principal.actor_id })),
+    run: (i, { db, principal }) => {
+      // The act's own id ties the cycle and the date it moved into one change, which the toast's Undo takes back whole.
+      const r = setEntryRecheck(db, { content_item_id: i.content_item_id, date: keepOrClear(i.date), cadence: keepOrClear(i.cadence), actor_id: principal.actor_id, correlation_id: principal.correlation_id });
+      return r.ok ? { ...r, undoable: true } : nope(r.message);
+    },
   }),
 
   library_entry_set_restricted: defineAction({
@@ -785,7 +856,7 @@ export const LIBRARY_ACTIONS = {
     undo: "reversed",
     input: z.object({ content_item_id, ...words }),
     refresh: (i) => entryPages(i.content_item_id),
-    preview: (i, { db }) => editPreview(db, i),
+    preview: (i, { db }) => editPreview(db, i, "save"),
     run: (i, { db, principal }) => {
       const r = editContentItem(db, { content_item_id: i.content_item_id, title: i.title ?? undefined, body: i.body, note: i.note ?? undefined, base_version: i.base_version ?? undefined, actor_id: principal.actor_id, entry_save: true });
       if (!r.ok) return nope(r.message);
@@ -795,12 +866,12 @@ export const LIBRARY_ACTIONS = {
 
   library_bulk_set_owner: defineAction({
     name: "library_bulk_set_owner",
-    title: "Set the owner of several library entries",
-    describe: "Names one owner for several library entries at once, or clears their owner.",
+    title: "Set the expert of several library entries",
+    describe: "Names one expert for several library entries at once, or clears their expert.",
     class: "do",
-    who: "writer",
+    who: "keeper",
     undo: "reversed",
-    input: z.object({ content_item_ids, owner_id: z.string().min(1).nullable().describe("The owner's id, from the People list or app_search, or null for no owner."), reason }),
+    input: z.object({ content_item_ids, owner_id: z.string().min(1).nullable().describe("The expert's id, from the People list or app_search, or null for no expert."), reason }),
     refresh: library,
     preview: (i, { db }) => bulkOwnerPreview(db, i),
     run: (i, { db, principal }) => {
@@ -836,7 +907,7 @@ export const LIBRARY_ACTIONS = {
     title: "Set the next review date of several library entries",
     describe: "Sets, or clears, the next review date of several library entries at once.",
     class: "do",
-    who: "writer",
+    who: "keeper",
     undo: "reversed",
     input: z.object({ content_item_ids, date: z.string().nullable().describe("The date as YYYY-MM-DD, or null to clear it."), reason }),
     refresh: library,
@@ -849,10 +920,10 @@ export const LIBRARY_ACTIONS = {
 
   library_owners_accept_suggestions: defineAction({
     name: "library_owners_accept_suggestions",
-    title: "Take the expert map's owners for a person",
-    describe: "Makes a person the owner of the unowned library entries the expert map suggests for them, or only the ones named.",
+    title: "Take the expert map's suggestions for a person",
+    describe: "Makes a person the expert on the library entries with no expert that the expert map suggests for them, or only the ones named.",
     class: "do",
-    who: "writer",
+    who: "keeper",
     undo: "reversed",
     input: z.object({ person_id, content_item_ids: z.array(z.string().min(1)).nullish().describe("Only these suggested entries, from the Owners page, or null for every one.") }),
     refresh: () => ["/content", "/content/owners"],
@@ -865,10 +936,10 @@ export const LIBRARY_ACTIONS = {
 
   library_owners_accept_every_suggestion: defineAction({
     name: "library_owners_accept_every_suggestion",
-    title: "Take every owner the expert map suggests",
-    describe: "Makes each expert the owner of the unowned library entries the expert map suggests for them, every expert at once.",
+    title: "Take every expert the expert map suggests",
+    describe: "Makes each person the expert on the library entries with no expert that the expert map suggests for them, every expert at once.",
     class: "do",
-    who: "writer",
+    who: "keeper",
     undo: "reversed",
     input: z.object({}),
     refresh: () => ["/content", "/content/owners"],
@@ -898,7 +969,7 @@ export const LIBRARY_ACTIONS = {
     run: (i, { db, principal }) => {
       const r = createContentItem(db, { title: i.title, body: i.body, domain_tags: domainTagsFor("", `${i.title} ${i.body}`), actor_id: principal.actor_id });
       if (!r.ok) return nope(r.message);
-      return { ok: true as const, message: "Entry saved as version 1. It is unreviewed until its owner records trust.", id: r.item.content_item_id };
+      return { ok: true as const, message: "Entry saved as version 1, unreviewed.", id: r.item.content_item_id };
     },
   }),
 
@@ -939,22 +1010,107 @@ export const LIBRARY_ACTIONS = {
     describe: "Adds an approved answer waiting in the library's Inbox as a new entry, saves it as the next version of the close entry, or rejects it.",
     class: "do",
     who: "writer",
-    undo: "none",
+    undo: "reversed",
     input: z.object({
       candidate_id: z.string().min(1).describe("The answer's id, from the library's Inbox."),
       as: z.enum(["new", "update", "dismiss"]).describe("new to add it, update to save it as the close entry's next version, dismiss to reject it."),
       text: z.string().nullish().describe("Its words as they should go in, with any client's name taken out, or null for its words as they are."),
       title: z.string().nullish().describe("A new entry's question or heading, or null for the question it answered."),
       note: z.string().nullish().describe("Why it was rejected, or null for none."),
+      trust: z.enum(ADD_TRUST).nullish().describe("A new entry's trust: approve_as_sent records the person's approval of words TSI sent, which only a person's press on the page may, or null to add it unreviewed."),
     }),
     editable: ["text", "title", "note"],
     refresh: () => ["/content", "/content/inbox"],
     preview: (i, { db }) => inboxPreview(db, i),
-    lasting: "An added entry or a new version stays in the library, in review, and a rejected answer stays rejected.",
     run: (i, { db, principal }) => {
-      const decision = i.as === "dismiss" ? ({ as: "dismiss", note: i.note ?? undefined } as const) : i.as === "update" ? ({ as: "update" } as const) : ({ as: "new" } as const);
-      const r = decideCandidate(db, { candidate_id: i.candidate_id, decision, actor_id: principal.actor_id, text: i.text ?? undefined, title: i.title ?? undefined });
-      return r.ok ? { ok: true as const, message: r.message, id: r.content_item_id, demoted: r.demoted } : nope(r.message);
+      if (i.trust === "approve_as_sent" && principal.via !== "button") return nope(ONLY_A_PERSON_APPROVES);
+      const decision = i.as === "dismiss" ? ({ as: "dismiss", note: i.note ?? undefined } as const) : i.as === "update" ? ({ as: "update" } as const) : ({ as: "new", trust: i.trust ?? undefined } as const);
+      const r = decideCandidate(db, { candidate_id: i.candidate_id, decision, actor_id: principal.actor_id, text: i.text ?? undefined, title: i.title ?? undefined, via: principal.via === "ask" ? "ask" : "app", pressed: principal.via === "button" });
+      return r.ok ? { ok: true as const, message: r.message, id: r.content_item_id, demoted: r.demoted, batch_id: r.batch_id } : nope(r.message);
+    },
+  }),
+
+  library_inbox_decide_many: defineAction({
+    name: "library_inbox_decide_many",
+    title: "Add or reject many answers offered to the library",
+    describe: "Adds many answers waiting in From RFPs to the library, or rejects them all; an answer a person should look at first waits unless anyway is true.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      ids: z.array(z.string().min(1)).min(1).describe("The answers' ids, from From RFPs."),
+      as: z.enum(["add", "reject"]).describe("add to put them in the library, reject to leave the library as it is."),
+      note: z.string().nullish().describe("Why they were rejected, or null for none."),
+      anyway: z.boolean().nullish().describe("true to add the answers that would wait for a look, which records that a person vouched for them; only a person on the page may, so null for no."),
+      trust: z.enum(ADD_TRUST).nullish().describe("The new entries' trust: approve_as_sent records the person's approval of words TSI sent, which only a person's press on the page may, or null to add them unreviewed."),
+    }),
+    editable: ["note"],
+    refresh: () => ["/content", "/content/inbox"],
+    preview: (i, { db }) => inboxManyPreview(db, i),
+    run: async (i, { db, principal }) => {
+      // A vouch is a person's word on a claim, so only a press on the page gives it.
+      if (i.anyway && principal.via !== "button") return nope("Only a person can add an answer that waits for a look, from its row in From RFPs.");
+      if (i.trust === "approve_as_sent" && principal.via !== "button") return nope(ONLY_A_PERSON_APPROVES);
+      const r = await decideCandidates(db, { ids: i.ids, as: i.as, note: i.note ?? undefined, anyway: i.anyway ?? false, trust: i.trust ?? undefined, actor_id: principal.actor_id, via: principal.via === "ask" ? "ask" : "app", pressed: principal.via === "button" });
+      return r.ok ? { ok: true as const, message: r.message, id: r.batch_id, changed: r.changed, held: r.held } : nope(r.message);
+    },
+  }),
+
+  library_inbox_undo: defineAction({
+    name: "library_inbox_undo",
+    title: "Undo a decision in From RFPs",
+    describe: "Takes back one decision in From RFPs, alone or in a batch: a rejected answer is offered again, an added entry leaves the library, and an updated entry gets its words back. An entry that someone built on since stays, with why.",
+    class: "line",
+    who: "writer",
+    undo: "none",
+    input: z.object({ batch_id: z.string().min(1).describe("The decision's id, from the line that said what it did.") }),
+    refresh: () => ["/content", "/content/inbox"],
+    run: (i, { db, principal }) => {
+      const r = undoCandidateBatch(db, principal, { batch_id: i.batch_id });
+      return r.ok ? { ok: true as const, message: r.message } : nope(r.message);
+    },
+  }),
+
+  /** D-639. One press of Add a document, several files or one, taken back at once. */
+  library_document_batch_undo: defineAction({
+    name: "library_document_batch_undo",
+    title: "Undo adding documents",
+    describe: "Takes back one press of Add a document: each document it added leaves the library. A document someone built on since stays, with why.",
+    class: "line",
+    who: "writer",
+    undo: "none",
+    input: z.object({ batch_id: z.string().min(1).describe("The press's id, from the line that said what it added.") }),
+    refresh: () => ["/content", "/people"],
+    run: (i, { db, principal }) => {
+      const r = undoDocumentBatch(db, principal, { batch_id: i.batch_id });
+      return r.ok ? { ok: true as const, message: r.message } : nope(r.message);
+    },
+  }),
+
+  /** D-566 PR B. A sent bid that does not belong in the Library leaves Sent bids to add, or comes back. A record, never a gate: the bid is untouched. */
+  library_sent_bid_skip: defineAction({
+    name: "library_sent_bid_skip",
+    title: "Skip a sent bid, or list it again",
+    describe: "Takes a sent bid off Sent bids to add when its proposal does not belong in the Library, or puts a skipped bid back.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id: z.string().min(1).describe("The bid's RFP id, from Sent bids to add."),
+      skip: z.boolean().describe("true to skip it, false to put a skipped bid back."),
+      note: z.string().nullish().describe("Why it is skipped, or null for no note."),
+    }),
+    refresh: () => ["/content/inbox"],
+    preview: (i, { db }) => {
+      const skipped = skippedBids(db).has(i.rfp_id);
+      const bid = i.skip ? sentBidsToAdd(db).find((b) => b.rfp_id === i.rfp_id) : null;
+      if (i.skip && !bid) return refuse("moved_on", skipped ? "That bid is skipped already." : "That bid is not in Sent bids to add.");
+      if (!i.skip && !skipped) return refuse("moved_on", "That bid is not skipped.");
+      return { says: i.skip ? `Skip ${quoted(bid!.rfp_name)} in Sent bids to add` : "Put the bid back in Sent bids to add", shows: { rfp_id: i.rfp_id, skip: i.skip, note: i.note ?? null }, versions: { [`sent_bid:${i.rfp_id}`]: digest(skipped) } };
+    },
+    run: (i, { db, principal }) => {
+      const r = setBidSkipped(db, principal, { rfp_id: i.rfp_id, skip: i.skip, note: i.note });
+      return r.ok ? ({ ok: true, message: r.message } satisfies Said) : nope(r.message);
     },
   }),
 
@@ -1016,6 +1172,7 @@ export const LIBRARY_ACTIONS = {
       rfp_id: z.string().min(1).describe("The RFP's id, from the same page."),
       response_item_ids: z.array(z.string().min(1)).max(1000).nullish().describe("The answers the person was shown, so none approved since is taken; null for the batch as it stands."),
     }),
+    closedOk: true,
     refresh: () => ["/content", "/content/inbox"],
     preview: (i, { db, principal }) => carryConfirmPreview(db, i, principal.actor_id),
     lasting: "The library keeps the versions and entries it took; each can be taken back from the From RFPs page.",
@@ -1160,7 +1317,7 @@ export const LIBRARY_ACTIONS = {
       { name: "body", label: "The entry's words" },
     ],
     refresh: (i) => [...entryPages(i.content_item_id), "/content/review"],
-    preview: (i, { db }) => editPreview(db, i, true),
+    preview: (i, { db }) => editPreview(db, i, "save_and_approve"),
     run: (i, { db, principal }) => {
       const r = editAndApprove(db, {
         content_item_id: i.content_item_id,
@@ -1355,10 +1512,12 @@ export const LIBRARY_ACTIONS = {
     name: "library_bulk_undo",
     title: "Undo a bulk change to the library",
     class: "line",
-    who: "writer",
+    // D-554: anyone signed in undoes a batch of experts or review dates; a batch with topics or trust decisions stays an editor's (undoBulkChange).
+    who: "keeper",
     undo: "none",
     input: z.object({ batch_id: z.string().min(1) }),
     refresh: library,
-    run: (i, { db, principal }) => undoBulkChange(db, { batch_id: i.batch_id, actor_id: principal.actor_id }),
+    // A bulk batch has its own Undo; any other id is one entry's keeping change (its recheck cycle and date), taken back through the reversers.
+    run: (i, { db, principal }) => (i.batch_id.startsWith("bulk-") ? undoBulkChange(db, { batch_id: i.batch_id, actor_id: principal.actor_id, may_edit: mayEdit(principal.role) }) : undoKeeping(db, principal, { batch_id: i.batch_id })),
   }),
 };

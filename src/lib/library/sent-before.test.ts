@@ -27,7 +27,7 @@ function shipped(db: Db, item: string, bid: string, on: string, match: "same" | 
 }
 
 function sentRfp(db: Db, item: string, due: string, text: string, status: "approved" | "drafted" = "approved") {
-  const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: `Bid ${due}`, issuer_name: "Buyer", lifecycle_state: "won_closed", submission_deadline: due }).returning().get().rfp_id;
+  const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: `Bid ${due}`, issuer_name: "Buyer", lifecycle_state: "won_closed", submission_deadline: `${due}T16:00:00.000Z` }).returning().get().rfp_id;
   const requirement_id = db.insert(S.requirements).values({ rfp_id, requirement_text: "Licenses?", normalized_requirement: "licenses", category: "compliance" }).returning().get().requirement_id;
   db.insert(S.response_items).values({ rfp_id, requirement_id, response_text: text, status, source_content_item_ids: [item] }).run();
 }
@@ -65,11 +65,22 @@ describe("Sent before (D-378)", () => {
     expect(sentBefore(db, { now: NOW }).get(item)).toMatchObject({ bids: 2, last: "2026-10-20" });
   });
 
+  it("D-613: an approved version replaced by a newer draft does not count", () => {
+    const db = openDb(":memory:");
+    const item = entry(db, "redrafted");
+    shipped(db, item, "Denver", "2026-03-01");
+    sentRfp(db, item, "2026-10-20", LICENSES);
+    expect(sentBefore(db, { now: NOW }).has(item)).toBe(true);
+    const v1 = db.select().from(S.response_items).get()!;
+    db.insert(S.response_items).values({ rfp_id: v1.rfp_id, requirement_id: v1.requirement_id, version: 2, response_text: "Different words.", status: "drafted", source_content_item_ids: [item] }).run();
+    expect(sentBefore(db, { now: NOW }).has(item)).toBe(false);
+  });
+
   it("never counts a practice RFP, nor a bid on the day a person changed the words", () => {
     const db = openDb(":memory:");
     const item = entry(db, "practice");
     shipped(db, item, "Denver", "2026-03-01");
-    const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Practice", issuer_name: "Buyer", lifecycle_state: "won_closed", submission_deadline: "2026-09-01" }).returning().get().rfp_id;
+    const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Practice", issuer_name: "Buyer", lifecycle_state: "won_closed", submission_deadline: "2026-09-01T16:00:00.000Z" }).returning().get().rfp_id;
     db.insert(S.practice_rfps).values({ rfp_id, actor_id: "joana.neal" }).run();
     n++;
     db.insert(S.shipped_answers).values({ rfp_id, bid_key: "Practice", buyer: "Buyer", shipped_on: "2026-09-01", kind: "question", question: `Q${n}`, answer_text: LICENSES, piece_hash: `p${n}`, source_file: "p.docx", ordinal: n, content_item_id: item, match: "same" }).run();

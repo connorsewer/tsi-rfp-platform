@@ -46,7 +46,7 @@ describe("TSI's day, whatever the server's zone", () => {
   });
 
   it("counts days left in whole TSI days: today 0, tomorrow 1, yesterday -1", () => {
-    const endOf = (day: string) => new Date(`${day}T04:59:00.000Z`); // 11:59 PM CDT the day before
+    const endOf = (day: string) => `${day}T04:59:00.000Z`; // 11:59 PM CDT the day before
     for (const r of inEveryZone(() => ({
       today: daysLeft(endOf("2026-09-25"), LATE),
       tomorrow: daysLeft(endOf("2026-09-26"), LATE),

@@ -53,6 +53,18 @@ const rfpOf = (db: ReturnType<typeof openDb>, record: string) => db.select().fro
 describe("CRM write-back (D-139)", () => {
   beforeEach(() => resetCrmSyncState());
 
+  it("plans nothing for a CRM-only RFP where a person only named a writer: the sync keeps it, the write-back stays out (D-605)", async () => {
+    const db = openDb(":memory:");
+    const crm = fakeCrm([LIVE]);
+    await runCrmSync(db, crm.adapter, "dana");
+    const rfp = rfpOf(db, "900002");
+    // The app's stage differs from the CRM's, so a write-back that counted this RFP would have a status to send.
+    db.update(rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    recordEvent(db, { correlation_id: rfp.rfp_id, rfp_id: rfp.rfp_id, event_type: "rfp.owner_assigned", actor_id: "dana", related_object_type: "rfp_opportunity", related_object_id: rfp.rfp_id });
+    const rows = (await crm.adapter.readRfps()).rows;
+    expect(planCrmWriteBack(db, rows, { users: USERS, owned: true }).rows.filter((r) => r.record_id === "900002")).toEqual([]);
+  });
+
   it("maps every app stage to a CRM status, and leaves a cancelled bid's alone", () => {
     expect(crmStatusOf("decision_pending")).toBe("Determining Whether to Respond");
     expect(crmStatusOf("drafting")).toBe("In Progress - Analyst Assigned");
@@ -98,6 +110,21 @@ describe("CRM write-back (D-139)", () => {
     expect(run?.message).toMatch(/1 field on 1 record written/);
     expect(crm.sent[1]).toEqual([{ id: "900002", fields: { Status_Determining_In_Progress: "In Progress - Final Review" } }]);
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "crm.fields_written")).all().at(-1)).toMatchObject({ actor_type: "integration", actor_id: "crm.sync" });
+  });
+
+  it("leaves a CRM due date with only a day alone: the app stores it as that day's moment, not a new time", async () => {
+    const db = openDb(":memory:");
+    const crm = fakeCrm([{ ...LIVE, "Due Date": "2026-10-02" }]);
+    await runCrmSync(db, crm.adapter, "connor");
+    const rfp = rfpOf(db, "900002");
+    expect(rfp.submission_deadline).toBe("2026-10-02T16:00:00.000Z");
+    work(db, rfp.rfp_id);
+    const plan = planCrmWriteBack(db, (await crm.adapter.readRfps()).rows);
+    expect(plan.rows.flatMap((r) => r.changes).filter((c) => c.label === "Due Date")).toEqual([]);
+    // A real time set in the app still goes, as before.
+    db.update(rfp_opportunities).set({ submission_deadline: "2026-10-02T19:00:00.000Z" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    const moved = planCrmWriteBack(db, (await crm.adapter.readRfps()).rows);
+    expect(moved.rows.flatMap((r) => r.changes).filter((c) => c.label === "Due Date")).toEqual([expect.objectContaining({ value: "2026-10-02T19:00:00+00:00" })]);
   });
 
   it("holds a field the CRM's Blueprint turns down instead of sending it every sync, until the CRM's value moves (D-308)", async () => {

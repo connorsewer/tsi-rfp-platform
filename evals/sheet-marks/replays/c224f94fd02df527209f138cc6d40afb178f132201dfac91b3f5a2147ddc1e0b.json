@@ -1,0 +1,17 @@
+{
+  "task_id": "AI-TASK-055",
+  "task_version": "1.0.0",
+  "prompt_hash": "c224f94fd02df527209f138cc6d40afb178f132201dfac91b3f5a2147ddc1e0b",
+  "provider": "openai",
+  "recorded_at": "2026-12-02T18:58:06.646Z",
+  "cost_usd": 0.0001558,
+  "output": {
+    "status": "ok",
+    "result": {
+      "mark": "partial",
+      "reason": "The vendor reports weekly and can provide daily reports only for an extra cost.",
+      "quote": "TSI reports results each week, every Monday. A daily report can be added at extra cost."
+    },
+    "failure": null
+  }
+}

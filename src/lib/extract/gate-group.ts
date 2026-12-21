@@ -8,6 +8,7 @@ import { txDb } from "@/lib/domain/tx";
 import { askedByGate } from "@/lib/review/gate-verdicts";
 import { choiceWords } from "./choice-words";
 import { headingPaths, inDocumentOrder, REMOVED_STATUS } from "./outline";
+import { rowName, rowNamer, type RowName } from "./row-name";
 
 /**
  * D-402. A "Select one" group a person makes one gate. The AI read made each checkbox choice its own gate, so the list
@@ -22,21 +23,23 @@ type Gate = typeof requirement_gates.$inferSelect;
 type Row = typeof requirements.$inferSelect;
 type Refused = { ok: false; message: string };
 
-export const named = (r: Pick<Row, "source_label" | "ordinal">) => r.source_label ?? `#${r.ordinal + 1}`;
 
 /** The reason each other row's gate is recorded Not a gate, word for word: its history, Words and the Not a gate filter say this. */
-export const choiceReason = (kept: Pick<Row, "source_label" | "ordinal">) => `A choice in the gate on ${named(kept)}`;
+export const choiceReason = (keptName: string) => `${CHOICE_OF}${keptName}`;
+const CHOICE_OF = "A choice in the gate on ";
 
 /** Why a gate cannot change its choices while an expert is asked about it; the same words on screen and in Ask. */
-function askedRefusal(row: Row, who: string, answered: boolean, undoing: boolean): string {
-  if (answered) return undoing ? `${who} already answered this gate. Record a gate decision instead.` : `${who} already answered the gate on ${named(row)}. Record a gate decision on it instead.`;
+function askedRefusal(name: string, who: string, answered: boolean, undoing: boolean): string {
+  if (answered) return undoing ? `${who} already answered this gate. Record a gate decision instead.` : `${who} already answered the gate on ${name}. Record a gate decision on it instead.`;
   return undoing
     ? `This gate is out with ${who}, who is asked about one gate. Wait for the answer, then record a gate decision.`
-    : `The gate on ${named(row)} is out with ${who}. Make one gate before you send the gates to an expert.`;
+    : `The gate on ${name} is out with ${who}. Make one gate before you send the gates to an expert.`;
 }
 
 export interface OneGatePlan {
   kept: Row;
+  /** D-585: the kept row's name, read with the plan, so the sentence and the stored reason name it as the page does. */
+  keptName: RowName;
   keptGate: Gate;
   /** The other choice rows, in document order, each with its gate. */
   others: Array<{ row: Row; gate: Gate }>;
@@ -48,6 +51,7 @@ export function planOneGate(db: Db, input: { rfp_id: string; requirement_ids: re
   if (ids.length < 2) return { ok: false, message: "Select at least two gates to make one gate." };
   if (ids.length > 12) return { ok: false, message: "Select at most 12 choices for one gate." };
   const all = inDocumentOrder(db, input.rfp_id);
+  const named = rowNamer(db, input.rfp_id);
   const rows = all.filter((r) => ids.includes(r.requirement_id));
   if (rows.length !== ids.length) return { ok: false, message: "A selected row is no longer on this RFP's requirements. Reload and try again." };
   const gates = new Map(db.select().from(requirement_gates).where(and(eq(requirement_gates.rfp_id, input.rfp_id), inArray(requirement_gates.requirement_id, ids))).all().map((g) => [g.requirement_id, g] as const));
@@ -66,16 +70,16 @@ export function planOneGate(db: Db, input: { rfp_id: string; requirement_ids: re
     if (g.choice_requirement_ids?.length) return { ok: false, message: `${named(r)} is already one gate with choices. Press "Undo: make ${g.choice_requirement_ids.length} gates again" on it first.` };
     if (g.final_disposition !== "unresolved" || g.decided_by) return { ok: false, message: `Someone has decided the gate on ${named(r)}. Record a different decision on it first if it was wrong.` };
     const list = asked.get(g.gate_id);
-    if (list?.length) return { ok: false, message: askedRefusal(r, list[0]!.name, list.some((a) => a.verdict || a.answered_at), false) };
+    if (list?.length) return { ok: false, message: askedRefusal(named(r), list[0]!.name, list.some((a) => a.verdict || a.answered_at), false) };
   }
   const [kept, ...rest] = rows;
-  return { ok: true, plan: { kept: kept!, keptGate: gates.get(kept!.requirement_id)!, others: rest.map((row) => ({ row, gate: gates.get(row.requirement_id)! })) } };
+  return { ok: true, plan: { kept: kept!, keptName: named(kept!), keptGate: gates.get(kept!.requirement_id)!, others: rest.map((row) => ({ row, gate: gates.get(row.requirement_id)! })) } };
 }
 
 /** The dialog's one sentence, and Ask's card: the kept row by number and words, and how many become choices in it. */
 export function oneGateSentence(plan: OneGatePlan): string {
   const n = plan.others.length;
-  return `The first row, ${named(plan.kept)} ${choiceWords(plan.kept.requirement_text)}, stays the gate, and the other ${n === 1 ? "row becomes a choice" : `${n} become choices`} in it.`;
+  return `The first row, ${plan.keptName} ${choiceWords(plan.kept.requirement_text)}, stays the gate, and the other ${n === 1 ? "row becomes a choice" : `${n} become choices`} in it.`;
 }
 
 export type OneGateResult = { ok: true; message: string; gate_id: string; batch: string } | Refused;
@@ -87,10 +91,10 @@ export function makeOneGate(db: Db, input: { rfp_id: string; requirement_ids: re
   if (closed) return { ok: false, message: closed };
   const planned = planOneGate(db, input);
   if (!planned.ok) return planned;
-  const { kept, keptGate, others } = planned.plan;
+  const { kept, keptName, keptGate, others } = planned.plan;
   const choices = [kept.requirement_id, ...others.map((o) => o.row.requirement_id)];
   const batch = randomUUID();
-  const reason = choiceReason(kept);
+  const reason = choiceReason(keptName);
   const now = new Date().toISOString();
   db.transaction((tx) => {
     const t = txDb(tx);
@@ -122,7 +126,7 @@ export function makeOneGate(db: Db, input: { rfp_id: string; requirement_ids: re
       });
     }
   });
-  return { ok: true, message: `One gate on ${named(kept)}, with ${choices.length} choices.`, gate_id: keptGate.gate_id, batch };
+  return { ok: true, message: `One gate on ${keptName}, with ${choices.length} choices.`, gate_id: keptGate.gate_id, batch };
 }
 
 /**
@@ -140,9 +144,9 @@ export function separateGates(db: Db, input: { rfp_id: string; gate_id: string; 
   if (!choices.length) return { ok: false, message: "This gate has no choices to make into gates again." };
   const kept = db.select().from(requirements).where(eq(requirements.requirement_id, g.requirement_id)).get()!;
   if (g.final_disposition !== "unresolved" || g.decided_by) return { ok: false, message: "Someone has decided this gate. Record a different decision instead." };
+  const keptName = rowName(db, kept.requirement_id) ?? "That row";
   const list = askedByGate(db, input.rfp_id).get(g.gate_id);
-  if (list?.length) return { ok: false, message: askedRefusal(kept, list[0]!.name, list.some((a) => a.verdict || a.answered_at), true) };
-  const reason = choiceReason(kept);
+  if (list?.length) return { ok: false, message: askedRefusal(keptName, list[0]!.name, list.some((a) => a.verdict || a.answered_at), true) };
   const made = db
     .select()
     .from(workflow_events)
@@ -158,7 +162,7 @@ export function separateGates(db: Db, input: { rfp_id: string; gate_id: string; 
     : otherRows.length
       ? db.select().from(requirement_gates).where(inArray(requirement_gates.requirement_id, otherRows)).all()
       : [];
-  const back = others.filter((o) => o.rfp_id === input.rfp_id && o.final_disposition === "not_a_gate" && (madeGates.length ? o.decided_by === made!.actor_id && o.decision_notes?.startsWith("A choice in the gate on ") : o.decision_notes === reason));
+  const back = others.filter((o) => o.rfp_id === input.rfp_id && o.final_disposition === "not_a_gate" && !!o.decision_notes?.startsWith(CHOICE_OF) && (!madeGates.length || o.decided_by === made!.actor_id));
   const backRows = back.map((o) => o.requirement_id);
   const rows = new Map(db.select({ id: requirements.requirement_id, status: requirements.status }).from(requirements).where(inArray(requirements.requirement_id, backRows.length ? backRows : [""])).all().map((r) => [r.id, r.status] as const));
   const restored = back.filter((o) => rows.has(o.requirement_id) && rows.get(o.requirement_id) !== REMOVED_STATUS);
@@ -196,5 +200,5 @@ export function separateGates(db: Db, input: { rfp_id: string; gate_id: string; 
       });
     }
   });
-  return { ok: true, message: n === 1 ? `${named(kept)} lists no choices now. The other choice rows were changed since, so they stay as they are.` : `${named(kept)} and its ${n - 1} ${n === 2 ? "choice is" : "choices are"} ${n} gates again.` };
+  return { ok: true, message: n === 1 ? `${keptName} lists no choices now. The other choice rows were changed since, so they stay as they are.` : `${keptName} and its ${n - 1} ${n === 2 ? "choice is" : "choices are"} ${n} gates again.` };
 }

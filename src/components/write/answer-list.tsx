@@ -152,19 +152,18 @@ export function AnswerList({
     return `${basePath}?${p}`;
   };
 
-  // The answers either side are loaded ahead, whole, so J and K land at once
-  // instead of waiting on a server render. A record or a finished job refreshes the page, which
-  // drops these, so nothing stale shows.
+  // The next answer is loaded ahead, whole, once the person has stayed on this one a moment, so J
+  // lands at once. Only the next: each load ahead renders the whole page on the server, and a big RFP
+  // pays for every one. A refresh with the same next answer does not load it again.
   const ids = useMemo(() => entries.flatMap((x) => (x.kind === "row" ? [x.row.requirement_id] : [])), [entries]);
+  const at = shownId ? ids.indexOf(shownId) : -1;
+  const nextId = at >= 0 ? ids[at + 1] : undefined;
   const prefetch = useEffectEvent((id: string) => router.prefetch(href(id), { kind: "full" as PrefetchKind }));
   useEffect(() => {
-    if (moving || !shownId) return;
-    const at = ids.indexOf(shownId);
-    const t = window.setTimeout(() => {
-      for (const id of [ids[at + 1], ids[at - 1]]) if (id) prefetch(id);
-    }, 300);
+    if (moving || !nextId) return;
+    const t = window.setTimeout(() => prefetch(nextId), 1000);
     return () => window.clearTimeout(t);
-  }, [moving, shownId, ids]);
+  }, [moving, nextId]);
 
   // "/" focuses the filter; J and K walk the visible rows (write-answers.md Keyboard).
   const step = (by: 1 | -1) => {

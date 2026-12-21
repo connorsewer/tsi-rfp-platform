@@ -3,13 +3,15 @@ import type { ActionPreview, PersonOption } from "@/lib/actions/define";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { addedBlockedClaims, blockedClaimMessage } from "@/lib/changes/proposed";
 import type { Db } from "@/lib/domain/db";
-import { currentResponse } from "@/lib/domain/latest-version";
+import { currentResponse, nextVersionNumber } from "@/lib/domain/latest-version";
 import { sme_questions } from "@/lib/domain/schema";
 import { isChecking } from "@/lib/draft/check-answer";
-import { answerVersion, named, versionOf } from "@/lib/draft/drafting-previews";
+import { answerVersion, versionOf } from "@/lib/draft/drafting-previews";
 import { clip } from "@/lib/text/clip";
 import { headingOf } from "@/lib/text/rich";
 import { splitHeading, type AddedWords, type Words } from "./added-words";
+import { rowNamer } from "@/lib/extract/row-name";
+import { certificationsForRfp } from "@/lib/governance/certifications-fact";
 
 export { addedWordsIn, addedWordsOf, addedWordsOn, addedWordsShown, headingSaid, HEADING_CHARS, reviewFor, splitHeading, type AddedWords, type Words } from "./added-words";
 
@@ -91,6 +93,7 @@ const OPEN_EXPERT = ["draft", "pending_dispatch_approval", "approved_for_dispatc
 
 /** Why these words can't be added to this answer now, in the app's words, or the question and its newest answer. */
 function addable(db: Db, i: AddWordsInput) {
+  const named = rowNamer(db, i.rfp_id);
   const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
   if (typeof found === "string") return refuse("invalid_input", found);
   const { q, a } = found;
@@ -112,6 +115,7 @@ function addable(db: Db, i: AddWordsInput) {
 }
 
 export function addWordsPreview(db: Db, i: AddWordsInput): ActionPreview | ActionRefusal {
+  const named = rowNamer(db, i.rfp_id);
   const found = addable(db, i);
   if ("ok" in found) return found;
   const { q, a, words } = found;
@@ -119,12 +123,12 @@ export function addWordsPreview(db: Db, i: AddWordsInput): ActionPreview | Actio
   const places = placeOptions(a.response_text);
   if (next === null) return refuse("invalid_input", `${named(q)} has no such section. Choose where the words go again.`);
   // D-086: words through Ask never carry a claim TSI cannot make.
-  const blocked = addedBlockedClaims(a.response_text, next);
+  const blocked = addedBlockedClaims(a.response_text, next, certificationsForRfp(db, i.rfp_id));
   if (blocked.length) return refuse("blocked_claim", blockedClaimMessage(blocked));
   return {
     // The words stay out of the sentence: it is the app's, and a request in Today shows it.
-    says: `Add your words to ${named(q)}, as version ${a.version + 1}`,
-    shows: { question: named(q), version: a.version + 1, words: words.body, ...(words.heading ? { heading: words.heading } : {}) },
+    says: `Add your words to ${named(q)}, as version ${nextVersionNumber(db, a, a.version)}`,
+    shows: { question: named(q), version: nextVersionNumber(db, a, a.version), words: words.body, ...(words.heading ? { heading: words.heading } : {}) },
     versions: answerVersion(q, a),
     // One place is no choice: the card says where they go. Several are asked, with none picked.
     offers: { place: places.length > 1 ? { options: places, suggested: AT_END } : { asked: false, told: "They go at the end of the answer." } },
@@ -133,6 +137,7 @@ export function addWordsPreview(db: Db, i: AddWordsInput): ActionPreview | Actio
 
 /** The new version's words and what its event records of the addition, checked again at the press. */
 export function addWordsPlan(db: Db, i: AddWordsInput, name: string): { response_item_id: string; response_text: string; added: AddedWords; label: string; heading: string | null } | ActionRefusal {
+  const named = rowNamer(db, i.rfp_id);
   const preview = addWordsPreview(db, i);
   if ("code" in preview) return preview;
   const found = addable(db, i);

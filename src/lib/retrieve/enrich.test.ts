@@ -130,7 +130,7 @@ describe("enrichLibrary", () => {
     expect(mfa.metadata).toMatchObject({ stale_read: { content_hash: mfa.content_hash, probability: 0.95, calibrated: true } });
 
     const coi = db.select().from(content_items).where(eq(content_items.content_item_id, items.coi.content_item_id)).get()!;
-    expect(coi.next_review_due_at).toBe("2027-04-01");
+    expect(coi.next_review_due_at).toBe("2027-04-01T12:00:00.000Z");
     expect(coi.metadata).toMatchObject({ enrichment: { issuer: "Acme Insurance", valid_through_read: "2027-04-01" } });
 
     const again = await enrichLibrary(db, deps, { concurrency: 1 });

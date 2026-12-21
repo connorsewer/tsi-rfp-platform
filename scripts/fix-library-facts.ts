@@ -17,8 +17,9 @@ import { RETIRED_TRUST } from "@/lib/library/cleanup";
 import { editContentItem } from "@/lib/library/edit";
 import { fixFacts } from "@/lib/library/fact-fix";
 import { refreshAnswerLinks } from "@/lib/library/fact-links";
+import { readCertificationSet } from "@/lib/governance/certifications-fact";
 import { APPROVED_TRUST } from "@/lib/retrieve/trust";
-import { certificationsRow, FACTS_CHECK_RULES, keptFlags, textHash, type FactsCheckMark } from "@/lib/library/facts-check";
+import { FACTS_CHECK_RULES, keptFlags, textHash, type FactsCheckMark } from "@/lib/library/facts-check";
 
 function flag(name: string): string | null {
   const i = process.argv.indexOf(`--${name}`);
@@ -32,6 +33,7 @@ const APPROVED = new Set<string>(APPROVED_TRUST);
 function main() {
   const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const retired = new Set<string>(RETIRED_TRUST);
+  const held = readCertificationSet(db);
   const rows = db
     .select()
     .from(content_items)
@@ -40,7 +42,7 @@ function main() {
     .filter((r) => !retired.has(r.trust_status))
     .sort((a, b) => (b.usage_count ?? 0) - (a.usage_count ?? 0));
 
-  const planned = rows.map((r) => ({ row: r, fix: fixFacts(r.content_text_or_reference) })).filter((p) => p.fix.changes.length || p.fix.kept.length);
+  const planned = rows.map((r) => ({ row: r, fix: fixFacts(r.content_text_or_reference, held) })).filter((p) => p.fix.changes.length || p.fix.kept.length);
   const changing = planned.filter((p) => p.fix.changes.length);
   const approved = changing.filter((p) => APPROVED.has(p.row.trust_status)).length;
 
@@ -62,7 +64,7 @@ function main() {
   let applied = 0;
   const failed: string[] = [];
   if (apply) {
-    const row = certificationsRow(db);
+    const row = readCertificationSet(db);
     for (const { row: item, fix } of changing) {
       const res = editContentItem(db, { content_item_id: item.content_item_id, body: fix.body, actor_id: actor, note: NOTE, base_version: item.version });
       if (!res.ok) {

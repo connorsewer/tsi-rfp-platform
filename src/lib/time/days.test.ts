@@ -74,18 +74,18 @@ function states(now: Date) {
   return {
     requirements,
     renew,
-    previewRefuses: JSON.stringify(preview).includes("expired on"),
-    attachRefuses: !attached.ok && attached.message.includes("expired on"),
+    previewSaysExpired: JSON.stringify(preview).includes("expired on"),
+    attachSaysExpired: attached.message.includes("expired on"),
   };
 }
 
 describe("a document good through a day", () => {
   it("is still good that evening after 7 PM Eastern, on every surface", () => {
-    for (const r of inEveryZone(() => states(EASTERN_EVENING))) expect(r).toEqual({ requirements: "expiring", renew: "expiring", previewRefuses: false, attachRefuses: false });
+    for (const r of inEveryZone(() => states(EASTERN_EVENING))) expect(r).toEqual({ requirements: "expiring", renew: "expiring", previewSaysExpired: false, attachSaysExpired: false });
   });
 
   it("has expired on every surface once the Eastern day is over, even while it is still that day in Central", () => {
-    for (const r of inEveryZone(() => states(BETWEEN))) expect(r).toEqual({ requirements: "expired", renew: "expired", previewRefuses: true, attachRefuses: true });
+    for (const r of inEveryZone(() => states(BETWEEN))) expect(r).toEqual({ requirements: "expired", renew: "expired", previewSaysExpired: true, attachSaysExpired: true });
   });
 });
 
@@ -108,7 +108,8 @@ describe("a recheck due on a day", () => {
     const db = openDb(":memory:");
     const add = (title: string, next_review_due_at: string) =>
       db.insert(S.content_items).values({ title, content_type: "fact", content_text_or_reference: title, content_hash: title, origin: "kb_wiki", trust_status: "approved_trusted", next_review_due_at }).run();
-    add("Picked day", "2026-11-07");
+    // A picked day, as the library stores one (recheck-day.ts): midday UTC.
+    add("Picked day", "2026-11-07T12:00:00.000Z");
     // 10 PM Eastern on Nov 6: Nov 7 in UTC.
     add("Late instant", "2026-11-07T03:00:00.000Z");
     return Object.fromEntries(rechecksDue(db, now).map((i) => [i.title, i.overdue]));

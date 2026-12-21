@@ -324,13 +324,13 @@ const LIBRARY: TourStep[] = [
   {
     path: "/content/review",
     title: "To review",
-    body: "Answers due a recheck, or flagged by a check, wait here. Keep, edit or retire each one. When an answer has an owner, they are asked first.",
+    body: "Answers due a recheck, or flagged by a check, wait here. Keep, edit or retire each one. When an answer has an expert, they are asked first.",
     anchor: "nav[aria-label='Library views'] a[href='/content/review']",
   },
   {
     path: "/content/inbox",
     title: "From RFPs",
-    body: "Answers approved on a bid that the library does not have yet, and edits people keep making. Approve the good ones, so the next RFP starts from them.",
+    body: "Answers the Library does not have yet: from sent bids, once the receipt is recorded, and from experts. Add the good ones, so the next RFP starts from them.",
     anchor: "nav[aria-label='Library views'] a[href='/content/inbox']",
   },
   {
@@ -341,8 +341,8 @@ const LIBRARY: TourStep[] = [
   },
   {
     path: "/content/owners",
-    title: "Owners",
-    body: "Suggested owners for entries, matched to experts by topic and line. An owner is asked first when their entries come up for review.",
+    title: "Experts",
+    body: "Suggested experts for entries, matched by topic and line. An expert is asked first when their entries come up for review.",
     anchor: "nav[aria-label='Library views'] a[href='/content/owners']",
   },
 ];

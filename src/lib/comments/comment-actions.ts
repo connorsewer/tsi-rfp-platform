@@ -19,7 +19,6 @@ const rfp_id = z.string().min(1).describe("The RFP's id.");
 const thread_id = z.string().min(1).describe("The thread's id: its first comment's.");
 const comment_id = z.string().min(1).describe("The comment's id.");
 const body = z.string().max(COMMENT_MAX).describe("The comment, in the person's words, or as they asked for it to be put.");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 // The Document's margin first, where Ask's change lands; the RFP's layout covers Answers, Today's count and Activity.
 const pages = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}/drafting/document`, `/rfps/${i.rfp_id}`];
 
@@ -80,7 +79,6 @@ export const COMMENT_ACTIONS = {
         versions: { [`requirements:${i.requirement_id}`]: digest(i.response_item_id ?? null, item?.version ?? null) },
       };
     },
-    rfp: onRfp,
     refresh: pages,
     run: (i, { db, principal }): Said => addComment(db, principal, i),
   }),
@@ -100,7 +98,6 @@ export const COMMENT_ACTIONS = {
       const label = labelOf(db, i.rfp_id, root.requirement_id);
       return onThread(db, root, `Reply on ${label}${root.state === "resolved" ? ", opening the thread again" : ""}: “${i.body.trim()}”`, { body: i.body.trim() });
     },
-    rfp: onRfp,
     refresh: pages,
     run: (i, { db, principal }): Said => replyToThread(db, principal, i),
   }),
@@ -123,7 +120,6 @@ export const COMMENT_ACTIONS = {
         versions: { [`answer_comments:${row.comment_id}`]: digest(row.body, row.history.length) },
       };
     },
-    rfp: onRfp,
     refresh: pages,
     run: (i, { db, principal }): Said => editComment(db, principal, i),
   }),
@@ -140,7 +136,6 @@ export const COMMENT_ACTIONS = {
       const root = rootOn(db, i.rfp_id, i.thread_id);
       return "ok" in root ? root : onThread(db, root, `Resolve the comment on ${labelOf(db, i.rfp_id, root.requirement_id)}`);
     },
-    rfp: onRfp,
     refresh: pages,
     run: (i, { db, principal }): Said => resolveThread(db, principal, i),
   }),
@@ -157,7 +152,6 @@ export const COMMENT_ACTIONS = {
       const root = rootOn(db, i.rfp_id, i.thread_id);
       return "ok" in root ? root : onThread(db, root, `Open the comment on ${labelOf(db, i.rfp_id, root.requirement_id)} again`);
     },
-    rfp: onRfp,
     refresh: pages,
     run: (i, { db, principal }): Said => reopenThread(db, principal, i),
   }),
@@ -176,7 +170,6 @@ export const COMMENT_ACTIONS = {
       const root = rootOn(db, i.rfp_id, row.thread_id);
       return "ok" in root ? root : onThread(db, root, `Withdraw the comment on ${labelOf(db, i.rfp_id, row.requirement_id)}: “${row.body}”`);
     },
-    rfp: onRfp,
     refresh: pages,
     run: (i, { db, principal }): Said => withdrawComment(db, principal, i),
   }),

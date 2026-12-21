@@ -4,7 +4,10 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { openWork, stopping } from "@/lib/rfp/open-work";
-import { authorizeSubmission, blocksSubmission, submissionChecklist } from "./submission";
+import { authorizeSubmission, submissionChecklist } from "./submission";
+
+/** A row's own flags: it can stop the send and is not met. Open work must say the same (D-481 step 5: sendRowsOpen). */
+const flagged = (i: { blocking: boolean; ok: boolean }) => i.blocking && !i.ok;
 
 // D-529 is pending Connor, so these tests turn it on; the last describe holds it off.
 beforeEach(() => vi.stubEnv("SEND_CHECKS", "at_approval"));
@@ -50,12 +53,12 @@ function seed(checks: Partial<typeof ALL_CHECKS> = {}, text = "Yes, TSI does thi
 
 const stops = (db: Db, rfp_id: string) =>
   submissionChecklist(db, rfp_id, NOW)
-    .filter(blocksSubmission)
+    .filter(flagged)
     .map((i) => `${i.key}: ${i.label}: ${i.detail}`);
 const sameAsOpenWork = (db: Db, rfp_id: string) =>
   expect(
     submissionChecklist(db, rfp_id, NOW)
-      .filter(blocksSubmission)
+      .filter(flagged)
       .map((i) => i.key),
   ).toEqual(stopping(openWork(db, rfp_id, NOW), "send").map((i) => i.check));
 

@@ -29,7 +29,7 @@ export interface StubGateway extends AiGateway {
 
 export function createExtractStubGateway(script: StubScript = {}): StubGateway {
   const calls: StubGateway["calls"] = [];
-  // What the latest first read said of each passage id, so the stub's second read agrees with it.
+  // What the latest first read said of each passage of each file, so the stub's second read agrees with it.
   const firstRead = new Map<string, string>();
   return {
     calls,
@@ -37,7 +37,7 @@ export function createExtractStubGateway(script: StubScript = {}): StubGateway {
       calls.push({ task_id: task.id, input, prompt: task.buildPrompt(input) });
       const scripted = script.outputs?.[task.id];
       const output = (typeof scripted === "function" ? (scripted as (i: unknown) => unknown)(input) : (scripted ?? defaultOutput(task.id, input, firstRead))) as TOutput;
-      if (task.id === "AI-TASK-036") for (const c of (output as { result?: { passages?: Array<{ id: string; kind: string }> } | null }).result?.passages ?? []) firstRead.set(c.id, c.kind);
+      if (task.id === "AI-TASK-036") for (const c of (output as { result?: { passages?: Array<{ id: string; kind: string }> } | null }).result?.passages ?? []) firstRead.set(fileId(input, c.id), c.kind);
       return stubRun(task, output, opts, { ai_run_id: `stub-${task.id}-${calls.length}`, cost_usd: script.cost_usd });
     },
     async judge(state, questions, opts): Promise<JudgeResult> {
@@ -56,6 +56,8 @@ function defaultOutput(task_id: AiTaskId, input: unknown, firstRead: ReadonlyMap
   if (task_id === "AI-TASK-037") return stubCheck(input as QuestionCheckerInput, firstRead);
   // D-248: no instruction says where answers go, so the app's own suggestions stand. Tests script the rest.
   if (task_id === "AI-TASK-039") return { status: "ok" as const, failure: null, result: { places: [] } };
+  // D-567: an outline read that finds nothing to send, so the outline stays as the rows give it. Tests script the rest.
+  if (task_id === "AI-TASK-048") return { status: "ok" as const, failure: null, result: { deliverables: [] } };
   throw new Error(`extract stub gateway: no stub for ${task_id}`);
 }
 
@@ -205,10 +207,13 @@ function stubClasses(input: RequirementClassifierInput) {
   );
 }
 
+/** A passage id within its file: files are read at once (D-635), and each numbers its passages from P1. */
+const fileId = (input: unknown, id: string) => `${(input as { passages?: { source_object_id?: string } }).passages?.source_object_id ?? ""}:${id}`;
+
 /** The second read agrees with the first: a heading or page furniture is boilerplate, and a passage the first read never answered is a question. */
 function stubCheck(input: QuestionCheckerInput, firstRead: ReadonlyMap<string, string>) {
   const kindOf = (id: string) => {
-    const k = firstRead.get(id) ?? "question";
+    const k = firstRead.get(fileId(input, id)) ?? "question";
     return (k === "heading" || k === "furniture" ? "boilerplate" : k) as "question" | "instruction" | "boilerplate";
   };
   return { status: "ok" as const, failure: null, result: { passages: input.passage_ids.map((id) => ({ id, kind: kindOf(id) })) } };

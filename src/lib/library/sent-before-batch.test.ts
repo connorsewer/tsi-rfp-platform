@@ -92,7 +92,7 @@ describe("Sent before batch (D-378 PR 2)", () => {
     const last = lastSentBeforeBatch(db, new Date());
     expect(last).toMatchObject({ actor_id: neil, entries: 2, batch_id: r.ok ? r.batch_id : "" });
     expect(sentBeforeBatch(db, { owner: lisa }).ready).toEqual([]);
-    expect(undoBulkChange(db, { batch_id: last!.batch_id, actor_id: lisa }).ok).toBe(true);
+    expect(undoBulkChange(db, { batch_id: last!.batch_id, actor_id: lisa, may_edit: true }).ok).toBe(true);
     expect(lastSentBeforeBatch(db, new Date())).toBeNull();
   });
 });

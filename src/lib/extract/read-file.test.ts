@@ -107,7 +107,9 @@ describe("what Read this file does for a file", () => {
 
   it("refuses a file that isn't read for requirements, a reference file, a replaced copy, one without text and one that isn't there", () => {
     const { db, rfp_id } = setup();
-    const terms = addFile(db, rfp_id, "Terms.pdf", { document_type: "terms" });
+    // Item 4 S1: a terms file nobody answered is read now; a price form that is not a workbook is not.
+    expect(fileReadOf(db, rfp_id, addFile(db, rfp_id, "Terms.pdf", { document_type: "terms" }))).toEqual({ kind: "requirements" });
+    const terms = addFile(db, rfp_id, "Price form.pdf", { document_type: "pricing_form" });
     const notRead = addFile(db, rfp_id, "Pricing.xlsx", { document_type: "questionnaire", requirements_source: false });
     const ref = addFile(db, rfp_id, "Last bid.pdf", { version_status: "reference", requirements_source: true });
     const old = addFile(db, rfp_id, "RFP v1.pdf", { document_type: "solicitation" });

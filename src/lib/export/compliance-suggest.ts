@@ -1,3 +1,4 @@
+import { jobActor } from "@/lib/actions/principal";
 import { and, desc, eq } from "drizzle-orm";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { advisory, readNoul } from "@/lib/ai-gateway/judge-read";
@@ -166,7 +167,7 @@ export function startPlacements(db: Db, gateway: AiGateway, rfp_id: string, acto
 defineJobKind(PLACE_KIND, {
   run: async ({ db, gateway, job }) => {
     if (!job.rfp_id) throw new Error("No RFP.");
-    const p = await suggestPlacements(db, gateway, job.rfp_id, String((job.payload as { actor_id?: string }).actor_id ?? "system"), job.correlation_id);
+    const p = await suggestPlacements(db, gateway, job.rfp_id, jobActor(job) ?? "system", job.correlation_id);
     db.update(jobs)
       .set({ status: "succeeded", progress: 1, progress_message: p.length ? `${count(p.length, "place")} suggested` : "No places found", finished_at: new Date().toISOString() })
       .where(eq(jobs.job_id, job.job_id))
