@@ -4385,6 +4385,7 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Kept on purpose.** With no writer set, Draft › Answers still reads "Writer Not set Assign" (W-46): it is the only way to give one question one writer, and writers stay.
 - **Part 2: Start and the next step.** Start is a part of the Overview: the stage bar lights Overview on Start (`aria-current="true"`), and the crumb reads Overview › Start. Start and the Overview name the next step the same way: "Open" and the view it opens (`viewWhere`, `openWords` in `lib/rfp/stages.ts`), "Open Overview" for the Overview, "Open the RFP" for the RFP itself, "Open on Today" for a Today step. Test: `src/lib/rfp/stages.test.ts` ("D-650"), `tests/e2e/start-place.spec.ts`.
 - **Part 3: Export past the due day.** Once the receipt is the next step (`receiptIsNext`, D-581), "It went out" is Export's one ink button, even before the download or Authorize; "Authorize the submission" stays, outlined and never greyed (D-545). After the receipt there is no ink button. Test: `src/lib/export/send-page.test.ts` ("D-650"), `tests/e2e/export-one-primary.spec.ts`.
+- **Part 4: the docs.** `docs/ui/app-map.md` states D-636's places and D-650's rules for the team features off, and Start's place under the Overview. The page charters give the stage bar "Start lights Overview". The docs say "Your next step" where they said "Your move" (E-51), as the app does.
 
 ## D-646 · 2026-12-21 · check:push asks for a What is new line on screen changes and finds dead Markdown links; DECISIONS.md merges as a union
 
