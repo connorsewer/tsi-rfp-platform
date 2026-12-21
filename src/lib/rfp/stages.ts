@@ -150,7 +150,6 @@ export function locate(rest: string[], search = "", team = true): { stage: Stage
   return best ? { stage, sub: best } : { stage: STAGES[0], sub: null };
 }
 
-/** D-650 (X-60): the view an RFP link opens, which names a next step's press (`openWords`) on Start and the Overview alike. */
 export function viewWhere(rfp_id: string, href: string, team: boolean): string | null {
   const root = `/rfps/${rfp_id}/`;
   if (!href.startsWith(root)) return null;
