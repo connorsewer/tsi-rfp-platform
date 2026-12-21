@@ -1,13 +1,8 @@
-/**
- * D-646. Every relative link in a Markdown file the repository keeps points at a file or folder that exists.
- * `npm run check:push` and the pre-push hook run it on the commit being sent (scripts/push-check.ts), so a PR
- * that deletes or moves a doc fixes the links to it in the same PR.
- */
+/** D-646. Every relative link in a kept Markdown file names a file or folder that exists. */
 import { posix } from "node:path";
 
 export type DeadLink = { file: string; link: string };
 
-/** Fenced blocks and code spans are examples, not links. */
 function withoutCode(text: string): string {
   let fence: string | null = null;
   const kept: string[] = [];
@@ -26,14 +21,12 @@ const INLINE =
   /!?\[(?:[^[\]]|\[[^\]]*\])*\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g;
 const REFERENCE = /^ {0,3}\[[^\]]+\]:\s*(<[^>]*>|\S+)/gm;
 
-/** A web link, a mail link, an anchor on the same page, or an app path such as `/content`. */
 const notAFile = (target: string) =>
   target === "" ||
   target.startsWith("#") ||
   target.startsWith("/") ||
   /^[a-z][a-z0-9+.-]*:/i.test(target);
 
-/** The link targets that name a file in the repository, as written. */
 export function relativeLinks(text: string): string[] {
   const plain = withoutCode(text);
   const targets = [
@@ -43,21 +36,17 @@ export function relativeLinks(text: string): string[] {
   return targets.filter((t) => !notAFile(t));
 }
 
-/** The repository path a link in `file` names, or null when it leaves the repository. */
 function resolve(file: string, link: string): string | null {
   const bare = link.split("#")[0].split("?")[0];
   let decoded = bare;
   try {
     decoded = decodeURIComponent(bare);
-  } catch {
-    // A stray % is read as written.
-  }
+  } catch {}
   const joined = posix.normalize(posix.join(posix.dirname(file), decoded));
   if (joined === ".." || joined.startsWith("../")) return null;
   return joined.replace(/\/+$/, "") || ".";
 }
 
-/** `exists` answers for a file or a folder path in the same tree as `files`. */
 export function deadLinks(
   files: { path: string; text: string }[],
   exists: (path: string) => boolean,

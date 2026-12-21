@@ -1,13 +1,7 @@
-/**
- * D-646. A change to a screen adds a line to `LINES` in `src/lib/tour/whats-new.ts` (D-345), or one of its
- * commits says why nobody sees it, with the trailer `Whats-new: none <reason>`. `npm run check:push` runs it
- * against the branch's merge base with main (scripts/push-check.ts), so a line another PR brought in by a merge
- * of main never counts for this one.
- */
+/** D-646. A screen change adds a What is new line (D-345), or a commit says `Whats-new: none <reason>`. */
 
 export const WHATS_NEW_FILE = "src/lib/tour/whats-new.ts";
 
-/** Files under the app's pages and components, without tests and API routes, which no person sees. */
 export const isScreenFile = (file: string) =>
   /^src\/(?:app|components)\//.test(file) &&
   !file.startsWith("src/app/api/") &&
@@ -15,20 +9,21 @@ export const isScreenFile = (file: string) =>
 
 const ENTRY = /^\s*\{\s*date:\s*"/;
 
-/** Lines of `LINES` in `head` that `base` does not have, by their text: a line that only moved is not new. */
 export function newEntries(base: string | null, head: string): string[] {
   const before = new Set(
-    (base ?? "").split("\n").filter((l) => ENTRY.test(l)).map((l) => l.trim()),
+    (base ?? "")
+      .split("\n")
+      .filter((l) => ENTRY.test(l))
+      .map((l) => l.trim()),
   );
-  return head
-    .split("\n")
-    .filter((l) => ENTRY.test(l) && !before.has(l.trim()));
+  return head.split("\n").filter((l) => ENTRY.test(l) && !before.has(l.trim()));
 }
 
-/** The reason in a `Whats-new: none <reason>` line of any of the messages; null when there is none or no reason. */
 export function noneReason(messages: string[]): string | null {
   for (const message of messages) {
-    const m = /^whats-new:[ \t]*none\b[ \t]*[,:;-]?[ \t]*(\S.*)$/im.exec(message);
+    const m = /^whats-new:[ \t]*none\b[ \t]*[,:;-]?[ \t]*(\S.*)$/im.exec(
+      message,
+    );
     if (m) return m[1].trim();
   }
   return null;

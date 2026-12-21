@@ -12,7 +12,7 @@ describe("relative links in Markdown (D-646)", () => {
       "See [the plan](plan.md#steps), ![shot](shots/a.png) and [`charters.md`](charters.md).",
       "Also [web](https://example.com), [mail](mailto:a@b.c), [top](#top), [page](/content).",
       "[ref]: ../DESIGN.md",
-      "[spaced](<my file.md>) and [coded](a%20b.md \"title\")",
+      '[spaced](<my file.md>) and [coded](a%20b.md "title")',
     ].join("\n");
     expect(relativeLinks(text)).toEqual([
       "plan.md#steps",
@@ -25,16 +25,27 @@ describe("relative links in Markdown (D-646)", () => {
   });
 
   it("leaves out links inside code", () => {
-    const text = "```md\n[x](gone.md)\n```\n~~~\n[y](gone.md)\n~~~\nUse `[z](gone.md)` here.";
+    const text =
+      "```md\n[x](gone.md)\n```\n~~~\n[y](gone.md)\n~~~\nUse `[z](gone.md)` here.";
     expect(relativeLinks(text)).toEqual([]);
   });
 
   it("names a link to a file the tree does not have, from the file's own folder", () => {
     const files = [
-      { path: "docs/ui/README.md", text: "[c](charters.md) [d](../DESIGN.md) [p](pages/) [gone](old.md#a) [e](a%20b.md)" },
+      {
+        path: "docs/ui/README.md",
+        text: "[c](charters.md) [d](../DESIGN.md) [p](pages/) [gone](old.md#a) [e](a%20b.md)",
+      },
       { path: "README.md", text: "[out](../outside.md)" },
     ];
-    const exists = tree(["docs/ui/charters.md", "docs/DESIGN.md", "docs/ui/pages/x.md", "docs/ui/a b.md", "README.md", "docs/ui/README.md"]);
+    const exists = tree([
+      "docs/ui/charters.md",
+      "docs/DESIGN.md",
+      "docs/ui/pages/x.md",
+      "docs/ui/a b.md",
+      "README.md",
+      "docs/ui/README.md",
+    ]);
     expect(deadLinks(files, exists)).toEqual([
       { file: "docs/ui/README.md", link: "old.md#a" },
       { file: "README.md", link: "../outside.md" },

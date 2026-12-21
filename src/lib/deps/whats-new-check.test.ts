@@ -17,7 +17,12 @@ const WITH_NEW = `const LINES: WhatsNewLine[] = [
 describe("the What is new check (D-646)", () => {
   it("refuses a screen change that adds no line, and lets it through with one", () => {
     const files = ["src/app/(app)/rfps/page.tsx", "src/lib/rfp/a.ts"];
-    const refused = decideWhatsNew({ files, base: OLD, head: OLD, messages: [] });
+    const refused = decideWhatsNew({
+      files,
+      base: OLD,
+      head: OLD,
+      messages: [],
+    });
     expect(refused.ok).toBe(false);
     expect(refused.reason).toContain("src/app/(app)/rfps/page.tsx");
     expect(refused.reason).toContain("Whats-new: none");
@@ -33,14 +38,27 @@ describe("the What is new check (D-646)", () => {
       ["src/app/api/mcp/route.ts"],
       [],
     ])
-      expect(decideWhatsNew({ files, base: OLD, head: OLD, messages: [] }).ok).toBe(true);
+      expect(
+        decideWhatsNew({ files, base: OLD, head: OLD, messages: [] }).ok,
+      ).toBe(true);
   });
 
   it("takes a commit that says Whats-new: none with a reason, and refuses one with no reason", () => {
     const files = ["src/components/rfp/header.tsx"];
-    const withReason = ["Rename a prop\n\nWhats-new: none, only a prop name changes\n"];
-    expect(decideWhatsNew({ files, base: OLD, head: OLD, messages: withReason }).ok).toBe(true);
-    expect(decideWhatsNew({ files, base: OLD, head: OLD, messages: ["x\n\nWhats-new: none\n"] }).ok).toBe(false);
+    const withReason = [
+      "Rename a prop\n\nWhats-new: none, only a prop name changes\n",
+    ];
+    expect(
+      decideWhatsNew({ files, base: OLD, head: OLD, messages: withReason }).ok,
+    ).toBe(true);
+    expect(
+      decideWhatsNew({
+        files,
+        base: OLD,
+        head: OLD,
+        messages: ["x\n\nWhats-new: none\n"],
+      }).ok,
+    ).toBe(false);
   });
 
   it("does not count a line that only moved, such as after a union merge", () => {
@@ -53,8 +71,12 @@ describe("the What is new check (D-646)", () => {
   });
 
   it("reads the reason from the trailer in any commit of the change", () => {
-    expect(noneReason(["a", "b\n\nWhats-new: none: tests only"])).toBe("tests only");
-    expect(noneReason(["whats-new: NONE layout code moved"])).toBe("layout code moved");
+    expect(noneReason(["a", "b\n\nWhats-new: none: tests only"])).toBe(
+      "tests only",
+    );
+    expect(noneReason(["whats-new: NONE layout code moved"])).toBe(
+      "layout code moved",
+    );
     expect(noneReason(["Whats-new: none"])).toBeNull();
     expect(noneReason(["Whats-new: added"])).toBeNull();
   });

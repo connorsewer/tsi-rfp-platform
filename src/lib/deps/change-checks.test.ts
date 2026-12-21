@@ -1,5 +1,11 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -10,14 +16,23 @@ const dir = mkdtempSync(join(tmpdir(), "change-checks-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const git = (...args: string[]) =>
-  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], {
-    cwd: dir,
-    encoding: "utf8",
-  }).trim();
+  execFileSync(
+    "git",
+    ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args],
+    {
+      cwd: dir,
+      encoding: "utf8",
+    },
+  ).trim();
 const script = (mode: string, input = "") =>
   spawnSync(
     join(ROOT, "node_modules/.bin/tsx"),
-    ["--tsconfig", join(ROOT, "tsconfig.json"), join(ROOT, "scripts/push-check.ts"), mode],
+    [
+      "--tsconfig",
+      join(ROOT, "tsconfig.json"),
+      join(ROOT, "scripts/push-check.ts"),
+      mode,
+    ],
     { cwd: dir, input, encoding: "utf8" },
   );
 const write = (file: string, body: string) => {
@@ -43,7 +58,8 @@ describe("the D-646 checks on a real repository", () => {
     "src/app/page.tsx": "export default 1;\n",
     "docs/a.md": "See [b](b.md).\n",
     "docs/b.md": "B\n",
-    "docs/DECISIONS.md": "| Id | Title |\n|---|---|\n| D-001 | One |\n\n## D-001 · One\n\n- One.\n",
+    "docs/DECISIONS.md":
+      "| Id | Title |\n|---|---|\n| D-001 | One |\n\n## D-001 · One\n\n- One.\n",
   });
   git("update-ref", "refs/remotes/origin/main", "main");
 
@@ -59,13 +75,17 @@ describe("the D-646 checks on a real repository", () => {
     expect(refused.status).toBe(1);
     expect(refused.stderr).toContain("src/app/page.tsx");
 
-    commit("its own line", { [WHATS_NEW]: lines("This PR's line.", "Other PR's line.", "Old.") });
+    commit("its own line", {
+      [WHATS_NEW]: lines("This PR's line.", "Other PR's line.", "Old."),
+    });
     expect(script("changes").status).toBe(0);
   });
 
   it("takes Whats-new: none with a reason", () => {
     git("checkout", "-qb", "quiet", "main");
-    commit("rename a prop\n\nWhats-new: none, a prop name only", { "src/app/page.tsx": "export default 3;\n" });
+    commit("rename a prop\n\nWhats-new: none, a prop name only", {
+      "src/app/page.tsx": "export default 3;\n",
+    });
     expect(script("changes").status).toBe(0);
   });
 
@@ -77,27 +97,42 @@ describe("the D-646 checks on a real repository", () => {
     const refused = script("changes");
     expect(refused.status).toBe(1);
     expect(refused.stderr).toContain("docs/a.md: b.md");
-    const hook = script("hook", `refs/heads/docs ${sha} refs/heads/docs ${"0".repeat(40)}\n`);
+    const hook = script(
+      "hook",
+      `refs/heads/docs ${sha} refs/heads/docs ${"0".repeat(40)}\n`,
+    );
     expect(hook.status).toBe(1);
     expect(hook.stderr).toContain("docs/a.md: b.md");
 
     commit("fix the link", { "docs/a.md": "No link now.\n" });
     const fixed = git("rev-parse", "HEAD");
-    expect(script("hook", `refs/heads/docs ${fixed} refs/heads/docs ${"0".repeat(40)}\n`).status).toBe(0);
+    expect(
+      script(
+        "hook",
+        `refs/heads/docs ${fixed} refs/heads/docs ${"0".repeat(40)}\n`,
+      ).status,
+    ).toBe(0);
   });
 
   it("merges two PRs that each add a decision without a conflict, keeping both rows and both entries", () => {
     const add = (branch: string, id: string) => {
       git("checkout", "-qb", branch, "main");
-      const text = read("docs/DECISIONS.md").replace("| D-001 | One |\n", `| D-001 | One |\n| ${id} | New |\n`);
-      commit(id, { "docs/DECISIONS.md": `${text}\n## ${id} · New\n\n- ${id} rule.\n` });
+      const text = read("docs/DECISIONS.md").replace(
+        "| D-001 | One |\n",
+        `| D-001 | One |\n| ${id} | New |\n`,
+      );
+      commit(id, {
+        "docs/DECISIONS.md": `${text}\n## ${id} · New\n\n- ${id} rule.\n`,
+      });
     };
     add("d2", "D-002");
     add("d3", "D-003");
     git("merge", "-q", "--no-edit", "d2");
     const merged = read("docs/DECISIONS.md");
     expect(merged).not.toMatch(/^(<<<<<<<|=======|>>>>>>>)/m);
-    expect(merged).toMatch(/\| D-001 \| One \|\n\| D-00[23] \| New \|\n\| D-00[23] \| New \|\n/);
+    expect(merged).toMatch(
+      /\| D-001 \| One \|\n\| D-00[23] \| New \|\n\| D-00[23] \| New \|\n/,
+    );
     expect(merged).toContain("- D-002 rule.");
     expect(merged).toContain("- D-003 rule.");
   });
