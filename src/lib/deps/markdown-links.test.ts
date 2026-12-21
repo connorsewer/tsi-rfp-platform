@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deadLinks, relativeLinks } from "./markdown-links";
+import { byChange, deadLinks, relativeLinks } from "./markdown-links";
 
 const tree = (paths: string[]) => {
   const all = new Set(paths);
@@ -47,8 +47,19 @@ describe("relative links in Markdown (D-646)", () => {
       "docs/ui/README.md",
     ]);
     expect(deadLinks(files, exists)).toEqual([
-      { file: "docs/ui/README.md", link: "old.md#a" },
-      { file: "README.md", link: "../outside.md" },
+      { file: "docs/ui/README.md", link: "old.md#a", target: "docs/ui/old.md" },
+      { file: "README.md", link: "../outside.md", target: null },
     ]);
+  });
+
+  it("holds a change to the dead links in the files it edits or deletes, and only names the rest", () => {
+    const dead = [
+      { file: "docs/a.md", link: "b.md", target: "docs/b.md" },
+      { file: "docs/c.md", link: "gone.md", target: "docs/gone.md" },
+      { file: "docs/e.md", link: "x.md", target: "docs/x.md" },
+    ];
+    const { ours, others } = byChange(dead, ["docs/b.md", "docs/c.md"]);
+    expect(ours.map((d) => d.file)).toEqual(["docs/a.md", "docs/c.md"]);
+    expect(others.map((d) => d.file)).toEqual(["docs/e.md"]);
   });
 });

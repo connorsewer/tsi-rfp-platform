@@ -114,6 +114,22 @@ describe("the D-646 checks on a real repository", () => {
     ).toBe(0);
   });
 
+  it("lets a change through past an older dead link it does not touch, and names it", () => {
+    git("checkout", "-qb", "older", "main");
+    commit("a dead link reaches main some other way", {
+      "docs/old.md": "[x](missing.md)\n",
+    });
+    git("update-ref", "refs/remotes/origin/main", "older");
+    const sha = commit("unrelated doc", { "docs/new.md": "New.\n" });
+    const hook = script(
+      "hook",
+      `refs/heads/older ${sha} refs/heads/older ${"0".repeat(40)}\n`,
+    );
+    expect(hook.status).toBe(0);
+    expect(hook.stderr).toContain("docs/old.md: missing.md");
+    git("update-ref", "refs/remotes/origin/main", "main");
+  });
+
   it("merges two PRs that each add a decision without a conflict, keeping both rows and both entries", () => {
     const add = (branch: string, id: string) => {
       git("checkout", "-qb", branch, "main");

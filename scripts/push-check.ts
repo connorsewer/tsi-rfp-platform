@@ -8,7 +8,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { deadLinks, type DeadLink } from "@/lib/deps/markdown-links";
+import { byChange, deadLinks, type DeadLink } from "@/lib/deps/markdown-links";
 import {
   decidePush,
   parsePushLines,
@@ -68,22 +68,41 @@ function deadLinksAt(sha: string): DeadLink[] {
     for (let i = p.indexOf("/"); i > 0; i = p.indexOf("/", i + 1))
       known.add(p.slice(0, i));
   const markdown = paths.filter((p) => p.endsWith(".md"));
-  const files = markdown.map((path) => ({
-    path,
-    text: execFileSync("git", ["cat-file", "blob", `${sha}:${path}`], {
-      encoding: "utf8",
-      maxBuffer: 64 * 1024 * 1024,
-    }),
-  }));
-  return deadLinks(files, (p) => known.has(p));
+  return deadLinks(readBlobs(sha, markdown), (p) => known.has(p));
 }
 
-const linkReport = (dead: DeadLink[]) =>
-  [
-    `${dead.length} relative link${dead.length === 1 ? "" : "s"} in Markdown point${dead.length === 1 ? "s" : ""} at no file (D-646):`,
-    ...dead.map((d) => `  ${d.file}: ${d.link}`),
-    "Fix or remove each link, commit, and run npm run check:push again.",
-  ].join("\n");
+/** One `git cat-file --batch` for every file, not one process per file. */
+function readBlobs(sha: string, paths: string[]) {
+  const out = execFileSync("git", ["cat-file", "--batch"], {
+    input: paths.map((p) => `${sha}:${p}\n`).join(""),
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  let at = 0;
+  return paths.map((path) => {
+    const end = out.indexOf(10, at);
+    const size = Number(out.toString("utf8", at, end).split(" ")[2]);
+    const text = out.toString("utf8", end + 1, end + 1 + size);
+    at = end + 1 + size + 1;
+    return { path, text };
+  });
+}
+
+const linkList = (dead: DeadLink[]) =>
+  dead.map((d) => `  ${d.file}: ${d.link}`).join("\n");
+
+/** Fails on dead links in, or pointing at, the files this change touches; names the others and lets them by. */
+function linksOk(sha: string, changed: string[], who: string): boolean {
+  const { ours, others } = byChange(deadLinksAt(sha), changed);
+  if (others.length > 0)
+    console.warn(
+      `${who}: ${others.length} older dead link(s) in Markdown this change does not touch (D-646), for a docs fix:\n${linkList(others)}`,
+    );
+  if (ours.length === 0) return true;
+  console.error(
+    `${who}: ${ours.length} relative link(s) in Markdown this change touches point at no file (D-646):\n${linkList(ours)}\nFix or remove each link, commit, and run npm run check:push again.`,
+  );
+  return false;
+}
 
 function hook(): number {
   const pushes: Push[] = parsePushLines(readFileSync(0, "utf8")).map(
@@ -104,14 +123,10 @@ function hook(): number {
     return 1;
   }
   // Markdown-only pushes skip check:push, so the hook reads their links itself; it takes about a second.
-  for (const { update } of pushes) {
+  for (const { update, files } of pushes) {
     if (isZero(update.localSha) || update.remoteRef.startsWith("refs/tags/"))
       continue;
-    const dead = deadLinksAt(update.localSha);
-    if (dead.length > 0) {
-      console.error(`pre-push: ${linkReport(dead)}`);
-      return 1;
-    }
+    if (!linksOk(update.localSha, files, "pre-push")) return 1;
   }
   return 0;
 }
@@ -125,16 +140,18 @@ function changes(): number {
     );
     return 1;
   }
+  const files = git("diff", "--name-only", base, head)
+    .split("\n")
+    .filter(Boolean);
   const whatsNew = decideWhatsNew({
-    files: git("diff", "--name-only", base, head).split("\n").filter(Boolean),
+    files,
     base: tryGit("show", `${base}:${WHATS_NEW_FILE}`),
     head: tryGit("show", `${head}:${WHATS_NEW_FILE}`) ?? "",
     messages: git("log", "--format=%B%x00", `${base}..${head}`).split("\0"),
   });
-  const dead = deadLinksAt(head);
   if (!whatsNew.ok) console.error(`check:push: ${whatsNew.reason}`);
-  if (dead.length > 0) console.error(`check:push: ${linkReport(dead)}`);
-  return whatsNew.ok && dead.length === 0 ? 0 : 1;
+  const links = linksOk(head, files, "check:push");
+  return whatsNew.ok && links ? 0 : 1;
 }
 
 function begin(): number {

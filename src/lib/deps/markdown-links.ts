@@ -1,7 +1,7 @@
 /** D-646. Every relative link in a kept Markdown file names a file or folder that exists. */
 import { posix } from "node:path";
 
-export type DeadLink = { file: string; link: string };
+export type DeadLink = { file: string; link: string; target: string | null };
 
 function withoutCode(text: string): string {
   let fence: string | null = null;
@@ -53,10 +53,18 @@ export function deadLinks(
 ): DeadLink[] {
   return files.flatMap(({ path, text }) =>
     relativeLinks(text)
-      .filter((link) => {
-        const target = resolve(path, link);
-        return target === null || !exists(target);
-      })
-      .map((link) => ({ file: path, link })),
+      .map((link) => ({ file: path, link, target: resolve(path, link) }))
+      .filter((d) => d.target === null || !exists(d.target)),
   );
+}
+
+export function byChange(
+  dead: DeadLink[],
+  changed: string[],
+): { ours: DeadLink[]; others: DeadLink[] } {
+  const touched = new Set(changed);
+  const ours = dead.filter(
+    (d) => touched.has(d.file) || (d.target !== null && touched.has(d.target)),
+  );
+  return { ours, others: dead.filter((d) => !ours.includes(d)) };
 }
