@@ -46,7 +46,7 @@ export function undoFilesBatch(db: Db, principal: Principal, input: { rfp_id: st
   const now = db.select({ id: package_items.package_item_id, removed: package_items.removed_at }).from(package_items).where(inArray(package_items.package_item_id, ids)).all();
   const filesDone = now.filter((f) => !f.removed).length;
   if (!r.reversed.length) return { ok: false, message: r.kept[0] ? r.kept[0].why : "Nothing changed: each file and question changed since." };
-  const said = `${count(filesDone, "file")} back on the package.`;
+  const said = `${count(filesDone, "file")} back on the RFP.`;
   const kept = r.kept.map((k) => `${k.what} stays as it is: ${k.why}`);
   return { ok: true, message: [said, ...kept].join(" "), batch: principal.correlation_id };
 }

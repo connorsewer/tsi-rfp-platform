@@ -16,7 +16,7 @@ import { replacedIds, setReplaces } from "./replaces";
 import { addendumAdditions } from "./addendum-requirements";
 import { openAddendumAnswers } from "@/lib/rfp/addendum-answers";
 
-const nikki = (correlation_id: string): Principal => ({ actor_id: "nikki.parker", correlation_id, via: "button" }) as Principal;
+const writer = (correlation_id: string): Principal => ({ actor_id: "a.b", correlation_id, via: "button" }) as Principal;
 
 /**
  * Undo for adding files. An RFP whose questions came from its RFP document gets Add files:
@@ -25,14 +25,14 @@ const nikki = (correlation_id: string): Principal => ({ actor_id: "nikki.parker"
  */
 function setup() {
   const db = openDb(":memory:");
-  const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "PECO Collections", issuer_name: "PECO", lifecycle_state: "drafting" }).returning().get().rfp_id;
+  const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "Water District Collections", issuer_name: "Water District", lifecycle_state: "drafting" }).returning().get().rfp_id;
   const file = (name: string, correlation_id: string, values: Partial<typeof package_items.$inferInsert> = {}) => {
     const id = db
       .insert(package_items)
-      .values({ rfp_id, source_type: "manual_upload", original_filename: name, normalized_display_name: name, captured_by: "nikki.parker", storage_reference: `unused/${name}`, document_type: "questionnaire", version_status: "current", requirements_source: true, text_extracted_at: "2026-11-01T00:00:00.000Z", ...values })
+      .values({ rfp_id, source_type: "manual_upload", original_filename: name, normalized_display_name: name, captured_by: "a.b", storage_reference: `unused/${name}`, document_type: "questionnaire", version_status: "current", requirements_source: true, text_extracted_at: "2026-11-01T00:00:00.000Z", ...values })
       .returning()
       .get().package_item_id;
-    recordEvent(db, { rfp_id, event_type: "package_item.captured", actor_type: "user", actor_id: "nikki.parker", correlation_id, related_object_type: "package_item", related_object_id: id, metadata: { original_filename: name } });
+    recordEvent(db, { rfp_id, event_type: "package_item.captured", actor_type: "user", actor_id: "a.b", correlation_id, related_object_type: "package_item", related_object_id: id, metadata: { original_filename: name } });
     db.insert(document_chunks).values({ package_item_id: id, rfp_id, ordinal: 0, locator_type: "page", locator_value: "1", text: `Text of ${name}`, char_count: 10 }).run();
     return id;
   };
@@ -40,11 +40,11 @@ function setup() {
   const priceV1 = file("Price form.xlsx", "load-0", { document_type: "pricing_form", requirements_source: false });
   const addendum = file("Addendum 1.pdf", "add-1", { document_type: "addendum" });
   const priceV2 = file("Price form v2.xlsx", "add-1", { document_type: "pricing_form", requirements_source: false });
-  expect(setReplaces(db, { rfp_id, package_item_id: priceV2, replaces: priceV1, by: { actor_id: "nikki.parker", actor_type: "user", correlation_id: "add-1" } }, { by_person: false }).ok).toBe(true);
+  expect(setReplaces(db, { rfp_id, package_item_id: priceV2, replaces: priceV1, by: { actor_id: "a.b", actor_type: "user", correlation_id: "add-1" } }, { by_person: false }).ok).toBe(true);
 
   let ordinal = 0;
   const row = (label: string, from: string) => {
-    const ref = db.insert(source_references).values({ source_object_type: "package_item", source_object_id: from, locator_type: "page", locator_value: "1", captured_by: "nikki.parker" }).returning().get().source_reference_id;
+    const ref = db.insert(source_references).values({ source_object_type: "package_item", source_object_id: from, locator_type: "page", locator_value: "1", captured_by: "a.b" }).returning().get().source_reference_id;
     return db
       .insert(requirements)
       .values({ rfp_id, ordinal: ordinal++, requirement_text: `Question ${label}`, normalized_requirement: `question ${label}`, category: "general", kind: "question", mandatory_level: "mandatory", source_label: label, source_reference_ids: [ref] })
@@ -56,7 +56,7 @@ function setup() {
   const signetDraft = row("A-2", addendum);
   db.insert(response_items).values({ rfp_id, requirement_id: signetDraft, response_text: "Signet's draft.", status: "drafted" }).run();
   const personDraft = row("A-3", addendum);
-  db.insert(response_items).values({ rfp_id, requirement_id: personDraft, response_text: "Joana's answer.", status: "drafted", edited_by: "joana" }).run();
+  db.insert(response_items).values({ rfp_id, requirement_id: personDraft, response_text: "A writer's answer.", status: "drafted", edited_by: "writer.two" }).run();
   const gated = row("A-4", addendum);
   db.insert(requirement_gates).values({ rfp_id, requirement_id: gated, gate_category: "insurance", system_classification: "unresolved", system_rationale: "Marked by a person.", confidence: 0 }).run();
   const asked = row("A-5", addendum);
@@ -71,7 +71,7 @@ describe("Undo for adding files", () => {
   it("takes every file of the act off, with the rows only they gave; rows with work on them stay and are named", () => {
     const s = setup();
     const { db, rfp_id } = s;
-    const r = removeFiles(db, nikki("undo-add-1"), { rfp_id, batch: "add-1" });
+    const r = removeFiles(db, writer("undo-add-1"), { rfp_id, batch: "add-1" });
     expect(r.ok).toBe(true);
     expect(r.message).toMatch(/^Removed 2 files and 2 questions that came only from them\. Signet reads the earlier copy again\./);
     expect(r.message).toContain("A-3 stays on the list because a person worked on its answer.");
@@ -96,7 +96,7 @@ describe("Undo for adding files", () => {
     expect(addendumAdditions(db, rfp_id, s.addendum)).toHaveLength(1);
     expect(openAddendumAnswers(db, rfp_id)).toHaveLength(1);
 
-    removeFiles(db, nikki("undo-add-1"), { rfp_id, batch: "add-1" });
+    removeFiles(db, writer("undo-add-1"), { rfp_id, batch: "add-1" });
     expect(packagePage(db, rfp_id)!.items.map((i) => i.package_item_id).sort()).toEqual([s.rfpDoc, s.priceV1].sort());
     const rows = db.select().from(package_items).where(onPackage(rfp_id)).all();
     expect(filesToRead(requirementFilesOf(rows, readBefore(db, rfp_id)))).not.toContain(s.addendum);
@@ -108,11 +108,11 @@ describe("Undo for adding files", () => {
   it("counts no text as read when only removed files hold it", () => {
     const db = openDb(":memory:");
     const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "One file", issuer_name: "X" }).returning().get().rfp_id;
-    const id = db.insert(package_items).values({ rfp_id, source_type: "manual_upload", original_filename: "a.pdf", normalized_display_name: "a.pdf", captured_by: "nikki.parker", storage_reference: "x" }).returning().get().package_item_id;
-    recordEvent(db, { rfp_id, event_type: "package_item.captured", actor_type: "user", actor_id: "nikki.parker", correlation_id: "add-9", related_object_type: "package_item", related_object_id: id, metadata: {} });
+    const id = db.insert(package_items).values({ rfp_id, source_type: "manual_upload", original_filename: "a.pdf", normalized_display_name: "a.pdf", captured_by: "a.b", storage_reference: "x" }).returning().get().package_item_id;
+    recordEvent(db, { rfp_id, event_type: "package_item.captured", actor_type: "user", actor_id: "a.b", correlation_id: "add-9", related_object_type: "package_item", related_object_id: id, metadata: {} });
     db.insert(document_chunks).values({ package_item_id: id, rfp_id, ordinal: 0, locator_type: "page", locator_value: "1", text: "x", char_count: 1 }).run();
     expect(hasReadFiles(db, rfp_id)).toBe(true);
-    expect(removeFiles(db, nikki("u"), { rfp_id, batch: "add-9" }).ok).toBe(true);
+    expect(removeFiles(db, writer("u"), { rfp_id, batch: "add-9" }).ok).toBe(true);
     expect(hasReadFiles(db, rfp_id)).toBe(false);
   });
 
@@ -123,7 +123,7 @@ describe("Undo for adding files", () => {
     const queued = job(s.addendum, "queued");
     const running = job(s.priceV2, "running");
     const other = job(s.rfpDoc, "queued");
-    removeFiles(db, nikki("undo-add-1"), { rfp_id, batch: "add-1" });
+    removeFiles(db, writer("undo-add-1"), { rfp_id, batch: "add-1" });
     const st = (id: string) => db.select().from(jobs).where(eq(jobs.job_id, id)).get()!;
     expect(st(queued)).toMatchObject({ status: "cancelled" });
     expect(st(queued).finished_at).not.toBeNull();
@@ -134,15 +134,15 @@ describe("Undo for adding files", () => {
   it("round trip: Undo puts the files, Replaces and the rows back, and Undo of that takes them off again", () => {
     const s = setup();
     const { db, rfp_id } = s;
-    const removed = removeFiles(db, nikki("undo-add-1"), { rfp_id, batch: "add-1" });
-    const back = undoFilesBatch(db, nikki("undo-undo-1"), { rfp_id, batch: removed.batch! });
-    expect(back).toMatchObject({ ok: true, message: "2 files back on the package." });
+    const removed = removeFiles(db, writer("undo-add-1"), { rfp_id, batch: "add-1" });
+    const back = undoFilesBatch(db, writer("undo-undo-1"), { rfp_id, batch: removed.batch! });
+    expect(back).toMatchObject({ ok: true, message: "2 files back on the RFP." });
     expect(onFiles(db, rfp_id)).toHaveLength(4);
     expect(replacedIds(db.select().from(package_items).where(onPackage(rfp_id)).all()).has(s.priceV1)).toBe(true);
     for (const id of [s.untouched, s.signetDraft]) expect(status(db, id)).not.toBe(REMOVED_STATUS);
     expect(db.select().from(response_items).where(eq(response_items.requirement_id, s.signetDraft)).all()).toHaveLength(1);
 
-    const again = undoFilesBatch(db, nikki("undo-undo-2"), { rfp_id, batch: back.batch! });
+    const again = undoFilesBatch(db, writer("undo-undo-2"), { rfp_id, batch: back.batch! });
     expect(again.ok).toBe(true);
     expect(again.message).toMatch(/^Removed 2 files and 2 questions that came only from them\./);
     expect(onFiles(db, rfp_id)).toHaveLength(2);
@@ -152,9 +152,9 @@ describe("Undo for adding files", () => {
   it("Ask's Undo takes the act back by the same reversers", () => {
     const s = setup();
     const { db, rfp_id } = s;
-    removeFiles(db, nikki("undo-add-1"), { rfp_id, batch: "add-1" });
+    removeFiles(db, writer("undo-add-1"), { rfp_id, batch: "add-1" });
     const events = db.select().from(workflow_events).where(eq(workflow_events.correlation_id, "undo-add-1")).orderBy(desc(workflow_events.sequence)).all() as WorkflowEventRow[];
-    const by = { principal: nikki("ask-undo"), undoes_turn: "undo-add-1" };
+    const by = { principal: writer("ask-undo"), undoes_turn: "undo-add-1" };
     for (const e of events) if (e.event_type === "package_item.removed" || e.event_type === "requirement.removed") expect(reverserOf(e)?.(db, e, by)).toEqual({ ok: true });
     expect(onFiles(db, rfp_id)).toHaveLength(4);
   });
@@ -162,12 +162,12 @@ describe("Undo for adding files", () => {
   it("a file stays off when another file now replaces the same earlier copy, and the others still come back", () => {
     const s = setup();
     const { db, rfp_id } = s;
-    const removed = removeFiles(db, nikki("undo-add-1"), { rfp_id, batch: "add-1" });
-    const v3 = db.insert(package_items).values({ rfp_id, source_type: "manual_upload", original_filename: "Price form v3.xlsx", normalized_display_name: "Price form v3.xlsx", captured_by: "nikki.parker", storage_reference: "x" }).returning().get().package_item_id;
-    expect(setReplaces(db, { rfp_id, package_item_id: v3, replaces: s.priceV1, by: { actor_id: "nikki.parker", actor_type: "user", correlation_id: "c" } }).ok).toBe(true);
-    const back = undoFilesBatch(db, nikki("undo-undo-1"), { rfp_id, batch: removed.batch! });
+    const removed = removeFiles(db, writer("undo-add-1"), { rfp_id, batch: "add-1" });
+    const v3 = db.insert(package_items).values({ rfp_id, source_type: "manual_upload", original_filename: "Price form v3.xlsx", normalized_display_name: "Price form v3.xlsx", captured_by: "a.b", storage_reference: "x" }).returning().get().package_item_id;
+    expect(setReplaces(db, { rfp_id, package_item_id: v3, replaces: s.priceV1, by: { actor_id: "a.b", actor_type: "user", correlation_id: "c" } }).ok).toBe(true);
+    const back = undoFilesBatch(db, writer("undo-undo-1"), { rfp_id, batch: removed.batch! });
     expect(back.ok).toBe(true);
-    expect(back.message).toMatch(/^1 file back on the package\. “Price form v2\.xlsx” stays as it is: “Price form v3\.xlsx” now replaces the same earlier file/);
+    expect(back.message).toMatch(/^1 file back on the RFP\. “Price form v2\.xlsx” stays as it is: “Price form v3\.xlsx” now replaces the same earlier file/);
     expect(removedFile(db, s.addendum)).toBe(false);
     expect(removedFile(db, s.priceV2)).toBe(true);
   });
@@ -175,9 +175,9 @@ describe("Undo for adding files", () => {
   it("refuses only when there is nothing to remove", () => {
     const s = setup();
     const { db, rfp_id } = s;
-    expect(removeFilesPreview(db, { rfp_id, batch: "no-such-act" })).toEqual({ ok: false, message: "These files are not on the package now, so there is nothing to remove." });
-    expect(removeFiles(db, nikki("u1"), { rfp_id, batch: "add-1" }).ok).toBe(true);
-    expect(removeFiles(db, nikki("u2"), { rfp_id, batch: "add-1" }).ok).toBe(false);
+    expect(removeFilesPreview(db, { rfp_id, batch: "no-such-act" })).toEqual({ ok: false, message: "These files are not on the RFP now, so there is nothing to remove." });
+    expect(removeFiles(db, writer("u1"), { rfp_id, batch: "add-1" }).ok).toBe(true);
+    expect(removeFiles(db, writer("u2"), { rfp_id, batch: "add-1" }).ok).toBe(false);
     expect(db.select().from(workflow_events).where(and(eq(workflow_events.correlation_id, "u2"))).all()).toEqual([]);
   });
 });

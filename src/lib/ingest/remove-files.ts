@@ -66,7 +66,7 @@ export function removeFilesPreview(db: Db, input: { rfp_id: string; batch: strin
   if (!rfp) return { ok: false, message: "That RFP is gone. Reload the page." };
   if (isClosed(rfp.state)) return { ok: false, message: "The RFP is closed now, so nothing on it changes." };
   const files = filesOfBatch(db, input.rfp_id, input.batch);
-  if (!files.length) return { ok: false, message: "These files are not on the package now, so there is nothing to remove." };
+  if (!files.length) return { ok: false, message: "These files are not on the RFP now, so there is nothing to remove." };
   const ids = new Set(files.map((f) => f.package_item_id));
 
   const only = files.flatMap((f) => rowsFromFile(db, input.rfp_id, f.package_item_id).map((id) => ({ id, file: f.package_item_id })));
@@ -167,7 +167,7 @@ const reverseOnPackage: Reverser = (db, e, by) => {
       .from(package_items)
       .where(and(onPackage(file.rfp_id), eq(package_items.supersedes_package_item_id, file.supersedes_package_item_id)))
       .get();
-    if (holder) return { ok: false, why: `${nameOf(holder)} now replaces the same earlier file, so ${name} stays off the package.` };
+    if (holder) return { ok: false, why: `${nameOf(holder)} now replaces the same earlier file, so ${name} stays off the RFP.` };
   }
   setOnPackage(db, by.principal, file, back, { reason: by.reason ?? UNDID, metadata: reverses(e, by) });
   return { ok: true };

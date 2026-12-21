@@ -17,4 +17,4 @@ export const removedFiles = (db: Db, rfp_id: string): Set<string> =>
   new Set(db.select({ id: package_items.package_item_id }).from(package_items).where(and(eq(package_items.rfp_id, rfp_id), isNotNull(package_items.removed_at))).all().map((r) => r.id));
 
 /** Why a job that names a file stops when the file was taken off the package. */
-export const FILE_REMOVED = "The file was taken off the package, so it was not read.";
+export const FILE_REMOVED = "The file was taken off the RFP, so it was not read.";
