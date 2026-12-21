@@ -20,6 +20,7 @@ import { decideWhatsNew, WHATS_NEW_FILE } from "@/lib/deps/whats-new-check";
 const git = (...args: string[]) =>
   execFileSync("git", args, {
     encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
     stdio: ["ignore", "pipe", "ignore"],
   }).trim();
 const tryGit = (...args: string[]) => {
