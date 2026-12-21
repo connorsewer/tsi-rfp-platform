@@ -1,5 +1,7 @@
 import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { releaseRows } from "@/lib/response/outline-ops";
+import { onPackage } from "@/lib/domain/package-files";
+import { checkedRows } from "./checked";
 import { isPersonActor } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -82,7 +84,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   const files = db
     .select({ id: package_items.package_item_id })
     .from(package_items)
-    .where(and(eq(package_items.rfp_id, rfp_id), isNotNull(package_items.text_extracted_at), ...(opts.file ? [eq(package_items.package_item_id, opts.file)] : [])))
+    .where(and(onPackage(rfp_id), isNotNull(package_items.text_extracted_at), ...(opts.file ? [eq(package_items.package_item_id, opts.file)] : [])))
     .all();
   for (const f of files) await extractText(db, f.id, { correlation_id, actor_type: "system" });
   // The text read may have put scanned pages in line (their words weren't kept): the rows wait for them, never read from the passages as they stand.

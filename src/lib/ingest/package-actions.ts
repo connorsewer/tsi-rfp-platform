@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import { z } from "zod";
 import { defineAction, type ActionPreview } from "@/lib/actions/define";
 import { digest, quoted } from "@/lib/actions/preview";
@@ -27,6 +28,8 @@ import { BACKGROUND_KINDS, KEEP_UNREAD, settleRole, validRound } from "./file-ro
 import { DOCUMENT_TYPES } from "./document-types";
 import { extractText } from "./extract-text";
 import { replacesRefusal, setReplaces } from "./replaces";
+import { removeFiles, removeFilesPreview } from "./remove-files";
+import { undoFilesBatch } from "./remove-files-undo";
 
 // D-283: Keep without reading is chosen only as a file is added, before any text is taken out; no correction sets it.
 const SETTABLE_TYPES = DOCUMENT_TYPES.filter((t) => t !== KEEP_UNREAD);
@@ -185,8 +188,22 @@ function replacesPreview(db: Db, i: { rfp_id: string; package_item_id: string; r
   };
 }
 
+/** Undo of adding files, as the card and the page read it. */
+function removePreview(db: Db, i: { rfp_id: string; batch: string }): Preview {
+  const p = removeFilesPreview(db, i);
+  if (!p.ok) return nope(p.message);
+  const { files, rows, kept } = p.plan;
+  const names = files.map((f) => quoted(f.original_filename ?? f.normalized_display_name));
+  return {
+    says: `Remove ${names.join(", ")} from the files${rows.length ? ` with ${count(rows.length, "question")} that came only from ${files.length === 1 ? "it" : "them"}` : ""}${kept.length ? `; ${count(kept.length, "question")} with work on ${kept.length === 1 ? "it stays" : "them stay"}` : ""}`,
+    shows: { files: files.map((f) => f.original_filename ?? f.normalized_display_name), questions: rows.map((r) => r.label), stays: kept.map((k) => k.label) },
+    versions: Object.fromEntries(files.map((f) => [`package_items:${f.package_item_id}`, digest(f.removed_at ?? null, f.supersedes_package_item_id ?? null)] as const)),
+    from: "buyer_file",
+  };
+}
+
 function inventoryPreview(db: Db, i: { rfp_id: string }): Preview {
-  const files = db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, i.rfp_id)).all();
+  const files = db.select({ id: package_items.package_item_id }).from(package_items).where(onPackage(i.rfp_id)).all();
   if (!files.length) return nope("This RFP has no files to read yet. Add them on Files and checks.");
   const job = latestStepJob(db, i.rfp_id, "inventory");
   if (isJobLive(job)) return refusal("step_running", { step: "The inventory" });
@@ -236,7 +253,7 @@ function addendumPreview(db: Db, i: AddendumInput): Preview {
 function attestPreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
   if (!rfp) return refusal("act_rfp_missing");
-  const files = db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, i.rfp_id)).all();
+  const files = db.select({ id: package_items.package_item_id }).from(package_items).where(onPackage(i.rfp_id)).all();
   // Nothing to check until the files are in.
   if (!files.length) return nope("Add the RFP's files first, then confirm the Triage checks on Files and checks.");
   const defaults = triageDefaults(db, i.rfp_id);
@@ -503,6 +520,37 @@ export const PACKAGE_ACTIONS = {
       if ("ok" in p) return p;
       return setReplaces(db, { ...i, by: { actor_type: principal.via === "mcp" ? "integration" : "user", actor_id: principal.actor_id, correlation_id: principal.correlation_id, via: principal.via } });
     },
+  }),
+
+  /**
+   * Undo of adding files. Every file one Add files act brought in comes off the package, with the questions that
+   * came only from them; a question with work on it stays and is named. Nothing is deleted, so Undo puts it back.
+   */
+  package_files_remove: defineAction({
+    name: "package_files_remove",
+    title: "Undo adding files",
+    // The Undo on the Add files result: nobody asks for it by name, and Ask's own Undo this turn covers files Ask added.
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    preview: (i, { db }) => removePreview(db, i),
+    refresh: (i) => [`/rfps/${i.rfp_id}`],
+    run: (i, { db, principal }): Said => removeFiles(db, principal, i),
+  }),
+
+  /** The toast's Undo of Undo adding files, and of that Undo. */
+  package_files_remove_undo: defineAction({
+    name: "package_files_remove_undo",
+    title: "Undo removing the added files",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    refresh: (i) => [`/rfps/${i.rfp_id}`],
+    run: (i, { db, principal }): Said => undoFilesBatch(db, principal, i),
   }),
 
   /** AI-TASK-002 over the files already stored, as a background job (D-067). Charged to whoever starts it. */

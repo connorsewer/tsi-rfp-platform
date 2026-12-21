@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { removedFile } from "@/lib/domain/package-files";
 import { and, asc, desc, eq, gt, inArray, max } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { WORKFLOW_EVENT_TYPES } from "@/lib/domain/enums";
@@ -428,7 +429,8 @@ function wakeFilter(db: Db, wake_on: WakeEvent, key: AgentKeyRow, rows: EventRow
   if (wake_on === "addendum_arrived") {
     // A file captured with the package, before its questions were read, is not an addendum.
     return rows.filter((r) => {
-      if (!r.rfp_id) return false;
+      // A file taken off the package (Undo of adding it) wakes nobody.
+      if (!r.rfp_id || (r.related_object_id && removedFile(db, r.related_object_id))) return false;
       const first = db.select({ at: requirements.created_at }).from(requirements).where(eq(requirements.rfp_id, r.rfp_id)).orderBy(asc(requirements.created_at)).get();
       return !!first && first.at < r.event_at;
     });

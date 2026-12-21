@@ -4,6 +4,7 @@ import { RecordsAs } from "@/components/tsi/human-act";
 import {FilePlus2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { formatDateTime } from "@/components/rfp/dates";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -50,6 +51,7 @@ export function AddFilesDialog({
   reread,
   earlier = [],
   replace,
+  undo,
 }: {
   rfpId: string;
   actorId: string;
@@ -66,6 +68,8 @@ export function AddFilesDialog({
   earlier?: ReplaceCandidate[];
   /** D-524: change what an added file replaces, after it is added (package_file_replaces, with its Undo). */
   replace?: (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }>;
+  /** Undo of adding these files from the result (package_files_remove), and the toast's Undo of that. */
+  undo?: { remove: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string; batch?: string }>; again: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }> };
 }) {
   const zone = useZone();
   const [open, setOpen] = useState(false);
@@ -173,6 +177,27 @@ export function AddFilesDialog({
                 : `Next, run the inventory again from the Files header so the new ${result.added?.length === 1 ? "file is" : "files are"} typed.`}
             </p>
             <DialogFooter>
+              {undo && result.batch && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={pending}
+                  onClick={() => {
+                    const batch = result.batch!;
+                    start(async () => {
+                      const r = await undo.remove(rfpId, batch);
+                      const again = r.batch;
+                      toast(r.message, again ? { action: { label: "Undo", onClick: () => void undo.again(rfpId, again).then((u) => (toast(u.message), router.refresh())) } } : undefined);
+                      if (r.ok) {
+                        onOpenChange(false);
+                        router.refresh();
+                      }
+                    });
+                  }}
+                >
+                  Undo
+                </Button>
+              )}
               <Button type="button" onClick={() => onOpenChange(false)}>
                 Done
               </Button>

@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import type { Db } from "@/lib/domain/db";
 import { jobs, package_items, requirement_reads, requirements, source_references, workflow_events } from "@/lib/domain/schema";
 import { isSpreadsheet } from "./context";
@@ -65,7 +66,7 @@ export function readBefore(db: Db, rfp_id: string): ReadBefore {
 }
 
 export function requirementFiles(db: Db, rfp_id: string): RequirementFiles {
-  return requirementFilesOf(db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all(), readBefore(db, rfp_id));
+  return requirementFilesOf(db.select().from(package_items).where(onPackage(rfp_id)).all(), readBefore(db, rfp_id));
 }
 
 /** The ids a read will use: the chosen files, or the fallback when no chosen file exists. */
@@ -81,7 +82,7 @@ export const NONE_MARKED = "No file is marked as the RFP itself. On Files, press
  * and is never counted.
  */
 export function rowsFromUnreadFiles(db: Db, rfp_id: string): Map<string, number> {
-  const rows = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const rows = db.select().from(package_items).where(onPackage(rfp_id)).all();
   const read = new Set(filesToRead(requirementFilesOf(rows, readBefore(db, rfp_id))));
   const unread = new Set(rows.filter((r) => !read.has(r.package_item_id)).map((r) => r.package_item_id));
   const out = new Map<string, number>();
@@ -92,7 +93,7 @@ export function rowsFromUnreadFiles(db: Db, rfp_id: string): Map<string, number>
 
 /** D-524: each live requirement whose citations all point at one file that is not read now, with that file. */
 export function rowsOnlyFromUnreadFiles(db: Db, rfp_id: string): Array<{ id: string; file: string }> {
-  const rows = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const rows = db.select().from(package_items).where(onPackage(rfp_id)).all();
   const read = new Set(filesToRead(requirementFilesOf(rows, readBefore(db, rfp_id))));
   return rowsByFile(db, rfp_id).filter((r) => !read.has(r.file));
 }
@@ -136,7 +137,7 @@ export type FileRead = { kind: "addendum" | "requirements"; refusal?: undefined 
 
 export function fileReadOf(db: Db, rfp_id: string, package_item_id: string, loaded?: Array<typeof package_items.$inferSelect>, before?: ReadBefore): FileRead {
   // A page asking about every file passes the rows, and what reads used, once.
-  const rows = loaded ?? db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const rows = loaded ?? db.select().from(package_items).where(onPackage(rfp_id)).all();
   const item = rows.find((r) => r.package_item_id === package_item_id);
   if (!item) return { refusal: "No such file on this RFP." };
   if (rows.some((r) => r.supersedes_package_item_id === package_item_id)) return { refusal: "A later file replaces this one, so it is not read." };
@@ -181,6 +182,6 @@ export function markedSinceLastRead(db: Db, rfp_id: string): string[] {
     );
   if (marks.length === 0) return [];
   const read = new Set(requirementFiles(db, rfp_id).chosen);
-  const items = new Map(db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all().map((r) => [r.package_item_id, r] as const));
+  const items = new Map(db.select().from(package_items).where(onPackage(rfp_id)).all().map((r) => [r.package_item_id, r] as const));
   return [...new Set(marks.map((e) => e.id!))].filter((id) => read.has(id) && items.get(id)?.requirements_source === true);
 }

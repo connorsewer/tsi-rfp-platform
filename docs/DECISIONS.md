@@ -493,6 +493,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-645 | 2026-12-18 | A script keeps only the newest three safety copies of the database | here | Live volume filled by safety copies 12-18 (Connor chose keep 3) |
 | D-646 | 2026-12-21 | check:push asks for a What is new line on screen changes and finds dead Markdown links; DECISIONS.md merges as a union | here | Retro 12-21 picks 1-3 (Connor) |
 | D-649 | 2026-12-21 | A popup that is closing no longer takes the keyboard | here | Retro 12-21 pick 4: the expert-questions Escape flake; amends D-100 |
+| D-652 | 2026-12-21 | Undo on the Add files result takes every file of that press off the RFP, with the rows only they gave | here | Lite gap plan (Connor, 11-18): Undo for the add stays on the page |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4369,3 +4370,10 @@ Connor approved picks 1 to 4 of the 12-17 design check-in. Part 1 (this entry) i
 - **Rule.** A popup marked as leaving (`isLeaving`, `src/components/ui/leaving.ts`) does not own the keyboard. The update notice's "which dialog is open" reads the same helper.
 - **Not the cause.** `useKeys` registering in an effect was suspected; a key sent in the same frame reaches the editor once the leaving menu is not counted, so the registration is in time.
 - Test: `tests/e2e/expert-questions.spec.ts` ("while the More menu is still closing"): it sends Esc inside that frame and fails every time without the rule.
+
+## D-652 · 2026-12-21 · Undo on the Add files result takes every file of that press off the RFP, with the rows only they gave
+
+- **What.** The Add files result has Undo (`package_files_remove`). It takes every file that one press added off the RFP, all of them or none. A file is never deleted: it gets `removed_at` and `removed_by` (migration 0130), and the toast's Undo (`package_files_remove_undo`) puts it back. `package_add_files` leaves `UNDO_GAPS`.
+- **Rule.** Every list of an RFP's files reads through `onPackage` (`src/lib/domain/package-files.ts`), so a removed file leaves Files, every read, Replaces, Ask's file list, addendum offers and routine wakes at once. A citation to it still opens it, and its rows keep its name.
+- **Rows.** The rows that came only from those files come off as Remove from the list takes rows off (`takeOffRows`, shared). A row with a gate, a person's draft or an expert question stays and is named; it never stops the others (D-545). A file the new one replaced is read again. A job that names a removed file stops, and a running read writes no rows for it. What people did with a file since (an addendum check, a buyer answer, a placed form, a document sent to an expert) stays and is named.
+- Test: `src/lib/ingest/remove-files.test.ts`, `src/lib/domain/package-files.test.ts` (no reader lists an RFP's files without `onPackage`), `src/lib/ask/undo.test.ts`.

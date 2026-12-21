@@ -32,7 +32,7 @@ import { formatBytes } from "@/lib/ingest/upload-limits";
 import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
-import { addFiles, attest, checkAddendumAction, correctFile, handleMissingAction, inventory, readFileAction, reopenMissingAction, replacesFileAction, takeOffDroppedAction, undoTakeOffAction } from "./actions";
+import { addFiles, attest, checkAddendumAction, correctFile, handleMissingAction, inventory, readFileAction, reopenMissingAction, removeAddedFilesAction, replacesFileAction, takeOffDroppedAction, undoRemoveFilesAction, undoTakeOffAction } from "./actions";
 import { rereadAction } from "../requirements/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
@@ -84,7 +84,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
   const replaced = replacedIds(items);
   const candidate = (i: (typeof items)[number]): ReplaceCandidate => ({ id: i.package_item_id, name: nameOf.get(i.package_item_id)!, background: isBackground(i) });
   const earlier = items.filter((i) => !isReplaced(i, replaced)).map(candidate);
-  const addProps = { hasRequirements: !unread, reread: rereadAction, earlier, replace: replacesFileAction };
+  const addProps = { hasRequirements: !unread, reread: rereadAction, earlier, replace: replacesFileAction, undo: { remove: removeAddedFilesAction, again: undoRemoveFilesAction } };
   // D-524 PR 2: the questions that came only from files no longer read, for one act that takes them off the list.
   const dropped = canEdit && fromUnread.size > 0 ? droppedRows(db, rfp_id) : [];
   // The attestation is one button; its sheet opens on its own only while a gap is being noted.

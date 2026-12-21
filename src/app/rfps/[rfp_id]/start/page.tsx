@@ -25,7 +25,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { cn } from "@/lib/utils";
 import { putBackFirstDrafts } from "../drafting/actions";
-import { addFiles, replacesFileAction } from "../package/actions";
+import { addFiles, removeAddedFilesAction, replacesFileAction, undoRemoveFilesAction } from "../package/actions";
 import { changeKindsEachAction, recordSuggestedGatesAction, rereadAction, unmarkKindsAction, unrecordSuggestedGatesAction } from "../requirements/actions";
 
 export const metadata = { title: "Start · Signet" };
@@ -66,7 +66,7 @@ export default async function StartRoute({ params }: PageProps<"/rfps/[rfp_id]/s
     ) : null;
   const earlier = page.files.map((f) => ({ id: f.id, name: f.name, background: f.background }));
   const addFilesButton = canEdit ? (
-    <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} hasRequirements={frame.counts.requirements > 0} reread={rereadAction} earlier={earlier} replace={replacesFileAction} />
+    <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} hasRequirements={frame.counts.requirements > 0} reread={rereadAction} earlier={earlier} replace={replacesFileAction} undo={{ remove: removeAddedFilesAction, again: undoRemoveFilesAction }} />
   ) : null;
   // Upload-to-draft P2: the unsure rows by Signet's guess. Read only while there are any, so a settled RFP pays nothing.
   // P2b: the one number Start lists for a person, the same the Start tab and Today show.

@@ -58,6 +58,9 @@ export const ACT_PAGE: Record<string, string> = {
   destination_set_rows_undo: "/rfps/[rfp_id]/requirements",
   // D-524: Undo on the toast after Take off the list, on Files and checks.
   requirement_take_off_dropped_undo: "/rfps/[rfp_id]/package",
+  // Undo of adding files, on the Add files result, and the toast's Undo of that.
+  package_files_remove: "/rfps/[rfp_id]/package",
+  package_files_remove_undo: "/rfps/[rfp_id]/package",
   change_accept_approve: "/rfps/[rfp_id]/drafting/changes",
   change_decide: "/rfps/[rfp_id]/drafting/changes",
   // D-233: a picture from a Word copy is decided on its upload's Changes from Word, never in Ask.

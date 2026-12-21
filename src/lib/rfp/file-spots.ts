@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { onPackage } from "@/lib/domain/package-files";
 import { eq } from "drizzle-orm";
 import { SpendCeilingError, type AiGateway, type UntrustedText } from "@/lib/ai-gateway/contracts";
 import { unclearSpotReaderTask } from "@/lib/ai-gateway/tasks/unclear-spot-reader";
@@ -56,7 +57,7 @@ export interface FileSpotsRead {
 
 /** The files a run reads: part of the RFP (not background, not kept without reading) and not replaced by a later copy, in reading order. */
 export function spotFiles(db: Db, rfp_id: string) {
-  const rows = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const rows = db.select().from(package_items).where(onPackage(rfp_id)).all();
   const replaced = replacedIds(rows);
   return rows
     .filter((r) => r.version_status !== "reference" && !isReplaced(r, replaced))

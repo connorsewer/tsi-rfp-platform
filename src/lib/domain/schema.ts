@@ -347,6 +347,12 @@ export const package_items = sqliteTable(
     /** Set by ingest once text with locators is stored in document_chunks. */
     text_extracted_at: text(),
     ai_run_id: text(),
+    /**
+     * Undo of adding a file: when and by whom it was taken off the package. The row and the file on disk stay, so a
+     * citation still opens it and Undo puts it back. Every reader of an RFP's files leaves a removed file out (`onPackage`).
+     */
+    removed_at: text(),
+    removed_by: text(),
   },
   (t) => [index("package_items_rfp_idx").on(t.rfp_id)],
 );

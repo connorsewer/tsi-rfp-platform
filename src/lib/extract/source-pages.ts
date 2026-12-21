@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { onPackage } from "@/lib/domain/package-files";
 import path from "node:path";
 import { and, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
@@ -45,7 +46,7 @@ const isPdf = (mime: string | null, name: string | null) => mime === "applicatio
 
 /** A file's passages as Requirements draws them, or null when the file isn't this RFP's or has no passages. */
 export function sourcePages(db: Db, rfp_id: string, package_item_id: string): SourcePages | null {
-  const item = db.select().from(package_items).where(and(eq(package_items.package_item_id, package_item_id), eq(package_items.rfp_id, rfp_id))).get();
+  const item = db.select().from(package_items).where(and(eq(package_items.package_item_id, package_item_id), onPackage(rfp_id))).get();
   if (!item) return null;
   const passages = db.select().from(document_passages).where(eq(document_passages.package_item_id, package_item_id)).orderBy(document_passages.ordinal).all();
   if (!passages.length) return null;
@@ -90,7 +91,7 @@ const markOf = (kind: string): PassageMark => (kind === "question" || kind === "
  * this RFP's, or isn't where the package keeps files (`data/packages/<rfp>/`).
  */
 export function storedPdf(db: Db, rfp_id: string, package_item_id: string): { bytes: Buffer; name: string } | null {
-  const item = db.select().from(package_items).where(and(eq(package_items.package_item_id, package_item_id), eq(package_items.rfp_id, rfp_id))).get();
+  const item = db.select().from(package_items).where(and(eq(package_items.package_item_id, package_item_id), onPackage(rfp_id))).get();
   if (!item || !isPdf(item.mime_type, item.original_filename)) return null;
   try {
     // Resolved through links, so a symlink inside the folder can't reach out of it.
