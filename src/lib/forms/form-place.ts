@@ -91,12 +91,12 @@ export function placeSite(db: Db, rfp_id: string, read?: RowsRead) {
 export type PlaceSite = ReturnType<typeof placeSite>;
 
 /** Every place on the RFP a form could be, in the RFP's order: read once, then ranked for each form. */
-export function placeBase(db: Db, rfp_id: string, { rows, fileOf }: RowsRead = rowsRead(db, rfp_id)): PlaceBase {
+export function placeBase(db: Db, rfp_id: string, { rows, fileOf, labels }: RowsRead = rowsRead(db, rfp_id)): PlaceBase {
   const files = pdfFiles(db, rfp_id);
   const headings = rows.filter((r) => r.kind === "heading" && files.has(fileOf.get(r.requirement_id) ?? ""));
   const firstPassage = headings.map((h) => h.passage_ids?.[0]).filter((x): x is string => !!x);
   const pageOf = new Map(firstPassage.length ? db.select({ id: document_passages.passage_id, page: document_passages.page }).from(document_passages).where(inArray(document_passages.passage_id, firstPassage)).all().map((p) => [p.id, p.page] as const) : []);
-  const fix = labelFixer(db, rfp_id);
+  const fix = labels ? (l: string | null) => (l ? (labels.get(l) ?? l) : l) : labelFixer(db, rfp_id);
   const choices: PlaceBase = [];
   const placed = headings
     .map((h) => ({ h, file: fileOf.get(h.requirement_id)!, page: pageOf.get(h.passage_ids?.[0] ?? ""), level: h.heading_level ?? 1 }))

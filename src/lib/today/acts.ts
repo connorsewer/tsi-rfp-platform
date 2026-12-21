@@ -1675,7 +1675,7 @@ function finishActs(db: Db, viewer: Viewer, { rfps, hidden }: OpenRfps, made: Dr
   const personal = new Set<ActKind>(["draft_assigned", "agent_request", "routed_intake"]);
   const teamOn = teamFeaturesOn();
   return drafts
-    .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role) && shownHref(d.href, teamOn) !== null)
+    .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role) && shownHref(d.href, teamOn) !== null && (teamOn || !TEAM_ACT_KINDS.has(d.kind)))
     .map((d): Act => ({
       ...d,
       mine: d.mine ?? (personal.has(d.kind) || (d.rfpId ? (leads.get(d.rfpId) ?? false) : viewer.keeper || d.id.endsWith(`:${viewer.ids[0]}`))),
@@ -1684,6 +1684,8 @@ function finishActs(db: Db, viewer: Viewer, { rfps, hidden }: OpenRfps, made: Dr
     }))
     .sort(compareActs);
 }
+
+const TEAM_ACT_KINDS: ReadonlySet<ActKind> = new Set(["assign_owner"]);
 
 /** At most this many Remind rows; the rest are one row, "N more experts to remind". */
 export const REMIND_ROWS = 5;
