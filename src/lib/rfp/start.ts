@@ -17,6 +17,7 @@ import { count, plural } from "@/lib/format/count";
 import { isBackground } from "@/lib/ingest/file-roles";
 import { isReplaced, replacedIds } from "@/lib/ingest/replaces-names";
 import { fileReturns } from "./file-returns";
+import { openWords } from "./stages";
 
 /**
  * D-531: Signet Lite's Start page. One read that composes facts other pages own into "where do I start": one sentence
@@ -99,7 +100,7 @@ export function startLead(rfp_id: string, f: LeadFacts): StartLead {
 export function leadWithMove(lead: StartLead, move: { title: string; href: string; where: string | null } | null): StartLead {
   if (!move || lead.state === "closed" || lead.state === "taken_back") return lead;
   const second = lead.primary && "href" in lead.primary ? lead.primary : lead.second;
-  const label = move.where ? `Open ${move.where}` : move.href.startsWith("/today") ? "Open on Today" : "Open it";
+  const label = openWords(move.where, move.href);
   return { state: "your_move", title: move.title, line: lead.state === "running" || lead.state === "reading" ? lead.line : null, primary: { label, href: move.href }, second };
 }
 

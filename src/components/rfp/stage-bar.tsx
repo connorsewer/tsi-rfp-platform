@@ -7,7 +7,7 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { fadeMask, useTabStrip } from "./use-tab-strip";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { cn } from "@/lib/utils";
-import { ACTIVITY_PATH, currentStage, locate, OVERVIEW_PATH, shownStageIndex, shownStages, stageProgress, type StageFacts, type StageKey } from "./stages";
+import { ACTIVITY_PATH, currentStage, locate, OVERVIEW_PATH, START_PATH, shownStageIndex, shownStages, stageProgress, type StageFacts, type StageKey } from "./stages";
 import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { OpenCount } from "./open-work-chip";
 import { Tip } from "@/components/tsi/tip";
@@ -59,7 +59,8 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
   // The dot sits on the stage the lifecycle says, the one the RFPs list and Today name too.
   const here = shownStageIndex(stages, currentStage(facts));
   const onActivity = rest[0] === ACTIVITY_PATH;
-  const onOverview = rest[0] === OVERVIEW_PATH;
+  // D-650 (E-57): Start sits apart from the stages, as part of the Overview, so it lights the Overview tab.
+  const onOverview = rest[0] === OVERVIEW_PATH || rest[0] === START_PATH;
   // How far the bar is folded, for this page: a new page starts unfolded and measures again,
   // before paint, because the stage on screen keeps its label and changes the width.
   const [fold, setFold] = useState({ level: 0, path: pathname });
@@ -114,7 +115,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
         <nav ref={navRef} aria-label="Stages" className={cn("relative -mb-px flex min-w-0 snap-x items-center gap-0.5 overflow-x-auto [scrollbar-width:none] @max-xl:-mx-4 @max-xl:px-2", fadeMask(fade))}>
           <Link
             href={`/rfps/${rfpId}/${OVERVIEW_PATH}`}
-            aria-current={onOverview ? "page" : undefined}
+            aria-current={rest[0] === OVERVIEW_PATH ? "page" : onOverview ? "true" : undefined}
             aria-label={readingsFolded && !onOverview ? "Overview" : undefined}
             className={cn(TAB, "font-normal", readingsFolded && !onOverview && "px-1.5", onOverview ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
           >

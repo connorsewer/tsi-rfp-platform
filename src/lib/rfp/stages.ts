@@ -150,6 +150,17 @@ export function locate(rest: string[], search = "", team = true): { stage: Stage
   return best ? { stage, sub: best } : { stage: STAGES[0], sub: null };
 }
 
+/** The view an RFP link opens, by the stages shown ("Checklist"), or null for a page apart or another RFP's. */
+export function viewWhere(rfp_id: string, href: string, team: boolean): string | null {
+  const root = `/rfps/${rfp_id}/`;
+  if (!href.startsWith(root)) return null;
+  const [path, search = ""] = href.slice(root.length).split("#")[0].split("?");
+  return locate(path.split("/"), search, team).sub?.label ?? null;
+}
+
+/** D-650 (X-60): the one name of a press that opens a next step, by the view it lands on, so Start and the Overview say the same. */
+export const openWords = (where: string | null, href: string): string => (where ? `Open ${where}` : href.startsWith("/today") ? "Open on Today" : "Open it");
+
 /** The view a path and query open: the longest matching path wins, and a view's own query breaks a tie. */
 function bestView(joined: string, search: string): SubView | null {
   const q = new URLSearchParams(search);
