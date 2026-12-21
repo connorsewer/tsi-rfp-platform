@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from "react";
 import { isSingleKey, parseKeys, type Chord } from "@/lib/keys/chord";
 import { candidates, type Layer } from "@/lib/keys/resolve";
+import { isLeaving } from "@/components/ui/leaving";
 import { PREF_COOKIES, readPref, setPref } from "./prefs";
 
 /**
@@ -105,10 +106,13 @@ function typingIn(target: EventTarget | null): boolean {
   return el.tagName === "INPUT" && TEXT_INPUTS.has((el as HTMLInputElement).type || "text");
 }
 
-/** The topmost open dialog, sheet, menu or list popup: the last one in the document, since popups portal to the end of the body. */
+/**
+ * The topmost open dialog, sheet, menu or list popup: the last one in the document, since popups portal to the end of the body.
+ * A popup that is closing no longer owns the keyboard: Esc pressed just after a menu pick reaches the editor the pick opened.
+ */
 function topOverlay(): HTMLElement | null {
   const open = [...document.querySelectorAll<HTMLElement>("[role=dialog],[role=alertdialog],[role=menu],[role=listbox][data-open]")].filter(
-    (el) => el.getClientRects().length > 0 && !el.closest("[hidden]"),
+    (el) => el.getClientRects().length > 0 && !el.closest("[hidden]") && !isLeaving(el),
   );
   return open.at(-1) ?? null;
 }

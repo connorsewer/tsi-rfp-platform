@@ -20,6 +20,22 @@ test("More › Change due date opens the editor with focus in it, and Escape clo
   await expect(form).toHaveCount(0);
 });
 
+test("Escape pressed while the More menu is still closing closes the due date editor", async ({ page }) => {
+  // The pick closes the menu at once, but its popup stays in the page for a frame, marked as leaving. A key in that frame
+  // belongs to the editor that has focus, not to the leaving menu. The key goes in from the page, so it lands inside that frame.
+  await page.goto(`/rfps/${SGI}/review`, { waitUntil: "load" });
+  const detail = page.locator("#sme-detail");
+  await detail.getByRole("button", { name: "More" }).click();
+  await expect(page.getByRole("menuitem", { name: "Change due date" })).toBeVisible();
+  await page.evaluate(async () => {
+    const item = [...document.querySelectorAll<HTMLElement>("[role=menuitem]")].find((el) => el.textContent?.includes("Change due date"));
+    item?.click();
+    await Promise.resolve();
+    document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+  });
+  await expect(detail.locator("form").filter({ has: page.getByText("Due by the end of") })).toHaveCount(0);
+});
+
 test("More › Change expert opens the editor with focus in it", async ({ page }) => {
   await page.goto(`/rfps/${SGI}/review`, { waitUntil: "load" });
   const detail = page.locator("#sme-detail");
