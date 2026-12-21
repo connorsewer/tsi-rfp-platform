@@ -664,26 +664,43 @@ export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id
   return { read, failed, left: Math.max(0, todo.length - slice.length) + failed };
 }
 
-const counted = new WeakMap<Db, { key: string; n: number; generation: number }>();
+const counted = new WeakMap<Db, { sequence: number; rest: string; n: number }>();
+const recounting = new WeakSet<Db>();
 
 /**
  * The rail's Inbox count. Every write that can change the inbox (an approval, an expert answer,
  * a library edit or import, a decision here) appends a workflow event, so the count is kept
  * until the event log moves on instead of re-matching every answer on every page. Repeated edits count too; a new sweep or a new day (a proposal can lapse) reads them again.
- * D-123: so do figures the registry says differently.
+ * D-123: so do figures the registry says differently. Speed: with `defer`, new events alone hand back the held count
+ * and count again after the response (about 0.46 s on live), as railActs does.
  */
-export function inboxCount(db: Db, now: Date = new Date()): number {
-  const sequence = db.select({ s: sql<number>`coalesce(max(${workflow_events.sequence}), 0)` }).from(workflow_events).get()?.s ?? 0;
-  // The held matches move without an event when the background pass works them out, so their generation is in the key.
-  const key = `${sequence}:${lastEditSweep(db)?.job_id ?? ""}:${tsiDay(now)}`;
+export function inboxCountHeld(db: Db, now: Date = new Date(), defer?: (work: () => void) => void): { n: number; held: boolean } {
+  const stamp = () => ({
+    sequence: db.select({ s: sql<number>`coalesce(max(${workflow_events.sequence}), 0)` }).from(workflow_events).get()?.s ?? 0,
+    // The held matches move without an event when the background pass works them out, so their generation is in the key.
+    rest: `${lastEditSweep(db)?.job_id ?? ""}:${tsiDay(now)}:${matches.generation(db)}`,
+  });
+  const at = stamp();
   const hit = counted.get(db);
-  if (hit && hit.key === key && hit.generation === matches.generation(db)) return hit.n;
-  // Only how many: the words each candidate shows (its diff, flags and subject areas) are the Inbox page's.
-  const o = offered(db);
-  const n = o.offered.length + o.rewordings.length + editProposals(db, now).proposals.length + factEditCount(db);
-  counted.set(db, { key, n, generation: matches.generation(db) });
-  return n;
+  if (hit && hit.sequence === at.sequence && hit.rest === at.rest) return { n: hit.n, held: false };
+  const count = (s: { sequence: number; rest: string }) => {
+    const o = offered(db);
+    const n = o.offered.length + o.rewordings.length + editProposals(db, now).proposals.length + factEditCount(db);
+    counted.set(db, { ...s, n });
+    return n;
+  };
+  if (!defer || !hit || hit.rest !== at.rest) return { n: count(at), held: false };
+  if (!recounting.has(db)) {
+    recounting.add(db);
+    defer(() => {
+      recounting.delete(db);
+      count(stamp());
+    });
+  }
+  return { n: hit.n, held: true };
 }
+
+export const inboxCount = (db: Db, now: Date = new Date()): number => inboxCountHeld(db, now).n;
 
 export type InboxDecision = { as: "new"; trust?: AddTrust } | { as: "update" } | { as: "dismiss"; note?: string };
 
