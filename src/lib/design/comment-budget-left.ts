@@ -83,7 +83,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/evidence": 90, // D-637: fact sections
   "lib/exhibits": 274,
   "lib/export": 2006, // D-615: notes on the new invariant; zoom-out step 5: the final the team submitted
-  "lib/extract": 2841,
+  "lib/extract": 2890, // D-651: when a table is one the buyer wants filled in
   "lib/facts": 820, // D-640: valid-through days on facts and the license facts a licensing matrix makes; D-637: fact sections
   "lib/feedback": 42,
   "lib/format": 85,

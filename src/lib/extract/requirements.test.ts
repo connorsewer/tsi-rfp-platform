@@ -711,6 +711,10 @@ describe("parts and checks (pure)", () => {
     const ps = Array.from({ length: 5 }, (_, i) => p(i));
     expect(parts(ps, { maxPassages: 2 }).map((x) => x.map(shortId))).toEqual([["P1", "P2"], ["P3", "P4"], ["P5"]]);
     expect(parts([p(0, "x".repeat(50)), p(1, "y".repeat(50))], { maxChars: 100 })).toHaveLength(2);
+    // D-651: a table that fits in one part moves to the next part whole; a longer one is cut.
+    const inTable = ps.map((x, i) => (i >= 1 && i <= 3 ? { ...x, style: { table: { n: 1, row: i } } } : x));
+    expect(parts(inTable, { maxPassages: 3 }).map((x) => x.map(shortId))).toEqual([["P1"], ["P2", "P3", "P4"], ["P5"]]);
+    expect(parts(inTable, { maxPassages: 2 }).map((x) => x.map(shortId))).toEqual([["P1", "P2"], ["P3", "P4"], ["P5"]]);
   });
 
   it("refuses unknown and repeated ids, and clears a parent or join that points outside the part", () => {
