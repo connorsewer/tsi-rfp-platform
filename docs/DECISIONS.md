@@ -492,6 +492,8 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-639 | 2026-12-17 | Add a document takes several files at once, and one Undo takes back the press | here | Nikki call 12-17; replaces the unbuilt D-390 plan |
 | D-645 | 2026-12-18 | A script keeps only the newest three safety copies of the database | here | Live volume filled by safety copies 12-18 (Connor chose keep 3) |
 | D-650 | 2026-12-21 | With the team features off, nothing asks for a deal owner, lead or expert; each view has one place and one name | here | Design check-in picks 1-4 (12-21); finishes D-636 |
+| D-646 | 2026-12-21 | check:push asks for a What is new line on screen changes and finds dead Markdown links; DECISIONS.md merges as a union | here | Retro 12-21 picks 1-3 (Connor) |
+| D-649 | 2026-12-21 | A popup that is closing no longer takes the keyboard | here | Retro 12-21 pick 4: the expert-questions Escape flake; amends D-100 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4366,3 +4368,18 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Help.** "Assign a deal owner, lead or writer" is a team topic. Giving questions to a writer and confirming the plan end the Draft group, so Help has no Who works on it or Plan group.
 - **Left as they are.** The Library's writer and expert (D-554, as in D-636). The practice tour still walks Decision and Take the lead, as before this change; it is not filtered by the switch.
 - Test: `src/lib/today/acts.test.ts`, `src/lib/decide/roles.test.ts`, `src/components/rfp/on-record.test.ts`, `src/lib/tour/help.test.ts` ("D-650").
+
+## D-646 · 2026-12-21 · check:push asks for a What is new line on screen changes and finds dead Markdown links; DECISIONS.md merges as a union
+
+- **Why.** In the week to 12-21, Code review stopped five PRs for a missing What is new line (D-345) and two for links to deleted docs, and at least five PRs needed a second review only because two PRs had both added a decision here. Each is mechanical, so a check finds it before review.
+- **What is new.** `npm run check:push` fails when the branch, against its merge base with main, changes a file under `src/app` or `src/components` (not tests, not `src/app/api`) and adds no line to `LINES` in `src/lib/tour/whats-new.ts`. A line another PR brought in by a merge of main does not count, and a line that only moved does not count. When no person sees the change, a commit of the branch says so with the line `Whats-new: none <reason>`; with no reason it does not count.
+- **Links.** Every relative link in a Markdown file in the commit (inline, image or reference link, outside code) names a file or folder the commit has. Web links, `#` anchors and app paths such as `/content` are not read. `check:push` reads the commit being checked, and the pre-push hook reads each commit it sends, so a Markdown-only push, which needs no check:push, is read too (about a second). A change is stopped only for a dead link in a file it changes, or one that points at a file it changes or deletes; an older dead link elsewhere is named as a warning, so one bad file on main does not stop every thread.
+- **Decisions.** `.gitattributes` merges this file as a union, as it does `whats-new.ts`. A PR adds its index row after the last row and its entry at the end of the file, so two PRs that each add one merge with no conflict. A change to an older line (a Status cell, an old bullet) stays its own small hunk; two PRs that both reword the same line keep both versions with no warning, so a PR that adds a decision adds lines (an "Amended by" bullet is a new line) and does not reword an older one; that is its own small PR, as for What is new.
+- **Only for building.** These checks stop a push of code, never a person's work in Signet (D-545).
+- Tests: `src/lib/deps/whats-new-check.test.ts`, `src/lib/deps/markdown-links.test.ts`, `src/lib/deps/change-checks.test.ts`.
+## D-649 · 2026-12-21 · A popup that is closing no longer takes the keyboard
+
+- **What.** The keymap (D-100) gives every key to the topmost open dialog, sheet or menu. Base UI keeps a closed popup in the page until its exit ends, at least one frame, marked `data-closed` or `data-ending-style`. In that frame the keymap still counted the leaving popup as open, so a key meant for what had focus was dropped. Picking More › Change due date on an expert question and pressing Esc in that frame left the editor open: the test `expert-questions.spec.ts:10` failed this way four times in CI, when a slow frame let the Esc arrive first.
+- **Rule.** A popup marked as leaving (`isLeaving`, `src/components/ui/leaving.ts`) does not own the keyboard. The update notice's "which dialog is open" reads the same helper.
+- **Not the cause.** `useKeys` registering in an effect was suspected; a key sent in the same frame reaches the editor once the leaving menu is not counted, so the registration is in time.
+- Test: `tests/e2e/expert-questions.spec.ts` ("while the More menu is still closing"): it sends Esc inside that frame and fails every time without the rule.

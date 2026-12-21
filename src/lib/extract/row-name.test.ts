@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -134,6 +135,17 @@ describe("D-585: one name for a row", () => {
     // Kept until the next write: the next list reads nothing.
     expect(countReads(s.db, () => rowNamer(s.db, s.rfp_id))).toBe(0);
     expect(countReads(s.db, () => rowNamesFor(s.db, s.ids))).toBe(2);
+  });
+
+  it("keeps the names after a write that leaves them alone, and names again when a label or a heading's words change", () => {
+    const s = setup([{ ordinal: 0, kind: "heading", label: "1", text: "Scope" }, { ordinal: 1, label: "1.1" }, { ordinal: 2 }]);
+    const first = rowNamer(s.db, s.rfp_id);
+    s.db.update(S.requirements).set({ requirement_text: "Describe the toll system." }).where(eq(S.requirements.requirement_id, s.ids[1])).run();
+    expect(rowNamer(s.db, s.rfp_id)(s.ids[1])).toBe(first(s.ids[1]));
+    s.db.update(S.requirements).set({ source_label: "1.2" }).where(eq(S.requirements.requirement_id, s.ids[1])).run();
+    expect(rowNamer(s.db, s.rfp_id)(s.ids[1])).toBe("1.2");
+    s.db.update(S.requirements).set({ requirement_text: "Staffing" }).where(eq(S.requirements.requirement_id, s.ids[0])).run();
+    expect(rowNamer(s.db, s.rfp_id)(s.ids[0])).toBe("1 Staffing");
   });
 
   it("names every heading in a move from the one read of the RFP's rows (D-582)", () => {

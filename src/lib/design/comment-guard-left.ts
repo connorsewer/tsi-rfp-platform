@@ -949,7 +949,6 @@ export const WORDS_LEFT: Record<string, number> = {
   "tests/e2e/edges.spec.ts:pr": 1,
   "tests/e2e/every-page.ts:name": 2,
   "tests/e2e/evidence-refresh.spec.ts:name": 3,
-  "tests/e2e/expert-questions.spec.ts:name": 3,
   "tests/e2e/facts-pages-read-only.spec.ts:name": 2,
   "tests/e2e/feedback-box.spec.ts:name": 1,
   "tests/e2e/heading-check.spec.ts:name": 2,

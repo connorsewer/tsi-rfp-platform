@@ -5,6 +5,7 @@ import { log } from "@/lib/log/logger";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
+import { isLeaving } from "@/components/ui/leaving";
 import { RESEND_WAITS_MS, UPDATED_RELOAD, canResend, gapAnswer, isMissingAction, isServerAction, joinable, readBuild, sameAct, timed } from "@/lib/log/stale-build";
 
 /**
@@ -272,7 +273,7 @@ function useOpenModal(active: boolean): HTMLElement | null {
     if (!active) return;
     let box: HTMLElement | null = null;
     const place = () => {
-      const open = [...document.querySelectorAll<HTMLElement>(MODALS)].filter((m) => !m.hasAttribute("data-closed") && !m.hasAttribute("data-ending-style"));
+      const open = [...document.querySelectorAll<HTMLElement>(MODALS)].filter((m) => !isLeaving(m));
       const top = open.at(-1) ?? null;
       if (box?.parentElement === top) return;
       box?.remove();
