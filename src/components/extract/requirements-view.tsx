@@ -5,7 +5,7 @@ import { joinNames, ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { Ellipsis, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { Fragment, memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -84,6 +84,7 @@ import { obligationPhrase, readsAsLeadIn } from "@/lib/extract/obligation";
 import { RfpWords } from "@/components/tsi/rich-text";
 import { rowsAsWords } from "@/lib/text/rich";
 import { useSteady, useSteadyActs, useSteadyRows } from "@/components/tsi/use-steady";
+import { useRowWindow } from "@/components/ui/use-row-window";
 
 const VIEWS = ["all", "gates", "twice", "artifacts", "removed", "left_off"] as const;
 /** D-376: the views' names; the two views off the list were folds under each file. */
@@ -220,6 +221,12 @@ export interface ExpertDocs {
   close?: SendAct;
   newLink?: SendAct;
 }
+
+/** Under this many lines every row stays on the page, where the browser's own find reaches it. */
+const WINDOW_ROWS_AFTER = 500;
+
+/** One line of the table: a group's heading (By expert) or a row. */
+type Line = { key: string; group: { key: string; label: string; rows: RequirementView[] } } | { key: string; row: RequirementView };
 
 const sendTarget = (v: string | null): SendTarget | null =>
   v?.startsWith("file:") ? { package_item_id: v.slice(5) } : v?.startsWith("heading:") ? { heading_requirement_id: v.slice(8) } : null;
@@ -606,6 +613,11 @@ export function RequirementsView({
   }, [data.rows, twice, facets, p.filter, p.group, team]);
   const matches = useMemo(() => groups.flatMap((g) => g.rows), [groups]);
   const groupStart = useMemo(() => new Map(p.group === "expert" && p.filter === "all" ? groups.flatMap((g) => (g.rows.length ? [[g.rows[0].id, g] as const] : [])) : []), [groups, p.group, p.filter]);
+  // A group's heading before its first row, then the rows; a long list draws only the lines near the screen.
+  const lines = useMemo(() => matches.flatMap((r): Line[] => { const g = groupStart.get(r.id); return g ? [{ key: `group:${g.key}`, group: g }, { key: r.id, row: r }] : [{ key: r.id, row: r }]; }), [matches, groupStart]);
+  const lineOf = useMemo(() => new Map(lines.map((l, i) => [l.key, i] as const)), [lines]);
+  const { bodyRef, indexes, padTop, padBottom, measure, reveal: revealLine } = useRowWindow({ count: lines.length, keyAt: (i) => lines[i]?.key ?? String(i), after: WINDOW_ROWS_AFTER });
+  const reveal = (id: string) => revealLine(lineOf.get(id) ?? -1);
   // D-393: a row names its file where it differs from the row above it in the list shown, and on the first row; with
   // one file, or with the File filter set, no row does.
   const fileShown = useMemo(() => {
@@ -727,7 +739,7 @@ export function RequirementsView({
   const select = (id: string) => {
     setCursor(id);
     if (p.req) void setP({ req: id });
-    document.querySelector(`[data-row="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest" });
+    reveal(id);
   };
 
   const move = (step: 1 | -1) => {
@@ -737,7 +749,7 @@ export function RequirementsView({
     setCursor(next.id);
     // With the sheet open, J and K walk the open row too, so gates can be settled in a run.
     if (p.req) void setP({ req: next.id, act: null });
-    document.querySelector(`[data-row="${next.id}"]`)?.scrollIntoView({ block: "nearest" });
+    reveal(next.id);
   };
   const at = open ? matches.findIndex((r) => r.id === open.id) : -1;
   const step: DockStep = { prev: () => move(-1), next: () => move(1), at, total: matches.length, noun: "requirement" };
@@ -1125,20 +1137,29 @@ export function RequirementsView({
               )}
             </TableRow>
           </TableHeader>
-          <TableBody>
-            {matches.map((r) => {
-              const starts = groupStart.get(r.id);
-              return (
-                <Fragment key={r.id}>
-                  {starts && (
-                    <TableGroupRow colSpan={12}>
-                      {starts.label} <span className="font-normal text-muted-foreground">{starts.rows.length}</span>
-                    </TableGroupRow>
-                  )}
-                  <RequirementRow row={r} above={aboveOf.get(r.id) ?? null} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} field={fields.get(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />
-                </Fragment>
-              );
+          <TableBody ref={bodyRef}>
+            {padTop > 0 && (
+              <tr aria-hidden>
+                <td style={{ height: padTop }} className="p-0" />
+              </tr>
+            )}
+            {indexes.map((i) => {
+              const line = lines[i];
+              if (!line) return null;
+              if ("group" in line)
+                return (
+                  <TableGroupRow key={line.key} data-index={measure ? i : undefined} ref={measure} colSpan={12}>
+                    {line.group.label} <span className="font-normal text-muted-foreground">{line.group.rows.length}</span>
+                  </TableGroupRow>
+                );
+              const r = line.row;
+              return <RequirementRow key={r.id} index={measure ? i : undefined} measure={measure} row={r} above={aboveOf.get(r.id) ?? null} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} field={fields.get(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />;
             })}
+            {padBottom > 0 && (
+              <tr aria-hidden>
+                <td style={{ height: padBottom }} className="p-0" />
+              </tr>
+            )}
           </TableBody>
         </Table>
       )}
@@ -1205,7 +1226,7 @@ interface RowActs {
  * One row of the list. A big RFP lists hundreds (PECO: about 750), so a row draws again only when its own props change:
  * picking a row or moving the cursor draws that row again, not the whole list.
  */
-const RequirementRow = memo(function RequirementRow({ row: r, above, below, active, current, picked, field, fileLabel, look, acts }: { row: RequirementView; above: RequirementView | null; below: RequirementView | null; active: boolean; current: boolean; picked: boolean; /** Rows of one form question: the field, named first. */ field: FormField | undefined; /** D-393: the file's name where the row names it, else null. */ fileLabel: string | null; look: RowLook; acts: RowActs }) {
+const RequirementRow = memo(function RequirementRow({ index, measure, row: r, above, below, active, current, picked, field, fileLabel, look, acts }: { /** Its line in the table, while the drawn window places rows by it. */ index: number | undefined; measure: ((el: Element | null) => void) | undefined; row: RequirementView; above: RequirementView | null; below: RequirementView | null; active: boolean; current: boolean; picked: boolean; /** Rows of one form question: the field, named first. */ field: FormField | undefined; /** D-393: the file's name where the row names it, else null. */ fileLabel: string | null; look: RowLook; acts: RowActs }) {
   const { rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies, paged, people, departments, canSend, team } = look;
   // D-584: the gate's group, or Signet's suggestion, for the Gate column.
   const groupOfRow = r.gate && r.gate.disposition !== "not_a_gate" ? gateGroupWords(r, groupWordsFrom(departments), (id) => departments.find((d) => d.id === id)?.key) : null;
@@ -1213,7 +1234,9 @@ const RequirementRow = memo(function RequirementRow({ row: r, above, below, acti
   const shift = useRef(false);
   return (
     <TableRow
+      ref={measure}
       data-row={r.id}
+      data-index={index}
       aria-current={current || undefined}
       selected={active}
       tabIndex={0}

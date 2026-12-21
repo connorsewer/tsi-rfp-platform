@@ -435,15 +435,15 @@ function TableGroupRow({
   className,
   colSpan,
   children,
-}: {
-  className?: string
+  ...props
+}: Omit<React.ComponentProps<"tr">, "children"> & {
   colSpan: number
   children: React.ReactNode
 }) {
   const shown = React.useContext(ColumnsShown)
   const stacked = React.useContext(Stacked)
   return (
-    <tr data-slot="table-group-row" className={cn(stacked && STACKED.full)}>
+    <tr data-slot="table-group-row" {...props} className={cn(stacked && STACKED.full)}>
       <th scope="colgroup" colSpan={shown ?? colSpan} className={cn("border-b border-border bg-surface px-(--cell-px) pt-4 pb-1.5 text-left text-meta font-semibold text-foreground", stacked && STACKED.full, className)}>
         {children}
       </th>
