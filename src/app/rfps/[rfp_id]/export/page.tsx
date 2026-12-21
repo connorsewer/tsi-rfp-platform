@@ -366,8 +366,16 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                 <p className="text-table text-pretty">
                   The receipt is on record. <TextLink inline href={checklistHref}>Open Checklist</TextLink>
                 </p>
-              ) : send.authorized ? (
-                <Link href={`${checklistHref}#s-receipt`} className={cn(buttonVariants({ variant: primary === "went_out" ? "default" : "outline", size: "sm" }), "w-fit")}>It went out</Link>
+              ) : send.authorized || primary === "went_out" ? (
+                // D-650 (X-59): past the due day the receipt leads; Authorize stays beside it as a record (D-545).
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <Link href={`${checklistHref}#s-receipt`} className={cn(buttonVariants({ variant: primary === "went_out" ? "default" : "outline", size: "sm" }), "w-fit")}>It went out</Link>
+                  {!send.authorized && (
+                    <Link href={`${checklistHref}#s-authorize`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "w-fit")}>
+                      Authorize the submission
+                    </Link>
+                  )}
+                </div>
               ) : (
                 // D-545: authorizing in Signet is a record, never a step the send waits on; a receipt can be recorded without one.
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
