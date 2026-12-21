@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { document_passages, expert_documents, package_items, people, required_artifacts, sme_questions, source_references } from "@/lib/domain/schema";
 import { closedRefusal } from "@/lib/draft/draft";
-import { fileOfRows } from "@/lib/extract/list-confirm";
+import { rowsRead, type RowsRead } from "@/lib/extract/list-confirm";
 import { headingWords, inDocumentOrder } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { normWords } from "@/lib/review/expert-files";
@@ -81,24 +81,40 @@ function pdfFiles(db: Db, rfp_id: string) {
 
 export type PlaceBase = Array<PlaceChoice & { order: number }>;
 
+/** What form work reads of the RFP, each part at most once however many forms ask for it. */
+export function placeSite(db: Db, rfp_id: string, read?: RowsRead) {
+  let held = read;
+  let base: PlaceBase | undefined;
+  const rows = () => (held ??= rowsRead(db, rfp_id));
+  return { rows: () => rows().rows, base: () => (base ??= placeBase(db, rfp_id, rows())) };
+}
+export type PlaceSite = ReturnType<typeof placeSite>;
+
 /** Every place on the RFP a form could be, in the RFP's order: read once, then ranked for each form. */
-export function placeBase(db: Db, rfp_id: string): PlaceBase {
+export function placeBase(db: Db, rfp_id: string, { rows, fileOf }: RowsRead = rowsRead(db, rfp_id)): PlaceBase {
   const files = pdfFiles(db, rfp_id);
-  const rows = inDocumentOrder(db, rfp_id);
-  const fileOf = fileOfRows(db, rfp_id, rows);
   const headings = rows.filter((r) => r.kind === "heading" && files.has(fileOf.get(r.requirement_id) ?? ""));
   const firstPassage = headings.map((h) => h.passage_ids?.[0]).filter((x): x is string => !!x);
   const pageOf = new Map(firstPassage.length ? db.select({ id: document_passages.passage_id, page: document_passages.page }).from(document_passages).where(inArray(document_passages.passage_id, firstPassage)).all().map((p) => [p.id, p.page] as const) : []);
   const fix = labelFixer(db, rfp_id);
   const choices: PlaceBase = [];
   const placed = headings
-    .map((h) => ({ h, file: fileOf.get(h.requirement_id)!, page: pageOf.get(h.passage_ids?.[0] ?? "") ?? null }))
-    .filter((x): x is { h: (typeof headings)[number]; file: string; page: number } => x.page !== null);
+    .map((h) => ({ h, file: fileOf.get(h.requirement_id)!, page: pageOf.get(h.passage_ids?.[0] ?? ""), level: h.heading_level ?? 1 }))
+    .filter((x): x is { h: (typeof headings)[number]; file: string; page: number; level: number } => x.page != null);
+  // A place runs to the page before the next heading at its level or above in the same file, or the file's end.
+  const next: Array<(typeof placed)[number] | undefined> = [];
+  const open = new Map<string, typeof placed>();
+  for (let i = placed.length - 1; i >= 0; i--) {
+    const x = placed[i];
+    const after = open.get(x.file) ?? open.set(x.file, []).get(x.file)!;
+    while (after.length && after[after.length - 1].level > x.level) after.pop();
+    next[i] = after[after.length - 1];
+    after.push(x);
+  }
   placed.forEach((x, i) => {
-    // To the page before the next heading at its level or above in the same file, or the file's end.
-    const next = placed.slice(i + 1).find((y) => y.file === x.file && (y.h.heading_level ?? 1) <= (x.h.heading_level ?? 1));
+    const n = next[i];
     const count = files.get(x.file)!.page_count;
-    const to = next ? Math.max(x.page, next.page > x.page ? next.page - 1 : x.page) : (count ?? x.page);
+    const to = n ? Math.max(x.page, n.page > x.page ? n.page - 1 : x.page) : (count ?? x.page);
     choices.push({ requirement_id: x.h.requirement_id, package_item_id: x.file, title: headingWords(x.h, (r) => fix(r.source_label)), file: files.get(x.file)!.name, from_page: x.page, to_page: to, page_count: count, best: false, order: i });
   });
   // A form that is its own file, such as "Attachment D.pdf" in the package.
@@ -109,7 +125,7 @@ export function placeBase(db: Db, rfp_id: string): PlaceBase {
 }
 
 /** Every place on the RFP a form could be, the closest to this form first. */
-export function placeChoices(db: Db, rfp_id: string, required_artifact_id: string, base: PlaceBase = placeBase(db, rfp_id)): PlaceChoice[] {
+export function placeChoices(db: Db, rfp_id: string, required_artifact_id: string, base: PlaceBase = placeBase(db, rfp_id), limit = Infinity): PlaceChoice[] {
   const form = db.select().from(required_artifacts).where(and(eq(required_artifacts.required_artifact_id, required_artifact_id), eq(required_artifacts.rfp_id, rfp_id))).get();
   if (!form) return [];
   // Where the form was first found: a page in a file, from its citations.
@@ -127,7 +143,7 @@ export function placeChoices(db: Db, rfp_id: string, required_artifact_id: strin
   const titles = titleTerms(base);
   const scored = base.map((c, i) => ({ c, score: shared(name, titles[i]) * 2 + (found.some((f) => f.file === c.package_item_id && f.page >= c.from_page && f.page <= c.to_page && c.requirement_id) ? 1 : 0) }));
   scored.sort((a, b) => b.score - a.score || a.c.order - b.c.order);
-  return scored.map(({ c: { order: _order, ...c }, score }, i) => ({ ...c, best: i === 0 && score > 0 }));
+  return scored.slice(0, limit).map(({ c: { order: _order, ...c }, score }, i) => ({ ...c, best: i === 0 && score > 0 }));
 }
 
 /**
@@ -230,9 +246,9 @@ export function formOn(db: Db, rfp_id: string, required_artifact_id: string): Fo
  * Whether the place a form was linked to is still in the RFP: its heading not removed, its file not
  * replaced. A place gone says so on the row, with Link to choose again.
  */
-export function placeGone(db: Db, rfp_id: string, place: FormPlace): boolean {
+export function placeGone(db: Db, rfp_id: string, place: FormPlace, rows: ReadonlyArray<{ requirement_id: string }> = inDocumentOrder(db, rfp_id)): boolean {
   const files = pdfFiles(db, rfp_id);
   if (!files.has(place.package_item_id)) return true;
   if (!place.requirement_id) return false;
-  return !inDocumentOrder(db, rfp_id).some((r) => r.requirement_id === place.requirement_id);
+  return !rows.some((r) => r.requirement_id === place.requirement_id);
 }
