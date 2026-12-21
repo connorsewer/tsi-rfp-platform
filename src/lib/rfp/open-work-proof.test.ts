@@ -68,6 +68,7 @@ const CHECK_KIND = {
   submit_checks: "portal_checks",
   final_qa: "final_qa_not_signed_off",
   no_blanks: "advisory",
+  certification_claims: "advisory",
   form_pointers: "advisory",
   deadline_confirmed: "advisory",
   branded_proposal: "advisory",
@@ -194,7 +195,7 @@ describe("D-481 step 4: Ask says what the page says", () => {
     const rfp = await read(`/rfps/${rfp_id}`);
     expect(rfp.open_work.open).toBe(lines.length);
     expect(rfp.open_work.groups.flatMap((g: { lines: { line: string }[] }) => g.lines.map((l) => l.line))).toEqual(lines.map((l) => l.words));
-    expect(rfp.open_work.by_stage).toEqual(linesByView(lines).stages);
+    expect(rfp.open_work.by_stage).toEqual(linesByView(lines, true).stages);
 
     // The Overview's lead and card.
     const ov = await read(`/rfps/${rfp_id}/overview`);

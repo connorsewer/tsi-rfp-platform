@@ -7,6 +7,7 @@ import { usd } from "@/lib/format/money";
 import { count } from "@/lib/format/count";
 import type { RecordRow } from "@/components/rfp/on-record";
 import type { OverviewAnalysis, OverviewBrief } from "@/lib/rfp/overview";
+import { shownNow } from "@/lib/shell/team-features-on";
 import { cn } from "@/lib/utils";
 import { ScopeCite } from "./scope-cite";
 import { SystemMark } from "./system-mark";
@@ -122,14 +123,17 @@ function Row({ label, muted, children }: { label: string; muted?: boolean; child
 function AnalysisLine({ analysis, suggested, gatesTile, rfpId }: { analysis: OverviewAnalysis; suggested: string | null; gatesTile: boolean; rfpId: string }) {
   const eligibility = gatesTile ? null : analysis.dimensions.find((d) => d.key === "eligibility")?.level;
   const risk = analysis.dimensions.find((d) => d.key === "risk")?.level;
+  const decision = shownNow(`/rfps/${rfpId}/decision`);
   const items: React.ReactNode[] = [
     suggested && `Suggested: ${suggested}`,
     eligibility,
     risk && `Risk ${risk.toLowerCase()}`,
     analysis.stale && (analysis.made_at ? `Changed since the ${monthDay(analysis.made_at)} package` : "Changed since the package"),
-    <TextLink key="open" href={`/rfps/${rfpId}/decision`} inline>
-      Open Decision
-    </TextLink>,
+    decision && (
+      <TextLink key="open" href={decision} inline>
+        Open Decision
+      </TextLink>
+    ),
   ].filter(Boolean);
   return (
     <div className="flex items-baseline gap-2 border-t border-divider pt-3 text-table text-muted-foreground">

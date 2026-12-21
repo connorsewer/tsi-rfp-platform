@@ -24,7 +24,7 @@ export async function rfpLanding(rfp_id: string, facts: StageFacts, role: string
     .sort(compareActs)
     .find((a) => {
       const [path, search = ""] = a.href.slice(root.length).split("#")[0].split("?");
-      return locate(path.split("/"), search).stage?.key === stage;
+      return locate(path.split("/"), search, true).stage?.key === stage;
     });
   if (act) {
     const [path, hash = ""] = act.href.split("#");

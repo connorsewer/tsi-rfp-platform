@@ -7,7 +7,10 @@ import { formatDeadlineTime } from "@/lib/rfp/dates";
 import { count, plural } from "@/lib/format/count";
 import type { StartPage } from "@/lib/rfp/start";
 import { needsHeading, type StartCount } from "@/lib/rfp/tab-counts";
+import { shownNow } from "@/lib/shell/team-features-on";
 import { cn } from "@/lib/utils";
+
+const TILE_COLUMNS: Record<number, string> = { 2: "@lg:grid-cols-2", 3: "@lg:grid-cols-3" };
 
 /**
  * D-531: Signet Lite's Start page (mockup Start.dc.html, L1 plan). One sentence and one button at the top answer "where
@@ -38,8 +41,8 @@ export function StartView({
   const id = page.rfp_id;
   const { lead, tiles } = page;
   const facts = [page.due_at ? `Due ${formatDeadlineTime(page.due_at, page.due_zone)}` : null, page.owner ? `Deal owner ${page.owner}` : null].filter(Boolean).join(" · ");
-  const tile = (label: string, value: string, line: React.ReactNode, href: string) => (
-    <li className="min-w-0">
+  const tile = (label: string, value: string, line: React.ReactNode, href: string) => shownNow(href) === null ? null : (
+    <li key={label} className="min-w-0">
       <Link href={href} className="flex h-full min-h-11 flex-col gap-1 p-4 outline-none transition-colors duration-(--dur-1) hover:bg-surface-hover focus-visible:focus-ring">
         <span className="text-meta text-muted-foreground">{label}</span>
         <span className="text-figure-sm font-semibold text-foreground tabular-nums">{value}</span>
@@ -47,6 +50,11 @@ export function StartView({
       </Link>
     </li>
   );
+  const shownTiles = [
+    tile("Answers approved", `${tiles.approved.done} of ${tiles.approved.total}`, tiles.approved.clean > 0 ? `${count(tiles.approved.clean, "clean answer")} ready to approve` : null, `/rfps/${id}/drafting/document`),
+    tile("Sign-off", tiles.signoff ? `${tiles.signoff.answered} of ${tiles.signoff.asks}` : "No asks", tiles.signoff ? "answered by experts" : "Nothing is asked of an expert yet.", `/rfps/${id}/review`),
+    tile("Go or no-go", tiles.decision.word, tiles.decision.owner ? `Summary for ${tiles.decision.owner}` : "Open the summary", `/rfps/${id}/decision`),
+  ].filter((t) => t !== null);
   return (
     <PageFrame className="gap-card-gap">
       <header className="flex flex-col gap-2">
@@ -75,15 +83,11 @@ export function StartView({
           </div>
           {needs.unsure > 0 && unsure}
           {gates}
-          {needs.buyer > 0 && <BuyerCard rfpId={id} drafts={needs.buyer} answered={buyerAnswered} />}
+          {needs.buyer > 0 && shownNow(`/rfps/${id}/qa`) && <BuyerCard rfpId={id} drafts={needs.buyer} answered={buyerAnswered} />}
         </section>
       )}
       <Card bodyClassName="p-0">
-        <ul className="grid grid-cols-1 divide-y divide-border @lg:grid-cols-3 @lg:divide-x @lg:divide-y-0">
-        {tile("Answers approved", `${tiles.approved.done} of ${tiles.approved.total}`, tiles.approved.clean > 0 ? `${count(tiles.approved.clean, "clean answer")} ready to approve` : null, `/rfps/${id}/drafting/document`)}
-        {tile("Sign-off", tiles.signoff ? `${tiles.signoff.answered} of ${tiles.signoff.asks}` : "No asks", tiles.signoff ? "answered by experts" : "Nothing is asked of an expert yet.", `/rfps/${id}/review`)}
-        {tile("Go or no-go", tiles.decision.word, tiles.decision.owner ? `Summary for ${tiles.decision.owner}` : "Open the summary", `/rfps/${id}/decision`)}
-        </ul>
+        <ul className={cn("grid grid-cols-1 divide-y divide-border @lg:divide-x @lg:divide-y-0", TILE_COLUMNS[shownTiles.length])}>{shownTiles}</ul>
       </Card>
       <Card title="Files" actions={addFiles} bodyClassName="p-0">
         {page.files.length === 0 ? (

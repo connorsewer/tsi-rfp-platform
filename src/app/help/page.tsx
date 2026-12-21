@@ -5,7 +5,8 @@ import { VIEWS } from "@/lib/ask/views";
 import { shownMe } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { atLeast, pressLine } from "@/lib/tour/how";
-import { helpGroups, HELP_TOPICS, type HelpTopic } from "@/lib/tour/help";
+import { helpGroups, helpTopics, type HelpTopic } from "@/lib/tour/help";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { whatsNewFor, whatsNewHref } from "@/lib/tour/whats-new";
 
 export async function generateMetadata(props: PageProps<"/help">) {
@@ -38,7 +39,8 @@ export default async function HelpPage(props: PageProps<"/help">) {
   const person = await shownMe();
   const role = person.role;
   const view = (await props.searchParams).view === "new" ? "new" : "how";
-  const groups = helpGroups(HELP_TOPICS.filter((t) => atLeast(role, t.who))).map((g) => ({ name: g.name, topics: g.topics.map(topicView) }));
+  const team = teamFeaturesOn();
+  const groups = helpGroups(helpTopics(team).filter((t) => atLeast(role, t.who)), team).map((g) => ({ name: g.name, topics: g.topics.map(topicView) }));
   const lines: WhatsNewView[] = whatsNewFor(role).map((l) => ({ date: l.date, day: DAY.format(new Date(`${l.date}T12:00:00Z`)), place: l.place, text: l.text, href: whatsNewHref(l) }));
   return (
     <PageFrame>

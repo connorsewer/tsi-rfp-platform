@@ -9,12 +9,13 @@ import { recordEvent } from "@/lib/domain/events";
 import { accounts, fact_requests, fact_stewardship, fact_values, facts_registry, proposed_changes, requirement_gates, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { stripMarkers } from "@/lib/export/word-tags";
 import { candidatesFor, extractNumbers, matchesFact, normalizeUnit, type NumberMention } from "@/lib/governance/numbers";
-import { companyName, factsFor, isFactCompany, REGISTRY_SUBJECT, subjectOfRfp, type FactCompany, type FactRow } from "@/lib/facts/resolve";
+import { companyName, factsFor, isFactCompany, keepsOwnCertifications, REGISTRY_SUBJECT, subjectOfRfp, type FactCompany, type FactRow } from "@/lib/facts/resolve";
 import { FACT_VALUE_SCOPE as FACT_VALUE_SCOPES } from "@/lib/domain/enums";
 import { editChanges } from "@/lib/library/edit-proposals";
 import { fanOutCompanyValue } from "@/lib/library/fact-links";
 import { lobLabel } from "@/lib/library/labels";
 import { actorName } from "@/lib/shell/people";
+import { certificationStandards } from "./certification";
 import { addFact, changeFactValue } from "./stewardship";
 import { HELD_BY, HOLDER_WORDS, HOLDERS, newFactRow, proposalOf, proposeFact, proposeRefusal, SAID_BY_MAX, STATEMENT_MAX, type Holder } from "./propose";
 import { questionDetails, questionFlag, type QuestionDetails } from "./questions";
@@ -236,7 +237,7 @@ export function openFactRequests(db: Db): FactRequestRow[] {
         const d = details.get(r.fact_id) ?? { bids: 0, differ: false, why: null, seen: [] };
         return [{ ...row, label: p.label, value_text: "", proposed: null, question: { ...d, department_id: p.department_id, department: p.department, flag: r.value_text ? questionFlag(db, r.value_text) : null } }];
       }
-      // A proposal that doesn't say what holds it stays listed, so a super admin can close it; adding it refuses.
+      // A proposal that does not say what holds it stays listed, so a writer can close it; adding it refuses.
       const proposed = isActionRefusal(p) ? { holder: null, holder_words: "Not recorded", held_by: "What holds it was not recorded", said_by: null } : { holder: p.holder, said_by: p.said_by, holder_words: HOLDER_WORDS[p.holder], held_by: HELD_BY[p.holder] };
       return [{ ...row, label: "New fact", value_text: "", proposed }];
     }
@@ -337,9 +338,17 @@ export interface FactValueRow {
   set_at: string;
 }
 
+/**
+ * D-602: a company's position in its own certification set (TSI Canada) is not a value that differs from
+ * the registry. It shows in its set under Certifications, and is changed there.
+ */
+const setPosition = (standards: Map<string, string>, r: { fact_id: string; scope: FactValueScope; scope_id: string }) =>
+  r.scope === "entity" && keepsOwnCertifications(r.scope_id) && standards.has(r.fact_id);
+
 /** The values that differ from the registry, for the Facts page: all of them, or the ones an RFP reads. */
 export function factValues(db: Db, rfp_id: string | null = null): FactValueRow[] {
-  let rows = db.select().from(fact_values).orderBy(asc(fact_values.set_at)).all();
+  const standards = certificationStandards(db);
+  let rows = db.select().from(fact_values).orderBy(asc(fact_values.set_at)).all().filter((r) => !setPosition(standards, r));
   if (rfp_id) {
     // The values the RFP reads (facts/resolve.ts): its own, its company's when it keeps its own, else its line's.
     const { company, line } = subjectOfRfp(db, rfp_id);
@@ -363,6 +372,7 @@ export function removeFactValue(db: Db, input: { fact_id: string; scope: FactVal
   const where = and(eq(fact_values.fact_id, input.fact_id), eq(fact_values.scope, input.scope), eq(fact_values.scope_id, input.scope_id));
   const row = db.select().from(fact_values).where(where).get();
   if (!row) return { ok: false, message: "That value was already taken back." };
+  if (setPosition(certificationStandards(db), row)) return { ok: false, message: `This is ${companyName(input.scope_id as FactCompany)}'s certification. Change it under Certifications on Facts.` };
   db.transaction((tx) => {
     tx.delete(fact_values).where(where).run();
     recordEvent(tx, {
@@ -506,7 +516,7 @@ export const FACT_HOME_ACTIONS = {
     name: "fact_propose",
     title: "Propose a fact on a gate",
     describe:
-      "Proposes a new registry fact, and what holds it, on a gate TSI's evidence cannot meet yet, for a super admin to confirm on Facts.",
+      "Proposes a new registry fact, and what holds it, on a gate TSI's evidence cannot meet yet, for a writer to confirm on Facts.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -523,14 +533,14 @@ export const FACT_HOME_ACTIONS = {
       const why = proposeRefusal(db, i);
       if (why) return nope(why);
       return {
-        says: `Propose “${i.statement.trim()}” (${HOLDER_WORDS[i.holder].toLowerCase()} holds it) for a super admin to confirm on Facts`,
+        says: `Propose “${i.statement.trim()}” (${HOLDER_WORDS[i.holder].toLowerCase()} holds it) for a writer to confirm on Facts`,
         shows: { statement: i.statement.trim(), holds_it: HOLDER_WORDS[i.holder], said_by: i.said_by?.trim() || null },
         versions: { [`requirement_gates:${i.gate_id}`]: digest(db.select({ d: requirement_gates.final_disposition }).from(requirement_gates).where(eq(requirement_gates.gate_id, i.gate_id)).get()?.d ?? null) },
       };
     },
     run: (i, { db, principal }): FactHomeResult => {
       const r = proposeFact(db, principal, i);
-      return r.ok ? { ok: true, message: "Sent to a super admin to confirm on Facts. Nothing changes until they do." } : r;
+      return r.ok ? { ok: true, message: "Sent to Facts. A writer confirms it there, and you can too." } : r;
     },
   }),
   fact_request_decide: defineAction({

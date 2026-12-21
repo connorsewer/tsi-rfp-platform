@@ -48,7 +48,7 @@ function takenAsUpdate(db: Db): Set<string> {
   return new Set(db.select({ c }).from(workflow_events).where(and(eq(workflow_events.event_type, "content.edited"), sql`${c} like 'shipped_answer:%'`)).all().map((r) => r.c));
 }
 
-export function planRematch(db: Db, thresholds: readonly number[] = [0.2, QUESTION_MATCH, 0.5]): RematchPlan {
+export function planRematch(db: Db, thresholds: readonly number[] = [0.1, QUESTION_MATCH, 0.25]): RematchPlan {
   const rows = db
     .select({ s: shipped_answers, title: content_items.title })
     .from(shipped_answers)

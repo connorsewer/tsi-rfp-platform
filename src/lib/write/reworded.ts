@@ -7,7 +7,7 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import type { Db } from "@/lib/domain/db";
-import { currentResponse, writeVersion, type ResponseItem } from "@/lib/domain/latest-version";
+import { currentResponse, nextVersionNumber, writeVersion, type ResponseItem } from "@/lib/domain/latest-version";
 import { jobs, requirements, response_items, workflow_events } from "@/lib/domain/schema";
 import { draftingRefusal, draftedCheck } from "@/lib/draft/draft";
 import { turnPerson } from "@/lib/domain/charge";
@@ -134,6 +134,32 @@ function unlinked(db: Db, rfp_id: string): Set<string> {
   return out;
 }
 
+/**
+ * The word links of the last few question sets, by everything they are worked out from (each question's id, parent
+ * and words). Comparing every pair is the square of the questions: about 90 ms for a 750-question RFP, on every
+ * Draft page, for links that change only when a question does. Every caller shares the held links, so each link is
+ * frozen: a caller copies a link to change it.
+ */
+const heldWordLinks = new Map<string, readonly Link[]>();
+const HELD_SETS = 32;
+
+function wordLinksOf(qs: QuestionText[]): readonly Link[] {
+  const key = createHash("sha1")
+    .update(qs.map((q) => `${q.requirement_id}\u0000${q.parent_requirement_id ?? ""}\u0000${q.text}`).join("\u0001"))
+    .digest("hex");
+  const hit = heldWordLinks.get(key);
+  if (hit) {
+    // Most recently read last, so the oldest set goes first.
+    heldWordLinks.delete(key);
+    heldWordLinks.set(key, hit);
+    return hit;
+  }
+  const links = Object.freeze(wordLinks(qs).map((l) => Object.freeze(l)));
+  heldWordLinks.set(key, links);
+  if (heldWordLinks.size > HELD_SETS) heldWordLinks.delete(heldWordLinks.keys().next().value!);
+  return links;
+}
+
 /** Near word-for-word repeats: linked with no model at all. */
 function wordLinks(qs: QuestionText[]): Link[] {
   const out: Link[] = [];
@@ -169,7 +195,7 @@ export function sameQuestions(db: Db, rfp_id: string): Map<string, SameQuestion>
     return !!a && !!b && !neverSame(a, b) && (rec?.hash === setHash(qs) || rec?.verdicts[pairKey(a, b)] !== undefined);
   };
   const cut = unlinked(db, rfp_id);
-  const links = [...(rec?.links ?? []).filter(current), ...wordLinks(qs)].filter((l) => !cut.has([l.a, l.b].sort().join("|")));
+  const links = [...(rec?.links ?? []).filter(current), ...wordLinksOf(qs)].filter((l) => !cut.has([l.a, l.b].sort().join("|")));
 
   const root = new Map<string, string>();
   const find = (x: string): string => {
@@ -399,7 +425,7 @@ export function copySameAnswer(
       .values({
         rfp_id: input.rfp_id,
         requirement_id: input.requirement_id,
-        version: (previous?.version ?? 0) + 1,
+        version: nextVersionNumber(db, input, previous?.version),
         response_text: from.response_text,
         // D-563: the linked question's words, and this question's own cells beside them, as a person left them.
         ...carriedFields(previous),
@@ -411,6 +437,8 @@ export function copySameAnswer(
         unsupported_inferences: from.unsupported_inferences,
         required_domain_reviews: from.required_domain_reviews,
         retrieval_snapshot_id: from.retrieval_snapshot_id,
+        // D-615 (AGENTS.md rule 4): the copied words, claims and open questions came from this run.
+        ai_run_id: from.ai_run_id,
         edited_by: input.actor_type === "system" ? null : input.actor_id,
         edited_at: at,
         // The history names the answer it copied, so the page can tell when that one moves on.

@@ -121,7 +121,7 @@ describe("RFPs portfolio", () => {
   it("says the lifecycle mix and writes a CSV a spreadsheet can't execute", () => {
     const { db } = seed();
     const rows = portfolioRows(db, NOW);
-    expect(lifecycleFacts(rows)).toBe("2 RFPs · 1 in Triage · 1 in Draft");
+    expect(lifecycleFacts(rows, true)).toBe("2 RFPs · 1 in Triage · 1 in Draft");
     const csv = portfolioCsv([{ ...rows[1], next_action: "=HYPERLINK(1)" }]).split("\r\n");
     expect(csv[0].startsWith("Priority,Name,Issuer")).toBe(true);
     expect(csv[1]).toContain('"Collections, ""Services"""');

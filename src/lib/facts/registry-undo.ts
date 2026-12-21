@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
-import { certificationOf, sameCertification, writeCertification, type CertificationRowValue } from "./certification";
+import { certificationOf, removeCertification, sameCertification, writeCertification, type CertificationRowValue } from "./certification";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, withoutReversed, type Reverser, type Reversing } from "@/lib/actions/reverse";
 import type { Principal } from "@/lib/actions/principal";
@@ -31,13 +31,16 @@ const reverseFactOwner: Reverser = (db, e, by) => {
   const m = meta(e);
   const row = e.related_object_id ? db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, e.related_object_id)).get() : undefined;
   if (!row) return { ok: false, why: `${label(e)} is no longer in the registry, so there is nothing to put back.` };
-  if ((row.owner_id ?? null) !== str(m.owner_id) || (row.backup_id ?? null) !== str(m.backup_id) || row.review_every_days !== m.review_every_days)
+  // D-640: an event from before valid-through days has no such field, and leaves the day as it is.
+  const hasThrough = "valid_through" in m;
+  if ((row.owner_id ?? null) !== str(m.owner_id) || (row.backup_id ?? null) !== str(m.backup_id) || row.review_every_days !== m.review_every_days || (hasThrough && (row.valid_through ?? null) !== str(m.valid_through)))
     return { ok: false, why: `Who keeps ${label(e)} has changed since, so it stays as it is now.` };
   const back = {
     owner_id: str(m.previous_owner_id),
     backup_id: str(m.previous_backup_id),
     // D-576: a null before is Never and goes back as null; an event without the field is the default year.
     review_every_days: typeof m.previous_review_every_days === "number" || m.previous_review_every_days === null ? (m.previous_review_every_days as number | null) : DEFAULT_REVIEW_DAYS,
+    valid_through: hasThrough ? str(m.previous_valid_through) : (row.valid_through ?? null),
   };
   const madeIt = m.updated_at_before === null;
   // The row's last change goes back too while nothing else has changed it since.
@@ -59,6 +62,7 @@ const reverseFactOwner: Reverser = (db, e, by) => {
       previous_owner_id: row.owner_id ?? null,
       previous_backup_id: row.backup_id ?? null,
       previous_review_every_days: row.review_every_days,
+      previous_valid_through: row.valid_through ?? null,
       ...reverses(e, by),
     },
   });
@@ -156,7 +160,7 @@ function valueMarkBack(now: FactMarks | null, was: FactMarks | null): FactMarks 
 
 const reverseFactValue: Reverser = (db, e, by) => {
   // D-574: the app's marks as the change found them; older events have none, and leave the marks as they are.
-  const m = meta(e) as unknown as Checked & { before?: FactValue; after?: FactValue; marks_before?: FactMarks | null; certification_before?: CertificationRowValue; certification_after?: CertificationRowValue };
+  const m = meta(e) as unknown as Checked & { before?: FactValue; after?: FactValue; marks_before?: FactMarks | null; certification_before?: CertificationRowValue | null; certification_after?: CertificationRowValue };
   const row = e.related_object_id ? db.select().from(facts_registry).where(eq(facts_registry.fact_id, e.related_object_id)).get() : undefined;
   if (!row) return { ok: false, why: `${label(e)} is no longer in the registry, so there is nothing to put back.` };
   if (!m.before || !m.after) return { ok: false, why: `${label(e)} cannot be checked against what was changed, so it stays.` };
@@ -166,18 +170,20 @@ const reverseFactValue: Reverser = (db, e, by) => {
     return { ok: false, why: `${label(e)} now reads ${row.value_text}.${who} so it stays as it is now.` };
   }
   // D-553: a certification's status, version and day go back with its words, or the check and the words would disagree.
+  // D-602: a first TSI U.S. position on a standard only another company had comes back off (`certification_before: null`).
   const certNow = certificationOf(db, row.fact_id);
-  if (m.certification_before && certNow && !sameCertification(certNow, m.certification_after)) return { ok: false, why: `${label(e)} has changed since, so it stays as it is now.` };
+  if (m.certification_after && certNow && !sameCertification(certNow, m.certification_after)) return { ok: false, why: `${label(e)} has changed since, so it stays as it is now.` };
   const before = db.select().from(facts_registry).all();
   db.update(facts_registry).set({ ...m.before, ...("marks_before" in m ? { set_in_app: valueMarkBack(row.set_in_app ?? null, m.marks_before ?? null) } : {}) }).where(eq(facts_registry.fact_id, row.fact_id)).run();
   if (m.certification_before) writeCertification(db, row.fact_id, m.certification_before);
+  else if (m.certification_after) removeCertification(db, row.fact_id, "TSI");
   checkBack(db, row.fact_id, e);
   appendEvent(db, by.principal, {
     event_type: "fact.value_changed",
     reason: by.reason ?? UNDID,
     related_object_type: "fact",
     related_object_id: row.fact_id,
-    metadata: { label: row.label, from: m.after.value_text, to: m.before.value_text, before: m.after, after: m.before, ...(m.certification_before ? { certification_before: m.certification_after, certification_after: m.certification_before } : {}), ...reverses(e, by) },
+    metadata: { label: row.label, from: m.after.value_text, to: m.before.value_text, before: m.after, after: m.before, ...(m.certification_after ? { certification_before: m.certification_after, certification_after: m.certification_before ?? undefined } : {}), ...reverses(e, by) },
   });
   // The answers are read again against the value put back; that reading reverses the change's first one.
   const read = db

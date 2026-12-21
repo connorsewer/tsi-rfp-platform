@@ -3,7 +3,7 @@ import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, retrieval_snapshots } from "@/lib/domain/schema";
 import { UNUSABLE_TRUST, type SearchHit } from "./search";
-import { expertReply, isExpertReplyId } from "./expert-replies";
+import { isOutsideSourceId, outsideSource } from "./outside-sources";
 
 /**
  * Phase 1 of two-phase retrieval (WO-retrieve item 10, plan §5b rule 2).
@@ -68,16 +68,18 @@ type ItemRow = typeof content_items.$inferSelect;
 
 /** The frozen entries' current rows, one read for every snapshot asked for. */
 function itemsOf(db: Db, snaps: readonly SnapshotRow[]): Map<string, ItemRow> {
-  const ids = [...new Set(snaps.flatMap((s) => s.source_set.map((e) => e.content_item_id)).filter((id) => !isExpertReplyId(id)))];
+  const ids = [...new Set(snaps.flatMap((s) => s.source_set.map((e) => e.content_item_id)).filter((id) => !isOutsideSourceId(id)))];
   return new Map((ids.length ? db.select().from(content_items).where(inArray(content_items.content_item_id, ids)).all() : []).map((i) => [i.content_item_id, i]));
 }
 
 function sourcesOf(db: Db, snap: SnapshotRow, items: ReadonlyMap<string, ItemRow>): SnapshotSource[] {
   return snap.source_set.map((entry) => {
-    // An expert's reply is frozen by its words, like a library entry (retrieve/expert-replies.ts).
-    if (isExpertReplyId(entry.content_item_id)) {
-      const reply = expertReply(db, entry.content_item_id);
-      return { ...entry, body: reply?.body ?? "", current_hash: reply?.hash ?? "", stale: !reply || reply.hash !== entry.content_hash, missing: !reply };
+    // A source outside the library, such as an expert's reply, is frozen by its words, like a library entry (retrieve/outside-sources.ts).
+    if (isOutsideSourceId(entry.content_item_id)) {
+      const source = outsideSource(db, entry.content_item_id);
+      // D-591: words a writer took back are retired, as a library entry is, so a revision drafts without them.
+      const retired = !!source?.taken_back;
+      return { ...entry, body: source?.body ?? "", current_hash: source?.hash ?? "", stale: !source || source.hash !== entry.content_hash || retired, missing: !source, ...(retired ? { retired } : {}) };
     }
     const item = items.get(entry.content_item_id);
     const meta = (item?.metadata ?? {}) as { refine?: { duplicate_of?: string }; expert_hold?: unknown };

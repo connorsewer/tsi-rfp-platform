@@ -6,7 +6,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { chargedToStarter } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
-import { currentResponse, type SavedFirst } from "@/lib/domain/latest-version";
+import { currentResponse, nextVersionNumber, type SavedFirst } from "@/lib/domain/latest-version";
 import { savedFirstView, type SavedFirstView } from "./saved-first";
 import { checkInBackground, isChecking } from "@/lib/draft/check-answer";
 import { answerVersion, NO_QUESTION, versionOf } from "@/lib/draft/drafting-previews";
@@ -16,7 +16,7 @@ import { actorName } from "@/lib/shell/people";
 import { people, accounts } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { AT_END, addWordsPlan, addWordsPreview } from "@/lib/write/answer-add-words";
-import { approveRefusal, approveResponse, approveWithoutExpert, editResponse, openSentAsks, restoreVersion, sendBack, writeResponse } from "./states";
+import { approveRefusal, approveResponse, blockedClaimsOn, approveWithoutExpert, editResponse, openSentAsks, restoreVersion, sendBack, writeResponse } from "./states";
 import { reasonOrNone } from "@/lib/domain/reasons";
 import { sameFields } from "@/lib/write/field-values";
 import { rowNamer } from "@/lib/extract/row-name";
@@ -68,8 +68,8 @@ function restorePreview(db: Db, i: { rfp_id: string; requirement_id: string; ver
   if (newest.response_item_id === a.response_item_id) return refuse("invalid_input", `Version ${a.version} is already the newest of ${named(q)}.`);
   if (newest.response_text === a.response_text && sameFields(newest.fields, a.fields)) return refuse("invalid_input", `Version ${newest.version} of ${named(q)} already has version ${a.version}'s words.`);
   return {
-    says: `Bring back version ${a.version}'s ${newest.response_text === a.response_text ? "cells beside the answer" : "words"} for ${named(q)}, as version ${newest.version + 1}`,
-    shows: { question: named(q), from_version: a.version, version: newest.version + 1 },
+    says: `Bring back version ${a.version}'s ${newest.response_text === a.response_text ? "cells beside the answer" : "words"} for ${named(q)}, as version ${nextVersionNumber(db, newest, newest.version)}`,
+    shows: { question: named(q), from_version: a.version, version: nextVersionNumber(db, newest, newest.version) },
     versions: answerVersion(q, newest),
   };
 }
@@ -97,9 +97,9 @@ function notReadOf(db: Db, response_item_id: string): string | null {
 
 /**
  * Approving one version on Ask's always-human card. It refuses what Approve refuses, in its words: a
- * version that isn't this question's, then what `approveRefusal` says (already approved, a newer version saved since, a
- * blocked claim). Words the checks have not read are approved anyway (D-560), and the card says so. The reason why it can ship is asked, as the page asks it, only while a
- * contradicted claim stands on those words. The card reads the version's status and what the checks found on it.
+ * version that isn't this question's, then what `approveRefusal` says (already approved, a newer version saved since).
+ * Words the checks have not read are approved anyway (D-560), and the card says so. The reason why it can ship is asked, as the page asks it, only while a
+ * blocked or contradicted claim stands on those words; a blocked one is approved and recorded, never refused (D-632). The card reads the version's status and what the checks found on it.
  */
 function approvePreview(db: Db, i: { rfp_id: string; requirement_id: string; version: number }): ActionPreview | ActionRefusal {
   const named = rowNamer(db, i.rfp_id);
@@ -108,12 +108,12 @@ function approvePreview(db: Db, i: { rfp_id: string; requirement_id: string; ver
   const { q, a } = found;
   const held = approveRefusal(db, a);
   if (held) return refuse("invalid_input", held);
-  const contradicted = a.governance_flags.filter((f) => f.verdict === "red");
+  const contradicted = [...blockedClaimsOn(db, a), ...a.governance_flags.filter((f) => f.verdict === "red").map((f) => f.claim_text)];
   const over = contradicted.length ? ` over ${contradicted.length} ${contradicted.length === 1 ? "flag" : "flags"},` : "";
   const notRead = notReadOf(db, a.response_item_id);
   return {
     says: `Approve version ${a.version} of ${named(q)}${over} under your name${notRead ? `. ${notRead}, and the approval records that` : ""}`,
-    shows: { question: named(q), version: a.version, contradicted: contradicted.map((f) => f.claim_text), checks_read: !notRead },
+    shows: { question: named(q), version: a.version, contradicted, checks_read: !notRead },
     versions: { ...answerVersion(q, a), [`response_items:${a.response_item_id}`]: digest(a.status, a.governance_flags.map((f) => [f.kind, f.verdict, f.claim_text])) },
     offers: { override_reason: { asked: contradicted.length > 0 } },
   };
@@ -179,7 +179,7 @@ export const REVIEW_ANSWER_ACTIONS = {
     },
   }),
 
-  /** Refused while a blocked claim stands; words the checks have not read are approved and recorded so (D-560); a written reason rides along over contradicted claims. */
+  /** Words the checks have not read are approved and recorded so (D-560); a written reason rides along over blocked or contradicted claims, which are recorded (D-632). */
   answer_approve: defineAction({
     name: "answer_approve",
     title: "Approve an answer",

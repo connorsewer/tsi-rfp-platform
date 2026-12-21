@@ -144,12 +144,6 @@ describe("fact links kept on every write", () => {
 const rulesStored = (db: Db) => db.select().from(settings).where(eq(settings.key, "fact_links_rules")).get()?.value;
 const health = (db: Db) => (db.select().from(settings).where(eq(settings.key, "background_health")).get()?.value ?? { fact_links: {} }) as { fact_links: { failures?: number } };
 
-/**
- * The links a fixed set of answers gives under LINK_RULES. When a change to the link code, the
- * certification check or the standards changes this list, raise LINK_RULES in fact-links.ts (so the
- * first check after the deploy brings links up to date without reporting a missed write), then
- * record the new list here.
- */
 describe("link rules", () => {
   it("the links of a fixed set of answers are the ones recorded for LINK_RULES", () => {
     const db = openDb(":memory:");
@@ -176,7 +170,7 @@ describe("link rules", () => {
       .map((l) => `${titleOf.get(l.content_item_id)} | ${standardOf.get(l.fact_id) ?? l.fact_id} | ${l.mention} | ${l.verdict}`)
       .sort();
     expect({ rules: LINK_RULES, links }).toEqual({
-      rules: 3,
+      rules: 4,
       links: [
         "aligned | iso_27001 | ISO 27001 | green",
         "aligned | nist_csf | NIST CSF | green",
@@ -202,7 +196,7 @@ describe("link rules", () => {
     const titleOf = new Map(db.select().from(content_items).all().map((c) => [c.content_item_id, c.title] as const));
     const links = db.select().from(fact_links).all().map((l) => `${titleOf.get(l.content_item_id)} | ${l.fact_id} | ${l.mention} | ${l.verdict}`).sort();
     expect({ rules: LINK_RULES, links }).toEqual({
-      rules: 3,
+      rules: 4,
       links: ["canada | reg-certs | PCI DSS | green", "canada | reg-certs | SOC 2 | green", "tsi | reg-certs | PCI DSS | amber", "tsi | reg-certs | SOC 2 | green"],
     });
   });
@@ -214,8 +208,8 @@ describe("link rules", () => {
  * with what they set. A new write fails this until it is sorted into one or the other.
  */
 const WRITES: Record<string, { writes: number; refreshes: boolean; why: string }> = {
-  "ask/eval/fixture.ts": { writes: 3, refreshes: false, why: "test data; the Ask replays are recorded on it as it is" },
-  "domain/trust.ts": { writes: 1, refreshes: true, why: "trust decisions" },
+  "ask/eval/fixture.ts": { writes: 4, refreshes: false, why: "test data; the Ask replays are recorded on it as it is" },
+  "domain/trust.ts": { writes: 2, refreshes: true, why: "trust decisions, and trust moves that are not reviews (D-613)" },
   "evals/backtest.ts": { writes: 2, refreshes: false, why: "archives and restores entries on the backtest's own copy of the database, never the app's" },
   "evals/draft-eval.ts": { writes: 2, refreshes: false, why: "test data for the drafting eval" },
   "evals/ui-fixture.ts": { writes: 1, refreshes: false, why: "test data; scripts/seed-ui-fixture.ts refreshes once after it" },
@@ -223,7 +217,7 @@ const WRITES: Record<string, { writes: number; refreshes: boolean; why: string }
   "library/change-home.ts": { writes: 2, refreshes: false, why: "family marks in metadata; the new entry is made by createContentItem" },
   "library/compare.ts": { writes: 1, refreshes: false, why: "metadata.refine_keep_separate" },
   "library/document-details.ts": { writes: 1, refreshes: false, why: "document fields in metadata" },
-  "library/document-upload.ts": { writes: 1, refreshes: true, why: "a replaced file is superseded; the new one is written by writeRow" },
+  "library/document-upload.ts": { writes: 1, refreshes: false, why: "a replaced file's superseded_by; its trust move goes through moveTrustStatus (D-613); the new one is written by writeRow" },
   "library/edit.ts": { writes: 2, refreshes: true, why: "an edit and a new entry" },
   "library/entry-acts.ts": { writes: 3, refreshes: true, why: "a new type refreshes; the cadence and replaced_by marks do not touch the links" },
   "library/expert-verdicts.ts": { writes: 1, refreshes: false, why: "an expert's verdict in metadata" },
@@ -238,7 +232,7 @@ const WRITES: Record<string, { writes: number; refreshes: boolean; why: string }
   "library/restricted.ts": { writes: 1, refreshes: false, why: "the restricted mark in metadata" },
   "library/stale-read.ts": { writes: 1, refreshes: false, why: "metadata.stale_read" },
   "retrieve/enrich.ts": { writes: 1, refreshes: true, why: "a new title is a new hash" },
-  "retrieve/import/documents.ts": { writes: 4, refreshes: true, why: "machine trust moves refresh; origin_ref and superseded_by do not touch the links" },
+  "retrieve/import/documents.ts": { writes: 2, refreshes: false, why: "origin_ref and superseded_by do not touch the links; trust moves go through moveTrustStatus (D-613)" },
   "retrieve/import/index.ts": { writes: 3, refreshes: true, why: "writeRow refreshes the row it wrote, after any retire" },
   "retrieve/import/responsive-docs.ts": { writes: 3, refreshes: true, why: "archived and restored answers refresh; the not-in-export note does not touch the links" },
   "retrieve/refine.ts": { writes: 2, refreshes: false, why: "refine marks and tags" },

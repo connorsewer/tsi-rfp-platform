@@ -288,7 +288,8 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
   const padBottom = items?.length ? virtualizer.getTotalSize() - (items[items.length - 1].end - margin) : 0;
   const pickable = !!picked && !!onPick;
   const pickedHere = pickable ? rowModel.reduce((n, r) => n + (picked!.has(r.id) ? 1 : 0), 0) : 0;
-  // Checkboxes stay out of the way until a row is hovered or something is picked.
+  // Row boxes stay out of the way until a row is hovered or something is picked. The header's
+  // pick-all box always shows, as List view's does: it is how a person finds that rows can be picked.
   const quiet = pickable && picked!.size === 0;
   const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
 
@@ -297,7 +298,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
       {/* Under the page's sticky toolbar (44 px) from a tablet's width up. */}
       <TableHeader sticky className="@xl:[&_th]:top-11">
         {table.getHeaderGroups().map((group) => (
-          <TableRow key={group.id} className="group/head">
+          <TableRow key={group.id}>
             {pickable && (
               <TableHead className="w-8 cursor-pointer pl-3" hide="xl" onClick={(e) => e.target === e.currentTarget && onPickAll?.()}>
                 <Tip text={pickedHere === rowModel.length ? "Unpick all" : `Pick all ${fmt(rowModel.length)} shown (Shift X)`}><Checkbox
@@ -305,7 +306,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                   checked={rowModel.length > 0 && pickedHere === rowModel.length}
                   indeterminate={pickedHere > 0 && pickedHere < rowModel.length}
                   onCheckedChange={() => onPickAll?.()}
-                  className={cn(BOX, quiet && "opacity-0 group-hover/head:opacity-100")}
+                  className={BOX}
                 /></Tip>
               </TableHead>
             )}

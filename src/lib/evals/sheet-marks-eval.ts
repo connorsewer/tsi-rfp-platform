@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { openDb } from "@/lib/domain/db";
+import { inScratchDb } from "./scratch-db";
 import { SHEET_MARK } from "@/lib/domain/enums";
 import { requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { NOT_BACKED, suggestMark } from "@/lib/write/suggested-mark";
@@ -58,16 +58,17 @@ export function overClaims(got: SheetMarkCase["expect"], want: SheetMarkCase["ex
 export async function runSheetMarkEval(cases: SheetMarkCase[], gatewayFor: () => AiGateway): Promise<SheetMarkScore> {
   const s: SheetMarkScore = { rows: 0, right: 0, mark_accuracy: null, over_claims: 0, not_stored: [], misses: [] };
   for (const c of cases) {
-    const db = openDb(":memory:");
-    const rfp = db.insert(rfp_opportunities).values({ rfp_name: c.slug, issuer_name: "Eval", lifecycle_state: "drafting" }).returning().get();
-    const r = db
-      .insert(requirements)
-      .values({ rfp_id: rfp.rfp_id, ordinal: 0, category: "general", requirement_text: c.question, normalized_requirement: c.question.toLowerCase(), source_label: "1.1", answer_slot: { sheet: "Answers", cell: "G2", checksum: "eval", marks: SHAPES[c.sheet] as never } })
-      .returning()
-      .get();
-    db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, response_text: c.answer, status: "drafted" }).run();
-    const said = await suggestMark(db, gatewayFor(), { rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, correlation_id: `sheet-marks-eval-${c.slug}` });
-    const row = db.select().from(requirements).where(eq(requirements.requirement_id, r.requirement_id)).get()!;
+    const { said, row } = await inScratchDb(async (db) => {
+      const rfp = db.insert(rfp_opportunities).values({ rfp_name: c.slug, issuer_name: "Eval", lifecycle_state: "drafting" }).returning().get();
+      const r = db
+        .insert(requirements)
+        .values({ rfp_id: rfp.rfp_id, ordinal: 0, category: "general", requirement_text: c.question, normalized_requirement: c.question.toLowerCase(), source_label: "1.1", answer_slot: { sheet: "Answers", cell: "G2", checksum: "eval", marks: SHAPES[c.sheet] as never } })
+        .returning()
+        .get();
+      db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, response_text: c.answer, status: "drafted" }).run();
+      const said = await suggestMark(db, gatewayFor(), { rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, correlation_id: `sheet-marks-eval-${c.slug}` });
+      return { said, row: db.select().from(requirements).where(eq(requirements.requirement_id, r.requirement_id)).get()! };
+    });
     const run = row.sheet_mark_suggested?.ai_run_id ?? "";
     // A mark the app dropped (its quote is not in the answer) is scored as no mark; any other failure is a read not stored.
     const dropped = !said.ok && said.message.startsWith(NOT_BACKED);

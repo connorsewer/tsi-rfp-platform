@@ -1,0 +1,77 @@
+{
+ "key": "8832e320ad817b404f41f480c32af943",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03a803a78a7e58c6006b248e642b0c87d1b9bad9662f4fc4b1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03a803a78a7e58c6006b248e642b0c87d1b9bad9662f4fc4b1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03a803a78a7e58c6006b248e642b0c87d1b9bad9662f4fc4b1",
+   "delta": "Press the card to add your exact sentence to #12 as a new version. The card lets you place it at the end. It has not been added yet. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03a803a78a7e58c6006b248e642b0c87d1b9bad9662f4fc4b1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03a803a78a7e58c6006b248e642b0c87d1b9bad9662f4fc4b1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24648,
+     "noCache": 3,
+     "cacheRead": 24396,
+     "cacheWrite": 249
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24648,
+     "input_tokens_details": {
+      "cache_write_tokens": 249,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 249
+      },
+      "cached_tokens": 24396
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24714
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03a803a78a7e58c6006b248e6339ac87d18ebb8204c569ba36",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

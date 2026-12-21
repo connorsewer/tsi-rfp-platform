@@ -31,8 +31,8 @@ export const TAG_RULES: Array<[string, RegExp]> = [
 /**
  * People and organizations: the team, and the clients and buyers whose RFPs Signet has read, as the first 16 hex
  * characters of the sha256 of the word in lower case, so any case matches. Hashes keep the names themselves out of the repo, as the rule asks.
- * Only distinctive words: no state or city, which address lists in the app use. To add one, run
- * `node -p 'require("crypto").createHash("sha256").update(process.argv[1].toLowerCase()).digest("hex").slice(0, 16)' Word`.
+ * Only distinctive words: no state or city, which address lists use; a buyer whose words are each common goes in
+ * whole: up to NAME_WORDS words, found with only spaces or tabs between them on one line. To add one, run `node -p 'require("crypto").createHash("sha256").update(process.argv[1].toLowerCase()).digest("hex").slice(0, 16)' 'Word or words'`.
  */
 export const NAME_HASHES: ReadonlySet<string> = new Set([
   "cc0b8a95a883bc0b",
@@ -56,6 +56,8 @@ export const NAME_HASHES: ReadonlySet<string> = new Set([
   "794648ff49442904",
   "7486a64bc600413c",
   "f40f00e508237579",
+  "bc68710de42ed71c",
+  "ef749ad6a9cf7129",
 ]);
 
 export const nameHash = (word: string) =>
@@ -80,6 +82,7 @@ const DATE = new RegExp(
 const PR =
   /(?<![\w&])#\d{4,5}\b|(?<=\(|\b(?:on|after|see|since|from|in|by|and|or) |, )#\d{3}\b(?![\w-])/g;
 const WORD = /\b[A-Za-z]+\b/g;
+const NAME_WORDS = 4;
 
 /** Double-quoted, curly-quoted and backticked spans of a comment, blanked so their length and places stay. */
 const QUOTED = /"[^"\n]*"|“[^”\n]*”|`[^`\n]*`/g;
@@ -92,7 +95,7 @@ const KEPT = new Set([
   "src/lib/design/comment-guard-left.ts",
 ]);
 
-function sources(root: string, dir: string): string[] {
+export function sources(root: string, dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory())
@@ -107,7 +110,7 @@ function sources(root: string, dir: string): string[] {
 export function comments(
   file: string,
   text: string,
-): Array<{ line: number; text: string }> {
+): Array<{ line: number; text: string; raw: string }> {
   const kind = /\.[cm]?jsx?$/.test(file)
     ? file.endsWith("x")
       ? ts.ScriptKind.JSX
@@ -123,22 +126,23 @@ export function comments(
     kind,
   );
   const found = new Map<number, string>();
+  // JSX text that reads like a comment ("<p>// a</p>") is trailing trivia to the scanner, so it is dropped after the walk.
+  const jsxText: Array<[number, number]> = [];
   const visit = (node: ts.Node) => {
     const kids = node.getChildren(sf);
     if (kids.length === 0) {
       if (
         node.kind === ts.SyntaxKind.JsxText ||
         node.kind === ts.SyntaxKind.JsxTextAllWhiteSpaces
-      )
+      ) {
+        jsxText.push([node.pos, node.end]);
         return;
+      }
       for (const r of [
         ...(ts.getLeadingCommentRanges(text, node.getFullStart()) ?? []),
         ...(ts.getTrailingCommentRanges(text, node.getEnd()) ?? []),
       ]) {
-        found.set(
-          r.pos,
-          text.slice(r.pos, r.end).replace(/\s*\n\s*\*?\s*/g, " "),
-        );
+        found.set(r.pos, text.slice(r.pos, r.end));
       }
       return;
     }
@@ -146,10 +150,12 @@ export function comments(
   };
   visit(sf);
   return [...found]
+    .filter(([pos]) => !jsxText.some(([from, to]) => pos >= from && pos < to))
     .sort(([a], [b]) => a - b)
-    .map(([pos, body]) => ({
+    .map(([pos, raw]) => ({
       line: sf.getLineAndCharacterOfPosition(pos).line + 1,
-      text: body,
+      text: raw.replace(/\s*\n\s*\*?\s*/g, " "),
+      raw,
     }));
 }
 
@@ -178,17 +184,24 @@ export function wordHits(
       [...c.text.matchAll(re)].map((m) => ({ rule, line: c.line, hit: m[0] })),
     );
   const seen = new Map<string, boolean>();
-  const isName = (word: string) => {
-    if (!seen.has(word)) seen.set(word, names.has(nameHash(word)));
-    return seen.get(word)!;
+  const isName = (words: string) => {
+    if (!seen.has(words)) seen.set(words, names.has(nameHash(words)));
+    return seen.get(words)!;
   };
-  const found = [...text.matchAll(WORD)]
-    .filter((m) => isName(m[0]))
-    .map((m) => ({
-      rule: "name" as const,
-      line: lineAt(text, m.index),
-      hit: m[0],
-    }));
+  const words = [...text.matchAll(WORD)];
+  const found: WordHit[] = [];
+  words.forEach((first, i) => {
+    let phrase = first[0];
+    for (let n = 1; n <= NAME_WORDS && i + n <= words.length; n++) {
+      if (n > 1) {
+        const prev = words[i + n - 2];
+        const next = words[i + n - 1];
+        if (!/^[ \t]+$/.test(text.slice(prev.index + prev[0].length, next.index))) break;
+        phrase += ` ${next[0]}`;
+      }
+      if (isName(phrase)) found.push({ rule: "name", line: lineAt(text, first.index), hit: text.slice(first.index, words[i + n - 1].index + words[i + n - 1][0].length) });
+    }
+  });
   return [...inComments("date", DATE), ...inComments("pr", PR), ...found];
 }
 

@@ -1,0 +1,41 @@
+{
+  "id": "S2-186",
+  "step": 2,
+  "class": "read",
+  "who": "W1",
+  "where": "/content",
+  "say": [
+    "How many entries did we add to the Library from the Lakeview Medical Center bid, and how do I approve them all at once?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "read": [
+        "/content"
+      ]
+    },
+    {
+      "says": {
+        "all": [
+          "Added from bid",
+          "Record trust decision",
+          "one entry|1 entry"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer"
+  ],
+  "note": "D-643 PR 3: Ask counts the entries added from the bid from the Library's Added from bid filter (one, not the Bid filter's larger count), and points W1 to select all and Record trust decision. A batch of trust decisions is a person's press (PR 1), so nothing changes in the turn."
+}

@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useShellState } from "./shell-state";
 import { useCrumbName } from "./crumb-name";
 import { useAddress } from "./address";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 
 /**
  * Ids are replaced by the RFP's short name or the library item's title; unknown ids are skipped.
@@ -27,8 +28,8 @@ const NO_PAGE = new Set(["changes", "compare"]);
  * Inside an RFP the crumb names the stage as the stage bar does, then the view when
  * the stage has more than one ("Draft › Library used", "Triage › Requirements").
  */
-function rfpPlace(rfpHref: string, rest: string[], search: string): Crumb[] {
-  const { stage, sub } = locate(rest, search);
+function rfpPlace(rfpHref: string, rest: string[], search: string, team: boolean): Crumb[] {
+  const { stage, sub } = locate(rest, search, team);
   // The views beside the stages: Overview (D-193) and Activity.
   if (!stage && !sub) return [{ label: SEGMENT_LABELS[rest[0]] ?? "Activity", href: `${rfpHref}/${rest.join("/")}`, last: true }];
   const here = `${rfpHref}/${rest.join("/")}${search ? `?${search}` : ""}`;
@@ -42,13 +43,13 @@ function rfpPlace(rfpHref: string, rest: string[], search: string): Crumb[] {
 }
 
 /** D-516: in Lite the crumb names the Lite tab, as the Lite bar does, then the view when the tab lists more than one. */
-function liteRfpPlace(rfpHref: string, rest: string[], search: string): Crumb[] {
+function liteRfpPlace(rfpHref: string, rest: string[], search: string, team: boolean): Crumb[] {
   const { tab, sub } = locateLiteTab(rest, search);
   const here = `${rfpHref}/${rest.join("/")}${search ? `?${search}` : ""}`;
   if (!tab) return [];
   const head = { label: tab.label, href: `${rfpHref}/${tab.path}` };
   // The tab's own page is named once ("Start", never "Start > Start"), now that Start holds Plan's views too.
-  return sub && sub.path !== tab.path && (liteTabViews(tab.key).length > 1 || sub.offRow) ? [{ ...head, last: false }, { label: sub.label, href: here, last: true }] : [{ ...head, href: here, last: true }];
+  return sub && sub.path !== tab.path && (liteTabViews(tab.key, team).length > 1 || sub.offRow) ? [{ ...head, last: false }, { label: sub.label, href: here, last: true }] : [{ ...head, href: here, last: true }];
 }
 
 /**
@@ -82,6 +83,7 @@ export function Breadcrumb() {
   const pathname = useAddress();
   const search = useSearchParams().toString();
   const shell = useShellState();
+  const team = useTeamFeatures();
   const named = useCrumbName(pathname);
   const segments = pathname.split("/").filter(Boolean);
   const inRfp = segments[0] === "rfps" && segments.length > 2;
@@ -106,7 +108,7 @@ export function Breadcrumb() {
     if (noPage) return [{ label, href: pathname, last: true }];
     return [{ label, href: `/${segments.slice(0, i + 1).join("/")}`, last: i === segments.length - 1 }];
   });
-  if (inRfp && !settings) crumbs.push(...(lite ? liteRfpPlace : rfpPlace)(`/rfps/${segments[1]}`, segments.slice(2), search));
+  if (inRfp && !settings) crumbs.push(...(lite ? liteRfpPlace : rfpPlace)(`/rfps/${segments[1]}`, segments.slice(2), search, team));
   // A page that names itself (an intake item) ends the crumb with its name.
   // The 404 names itself too; an address under no place starts from Today.
   if (named && !settings && !crumbs[crumbs.length - 1]?.last) {

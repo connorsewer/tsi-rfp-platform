@@ -12,7 +12,7 @@ import { searchContent } from "@/lib/retrieve/search";
 import { policy } from "@/config/policy";
 import { frozenSlice, frozenSourcesFor } from "./sources";
 import { PRE_DECISION_DRAFTING_TASK, draftDeclines, draftResponse, enforceFrozenCitations, formatConstraints, lobFilter, withYesNoSupport, draftingRefusal } from "./draft";
-import { withExpiry } from "@/lib/extract/jobs";
+import { STALE_MS, withExpiry } from "@/lib/extract/jobs";
 import { NOT_CHECKED, checkCitations, verdictFor } from "./citation-check";
 import { REVIEWS, bandFor, routingFor } from "./confidence";
 import { draftAll, requirementsNeedingDraft, stopDrafting } from "./batch";
@@ -755,9 +755,9 @@ describe("audit fixes", () => {
     expect(job.error).toContain("503");
   });
 
-  it("reads a running job older than 15 minutes as failed", () => {
+  it("reads a running job nobody vouched for in STALE_MS as failed", () => {
     const { db, rfp_id } = seed();
-    const old = new Date(Date.now() - 16 * 60_000).toISOString();
+    const old = new Date(Date.now() - STALE_MS - 60_000).toISOString();
     const job = db.insert(jobs).values({ kind: "drafting", rfp_id, correlation_id: "c", status: "running", started_at: old }).returning().get();
     expect(withExpiry(job)!.status).toBe("failed");
     expect(withExpiry({ ...job, started_at: new Date().toISOString() })!.status).toBe("running");

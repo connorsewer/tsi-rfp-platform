@@ -52,7 +52,7 @@ export function DecisionBanner({ approval, version, flags, nextVersion }: { appr
 function nextMove(counts: VerdictCounts, score: number | null): string | null {
   const blocked = counts.blocked ?? 0;
   const red = counts.contradicts ?? 0;
-  if (blocked) return blocked === 1 ? "Fix the blocked claim first" : `Fix the ${blocked} blocked claims first`;
+  if (blocked) return blocked === 1 ? "Check the blocked claim first" : `Check the ${blocked} blocked claims first`;
   if (red) return red === 1 ? "Check the contradicted claim first" : `Check the ${red} contradicted claims first`;
   if (score === null) return null;
   if (score >= 4.5) return "Read this answer before the others";

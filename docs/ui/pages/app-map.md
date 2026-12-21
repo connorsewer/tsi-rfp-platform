@@ -6,6 +6,14 @@ How a person moves through Signet, and which page owns each key fact and act. It
 
 This describes the app as it should be under rule 6 across pages. Where the cross-page review proposes moving something to a different stage or renaming a place, the map keeps today's home and the proposal is under [Open questions for Connor](#open-questions-for-connor) at the end.
 
+## While team features are off (D-619)
+
+The workspace switch `team_features` is off. This map and the charters still describe the full app; while the switch is off, read them with these changes (`src/lib/shell/team-features.ts`):
+
+- **Hidden pages.** Decision, Go/no-go summary, Buyer Q&A, Expert questions, Final QA, Debrief and Insights. Each one opens Draft › Document instead (Insights opens Today). A hidden page owns nothing while it is hidden, so no other page links to it or counts toward it.
+- **Bid steps kept.** Plan & assign and the Submit Checklist still open, because they hold steps of a bid (D-545). Where they sit on the stage bar is D-636.
+- **The stage bar** shows Triage, Draft and Submit (#1319). A stage left with no shown view goes.
+
 ## Facts and acts that appear everywhere
 
 | Fact or act | Owner | Everywhere else |

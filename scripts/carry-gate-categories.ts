@@ -14,14 +14,12 @@
  */
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import fs from "node:fs";
-import path from "node:path";
-import { backupNow, backupOn } from "@/lib/backup/backup";
 import type { Db } from "@/lib/domain/db";
 import { ROOT_ON_LIVE_DB, rootOnLiveDb } from "@/lib/domain/db";
 import * as schema from "@/lib/domain/schema";
 import { applyCategoryCarry, planCategoryCarry } from "@/lib/extract/category-carry";
 import { label } from "@/lib/rfp/labels";
+import { backedUpLines, backUpBeforeWriting, SafetyCopyRefused } from "@/lib/backup/safety-copy";
 
 function flag(name: string): string | null {
   const i = process.argv.indexOf(`--${name}`);
@@ -54,25 +52,12 @@ async function main() {
   }
   if (!apply) return console.log(`\nRun again with --apply to change ${n(plan.length, "row")}. It backs up first.`);
 
-  const copy = path.join(path.dirname(path.resolve(file)), "backups", `before-d578-categories-${new Date().toISOString().replace(/[:.]/g, "-")}.sqlite`);
-  fs.mkdirSync(path.dirname(copy), { recursive: true });
-  const size = fs.statSync(path.resolve(file)).size;
-  const disk = fs.statfsSync(path.dirname(copy));
-  if (disk.bavail * disk.bsize < size * 2) {
-    console.error("The volume has too little room for a safe copy of the database. Nothing was written.");
+  try {
+    for (const line of backedUpLines(await backUpBeforeWriting(sqlite, db, file, "d578-categories", actor))) console.log(line);
+  } catch (error) {
+    console.error(error instanceof SafetyCopyRefused ? error.message : String(error));
     process.exit(1);
   }
-  await sqlite.backup(copy);
-  console.log(`\nCopied the database to ${copy}.`);
-  if (backupOn()) {
-    try {
-      const b = await backupNow(db, actor);
-      console.log(`Bucket backup taken: ${b.key}.`);
-    } catch (error) {
-      console.error(`The bucket backup failed, so nothing was written: ${error instanceof Error ? error.message : String(error)}`);
-      process.exit(1);
-    }
-  } else console.log("Backups do not run on this copy; the copy above is the backup.");
   const { written, skipped } = applyCategoryCarry(db, plan, actor);
   console.log(`Done: ${n(written, "row")} changed${skipped ? `, ${skipped} skipped because they changed since the count` : ""}. ${planCategoryCarry(db).length} left.`);
 }

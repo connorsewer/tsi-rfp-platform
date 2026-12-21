@@ -1,0 +1,83 @@
+{
+ "key": "107149cc649d2aa861da357ccb919434",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_26ab6320936a4af095f04a2da40afe91",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_26ab6320936a4af095f04a2da40afe91",
+   "delta": "{\"words\":\"assign saved library cleanup list to another person Joanna\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_26ab6320936a4af095f04a2da40afe91"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_26ab6320936a4af095f04a2da40afe91",
+   "toolName": "app_help",
+   "input": "{\"words\":\"assign saved library cleanup list to another person Joanna\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_07524196cee0a78d006b255fa0e00887d1b61ef51c3bb508f2"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16356,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 16353
+    },
+    "outputTokens": {
+     "total": 26,
+     "text": 26,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16356,
+     "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 16353,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 16353,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 26,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16382
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07524196cee0a78d006b255fa0775887d1945cbe2adf2d4235",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

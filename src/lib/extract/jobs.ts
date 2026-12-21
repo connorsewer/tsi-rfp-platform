@@ -7,19 +7,20 @@ import { track } from "@/lib/chain/queue";
 /**
  * The `jobs` row is the only record of a long run. A run dies with the server
  * process (restart, laptop sleep) and nothing closes its row, so a `running`
- * row older than this reads as failed everywhere the code asks.
+ * row older than this reads as failed everywhere the code asks. The queue sweeps it at the same age, so a
+ * run reads as over exactly when its hold on an RFP's rows ends (D-604).
  */
-const JOB_STALE_MS = 15 * 60_000;
+export const STALE_MS = 5 * 60_000;
 
 export type JobRow = typeof jobs.$inferSelect;
 
-const STALE_MESSAGE = "Stopped without finishing. Nothing reported back for 15 minutes, so the server probably restarted. Run it again.";
+const STALE_MESSAGE = "Stopped without finishing. Nothing reported back for 5 minutes, so the server probably restarted. Run it again.";
 
 export function withExpiry(job: JobRow | undefined, now = Date.now()): JobRow | undefined {
   if (!job || (job.status !== "running" && job.status !== "queued")) return job;
   // The worker running a job vouches for it every few seconds (src/lib/chain/queue.ts).
   const beat = job.heartbeat_at ?? job.started_at ?? job.created_at;
-  if (now - Date.parse(beat) < JOB_STALE_MS) return job;
+  if (now - Date.parse(beat) < STALE_MS) return job;
   return { ...job, status: "failed", error: job.error ?? STALE_MESSAGE, progress_message: job.progress_message ?? STALE_MESSAGE };
 }
 

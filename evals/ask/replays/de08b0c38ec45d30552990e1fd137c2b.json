@@ -1,0 +1,77 @@
+{
+ "key": "de08b0c38ec45d30552990e1fd137c2b",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0df7d86a789f8a37006b2436991c5c87d18a44d458d578cdad",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0df7d86a789f8a37006b2436991c5c87d18a44d458d578cdad",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0df7d86a789f8a37006b2436991c5c87d18a44d458d578cdad",
+   "delta": "Closed the Cedar Plains Health System RFP as withdrawn. Undo this turn will reopen it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0df7d86a789f8a37006b2436991c5c87d18a44d458d578cdad",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0df7d86a789f8a37006b2436991c5c87d18a44d458d578cdad",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10739,
+     "noCache": 3,
+     "cacheRead": 10512,
+     "cacheWrite": 224
+    },
+    "outputTokens": {
+     "total": 22,
+     "text": 22,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10739,
+     "input_tokens_details": {
+      "cache_write_tokens": 224,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 224
+      },
+      "cached_tokens": 10512
+     },
+     "output_tokens": 22,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10761
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0df7d86a789f8a37006b243698475487d188145da356c334a6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
