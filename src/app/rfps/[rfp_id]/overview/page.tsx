@@ -16,6 +16,7 @@ import { labelInSentence } from "@/lib/rfp/state-words";
 import { myRfpActs, myViewer } from "@/lib/shell/me";
 import { isMyMove } from "@/lib/today/acts";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Overview · Signet" };
@@ -107,7 +108,7 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
       </div>
       <div className="@container flex min-w-0 flex-col gap-card-gap">
         <div {...settle(i++)}>
-          <Properties record={onRecord(frame, ov.decidedAt)} brief={ov.brief} name={ov.name} analysis={ov.analysis} suggested={suggested || null} gatesTile={ov.measures.some((m) => m.key === "gates")} spend={ov.spend} rfpId={rfp_id} />
+          <Properties record={onRecord(frame, ov.decidedAt, teamFeaturesOn())} brief={ov.brief} name={ov.name} analysis={ov.analysis} suggested={suggested || null} gatesTile={ov.measures.some((m) => m.key === "gates")} spend={ov.spend} rfpId={rfp_id} />
         </div>
         <RecentActivity done={ov.done} rfpId={rfp_id} />
       </div>

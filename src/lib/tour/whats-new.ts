@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
   { date: "2026-12-21", place: "RFPs", text: "After Add files, Undo sits beside Done until you press Done. It takes the files you just added off the RFP, with the questions that came only from them. A question someone worked on stays. To put it all back, press Undo in the message that follows.", href: "/rfps", ...writers },
+  { date: "2026-12-21", place: "RFPs", text: "Plan, Answers and Help no longer ask you to name a deal owner, a lead or an expert. Writers stay: Assign questions gives questions to a writer, and each answer still has its Writer line.", topic: "question-owners", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "When you press Accept or Reject on two changes quickly, Signet now takes both.", href: "/rfps", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "A long Requirements list opens fast now. Signet draws only the rows on your screen and draws more as you scroll, so a list of thousands of rows no longer stops the page.", href: "/rfps", ...writers },
   { date: "2026-12-18", place: "Library", text: "Filter › Added from bid lists the entries that came into the Library from one bid. Select them all and use Record trust decision. More than 100 at once now approves the first 100 and says how many are left.", href: "/content", ...writers },
