@@ -14,7 +14,7 @@ import { STATUS_WORDS } from "@/lib/governance/standards";
 import type { FactUse, ProofKind } from "@/lib/governance/registry";
 import { cycleOptions, FACT_SORT_LABELS, FACT_SORTS, filterFacts, isFactSort, NO_OWNER, ownerOptions, sortFacts, type FactSort, type RegistryRow } from "@/lib/facts/registry-list";
 import { cycleLabel, everyWords } from "@/lib/facts/terms";
-import { nextCheckWords } from "@/lib/facts/next-check";
+import { nextCheckWords, noNextCheck, VALID_THROUGH } from "@/lib/facts/next-check";
 import { NEEDS_SOURCE, NO_SOURCE } from "@/lib/facts/source";
 import { SortMenu } from "@/components/tsi/sort-menu";
 import type { KeepingPickers } from "./fact-keeping";
@@ -32,6 +32,8 @@ import { cn } from "@/lib/utils";
 import { actorName } from "@/lib/shell/people";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
+import { factGroups } from "@/lib/facts/fact-groups";
+import { FactSectionHeading } from "./fact-section-tools";
 
 
 export type { RegistryRow };
@@ -111,6 +113,7 @@ export function FactsRegistryView({
   summary = "line",
   mine = [],
   certifications,
+  sections = [],
 }: {
   rfpId: string | null;
   rows: RegistryRow[];
@@ -138,6 +141,8 @@ export function FactsRegistryView({
    * TSI U.S.'s rows are this table's rows; another set brings its own.
    */
   certifications?: { foot?: React.ReactNode; sets: CertificationSetView[] };
+  /** D-637: Library › Facts's sections, in order, each drawn as a heading with its facts, between Certifications and Other facts. */
+  sections?: ReadonlyArray<{ section_id: string; name: string; fact_ids: readonly string[] }>;
 }) {
   const [p, setP] = useQueryStates({ proof: parseAsString, check: parseAsString, owner: parseAsString, cycle: parseAsString, sort: parseAsString, q: parseAsString, used: parseAsString, view: parseAsString, ev: parseAsString }, { history: "replace" });
   const proposed = p.view === "proposed";
@@ -161,9 +166,14 @@ export function FactsRegistryView({
     sort,
   );
   // D-553: on Library › Facts the certification facts lead, one set after another (D-602), in the sort asked for.
-  const sets = (certifications?.sets ?? []).map((s) => ({ ...s, rows: s.key === US_SET ? sorted.filter((r) => r.certification) : sortFacts(filterFacts(s.rows, list), sort) }));
-  const others = certifications ? sorted.filter((r) => !r.certification && !r.certification_elsewhere) : sorted;
-  const shown = [...sets.flatMap((s) => s.rows), ...others];
+  // D-637: then each section the team made, then the rest under Other facts.
+  const groups = certifications ? factGroups(sorted, sections) : null;
+  const sets = (certifications?.sets ?? []).map((s) => ({ ...s, rows: s.key === US_SET ? groups!.certifications : sortFacts(filterFacts(s.rows, list), sort) }));
+  // A filter or a find hides a section with no fact it leaves; with none on, an empty section shows, so a person can fill it.
+  const narrowed = !!(p.proof || p.check || p.owner || p.cycle || q);
+  const shownSections = (groups?.sections ?? []).filter((s) => s.rows.length > 0 || !narrowed);
+  const others = groups ? groups.others : sorted;
+  const shown = [...sets.flatMap((s) => s.rows), ...shownSections.flatMap((s) => s.rows), ...others];
   const grouped = !!certifications;
   const owners = keeping ? ownerOptions(rows) : [];
   const cycles = keeping ? cycleOptions(rows) : [];
@@ -349,12 +359,18 @@ export function FactsRegistryView({
                 <TableGroupRow colSpan={cols}>Certifications</TableGroupRow>
                 {sets.map((s) => (
                   <Fragment key={s.key}>
-                    <CertificationSetHeading cols={cols} name={s.name} add={s.add} />
+                    <CertificationSetHeading cols={cols} name={s.name} add={s.add} empty={!s.rows.length} />
                     {s.rows.map((r) => row(r, `${s.key}:${r.fact_id}`))}
                     {s.missing && <TableFullRow colSpan={cols}><span className="block text-meta text-pretty text-muted-foreground">{s.missing}</span></TableFullRow>}
                   </Fragment>
                 ))}
                 {certifications?.foot && <TableFullRow colSpan={cols}>{certifications.foot}</TableFullRow>}
+                {shownSections.map((s) => (
+                  <Fragment key={s.section_id}>
+                    <FactSectionHeading cols={cols} section={s} sections={sections} facts={rows} canEdit={!!keeping?.canEdit} />
+                    {s.rows.map((r) => row(r, `section:${r.fact_id}`))}
+                  </Fragment>
+                ))}
                 {others.length > 0 && <TableGroupRow colSpan={cols}>Other facts</TableGroupRow>}
               </>
             )}
@@ -480,9 +496,10 @@ export function FactsRegistryView({
                       {nextColumn && (
                         <TableCell top hide="2xl" className="max-w-0">
                           {/* D-576: on Never the cycle picker alone says it, so "Never" is not said twice. */}
-                          {!(r.steward.review_every_days === null && r.steward.checked_at) && <NextCheck steward={r.steward} />}
+                          {!noNextCheck(r.steward) && <NextCheck steward={r.steward} />}
+                          {/* D-640: a valid-through day is the next check, so no cycle is offered under it; the fact's panel changes the day. */}
                           <span className="block min-w-0 text-meta text-muted-foreground">
-                            <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} />
+                            {r.steward.valid_through ? VALID_THROUGH : <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} />}
                           </span>
                         </TableCell>
                       )}
@@ -530,7 +547,7 @@ export function keepingNorms(rows: RegistryRow[]) {
   return {
     owner: drop(rows.map((r) => r.steward.owner?.person_id ?? null)),
     checked: drop(rows.map((r) => r.steward.checked_at ?? null)),
-    next: drop(rows.map((r) => `${r.steward.due_at ?? ""}|${r.steward.state === "due"}|${r.steward.review_every_days}`)),
+    next: drop(rows.map((r) => `${r.steward.due_at ?? ""}|${r.steward.state === "due"}|${r.steward.review_every_days}|${r.steward.valid_through ?? ""}`)),
   };
 }
 
@@ -549,7 +566,15 @@ export function keepingLine(rows: RegistryRow[], same: ReturnType<typeof keeping
   if (same.next) {
     const every = everyWords(first.review_every_days).toLowerCase();
     // D-576: Never reads as its own sentence, not "checked never".
-    parts.push(first.review_every_days === null && first.checked_at ? "No fact is checked again by date." : first.due_at ? `Each fact is checked ${every}, next on ${monthDayYear(first.due_at, zone)}.` : `Each fact is checked ${every}.`);
+    parts.push(
+      noNextCheck(first)
+        ? "No fact is checked again by date."
+        : first.valid_through && first.due_at
+          ? `Every fact is valid through ${monthDayYear(first.due_at, zone)}, and is checked then.`
+          : first.due_at
+            ? `Each fact is checked ${every}, next on ${monthDayYear(first.due_at, zone)}.`
+            : `Each fact is checked ${every}.`,
+    );
   }
   return parts.length ? parts.join(" ") : null;
 }
@@ -645,13 +670,16 @@ export interface CertificationSetView {
   missing: string | null;
 }
 
-/** D-553, D-602: a set's heading under Certifications, with its "Add a certification" at its end. */
-function CertificationSetHeading({ cols, name, add }: { cols: number; name: string; add?: React.ReactNode }) {
+/** D-553, D-602, D-618: a set's heading, "No certifications yet" while empty, and its "Add a certification" under the name. */
+function CertificationSetHeading({ cols, name, add, empty }: { cols: number; name: string; add?: React.ReactNode; empty: boolean }) {
   return (
     <TableFullRow colSpan={cols}>
-      <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-table">
-        {/* Design SHOULD 2: the set reads as a heading, as "Certifications" does, not as a fact. */}
-        <span className="font-semibold text-foreground">{name}</span>
+      <span className="flex flex-col items-start gap-1 text-table">
+        <span className="flex flex-wrap items-baseline gap-x-3">
+          {/* Design SHOULD 2: the set reads as a heading, as "Certifications" does, not as a fact. */}
+          <span className="font-semibold text-foreground">{name}</span>
+          {empty && <span className="text-muted-foreground">No certifications yet</span>}
+        </span>
         {add && <span className="font-normal">{add}</span>}
       </span>
     </TableFullRow>

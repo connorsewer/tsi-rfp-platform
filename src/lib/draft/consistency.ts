@@ -1,3 +1,4 @@
+import { jobActor } from "@/lib/actions/principal";
 import { withoutFigures } from "@/lib/exhibits/figures";
 import { and, asc, desc, eq } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -129,7 +130,7 @@ export function startConsistency(db: Db, gateway: AiGateway, input: { rfp_id: st
 
 defineJobKind(CONSISTENCY_KIND, {
   run: async ({ db, gateway, job }) => {
-    const n = await proposeConsistency(db, gateway, { rfp_id: job.rfp_id!, actor_id: String((job.payload as { actor_id?: string }).actor_id ?? "system"), batch_id: job.correlation_id });
+    const n = await proposeConsistency(db, gateway, { rfp_id: job.rfp_id!, actor_id: jobActor(job) ?? "system", batch_id: job.correlation_id });
     db.update(jobs)
       .set({ status: "succeeded", progress: 1, progress_message: n ? `${count(n, "change")} to review` : "The answers already agree", finished_at: new Date().toISOString() })
       .where(eq(jobs.job_id, job.job_id))

@@ -1,0 +1,77 @@
+{
+ "key": "2eb572d66c47ac835fc3824dcc2e6c39",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_097dcab07c449532006b24348008a087d1b018b1e9238aa3e1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_097dcab07c449532006b24348008a087d1b018b1e9238aa3e1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_097dcab07c449532006b24348008a087d1b018b1e9238aa3e1",
+   "delta": "Xena has no active expert link and nothing waiting for her, so there is no link to replace. [[/people]][[/people/⟨id:13⟩/expert-page]] You can check her status on **People**, under **Expert links**. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_097dcab07c449532006b24348008a087d1b018b1e9238aa3e1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_097dcab07c449532006b24348008a087d1b018b1e9238aa3e1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19253,
+     "noCache": 3,
+     "cacheRead": 19157,
+     "cacheWrite": 93
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19253,
+     "input_tokens_details": {
+      "cache_write_tokens": 93,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 93
+      },
+      "cached_tokens": 19157
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19332
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_097dcab07c449532006b24347ef1dc87d1bd4422cdbb33f1a8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

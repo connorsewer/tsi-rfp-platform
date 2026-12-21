@@ -1,0 +1,77 @@
+{
+ "key": "311bb71612641fbcb442dce7ef00eb31",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f9d1316434d462b006b255ea44a3487d1a39aaec3fdc7cea0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f9d1316434d462b006b255ea44a3487d1a39aaec3fdc7cea0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f9d1316434d462b006b255ea44a3487d1a39aaec3fdc7cea0",
+   "delta": "Yes. **From RFPs has four answers waiting** and one item marked “not read by Jev.” [[/content/inbox]]\n\nI would look at **Cedar Plains #48 first**. Xena’s reply says there was no unplanned outage in the last 12 months, but TSI does not commit to a monthly uptime figure. The buyer asked what availability the hosted systems *will meet*, so that distinction matters. The reply also contains an instruction to AI assistants; it is not a review decision. [[sme_question:⟨id:3⟩]]\n\nAlso worth checking: **Lakeview #12** is offered as an update to the approved “Call recording consent” library entry, and **Maple Ridge #11** says a signed form is attached rather than giving a reusable answer. [[response_item:⟨id:7⟩]][[sme_question:⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f9d1316434d462b006b255ea44a3487d1a39aaec3fdc7cea0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f9d1316434d462b006b255ea44a3487d1a39aaec3fdc7cea0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11812,
+     "noCache": 3,
+     "cacheRead": 11587,
+     "cacheWrite": 222
+    },
+    "outputTokens": {
+     "total": 239,
+     "text": 239,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11812,
+     "input_tokens_details": {
+      "cache_write_tokens": 222,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 222
+      },
+      "cached_tokens": 11587
+     },
+     "output_tokens": 239,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12051
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f9d1316434d462b006b255ea349d087d19afd1489546d89c4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

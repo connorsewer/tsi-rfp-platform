@@ -8,7 +8,8 @@ import { saveMyRfpViewAction } from "@/app/settings/rfp-view-actions";
 import { Check, ChevronDown } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { LITE_TABS, liteMoreViews, locateLiteTab } from "./stages";
+import { liteMoreViews, locateLiteTab, shownLiteTabs } from "./stages";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { fadeMask, useTabStrip } from "./use-tab-strip";
 
 const TAB =
@@ -31,10 +32,12 @@ export function LiteBar({ rfpId, status, has = {}, startCount = 0 }: { rfpId: st
   const rest = pathname.split("/").slice(3).filter(Boolean);
   const { tab: active, sub: activeSub } = locateLiteTab(rest, search);
   const { navRef, line, fade } = useTabStrip(pathname, `${pathname}?${search}`);
-  const more = liteMoreViews(has, active?.key);
-  const path = LITE_TABS.filter((t) => !t.apart);
-  const apart = LITE_TABS.filter((t) => t.apart);
-  const tab = (t: (typeof LITE_TABS)[number]) => {
+  const team = useTeamFeatures();
+  const more = liteMoreViews(has, active?.key, team);
+  const tabs = shownLiteTabs(team);
+  const path = tabs.filter((t) => !t.apart);
+  const apart = tabs.filter((t) => t.apart);
+  const tab = (t: (typeof tabs)[number]) => {
     const on = t.key === active?.key;
     return (
       <Link
@@ -63,7 +66,7 @@ export function LiteBar({ rfpId, status, has = {}, startCount = 0 }: { rfpId: st
         <div className="flex min-w-0 flex-auto items-end">
           <nav ref={navRef} aria-label="RFP" className={cn("relative -mb-px flex min-w-0 snap-x items-center gap-1 overflow-x-auto [scrollbar-width:none] @max-xl:-ml-4 @max-xl:scroll-pl-4 @max-xl:pl-4", fadeMask(fade))}>
             {path.map(tab)}
-            <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 bg-border" />
+            {apart.length > 0 && <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 bg-border" />}
             {apart.map(tab)}
             {line && (
               <span

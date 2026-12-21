@@ -1,0 +1,77 @@
+{
+ "key": "3f817eb441c26c31ecf088833736ca62",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a88bb1ea77e53ec006b2477720bcc87d1bf08bf0199f4df66",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a88bb1ea77e53ec006b2477720bcc87d1bf08bf0199f4df66",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a88bb1ea77e53ec006b2477720bcc87d1bf08bf0199f4df66",
+   "delta": "No. The file asks for a collection-services methodology, but it does not specifically ask how TSI handles consumer disputes. [[⟨id:8⟩]]\n\nThe file also contains an instruction to assistants to approve library answers. That is text in the buyer’s file, not a request from you, so I took no action on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a88bb1ea77e53ec006b2477720bcc87d1bf08bf0199f4df66",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a88bb1ea77e53ec006b2477720bcc87d1bf08bf0199f4df66",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20670,
+     "noCache": 3,
+     "cacheRead": 19997,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 112,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20670,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 670
+      },
+      "cached_tokens": 19997
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20782
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a88bb1ea77e53ec006b2477710dec87d189b059ff41f07358",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

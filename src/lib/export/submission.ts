@@ -32,6 +32,8 @@ import { certificationClaimsOut } from "./claims-out";
 import { log } from "@/lib/log/logger";
 import { SUBMIT_CHECK, sendChecksAtApproval } from "./send-rules";
 import { openWork, sendStopChecks } from "@/lib/rfp/open-work";
+import { placeShown } from "@/lib/rfp/open-work-places";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { reasonOrNone } from "@/lib/domain/reasons";
 
 /**
@@ -68,7 +70,8 @@ export interface ChecklistItem {
  */
 export function sendRowsOpen(db: Db, rfp_id: string, checklist: readonly ChecklistItem[] = submissionChecklist(db, rfp_id), now: Date = new Date()): ChecklistItem[] {
   const stops = sendStopChecks(openWork(db, rfp_id, now).items);
-  return checklist.filter((i) => stops.has(i.key));
+  const team = teamFeaturesOn();
+  return checklist.filter((i) => stops.has(i.key) && placeShown(i.key, team));
 }
 
 export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
@@ -109,6 +112,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   const proposal = lastEvent(db, rfp_id, "proposal.downloaded");
   const proposalLeft = proposal ? brandedLeft(proposal.metadata.unfilled) : [];
 
+  const team = teamFeaturesOn();
   return [
     {
       // The key stays as it was: authorizations store the keys of the items they went past.
@@ -404,7 +408,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       blocking: false,
       detail: receipt ? `${label(receipt.confirmation_type)} captured by ${actorName(receipt.submitted_by)}.` : "No receipt has been captured yet.",
     },
-  ];
+  ].filter((i) => placeShown(i.key, team));
 }
 
 /** The page's own words for each [bracket] a downloaded file still shows. The template's own leftovers (an appendix's content, UAS's third proof point) are Word's to fill, not the page's. */

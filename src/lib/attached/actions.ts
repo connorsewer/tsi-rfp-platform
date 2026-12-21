@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { defineAction, type ActionPreview } from "@/lib/actions/define";
@@ -10,13 +11,14 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, domain_owners, package_items, people, rfp_opportunities } from "@/lib/domain/schema";
 import { importEditedDocument, NO_MARKERS, readTaggedDocx } from "@/lib/export/upload";
 import { excelCopyOutcome, libraryCopyOutcome, rfpCopyOutcome } from "@/lib/export/upload-lines";
-import { importExcelCopy, readExcelCopy } from "@/lib/export/excel-back";
+import { importExcelCopy, readExcelCopy, TOO_DIFFERENT } from "@/lib/export/excel-back";
 import { count } from "@/lib/format/count";
 import { AddFilesError, addedLine, addFilesToRfp } from "@/lib/ingest/add-files";
 import { ADD_FILES_NOTE_MAX, formatBytes, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "@/lib/ingest/upload-limits";
 import { addLibraryDocument, libraryFileProblem, sameFile, uploadFacts } from "@/lib/library/document-upload";
-import { asSentCondition, sentLabel } from "@/lib/library/approved-sent";
-import { addSubmittedProposal, BUYER_MAX, foundLine, proposalFacts, proposalFileProblem, readsWithAi, readSubmittedProposal, savedOnOf } from "@/lib/library/proposal-upload";
+import { asSentCondition, sentLabel } from "@/lib/library/add-trust";
+import { addProposalFile, bidLabel } from "@/lib/library/proposal-read-again";
+import { addedFile, addSubmittedProposal, BUYER_MAX, foundLine, proposalFacts, proposalFileProblem, readsWithAi, readSubmittedProposal, savedOnOf } from "@/lib/library/proposal-upload";
 import { DOC_TYPE_LABELS, DOC_TYPES } from "@/lib/retrieve/import/document-classify";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
 import { classifyInBackground } from "@/lib/intake/auto-classify";
@@ -86,6 +88,15 @@ async function proposalPreview(db: Db, actor_id: string, i: ProposalInput): Prom
   if (problem) return nope(problem);
   const bytes = fileBytes(file);
   if (!bytes) return refusal("ask_file_missing");
+  const added = addedFile(db, createHash("sha256").update(bytes).digest("hex"));
+  if (added) {
+    return {
+      says: `Read ${named(file)} again: it was added as the proposal to ${bidLabel(added)}. New and changed answers wait in From RFPs; earlier answers it no longer has leave From RFPs, and Undo puts them back`,
+      shows: { file: viewOf(file), buyer: added.buyer, sent_on: added.sent_on, read_again: true },
+      versions: { [`ask_files:${file.file_id}`]: file.sha256.slice(0, 16) },
+      from: "ask_file",
+    };
+  }
   // D-552: the AI reader reads it in the background after the press, so the preview reads nothing and calls no model.
   if (readsWithAi(db, actor_id, file.name)) {
     const facts = proposalFacts(db, i, { saved_on: i.sent_on?.trim() ? null : savedOnOf(bytes, file.name) });
@@ -190,7 +201,7 @@ async function excelCopyPreview(db: Db, file: AskFileRow, rfp_id: string, rfp: s
   // An edit an earlier bring-back already proposed is said, never folded into "unchanged".
   const before = r.read.excel.brought_before ?? 0;
   return {
-    says: `Bring back ${named(file)} as the Excel working copy of ${rfp}: ${count(r.read.found, "answer")} found, ${changed} changed${before ? `, ${before} brought back before and waiting where they were first brought back` : ""}, and each change waits for a person to accept it`,
+    says: `Bring back ${named(file)} as the Excel working copy of ${rfp}: ${count(r.read.found, "answer")} found, ${changed} changed${before ? `, ${before} brought back before and waiting where they were first brought back` : ""}, and each change waits for a person to accept it${r.read.excel.too_different ? `. ${TOO_DIFFERENT.replace(/\.$/, "")}` : ""}`,
     shows: { file: viewOf(file), answers: r.read.found, changed },
     versions: { [`ask_files:${file.file_id}`]: file.sha256.slice(0, 16) },
     from: "ask_file",
@@ -325,8 +336,8 @@ export const ASK_FILE_ACTIONS = {
       const file = ownFile(db, principal.actor_id, i.file_id)!;
       const buffer = fileBytes(file);
       if (!buffer) return refusal("ask_file_missing");
-      const r = await addSubmittedProposal(db, { file_name: file.name, buffer, buyer: i.buyer, sent_on: i.sent_on, actor_id: principal.actor_id, via: "ask" });
-      return r.ok ? { ok: true as const, message: r.message } : nope(r.message);
+      const r = await addProposalFile(db, { file_name: file.name, buffer, buyer: i.buyer, sent_on: i.sent_on, actor_id: principal.actor_id, via: "ask" });
+      return r.ok ? { ok: true as const, message: r.message, ...("read_again" in r && r.batch_id ? { id: r.batch_id } : {}) } : nope(r.message);
     },
   }),
 

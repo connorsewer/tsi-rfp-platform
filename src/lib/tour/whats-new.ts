@@ -6,9 +6,9 @@ import { atLeast } from "./how";
  * when the team began using Signet (Connor, 30 Oct). The Help page shows it, and Ask reads it through
  * `app_help`, so both say the same thing.
  *
- * Every PR that changes what a person sees adds one line here (AGENTS.md). One line is one change a person
- * can see, not a PR title. `whats-new.test.ts` holds the words to the plain-words rules and each link to a
- * real help topic or page.
+ * Every PR that changes what a person sees adds one line at the top of `LINES` (AGENTS.md): one change a person
+ * can see, not a PR title. `WHATS_NEW` sorts by date, and `.gitattributes` merges this file as a union, so two PRs
+ * that each add a line never conflict; a PR rewords only its own line, since a union keeps both rewordings of one.
  */
 export interface WhatsNewLine {
   /** The day it went live, as YYYY-MM-DD (Eastern). */
@@ -29,7 +29,35 @@ const anyone = { who: "viewer" } as const;
 const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
-export const WHATS_NEW: WhatsNewLine[] = [
+const LINES: WhatsNewLine[] = [
+  { date: "2026-12-21", place: "RFPs", text: "A long Requirements list opens fast now. Signet draws only the rows on your screen and draws more as you scroll, so a list of thousands of rows no longer stops the page.", href: "/rfps", ...writers },
+  { date: "2026-12-18", place: "Library", text: "Filter › Added from bid lists the entries that came into the Library from one bid. Select them all and use Record trust decision. More than 100 at once now approves the first 100 and says how many are left.", href: "/content", ...writers },
+  { date: "2026-12-18", place: "Library", text: "In Table view the box that selects every entry shown now always sits at the left of the header row. Select them, then use Record trust decision to approve many at once.", href: "/content", ...writers },
+  { date: "2026-12-18", place: "RFPs", text: "The first tab under Submit has one dark button now: your next step. It is the Word download until you have the file, then Authorize, then It went out.", href: "/rfps", ...writers },
+  { date: "2026-12-18", place: "Library › From RFPs", text: "Add now approves the words you sent, under your name, while Approve as sent is checked at the top of the bid. Uncheck it to add them unreviewed.", href: "/content/inbox", ...writers },
+  { date: "2026-12-17", place: "RFPs", text: "Open work has one count now: the header, the step numbers, the Checklist and the Overview all give the same number. Start says how many questions are not drafted yet.", href: "/rfps", ...writers },
+  { date: "2026-12-17", place: "Library › Facts", text: "You can make your own sections on Facts, such as Headcount or DebtNext, and move facts into them. Use More › New section…, then Move facts here in the section's menu. Each step has Undo.", topic: "fact-sections", ...writers },
+  { date: "2026-12-17", place: "Library", text: "Add documents now takes up to 20 files at once. Each file gets its own row, filled from its name, so Resume - BPO - Jane Doe names Jane Doe. One Undo takes back the whole press.", href: "/content", ...writers },
+  { date: "2026-12-17", place: "Library › Facts", text: "A fact can now have a Valid through day, such as the day a license ends. Set it in the fact's panel, and its next check is that day.", topic: "fact-valid-through", ...writers },
+  { date: "2026-12-17", place: "Library › From RFPs", text: "Each sent bid now says the day to add it by, a week after it was sent, and shows Late after that day. The bid to add soonest is first. On Today, Add the final you submitted is due on the same day.", topic: "library-from-rfps", ...writers },
+  { date: "2026-12-17", place: "RFPs", text: "Plan and the Checklist each sit under one step now: Plan under Draft, the Checklist under Submit. Start opens with your next step.", href: "/rfps", ...writers },
+  { date: "2026-12-17", place: "RFPs", text: "Expert work and the other hidden team pages are gone from every page and from Help: no links, columns or reminders point to them.", href: "/rfps", ...writers },
+  { date: "2026-12-17", place: "Library", text: "A Word file you add with Add a document now keeps its tables as Word shows them. Every row stays, and each bullet in a table cell has a line of its own.", ...writers },
+  { date: "2026-12-16", place: "Today", text: "When you choose an agent's request in ⌘K, it now opens on Today, with its button. Press the button there to do what the agent asks.", ...writers },
+  { date: "2026-12-15", place: "Submit", text: "After you record the receipt, Signet asks for the final you submitted. Add the file that went out, and the answers you changed in Word wait in From RFPs. Skip it if it does not belong in the Library.", topic: "library-from-rfps", ...writers },
+  { date: "2026-12-14", place: "RFPs", text: "The RFP bar now has three steps: Triage, Draft and Submit. To approve is under Draft, and in Lite the Send tab is now called Submit.", ...anyone },
+  { date: "2026-12-14", place: "Requirements", text: "You can now attach a Library file that has expired or has a newer version. Signet says so when you attach it, and the row stays flagged until you attach the current file.", topic: "requirements", ...writers },
+  { date: "2026-12-14", place: "Library › From RFPs", text: "Choose a proposal you added before in Add a submitted proposal, and Signet reads it again. New answers wait in From RFPs, and answers it no longer has leave. Answers someone decided stay.", topic: "library-from-rfps", ...writers },
+  { date: "2026-12-14", place: "RFPs", text: "The RFP bar is shorter. Go or no-go, Plan and assign, Buyer Q&A, expert questions, Final QA, Debrief and Insights are hidden. Nothing is deleted, and an administrator can switch them back on.", ...anyone },
+  { date: "2026-12-14", place: "Library", text: "Add a submitted proposal now reads a numbered item followed by \"TSI Response\" as its own question, and a heading before the next question no longer ends the answer above it.", topic: "library-add-proposal", ...writers },
+  { date: "2026-12-14", place: "Library › From RFPs", text: "From RFPs now lists the bids with answers to decide, one line each with its count. Choose a bid to see only its answers. Add a submitted proposal is at the top of the page, for any proposal TSI sent.", topic: "library-from-rfps", ...writers },
+  { date: "2026-12-14", place: "Library › From RFPs", text: "An answer with a claim to check now shows Add to library, not Edit to add. Check the claim first and change it with Edit if it is not true. Signet records who added it.", topic: "library-from-rfps", ...writers },
+  { date: "2026-12-14", place: "Requirements", text: "Each gate now fits on one line. A department Signet suggests shows its name with the dashed suggested tag, and the line over the list says once that gates are open and not sent.", topic: "gates", ...writers },
+  { date: "2026-12-14", place: "Library › Facts", text: "Certifications now show in one place, under TSI U.S. and TSI Canada. A set with none says No certifications yet.", topic: "facts", ...anyone },
+  { date: "2026-12-14", place: "Overview", text: "Overview now leads with the same next step as the blue chip on the RFP's other pages.", href: "/rfps", ...anyone },
+  { date: "2026-12-14", place: "Send › Work in Excel", text: "An Excel copy whose answers mostly differ from the copy Signet made now comes back anyway, with a warning to check it is the right file. Each change still waits for you to accept it.", topic: "excel-changes", ...writers },
+  { date: "2026-12-14", place: "Draft › Answers", text: "You can now approve an answer, or accept a change, that makes a claim our checks blocked. Signet asks you to check it first and records that you did. A Library entry also no longer needs a note to be approved.", topic: "approve", ...writers },
+  { date: "2026-12-14", place: "Library › From RFPs", text: "A sent final that changes a number in an entry, such as seven years where the entry says three, is now offered as an update of that entry. The card also shows the day the final was sent, not the day before.", topic: "library-from-rfps", ...writers },
   { date: "2026-12-14", place: "RFPs", text: "When two people on People have the same name, the CRM import no longer guesses which one it means. It leaves the field empty for you to choose, unless only one of them can sign in.", topic: "crm", ...anyone },
   { date: "2026-12-13", place: "Plan & assign", text: "The writer of an RFP is now always someone on the writing team. Ask and the details form say so when you choose someone who does not write in Signet.", topic: "assign", ...writers },
   { date: "2026-12-13", place: "Expert questions", text: "A question is no longer passed to someone who is away or whose sign-in is turned off. Signet says why, so you can choose someone else.", topic: "expert-questions", ...writers },
@@ -298,6 +326,10 @@ export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-10-19", place: "Settings", text: "A change in Settings that reaches everyone shows a review step first.", topic: "settings", ...admins },
 ];
 
+export const byNewest = (lines: readonly WhatsNewLine[]) => [...lines].sort((a, b) => b.date.localeCompare(a.date));
+
+export const WHATS_NEW: readonly WhatsNewLine[] = byNewest(LINES);
+
 /** The lines this role sees, newest first. */
 export const whatsNewFor = (role: Role, lines: readonly WhatsNewLine[] = WHATS_NEW) => lines.filter((l) => atLeast(role, l.who));
 
@@ -305,4 +337,4 @@ export const whatsNewFor = (role: Role, lines: readonly WhatsNewLine[] = WHATS_N
 export const whatsNewHref = (l: WhatsNewLine) => (l.topic ? `/help#${l.topic}` : (l.href ?? null));
 
 /** The newest day in the list, for the dot on Help. */
-export const LATEST_NEW = WHATS_NEW.reduce((a, l) => (l.date > a ? l.date : a), "");
+export const LATEST_NEW = WHATS_NEW[0]?.date ?? "";

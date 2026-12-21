@@ -1,0 +1,77 @@
+{
+ "key": "a149f1dff7dd3c60acb3071bd5fefa6d",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_019aeba760d62e19006b24d115861887d1b6b6b38ccd6b27dd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_019aeba760d62e19006b24d115861887d1b6b6b38ccd6b27dd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_019aeba760d62e19006b24d115861887d1b6b6b38ccd6b27dd",
+   "delta": "The RFP asks for three items with the proposal:\n\n- **Appendix A, Questionnaire**, completed and returned in its original format.\n- **Appendix B, Form of Proposal**, signed.\n- **Appendix C, Pricing Schedule**, completed. [[⟨id:9⟩]]\n\nIt says the successful proponent will sign the City’s non-disclosure agreement later. It does not list that agreement as a form to return with the proposal. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_019aeba760d62e19006b24d115861887d1b6b6b38ccd6b27dd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_019aeba760d62e19006b24d115861887d1b6b6b38ccd6b27dd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21249,
+     "noCache": 3,
+     "cacheRead": 20583,
+     "cacheWrite": 663
+    },
+    "outputTokens": {
+     "total": 140,
+     "text": 140,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21249,
+     "input_tokens_details": {
+      "cache_write_tokens": 663,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 663
+      },
+      "cached_tokens": 20583
+     },
+     "output_tokens": 140,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21389
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_019aeba760d62e19006b24d1145f2887d19ce787b8ca48fe58",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

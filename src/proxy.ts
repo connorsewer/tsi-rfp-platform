@@ -5,6 +5,8 @@ import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn } from "@/lib/shell/actor";
 import { CSP_REPORT_PATH, checkSiteGate, isAgentPath, isReviewPath, openWithoutSession } from "@/lib/shell/site-gate";
 import { cspHeaderName, cspMode, cspPolicy, newNonce, NONCE_HEADER } from "@/lib/shell/csp";
 import { askedPath, missingRecord } from "@/lib/shell/missing";
+import { teamPageInstead } from "@/lib/shell/team-features";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { clientAddress, crossSiteRefusal, formRefusal, isReviewUpload, rateRefusal, signInMissed, signInPassed, signInRetryAfter, signInWait, sizeRefusal, type Refusal } from "@/lib/shell/request-guard";
 
 /**
@@ -64,6 +66,8 @@ async function next(request: NextRequest, pathname: string, address: string, rev
     rateRefusal(request.method, address, { review, cspReport: pathname === CSP_REPORT_PATH }) ??
     sizeRefusal(request.method, pathname, request.headers, { review }) ?? (isReviewUpload(pathname) ? null : await formCheck(request));
   if (refusal) return refuse(refusal);
+  const instead = request.method === "GET" ? teamPageInstead(pathname, teamFeaturesOn()) : null;
+  if (instead) return NextResponse.redirect(new URL(instead, request.url));
 
   const headers = new Headers(request.headers);
   headers.set("x-pathname", pathname);

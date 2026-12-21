@@ -48,7 +48,7 @@ describe("comment guard", () => {
 
 /** Invented names stand in for the real list, which is kept only as hashes. */
 const INVENTED = new Set(
-  ["Zelda", "Ottoline", "ACMEX", "BRAVOU"].map(nameHash),
+  ["Zelda", "Ottoline", "ACMEX", "BRAVOU", "Port of Zelmora"].map(nameHash),
 );
 
 describe("the rules", () => {
@@ -69,6 +69,14 @@ describe("the rules", () => {
     expect(
       rules("// From the ACMEX walk, PR A of the BRAVOU fix.\nconst c = 3;"),
     ).toEqual(["name ACMEX", "name BRAVOU"]);
+  });
+
+  it("find a name of several words, whose words alone name no one, anywhere in a file", () => {
+    expect(rules('const buyer = { name: "Port of Zelmora" }; // the PORT OF ZELMORA bid\nconst town = "Zelmora";')).toEqual([
+      "name Port of Zelmora",
+      "name PORT OF ZELMORA",
+    ]);
+    expect(rules('const a = "Port of\nZelmora", b = "Port Zelmora";')).toEqual([]);
   });
 
   it("let a quoted example, a string, a time and a range through", () => {

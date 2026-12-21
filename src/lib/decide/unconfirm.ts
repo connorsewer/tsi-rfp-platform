@@ -3,7 +3,8 @@ import type { Db } from "@/lib/domain/db";
 import type * as E from "@/lib/domain/enums";
 import { jobs, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { label } from "@/lib/rfp/labels";
-import { stageLabel, stageOfState } from "@/lib/rfp/stages";
+import { shownStageOf, stageLabel } from "@/lib/rfp/stages";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { emit, loadRfp, transition } from "./context";
 import { currentTierAssignment, withdrawTierAssignment } from "./tier";
@@ -68,7 +69,7 @@ export function unconfirmRefusal(db: Db, rfp_id: string): string | null {
     .get();
   const expected = confirm.record.outcome === "approved" ? "drafting" : "tier_assigned";
   if (moved || rfp.lifecycle_state !== expected) {
-    const stage = stageLabel(stageOfState(rfp.lifecycle_state));
+    const stage = stageLabel(shownStageOf(rfp.lifecycle_state, teamFeaturesOn()));
     return `The RFP has moved on to ${stage} since. Set the tier from Plan & assign.`;
   }
   return null;

@@ -1,0 +1,77 @@
+{
+ "key": "5ca3938dff15aeaa3fe9458d04f654a2",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_f8acc8b3447745bc8dde46a7be137cc6",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_f8acc8b3447745bc8dde46a7be137cc6",
+   "delta": "{\"words\":\"download branded proposal as Word document from Answers Export\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_f8acc8b3447745bc8dde46a7be137cc6"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_f8acc8b3447745bc8dde46a7be137cc6",
+   "toolName": "app_help",
+   "input": "{\"words\":\"download branded proposal as Word document from Answers Export\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_08bc6ef10ff94680006b2477f8e50887d1b1c3fc68c01e2dc4"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21223,
+     "noCache": 3,
+     "cacheRead": 18638,
+     "cacheWrite": 2582
+    },
+    "outputTokens": {
+     "total": 26,
+     "text": 26,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21223,
+     "input_tokens_details": {
+      "cached_tokens": 18638,
+      "cache_write_tokens": 2582,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 2582,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 26,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21249
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08bc6ef10ff94680006b2477f871c087d18409f8cc3e40294c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

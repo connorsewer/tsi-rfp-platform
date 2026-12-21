@@ -15,6 +15,8 @@ import { backgroundRunFailed } from "@/lib/shell/background-health";
 import { markSectionReady, reopenSection } from "@/lib/write/sections";
 import { teamViewer, viewerOf } from "@/lib/today/viewer";
 import { personId, actorId } from "@/lib/people/ids";
+import { teamPageInstead } from "@/lib/shell/team-features";
+import { sentBidsToAdd, setBidSkipped } from "@/lib/library/sent-bids";
 
 const NIKKI = "nikki.parker";
 // Noon UTC keeps "today" the same calendar day in every zone from UTC-11 to UTC+11.
@@ -137,6 +139,34 @@ function seed() {
 }
 
 describe("openActs", () => {
+  it("D-619: with the team features off, no act opens a hidden page", () => {
+    const { db } = seed();
+    const hiddenHref = (a: Act) => teamPageInstead(a.href.split(/[?#]/)[0], false) !== null;
+    const on = openActs(db, teamViewer(), NOW);
+    expect(on.some(hiddenHref)).toBe(true);
+    vi.stubEnv("TEAM_FEATURES", "off");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    const off = openActs(db, teamViewer(), NOW);
+    expect(off.filter(hiddenHref)).toEqual([]);
+    expect(off.length).toBe(on.filter((a) => !hiddenHref(a)).length);
+  });
+  it("D-619: with the team features off, a bid can still be marked as sent", () => {
+    vi.stubEnv("TEAM_FEATURES", "off");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    const sent = seed();
+    const late = seed();
+    const drafting = (s: ReturnType<typeof seed>) => s.db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.lifecycle_state, "drafting")).get()!.rfp_id;
+    const [sentId, lateId] = [drafting(sent), drafting(late)];
+    const kinds = (s: ReturnType<typeof seed>, id: string) => openActs(s.db, teamViewer(), NOW).filter((a) => a.rfpId === id).map((a) => a.kind);
+    sent.db.update(S.rfp_opportunities).set({ lifecycle_state: "submitted" }).where(eq(S.rfp_opportunities.rfp_id, sentId)).run();
+    late.db.update(S.rfp_opportunities).set({ submission_deadline: at(-1) }).where(eq(S.rfp_opportunities.rfp_id, lateId)).run();
+    expect(kinds(sent, sentId)).toEqual(["record_receipt"]);
+    expect(kinds(late, lateId)).toEqual(["confirm_sent"]);
+  });
   it("derives every kind from current rows", () => {
     const { db } = seed();
     // renew_documents needs a library file close to its valid-through date (D-021).
@@ -216,6 +246,8 @@ describe("openActs", () => {
     const sent = db.insert(S.rfp_opportunities).values({ rfp_name: "Sent and won in the CRM", issuer_name: "Prairie Insurance", lifecycle_state: "awaiting_outcome", submission_deadline: at(-3) }).returning().get();
     db.insert(S.package_items).values({ rfp_id: sent.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: NIKKI, storage_reference: "x" }).run();
     db.insert(S.zoho_rfp_records).values({ zoho_record_id: "z-won", rfp_id: sent.rfp_id, status: "Submitted", disposition: "Won" }).run();
+    // add_final needs a receipt on the record and no final added (zoom-out step 5).
+    db.insert(S.submission_receipts).values({ rfp_id: sent.rfp_id, submitted_by: "writer.one", submitted_at: at(0), submission_method: "email", confirmation_type: "portal_email" }).run();
     const keys = ["CRM_CLIENT_ID", "CRM_CLIENT_SECRET", "CRM_REFRESH_TOKEN"] as const;
     for (const k of keys) process.env[k] = "x";
     const kinds = new Set(openActs(db, teamViewer(), NOW).map((a) => a.kind));
@@ -240,18 +272,39 @@ describe("openActs", () => {
   });
 
   it("asks nothing of a sent RFP but its receipt", () => {
-    const { db, sgi } = seed();
-    const before = openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === sgi.rfp_id);
+    const { db, sgi: { rfp_id } } = seed();
+    const before = openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === rfp_id);
     const liveBefore = railCounts(db, teamViewer(), NOW).rfps;
     expect(before.length).toBeGreaterThan(3);
     // Zoho or a person marks SGI submitted: the fields, gates, reviews and SME asks are moot.
-    db.update(S.rfp_opportunities).set({ lifecycle_state: "submitted" }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
-    expect(openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === sgi.rfp_id).map((a) => a.kind)).toEqual(["record_receipt"]);
-    db.insert(S.submission_receipts).values({ rfp_id: sgi.rfp_id, submitted_by: NIKKI, submitted_at: at(-1), submission_method: "email", confirmation_type: "portal_email" }).run();
-    db.update(S.rfp_opportunities).set({ lifecycle_state: "awaiting_outcome" }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
-    expect(openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === sgi.rfp_id)).toEqual([]);
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "submitted" }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
+    expect(openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === rfp_id).map((a) => a.kind)).toEqual(["record_receipt"]);
+    db.insert(S.submission_receipts).values({ rfp_id, submitted_by: NIKKI, submitted_at: at(0), submission_method: "email", confirmation_type: "portal_email" }).run();
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "awaiting_outcome" }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
+    // Zoom-out step 5: then the final the team submitted, until it is added or skipped.
+    expect(openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === rfp_id).map((a) => a.kind)).toEqual(["add_final"]);
+    // A receipt from before the Library was seeded asks for nothing: that bid is in the Library already.
+    db.update(S.submission_receipts).set({ submitted_at: "2026-09-01T12:00:00.000Z" }).where(eq(S.submission_receipts.rfp_id, rfp_id)).run();
+    expect(openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === rfp_id)).toEqual([]);
+    db.update(S.submission_receipts).set({ submitted_at: at(0) }).where(eq(S.submission_receipts.rfp_id, rfp_id)).run();
+    setBidSkipped(db, { actor_id: "writer.one", correlation_id: "skip-1", via: "button" }, { rfp_id, skip: true });
+    expect(openActs(db, teamViewer(), NOW).filter((a) => a.rfpId === rfp_id)).toEqual([]);
     // The rail counts what the RFPs list opens on, so a sent bid leaves it too.
     expect(railCounts(db, teamViewer(), NOW).rfps).toBe(liveBefore - 1);
+  });
+
+  it("gives a sent bid's final one add-by day, and Today and Sent bids read it late the same way (D-641)", () => {
+    const { db } = seed();
+    const { rfp_id } = db.insert(S.rfp_opportunities).values({ rfp_name: "Sent bid", issuer_name: "Lakeview Agency", lifecycle_state: "awaiting_outcome", submission_state: "confirmed" }).returning().get();
+    db.insert(S.submission_receipts).values({ rfp_id, submitted_by: "writer.one", submitted_at: "2026-10-01T15:00:00.000Z", submission_method: "email", confirmation_type: "portal_email" }).run();
+    const read = (now: Date) => {
+      const act = openActs(db, teamViewer(), now).find((a) => a.kind === "add_final" && a.rfpId === rfp_id)!;
+      const listed = sentBidsToAdd(db, { now }).find((b) => b.rfp_id === rfp_id)!;
+      return { group: act.group, due: act.dueText, add_by: listed.add_by, late: listed.late };
+    };
+    // A week after the send, through the end of that day.
+    expect(read(new Date("2026-10-08T20:00:00.000Z"))).toEqual({ group: "due_today", due: "Today", add_by: "2026-10-08", late: null });
+    expect(read(new Date("2026-10-09T14:00:00.000Z"))).toEqual({ group: "overdue", due: "Late 1 day", add_by: "2026-10-08", late: "Late 1 day" });
   });
 
   it("asks one question of an RFP past its deadline, and settles it three ways (D-088)", () => {

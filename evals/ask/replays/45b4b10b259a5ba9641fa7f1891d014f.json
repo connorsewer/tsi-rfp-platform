@@ -1,0 +1,77 @@
+{
+ "key": "45b4b10b259a5ba9641fa7f1891d014f",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c17640b47950566006b241c1753e487d1b481fe26e2801019",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c17640b47950566006b241c1753e487d1b481fe26e2801019",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c17640b47950566006b241c1753e487d1b481fe26e2801019",
+   "delta": "Harborview Water District has not been added again. The CRM connection is not set up, and I could not find a deleted RFP with that name linked to a CRM record. [[/settings/crm]]\n\nA super admin needs to set up the connection on **CRM**. Then use **Sync now › Add it again** beside the deleted record. The next sync adds a new RFP; the old work does not return. [[/settings/crm]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c17640b47950566006b241c1753e487d1b481fe26e2801019",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c17640b47950566006b241c1753e487d1b481fe26e2801019",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8877,
+     "noCache": 3,
+     "cacheRead": 8698,
+     "cacheWrite": 176
+    },
+    "outputTokens": {
+     "total": 98,
+     "text": 98,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8877,
+     "input_tokens_details": {
+      "cache_write_tokens": 176,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 176
+      },
+      "cached_tokens": 8698
+     },
+     "output_tokens": 98,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8975
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c17640b47950566006b241c168a9487d18f45e9337a4b7fcd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 import { atLeast } from "@/lib/tour/how";
-import { helpGroups, HELP_TOPICS } from "@/lib/tour/help";
+import { helpGroups, helpTopics } from "@/lib/tour/help";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { whatsNewFor } from "@/lib/tour/whats-new";
 import { defineView } from "../view";
 
@@ -13,7 +14,7 @@ export const helpView = defineView({
   roleShaped: true,
   read: ({ principal }) => ({
     what_is_new: whatsNewFor(principal.role).map((l) => ({ date: l.date, place: l.place, change: l.text })),
-    how_do_i: helpGroups(HELP_TOPICS.filter((t) => atLeast(principal.role, t.who))).map((g) => ({ group: g.name, topics: g.topics.map((t) => `How do I ${t.q}?`) })),
+    how_do_i: helpGroups(helpTopics(teamFeaturesOn()).filter((t) => atLeast(principal.role, t.who)), teamFeaturesOn()).map((g) => ({ group: g.name, topics: g.topics.map((t) => `How do I ${t.q}?`) })),
     note: "Each topic's answer and steps come from app_help.",
   }),
 });

@@ -1,0 +1,77 @@
+{
+ "key": "d3b98bb36d32e4623dcc7366e493e448",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04429cf72eca1cd6006b24363b341887d18f25aea73b83e23c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04429cf72eca1cd6006b24363b341887d18f25aea73b83e23c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04429cf72eca1cd6006b24363b341887d18f25aea73b83e23c",
+   "delta": "Question 4.3 requires TSI to store **all City data in Canada**. The response needs to show whether TSI can meet that requirement; there is no draft answer or supporting evidence on this question yet. [[⟨id:2⟩]]\n\nI saved your drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it. **Undo this turn** reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04429cf72eca1cd6006b24363b341887d18f25aea73b83e23c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04429cf72eca1cd6006b24363b341887d18f25aea73b83e23c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20400,
+     "noCache": 3,
+     "cacheRead": 20115,
+     "cacheWrite": 282
+    },
+    "outputTokens": {
+     "total": 107,
+     "text": 107,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20400,
+     "input_tokens_details": {
+      "cache_write_tokens": 282,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 282
+      },
+      "cached_tokens": 20115
+     },
+     "output_tokens": 107,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20507
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04429cf72eca1cd6006b24363a2a5087d18f106ee481065e79",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

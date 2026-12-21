@@ -1,0 +1,77 @@
+{
+ "key": "c417344a7c6b5c02ae9684799effa239",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e300a985471ac79006b255fd0477487d189a890aac0447267",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e300a985471ac79006b255fd0477487d189a890aac0447267",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e300a985471ac79006b255fd0477487d189a890aac0447267",
+   "delta": "Xena’s recovery-plan question is awaiting her answer and is due October 8. [[⟨id:12⟩]] Today’s reminder copy is for questions that are late or due within a day, so it is not available for this question yet. The app records approval for dispatch today, but not a send from the app; I cannot verify the copy you sent yesterday. [[/today?view=waiting]][[/rfps/⟨id:6⟩/review]] You can follow up with Xena outside the app now."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e300a985471ac79006b255fd0477487d189a890aac0447267",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e300a985471ac79006b255fd0477487d189a890aac0447267",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19803,
+     "noCache": 3,
+     "cacheRead": 19330,
+     "cacheWrite": 470
+    },
+    "outputTokens": {
+     "total": 151,
+     "text": 151,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19803,
+     "input_tokens_details": {
+      "cache_write_tokens": 470,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 470
+      },
+      "cached_tokens": 19330
+     },
+     "output_tokens": 151,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19954
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e300a985471ac79006b255fcf641487d1a816a83772be6221",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

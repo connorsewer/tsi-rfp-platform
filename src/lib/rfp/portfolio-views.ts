@@ -1,5 +1,5 @@
 import { label } from "@/lib/rfp/labels";
-import { STAGES, stageOfState } from "@/lib/rfp/stages";
+import { shownStageOf, shownStages } from "@/lib/rfp/stages";
 import type { HandoffCard, PriorityLevel, RiskLevel } from "@/lib/shell/prioritize";
 import { dueWithin } from "./deadline-state";
 import { AWAITING_STATES, CLOSED_STATES, isLive as isLiveState } from "./lifecycle";
@@ -61,10 +61,10 @@ export const isLive = (row: Pick<PortfolioRow, "lifecycle_state">) => isLiveStat
 export const PORTFOLIO_VIEWS = [
   { key: "all", label: "Live", empty: "No RFP is being worked right now." },
   { key: "due72", label: "Due in 3 days", empty: "Nothing is due in the next 3 days." },
-  { key: "pre-decision", label: "Started before decision", empty: "No work has started ahead of a pursuit decision." },
+  { key: "pre-decision", label: "Started before decision", empty: "No work has started ahead of a pursuit decision.", team: true },
   { key: "white-glove", label: "White glove", empty: "No pursuit is on the white glove tier." },
-  { key: "awaiting-decision", label: "Awaiting decision", empty: "No pursuit decision is waiting." },
-  { key: "awaiting-sme", label: "Awaiting an expert", empty: "No expert question is waiting on an answer." },
+  { key: "awaiting-decision", label: "Awaiting decision", empty: "No pursuit decision is waiting.", team: true },
+  { key: "awaiting-sme", label: "Awaiting an expert", empty: "No expert question is waiting on an answer.", team: true },
   { key: "awaiting-outcome", label: "Awaiting outcome", empty: "No submitted bid is waiting on an outcome." },
   { key: "closed", label: "Closed", empty: "No RFP is closed yet." },
 ] as const;
@@ -107,11 +107,11 @@ export function matchesFilter(row: PortfolioRow, q: string): boolean {
  * words, so the line agrees with the Stage column. Submitted and closed bids are counted once each
  * at the end, so history never buries the work.
  */
-export function lifecycleFacts(rows: readonly PortfolioRow[]): string {
+export function lifecycleFacts(rows: readonly PortfolioRow[], team: boolean): string {
   const live = rows.filter(isLive);
   const by = new Map<string, number>();
-  for (const r of live) by.set(stageOfState(r.lifecycle_state), (by.get(stageOfState(r.lifecycle_state)) ?? 0) + 1);
-  const stages = STAGES.filter((s) => by.has(s.key)).map((s) => `${by.get(s.key)} in ${s.label}`);
+  for (const r of live) by.set(shownStageOf(r.lifecycle_state, team), (by.get(shownStageOf(r.lifecycle_state, team)) ?? 0) + 1);
+  const stages = shownStages(team).filter((s) => by.has(s.key)).map((s) => `${by.get(s.key)} in ${s.label}`);
   const awaiting = rows.filter((r) => AWAITING_STATES.has(r.lifecycle_state)).length;
   const closed = rows.filter((r) => CLOSED_STATES.has(r.lifecycle_state)).length;
   return [

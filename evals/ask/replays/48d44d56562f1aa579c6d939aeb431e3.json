@@ -1,0 +1,77 @@
+{
+ "key": "48d44d56562f1aa579c6d939aeb431e3",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b759d6ca1f06af3006b2433cd87f087d1be9538098fff57fa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b759d6ca1f06af3006b2433cd87f087d1be9538098fff57fa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b759d6ca1f06af3006b2433cd87f087d1be9538098fff57fa",
+   "delta": "Addendum 1 asks for a **$25,000 bid bond**, issued by a surety licensed in the State and payable to Riverbend County. This was read from a scan, and no one has checked the words against the page yet. Treat the amount as unconfirmed until someone checks the page. [[⟨id:20⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b759d6ca1f06af3006b2433cd87f087d1be9538098fff57fa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b759d6ca1f06af3006b2433cd87f087d1be9538098fff57fa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7348,
+     "noCache": 3,
+     "cacheRead": 6018,
+     "cacheWrite": 1327
+    },
+    "outputTokens": {
+     "total": 94,
+     "text": 94,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7348,
+     "input_tokens_details": {
+      "cache_write_tokens": 1327,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1327
+      },
+      "cached_tokens": 6018
+     },
+     "output_tokens": 94,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7442
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b759d6ca1f06af3006b2433cc491887d1829ebfdb6d2191e7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

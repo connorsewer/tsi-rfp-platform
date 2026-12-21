@@ -1,0 +1,77 @@
+{
+ "key": "737fdba10fa8dd04deaab7eb06c1c9e6",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0039e736cb78d5f8006b243470dbac87d198d60eff3241102c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0039e736cb78d5f8006b243470dbac87d198d60eff3241102c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0039e736cb78d5f8006b243470dbac87d198d60eff3241102c",
+   "delta": "You can follow up with Xena directly about the recovery-plan question on **Expert questions**. It is awaiting her reply and is due October 8. [[⟨id:12⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0039e736cb78d5f8006b243470dbac87d198d60eff3241102c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0039e736cb78d5f8006b243470dbac87d198d60eff3241102c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20207,
+     "noCache": 3,
+     "cacheRead": 19861,
+     "cacheWrite": 343
+    },
+    "outputTokens": {
+     "total": 61,
+     "text": 61,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20207,
+     "input_tokens_details": {
+      "cache_write_tokens": 343,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 343
+      },
+      "cached_tokens": 19861
+     },
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20268
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0039e736cb78d5f8006b243470078487d183ab703b539e72ab",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

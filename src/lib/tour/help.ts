@@ -11,6 +11,7 @@
 import { FROM_RFPS_SENTENCE } from "@/lib/library/from-rfps";
 import type { Role } from "@/lib/auth/accounts";
 import type { HowWay, Press } from "./how";
+import { teamPageInstead } from "@/lib/shell/team-features";
 
 export interface HelpTopic {
   id: string;
@@ -166,6 +167,7 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: "library-download", q: "download a Library tab to Excel or Markdown", words: "download csv excel spreadsheet markdown md file library entries review facts owners experts from rfps list copy share", a: "On any Library tab, open More and press Download CSV for Excel, or Download Markdown to read or share. The file holds what the tab shows.", href: "/content", ways: [way("/content", menu("More"), item("Download CSV")), way("/content/review", menu("More"), item("Download CSV")), way("/content/inbox", menu("More"), item("Download CSV")), way("/content/facts", menu("More"), item("Download Markdown")), way("/content/owners", menu("More"), item("Download Markdown"))], ...anyone },
   { id: "library-word", q: "review changes from a Word upload", words: "word upload changes library import accept edits", a: "A Word copy of the library brought back opens as Changes from Word: read each change beside the entry and Accept and resolve it.", href: "/content", ways: [way("/content/changes/[import_id]", button("Accept and resolve"))], ...writers },
   { id: "library-review", q: "keep library answers fresh", words: "stale recheck review owner outdated retire trust", a: "To review holds answers due a recheck. Keep, edit or retire each with Record trust decision; experts are asked first.", href: "/content/review", ways: [way("/content/review", button("Record trust decision"))], ...writers },
+  { id: "library-approve-bid", q: "approve all the entries added from one bid", words: "approve many all bulk entries added from bid trust decision at once select unreviewed sent proposal final", a: "On the Library, open Filter › Added from bid and choose the bid. Select all with the box left of the header (Shift X), then Record trust decision › Approve with conditions. Your conditions go on each. Entries written by hand have no bid.", href: "/content", ways: [way("/content", menu("Filter"), item("Added from bid")), way("/content", button("Record trust decision"))], ...writers },
   { id: "library-stale", q: "see which entries are stale", words: "stale out of date old recheck due overdue filter health", a: "Library health on the Library counts the stale entries; press it to filter to them. To review lists what is due a recheck.", href: "/content", ways: [way("/content", link("Library health")), way("/content/review")], ...anyone },
   { id: "saved-view", q: "save a filtered library view", words: "save view filter list saved bookmark cleanup list assign", a: "Set the filters, then open the View menu and choose Save this view…. Name who works it in Assign to, or leave it for yourself.", href: "/content", ways: [way("/content", menu("View"), item("Save this view…"), field("Assign to"))], who: "writer", shown: "writer" },
   { id: "assign-view", q: "give someone a library cleanup list", words: "assign view cleanup list someone work through joana neil person", a: "A writer or super admin picks the view in the View menu and uses Assign this view…. The person finds it under Assigned to me; the entries' owners do not change.", href: "/content", ways: [way("/content", menu("View"), item("Assign this view…"))], ...writers },
@@ -175,6 +177,8 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: "library-from-rfps", q: "add answers approved on RFPs to the library", words: "from rfps inbox approved answers bids sent receipt promote add library", a: `${FROM_RFPS_SENTENCE} On each answer, press Add to library, or Update the entry it matches.`, href: "/content/inbox", ways: [way("/content/inbox", button("Add to library"))], ...writers },
   { id: "library-owners", q: "give library entries and facts a writer and an expert", words: "owner owners writer writers expert experts entries facts suggested topics match maintain keep up to date", a: "Each entry and fact has a writer, who keeps it up to date, and an expert, who signs it off. Set them on the entry's page or the fact's panel; Library › Experts suggests them. Anyone signed in can, with Undo.", href: "/content/owners", ways: [way("/content/owners")], ...anyone },
   { id: "facts", q: "find or fix a fact TSI states", words: "facts numbers claims registry figures proof update delete", a: "Library › Facts lists the numbers and claims TSI states, each with its source, expert, last check and next check. Filter by expert, sort by next check, or use More › Download CSV. Every draft checks its numbers against them.", href: "/content/facts", ways: [way("/content/facts")], ...anyone },
+  { id: "fact-sections", q: "put facts in sections", words: "fact facts section sections group heading container headcount revenue locations debtnext uas canada move", a: "On Library › Facts, use More › New section…. Its menu has Move facts here. Removing a section never deletes a fact. Each step has Undo. A TSI Canada section is only a heading; a fact's value for TSI Canada is set in its panel.", href: "/content/facts", ways: [way("/content/facts", menu("More"), item("New section…"))], ...writers },
+  { id: "fact-valid-through", q: "set the day a license or fact ends", words: "license licenses valid through end date expires expiry renew runs out next check", a: "Open the fact on Library › Facts. In its panel, choose the day under Valid through. Its next check is then that day. Clear the day to go back to checking it every so often.", href: "/content/facts", ways: [way("/content/facts")], ...writers },
 
   // People and workspace
   { id: "add-person", q: "add a person or expert", words: "people add person expert sme new subject area owner backup", a: "On People, use Add person, then set them as owner or backup of a subject area. Only a super admin can do this.", href: card("people", 1), ways: [way("/people", button("Add person"))], ...admins },
@@ -201,16 +205,16 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: "practice", q: "practice without touching real work", words: "practice sandbox sample try learn", a: "Start practicing from the welcome on Today, or the practice chapter of the tour. Only you see the practice RFP, and the tour walks you through each act on it.", href: card("practice"), ways: [way("/today")], ...writers },
 ];
 
-/** D-345. The Help page's groups, in order: each starts at its first topic and runs to the next group's. */
-export const HELP_GROUPS: ReadonlyArray<{ name: string; first: string }> = [
+/** D-345. The Help page's groups, in order: each starts at its first topic and runs to the next group's. `teamOff` names a group while the team features are hidden (D-636). */
+export const HELP_GROUPS: ReadonlyArray<{ name: string; first: string; teamOff?: string }> = [
   { name: "Every day", first: "today" },
   { name: "An RFP", first: "add-rfp" },
   { name: "Who works on it", first: "assign" },
   { name: "Triage", first: "package" },
-  { name: "Plan & assign", first: "plan" },
+  { name: "Plan & assign", first: "plan", teamOff: "Plan" },
   { name: "Draft", first: "draft" },
   { name: "Experts and review", first: "expert" },
-  { name: "Submit and Debrief", first: "export" },
+  { name: "Submit and Debrief", first: "export", teamOff: "Submit" },
   { name: "CRM", first: "crm" },
   { name: "Library", first: "library-find" },
   { name: "People", first: "add-person" },
@@ -226,18 +230,37 @@ const HELP_GROUP_OF: Readonly<Record<string, string>> = {
   practice: "Every day",
 };
 
+const TEAM_OFF_GROUP_OF: Readonly<Record<string, string>> = { "separate-files": "Submit and Debrief" };
+
+const TEAM_TOPICS: ReadonlySet<string> = new Set([
+  "advance", "pursue", "go-no-go", "buyer-qa", "expert", "review-link", "expert-questions", "final-qa", "expert-remind", "expert-link", "expert-page",
+  "expert-copy", "send-section", "confirm-section", "row-expert", "send-gates", "department-send", "department-page", "expert-link-copy",
+  "insights", "insights-export", "insights-filter", "send-form", "gate-pass", "departments",
+]);
+
+export function helpTopics(team: boolean): HelpTopic[] {
+  if (team) return HELP_TOPICS;
+  const hidden = (w: HowWay) => teamPageInstead(w.start.replace("[rfp_id]", "_"), false) !== null;
+  const shown = (w: HowWay): HowWay | null => (!hidden(w) ? w : HEADER_PRESSES.has(w.press[0]?.name ?? "") ? { ...w, start: `${RFP}/overview` } : null);
+  return HELP_TOPICS.filter((t) => !TEAM_TOPICS.has(t.id))
+    .map((t) => ({ ...t, ways: t.ways.map(shown).filter((w): w is HowWay => w !== null) }))
+    .filter((t) => t.ways.length > 0);
+}
+
+const HEADER_PRESSES: ReadonlySet<string> = new Set(["More for this RFP", "The RFP", "⌘K"]);
+
 /** The topics in their groups, in the file's order, leaving out groups with none of `topics`. */
-export function helpGroups(topics: readonly HelpTopic[] = HELP_TOPICS): Array<{ name: string; topics: HelpTopic[] }> {
+export function helpGroups(topics: readonly HelpTopic[] = HELP_TOPICS, team = true): Array<{ name: string; topics: HelpTopic[] }> {
   const starts = HELP_GROUPS.map((g) => HELP_TOPICS.findIndex((t) => t.id === g.first));
   const groupOf = (t: HelpTopic) => {
-    const moved = HELP_GROUP_OF[t.id];
+    const moved = (!team && TEAM_OFF_GROUP_OF[t.id]) || HELP_GROUP_OF[t.id];
     if (moved) return HELP_GROUPS.findIndex((g) => g.name === moved);
-    const at = HELP_TOPICS.indexOf(t);
+    const at = HELP_TOPICS.findIndex((h) => h.id === t.id);
     let g = 0;
     while (g + 1 < starts.length && at >= starts[g + 1]) g++;
     return g;
   };
-  return HELP_GROUPS.map((g, i) => ({ name: g.name, topics: topics.filter((t) => groupOf(t) === i) })).filter((g) => g.topics.length);
+  return HELP_GROUPS.map((g, i) => ({ name: (!team && g.teamOff) || g.name, topics: topics.filter((t) => groupOf(t) === i) })).filter((g) => g.topics.length);
 }
 
 const STOP = new Set(["how", "do", "i", "can", "to", "a", "an", "the", "my", "is", "where", "what", "does", "of", "on", "in", "for", "with", "we", "you", "it", "this", "that", "and", "or", "me", "under", "into", "then", "from", "at", "by", "as", "so", "be", "them", "there"]);
@@ -256,10 +279,10 @@ export function helpWords(text: string): string[] {
 export const asksHow = (query: string) => /^(how|where|what|why|can i|can we|when)\b/i.test(query.trim()) || query.trim().endsWith("?");
 
 /** Topics whose words cover the query's, best first. Needs every word to match somewhere, or most of them for a question. */
-export function matchHelp(query: string, limit = 3, loose = asksHow(query)): HelpTopic[] {
+export function matchHelp(query: string, limit = 3, loose = asksHow(query), topics: readonly HelpTopic[] = HELP_TOPICS): HelpTopic[] {
   const words = helpWords(query);
   if (!words.length) return [];
-  return HELP_TOPICS.map((t) => {
+  return topics.map((t) => {
     const hay = helpWords(`${t.q} ${t.words}`);
     const hits = words.filter((w) => hay.some((h) => h.startsWith(w) || w.startsWith(h))).length;
     return { t, hits };

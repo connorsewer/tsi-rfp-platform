@@ -6,12 +6,13 @@ import { APART_VIEWS, currentStage, lensFor, LITE_LANDING, LITE_TABS, liteMoreVi
 const ALL_TABS = ["package", "extraction", "requirements", "qa", "exhibits", "decision", "plan", "drafting", "drafting/document", "drafting/registry", "drafting/library", "drafting/proposal", "drafting/matrix", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline", "overview", "start"];
 
 const F: StageFacts = { state: "final_qa", triageWaits: false, extracted: true, hasDecision: true, hasTier: true, questions: 83, drafted: 83, done: 1, approved: 1, toApprove: 82, submitted: false, hasOutcome: false, hasOwner: true };
+const progress = (key: Parameters<typeof stageProgress>[0], f: StageFacts) => stageProgress(key, f, true);
 
 describe("stages", () => {
   it("maps every existing tab route onto Nikki's stages, the Overview and Activity apart", () => {
     const expected: Record<string, string | null> = {
       package: "triage", extraction: "triage", requirements: "triage", qa: "plan", exhibits: "submit", decision: "triage", plan: "plan",
-      drafting: "draft", "drafting/document": "draft", "drafting/registry": "draft", "drafting/library": "draft", "drafting/proposal": "draft", "drafting/matrix": "draft", review: "review", "review/approve": "review", "review/final-qa": "review",
+      drafting: "draft", "drafting/document": "draft", "drafting/registry": "draft", "drafting/library": "draft", "drafting/proposal": "draft", "drafting/matrix": "draft", review: "review", "review/approve": "draft", "review/final-qa": "review",
       export: "submit", submission: "submit", "submission/debrief": "debrief", timeline: null, overview: null, start: null,
     };
     for (const tab of ALL_TABS) expect(locate(tab.split("/")).stage?.key ?? null).toBe(expected[tab]);
@@ -40,15 +41,15 @@ describe("stages", () => {
 
   it("writes progress from data and lands /rfps/[id] on the stage the lifecycle names", () => {
     expect(currentStage(F)).toBe("review");
-    expect(stageProgress("draft", F).done).toBe(true);
-    expect(stageProgress("triage", F).done).toBe(true);
-    expect(stageProgress("review", F).done).toBe(false);
-    expect(stageProgress("review", F).text).toBe(`${F.toApprove} to approve`);
+    expect(progress("draft", F).done).toBe(true);
+    expect(progress("triage", F).done).toBe(true);
+    expect(progress("review", F).done).toBe(false);
+    expect(progress("review", F).text).toBe(`${F.toApprove} to approve`);
     // One drafted and approved: To approve is empty, so the tab shows no count.
-    expect(stageProgress("review", { ...F, drafted: 1, done: 1, approved: 1, toApprove: 0 }).text).toBeNull();
-    expect(stageProgress("draft", { ...F, drafted: 10 }).text).toBe("10 of 83");
-    expect(stageProgress("debrief", { ...F, state: "won_closed", hasOutcome: true }).done).toBe(true);
-    expect(stageProgress("debrief", { ...F, state: "awaiting_outcome" }).done).toBe(false);
+    expect(progress("review", { ...F, drafted: 1, done: 1, approved: 1, toApprove: 0 }).text).toBeNull();
+    expect(progress("draft", { ...F, drafted: 10 }).text).toBe("10 of 83");
+    expect(progress("debrief", { ...F, state: "won_closed", hasOutcome: true }).done).toBe(true);
+    expect(progress("debrief", { ...F, state: "awaiting_outcome" }).done).toBe(false);
     expect(nextStagePath(F)).toBe("review/approve");
     expect(nextStagePath({ ...F, done: 83 })).toBe("review/final-qa");
     // D-151 with D-520: the Triage checks hold the landing on Files until a bid decision only while a pursue waits on them; unread files always do.
@@ -68,13 +69,13 @@ describe("stages", () => {
 
   it("keeps the ring on a stage behind whose own act still waits, and counts it (D-200)", () => {
     const drafting = { ...F, state: "drafting", drafted: 3, hasOwner: false };
-    expect(stageProgress("plan", drafting)).toEqual({ done: false, text: "1 open", behind: true });
-    expect(stageProgress("triage", drafting).done).toBe(true);
-    expect(stageProgress("plan", { ...drafting, hasOwner: true })).toEqual({ done: true, text: null, behind: false });
+    expect(progress("plan", drafting)).toEqual({ done: false, text: "1 open", behind: true });
+    expect(progress("triage", drafting).done).toBe(true);
+    expect(progress("plan", { ...drafting, hasOwner: true })).toEqual({ done: true, text: null, behind: false });
     // The stage the RFP is in says nothing extra; Today carries the act.
-    expect(stageProgress("plan", { ...drafting, state: "planning" })).toEqual({ done: false, text: null, behind: false });
+    expect(progress("plan", { ...drafting, state: "planning" })).toEqual({ done: false, text: null, behind: false });
     // A closed RFP's stages are history.
-    expect(stageProgress("plan", { ...drafting, state: "won_closed", hasOutcome: true }).done).toBe(true);
+    expect(progress("plan", { ...drafting, state: "won_closed", hasOutcome: true }).done).toBe(true);
   });
 
   it("names every lifecycle state with one of the six stages", () => {

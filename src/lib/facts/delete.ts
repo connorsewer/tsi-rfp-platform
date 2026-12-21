@@ -4,13 +4,13 @@ import type { Principal } from "@/lib/actions/principal";
 import { reverses, UNDID, withoutReversed, type Reverser, type Reversing } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { fact_certifications, fact_links, fact_requests, fact_stewardship, fact_values, facts_registry, people, workflow_events } from "@/lib/domain/schema";
+import { fact_certifications, fact_links, fact_requests, fact_section_facts, fact_sections, fact_stewardship, fact_values, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
 import { count } from "@/lib/format/count";
 import { factsFor, REGISTRY_SUBJECT } from "@/lib/facts/resolve";
 import { extractNumbers } from "@/lib/governance/numbers";
 import { CERTIFICATIONS_LABEL } from "@/lib/governance/certifications-fact";
-import { fanOutFactChanges, linkNewFact, statingAnswers } from "@/lib/library/fact-links";
+import { fanOutFactChanges, linkNewFact, rereadStandard, statingAnswers } from "@/lib/library/fact-links";
 import { certificationStandards, hasCertificationFacts, standardFor } from "./certification";
 
 /**
@@ -56,6 +56,8 @@ interface Snapshot {
   certification?: CertRow | null;
   /** D-602: every company's position on it, TSI's included. Older snapshots have only `certification`. */
   certifications?: CertRow[];
+  /** D-637: the section it sat in. Older snapshots have none. */
+  section_id?: string | null;
 }
 
 export interface FactDeletePreview {
@@ -148,6 +150,7 @@ function snapshotOf(db: Db, fact: FactRow): Snapshot {
     values: db.select().from(fact_values).where(eq(fact_values.fact_id, fact.fact_id)).all(),
     requests: db.select().from(fact_requests).where(and(eq(fact_requests.fact_id, fact.fact_id), eq(fact_requests.status, "open"))).all(),
     ...certificationsOf(db, fact.fact_id),
+    section_id: db.select({ id: fact_section_facts.section_id }).from(fact_section_facts).where(eq(fact_section_facts.fact_id, fact.fact_id)).get()?.id ?? null,
   };
 }
 
@@ -169,6 +172,7 @@ export function deleteFact(db: Db, principal: Principal, input: { fact_id: strin
     tx.delete(fact_values).where(eq(fact_values.fact_id, input.fact_id)).run();
     tx.delete(fact_stewardship).where(eq(fact_stewardship.fact_id, input.fact_id)).run();
     tx.delete(fact_certifications).where(eq(fact_certifications.fact_id, input.fact_id)).run();
+    tx.delete(fact_section_facts).where(eq(fact_section_facts.fact_id, input.fact_id)).run();
     tx.delete(facts_registry).where(eq(facts_registry.fact_id, input.fact_id)).run();
     appendEvent(tx, principal, {
       event_type: FACT_DELETED,
@@ -207,11 +211,15 @@ const reverseFactDelete: Reverser = (db, e, by) => {
   db.insert(facts_registry).values(s.fact).run();
   if (s.stewardship) db.insert(fact_stewardship).values({ ...s.stewardship, owner_id: person(s.stewardship.owner_id), backup_id: person(s.stewardship.backup_id), writer_id: person(s.stewardship.writer_id ?? null) }).run();
   if (s.values.length) db.insert(fact_values).values(s.values).run();
+  // D-637: back in its section, while the section is still there.
+  if (s.section_id && db.select({ id: fact_sections.section_id }).from(fact_sections).where(eq(fact_sections.section_id, s.section_id)).get()) db.insert(fact_section_facts).values({ fact_id: s.fact.fact_id, section_id: s.section_id }).run();
   const relinked = nameWasGone && s.links?.length ? relinkFact(db, s.fact, s.links) : null;
   // A certification comes back only while no other fact has taken its standard since, each company's position with it (D-602).
   const certs = s.certifications ?? (s.certification ? [s.certification] : []);
   const standardTaken = !!certs[0] && !!db.select({ id: fact_certifications.fact_id }).from(fact_certifications).where(eq(fact_certifications.standard, certs[0].standard)).get();
   if (certs.length && !standardTaken) db.insert(fact_certifications).values(certs).run();
+  const mention = certs.length && !standardTaken ? standardFor(certs[0].standard)?.mention : undefined;
+  if (mention) rereadStandard(db, mention);
   // Requests the deletion closed open again, while nobody has answered them since.
   for (const r of s.requests)
     db.update(fact_requests)

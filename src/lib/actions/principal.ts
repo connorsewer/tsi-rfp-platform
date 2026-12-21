@@ -1,10 +1,9 @@
 import { eq } from "drizzle-orm";
 import type { Role } from "@/lib/auth/accounts";
 import type { Db } from "@/lib/domain/db";
-import { VIA, type Via } from "@/lib/domain/enums";
+import type { Via } from "@/lib/domain/enums";
 import type { Wording } from "@/lib/domain/charge";
 import { accounts } from "@/lib/domain/schema";
-import { signInOn } from "@/lib/shell/actor";
 import type { ActionRefusal } from "./refusal";
 import { refusal } from "./refusals";
 
@@ -40,40 +39,12 @@ export type ToolCall = { id: string; act: string };
 
 export type PrincipalResult = { ok: true; principal: Principal } | ActionRefusal;
 
-type JobLike = { payload: Record<string, unknown>; correlation_id: string };
-type Account = typeof accounts.$inferSelect;
+type JobLike = { payload: Record<string, unknown> };
 
-/** Who a job's payload names, read from accounts now: nobody, a turned-off account, no account, or an account. */
-type Starter = { kind: "none" } | { kind: "turned_off" } | { kind: "no_account"; actor_id: string } | { kind: "account"; actor_id: string; account: Account };
-
-function starterOf(db: Db, payload: Record<string, unknown>): Starter {
-  const actor_id = typeof payload.actor_id === "string" ? payload.actor_id.trim() : "";
-  if (!actor_id) return { kind: "none" };
-  const account = db.select().from(accounts).where(eq(accounts.actor_id, actor_id)).get();
-  if (!account) return { kind: "no_account", actor_id };
-  return account.turned_off_at ? { kind: "turned_off" } : { kind: "account", actor_id, account };
-}
-
-/**
- * The person a background job acts for. A job has no request, so this never calls `currentMe()`:
- * it reads `actor_id` from the job's payload (where `chain/steps.ts` puts it), then reads that
- * person's account again, so a role changed or an account turned off since the press counts.
- * With sign-in off everyone is the demo actor, a super admin, as on the page (D-089).
- */
-export function principalForJob(db: Db, job: JobLike): PrincipalResult {
-  const via = (VIA as readonly unknown[]).includes(job.payload.via) ? (job.payload.via as Via) : "button";
-  const starter = starterOf(db, job.payload);
-  switch (starter.kind) {
-    case "none":
-      return refusal("job_no_actor");
-    case "turned_off":
-      return refusal("job_turned_off");
-    case "no_account":
-      if (signInOn()) return refusal("job_no_account");
-      return { ok: true, principal: { person_id: starter.actor_id, actor_id: starter.actor_id, role: "super_admin", via, correlation_id: job.correlation_id } };
-    case "account":
-      return { ok: true, principal: { person_id: starter.account.person_id, actor_id: starter.actor_id, role: starter.account.role, via, correlation_id: job.correlation_id } };
-  }
+/** D-629. The person a background job acts for: the `actor_id` its payload names (`chain/steps.ts` puts it there), or null for a job Signet started itself. */
+export function jobActor(job: JobLike): string | null {
+  const actor_id = typeof job.payload.actor_id === "string" ? job.payload.actor_id.trim() : "";
+  return actor_id || null;
 }
 
 /**
@@ -82,5 +53,8 @@ export function principalForJob(db: Db, job: JobLike): PrincipalResult {
  * not where a missing account is judged, and stopping those would stop Signet's own work.
  */
 export function jobStopped(db: Db, job: JobLike): ActionRefusal | null {
-  return starterOf(db, job.payload).kind === "turned_off" ? refusal("job_turned_off") : null;
+  const actor_id = jobActor(job);
+  if (!actor_id) return null;
+  const account = db.select({ off: accounts.turned_off_at }).from(accounts).where(eq(accounts.actor_id, actor_id)).get();
+  return account?.off ? refusal("job_turned_off") : null;
 }

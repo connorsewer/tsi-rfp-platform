@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { addedBidKey } from "@/lib/library/proposal-upload";
 import type { ToolSet } from "ai";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -283,6 +284,12 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // D-580: a deleted fact leaves its row; Undo brings the row back where it was.
   fact_delete: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   fact_set_details: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
+  // D-637: a section is a heading, not a row, so nothing lights; Facts shows it in its place. Moved facts land on their rows.
+  fact_section_add: null,
+  fact_section_rename: null,
+  fact_section_reorder: null,
+  fact_section_remove: null,
+  fact_section_place: { row: "the first fact moved", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   // A question for the buyer lands on its row on Q&A; a dropped one leaves the list, so nothing lights.
   buyer_question_add: { row: "the new question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
   buyer_question_edit: { row: "the question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
@@ -366,6 +373,13 @@ describe("where a card's act lands", () => {
       // An RFP's act lands on one of its pages, never the RFP's whole layout; a library or registry act lands there.
       expect(path, def.name).not.toBe("/rfps/r1");
     }
+  });
+
+  // D-627: a proposal added through Ask lands on its own bid, not the bid sent last.
+  it("lands an added proposal on its bid in From RFPs", () => {
+    const def = definitions().find((d) => d.name === "library_add_proposal")!;
+    expect(landsOnPath(def, { buyer: "Lakeview Water District", sent_on: "2026-10-22" }, null)).toBe(`/content/inbox?bid=${encodeURIComponent("bid:" + addedBidKey("Lakeview Water District", "2026-10-22"))}`);
+    expect(landsOnPath(def, { buyer: "Lakeview Water District", sent_on: null }, null)).toBe("/content/inbox");
   });
 
   // Design's note on the Ask wave: a card adding a task named "The RFP" when the task lands on Plan & assign.

@@ -41,9 +41,97 @@ describe("proposal pieces", () => {
     ]);
   });
 
+  it("D-623: a numbered item TSI answers on the next line is its own question (West Virginia DHF 5.2)", async () => {
+    const pieces = await parseProposalXml(
+      doc(
+        p("5.2.1. Vendor shall code all claims.", "TSIQuestionNumber"),
+        p("TSI Response. TSI codes every claim."),
+        p("5.2.2. Utilizing encoder references to minimize coding errors."),
+        p("TSI Response. TSI will use encoder tools and a 5% audit."),
+        p("5.2.3. Vendor shall submit an audit report monthly."),
+        p("TSI Response. TSI will provide a monthly report."),
+        p("Steps 1.2 and 1.3 run each month."),
+      ),
+    );
+    expect(pieces.map((x) => x.question)).toEqual(["5.2.1. Vendor shall code all claims.", "5.2.2. Utilizing encoder references to minimize coding errors.", "5.2.3. Vendor shall submit an audit report monthly."]);
+    expect(pieces[1].answer).toBe("TSI Response. TSI will use encoder tools and a 5% audit.");
+    expect(pieces[2].answer).toBe("TSI Response. TSI will provide a monthly report.\nSteps 1.2 and 1.3 run each month.");
+    expect(pieces.map((x) => x.ordinal)).toEqual([1, 2, 3]);
+  });
+
+  it("D-623: a heading just before the next question heads it, not the answer before (Rhode Island HCA)", async () => {
+    const pieces = await parseProposalXml(
+      doc(
+        p("Describe coding outcomes.", "TSIQuestionNumber"),
+        p("Outcomes", "TSIHeading2"),
+        p("Accuracy rose to 96.9%."),
+        p("C. Data Security and Compliance", "TSIHeading1"),
+        p("Explain the systems used for audit documentation.", "TSIQuestionNumber"),
+        p("TSI uses secure EHR access."),
+      ),
+    );
+    expect(pieces[0].answer).toBe("Outcomes\nAccuracy rose to 96.9%.");
+    expect(pieces[1].answer).toBe("TSI uses secure EHR access.");
+  });
+
+  it("D-623: in a file with no question styles, a numbered item TSI answers is a question, and the section keeps its kind", async () => {
+    const pieces = await parseProposalXml(
+      doc(p("5.2 Scope", "Heading1"), p("TSI covers all claims."), p("5.2.2. Use encoder references."), p("TSI Response. We use them."), p("Staff", "Heading2"), p("Ten coders.")),
+    );
+    expect(pieces.map((x) => [x.kind, x.question])).toEqual([
+      ["section", "5.2 Scope"],
+      ["question", "5.2.2. Use encoder references."],
+      ["section", "Staff"],
+    ]);
+  });
+
   it("drops a question with no answer", async () => {
     const pieces = await parseProposalXml(doc(p("Q1?", "TSIQuestionwithoutNumber"), p("Q2?", "TSIQuestionwithoutNumber"), p("Yes.")));
     expect(pieces.map((x) => x.question)).toEqual(["Q2?"]);
+  });
+
+  it("D-644: a lead-in and its lettered parts, or a question and its If yes, are one question (MetroHealth MVA)", async () => {
+    const Q = "TSIQuestionwithoutNumber";
+    const pieces = await parseProposalXml(
+      doc(
+        p("1.  The Vendor will provide at least two on-site staff. These staff will be responsible for the following duties, including but not limited to:", Q),
+        p("a. Identifying motor vehicle accident victims (MVA) and MVA liability insurance carriers.", Q),
+        p("b. Determining whether the MVA carrier has responsibility for payment.", Q),
+        p("c. Assisting MVA victims with submission of related medical bills to the MVA carrier.", Q),
+        p("TSI will identify MVA victims and applicable carriers.", "TSIBodyText"),
+        p("Does your company create, store, view, maintain or transmit PHI or PII?", Q),
+        p("If yes, or as otherwise requested by MetroHealth, you will be asked to complete MetroHealth's third party risk assessment.", Q),
+        p("Yes. TSI handles PHI and PII.", "TSIBodyText"),
+      ),
+    );
+    expect(pieces.map((x) => x.question.split("\n").length)).toEqual([4, 2]);
+    expect(pieces[0].question).toMatch(/^1\. {2}The Vendor[\s\S]*\nc\. Assisting/);
+    expect(pieces[0].answer).toBe("TSI will identify MVA victims and applicable carriers.");
+    expect(pieces[1].question).toMatch(/PHI or PII\?\nIf yes/);
+  });
+
+  it("D-644: two whole questions are never joined; the one with no answer is dropped (Code MUST 4)", async () => {
+    const Q = "TSIQuestionwithoutNumber";
+    const pieces = await parseProposalXml(doc(p("9. Do attorneys pursue hospital interests?", Q), p("10. Do you join weekly calls?", Q), p("Yes, every week.")));
+    expect(pieces.map((x) => [x.question, x.answer])).toEqual([["10. Do you join weekly calls?", "Yes, every week."]]);
+  });
+
+  it("D-644: a line that starts with i.e. is not a part", async () => {
+    const Q = "TSIQuestionwithoutNumber";
+    const pieces = await parseProposalXml(doc(p("9. Do attorneys pursue hospital interests?", Q), p("i.e. Do you join weekly calls?", Q), p("Yes, every week.")));
+    expect(pieces.map((x) => x.question)).toEqual(["i.e. Do you join weekly calls?"]);
+  });
+
+  it("D-644: a line that starts with e.g. is not a part", async () => {
+    const Q = "TSIQuestionwithoutNumber";
+    const pieces = await parseProposalXml(doc(p("9. Do attorneys pursue hospital interests?", Q), p("e.g. Do you join weekly calls?", Q), p("Yes, every week.")));
+    expect(pieces.map((x) => x.question)).toEqual(["e.g. Do you join weekly calls?"]);
+  });
+
+  it("D-644: lettered parts that each have an answer stay separate questions", async () => {
+    const Q = "TSIQuestionwithoutNumber";
+    const pieces = await parseProposalXml(doc(p("a. Provide itemized statements;", Q), p("TSI prepares them."), p("b. Provide monthly reports;", Q), p("TSI reports monthly.")));
+    expect(pieces.map((x) => x.question)).toEqual(["a. Provide itemized statements;", "b. Provide monthly reports;"]);
   });
 });
 

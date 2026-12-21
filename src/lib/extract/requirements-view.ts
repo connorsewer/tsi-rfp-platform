@@ -20,7 +20,7 @@ import { lostWords } from "@/lib/text/lost-letters";
 import { textOpenRows } from "./text-check";
 import { latestStepJob } from "@/lib/chain/steps";
 import { headingPathLine, headingPaths, inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } from "./outline";
-import { fileOfRows, listStates } from "./list-confirm";
+import { fileOfRows, listStates, type RowsRead } from "./list-confirm";
 import { twinsOfRows } from "./answer-cell-twins";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
 import { checkedRows } from "./checked";
@@ -384,6 +384,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   // column is that name, except a heading's: its label, or its level ("H2"), since its words sit beside it.
   // D-587: labels are restored file by file.
   const fileOf = s.part("files", () => fileOfRows(db, rfp_id, reqs));
+  const listRows: RowsRead = { rows: reqs, fileOf };
   const restored = restoredLabels(reqs, fileOf);
   const names = nameRows(reqs, fileOf);
   const labelOf = (r: (typeof reqs)[number]) => (isHeading(r) ? (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : `H${levelOf(r)}`) : names.get(r.requirement_id)!);
@@ -429,7 +430,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
     };
   };
   const twinOf = s.part("twins", () => twinsOfRows(db, rfp_id, reqs, fileOf));
-  const scanOf = s.part("scans", () => scansOfRows(db, reqs, textOpenRows(db, rfp_id)));
+  const scanOf = s.part("scans", () => scansOfRows(db, reqs, textOpenRows(db, rfp_id, listRows)));
   const gone = s.part("gone", () => passagesGone(db, reqs));
   // D-393: a row typed by hand has no file words, so a change to it is not marked.
   const changedWords = s.part("words_changed", () => wordsChanged(db, rfp_id, new Map(reqs.filter((r) => fileOf.get(r.requirement_id)).map((r) => [r.requirement_id, r.requirement_text] as const)), roster));
@@ -531,9 +532,9 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   // person splits, adds or moves sits where they put it. (It sorted RFPs with no headings by label before.)
 
   const copies = s.part("form_copies", () => formCopies(db, rfp_id));
-  const works = s.part("form_work", () => formWorkViews(db, rfp_id));
+  const works = s.part("form_work", () => formWorkViews(db, rfp_id, new Date(), listRows));
   const copyLine = (c: FormCopy | undefined) => (c ? { expert: c.expert, file_name: c.file_name, on_link: c.on_link } : null);
-  const reads = s.part("file_reads", () => fileReads(db, rfp_id, roster, reqs));
+  const reads = s.part("file_reads", () => fileReads(db, rfp_id, roster, listRows));
   const removed = s.part("removed", () => removedRows(db, rfp_id, roster));
   s.log("requirements", "list parts", { rfp_id, rows: rows.length }, SLOW_LIST_MS);
   return {
@@ -642,9 +643,9 @@ export function lostLettersOf(db: Db, ids: string[]): Map<string, FileReadView["
 }
 
 /** The latest requirements read of each file still in the package, with who confirmed its list, in name order. */
-/** `rows`: the RFP's live rows when the caller has them, so their passages are not read again. */
-export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db), rows?: ReadonlyArray<{ passage_ids: string[] | null }>): FileReadView[] {
-  const states = listStates(db, rfp_id);
+/** `read`: the RFP's live rows and their files when the caller has them, so neither is read again. */
+export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db), read?: RowsRead): FileReadView[] {
+  const states = listStates(db, rfp_id, read);
   if (!states.length) return [];
   const reads = new Map(db.select().from(requirement_reads).where(inArray(requirement_reads.requirement_read_id, states.map((s) => s.requirement_read_id))).all().map((r) => [r.package_item_id, r] as const));
   const pdfs = new Set(
@@ -658,7 +659,7 @@ export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db), rows
   );
   // D-349: a passage a row holds is on the list, so it leaves "not listed".
   const held = new Set(
-    (rows ?? db.select({ passage_ids: requirements.passage_ids, status: requirements.status }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => r.status !== REMOVED_STATUS)).flatMap((r) => r.passage_ids ?? []),
+    (read?.rows ?? db.select({ passage_ids: requirements.passage_ids, status: requirements.status }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => r.status !== REMOVED_STATUS)).flatMap((r) => r.passage_ids ?? []),
   );
   const notListed = (ids: string[]) => ids.filter((id) => !held.has(id));
   const unreadIds = [...reads.values()].flatMap((r) => [...r.unaccounted_ids.slice(0, UNREAD_SHOWN), ...notListed(r.furniture_ids).slice(0, UNREAD_SHOWN)]);

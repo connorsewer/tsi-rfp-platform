@@ -53,6 +53,11 @@ async function openDialog(page: Page) {
   await page.getByRole("menuitem", { name: "Add a submitted proposal" }).click();
   const dialog = page.getByRole("dialog", { name: "Add a submitted proposal" });
   await expect(dialog).toBeVisible();
+  // D-643: a writer's box is checked at first. These checks read files, so each adds the proposal unreviewed.
+  const approve = dialog.getByRole("checkbox", { name: "Approve as sent" });
+  await expect(approve).toBeChecked();
+  await approve.click();
+  await expect(dialog.getByText("Added unreviewed.")).toBeVisible();
   return dialog;
 }
 

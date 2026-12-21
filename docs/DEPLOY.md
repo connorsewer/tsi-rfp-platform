@@ -131,6 +131,8 @@ railway ssh -- env HOME=/home/node setpriv --reuid=node --regid=node --init-grou
 
 A script that opens the live database as root says so in one warning line. Files a root script leaves under `/app/data` (a restore download, an upload) are handed back to node on the next start.
 
+A script that writes first removes the older `data/backups/before-*.sqlite` copies past the newest two, whichever script made them, then copies the database to `data/backups/before-<script>-<time>.sqlite` and takes a bucket backup where backups run (`src/lib/backup/safety-copy.ts`, D-645), so three copies stay. It needs free room for twice the database, or it stops before writing. The `*.pre-restore-*` files and the bucket's backups are never touched.
+
 ## HSTS preload (later, with a custom domain)
 
 `Strict-Transport-Security` carries `includeSubDomains` (`next.config.ts`). `preload` waits for a domain TSI owns: the preload list takes only a registrable domain whose every subdomain serves HTTPS, so it can't cover `*.up.railway.app`. When the custom domain is set up, add `preload` and submit the domain at hstspreload.org.
@@ -163,7 +165,7 @@ The weekly walk is a weekly check of the main flows. `npm run walk` builds main 
 2. **Otherwise, the last good deployment.** Railway › tsi-rfp-platform › Deployments. Find the deployment before the bad one by its commit message (the PR number), not by its status: every deployment but the live one shows **Removed**, and a removed one can still be rolled back. Its ⋯ menu › Rollback (Redeploy on older Railway menus; the Railway connector's `redeploy` with that `deploymentId` does the same). It reuses that deployment's image, so there is no build. In the practice run on 28 Oct (#815 back to #798 and forward again) each switch reached Success in about a minute, and `/api/health` failed for about 15 seconds; a deploy that runs a long migration or swaps during heavy use can take longer, up to the 2.5 minutes seen on 22 Oct. Check `/api/health` answers 200 and the deployment shown as Active is the one you picked (health alone doesn't prove which build is up). The rollback appears as a new deployment on the old commit; the bad one turns Removed.
 3. **Migrations stay.** The database keeps every migration the bad release applied; the older code runs against the newer tables. That holds because migrations only add (`AGENTS.md`). A release whose migration rewrote rows can't be rolled back this way: restore a backup instead (Backups, above), with Connor.
 4. **Revert on `main` before anything else merges.** The next merge redeploys `main`, bad change included. The thread that owned the PR opens a revert PR (`git revert -m 1 <merge sha>`), tier 2, and takes the slot first. Railway Rollback is a stopgap until that merge deploys.
-5. **Record it.** A row in `docs/reviews/escapes.md` if a reviewer could have seen it in the diff, and a line in the week's retro either way.
+5. **Record it.** If a machine could have caught it, add a guard test or lint that fails on it; add a line in the week's retro either way.
 
 Who presses: Connor, or a thread with his go for that rollback. Practise it once at a quiet time, so the first rollback isn't during an incident.
 

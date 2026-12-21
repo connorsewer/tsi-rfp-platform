@@ -14,4 +14,7 @@ import "./seed-held";
 import "./seed-replaces";
 import "./seed-deal-owner";
 import "./seed-fact-keeping";
+import "./seed-from-rfps";
+import "./seed-trust-at-add";
+import "./seed-long-list";
 import "./seed-review-link";

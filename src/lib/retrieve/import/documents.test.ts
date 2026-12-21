@@ -7,11 +7,12 @@ import { describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
 import { content_items, domain_owners, people, verification_ledger } from "@/lib/domain/schema";
-import { makeDocxFixture } from "@/lib/ingest/__fixtures__/make";
+import { makeDocxFixture, makeResumeDocxFixture } from "@/lib/ingest/__fixtures__/make";
+import { parseBlocks } from "@/lib/text/rich";
 import { setDocumentDetails } from "@/lib/library/document-details";
 import { shelfOf } from "@/lib/library/shelves";
 import { classifyDocument, parseLooseDate } from "./document-classify";
-import { DOCUMENT_ORIGIN, importDocuments } from "./documents";
+import { DOCUMENT_ORIGIN, extractDocumentText, importDocuments } from "./documents";
 import { routeToOwner } from "@/lib/review/sme";
 import { areaKey, coverFor } from "@/lib/people/directory";
 import { importSmeRoster } from "./index";
@@ -52,6 +53,16 @@ describe("classifyDocument", () => {
   it("uses the folder when the filename says nothing, and names the person on a resume", () => {
     const f = classifyDocument("Key Personnel Resumes/Operations/Jane Q Smith - new format.docx");
     expect(f).toMatchObject({ shelf: "people", doc_type: "resume", person: "Jane Smith", folder: "Operations" });
+  });
+
+  it("names the person in the team's 'Resume - vertical - name' files, not the vertical (D-639)", () => {
+    expect(classifyDocument("Resume - BPO - Jane Doe.docx")).toMatchObject({ doc_type: "resume", person: "Jane Doe" });
+    expect(classifyDocument("Jane Doe Resume.docx")).toMatchObject({ doc_type: "resume", person: "Jane Doe" });
+    expect(classifyDocument("Resume - Jane Doe.pdf")).toMatchObject({ doc_type: "resume", person: "Jane Doe" });
+    expect(classifyDocument("Jane Doe - Resume - 2024.docx")).toMatchObject({ doc_type: "resume", person: "Jane Doe" });
+    expect(classifyDocument("Proposal - 2024 - Final.pdf")).toMatchObject({ person: null });
+    expect(classifyDocument("Bio - Healthcare - Mary Ann Poe.pdf")).toMatchObject({ doc_type: "bio", person: "Mary Ann Poe" });
+    expect(classifyDocument("Jordan Rivers - Resume.docx").person).toBe("Jordan Rivers");
   });
 
   it("marks anything under Archive as archived", () => {
@@ -175,6 +186,26 @@ describe("the subject-area-first SME map", () => {
     expect(routeToOwner(db, "information_security").name).toBe("Dana Smith");
     const again = await importSmeRoster(db, await mapFile());
     expect(again).toMatchObject({ people_added: 0, owners_added: 0, owners_ended: 0 });
+  });
+});
+
+describe("a Word document's text in the library (D-638)", () => {
+  it("keeps every row of a Word table, each paragraph and bullet in a cell on its own line", async () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "resume-")), "Resume - BPO - Robin Example.docx");
+    await makeResumeDocxFixture(file);
+    const { status, text } = await extractDocumentText(file);
+    expect(status).toBe("text");
+    const tables = parseBlocks(text).filter((b) => b.type === "table");
+    expect(tables).toHaveLength(1);
+    expect(tables[0]).toMatchObject({
+      header: false,
+      rows: [
+        ["Category", "Description"],
+        ["Name | Title", "Robin Example, Senior Customer Service Representative"],
+        ["Responsibilities", "• Handles inbound calls\n• Explains billing details\n• Schedules field appointments"],
+        ["Experience", "7 years\nHas served as an agent since 2024."],
+      ],
+    });
   });
 });
 
