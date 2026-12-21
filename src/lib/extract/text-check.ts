@@ -5,7 +5,7 @@ import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { document_passages, requirement_reads, workflow_events } from "@/lib/domain/schema";
 import { withoutReversed } from "@/lib/actions/reverse";
-import { fileOfRows } from "./list-confirm";
+import { fileOfRows, type RowsRead } from "./list-confirm";
 import { inDocumentOrder, isHeading } from "./outline";
 
 /**
@@ -32,8 +32,8 @@ const byPerson = (e: { actor_type: string; metadata: unknown }) => {
 };
 
 /** The live rows read from a scanned page whose words no person has checked yet, each with its file. */
-export function textOpenRows(db: Db, rfp_id: string): Map<string, string | null> {
-  const rows = inDocumentOrder(db, rfp_id).filter((r) => !isHeading(r) && r.passage_ids?.length);
+export function textOpenRows(db: Db, rfp_id: string, read?: RowsRead): Map<string, string | null> {
+  const rows = (read?.rows ?? inDocumentOrder(db, rfp_id)).filter((r) => !isHeading(r) && r.passage_ids?.length);
   const out = new Map<string, string | null>();
   if (!rows.length) return out;
   const scanned = new Set<string>();
@@ -60,14 +60,14 @@ export function textOpenRows(db: Db, rfp_id: string): Map<string, string | null>
     // A split (D-262) cuts the scan's words without checking them, so both its rows stay open, as the new one does.
     if (e.event_type === "requirement.edited" && e.related_object_id && m?.changed?.includes("requirement_text") && !m.split_into) edited.add(e.related_object_id);
   }
-  const files = fileOfRows(db, rfp_id, rows);
+  const files = read?.fileOf ?? fileOfRows(db, rfp_id, rows);
   for (const r of open) if (!edited.has(r.requirement_id) && !checked.has(key(r.passage_ids!))) out.set(r.requirement_id, files.get(r.requirement_id) ?? null);
   return out;
 }
 
-export function textOpenByFile(db: Db, rfp_id: string): Map<string, number> {
+export function textOpenByFile(db: Db, rfp_id: string, read?: RowsRead): Map<string, number> {
   const n = new Map<string, number>();
-  for (const file of textOpenRows(db, rfp_id).values()) if (file) n.set(file, (n.get(file) ?? 0) + 1);
+  for (const file of textOpenRows(db, rfp_id, read).values()) if (file) n.set(file, (n.get(file) ?? 0) + 1);
   return n;
 }
 
