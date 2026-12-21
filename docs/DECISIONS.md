@@ -492,6 +492,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-639 | 2026-12-17 | Add a document takes several files at once, and one Undo takes back the press | here | Nikki call 12-17; replaces the unbuilt D-390 plan |
 | D-645 | 2026-12-18 | A script keeps only the newest three safety copies of the database | here | Live volume filled by safety copies 12-18 (Connor chose keep 3) |
 | D-646 | 2026-12-21 | check:push asks for a What is new line on screen changes and finds dead Markdown links; DECISIONS.md merges as a union | here | Retro 12-21 picks 1-3 (Connor) |
+| D-649 | 2026-12-21 | A popup that is closing no longer takes the keyboard | here | Retro 12-21 pick 4: the expert-questions Escape flake; amends D-100 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4362,3 +4363,9 @@ Connor approved picks 1 to 4 of the 12-17 design check-in. Part 1 (this entry) i
 - **Decisions.** `.gitattributes` merges this file as a union, as it does `whats-new.ts`. A PR adds its index row after the last row and its entry at the end of the file, so two PRs that each add one merge with no conflict. A change to an older line (a Status cell, an old bullet) stays its own small hunk; two PRs that both reword the same line keep both versions with no warning, so a PR that adds a decision adds lines (an "Amended by" bullet is a new line) and does not reword an older one; that is its own small PR, as for What is new.
 - **Only for building.** These checks stop a push of code, never a person's work in Signet (D-545).
 - Tests: `src/lib/deps/whats-new-check.test.ts`, `src/lib/deps/markdown-links.test.ts`, `src/lib/deps/change-checks.test.ts`.
+## D-649 · 2026-12-21 · A popup that is closing no longer takes the keyboard
+
+- **What.** The keymap (D-100) gives every key to the topmost open dialog, sheet or menu. Base UI keeps a closed popup in the page until its exit ends, at least one frame, marked `data-closed` or `data-ending-style`. In that frame the keymap still counted the leaving popup as open, so a key meant for what had focus was dropped. Picking More › Change due date on an expert question and pressing Esc in that frame left the editor open: the test `expert-questions.spec.ts:10` failed this way four times in CI, when a slow frame let the Esc arrive first.
+- **Rule.** A popup marked as leaving (`isLeaving`, `src/components/ui/leaving.ts`) does not own the keyboard. The update notice's "which dialog is open" reads the same helper.
+- **Not the cause.** `useKeys` registering in an effect was suspected; a key sent in the same frame reaches the editor once the leaving menu is not counted, so the registration is in time.
+- Test: `tests/e2e/expert-questions.spec.ts` ("while the More menu is still closing"): it sends Esc inside that frame and fails every time without the rule.

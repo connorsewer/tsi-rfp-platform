@@ -33,7 +33,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/evidence": 90,
   "components/exhibits": 115,
   "components/export": 104,
-  "components/extract": 896,
+  "components/extract": 900, // A long Requirements list draws only the rows on screen.
   "components/feedback": 28,
   "components/go-no-go": 28,
   "components/help": 26,
@@ -52,7 +52,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/submission": 91, // zoom-out step 5: the final the team submitted
   "components/today": 228,
   "components/tsi": 800,
-  "components/ui": 199,
+  "components/ui": 210, // useRowWindow: one table body that draws only the rows on screen.
   "components/work": 20,
   "components/write": 1230, // D-640: the fact panel's Valid through row and why its next check follows that day; D-637: fact sections
   "config": 89,
