@@ -74,7 +74,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/confidential": 97,
   "lib/crm": 324,
   "lib/decide": 275,
-  "lib/deps": 19,
+  "lib/deps": 30, // D-646: one D-NNN line on each of the two push checks
   "lib/design": 184,
   "lib/domain": 1170, // D-640: fact_stewardship.valid_through; D-637: fact sections
   "lib/draft": 1154,
