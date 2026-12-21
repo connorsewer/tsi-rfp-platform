@@ -151,10 +151,13 @@ export function locate(rest: string[], search = "", team = true): { stage: Stage
 }
 
 export function viewWhere(rfp_id: string, href: string, team: boolean): string | null {
-  const root = `/rfps/${rfp_id}/`;
-  if (!href.startsWith(root)) return null;
-  const [path, search = ""] = href.slice(root.length).split("#")[0].split("?");
-  return locate(path.split("/"), search, team).sub?.label ?? null;
+  const root = `/rfps/${rfp_id}`;
+  const rest = href.startsWith(root) ? href.slice(root.length) : null;
+  if (rest === null || (rest && !"/?#".includes(rest[0]))) return null;
+  const [path, search = ""] = rest.replace(/^\//, "").split("#")[0].split("?");
+  if (!path) return "the RFP";
+  const apart = APART_VIEWS.find((v) => path === v.path || path.startsWith(`${v.path}/`));
+  return apart?.label ?? locate(path.split("/"), search, team).sub?.label ?? null;
 }
 
 export const openWords = (where: string | null, href: string): string => (where ? `Open ${where}` : href.startsWith("/today") ? "Open on Today" : "Open it");

@@ -8,6 +8,6 @@ test("Start has one place: under the Overview", async ({ page }) => {
   await page.goto(`/rfps/${RFP}/start`);
   const crumb = page.getByRole("navigation", { name: "Breadcrumb" });
   await expect(crumb.getByRole("link", { name: "Overview" })).toHaveAttribute("href", `/rfps/${RFP}/overview`);
-  await expect(crumb.locator('[aria-current="page"]')).toHaveText("Start");
+  await expect(crumb.locator('[aria-current="page"]')).toHaveText("Start", { useInnerText: true });
   await expect(page.getByRole("navigation", { name: "Stages" }).getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "true");
 });

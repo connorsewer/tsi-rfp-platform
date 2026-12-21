@@ -162,5 +162,11 @@ describe("D-650 (X-60): one name for the press that opens a next step", () => {
     expect(openWords(viewWhere("r", "/rfps/r/plan", false), "/rfps/r/plan")).toBe("Open Plan");
     expect(openWords(viewWhere("r", "/today?act=x", false), "/today?act=x")).toBe("Open on Today");
     expect(viewWhere("r", "/rfps/other/plan", false)).toBeNull();
+    expect(viewWhere("r", "/rfps/r2/plan", false)).toBeNull();
+  });
+  it("names the Overview and the RFP itself, never a bare Open it", () => {
+    expect(openWords(viewWhere("r", "/rfps/r/overview#ov-open", false), "/rfps/r/overview#ov-open")).toBe("Open Overview");
+    expect(openWords(viewWhere("r", "/rfps/r?assign=1", true), "/rfps/r?assign=1")).toBe("Open the RFP");
+    expect(openWords(viewWhere("r", "/rfps/r#crm-match", true), "/rfps/r#crm-match")).toBe("Open the RFP");
   });
 });
